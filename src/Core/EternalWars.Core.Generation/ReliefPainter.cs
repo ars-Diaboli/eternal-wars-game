@@ -46,6 +46,12 @@ public static class ReliefPainter
     /// <paramref name="cliffs"/> marks have cliff coasts (ADR-483).
     /// </summary>
     public static void Paint(AdventureMap map, ulong seed, Func<MapPosition, int>? zoneOf = null, Func<MapPosition, bool>? cliffs = null)
+        => Paint(map, seed, zoneOf, cliffs, null);
+
+    internal static void Paint(GeneratedMap map, ulong seed) =>
+        Paint(map.Map, seed, p => map.Layout.ZoneAt(p.X, p.Y, p.Level), map.CliffCoasts.Contains, map.Geography);
+
+    private static void Paint(AdventureMap map, ulong seed, Func<MapPosition, int>? zoneOf, Func<MapPosition, bool>? cliffs, Geography? geography)
     {
         ArgumentNullException.ThrowIfNull(map);
         zoneOf ??= _ => 0;
@@ -76,7 +82,7 @@ public static class ReliefPainter
                     }
 
                     var bend = noise.At(cx, cy);
-                    var value = map.GetCorner(level, cx, cy) + (NoiseAmplitude * bend);
+                    var value = map.GetCorner(level, cx, cy) + NoiseAmplitude * (geography?.Corner(level, cx, cy, bend) ?? bend);
                     if (around.TrueForAll(t => t == TerrainType.Sand))
                     {
                         var zone = zoneOf(new MapPosition(Math.Min(cx, map.Width - 1), Math.Min(cy, map.Height - 1), level));

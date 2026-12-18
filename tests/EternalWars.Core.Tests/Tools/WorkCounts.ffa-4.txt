@@ -1,6 +1,6 @@
-ffa-4 at 96, seed 1, 14 days, generator v38
-commands 351, digest DF6C5DF4F50B0C0D
-turns 56, battles 5
-path searches 183, found 183, cost maps 200, tiles expanded 114749
-battle estimates asked 342, played 53
-target lists 184, targets 4223, memory refreshes 0, caravan searches 43, explorations 183, explore tiles 28507, threat lists 187, enemy reaches 16, town rounds 112
+ffa-4 at 96, seed 1, 14 days, generator v39
+commands 345, digest 8E7FCCBB1CD3F8F7
+turns 56, battles 7
+path searches 196, found 196, cost maps 217, tiles expanded 132314
+battle estimates asked 483, played 41
+target lists 196, targets 4678, memory refreshes 0, caravan searches 3, explorations 196, explore tiles 27696, threat lists 198, enemy reaches 21, town rounds 112

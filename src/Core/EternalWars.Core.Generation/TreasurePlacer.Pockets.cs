@@ -15,13 +15,26 @@ public static partial class TreasurePlacer
     /// </summary>
     private static PocketPlace? Pocket(GeneratedMap map, ZoneContext context, List<Part> parts, bool guarded, (int Near, int Any) starts)
     {
+        var feature = Landscape.Preference(parts[0].Definition.Id);
+        if (feature != Landscape.Feature.None && (feature != Landscape.Feature.Bank || map.Rivers.Count > 0)
+            && SearchPocket(map, context, parts, guarded, starts, feature) is { } preferred)
+        {
+            return preferred;
+        }
+
+        return SearchPocket(map, context, parts, guarded, starts, Landscape.Feature.None);
+    }
+
+    private static PocketPlace? SearchPocket(GeneratedMap map, ZoneContext context, List<Part> parts, bool guarded,
+        (int Near, int Any) starts, Landscape.Feature feature)
+    {
         var order = context.Order;
         foreach (var besidePath in context.HasPaths ? new[] { true, false } : [false])
         {
             var start = besidePath ? starts.Near : starts.Any;
             for (var k = 0; k < order.Count; k++)
             {
-                if (TryPocket(map, context, parts, guarded, besidePath, order[(start + k) % order.Count]) is { } pocket)
+                if (TryPocket(map, context, parts, guarded, besidePath, order[(start + k) % order.Count], feature) is { } pocket)
                 {
                     return pocket;
                 }
@@ -31,7 +44,8 @@ public static partial class TreasurePlacer
         return null;
     }
 
-    private static PocketPlace? TryPocket(GeneratedMap map, ZoneContext context, List<Part> parts, bool guarded, bool besidePath, MapPosition mouth)
+    private static PocketPlace? TryPocket(GeneratedMap map, ZoneContext context, List<Part> parts, bool guarded, bool besidePath,
+        MapPosition mouth, Landscape.Feature feature)
     {
         if (!map.IsOpen(mouth) || map.IsKept(mouth) || context.NearMouth(mouth))
         {
@@ -63,7 +77,7 @@ public static partial class TreasurePlacer
             foreach (var entrance in around)
             {
                 var topLeft = entrance.Offset(-vx, -vy);
-                if (!Takes(map, context.Zone, part.Definition, topLeft, mouth, taken))
+                if (!Takes(map, context.Zone, part.Definition, topLeft, mouth, taken, feature))
                 {
                     continue;
                 }
@@ -131,8 +145,11 @@ public static partial class TreasurePlacer
     /// Whether a pile object from <paramref name="topLeft"/> lies on the zone's open ground that nothing keeps open, off the mouth and the cells
     /// the pocket already takes.
     /// </summary>
-    private static bool Takes(GeneratedMap map, int zone, MapObjectDefinition definition, MapPosition topLeft, MapPosition mouth, HashSet<MapPosition> taken)
+    private static bool Takes(GeneratedMap map, int zone, MapObjectDefinition definition, MapPosition topLeft, MapPosition mouth,
+        HashSet<MapPosition> taken, Landscape.Feature feature)
     {
+        if (feature != Landscape.Feature.None && !map.Landscape.Beside(definition, topLeft, feature)) return false;
+
         foreach (var (dx, dy, _) in definition.Footprint.OccupiedCells)
         {
             var c = topLeft.Offset(dx, dy);

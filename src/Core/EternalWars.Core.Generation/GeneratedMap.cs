@@ -74,9 +74,11 @@ public sealed class GeneratedMap
         Content = content;
         Map = terrain.Map;
         Layout = terrain.Layout;
+        Geography = terrain.Geography;
         _walls = terrain.Walls.ToDictionary(w => w.Key, w => w.Value.ToList());
         (_width, _height, _levels) = (Map.Width, Map.Height, Map.Levels);
         _flags = new TileFlags[_width * _height * _levels];
+        Landscape = new Landscape(this);
     }
 
     /// <summary>
@@ -175,6 +177,9 @@ public sealed class GeneratedMap
     private readonly HashSet<MapPosition> _cliffCoasts = [];
 
     public ZoneLayout Layout { get; }
+
+    internal Geography Geography { get; }
+    internal Landscape Landscape { get; }
 
     public IReadOnlyList<MapObject> Objects => _objects;
 
@@ -337,7 +342,7 @@ public sealed class GeneratedMap
     internal void AddRoad(MapPosition position, RoadType type)
     {
         Map.SetRoad(position, type);
-        _roads.Add(position);
+        if (_roads.Add(position)) Landscape.Mark(position, 2, Landscape.Feature.Road);
         Set(position, TileFlags.Road);
     }
 
@@ -348,6 +353,7 @@ public sealed class GeneratedMap
     {
         Map.SetRiver(position, type);
         _rivers.Add(position);
+        if (type != RiverType.Lava) Landscape.Mark(position, 1, Landscape.Feature.Bank);
         Set(position, TileFlags.River);
     }
 
@@ -356,6 +362,7 @@ public sealed class GeneratedMap
         where T : MapObject
     {
         _objects.Add(mapObject);
+        Landscape.Record(mapObject);
         foreach (var (position, cell) in mapObject.OccupiedCells())
         {
             if (IndexOf(position) is not (var i and >= 0))

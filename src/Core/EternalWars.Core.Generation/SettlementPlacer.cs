@@ -85,7 +85,8 @@ public static class SettlementPlacer
         for (var i = 0; i < count; i++)
         {
             // The first in the middle of the zone, the next ones near it but a town apart.
-            if ((Find(map, definition, tiles, random, centre, closest: true, avoid: visits, spacing: 12) ?? Find(map, definition, tiles, random, centre, closest: true, avoid: visits, spacing: 12, margin: false)) is not { } spot)
+            if ((Find(map, definition, tiles, random, centre, true, visits, 12, preferSite: true)
+                ?? Find(map, definition, tiles, random, centre, true, visits, 12, margin: false, preferSite: true)) is not { } spot)
             {
                 map.Problem($"Zone '{spec.Id}': no room for player town {i + 1} of {count}.");
                 return;
@@ -105,7 +106,8 @@ public static class SettlementPlacer
         for (var i = 0; i < count; i++)
         {
             var definition = map.Definition(BuiltInMapObjects.TownId(types[random.Next(types.Count)]));
-            if ((Find(map, definition, tiles, random, null, closest: false, avoid: visits, spacing: 12) ?? Find(map, definition, tiles, random, null, closest: false, avoid: visits, spacing: 8, margin: false)) is not { } spot)
+            if ((Find(map, definition, tiles, random, null, false, visits, 12, preferSite: true)
+                ?? Find(map, definition, tiles, random, null, false, visits, 8, margin: false, preferSite: true)) is not { } spot)
             {
                 map.Problem($"Zone '{spec.Id}': no room for neutral town {i + 1} of {count}.");
                 return;
@@ -162,8 +164,8 @@ public static class SettlementPlacer
             {
                 var definition = map.Definition(BuiltInMapObjects.MineId(resource));
                 var near = townVisit is { } visit ? (MapPosition?)visit : null;
-                var spot = Find(map, definition, tiles, random, near, closest: false, avoid: placed, spacing: 4, radius: radius)
-                           ?? Find(map, definition, tiles, random, null, closest: false, avoid: placed, spacing: 4);
+                var spot = Find(map, definition, tiles, random, near, false, placed, 4, radius, preferSite: true)
+                           ?? Find(map, definition, tiles, random, null, false, placed, 4, preferSite: true);
                 if (spot is not { } position)
                 {
                     // A search that finds nothing draws nothing, so the rest of this resource's mines would find nothing either: each is
@@ -362,10 +364,11 @@ public static class SettlementPlacer
     /// <summary>
     /// A place for the object in the zone: free ground (with a free tile all around, unless <paramref name="margin"/> is off, the fallback for towns in a crowded zone), at least <paramref name="spacing"/> from the entrances in
     /// <paramref name="avoid"/>. With <paramref name="near"/> only places within <paramref name="radius"/> of it count; <paramref name="closest"/> takes the
-    /// one nearest to it, otherwise one is drawn.
+    /// one nearest to it, otherwise one is drawn. With <paramref name="preferSite"/>, compare suitable terraces or resources
+    /// in a bounded sample. The squared distance of a player town's entrance can exceed the minimum by at most nine.
     /// </summary>
     internal static MapPosition? Find(GeneratedMap map, MapObjectDefinition definition, List<MapPosition> tiles, GameRandom random, MapPosition? near, bool closest,
-        List<MapPosition> avoid, int spacing, int radius = int.MaxValue, bool margin = true, Func<MapPosition, bool>? accept = null)
+        List<MapPosition> avoid, int spacing, int radius = int.MaxValue, bool margin = true, Func<MapPosition, bool>? accept = null, bool preferSite = false)
     {
         var (vx, vy) = definition.Footprint.VisitOffset;
         bool Takes(MapPosition tile)
@@ -378,16 +381,18 @@ public static class SettlementPlacer
                 && (accept is null || accept(tile));
         }
 
-        var candidates = closest && near is { } target ? Nearest(tiles, target, (vx, vy), Takes) : tiles.Where(Takes).ToList();
-        return candidates.Count == 0 ? null : candidates[random.Next(candidates.Count)];
+        var candidates = closest && near is { } target ? Nearest(tiles, target, (vx, vy), Takes, preferSite ? 9 : 0) : tiles.Where(Takes).ToList();
+        if (candidates.Count == 0) return null;
+        var roll = random.Next(candidates.Count);
+        return preferSite ? Geography.Prefer(candidates, roll, t => map.Geography.Site(definition, t)) : candidates[roll];
     }
 
     /// <summary>
     /// The tiles <paramref name="takes"/> takes whose entrances (<paramref name="visit"/> from them) are nearest to <paramref name="target"/>, in
     /// their order: the places that taking every tile and keeping the nearest would leave, found by testing the tiles nearest first and
-    /// stopping at the first distance with any (ADR-537).
+    /// stopping once the first distance with any plus the allowed slack has been exhausted (ADR-537, ADR-637).
     /// </summary>
-    private static List<MapPosition> Nearest(List<MapPosition> tiles, MapPosition target, (int X, int Y) visit, Func<MapPosition, bool> takes)
+    private static List<MapPosition> Nearest(List<MapPosition> tiles, MapPosition target, (int X, int Y) visit, Func<MapPosition, bool> takes, int slack)
     {
         // By distance, then by place in the list: one number each, sorted.
         var order = new long[tiles.Count];
@@ -398,16 +403,15 @@ public static class SettlementPlacer
 
         Array.Sort(order);
         var nearest = new List<MapPosition>();
-        for (var k = 0; k < order.Length && nearest.Count == 0;)
+        var limit = long.MaxValue;
+        foreach (var key in order)
         {
-            var distance = order[k] / tiles.Count;
-            for (; k < order.Length && order[k] / tiles.Count == distance; k++)
-            {
-                if (tiles[(int)(order[k] % tiles.Count)] is var tile && takes(tile))
-                {
-                    nearest.Add(tile);
-                }
-            }
+            var distance = key / tiles.Count;
+            if (distance > limit) break;
+            var tile = tiles[(int)(key % tiles.Count)];
+            if (!takes(tile)) continue;
+            if (nearest.Count == 0) limit = distance + slack;
+            nearest.Add(tile);
         }
 
         return nearest;

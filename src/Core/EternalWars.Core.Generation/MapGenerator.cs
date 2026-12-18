@@ -27,7 +27,7 @@ public static class MapGenerator
     /// Bumped whenever a change makes a template, size, players and seed give another map; saved with generated games and shown with the seed, so a
     /// shared seed from another version can be warned about.
     /// </summary>
-    public const int Version = 38;
+    public const int Version = 39;
 
     /// <summary>How many seeds <see cref="GenerateBest"/> tries: the seed, then sub-seeds of it.</summary>
     public const int Attempts = 16;
@@ -93,7 +93,7 @@ public static class MapGenerator
         var fairness = Task.Run(() => (Report: MapFairness.Check(template, map, out var survey), Survey: survey));
 
         // The ground's height last, from the final terrain (the passages change it), then levelled under the objects (ADR-182).
-        ReliefPainter.Paint(map.Map, seed, p => layout.ZoneAt(p.X, p.Y, p.Level), map.CliffCoasts.Contains);
+        ReliefPainter.Paint(map, seed);
         ReliefShaper.Level(map.Map, map.Objects);
         clock?.Stage("relief", map);
         var (report, walks) = fairness.GetAwaiter().GetResult();

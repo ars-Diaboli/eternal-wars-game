@@ -21,6 +21,12 @@ public static class RoadPlacer
     private const int Straight = 10;
     private const int Diagonal = 14;
     private const int OnRoad = 4;
+    private const int Guide = OnRoad - 1;
+    internal const int MaxGradeCost = 12;
+
+    // A ridge or a steep step can justify a detour, but a necessary pass always stays available.
+    internal static int GradeCost(int from, int to, int rise) =>
+        Math.Min(MaxGradeCost, Math.Abs(to - from) / 12 + Math.Max(0, rise - 20) / 9);
 
     public static void Place(MapTemplate template, GeneratedMap map)
     {
@@ -137,10 +143,9 @@ public static class RoadPlacer
     }
 
     /// <summary>
-    /// Dijkstra over walkable ground on one level; diagonals cost more, road tiles less. Ties break by position (cost, then row, then column),
-    /// so it is deterministic. On flat arrays of the level (<see cref="Search"/>, ADR-537), the tiles waiting in buckets by cost: a step costs
-    /// 4 to 14, so nothing joins the cheapest bucket while it is emptied, and emptied in the order of its tiles' numbers (row, then column) it
-    /// settles the tiles in the order a priority queue on (cost, row, column) would, keeping the same first parent at each cost.
+    /// A* on the level's flat arrays (ADR-537, ADR-637). Add the change in Chebyshev distance times Guide to each
+    /// step. This telescopes to the same constant for every route between two points. Even a step towards the goal
+    /// on a road costs one, so the current bucket never receives a new tile while being emptied. Ties use row and column.
     /// </summary>
     private static List<MapPosition>? Way(Search search, MapPosition from, MapPosition to)
     {
@@ -180,6 +185,7 @@ public static class RoadPlacer
                 }
 
                 var (x, y) = (current % width, current / width);
+                var remaining = Math.Max(Math.Abs(x - to.X), Math.Abs(y - to.Y));
                 foreach (var (dx, dy) in Neighbours.Eight)
                 {
                     var (nx, ny) = (x + dx, y + dy);
@@ -189,8 +195,10 @@ public static class RoadPlacer
                         continue;
                     }
 
-                    var step = search.Road(nx, ny, from.Level) ? OnRoad : dx != 0 && dy != 0 ? Diagonal : Straight;
-                    var total = cost + step;
+                    var step = search.Road(nx, ny, from.Level) ? OnRoad : (dx != 0 && dy != 0 ? Diagonal : Straight)
+                        + GradeCost(level.Elevations[current], level.Elevations[next], level.Rises[next]);
+                    var distance = Math.Max(Math.Abs(nx - to.X), Math.Abs(ny - to.Y));
+                    var total = cost + step + Guide * (distance - remaining);
                     if (!level.Seen(next) || total < level.CostAt(next))
                     {
                         level.Reach(next, total, current);
@@ -233,7 +241,7 @@ public static class RoadPlacer
         public int Height { get; } = map.Map.Height;
 
         /// <summary>The tiles waiting, by cost: one bucket more than the dearest step, so a bucket in use is never one a step reaches.</summary>
-        public List<int>[] Buckets { get; } = [.. Enumerable.Range(0, Diagonal + 1).Select(_ => new List<int>())];
+        public List<int>[] Buckets { get; } = [.. Enumerable.Range(0, Diagonal + MaxGradeCost + Guide + 1).Select(_ => new List<int>())];
 
         public bool Walkable(MapPosition p) => RoadPlacer.Walkable(map, blocked, p);
 
@@ -243,7 +251,7 @@ public static class RoadPlacer
         public Level Begin(int level)
         {
             Array.ForEach(Buckets, b => b.Clear());
-            var state = _levels[level] ??= new Level(this, level);
+            var state = _levels[level] ??= new Level(this, level, map.Geography);
             state.Next();
             return state;
         }
@@ -255,20 +263,28 @@ public static class RoadPlacer
             private readonly int[] _stamp;
             private int _current;
 
-            public Level(Search search, int level)
+            public Level(Search search, int level, Geography geography)
             {
                 var (width, height) = (search.Width, search.Height);
                 (_cost, _parent, _stamp, Walkable) = (new int[width * height], new int[width * height], new int[width * height], new bool[width * height]);
+                Elevations = new int[width * height];
+                Rises = new int[width * height];
                 for (var y = 0; y < height; y++)
                 {
                     for (var x = 0; x < width; x++)
                     {
-                        Walkable[(y * width) + x] = search.Walkable(new MapPosition(x, y, level));
+                        var p = new MapPosition(x, y, level);
+                        var i = y * width + x;
+                        Walkable[i] = search.Walkable(p);
+                        Elevations[i] = geography.Height(p);
+                        Rises[i] = geography.At(p).Rise;
                     }
                 }
             }
 
             public bool[] Walkable { get; }
+            public int[] Elevations { get; }
+            public int[] Rises { get; }
 
             public void Next() => _current++;
 

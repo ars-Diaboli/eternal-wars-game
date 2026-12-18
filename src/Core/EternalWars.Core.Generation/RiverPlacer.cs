@@ -4,13 +4,11 @@ using EternalWars.Core.Domain.Map;
 namespace EternalWars.Core.Generation;
 
 /// <summary>
-/// Stage 5b of the generator (ADR-079, MAP-26): about half the zones get a river running across them from the foot of one wall to the farthest
-/// foot of another, through free ground (roads may cross it: a bridge). Its look follows the terrain where it starts. Deterministic from the seed
-/// (the <c>rivers</c> stream, one per zone). Rivers block nothing; they only slow a step by <see cref="RiverRules.PenaltyPercent"/> %.
+/// Stage 5b (ADR-079, ADR-637). About half the zones get a channel from high ground to a lower basin
+/// or an outlet at the map edge. Roads can cross a channel. Neither water nor road can displace an object.
 /// </summary>
 public static class RiverPlacer
 {
-    /// <summary>A river shorter than this is not drawn.</summary>
     public const int MinLength = 8;
 
     private static readonly (int Dx, int Dy)[] Four = [(1, 0), (-1, 0), (0, 1), (0, -1)];
@@ -23,74 +21,102 @@ public static class RiverPlacer
         for (var zone = 0; zone < template.Zones.Count; zone++)
         {
             var random = streams.For("rivers", template.RollZone(zone));
-            if (random.Next(2) != 0)
+            if (random.Next(2) != 0) continue;
+
+            var tiles = new Dictionary<MapPosition, int>();
+            var springs = new List<MapPosition>();
+            var edges = new List<MapPosition>();
+            foreach (var (x, y, level) in map.Layout.Tiles(zone))
             {
-                continue;
+                var p = new MapPosition(x, y, level);
+                if (!map.IsFree(p)) continue;
+                tiles.Add(p, tiles.Count);
+                if (map.IsRoad(p) || map.IsPassage(p)) continue;
+                if (BesideRock(map.Map, p)) springs.Add(p);
+                else if (Edge(map.Map, p)) edges.Add(p);
             }
 
-            var walls = map.Walls.Where(w => w.Key.A == zone || w.Key.B == zone).SelectMany(w => w.Value).ToHashSet();
-            var tiles = map.Layout.Tiles(zone).Select(t => new MapPosition(t.X, t.Y, t.Level)).Where(map.IsFree).ToHashSet();
-            var banks = tiles.Where(t => Beside(t, walls)).OrderBy(t => t.Level).ThenBy(t => t.Y).ThenBy(t => t.X).ToList();
-            if (banks.Count < 2)
-            {
-                continue;
-            }
-
-            var start = banks[random.Next(banks.Count)];
-            var end = banks.Where(b => b.Level == start.Level).MaxBy(b => Math.Max(Math.Abs(b.X - start.X), Math.Abs(b.Y - start.Y)));
-            if (Path(tiles, start, end) is not { Count: >= MinLength } path)
-            {
-                continue;
-            }
+            if (springs.Count == 0) springs = edges;
+            if (springs.Count == 0) continue;
+            var start = Geography.Prefer(springs, random.Next(springs.Count), map.Geography.Height);
+            var path = Drain(map, tiles, start);
+            if (path.Count < MinLength) continue;
 
             var river = RiverRules.For(map.Map.GetTerrain(start));
-            path.ForEach(p => map.AddRiver(p, river));
+            foreach (var p in path) map.AddRiver(p, river);
+            if (river != RiverType.Lava) map.Landscape.Mark(path[^1], 2, Landscape.Feature.Outlet);
         }
     }
 
-    /// <summary>The shortest four-way path over <paramref name="tiles"/>, or null.</summary>
-    private static List<MapPosition>? Path(HashSet<MapPosition> tiles, MapPosition start, MapPosition end)
-    {
-        var from = new Dictionary<MapPosition, MapPosition> { [start] = start };
-        var queue = new Queue<MapPosition>([start]);
-        while (queue.TryDequeue(out var position))
-        {
-            if (position == end)
-            {
-                var path = new List<MapPosition> { end };
-                while (path[^1] != start)
-                {
-                    path.Add(from[path[^1]]);
-                }
+    private static bool Edge(AdventureMap map, MapPosition p) =>
+        p.X == 0 || p.Y == 0 || p.X == map.Width - 1 || p.Y == map.Height - 1;
 
-                path.Reverse();
-                return path;
+    private static bool BesideRock(AdventureMap map, MapPosition p)
+    {
+        foreach (var (dx, dy) in Neighbours.Eight)
+        {
+            var next = p.Offset(dx, dy);
+            if (map.Contains(next) && map.GetTerrain(next) == TerrainType.Rock) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Search only the spring's connected component. Prefer long downhill courses through moist hollows.
+    /// A short saddle or a road crossing costs less than following the ridge or road for several tiles.
+    /// Layout order breaks ties even on mirrored levels.
+    /// </summary>
+    internal static List<MapPosition> Drain(GeneratedMap map, Dictionary<MapPosition, int> tiles, MapPosition start)
+    {
+        var land = map.Geography;
+        var source = land.Height(start);
+        var queue = new PriorityQueue<MapPosition, (int Cost, int Order)>();
+        var paths = new Dictionary<MapPosition, (int Cost, MapPosition Parent)> { [start] = (0, start) };
+        queue.Enqueue(start, (0, tiles[start]));
+        var outlet = start;
+        var best = int.MinValue;
+        while (queue.TryDequeue(out var here, out var rank))
+        {
+            if (paths[here].Cost != rank.Cost) continue;
+            var height = land.Height(here);
+            var width = Math.Abs(here.X - start.X);
+            var depth = Math.Abs(here.Y - start.Y);
+            var span = Math.Max(width, depth);
+            if (span >= MinLength - 1 && height < source && !map.IsRoad(here) && !map.IsPassage(here))
+            {
+                // Deep drops still distinguish a basin from its rim. Taper their reward so that a single
+                // steep terrain boundary does not routinely win over a longer valley.
+                var drop = source - height;
+                var score = span * 33 + Math.Min(width, depth) * 23 + (drop + Math.Min(240, drop)) / 2
+                    + (Edge(map.Map, here) ? 80 : 0) - rank.Cost;
+                if (score > best)
+                {
+                    best = score;
+                    outlet = here;
+                }
             }
 
             foreach (var (dx, dy) in Four)
             {
-                var next = position.Offset(dx, dy);
-                if (tiles.Contains(next) && from.TryAdd(next, position))
-                {
-                    queue.Enqueue(next);
-                }
+                var next = here.Offset(dx, dy);
+                if (!tiles.TryGetValue(next, out var order)) continue;
+                var field = land.At(next);
+                var uphill = Math.Max(0, land.Height(next) - height);
+                var crossing = map.IsRoad(next) ? (map.IsRoad(here) ? 60 : 18) : 0;
+                var step = 5 + uphill / 2 + (field.Rise - field.Moisture + 192) / 32 + field.ChannelCost
+                    + crossing + (Edge(map.Map, next) ? 32 : 0);
+                var cost = rank.Cost + step;
+                if (paths.TryGetValue(next, out var seen) && seen.Cost <= cost) continue;
+                paths[next] = (cost, here);
+                queue.Enqueue(next, (cost, order));
             }
         }
 
-        return null;
-    }
-
-    /// <summary>Whether a tile around <paramref name="position"/> (8 ways) is one of the <paramref name="walls"/>.</summary>
-    private static bool Beside(MapPosition position, HashSet<MapPosition> walls)
-    {
-        foreach (var (dx, dy) in Neighbours.Eight)
-        {
-            if (walls.Contains(position.Offset(dx, dy)))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        if (outlet == start) return [];
+        var path = new List<MapPosition> { outlet };
+        while (path[^1] != start) path.Add(paths[path[^1]].Parent);
+        path.Reverse();
+        return path;
     }
 }

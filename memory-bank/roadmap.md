@@ -65,6 +65,7 @@ minimap, editor UI, 2D harness.
 - [x] Connect known entrances with worn paths and add junction wear, drifting snow and sand, roadside markers and retaining stones (ADR-632).
 - [x] Show downhill currents, rapids, waterfalls, coastal outlets and sheltered water plants (ADR-634).
 - [x] Vary regional landscapes and give dwellings, markets and taverns faction architecture (ADR-635).
+- [x] Use geography to shape terrain, river courses, roads, settlements, resource sites and scenery on random maps (ADR-637).
 - [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).
