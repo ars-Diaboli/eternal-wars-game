@@ -231,8 +231,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   The road-to-road movement bonus applies at both fords and bridges (ADR-598, ADR-614).
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.
-  Choose one of three looks in Settings on this computer (ADR-636). **Dark** (default) shows a starry void with drifting
-  nebulae under the map in 3D parallax. **Clouds** shows sunlit cloud banks with blue-grey folds and drifting wisps.
+  Choose one of three looks in Settings on this computer (ADR-636). **Dark** (default) shows the Celestial Abyss.
+  Faint wisps of violet and blue drift behind layers of blue-white, ivory and amber stars with occasional shooting stars.
+  **Clouds** shows sunlit cloud banks with blue-grey folds and drifting wisps.
   **Parchment** shows a compass rose and scrollwork on warm paper. An irregular ink wash with fine hatching follows
   the explored boundary. Revealed tiles open over 0.9 s as the hero's step plays. Large reveals open in a wave from their middle.
   In Refog, all three looks show [remembered land](adventure-map.md#fog-of-war) in subdued slate blue.

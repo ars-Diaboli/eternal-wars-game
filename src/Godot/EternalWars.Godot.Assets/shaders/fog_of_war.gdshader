@@ -81,22 +81,6 @@ float fbm(vec2 p, int octaves) {
 	return sum;
 }
 
-// fbm(p, octaves) where it can rise over `least`; elsewhere a value no higher than `least`, its octaves stopped as soon as the ones left (each
-// under its amplitude, the amplitudes halving: under twice the next one's in all) cannot lift it over, for a caller whose ramp starts there.
-float fbm_over(vec2 p, int octaves, float least) {
-	float sum = 0.0;
-	float amplitude = 0.5;
-	mat2 turn = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-	for (int i = 0; i < octaves; i++) {
-		sum += amplitude * value_noise(p);
-		p = turn * p * 2.03 + vec2(11.7, 3.1);
-		amplitude *= 0.5;
-		if (sum + 2.0 * amplitude <= least) {
-			break;
-		}
-	}
-	return sum;
-}
 
 // The weights 1 4 6 4 1 of a 5-tap binomial filter.
 float binomial(int i) {
@@ -128,87 +112,105 @@ vec2 mask_at(vec2 xz) {
 	return sum / 256.0;
 }
 
-// A star's colour by its temperature, like real stars: most are near white (pale yellow to pale blue), a few are accents, from deep orange
-// (cool) to blue (hot). h in [0, 1). The colours are as seen on screen (sRGB) and returned linear, since the pass's output is converted to sRGB.
-vec3 star_tint_srgb(float h) {
-	// An S-curve keeps most stars near the white middle; only the ends reach the strong colours.
-	float t = h < 0.5 ? 0.5 * pow(2.0 * h, 0.55) : 1.0 - 0.5 * pow(2.0 - 2.0 * h, 0.55);
-	vec3 orange = vec3(1.0, 0.55, 0.28);
-	vec3 yellow = vec3(1.0, 0.86, 0.62);
-	vec3 white = vec3(1.0, 0.97, 0.94);
-	vec3 pale_blue = vec3(0.78, 0.86, 1.0);
-	vec3 blue = vec3(0.45, 0.6, 1.0);
-	if (t < 0.25) return mix(orange, yellow, t / 0.25);
-	if (t < 0.5) return mix(yellow, white, (t - 0.25) / 0.25);
-	if (t < 0.75) return mix(white, pale_blue, (t - 0.5) / 0.25);
-	return mix(pale_blue, blue, (t - 0.75) / 0.25);
-}
-
-vec3 star_tint(float h) {
-	return pow(star_tint_srgb(h), vec3(2.2));
-}
-
-// One layer of stars on a plane: a few cells hold a star of their own size, colour and twinkle.
-vec3 star_layer(vec2 p, float cell, float density, float size, float time) {
-	vec2 grid = p / cell;
-	vec2 id = floor(grid);
-	vec3 light = vec3(0.0);
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 c = id + vec2(float(x), float(y));
-			float chance = hash12(c + 71.3);
-			if (chance > density) {
-				continue;
-			}
-			vec2 at = c + 0.15 + 0.7 * hash22(c);
-			float d = length(grid - at) * cell;
-			// About one star in eight is a big bright one.
-			float big = step(0.88, hash12(c + 13.9));
-			float r = size * (0.6 + 0.8 * hash12(c + 9.7)) * (1.0 + 1.3 * big);
-			if (d >= r * 3.5) {
-				continue; // past its halo: it adds nothing here
-			}
-			float bright = 0.35 + 0.65 * pow(hash12(c + 5.1), 3.0) + 0.5 * big;
-			float twinkle = 0.7 + 0.3 * sin(time * (1.0 + 2.0 * hash12(c + 2.2)) + 6.2831 * chance * 37.0);
-			float core = smoothstep(r, 0.0, d);
-			float glow = 0.25 * smoothstep(r * 3.5, 0.0, d);
-			// The core is whiter than its halo (a bright point burns out to white); the halo carries the star's colour.
-			vec3 tint = star_tint(hash12(c + 3.3));
-			light += bright * twinkle * (mix(tint, vec3(1.0), 0.12) * core * core + tint * glow * glow);
+// Lap the edges of the painting over one another. Keep the mip level independent
+// of the wrap so a seam never turns into a stripe when the camera moves.
+vec3 tile_paint(vec2 at) {
+	vec2 p = fract(at) * 0.84 + 0.01;
+	vec2 overlap = 1.0 - smoothstep(vec2(0.01), vec2(0.15), p);
+	vec2 dx = dFdx(at) * 0.84;
+	vec2 dy = dFdy(at) * 0.84;
+	vec3 a = textureGrad(fog_art, p, dx, dy).rgb;
+	if (overlap.x > 0.0) {
+		a = mix(a, textureGrad(fog_art, p + vec2(0.84, 0.0), dx, dy).rgb, overlap.x);
+	}
+	if (overlap.y > 0.0) {
+		vec3 b = textureGrad(fog_art, p + vec2(0.0, 0.84), dx, dy).rgb;
+		if (overlap.x > 0.0) {
+			b = mix(b, textureGrad(fog_art, p + vec2(0.84), dx, dy).rgb, overlap.x);
 		}
+		a = mix(a, b, overlap.y);
 	}
-	return light;
+	return a;
 }
 
-vec3 space(vec3 origin, vec3 dir, float time) {
-	// The nebula: deepest; two noise fields, violet and blue, drifting slowly.
-	vec2 deep = on_plane(origin, dir, ground_y - 160.0);
-	vec3 nebula = vec3(0.0);
-	if (fog_nebula <= 0.0) {
-		// The graphics level leaves the nebula out (ADR-530); the stars stay.
-	} else if (has_nebula_texture) {
-		nebula = texture(fog_art, deep * 0.0035 + vec2(time * 0.0012, 0.0)).rgb * 0.6;
-	} else {
-		vec2 q = deep * 0.02 + vec2(time * 0.004, time * 0.0015);
-		float warp = fbm(q * 0.7 + 4.0, 3);
-		float violet = fbm_over(q + warp * 1.6, 5, 0.66);
-		float blue = fbm_over(q * 1.3 - warp + 9.0, 4, 0.68);
-		// Small faint wisps, violet-blue, on a truly black sky: most of the void has no nebula at all.
-		nebula = vec3(0.06, 0.05, 0.28) * pow(smoothstep(0.66, 0.92, violet), 2.0) * 0.55
-			+ vec3(0.02, 0.05, 0.20) * pow(smoothstep(0.68, 0.95, blue), 2.0) * 0.4;
-	}
+// Photographic stellar hues in linear RGB. Reserve the strongest amber
+// and blue for the ends of the range, with a broad near-white middle.
+vec3 stellar_tint(float t) {
+	vec3 warm = mix(vec3(1.0, 0.19, 0.065), vec3(1.0, 0.64, 0.32), smoothstep(0.0, 0.18, t));
+	vec3 cool = mix(vec3(0.57, 0.74, 1.0), vec3(0.22, 0.42, 1.0), smoothstep(0.78, 1.0, t));
+	vec3 white = mix(warm, vec3(1.0, 0.96, 0.91), smoothstep(0.18, 0.46, t));
+	return mix(white, cool, smoothstep(0.46, 0.78, t));
+}
 
-	vec3 stars = vec3(0.0);
-	// Star layers: the farther, the denser and fainter, each sized so a star covers about the same few pixels wherever it is.
-	float t1 = abs((ground_y - 40.0 - origin.y) / min(dir.y, -0.05));
-	float t2 = abs((ground_y - 80.0 - origin.y) / min(dir.y, -0.05));
-	float t3 = abs((ground_y - 150.0 - origin.y) / min(dir.y, -0.05));
-	stars += star_layer(on_plane(origin, dir, ground_y - 40.0), 3.0, 0.02, t1 * 0.0030, time) * 1.8;
-	stars += star_layer(on_plane(origin, dir, ground_y - 80.0), 3.6, 0.03, t2 * 0.0022, time * 0.8) * 1.2;
-	stars += star_layer(on_plane(origin, dir, ground_y - 150.0), 4.4, 0.05, t3 * 0.0016, time * 0.6) * 0.8;
-	// A bright star is dimmed as a whole rather than clipped channel by channel, so a hot star stays blue instead of burning out to white.
-	stars /= max(1.0, max(stars.r, max(stars.g, stars.b)));
-	return nebula + stars;
+// Project the separation from each star into screen pixels. Tiny points stay
+// round even at the far edge of the tilted plane. One candidate per layer.
+vec3 star_layer(vec2 grid, float density, float time, bool beacon) {
+	vec2 dx = dFdx(grid);
+	vec2 dy = dFdy(grid);
+	vec2 id = floor(grid);
+	float chance = hash12(id + 71.3);
+	if (chance > density) {
+		return vec3(0.0);
+	}
+	vec2 delta = fract(grid) - (0.18 + 0.64 * hash22(id + 3.3));
+	vec2 px = abs(vec2(dot(delta, vec2(dy.y, -dy.x)), dot(delta, vec2(-dx.y, dx.x))))
+		/ max(abs(dx.x * dy.y - dx.y * dy.x), 0.000001);
+	float d2 = dot(px, px);
+	float seed = hash12(id + 9.7);
+	float pulse = 0.82 + 0.18 * sin(time * (0.7 + seed) + chance * 356.0);
+	// Colour stays fixed as the star twinkles. Bright cores wash out
+	// toward white while the halo and diffraction spikes retain the hue.
+	vec3 tint = stellar_tint(hash12(id + 1.5));
+	if (beacon) {
+		float ray = exp(-1.9 * min(px.x, px.y) - 0.24 * max(px.x, px.y));
+		vec3 core = mix(tint, vec3(1.0), 0.55);
+		return pulse * (tint * (ray + 0.15 * exp(-0.055 * d2)) + core * 1.4 * exp(-0.86 * d2));
+	}
+	return tint * pulse * (0.08 + 0.86 * seed * seed) * (exp(-1.85 * d2) + 0.036 * exp(-0.24 * d2));
+}
+
+// One brief streak every 16 seconds, clipped to the hidden sky by the
+// same mask as the stars. Alternate sides, away from the turn banner.
+vec3 meteor(vec2 uv, vec2 viewport, float time) {
+	float age = mod(time + 14.8, 16.0);
+	if (age > 0.85) {
+		return vec3(0.0);
+	}
+	float cycle = floor((time + 14.8) / 16.0);
+	vec2 seed = hash22(vec2(cycle, 71.2));
+	float side = mod(cycle, 2.0) * 2.0 - 1.0;
+	vec2 start = vec2(0.5 + side * (0.22 + 0.09 * seed.x), 0.10 + seed.y * 0.39);
+	vec2 direction = normalize(vec2(side, 0.42 + seed.x * 0.62));
+	vec2 offset = (uv - start) * viewport / viewport.y;
+	float along = age * 0.24 - dot(offset, direction);
+	float across = dot(offset, vec2(-direction.y, direction.x));
+	float trail = max(0.0, 1.0 - abs(along) * 9.0);
+	float flash = smoothstep(0.0, 0.14, age) * (1.0 - smoothstep(0.46, 0.85, age));
+	float line = trail * trail * exp(-abs(across) * 1900.0) * step(0.0, along);
+	float head = exp(-length(vec2(along, across)) * 580.0);
+	return flash * vec3(1.0, 0.66, 0.37) * (line + 1.6 * head);
+}
+
+vec3 space(vec3 origin, vec3 dir, float time, vec2 uv, vec2 viewport) {
+	vec2 deep = on_plane(origin, dir, ground_y - 160.0);
+	vec3 sky = vec3(0.0);
+	if (fog_nebula > 0.0 && has_nebula_texture) {
+		vec2 drift = vec2(0.00075, -0.00023) * time;
+		vec2 dust = deep * 0.00235 + drift + vec2(0.27, 0.025);
+		dust.y += 0.16 * (value_noise(dust * 2.4) - 0.5);
+		// Broad colour patches and finer gaps drift through the painted
+		// filaments independently, without tinting the foreground stars.
+		float cool = smoothstep(0.25, 0.78, value_noise(dust * 5.3 + vec2(3.1, 7.6)));
+		float haze = fbm(dust * 9.7 - drift * 4.0, 3);
+		vec3 violet = tile_paint(dust);
+		vec3 blue = vec3(violet.r * 0.28, violet.g + violet.b * 0.18, violet.b);
+		sky = mix(violet, blue, cool) * mix(0.14, 0.48, smoothstep(0.19, 0.70, haze));
+	}
+	// Dense distant pinpoints, a nearer scattering, then sparse bright stars.
+	sky += star_layer(deep / 2.7, 0.10, time * 0.6, false) * 0.26;
+	sky += star_layer(on_plane(origin, dir, ground_y - 80.0) / 4.2, 0.08, time, false);
+	sky += star_layer(on_plane(origin, dir, ground_y - 40.0) / 6.2 + 5.7, 0.014, time, true);
+	return sky + meteor(uv, viewport, time);
 }
 
 // The apron follows the height and water of the nearest playable tile. Paint its
@@ -352,26 +354,6 @@ vec4 cliff_mist(vec3 origin, vec3 dir, float surface_y, float time) {
 	return mist;
 }
 
-// Lap the edges of the painting over one another. Keep the mip level independent
-// of the wrap so a seam never turns into a stripe when the camera moves.
-vec3 cloud_paint(vec2 at) {
-	vec2 p = fract(at) * 0.84 + 0.01;
-	vec2 overlap = 1.0 - smoothstep(vec2(0.01), vec2(0.15), p);
-	vec2 dx = dFdx(at) * 0.84;
-	vec2 dy = dFdy(at) * 0.84;
-	vec3 a = textureGrad(fog_art, p, dx, dy).rgb;
-	if (overlap.x > 0.0) {
-		a = mix(a, textureGrad(fog_art, p + vec2(0.84, 0.0), dx, dy).rgb, overlap.x);
-	}
-	if (overlap.y > 0.0) {
-		vec3 b = textureGrad(fog_art, p + vec2(0.0, 0.84), dx, dy).rgb;
-		if (overlap.x > 0.0) {
-			b = mix(b, textureGrad(fog_art, p + vec2(0.84), dx, dy).rgb, overlap.x);
-		}
-		a = mix(a, b, overlap.y);
-	}
-	return a;
-}
 
 // Keep the cloud planes ahead of the eye even at the closest zoom on a tall map.
 vec4 clouds(vec3 origin, vec3 dir, float hidden, float time) {
@@ -380,7 +362,7 @@ vec4 clouds(vec3 origin, vec3 dir, float hidden, float time) {
 	vec2 wind = vec2(0.18, 0.07) * time;
 	vec2 low = on_plane(origin, dir, deck) + wind;
 	vec2 high = on_plane(origin, dir, deck + min(1.7, clearance * 0.2)) + wind * 1.65;
-	vec3 bank = cloud_paint(low / vec2(34.0, 22.0) + vec2(0.31, 0.29));
+	vec3 bank = tile_paint(low / vec2(34.0, 22.0) + vec2(0.31, 0.29));
 	float swell = fbm(high * 0.32, 3);
 	// Fine high filaments cross the denser, slower bank. Thin the sunlit
 	// crests near the clearing so they do not swallow the last visible tile.
@@ -540,7 +522,7 @@ void fragment() {
 		// A wide dark rim first (the land sinks into shadow), then the stars come in.
 		fog.a = smoothstep(0.1, 0.85, hidden);
 		float stars = smoothstep(0.6, 1.0, hidden);
-		fog.rgb = stars > 0.0 ? space(origin, dir, time) * stars : vec3(0.0);
+		fog.rgb = stars > 0.0 ? space(origin, dir, time, SCREEN_UV, VIEWPORT_SIZE) * stars : vec3(0.0);
 	}
 
 	// The memory mask is zero on unexplored tiles. Normalize it by the
