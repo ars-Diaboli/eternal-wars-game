@@ -634,8 +634,7 @@ public partial class AutoInput : Node
             var found = OnScreenCaptions(GetTree().Root).Any(caption => caption.Text == argument);
             if (found != (kind == "expect3d"))
             {
-                var expectation = kind == "expect3d" ? "on-screen 3D caption" : "no on-screen 3D caption";
-                GD.PushError($"autoinput: expected {expectation} '{argument}' at frame {_frame}");
+                GD.PushError($"autoinput: {kind} '{argument}' at frame {_frame}");
             }
         }
     }
