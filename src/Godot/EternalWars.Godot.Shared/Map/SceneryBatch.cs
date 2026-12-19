@@ -56,6 +56,18 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         }
     }
 
+    // Cover shares the same coalesced camera, lens and render-scale notifications.
+    internal static void Track(GroundClutterView cover) =>
+        Views.GetValue(cover.GetViewport(), static viewport => new View(viewport)).Add(cover);
+
+    internal static void Untrack(GroundClutterView cover)
+    {
+        if (Views.TryGetValue(cover.GetViewport(), out var view))
+        {
+            view.Remove(cover);
+        }
+    }
+
     private void Select(Vector3 eye, bool orthographic, float projection, float scale, ReadOnlySpan<Plane> planes)
     {
         if (_bias == 0 || !_shown)
@@ -100,6 +112,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     {
         private readonly Viewport _viewport;
         private readonly HashSet<SceneryBatch> _batches = [];
+        private readonly HashSet<GroundClutterView> _cover = [];
         private readonly Callable _update;
         private bool _queued;
 
@@ -119,7 +132,24 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         public void Remove(SceneryBatch batch)
         {
             _batches.Remove(batch);
-            if (_batches.Count == 0)
+            ReleaseIfEmpty();
+        }
+
+        public void Add(GroundClutterView cover)
+        {
+            _cover.Add(cover);
+            Queue();
+        }
+
+        public void Remove(GroundClutterView cover)
+        {
+            _cover.Remove(cover);
+            ReleaseIfEmpty();
+        }
+
+        private void ReleaseIfEmpty()
+        {
+            if (_batches.Count == 0 && _cover.Count == 0)
             {
                 _viewport.SizeChanged -= Queue;
                 Views.Remove(_viewport);
@@ -138,7 +168,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         private void Update()
         {
             _queued = false;
-            if (_batches.Count == 0 || _viewport.GetCamera3D() is not { } camera)
+            if ((_batches.Count == 0 && _cover.Count == 0) || _viewport.GetCamera3D() is not { } camera)
             {
                 return;
             }
@@ -156,6 +186,11 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             // Half the render width times P00 works for both perspective and the editor's
             // top-down view. The 4.8 managed GetLodMultiplier doubles orthographic density.
             var projection = _viewport.GetTexture().GetWidth() * scale * 0.5f * lens.X.X;
+            foreach (var cover in _cover)
+            {
+                cover.SelectDensity(pose, orthographic, projection);
+            }
+
             foreach (var batch in _batches)
             {
                 batch.Select(pose.Origin, orthographic, projection, scale, planes);

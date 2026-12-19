@@ -1,7 +1,8 @@
 # Geometry optimization plan
 
-**Status — boulder pilot reviewed.** The [source and shadow tests](../papers/geometry-rock-2026-12-19.md)
-bring the fixed views to 22.40% fewer visible triangles. Step 7 covers decorative density. Keep the
+**Status — [density and overdraw pilots](../papers/geometry-cover-2026-12-19.md) measured.**
+The [source and shadow tests](../papers/geometry-rock-2026-12-19.md) bring the fixed views to
+22.40% fewer visible triangles. Decorative cover is scored separately. Step 9 is next. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -160,14 +161,33 @@ edges, fog and contact shadows. Reject double casting, detached shadows or extra
 
 ## Step 7 · Density scaling — high
 
-Measure decorative ground cover separately from the obstacle and scenery goal. Start with brambles,
-daisies and grass. Preserve the existing grass and clutter visibility cutoffs in
+The [cover selector](geometry.md#decorative-density) applies to decorative grass, bramble runners
+and daisies. Run the paired probe in a fresh directory. Compare the same camera in each
+`full-*` and `thin-*` folder, including the 16 pan frames. The original fixture stays unchanged.
+
+```powershell
+./tools/geometry-density.ps1 -Godot $env:GODOT -Out .shots/cover-density -Runs 4
+```
+
+Measure decorative ground cover separately from the obstacle and scenery goal. Each timing pair
+uses the same process, camera and instance buffers. Alternate which mode runs first. Keep the
+existing grass and clutter visibility cutoffs in
 [GroundClutterView](../../src/Godot/EternalWars.Godot.Shared/Map/GroundClutterView.cs) as controls.
-Try deterministic subsets keyed by tile and model as projected size falls. Restrict size-based
-culling below 3 px to purely decorative objects. Preserve gameplay generation, picking, routes
-and blocking silhouettes. Compare instance counts and pan footage for abrupt losses or shimmering.
+Restrict size-based culling below 3 px to purely decorative objects. Preserve gameplay generation,
+picking, routes and blocking silhouettes. Compare instance counts and pan footage for abrupt losses
+or shimmering.
 
 ## Step 8 · Overdraw optimization — high
+
+Keep the original Spruce Bowl cards. To [repeat the comparison](../papers/geometry-cover-2026-12-19.md#spruce-bowl),
+stage a temporary copy with NumPy and Pillow. Use fresh directories and run separately from other
+GPU tests. Compare the live grove, the isolated layer counts and the opaque control.
+
+```powershell
+python tools/geometry-canopy.py .shots/spruce-cards
+if ($LASTEXITCODE) { throw 'Card staging failed' }
+./tools/geometry-canopy.ps1 -Stage .shots/spruce-cards -Godot $env:GODOT -Out .shots/spruce-comparison -Runs 3
+```
 
 Use a GPU capture to identify overlapping foliage cards and expensive cutout passes.
 Trim empty card edges and overlap on one canopy. Compare opaque and cutout cost, fragment work,

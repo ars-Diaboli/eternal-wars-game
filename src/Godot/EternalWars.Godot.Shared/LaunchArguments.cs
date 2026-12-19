@@ -83,6 +83,8 @@ public static class LaunchArguments
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
 
+    internal static bool FullCover { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-cover");
+
     // The comparison supplies the same mesh list for original and authored levels.
     internal static int? GeometryTiles { get; } = OS.IsDebugBuild() ? Value("--geometry-tiles=") switch
     {

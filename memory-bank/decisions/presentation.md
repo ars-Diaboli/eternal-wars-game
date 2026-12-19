@@ -284,6 +284,7 @@
 | [662](#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | Geology, occlusion and landscape checks (2026-12-19) | implemented |
 | [663](#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |
+| [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4700,6 +4701,19 @@ Keep the visible batch casting its own shadow. A separate caster sharing the sam
 buffer cuts shadow triangles, but affects little of the full pass and changes contact shading.
 Keep the [paired experiment](../../docs/papers/geometry-rock-2026-12-19.md) in the measurement
 tools for evaluating future candidates.
+
+### ADR-665: Ground cover density and canopy overdraw (2026-12-19)
+**Status**: implemented. Extends ADR-625 and ADR-658.
+
+Limit density scaling to decorative grass, bramble runners and daisies. Use projected size at
+the level plane so a pan does not reshuffle patches. Keep each root's rank stable, keep a
+sorted buffer per batch and vary only the visible prefix on zoom. Hide empty batches and
+leave ground shading, placement, occupancy and visibility rules intact.
+
+Retain the original Spruce Bowl cards. Trimming transparent margins saved potential fragment
+work but missed the silhouette tolerance and gave no consistent GPU win. Keep both
+[experiments](../../docs/papers/geometry-cover-2026-12-19.md) separate from the obstacle
+and scenery travel checkpoint.
 
 ### ADR-667: Landscape history and site motion (2026-12-19)
 **Status**: implemented. Extends ADR-582, ADR-639 and ADR-662.

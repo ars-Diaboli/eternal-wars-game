@@ -49,7 +49,9 @@ internal sealed class ClutterModels
                 }
 
                 _byName.Add(name, Count);
-                _models.Add(new Model(mesh, size, art?.Scale ?? (art is null ? 1.25f : SceneryModels.ClutterScale)));
+                // Equivalent sides from the fitted cover survey, divided by its model scale.
+                var side = name switch { "clutter_bramble_runner" => 0.241f, "clutter_daisies" => 0.217f, _ => 0f };
+                _models.Add(new Model(mesh, size, art?.Scale ?? (art is null ? 1.25f : SceneryModels.ClutterScale), side, name));
                 if (art is not null)
                 {
                     _plants.Add(name, new SceneryModel([(mesh, Transform3D.Identity)]));
@@ -64,7 +66,9 @@ internal sealed class ClutterModels
         _grass = Count;
         foreach (var form in Enum.GetValues<GrassForm>())
         {
-            _models.Add(new Model(GroundVegetation.Grass(form), Vector3.Zero, 1));
+            var mesh = GroundVegetation.Grass(form);
+            var size = mesh.GetAabb().Size;
+            _models.Add(new Model(mesh, size, 1, MathF.Sqrt(size.X * size.Z), "grass"));
         }
 
         _trails = Count;
@@ -152,5 +156,5 @@ internal sealed class ClutterModels
     private static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
 
     // Bounds are read here on the main thread. Chunk workers only need the values.
-    public sealed record Model(Mesh Mesh, Vector3 Size, float Scale);
+    public sealed record Model(Mesh Mesh, Vector3 Size, float Scale, float DensitySide = 0, string Family = "");
 }

@@ -58,7 +58,11 @@ public partial class GroundClutterView : Node3D
     private int _level;
     private bool _built;
 
-    /// <summary>How many pieces are drawn on the level (for the editor's timing).</summary>
+    public override void _EnterTree() => SceneryBatch.Track(this);
+
+    public override void _ExitTree() => SceneryBatch.Untrack(this);
+
+    /// <summary>Pieces built on the level before density and range culling (for the editor's timing).</summary>
     public int PieceCount { get; private set; }
 
     /// <summary>How long building the level's squares has taken in all, in milliseconds (for the editor's timing).</summary>
@@ -143,6 +147,11 @@ public partial class GroundClutterView : Node3D
         if (what == NotificationVisibilityChanged)
         {
             BuildMarked();
+            // First enable can make the layer visible just before ShowClutter builds it.
+            if (IsVisibleInTree())
+            {
+                SceneryBatch.Refresh(GetViewport());
+            }
         }
     }
 
@@ -548,6 +557,14 @@ public partial class GroundClutterView : Node3D
 
                 AddChild(node);
                 _chunks[cx, cy, k] = node;
+                if (models[k].DensitySide > 0)
+                {
+                    _density.Add(node, new CoverBatch(node, models[k], k));
+                    if (OS.IsDebugBuild())
+                    {
+                        node.SetMeta("density_family", models[k].Family);
+                    }
+                }
             }
 
             var multimesh = node.Multimesh;
@@ -558,9 +575,15 @@ public partial class GroundClutterView : Node3D
                 multimesh.InstanceCount = count; // a new count makes the buffer again; the same count keeps it (ADR-533)
             }
 
+            var data = buffers[k].AsSpan(0, count * Stride);
+            if (models[k].DensitySide > 0)
+            {
+                _density[node].Order(data, _level, _coverPixels, _eyeHeight);
+            }
+
             if (count > 0)
             {
-                RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), buffers[k].AsSpan(0, count * Stride));
+                RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), data);
             }
         }
     }
