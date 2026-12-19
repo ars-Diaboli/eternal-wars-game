@@ -276,6 +276,7 @@
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 | [653](#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | Square army slots on the adventure map (2026-12-19) | implemented |
 | [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
+| [657](#adr-657-square-battle-timeline-slots-2026-12-19) | Square battle timeline slots (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1371,7 +1372,7 @@ and divider) and ADR-310 (the shader for the HUD only).
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
-**Status**: implemented (2026-11-26), by the [battle HUD plan](../../docs/papers/battle-hud-plan.md#plan); the rules are in
+**Status**: implemented (2026-11-26), superseded in part by ADR-657 (timeline proportions). See the [battle HUD plan](../../docs/papers/battle-hud-plan.md#plan). The rules are in
 [presentation.md](../../docs/design/presentation.md#battle-screen). Supersedes in part
 ADR-156 (the initiative bar's default place: the bottom row), ADR-110 (battle spells as one button each: a spell book window) and
 ADR-195 (the chat over a battle: bottom left above the stack panel). No rule, save or map format change; the settings file gains the
@@ -4584,3 +4585,9 @@ Keep [capture controls](../../docs/design/presentation.md#camera-and-ui) local t
 annotations and block map commands while preserving fog and turn timing. Scope bookmarks to the
 viewer, map level and open session. Only the optional cinematic lens uses depth of field, at 0.0525
 strength, half the reviewed example. The Graphics preference lives in local interface settings.
+
+### ADR-657: Square battle timeline slots (2026-12-19)
+**Status**: implemented. Supersedes the fixed timeline proportions in ADR-314.
+
+Apply the wider portrait treatment from ADR-653 to both timeline positions. Measure all stacks,
+gaps and the waiting divider before choosing squares so the wider portraits never hide a turn.

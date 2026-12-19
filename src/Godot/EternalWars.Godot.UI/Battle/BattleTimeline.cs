@@ -9,7 +9,7 @@ namespace EternalWars.Godot.UI.Battle;
 
 /// <summary>
 /// The battle's timeline (ADR-314) in a bevelled panel: the active stack first with a bright rim, then the stacks still to act, a bronze
-/// divider and the waiting stacks dimmed. Each entry is a slot like the adventure HUD's army strip (<see cref="ArmyStrip"/>): 2:3, as tall as
+/// divider and the waiting stacks dimmed. Each entry is square if the whole order fits, otherwise 2:3 (ADR-657), as tall as
 /// the panel, the stack's portrait filling it (the defender's mirrored to face its enemy, its name while it has none), the count in the corner,
 /// rimmed in its side's colour. As many entries as fit the panel's width. The pointer over an
 /// entry names the stack on the status bar and raises <see cref="Hovered"/> (the HUD shows it in the stack panel and lights it on the field); a
@@ -22,9 +22,6 @@ public partial class BattleTimeline : PanelContainer
 
     /// <summary>The size the portraits are loaded at.</summary>
     private const int PictureSize = 128;
-
-    /// <summary>The entries' height now: the row's.</summary>
-    private float _slotHeight = EntrySize;
 
     private const int DividerWidth = 6;
 
@@ -60,20 +57,7 @@ public partial class BattleTimeline : PanelContainer
         _clip.AddChild(_row);
         _row.SetAnchorsAndOffsetsPreset(LayoutPreset.LeftWide);
         AddChild(_clip);
-        _clip.Resized += () =>
-        {
-            var height = Math.Max(EntrySize, _clip.Size.Y);
-            if (Math.Abs(height - _slotHeight) > 0.5f)
-            {
-                _slotHeight = height; // as tall as the row, like the army strip's slots
-                foreach (var child in _row.GetChildren().OfType<Control>())
-                {
-                    child.CustomMinimumSize = child.Name == DividerName ? new Vector2(DividerWidth, height) : Slot(height);
-                }
-            }
-
-            Fit();
-        };
+        _clip.Resized += Fit;
     }
 
     /// <summary>The pointer came over an entry (its stack's id), or left it (null).</summary>
@@ -176,7 +160,7 @@ public partial class BattleTimeline : PanelContainer
                 var divider = new PanelContainer
                 {
                     Name = DividerName,
-                    CustomMinimumSize = new Vector2(DividerWidth, _slotHeight), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore,
+                    SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore,
                 };
                 UiFrames.Bevel(divider, BevelKind.Slot, padding: 0).Tint(Bronze, 0.8f);
                 _row.AddChild(divider);
@@ -188,15 +172,22 @@ public partial class BattleTimeline : PanelContainer
         Fit();
     }
 
-    /// <summary>Hides the entries that do not fit the panel's width, from the end, and the divider when no waiting stack is left after it.</summary>
+    /// <summary>Try the entire order as squares before compacting it and hiding any trailing entries that still do not fit.</summary>
     private void Fit()
     {
         var room = _clip.Size.X;
+        var height = Math.Max(EntrySize, _clip.Size.Y);
+        var children = _row.GetChildCount();
+        // Include hidden stacks and the optional waiting divider so resizing cannot change the fit calculation.
+        var squareWidth = _shown.Count * height + (children - _shown.Count) * DividerWidth + (children - 1) * UiSpacing.Cell;
+        var slotWidth = squareWidth <= room ? height : MathF.Round(height * 2 / 3);
         var used = 0f;
         Control? last = null;
         foreach (var child in _row.GetChildren().OfType<Control>())
         {
-            var width = child.CustomMinimumSize.X + (used > 0 ? UiSpacing.Cell : 0);
+            var size = new Vector2(child.Name == DividerName ? DividerWidth : slotWidth, height);
+            child.CustomMinimumSize = size;
+            var width = size.X + (used > 0 ? UiSpacing.Cell : 0);
             child.Visible = room <= 0 || used + width <= room; // not placed yet: all, until the first placing
             used += width;
             last = child.Visible ? child : last;
@@ -208,15 +199,11 @@ public partial class BattleTimeline : PanelContainer
         }
     }
 
-    /// <summary>A slot <paramref name="height"/> tall: 2:3, the army strip's.</summary>
-    private static Vector2 Slot(float height) => new(MathF.Round(height * 2 / 3), height);
-
     private Control Entry(BattleState battle, EntryLook look)
     {
         var (isActive, waiting, side) = (look.Active, look.Waiting, look.Colour);
         var entry = new PanelContainer
         {
-            CustomMinimumSize = Slot(_slotHeight),
             ClipContents = true,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
             MouseFilter = MouseFilterEnum.Stop,

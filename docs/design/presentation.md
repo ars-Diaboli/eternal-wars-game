@@ -568,8 +568,9 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   line's right (each named on the status bar); then icons with numbers in two rows of matching columns: damage, Attack, speed, morale and,
   for a shooter, shots; health, Defence, initiative, luck and, for a creature caster, its casts left. The numbers are the effective ones;
   a creature without morale shows "–" there, a war machine only the numbers it has. A missing icon leaves the number's short name.
-- **Timeline**: in the middle of the bottom row, or under the round plate between the side plates when the Layout tab says top. Each
-  entry is a slot like the compact army strip's, 2:3 and as tall as the panel: the stack's portrait filling it (the defender's mirrored to face
+- **Timeline** (ADR-314, ADR-657). It sits in the middle of the bottom row or under the round plate when set to Top.
+  Slots are square when the full turn order and waiting divider fit. Otherwise they narrow to 2:3 at the same height.
+  The stack's portrait fills the slot (the defender's mirrored to face
   its enemy, its name while it has no portrait), the count in the corner, rimmed in its side's colour. The active stack first with a
   bright rim, the stacks still to act this round, a bronze groove, then the waiting stacks dimmed; as many as fit the panel, from the
   front. The pointer on an entry lights the stack on the field and shows it in the stack panel; a right click opens its information

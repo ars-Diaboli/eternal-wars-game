@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check [battle timeline slots](decisions/presentation.md#adr-657-square-battle-timeline-slots-2026-12-19)
+with `game-battle-3d` before and after Wait and `battle-hud-*` at both edges.
+
 Check the [adventure camera](decisions/presentation.md#adr-654-adventure-camera-and-capture-2026-12-19)
 with `CameraMotionTests`, `game-map-camera` and `game-map-capture`. Compare the rider behind foreground
 trees, the clean screenshot and the restored play view. Check the same flyover with depth of field off.

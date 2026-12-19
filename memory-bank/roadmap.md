@@ -441,6 +441,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Step 3: the HUD rebuilt in the bevel frames, the 4 × 2 action grid with Combat settings and Menu
       - [x] `BattleHudLayout`, the side and round plates, the timeline, the stack panel, the action grid, the spell book and combat
             settings windows
+      - [x] Show square battle timeline slots when the full order fits (ADR-657).
       - [x] The log growing on hover, the chat's place, the status bar's prompt and estimate (`BattleHoverLine`); deployment and the
             result windows (`BattleLossRow`, the field dimmed); the narrow form, the replay viewer and the LAN wait
 - [x] Step 4: checked at every target size and UI scale; battle smokes, a LAN battle, the budget
