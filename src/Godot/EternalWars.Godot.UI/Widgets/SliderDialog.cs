@@ -97,6 +97,8 @@ public partial class SliderDialog : CanvasLayer
         middle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var frame = new WindowFrame(_request.Title, closable: false);
         middle.AddChild(frame);
+        ScreenMotion.Enter(middle, 0.12, expand: true);
+        ScreenMotion.Enter(backdrop, 0.12);
 
         var minus = new Button { Text = "−", TooltipText = "One fewer" }.WithIcon(UiIcon.Minus);
         var plus = new Button { Text = "+", TooltipText = "One more" }.WithIcon(UiIcon.Plus);
@@ -251,7 +253,7 @@ public partial class SliderDialog : CanvasLayer
 
         _done = true;
         var value = Value;
-        QueueFree();
+        ScreenMotion.Dismiss(this);
         Current = null;
         _confirmed(value, _choice);
     }
@@ -260,7 +262,7 @@ public partial class SliderDialog : CanvasLayer
     public void Cancel()
     {
         _done = true;
-        QueueFree();
+        ScreenMotion.Dismiss(this);
         Current = null;
     }
 

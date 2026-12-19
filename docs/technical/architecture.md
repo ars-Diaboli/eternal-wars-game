@@ -4,8 +4,9 @@
 - **Game logic is engine-independent**: rules run and are tested without Godot (headless sim, AI, tools).
 - **Three front-ends, one core**: the 3D game, the map editor and the 2D harness drive the same core services.
 - **Event-driven presentation**: core publishes facts on a custom bus ([event-system.md](event-system.md)); views
-  subscribe and render, never poll. A view may spread one build of its own over frames (`PictureWarmup`, the levels the editor
-  builds after the first frame): that is work it was handed, not a look for changes.
+  subscribe and render, never poll. A view may spread one build of its own over frames (`PictureWarmup`, the editor's hidden levels):
+  that is work it was handed, not a look for changes. On large editor maps, opening and per-level background work is visible-area-first
+  and resumable (ADR-670).
 
 ## 2. Tiers
 

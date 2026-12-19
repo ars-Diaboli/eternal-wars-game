@@ -186,8 +186,22 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _card.Card.LevelUpRequested += _ => Close(); // the level-up question waits over the map
     }
 
+    /// <summary>Warm the hidden portrait and inventory. Open always refreshes from the current state.</summary>
+    public void Prepare(HeroId id)
+    {
+        if (!Visible && Of(id) is { } hero)
+        {
+            _header.Show(hero);
+            _card.Show(hero);
+            _gear.Show(hero);
+            _skills.Show(hero);
+            _machines.Show(hero);
+        }
+    }
+
     public void Open(HeroId hero)
     {
+        var switching = Visible;
         HideBook();
         _hero = hero;
         _army.Bars.Picked = null;
@@ -199,6 +213,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
 
         Refresh();
+        ScreenMotion.Enter(switching ? _page : this, switching ? 0.12 : 0.18);
     }
 
     public void Close()

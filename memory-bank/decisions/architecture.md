@@ -80,6 +80,7 @@
 | [655](#adr-655-bounded-searches-and-frame-work-2026-12-19) | Bounded searches and frame work (2026-12-19) | implemented |
 | [660](#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19) | Map resource lifetime and buffer ownership (2026-12-19) | implemented |
 | [666](#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19) | Explicit LAN views and hot-seat resource lifetime (2026-12-19) | implemented |
+| [671](#adr-671-durable-memory-for-significant-changes-2026-12-20) | Durable memory for significant changes (2026-12-20) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1664,3 +1665,21 @@ Give the game and editor room for the shader instances of a fully revealed dense
 Test generator v40 against fixed seeds. Check terrain dominance per map and small-kind frequency
 over three layouts, since settlements can cause equal counts on one layout. Keep the per-round
 guard repair bounds, final count and determinism checks on a seed that exercises successive repairs.
+
+### ADR-671: Durable memory for significant changes (2026-12-20)
+
+**Status**: implemented
+
+Agent sessions, branches and machines do not share working context. Before a change is called complete
+or handed off, record any new game mechanic, substantial feature spanning systems, game or art-direction
+change, or project-wide architecture, build or agent-workflow change in durable project memory.
+
+Use an ADR to preserve the decision, rationale, scope and important constraints. The relevant human-facing
+design or technical document states the current rules; the roadmap records progress and remaining work;
+the active context points the next agent to those records and the next action. Reuse an existing ADR when
+the change implements its decision unchanged. If the decision changes, add a later ADR that supersedes it;
+never rewrite the old record. An undecided proposal belongs in open questions. Routine fixes and internal
+implementation details that change no rule or direction do not need an ADR.
+
+`AGENTS.md` and `CLAUDE.md` carry the same completion rule, and the invariant reviewer checks memory
+coverage. This is a review guardrail, not an automatically enforced source check.

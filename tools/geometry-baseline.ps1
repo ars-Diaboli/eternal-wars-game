@@ -4,18 +4,28 @@ param(
     [string]$Godot = $env:GODOT,
     [string]$Out = ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)",
     [ValidateRange(1, 20)][int]$Runs = 3,
+    [switch]$CompareOpening,
+    [string]$OpeningMap,
+    [ValidateRange(240, 2000)][int]$OpeningSettleFrame = 600,
     [switch]$CompareImported,
     [switch]$Combined,
+    [ValidateRange(0, 31)][int]$GpuIndex,
     [switch]$CompareShadows,
     [ValidateSet(8, 16)][int]$CompareRegions,
     [string[]]$SplitMeshes,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
+$adapter = if ($PSBoundParameters.ContainsKey('GpuIndex')) { @('--gpu-index', $GpuIndex) } else { @() }
 if ($Combined) {
     if ($CompareRegions -or $CompareShadows -or $Runs -lt 3) { throw 'Combined verification requires at least three runs and no other comparison mode' }
     $CompareImported = $true
 }
+if ($CompareOpening -and (!$OpeningMap -or $CompareImported -or $Combined -or $CompareShadows -or $CompareRegions)) {
+    throw 'Opening comparison requires -OpeningMap and cannot be combined with another comparison mode'
+}
+if ($CompareOpening -and !(Test-Path -LiteralPath $OpeningMap -PathType Leaf)) { throw "Opening map not found: $OpeningMap" }
+if (!$CompareOpening -and $OpeningMap) { throw 'Use -OpeningMap only with -CompareOpening' }
 if ($CompareShadows -and ($CompareImported -or $CompareRegions)) { throw 'Run the shadow comparison separately' }
 $root = Split-Path -Parent $PSScriptRoot
 $game = "$root/src/Apps/EternalWars.Game"
@@ -43,7 +53,7 @@ function Invoke-GeometryProbe($name, $project, $script, $engineArgs, $userArgs) 
     Write-Host "Measuring $name"
     $dir = (New-Item -ItemType Directory -Path "$Out/$name").FullName
     $log = "$dir/godot.log"
-    & $Godot --path $project --script "$PSScriptRoot/$script.gd" --audio-driver Dummy --log-file $log @engineArgs -- @userArgs > "$dir/console.log"
+    & $Godot --path $project --script "$PSScriptRoot/$script.gd" --audio-driver Dummy --log-file $log @adapter @engineArgs -- @userArgs > "$dir/console.log"
     if ($LASTEXITCODE -or !(Test-Path $log) -or (Select-String -Path "$dir/console.log",$log -Pattern 'ERROR:|WARNING:')) {
         throw "Renderer failure or warning, see $dir"
     }
@@ -343,6 +353,42 @@ function Get-GroveCopies($meta) {
 $oldAppData = $env:APPDATA
 try {
     $env:APPDATA = (New-Item -ItemType Directory "$Out/profile").FullName
+    if ($CompareOpening) {
+        $OpeningMap = (Resolve-Path -LiteralPath $OpeningMap).Path
+        $openingMapHash = (Get-FileHash -LiteralPath $OpeningMap).Hash
+        $frames = @(24,60,120,($OpeningSettleFrame - 40),$OpeningSettleFrame)
+        $dir = "$Out/editor-opening"
+        $options = @("--map=$OpeningMap", "--geometry-size=$reference", "--geometry-dir=$dir",
+            "--geometry-frames=$($frames -join ',')", '--geometry-inspect-opening', "--settings=$dir/settings.json", "--saves=$dir/saves")
+        Invoke-GeometryProbe editor-opening $editor geometry-frame @('--fixed-fps',10,'--quit-after',($frames[-1] + 4)) $options
+
+        $captures = foreach ($frame in $frames) {
+            $path = "$dir/$frame.csv"
+            if (!(Test-Path $path) -or !(Test-Path "$dir/$frame.png")) { throw "Missing opening snapshot at frame $frame" }
+            [pscustomobject]@{ frame=$frame; count=@(Import-Csv $path).Count }
+        }
+        $opening = $captures | Where-Object { $_.frame -ne $frames[-1] -and $_.count -gt 0 } | Select-Object -First 1
+        if (!$opening) { throw 'No editor objects were visible in the opening snapshots' }
+        $before = @(Get-Content "$dir/$($frames[-2]).csv" | Select-Object -Skip 1)
+        $settled = @(Get-Content "$dir/$($frames[-1]).csv" | Select-Object -Skip 1)
+        if (Compare-Object $before $settled) { throw 'The visible editor population was still changing at the final samples; capture a longer run' }
+        $initial = @(Get-Content "$dir/$($opening.frame).csv" | Select-Object -Skip 1)
+        $difference = @(Compare-Object $initial $settled)
+        $summary = [pscustomobject]@{
+            opening_frame=$opening.frame
+            opening_visible_instances=$opening.count
+            settled_frame=$frames[-1]
+            settled_visible_instances=$settled.Count
+            added=@($difference | Where-Object SideIndicator -eq '=>').Count
+            removed=@($difference | Where-Object SideIndicator -eq '<=').Count
+        }
+        $summary | Export-Csv "$Out/opening-population.csv"
+        $summary | Format-List | Out-String | Write-Host
+        if ((Get-FileHash -LiteralPath $OpeningMap).Hash -ne $openingMapHash) { throw 'The editor map changed during the run' }
+        if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+        Write-Host "Editor opening comparison complete at $Out"
+        return
+    }
     if ($CompareShadows) {
         foreach ($view in 'sparse','crowded','fog','default','low') {
             Measure-Grove $view 'capture' $false

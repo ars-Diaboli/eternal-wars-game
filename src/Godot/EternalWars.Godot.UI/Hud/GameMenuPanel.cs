@@ -52,6 +52,8 @@ public partial class GameMenuPanel : CenterContainer
     };
     private readonly OptionButton _graphics = WithTooltip(
         Choices(Texts.Key("settings.graphics.high"), Texts.Key("settings.graphics.medium"), Texts.Key("settings.graphics.low")), Texts.Key("settings.graphics.tip"));
+    private readonly OptionButton _transitions = Choices(
+        Texts.Key("settings.transitions.normal"), Texts.Key("settings.transitions.reduced"), Texts.Key("settings.transitions.instant"));
     private readonly OptionButton _memory = WithTooltip(
         Choices(Texts.Key("settings.memory.auto"), Texts.Key("settings.memory.keep-more"), Texts.Key("settings.memory.keep-less")), Texts.Key("settings.memory.tip"));
     private readonly Dictionary<string, (HSlider Slider, Label Value)> _volumes = [];
@@ -136,6 +138,20 @@ public partial class GameMenuPanel : CenterContainer
         var panel = new PanelContainer();
         panel.UseOpaqueBackground();
         AddChild(panel);
+        VisibilityChanged += () =>
+        {
+            if (Visible)
+            {
+                ScreenMotion.Enter(panel, 0.15, expand: true);
+            }
+        };
+        _tabs.TabChanged += _ =>
+        {
+            if (Visible && _tabs.GetCurrentTabControl() is { } tab)
+            {
+                ScreenMotion.Enter(tab, 0.1);
+            }
+        };
         var outer = new VBoxContainer();
         outer.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(outer);
@@ -188,7 +204,7 @@ public partial class GameMenuPanel : CenterContainer
             {
                 ChangeInterface(_interface with
                 {
-                    Graphics = defaults.Graphics, Memory = defaults.Memory, Window = defaults.Window,
+                    Graphics = defaults.Graphics, Memory = defaults.Memory, Window = defaults.Window, Transitions = defaults.Transitions,
                     Atmosphere = defaults.Atmosphere, GroundClutter = defaults.GroundClutter, CinematicDepthOfField = defaults.CinematicDepthOfField,
                     Icons = defaults.Icons, Cursors = defaults.Cursors,
                 });
@@ -261,6 +277,8 @@ public partial class GameMenuPanel : CenterContainer
         _icons.ItemSelected += index => ChangeInterface(_interface with { Icons = (IconStyle)index });
         video.AddRow(Texts.Key("settings.cursors"), _cursors, 248);
         _cursors.ItemSelected += index => ChangeInterface(_interface with { Cursors = (IconStyle)index });
+        video.AddRow(Texts.Key("settings.transitions"), _transitions, 248);
+        _transitions.ItemSelected += index => ChangeInterface(_interface with { Transitions = (TransitionMode)index });
         var cameraRow = new HBoxContainer();
         cameraRow.AddChild(_depthOfField);
         cameraRow.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
@@ -416,6 +434,7 @@ public partial class GameMenuPanel : CenterContainer
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
         _depthOfField.SetPressedNoSignal(settings.CinematicDepthOfField);
         _graphics.Selected = (int)settings.Normalized().Graphics;
+        _transitions.Selected = (int)settings.Normalized().Transitions;
         _memory.Selected = (int)settings.Normalized().Memory;
         _window.Selected = (int)settings.Window;
         _icons.Selected = (int)settings.Icons;

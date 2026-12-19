@@ -14,6 +14,7 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
     private readonly List<ShaderMaterial> _surfaces = [terrain];
     private readonly Dictionary<MapObjectId, Doorway> _doors = [];
     private readonly Dictionary<MapObjectId, IReadOnlyList<EntrancePath>> _paths = [];
+    private readonly HashSet<MapObjectId> _removed = [];
     private ImageTexture? _texture;
     private byte[]? _pixels;
     private bool _changed;
@@ -53,7 +54,12 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
     public void Remove(MapObjectId id)
     {
         _doors.Remove(id);
-        _changed |= _paths.Remove(id);
+        // A terrain edit can rebuild a standing model at exactly the same door.
+        // Compare its old tracks in Connect before invalidating the entire texture.
+        if (_paths.ContainsKey(id))
+        {
+            _removed.Add(id);
+        }
     }
 
     public bool StraightExit(MapObjectId id)
@@ -114,6 +120,15 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
 
     public void Upload()
     {
+        foreach (var id in _removed)
+        {
+            if (!_doors.ContainsKey(id))
+            {
+                _changed |= _paths.Remove(id);
+            }
+        }
+        _removed.Clear();
+
         if (!_changed)
         {
             return;

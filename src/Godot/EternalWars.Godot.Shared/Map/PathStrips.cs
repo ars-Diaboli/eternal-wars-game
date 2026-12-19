@@ -67,7 +67,7 @@ internal sealed partial class PathStrips
     /// <paramref name="size"/> the side of a square, in tiles.
     /// </summary>
     public PathStrips(Node3D parent, AdventureMap map, int level, bool rivers, float width, float lift, int priority, int size, RiverBed bed, RoadBed roadBed,
-        SiteTracks? tracks = null)
+        SiteTracks? tracks = null, CornerArea? first = null)
     {
         (_map, _level, _rivers, _width, _lift, _priority, _size) = (map, level, rivers, width, lift, priority, size);
         _bed = bed;
@@ -86,11 +86,23 @@ internal sealed partial class PathStrips
                     Name = $"Strips{cx}_{cy}",
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 });
-                all.Add((cx, cy));
+                if (first is null || first.Value.Overlaps(new CornerArea(cx * size, cy * size, (cx + 1) * size, (cy + 1) * size)))
+                {
+                    all.Add((cx, cy));
+                }
             }
         }
 
         Build(all);
+    }
+
+    // Edits can reach a deferred terrain chunk before its regular build step.
+    public void BuildMissing(IReadOnlyList<(int X, int Y)> chunks)
+    {
+        if (_signatures.Count < _chunks.Length)
+        {
+            Build([.. chunks.Where(c => !_signatures.ContainsKey(c))]);
+        }
     }
 
     /// <summary>

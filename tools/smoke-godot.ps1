@@ -139,14 +139,16 @@ $scenarios = @(
     @{ Name = 'game-fog-reveal'; App = 'EternalWars.Game'; Frames = 48; Fps = 30; Map = $natureMap
        Settings = '{"interface":{"transitions":"Instant"}}'
        Input = '3:key:Enter;6:expect:End turn;7:wheel:down,11,800,400' },
-    # What a player remembers under the fog (ADR-541): Refog chosen on the new-game screen; Orrin walks five steps east, sees the imps and walks
-    # back out of their sight; Red's Sandro walks eight steps west into them, quick combat, Enter on its result; on Blue's turn the camera pans
-    # east: the imps' figure and their caption "Imp" still stand there under the fog (no count), as Blue last saw them.
-    @{ Name = 'game-fog-memory'; App = 'EternalWars.Game'; Frames = 210; Map = $fogMemoryMap
+    # What a player remembers under the fog (ADR-541): Refog chosen on the new-game screen; check the visible count, then Orrin walks five steps
+    # east and back; Red's Sandro walks eight steps west into the imps, quick combat, Enter on its result. On Blue's turn check the remembered
+    # "Imp" caption without its count, then walk Orrin to the cleared site and check that rediscovery removes it.
+    @{ Name = 'game-fog-memory'; App = 'EternalWars.Game'; Frames = 265; Map = $fogMemoryMap
        Settings = '{"interface":{"showObjectLabels":true}}'
        Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') + (0..4 | ForEach-Object { "$(18 + 5 * $_):key:Right" }) +
+           @('40:expect3d:Imp ×9') +
            (0..4 | ForEach-Object { "$(44 + 5 * $_):key:Left" }) + @('70:press:End turn', '74:key:Enter') + (0..7 | ForEach-Object { "$(84 + 5 * $_):key:Left" }) +
-           @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8')) -join ';' },
+           @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8', '198:expect3d:Imp') +
+           (0..9 | ForEach-Object { "$(202 + 5 * $_):key:Right" }) + @('254:expect-no3d:Imp')) -join ';' },
     # Leave the sawmill behind, then hover the remembered site.
     @{ Name = 'game-fog-sites'; App = 'EternalWars.Game'; Frames = 72; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
        Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') +

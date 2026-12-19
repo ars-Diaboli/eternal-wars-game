@@ -45,6 +45,7 @@ public sealed record InterfaceSettings(
     MemoryMode Memory = MemoryMode.Auto,
     bool ShowObjectLabels = false,
     MapEdgeStyle MapEdge = MapEdgeStyle.CliffsAndMist,
+    TransitionMode Transitions = TransitionMode.Normal,
     bool CinematicDepthOfField = true)
 {
     public const int MinUiScale = 100;
@@ -88,6 +89,7 @@ public sealed record InterfaceSettings(
             Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,
             Fog = Enum.IsDefined(Fog) ? Fog : FogLook.Dark,
             MapEdge = Enum.IsDefined(MapEdge) ? MapEdge : MapEdgeStyle.CliffsAndMist,
+            Transitions = Enum.IsDefined(Transitions) ? Transitions : TransitionMode.Normal,
             Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
         };
     }
@@ -144,6 +146,14 @@ public enum MemoryMode
 
     /// <summary>One of each: the least memory, a wait (behind "Loading the town…") where another is needed.</summary>
     KeepLess,
+}
+
+/// <summary>Motion when changing screens, independent of movement and combat speeds.</summary>
+public enum TransitionMode
+{
+    Normal,
+    Reduced,
+    Instant,
 }
 
 /// <summary>How the game's window shows (ADR-186).</summary>

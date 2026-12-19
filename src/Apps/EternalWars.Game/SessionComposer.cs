@@ -12,6 +12,7 @@ using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.Shared.Map;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Game;
 
@@ -36,6 +37,8 @@ internal sealed class SessionComposer(
 {
     public void StartGame(GameState state)
     {
+        ShowMap(state, resume: false);
+        parts.Screens.Loading.Stage(Texts.Line("loading.kingdoms"), parts.Generated is null ? 0.18f : 0.5f);
         // The map as it is now is the start of the game: saves replay from it (ADR-058).
         var initial = MapConverter.ToDocument(state);
         var lobby = network.TakeLobby(); // a LAN host's lobby hands its players to the game
@@ -46,12 +49,17 @@ internal sealed class SessionComposer(
         BeginGame(session, initial, resume: false);
     }
 
+    private void ShowMap(GameState state, bool resume) =>
+        parts.Screens.Loading.Begin(parts.Generated?.Template ?? state.Map.Name, $"{state.Map.Width} × {state.Map.Height}   ·   {ScoreRules.DifficultyOf(state)}", resume: resume);
+
     /// <summary>
     /// Builds the world and the HUD for a session. A new game is started here; a loaded one (<paramref name="resume"/>)
     /// is already running, so the views are built from its state and a battle in progress is shown as it stands.
     /// </summary>
     public void BeginGame(GameSession session, MapDocument initialMap, bool resume)
     {
+        ShowMap(session.State, resume);
+        parts.Screens.Loading.Stage(Texts.Line("loading.landscape"), parts.Generated is null ? 0.32f : 0.56f);
         network.StopNetwork(keep: session); // a load or a replay leaves a LAN game
         parts.Autosaves.WaitForWrites(); // the game before's autosaves are on disk before this one's begin (ADR-532)
         if (parts.Game is { } previous)
@@ -77,6 +85,7 @@ internal sealed class SessionComposer(
         var state = session.State;
 
         var sun = world.Build(director);
+        parts.Screens.Loading.Stage(Texts.Line("loading.heroes"), 0.66f);
         hud.BuildHud();
         network.BuildChat();
         battle.Build(director);
@@ -106,6 +115,7 @@ internal sealed class SessionComposer(
         FollowTurns(game, session, director, playing);
         world.Follow();
         audio.Follow(); // the game's sounds and music (ADR-486)
+        parts.Screens.Loading.Stage(Texts.Line("loading.light"), 0.86f);
         WarmUpShaders(game, sun);
 
         if (resume)
@@ -131,10 +141,22 @@ internal sealed class SessionComposer(
             }
         }
 
+        if (playing && parts.Context.Viewer is { } viewer && parts.Focus.FirstHeroOf(viewer) is { } first)
+        {
+            parts.Hud.HeroScreen.Prepare(first);
+        }
+
+        if (playing && parts.Host is null && parts.Client is null && parts.Hud.TownScreen.Scene is { KeptLayouts: > 1 })
+        {
+            parts.World.PrepareViewers(state.Players.Where(p => !p.IsDefeated && director.PlaysHere(p.Id)).Select(p => p.Id));
+        }
+
         if (playing && parts.Context.Viewer is { } current)
         {
             world.PrepareNext(current);
         }
+
+        parts.Screens.Loading.Finish();
     }
 
     /// <summary>Autosave once the command that began a turn is logged and settled (ADR-058).</summary>

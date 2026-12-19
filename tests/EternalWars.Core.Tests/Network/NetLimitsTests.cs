@@ -799,6 +799,67 @@ public class NetLimitsTests
         Assert.Equal(NetLimits.MaxDiscoveryText, game.Info.Game.Length);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheBrowser_DoesNotMergeDistinctHostsWithMatchingNamesAndPorts(bool localFirst)
+    {
+        var localAddress = IPAddress.Parse("192.168.1.20");
+        using var browser = new LanBrowser(port: 0, [localAddress]);
+        var answer = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
+            new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "Two Towns", 1, 47_820, false));
+        var local = new IPEndPoint(localAddress, LanAnnouncer.DefaultPort);
+        var remote = new IPEndPoint(IPAddress.Parse("192.168.1.21"), LanAnnouncer.DefaultPort);
+
+        browser.Take(answer, localFirst ? local : remote);
+        browser.Take(answer, localFirst ? remote : local);
+
+        Assert.True(browser.Poll());
+        Assert.Equal(2, browser.Games.Count);
+        Assert.Contains(browser.Games, game => game.Address == "192.168.1.20:47820");
+        Assert.Contains(browser.Games, game => game.Address == "192.168.1.21:47820");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheBrowser_PrefersTheLocalNetworkAddressOverLoopback(bool networkFirst)
+    {
+        var localAddress = IPAddress.Parse("192.168.1.20");
+        using var browser = new LanBrowser(port: 0, [localAddress]);
+        var answer = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
+            new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "Two Towns", 1, 47_820, false));
+        var loopback = new IPEndPoint(IPAddress.Loopback, LanAnnouncer.DefaultPort);
+        var network = new IPEndPoint(localAddress, LanAnnouncer.DefaultPort);
+
+        browser.Take(answer, networkFirst ? network : loopback);
+        browser.Take(answer, networkFirst ? loopback : network);
+
+        Assert.True(browser.Poll());
+        var game = Assert.Single(browser.Games);
+        Assert.Equal("192.168.1.20:47820", game.Address);
+    }
+
+    [Fact]
+    public void TheBrowser_CollapsesMultipleLocalInterfacesWithoutAddressChurn()
+    {
+        var firstAddress = IPAddress.Parse("192.168.1.20");
+        var secondAddress = IPAddress.Parse("192.168.1.21");
+        using var browser = new LanBrowser(port: 0, [firstAddress, secondAddress]);
+        var answer = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
+            new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "Two Towns", 1, 47_820, false));
+
+        browser.Take(answer, new IPEndPoint(firstAddress, LanAnnouncer.DefaultPort));
+        Assert.True(browser.Poll());
+        browser.Take(answer, new IPEndPoint(secondAddress, LanAnnouncer.DefaultPort));
+        Assert.False(browser.Poll());
+        browser.Take(answer, new IPEndPoint(IPAddress.Loopback, LanAnnouncer.DefaultPort));
+        Assert.False(browser.Poll());
+
+        var game = Assert.Single(browser.Games);
+        Assert.Equal("192.168.1.20:47820", game.Address);
+    }
+
     [Fact]
     public void TheBrowser_KeepsABoundedNumberOfAnswersWaiting_AndOfGames()
     {

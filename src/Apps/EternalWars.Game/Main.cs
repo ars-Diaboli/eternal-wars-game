@@ -70,7 +70,7 @@ public partial class Main : Node3D, IGameFlow
             AddChild(new FpsOverlay());
         if (LaunchArguments.BudgetSize is var (width, _))
         {
-            budget.RenderAt(width); // the 3D at the budget's 1440p in a smoke's 1600 × 900 window
+            budget.RenderAt(width); // Keep the 3D budget independent of the window size.
         }
 
         if (AutoInput.FromLaunchArguments() is { } autoInput)

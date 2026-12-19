@@ -31,6 +31,8 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
     private ChatPanel? _chat;
     private BattleHud? _battleHud;
 
+    public LoadingScreen Loading { get; } = new();
+
     /// <summary>The F10 menu (save, load, settings), above every screen, the battle scene too, so saving works in battle.</summary>
     public GameMenuPanel Menu { get; private set; } = null!;
 
@@ -46,6 +48,7 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
     /// <summary>The menu's layer and its button; the app binds the menu.</summary>
     public void Build()
     {
+        owner.AddChild(Loading);
         var layer = new CanvasLayer { Name = "Menu", Layer = 5 };
         owner.AddChild(layer);
         Menu = new GameMenuPanel();
@@ -136,6 +139,7 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
         PlaceChat(battle: battle.IsOpen);
         battle.Opened += () =>
         {
+            ScreenMotion.Reveal(battle, 0.35, vignette: true);
             world.Visible = false;
             _hud!.Visible = false;
             PlaceMenuButton();
@@ -145,6 +149,7 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
         };
         battle.Closed += () =>
         {
+            ScreenMotion.Reveal(world, 0.25);
             GameCursors.Show(Core.Domain.Cursors.GameCursor.Pointer); // the battle's last cursor goes; the map's comes with the next move
             world.Visible = true;
             _hud!.Visible = true;

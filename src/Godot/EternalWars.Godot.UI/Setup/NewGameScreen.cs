@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Godot.UI.Hud;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Godot.UI.Setup;
 
@@ -18,7 +19,7 @@ namespace EternalWars.Godot.UI.Setup;
 /// template (ADR-086): the size, the hero limit (the template's by default, ADR-068) and the players, "+" adding one and each row's "−" removing it
 /// within the template's range, each human or computer, town (a crest), hero (a portrait, ADR-433), the start town's tier-1 dwelling (a human player with a picked
 /// town, when the start zone gives none; RMG-7) and team (unless the template locks them); the map is generated on "Start", off the main
-/// thread behind a box with Cancel (ADR-540), and, if it still has problems, shown so the player can start it anyway or change something. The "×" in the top-right corner (or Escape) closes the screen. Raises <see cref="Started"/> with the ready state; the app then builds the session and the world. As a LAN host's lobby
+/// thread behind a loading screen with Cancel (ADR-540), and, if it still has problems, shown so the player can start it anyway or change something. The "×" in the top-right corner (or Escape) closes the screen. Raises <see cref="Started"/> with the ready state; the app then builds the session and the world. As a LAN host's lobby
 /// (<see cref="Lan"/>, ADR-194) each colour a person may play is played here, by a LAN player or by the computer, and the chat sits beside it.
 /// The screen lays its parts out and starts the game (ADR-454): the <see cref="MapList"/>, the players' <see cref="PlayerTable"/> filled by a
 /// map's <see cref="ScenarioForm"/> or a template's <see cref="RandomMapForm"/>, the <see cref="TournamentLengthRow"/> and the
@@ -64,6 +65,8 @@ public partial class NewGameScreen : PanelContainer
     }
 
     public event Action<GameState>? Started;
+
+    public LoadingScreen? Loading { get; set; }
 
     /// <summary>The player closed the screen, back to the main menu (the "×", or Escape, which the app maps).</summary>
     public event Action? BackRequested;
@@ -336,6 +339,8 @@ public partial class NewGameScreen : PanelContainer
 
         try
         {
+            Loading?.Begin(map.Name, $"{map.Width} × {map.Height}   ·   {_options.Difficulty}");
+            Loading?.Stage(Texts.Line("loading.map"), 0.06f);
             var state = map.Create(options with { StartTowns = _scenario.ChosenTowns() });
             if (!state.TeamsLocked)
             {
@@ -349,6 +354,7 @@ public partial class NewGameScreen : PanelContainer
 
             if (TournamentRules.WhyNot(state) is { } notATournament)
             {
+                Loading?.Clear();
                 _status.Text = notATournament; // the session would refuse it (ADR-366): two allies, a hero limit other than 1, ...
                 return;
             }
@@ -357,6 +363,7 @@ public partial class NewGameScreen : PanelContainer
         }
         catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)
         {
+            Loading?.Clear();
             _status.Text = e.Message;
         }
     }

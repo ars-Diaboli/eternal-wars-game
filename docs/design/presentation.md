@@ -352,6 +352,10 @@ rendering and map UI (ADR-582).
    silhouettes. Record the scene or seed, views checked and any remaining ambiguity.
 
 ## Camera and UI
+- **Loading and screen transitions** (ADR-642). The home menu sits against the shaded side of a Gothic cloister.
+  New games show The War Council. Saved games and replays show Necropolis. The bar advances at generation and world-building milestones.
+  Cancel is available during generation. In Graphics, Screen transitions offers Normal, Reduced (brief fades) and
+  Instant. Input is available as pages open. Hero movement and combat retain their own speed settings.
 - **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan. It glides (ADR-485),
   easing in and out over 0.35–0.9 s by the distance, to the hero picked (Tab, the hero list, a new turn's first hero) and to what the
   shown events point at (a computer hero coming into sight, a battle's place); it jumps between levels; panning by hand stops a glide.
@@ -657,7 +661,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
 - **Main screen**: under the resource bar, whose small close button leaves the town; the player's towns float in the main area's
   top-right corner as the adventure map's town list (a click opens one; [ and ] step through them). The main area is the town's 3D scene where its town type
   has a layout (every playable town type has one), else the faction's key painting; a layout the memory setting did not keep (ADR-558) is
-  built when its town opens, the main area showing "Loading the town…" over its backdrop for that frame. In the scene each built building stands on its plot (a greybox block with
+  built when its town opens. During a switch the former town remains dimmed until the next town dissolves into view. The waiting panel names the destination after 0.3 seconds of rendered waiting. In the scene each built building stands on its plot (a greybox block with
   a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
   town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
   hall's level (village, town, city); walls rise with the fort as the siege has them (the wall and gate, then the moat, then towers);

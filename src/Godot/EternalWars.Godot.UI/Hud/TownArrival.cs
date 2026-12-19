@@ -54,7 +54,11 @@ public partial class TownArrival : CanvasLayer
         _map.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _black.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         scene.Opened += FadeIn;
-        scene.Closed += StopFade;
+        scene.Closed += () =>
+        {
+            StopFade();
+            ScreenMotion.Reveal(this, SpeedSettings.Seconds(_scene.Speed(), 0.2));
+        };
         routes.Shown += RouteShown;
         this.SubscribeWhileInTree<TurnStarted>(session.Events, e => PrepareFirstTown(e.Player));
         Callable.From(() => PrepareFirstTown(session.State.CurrentPlayer.Id)).CallDeferred(); // the game's first turn started before this was built
@@ -109,12 +113,21 @@ public partial class TownArrival : CanvasLayer
     {
         StopFade();
         var seconds = SpeedSettings.Seconds(_scene.Speed(), FadeSeconds);
+        if (!ScreenMotion.Full)
+        {
+            ScreenMotion.Reveal(this, seconds);
+            return;
+        }
+
         if (seconds <= 0 || GetViewport().GetTexture().GetImage() is not { } frame)
         {
             return; // instant speed, or a renderer that keeps no frame
         }
 
-        _map.Texture = ImageTexture.CreateFromImage(frame); // the frame drawn last: the map
+        using (frame)
+        {
+            _map.Texture = ImageTexture.CreateFromImage(frame);
+        } // the frame drawn last: the map
         (_map.Visible, _black.Visible, _black.Color) = (true, true, new Color(0, 0, 0, 0));
         _fade = CreateTween();
         _fade.TweenProperty(_black, "color:a", 1f, seconds / 2);

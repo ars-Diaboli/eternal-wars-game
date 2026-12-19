@@ -8,6 +8,7 @@ using EternalWars.Godot.Shared;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Setup;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Game;
 
@@ -161,6 +162,8 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
             return;
         }
 
+        parts.Screens.Loading.Begin(Texts.Line("menu.campaign"));
+        parts.Screens.Loading.Stage(Texts.Line("loading.chapter"), 0.08f);
         GameState state;
         try
         {
@@ -169,6 +172,7 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
         }
         catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
+            parts.Screens.Loading.Clear();
             ShowCampaignIntro($"The map does not load: {e.Message}");
             return;
         }

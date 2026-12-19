@@ -33,17 +33,23 @@ public sealed class GenerationProfile
     {
         ArgumentNullException.ThrowIfNull(generate);
         var profile = new GenerationProfile();
-        Collecting.Value = profile;
+        profile.Measure(generate);
+        return profile;
+    }
+
+    /// <summary>Collect into a profile whose stage snapshots can be read while generation runs.</summary>
+    public void Measure(Action generate)
+    {
+        var previous = Collecting.Value;
+        Collecting.Value = this;
         try
         {
             generate();
         }
         finally
         {
-            Collecting.Value = null;
+            Collecting.Value = previous;
         }
-
-        return profile;
     }
 
     /// <summary>The clock of one attempt, or null when nothing collects.</summary>

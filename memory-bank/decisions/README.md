@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-670**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-671**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 74 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 19 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 282 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 283 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -559,7 +559,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [530](presentation.md#adr-530-the-atmospheres-cost-the-fogs-reach-the-atmosphere-under-the-world-and-a-graphics-level-adr-488-adr-489-adr-521-2026-12-12) | presentation | The atmosphere's cost: the fog's reach, the atmosphere under the world, and a graphics level (ADR-488, ADR-489, ADR-521, 2026-12-12) | implemented |
 | [531](architecture.md#adr-531-the-hot-seat-switch-reads-nothing-it-could-have-read-before-and-its-budget-is-400-ms-adr-521-2026-12-12) | architecture | The hot-seat switch reads nothing it could have read before, and its budget is 400 ms (ADR-521, 2026-12-12) | implemented |
 | [532](architecture.md#adr-532-the-autosave-is-a-snapshot-taken-on-the-games-thread-serialized-and-written-on-a-task-adr-058-adr-521-2026-12-12) | architecture | The autosave is a snapshot taken on the game's thread, serialized and written on a task (ADR-058, ADR-521, 2026-12-12) | implemented |
-| [533](random-maps-and-editor.md#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | random-maps-and-editor | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | implemented |
+| [533](random-maps-and-editor.md#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | random-maps-and-editor | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | superseded by ADR-670 |
 | [534](presentation.md#adr-534-the-terrains-frame-and-the-games-start-steep-ground-alone-casts-the-suns-shadow-the-splat-shader-reads-22-tiles-the-layers-are-built-in-parallel-adr-521-2026-12-12) | presentation | The terrain's frame and the game's start: steep ground alone casts the sun's shadow, the splat shader reads 2×2 tiles, the layers are built in parallel (ADR-521, 2026-12-12) | implemented |
 | [535](architecture.md#adr-535-scheduled-probes-the-timing-scripts-run-on-a-timer-each-run-kept-and-compared-with-the-last-adr-521-2026-12-12) | architecture | Scheduled probes: the timing scripts run on a timer, each run kept and compared with the last (ADR-521, 2026-12-12) | implemented |
 | [536](architecture.md#adr-536-the-state-digest-is-written-straight-into-its-hash-adr-213-adr-532-2026-12-12) | architecture | The state digest is written straight into its hash (ADR-213, ADR-532, 2026-12-12) | implemented |
@@ -668,6 +668,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [639](presentation.md#adr-639-site-lighting-and-motion-2026-12-18) | presentation | Site lighting and motion (2026-12-18) | implemented |
 | [640](architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | architecture | Review boundaries for rules and views (2026-12-18) | implemented |
 | [641](presentation.md#adr-641-spatial-environmental-audio-2026-12-18) | presentation | Spatial environmental audio (2026-12-18) | implemented |
+| [642](presentation.md#adr-642-loading-and-screen-transitions-2026-12-18) | presentation | Loading and screen transitions (2026-12-18) | implemented |
 | [643](presentation.md#adr-643-screen-space-geometry-budgets-2026-12-18) | presentation | Screen-space geometry budgets (2026-12-18) | implemented |
 | [644](presentation.md#adr-644-reference-resolutions-for-model-generation-2026-12-19) | presentation | Reference resolutions for model generation (2026-12-19) | implemented, briefs superseded by ADR-648 |
 | [645](presentation.md#adr-645-adventure-map-reactions-2026-12-19) | presentation | Adventure map reactions (2026-12-19) | implemented |
@@ -695,3 +696,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [667](presentation.md#adr-667-landscape-history-and-site-motion-2026-12-19) | presentation | Landscape history and site motion (2026-12-19) | implemented |
 | [668](presentation.md#adr-668-offline-scenery-index-order-2026-12-19) | presentation | Offline scenery index order (2026-12-19) | implemented |
 | [669](presentation.md#adr-669-road-crossings-and-known-settlements-2026-12-19) | presentation | Road crossings and known settlements (2026-12-19) | implemented |
+| [670](random-maps-and-editor.md#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | random-maps-and-editor | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; representative-hardware performance follow-up open |
+| [671](architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20) | architecture | Durable memory for significant changes (2026-12-20) | implemented |

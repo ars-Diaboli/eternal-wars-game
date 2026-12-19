@@ -17,6 +17,13 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 
 public partial class TownScreenPanel
 {
+    private readonly TextureRect _previousTown = new()
+    {
+        MouseFilter = MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+    };
+    private Tween? _townFade;
+    private Tween? _loadingDelay;
+
     private Control MainArea()
     {
         var area = new Control
@@ -27,6 +34,7 @@ public partial class TownScreenPanel
         _backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         area.AddChild(_painting);
         _painting.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        area.AddChild(_previousTown);
         area.AddChild(_loading);
         _loading.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         _loading.GrowHorizontal = GrowDirection.Both;
@@ -304,15 +312,28 @@ public partial class TownScreenPanel
     /// </summary>
     private void ShowScene(Town town)
     {
+        var switching = _scene is { Town: { } previous } && previous != town.Id;
         var shown = _scene?.Open(town.Id) ?? TownSceneShow.None;
         var inScene = shown == TownSceneShow.Shown;
-        if (shown == TownSceneShow.Loading)
+        _loadingDelay?.Kill();
+        _loading.Visible = false;
+        var waiting = shown == TownSceneShow.Loading;
+        if (waiting)
         {
             _loading.SetTown(town.Name);
+            _loadingDelay = CreateTween();
+            _loadingDelay.TweenInterval(0.3);
+            _loadingDelay.TweenCallback(Callable.From(_loading.Show));
         }
 
-        _loading.Visible = shown == TownSceneShow.Loading;
+        // Keep the old 3D town under a light scrim. Only the scenery dissolves, the bars stay interactive.
+        _backdrop.Color = switching && waiting ? new Color(0, 0, 0, 0.27f) : UiTheme.Background;
         _backdrop.Visible = !inScene;
+        if (switching && inScene)
+        {
+            DissolveTown();
+        }
+
         _painting.Visible = shown == TownSceneShow.None;
         _painting.Texture = shown == TownSceneShow.None ? Painting(town.TownType) : null; // not while loading: a painting is a picture more to load
         _stage.MouseFilter = inScene ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
@@ -320,6 +341,28 @@ public partial class TownScreenPanel
         {
             ShowHovered(null);
         }
+    }
+
+    private void DissolveTown()
+    {
+        var duration = ScreenMotion.Seconds(Core.Domain.Settings.SpeedSettings.Seconds(_scene!.Speed(), 0.2));
+        if (duration <= 0 || GetViewport().GetTexture().GetImage() is not { } frame)
+        {
+            return;
+        }
+
+        _townFade?.Kill();
+        using (frame)
+        {
+            _previousTown.Texture = ImageTexture.CreateFromImage(frame);
+        }
+
+        _previousTown.Size = GetViewportRect().Size;
+        _previousTown.GlobalPosition = Vector2.Zero;
+        _previousTown.Modulate = Colors.White;
+        _townFade = CreateTween();
+        _townFade.TweenProperty(_previousTown, "modulate:a", 0f, duration);
+        _townFade.TweenCallback(Callable.From(() => _previousTown.Texture = null));
     }
 
     private void OnStageInput(InputEvent @event)

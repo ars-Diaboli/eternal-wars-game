@@ -16,6 +16,7 @@ See [active context](active-context.md) for the current focus and next steps.
 - [x] Memory allocations and GC pressure M1–M11 ([ADR-660](decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19)).
 - [x] Rendering performance R1–R7 ([ADR-663](decisions/presentation.md#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19)).
 - [x] Generator v40 fixtures, explicit LAN views, LAN and save localisation, hot-seat handovers and sustained probes ([ADR-666](decisions/architecture.md#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19)).
+- [x] Durable memory handoff for new mechanics, substantial features, direction changes and project-wide changes ([ADR-671](decisions/architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20)).
 - [ ] Reduce draw calls, geometry and video memory on fully revealed dense maps and recheck [60 FPS during pans and after handovers](../docs/papers/code-review-2026-12-18.md#sustained-rendering-and-restarts).
 
 ## Open checks in Godot
@@ -202,6 +203,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 
 ## Phase 5: Content and polish
 
+- [x] The War Council and Necropolis loading screens, configurable screen transitions and hot-seat model preparation (ADR-642).
 - [x] Measure the geometry catalog, imported LODs and representative scenes. Enforce size-based intake limits (ADR-643).
 - [x] Set reference resolutions for model generation and recalibrate the [geometry inventory](../docs/papers/geometry-2026-12-19.md) by gameplay role (ADR-644).
 - [x] Record proposed [LOD and visual quality targets](../docs/technical/geometry.md#lod-targets-for-future-models) for future generation briefs (ADR-647).
@@ -218,6 +220,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Measure packed meshes and optimize opaque LOD index order](../docs/papers/geometry-order-2026-12-19.md) for the pilot (ADR-668).
 - [x] [Compare combined pilot frames and GPU times](../docs/papers/geometry-rollout-2026-12-19.md) and gate expansion (ADR-649).
 - [ ] Resolve the remaining [pilot checks](../docs/technical/geometry-plan.md) before extending obstacle and scenery coverage.
+- [ ] [Match texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px. Check streaming, VRAM, mixed batches and foliage coverage.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 - [x] Built: spell table, guild draw, spell books, rank I casting (ADR-106, ADR-110); summons, creature casters, adventure spells,
@@ -775,6 +778,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 
 ## Code health, fifth review ([report](../docs/papers/code-review-2026-12-18.md))
 - [x] LAN liveness, client saves and visibility, discovery and quick load (B1–B3, B7, B10, ADR-638)
+- [x] LAN browser identity: collapse this computer's replies by game port without merging same-name remote games.
 - [x] Command log, refusal checks, decision ordering and digest compatibility (B4–B6, B16, B17)
 - [x] Battle casting and threat reach, artifact validation, arithmetic, ranking and record versions (B8, B9, B11, B13–B15, B18)
 - [x] Editor gestures and the fourteen smaller correctness gaps (B12)
@@ -847,7 +851,11 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] [Stable plant variation, fitted scenery bounds and zoom-dependent shadow range](../docs/papers/material-range.md) in the two map views (ADR-588).
 - [x] [Production batch and material library closeout](../docs/papers/material-closeout.md) with six dead trees, tiered export checks and dense-map shadow bounds (ADR-593).
 - [x] Check shutdown for object and resource leaks in the game and editor material probe.
-- [ ] Measure large-map opening and editing on representative editor hardware independently of the game's minimum specifications.
+- [x] Large editor maps prioritize the visible area and resume per-level construction (ADR-670).
+- [x] Rendered CI exercises pan, zoom, level switching and deferred terrain painting, then checks undo and terrain shader texels on both levels.
+- [x] Local Godot 4.8 normal 256² and dense 192² editor runs meet opening, paint and deferred-step budgets (ADR-670).
+- [x] Rendered CI checks opening fog, zoom reveal, and the viewer's live, remembered and rediscovered Imp captions.
+- [ ] Repeat large-map opening and editing measurements on representative editor hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
       and hulls taller than their art.
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to

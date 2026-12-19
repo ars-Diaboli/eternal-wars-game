@@ -58,6 +58,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         parts.Root.GetWindow().SizeChanged += ApplyUiScale;
         parts.Root.AddChild(parts.Info);
         parts.Info.Detailed = parts.Interface.DetailedTooltips;
+        ScreenMotion.Mode = parts.Interface.Transitions;
         menu.ShowInterface(parts.Interface);
         menu.InterfaceChanged += ChangeInterface;
 
@@ -154,6 +155,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         }
 
         parts.Interface = settings;
+        ScreenMotion.Mode = settings.Transitions;
         parts.Info.Detailed = settings.DetailedTooltips;
         ApplyIconStyles(settings);
         WindowModes.Apply(settings.Window);

@@ -44,6 +44,7 @@ public partial class SetupScreenHost : CanvasLayer
             var center = new CenterContainer { AnchorRight = 1, AnchorBottom = 1, OffsetBottom = -Hud.StatusBar.Height };
             AddChild(center);
             center.AddChild(screen);
+            ScreenMotion.Enter(center, 0.18, rise: true);
         }
 
         GameCursors.Show(Core.Domain.Cursors.GameCursor.Pointer); // no map cursor left over from a game

@@ -249,6 +249,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             if (!Visible)
             {
                 _scene?.Close();
+                _loadingDelay?.Kill();
+                _townFade?.Kill();
+                _previousTown.Texture = null;
                 _loading.Visible = false;
             }
         };

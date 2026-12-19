@@ -76,8 +76,9 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     public int Textures { get; } = ModelTextureSets.Normalized(textures);
 
     /// <summary>
-    /// Load the current view before instantiating any hierarchies. Blocking threaded gets for shared
-    /// dependencies can fail inside Godot's loader (ADR-662).
+    /// Resolve the files needed immediately before instantiating any hierarchies (ADR-628).
+    /// Blocking threaded gets for shared dependencies can fail inside Godot's loader.
+    /// Keep worker batches for the next viewer, where they can actually overlap play.
     /// </summary>
     public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn, RegionalArchitecture architecture)
     {
@@ -214,7 +215,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
 
         paths.UnionWith(paths.Where(p => !_loaded.ContainsKey(p)).Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
-
         return paths;
     }
 

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -11,8 +12,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// level (only the context's level is shown, with the other level's terrain faintly through its ground while the context ghosts it),
 /// hero markers, and the path preview. Used by the game and the
 /// editor; heroes appearing or leaving (editor placement, undo, defeat) get or lose their view automatically. With
-/// <see cref="MapViewContext.BuildsHiddenLevelsLater"/> (the editor) only the shown level is drawn before the first frame; the others are built
-/// in the frames after it, a few milliseconds' work a frame, and at once when one is shown or ghosted first (ADR-533).
+/// <see cref="MapViewContext.BuildsHiddenLevelsLater"/> (the editor) opens the shown level's visible area first; its remaining work and
+/// other levels continue in small slices, with the shown level and newly visible areas preferred (ADR-670).
 /// </summary>
 public partial class AdventureWorldView : Node3D
 {
@@ -37,8 +38,13 @@ public partial class AdventureWorldView : Node3D
     /// <summary>Whether each level's views are all made and bound.</summary>
     private bool[] _built = [];
 
-    /// <summary>The steps building the levels left for later; null once they are built (or none was).</summary>
+    /// <summary>The steps building the levels left for later; one resumable job per editor level.</summary>
+    private IEnumerator<int>?[]? _levelBuilds;
+    private bool[]? _levelBuildsFinished;
     private IEnumerator<int>? _later;
+    private int _nextLevelBuild;
+    private int _activeLevelSteps;
+    private CornerArea _openingArea;
 
     /// <summary>The frame of <see cref="Bind"/>: the levels left for later are built from the frame after the first one drawn.</summary>
     private ulong _boundFrame;
@@ -63,13 +69,17 @@ public partial class AdventureWorldView : Node3D
             _levels.Add(root);
         }
 
-        var now = Enumerable.Range(0, levels).Where(level => !context.BuildsHiddenLevelsLater || level == shown);
-        foreach (var level in now)
+        var prioritizedOpening = BeginOpening(shown);
+        if (!prioritizedOpening)
         {
-            Build(level, later: false);
+            var now = Enumerable.Range(0, levels).Where(level => !context.BuildsHiddenLevelsLater || level == shown);
+            foreach (var level in now)
+            {
+                Build(level, later: false);
+            }
         }
 
-        _later = context.BuildsHiddenLevelsLater && levels > 1
+        _later = !prioritizedOpening && context.BuildsHiddenLevelsLater && levels > 1
             ? Enumerable.Range(0, levels).Where(level => level != shown).SelectMany(level => BuildSteps(level)).GetEnumerator()
             : null;
         _boundFrame = Engine.GetProcessFrames();
@@ -117,7 +127,7 @@ public partial class AdventureWorldView : Node3D
         ShowLevel();
     }
 
-    /// <summary>Queue model files for small local starting areas after the first reveal (ADR-666).
+    /// <summary>Queue model files for small local starting areas after the first reveal (ADR-642).
     /// Use a separate district index for each person's memory. A long-running save may have thousands
     /// of remembered sites, so leave large areas to the usual on-demand load.</summary>
     public void PrepareViewers(IEnumerable<PlayerId> viewers)
@@ -156,12 +166,33 @@ public partial class AdventureWorldView : Node3D
     {
         _context?.Advance(delta);
         _scenery?.Advance();
-        if (_later is not null && Engine.GetProcessFrames() > _boundFrame + 1)
+        if (_levelBuilds is not null && _openingViewChanged && _context is not null)
+        {
+            // A level change and the camera recenter arrive separately. Use only the final camera pose.
+            _openingViewChanged = false;
+            var level = _context.Level;
+            _openingArea = CurrentOpeningArea(level);
+            _activeLevelSteps = 2;
+            EnsureLevelGround(level, _openingArea);
+            PrioritizeLevel(level, _openingArea);
+            _objects[level]?.DrawPriority(Time.GetTicksUsec() + LaterBudget);
+        }
+        else if (BuildingLater && Engine.GetProcessFrames() > _boundFrame + 1)
         {
             var until = Time.GetTicksUsec() + LaterBudget;
+            if (_levelBuilds is not null)
+            {
+                if (_objects[_context!.Level]?.DrawPriority(until) == true) return;
+                while (Time.GetTicksUsec() < until && AdvanceBuild())
+                {
+                }
+
+                return;
+            }
+
             do
             {
-                if (!_later.MoveNext())
+                if (_later is null || !_later.MoveNext())
                 {
                     FinishLater();
                     return;
@@ -172,7 +203,96 @@ public partial class AdventureWorldView : Node3D
     }
 
     /// <summary>Whether a level is still being built after the first frame (<see cref="MapViewContext.BuildsHiddenLevelsLater"/>).</summary>
-    public bool BuildingLater => _later is not null;
+    public bool BuildingLater => _levelBuilds is not null || _later is not null;
+
+    private bool AdvanceBuild()
+    {
+        if (_levelBuilds is not { } builds || _levelBuildsFinished is not { } finished)
+        {
+            return false;
+        }
+
+        var active = Math.Clamp(_context.Level, 0, builds.Length - 1);
+        if (!finished[active] && _activeLevelSteps > 0)
+        {
+            EnsureLevelBuild(active, _openingArea);
+            _activeLevelSteps--;
+            AdvanceLevel(active);
+            return true;
+        }
+
+        for (var i = 0; i < builds.Length; i++)
+        {
+            var candidate = _nextLevelBuild++ % builds.Length;
+            if (candidate == active || finished[candidate])
+            {
+                continue;
+            }
+
+            EnsureLevelBuild(candidate, _openingArea);
+            _activeLevelSteps = 2;
+            AdvanceLevel(candidate);
+            return true;
+        }
+
+        if (finished[active])
+        {
+            _levelBuilds = null;
+            _levelBuildsFinished = null;
+            return false;
+        }
+
+        EnsureLevelBuild(active, _openingArea);
+        _activeLevelSteps = 1;
+        AdvanceLevel(active);
+        return true;
+    }
+
+    private void AdvanceLevel(int level)
+    {
+        if (_levelBuilds?[level] is not { } steps)
+        {
+            return;
+        }
+
+        if (!steps.MoveNext())
+        {
+            steps.Dispose();
+            _levelBuilds[level] = null;
+            _levelBuildsFinished![level] = true;
+        }
+    }
+
+    private void EnsureLevelReady(int level, CornerArea area)
+    {
+        EnsureLevelBuild(level, area);
+        while (!_built[level] && _levelBuilds?[level] is not null)
+        {
+            AdvanceLevel(level);
+        }
+    }
+
+    private void EnsureLevelGround(int level, CornerArea area)
+    {
+        EnsureLevelBuild(level, area);
+        while (_grounds[level] is null && _levelBuilds?[level] is not null)
+        {
+            AdvanceLevel(level);
+        }
+    }
+
+
+    private void PrioritizeLevel(int level, CornerArea area)
+    {
+        if (area.IsEmpty)
+        {
+            return;
+        }
+
+        _grounds[level]?.BuildArea(area);
+        _clutter[level]?.BuildArea(area);
+        _objects[level]?.PrioritizeArea(area);
+    }
 
     /// <summary>Every level drawn whole, the views of each in turn.</summary>
     private void Build(int level, bool later)
@@ -186,22 +306,26 @@ public partial class AdventureWorldView : Node3D
     /// A level's views, made and bound one after another (each follows the events once bound, and draws the map as it is then); built later,
     /// the ground's chunks and the objects come a few at a time.
     /// </summary>
-    private IEnumerable<int> BuildSteps(int level, bool later = true)
+    private IEnumerable<int> BuildSteps(int level, bool later = true, CornerArea? first = null)
     {
         var root = _levels[level];
         var map = new AdventureMapView { Name = "Terrain" };
         root.AddChild(map);
-        map.Bind(_context, level, chunksLater: later);
+        map.Bind(_context, level, chunksLater: later, first: first);
         _grounds[level] = map;
         yield return level;
-        while (later && map.BuildChunks(ChunksAStep))
+        if (first is { } area)
+        {
+            map.BuildArea(area);
+        }
+        while (later && first is null && map.BuildChunks(ChunksAStep))
         {
             yield return level;
         }
 
         var clutter = new GroundClutterView { Name = "Clutter", Surface = map.CoverSurface, Tracks = map.ObjectGround.Tracks };
         root.AddChild(clutter);
-        clutter.Bind(_context, level);
+        clutter.Bind(_context, level, first);
         _clutter[level] = clutter;
         yield return level;
 
@@ -212,9 +336,43 @@ public partial class AdventureWorldView : Node3D
         var objects = new MapObjectsView { Name = "Objects", Ground = map.ObjectGround, FogMask = fog.Mask };
         root.AddChild(objects);
         _objects[level] = objects;
-        foreach (var step in objects.BindInSteps(_context, level, _scenery, later ? ObjectsAStep : null))
+        var slice = first.HasValue ? 100 : ObjectsAStep;
+        using var objectSteps = objects.BindInSteps(_context, level, _scenery, later ? slice : null, first).GetEnumerator();
+        while (true)
         {
-            yield return step;
+            if (!objectSteps.MoveNext())
+            {
+                break;
+            }
+
+            if (first is not null)
+            {
+                _built[level] = true;
+            }
+
+            yield return objectSteps.Current;
+        }
+
+        if (first is not null)
+        {
+            yield return level;
+        }
+
+        while (first is not null)
+        {
+            if (map.BuildChunks(ChunksAStep))
+            {
+                yield return level;
+                continue;
+            }
+
+            if (clutter.BuildMore())
+            {
+                yield return level;
+                continue;
+            }
+
+            break;
         }
 
         _built[level] = true;
@@ -297,7 +455,16 @@ public partial class AdventureWorldView : Node3D
     private void ShowLevel()
     {
         PathPreview.ShowLevel(_context.Level);
-        if (_later is not null && (!_built.ElementAtOrDefault(_context.Level)
+        var shownLevel = Math.Clamp(_context.Level, 0, _levels.Count - 1);
+        if (_levelBuilds is not null)
+        {
+            if (_context.GhostLevel is { } ghostLevel)
+            {
+                EnsureLevelGround(shownLevel, _openingArea);
+                EnsureLevelGround(ghostLevel, _openingArea);
+            }
+        }
+        else if (_later is not null && (!_built.ElementAtOrDefault(shownLevel)
             || (_context.GhostLevel is { } other && _grounds.ElementAtOrDefault(other) is null)))
         {
             FinishLater(); // shows the levels again when done
@@ -307,7 +474,8 @@ public partial class AdventureWorldView : Node3D
         for (var level = 0; level < _levels.Count; level++)
         {
             _levels[level].Visible = level == _context.Level;
-            _grounds[level]?.Ghost(level == _context.Level && _context.GhostLevel is { } ghost ? _grounds[ghost]!.TerrainTexture : null);
+            _grounds[level]?.Ghost(level == _context.Level && _context.GhostLevel is { } ghost ? _grounds[ghost]?.TerrainTexture : null);
         }
+
     }
 }

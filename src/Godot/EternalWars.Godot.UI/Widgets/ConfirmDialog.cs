@@ -66,6 +66,8 @@ public partial class ConfirmDialog : CanvasLayer
         middle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         var frame = new WindowFrame(_title, closable: false);
         middle.AddChild(frame);
+        ScreenMotion.Enter(middle, 0.12, expand: true);
+        ScreenMotion.Enter(backdrop, 0.12);
         frame.Content.AddChild(_body);
         var cancel = new Button { Text = "Cancel" };
         cancel.Pressed += Cancel;
@@ -118,7 +120,7 @@ public partial class ConfirmDialog : CanvasLayer
         }
 
         _done = true;
-        QueueFree();
+        ScreenMotion.Dismiss(this);
         Current = null;
         _confirmed();
     }
@@ -126,7 +128,7 @@ public partial class ConfirmDialog : CanvasLayer
     public void Cancel()
     {
         _done = true;
-        QueueFree();
+        ScreenMotion.Dismiss(this);
         Current = null;
     }
 }

@@ -7,6 +7,7 @@ using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Hud;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Game;
 
@@ -23,7 +24,8 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
         probe.Bind(
             new GamePerfHost(
                 () => Start(Path.GetFullPath(map)), Contents, Look, EndTurn, () => parts.World.LastObjectRebuild, () => parts.World.ObjectBatches,
-                () => parts.World.PreparingViewers
+                // At high frame rates the settling frames can end during the loading fade.
+                () => parts.Screens.Loading.Visible || parts.World.PreparingViewers
                     || (GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town) && town.IsPreparing),
                 parts.Audio.Quit, flow.LeaveGame, LaunchArguments.PerfSwitches ?? 8),
             Path.GetFullPath(report));
@@ -36,6 +38,8 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
             Seed = LaunchArguments.Seed ?? 1,
             PlayTest = LaunchArguments.PerfReveal ? new PlayTestRules { Reveal = true } : null,
         };
+        parts.Screens.Loading.Begin(Texts.Line("loading.adventure"));
+        parts.Screens.Loading.Stage(Texts.Line("loading.map"), 0.06f);
         var state = MapConverter.ToGameState(MapSerializer.Load(map), GameContent.All, options);
         state.Setup.AssignControllers(state.Players.ToDictionary(p => p.Id, _ => true));
         parts.Generated = null;

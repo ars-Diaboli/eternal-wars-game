@@ -31,7 +31,6 @@ public partial class MapObjectsView : Node3D
     public const int RegionTiles = 32;
 
     private const int BucketShift = 3; // squares of 8 tiles
-
     private const string GlowShaderPath = "res://shared/shaders/pickup_glow.gdshader";
 
     /// <summary>The glow's place among transparent things: over the roads' strips, under the fog.</summary>
@@ -120,7 +119,7 @@ public partial class MapObjectsView : Node3D
     /// follows the events from the first step, so an object an edit changes meanwhile is drawn as it is; the last step draws again, as a new
     /// viewer does, whatever no longer matches.
     /// </summary>
-    internal IEnumerable<int> BindInSteps(MapViewContext context, int level, SceneryModels scenery, int? slice)
+    internal IEnumerable<int> BindInSteps(MapViewContext context, int level, SceneryModels scenery, int? slice, CornerArea? first = null)
     {
         _context = context;
         _scenery = scenery;
@@ -132,21 +131,22 @@ public partial class MapObjectsView : Node3D
         {
             var initial = Known().ToList();
             _architecture.Reset(initial);
-            for (var i = 0; i < initial.Count; i++)
+            if (first is { } area)
             {
-                if (!_drawn.ContainsKey(initial[i].Id) && Find(initial[i].Id) is { } known)
+                PrioritizeOpening(area, initial);
+                foreach (var step in _openingIndex!.DrawPriorityInSlices(level))
                 {
-                    Add(known);
+                    yield return step;
                 }
+            }
 
-                if ((i + 1) % count == 0)
-                {
-                    yield return i;
-                }
+            foreach (var step in OpeningObjectIndex.DrawInitialInSlices(initial, count, Find, id => _drawn.ContainsKey(id), Add))
+            {
+                yield return step;
             }
         }
 
-        RebuildAll();
+        CompleteBinding();
     }
 
     private void Follow(MapViewContext context)
@@ -420,6 +420,7 @@ public partial class MapObjectsView : Node3D
     private KnownObject? Find(MapObjectId id) =>
         (_context.Viewer is { } viewer ? _context.State.Memory.Get(viewer, id) : _context.State.FindObject(id) is { } live ? KnownObject.Live(live) : null)
         is { } known && known.Position.Level == _level && _context.Shows(MapLayers.Of(known.Definition.Kind)) ? known : null;
+
 
     /// <summary>Other kinds are hidden: the objects are drawn again only when an object layer is among them.</summary>
     private void ShowLayers()

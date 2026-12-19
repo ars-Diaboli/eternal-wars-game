@@ -259,6 +259,13 @@ public partial class SpellBookView : Control
     {
         _canvas.Modulate = new Color(_canvas.Modulate, 0f);
         var scale = _canvas.Scale;
+        if (!ScreenMotion.Full)
+        {
+            _canvas.Modulate = Colors.White;
+            ScreenMotion.Enter(_canvas, 0.16);
+            return;
+        }
+
         _canvas.Scale = scale * 0.96f;
         var tween = CreateTween().SetParallel().SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
         tween.TweenProperty(_canvas, "modulate:a", 1f, 0.16f);
@@ -419,6 +426,15 @@ public partial class SpellBookView : Control
     {
         _turning?.Kill();
         _message.Text = "";
+        if (!ScreenMotion.Full)
+        {
+            change();
+            _pages.Position = BookAt;
+            _pages.Modulate = Colors.White;
+            ScreenMotion.Enter(_pages, 0.14);
+            return;
+        }
+
         var shift = new Vector2(-18 * step, 0);
         _turning = CreateTween().SetEase(Tween.EaseType.InOut).SetTrans(Tween.TransitionType.Sine);
         _turning.TweenProperty(_pages, "modulate:a", 0f, 0.08f);

@@ -90,11 +90,16 @@ public partial class MapObjectsView
         {
             if (tile.Level == owner._level && (owner.Ground is not null || _yards.Count != 0))
             {
-                var a = _yardChanges;
-                _yardChanges = a.IsEmpty ? new CornerArea(tile.X, tile.Y, tile.X + 1, tile.Y + 1)
-                    : new CornerArea(Math.Min(tile.X, a.Left), Math.Min(tile.Y, a.Top), Math.Max(tile.X + 1, a.Right), Math.Max(tile.Y + 1, a.Bottom));
-                owner.QueueUpload();
+                MarkArea(new CornerArea(tile.X, tile.Y, tile.X + 1, tile.Y + 1));
             }
+        }
+
+        private void MarkArea(CornerArea area)
+        {
+            var a = _yardChanges;
+            _yardChanges = a.IsEmpty ? area : new CornerArea(Math.Min(area.Left, a.Left), Math.Min(area.Top, a.Top),
+                Math.Max(area.Right, a.Right), Math.Max(area.Bottom, a.Bottom));
+            owner.QueueUpload();
         }
 
         public void RefreshYards()
@@ -125,9 +130,10 @@ public partial class MapObjectsView
             owner.SubscribeWhileInTree<TerrainPainted>(events, e => ChangedTiles(e.Positions));
             owner.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
             {
-                if (e.Level == owner._level)
+                // Include the smoothing footprint. Connect expands it again for doors whose paths can cross it.
+                if (e.Level == owner._level && !e.Area.IsEmpty)
                 {
-                    RefreshYards();
+                    MarkArea(ReliefSurface.Reach(e.Area));
                 }
             });
         }

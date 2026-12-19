@@ -116,6 +116,11 @@ You do not edit files, commit, or rewrite pins. You may run read-only commands, 
 - A significant decision is an ADR in `memory-bank/decisions/<category>.md` with the next free number, listed in
   `memory-bank/decisions/README.md`; code cites it by number. `memory-bank/roadmap.md` and `active-context.md` are refreshed when work
   lands. Docs state the current rule once and hold no change history.
+- For a new game mechanic, substantial multi-system feature, game or art-direction change, or project-wide architecture/build/agent-
+  workflow change, verify that the memory bank records the decision before completion or handoff: ADR (or an unchanged existing ADR),
+  current rules in the relevant human doc, roadmap status/open work, and refreshed active context. If intent is undecided, verify an
+  open question instead. Missing coverage is a finding (ADR-671). Routine fixes and internal details that change no rule or direction
+  do not require an ADR.
 
 ## What to report
 

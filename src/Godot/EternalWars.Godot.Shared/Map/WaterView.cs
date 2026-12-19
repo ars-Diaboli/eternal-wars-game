@@ -118,7 +118,11 @@ public partial class WaterView : Node3D
         UpdateStyles();
         this.SubscribeWhileInTree<TerrainPainted>(context.Events, e =>
         {
-            if (e.Positions.Any(p => p.Level == level))
+            // WaterSurfaces votes come only from the body and its one-tile shore.
+            // Check the previous mask too so draining an isolated pool clears its style.
+            if (!_stylesPending && e.Positions.Any(p => p.Level == level && map.Contains(p) &&
+                (map.GetTerrain(p) is TerrainType.Water or TerrainType.ShallowWater ||
+                 WaterWithin(p.X - 1, p.Y - 1, p.X + 1, p.Y + 1))))
             {
                 ScheduleStyles();
             }

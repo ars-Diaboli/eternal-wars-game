@@ -179,9 +179,12 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     /// </summary>
     private void Load(string path, bool ask)
     {
+        parts.Screens.Loading.Begin(Texts.Line("loading.saved"), resume: true);
+        parts.Screens.Loading.Stage(Texts.Line("loading.save"), 0.08f);
         parts.Autosaves.WaitForWrites();
         if (GameSaves.TryLoad(path, GameContent.All, out var error) is not { } loaded)
         {
+            parts.Screens.Loading.Clear();
             Report(Texts.Line("save.load.error", ("error", error)));
             return;
         }
@@ -195,8 +198,11 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     /// </summary>
     public void Continue()
     {
+        parts.Screens.Loading.Begin(Texts.Line("menu.continue"), resume: true);
+        parts.Screens.Loading.Stage(Texts.Line("loading.latest"), 0.08f);
         if (GameSaves.LoadNewest(GameSaves.List(parts.SettledSaveFolder()), GameContent.All, out var skipped) is not { } loaded)
         {
+            parts.Screens.Loading.Clear();
             parts.Menu.Open();
             parts.Menu.SetMessage(Texts.Line("save.load.error", ("error", SaveSlotText.Skipped(skipped))));
             return;
@@ -210,6 +216,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     {
         if (ask && SavedGameStart.AsksWhoPlays(loaded.Session.State))
         {
+            parts.Screens.Loading.Clear();
             ShowSavedGame(lan: null, loaded, note: note);
             return;
         }
@@ -239,7 +246,10 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         screen.SaveChosen += path =>
         {
             parts.Autosaves.WaitForWrites();
+            parts.Screens.Loading.Begin(Texts.Line("loading.saved"), resume: true);
+            parts.Screens.Loading.Stage(Texts.Line("loading.save"), 0.08f);
             shown = GameSaves.TryLoad(path, GameContent.All, out var error);
+            parts.Screens.Loading.Clear();
             if (shown is null)
             {
                 screen.ShowMessage(Texts.Line("save.load.error", ("error", error)));

@@ -19,44 +19,78 @@ internal static class NewGameChoices
     /// <summary>Where the editor's template editor saves (its <c>user://templates</c>, ADR-070).</summary>
     private const string EditorTemplatesFolder = "Eternal Wars Map Editor/templates";
 
+    // Only the immutable built-ins and launch map are prepared off-thread. The editor folder is
+    // enumerated at open, and file previews still invalidate on write.
+    private static Task? _preparing;
+
+    public static void Prepare()
+    {
+        if (_preparing is not null)
+        {
+            return;
+        }
+
+        var path = LaunchArguments.MapPath;
+        var content = GameContent.All;
+        _preparing = Task.Run(() =>
+        {
+            var first = InitialChoices(path, content)[0];
+            try
+            {
+                first.PreviewMap();
+            }
+            catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)
+            {
+                // The normal selection path explains an unreadable launch map.
+            }
+        });
+    }
+
     /// <summary>
     /// The map given with --map, the shipped maps (the demo, Two Towns, Ember March, the three arenas), and every map saved by the editor, each
     /// with the new-game screen's tab it is listed on (ADR-201): the shipped ones by hand, a file by <see cref="MapKinds.Of"/>.
     /// </summary>
     public static List<ScenarioChoice> Scenarios()
     {
-        var choices = new List<ScenarioChoice>();
-        if (LaunchArguments.MapPath is { } path)
+        _preparing?.GetAwaiter().GetResult();
+        var choices = InitialChoices(LaunchArguments.MapPath, GameContent.All);
+        var editorMaps = Path.Combine(Path.GetDirectoryName(OS.GetUserDataDir())!, EditorMapsFolder);
+        if (Directory.Exists(editorMaps))
         {
-            choices.Add(FromFile(path));
+            choices.AddRange(Directory.GetFiles(editorMaps, "*" + MapSerializer.FileExtension).Order().Select(file => FromFile(file, GameContent.All)));
+        }
+
+        return choices;
+    }
+
+    private static ScenarioChoice FromFile(string file, ContentCatalogs content)
+    {
+        var (kind, width, height) = Describe(file, content);
+        GameState Create(GameOptions options) => MapConverter.ToGameState(MapSerializer.Load(file), content, options);
+        return new(Path.GetFileName(file), Create, kind, width, height, () => Previews.Of(file, () => Create(GameOptions.Default)));
+    }
+
+    private static List<ScenarioChoice> InitialChoices(string? path, ContentCatalogs content)
+    {
+        var choices = new List<ScenarioChoice>();
+        if (path is not null)
+        {
+            choices.Add(FromFile(path, content));
         }
 
         choices.Add(Built("Demo Valley", content => DemoScenario.Create(content: content), MapKind.Scenario));
         choices.Add(Built("Two Towns", TownsScenario.Create, MapKind.Scenario));
         choices.Add(Built(EmberMarchScenario.Name, EmberMarchScenario.Create, MapKind.Scenario));
         choices.AddRange(ArenaScenarios.All.Select(arena => Built(arena.Name, content => arena.Create(content), MapKind.Arena)));
-        var editorMaps = Path.Combine(Path.GetDirectoryName(OS.GetUserDataDir())!, EditorMapsFolder);
-        if (Directory.Exists(editorMaps))
-        {
-            choices.AddRange(Directory.GetFiles(editorMaps, "*" + MapSerializer.FileExtension).Order().Select(FromFile));
-        }
-
         return choices;
-
-        static ScenarioChoice FromFile(string file)
-        {
-            var (kind, width, height) = Describe(file);
-            GameState Create(GameOptions options) => MapConverter.ToGameState(MapSerializer.Load(file), GameContent.All, options);
-            return new(Path.GetFileName(file), Create, kind, width, height, () => Previews.Of(file, () => Create(GameOptions.Default)));
-        }
 
         // A built-in scenario goes through the map format like a file, so it starts the way a saved copy of it would. Its size is read once a run,
         // for sorting and filtering the list (ADR-204), and its preview once it is first chosen (P27).
-        static ScenarioChoice Built(string name, Func<ContentCatalogs, GameState> create, MapKind kind)
+        ScenarioChoice Built(string name, Func<ContentCatalogs, GameState> create, MapKind kind)
         {
-            var (width, height) = BuiltSizes.TryGetValue(name, out var size) ? size : BuiltSizes[name] = SizeOf(create(GameContent.All).Map);
+            var (width, height) = BuiltSizes.TryGetValue(name, out var size) ? size : BuiltSizes[name] = SizeOf(create(content).Map);
             GameState Create(GameOptions options) =>
-                MapConverter.ToGameState(MapConverter.ToDocument(create(GameContent.All)), GameContent.All, options);
+                MapConverter.ToGameState(MapConverter.ToDocument(create(content)), content, options);
             return new(name, Create, kind, width, height, () => Previews.Of(BuiltInKey + name, () => Create(GameOptions.Default)));
         }
 
@@ -95,11 +129,11 @@ internal static class NewGameChoices
     /// The tab and size of a map file, read from its top-level fields without loading the map (P27); one that does not read is listed with the
     /// scenarios, of unknown size, where choosing it says why.
     /// </summary>
-    private static (MapKind Kind, int Width, int Height) Describe(string file)
+    private static (MapKind Kind, int Width, int Height) Describe(string file, ContentCatalogs content)
     {
         try
         {
-            var summary = MapFileSummary.Read(file, GameContent.All);
+            var summary = MapFileSummary.Read(file, content);
             return (summary.Kind, summary.Width, summary.Height);
         }
         catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)

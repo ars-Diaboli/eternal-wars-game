@@ -18,6 +18,17 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void ScreenTransitionsAreIndependentOfAnimationSpeed()
+    {
+        Assert.Equal(TransitionMode.Normal, SettingsFile.ReadInterface("{}").Transitions);
+        foreach (var mode in Enum.GetValues<TransitionMode>())
+        {
+            var json = SettingsFile.Write(SpeedSettings.Default, new InterfaceSettings(Transitions: mode));
+            Assert.Equal(mode, SettingsFile.ReadInterface(json).Transitions);
+        }
+    }
+
+    [Fact]
     public void TheSettings_RoundTripThroughTheFile()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

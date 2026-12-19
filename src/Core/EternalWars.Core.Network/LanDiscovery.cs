@@ -173,12 +173,18 @@ public sealed class LanBrowser : IDisposable
     private readonly int _port;
     private readonly ConcurrentQueue<(IPEndPoint From, LanGameInfo Info)> _answers = new();
     private readonly Dictionary<string, (LanGameFound Game, int Round)> _found = [];
+    private readonly HashSet<IPAddress> _localAddresses = [];
     private int _round;
 
     /// <param name="port">The hosts' discovery port.</param>
-    public LanBrowser(int port = LanAnnouncer.DefaultPort)
+    public LanBrowser(int port = LanAnnouncer.DefaultPort) : this(port, [])
+    {
+    }
+
+    internal LanBrowser(int port, IEnumerable<IPAddress> localAddresses)
     {
         _port = port;
+        _localAddresses.UnionWith(localAddresses);
         _udp = new UdpClient(AddressFamily.InterNetwork) { EnableBroadcast = true };
         _udp.Client.Bind(new IPEndPoint(IPAddress.Any, 0));
         _ = Task.Run(ListenAsync);
@@ -187,7 +193,7 @@ public sealed class LanBrowser : IDisposable
     /// <summary>The answers waiting for <see cref="Poll"/>.</summary>
     internal int AnswersWaiting => _answers.Count;
 
-    /// <summary>The games found, by address.</summary>
+    /// <summary>The games found, by remote endpoint or by this computer's game port.</summary>
     public IReadOnlyList<LanGameFound> Games => [.. _found.Values.Select(f => f.Game).OrderBy(g => g.Info.Host).ThenBy(g => g.Address)];
 
     /// <summary>Asks the hosts for their games again.</summary>
@@ -195,6 +201,8 @@ public sealed class LanBrowser : IDisposable
     {
         _round++;
         Send(IPAddress.Broadcast);
+        var localAddresses = new HashSet<IPAddress>();
+        var foundAllAdapters = true;
         try
         {
             foreach (var adapter in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
@@ -212,6 +220,7 @@ public sealed class LanBrowser : IDisposable
                         continue;
                     }
 
+                    localAddresses.Add(local.Address);
                     var bytes = local.Address.GetAddressBytes();
                     var mask = local.IPv4Mask.GetAddressBytes();
                     for (var i = 0; i < bytes.Length; i++)
@@ -226,7 +235,15 @@ public sealed class LanBrowser : IDisposable
         catch (System.Net.NetworkInformation.NetworkInformationException)
         {
             // An adapter disappeared. The limited broadcast still went out.
+            foundAllAdapters = false;
         }
+
+        if (foundAllAdapters)
+        {
+            _localAddresses.Clear();
+            _localAddresses.UnionWith(localAddresses);
+        }
+
         Send(IPAddress.Loopback);
     }
 
@@ -236,30 +253,28 @@ public sealed class LanBrowser : IDisposable
         var changed = false;
         while (_answers.TryDequeue(out var answer))
         {
+            var loopback = IPAddress.IsLoopback(answer.From.Address);
+            var local = loopback || _localAddresses.Contains(answer.From.Address);
             var address = $"{answer.From.Address}:{answer.Info.Port}";
+            var key = local ? $"local:{answer.Info.Port}" : address;
             var game = new LanGameFound(address, answer.Info);
 
-            // A host on this computer answers both the broadcast and the loopback probe: it is listed once, by its network address.
-            var loopback = IPAddress.IsLoopback(answer.From.Address);
-            var twins = _found.Where(f => f.Key != address && f.Value.Game.Info.Port == answer.Info.Port && f.Value.Game.Info.Host == answer.Info.Host
-                                          && (loopback || f.Value.Game.Address.StartsWith("127.", StringComparison.Ordinal))).ToList();
-            if (loopback && twins.Count > 0)
+            if (local && _found.TryGetValue(key, out var knownLocal))
             {
-                continue;
+                // Keep the first network address, but replace a loopback address when one arrives.
+                if (!knownLocal.Game.Address.StartsWith("127.", StringComparison.Ordinal) || loopback)
+                {
+                    game = game with { Address = knownLocal.Game.Address };
+                }
             }
 
-            if (twins.Count == 0 && _found.Count >= NetLimits.MaxGamesFound && !_found.ContainsKey(address))
+            if (_found.Count >= NetLimits.MaxGamesFound && !_found.ContainsKey(key))
             {
                 continue; // a list that long is no LAN's: the games already listed stay
             }
 
-            foreach (var twin in twins)
-            {
-                _found.Remove(twin.Key);
-            }
-
-            changed |= !_found.TryGetValue(address, out var known) || known.Game != game || twins.Count > 0;
-            _found[address] = (game, _round);
+            changed |= !_found.TryGetValue(key, out var known) || known.Game != game;
+            _found[key] = (game, _round);
         }
 
         foreach (var stale in _found.Where(f => f.Value.Round < _round - 2).Select(f => f.Key).ToList())

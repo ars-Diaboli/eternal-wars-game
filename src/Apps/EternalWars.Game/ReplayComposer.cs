@@ -6,6 +6,7 @@ using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Setup;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Game;
 
@@ -35,6 +36,8 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
     {
         try
         {
+            parts.Screens.Loading.Begin(Texts.Line("loading.replay"), resume: true);
+            parts.Screens.Loading.Stage(Texts.Line("loading.record"), 0.08f);
             var record = GameRecordSerializer.Load(path);
             var player = ReplayPlayer.Open(record, GameContent.All);
             parts.Screens.CloseSetup();
@@ -46,6 +49,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
         catch (Exception e) when (e is InvalidOperationException or FormatException or System.Text.Json.JsonException or NotSupportedException or IOException
                                       or UnauthorizedAccessException or KeyNotFoundException)
         {
+            parts.Screens.Loading.Clear();
             var message = $"This cannot be watched: {e.Message}";
             if (screen is null)
             {

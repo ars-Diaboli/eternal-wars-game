@@ -6,8 +6,7 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 
 /// <summary>
 /// The town screen's loading panel (ADR-558): while a town's layout that the memory setting did not keep is loaded and built, a panel in the
-/// middle of the main area, over the screen's backdrop, says the town is loading. The layout loads on the game's thread in the frame after the
-/// panel is first drawn (the loader's threads finish a layout a frame at a time, several times slower), so the panel stands for that wait.
+/// middle of the main area names the town if the wait lasts long enough to show it (ADR-642).
 /// </summary>
 public partial class TownLoadingPanel : PanelContainer
 {

@@ -2,6 +2,7 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Game;
 
@@ -31,6 +32,8 @@ internal sealed class PlayTestComposer(GameParts parts, IGameFlow flow)
         {
             try
             {
+                parts.Screens.Loading.Begin(Texts.Line("loading.playtest"));
+                parts.Screens.Loading.Stage(Texts.Line("loading.map"), 0.08f);
                 var options = GameOptions.Default with { Seed = LaunchArguments.Seed ?? (ulong)System.Random.Shared.NextInt64(), PlayTest = test.Rules };
                 state = MapConverter.ToGameState(MapSerializer.Load(path), GameContent.All, options);
                 test.Prepare(state);
@@ -44,6 +47,7 @@ internal sealed class PlayTestComposer(GameParts parts, IGameFlow flow)
 
         if (state is null || test is null)
         {
+            parts.Screens.Loading.Clear();
             flow.ShowMainMenu();
             var alert = new AcceptDialog { Title = "The play-test could not start", DialogText = error ?? "" };
             parts.Root.AddChild(alert);

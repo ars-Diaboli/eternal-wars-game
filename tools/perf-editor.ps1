@@ -28,6 +28,8 @@ param(
     [string]$Obstacles = '',
     # A dense 192 x 192 map: -Size 192 -Obstacles dense.
     [switch]$Dense,
+    # Check input and a deferred terrain edit starting at the first drawn map frame instead of timing steady state.
+    [switch]$OpeningInput,
     # How long one run may take before the editor is stopped and the run fails.
     [int]$TimeoutSeconds = 300,
     # The models' texture set the run draws (ADR-552): 1024, the default preference, or 256, the light set.
@@ -90,6 +92,7 @@ for ($run = 1; $run -le $Runs; $run++) {
     $audio = if ($Sound) { @() } else { @('--audio-driver', 'Dummy') }
     foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync') + $audio + @('--',
             "--settings=$(Join-Path $dir 'settings.json')", "--map=$Map", "--perf=$report")) { $start.ArgumentList.Add($argument) }
+    if ($OpeningInput) { $start.ArgumentList.Add('--opening-input') }
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
     $process = [Diagnostics.Process]::Start($start)
@@ -111,7 +114,14 @@ for ($run = 1; $run -le $Runs; $run++) {
         throw "The editor wrote no report (exit $exit); see $dir/godot.log."
     }
 
-    Get-Content $report | ForEach-Object { Write-Host "  $_" }
+    $rows = Get-Content $report
+    $rows | ForEach-Object { Write-Host "  $_" }
+    if ($OpeningInput -and (
+            -not ($rows -match ' PASS settled terrain texel \d+$') -or
+            -not ($rows -match ' PASS undo restored terrain texel \d+$') -or
+            -not ($rows -match ' PASS surface terrain texel \d+$'))) {
+        throw "Opening input probe did not verify settled painting, undo, and surface terrain; see $report and $dir/godot.log."
+    }
     $errors = @($log -split "`n" | Where-Object { $_ -match 'ERROR|SCRIPT ERROR|Unhandled exception|Exception:' })
     $errors | ForEach-Object { Write-Host "  $_" }
     if ($exit -ne 0 -or $errors) { $failed++ }

@@ -41,8 +41,10 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
   `tests/.../Data/FormatSamples`, and an `IMapMigration` step (`MapMigrations`) when older files need upgrading (ADR-174).
 - Start at `memory-bank/README.md` (project brief, active context, then only what the task needs). Human docs are in `docs/`
   (design, content, technical, papers); the memory bank points into them and never restates them.
-- Record significant decisions as ADRs in `memory-bank/decisions/<category>.md` (next free number and every ADR's file are in
-  `memory-bank/decisions/README.md`; read one entry, not whole files); update `memory-bank/roadmap.md` checkboxes and refresh
-  `memory-bank/active-context.md` when work lands. Owner notes in `memory-bank/ideas.md` become an ADR or an
-  `memory-bank/open-questions.md` question, then leave `ideas.md`. Code cites decisions by number (`ADR-024`), never by file.
+- Before work is complete or handed off, record any new game mechanic, substantial multi-system feature, game or art-direction
+  change, or project-wide architecture/build/agent-workflow change in the memory bank. Add an ADR (reuse an existing decision when
+  unchanged; supersede it with a later ADR when changed), keep current rules in the owning human doc, update `memory-bank/roadmap.md`
+  and refresh `memory-bank/active-context.md`. Routine fixes and internal details that change no rule or direction need no ADR.
+  See ADR-671 and `memory-bank/README.md`; code cites decisions by number (`ADR-024`), never by file.
+- Owner notes in `memory-bank/ideas.md` become an ADR or a `memory-bank/open-questions.md` question, then leave `ideas.md`.
 - Docs state the current rules once; no change history in them (ADRs and git keep it).

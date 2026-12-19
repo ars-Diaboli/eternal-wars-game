@@ -48,6 +48,7 @@ public partial class AdventureMapView : Node3D
 
     private readonly MeshInstance3D _cliffs = new() { Name = "Cliffs", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     private Vector3[] _rim = [];
+    private bool _apronDirty;
 
     /// <summary>The side of a ground chunk in the game, in tiles (<see cref="MapViewContext.GroundChunkTiles"/>).</summary>
     public const int ChunkTiles = 32;
@@ -113,7 +114,7 @@ public partial class AdventureMapView : Node3D
     /// Draws <paramref name="level"/> of <paramref name="context"/>'s map; <paramref name="chunksLater"/> leaves the ground's chunks to
     /// <see cref="BuildChunks"/> (a level built while hidden, ADR-533), an edit meanwhile building those it reaches.
     /// </summary>
-    public void Bind(MapViewContext context, int level = 0, bool chunksLater = false)
+    public void Bind(MapViewContext context, int level = 0, bool chunksLater = false, CornerArea? first = null)
     {
         var map = context.State.Map;
         var events = context.Events;
@@ -147,7 +148,9 @@ public partial class AdventureMapView : Node3D
             }
         }
 
-        var apron = Task.Run(ApronSurfaces); // beside the chunks'
+        Task<(GroundSurface Shown, GroundSurface? Caster)>? apron = chunksLater && context.Viewer is null
+            ? null
+            : Task.Run(ApronSurfaces); // beside the chunks'
         if (chunksLater)
         {
             _unbuilt.UnionWith(all);
@@ -165,7 +168,15 @@ public partial class AdventureMapView : Node3D
         AddChild(_apron);
         AddChild(_cliffs);
         _cliffs.Visible = false;
-        ReplaceApron(apron.Result);
+        if (apron is { } apronBuild)
+        {
+            ReplaceApron(apronBuild.Result);
+        }
+        else
+        {
+            _apronDirty = true;
+        }
+
         AddChild(_water);
         _water.Bind(context, level);
         air.Bind(context, level, _material, _water.Surface);
@@ -173,6 +184,11 @@ public partial class AdventureMapView : Node3D
         {
             _apron.Visible = _water.ApronVisible = context.Viewer is not null;
             _cliffs.Visible = _apron.Visible && context.MapEdge == MapEdgeStyle.CliffsAndMist;
+            if (_apron.Visible && _apronDirty)
+            {
+                RebuildApron();
+            }
+
             if (_cliffs.Visible && _cliffs.Mesh is null)
             {
                 BuildCliffs();
@@ -189,9 +205,9 @@ public partial class AdventureMapView : Node3D
         var rivers = new Node3D { Name = "Rivers" };
         AddChild(roads);
         AddChild(rivers);
-        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles, _bed, _roadBed, ObjectGround.Tracks);
+        _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles, _bed, _roadBed, ObjectGround.Tracks, first);
         ObjectGround.Roads = _roads;
-        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles, _bed, _roadBed);
+        _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles, _bed, _roadBed, first: first);
 
         // The editor's layers (ADR-262): the ground, the roads and the rivers each hide.
         void ShowLayers()
@@ -235,7 +251,6 @@ public partial class AdventureMapView : Node3D
             {
                 _terrainImage.SetData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
                 _terrainTexture.Update(_terrainImage);
-                MapSpace.ForgetGroundRange(map, _level);
                 ReshapeLater(ReliefSurface.ReachOfPaint(painted));
             }
         });
@@ -467,10 +482,14 @@ public partial class AdventureMapView : Node3D
         }
     }
 
+    internal void BuildArea(CornerArea area) => RebuildChunks([.. _unbuilt.Where(c =>
+        new CornerArea(c.X * _chunkTiles, c.Y * _chunkTiles, (c.X + 1) * _chunkTiles, (c.Y + 1) * _chunkTiles).Overlaps(area))]);
+
     /// <summary>Builds up to <paramref name="count"/> of the chunks <see cref="Bind"/> left for later; false once none is left.</summary>
     public bool BuildChunks(int count)
     {
-        RebuildChunks([.. _unbuilt.Take(count)]);
+        var chunks = _unbuilt.Take(count).ToArray();
+        RebuildChunks(chunks);
         return _unbuilt.Count > 0;
     }
 
@@ -480,6 +499,8 @@ public partial class AdventureMapView : Node3D
     /// </summary>
     private void RebuildChunks(IReadOnlyList<(int X, int Y)> chunks, (int Left, int Top, int Right, int Bottom)? moved = null)
     {
+        _roads?.BuildMissing(chunks);
+        _rivers?.BuildMissing(chunks);
         var map = _map!;
         var surfaces = new (GroundSurface Shown, GroundSurface? Caster)[chunks.Count];
         Parallel.For(0, chunks.Count, i =>
@@ -573,41 +594,6 @@ public partial class AdventureMapView : Node3D
     }
 
     private static MeshInstance3D Caster() => new() { Name = "Shadow", CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly };
-
-    /// <summary>
-    /// The ground past the map's edge: <see cref="ApronTiles"/> rings of tiles around it, as four strips (top and bottom the full width, the
-    /// sides between them). The surface takes the nearest edge corners' heights there, and the shader the nearest edge tile's terrain.
-    /// </summary>
-    private void RebuildApron() => ReplaceApron(ApronSurfaces());
-
-    private void ReplaceApron((GroundSurface Shown, GroundSurface? Caster) surfaces)
-    {
-        _rim = MapCliffs.Rim(surfaces.Shown.Vertices.AsSpan(0, surfaces.Shown.VertexCount), _map!.Width, _map.Height);
-        Replace(_apron, surfaces);
-        if (_cliffs.Visible)
-        {
-            BuildCliffs();
-        }
-        else if (_cliffs.Mesh is { } old)
-        {
-            _cliffs.Mesh = null;
-            old.Dispose();
-        }
-    }
-
-    private void BuildCliffs() => Replace(_cliffs, MapCliffs.Build(_rim, _map!.Width, _map.Height, MapSpace.WaterY(_level), _material));
-
-    private (GroundSurface Shown, GroundSurface? Caster) ApronSurfaces()
-    {
-        var (width, height) = (_map!.Width, _map.Height);
-        (int, int, int, int)[] strips =
-        [
-            (-ApronTiles, -ApronTiles, width + (2 * ApronTiles), ApronTiles), (-ApronTiles, height, width + (2 * ApronTiles), ApronTiles),
-            (-ApronTiles, 0, ApronTiles, height), (width, 0, ApronTiles, height),
-        ];
-        var shown = Surface(strips);
-        return (shown, _casts ? Steep(shown) : null);
-    }
 
     /// <summary>
     /// Ground over rectangles of tiles (left, top, width, height), on the smooth surface (<see cref="MapSpace.GroundY"/>,

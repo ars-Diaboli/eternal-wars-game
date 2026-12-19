@@ -68,7 +68,9 @@ public partial class GroundClutterView : Node3D
     /// <summary>How long building the level's squares has taken in all, in milliseconds (for the editor's timing).</summary>
     public double BuildMs { get; private set; }
 
-    public void Bind(MapViewContext context, int level)
+    private readonly Queue<(int X, int Y)> _later = [];
+
+    public void Bind(MapViewContext context, int level, CornerArea? first = null)
     {
         _context = context;
         _map = context.State.Map;
@@ -76,7 +78,7 @@ public partial class GroundClutterView : Node3D
         _seen = new bool[_map.Width * _map.Height];
         RefreshExploration();
         Occupy();
-        ShowClutter();
+        ShowClutter(first);
 
         this.WhileInTree(
             () =>
@@ -166,7 +168,43 @@ public partial class GroundClutterView : Node3D
     }
 
     /// <summary>Drawn while the setting is on and the terrain shown; built the first time it is.</summary>
-    private void ShowClutter()
+    private void ShowClutter() => ShowClutter(null);
+
+    internal bool BuildMore()
+    {
+        for (var i = 0; i < 12 && _later.TryDequeue(out var chunk); i++)
+        {
+            _dirty.Add(chunk);
+        }
+        // Build even under a hidden level: otherwise showing it flushes every queued chunk at once.
+        if (_dirty.Count > 0 && _built && Visible)
+        {
+            Rebuild();
+        }
+        return _later.Count > 0;
+    }
+
+    internal void BuildArea(CornerArea area)
+    {
+        var remaining = _later.Count;
+        while (remaining-- > 0 && _later.TryDequeue(out var chunk))
+        {
+            var (x, y) = chunk;
+            var bounds = new CornerArea(x * ChunkTiles, y * ChunkTiles, (x + 1) * ChunkTiles, (y + 1) * ChunkTiles);
+            if (area.Overlaps(bounds))
+            {
+                _dirty.Add(chunk);
+            }
+            else
+            {
+                _later.Enqueue(chunk);
+            }
+        }
+
+        BuildMarked();
+    }
+
+    private void ShowClutter(CornerArea? first)
     {
         var shown = _context.GroundClutter && _context.Shows(MapLayer.Terrain);
         var layers = (_context.Shows(MapLayer.Roads), _context.Shows(MapLayer.Rivers), _context.Shows(MapLayer.Scenery));
@@ -187,6 +225,18 @@ public partial class GroundClutterView : Node3D
             _dirty.Clear();
             Surface.Allocate();
             MarkTiles(0, 0, _map.Width - 1, _map.Height - 1);
+            if (first is { } area)
+            {
+                foreach (var chunk in _dirty)
+                {
+                    var (x, y) = chunk;
+                    if (!area.Overlaps(new CornerArea(x * ChunkTiles, y * ChunkTiles, (x + 1) * ChunkTiles, (y + 1) * ChunkTiles)))
+                    {
+                        _later.Enqueue(chunk);
+                    }
+                }
+                _dirty.ExceptWith(_later);
+            }
             Rebuild();
         }
     }

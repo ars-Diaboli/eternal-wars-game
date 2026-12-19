@@ -92,8 +92,8 @@ public partial class BudgetOverlay : CanvasLayer
     }
 
     /// <summary>
-    /// Renders the 3D scenes <paramref name="width"/> pixels wide whatever the window's width, by the viewport's 3D scale (a smoke's movie is the
-    /// project's 1600 × 900; at 2560 its 3D costs what 1440p does, the bars over it less).
+    /// Renders the 3D scenes <paramref name="width"/> pixels wide using the viewport's 3D scale.
+    /// The HUD continues to render at the window's resolution.
     /// </summary>
     public void RenderAt(int width)
     {

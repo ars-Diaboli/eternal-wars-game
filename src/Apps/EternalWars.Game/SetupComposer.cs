@@ -43,6 +43,7 @@ internal sealed class SetupComposer(
             parts.Menu.OpenPreferences(menu.ReturnFromSettings);
         };
         menu.QuitRequested += () => parts.Audio.Quit();
+        NewGameChoices.Prepare();
     }
 
     public void ShowNewGame()
@@ -59,6 +60,7 @@ internal sealed class SetupComposer(
     /// </summary>
     public void BindNewGame(NewGameScreen setup)
     {
+        setup.Loading = parts.Screens.Loading;
         setup.Bind(
             NewGameChoices.Scenarios(), NewGameChoices.RandomMaps((state, info) => _generated.AddOrUpdate(state, info)), town => StartSlots.Heroes(GameContent.Heroes, town), town => StartSlots.Tier1Dwellings(GameContent.Creatures, town),
             parts.Interface.MapList());

@@ -1,14 +1,13 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
-using EternalWars.Godot.UI.Editor.Shell;
-using EternalWars.Godot.UI.Hud;
+using EternalWars.Core.Generation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
 
 /// <summary>
-/// A random map is made off the main thread (ADR-540): "Start" hands the template's request to a task and a box over the screen says the
+/// A random map is made off the main thread (ADR-540): "Start" hands the template's request to a task and the loading screen says the
 /// map is being made, with the seconds so far and Cancel; nothing under it takes the pointer, so nothing starts a second map or changes
 /// the settings meanwhile (a setting changed from the keyboard gives the map up). The screen reads the task's result each frame
 /// (<see cref="BackgroundJob{T}"/>); a map given up (Cancel, a change, the screen closed) is dropped when it comes. A map without
@@ -19,8 +18,9 @@ public partial class NewGameScreen
     /// <summary>The random map being made, and its inbox.</summary>
     private readonly BackgroundJob<RandomMapResult> _generation = new();
 
-    /// <summary>The box over the screen while a map is made; null when none is.</summary>
-    private Control? _generatingBox;
+    /// <summary>The loading screen while a map is made; null when none is.</summary>
+    private LoadingScreen? _generatingBox;
+    private GenerationProfile _profile = new();
 
     private Label? _generatingLine;
 
@@ -48,6 +48,19 @@ public partial class NewGameScreen
             return;
         }
 
+        var stages = _profile.Stages;
+        var count = stages.GroupBy(s => s.AttemptSeed).Select(group => group.Count()).DefaultIfEmpty().Max();
+        var stage = count switch
+        {
+            < 2 => Texts.Line("loading.land"),
+            < 4 => Texts.Line("loading.mines"),
+            < 7 => Texts.Line("loading.roads"),
+            < 11 => Texts.Line("loading.guards"),
+            < 13 => Texts.Line("loading.forests"),
+            < 15 => Texts.Line("loading.check"),
+            _ => Texts.Line("loading.choose"),
+        };
+        _generatingBox!.Stage(stage, (count + 1) / 34f);
         _generatingLine!.Text = Texts.Line("generate.working", ("seconds", (Time.GetTicksMsec() - _generatingSince) / 1000));
     }
 
@@ -61,14 +74,20 @@ public partial class NewGameScreen
         }
 
         var request = _random.Request(template, options); // read here, on the main thread: the task gets it by value
-        if (!_generation.Start(() => template.Create(request)))
+        var profile = _profile = new GenerationProfile();
+        if (!_generation.Start(() =>
+        {
+            RandomMapResult? result = null;
+            profile.Measure(() => result = template.Create(request));
+            return result!;
+        }))
         {
             return;
         }
 
         _status.Text = "";
         _generatingSince = Time.GetTicksMsec();
-        ShowGenerating();
+        ShowGenerating(template.Name, request.Size);
     }
 
     /// <summary>The map that came: started, shown with its problems, or the reason it was refused.</summary>
@@ -121,12 +140,21 @@ public partial class NewGameScreen
         _status.Text = Texts.Line("generate.cancelled");
     }
 
-    /// <summary>The box over the screen: what is being made, the seconds so far and Cancel (which has the focus, so Enter cancels too).</summary>
-    private void ShowGenerating()
+    /// <summary>The loading screen: what is being made, the seconds so far and Cancel (which has the focus, so Enter cancels too).</summary>
+    private void ShowGenerating(string name, int size)
     {
-        _generatingBox = new Control { Name = "Generating" };
+        _generatingBox = new LoadingScreen();
         AddChild(_generatingBox);
-        var rows = EditorOverlay.Build(_generatingBox);
+        _generatingBox.Begin(name, $"{size} × {size}   ·   {_options.Difficulty}", generating: true);
+        _generatingBox.Stage(Texts.Line("loading.land"), 1f / 34);
+        var shield = new Control { AnchorRight = 1, AnchorBottom = 1 };
+        _generatingBox.AddChild(shield);
+        var rows = new HBoxContainer
+        {
+            AnchorTop = 1, AnchorBottom = 1, AnchorRight = 1, OffsetTop = -98, OffsetBottom = -54,
+            Alignment = BoxContainer.AlignmentMode.Center,
+        };
+        shield.AddChild(rows);
         _generatingLine = new Label { Text = Texts.Line("generate.working", ("seconds", 0)), HorizontalAlignment = HorizontalAlignment.Center };
         rows.AddChild(_generatingLine);
         var cancel = new Button { Text = Texts.Key("generate.cancel"), TooltipText = Texts.Key("generate.cancel.tip") }.WithIcon(UiIcon.Close, keepText: true);
@@ -135,7 +163,8 @@ public partial class NewGameScreen
             CancelGeneration();
             _start.GrabFocus();
         };
-        rows.AddChild(Screens.ButtonRow(cancel));
+        rows.AddThemeConstantOverride("separation", UiSpacing.Padding);
+        rows.AddChild(cancel);
         cancel.CallDeferred(Control.MethodName.GrabFocus);
         SetProcess(true);
     }
@@ -145,7 +174,8 @@ public partial class NewGameScreen
         SetProcess(false);
         if (_generatingBox is not null)
         {
-            EditorOverlay.Close(_generatingBox);
+            _generatingBox.Hide();
+            _generatingBox.QueueFree();
             (_generatingBox, _generatingLine) = (null, null);
         }
     }

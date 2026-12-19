@@ -67,7 +67,7 @@
 | [478](#adr-478-water-and-cliffs-a-water-surface-over-shallow-and-deep-beds-cliffs-rising-from-the-walkable-ground-lakes-as-water-walkable-ground-shown-smooth-owner-adr-182-adr-209-2026-12-04) | Water and cliffs: a water surface over shallow and deep beds, cliffs rising from the walkable ground, lakes as water, walkable ground shown smooth (owner, ADR-182, ADR-209, 2026-12-04) | implemented |
 | [483](#adr-483-smooth-diagonal-shores-and-banks-cliff-coasts-the-shoreline-above-the-water-as-a-cliffs-lip-the-generator-rings-some-lakes-with-cliffs-owner-adr-478-2026-12-05) | Smooth diagonal shores and banks; cliff coasts: the shoreline above the water as a cliff's lip; the generator rings some lakes with cliffs (owner, ADR-478, 2026-12-05) | implemented |
 | [527](#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
-| [533](#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | implemented |
+| [533](#adr-533-the-editors-stroke-costs-what-it-touches-and-the-editor-opens-the-shown-level-first-adr-478-adr-483-adr-521-2026-12-12) | The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12) | superseded by ADR-670 |
 | [537](#adr-537-the-generators-hot-paths-searches-on-flat-arrays-fairness-beside-relief-the-first-two-attempts-side-by-side-every-map-as-it-was-adr-424-adr-521-2026-12-12) | The generator's hot paths: searches on flat arrays, fairness beside relief, the first two attempts side by side, every map as it was (ADR-424, ADR-521, 2026-12-12) | implemented; amends ADR-424 |
 | [540](#adr-540-the-editors-and-the-setup-screens-waits-random-maps-made-on-a-task-the-validator-only-in-the-problems-panel-adr-532-adr-533-2026-12-12) | The editor's and the setup screens' waits: random maps made on a task, the validator only in the Problems panel (ADR-532, ADR-533, 2026-12-12) | implemented |
 | [550](#adr-550-fairness-rules-in-the-template-each-measure-enforced-advisory-or-off-eight-kingdoms-treasure-advisory-owner-map-39-adr-071-adr-117-adr-537-2026-12-12) | Fairness rules in the template: each measure enforced, advisory or off; Eight kingdoms' treasure advisory (owner, MAP-39, ADR-071, ADR-117, ADR-537, 2026-12-12) | implemented |
@@ -81,6 +81,7 @@
 | [597](#adr-597-curved-zone-borders-2026-12-17) | Curved zone borders (2026-12-17) | implemented |
 | [631](#adr-631-built-in-landscape-stamps-2026-12-18) | Built-in landscape stamps (2026-12-18) | implemented |
 | [637](#adr-637-geography-aware-generation-2026-12-18) | Geography-aware generation (2026-12-18) | implemented |
+| [670](#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; performance follow-up open |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1649,7 +1650,7 @@ No generator version change: the generated maps are the same.
   milliseconds, each reported), the Generation tests and the generated-map pins.
 
 ### ADR-533: The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12)
-**Status**: implemented (2026-12-12). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+**Status**: superseded by ADR-670 (2026-12-19). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
 Painting at 60 fps is not reached (39–42 fps).
 
 - **Why**: on the 256² benchmark map (16,252 objects, two levels) the editor painted at 4.4 fps (72–81 fps on 3 December) and
@@ -2100,3 +2101,13 @@ These choices change seeded layouts. Generator v39 replaces the twelve map diges
 samples, whose commands and explored tiles depend on those maps. Grade-aware A* visits 7,839 tiles
 across the 16 searches in the Duel road fixture. Duel seed 16 and Six Banners seed 49 exercise the mine
 and guard repairs respectively on the new layouts.
+
+### ADR-670: Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19)
+**Status**: implemented; local performance budgets met, representative-hardware follow-up open.
+Amends ADR-533's editor startup policy.
+
+- **Why**: the large editor map's hidden-level iterator was drained synchronously when a level was shown or ghosted. Camera movement during opening could also finish all opening work, so a nearby view change waited behind distant chunks and objects.
+- **Decision**: For editor maps of at least 16,384 tiles with a bounded camera view, bind and build the shown level's camera area before its first draw. Keep one iterator per level; spend up to two shown-level steps for each background-level step within the existing 6 ms frame budget. Preserve partially built jobs across level switches. A level switch prepares only that view's opening area, while ghosting binds the other level far enough to provide its terrain texture. Camera moves, resizes and level changes prioritize newly visible ground and clutter, and sort nearby objects by camera distance; pending objects are looked up again from the current map state. Defer the unused map-edge apron until a viewer needs it. The game, fogged views and small-map path keep their existing behavior.
+- **Not taken**: synchronously draining all distant chunks and objects on a camera or level change; increasing the per-frame budget; changing the mesh or texture preset path.
+- **Verification**: Godot 4.8 .NET, Windows, Eight Kingdoms (generator 40, seed 1). Normal 256² and dense 192² runs opened in 1.57/2.50 s, painted at 66.8/64.0 FPS, and built deferred work with 110/103 ms worst steps; level switches averaged 95/75 ms. Immediate-input runs drew the first map frame in 934/795 ms, pan/zoom in 94/89 ms and underground in 221/226 ms. Deferred underground paint, undo, and ground shader texels passed on both maps. The dense capture had 130 visible instances at frame 24 and a stable 1,102 at frames 560/600 with the same camera pose; inspect the saved opening and settled images.
+- **Timing limits**: the 6 ms scheduling slice does not bound an indivisible build step; the worst measured steps remain above a frame at 60 FPS. Repeat on representative editor hardware before closing the follow-up.

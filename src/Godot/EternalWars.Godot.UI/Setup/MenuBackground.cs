@@ -9,7 +9,7 @@ namespace EternalWars.Godot.UI.Setup;
 public partial class MenuBackground : Control
 {
     /// <summary>The picture, in the shared assets (<c>textures/ui/backgrounds/CREDITS.md</c>).</summary>
-    public const string PicturePath = "res://shared/textures/ui/backgrounds/main-menu.jpg";
+    public const string PicturePath = "res://shared/textures/ui/backgrounds/bg_cloister.png";
 
     public MenuBackground()
     {
@@ -27,7 +27,7 @@ public partial class MenuBackground : Control
             }));
         }
 
-        AddChild(Fill(new ColorRect { Color = new Color(0, 0, 0, 0.25f) }));
+        AddChild(Fill(new ColorRect { Color = new Color(0, 0, 0, 0.1f) }));
     }
 
     private static Control Fill(Control control)

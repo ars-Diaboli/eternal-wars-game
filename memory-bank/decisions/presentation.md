@@ -265,6 +265,7 @@
 | [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
 | [639](#adr-639-site-lighting-and-motion-2026-12-18) | Site lighting and motion (2026-12-18) | implemented |
 | [641](#adr-641-spatial-environmental-audio-2026-12-18) | Spatial environmental audio (2026-12-18) | implemented |
+| [642](#adr-642-loading-and-screen-transitions-2026-12-18) | Loading and screen transitions (2026-12-18) | implemented |
 | [643](#adr-643-screen-space-geometry-budgets-2026-12-18) | Screen-space geometry budgets (2026-12-18) | implemented |
 | [644](#adr-644-reference-resolutions-for-model-generation-2026-12-19) | Reference resolutions for model generation (2026-12-19) | implemented, briefs superseded by ADR-648 |
 | [645](#adr-645-adventure-map-reactions-2026-12-19) | Adventure map reactions (2026-12-19) | implemented |
@@ -4492,6 +4493,20 @@ Combine each family at its strongest gain and weight the stereo direction by the
 Keep four families and a spare mixer strip for transitions, independent of the number of objects.
 The [regional mix](../../docs/design/presentation.md) continues beneath them. Use asynchronous synthesis,
 unequal loop periods and staggered entries. Nothing consumes simulation randomness or changes save data.
+
+### ADR-642: Loading and screen transitions (2026-12-18)
+**Status**: implemented. Extends ADR-540 and ADR-558.
+
+Give long waits a painted loading screen and short page changes a motion preference. The owner chose
+a Gothic direction with faded colours. Keep live labels separate from the paintings. The generator
+reports completed stages from its profile, including concurrent attempts. Session replacement stays
+synchronous so no command can reach a half-built world. Draw the loading layer explicitly between
+construction stages, then fade it away while the map draws. The bar measures milestones, not time.
+
+Prepare built-in scenario metadata off the UI thread, warm the first hero's hidden inventory and
+queue model files for small local starting areas when memory permits. Keep viewer knowledge separate.
+Keep less skips speculative loading to protect the initial video memory budget. Use a dark reveal
+across battle boundaries and keep old town scenery only within a town switch.
 
 ### ADR-643: Screen-space geometry budgets (2026-12-18)
 **Status**: implemented. Extends ADR-563 and ADR-623.

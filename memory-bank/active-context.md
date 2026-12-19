@@ -1,13 +1,27 @@
 # Active context
 
-**2026-12-19** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-20** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
 
 ## Current work
 
-Check the opening fog in `game-fog-grove` and `game-fog-reveal`. At travel zoom and while zooming out,
-plants should appear with the ground. Check remembered labels in `game-fog-memory`.
+New mechanics, substantial multi-system features, game or art-direction changes, and project-wide architecture/build/agent-workflow
+changes now require a durable memory handoff before completion (ADR-671). See the [memory-bank rules](README.md); both agent entry
+points and the invariant reviewer link to them. The editor's representative-hardware performance follow-up remains open below.
+
+Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
+pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels. On Windows with Godot 4.8,
+normal 256² and dense 192² runs opened in 1.57 s and 2.50 s, painted at 66.8 and 64.0 FPS, and had 110/103 ms worst deferred steps. The dense
+capture has 130 visible instances at frame 24 and a stable 1,102 at frames 560/600 with the same camera pose; the opening view is intentionally partial.
+The interaction probe passed on both maps; representative-hardware timing remains open (ADR-670).
+
+Software-rendered CI runs `game-fog-grove`, `game-fog-reveal` and `game-fog-memory`, checking opening fog,
+zoom reveal, and the live, remembered and rediscovered Imp captions. Inspect the captures to confirm plants
+appear with the ground at travel and overview zoom and the remembered label is readable in the game camera.
+
+LAN discovery keys this computer's duplicate replies by game port, prefers its network address over loopback,
+and keeps same-name remote games distinct. `NetLimitsTests` covers both arrival orders and multiple local interfaces.
 
 Adventure map steps 20–21 use [regional finishes and generated settlements](decisions/presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19).
 Steps 23, 25 and 26 cover [geology and occlusion](decisions/presentation.md#adr-662-geology-occlusion-and-landscape-checks-2026-12-19).
@@ -62,11 +76,16 @@ holds wider rollout. Next investigate obstacle costs and large-map editor budget
 then repeat the [checks](../docs/technical/geometry-plan.md) on lower-end hardware.
 Automated intake still follows ADR-643 and ADR-644.
 
+Check [loading and screen transitions](decisions/presentation.md#adr-642-loading-and-screen-transitions-2026-12-18) in
+`game-start-settings`, `game-random-map-wait`, `game-town-loading`, `game-hero-screen` and `game-battle-3d`.
+Check The War Council in `game-random-map` and Necropolis in `game-save-load` and `game-replay-viewer`.
+Compare the handover and video memory budgets in Keep less with preloading in Auto.
+
 Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)
 with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera
 and zoom out. Listen for a smooth change of direction and a quieter mill at overview zoom.
 
-The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18). LAN hosts and clients both need protocol 9.
+The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18). LAN hosts and clients both need protocol 10.
 
 Check [site lighting and motion](decisions/presentation.md#adr-639-site-lighting-and-motion-2026-12-18)
 with `SiteLightingTests`, `game-fog-sites`, `game-regional-landmarks` and `editor-landmarks`.

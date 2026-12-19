@@ -122,6 +122,12 @@ public partial class Main : Node3D
     /// <summary>The editor's timing (ADR-278): the probe opens the map like File → Open, paints with the Terrain tool and waits for the Problems panel.</summary>
     private void StartPerfProbe(string map, string report)
     {
+        if (OS.GetCmdlineUserArgs().Contains("--opening-input"))
+        {
+            _ = new OpeningInputPerfProbe(_parts).RunAsync(map, report);
+            return;
+        }
+
         var probe = new EditorPerfProbe { Name = "PerfProbe" };
         AddChild(probe);
         probe.Bind(
@@ -311,6 +317,7 @@ public partial class Main : Node3D
         _snapshot = null;
         var editor = _parts.Editor = new MapEditorSession(state, copier: MapObjectCopier.Instance);
         NewViewContext();
+        _parts.Camera.FocusOn(MapSpace.ToWorld(new(state.Map.Width / 2, state.Map.Height / 2)));
         BuildWorld();
 
         BuildUi();
@@ -327,7 +334,6 @@ public partial class Main : Node3D
         _ui!.SubscribeWhileInTree<UndoHistoryChanged>(_parts.Templates.Events, _ => _parts.Commands.NotifyStateChanged()); // the template's Undo and Redo
         _ui!.SubscribeWhileInTree<MapLayersChanged>(editor.Events, e => _parts.Context.Hidden = e.Hidden); // the views leave out the hidden kinds (ADR-262)
 
-        _parts.Camera.FocusOn(MapSpace.ToWorld(new(state.Map.Width / 2, state.Map.Height / 2)));
         _parts.Bookmarks.Clear();
         return editor;
     }

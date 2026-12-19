@@ -251,3 +251,51 @@ slower timing ranges. A pass permits manual review only. The tool never enables 
    Revert failing changes independently. Expand first to the remaining obstacles, then scenery.
    Reassess creatures, artifacts, buildings and procedural shapes separately after these two families.
    Keep the dated intake allowances unchanged.
+
+## Editor opening population capture
+
+Compare the editor's visible object instances while a large map is opening and after deferred
+construction settles (ADR-670). Use the same 256 × 256, two-level map as the editor timing check and a fresh
+output directory. Run `perf-editor.ps1` first if the generated map is missing:
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -Out .shots/editor-opening -CompareOpening -OpeningMap .perf/generated-256-seed1-v40.ewmap.json
+```
+
+The capture records the first non-empty sample among frames 24, 60 and 120, then checks that the
+visible mesh/transform population matches at frames 560 and 600. If the last two samples differ,
+increase `-OpeningSettleFrame` (for example, to 1200) rather than treating an incomplete build as
+settled. Inspect the saved PNGs from both the opening and settled frames. This is a population
+comparison, not a frame-time, triangle-submission or texture-residency measurement.
+
+## Step 11 · Texture resolution by mesh LOD
+
+**Proposal only; not implemented or measured.** Current model textures use a full or light
+set per graphics preset or editor preference (ADR-552), with independent mip filtering. The
+opening population capture above does not measure native texture sampling or residency; do not
+change shipping assets or the existing preset/light path until those measurements exist.
+Target the longest edge of each model texture as follows when the selected mesh LOD changes.
+
+| Mesh level | Maximum texture side | First eligible mip of a 1024 px source |
+| --- | ---: | ---: |
+| LOD0 | 1024 px | 0 |
+| LOD1 | 512 px | 1 |
+| LOD2 | 256 px | 2 |
+
+1. Follow the actual mesh level and its hysteresis. Keep the smaller of source size,
+   preset limit and level limit. Never upscale. Medium, Low and the editor's light
+   setting stay at most 256 px. Allow automatic filtering to select coarser mips.
+2. Measure the mips already sampled at 6, 16 and 40 m before adding a limit. Compare
+   native filtering with a mip floor, then test residency separately. A sampler limit
+   alone leaves the larger levels resident. Avoid three always-loaded texture copies.
+3. Keep albedo, normal and packed masks aligned. Check normal strength, roughness
+   sparkle, alpha coverage, atlas padding, winter variants and shadow cutouts at
+   both switches. Review item and entrance recognition before extending to interactables.
+4. Test shared materials and instanced batches spanning levels. A distant copy must
+   never blur a nearby one. Track additional material variants, draw calls, sampler
+   cost and batching losses. Include hardware compression and actual GPU bytes.
+5. Test rapid zoom reversals, pans, minimap jumps, fog reveals and level switches
+   with cold and warm caches. Record time to sharp detail, upload spikes, peak
+   and settled VRAM, p95 and p99 frame time and eviction churn. Keep the current
+   path available for comparison and rollback. Adopt only with a measured benefit
+   and no visible blur, shimmer, delayed detail or new budget failure.

@@ -15,6 +15,18 @@ public class GeneratorHotPathTests
 {
     private static MapTemplate Duel() => BuiltInTemplates.Find("duel")!;
 
+    [Fact]
+    public void LiveProfileReportsCompletedStagesDuringGeneration()
+    {
+        var profile = new GenerationProfile();
+        profile.Measure(() =>
+        {
+            MapGenerator.Generate(Duel(), 96, 1);
+            Assert.Equal("layout", profile.Stages[0].Stage);
+            Assert.Equal("fairness", profile.Stages[^1].Stage);
+        });
+    }
+
     private static GeneratedMap Settled(ulong seed)
     {
         var template = Duel();

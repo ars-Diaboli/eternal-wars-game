@@ -9,9 +9,12 @@ var focal: float
 var camera: Camera3D
 var output: FileAccess
 var inspect_batches := false
+var inspect_opening := false
 
 func _initialize():
     for arg in OS.get_cmdline_user_args():
+        if arg == "--geometry-inspect-opening":
+            inspect_opening = true
         if arg == "--geometry-inspect-batches":
             inspect_batches = true
         if arg.begins_with("--geometry-dir="):
@@ -66,6 +69,10 @@ func capture():
             " shadow=", root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
             " pose=", camera.global_transform)
         output = FileAccess.open(path + ".csv", FileAccess.WRITE)
+        if inspect_opening:
+            opening_instances()
+            output.close()
+            continue
         if inspect_batches:
             inspect_grove()
             output.close()
@@ -87,6 +94,27 @@ func capture():
         quit()
     else:
         root.close_requested.emit()
+
+# Compare the visible editor population across deferred builds without relying on node or slot order.
+func opening_instances():
+    var rows: Array[String] = []
+    for node in root.find_children("*", "MultiMeshInstance3D", true, false):
+        if not node.is_visible_in_tree() or not str(node.get_path()).contains("/Objects/"):
+            continue
+        var multi: MultiMesh = node.multimesh
+        if not multi or not multi.mesh:
+            continue
+        var centre := multi.mesh.get_aabb().get_center()
+        var limit := multi.visible_instance_count if multi.visible_instance_count >= 0 else multi.instance_count
+        for i in limit:
+            var pose: Transform3D = node.global_transform * multi.get_instance_transform(i)
+            if camera.is_position_in_frustum(pose * centre):
+                rows.append('"%s","%s"' % [multi.mesh.resource_name.replace('"', '""'), str(pose)])
+    rows.sort()
+    output.store_line("mesh,transform")
+    for row in rows:
+        output.store_line(row)
+    print("Opening visible instances ", rows.size())
 
 # In the grove, inspect live slots after editor commands and fog reveals. A recycled
 # slot may still be within visible_instance_count and must never enlarge the bounds.
