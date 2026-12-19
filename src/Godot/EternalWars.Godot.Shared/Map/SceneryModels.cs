@@ -135,10 +135,17 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     private Resource TakeResource(string path) => _prefetched.Remove(path, out var resource) ? resource : ResourceLoader.Load(path);
 
+    private SceneryModel? _aqueduct;
+
     /// <summary>Named set piece, terrain variant, then the original family models.</summary>
     public SceneryModel? Find(AdventureMap map, KnownObject known)
     {
         var definition = known.Definition;
+        if (definition.Id == "scenery.ruins.medium" && LandscapeHistory.Aqueduct(known.Position, map.GetTerrain(known.Position)))
+        {
+            return _aqueduct ??= LandscapeRemnants.Aqueduct();
+        }
+
         if (SceneryVariants.Select(map, definition, known.Position, known.Footprint) is { } variant && LoadVariant(variant) is { } selected)
         {
             return selected;

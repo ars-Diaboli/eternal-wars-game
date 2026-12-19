@@ -132,6 +132,23 @@ internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
         static byte Byte(float value) => (byte)(255 * Math.Min(value, 1));
     }
 
+    // Share the existing soil mask. A weathered line continues between its scattered fragments.
+    public void Weather(int x, int y, Remnant kind, float turn, float offset)
+    {
+        var (sin, cos) = MathF.SinCos(turn);
+        var row = Offset(x, y);
+        for (var j = 0; j < Samples; j++, row += _width * Channels)
+        for (var i = 0; i < Samples; i++)
+        {
+            var index = row + (i * Channels);
+            var cross = Math.Abs((((i - 1) * sin) + ((j - 1) * cos)) / Samples - offset);
+            var wear = (byte)(255 * Math.Max(0, 1f - (2.12f * cross)));
+            _pixels[index + 2] = Math.Max(_pixels[index + 2], wear);
+            _pixels[index + 3] = (byte)(wear * (kind == Remnant.Wash ? .88f : .52f));
+            if (kind == Remnant.Wash) _pixels[index + 1] = wear;
+        }
+    }
+
     public void Shade(int x, int y, float rootX, float rootY, float size)
     {
         var i = Math.Clamp((int)((rootX - x + 0.5f) * Samples), 0, Samples - 1);

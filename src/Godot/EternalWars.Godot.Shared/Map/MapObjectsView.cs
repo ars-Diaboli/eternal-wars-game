@@ -145,6 +145,7 @@ public partial class MapObjectsView : Node3D
 
     private void Follow(MapViewContext context)
     {
+        Sites.FollowMotion(this, context, Rebuild);
         if (context.Viewer.HasValue)
         {
             _mines = new MineTransitions { Name = "MineTransitions" };
@@ -297,7 +298,8 @@ public partial class MapObjectsView : Node3D
         foreach (var one in order)
         {
             known.Add(one.Id);
-            if (_drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one) && !_architecture.Changed(one))
+            if (one.Definition.Id != BuiltInMapObjects.Observatory &&
+                _drawn.TryGetValue(one.Id, out var drawn) && drawn.Equals(one) && !_architecture.Changed(one))
             {
                 if (Woods.IsWood(one))
                 {
@@ -364,6 +366,7 @@ public partial class MapObjectsView : Node3D
 
     private void Remove(MapObjectId id)
     {
+        Sites.ForgetMotion(id);
         _mines?.Forget(id);
         _drawn.Remove(id, out var previous);
         _architecture.Forget(id);
@@ -453,6 +456,7 @@ public partial class MapObjectsView : Node3D
             }
         }
 
+        Sites.AddMotion(_context, known, model, place, cells);
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         foreach (var (source, part) in model.Parts)
         {

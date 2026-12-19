@@ -388,6 +388,24 @@ public partial class GroundClutterView : Node3D
                 var site = CoverSite.At(_map, tile, _occupied, _scenery, _explored, _layers.Roads, _layers.Rivers, _layers.Scenery);
                 var colony = PlantCommunities.At(_map, tile, site);
                 Surface.Paint(x, y, site, colony);
+                if (_layers.Scenery && LandscapeHistory.At(_map, tile, site, false, out var turn, out var offset) is { } remnant)
+                {
+                    Surface.Weather(x, y, remnant, turn, offset);
+                    var shift = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * (offset * .45f);
+                    var origin = Ground(x + shift.X, y + shift.Y);
+                    var normal = MapSpace.GroundNormal(_map, _level, origin.X, origin.Z);
+                    var basis = new Basis(new Quaternion(Vector3.Up, normal)) * new Basis(Vector3.Up, turn);
+                    var tint = terrain switch
+                    {
+                        TerrainType.Sand or TerrainType.Beach => new Color(1f, .84f, .62f),
+                        TerrainType.Snow => new Color(.86f, .93f, 1f),
+                        _ => new Color(.81f, .82f, .74f),
+                    };
+                    var size = 1f - (.58f * Math.Abs(offset));
+                    Write(models.History(remnant), basis.Scaled(Vector3.One * size), origin, tint);
+                    if (remnant is not (Remnant.Wash or Remnant.Slide or Remnant.Foundation)) continue;
+                }
+
                 var pieces = PlantCommunities.Scatter(_map, tile, site, colony, scatter);
                 foreach (var item in scatter.AsSpan(0, pieces))
                 {

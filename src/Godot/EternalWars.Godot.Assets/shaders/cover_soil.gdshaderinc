@@ -44,6 +44,9 @@ void cover_soil(inout vec3 color, inout vec4 detail, vec2 at, vec2 wobble, vec2 
 	} else if (terrain == SAND || terrain == BEACH || terrain == WASTELAND) {
 		float ripples = value_noise(vec2(at.x * 1.6, at.y * 12.0 - at.x * 4.7) + wobble * 0.84);
 		bed *= 1.0 + 0.33 * (ripples - 0.5) * wear;
+		// Exposed gravel and silt in old washes. The banks feather into existing sand.
+		float silt = damp * wear * contact;
+		bed = mix(bed, bed * vec3(0.61, 0.64, 0.72) + vec3(0.16, 0.12, 0.09) * dust, silt);
 		if (terrain == WASTELAND) {
 			float salt = smoothstep(0.66, 0.91, wear * 0.55 + dust * 0.31 + wobble.x * 0.53);
 			bed = mix(bed, vec3(0.65, 0.52, 0.32), salt * 0.45);

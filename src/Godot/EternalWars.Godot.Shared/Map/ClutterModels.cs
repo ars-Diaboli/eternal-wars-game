@@ -19,6 +19,8 @@ internal sealed class ClutterModels
     private readonly int _grass;
     private readonly int _trails;
     private readonly int _local;
+    private readonly int _remnants;
+    public int History(Remnant kind) => _remnants + (int)kind;
     public int Grass(GrassForm form) => _grass + (int)form;
     public bool IsGrass(int index) => index >= _grass && index < _trails;
     public int Trail(TrailKind kind) => _trails + (int)kind;
@@ -80,6 +82,13 @@ internal sealed class ClutterModels
 
         Vine = Count;
         _models.Add(new Model(GroundVegetation.Vine(), Vector3.Zero, 1));
+
+        _remnants = Count;
+        foreach (var kind in Enum.GetValues<Remnant>())
+        {
+            var mesh = LandscapeRemnants.Create(kind);
+            _models.Add(new Model(mesh, mesh.GetAabb().Size, 1));
+        }
 
         foreach (var terrain in Enum.GetValues<TerrainType>())
         {

@@ -284,6 +284,7 @@
 | [662](#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | Geology, occlusion and landscape checks (2026-12-19) | implemented |
 | [663](#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |
+| [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4699,3 +4700,16 @@ Keep the visible batch casting its own shadow. A separate caster sharing the sam
 buffer cuts shadow triangles, but affects little of the full pass and changes contact shading.
 Keep the [paired experiment](../../docs/papers/geometry-rock-2026-12-19.md) in the measurement
 tools for evaluating future candidates.
+
+### ADR-667: Landscape history and site motion (2026-12-19)
+**Status**: implemented. Extends ADR-582, ADR-639 and ADR-662.
+
+Use the existing cover and object batches. District coordinates select old traces, clipped against
+the viewer's known occupancy, terrain and roads. Aqueduct fragments use a blocked dry ruin's
+footprint. Historical battle debris is independent of play and cannot reveal actual encounters.
+The map generator, passability, random stream and save format stay unchanged.
+
+Give the static remains more presence than the motion. Attach intermittent effects to existing
+models, fade them at distance and mask them in fog. A coastal observatory doubles as a beacon.
+The calendar drives succession on original abandoned mines until restoration. No new actors,
+light sources affecting other tiles or persistent animation state are needed.

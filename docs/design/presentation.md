@@ -284,6 +284,18 @@ leaves give way to moss, and the channels in marsh peat widen on damp ground. Sa
 to dune crests and powder to wind streaks. Local stone, ash, soil or snow shows through worn yards
 and approaches. Ground type, travel costs and the height of the surface stay the same.
 
+### Landscape history and site motion
+
+Broken paving, shingle washes, old slips and excavation timbers follow the ground. Scattered
+foundations, discarded shields, abandoned fires and wagon fragments suggest earlier use.
+An occasional dry ruin carries a collapsed aqueduct. These pieces have no visit action.
+Remains on open ground are low enough to cross. Old shields never indicate a recent battle.
+
+At close range the factory hammer and bellows share a cycle. An observatory near explored
+water sweeps a faint beam. Ice drips, small stones fall intermittently and gusts carry litter
+through ruins. On fertile ground, vegetation gradually takes over an abandoned mine during
+the first 28 days and disappears when the mine is restored. The effects respect current sight.
+
 ## Adventure map readability
 
 Wind piles snow into banks and scours parallel ridges into ice. Exposed dry ground forms folded

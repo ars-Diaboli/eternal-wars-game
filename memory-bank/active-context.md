@@ -9,7 +9,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 Adventure map steps 20–21 use [regional finishes and generated settlements](decisions/presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19).
 Steps 23, 25 and 26 cover [geology and occlusion](decisions/presentation.md#adr-662-geology-occlusion-and-landscape-checks-2026-12-19).
 Run the [landscape comparisons](../docs/technical/development.md#landscape-comparisons) for terrain and preset changes.
-Steps 19 and 22 are deferred by the owner. Check the same town on different terrain and inspect
+Steps 19 and 24 add [landscape history and site motion](decisions/presentation.md#adr-667-landscape-history-and-site-motion-2026-12-19).
+Step 22 remains deferred. Check the same town on different terrain and inspect
 a generated district from the game camera alongside the obstacle and symmetry tests.
 
 Adventure map steps 17–18 use [local weather and water reflections](decisions/presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19).
