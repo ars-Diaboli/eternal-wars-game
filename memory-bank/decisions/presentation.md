@@ -271,7 +271,7 @@
 | [646](#adr-646-connected-river-flow-2026-12-19) | Connected river flow (2026-12-19) | implemented |
 | [647](#adr-647-lod-targets-for-future-models-2026-12-19) | LOD targets for future models (2026-12-19) | proposed |
 | [648](#adr-648-shared-reference-for-map-readability-2026-12-19) | Shared reference for map readability (2026-12-19) | accepted for briefs |
-| [649](#adr-649-scenery-optimization-pilots-2026-12-19) | Scenery optimization pilots (2026-12-19) | proposed |
+| [649](#adr-649-scenery-optimization-pilots-2026-12-19) | Scenery optimization pilots (2026-12-19) | pilot implemented |
 | [650](#adr-650-geometry-comparison-set-2026-12-19) | Geometry comparison set (2026-12-19) | accepted |
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 | [653](#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | Square army slots on the adventure map (2026-12-19) | implemented |
@@ -4551,7 +4551,9 @@ sets the relative budget. The [optimization priorities](../../docs/technical/geo
 guide future trials. The automated audit retains ADR-644's calibration.
 
 ### ADR-649: Scenery optimization pilots (2026-12-19)
-**Status**: proposed. Extends ADR-647 and ADR-648. Implementation paused.
+**Status**: pilot implemented. Extends ADR-647 and ADR-648.
+[Combined verification](../../docs/papers/geometry-rollout-2026-12-19.md) holds wider rollout
+pending the fixed travel checkpoint, editor budget investigation and lower-end hardware review.
 
 The [target review](../../docs/papers/geometry-targets-2026-12-19.md) shows that the proposed
 switches leave many large landmarks at full detail. Use the existing pilot threshold as an

@@ -674,7 +674,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [646](presentation.md#adr-646-connected-river-flow-2026-12-19) | presentation | Connected river flow (2026-12-19) | implemented |
 | [647](presentation.md#adr-647-lod-targets-for-future-models-2026-12-19) | presentation | LOD targets for future models (2026-12-19) | proposed |
 | [648](presentation.md#adr-648-shared-reference-for-map-readability-2026-12-19) | presentation | Shared reference for map readability (2026-12-19) | accepted for briefs |
-| [649](presentation.md#adr-649-scenery-optimization-pilots-2026-12-19) | presentation | Scenery optimization pilots (2026-12-19) | proposed |
+| [649](presentation.md#adr-649-scenery-optimization-pilots-2026-12-19) | presentation | Scenery optimization pilots (2026-12-19) | pilot implemented |
 | [650](presentation.md#adr-650-geometry-comparison-set-2026-12-19) | presentation | Geometry comparison set (2026-12-19) | accepted |
 | [651](presentation.md#adr-651-adaptive-scenery-pilot-2026-12-19) | presentation | Adaptive scenery pilot (2026-12-19) | accepted |
 | [652](architecture.md#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | architecture | Rendered CI and deterministic checks (2026-12-19) | implemented |

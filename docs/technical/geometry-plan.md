@@ -1,9 +1,10 @@
 # Geometry optimization plan
 
-**Status — [mesh optimization](../papers/geometry-order-2026-12-19.md) measured on the pilot.**
+**Status — [combined verification](../papers/geometry-rollout-2026-12-19.md) holds expansion.**
 The [source and shadow tests](../papers/geometry-rock-2026-12-19.md) bring the fixed views to
 22.40% fewer visible triangles. [Decorative cover](../papers/geometry-cover-2026-12-19.md)
-is scored separately. Combined verification in step 10 is next. Keep the
+is scored separately. The pilot needs another 87,580 fewer visible triangles, passing performance
+checks and a lower-end hardware comparison before expansion. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -213,6 +214,21 @@ redundant processing if import already delivers the result.
 ## Step 10 · Verify and roll out by family
 
 Apply these checks after each pilot and again after combining successful changes.
+
+Run on an idle machine with a fresh output directory. The combined run checks the two
+capture passes and alternates the current pilot with imported LODs and full ground cover.
+It writes `checkpoint.csv` against step 1 and `performance.csv` against the live control.
+For a blocking check, rerun the report with `-RequireCheckpoint` on the same directory.
+Use `-ExpectedRuns` on the report if changing the default three timing pairs per map.
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -Combined -Out .shots/combined
+./tools/geometry-rollout.ps1 -RunDirectory .shots/combined -RequireCheckpoint
+```
+
+Changing the reviewed mask measurements, losing a timing pair or changing control costs
+invalidates the comparison. Investigate higher per-family costs and non-overlapping
+slower timing ranges. A pass permits manual review only. The tool never enables assets.
 
 1. **Image.** Compare identical cameras at 6, 16 and 40 m and yaw −45°, 0° and +45°. Freeze motion
    for silhouette masks, then inspect animation in motion. Compare opaque contour displacement in

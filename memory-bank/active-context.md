@@ -54,8 +54,9 @@ The [boulder pilot](../docs/papers/geometry-rock-2026-12-19.md) uses the reduced
 keeps ordinary shadow casting (ADR-664). The [cover and canopy pilots](../docs/papers/geometry-cover-2026-12-19.md)
 thin small decorative plants and retain the original Spruce Bowl (ADR-665). The
 [index order pilot](../docs/papers/geometry-order-2026-12-19.md) covers four obstacles
-and the boulder (ADR-668). Next is combined verification in step 10 of the
-[pilot plan](../docs/technical/geometry-plan.md).
+and the boulder (ADR-668). [Combined verification](../docs/papers/geometry-rollout-2026-12-19.md)
+holds wider rollout. Next investigate obstacle costs and large-map editor budgets,
+then repeat the [checks](../docs/technical/geometry-plan.md) on lower-end hardware.
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)

@@ -5,12 +5,17 @@ param(
     [string]$Out = ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)",
     [ValidateRange(1, 20)][int]$Runs = 3,
     [switch]$CompareImported,
+    [switch]$Combined,
     [switch]$CompareShadows,
     [ValidateSet(8, 16)][int]$CompareRegions,
     [string[]]$SplitMeshes,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
+if ($Combined) {
+    if ($CompareRegions -or $CompareShadows -or $Runs -lt 3) { throw 'Combined verification requires at least three runs and no other comparison mode' }
+    $CompareImported = $true
+}
 if ($CompareShadows -and ($CompareImported -or $CompareRegions)) { throw 'Run the shadow comparison separately' }
 $root = Split-Path -Parent $PSScriptRoot
 $game = "$root/src/Apps/EternalWars.Game"
@@ -170,6 +175,7 @@ function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false,
         return
     }
     if ($imported) { $options += '--geometry-imported-lods' }
+    if ($Combined -and $imported) { $options += '--geometry-full-cover' }
     if ($split) { $options += "--geometry-tiles=$CompareRegions","--geometry-meshes=$($SplitMeshes -join ',')" }
     if ($timed) {
         $options += '--geometry-timing'
@@ -382,12 +388,14 @@ try {
     if (Compare-Object (Import-Csv "$Out/references-a.csv") (Import-Csv "$Out/references-b.csv") -Property view,frame,lod0_in_view,under_2,visible,shadow,pose) {
         throw 'Reference 3D scenes changed between runs'
     }
-    foreach ($view in $views) {
+    $reports = if ($Combined) { $views + @($paired | ForEach-Object { "imported-$_" }) } else { $views }
+    foreach ($view in $reports) {
         Get-GeometrySummary $view | Export-Csv "$Out/families.csv" -Append
         Import-Csv "$Out/$view-a/batches.csv" | Select-Object @{n='view';e={$view}},* | Export-Csv "$Out/batches.csv" -Append
     }
+    $timedViews = if ($Combined) { 'sparse','crowded' } else { $views }
     foreach ($run in 1..$Runs) {
-        foreach ($view in $views) {
+        foreach ($view in $timedViews) {
             if ($view -in $paired -and $run % 2 -eq 1) {
                 Measure-Grove $view $run $true $true | Export-Csv "$Out/timings.csv" -Append
             }
@@ -398,6 +406,7 @@ try {
         }
     }
     if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+    if ($Combined) { & "$PSScriptRoot/geometry-rollout.ps1" -RunDirectory $Out -ExpectedRuns $Runs }
     Write-Host "Geometry baseline complete at $Out"
 } finally {
     $env:APPDATA = $oldAppData
