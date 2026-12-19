@@ -200,7 +200,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
             return true;
         }
 
-        foreach (var property in EventProperties.GetOrAdd(e.GetType(), static type => type.GetProperties(BindingFlags.Instance | BindingFlags.Public)))
+        foreach (var property in EventProperties.GetOrAdd(e.GetType(), static type => ViewFields.Properties(type).ToArray()))
         {
             if (property.GetIndexParameters().Length > 0)
             {

@@ -306,8 +306,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             {
                 if (!ShapesByType.TryGetValue(type, out var shape))
                 {
-                    var properties = type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                        .Where(p => p.GetIndexParameters().Length == 0 && p.Name != "EqualityContract").ToArray();
+                    var properties = ViewFields.Properties(type).ToArray();
                     shape = new EventShape(
                         type.GetCustomAttribute<SeenByAttribute>()?.Audience,
                         properties.FirstOrDefault(p => p.PropertyType == typeof(PlayerId) && p.Name is "Player" or "Owner"),

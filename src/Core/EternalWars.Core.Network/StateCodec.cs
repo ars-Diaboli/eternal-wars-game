@@ -1,12 +1,11 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Globalization;
-using System.Linq.Expressions;
 using System.Reflection;
-using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
@@ -17,12 +16,11 @@ namespace EternalWars.Core.Network;
 
 /// <summary>
 /// Writes pieces of a running game (a hero, a map object, a battle, a decision, an event) as JSON and reads them back into new objects, field by
-/// field, for a LAN client's view (ADR-193). Adventure pieces use the explicit contracts in <see cref="ViewFields"/> (ADR-640).
+/// field, for a LAN client's view (ADR-193). Domain values use the explicit contracts in <see cref="ViewFields"/> (ADR-640).
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item>Other types include their instance fields, private ones and those of base types included; delegates are not, nor a field marked
-/// <see cref="NonSerializedAttribute"/>: a cache its object works out again (<c>Hero</c>'s bonus), which <see cref="CopyInto"/> clears.</item>
+/// <item>Only listed members travel. A cache marked <see cref="NonSerializedAttribute"/> is cleared by <see cref="CopyInto"/>.</item>
 /// <item>Creature and map object definitions are written by id and read from the reading game's catalogs, when those hold the same id.</item>
 /// <item>Lists, sets and dictionaries are written as their items; a field typed as an interface reads back a <see cref="List{T}"/>,
 /// <see cref="HashSet{T}"/> or <see cref="Dictionary{TKey,TValue}"/>.</item>
@@ -32,7 +30,7 @@ namespace EternalWars.Core.Network;
 /// </list>
 /// What it learns of a type (its fields, compiled getters and setters, how to make and fill a collection of it) is worked out once per process.
 /// </remarks>
-internal sealed class StateCodec(GameState catalogs)
+internal sealed partial class StateCodec(GameState catalogs)
 {
     private const string TypeKey = "$t";
     private const string ValueKey = "$v";
@@ -60,7 +58,7 @@ internal sealed class StateCodec(GameState catalogs)
     }
 
     /// <summary>
-    /// A hash of the shape of every piece the views carry (ADR-218): each type of the game's Domain assembly, by name, with the keys and types of
+    /// A hash of the shape of every piece the views carry (ADR-218): each contracted Domain type and enum, by name, with the keys and types of
     /// the fields written for it. A host and a client agree on it only when the codec writes and reads the same fields; compiler-made types
     /// (closures, iterators) are left out, as they never cross the wire.
     /// </summary>
@@ -137,7 +135,7 @@ internal sealed class StateCodec(GameState catalogs)
     }
 
     /// <summary>
-    /// What <see cref="SchemaHash"/> hashes, one line per Domain type (ADR-218, ADR-229). An enum lists its names and numbers (the codec writes
+    /// What <see cref="SchemaHash"/> hashes, one line per contracted type and enum (ADR-218, ADR-229). An enum lists its names and numbers (the codec writes
     /// an enum as its number). Any other type lists the fields its Domain types declare, then the first base type outside Domain by name only
     /// (<c>Collection`1[ActiveSpell]</c>): that base's own fields belong to the runtime and differ between versions of it.
     /// </summary>
@@ -145,7 +143,7 @@ internal sealed class StateCodec(GameState catalogs)
     {
         var text = new System.Text.StringBuilder();
         foreach (var type in DomainAssembly.GetTypes()
-                     .Where(t => !t.IsGenericTypeDefinition && !t.IsInterface && t.FullName is { } n && !n.Contains('<', StringComparison.Ordinal))
+                     .Where(t => t.IsEnum || ViewFields.Projected(t))
                      .OrderBy(t => t.FullName, StringComparer.Ordinal))
         {
             text.Append(type.FullName).Append('{');
@@ -160,6 +158,11 @@ internal sealed class StateCodec(GameState catalogs)
             else
             {
                 var shape = ShapeOf(type);
+                if (shape.Element is { } item)
+                {
+                    text.Append("sequence:").Append(SchemaName(item)).Append(';');
+                }
+
                 for (var i = 0; i < shape.Fields.Length; i++)
                 {
                     if (shape.Fields[i].DeclaringType!.Assembly == DomainAssembly)
@@ -218,6 +221,12 @@ internal sealed class StateCodec(GameState catalogs)
         if (type.IsArray)
         {
             return type.GetElementType();
+        }
+
+        // ActiveSpellList rebuilds its derived modifiers from the list on first use.
+        if (type.BaseType == typeof(System.Collections.ObjectModel.Collection<ActiveSpell>) && ViewFields.Projected(type))
+        {
+            return typeof(ActiveSpell);
         }
 
         if (type.IsGenericType && type.GetGenericTypeDefinition() is var definition &&
@@ -284,15 +293,23 @@ internal sealed class StateCodec(GameState catalogs)
             : null;
     }
 
+    private static void RequireContract(Type type)
+    {
+        if (type.Assembly == DomainAssembly && !ViewFields.Projected(type))
+        {
+            throw new InvalidDataException($"No LAN view contract for {type.Name}.");
+        }
+    }
+
     private static string NameOf(Type type) =>
-        type.Assembly == DomainAssembly && !type.IsGenericType && type.FullName is { } name
+        ViewFields.Projected(type) && type.FullName is { } name
             ? name
             : throw new NotSupportedException($"A LAN view cannot carry a {type} where a {type.BaseType} is expected.");
 
     private static Type TypeNamed(string name, Type declared)
     {
         var type = TypesByName.GetOrAdd(name, n => DomainAssembly.GetType(n, throwOnError: false));
-        return type is not null && declared.IsAssignableFrom(type) && !type.IsAbstract
+        return type is not null && ViewFields.Projected(type) && declared.IsAssignableFrom(type) && !type.IsAbstract
             ? type
             : throw new InvalidDataException($"The host sent a {name} where a {declared.Name} belongs.");
     }
@@ -384,6 +401,7 @@ internal sealed class StateCodec(GameState catalogs)
                 return;
             }
 
+            RequireContract(type);
             var typed = type != declared;
             if (typed)
             {
@@ -590,6 +608,7 @@ internal sealed class StateCodec(GameState catalogs)
                 throw new InvalidDataException($"A view holds no {type}.");
             }
 
+            RequireContract(type);
             var value = RuntimeHelpers.GetUninitializedObject(type);
             if (!type.IsValueType)
             {
@@ -597,15 +616,19 @@ internal sealed class StateCodec(GameState catalogs)
             }
 
             var members = Expect<JsonObject>(node, type);
+            if (members.Count != layout.Access.Length)
+            {
+                throw new InvalidDataException($"Wrong member count for {type.Name}.");
+            }
             foreach (var field in layout.Access)
             {
                 if (members.TryGetPropertyValue(field.Key, out var member))
                 {
                     field.Set(value, Read(member, field.Type));
                 }
-                else if (field.Type == typeof(GameState))
+                else
                 {
-                    field.Set(value, catalogs);
+                    throw new InvalidDataException($"Missing member {type.Name}.{field.Key}.");
                 }
             }
 
@@ -640,269 +663,6 @@ internal sealed class StateCodec(GameState catalogs)
                 _ when type == typeof(decimal) => (decimal)node.GetValue<double>(),
                 _ => Convert.ChangeType(node.GetValue<long>(), type, CultureInfo.InvariantCulture),
             };
-        }
-    }
-
-    /// <summary>
-    /// A type's fields (base types' first, delegates left out), the names they are written under, whether it is a scalar, a sequence or a
-    /// dictionary, and, made on first use, compiled access to its fields (<see cref="FieldAccess"/>), its items and its entries. A
-    /// <see cref="KeyValuePair{TKey,TValue}"/> also gets getters for its key and value.
-    /// </summary>
-    private sealed class Shape
-    {
-        private readonly Lazy<FieldAccess[]> _access;
-        private readonly Lazy<(Type? Item, (Type Key, Type Value)? Entry)> _interface;
-        private readonly Lazy<Type?> _concrete;
-        private readonly object? _itemDefault;
-        private Func<object>? _create;
-        private Action<object, object?>? _add;
-        private Func<string, object>? _contentId;
-
-        public Shape(Type type)
-        {
-            Type = type;
-            Scalar = ScalarKindOf(type);
-            Underlying = Nullable.GetUnderlyingType(type);
-            var fields = new List<FieldInfo>();
-            var caches = new List<FieldInfo>();
-            var keys = new List<string>();
-            for (var t = type; t is not null && t != typeof(object) && t != typeof(ValueType); t = t.BaseType)
-            {
-                if (ViewFields.Projected(t))
-                {
-                    var projection = ViewFields.Of(t).ToArray();
-                    fields.InsertRange(0, projection.Select(p => p.Field));
-                    keys.InsertRange(0, projection.Select(p => p.Key));
-                    caches.AddRange(t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(IsCache));
-                    continue;
-                }
-
-                var own = t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
-                    .Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType))
-                    .OrderBy(f => f.MetadataToken)
-                    .ToList();
-                fields.InsertRange(0, own.Where(f => !IsCache(f)));
-                keys.InsertRange(0, own.Where(f => !IsCache(f)).Select(f => f.Name));
-                caches.AddRange(own.Where(IsCache));
-            }
-
-            Fields = [.. fields];
-            Caches = [.. caches];
-
-            // A field is written under its own name, or with its declaring type's when a base type has a field of that name too.
-            Keys = [.. keys.Select((key, i) => keys.Count(k => k == key) > 1 ? $"{Fields[i].DeclaringType!.Name}.{key}" : key)];
-            Element = ElementOfSequence(type);
-            Entry = EntriesOf(type);
-            _access = new Lazy<FieldAccess[]>(() => [.. Fields.Select((f, i) => new FieldAccess(f, Keys[i]))]);
-            _interface = new(() => InterfaceShape(type));
-            _concrete = new(() => ConcreteOf(type));
-            _itemDefault = Element is null ? null : DefaultOf(Element);
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>))
-            {
-                (PairKey, PairValue) = (PropertyGetter(type, "Key"), PropertyGetter(type, "Value"));
-            }
-        }
-
-        public Type Type { get; }
-
-        public ScalarKind Scalar { get; }
-
-        /// <summary>The type a <see cref="Nullable{T}"/> holds; null for any other type.</summary>
-        public Type? Underlying { get; }
-
-        public FieldInfo[] Fields { get; }
-
-        /// <summary>The fields marked <see cref="NonSerializedAttribute"/>: never written, cleared by <see cref="CopyInto"/>.</summary>
-        public FieldInfo[] Caches { get; }
-
-        private static bool IsCache(FieldInfo field) => field.IsDefined(typeof(NonSerializedAttribute), inherit: false);
-
-        public string[] Keys { get; }
-
-        public FieldAccess[] Access => _access.Value;
-
-        public Type? Element { get; }
-
-        public (Type Key, Type Value)? Entry { get; }
-
-        public Func<object, object?>? PairKey { get; }
-
-        public Func<object, object?>? PairValue { get; }
-
-        /// <summary>For an interface: the item, or key and value, of the collection it stands for (<see cref="InterfaceShape"/>).</summary>
-        public (Type? Item, (Type Key, Type Value)? Entry) Interface => _interface.Value;
-
-        /// <summary>For an interface: the collection read back for it (<see cref="ConcreteOf"/>).</summary>
-        public Type? Concrete => _concrete.Value;
-
-        /// <summary>A new, empty collection of this type; sets and dictionaries of strings compare them ordinally, as the rules' own do.</summary>
-        public object Create() => (_create ??= CompileCreate())();
-
-        /// <summary>Adds an item to a collection of this type (a sequence's <c>Add</c>, a queue's <c>Enqueue</c>); a null value-type item adds its default.</summary>
-        public void Add(object collection, object? item)
-        {
-            _add ??= CompileAdd();
-            try
-            {
-                _add(collection, item ?? _itemDefault);
-            }
-            catch (InvalidCastException e)
-            {
-                throw new ArgumentException($"A {Element!.Name} cannot hold what the host sent: {e.Message}", e);
-            }
-        }
-
-        /// <summary>A content id of this type made from its string (its constructor, as <see cref="Activator"/> would call it).</summary>
-        public object ContentId(string value)
-        {
-            if (_contentId is null)
-            {
-                if (Type.GetConstructor([typeof(string)]) is { } constructor)
-                {
-                    var text = Expression.Parameter(typeof(string));
-                    _contentId = Expression.Lambda<Func<string, object>>(Expression.Convert(Expression.New(constructor, text), typeof(object)), text).Compile();
-                }
-                else
-                {
-                    _contentId = v => Activator.CreateInstance(Type, v)!;
-                }
-            }
-
-            return _contentId(value);
-        }
-
-        private Func<object> CompileCreate()
-        {
-            var key = Element ?? Entry?.Key;
-            var made = key == typeof(string) && Type.GetConstructor([typeof(IComparer<string>)]) is { } sorted
-                    ? Expression.New(sorted, Expression.Constant(StringComparer.Ordinal, typeof(IComparer<string>)))
-                : key == typeof(string) && Type.GetConstructor([typeof(IEqualityComparer<string>)]) is { } hashed
-                    ? Expression.New(hashed, Expression.Constant(StringComparer.Ordinal, typeof(IEqualityComparer<string>)))
-                : Expression.New(Type);
-            return Expression.Lambda<Func<object>>(Expression.Convert(made, typeof(object))).Compile();
-        }
-
-        private Action<object, object?> CompileAdd()
-        {
-            var element = Element!;
-            var add = Type.GetMethod(Type.GetGenericTypeDefinition() == typeof(Queue<>) ? "Enqueue" : "Add", [element])!;
-            var collection = Expression.Parameter(typeof(object));
-            var item = Expression.Parameter(typeof(object));
-            var call = Expression.Call(Expression.Convert(collection, Type), add, Expression.Convert(item, element));
-            return Expression.Lambda<Action<object, object?>>(call, collection, item).Compile();
-        }
-
-        private static Func<object, object?> PropertyGetter(Type type, string name)
-        {
-            var target = Expression.Parameter(typeof(object));
-            var read = Expression.Property(Expression.Convert(target, type), name);
-            return Expression.Lambda<Func<object, object?>>(Expression.Convert(read, typeof(object)), target).Compile();
-        }
-    }
-
-    /// <summary>
-    /// One field of a <see cref="Shape"/>: its key, a compiled getter and setter (readonly fields included), and, for a field whose type is a
-    /// scalar value type or a string, a getter of the value as it is written (a number, a boolean, a string), so no value is boxed to write it.
-    /// </summary>
-    private sealed class FieldAccess
-    {
-        private readonly Action<object, object?> _set;
-        private readonly object? _default;
-
-        public FieldAccess(FieldInfo field, string key)
-        {
-            Key = key;
-            Type = field.FieldType;
-            _default = DefaultOf(Type);
-            var target = Expression.Parameter(typeof(object));
-            var read = Expression.Field(Expression.Convert(target, field.DeclaringType!), field);
-            Get = Expression.Lambda<Func<object, object?>>(Expression.Convert(read, typeof(object)), target).Compile();
-            _set = Setter(field);
-
-            // A field of a scalar value type (or a string) holds a value of exactly that type, so its kind is known without looking at the value.
-            Scalar = (Type.IsValueType && Type != typeof(IntPtr) && Type != typeof(UIntPtr)) || Type == typeof(string) ? ScalarKindOf(Type) : ScalarKind.None;
-            switch (Scalar)
-            {
-                case ScalarKind.Enum or ScalarKind.Integer:
-                    // Checked, as Convert.ToInt64 is (an enum over ulong beyond long's range throws).
-                    var number = Scalar == ScalarKind.Enum ? Expression.Convert(read, Enum.GetUnderlyingType(Type)) : (Expression)read;
-                    Long = Compile<long>(Expression.ConvertChecked(number, typeof(long)), target);
-                    break;
-                case ScalarKind.Char:
-                    Int = Compile<int>(Expression.Convert(read, typeof(int)), target);
-                    break;
-                case ScalarKind.Bool:
-                    Bool = Compile<bool>(read, target);
-                    break;
-                case ScalarKind.Floating:
-                    Double = Compile<double>(Expression.Convert(read, typeof(double)), target);
-                    break;
-                case ScalarKind.ULong:
-                    ULong = Compile<ulong>(read, target);
-                    break;
-                case ScalarKind.String:
-                    Text = Compile<string?>(read, target);
-                    break;
-                case ScalarKind.ContentId:
-                    var toString = Type.GetMethod(nameof(ToString), Type.EmptyTypes)!;
-                    Text = Compile<string?>(
-                        toString.DeclaringType == Type
-                            ? Expression.Call(read, toString)
-                            : Expression.Call(Expression.Convert(read, typeof(object)), typeof(object).GetMethod(nameof(ToString))!),
-                        target);
-                    break;
-            }
-        }
-
-        public string Key { get; }
-
-        public Type Type { get; }
-
-        public ScalarKind Scalar { get; }
-
-        public Func<object, object?> Get { get; }
-
-        public Func<object, long>? Long { get; }
-
-        public Func<object, int>? Int { get; }
-
-        public Func<object, bool>? Bool { get; }
-
-        public Func<object, double>? Double { get; }
-
-        public Func<object, ulong>? ULong { get; }
-
-        public Func<object, string?>? Text { get; }
-
-        /// <summary>Sets the field as <see cref="FieldInfo.SetValue(object, object)"/> did: a null value type is its default, a value of another type an <see cref="ArgumentException"/>.</summary>
-        public void Set(object target, object? value)
-        {
-            try
-            {
-                _set(target, value ?? _default);
-            }
-            catch (InvalidCastException e)
-            {
-                throw new ArgumentException($"The field {Key} of a {target.GetType().Name} cannot hold what the host sent: {e.Message}", e);
-            }
-        }
-
-        private static Func<object, T> Compile<T>(Expression body, ParameterExpression target) =>
-            Expression.Lambda<Func<object, T>>(body, target).Compile();
-
-        /// <summary>A setter that also sets readonly fields (records' and primary constructors'), which expression trees cannot.</summary>
-        private static Action<object, object?> Setter(FieldInfo field)
-        {
-            var owner = field.DeclaringType!;
-            var method = new DynamicMethod($"Set{field.Name}", null, [typeof(object), typeof(object)], typeof(StateCodec).Module, skipVisibility: true);
-            var il = method.GetILGenerator();
-            il.Emit(OpCodes.Ldarg_0);
-            il.Emit(owner.IsValueType ? OpCodes.Unbox : OpCodes.Castclass, owner);
-            il.Emit(OpCodes.Ldarg_1);
-            il.Emit(OpCodes.Unbox_Any, field.FieldType);
-            il.Emit(OpCodes.Stfld, field);
-            il.Emit(OpCodes.Ret);
-            return method.CreateDelegate<Action<object, object?>>();
         }
     }
 }

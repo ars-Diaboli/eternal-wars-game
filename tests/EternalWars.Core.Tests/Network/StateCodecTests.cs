@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 using EternalWars.Core.Network;
@@ -15,6 +16,27 @@ namespace EternalWars.Core.Tests.Network;
 /// <summary>The pieces of a game a LAN host sends cross the wire whole (ADR-193): written, read back and written again, they read the same.</summary>
 public class StateCodecTests
 {
+    [Fact]
+    public void BattleSpellsTravelAsItemsWithoutTheirLazyCaches()
+    {
+        var spells = new ActiveSpellList
+        {
+            new ActiveSpell("arcana.magic-arrow", BattleSide.Defender, new SpellModifiers(Attack: 3, Status: SpellStatus.Controlled), 4),
+        };
+        var state = TestWorld.Create("A..B");
+        var codec = new StateCodec(state);
+        var before = codec.Write(spells)!.ToJsonString();
+        Assert.Equal(3, spells.Modifiers.Attack);
+        Assert.Equal(BattleSide.Defender, spells.Controller);
+        Assert.Equal(before, codec.Write(spells)!.ToJsonString());
+        var back = RoundTrip(state, spells);
+        Assert.Equal(spells[0], Assert.Single(back));
+        Assert.Equal(spells.Modifiers, back.Modifiers);
+        Assert.Equal(spells.Controller, back.Controller);
+        back.Clear();
+        Assert.Null(back.Controller);
+    }
+
     public static TheoryData<string> SmokeMaps() =>
         [.. Directory.GetFiles(SmokeFolder(), "*.ewmap.json").Select(Path.GetFileName).OfType<string>().Order()];
 

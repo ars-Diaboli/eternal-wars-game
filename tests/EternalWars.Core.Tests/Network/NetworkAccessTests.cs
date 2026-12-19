@@ -14,6 +14,32 @@ namespace EternalWars.Core.Tests.Network;
 public class NetworkAccessTests
 {
     [Fact]
+    public void EveryEventAndCommandHasAnExplicitContract()
+    {
+        var types = typeof(GameState).Assembly.GetTypes().Where(t => !t.IsAbstract &&
+            (typeof(IEvent).IsAssignableFrom(t) || typeof(EternalWars.Core.Domain.Commands.GameCommand).IsAssignableFrom(t)));
+        foreach (var type in types)
+        {
+            Assert.True(ViewFields.Projected(type), type.FullName);
+        }
+
+        Assert.DoesNotContain("BackingField", StateCodec.SchemaText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ViewsRejectUnlistedPayloadsAndMissingOrUnexpectedMembers()
+    {
+        var state = Create("A..B");
+        var codec = new StateCodec(state);
+        Assert.Throws<InvalidDataException>(() => codec.Write(new GameSession(state)));
+        var node = codec.Write(GameOptions.Default)!.AsObject();
+        node.Remove("Seed");
+        Assert.Throws<InvalidDataException>(() => codec.Read<GameOptions>(node));
+        node["Private"] = 1;
+        Assert.Throws<InvalidDataException>(() => codec.Read<GameOptions>(node));
+    }
+
+    [Fact]
     public void TheDomain_ShowsItsInternals_OnlyToTheTests()
     {
         var friends = typeof(GameState).Assembly.GetCustomAttributes<InternalsVisibleToAttribute>().Select(a => a.AssemblyName);

@@ -215,7 +215,7 @@ public class FairnessRulesTests
     {
         // Six Banners' ways to a rival cross one or two guards each: some attempts are repaired by changing their counts (each round at most a quarter).
         var template = Shipped("six-banners");
-        var seed = 49UL; // v39 repairs a guard on a route to a rival.
+        var seed = 40UL; // v40 repairs multiple guards, including two in successive rounds.
         var mended = (Seed: seed, Map: MapGenerator.Generate(template, 128, seed));
         Assert.Contains(mended.Map.Repairs, r => r.StartsWith("Guard way of", StringComparison.Ordinal));
         Assert.Equal(mended.Map.Objects.Select(o => o.ToString()), MapGenerator.Generate(template, 128, mended.Seed).Objects.Select(o => o.ToString()));
