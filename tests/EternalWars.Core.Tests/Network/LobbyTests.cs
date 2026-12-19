@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
@@ -261,13 +260,6 @@ public class LobbyTests
         }
     }
 
-    private static void Until(Func<bool> condition)
-    {
-        var clock = Stopwatch.StartNew();
-        while (!condition())
-        {
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10), "The answer did not arrive in time.");
-            Thread.Sleep(5);
-        }
-    }
+    private static void Until(Func<bool> condition) =>
+        Assert.True(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(30)), "No network progress before the test watchdog expired.");
 }

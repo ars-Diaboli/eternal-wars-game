@@ -13,6 +13,19 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>Click-to-move and object visits, end to end through <c>GameSession</c>.</summary>
 public class AdventureMovementTests
 {
+    [Theory]
+    [InlineData(50, 70)]
+    [InlineData(65, 92)]
+    [InlineData(75, 106)]
+    [InlineData(100, 141)]
+    [InlineData(125, 176)]
+    [InlineData(150, 212)]
+    [InlineData(175, 247)]
+    [InlineData(200, 282)]
+    [InlineData(250, 352)]
+    public void DiagonalCostsKeepTheOriginalRounding(int straight, int diagonal) =>
+        Assert.Equal(diagonal, MovementRules.DiagonalCost(straight));
+
     [Fact]
     public void MoveTo_PublishesOneHeroMovedPerStep()
     {

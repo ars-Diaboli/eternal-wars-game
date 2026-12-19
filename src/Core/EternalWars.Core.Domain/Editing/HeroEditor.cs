@@ -199,11 +199,7 @@ public sealed class HeroEditor
         }
 
         var next = (Worn: worn.ToList(), Backpack: backpack.ToList());
-        try
-        {
-            new Artifacts.HeroArtifacts().ReplaceWith(next.Worn, next.Backpack, Scenario.Artifacts); // validates without touching the hero
-        }
-        catch (Exception e) when (e is InvalidOperationException or KeyNotFoundException)
+        if (!Artifacts.HeroArtifacts.CanEquip(next.Worn, next.Backpack, Scenario.Artifacts))
         {
             return EditResult.InvalidValue;
         }

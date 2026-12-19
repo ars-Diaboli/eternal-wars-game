@@ -83,7 +83,6 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Editor/Inspector/PicturePicker.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Editor/Inspector/SphinxInspector.cs"] = 6,
         ["Godot/EternalWars.Godot.UI/Editor/Inspector/TownInspector.cs"] = 12,
-        ["Godot/EternalWars.Godot.UI/Editor/InspectorPanel.cs"] = 8,
         ["Godot/EternalWars.Godot.UI/Editor/LayersPanel.cs"] = 8,
         ["Godot/EternalWars.Godot.UI/Editor/MinimapPanel.cs"] = 2,
         ["Godot/EternalWars.Godot.UI/Editor/ObjectBrowser.cs"] = 15,

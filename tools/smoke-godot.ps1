@@ -339,6 +339,7 @@ $scenarios = @(
     # highlands and swamp; the whole map in the editor, then closer; in the game from Blue's hero at a middle zoom.
     @{ Name = 'editor-village'; App = 'EternalWars.MapEditor'; Frames = 24; Map = $villageMap; Input = '4:wheel:down,4,680,370;14:wheel:up,6,560,300' },
     @{ Name = 'game-village'; App = 'EternalWars.Game'; Frames = 24; Map = $villageMap; Input = '3:key:Enter;12:wheel:up,3,800,300' },
+    @{ Name = 'game-mills'; App = 'EternalWars.Game'; Frames = 48; Map = (Join-Path $PSScriptRoot 'smoke/mills.ewmap.json'); Input = '3:key:Enter;12:wheel:up,4,800,400' },
     # The fells and backwater (ADR-561): Drowned Reaches and Shallow Backwater I and II's pieces standing by their waterline in a shallow lake
     # ringed by swamp, Tundra Fells, Outcrops and Treeline's on tundra with the heath's plants and the stones among its clutter; the whole map in
     # the editor, then closer over the water and over the tundra; in the game from Blue's hero on the tundra at a middle zoom.
@@ -1006,6 +1007,9 @@ foreach ($scenario in $scenarios) {
 }
 $patterns = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $selected = @($scenarios | Where-Object { $name = $_.Name; @($patterns | Where-Object { $name -like $_ }).Count -gt 0 } | Sort-Object { -$_.Frames }) # the longest first, so they do not end the run alone
+foreach ($pattern in $patterns) {
+    if (!($selected.Name -like $pattern)) { throw "No scenario matches $pattern." }
+}
 $watch = [Diagnostics.Stopwatch]::StartNew()
 $run = {
     $scenario = $_
@@ -1113,6 +1117,12 @@ $run = {
 
     # By case: a warning's backtrace has frames such as godot_variant_call_error, which are not errors.
     $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b' })
+    if ($scenario.Args -like '--budget*') {
+        $samples = @($log -split "\n" | Where-Object { $_ -match '^Budget \[' })
+        if (!($samples -match 'triangles [1-9]')) { $errors += 'No rendered scene budget samples were logged.' }
+        # The overlay also reports time. Only counts are portable between machines.
+        $errors += @($samples | Where-Object { $_ -match '(triangles|draw calls|video memory)[^;]* OVER' })
+    }
     $ok = $exit -eq 0 -and -not $errors
     $seconds = '{0,5:N1}s' -f $started.Elapsed.TotalSeconds
     if ($tries -gt 1) { $seconds += ' (second start)' }

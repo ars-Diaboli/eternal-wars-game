@@ -12,9 +12,6 @@ public sealed class HeroMovementService(
     GameState state, IEventPublisher events, MapObjectInteractionService interactions, MapEvents.MapEventService mapEvents, Func<long>? changes = null)
     : Turns.ITurnPhaseParticipant
 {
-    /// <summary>Diagonal steps cost ~√2 times more, as in HoMM.</summary>
-    public const double DiagonalMultiplier = 1.41;
-
     private readonly PathFinder _pathFinder = new(state);
     private (HeroId Hero, MapPosition Target, long Stamp, HeroPath? Path)? _lastPath;
 

@@ -255,7 +255,7 @@ public static class MapOverlays
             }
         }
 
-        string Cells(int eighths) => $"{eighths / (double)ReliefLimits.StepsPerCell:0.##}";
+        string Cells(int eighths) => FormattableString.Invariant($"{eighths / (double)ReliefLimits.StepsPerCell:0.##}");
         OverlayBand[] legend =
         [
             new($"Every {Cells(ContourStep)} cell of height", new(TintKind.Contour, 0)),

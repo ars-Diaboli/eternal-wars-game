@@ -93,7 +93,7 @@ public class HostileFileTests
         var format = Formats.Where(f => sample.EndsWith(f.Suffix, StringComparison.Ordinal)).ToList();
         Assert.True(format.Count == 1, $"{sample} is of no format this test knows: add its readers to {nameof(Formats)}.");
         var (_, readers, refusals) = format[0];
-        var text = File.ReadAllText(Path.Combine(Pinned.Folder(), sample));
+        var text = await File.ReadAllTextAsync(Path.Combine(Pinned.Folder(), sample), TestContext.Current.CancellationToken);
         var failures = new ConcurrentBag<(string Kind, string Example)>();
         var running = new ConcurrentDictionary<string, byte>();
         var count = 0;

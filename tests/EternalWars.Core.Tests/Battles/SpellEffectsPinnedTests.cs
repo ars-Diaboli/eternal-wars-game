@@ -95,6 +95,21 @@ public sealed class SpellEffectsPinnedTests
         string s => s,
         IEnumerable items => "[" + string.Join("|", items.Cast<object?>().Select(Value)) + "]",
         IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? "",
+        _ => RecordText(value),
     };
+
+    // Compiler-generated record ToString formats nested numbers with CurrentCulture.
+    private static string RecordText(object value)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            return value.ToString() ?? "";
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
 }

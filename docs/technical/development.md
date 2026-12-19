@@ -198,6 +198,11 @@ light texture set (its preference written into the run's folder, ADR-552).
 
 ## Nature models
 
+Preserve UV2 (glTF `TEXCOORD_1`) on both texture tiers of the post windmill and brook mill.
+Fixed vertices carry zero. Each moving triangle carries its axle in local XY (sails) or YZ (wheel) on all
+three vertices. Keep the axle more than half a unit from the origin so `mill.gdshader` can distinguish it
+from compressed zeroes. After re-export, run `ModelTextureFilesTests` with LFS files and inspect `game-mills` in motion.
+
 For original procedural packs use Python 3.11+ with NumPy. The landmark generator also needs SciPy for rock fractures and Pillow to sample the terrain textures. Generate in staging first.
 
 ```powershell
@@ -449,8 +454,22 @@ of the editor's exact version must be installed (`%APPDATA%\Godot\export_templat
 downloads them (about 1.2 GB) and verifies the archive against the reviewed SHA-512 before extraction.
 The `release-build` skill uses this script. Release builds require the same locked restore and dependency audit as CI.
 
-CI (`.github/workflows/ci.yml`) runs build + test + `sim selftest`, two wide speed limits (a computer turn on `ffa-8` at 144 under
-250 ms, the 256 × 256 map generated within 60 s; ADR-521), and a parallel `generated-maps` job; no Godot.
+## Continuous integration
+
+[CI](../../.github/workflows/ci.yml) builds and runs the tests and simulator self-test on Linux and Windows.
+Windows runs the suite in Swedish and plays a seeded eight-player map. To repeat the culture check after a Debug build,
+run `dotnet tests/EternalWars.Core.Tests/bin/Debug/net10.0/EternalWars.Core.Tests.dll -culture sv-SE`.
+Linux plays every template and checks the turn and generation speed limits.
+
+The Godot job checks out LFS objects, links shared assets and imports each app in sequence with
+`tools/import-ci.ps1`. The smoke suite uses Xvfb and software Vulkan for real input and rendering.
+Budget scenarios require nonzero triangle counts and fail on excess triangles, draw calls or video memory.
+Movie capture timings depend on the runner.
+
+[Nightly budgets](../../.github/workflows/render-budgets.yml) run the game and editor probes on the default branch.
+Give one self-hosted Windows runner a unique label and set the repository variable `EW_PERF_RUNNER` to that label.
+Use a fixed GPU and an interactive desktop with PowerShell 7, Git LFS and `GODOT` pointing to the Godot .NET console
+executable. The job skips when the label is unset.
 
 ## Guardrails
 What keeps the written rules true without a reviewer (ADR-469, ADR-521; the structure's are in

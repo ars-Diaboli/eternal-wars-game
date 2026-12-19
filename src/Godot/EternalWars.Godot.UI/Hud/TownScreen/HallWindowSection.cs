@@ -132,9 +132,9 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             var chain = new HashSet<string>(StringComparer.Ordinal);
             void Walk(string k)
             {
-                if (chain.Add(k) && requires.ContainsKey(k))
+                if (chain.Add(k) && requires.TryGetValue(k, out var prerequisites))
                 {
-                    requires[k].ForEach(Walk);
+                    prerequisites.ForEach(Walk);
                 }
             }
 

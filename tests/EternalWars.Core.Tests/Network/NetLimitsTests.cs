@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using EternalWars.Core.Data.Maps;
@@ -229,21 +228,27 @@ public class NetLimitsTests
         server.Start();
         try
         {
-            // The client never reads; small socket buffers fill after a few kilobytes.
-            using var raw = new TcpClient { ReceiveBufferSize = 1024 };
-            raw.Connect(IPAddress.Loopback, ((IPEndPoint)server.LocalEndpoint).Port);
-            var socket = server.AcceptTcpClient();
-            socket.SendBufferSize = 1024;
-            using var host = new TcpConnection(socket, sendTimeout: TimeSpan.FromMilliseconds(300));
-            var line = new ChatLine("", new string('x', 20_000));
+            using var raw = new TcpClient("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port);
+            var clock = new LinkClock();
+            using var entered = new ManualResetEventSlim();
+            async ValueTask Block(ReadOnlyMemory<byte> data, CancellationToken token)
+            {
+                entered.Set();
+                await Task.Delay(Timeout.Infinite, token);
+            }
 
-            var clock = Stopwatch.StartNew();
-            for (var i = 0; i < 200; i++)
+            var timeout = TimeSpan.FromSeconds(30);
+            using var host = new TcpConnection(server.AcceptTcpClient(), clock, Block, sendTimeout: timeout);
+            var line = new ChatLine("", new string('x', 20_000));
+            host.Send(line);
+            Assert.True(entered.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+            for (var i = 1; i < 200; i++)
             {
                 host.Send(line);
             }
 
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2), $"Sending took {clock.Elapsed}.");
+            Assert.False(host.IsClosed);
+            clock.Expire(timeout);
             Until(() => host.IsClosed);
             Assert.Contains("the other side stopped reading", host.CloseReason);
         }
@@ -260,7 +265,9 @@ public class NetLimitsTests
         server.Start();
         using var raw = new TcpClient("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port) { ReceiveTimeout = 12_000 };
         using var socket = server.AcceptTcpClient();
-        using var link = new TcpConnection(socket);
+        var clock = new LinkClock();
+        using var link = new TcpConnection(socket, clock);
+        clock.Expire(TimeSpan.FromSeconds(5));
         Assert.InRange(socket.ReceiveTimeout, 20_000, 21_000);
         Span<byte> frame = stackalloc byte[4];
         raw.GetStream().ReadExactly(frame);
@@ -280,12 +287,13 @@ public class NetLimitsTests
         try
         {
             using var client = TcpConnection.Connect("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port, TimeSpan.FromSeconds(5));
-            using var sender = new TcpConnection(server.AcceptTcpClient(), sendTimeout: TimeSpan.FromMilliseconds(200));
+            var clock = new LinkClock();
+            using var sender = new TcpConnection(server.AcceptTcpClient(), clock, sendTimeout: TimeSpan.FromMilliseconds(200));
 
             sender.Send(new ChatLine("", "first"));
             NetMessage? got = null;
             Until(() => client.TryReceive(out got));
-            Thread.Sleep(600); // three send timeouts with nothing to send
+            clock.Expire(TimeSpan.FromSeconds(5)); // an idle heartbeat, well beyond the send deadline
 
             sender.Send(new ChatLine("", "second"));
             Until(() => client.TryReceive(out got) || sender.IsClosed);
@@ -750,15 +758,16 @@ public class NetLimitsTests
         using var udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
         var to = new IPEndPoint(IPAddress.Loopback, announcer.Port);
 
-        udp.Send("EternalWars?!"u8.ToArray(), to); // answered, it would come first: the announcer takes them in order
+        // The announcer processes the loopback datagrams serially. The valid reply is our barrier.
+        using var malformed = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+        malformed.Send("EternalWars?!"u8.ToArray(), to);
         udp.Send(LanAnnouncer.Probe, to);
 
         IPEndPoint? from = null;
         Until(() => udp.Available > 0);
         var answer = udp.Receive(ref from);
         Assert.Equal("Ann", System.Text.Json.JsonSerializer.Deserialize<LanGameInfo>(answer)!.Host);
-        Thread.Sleep(200);
-        Assert.Equal(0, udp.Available);
+        Assert.Equal(0, malformed.Available);
     }
 
     [Fact]
@@ -883,14 +892,44 @@ public class NetLimitsTests
         client.GetStream().Write(frame);
     }
 
-    private static void Until(Func<bool> condition)
+    private static void Until(Func<bool> condition) =>
+        Assert.True(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(30)), "No network progress before the test watchdog expired.");
+
+    /// <summary>One writer schedules one deadline at a time. Tests expire it only after reaching the intended operation.</summary>
+    private sealed class LinkClock : TimeProvider
     {
-        var clock = Stopwatch.StartNew();
-        while (!condition())
+        private sealed class Deadline(TimerCallback callback, object? state, TimeSpan due) : ITimer
         {
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), "Timed out.");
-            Thread.Sleep(5);
+            private int _done;
+            public TimeSpan Due => due;
+            public bool Live => Volatile.Read(ref _done) == 0;
+            public bool Change(TimeSpan dueTime, TimeSpan period) => throw new NotSupportedException();
+            public void Dispose() => Interlocked.Exchange(ref _done, 1);
+            public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+
+            public bool Fire()
+            {
+                if (Interlocked.Exchange(ref _done, 1) != 0)
+                {
+                    return false;
+                }
+
+                callback(state);
+                return true;
+            }
         }
+
+        private Deadline? _active;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = new Deadline(callback, state, dueTime);
+            Volatile.Write(ref _active, timer);
+            return timer;
+        }
+
+        public void Expire(TimeSpan due) =>
+            Until(() => Volatile.Read(ref _active) is { Live: true } timer && timer.Due == due && timer.Fire());
     }
 
     /// <summary>A clock the test moves by hand.</summary>

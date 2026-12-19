@@ -3,6 +3,14 @@ key,other
 # something adds the plural forms its language needs as columns (zero, one, two, few, many; "other" is always there). Keep a key's arguments
 # the same in every language. LocalisationTests checks that every key the code names is here.
 language.name,English
+inspector.select,Use the Select tool and click a hero or object.
+inspector.name,Name
+inspector.none,none
+inspector.name.hint,"A name of its own, unique on the map. Map events, conditions and quests use this name."
+inspector.mixed,{count} objects of different kinds: {kinds}. Select objects of one kind to edit them together.
+inspector.identity,{name} #{id} at {position}
+inspector.batch,{count} × {names}: a change applies to all of them
+inspector.readonly,{count} × {names}: nothing to edit
 language.label,Language
 language.tip,"The language of the screens; lines already shown change when their screen is opened again"
 language.pseudo,Pseudo (testing)

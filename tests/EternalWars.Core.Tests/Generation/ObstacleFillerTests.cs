@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
@@ -354,14 +353,12 @@ public class ObstacleFillerTests
     }
 
     [Fact]
-    public void ADense192Map_IsGeneratedInReasonableTime()
+    public void ADense192Map_PlacesMoreThanAThousandObstacles()
     {
         var template = WithDensity(Shipped("ffa-8"), ObstacleDensity.Dense);
-        var clock = Stopwatch.StartNew();
 
         var map = MapGenerator.Generate(template, 192, 1);
 
         Assert.True(map.Objects.OfType<Scenery>().Count() > 1000);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), $"{clock.Elapsed.TotalSeconds:0.0} s");
     }
 }

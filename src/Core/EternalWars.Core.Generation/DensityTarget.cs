@@ -6,13 +6,15 @@ public readonly record struct TargetRange(double Min, double Max)
     public bool Contains(double value) => value >= Min && value <= Max;
 
     public override string ToString() =>
-        Min <= 0 ? $"at most {Max:0.##}" : double.IsPositiveInfinity(Max) ? $"at least {Min:0.##}" : $"{Min:0.##}–{Max:0.##}";
+        Min <= 0 ? FormattableString.Invariant($"at most {Max:0.##}")
+        : double.IsPositiveInfinity(Max) ? FormattableString.Invariant($"at least {Min:0.##}")
+        : FormattableString.Invariant($"{Min:0.##}–{Max:0.##}");
 }
 
 /// <summary>One zone's density measure off its target, as <see cref="DensityTarget.Check"/> finds it.</summary>
 public sealed record DensityMiss(string Zone, DensityMeasure Measure, double Mean, TargetRange Target)
 {
-    public override string ToString() => $"{Zone}: {DensityTarget.Name(Measure)} {Mean:0.##}, the target {Target}";
+    public override string ToString() => FormattableString.Invariant($"{Zone}: {DensityTarget.Name(Measure)} {Mean:0.##}, the target {Target}");
 }
 
 /// <summary>The density measures with a target (<see cref="DensityTarget"/>).</summary>

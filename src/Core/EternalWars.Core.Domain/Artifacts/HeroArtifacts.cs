@@ -127,6 +127,45 @@ public sealed class HeroArtifacts
         return true;
     }
 
+    /// <summary>Checks an editor loadout with the same slot and capacity rules as replacement.</summary>
+    internal static bool CanEquip(IEnumerable<Common.ArtifactId> worn, IEnumerable<Common.ArtifactId> backpack, ArtifactCatalog catalog) =>
+        Prepare(worn, backpack, catalog, out _) is null;
+
+    private readonly record struct LoadoutIssue(string Reason, bool Unknown = false);
+
+    private static LoadoutIssue? Prepare(IEnumerable<Common.ArtifactId> worn, IEnumerable<Common.ArtifactId> backpack,
+        ArtifactCatalog catalog, out HeroArtifacts next)
+    {
+        next = new HeroArtifacts();
+        foreach (var id in worn)
+        {
+            if (!catalog.TryGet(id, out var item))
+            {
+                return new LoadoutIssue($"Unknown artifact '{id}'.", Unknown: true);
+            }
+
+            if (!next.Wear(item, catalog.BlockedSlots(item)))
+            {
+                return new LoadoutIssue($"No free {item.Slot} slot for '{id}'.");
+            }
+        }
+
+        foreach (var id in backpack)
+        {
+            if (!catalog.Contains(id))
+            {
+                return new LoadoutIssue($"Unknown artifact '{id}'.", Unknown: true);
+            }
+
+            if (!next.AddToBackpack(id))
+            {
+                return new LoadoutIssue($"The backpack holds at most {ArtifactSlots.BackpackSize} artifacts.");
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>
     /// Sets everything at once (map data, the editor): <paramref name="worn"/> go to the slots their definitions name.
     /// Throws <see cref="InvalidOperationException"/> when something does not fit, <see cref="KeyNotFoundException"/> for an
@@ -134,22 +173,9 @@ public sealed class HeroArtifacts
     /// </summary>
     internal void ReplaceWith(IEnumerable<Common.ArtifactId> worn, IEnumerable<Common.ArtifactId> backpack, ArtifactCatalog catalog)
     {
-        var next = new HeroArtifacts();
-        foreach (var id in worn)
+        if (Prepare(worn, backpack, catalog, out var next) is { } problem)
         {
-            if (!next.Wear(catalog.Get(id), catalog.BlockedSlots(catalog.Get(id))))
-            {
-                throw new CommandRefusedException($"No free {catalog.Get(id).Slot} slot for '{id}'.");
-            }
-        }
-
-        foreach (var id in backpack)
-        {
-            catalog.Get(id);
-            if (!next.AddToBackpack(id))
-            {
-                throw new CommandRefusedException($"The backpack holds at most {ArtifactSlots.BackpackSize} artifacts.");
-            }
+            throw problem.Unknown ? new KeyNotFoundException(problem.Reason) : new CommandRefusedException(problem.Reason);
         }
 
         _worn.Clear();

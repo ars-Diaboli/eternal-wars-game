@@ -1,0 +1,121 @@
+{
+  "formatVersion": 48,
+  "name": "Working mills",
+  "description": "Windmill sails and a waterwheel beside a clear river.",
+  "width": 20,
+  "height": 16,
+  "terrain": [
+    [
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg",
+      "gggggggggggggggggggg"
+    ]
+  ],
+  "heights": [
+    [
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888",
+      "888888888888888888888"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Blue hero",
+      "owner": 0,
+      "x": 10,
+      "y": 9,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Red hero",
+      "owner": 1,
+      "x": 18,
+      "y": 14,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.hamlet.brook-mill",
+      "x": 11,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.hamlet.post-windmill",
+      "x": 6,
+      "y": 6,
+      "level": 0
+    }
+  ],
+  "rivers": [
+    [
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c....",
+      "...............c...."
+    ]
+  ]
+}

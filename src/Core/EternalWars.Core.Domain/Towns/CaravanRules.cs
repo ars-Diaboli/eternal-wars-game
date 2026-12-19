@@ -366,7 +366,7 @@ public static class CaravanRules
     private static int Days(int cost) => Math.Max(1, (cost + DailyMovement - 1) / DailyMovement);
 
     private static int PlainStep(Direction direction) =>
-        direction.IsDiagonal() ? (int)Math.Round(TerrainCatalog.NativeCost * HeroMovementService.DiagonalMultiplier) : TerrainCatalog.NativeCost;
+        direction.IsDiagonal() ? MovementRules.DiagonalCost(TerrainCatalog.NativeCost) : TerrainCatalog.NativeCost;
 
     /// <summary>Whether a tile is free of blocking terrain and objects: the raw reach's way.</summary>
     private static bool CanPassRaw(GameState state, MapPosition position) => MovementRules.CheckTile(state, position) == MoveResult.Moved;

@@ -95,10 +95,10 @@ public class RenderLoadTests
         var dear = Within with { DrawCalls = GameTimings.DrawCallBudget + 1 };
 
         Assert.Equal(
-            [$"an idle frame took {dear.DrawCalls:N0} draw calls, over {GameTimings.DrawCallBudget:N0}"],
+            [FormattableString.Invariant($"an idle frame took {dear.DrawCalls:N0} draw calls, over {GameTimings.DrawCallBudget:N0}")],
             Game(idle: dear, end: dear).Misses());
         Assert.Equal(
-            [$"a panning frame drew {GameTimings.PrimitiveBudget + 1:N0} primitives, over {GameTimings.PrimitiveBudget:N0}"],
+            [FormattableString.Invariant($"a panning frame drew {GameTimings.PrimitiveBudget + 1:N0} primitives, over {GameTimings.PrimitiveBudget:N0}")],
             Game(peak: Within with { Primitives = GameTimings.PrimitiveBudget + 1 }).Misses());
     }
 
@@ -107,7 +107,7 @@ public class RenderLoadTests
     {
         Assert.Empty(Game(end: Within with { Nodes = Within.Nodes + GameTimings.NodeGrowthBudget }).Misses());
         Assert.Equal(
-            [$"{GameTimings.NodeGrowthBudget + 1:N0} more nodes alive after the switches than before, over {GameTimings.NodeGrowthBudget:N0}"],
+            [FormattableString.Invariant($"{GameTimings.NodeGrowthBudget + 1:N0} more nodes alive after the switches than before, over {GameTimings.NodeGrowthBudget:N0}")],
             Game(end: Within with { Nodes = Within.Nodes + GameTimings.NodeGrowthBudget + 1 }).Misses());
     }
 
@@ -126,7 +126,7 @@ public class RenderLoadTests
         Assert.Empty(timings.Misses());
         Assert.Contains("idle frame  " + within.Text(), timings.Text(), StringComparison.Ordinal);
         Assert.Equal(
-            [$"a frame after the stroke took {EditorTimings.DrawCallBudget + 1:N0} draw calls, over {EditorTimings.DrawCallBudget:N0}"],
+            [FormattableString.Invariant($"a frame after the stroke took {EditorTimings.DrawCallBudget + 1:N0} draw calls, over {EditorTimings.DrawCallBudget:N0}")],
             (timings with { EndLoad = within with { DrawCalls = EditorTimings.DrawCallBudget + 1 } }).Misses());
     }
 }

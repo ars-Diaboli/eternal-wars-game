@@ -135,7 +135,7 @@ public sealed partial class AdventureAi
             {
                 var native = map.GetRiver(from) != RiverType.None ? RiverRules.WithPenalty(TerrainCatalog.NativeCost) : TerrainCatalog.NativeCost;
                 var diagonal = from.X != step.Position.X && from.Y != step.Position.Y;
-                saving += Math.Max(0, step.Cost - (diagonal ? (int)Math.Round(native * HeroMovementService.DiagonalMultiplier) : native));
+                saving += Math.Max(0, step.Cost - (diagonal ? MovementRules.DiagonalCost(native) : native));
             }
 
             from = step.Position;

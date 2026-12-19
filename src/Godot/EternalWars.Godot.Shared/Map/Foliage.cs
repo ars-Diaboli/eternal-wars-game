@@ -16,6 +16,7 @@ internal static class Foliage
     internal const float RiderStrength = 1.65f;
 
     private static Shader? _shader;
+    private static Shader? _millShader;
 
     // Bound a gust and a passing rider in the same direction. brush_past fades to zero
     // at a squared distance of 1.18 (radius < 1.09) and foliage.gdshader scales it by 1.8.
@@ -47,6 +48,7 @@ internal static class Foliage
             return mesh;
         }
 
+        var surfaceShader = mill == 0 ? shader : (_millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader"));
         var copy = (ArrayMesh)source.Duplicate();
         for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
         {
@@ -61,6 +63,7 @@ internal static class Foliage
 
                 if (mill != 0)
                 {
+                    dressed.Shader = surfaceShader;
                     dressed.SetShaderParameter("mill", mill);
                 }
 
@@ -75,7 +78,7 @@ internal static class Foliage
                 continue;
             }
 
-            var material = new ShaderMaterial { Shader = shader };
+            var material = new ShaderMaterial { Shader = surfaceShader };
             material.SetShaderParameter("albedo", plain.AlbedoColor);
             if (plain.AlbedoTexture is { } texture)
             {

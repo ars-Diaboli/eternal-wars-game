@@ -65,6 +65,15 @@ public enum HeroEncounter
 /// <summary>Single source of truth for movement rules shared by movement and pathfinding.</summary>
 internal static class MovementRules
 {
+    /// <summary>141 percent, rounded to the nearest even integer at a tie (including road costs).</summary>
+    internal static int DiagonalCost(int cost)
+    {
+        var scaled = 141L * cost;
+        var whole = scaled / 100;
+        var remainder = scaled % 100;
+        return checked((int)(whole + (remainder > 50 || (remainder == 50 && whole % 2 != 0) ? 1 : 0)));
+    }
+
     /// <summary>Bounds, terrain and objects (heroes are handled separately as encounters).</summary>
     public static MoveResult CheckTile(GameState state, MapPosition target) =>
         CheckGround(state, target) is var ground && ground != MoveResult.Moved ? ground
@@ -104,7 +113,7 @@ internal static class MovementRules
             : map.GetRiver(from) != RiverType.None
                 ? RiverRules.WithPenalty(TerrainCost(state, hero, map.GetTerrain(from), terrainCosts))
                 : TerrainCost(state, hero, map.GetTerrain(from), terrainCosts);
-        return direction.IsDiagonal() ? (int)Math.Round(baseCost * HeroMovementService.DiagonalMultiplier) : baseCost;
+        return direction.IsDiagonal() ? DiagonalCost(baseCost) : baseCost;
     }
 
     /// <summary>The length of a terrain cost table for <see cref="StepCost(GameState, Hero, MapPosition, MapPosition, Direction, int[])"/>.</summary>

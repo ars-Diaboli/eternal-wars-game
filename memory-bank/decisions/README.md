@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-647**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-653**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 70 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 71 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 35 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -670,3 +670,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [641](presentation.md#adr-641-spatial-environmental-audio-2026-12-18) | presentation | Spatial environmental audio (2026-12-18) | implemented |
 | [645](presentation.md#adr-645-adventure-map-reactions-2026-12-19) | presentation | Adventure map reactions (2026-12-19) | implemented |
 | [646](presentation.md#adr-646-connected-river-flow-2026-12-19) | presentation | Connected river flow (2026-12-19) | implemented |
+| [652](architecture.md#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | architecture | Rendered CI and deterministic checks (2026-12-19) | implemented |

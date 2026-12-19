@@ -6,6 +6,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+The [quality review](../docs/papers/code-review-2026-12-18.md#code-quality-and-maintainability) adds rendered CI. Nightly GPU checks need a configured [Windows runner](../docs/technical/development.md#continuous-integration).
+
 Check [map reactions](decisions/presentation.md#adr-645-adventure-map-reactions-2026-12-19) with
 `MapReactionsTests` and `game-fog-sites`. Compare a mine on first capture and when returning through fog.
 For [river flow](decisions/presentation.md#adr-646-connected-river-flow-2026-12-19), run `RiverFlowTests`

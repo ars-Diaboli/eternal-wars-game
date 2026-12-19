@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
@@ -95,7 +96,7 @@ public partial class InspectorPanel : VBoxContainer
         }
         else
         {
-            AddChild(new Label { Text = "Use the Select tool and click a hero or object." });
+            AddChild(new Label { Text = Texts.Line("inspector.select") });
         }
 
         _form.End();
@@ -110,14 +111,14 @@ public partial class InspectorPanel : VBoxContainer
     {
         var row = new HBoxContainer();
         identity.AddChild(row);
-        row.AddChild(new Label { Text = "Name" });
+        row.AddChild(new Label { Text = Texts.Line("inspector.name") });
         var name = new LineEdit
         {
             Text = mapObject.Name ?? "",
-            PlaceholderText = "none",
+            PlaceholderText = Texts.Line("inspector.none"),
             MaxLength = MapObject.NameLength,
             CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNameWidth),
-            TooltipText = "A name of its own, unique on the map: the map events, the conditions and the quest form name the object by it.",
+            TooltipText = Texts.Line("inspector.name.hint"),
         };
         // Applies only a change typed over the name shown, while the object still has it: a field freed after an undo must not apply again.
         var shown = mapObject.Name ?? "";
@@ -144,8 +145,7 @@ public partial class InspectorPanel : VBoxContainer
             var kinds = ids.Select(id => scenario.FindObject(id)!.Definition.Name).GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key);
             identity.AddChild(new Label
             {
-                Text = $"{ids.Count} objects of different kinds: {string.Join(", ", kinds.Select(g => $"{g.Count()} × {g.Key}"))}. "
-                       + "Select objects of one kind to edit them together.",
+                Text = Texts.Line("inspector.mixed", ("count", ids.Count), ("kinds", string.Join(", ", kinds.Select(g => $"{g.Count()} × {g.Key}")))),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
             });
@@ -153,12 +153,17 @@ public partial class InspectorPanel : VBoxContainer
         }
 
         var first = objects[0];
-        var name = objects.All(o => o.Definition.Id == first.Definition.Id) ? first.Definition.Name : first.GetType().Name;
+        var names = string.Join(", ", objects.Select(o => o.Definition.Name).Distinct(StringComparer.Ordinal));
         identity.AddChild(new Label
         {
-            Text = objects.Count == 1 ? $"{first.Definition.Name}{(first.GivenName is { } given ? $" \"{given}\"" : "")} #{first.Id.Value} at {first.Position}"
-                : InspectorSections.Has(first.GetType()) ? $"{objects.Count} × {name}: a change applies to all of them"
-                : $"{objects.Count} × {name}: nothing to edit",
+            Text = objects.Count == 1
+                ? Texts.Line("inspector.identity", ("name", first.GivenName is { } given ? $"{first.Definition.Name} \"{given}\"" : first.Definition.Name),
+                    ("id", first.Id.Value), ("position", first.Position))
+                : InspectorSections.Has(first.GetType())
+                    ? Texts.Line("inspector.batch", ("count", objects.Count), ("names", names))
+                    : Texts.Line("inspector.readonly", ("count", objects.Count), ("names", names)),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
         });
         if (objects.Count == 1 && first is not Town)
         {

@@ -10,9 +10,15 @@ permissions:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: true
 
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
@@ -27,7 +33,16 @@ jobs:
         run: dotnet build --no-restore EternalWars.sln --configuration Release
 
       - name: Test
+        if: runner.os == 'Linux'
         run: dotnet test --solution EternalWars.sln --configuration Release --no-build
+
+      - name: Test under Swedish culture
+        if: runner.os == 'Windows'
+        run: dotnet tests/EternalWars.Core.Tests/bin/Release/net10.0/EternalWars.Core.Tests.dll -culture sv-SE
+
+      - name: Generate and replay a map on Windows
+        if: runner.os == 'Windows'
+        run: dotnet run --project tools/EternalWars.Tools.Sim --configuration Release --no-build -- maps --template ffa-8 --seed 1 --maps 1 --days 14
 
       # Headless simulator: same seed → same game, and a recorded game replays to the same state.
       - name: Simulator self-test
@@ -61,3 +76,49 @@ jobs:
 
       - name: Generation time of the largest map
         run: dotnet run --project tools/EternalWars.Tools.Sim --configuration Release --no-build -- generate ffa-8 --size 256 --seed 2 --out ffa-8-256.ewmap.json --profile --max-seconds 20
+
+  godot-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: true
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+
+      - name: Install software Vulkan and Godot .NET
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libgl1-mesa-dri
+          name=Godot_v4.8-stable_mono_linux_x86_64
+          cd "$RUNNER_TEMP"
+          gh release download 4.8-stable -R godotengine/godot -p "$name.zip"
+          digest=$(gh api repos/godotengine/godot/releases/tags/4.8-stable --jq ".assets[] | select(.name == \"$name.zip\") | .digest")
+          echo "${digest#sha256:}  $name.zip" | sha256sum -c -
+          unzip -q "$name.zip"
+          binary=$(find "$name" -maxdepth 1 -type f -name 'Godot*' -print -quit)
+          chmod +x "$binary"
+          echo "GODOT=$RUNNER_TEMP/$binary" >> "$GITHUB_ENV"
+
+      - name: Build and verify the full and light mill meshes
+        run: |
+          dotnet restore EternalWars.sln --locked-mode
+          dotnet build EternalWars.sln --no-restore
+          dotnet tests/EternalWars.Core.Tests/bin/Debug/net10.0/EternalWars.Core.Tests.dll -class EternalWars.Core.Tests.Data.ModelTextureFilesTests
+          pwsh -File tools/link-shared-assets.ps1
+
+      - name: Import each app in sequence
+        shell: pwsh
+        run: ./tools/import-ci.ps1
+
+      # A virtual display keeps real input, thumbnails and draw counts. Godot's dummy renderer reports zero.
+      - name: Exercise all three apps on a virtual display
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 2560x1440x24" pwsh -File tools/smoke-godot.ps1 -NoBuild -Jobs 1 -TimeoutSeconds 600 \
+            -Only game-map-budget,game-battle-budget,editor-inspector-objects,harness-guard-battle,game-mills

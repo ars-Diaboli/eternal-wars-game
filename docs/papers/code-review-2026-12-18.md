@@ -110,6 +110,22 @@ The two high-severity bugs are both in LAN play: a dropped player freezes the ga
 
 ## Code quality and maintainability
 
+**Disposition, 2026-12-19.** The findings below describe the reviewed revision. See
+[ADR-652](../../memory-bank/decisions/architecture.md#adr-652-rendered-ci-and-deterministic-checks-2026-12-19).
+
+- **Q1–Q2.** CI now runs rendered smoke scenarios for all three apps and checks scene budgets. Windows runs
+  the suite in Swedish, the simulator self-test and a seeded map. The nightly probes require a
+  [configured GPU runner](../technical/development.md#continuous-integration).
+- **Q3.** A controllable clock drives heartbeat and stalled-write tests. Generation tests check work counts.
+  The simulator retains speed limits.
+- **Q4.** Both mill meshes and their light variants carry the axle in UV2. A dedicated shader rotates only
+  marked triangles. Mesh tests and the `game-mills` scene cover the contract.
+- **Q5–Q6.** Movement, caravans and AI share integer diagonal rounding with midpoint tests. The editor checks
+  artifact loadouts through the same validation path as equipment changes without catching unrelated exceptions.
+- **Q7.** The inspector uses catalogue names and translated templates. Its literal-text allowance is gone.
+  Other screens remain on the localisation roadmap.
+- **Q8.** CA1854, CA2016, CA1849 and CA1310 are enabled with no new suppressions.
+
 Day-to-day quality is high, and it is enforced rather than hoped for. Warnings are errors, there are no TODO, HACK or FIXME markers, no `async void`, and the core's two blocking waits are deliberate (C7 covers one). Catch-alls are narrow or record the exception, every user file is written atomically, and file, class and method sizes only go down (5 files still above 800 lines, 13 complexity suppressions). The gaps are in what these checks cannot see: Godot code that never runs in CI, a few hard-coded art details, and tests that lean on timing.
 
 | ID | Finding and impact | Where | Severity | Fix |

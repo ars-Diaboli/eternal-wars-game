@@ -76,6 +76,7 @@
 | [569](#adr-569-godot-48-and-the-net-sdk-2026-12-14) | Godot 4.8 and the .NET SDK (2026-12-14) | implemented |
 | [570](#adr-570-treasury-limits-dwelling-stock-and-remote-commands-2026-12-14) | Treasury limits, dwelling stock and remote commands (2026-12-14) | implemented |
 | [640](#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | Review boundaries for rules and views (2026-12-18) | implemented |
+| [652](#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | Rendered CI and deterministic checks (2026-12-19) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1583,3 +1584,14 @@ reserve their origin because old files lack their footprint. A new catalog must 
 Building effects use ordered registration. Schools share the guild effect. Determine eligibility for all unique
 bonuses before recording visits because multiple bonuses may share a scope. The calendar order is also explicit
 and tested because changing it can change replay draws.
+
+### ADR-652: Rendered CI and deterministic checks (2026-12-19)
+
+**Status** implemented
+
+Run the three apps on a virtual display in CI. The dummy renderer reports zero triangles and cannot exercise
+thumbnail drawing. Require nonzero geometry and enforce draw, triangle and memory budgets there. Measure frame
+time on one fixed GPU because software rendering and runner contention distort it. Keep simulator speed limits
+separate from unit tests. Drive TCP write and heartbeat deadlines with a controllable clock, and test generated
+work by counts. Exercise replay on both shipping and CI platforms and run the Windows suite in Swedish to
+expose accidental dependence on numeric formatting.

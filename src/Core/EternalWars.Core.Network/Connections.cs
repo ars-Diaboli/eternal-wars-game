@@ -57,6 +57,8 @@ public sealed class TcpConnection : INetConnection
     private readonly int _maxWaiting;
     private readonly long _maxBytesWaiting;
     private long _bytesWaiting;
+    private readonly TimeProvider _clock;
+    private readonly Func<ReadOnlyMemory<byte>, CancellationToken, ValueTask> _write;
     private readonly TimeSpan _sendTimeout;
     private readonly long _maxBytesWaitingToSend;
     private readonly bool _fromClient;
@@ -73,6 +75,13 @@ public sealed class TcpConnection : INetConnection
     public TcpConnection(
         TcpClient client, int maxMessageBytes = MaxMessageBytes, int maxWaiting = int.MaxValue, TimeSpan? sendTimeout = null,
         long maxBytesWaitingToSend = NetLimits.MaxBytesWaitingToSend, bool fromClient = false, long maxBytesWaiting = long.MaxValue)
+        : this(client, TimeProvider.System, null, maxMessageBytes, maxWaiting, sendTimeout, maxBytesWaitingToSend, fromClient, maxBytesWaiting)
+    {
+    }
+
+    internal TcpConnection(TcpClient client, TimeProvider clock, Func<ReadOnlyMemory<byte>, CancellationToken, ValueTask>? write = null,
+        int maxMessageBytes = MaxMessageBytes, int maxWaiting = int.MaxValue, TimeSpan? sendTimeout = null,
+        long maxBytesWaitingToSend = NetLimits.MaxBytesWaitingToSend, bool fromClient = false, long maxBytesWaiting = long.MaxValue)
     {
         _fromClient = fromClient;
         _maxMessageBytes = Math.Clamp(maxMessageBytes, 1, MaxMessageBytes);
@@ -84,6 +93,8 @@ public sealed class TcpConnection : INetConnection
         _client.NoDelay = true;
         _client.ReceiveTimeout = 20_000;
         _stream = client.GetStream();
+        _clock = clock;
+        _write = write ?? _stream.WriteAsync;
         Remote = client.Client.RemoteEndPoint?.ToString() ?? "?";
         new Thread(Read) { IsBackground = true, Name = $"LAN receive from {Remote}" }.Start();
         new Thread(Write) { IsBackground = true, Name = $"LAN send to {Remote}" }.Start();
@@ -208,37 +219,48 @@ public sealed class TcpConnection : INetConnection
 
     private bool MarkClosed(string reason) => Interlocked.CompareExchange(ref _closeReason, reason, null) is null;
 
-    /// <summary>The link's own thread: writes the queue with blocking writes, each piece under the socket's send timeout.</summary>
+    private byte[]? NextFrame()
+    {
+        if (_outgoing.TryTake(out var ready))
+        {
+            return ready;
+        }
+
+        using var idle = new CancellationTokenSource(TimeSpan.FromSeconds(5), _clock);
+        try
+        {
+            return _outgoing.TryTake(out var frame, Timeout.Infinite, idle.Token) ? frame : null;
+        }
+        catch (OperationCanceledException) when (idle.IsCancellationRequested)
+        {
+            return IsClosed ? null : Heartbeat;
+        }
+    }
+
+    /// <summary>Only the writer waits. Start a fresh deadline for each piece, never while the queue is idle.</summary>
     private void Write()
     {
         var timeout = _sendTimeout;
         try
         {
-            while (!_outgoing.IsCompleted)
+            while (NextFrame() is { } frame)
             {
-                if (!_outgoing.TryTake(out var frame, 5_000))
-                {
-                    if (!IsClosed)
-                    {
-                        _stream.Write(Heartbeat);
-                    }
-
-                    continue;
-                }
-
                 timeout = IsClosed ? NetLimits.CloseLinger : _sendTimeout;
-                _client.Client.SendTimeout = (int)Math.Ceiling(timeout.TotalMilliseconds);
                 for (var at = 0; at < frame.Length; at += WritePiece)
                 {
-                    _stream.Write(frame, at, Math.Min(WritePiece, frame.Length - at));
+                    using var limit = new CancellationTokenSource(timeout, _clock);
+                    _write(frame.AsMemory(at, Math.Min(WritePiece, frame.Length - at)), limit.Token).AsTask().GetAwaiter().GetResult();
                 }
 
-                Interlocked.Add(ref _bytesWaitingToSend, -frame.Length);
+                if (!ReferenceEquals(frame, Heartbeat))
+                {
+                    Interlocked.Add(ref _bytesWaitingToSend, -frame.Length);
+                }
             }
 
             _client.Dispose();
         }
-        catch (IOException e) when (e.InnerException is SocketException { SocketErrorCode: SocketError.TimedOut })
+        catch (Exception e) when (e is OperationCanceledException or IOException { InnerException: SocketException { SocketErrorCode: SocketError.TimedOut } })
         {
             Drop($"Nothing could be sent for {timeout.TotalSeconds:0.#} seconds: the other side stopped reading.");
         }

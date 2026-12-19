@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using EternalWars.Core.Domain.Battles;
@@ -241,15 +240,8 @@ public class LanClientCommandTests
         client.GetStream().Write(frame);
     }
 
-    private static void Until(Func<bool> condition)
-    {
-        var clock = Stopwatch.StartNew();
-        while (!condition())
-        {
-            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), "Timed out.");
-            Thread.Sleep(5);
-        }
-    }
+    private static void Until(Func<bool> condition) =>
+        Assert.True(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(30)), "No network progress before the test watchdog expired.");
 
     private static void Pump(GameHost host, params GameClient[] clients)
     {

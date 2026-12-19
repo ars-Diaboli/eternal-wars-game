@@ -610,6 +610,9 @@ public class ArtifactTests
         Assert.Equal(scenario.GetHero(A).Attack + 1, scenario.GetHero(A).TotalAttack);
         Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetArtifacts(A, ["rusted-blade", "centaurs-ax"], []));
         Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetArtifacts(A, ["nope"], []));
+        Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetArtifacts(A, [], ["nope"]));
+        Assert.Equal(EditResult.InvalidValue, editor.Heroes.SetArtifacts(A, [], Enumerable.Repeat(new ArtifactId("iron-band"), ArtifactSlots.BackpackSize + 1).ToList()));
+        Assert.Equal(["iron-band"], scenario.GetHero(A).Artifacts.Backpack.Select(id => id.Value));
         Assert.Equal(EditResult.InvalidTarget, editor.Heroes.SetArtifacts(new HeroId(99), [], []));
 
         Assert.Equal(EditResult.Ok, editor.Contents.SetArtifactPickup(pickup.Id, "iron-band"));
