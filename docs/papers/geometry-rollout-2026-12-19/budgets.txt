@@ -1,0 +1,103 @@
+## perf editor-False
+map         generated-256-seed1-v40.ewmap.json, 256 × 256, 2 level(s), 19390 objects (14674 scenery), 226359 clutter pieces built in 815 ms
+open           11925 ms (reading 224 ms; budget 3000 ms)
+idle           287.7 fps   mean    3.5 ms   p95    4.9 ms   worst   18.5 ms   (120 frames)
+painting        46.4 fps   mean   21.6 ms   p95   38.9 ms   worst   71.3 ms   (300 frames)
+validating     279.7 fps   mean    3.6 ms   p95    5.4 ms   worst   32.4 ms   (102 frames)
+validation       0.0 ms copying on the main thread, 129 ms checking on a task (stall budget 50 ms)
+built later     3936 ms over 66 frames after the first, worst 549 ms
+level switch   86.1 ms mean, worst 105.1 ms (2 frames)
+idle frame    2,233 draw calls    4,209,516 primitives    1,621 MB video    23,172 nodes (0 orphans)   10,778 batches
+at the end    2,272 draw calls    4,238,411 primitives    1,626 MB video    23,211 nodes (0 orphans)   10,780 batches
+idle render  GPU mean    2.2 ms   p95    2.9 ms;   CPU mean    1.7 ms   p95    2.5 ms
+paint render GPU mean    4.3 ms   p95    4.7 ms;   CPU mean    2.6 ms   p95    3.7 ms
+frame budget  3,550 draw calls   11,000,000 primitives    1,900 MB video
+MISSED: opening took 11925 ms, over 3000 ms
+MISSED: painting ran at 46.4 fps, under 60
+
+## perf editor-True
+map         ffa-8-192-dense-seed1-v40.ewmap.json, 192 × 192, 2 level(s), 20149 objects (17429 scenery), 37093 clutter pieces built in 260 ms
+open            7316 ms (reading 230 ms; budget 3000 ms)
+idle           193.3 fps   mean    5.2 ms   p95    5.6 ms   worst   20.3 ms   (120 frames)
+painting        50.1 fps   mean   20.0 ms   p95   35.8 ms   worst   66.2 ms   (300 frames)
+validating     183.0 fps   mean    5.5 ms   p95    9.3 ms   worst   20.2 ms   (56 frames)
+validation       0.0 ms copying on the main thread, 89 ms checking on a task (stall budget 50 ms)
+built later     2418 ms over 48 frames after the first, worst 269 ms
+level switch   64.7 ms mean, worst 85.6 ms (2 frames)
+idle frame    2,334 draw calls    5,472,747 primitives    1,725 MB video    15,817 nodes (0 orphans)    9,676 batches
+at the end    2,479 draw calls    5,850,692 primitives    1,729 MB video    15,930 nodes (0 orphans)    9,763 batches
+idle render  GPU mean    4.7 ms   p95    4.9 ms;   CPU mean    2.0 ms   p95    2.8 ms
+paint render GPU mean    8.0 ms   p95    9.5 ms;   CPU mean    2.7 ms   p95    3.7 ms
+frame budget  3,550 draw calls   11,000,000 primitives    1,900 MB video
+MISSED: opening took 7316 ms, over 3000 ms
+MISSED: painting ran at 50.1 fps, under 60
+
+## perf game-False
+map         Eight kingdoms 256×256 #1 (normal sight, (1920, 1080)), 256 × 256, 2 level(s), 8 people, 19390 objects (14674 scenery), 349 clutter pieces
+start           4857 ms (budget 7000 ms)
+idle           359.6 fps   mean    2.8 ms   p95    3.3 ms   worst   20.2 ms   (120 frames)
+panning        433.5 fps   mean    2.3 ms   p95    2.5 ms   worst    3.2 ms   (300 frames)
+switches           8      mean  154.9 ms   p95  308.4 ms   worst  308.4 ms   (budget 400 ms)
+after          309.8 fps   mean    3.2 ms   p95    4.3 ms   worst   30.0 ms   (232 frames)
+objects            0 kept, 218 drawn again over the switches
+idle frame      386 draw calls    1,265,023 primitives      685 MB video     4,684 nodes (615 orphans)       23 batches   (shadows 134 / 594,211)
+pan peak        386 draw calls    1,265,023 primitives      685 MB video     4,684 nodes (615 orphans)       23 batches   (shadows 134 / 594,211)
+at the end      386 draw calls    1,267,038 primitives      923 MB video     5,290 nodes (615 orphans)      332 batches   (shadows 134 / 596,224)
+idle render GPU mean    2.3 ms   p95    2.5 ms;   CPU mean    0.5 ms   p95    0.7 ms
+frame budget  1,000 draw calls    2,000,000 primitives      800 MB video   1,500 more nodes over the switches
+every budget met
+after Leave   473.1 MiB video
+new game      751.0 MiB video
+frames over 16.67 ms: idle 1/120, pan 0/300
+
+## perf game-True
+map         Eight kingdoms 192×192 #1 (normal sight, (1920, 1080)), 192 × 192, 2 level(s), 8 people, 20149 objects (17429 scenery), 252 clutter pieces
+start           4636 ms (budget 7000 ms)
+idle           350.6 fps   mean    2.9 ms   p95    3.0 ms   worst   20.3 ms   (120 frames)
+panning        426.9 fps   mean    2.3 ms   p95    2.6 ms   worst    5.3 ms   (300 frames)
+switches           8      mean  133.3 ms   p95  298.1 ms   worst  298.1 ms   (budget 400 ms)
+after          312.6 fps   mean    3.2 ms   p95    4.5 ms   worst   24.5 ms   (232 frames)
+objects            0 kept, 405 drawn again over the switches
+idle frame      381 draw calls    1,371,851 primitives      662 MB video     4,477 nodes (615 orphans)       40 batches   (shadows 129 / 793,707)
+pan peak        381 draw calls    1,390,350 primitives      662 MB video     4,477 nodes (615 orphans)       40 batches   (shadows 129 / 793,707)
+at the end      387 draw calls    1,361,492 primitives      899 MB video     5,216 nodes (615 orphans)      568 batches   (shadows 135 / 783,338)
+idle render GPU mean    2.4 ms   p95    2.7 ms;   CPU mean    0.6 ms   p95    0.7 ms
+frame budget  1,000 draw calls    2,000,000 primitives      800 MB video   1,500 more nodes over the switches
+every budget met
+after Leave   481.6 MiB video
+new game      684.3 MiB video
+frames over 16.67 ms: idle 1/120, pan 0/300
+
+## warm editor-False
+map         generated-256-seed1-v40.ewmap.json, 256 × 256, 2 level(s), 19390 objects (14674 scenery), 226359 clutter pieces built in 817 ms
+open            5020 ms (reading 240 ms; budget 3000 ms)
+idle           312.0 fps   mean    3.2 ms   p95    4.4 ms   worst   16.9 ms   (120 frames)
+painting        49.1 fps   mean   20.4 ms   p95   37.7 ms   worst   78.0 ms   (300 frames)
+validating     245.8 fps   mean    4.1 ms   p95    5.3 ms   worst   47.1 ms   (96 frames)
+validation       0.0 ms copying on the main thread, 124 ms checking on a task (stall budget 50 ms)
+built later     2895 ms over 67 frames after the first, worst 372 ms
+level switch  106.0 ms mean, worst 116.5 ms (2 frames)
+idle frame    2,233 draw calls    4,209,516 primitives    1,621 MB video    23,172 nodes (0 orphans)   10,778 batches
+at the end    2,272 draw calls    4,238,411 primitives    1,626 MB video    23,211 nodes (0 orphans)   10,780 batches
+idle render  GPU mean    2.2 ms   p95    2.8 ms;   CPU mean    1.6 ms   p95    2.2 ms
+paint render GPU mean    4.3 ms   p95    4.7 ms;   CPU mean    2.5 ms   p95    3.1 ms
+frame budget  3,550 draw calls   11,000,000 primitives    1,900 MB video
+MISSED: opening took 5020 ms, over 3000 ms
+MISSED: painting ran at 49.1 fps, under 60
+
+## warm editor-True
+map         ffa-8-192-dense-seed1-v40.ewmap.json, 192 × 192, 2 level(s), 20149 objects (17429 scenery), 37093 clutter pieces built in 269 ms
+open            5305 ms (reading 234 ms; budget 3000 ms)
+idle           193.5 fps   mean    5.2 ms   p95    6.1 ms   worst   11.1 ms   (120 frames)
+painting        50.5 fps   mean   19.8 ms   p95   35.0 ms   worst   63.3 ms   (300 frames)
+validating     180.0 fps   mean    5.6 ms   p95    8.8 ms   worst   22.2 ms   (52 frames)
+validation       0.0 ms copying on the main thread, 92 ms checking on a task (stall budget 50 ms)
+built later     1856 ms over 47 frames after the first, worst 251 ms
+level switch   60.0 ms mean, worst 75.5 ms (2 frames)
+idle frame    2,334 draw calls    5,472,747 primitives    1,725 MB video    15,817 nodes (0 orphans)    9,676 batches
+at the end    2,475 draw calls    5,852,834 primitives    1,728 MB video    15,927 nodes (0 orphans)    9,760 batches
+idle render  GPU mean    4.7 ms   p95    4.9 ms;   CPU mean    2.3 ms   p95    3.4 ms
+paint render GPU mean    8.1 ms   p95    9.5 ms;   CPU mean    2.6 ms   p95    3.5 ms
+frame budget  3,550 draw calls   11,000,000 primitives    1,900 MB video
+MISSED: opening took 5305 ms, over 3000 ms
+MISSED: painting ran at 50.5 fps, under 60

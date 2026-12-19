@@ -216,7 +216,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Scale decorative density](../docs/papers/geometry-cover-2026-12-19.md) and check pan, zoom reversals and both projections (ADR-665).
 - [x] [Measure canopy overdraw](../docs/papers/geometry-cover-2026-12-19.md#spruce-bowl) and test tighter Spruce Bowl cards (ADR-665).
 - [x] [Measure packed meshes and optimize opaque LOD index order](../docs/papers/geometry-order-2026-12-19.md) for the pilot (ADR-668).
-- [ ] Run the [geometry pilots](../docs/technical/geometry-plan.md) and compare camera frames and GPU times before wider reductions.
+- [x] [Compare combined pilot frames and GPU times](../docs/papers/geometry-rollout-2026-12-19.md) and gate expansion (ADR-649).
+- [ ] Resolve the remaining [pilot checks](../docs/technical/geometry-plan.md) before extending obstacle and scenery coverage.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 - [x] Built: spell table, guild draw, spell books, rank I casting (ADR-106, ADR-110); summons, creature casters, adventure spells,
