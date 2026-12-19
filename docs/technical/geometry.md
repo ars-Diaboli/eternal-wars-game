@@ -174,6 +174,19 @@ point of the batch bounds. Larger groups can keep high detail longer. Each thres
 a projected size, with a second cut 3.5 times farther out. This pilot adds no culling, hysteresis,
 per-frame classification or change to the global viewport threshold.
 
+### Spatial groups
+
+The [spatial pilot](../papers/geometry-regions-2026-12-19.md) keeps 32 × 32 tiles per map object
+region. Each fitted mesh and material uses its own batch. Bounds include wind sway and ignore removed
+copies. A dirty batch with holes uploads a packed prefix of live transforms and colours. The logical
+slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
+disabled. Ground cover continues to use its own 16 × 16 chunks.
+
+The [comparison runner](geometry-plan.md#step-3--spatial-instancing--critical) selects smaller regions
+only for the listed meshes in a debug build. It checks editor paint, undo, redo, erase, layer visibility
+and mirrored orientation as well as a walk through fog. The fixed camera uses the baseline height even
+when terrain clearance lifts the normal game camera. Compare captures at the same camera pose.
+
 ### Regenerate the pilot buffers
 
 Use the imported game assets, Godot 4.8 .NET, Python 3.10+ and a meshoptimizer shared library

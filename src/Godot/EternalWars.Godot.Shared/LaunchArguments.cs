@@ -83,6 +83,17 @@ public static class LaunchArguments
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
 
+    // The comparison supplies the same mesh list for original and authored levels.
+    internal static int? GeometryTiles { get; } = OS.IsDebugBuild() ? Value("--geometry-tiles=") switch
+    {
+        "16" => 16,
+        "8" => 8,
+        _ => null,
+    } : null;
+
+    internal static string[] GeometryMeshes { get; } = GeometryTiles.HasValue
+        ? Value("--geometry-meshes=")?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? [] : [];
+
     /// <summary>
     /// <c>--perf-switches=N</c>: how many turns the game's timing hands over (8 without it; 16 times a second round of eight people, whose towns'
     /// layouts a kept layout spares, ADR-558).

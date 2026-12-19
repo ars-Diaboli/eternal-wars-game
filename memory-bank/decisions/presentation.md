@@ -276,6 +276,7 @@
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 | [653](#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | Square army slots on the adventure map (2026-12-19) | implemented |
 | [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
+| [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented |
 | [657](#adr-657-square-battle-timeline-slots-2026-12-19) | Square battle timeline slots (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4585,6 +4586,17 @@ Keep [capture controls](../../docs/design/presentation.md#camera-and-ui) local t
 annotations and block map commands while preserving fog and turn timing. Scope bookmarks to the
 viewer, map level and open session. Only the optional cinematic lens uses depth of field, at 0.0525
 strength, half the reviewed example. The Graphics preference lives in local interface settings.
+
+### ADR-656: Scenery region sizes and live instances (2026-12-19)
+**Status**: implemented for the spatial pilot under ADR-649.
+
+Keep 32 × 32 tile groups for fitted map meshes. In the [four-way comparison](../../docs/papers/geometry-regions-2026-12-19.md),
+smaller groups increased draw counts for little GPU benefit. Even a targeted split lost frame time in
+five of six paired runs. Keep 16 and 8 available for debug comparisons. Test larger maps before rollout.
+
+Fit the bounds and LOD bias to live instances only. Hide an empty batch and skip its buffer upload.
+When a fitted batch has holes, pack live transforms and colours in the upload while retaining stable
+logical slots for subsequent edits, layer changes and reveals. Leave ground cover and effects alone.
 
 ### ADR-657: Square battle timeline slots (2026-12-19)
 **Status**: implemented. Supersedes the fixed timeline proportions in ADR-314.

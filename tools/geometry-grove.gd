@@ -8,6 +8,8 @@ var timing := false
 var camera: Camera3D
 var batches: Array[MultiMeshInstance3D] = []
 var failed := false
+var group_tiles := 32
+var split_meshes := PackedStringArray()
 
 func _initialize():
     for arg in OS.get_cmdline_user_args():
@@ -17,6 +19,8 @@ func _initialize():
             "--geometry-size": target = Vector2i(int(value.get_slice("x", 0)), int(value.get_slice("x", 1)))
             "--geometry-tier": tier = value
             "--geometry-timing": timing = true
+            "--geometry-tiles": group_tiles = int(value)
+            "--geometry-meshes": split_meshes = value.split(",", false)
     if not DirAccess.dir_exists_absolute(folder) or target == Vector2i.ZERO or DisplayServer.get_name() == "headless":
         push_error("Use geometry-baseline.ps1 with a renderer")
         quit(1)
@@ -59,9 +63,16 @@ func run():
     var pose := Vector3(31.0, 14.43074, 22.91041)
     if timing:
         for frame in 600:
-            if camera.global_position.distance_to(pose) < 0.001:
+            if Vector2(camera.position.x, camera.position.z).distance_to(Vector2(pose.x, pose.z)) < 0.001:
                 break
             await RenderingServer.frame_post_draw
+    # Terrain clearance can lift a stationary camera (ADR-654). Freeze just the measurement
+    # camera at the original height, leaving gameplay and the moving fog probe untouched.
+    if absf(camera.global_position.y - pose.y) > 0.001:
+        camera.set_process(false)
+        camera.global_position.y = pose.y
+        await RenderingServer.frame_post_draw
+        await RenderingServer.frame_post_draw
     check(camera.global_position.distance_to(pose) < 0.001 and is_equal_approx(camera.fov, 75.0) and
         camera.global_basis.z.distance_to(Vector3(0, 0.901921, 0.4319)) < 0.001, "Expected travel camera")
     var size := Vector2i(root.get_texture().get_size())
@@ -69,6 +80,7 @@ func run():
     check(size == target and is_equal_approx(scale, 0.75 if tier == "Low" else 1.0), "Unexpected resolution or graphics tier")
     var placements := PackedStringArray()
     var groups := []
+    var occupied := {}
     for node in root.get_node("Main/Game/World/Level0/Objects").find_children("*", "MultiMeshInstance3D", true, false):
         if not node.is_visible_in_tree() or not node.multimesh or not node.multimesh.mesh:
             continue
@@ -76,12 +88,25 @@ func run():
         if key.begins_with("obstacle_") or key.begins_with("scenery_") or key in ["guard_inferno_imp_mesh", "object_chest_mesh"]:
             batches.append(node)
             var group := PackedStringArray()
+            var side := 32
+            for prefix in split_meshes:
+                if key.begins_with(prefix + "_"):
+                    side = group_tiles
+                    break
             for i in copies_in(node.multimesh):
                 var place: Transform3D = node.global_transform * node.multimesh.get_instance_transform(i)
                 check(camera.is_position_in_frustum(place * node.multimesh.mesh.get_aabb().get_center()), "Off-screen " + key)
+                # The fixture has one mesh and finish per model. Roots coincide with their placement cells.
+                var cell := ((Vector2(place.origin.x, place.origin.z) + Vector2.ONE * 0.5) / side).floor()
+                var region := key + str(cell)
+                if i == 0:
+                    check(not occupied.has(region), "Duplicate region for " + region)
+                    occupied[region] = node
+                check(occupied.get(region) == node, "Unexpected region for " + region)
                 placements.append("%s@%s" % [key, place.origin.snapped(Vector3.ONE * 0.01)])
                 group.append(str(place))
-            groups.append({"mesh": key, "transforms": group})
+            groups.append({"mesh": key, "transforms": group, "capacity": node.multimesh.instance_count,
+                "bounds": str(node.multimesh.custom_aabb)})
     check(not batches.is_empty(), "Missing pilots")
     placements.sort()
     var meta := {

@@ -8,9 +8,12 @@ var half: Vector2
 var focal: float
 var camera: Camera3D
 var output: FileAccess
+var inspect_batches := false
 
 func _initialize():
     for arg in OS.get_cmdline_user_args():
+        if arg == "--geometry-inspect-batches":
+            inspect_batches = true
         if arg.begins_with("--geometry-dir="):
             folder = arg.get_slice("=", 1)
         if arg.begins_with("--geometry-frames="):
@@ -63,6 +66,10 @@ func capture():
             " shadow=", root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),
             " pose=", camera.global_transform)
         output = FileAccess.open(path + ".csv", FileAccess.WRITE)
+        if inspect_batches:
+            inspect_grove()
+            output.close()
+            continue
         output.store_csv_line(["node", "type", "resource", "name", "instances", "lod0", "in_view", "under_2", "below_1"])
         for node in root.find_children("*", "GeometryInstance3D", true, false):
             if not node.is_visible_in_tree() or node.get_viewport() != root or not (node.layers & camera.cull_mask):
@@ -80,6 +87,51 @@ func capture():
         quit()
     else:
         root.close_requested.emit()
+
+# In the grove, inspect live slots after editor commands and fog reveals. A recycled
+# slot may still be within visible_instance_count and must never enlarge the bounds.
+func inspect_grove():
+    output.store_csv_line(["mesh", "node", "transform", "mirrored", "bounds", "capacity", "bias"])
+    for node in root.find_children("*", "MultiMeshInstance3D", true, false):
+        if not node.is_visible_in_tree() or not str(node.get_path()).contains("/Level0/Objects/"):
+            continue
+        var multi: MultiMesh = node.multimesh
+        if not multi or not multi.mesh:
+            continue
+        var mesh := multi.mesh
+        var key := mesh.resource_name
+        # Reversed ArrayMesh copies can be unnamed. They retain the authored bias.
+        if not (key.begins_with("obstacle_") or key.begins_with("scenery_") or mesh.has_meta("scenery_lod_bias")):
+            continue
+        var fitted := AABB()
+        var live := 0
+        var reach := wind_reach(mesh)
+        var limit := multi.visible_instance_count if multi.visible_instance_count >= 0 else multi.instance_count
+        if limit == 0:
+            push_error("Empty grove batch left visible: " + key)
+        for i in limit:
+            var xform := multi.get_instance_transform(i)
+            if xform.basis.determinant() == 0.0:
+                push_error("Freed slot still submitted in " + key)
+                continue
+            var box := xform * mesh.get_aabb()
+            var margin := Vector3(1, 0, 1) * reach * xform.basis.y.length()
+            box = AABB(box.position - margin, box.size + 2.0 * margin)
+            fitted = box if live == 0 else fitted.merge(box)
+            live += 1
+            output.store_csv_line([key, str(node.get_path()), str(xform), str(xform.basis.determinant() < 0),
+                str(multi.custom_aabb), str(multi.instance_count), str(node.lod_bias)])
+        if live > 0 and not fitted.is_equal_approx(multi.custom_aabb):
+            push_error("Loose or clipped grove bounds for %s: %s vs %s" % [key, fitted, multi.custom_aabb])
+
+func wind_reach(mesh: Mesh) -> float:
+    # Same gust and passing rider envelope as Foliage.WindReach.
+    var reach := 0.0
+    for surface in mesh.get_surface_count():
+        var mat := mesh.surface_get_material(surface)
+        if mat is ShaderMaterial and mat.shader and mat.shader.resource_path.ends_with("/foliage.gdshader"):
+            reach = maxf(reach, mat.get_shader_parameter("sway_height") * absf(mat.get_shader_parameter("sway")))
+    return reach * (5.4 + 1.65 * 1.09 * 1.8)
 
 # Project the actual LOD0 vertices before vertex shaders. Include both windings.
 # Keep triangles with centres inside the viewport. Ignore near-plane crossings.

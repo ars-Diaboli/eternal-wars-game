@@ -9,6 +9,24 @@ internal static class SceneryLod
     private const string Group = "map_scenery_lod";
     private const string Bias = "scenery_lod_bias";
 
+    // Resolve once per cached model, before mirroring. Only the explicit experiment uses smaller groups.
+    public static int RegionTiles(Mesh source)
+    {
+        if (LaunchArguments.GeometryTiles is { } tiles)
+        {
+            var name = source.ResourceName;
+            foreach (var mesh in LaunchArguments.GeometryMeshes)
+            {
+                if (name.StartsWith(mesh, StringComparison.Ordinal) && (name.Length == mesh.Length || name[mesh.Length] == '_'))
+                {
+                    return tiles;
+                }
+            }
+        }
+
+        return MapObjectsView.RegionTiles;
+    }
+
     // Effective model-space side at travel, corrected for Godot measuring to the closest
     // point of the fitted bounds. The two authored edge lengths are 1 and 3.5.
     private static float Side(string file) => file switch

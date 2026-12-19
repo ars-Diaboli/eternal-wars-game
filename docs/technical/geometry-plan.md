@@ -1,6 +1,6 @@
 # Geometry optimization plan
 
-**Status — adaptive LOD active on eight pilot meshes.** Step 3 tests spatial groups. Keep the
+**Status — spatial grouping measured.** Step 4 tests transition stability. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -87,6 +87,19 @@ Use the following criteria when extending the pilot.
 and document exceptions per mesh. Reject global settings that damage a different family.
 
 ## Step 3 · Spatial instancing — critical
+
+The [grouping comparison](../papers/geometry-regions-2026-12-19.md) uses the same grove with
+both imported and adaptive levels. From a debug build, run the four configurations together.
+Choose a fresh output directory for each experiment.
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -Out .shots/regions -CompareRegions 16 -Runs 4
+```
+
+Use `-SplitMeshes obstacle_spruce_bowl` to isolate the tree split, or `-CompareRegions 8
+-SplitMeshes obstacle_rust_window` to inspect the remaining full-detail pair. The runner compares
+both controls to frozen per-surface submissions, verifies transforms across the configurations
+and checks the expected group for each copy. Review the frames before accepting a new grid.
 
 - Use the existing [region batches](../../src/Godot/EternalWars.Godot.Shared/Map/RegionBatches.cs)
   and [fitted bounds](../../src/Godot/EternalWars.Godot.Shared/Map/CellBatch.cs) as the control.

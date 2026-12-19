@@ -1,3 +1,4 @@
+using System.Buffers;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Visibility;
 using Godot;
@@ -87,21 +88,55 @@ internal sealed class CellBatch
             _multi.InstanceCount = capacity;
         }
 
-        var empty = _free.Count == _count;
-        if (!empty && _part is { } part)
+        if (_part is { } part)
         {
-            _multi.CustomAabb = Bounds(part);
+            UploadFitted(part);
+            return;
         }
 
         RenderingServer.MultimeshSetBuffer(_multi.GetRid(), _buffer);
-        _multi.VisibleInstanceCount = empty ? 0 : _count;
+        _multi.VisibleInstanceCount = _free.Count == _count ? 0 : _count;
+    }
+
+    // Keep logical slot handles stable for removal and undo. Only the submitted prefix must be dense.
+    private void UploadFitted(Aabb part)
+    {
+        if (_free.Count == _count)
+        {
+            Node.Visible = false;
+            _multi.VisibleInstanceCount = 0;
+            return;
+        }
+
+        var packed = _free.Count == 0 ? null : ArrayPool<float>.Shared.Rent(_buffer.Length);
+        try
+        {
+            _multi.CustomAabb = Bounds(part, packed, out var count);
+            var upload = (packed ?? _buffer).AsSpan(0, _buffer.Length);
+            if (packed is not null)
+            {
+                upload[(count * Stride)..].Clear();
+            }
+
+            RenderingServer.MultimeshSetBuffer(_multi.GetRid(), upload);
+            _multi.VisibleInstanceCount = count;
+            Node.Visible = true;
+        }
+        finally
+        {
+            if (packed is not null)
+            {
+                ArrayPool<float>.Shared.Return(packed);
+            }
+        }
     }
 
     // Fit only on a dirty upload. A hidden slot at (0,0,0) must never extend the whole batch to the map origin.
-    private Aabb Bounds(Aabb part)
+    private Aabb Bounds(Aabb part, float[]? packed, out int count)
     {
         Aabb? bounds = null;
         var scaleSquared = 0f;
+        count = 0;
         for (var slot = 0; slot < _count; slot++)
         {
             var at = _buffer.AsSpan(slot * Stride, Stride);
@@ -111,6 +146,12 @@ internal sealed class CellBatch
                 continue;
             }
 
+            if (packed is not null)
+            {
+                at.CopyTo(packed.AsSpan(count * Stride, Stride));
+            }
+
+            count++;
             var box = new Transform3D(basis, new(at[3], at[7], at[11])) * part;
             if (_lodBias > 0)
             {

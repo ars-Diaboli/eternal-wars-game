@@ -90,7 +90,7 @@ public partial class MapObjectsView
                 basis = MapSpace.OnSlope(map, tile) * new Basis(Vector3.Up, turn) * Basis.FromScale(new Vector3(size, height, size));
             }
 
-            cells.Add(Batch(mesh, () => mesh, at, fit: true).Add(new Transform3D(basis, at), Colors.White));
+            cells.Add(Batch(mesh, () => mesh, at, fitTiles: RegionTiles).Add(new Transform3D(basis, at), Colors.White));
         }
     }
 }

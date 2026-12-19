@@ -72,6 +72,9 @@ The game design document, split by mechanic. Start at the overview.
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
 | [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
+| [geometry-regions-2026-12-19.md](papers/geometry-regions-2026-12-19.md) | Spatial grouping, draw costs and the first geometry checkpoint |
+| [geometry-lod-2026-12-19.md](papers/geometry-lod-2026-12-19.md) | Adaptive levels, silhouette checks and timings for the pilot meshes |
+| [geometry-grove-2026-12-19.md](papers/geometry-grove-2026-12-19.md) | Fixed grove, controls and measurement protocol |
 | [geometry-targets-2026-12-19.md](papers/geometry-targets-2026-12-19.md) | Measured comparisons at 1080p and 1440p, target review and estimated LOD savings |
 | [geometry-2026-12-19.md](papers/geometry-2026-12-19.md) | Geometry outliers and intake baseline for 1080p scenery and 1440p interactables |
 | [geometry-2026-12-18.md](papers/geometry-2026-12-18.md) | Original 900p survey, optimization plan and pilot acceptance criteria |

@@ -468,7 +468,7 @@ public partial class MapObjectsView : Node3D
                 look = (look, glow);
             }
 
-            var batch = Batch(look, () => mesh, place.Origin, glow, model.Material, fit: isScenery);
+            var batch = Batch(look, () => mesh, place.Origin, glow, model.Material, fitTiles: isScenery ? model.RegionTiles : null);
             // Mine shaders share instance alpha as their operating switch. Opaque stone and timber stay put.
             cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White));
         }
@@ -665,7 +665,7 @@ public partial class MapObjectsView : Node3D
             var transform = place * part;
             var mesh = _scenery.ForInstance(source, transform);
             var look = MeshLook(mesh, art.Material);
-            cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fit: true).Add(transform, tint));
+            cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles).Add(transform, tint));
         }
     }
 
@@ -717,8 +717,8 @@ public partial class MapObjectsView : Node3D
 
     private static object MeshLook(Mesh mesh, Material? finish) => finish is null ? mesh : (mesh, finish);
 
-    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false) =>
-        _regions.Batch(look, mesh, at, overlay, finish, fit);
+    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null) =>
+        _regions.Batch(look, mesh, at, overlay, finish, fitTiles);
 
     private void QueueUpload() => _regions.QueueUpload();
 

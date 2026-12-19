@@ -5,6 +5,8 @@ param(
     [string]$Out = ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)",
     [ValidateRange(1, 20)][int]$Runs = 3,
     [switch]$CompareImported,
+    [ValidateSet(8, 16)][int]$CompareRegions,
+    [string[]]$SplitMeshes,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -16,6 +18,8 @@ $reference = '2560x1440'
 $pilots = 'obstacle_pine_gate','obstacle_spruce_bowl','obstacle_stormfall','obstacle_tumble_snare','obstacle_rust_window',
     'scenery_landmark_sootthorn_brake','scenery_landmark_heather_court','scenery_landmark_scarlet_hollow','scenery_rock_large_rock'
 $controls = 'object_chest','guard_inferno_imp'
+if (!$SplitMeshes) { $SplitMeshes = $pilots }
+if ($SplitMeshes | Where-Object { $_ -notin $pilots }) { throw 'Split only named pilot meshes' }
 if (!$Godot -or !(Test-Path -LiteralPath $Godot -PathType Leaf)) { throw 'Set -Godot to the Godot .NET console executable' }
 if (Test-Path -LiteralPath $Out) { throw "Choose a fresh output directory to preserve previous runs: $Out" }
 if (!$NoBuild) {
@@ -117,8 +121,9 @@ function Measure-ReferenceViews($pass, $name, $project, $map, $frames, $inputEve
     }
 }
 
-function Measure-Grove($view, $run, $timed, $imported = $false) {
-    $label = if ($imported) { "imported-$view" } else { $view }
+function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false) {
+    $label = if ($split) { "tiles$CompareRegions-$view" } else { $view }
+    if ($imported) { $label = "imported-$label" }
     $name = "$label-$run"
     $dir = "$Out/$name"
     $size = if ($view -eq 'default') { '1920x1080' } else { $reference }
@@ -130,6 +135,7 @@ function Measure-Grove($view, $run, $timed, $imported = $false) {
         "--settings=$settings", "--saves=$dir/saves", '--seed=42','--player=1','--others=off')
     if ($view -ne 'fog') { $options += '--reveal' }
     if ($imported) { $options += '--geometry-imported-lods' }
+    if ($split) { $options += "--geometry-tiles=$CompareRegions","--geometry-meshes=$($SplitMeshes -join ',')" }
     if ($timed) {
         $options += '--geometry-timing'
         $flags = @('--disable-vsync','--quit-after',1100)
@@ -140,8 +146,10 @@ function Measure-Grove($view, $run, $timed, $imported = $false) {
     $meta = Get-Content "$dir/view.json" -Raw | ConvertFrom-Json
     if (!(Select-String -Path "$dir/godot.log" -Pattern "graphics $tier,")) { throw "Incorrect tier in $name" }
     $expected = Get-Content "$Out/$label-a/view.json" -Raw | ConvertFrom-Json
-    if (($meta.placements -join '|') -ne ($expected.placements -join '|') -or $meta.render -ne $expected.render) {
-        throw "Different placements or render size in $name"
+    $current = Get-Content "$Out/$view-a/view.json" -Raw | ConvertFrom-Json
+    if (($meta.placements -join '|') -ne ($current.placements -join '|') -or $meta.render -ne $current.render -or
+        (!$timed -and $meta.camera -ne $current.camera) -or $meta.fov -ne $current.fov) {
+        throw "Different placements, camera or render size in $name"
     }
     if (!$timed) {
         if (!(Select-String -Path "$dir/console.log" -SimpleMatch -Pattern 'Render Depth Pre-Pass') -or
@@ -161,12 +169,11 @@ function Measure-Grove($view, $run, $timed, $imported = $false) {
             (Get-FileHash "$dir/batches.csv").Hash -ne (Get-FileHash "$Out/$label-a/batches.csv").Hash) {
             throw "Unstable submissions in $name"
         }
-        if ($imported) {
-            $baseline = Import-Csv "$root/docs/papers/geometry-grove-2026-12-19/batches.csv" | Where-Object view -eq $view
-            $current = Get-Content "$Out/$view-a/view.json" -Raw | ConvertFrom-Json
-            if (($meta.placements -join '|') -ne ($current.placements -join '|') -or $meta.camera -ne $current.camera -or
-                (Compare-Object $baseline $surfaces -Property mesh,batch,surface,material,instances,indices,triangles,visible_draws,shadow_triangles,shadow_draws)) {
-                throw "Imported control for $view differs from the frozen baseline or candidate pose"
+        if (!$split -and ($imported -or $CompareRegions)) {
+            $sourceRun = if ($imported) { 'grove' } else { 'lod' }
+            $baseline = Import-Csv "$root/docs/papers/geometry-$sourceRun-2026-12-19/batches.csv" | Where-Object view -eq $view
+            if (Compare-Object $baseline $surfaces -Property mesh,batch,surface,material,instances,indices,triangles,visible_draws,shadow_triangles,shadow_draws) {
+                throw "Control $label differs from the frozen baseline"
             }
         }
         return
@@ -187,6 +194,7 @@ function Measure-Grove($view, $run, $timed, $imported = $false) {
 
 function Get-GeometrySummary($view) {
     $rows = Import-Csv "$Out/$view-a/batches.csv"
+    $batches = (Get-Content "$Out/$view-a/view.json" -Raw | ConvertFrom-Json).batches
     foreach ($family in 'obstacle','scenery','control') {
         $group = @($rows | Where-Object {
             if ($family -eq 'control') { $_.mesh -match '^(guard|object)_' } else { $_.mesh.StartsWith($family + '_') }
@@ -195,13 +203,99 @@ function Get-GeometrySummary($view) {
         foreach ($column in 'triangles','visible_draws','depth_inferred','shadow_triangles','shadow_draws','raw_visible') {
             $result[$column] = ($group | Measure-Object $column -Sum).Sum
         }
+        if ($CompareRegions) {
+            # CellBatch uploads all allocated slots once for the initial population (16 floats per slot).
+            $ids = @($group | Where-Object surface -eq 0 | ForEach-Object { [int]$_.batch - 1 })
+            $result.batches = $ids.Count
+            $result.buffer_bytes = 64 * ($batches[$ids] | Measure-Object capacity -Sum).Sum
+        }
         [pscustomobject]$result
+    }
+}
+
+function Test-RegionEdits {
+    $cases = @(
+        @{ name='edit'; project=$editor; frames=@(5,38,46,54,61,78,85,100,109,123,131)
+            counts=@(36,37,36,37,36,35,36,0,36,36,36)
+            events='6:click:180,451;10:text:pine gate;24:click:@Pine gate;29:click:1425,1016;34:move:240,520;40:key:Ctrl+Z;48:key:Ctrl+Y;56:key:Ctrl+Z;63:key:E;68:click:866,870;74:move:240,520;80:key:Ctrl+Z;84:key:V;87:click:@Layers;93:click:2020,290;102:click:@Show and unlock all;112:click:810,588;117:key:Ctrl+M;125:key:Ctrl+Z' },
+        @{ name='reveal'; project=$game; frames=@(13,33,54,94); counts=@(13,16,19,22)
+            events='16:key:Left;22:key:Left;28:key:Left;36:key:Up;42:key:Up;48:key:Up;56:key:Down;62:key:Down;68:key:Down;74:key:Right;80:key:Right;86:key:Right' }
+    )
+    foreach ($case in $cases) {
+        $dir = "$Out/$($case.name)"
+        $argsForApp = @("--map=$grove", "--geometry-dir=$dir", "--geometry-size=$reference", '--geometry-inspect-batches',
+            "--geometry-frames=$($case.frames -join ',')", "--settings=$dir/settings.json", "--saves=$dir/saves", '--seed=42',
+            "--autoinput=$($case.events)", "--geometry-tiles=$CompareRegions", "--geometry-meshes=$($SplitMeshes -join ',')")
+        if ($case.project -eq $game) { $argsForApp += '--player=1','--others=off' }
+        Invoke-GeometryProbe $case.name $case.project geometry-frame @('--fixed-fps',10,'--quit-after',($case.frames[-1]+4)) $argsForApp
+        for ($i = 0; $i -lt $case.frames.Count; $i++) {
+            $frame = $case.frames[$i]
+            $live = @(Import-Csv "$dir/$frame.csv")
+            if ($live.Count -ne $case.counts[$i] -or !(Test-Path "$dir/$frame.png")) { throw "Unexpected population at $dir/$frame" }
+            if ($case.name -eq 'reveal') {
+                $positions = @($live | ForEach-Object { "$($_.mesh)@$($_.transform)" })
+                if (($positions | Sort-Object -Unique).Count -ne $live.Count -or
+                    ($i -gt 0 -and ($previous | Where-Object { $_ -notin $positions }))) {
+                    throw "Duplicate or missing remembered instance at $frame"
+                }
+                $previous = $positions
+            } else {
+                if ($frame -eq 123 -and @($live | Where-Object mirrored -EQ 'true').Count -ne 1) { throw 'Mirror failed' }
+                if ($frame -in 46,61,85,109,131 -and (Compare-Object (Import-Csv "$dir/5.csv") $live -Property mesh,transform,bounds,bias)) {
+                    throw "Failed to restore the initial groups at $frame"
+                }
+            }
+        }
+    }
+}
+
+function Compare-GroveRegions {
+    $views = 'sparse','crowded','fog'
+    $SplitMeshes | Set-Content "$Out/split-meshes.txt"
+    # Two independent captures, then rotate the four configurations between timing rounds.
+    foreach ($pass in 'a','b') {
+        foreach ($view in $views) {
+            foreach ($case in 0..3) {
+                Measure-Grove $view $pass $false ($case % 2) ($case -ge 2)
+            }
+        }
+    }
+    foreach ($view in $views) {
+        $referenceView = Get-Content "$Out/$view-a/view.json" -Raw | ConvertFrom-Json
+        $referenceCopies = Get-GroveCopies $referenceView
+        foreach ($label in $view,"imported-$view","tiles$CompareRegions-$view","imported-tiles$CompareRegions-$view") {
+            $candidate = Get-Content "$Out/$label-a/view.json" -Raw | ConvertFrom-Json
+            if (Compare-Object $referenceCopies (Get-GroveCopies $candidate)) { throw "Different transforms in $label" }
+            Get-GeometrySummary $label | Export-Csv "$Out/families.csv" -Append
+            Import-Csv "$Out/$label-a/batches.csv" | Select-Object @{n='view';e={$label}},* | Export-Csv "$Out/batches.csv" -Append
+        }
+    }
+    foreach ($run in 1..$Runs) {
+        foreach ($view in $views) {
+            foreach ($position in 0..3) {
+                $case = ($position + $run - 1) % 4
+                Measure-Grove $view $run $true ($case % 2) ($case -ge 2) | Export-Csv "$Out/timings.csv" -Append
+            }
+        }
+    }
+}
+
+function Get-GroveCopies($meta) {
+    foreach ($batch in $meta.batches) {
+        foreach ($transform in $batch.transforms) { "$($batch.mesh)@$transform" }
     }
 }
 
 $oldAppData = $env:APPDATA
 try {
     $env:APPDATA = (New-Item -ItemType Directory "$Out/profile").FullName
+    if ($CompareRegions) {
+        Compare-GroveRegions
+        Test-RegionEdits
+        if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+        Write-Host "Spatial comparison complete at $Out"
+        return
+    }
     Measure-ImportedLevels
     Measure-SceneryPilots
     $views = 'sparse','crowded','fog','default','medium','low'

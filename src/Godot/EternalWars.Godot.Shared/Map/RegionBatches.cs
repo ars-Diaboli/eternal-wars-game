@@ -11,7 +11,7 @@ internal sealed class RegionBatches
     private readonly HashSet<CellBatch> _changedBatches = [];
     private readonly Callable _upload;
     private bool _uploadPending;
-    private readonly Dictionary<(object Look, int X, int Y), CellBatch> _batches = [];
+    private readonly Dictionary<(object Look, int X, int Y, int FitTiles), CellBatch> _batches = [];
 
     public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
     {
@@ -25,19 +25,20 @@ internal sealed class RegionBatches
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, bool fit = false)
+    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null)
     {
-        var side = MapObjectsView.RegionTiles * MapSpace.TileSize;
-        var key = (look, (int)Mathf.Floor((at.X + (MapSpace.TileSize / 2)) / side), (int)Mathf.Floor((at.Z + (MapSpace.TileSize / 2)) / side));
+        var side = (fitTiles ?? MapObjectsView.RegionTiles) * MapSpace.TileSize;
+        var key = (look, X: Mathf.FloorToInt((at.X + (MapSpace.TileSize / 2)) / side),
+            Y: Mathf.FloorToInt((at.Z + (MapSpace.TileSize / 2)) / side), fitTiles ?? 0);
         if (!_batches.TryGetValue(key, out var batch))
         {
             // The square's bounds (a tile past its edges for the boxes' overhang, the level's whole height range and more), so the renderer
             // culls it whole however its instances lie, the freed ones too.
             var floor = -_level() * MapSpace.LevelSpacing;
-            var corner = new Vector3((key.Item2 * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Item3 * side) - (MapSpace.TileSize * 1.5f));
+            var corner = new Vector3((key.X * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Y * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
-            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fit ? null : bounds, Changed);
+            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed);
             batch.Node.MaterialOverlay = overlay;
             batch.Node.MaterialOverride = finish;
             _owner.AddChild(batch.Node);

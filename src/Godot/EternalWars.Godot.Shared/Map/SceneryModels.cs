@@ -522,6 +522,8 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
 
     public IReadOnlyList<(Mesh Mesh, Transform3D Place)> Parts { get; } = parts;
 
+    public int RegionTiles { get; } = SceneryLod.RegionTiles(parts[0].Mesh);
+
     /// <summary>The box around the whole model, in its own space.</summary>
     public Aabb Bounds { get; } = parts.Select(p => p.Place * p.Mesh.GetAabb()).Aggregate((a, b) => a.Merge(b));
 
