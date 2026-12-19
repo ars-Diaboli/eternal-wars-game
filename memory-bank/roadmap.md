@@ -13,6 +13,7 @@ See [active context](active-context.md) for the current focus and next steps.
 - [x] Architecture and SOLID A1–A10 ([ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18)).
 - [x] Code quality and maintainability Q1–Q8 ([ADR-652](decisions/architecture.md#adr-652-rendered-ci-and-deterministic-checks-2026-12-19)).
 - [x] Algorithmic complexity C1–C8 ([ADR-655](decisions/architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19)).
+- [x] Memory allocations and GC pressure M1–M11 ([ADR-660](decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19)).
 
 ## Open checks in Godot
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):

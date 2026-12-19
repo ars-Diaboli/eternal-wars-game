@@ -685,4 +685,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [657](presentation.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation | Square battle timeline slots (2026-12-19) | implemented |
 | [658](presentation.md#adr-658-hysteresis-for-scenery-batches-2026-12-19) | presentation | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation | Local weather and water reflections (2026-12-19) | implemented |
+| [660](architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19) | architecture | Map resource lifetime and buffer ownership (2026-12-19) | implemented |
 | [661](presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | presentation | Regional finishes and generated settlements (2026-12-19) | implemented |

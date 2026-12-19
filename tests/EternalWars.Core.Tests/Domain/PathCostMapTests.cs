@@ -117,7 +117,10 @@ public class PathCostMapTests
         {
             var hero = state.GetHero(id);
             hero.MovementPoints = budget;
-            var reach = finder.DayReach(hero, budget, RouteView.Full);
+            var reused = new HashSet<MapPosition> { new(-1, -1) };
+            var reach = finder.DayReach(hero, budget, RouteView.Full, result: reused);
+            Assert.Same(reused, reach);
+            Assert.DoesNotContain(new MapPosition(-1, -1), reach);
 
             Assert.Contains(hero.Position, reach);
             foreach (var tile in tiles.Where(t => t != hero.Position && QuestRules.Barring(state, hero, t) is null)) // a bump does not move the hero

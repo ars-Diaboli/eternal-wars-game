@@ -18,6 +18,18 @@ namespace EternalWars.Core.Tests.Network;
 /// </summary>
 public class NetLimitsTests
 {
+    [Theory]
+    [InlineData(5)]
+    [InlineData(120000)]
+    public void PooledFrameMatchesWireFormatAcrossBufferGrowth(int length)
+    {
+        var message = new ChatLine("Ž", new string('x', length));
+        var payload = NetSerializer.Serialize(message);
+        var frame = TcpConnection.Frame(message);
+        Assert.Equal(payload.Length, BinaryPrimitives.ReadInt32BigEndian(frame));
+        Assert.Equal(payload, frame[4..]);
+    }
+
     [Fact]
     public void OverTcp_AClientsMessageLongerThanTheLimit_ClosesItsLink_BeforeItArrives()
     {

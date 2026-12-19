@@ -50,10 +50,19 @@ public static partial class UiFrames
         return style;
     }
 
+    private static readonly Dictionary<(Color, Color, bool), StyleBoxFlat> Slots = [];
+
     /// <summary>An army or artifact slot's sunken frame; brighter when <paramref name="lit"/> (under the pointer, picked, a drop target).</summary>
     public static StyleBoxFlat Slot(bool lit = false)
     {
-        var style = UiTheme.Box(UiTheme.ButtonFace.Darkened(0.35f), lit ? UiTheme.BorderBright : UiTheme.BorderDim, 2, lit ? 2 : 1);
+        var border = lit ? UiTheme.BorderBright : UiTheme.BorderDim;
+        var key = (UiTheme.ButtonFace, border, lit);
+        return Slots.TryGetValue(key, out var cached) ? cached : Slots[key] = MakeSlot(border, lit);
+    }
+
+    private static StyleBoxFlat MakeSlot(Color border, bool lit)
+    {
+        var style = UiTheme.Box(UiTheme.ButtonFace.Darkened(0.35f), border, 2, lit ? 2 : 1);
         style.ShadowColor = new Color(0, 0, 0, 0.5f);
         style.ShadowSize = 2;
         style.ShadowOffset = new Vector2(0, 1);

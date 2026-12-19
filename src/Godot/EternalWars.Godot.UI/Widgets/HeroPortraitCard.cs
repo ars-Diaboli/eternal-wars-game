@@ -139,7 +139,7 @@ public partial class HeroPortraitCard : BoxContainer
             _portrait.Texture = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, _side);
             _portrait.TooltipText = hero.Name;
             var colour = Palette.ForPlayer(state, hero.Owner);
-            _frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 3, tint: colour, flat: UiTheme.Box(UiTheme.Face, colour, 3, 3)));
+            _frame.AddThemeStyleboxOverride("panel", UiFrames.SharedFrame(BevelKind.Slot, 3, tint: colour, flat: UiTheme.SharedBox(UiTheme.Face, colour, 3, 3)));
         }
 
         ShowBeside(state, hero);
@@ -257,7 +257,7 @@ public partial class HeroPortraitCard : BoxContainer
             MouseFilter = MouseFilterEnum.Stop,
             TooltipText = tooltip,
         };
-        tile.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
+        tile.AddThemeStyleboxOverride("panel", UiFrames.SharedFrame(BevelKind.Slot, 4, flat: UiTheme.SharedBox(UiTheme.Face, UiTheme.Border, 4)));
         if (icon is not null)
         {
             tile.AddChild(new TextureRect

@@ -455,12 +455,8 @@ public partial class MapObjectsView : Node3D
         {
             var transform = place * part;
             var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
-            if (MapReactions.IsResourceSite(known.Definition))
-            {
-                mesh = Sites.SiteMesh(mesh);
-            }
-
-            var look = MeshLook(mesh, model.Material);
+            var finish = MapReactions.IsResourceSite(known.Definition) ? Sites.SiteFinish(mesh) ?? model.Material : model.Material;
+            var look = RegionBatches.MeshLook(mesh, finish, model.WinterBatch);
             var sculpted = tier.HasValue && mesh.SurfaceGetMaterial(0) is ShaderMaterial;
             var glow = tier.HasValue && !sculpted ? Glow(light) : null;
             // A set piece can share its fallback mesh with a regular artifact of the same tier.
@@ -469,7 +465,7 @@ public partial class MapObjectsView : Node3D
                 look = (look, glow);
             }
 
-            var batch = Batch(look, () => mesh, place.Origin, glow, model.Material, fitTiles: isScenery ? model.RegionTiles : null);
+            var batch = Batch(look, () => mesh, place.Origin, glow, finish, fitTiles: isScenery ? model.RegionTiles : null, winter: model.WinterBatch);
             // Mine shaders share instance alpha as their operating switch. Opaque stone and timber stay put.
             cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White));
         }
@@ -665,8 +661,8 @@ public partial class MapObjectsView : Node3D
         {
             var transform = place * part;
             var mesh = _scenery.ForInstance(source, transform);
-            var look = MeshLook(mesh, art.Material);
-            cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles).Add(transform, tint));
+            var look = RegionBatches.MeshLook(mesh, art.Material, art.WinterBatch);
+            cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles, winter: art.WinterBatch).Add(transform, tint));
         }
     }
 
@@ -729,10 +725,8 @@ public partial class MapObjectsView : Node3D
         return batch;
     }
 
-    private static object MeshLook(Mesh mesh, Material? finish) => finish is null ? mesh : (mesh, finish);
-
-    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null) =>
-        _regions.Batch(look, mesh, at, overlay, finish, fitTiles);
+    private CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false) =>
+        _regions.Batch(look, mesh, at, overlay, finish, fitTiles, winter);
 
     private void QueueUpload() => _regions.QueueUpload();
 

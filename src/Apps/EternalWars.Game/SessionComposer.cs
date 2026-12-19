@@ -54,7 +54,11 @@ internal sealed class SessionComposer(
     {
         network.StopNetwork(keep: session); // a load or a replay leaves a LAN game
         parts.Autosaves.WaitForWrites(); // the game before's autosaves are on disk before this one's begin (ADR-532)
-        parts.Game?.QueueFree();
+        if (parts.Game is { } previous)
+        {
+            Retire(previous);
+        }
+
         var game = parts.Game = new Node3D { Name = "Game" };
         parts.Root.AddChild(game);
 
@@ -190,7 +194,7 @@ internal sealed class SessionComposer(
             return;
         }
 
-        parts.Game.QueueFree();
+        Retire(parts.Game);
         parts.Game = null;
         parts.Screens.LeaveGame();
         parts.Context = null!;
@@ -203,6 +207,41 @@ internal sealed class SessionComposer(
         parts.AutoCombat = null;
         parts.Chat = null;
         parts.Pause = null;
+        parts.Session = null!;
+        parts.InitialMap = null!;
+        parts.World = null!;
+        parts.Camera = null!;
+        parts.Atmosphere = null!;
+        parts.Hud = null!;
+        parts.MapInput = null!;
+        parts.Battle = null!;
+        parts.BattleHud = null!;
+        parts.BattleInput = null;
+        parts.Result = null!;
+        parts.Cheats = null;
+    }
+
+    private static void Retire(Node game)
+    {
+        var tree = game.GetTree();
+        game.QueueFree();
+        // QueueFree runs at frame end. Wait until the tree has released the views before
+        // collecting their C# mesh, texture and material wrappers (as for town layouts).
+        tree.ProcessFrame += Collect;
+        void Collect()
+        {
+            tree.ProcessFrame -= Collect;
+            EngineExit.CollectResources();
+            // The engine processes native frees between frames. Their dependencies
+            // can still have managed wrappers during the first collection.
+            tree.ProcessFrame += CollectDependencies;
+        }
+
+        void CollectDependencies()
+        {
+            tree.ProcessFrame -= CollectDependencies;
+            EngineExit.CollectResources();
+        }
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -28,6 +29,7 @@ public partial class ThumbnailRenderer : Node
     private static readonly Vector3 ViewFrom = new Vector3(0.55f, 1f, 1f).Normalized();
 
     /// <summary>The pictures read or rendered in this run, by hash: they outlive a browser when another map is opened.</summary>
+    private static readonly Dictionary<MapObjectDefinition, string?> Keys = new(ReferenceEqualityComparer.Instance);
     private static readonly Dictionary<string, Texture2D> Known = [];
 
     private readonly List<Stage> _stages = [];
@@ -47,8 +49,13 @@ public partial class ThumbnailRenderer : Node
     /// <summary>The name of <paramref name="definition"/>'s picture: definitions drawn alike share it; null when there is no model to draw.</summary>
     public static string? KeyOf(MapObjectDefinition definition)
     {
+        if (Keys.TryGetValue(definition, out var key))
+        {
+            return key;
+        }
+
         var parts = PlaceholderModel.Of(definition, definition.Footprint);
-        return parts.Count == 0 ? null : $"{PlaceholderModel.Hash(parts)}-{Look}-{Size}";
+        return Keys[definition] = parts.Count == 0 ? null : $"{PlaceholderModel.Hash(parts)}-{Look}-{Size}";
     }
 
     /// <summary>
@@ -67,14 +74,9 @@ public partial class ThumbnailRenderer : Node
             return known;
         }
 
-        if (Read(hash) is { } read)
-        {
-            return Known[hash] = read;
-        }
-
         if (!_jobs.TryGetValue(hash, out var job))
         {
-            _jobs[hash] = job = new Job(PlaceholderModel.Of(definition, definition.Footprint));
+            _jobs[hash] = job = new Job(definition, _folder is null ? Task.FromResult<byte[]?>(null) : Read(PathOf(hash)));
             _waiting.Enqueue(hash);
         }
 
@@ -100,17 +102,30 @@ public partial class ThumbnailRenderer : Node
         {
             if (stage.Hash is { } hash && ++stage.Frames >= FramesToDraw)
             {
-                Finish(hash, stage.Take());
+                using var rendered = stage.Take();
+                Finish(hash, rendered);
             }
 
-            if (stage.Hash is null && _waiting.TryDequeue(out var next))
+            if (stage.Hash is null && _waiting.TryPeek(out var next) && _jobs[next].Cached.IsCompleted)
             {
-                stage.Show(next, _jobs[next].Parts);
+                _waiting.Dequeue();
+                var job = _jobs[next];
+                if (job.Cached.IsCompletedSuccessfully && job.Cached.Result is { } bytes)
+                {
+                    using var image = new Image();
+                    if (image.LoadPngFromBuffer(bytes) == Error.Ok && image.GetWidth() == Size && image.GetHeight() == Size)
+                    {
+                        Finish(next, image, cached: true);
+                        continue;
+                    }
+                }
+
+                stage.Show(next, PlaceholderModel.Of(job.Definition, job.Definition.Footprint));
             }
         }
     }
 
-    private void Finish(string hash, Image? image)
+    private void Finish(string hash, Image? image, bool cached = false)
     {
         _jobs.Remove(hash, out var job);
         if (image is null || image.IsEmpty() || job is null)
@@ -121,24 +136,45 @@ public partial class ThumbnailRenderer : Node
 
         var texture = ImageTexture.CreateFromImage(image);
         Known[hash] = texture;
-        Write(hash, image);
+        if (!cached) Write(hash, image);
         foreach (var ready in job.WhenReady)
         {
             ready(texture);
         }
     }
 
-    private Texture2D? Read(string hash)
+    private static Task<byte[]?> Read(string path) => Task.Run(() => ReadPicture(path));
+
+    private static byte[]? ReadPicture(string path)
     {
-        if (_folder is null || !File.Exists(PathOf(hash)))
+        // Several cache reads can be in flight. A raw 96 x 96 RGBA image takes 36 KiB.
+        const int maxBytes = 128 * 1024;
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            using var file = File.OpenRead(path);
+            var length = file.Length;
+            if (length is < 33 or > maxBytes)
+            {
+                return null;
+            }
+
+            var bytes = new byte[(int)length];
+            file.ReadExactly(bytes);
+            // PNG signature, 13-byte IHDR and the expected dimensions before native decoding.
+            ReadOnlySpan<byte> prefix = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+            return bytes.AsSpan().StartsWith(prefix) &&
+                BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(16)) == Size &&
+                BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(20)) == Size ? bytes : null;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             return null;
         }
-
-        var image = new Image();
-        return image.Load(PathOf(hash)) == Error.Ok && image.GetWidth() == Size && image.GetHeight() == Size
-            ? ImageTexture.CreateFromImage(image)
-            : null; // a broken file is rendered again
     }
 
     private void Write(string hash, Image image)
@@ -170,9 +206,10 @@ public partial class ThumbnailRenderer : Node
 
     private string PathOf(string hash) => Path.Combine(_folder!, hash + ".png");
 
-    private sealed class Job(IReadOnlyList<ModelPart> parts)
+    private sealed class Job(MapObjectDefinition definition, Task<byte[]?> cached)
     {
-        public IReadOnlyList<ModelPart> Parts { get; } = parts;
+        public MapObjectDefinition Definition { get; } = definition;
+        public Task<byte[]?> Cached { get; } = cached;
 
         public List<Action<Texture2D>> WhenReady { get; } = [];
     }

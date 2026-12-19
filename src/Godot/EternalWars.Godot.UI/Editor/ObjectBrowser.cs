@@ -43,6 +43,14 @@ public partial class ObjectBrowser : VBoxContainer
 
     private readonly global::Godot.Timer _typing = new() { Name = "Typing", OneShot = true, WaitTime = TypingPause };
 
+    private readonly global::Godot.Timer _saveRecent = new() { OneShot = true, WaitTime = 0.5 };
+    private bool _recentChanged;
+    private IReadOnlyList<string>? _stamps;
+    private IReadOnlyList<BrowserEntry> _matches = [];
+    private readonly List<Control> _rows = [];
+    private readonly Dictionary<(string Section, string Id), Button> _buttons = [];
+    private readonly HashSet<(string Section, string Id)> _used = [];
+
     private readonly LineEdit _search = new() { PlaceholderText = "Search objects…", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly OptionButton _terrain = new() { TooltipText = Texts.Line("browser.terrain.tip"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -103,6 +111,8 @@ public partial class ObjectBrowser : VBoxContainer
         _recent = settings.Get(Section, RecentKey, System.Array.Empty<string>()).AsStringArray();
 
         AddChild(_search);
+        AddChild(_saveRecent);
+        _saveRecent.Timeout += SaveRecent;
         AddChild(_typing);
         _search.TextChanged += _ => _typing.Start(); // from the start again at each letter
         _typing.Timeout += Rebuild;
@@ -161,14 +171,18 @@ public partial class ObjectBrowser : VBoxContainer
         }
 
         _pointed = terrain;
-        if (_terrain.Selected == 1)
+        if (_terrain.Selected == 1 && _typing.IsStopped())
         {
-            Rebuild();
+            Rebuild(terrainChange: true);
         }
     }
 
     /// <summary>A stamp was saved: the list reads the stamps again.</summary>
-    public void RefreshStamps() => Rebuild();
+    public void RefreshStamps()
+    {
+        _stamps = null;
+        Rebuild();
+    }
 
     private TerrainType? Filter => _terrain.Selected switch
     {
@@ -198,7 +212,8 @@ public partial class ObjectBrowser : VBoxContainer
         }
 
         _recent = BrowserLists.WithRecent(_recent, entry.Id);
-        _settings.Set(Section, RecentKey, _recent.ToArray());
+        _recentChanged = true;
+        _saveRecent.Start();
         Rebuild();
     }
 
@@ -235,35 +250,55 @@ public partial class ObjectBrowser : VBoxContainer
         Rebuild();
     }
 
-    private void Rebuild()
+    private void SaveRecent()
     {
-        _typing.Stop(); // a rebuild for another reason reads the search as it is
-        _list.ClearChildren(detach: true);
-        _entryButtons.Clear();
-        var stamps = _stampNames();
+        if (_recentChanged)
+        {
+            _settings.Set(Section, RecentKey, _recent.ToArray());
+            _recentChanged = false;
+        }
+    }
+
+    public override void _ExitTree() => SaveRecent();
+
+    private void Rebuild() => Rebuild(terrainChange: false);
+
+    private void Rebuild(bool terrainChange)
+    {
+        _typing.Stop();
         var query = _search.Text.Trim();
         var fitting = _catalog.Search(query, Filter);
+        if (terrainChange && _matches.SequenceEqual(fitting))
+        {
+            return;
+        }
+
+        _matches = fitting;
+        var stamps = _stamps ??= _stampNames();
+        _entryButtons.Clear();
+        _used.Clear();
+        _rows.Clear();
         if (query.Length > 0)
         {
             foreach (var entry in fitting.Take(MaxFound))
             {
-                _list.AddChild(EntryButton(entry, withCategory: true));
+                _rows.Add(EntryButton(entry, "", withCategory: true));
             }
 
             var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             AddLandscapes(words);
             foreach (var stamp in stamps.Where(s => words.All(w => s.Contains(w, StringComparison.OrdinalIgnoreCase))))
             {
-                _list.AddChild(StampButton(stamp));
+                _rows.Add(StampButton(stamp));
             }
 
             if (fitting.Count > MaxFound)
             {
-                _list.AddChild(Quiet($"…and {fitting.Count - MaxFound} more: type more to narrow the list"));
+                _rows.Add(Quiet($"…and {fitting.Count - MaxFound} more: type more to narrow the list"));
             }
-            else if (_list.GetChildCount() == 0)
+            else if (_rows.Count == 0)
             {
-                _list.AddChild(Quiet("Nothing fits"));
+                _rows.Add(Quiet("Nothing fits"));
             }
         }
         else
@@ -275,7 +310,7 @@ public partial class ObjectBrowser : VBoxContainer
             {
                 foreach (var stamp in stamps)
                 {
-                    _list.AddChild(StampButton(stamp));
+                    _rows.Add(StampButton(stamp));
                 }
             }
 
@@ -283,6 +318,38 @@ public partial class ObjectBrowser : VBoxContainer
             foreach (var category in Enum.GetValues<BrowserCategory>())
             {
                 Heading(BrowserCatalog.NameOf(category), [.. fitting.Where(e => e.Category == category)], "nothing here suits the terrain", grouped: true);
+            }
+        }
+
+        foreach (var key in _buttons.Keys)
+        {
+            if (!_used.Contains(key))
+            {
+                _buttons.Remove(key);
+            }
+        }
+
+        var keep = _rows.ToHashSet();
+        foreach (var old in _list.GetChildren())
+        {
+            if (old is Control control && !keep.Contains(control))
+            {
+                _list.RemoveChild(old);
+                old.QueueFree();
+            }
+        }
+
+        for (var index = 0; index < _rows.Count; index++)
+        {
+            var row = _rows[index];
+            if (row.GetParent() is null)
+            {
+                _list.AddChild(row);
+            }
+
+            if (row.GetIndex() != index)
+            {
+                _list.MoveChild(row, index);
             }
         }
 
@@ -308,11 +375,11 @@ public partial class ObjectBrowser : VBoxContainer
                 group = entry.Group;
                 if (group.Length > 0)
                 {
-                    _list.AddChild(Quiet(group));
+                    _rows.Add(Quiet(group));
                 }
             }
 
-            _list.AddChild(EntryButton(entry, withCategory: !grouped));
+            _rows.Add(EntryButton(entry, title, withCategory: !grouped));
         }
     }
 
@@ -331,13 +398,21 @@ public partial class ObjectBrowser : VBoxContainer
             _ = open ? _open.Remove(title) : _open.Add(title);
             Rebuild();
         };
-        _list.AddChild(header);
+        _rows.Add(header);
         return open;
     }
 
-    private Button EntryButton(BrowserEntry entry, bool withCategory)
+    private Button EntryButton(BrowserEntry entry, string section, bool withCategory)
     {
-        var button = new Button
+        var key = (section, entry.Id);
+        _used.Add(key);
+        if (_buttons.TryGetValue(key, out var existing))
+        {
+            _entryButtons.Add((entry, existing));
+            return existing;
+        }
+
+        var button = _buttons[key] = new Button
         {
             Text = entry.Name, Alignment = HorizontalAlignment.Left, ClipText = true,
             ToggleMode = true, ButtonPressed = entry.Id == _choice.Entry?.Id, Flat = entry.Id != _choice.Entry?.Id, SizeFlagsHorizontal = SizeFlags.ExpandFill,
@@ -414,7 +489,7 @@ public partial class ObjectBrowser : VBoxContainer
                 button.Bind(stamp, Spaced(stamp.Terrains[0].ToString()));
                 button.MouseEntered += () => ShowStamp(stamp.Title, button.Icon, button.TooltipText);
                 button.MouseExited += () => ShowCard(_choice.Entry);
-                _list.AddChild(button);
+                _rows.Add(button);
             }
         }
     }

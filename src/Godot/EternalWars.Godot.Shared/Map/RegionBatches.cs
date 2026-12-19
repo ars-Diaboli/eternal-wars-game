@@ -21,11 +21,15 @@ internal sealed class RegionBatches
 
     public int Count => _batches.Count;
 
+    // Batches with a different material or instance uniform must use separate nodes.
+    public static object MeshLook(Mesh mesh, Material? finish, bool winter) =>
+        winter ? (mesh, true) : finish is null ? mesh : (mesh, finish);
+
     /// <summary>
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null)
+    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false)
     {
         var side = (fitTiles ?? MapObjectsView.RegionTiles) * MapSpace.TileSize;
         var key = (look, X: Mathf.FloorToInt((at.X + (MapSpace.TileSize / 2)) / side),
@@ -38,9 +42,14 @@ internal sealed class RegionBatches
             var corner = new Vector3((key.X * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Y * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
-            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed);
+            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed, finish);
             batch.Node.MaterialOverlay = overlay;
             batch.Node.MaterialOverride = finish;
+            if (winter)
+            {
+                batch.Node.SetInstanceShaderParameter("winter_batch", true);
+            }
+
             _owner.AddChild(batch.Node);
             _batches[key] = batch;
         }

@@ -115,15 +115,14 @@ internal static class TerrainSplat
     }
 
     /// <summary>
-    /// Layer 0 is plain white: a terrain without a picture is its palette colour on it. A picture shared by several terrains (shallow water
-    /// borrows water's) is one layer; the terrains differ by their tint. The pictures are read, and the layers made from them, side by side on
-    /// the thread pool (ADR-534: one after another, through textures read back from video memory, they were a large share of the game's start).
+    /// One-based slots keep zero available for a missing texture without allocating a placeholder layer.
+    /// The shader translates the slots to zero-based array indices.
     /// </summary>
     private static Layers BuildLayers()
     {
-        var images = new List<Image> { Filled(new Color(1f, 1f, 1f, 0.5f)) };
-        var details = new List<Image> { Filled(FlatDetail, DetailSize) };
-        var glows = new List<Image> { Filled(Colors.Black) };
+        var images = new List<Image>();
+        var details = new List<Image>();
+        var glows = new List<Image>();
         var work = new List<Action>();
         var layerOfPath = new Dictionary<string, (int Layer, int Detail, int Glow)>(StringComparer.Ordinal);
         var layerOf = new int[MaxTerrains];
@@ -157,7 +156,7 @@ internal static class TerrainSplat
             var at = list.Count;
             list.Add(null!);
             work.Add(() => list[at] = make());
-            return at;
+            return at + 1;
         }
 
         foreach (var terrain in Enum.GetValues<TerrainType>())
@@ -179,30 +178,67 @@ internal static class TerrainSplat
         var cliffPath = ResourceLoader.Exists(CliffPath) ? CliffPath : AdventureMapView.TexturePath(TerrainType.Rock);
         var cliff = ResourceLoader.Exists(cliffPath) ? Add(cliffPath) : (Layer: 0, Detail: 0, Glow: 0);
 
-        var pictures = ReadPictures(layerOfPath.Keys
+        var sources = layerOfPath.Keys
             .SelectMany(path => (string[])[path, HeightPath(path), .. DetailMaps.Select(map => Suffixed(path, map)), Suffixed(path, "emissive")])
-            .Where(path => ResourceLoader.Exists(path)));
-        _pictures = pictures;
-        Parallel.ForEach(work, make => make());
-        _pictures = null;
-
-        var error = Array(images, out var textures);
-        if (Array(details, out var detailTextures) is var detailError && detailError != Error.Ok)
+            .Where(path => ResourceLoader.Exists(path)).ToArray();
+        var layout = string.Join("|", sources).Sha256Text();
+        const string colour = AdventureFolder + "colour.res";
+        const string lighting = AdventureFolder + "lighting.res";
+        const string emission = AdventureFolder + "emission.res";
+        var bake = OS.HasFeature("editor") && OS.GetEnvironment("EW_BAKE_TERRAIN") == "1";
+        if (!bake && OS.HasFeature("s3tc") &&
+            Cached(colour, images.Count) is { } rgb && Cached(lighting, details.Count) is { } normal &&
+            Cached(emission, glows.Count) is { } light)
         {
-            error = detailError;
+            return Packed(rgb, normal, light);
         }
 
-        if (Array(glows, out var glowTextures) is var glowError && glowError != Error.Ok)
+        _pictures = ReadPictures(sources);
+        try
         {
-            error = glowError;
+            Parallel.ForEach(work, make => make());
+            return Packed(Build(images, colour), Build(details, lighting), Build(glows, emission));
+        }
+        finally
+        {
+            foreach (var image in images.Concat(details).Concat(glows).Concat(_pictures.Values).Distinct())
+            {
+                image?.Dispose();
+            }
+
+            _pictures = null;
         }
 
-        if (error != Error.Ok)
-        {
-            GD.PushError($"The terrain textures could not be put together: {error}");
-        }
+        Layers Packed(Texture2DArray textures, Texture2DArray detailTextures, Texture2DArray glowTextures) =>
+            new(textures, layerOf, tintOf, detailTextures, detailOf, glowTextures, glowOf, (cliff.Layer, cliff.Detail));
 
-        return new Layers(textures, layerOf, tintOf, detailTextures, detailOf, glowTextures, glowOf, (cliff.Layer, cliff.Detail));
+        Texture2DArray? Cached(string path, int count) =>
+            ResourceLoader.Exists(path) && GD.Load<Texture2DArray>(path) is { } array &&
+            array.ResourceName == layout && array.GetLayers() == count ? array : null;
+
+        Texture2DArray Build(List<Image> layers, string path)
+        {
+            if (bake)
+            {
+                Parallel.ForEach(layers, image =>
+                {
+                    var mode = path == emission ? Image.CompressMode.S3Tc : Image.CompressMode.Bptc;
+                    if (image.Compress(mode) != Error.Ok)
+                    {
+                        throw new InvalidOperationException($"Could not compress {path}");
+                    }
+                });
+            }
+
+            global::Godot.Collections.Array<Image> data = [.. layers];
+            var array = new Texture2DArray { ResourceName = layout };
+            if (array.CreateFromImages(data) != Error.Ok || (bake && ResourceSaver.Save(array, path) != Error.Ok))
+            {
+                throw new InvalidOperationException($"Could not build {path}");
+            }
+
+            return array;
+        }
     }
 
     /// <summary>The maps beside a picture that make a layer of the detail array.</summary>
@@ -233,20 +269,6 @@ internal static class TerrainSplat
         }
 
         return Enumerable.Range(0, all.Count).ToDictionary(i => all[i], i => read[i]!, StringComparer.Ordinal);
-    }
-
-    private static Image Filled(Color colour, int size = LayerSize)
-    {
-        var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-        image.Fill(colour);
-        image.GenerateMipmaps();
-        return image;
-    }
-
-    private static Error Array(List<Image> images, out Texture2DArray texture)
-    {
-        texture = new Texture2DArray();
-        return texture.CreateFromImages([.. images]);
     }
 
     /// <summary>The picture in RGB and its height in A.</summary>
@@ -300,7 +322,6 @@ internal static class TerrainSplat
     private static Image GlowImage(string path)
     {
         var image = Square(Picture(Suffixed(path, "emissive"))!);
-        image.Convert(Image.Format.Rgba8);
         image.GenerateMipmaps();
         return image;
     }

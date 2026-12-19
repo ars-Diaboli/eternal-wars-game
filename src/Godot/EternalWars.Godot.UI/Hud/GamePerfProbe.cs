@@ -16,6 +16,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
 /// <param name="Busy">Whether the game still prepares in the background what it keeps (the town layouts, ADR-558): the settling waits for it.</param>
 /// <param name="Switches">How many turns to hand over.</param>
+/// <param name="Leave">Return to the menu between measurements.</param>
 /// <param name="Quit">Shut down the game with the probe's exit code.</param>
 public sealed record GamePerfHost(
     Action Start,
@@ -26,6 +27,7 @@ public sealed record GamePerfHost(
     Func<int> Batches,
     Func<bool> Busy,
     Action<int> Quit,
+    Action Leave,
     int Switches = 8);
 
 /// <summary>
@@ -76,6 +78,8 @@ public partial class GamePerfProbe : Node
         Panning,
         Switching,
         After,
+        Leaving,
+        Restarting,
         Done,
     }
 
@@ -98,6 +102,26 @@ public partial class GamePerfProbe : Node
         _inPhase++;
         switch (_phase)
         {
+            case Phase.Leaving when _inPhase >= SettleFrames:
+                _menu = RenderLoads.Sample(0, GetViewport());
+                Enter(Phase.Restarting);
+                _startedAt = Now;
+                try
+                {
+                    _host.Start();
+                }
+                catch (Exception e)
+                {
+                    Fail($"restarting the game threw {e.GetType().Name}: {e.Message}");
+                }
+
+                break;
+            case Phase.Restarting when Now - _startedAt > DrawTimeoutMs:
+                Fail("new game did not settle");
+                break;
+            case Phase.Restarting when _inPhase >= SettleFrames && !_host.Busy():
+                Finish();
+                break;
             case Phase.Start when _frame >= StartFrames:
                 RenderLoads.MeasureRenderTimes(GetViewport()); // the idle frames' drawing timed on the GPU and the CPU
                 Enter(Phase.Starting);
@@ -154,7 +178,9 @@ public partial class GamePerfProbe : Node
                     if (_switches.Count >= _host.Switches)
                     {
                         _endLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
-                        Finish();
+                        _contents = _host.Contents();
+                        Enter(Phase.Leaving);
+                        _host.Leave();
                     }
                     else
                     {
@@ -270,17 +296,22 @@ public partial class GamePerfProbe : Node
         _host.Quit(4);
     }
 
+    private string _contents = "";
+    private RenderLoad _menu = null!;
+
     private void Finish()
     {
         _phase = Phase.Done;
         try
         {
             var timings = new GameTimings(
-                _host.Contents(), _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn)
+                _contents, _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn)
             {
                 IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad, IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)),
             };
-            var text = timings.Text();
+            var restart = RenderLoads.Sample(_host.Batches(), GetViewport());
+            var text = timings.Text() + $"\nafter Leave   {_menu.VideoMemoryBytes / 1048576.0:F1} MiB video" +
+                       $"\nnew game      {restart.VideoMemoryBytes / 1048576.0:F1} MiB video";
             File.WriteAllText(_report, text + "\n");
             GD.Print(text);
             _host.Quit(timings.Misses().Count == 0 ? 0 : 3);

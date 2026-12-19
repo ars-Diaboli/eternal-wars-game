@@ -20,6 +20,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
     private IReadOnlyList<string> _settings = [];
     private IReadOnlyList<LobbySeat> _seats = [];
     private bool _done;
+    private bool _resend;
 
     /// <summary>Someone joined, left or changed colour.</summary>
     public event Action? Changed;
@@ -122,7 +123,10 @@ public sealed class LobbyHost(string hostName) : IDisposable
         }
 
         changed |= SeatWaiting();
-        Send();
+        if (changed || _resend)
+        {
+            Send();
+        }
         if (changed)
         {
             Changed?.Invoke();
@@ -181,6 +185,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
                     return true;
                 }
 
+                _resend = true;
                 peer.Sent = null; // the lobby again, as it is
                 return false;
             case ChatSay say when peer.Name is not null:
@@ -246,6 +251,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
     /// <summary>Sends each player the lobby, when it differs from what that player last got.</summary>
     private void Send()
     {
+        _resend = false;
         var lobby = Lobby;
         foreach (var peer in Joined)
         {

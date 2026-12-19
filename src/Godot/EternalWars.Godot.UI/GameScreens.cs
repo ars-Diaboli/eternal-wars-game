@@ -97,6 +97,7 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
     public void LeaveGame()
     {
         _inGame = false;
+        (_hud, _battle, _autoCombat, _chat, _battleHud) = (null, null, null, null, null);
         PlaceMenuButton();
     }
 

@@ -12,6 +12,7 @@ namespace EternalWars.Godot.Shared.Map;
 internal sealed class ObjectGround
 {
     private readonly HashSet<MapPosition> _dirty = [];
+    private readonly byte[] _marksRgba;
     private readonly Image _image;
     private readonly ImageTexture _texture;
     private readonly Dictionary<MapObjectDefinition, Color> _marks = new(ReferenceEqualityComparer.Instance);
@@ -25,8 +26,8 @@ internal sealed class ObjectGround
     public ObjectGround(AdventureMap map, ShaderMaterial material)
     {
         Tracks = new SiteTracks(map, material);
-        _image = Image.CreateEmpty(map.Width, map.Height, false, Image.Format.Rgba8);
-        _image.Fill(default);
+        _marksRgba = new byte[map.Width * map.Height * 4];
+        _image = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, _marksRgba);
         _texture = ImageTexture.CreateFromImage(_image);
         material.SetShaderParameter("object_ground", _texture);
         material.SetShaderParameter("dirt_id", (int)TerrainType.Dirt);
@@ -41,6 +42,7 @@ internal sealed class ObjectGround
         Tracks.Upload();
 
         var changed = false;
+        Span<byte> rgba = stackalloc byte[4];
         foreach (var tile in _dirty)
         {
             if (!map.Contains(tile))
@@ -58,9 +60,11 @@ internal sealed class ObjectGround
                 }
             }
 
-            if (_image.GetPixel(tile.X, tile.Y) != colour)
+            var pixel = _marksRgba.AsSpan(((tile.Y * map.Width) + tile.X) * 4, 4);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(rgba, colour.ToRgba32());
+            if (!pixel.SequenceEqual(rgba))
             {
-                _image.SetPixel(tile.X, tile.Y, colour);
+                rgba.CopyTo(pixel);
                 changed = true;
             }
         }
@@ -68,6 +72,7 @@ internal sealed class ObjectGround
         _dirty.Clear();
         if (changed)
         {
+            _image.SetData(map.Width, map.Height, false, Image.Format.Rgba8, _marksRgba);
             _texture.Update(_image);
         }
     }

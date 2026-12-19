@@ -52,10 +52,10 @@ public sealed partial class PathFinder
     /// hero standing there, so an ally's hero counts as one of the asker's would); not a barring quest object (the bump does not move the hero
     /// and no hero can stand there). The AI's threat map (an enemy hero's next day, ADR-184). <paramref name="reuse"/>: a map no longer needed.
     /// </summary>
-    internal HashSet<MapPosition> DayReach(Hero hero, int budget, RouteView view, CostMap? reuse = null)
+    internal HashSet<MapPosition> DayReach(Hero hero, int budget, RouteView view, CostMap? reuse = null, HashSet<MapPosition>? result = null)
     {
         ArgumentNullException.ThrowIfNull(hero);
-        return (reuse ?? new CostMap()).DayReach(this, hero, budget, view == RouteView.Owner);
+        return (reuse ?? new CostMap()).DayReach(this, hero, budget, view == RouteView.Owner, result);
     }
 
     /// <summary>
@@ -333,7 +333,7 @@ public sealed partial class PathFinder
         }
 
         /// <summary><see cref="PathFinder.DayReach"/>: a search from where the hero stands, settled while some movement is left.</summary>
-        internal HashSet<MapPosition> DayReach(PathFinder finder, Hero hero, int budget, bool respectFog)
+        internal HashSet<MapPosition> DayReach(PathFinder finder, Hero hero, int budget, bool respectFog, HashSet<MapPosition>? result)
         {
             _touched.Clear();
             _endTiles.Clear();
@@ -345,7 +345,8 @@ public sealed partial class PathFinder
 
             // Every node reached was reached from a settled one, which had movement left for the step. A gate's entrance reached with none
             // left still moves the hero on: the jump is part of its visit and costs nothing.
-            var reach = new HashSet<MapPosition>();
+            var reach = result ?? [];
+            reach.Clear();
             foreach (var node in _touched)
             {
                 var (position, teleported) = Finder.Decode(node);

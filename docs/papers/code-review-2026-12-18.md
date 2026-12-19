@@ -192,6 +192,59 @@ Already bounded and fine: `CostMap` and `ReverseCostMap` settle lazily, AI battl
 
 ## Memory allocations and GC pressure
 
+**Disposition, 2026-12-19.** The findings below describe the reviewed revision. See
+[ADR-660](../../memory-bank/decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19).
+
+- **M1.** The app and screen host drop references to a retired game. Collection runs after its queued
+  nodes leave the tree. The game probe reports video memory after Leave and after starting the same map.
+- **M2.** [Baked arrays](../technical/development.md#adventure-terrain-arrays) occupy about 41 MiB.
+  BC7 retains all four packed channels in each colour and lighting layer. Glow uses BC1.
+  The shader handles missing layers. The source path remains available on devices without desktop compression.
+- **M3.** Single-surface variants share geometry through batch material overrides. Winter foliage uses a
+  batch uniform. Mine air and heat have separate surfaces with a per-level fog material. Multi-surface
+  bindings reuse their private copy when adding wind. Different multi-surface finishes and reversed
+  winding still require separate geometry. The first mirrored use builds and caches the reversed indices.
+- **M4.** Each parallel attempt leases distance arrays across repairs. Guard searches pool separate
+  power, distance and optional predecessor arrays and reuse a queue on each thread.
+- **M5.** The browser compares filtered results, reuses entry buttons by section and ID, caches stamp
+  names and thumbnail keys, reads cached files off-thread and coalesces writes of recent placements.
+- **M6.** Cover updates use 32-tile layers with a shared edge sample. Water beds use half precision.
+  Object marks use a byte buffer. Fog skips uploads when no quantized sample changes.
+- **M7.** Each atmosphere view reuses its grade slices and byte buffer and releases the slices on exit.
+- **M8.** Hover, portrait, equipment and market controls share read-only styles. The UI scan checks
+  both style factories in repeated methods and the slot and resource picker helpers.
+- **M9.** Valuation reuses resource types. Movement checks adjacent guards and compares enemies with
+  the route’s initial sightings. AI floods recycle reach sets. Open battles reuse an unchanged snapshot.
+- **M10.** LAN writers lease a prefixed frame through the last write. Lobby polling sends on changes
+  or a requested correction. View checks cache reflected properties by type.
+- **M11.** Problems and Fairness share a document until the editor history moves. Each worker builds
+  its own scenario. A town plot holds the preview scene between hovers.
+
+**Measurement, 2026-12-19.** Godot 4.8 .NET, Vulkan on a Radeon RX 7900 XT, High graphics,
+KeepLess, Eight kingdoms seed 2, 256 × 256, two levels, eight local players. The same map had
+18,557 objects in both runs. Concurrent rendering work changed the scene slightly, so these are
+whole-game observations. They do not isolate the effect of any single change.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Idle and peak pan video memory | 847 MiB | 720 MiB |
+| After eight handovers | 1,120 MiB | 971 MiB |
+| After Leave | unmeasured | 639.6 MiB |
+| After starting the map again | unmeasured | 959.9 MiB |
+| Start | 5,428 ms | 4,490 ms |
+| Slowest handover | 488 ms | 328 ms |
+
+The final run met the existing budgets. The 800 MiB limit applies to idle and pan. The first restart
+remained above initial idle. A separate three-restart check gave 951, 830 and 747 MiB in sequence.
+Another run had a 463 ms handover, so the 400 ms target remains sensitive to timing.
+
+**Verification.** A source snapshot based on `689a7251` with the memory changes built cleanly and
+passed all 139 guard checks and 5,389 solution tests. The shared checkout had eight failures across
+architecture checks, generator results, AI work counts and LAN discovery during concurrent edits.
+Godot passed 13 distinct smoke scenarios in the shared checkout. Frame inspection covered terrain,
+coasts, fog around sites, hero movement and windows, scenery, the marketplace, town previews,
+editor placement and fairness.
+
 The rules allocate little where it matters: a publish on the event bus allocates nothing (pinned by a test), search buffers reset by stamp, and the ground is built from `ArrayPool` buffers. The memory risks are in video memory and in large one-off buffers. The biggest is that a finished game's map stays in GPU memory until the .NET garbage collector happens to run.
 
 | ID | Finding and impact | Where | Severity | Fix |

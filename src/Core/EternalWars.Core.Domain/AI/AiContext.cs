@@ -215,7 +215,18 @@ internal sealed class AiContext(GameSession session, AiWeights weights, bool con
     public bool OwnTeam(PlayerId player, PlayerId? other) => other is { } o && (o == player || State.AreAllies(o, player));
 
     /// <summary>Resources in gold (<see cref="GoldValue"/>).</summary>
-    public static double Value(ResourceSet resources) => Enum.GetValues<ResourceType>().Sum(r => GoldValue(r, resources[r]));
+    public static double Value(ResourceSet resources)
+    {
+        double value = 0;
+        foreach (var resource in ResourceTypes)
+        {
+            value += GoldValue(resource, resources[resource]);
+        }
+
+        return value;
+    }
+
+    private static readonly ResourceType[] ResourceTypes = Enum.GetValues<ResourceType>();
 
     /// <summary>An amount of a resource in gold: lumber and ore 125 each, the magic resources 500.</summary>
     public static double GoldValue(ResourceType resource, int amount) => amount * resource switch

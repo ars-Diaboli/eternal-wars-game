@@ -17,6 +17,35 @@ internal sealed class TurnSlots
     /// <summary>The slot every turn of a day played turn by turn shares: on a simultaneous day nothing may be open in it.</summary>
     public TurnSlot Shared { get; } = new();
 
+    private Battles.BattleState[] _battles = [];
+
+    // Preserve snapshot semantics for callers retaining a previous list across commands.
+    public IReadOnlyList<Battles.BattleState> Battles()
+    {
+        var count = 0;
+        if (!Matches(Shared))
+        {
+            return Refresh();
+        }
+
+        if (_own.Count > 0)
+        {
+            foreach (var slot in _own.Values)
+            {
+                if (!Matches(slot))
+                {
+                    return Refresh();
+                }
+            }
+        }
+
+        return count == _battles.Length ? _battles : Refresh();
+
+        bool Matches(TurnSlot slot) => slot.Battle is not { } battle || (count < _battles.Length && _battles[count++] == battle);
+
+        Battles.BattleState[] Refresh() => _battles = [.. Busy.Select(s => s.Slot.Battle).OfType<Battles.BattleState>()];
+    }
+
     /// <summary>The people whose turns are open at once, in player order (<see cref="GameState.OpenTurns"/>).</summary>
     public IReadOnlyList<PlayerId> Open => _open;
 

@@ -17,14 +17,24 @@ internal sealed class ThreatMap(AiContext ai)
     private readonly GameState _state = ai.State;
     private readonly Dictionary<PlayerId, List<(Hero Enemy, long Power, IReadOnlySet<MapPosition> Reach)>> _threats = [];
     private long _threatsAt = -1;
-    private readonly Dictionary<(HeroId, MapPosition), IReadOnlySet<MapPosition>> _reach = [];
+    private readonly Dictionary<(HeroId, MapPosition), HashSet<MapPosition>> _reach = [];
+    private readonly Stack<HashSet<MapPosition>> _spare = [];
     private PathFinder? _paths;
     private PathFinder.CostMap? _flood;
 
     private long _reachAt = -1;
 
     /// <summary>Forgets the enemies' reach at the start of a turn.</summary>
-    public void BeginTurn() => _reach.Clear();
+    public void BeginTurn()
+    {
+        _threats.Clear();
+        foreach (var reach in _reach.Values)
+        {
+            _spare.Push(reach);
+        }
+
+        _reach.Clear();
+    }
 
     /// <summary>
     /// Visible enemy heroes, their army power and the tiles each can reach in a day. Kept until the next command runs (only commands change the
@@ -71,7 +81,7 @@ internal sealed class ThreatMap(AiContext ai)
     {
         if (_reachAt != ai.Session.ChangeStamp)
         {
-            _reach.Clear();
+            BeginTurn();
             _reachAt = ai.Session.ChangeStamp;
         }
 
@@ -83,7 +93,7 @@ internal sealed class ThreatMap(AiContext ai)
         var started = WorkClock.Now();
         var budget = Math.Max(1, MovementAllowance.Daily(_state, enemy)); // its next day: what its army allows
         _paths ??= new PathFinder(_state);
-        var reach = _paths.DayReach(enemy, budget, RouteView.Full, _flood ??= new PathFinder.CostMap());
+        var reach = _paths.DayReach(enemy, budget, RouteView.Full, _flood ??= new PathFinder.CostMap(), _spare.TryPop(out var spare) ? spare : null);
         _reach[(enemy.Id, enemy.Position)] = reach;
         WorkCounters.EnemyReach(started);
         return reach;

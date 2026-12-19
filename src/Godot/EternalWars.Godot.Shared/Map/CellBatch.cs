@@ -26,13 +26,13 @@ internal sealed class CellBatch
     private bool _dirty;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed)
+    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish = null)
     {
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };
         if (bounds is null)
         {
             _part = mesh.GetAabb();
-            _wind = Foliage.WindReach(mesh);
+            _wind = Foliage.WindReach(mesh, finish);
             _lodBias = SceneryLod.BiasOf(mesh);
         }
 

@@ -12,6 +12,20 @@ namespace EternalWars.Godot.UI;
 /// </summary>
 public static partial class UiFrames
 {
+    private static readonly Dictionary<(BevelKind, int, Color?), StyleBox> SharedBevels = [];
+
+    /// <summary>A frame with fixed margins and a shared high-contrast fallback. Do not edit the result.</summary>
+    public static StyleBox SharedFrame(BevelKind kind, int padding, Color? tint = null, StyleBox? flat = null)
+    {
+        if (UiTheme.HighContrast && flat is not null)
+        {
+            return flat;
+        }
+
+        var key = (kind, padding, tint);
+        return SharedBevels.TryGetValue(key, out var box) ? box : SharedBevels[key] = Themed(kind, padding, tint: tint);
+    }
+
     /// <summary>The metadata on a themed box: its <see cref="BevelKind"/>, its own opacity (or none: the setting's) and its rim's tint.</summary>
     internal const string BevelKindMeta = "ew_bevel_kind", BevelOpacityMeta = "ew_bevel_opacity", BevelTintMeta = "ew_bevel_tint";
 

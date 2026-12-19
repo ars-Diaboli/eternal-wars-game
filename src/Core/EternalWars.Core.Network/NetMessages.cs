@@ -193,6 +193,8 @@ public static class NetSerializer
 
     public static byte[] Serialize(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, WriteOptions);
 
+    internal static void Write(Utf8JsonWriter writer, NetMessage message) => JsonSerializer.Serialize(writer, message, WriteOptions);
+
     /// <summary>
     /// Reads one message; throws <see cref="JsonException"/> for anything else. Each side reads only the other side's messages: the host a
     /// client's (<paramref name="fromClient"/>), a client its host's; a message of the wrong way is refused by the name it starts with, before its

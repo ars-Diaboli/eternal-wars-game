@@ -78,6 +78,7 @@
 | [640](#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | Review boundaries for rules and views (2026-12-18) | implemented |
 | [652](#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | Rendered CI and deterministic checks (2026-12-19) | implemented |
 | [655](#adr-655-bounded-searches-and-frame-work-2026-12-19) | Bounded searches and frame work (2026-12-19) | implemented |
+| [660](#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19) | Map resource lifetime and buffer ownership (2026-12-19) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1617,3 +1618,26 @@ gate tie rules, including on subsequent saves, because choosing another equally 
 
 Run fairness directly after relief on the attempt worker (supersedes that part of ADR-537). Put record version
 and save metadata before large payloads and probe only the root version before reading a current map.
+
+### ADR-660: Map resource lifetime and buffer ownership (2026-12-19)
+
+**Status** implemented
+
+The [memory review](../../docs/papers/code-review-2026-12-18.md#memory-allocations-and-gc-pressure)
+covers resources with several lifetimes. Drop the app’s references when leaving play. Collect managed
+wrappers after the queued game node has left the tree. The performance probe measures the menu and the
+next game separately from the eight handovers.
+
+Keep the adventure terrain arrays across maps. Bake BC7 for colour with height and for normal XY with
+roughness and occlusion, since both need four channels. Use BC1 for emission. Slot zero is a shader
+fallback. Keep a source path for hardware without desktop compression and for changed layouts.
+Share single-surface geometry with batch material overrides, winter foliage with an instance uniform
+and mine effects with a fog sampler per level. Multi-surface meshes with different finishes still
+need private bindings. A reflected transform needs reversed indices, including its LODs and shadows.
+
+Each generation attempt owns its distance buffers through repairs. Each guard search returns its
+temporary arrays even on failure. Guard strength stays 64-bit. A LAN sender owns a pooled frame
+until enqueue, then the writer returns it after sending or discarding it. The wire format is unchanged.
+
+Share a map document across editor checks until history moves. Give each worker a separate scenario.
+Share only read-only UI styles. Scope building previews to their plots and grade slices to their view.

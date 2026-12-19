@@ -198,6 +198,15 @@ the level not shown and the dearest of them (`built later`), and two switches of
 (`level switch`), so building that level later is seen not to slow the switch. `-ModelTextures 256` times the editor with the models'
 light texture set (its preference written into the run's folder, ADR-552).
 
+## Adventure terrain arrays
+
+With the Godot .NET editor binary, set `$env:EW_BAKE_TERRAIN = '1'` in PowerShell, run
+`./tools/smoke-godot.ps1 -Godot <console exe> -Only game-map-budget` and clear the flag with
+`Remove-Item Env:EW_BAKE_TERRAIN`. Inspect the frames and include all three Git LFS resources under
+`src/Godot/EternalWars.Godot.Assets/textures/terrain/adventure/` when changing terrain art or packing.
+The layout check detects renamed, added or removed inputs. Replacing a picture in place requires a rebake.
+The battlefield still reads the source textures.
+
 ## Nature models
 
 Preserve UV2 (glTF `TEXCOORD_1`) on both texture tiers of the post windmill and brook mill.
@@ -389,6 +398,7 @@ times the game on a large map played hot-seat (ADR-472), on the same generated m
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames once the town layouts asked for are built, a slow pan
 of the camera round the map, then eight turns ended one after another (`-Switches 16`, `--perf-switches=16`, a second round): each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
+The probe then leaves play and starts the same map again. The report includes video memory after each transition (ADR-660).
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
 `LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it
 what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names

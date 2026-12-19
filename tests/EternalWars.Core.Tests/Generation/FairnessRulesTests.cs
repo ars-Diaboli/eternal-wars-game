@@ -12,6 +12,27 @@ namespace EternalWars.Core.Tests.Generation;
 /// </summary>
 public class FairnessRulesTests
 {
+    [Fact]
+    public void RepairWalkOverwritesEveryDistanceInTheLeasedBuffers()
+    {
+        var map = Heaped(50000);
+        var template = Duel();
+        MapFairness.Check(template, map, out var reference);
+        using var buffers = new MapFairness.DistanceBuffers();
+        MapFairness.Check(template, map, out var first, buffers);
+        foreach (var distances in first.Distances)
+        {
+            Array.Fill(distances, -7);
+        }
+
+        MapFairness.Check(template, map, out var second, buffers);
+        for (var i = 0; i < reference.Starts.Count; i++)
+        {
+            Assert.Same(first.Distances[i], second.Distances[i]);
+            Assert.Equal(reference.Distances[i], second.Distances[i][..second.Walk.Nodes]);
+        }
+    }
+
     private static MapTemplate Shipped(string key) => BuiltInTemplates.Find(key)!;
 
     private static MapTemplate Duel(TemplateFairness? fairness = null) => Shipped("duel") with { Fairness = fairness ?? new TemplateFairness() };

@@ -289,7 +289,7 @@ public partial class WaterView : Node3D
     {
         _bedDensity = _waterTiles > 0 ? BedDensity : 1;
         var (columns, rows) = _waterTiles > 0 ? ((_map.Width * BedDensity) + 1, (_map.Height * BedDensity) + 1) : (1, 1);
-        _bedBytes = new byte[columns * rows * 4];
+        _bedBytes = new byte[columns * rows * 2];
         if (_waterTiles > 0)
         {
             // Blocks of BedBlock × BedBlock tiles with water within two tiles of them, side by side on the thread pool.
@@ -314,14 +314,16 @@ public partial class WaterView : Node3D
             });
         }
 
-        var image = Image.CreateFromData(columns, rows, false, Image.Format.Rf, _bedBytes);
+        var image = Image.CreateFromData(columns, rows, false, Image.Format.Rh, _bedBytes);
         if (_bedTexture is not null && _bedImage.GetWidth() == columns && _bedImage.GetHeight() == rows)
         {
+            _bedImage?.Dispose();
             _bedImage = image;
             _bedTexture.Update(image);
         }
         else
         {
+            _bedImage?.Dispose();
             _bedImage = image;
             _bedTexture = ImageTexture.CreateFromImage(image);
             _material.SetShaderParameter("bed_heights", _bedTexture);
@@ -341,14 +343,14 @@ public partial class WaterView : Node3D
         {
             for (var i = 0; i < count; i++)
             {
-                BitConverter.TryWriteBytes(_bedBytes.AsSpan((((j0 + j) * columns) + i0 + i) * 4), heights[i, j]);
+                BitConverter.TryWriteBytes(_bedBytes.AsSpan((((j0 + j) * columns) + i0 + i) * 2), (Half)heights[i, j]);
             }
         }
     }
 
     private void UploadBed()
     {
-        _bedImage.SetData(_bedImage.GetWidth(), _bedImage.GetHeight(), false, Image.Format.Rf, _bedBytes);
+        _bedImage.SetData(_bedImage.GetWidth(), _bedImage.GetHeight(), false, Image.Format.Rh, _bedBytes);
         _bedTexture.Update(_bedImage);
     }
 

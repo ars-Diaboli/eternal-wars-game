@@ -14,13 +14,18 @@ public static class EngineExit
     /// <summary>The memory the rest of the quit may take before .NET collects again.</summary>
     private const long QuitAllowance = 32L * 1024 * 1024;
 
-    /// <summary>Finalizes what is garbage now and holds the collector back for the rest of the quit. Call it at the end of the root's <c>_ExitTree</c>.</summary>
-    public static void FinalizeGarbage()
+    /// <summary>Finalize unreachable managed wrappers while the engine is still running.</summary>
+    public static void CollectResources()
     {
         GC.Collect();
         GC.WaitForPendingFinalizers();
-        GC.Collect(); // what the finalizers let go of
-        GC.WaitForPendingFinalizers();
+    }
+
+    /// <summary>Finalizes what is garbage now and holds the collector back for the rest of the quit. Call it at the end of the root's <c>_ExitTree</c>.</summary>
+    public static void FinalizeGarbage()
+    {
+        CollectResources();
+        CollectResources(); // what the finalizers let go of
         try
         {
             GC.TryStartNoGCRegion(QuitAllowance); // collects once more to make the room

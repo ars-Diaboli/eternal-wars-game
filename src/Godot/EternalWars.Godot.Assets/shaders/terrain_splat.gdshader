@@ -51,7 +51,7 @@ uniform sampler2D yard_tracks : filter_linear, repeat_disable;
 uniform bool has_tracks = false;
 uniform int dirt_id;
 uniform int patch_palette[MAX_TERRAINS];
-// RG = the normal map's XY (OpenGL: green is up the picture), B = roughness, A = ambient occlusion. Layer 0 is unused (flat).
+// RG = the normal map's XY (OpenGL: green is up the picture), B = roughness, A = ambient occlusion. Slot 0 is unused (flat).
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 // Per terrain number: its detail layer, 0 for none.
 uniform int detail_of[MAX_TERRAINS];
@@ -61,7 +61,7 @@ uniform float normal_strength : hint_range(0.0, 4.0) = 1.0;
 uniform float occlusion_power : hint_range(0.5, 4.0) = 1.0;
 // How much the occlusion darkens direct (sun) light, 0 to 1; Godot's default 0 leaves only ambient light occluded.
 uniform float occlusion_light_affect : hint_range(0.0, 1.0) = 1.0;
-// RGB = the light a ground gives off (lava's cracks). Layer 0 is black.
+// RGB = the light a ground gives off (lava's cracks). Slot 0 is black.
 uniform sampler2DArray glow_layers : source_color, hint_default_black, filter_linear_mipmap_anisotropic, repeat_enable;
 // Per terrain number: its glow layer, 0 for none.
 uniform int glow_of[MAX_TERRAINS];
@@ -181,7 +181,12 @@ float ramp(float x, float width) {
 // A terrain's colour (RGB) and height (A) at p (texture space), from above and, where the ground is steep, from the sides; its detail
 // from above only, flat on the sides. The gradients are passed in because this runs inside branches.
 vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 detail, out vec3 glow) {
-	float layer = float(layer_of[terrain]);
+	if (layer_of[terrain] == 0) {
+		detail = FLAT_DETAIL;
+		glow = vec3(0.0);
+		return vec4(1.0, 1.0, 1.0, 0.5);
+	}
+	float layer = float(layer_of[terrain] - 1);
 	vec4 texel = sides.y * textureGrad(albedo_layers, vec3(p.xz, layer), dx.xz, dy.xz);
 	if (sides.x > 0.0) {
 		texel += sides.x * textureGrad(albedo_layers, vec3(p.zy, layer), dx.zy, dy.zy);
@@ -191,13 +196,13 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 	}
 	detail = FLAT_DETAIL;
 	if (detail_of[terrain] > 0) {
-		detail = mix(FLAT_DETAIL, textureGrad(detail_layers, vec3(p.xz, float(detail_of[terrain])), dx.xz, dy.xz), sides.y);
+		detail = mix(FLAT_DETAIL, textureGrad(detail_layers, vec3(p.xz, float(detail_of[terrain] - 1)), dx.xz, dy.xz), sides.y);
 	}
 	glow = vec3(0.0);
 	if (glow_of[terrain] > 0) {
 		// A coarser sample of the same fissure lights the crust beside it. Keep the
 		// travelling heat anchored to the ground across texture rotations and blends.
-		vec3 seam = vec3(p.xz, float(glow_of[terrain]));
+		vec3 seam = vec3(p.xz, float(glow_of[terrain] - 1));
 		if (has_air) {
 			seam.x += 0.0012 * sin(230.0 * p.z - TIME * 3.8 + sin(p.x * 91.0));
 		}
@@ -558,7 +563,7 @@ void fragment() {
 	if (steep > 0.0 && cliff_layer > 0) {
 		vec3 faces = pow(abs(up_normal), vec3(4.0));
 		faces /= faces.x + faces.y + faces.z;
-		float cl = float(cliff_layer);
+		float cl = float(cliff_layer - 1);
 		// The sides are read upright: the picture's v runs down it, so against the height (its top at the cliff's top, its green up).
 		float bedding = -p.y + uv_scale * (0.17 * bend.x + 0.08 * wobble.y + 0.03 * flecks.y);
 		vec2 side_x = vec2(p.z, bedding);
@@ -573,7 +578,7 @@ void fragment() {
 		vec4 rock_detail = FLAT_DETAIL;
 		vec3 rock_bend = vec3(0.0);
 		if (cliff_detail > 0) {
-			float cd = float(cliff_detail);
+			float cd = float(cliff_detail - 1);
 			vec4 top_d = textureGrad(detail_layers, vec3(p.xz, cd), dx.xz, dy.xz);
 			vec4 x_d = textureGrad(detail_layers, vec3(side_x, cd), dx_x, dy_x);
 			vec4 z_d = textureGrad(detail_layers, vec3(side_z, cd), dx_z, dy_z);
@@ -630,7 +635,7 @@ void fragment() {
 	if (woodland > 0.0) {
 		float cover_depth = 0.55 * bend.y + 0.40 * wobble.x + 0.23 * flecks.y + 0.38 * (0.5 - ground_height);
 		float moss = smoothstep(0.02, 0.29, cover_depth + 0.22 * (0.5 - exposure)) * woodland;
-		vec3 bed = textureGrad(albedo_layers, vec3(p.xz * 0.74, float(layer_of[grass_id])), dx.xz * 0.74, dy.xz * 0.74).rgb;
+		vec3 bed = textureGrad(albedo_layers, vec3(p.xz * 0.74, float(layer_of[grass_id] - 1)), dx.xz * 0.74, dy.xz * 0.74).rgb;
 		color = mix(color, bed * vec3(1.43, 0.45, 0.68), moss * 0.69);
 	}
 	// Break the uniform turf with exposed loam between the blade patches. The
@@ -644,7 +649,7 @@ void fragment() {
 		float roots = smoothstep(0.41, 1.16, growth + flecks.x * 0.41);
 		color *= mix(vec3(1.0), vec3(0.62, 0.79, 0.74), grass * roots);
 		if (gaps > 0.0) {
-			vec3 earth = textureGrad(albedo_layers, vec3(p.xz * 1.67, float(layer_of[dirt_id])), dx.xz * 1.67, dy.xz * 1.67).rgb;
+			vec3 earth = textureGrad(albedo_layers, vec3(p.xz * 1.67, float(layer_of[dirt_id] - 1)), dx.xz * 1.67, dy.xz * 1.67).rgb;
 			color = mix(color, earth * vec3(1.03, 1.15, 0.73), gaps * grass * 0.43);
 		}
 	}
@@ -693,7 +698,7 @@ void fragment() {
 		float yard = smoothstep(0.04, 0.48, marks.r + broken * min(1.0, marks.r * 5.0) + marks.r * wobble.x * 0.65);
 		float roots = smoothstep(0.16, 0.81, marks.g + broken);
 		float rubble = smoothstep(0.09, 0.63, marks.b + broken * min(1.0, marks.b * 5.0));
-		vec3 soil = textureGrad(albedo_layers, vec3(p.xz * 2.4, float(layer_of[dirt_id])), dx.xz * 2.4, dy.xz * 2.4).rgb;
+		vec3 soil = textureGrad(albedo_layers, vec3(p.xz * 2.4, float(layer_of[dirt_id] - 1)), dx.xz * 2.4, dy.xz * 2.4).rgb;
 		soil = mix(soil, yard_material(terrains.x, soil, color, exposure), smoothstep(0.5, 0.93, influence.x) * max(yard, track));
 		float pale = smoothstep(0.21, 0.52, color.b);
 		float wear = max(yard, track) * (1.0 - steep);
@@ -743,9 +748,9 @@ void fragment() {
 	if (UV2.y > 0.0 && UV2.x < 1.0) {
 		vec3 gx = dx / uv_scale;
 		vec3 gy = dy / uv_scale;
-		vec4 stone = textureGrad(albedo_layers, vec3(local_position.xz * 0.19, float(cliff_layer)), gx.xz * 0.19, gy.xz * 0.19);
+		vec4 stone = textureGrad(albedo_layers, vec3(local_position.xz * 0.19, float(cliff_layer - 1)), gx.xz * 0.19, gy.xz * 0.19);
 		vec2 cracks = local_position.xz * 0.58 + local_position.y * 0.032;
-		float fissure = textureGrad(albedo_layers, vec3(cracks, float(cliff_layer)),
+		float fissure = textureGrad(albedo_layers, vec3(cracks, float(cliff_layer - 1)),
 			gx.xz * 0.58 + gx.y * 0.032, gy.xz * 0.58 + gy.y * 0.032).r;
 		float grain = smoothstep(0.038, 0.35, stone.r);
 		float wear = 0.34 * bend.x + 0.24 * wobble.y + 0.16 * flecks.x + 0.34 * (stone.a - ground_height);

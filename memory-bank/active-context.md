@@ -17,6 +17,8 @@ shorelines with fog of war when changing the map shaders.
 Check [battle timeline slots](decisions/presentation.md#adr-657-square-battle-timeline-slots-2026-12-19)
 with `game-battle-3d` before and after Wait and `battle-hud-*` at both edges.
 
+The [memory review](../docs/papers/code-review-2026-12-18.md#memory-allocations-and-gc-pressure) covers map teardown, terrain arrays, editor caches and pooled buffers ([ADR-660](decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19)).
+
 The [algorithm review](../docs/papers/code-review-2026-12-18.md#algorithmic-complexity) covers pathfinding, LAN updates, AI, file reads and generation. Caravan detours use [digest 6](decisions/architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19).
 
 Check the [adventure camera](decisions/presentation.md#adr-654-adventure-camera-and-capture-2026-12-19)

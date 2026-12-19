@@ -1,6 +1,6 @@
 // The same patches that carry roots and debris colour the ground in the distance.
 // R organic litter, G damp banks, B dry wear, A contact under the actual stems.
-uniform sampler2D cover_field : filter_linear, repeat_disable;
+uniform sampler2DArray cover_field : filter_linear, repeat_disable;
 uniform bool has_cover = false;
 
 // Sparse pockets of trapped air, with a bright lip on one side and a darker hollow.
@@ -16,7 +16,11 @@ float ice_bubbles(vec2 p) {
 void cover_soil(inout vec3 color, inout vec4 detail, vec2 at, vec2 wobble, vec2 flecks, float height,
 		int terrain, float weight, float flatness) {
 	vec2 uv = (at + 0.5 + wobble * 0.18 + flecks * 0.086) / map_size;
-	vec4 field = textureLod(cover_field, uv, 0.0);
+	// CoverSurface packs 32 tiles per layer, three samples per tile plus a border.
+	vec2 pixel = clamp(uv * map_size * 3.0, vec2(0.5), map_size * 3.0 - 0.5);
+	vec2 chunk = floor(pixel / 96.0);
+	float layer = chunk.y * ceil(map_size.x / 32.0) + chunk.x;
+	vec4 field = textureLod(cover_field, vec3((pixel - chunk * 96.0 + 1.0) / 98.0, layer), 0.0);
 	float patch = 0.48 * wobble.x + 0.33 * flecks.y + 0.52 * (0.5 - height);
 	float organic = smoothstep(0.09, 0.94, field.r * (1.0 + patch));
 	float damp = smoothstep(0.12, 0.95, field.g * (1.0 + patch));

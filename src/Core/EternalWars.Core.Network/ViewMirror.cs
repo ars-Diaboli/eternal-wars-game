@@ -27,6 +27,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
     private static readonly HashSet<Type> Departures =
         [typeof(HeroRemoved), typeof(HeroDefeated), typeof(HeroDismissed), typeof(HeroSurrendered), typeof(HeroEnteredGarrison), typeof(MapObjectRemoved)];
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Type, PropertyInfo[]> EventProperties = new();
     private readonly StateCodec _codec = new(state);
 
     /// <summary>
@@ -199,7 +200,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
             return true;
         }
 
-        foreach (var property in e.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public))
+        foreach (var property in EventProperties.GetOrAdd(e.GetType(), static type => type.GetProperties(BindingFlags.Instance | BindingFlags.Public)))
         {
             if (property.GetIndexParameters().Length > 0)
             {

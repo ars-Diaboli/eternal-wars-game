@@ -4,14 +4,19 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>One filtered RGBA field for organic matter, dampness, dry wear and contact shade.
-/// Workers paint disjoint tile interiors directly. A brush stroke or a reveal needs one upload per changed level.</summary>
+/// Workers paint disjoint tile interiors directly. A brush stroke or a reveal needs only the changed layers.</summary>
 internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
 {
     private const int Samples = 3;
     private const int Channels = 4;
     private readonly int _width = map.Width * Samples;
     private readonly int _height = map.Height * Samples;
-    private ImageTexture? _texture;
+    // Match cover_soil.gdshaderinc. The outer texel on each side duplicates a neighbour
+    // so hardware bilinear filtering is continuous across the 32-tile boundaries.
+    private const int Chunk = 32 * Samples;
+    private const int Edge = Chunk + 2;
+    private readonly Texture2DArray _texture = new();
+    private readonly List<byte[]> _uploaded = [];
     private byte[] _pixels = [];
 
     public void Visible(bool shown) => material.SetShaderParameter("has_cover", shown);
@@ -20,16 +25,64 @@ internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
 
     public void Upload()
     {
-        using var image = Image.CreateFromData(_width, _height, false, Image.Format.Rgba8, _pixels);
-        if (_texture is null)
+        var first = _uploaded.Count == 0;
+        var layer = 0;
+        for (var y = 0; y < _height; y += Chunk)
         {
-            _texture = ImageTexture.CreateFromImage(image);
+            for (var x = 0; x < _width; x += Chunk, layer++)
+            {
+                if (first)
+                {
+                    _uploaded.Add(new byte[Edge * Edge * Channels]);
+                }
+
+                if (CopyChanges(_uploaded[layer], x, y) && !first)
+                {
+                    using var image = Picture(_uploaded[layer]);
+                    _texture.UpdateLayer(image, layer);
+                }
+            }
+        }
+
+        if (first)
+        {
+            global::Godot.Collections.Array<Image> images = [.. _uploaded.Select(Picture)];
+            var error = _texture.CreateFromImages(images);
+            foreach (var image in images)
+            {
+                image.Dispose();
+            }
+
+            if (error != Error.Ok)
+            {
+                throw new InvalidOperationException($"Could not create cover layers: {error}");
+            }
+
             material.SetShaderParameter("cover_field", _texture);
         }
-        else
+    }
+
+    private static Image Picture(byte[] bytes) => Image.CreateFromData(Edge, Edge, false, Image.Format.Rgba8, bytes);
+
+    private bool CopyChanges(byte[] bytes, int x, int y)
+    {
+        var changed = false;
+        var left = Math.Max(0, x - 1);
+        var width = Math.Min(_width, x + Chunk + 1) - left;
+        var start = x == 0 ? 1 : 0;
+        for (var row = 0; row < Edge && y + row <= _height; row++)
         {
-            _texture.Update(image);
+            var source = ((Math.Max(0, y + row - 1) * _width) + left) * Channels;
+            var incoming = _pixels.AsSpan(source, width * Channels);
+            var prior = bytes.AsSpan(((row * Edge) + start) * Channels, incoming.Length);
+            if (!incoming.SequenceEqual(prior))
+            {
+                incoming.CopyTo(prior);
+                changed = true;
+            }
         }
+
+        return changed;
     }
 
     private int Offset(int x, int y) => ((y * _width) + x) * Samples * Channels;

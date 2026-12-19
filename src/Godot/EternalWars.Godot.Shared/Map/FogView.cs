@@ -349,8 +349,14 @@ public partial class FogView : Node3D
 
     private void Write(int index)
     {
-        _bytes[index * 2] = (byte)Math.Round(_hidden[index] * 255);
-        _bytes[(index * 2) + 1] = (byte)Math.Round(_unseen[index] * 255);
+        var hidden = (byte)Math.Round(_hidden[index] * 255);
+        var unseen = (byte)Math.Round(_unseen[index] * 255);
+        if (_bytes[index * 2] == hidden && _bytes[(index * 2) + 1] == unseen)
+        {
+            return;
+        }
+
+        (_bytes[index * 2], _bytes[(index * 2) + 1]) = (hidden, unseen);
         var (y, x) = Math.DivRem(index, _width);
         (_dirtyLeft, _dirtyRight) = (Math.Min(_dirtyLeft, x), Math.Max(_dirtyRight, x));
         (_dirtyTop, _dirtyBottom) = (Math.Min(_dirtyTop, y), Math.Max(_dirtyBottom, y));
@@ -367,10 +373,10 @@ public partial class FogView : Node3D
     private void Upload()
     {
         _stale = false;
-        _image.SetData(_width, _height, false, Image.Format.Rg8, _bytes);
-        _texture.Update(_image);
         if (_dirtyRight >= _dirtyLeft)
         {
+            _image.SetData(_width, _height, false, Image.Format.Rg8, _bytes);
+            _texture.Update(_image);
             _reach.Update(_bytes, _dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom);
             (_dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom) = (int.MaxValue, int.MaxValue, -1, -1);
             _reachImage.SetData(_width, _height, false, Image.Format.R8, _reach.Bytes);

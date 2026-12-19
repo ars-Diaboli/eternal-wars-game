@@ -94,10 +94,40 @@ public static partial class MapFairness
 
     private const int Unreached = int.MaxValue;
 
-    public static FairnessReport Check(MapTemplate template, GeneratedMap map) => Check(template, map, out _);
+    public static FairnessReport Check(MapTemplate template, GeneratedMap map)
+    {
+        using var buffers = new DistanceBuffers();
+        return Check(template, map, out _, buffers);
+    }
+
+    // One lease per attempt. Each start owns a separate array until all repairs have finished.
+    internal sealed class DistanceBuffers : IDisposable
+    {
+        private readonly List<int[]> _arrays = [];
+
+        public void Prepare(int starts, int length)
+        {
+            while (_arrays.Count < starts)
+            {
+                _arrays.Add(System.Buffers.ArrayPool<int>.Shared.Rent(length));
+            }
+        }
+
+        public int[] this[int start] => _arrays[start];
+
+        public void Dispose()
+        {
+            foreach (var array in _arrays)
+            {
+                System.Buffers.ArrayPool<int>.Shared.Return(array);
+            }
+
+            _arrays.Clear();
+        }
+    }
 
     /// <summary><see cref="Check(MapTemplate, GeneratedMap)"/>, giving the walks it made for a repair to read (ADR-551).</summary>
-    internal static FairnessReport Check(MapTemplate template, GeneratedMap map, out Survey survey)
+    internal static FairnessReport Check(MapTemplate template, GeneratedMap map, out Survey survey, DistanceBuffers? buffers = null)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(map);
@@ -109,9 +139,10 @@ public static partial class MapFairness
         var starts = map.Towns.Where(t => t.Slot is not null).GroupBy(t => t.Slot!.Value).OrderBy(g => g.Key).Select(g => g.First()).ToList();
         // Each start's walk only reads the map, so they run side by side (ADR-537).
         var walked = new int[starts.Count][];
-        Parallel.For(0, starts.Count, i => walked[i] = walk.Distances(starts[i].Town.VisitPosition));
+        buffers?.Prepare(starts.Count, walk.Nodes);
+        Parallel.For(0, starts.Count, i => walked[i] = walk.Distances(starts[i].Town.VisitPosition, buffers?[i]));
         var distances = walked.ToList();
-        survey = new Survey(starts, distances, walk);
+        survey = new Survey(starts, distances, walk, buffers);
 
         // Connectivity: start to start, and everything to some start.
         for (var i = 0; i < starts.Count; i++)
@@ -180,7 +211,7 @@ public static partial class MapFairness
     }
 
     /// <summary>The walks of a check: the start towns (one a slot, in slot order), each one's walking costs and the walk itself.</summary>
-    internal sealed record Survey(IReadOnlyList<GeneratedTown> Starts, IReadOnlyList<int[]> Distances, Walk Walk)
+    internal sealed record Survey(IReadOnlyList<GeneratedTown> Starts, IReadOnlyList<int[]> Distances, Walk Walk, DistanceBuffers? Buffers = null)
     {
         /// <summary>The cost of walking from start <paramref name="start"/> to the tile (<see cref="Unreached"/> where it cannot).</summary>
         public int At(int start, MapPosition position) => Walk.At(Distances[start], position);

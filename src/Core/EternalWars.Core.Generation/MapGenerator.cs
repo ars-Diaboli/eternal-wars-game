@@ -93,7 +93,8 @@ public static class MapGenerator
         ReliefShaper.Level(map.Map, map.Objects);
         clock?.Stage("relief", map);
         // Run on the attempt worker so parallel attempts never wait on queued pool work.
-        var report = MapFairness.Check(template, map, out var walks);
+        using var buffers = new MapFairness.DistanceBuffers();
+        var report = MapFairness.Check(template, map, out var walks, buffers);
 
         // Small gaps are mended before the attempt would be thrown away (ADR-551), after the relief, which reads the objects; a repair changes no
         // tile. Not when a stage left a problem of its own, which fails the attempt anyway, nor once an earlier attempt has passed.

@@ -22,6 +22,7 @@ uniform float sway = 0.05;
 
 uniform bool snow_covered = false;
 #include "regional_finish.gdshaderinc"
+instance uniform bool winter_batch = false;
 varying vec3 snow_position;
 varying float exposure;
 
@@ -53,7 +54,7 @@ void fragment() {
 	if (alpha_scissor > 0.0 && colour.a < alpha_scissor) {
 		discard;
 	}
-	if (snow_covered) {
+	if (snow_covered || winter_batch) {
 		vec3 p = snow_position * 37.0;
 		float drift = sin(p.x + sin(p.z)) * cos(p.z + p.y) + 0.45 * sin(2.7 * p.y + p.x);
 		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;

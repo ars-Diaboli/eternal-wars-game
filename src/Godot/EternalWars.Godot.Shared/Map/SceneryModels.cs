@@ -271,7 +271,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The meshes made to sway <paramref name="sway"/> of the model's height, from its foot up; as they are for 0.</summary>
-    private static List<(Mesh Mesh, Transform3D Place)> Sway(float sway, List<(Mesh Mesh, Transform3D Place)> parts, bool tree)
+    private static List<(Mesh Mesh, Transform3D Place)> Sway(float sway, List<(Mesh Mesh, Transform3D Place)> parts, bool tree, bool owned)
     {
         if (sway == 0f)
         {
@@ -285,7 +285,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             {
                 var inverse = p.Place.AffineInverse();
                 var (low, high) = ((inverse * bounds.Position).Y, (inverse * bounds.End).Y);
-                return (Foliage.Swaying(p.Mesh, Math.Min(low, high), Math.Abs(high - low), sway, tree: tree), p.Place);
+                return (Foliage.Swaying(p.Mesh, Math.Min(low, high), Math.Abs(high - low), sway, tree: tree, inPlace: owned), p.Place);
             }),
         ];
     }
@@ -502,7 +502,17 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                         mesh = SceneryLod.Prepare(path, mesh, indices);
                     }
 
-                    parts.Add((mesh, place));
+                    if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))
+                    {
+                        foreach (var piece in LastingEffects.SiteParts(mesh))
+                        {
+                            parts.Add((piece, place));
+                        }
+                    }
+                    else
+                    {
+                        parts.Add((mesh, place));
+                    }
                 }
             }
 
@@ -519,6 +529,8 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)> parts, Material? material = null)
 {
     public Material? Material { get; } = material;
+
+    public bool WinterBatch { get; init; }
 
     public IReadOnlyList<(Mesh Mesh, Transform3D Place)> Parts { get; } = parts;
 

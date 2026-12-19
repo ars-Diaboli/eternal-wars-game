@@ -198,6 +198,15 @@ public static partial class UiTheme
     /// <summary>A row the town has not built yet, greyed toward blue: a dark mage guild shelf, a war lodge's level.</summary>
     public static readonly Color DimmedLocked = new(0.55f, 0.55f, 0.6f);
 
+    private static readonly Dictionary<(Color, Color, int, int), StyleBoxFlat> Boxes = [];
+
+    /// <summary>A shared flat box for fixed theme colours. Use Box when changing the result.</summary>
+    public static StyleBoxFlat SharedBox(Color background, Color border, int padding, int borderWidth = 1)
+    {
+        var key = (background, border, padding, borderWidth);
+        return Boxes.TryGetValue(key, out var box) ? box : Boxes[key] = Box(background, border, padding, borderWidth);
+    }
+
     /// <summary>A flat box of <paramref name="background"/> framed in <paramref name="border"/>, <paramref name="padding"/> inside.</summary>
     public static StyleBoxFlat Box(Color background, Color border, int padding, int borderWidth = 1)
     {

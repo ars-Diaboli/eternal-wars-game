@@ -45,14 +45,14 @@ public sealed class TcpConnection : INetConnection
     /// <summary>The biggest message read; a whole game's record on a big map is a few megabytes.</summary>
     public const int MaxMessageBytes = 64 * 1024 * 1024;
 
-    private static readonly byte[] Heartbeat = new byte[4]; // protocol 8: empty frame, never enters the game queue
+    private static readonly ArraySegment<byte> Heartbeat = new byte[4]; // protocol 8: empty frame, never enters the game queue
     private readonly TcpClient _client;
     private readonly NetworkStream _stream;
     /// <summary>How much of a message one write hands the socket: the send timeout is each piece's.</summary>
     private const int WritePiece = 64 * 1024;
 
     private readonly ConcurrentQueue<(NetMessage Message, int Bytes)> _received = new();
-    private readonly BlockingCollection<byte[]> _outgoing = [];
+    private readonly BlockingCollection<ArraySegment<byte>> _outgoing = [];
     private readonly int _maxMessageBytes;
     private readonly int _maxWaiting;
     private readonly long _maxBytesWaiting;
@@ -156,9 +156,10 @@ public sealed class TcpConnection : INetConnection
             return;
         }
 
-        var frame = Frame(message);
-        if (Interlocked.Add(ref _bytesWaitingToSend, frame.Length) > _maxBytesWaitingToSend)
+        var frame = SendFrame.Encode(message);
+        if (Interlocked.Add(ref _bytesWaitingToSend, frame.Count) > _maxBytesWaitingToSend)
         {
+            Release(frame);
             Drop($"More than {_maxBytesWaitingToSend} bytes wait to be sent: the other side stopped reading.");
             return;
         }
@@ -169,7 +170,7 @@ public sealed class TcpConnection : INetConnection
         }
         catch (InvalidOperationException)
         {
-            // Closed meanwhile.
+            Release(frame); // Closed meanwhile.
         }
     }
 
@@ -189,11 +190,15 @@ public sealed class TcpConnection : INetConnection
     /// <summary>The message as it goes on the wire: its length, then its JSON.</summary>
     internal static byte[] Frame(NetMessage message)
     {
-        var body = NetSerializer.Serialize(message);
-        var frame = new byte[4 + body.Length];
-        BinaryPrimitives.WriteInt32BigEndian(frame, body.Length);
-        body.CopyTo(frame.AsSpan(4));
-        return frame;
+        var frame = SendFrame.Encode(message);
+        try
+        {
+            return frame.ToArray();
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(frame.Array!, clearArray: true);
+        }
     }
 
     public void Close(string reason)
@@ -219,7 +224,16 @@ public sealed class TcpConnection : INetConnection
 
     private bool MarkClosed(string reason) => Interlocked.CompareExchange(ref _closeReason, reason, null) is null;
 
-    private byte[]? NextFrame()
+    private void Release(ArraySegment<byte> frame)
+    {
+        if (frame != Heartbeat)
+        {
+            Interlocked.Add(ref _bytesWaitingToSend, -frame.Count);
+            System.Buffers.ArrayPool<byte>.Shared.Return(frame.Array!, clearArray: true);
+        }
+    }
+
+    private ArraySegment<byte>? NextFrame()
     {
         if (_outgoing.TryTake(out var ready))
         {
@@ -229,11 +243,11 @@ public sealed class TcpConnection : INetConnection
         using var idle = new CancellationTokenSource(TimeSpan.FromSeconds(5), _clock);
         try
         {
-            return _outgoing.TryTake(out var frame, Timeout.Infinite, idle.Token) ? frame : null;
+            return _outgoing.TryTake(out var frame, Timeout.Infinite, idle.Token) ? frame : (ArraySegment<byte>?)null;
         }
         catch (OperationCanceledException) when (idle.IsCancellationRequested)
         {
-            return IsClosed ? null : Heartbeat;
+            return IsClosed ? (ArraySegment<byte>?)null : Heartbeat;
         }
     }
 
@@ -246,15 +260,17 @@ public sealed class TcpConnection : INetConnection
             while (NextFrame() is { } frame)
             {
                 timeout = IsClosed ? NetLimits.CloseLinger : _sendTimeout;
-                for (var at = 0; at < frame.Length; at += WritePiece)
+                try
                 {
-                    using var limit = new CancellationTokenSource(timeout, _clock);
-                    _write(frame.AsMemory(at, Math.Min(WritePiece, frame.Length - at)), limit.Token).AsTask().GetAwaiter().GetResult();
+                    for (var at = 0; at < frame.Count; at += WritePiece)
+                    {
+                        using var limit = new CancellationTokenSource(timeout, _clock);
+                        _write(frame.AsMemory(at, Math.Min(WritePiece, frame.Count - at)), limit.Token).AsTask().GetAwaiter().GetResult();
+                    }
                 }
-
-                if (!ReferenceEquals(frame, Heartbeat))
+                finally
                 {
-                    Interlocked.Add(ref _bytesWaitingToSend, -frame.Length);
+                    Release(frame);
                 }
             }
 
@@ -267,6 +283,13 @@ public sealed class TcpConnection : INetConnection
         catch (Exception e)
         {
             Drop(e.Message);
+        }
+        finally
+        {
+            while (_outgoing.TryTake(out var abandoned))
+            {
+                Release(abandoned);
+            }
         }
     }
 

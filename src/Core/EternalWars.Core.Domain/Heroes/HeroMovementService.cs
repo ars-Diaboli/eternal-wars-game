@@ -90,7 +90,7 @@ public sealed class HeroMovementService(
     {
         var hero = state.GetHero(path.Hero);
         var watchForEnemies = state.Options.FogMode == FogMode.ShroudWithRefog;
-        var knownEnemies = watchForEnemies ? VisibleEnemies(hero.Owner) : [];
+        var knownEnemies = watchForEnemies ? VisibleEnemies(hero.Owner) : null;
         var memory = state.Memory.Recall(hero.Owner);
         var remembered = memory.Changes;
         var steps = 0;
@@ -136,7 +136,7 @@ public sealed class HeroMovementService(
                 return Outcome(MoveResult.Interrupted);
             }
 
-            if (watchForEnemies && !VisibleEnemies(hero.Owner).IsSubsetOf(knownEnemies))
+            if (knownEnemies is not null && SpottedEnemy(hero.Owner, knownEnemies))
             {
                 return Outcome(MoveResult.EnemySpotted);
             }
@@ -243,10 +243,10 @@ public sealed class HeroMovementService(
             return MoveResult.GuardEncountered;
         }
 
-        if (state.GuardsOf(target).ToList() is [var firstGuard, ..] guards)
+        if (FirstGuard(target) is ({ } firstGuard, var area))
         {
             var isPickup = entrance?.IsPickup == true;
-            if (isPickup && entrance is not null && guards.All(g => g.Mode == GuardMode.Classic))
+            if (isPickup && entrance is not null && area is null)
             {
                 // HoMM3: a pickup next to Classic monsters can be grabbed from outside their zone without a fight; the grab costs the step.
                 var before = hero.MovementPoints;
@@ -261,7 +261,7 @@ public sealed class HeroMovementService(
             }
 
             // A pickup is defended by the Area stacks guarding it (ADR-065); anything else by the first guard.
-            var guard = isPickup ? guards.First(g => g.Mode == GuardMode.Area) : firstGuard;
+            var guard = isPickup ? area! : firstGuard;
 
             if (hero.Army.IsEmpty)
             {
@@ -321,6 +321,48 @@ public sealed class HeroMovementService(
 
             hero.MovementPoints = hero.MaxMovementPoints;
         }
+    }
+
+    // Only the lowest id and the first area guard matter. Neither needs a sorted list.
+    private (MonsterGuard? First, MonsterGuard? Area) FirstGuard(MapPosition target)
+    {
+        MonsterGuard? first = null;
+        MonsterGuard? area = null;
+        if (state.IsGuarded(target))
+        {
+            foreach (var direction in DirectionExtensions.All)
+            {
+                if (state.ObjectCellAt(target.Step(direction))?.Object is not MonsterGuard guard)
+                {
+                    continue;
+                }
+
+                if (first is null || guard.Id.Value < first.Id.Value)
+                {
+                    first = guard;
+                }
+
+                if (guard.Mode == GuardMode.Area && (area is null || guard.Id.Value < area.Id.Value))
+                {
+                    area = guard;
+                }
+            }
+        }
+
+        return (first, area);
+    }
+
+    private bool SpottedEnemy(PlayerId viewer, HashSet<HeroId> known)
+    {
+        foreach (var hero in state.Heroes)
+        {
+            if (!known.Contains(hero.Id) && state.AreEnemies(viewer, hero.Owner) && state.CanSee(viewer, hero))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private HashSet<HeroId> VisibleEnemies(PlayerId viewer) =>

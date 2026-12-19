@@ -105,8 +105,8 @@ internal sealed class MarketplaceView
             button.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
             if (resource == picked)
             {
-                button.AddThemeStyleboxOverride("pressed", UiTheme.Box(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
-                button.AddThemeStyleboxOverride("hover_pressed", UiTheme.Box(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
+                button.AddThemeStyleboxOverride("pressed", UiTheme.SharedBox(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
+                button.AddThemeStyleboxOverride("hover_pressed", UiTheme.SharedBox(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
             }
             var chosen = resource;
             button.Pressed += () =>

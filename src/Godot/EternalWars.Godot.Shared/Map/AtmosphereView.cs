@@ -43,6 +43,8 @@ public partial class AtmosphereView : Node3D
     private readonly global::Godot.Environment _environment = new();
     private readonly List<Flock> _flocks = [];
     private ImageTexture3D? _lut;
+    private readonly global::Godot.Collections.Array<Image> _slices = [];
+    private readonly byte[] _sliceBytes = new byte[LutSize * LutSize * 3];
     private readonly ShaderMaterial _gradeMaterial = new() { RenderPriority = -128 };
     private MeshInstance3D _gradePass = null!;
     private MapViewContext _context = null!;
@@ -157,6 +159,12 @@ public partial class AtmosphereView : Node3D
 
     public override void _ExitTree()
     {
+        foreach (var slice in _slices)
+        {
+            slice.Dispose();
+        }
+
+        _slices.Clear();
         if (_shown != this)
         {
             return;
@@ -398,8 +406,8 @@ public partial class AtmosphereView : Node3D
     private void UpdateLut(ColourGrade grade)
     {
         _gradeShown = grade;
-        var images = new global::Godot.Collections.Array<Image>();
-        var data = new byte[LutSize * LutSize * 3];
+        var images = _slices;
+        var data = _sliceBytes;
         for (var b = 0; b < LutSize; b++)
         {
             for (var g = 0; g < LutSize; g++)
@@ -414,7 +422,14 @@ public partial class AtmosphereView : Node3D
                 }
             }
 
-            images.Add(Image.CreateFromData(LutSize, LutSize, false, Image.Format.Rgb8, data));
+            if (images.Count == b)
+            {
+                images.Add(Image.CreateFromData(LutSize, LutSize, false, Image.Format.Rgb8, data));
+            }
+            else
+            {
+                images[b].SetData(LutSize, LutSize, false, Image.Format.Rgb8, data);
+            }
         }
 
         if (_lut is null)

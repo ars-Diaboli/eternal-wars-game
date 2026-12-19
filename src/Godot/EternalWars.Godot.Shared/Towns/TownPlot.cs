@@ -30,6 +30,8 @@ internal sealed class TownPlot
     private Node3D? _extra;
     private Area3D? _generatedHover;
     private Node3D? _ghost;
+    private PackedScene? _ghostScene;
+    private string? _ghostPath;
     private (PlotState State, int Level, bool Buildable)? _shown;
     private readonly List<(Node3D Node, Vector3 At)> _rising = [];
     private float _riseHeight;
@@ -178,7 +180,7 @@ internal sealed class TownPlot
 
         HideGhost();
         var (kind, tier, townType) = _kind;
-        var ghost = LoadModel(townType, info with { Level = level })
+        var ghost = LoadModel(townType, info with { Level = level }, preview: true)
                     ?? (_model?.Duplicate() as Node3D)
                     ?? PlotBlock.Build(info.Name, kind, tier).Node;
         ghost.Name = "Ghost";
@@ -336,6 +338,7 @@ internal sealed class TownPlot
     private void Clear()
     {
         HideGhost();
+        (_ghostPath, _ghostScene) = (null, null);
         if (_model is not null)
         {
             _model.Visible = false;
@@ -362,13 +365,24 @@ internal sealed class TownPlot
     }
 
     /// <summary>The model for the plot's level, or the nearest lower level's; null when there is none.</summary>
-    private static Node3D? LoadModel(string townType, PlotInfo info)
+    private Node3D? LoadModel(string townType, PlotInfo info, bool preview = false)
     {
         for (var level = info.Level; level >= 1; level--)
         {
             var path = $"{ModelFolder}{townType}/{info.Id}_{level}.glb";
             if (ResourceLoader.Exists(path))
             {
+                if (preview)
+                {
+                    if (_ghostPath != path)
+                    {
+                        _ghostScene = GD.Load<PackedScene>(path);
+                        _ghostPath = path;
+                    }
+
+                    return _ghostScene!.Instantiate<Node3D>();
+                }
+
                 using var scene = GD.Load<PackedScene>(path); // disposed now, not by the garbage collector: it keeps the model's meshes (ADR-308)
                 return scene.Instantiate<Node3D>();
             }

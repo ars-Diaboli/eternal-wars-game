@@ -45,7 +45,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
                 Modulate = owned ? Colors.White : UiTheme.DimmedMissing,
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? name : $"{name}: —");
-            frame.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
+            frame.AddThemeStyleboxOverride("panel", UiFrames.SharedFrame(BevelKind.Slot, 4, flat: UiTheme.SharedBox(UiTheme.Face, UiTheme.Border, 4)));
             var picture = owned ? HeroIcons.Machine(state, hero, slot, slotSize - 8) : HeroIcons.EmptyMachineSlot(state, hero, slot, slotSize - 8);
             frame.AddChild(picture is { } texture
                 ? new TextureRect

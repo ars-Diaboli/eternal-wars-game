@@ -39,28 +39,56 @@ internal static class LastingEffects
     public static Mesh SmokeMesh(Texture2D? mask = null) => Quads(Puffs, "res://shared/shaders/map_smoke.gdshader", mask);
 
     /// <summary>Draw airborne effects underneath the fog and suppress their sources when out of sight.</summary>
-    public static Mesh WithFogMask(Mesh source, Texture2D? mask)
+    public static Material? WithFogMask(Mesh source, Texture2D? mask)
     {
-        Mesh? copy = null;
-        for (var i = 0; i < source.GetSurfaceCount(); i++)
+        if (source.GetSurfaceCount() != 1 || source.SurfaceGetMaterial(0) is not ShaderMaterial { ResourceName: "MineAir" or "MineHeat" } material)
         {
-            if (source.SurfaceGetMaterial(i) is not ShaderMaterial { ResourceName: "MineAir" or "MineHeat" } material)
-            {
-                continue;
-            }
-
-            copy ??= (Mesh)source.Duplicate();
-            var effect = (ShaderMaterial)material.Duplicate();
-            effect.RenderPriority = material.ResourceName == "MineHeat" ? UnderFogPriority - 1 : UnderFogPriority;
-            if (mask is not null)
-            {
-                effect.SetShaderParameter("fog_mask", mask);
-            }
-
-            copy.SurfaceSetMaterial(i, effect);
+            return null;
         }
 
-        return copy ?? source;
+        var effect = (ShaderMaterial)material.Duplicate();
+        effect.RenderPriority = material.ResourceName == "MineHeat" ? UnderFogPriority - 1 : UnderFogPriority;
+        if (mask is not null)
+        {
+            effect.SetShaderParameter("fog_mask", mask);
+        }
+
+        return effect;
+    }
+
+    // Isolate only the airborne surfaces at import. All levels then reference the
+    // same geometry, with their own fog sampler supplied by the batch override.
+    public static IEnumerable<Mesh> SiteParts(Mesh mesh)
+    {
+        if (mesh is not ArrayMesh || mesh.GetSurfaceCount() <= 1 ||
+            !Enumerable.Range(0, mesh.GetSurfaceCount()).Any(i => mesh.SurfaceGetMaterial(i)?.ResourceName is "MineAir" or "MineHeat"))
+        {
+            yield return mesh;
+            yield break;
+        }
+
+        var surfaces = mesh.Get("_surfaces").AsGodotArray();
+        var solid = new global::Godot.Collections.Array();
+        for (var i = 0; i < surfaces.Count; i++)
+        {
+            if (mesh.SurfaceGetMaterial(i)?.ResourceName is "MineAir" or "MineHeat")
+            {
+                var effect = new ArrayMesh();
+                effect.Set("_surfaces", new global::Godot.Collections.Array { surfaces[i] });
+                yield return effect;
+            }
+            else
+            {
+                solid.Add(surfaces[i]);
+            }
+        }
+
+        if (solid.Count > 0)
+        {
+            var body = new ArrayMesh();
+            body.Set("_surfaces", solid);
+            yield return body;
+        }
     }
 
     /// <summary>One of each, for the shader warm-up (ADR-494): their pipelines exist only once a batch draws them.</summary>

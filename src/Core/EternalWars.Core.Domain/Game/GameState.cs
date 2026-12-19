@@ -268,7 +268,7 @@ public sealed class GameState
     public PlayerId? SlotPlayer => TurnIn is { } player && TurnSlots.HasOwn(player) ? player : null;
 
     /// <summary>Every battle being fought: one on a day played turn by turn, one per person at most on a simultaneous day (ADR-366).</summary>
-    public IReadOnlyList<BattleState> OpenBattles => [.. TurnSlots.Busy.Select(s => s.Slot.Battle).OfType<BattleState>()];
+    public IReadOnlyList<BattleState> OpenBattles => TurnSlots.Battles();
 
     /// <summary>The battle <paramref name="player"/> commands a side of, if any.</summary>
     public BattleState? BattleOf(PlayerId player) => TurnSlots.For(player).FirstOrDefault(s => s.Fights(player))?.Battle;

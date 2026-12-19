@@ -6,20 +6,18 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>Per-level meshes shared by every site that uses the same fog mask.</summary>
 internal sealed class SiteEffects(Texture2D? mask, Func<Mesh, Vector3, CellBatch> batch)
 {
-    private readonly Dictionary<Mesh, Mesh> _siteMeshes = [];
+    private readonly Dictionary<Mesh, Material?> _siteFinishes = [];
     private Mesh? _siteLight;
     private Mesh? _smoke;
 
-    // The catalog spans multiple levels. Copy only the surfaces with airborne effects.
-    public Mesh SiteMesh(Mesh source)
+    public Material? SiteFinish(Mesh source)
     {
-        if (!_siteMeshes.TryGetValue(source, out var mesh))
+        if (!_siteFinishes.TryGetValue(source, out var finish))
         {
-            mesh = LastingEffects.WithFogMask(source, mask);
-            _siteMeshes.Add(source, mesh);
+            _siteFinishes.Add(source, finish = LastingEffects.WithFogMask(source, mask));
         }
 
-        return mesh;
+        return finish;
     }
 
     public (CellBatch Batch, int Slot) Smoke(Vector3 at)

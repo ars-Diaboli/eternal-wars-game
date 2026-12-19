@@ -27,6 +27,8 @@ public sealed partial class UiSourceScanTests
     /// <summary>A shader material or a style box made: <c>new ShaderMaterial</c>, <c>new StyleBoxFlat</c>, <c>new StyleBoxEmpty</c> ….</summary>
     private static readonly Regex StyleMade = new(@"\bnew\s+(?<type>ShaderMaterial|StyleBox\w*)\b", RegexOptions.Compiled);
 
+    private static readonly Regex StyleFactory = new(@"\b(?:UiTheme\s*\.\s*Box|UiFrames\s*\.\s*Themed)\s*\(", RegexOptions.Compiled);
+
     /// <summary>The members that run again and again: drawing, a frame, and a view's showing or rebuilding.</summary>
     private static readonly Regex RepeatedMember = new(@"^(?:_Draw|_Process|_PhysicsProcess|Show\w*|Refresh\w*|Rebuild\w*)$", RegexOptions.Compiled);
 
@@ -103,7 +105,7 @@ public sealed partial class UiSourceScanTests
     /// <summary>
     /// What the scan sees: <c>new ShaderMaterial</c> or <c>new StyleBox…</c> in Godot.UI inside a constructor, <c>_Draw</c>, <c>_Process</c>,
     /// <c>_PhysicsProcess</c>, or a method named <c>Show…</c>, <c>Refresh…</c> or <c>Rebuild…</c> (a lambda or local function counts as its method).
-    /// What it cannot see: a helper that makes one when called from there (<c>UiTheme.Box</c>, <c>UiFrames.Window</c>), a target-typed <c>new()</c>, a
+    /// What it cannot see: a helper that makes one when called from there (other than UiTheme.Box and UiFrames.Themed in repeated methods), a target-typed <c>new()</c>, a
     /// field's initialiser (it runs once an instance, as a constructor does), an expression-bodied property, a method named otherwise, and one
     /// made once behind a check (listed).
     /// </summary>
@@ -112,7 +114,10 @@ public sealed partial class UiSourceScanTests
     {
         var hits = Find(["Godot/EternalWars.Godot.UI"], file => StyleMade.Matches(file.Code)
             .Where(m => file.MemberAt(m.Index) is { } member && (member.IsConstructor || RepeatedMember.IsMatch(member.Name)))
-            .Select(m => (m.Index, $"new {m.Groups["type"].Value} in {file.MemberAt(m.Index)!.Value.Name}")));
+            .Select(m => (m.Index, $"new {m.Groups["type"].Value} in {file.MemberAt(m.Index)!.Value.Name}"))
+            .Concat(StyleFactory.Matches(file.Code)
+                .Where(m => file.MemberAt(m.Index) is { } member && (RepeatedMember.IsMatch(member.Name) || member.Name is "Slot" or "ResourcePicker"))
+                .Select(m => (m.Index, $"{m.Value} in {file.MemberAt(m.Index)!.Value.Name}"))));
 
         Holds(Problems(hits, RepeatedStyles, nameof(RepeatedStyles),
             "Make it once and share it: a static field made on first use, or the theme's (UiTheme, UiFrames); a per-control look goes in a shader "

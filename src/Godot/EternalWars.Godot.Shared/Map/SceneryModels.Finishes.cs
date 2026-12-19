@@ -24,6 +24,18 @@ internal sealed partial class SceneryModels
             return cached;
         }
 
+        if (snow && source.Material is null && source.Parts.All(p => Foliage.CanSnow(p.Mesh)))
+        {
+            return _coated[key] = new SceneryModel(source.Parts) { WinterBatch = true };
+        }
+
+        if (source.Parts.Count == 1 && source.Parts[0].Mesh is ArrayMesh mesh && mesh.GetSurfaceCount() == 1)
+        {
+            var bounds = mesh.GetAabb();
+            var finish = Foliage.Surface(source.Material ?? mesh.SurfaceGetMaterial(0), bounds.Position.Y, bounds.Size.Y, 0f, snow, region: region);
+            return _coated[key] = new SceneryModel(source.Parts, finish);
+        }
+
         return _coated[key] = new SceneryModel([.. source.Parts.Select(p =>
         {
             var bounds = p.Mesh.GetAabb();
@@ -89,12 +101,14 @@ internal sealed partial class SceneryModels
         }
 
         var parts = source.Parts.ToList();
+        var single = parts.Count == 1 && parts[0].Mesh is ArrayMesh && parts[0].Mesh.GetSurfaceCount() == 1;
+        Material? surface = null;
         if (binding is not null)
         {
             var (original, place) = parts.Single();
             binding.ValidateSlots(Enumerable.Range(0, original.GetSurfaceCount())
                 .Select(i => original.SurfaceGetMaterial(i)?.ResourceName ?? ""));
-            var copy = (Mesh)original.Duplicate();
+            var copy = single ? null : (Mesh)original.Duplicate();
             for (var i = 0; i < binding.Slots.Count; i++)
             {
                 var finish = binding.Slots[i].Finish;
@@ -105,12 +119,29 @@ internal sealed partial class SceneryModels
                     throw new InvalidDataException($"Missing UV, normal or colour on {path} surface {i}");
                 }
 
-                copy.SurfaceSetMaterial(i, MaterialFor(finish));
+                surface = MaterialFor(finish);
+                copy?.SurfaceSetMaterial(i, surface);
             }
 
-            parts[0] = (copy, place);
+            parts[0] = (copy ?? original, place);
         }
 
-        return _prepared[key] = new SceneryModel(Sway(wind, parts, tree));
+        if (single)
+        {
+            var (mesh, place) = parts[0];
+            if (wind != 0f)
+            {
+                var bounds = place * mesh.GetAabb();
+                var inverse = place.AffineInverse();
+                var (low, high) = ((inverse * bounds.Position).Y, (inverse * bounds.End).Y);
+                surface = Foliage.Surface(surface ?? mesh.SurfaceGetMaterial(0), Math.Min(low, high), Math.Abs(high - low), wind, tree: tree);
+            }
+
+            return _prepared[key] = new SceneryModel(source.Parts, surface);
+        }
+
+        // A MultiMesh has only one override. For multiple materials, dress the private
+        // bound copy in place so adding wind never duplicates that geometry again.
+        return _prepared[key] = new SceneryModel(Sway(wind, parts, tree, owned: binding is not null));
     }
 }

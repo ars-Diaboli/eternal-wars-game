@@ -91,7 +91,8 @@ public static class FairnessRepairs
                 break;
             }
 
-            report = MapFairness.Check(template, map, out survey);
+            var buffers = survey.Buffers;
+            report = MapFairness.Check(template, map, out survey, buffers);
         }
 
         return report;
