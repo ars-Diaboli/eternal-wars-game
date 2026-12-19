@@ -40,8 +40,9 @@ Use the [authoring targets](../docs/technical/geometry.md#authoring-limits) for 
 The [grove baseline](../docs/papers/geometry-grove-2026-12-19.md) fixes the comparison set for
 nature obstacles and scenery (ADR-650). The [adaptive pilot](../docs/papers/geometry-lod-2026-12-19.md)
 uses reviewed index buffers for eight meshes (ADR-651). The [spatial comparison](../docs/papers/geometry-regions-2026-12-19.md)
-keeps the existing grid and tests live instance uploads (ADR-656). Next is hysteresis in
-step 4 of the [pilot plan](../docs/technical/geometry-plan.md).
+keeps the existing grid and tests live instance uploads (ADR-656). The
+[transition checks](../docs/papers/geometry-hysteresis-2026-12-19.md) exercise hysteresis (ADR-658).
+Next is the source and normal-map pass in step 5 of the [pilot plan](../docs/technical/geometry-plan.md).
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)

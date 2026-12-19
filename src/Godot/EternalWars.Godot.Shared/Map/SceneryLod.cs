@@ -6,7 +6,6 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>Reviewed index buffers for the adventure map. Godot selects a level per surface and region (ADR-651).</summary>
 internal static class SceneryLod
 {
-    private const string Group = "map_scenery_lod";
     private const string Bias = "scenery_lod_bias";
 
     // Resolve once per cached model, before mirroring. Only the explicit experiment uses smaller groups.
@@ -118,30 +117,6 @@ internal static class SceneryLod
         if (source.HasMeta(Bias))
         {
             target.SetMeta(Bias, source.GetMeta(Bias));
-        }
-    }
-
-    // Godot handles FOV, window size and zoom. Per-instance scaling lives inside the
-    // MultiMesh buffer, and the viewport's internal resolution can change independently.
-    public static void Fit(MultiMeshInstance3D node, float bias)
-    {
-        if (!node.IsInGroup(Group))
-        {
-            node.AddToGroup(Group);
-        }
-
-        node.SetMeta(Bias, bias);
-        node.LodBias = bias * node.GetViewport().Scaling3DScale;
-    }
-
-    public static void Refresh(Viewport viewport)
-    {
-        foreach (var member in viewport.GetTree().GetNodesInGroup(Group))
-        {
-            if (member is MultiMeshInstance3D node && node.GetViewport() == viewport)
-            {
-                node.LodBias = node.GetMeta(Bias).AsSingle() * viewport.Scaling3DScale;
-            }
         }
     }
 }

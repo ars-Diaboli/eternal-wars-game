@@ -201,7 +201,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Freeze the [nature and scenery pilot baseline](../docs/papers/geometry-grove-2026-12-19.md) and verify repeated submissions and timing spread (ADR-650).
 - [x] Implement [screen-space LOD for the pilot meshes](../docs/papers/geometry-lod-2026-12-19.md) and check matched silhouettes and submissions (ADR-651).
 - [x] [Compare spatial groups](../docs/papers/geometry-regions-2026-12-19.md) with and without adaptive LOD, evaluate the first checkpoint and skip freed scenery slots (ADR-656).
-- [ ] Check LOD hysteresis during continuous camera movement and changes of resolution.
+- [x] Apply [LOD hysteresis](../docs/papers/geometry-hysteresis-2026-12-19.md) to the pilot batches and check both projections, zoom reversals and render sizes (ADR-658).
 - [ ] Run the [geometry pilots](../docs/technical/geometry-plan.md) and compare camera frames and GPU times before wider reductions.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))

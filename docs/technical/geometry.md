@@ -167,12 +167,22 @@ Keep these binary Godot resources in Git LFS. They carry two reduced triangle li
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
-The game and map editor load each copy before applying wind, snow or reversed winding. A fitted
-scenery batch takes its largest live scale, the model's calibrated effective side and the viewport
-render scale as a local LOD bias. Godot selects the level from screen projection and the nearest
-point of the batch bounds. Larger groups can keep high detail longer. Each threshold approximates
-a projected size, with a second cut 3.5 times farther out. This pilot adds no culling, hysteresis,
-per-frame classification or change to the global viewport threshold.
+The game and map editor load each copy before applying wind, snow or reversed winding. Each
+[pilot batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
+level across camera moves, viewport resizes and graphics changes. A refit, re-entry or visibility
+change restarts the [overlap rule](#lod-targets-for-future-models). Leaving the camera frustum
+clears the history while keeping a bias for shadow casters. There is no new size cull.
+
+The estimate uses the model's calibrated side times the largest live scale, half the internal
+render width and the horizontal projection coefficient. In perspective divide by the distance
+from the eye to the nearest point of the fitted bounds. In the top-down editor use the orthographic
+projection directly. A large group can hold more detail than one copy near the edge would need.
+
+The [selector](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDetail.cs) runs once per
+batch after coalescing changes to the view. A local bias steers the two Godot cuts, whose edge
+lengths differ by a factor of 3.5. Both bias settings draw the same medium level around 100 px.
+This keeps the selected index buffer through each overlap without an extra draw, a transform
+upload or a global threshold change. See the [rendered checks](../papers/geometry-hysteresis-2026-12-19.md).
 
 ### Spatial groups
 

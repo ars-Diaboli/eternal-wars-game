@@ -1,6 +1,6 @@
 # Geometry optimization plan
 
-**Status — spatial grouping measured.** Step 4 tests transition stability. Keep the
+**Status — pilot transitions checked.** Step 5 targets source geometry and normal maps. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -117,15 +117,14 @@ extra draws, uploads or CPU work that erase GPU savings. Evaluate the first chec
 
 ## Step 4 · LOD hysteresis — high
 
-Test the overlap rules during the critical pilots, then stabilize any visible switches. Zoom slowly
-in both directions and oscillate around 45, 50, 150 and 160 px. At first appearance prefer the
-more detailed level. Verify the [exact boundaries](geometry.md#lod-targets-for-future-models) and
-large jumps across both bands. Repeat while rotating, resizing and switching graphics quality.
+The [transition checks](../papers/geometry-hysteresis-2026-12-19.md) exercise the
+[overlap rules](geometry.md#lod-targets-for-future-models) on eight meshes. Run the paired
+command in step 2. Compare `pilots/transitions.csv` with the expected triangle counts and
+inspect the before/after images alongside `pilots/switches.csv`.
 
-If authored transitions are needed, retain the last valid level inside each overlap and initialize
-it again for a new object. [Visibility margins](https://docs.godotengine.org/en/stable/tutorials/3d/visibility_ranges.html)
-are in world units. Recheck them at each resolution. Reject rapid toggling and visible popping.
-A switch that changes the silhouette too much needs a better mesh.
+**Exit check.** Verify first appearance, slow crossings in both directions, repeated reversals,
+large jumps, changing render sizes, rotation and the top-down editor projection. Reject rapid
+switching and visible popping. A switch that changes the silhouette too much needs a better mesh.
 
 ## Step 5 · Normal-map baking and source reduction — high
 

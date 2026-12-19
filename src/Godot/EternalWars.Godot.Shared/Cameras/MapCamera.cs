@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Cameras;
@@ -188,7 +189,14 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
 
     protected virtual float Tilt => CameraOrbit.TiltAt(Distance, TiltRange.Near, TiltRange.Far, MaxTiltFromVertical, MinTiltFromVertical);
 
-    protected void RaiseMoved() => Moved?.Invoke();
+    protected void RaiseMoved()
+    {
+        Moved?.Invoke();
+        if (IsInsideTree() && Current)
+        {
+            SceneryBatch.Refresh(GetViewport());
+        }
+    }
 
     protected void RaiseZoomed() => Zoomed?.Invoke();
 

@@ -36,7 +36,9 @@ internal sealed class CellBatch
             _lodBias = SceneryLod.BiasOf(mesh);
         }
 
-        Node = new MultiMeshInstance3D { Multimesh = _multi, Name = "Cells" };
+        Node = _lodBias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();
+        Node.Multimesh = _multi;
+        Node.Name = "Cells";
         _changed = changed;
     }
 
@@ -166,9 +168,9 @@ internal sealed class CellBatch
             bounds = bounds?.Merge(box) ?? box;
         }
 
-        if (scaleSquared > 0)
+        if (Node is SceneryBatch scenery && bounds is { } fitted)
         {
-            SceneryLod.Fit(Node, _lodBias * Mathf.Sqrt(scaleSquared));
+            scenery.Bind(fitted, _lodBias * Mathf.Sqrt(scaleSquared));
         }
 
         return bounds ?? default;

@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 74 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 19 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 272 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 275 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -683,5 +683,6 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [655](architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19) | architecture | Bounded searches and frame work (2026-12-19) | implemented |
 | [656](presentation.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation | Scenery region sizes and live instances (2026-12-19) | implemented |
 | [657](presentation.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation | Square battle timeline slots (2026-12-19) | implemented |
+| [658](presentation.md#adr-658-hysteresis-for-scenery-batches-2026-12-19) | presentation | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation | Local weather and water reflections (2026-12-19) | implemented |
 | [661](presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | presentation | Regional finishes and generated settlements (2026-12-19) | implemented |

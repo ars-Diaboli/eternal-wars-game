@@ -1,0 +1,165 @@
+using System.Runtime.CompilerServices;
+using EternalWars.Core.Domain.Presentation;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>One hysteresis history per fitted batch with reviewed index buffers (ADR-658).</summary>
+internal partial class SceneryBatch : MultiMeshInstance3D
+{
+    private static readonly ConditionalWeakTable<Viewport, View> Views = new();
+    private View? _view;
+    private Aabb _bounds;
+    private float _bias;
+    private float _applied;
+    private bool _shown;
+    private SceneryDetail? _detail;
+
+    public override void _EnterTree()
+    {
+        _shown = IsVisibleInTree();
+        _view = Views.GetValue(GetViewport(), static viewport => new View(viewport));
+        _view.Add(this);
+    }
+
+    public override void _ExitTree()
+    {
+        _view?.Remove(this);
+        _view = null;
+        _detail = null;
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationVisibilityChanged)
+        {
+            _shown = IsVisibleInTree();
+            _detail = null;
+            _view?.Queue();
+        }
+    }
+
+    internal void Bind(Aabb bounds, float bias)
+    {
+        // Slots may have been reused for an entirely different set of objects.
+        _bounds = bounds;
+        _bias = bias;
+        _detail = null;
+        _view?.Queue();
+    }
+
+    internal static void Refresh(Viewport viewport)
+    {
+        if (Views.TryGetValue(viewport, out var view))
+        {
+            view.Queue();
+        }
+    }
+
+    private void Select(Vector3 eye, bool orthographic, float projection, float scale, ReadOnlySpan<Plane> planes)
+    {
+        if (_bias == 0 || !_shown)
+        {
+            return;
+        }
+
+        // Match Forward+ on the map's identity batches. The per-copy scale is already in the bias.
+        var distance = orthographic ? 1f : eye.DistanceTo(eye.Clamp(_bounds.Position, _bounds.End));
+        var pixels = distance == 0 ? float.PositiveInfinity : _bias * 150f * projection / distance;
+        var detail = SceneryDetailBands.Select(pixels, _detail);
+        // Keep a useful bias for shadow casters outside the view. Start fresh on re-entry.
+        _detail = InView(planes) ? detail : null;
+
+        // The two native cuts are D and D / 3.5. Keep both away from the selected level:
+        // 140 / 40 for full and lower medium, 180 / 51.4 for low and upper medium.
+        // Crossing 100 changes bias within medium without changing the submitted indices.
+        var finer = detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && pixels <= 100f);
+        var bias = _bias * scale * (150f / (finer ? 140f : 180f));
+        if (bias != _applied)
+        {
+            LodBias = _applied = bias;
+        }
+    }
+
+    private bool InView(ReadOnlySpan<Plane> planes)
+    {
+        foreach (var plane in planes)
+        {
+            if (plane.IsPointOver(_bounds.GetSupport(-plane.Normal)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Sample the final camera once after a move, resize, quality change or dirty upload.
+    // No work on idle frames, and ordinary map meshes never join this set.
+    private sealed class View
+    {
+        private readonly Viewport _viewport;
+        private readonly HashSet<SceneryBatch> _batches = [];
+        private readonly Callable _update;
+        private bool _queued;
+
+        public View(Viewport viewport)
+        {
+            _viewport = viewport;
+            _update = Callable.From(Update);
+            viewport.SizeChanged += Queue;
+        }
+
+        public void Add(SceneryBatch batch)
+        {
+            _batches.Add(batch);
+            Queue();
+        }
+
+        public void Remove(SceneryBatch batch)
+        {
+            _batches.Remove(batch);
+            if (_batches.Count == 0)
+            {
+                _viewport.SizeChanged -= Queue;
+                Views.Remove(_viewport);
+            }
+        }
+
+        public void Queue()
+        {
+            if (!_queued)
+            {
+                _queued = true;
+                _update.CallDeferred();
+            }
+        }
+
+        private void Update()
+        {
+            _queued = false;
+            if (_batches.Count == 0 || _viewport.GetCamera3D() is not { } camera)
+            {
+                return;
+            }
+
+            var pose = camera.GetCameraTransform();
+            var lens = camera.GetCameraProjection();
+            Span<Plane> planes = stackalloc Plane[6];
+            for (var i = 0; i < planes.Length; i++)
+            {
+                planes[i] = pose * lens.GetProjectionPlane((Projection.Planes)i);
+            }
+
+            var orthographic = camera.Projection == Camera3D.ProjectionType.Orthogonal;
+            var scale = _viewport.Scaling3DScale;
+            // Half the render width times P00 works for both perspective and the editor's
+            // top-down view. The 4.8 managed GetLodMultiplier doubles orthographic density.
+            var projection = _viewport.GetTexture().GetWidth() * scale * 0.5f * lens.X.X;
+            foreach (var batch in _batches)
+            {
+                batch.Select(pose.Origin, orthographic, projection, scale, planes);
+            }
+        }
+    }
+}

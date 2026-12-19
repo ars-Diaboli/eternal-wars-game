@@ -62,7 +62,8 @@ func run():
         return
     var pose := Vector3(31.0, 14.43074, 22.91041)
     if timing:
-        for frame in 600:
+        # A fast Low render can draw hundreds of frames before the opening glide finishes.
+        for frame in 2400:
             if Vector2(camera.position.x, camera.position.z).distance_to(Vector2(pose.x, pose.z)) < 0.001:
                 break
             await RenderingServer.frame_post_draw
@@ -71,6 +72,8 @@ func run():
     if absf(camera.global_position.y - pose.y) > 0.001:
         camera.set_process(false)
         camera.global_position.y = pose.y
+        # This scripted move bypasses MapCamera. Refresh the screen-space estimates.
+        root.size_changed.emit()
         await RenderingServer.frame_post_draw
         await RenderingServer.frame_post_draw
     check(camera.global_position.distance_to(pose) < 0.001 and is_equal_approx(camera.fov, 75.0) and
@@ -174,8 +177,9 @@ func opaque(mat: Material) -> bool:
 func isolate():
     await RenderingServer.frame_post_draw
     var intact := counts()
+    # Isolate on the rendering server. Hiding nodes would restart their LOD history.
     for node in batches:
-        node.visible = false
+        RenderingServer.instance_set_visible(node.get_instance(), false)
     await RenderingServer.frame_post_draw
     var blank := counts()
     var total := Vector4i.ZERO
@@ -196,7 +200,7 @@ func isolate():
         var bounds := multi.custom_aabb
         if not bounds.has_volume():
             multi.custom_aabb = multi.get_aabb()
-        node.visible = true
+        RenderingServer.instance_set_visible(node.get_instance(), true)
         for i in surfaces.size():
             var surface: Dictionary = surfaces[i]
             var mat: Material = node.material_override if node.material_override else mesh.surface_get_material(i)
@@ -230,13 +234,13 @@ func isolate():
                 "%s[%s] %s copies, %s counts, choices %s" % [mesh.resource_name, i, copies, delta, choices])
             out.store_csv_line([mesh.resource_name, str(batch), str(i), material, str(copies), str(lod), str(selected), str(triangles),
                 str(delta.y), str(triangles), str(delta.z * factor), str(delta.w), str(delta.x), str(delta.z)])
-        node.visible = false
+        RenderingServer.instance_set_visible(node.get_instance(), false)
         multi.mesh = mesh
         multi.custom_aabb = bounds
     await RenderingServer.frame_post_draw
     check(counts() == blank, "Background changed: %s vs %s" % [counts(), blank])
     for node in batches:
-        node.visible = true
+        RenderingServer.instance_set_visible(node.get_instance(), true)
     await RenderingServer.frame_post_draw
     print("Intact ", intact, " background ", blank, " restored ", counts(), " sum ", total)
     check(intact == counts() and intact - blank == total, "Isolation totals differ")

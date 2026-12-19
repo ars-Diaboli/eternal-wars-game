@@ -25,7 +25,7 @@ public static class GraphicsLevels
         if (!LaunchArguments.Budget)
         {
             viewport.Scaling3DScale = level.RenderScale;
-            SceneryLod.Refresh(viewport);
+            SceneryBatch.Refresh(viewport);
         }
 
         RenderingServer.DirectionalShadowAtlasSetSize(level.ShadowAtlas, true);

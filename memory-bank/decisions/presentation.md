@@ -278,6 +278,7 @@
 | [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
 | [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented |
 | [657](#adr-657-square-battle-timeline-slots-2026-12-19) | Square battle timeline slots (2026-12-19) | implemented |
+| [658](#adr-658-hysteresis-for-scenery-batches-2026-12-19) | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
 | [661](#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | Regional finishes and generated settlements (2026-12-19) | implemented |
 
@@ -4605,6 +4606,19 @@ logical slots for subsequent edits, layer changes and reveals. Leave ground cove
 
 Apply the wider portrait treatment from ADR-653 to both timeline positions. Measure all stacks,
 gaps and the waiting divider before choosing squares so the wider portraits never hide a turn.
+
+### ADR-658: Hysteresis for scenery batches (2026-12-19)
+**Status**: implemented for the eight pilot meshes from ADR-651.
+
+Remember one level per fitted batch. Use the [screen-space bands](../../docs/technical/geometry.md#lod-targets-for-future-models)
+on its calibrated projected side. Restart after a refit, visibility change or frustum exit. Coalesce
+camera and viewport changes, and steer Godot's existing index selection through local bias.
+This keeps a single draw per surface and avoids uploading transforms during zoom. Retain the
+group sizes from ADR-656 and test actual index counts in both map projections.
+
+Keep Tumble Snare's first reduction conservative. The [matched transition captures](../../docs/papers/geometry-hysteresis-2026-12-19.md)
+found a detached stem beyond the close-up limit. Retaining 114 more triangles in LOD1 corrected
+it. Leave the source model, full-detail geometry and second reduction unchanged.
 
 ### ADR-659: Local weather and water reflections (2026-12-19)
 **Status**: implemented. Extends ADR-574, ADR-621 and ADR-646.

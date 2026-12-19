@@ -56,7 +56,8 @@ def make_levels(surface, simplify, args):
     if name.endswith("_tundra"):
         first, second = min(first, 0.0015), min(second, 0.0025)
     elif "tumble_snare" in name:
-        first, second = min(first, 0.0003), min(second, 0.0006)
+        # A detached stem crossed the two-pixel limit at the near switch.
+        first, second = min(first, 0.00015), min(second, 0.0006)
     elif "rust_window" in name:
         first, second = min(first, 0.0007), min(second, 0.0012)
 

@@ -90,7 +90,10 @@ function Measure-SceneryPilots {
     $dir = "$Out/pilots"
     $options = @("--map=$Out/sparse.ewmap.json", "--geometry-dir=$dir", "--settings=$dir/settings.json",
         "--saves=$dir/saves", '--seed=42','--player=1','--others=off','--reveal')
-    Invoke-GeometryProbe pilots $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',300) $options
+    Invoke-GeometryProbe pilots $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',2000) $options
+    $steps = Import-Csv "$dir/transitions.csv"
+    if ($steps.Count -ne 1152 -or ($steps | Where-Object { $_.expected -ne $_.submitted })) { throw 'Incomplete or incorrect LOD sweep' }
+    if ((Import-Csv "$dir/switches.csv").Count -ne 32) { throw 'Missing LOD transition comparisons' }
     $results = Import-Csv "$dir/pilots.csv"
     if ($results.Count -ne 162) { throw 'Incomplete pilot comparison' }
     foreach ($mesh in $pilots) {
@@ -138,7 +141,7 @@ function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false)
     if ($split) { $options += "--geometry-tiles=$CompareRegions","--geometry-meshes=$($SplitMeshes -join ',')" }
     if ($timed) {
         $options += '--geometry-timing'
-        $flags = @('--disable-vsync','--quit-after',1100)
+        $flags = @('--disable-vsync','--quit-after',3000)
     } else {
         $flags = @('--fixed-fps',10,'--gpu-profile','--quit-after',300)
     }
@@ -170,7 +173,7 @@ function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false)
             throw "Unstable submissions in $name"
         }
         if (!$split -and ($imported -or $CompareRegions)) {
-            $sourceRun = if ($imported) { 'grove' } else { 'lod' }
+            $sourceRun = if ($imported) { 'grove' } else { 'hysteresis' }
             $baseline = Import-Csv "$root/docs/papers/geometry-$sourceRun-2026-12-19/batches.csv" | Where-Object view -eq $view
             if (Compare-Object $baseline $surfaces -Property mesh,batch,surface,material,instances,indices,triangles,visible_draws,shadow_triangles,shadow_draws) {
                 throw "Control $label differs from the frozen baseline"
@@ -218,14 +221,15 @@ function Test-RegionEdits {
         @{ name='edit'; project=$editor; frames=@(5,38,46,54,61,78,85,100,109,123,131)
             counts=@(36,37,36,37,36,35,36,0,36,36,36)
             events='6:click:180,451;10:text:pine gate;24:click:@Pine gate;29:click:1425,1016;34:move:240,520;40:key:Ctrl+Z;48:key:Ctrl+Y;56:key:Ctrl+Z;63:key:E;68:click:866,870;74:move:240,520;80:key:Ctrl+Z;84:key:V;87:click:@Layers;93:click:2020,290;102:click:@Show and unlock all;112:click:810,588;117:key:Ctrl+M;125:key:Ctrl+Z' },
-        @{ name='reveal'; project=$game; frames=@(13,33,54,94); counts=@(13,16,19,22)
-            events='16:key:Left;22:key:Left;28:key:Left;36:key:Up;42:key:Up;48:key:Up;56:key:Down;62:key:Down;68:key:Down;74:key:Right;80:key:Right;86:key:Right' }
+        @{ name='reveal'; project=$game; frames=@(13,33,54,94,115,140); counts=@(13,16,19,22,22,22)
+            events='16:key:Left;22:key:Left;28:key:Left;36:key:Up;42:key:Up;48:key:Up;56:key:Down;62:key:Down;68:key:Down;74:key:Right;80:key:Right;86:key:Right;99:wheel:up,7,1280,640;119:wheel:down,24,1280,640' }
     )
     foreach ($case in $cases) {
         $dir = "$Out/$($case.name)"
         $argsForApp = @("--map=$grove", "--geometry-dir=$dir", "--geometry-size=$reference", '--geometry-inspect-batches',
             "--geometry-frames=$($case.frames -join ',')", "--settings=$dir/settings.json", "--saves=$dir/saves", '--seed=42',
-            "--autoinput=$($case.events)", "--geometry-tiles=$CompareRegions", "--geometry-meshes=$($SplitMeshes -join ',')")
+            "--autoinput=$($case.events)")
+        if ($CompareRegions) { $argsForApp += "--geometry-tiles=$CompareRegions","--geometry-meshes=$($SplitMeshes -join ',')" }
         if ($case.project -eq $game) { $argsForApp += '--player=1','--others=off' }
         Invoke-GeometryProbe $case.name $case.project geometry-frame @('--fixed-fps',10,'--quit-after',($case.frames[-1]+4)) $argsForApp
         for ($i = 0; $i -lt $case.frames.Count; $i++) {
@@ -239,6 +243,11 @@ function Test-RegionEdits {
                     throw "Duplicate or missing remembered instance at $frame"
                 }
                 $previous = $positions
+                # Exercise the game's camera notification with unchanged membership and viewport size.
+                if ($frame -gt 94 -and !(Compare-Object $priorView $live -Property mesh,transform,bias)) {
+                    throw "Zoom did not update any scenery bias at $frame"
+                }
+                $priorView = $live
             } else {
                 if ($frame -eq 123 -and @($live | Where-Object mirrored -EQ 'true').Count -ne 1) { throw 'Mirror failed' }
                 if ($frame -in 46,61,85,109,131 -and (Compare-Object (Import-Csv "$dir/5.csv") $live -Property mesh,transform,bounds,bias)) {
@@ -298,6 +307,7 @@ try {
     }
     Measure-ImportedLevels
     Measure-SceneryPilots
+    Test-RegionEdits
     $views = 'sparse','crowded','fog','default','medium','low'
     $paired = if ($CompareImported) { @('sparse','crowded','fog') }
     foreach ($pass in 'a','b') {
@@ -306,9 +316,10 @@ try {
         $scenes = @(
             Measure-ReferenceViews $pass nature $game nature @(28,42,60) '3:key:Enter;32:wheel:up,7,1280,640;47:wheel:down,24,1280,640'
             Measure-ReferenceViews $pass scenery $game scenery-models @(28) '3:key:Enter'
-            Measure-ReferenceViews $pass editor $editor nature @(12) ''
-            Measure-ReferenceViews $pass shores $editor shores @(10) '4:wheel:down,4,1088,592'
-            Measure-ReferenceViews $pass grove-editor $editor geometry-grove @(12) ''
+            # Park the brush over the palette so the cursor cannot add four boxes to a reference frame.
+            Measure-ReferenceViews $pass editor $editor nature @(12) '10:move:240,520'
+            Measure-ReferenceViews $pass shores $editor shores @(10) '4:wheel:down,4,1088,592;8:move:240,520'
+            Measure-ReferenceViews $pass grove-editor $editor geometry-grove @(12) '10:move:240,520'
         )
         $scenes | Export-Csv "$Out/references-$pass.csv"
     }
