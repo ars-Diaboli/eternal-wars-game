@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Map;
 using Godot;
 
@@ -20,8 +21,9 @@ public static class GraphicsLevels
     /// The renderer-wide parts: the 3D scenes' resolution in <paramref name="viewport"/> (left to the budget overlay under <c>--budget</c>, which
     /// renders at a size of its own), the sun's shadow map and its filter, and the fog of war's nebula.
     /// </summary>
-    public static void ApplyToRenderer(Viewport viewport, GraphicsLevel level)
+    public static void ApplyToRenderer(Viewport viewport, GraphicsLevel level, SceneryLodQuality sceneryLod)
     {
+        SceneryBatch.SetLodQuality(viewport, sceneryLod);
         if (!LaunchArguments.Budget)
         {
             viewport.Scaling3DScale = level.RenderScale;

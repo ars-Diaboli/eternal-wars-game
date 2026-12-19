@@ -85,6 +85,11 @@ settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
 settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines (the models' lighter textures from the next game begun or loaded)"
+settings.scenery-lod,Scenery detail distance
+settings.scenery-lod.high,High
+settings.scenery-lod.medium,Medium
+settings.scenery-lod.low,Low
+settings.scenery-lod.tip,"How far finer scenery geometry and texture detail stay visible. High keeps detail farther away; Low switches sooner for slower hardware; Medium keeps the current distances. This changes sampling, not loaded texture memory."
 settings.transitions,Screen transitions
 settings.cinematic-focus,Cinematic depth of field (F8)
 capture.saved,Screenshot saved to {path}

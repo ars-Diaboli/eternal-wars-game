@@ -10,6 +10,10 @@ New mechanics, substantial multi-system features, game or art-direction changes,
 changes now require a durable memory handoff before completion (ADR-671). See the [memory-bank rules](README.md); both agent entry
 points and the invariant reviewer link to them. The editor's representative-hardware performance follow-up remains open below.
 
+Scenery texture sampling follows the reviewed geometry LOD: 1024/512/256 px caps and a saved High/Medium/Low distance preference (ADR-673).
+Medium preserves existing switch distances. Build and focused settings/selector tests pass; inspect slow zooms, winter materials and the settings
+tab in the game camera, then compare the three preferences on representative hardware. The cap changes sampled mips, not resident texture memory.
+
 Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
 pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels. On Windows with Godot 4.8,
 normal 256² and dense 192² runs opened in 1.57 s and 2.50 s, painted at 66.8 and 64.0 FPS, and had 110/103 ms worst deferred steps. The dense

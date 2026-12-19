@@ -855,6 +855,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Rendered CI exercises pan, zoom, level switching and deferred terrain painting, then checks undo and terrain shader texels on both levels.
 - [x] Local Godot 4.8 normal 256² and dense 192² editor runs meet opening, paint and deferred-step budgets (ADR-670).
 - [x] Rendered CI checks opening fog, zoom reveal, and the viewer's live, remembered and rediscovered Imp captions.
+- [x] Reviewed scenery LOD caps sampled albedo, normal and roughness mips at 1024/512/256 px with a saved distance preference (ADR-673).
+- [ ] Inspect slow zooms and winter scenery in rendered captures, then compare High/Medium/Low on representative hardware before widening the geometry pilot.
 - [ ] Repeat large-map opening and editing measurements on representative editor hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
       and hulls taller than their art.

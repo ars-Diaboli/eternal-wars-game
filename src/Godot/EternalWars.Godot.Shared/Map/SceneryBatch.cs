@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -12,6 +13,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     private Aabb _bounds;
     private float _bias;
     private float _applied;
+    private float _appliedTextureSide;
     private bool _shown;
     private SceneryDetail? _detail;
 
@@ -56,6 +58,9 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         }
     }
 
+    internal static void SetLodQuality(Viewport viewport, SceneryLodQuality quality) =>
+        Views.GetValue(viewport, static view => new View(view)).SetLodQuality(quality);
+
     // Cover shares the same coalesced camera, lens and render-scale notifications.
     internal static void Track(GroundClutterView cover) =>
         Views.GetValue(cover.GetViewport(), static viewport => new View(viewport)).Add(cover);
@@ -68,7 +73,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         }
     }
 
-    private void Select(Vector3 eye, bool orthographic, float projection, float scale, ReadOnlySpan<Plane> planes)
+    private void Select(Vector3 eye, bool orthographic, float projection, float scale, ReadOnlySpan<Plane> planes, SceneryLodQuality quality)
     {
         if (_bias == 0 || !_shown)
         {
@@ -78,14 +83,22 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         // Match Forward+ on the map's identity batches. The per-copy scale is already in the bias.
         var distance = orthographic ? 1f : eye.DistanceTo(eye.Clamp(_bounds.Position, _bounds.End));
         var pixels = distance == 0 ? float.PositiveInfinity : _bias * 150f * projection / distance;
-        var detail = SceneryDetailBands.Select(pixels, _detail);
+        var lodPixels = SceneryDetailBands.ScalePixels(pixels, quality);
+        var detail = SceneryDetailBands.Select(lodPixels, _detail);
         // Keep a useful bias for shadow casters outside the view. Start fresh on re-entry.
         _detail = InView(planes) ? detail : null;
+
+        var textureSide = SceneryDetailBands.TextureSide(detail);
+        if (_appliedTextureSide != textureSide)
+        {
+            SetInstanceShaderParameter("scenery_texture_side", (float)textureSide);
+            _appliedTextureSide = textureSide;
+        }
 
         // The two native cuts are D and D / 3.5. Keep both away from the selected level:
         // 140 / 40 for full and lower medium, 180 / 51.4 for low and upper medium.
         // Crossing 100 changes bias within medium without changing the submitted indices.
-        var finer = detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && pixels <= 100f);
+        var finer = detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && lodPixels <= 100f);
         var bias = _bias * scale * (150f / (finer ? 140f : 180f));
         if (bias != _applied)
         {
@@ -115,6 +128,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         private readonly HashSet<GroundClutterView> _cover = [];
         private readonly Callable _update;
         private bool _queued;
+        private SceneryLodQuality _lodQuality = SceneryLodQuality.Medium;
 
         public View(Viewport viewport)
         {
@@ -165,6 +179,15 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             }
         }
 
+        public void SetLodQuality(SceneryLodQuality quality)
+        {
+            if (_lodQuality != quality)
+            {
+                _lodQuality = quality;
+                Queue();
+            }
+        }
+
         private void Update()
         {
             _queued = false;
@@ -193,7 +216,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
 
             foreach (var batch in _batches)
             {
-                batch.Select(pose.Origin, orthographic, projection, scale, planes);
+                batch.Select(pose.Origin, orthographic, projection, scale, planes, _lodQuality);
             }
         }
     }

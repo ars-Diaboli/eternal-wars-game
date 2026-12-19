@@ -289,6 +289,7 @@
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 | [668](#adr-668-offline-scenery-index-order-2026-12-19) | Offline scenery index order (2026-12-19) | implemented |
 | [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
+| [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4770,3 +4771,16 @@ unknown village cannot announce itself with a bridge. Rebuild affected road chun
 
 Keep the timber supports, stone arches, drains and occasional wayside shrine in existing road
 surfaces. Preserve movement costs, saves and map generation.
+
+### ADR-673: Scenery texture mips follow the reviewed geometry LOD (2026-12-20)
+**Status**: implemented. Extends ADR-651 and ADR-658.
+
+Use the existing scenery batch's projected-size selection for both reduced geometry and texture
+sampling. The full, medium and low levels cap the largest sampled texture side at 1024, 512 and
+256 px, respectively; do not make duplicate texture copies or alter shared source materials.
+Apply the cap to albedo, normal and roughness maps, respecting each map's own dimensions and
+retaining sources smaller than the selected cap. A saved Scenery detail distance preference
+scales the same projection measure: High 1.35×, Medium 1× (the existing thresholds), Low 0.75×.
+This changes selected mips, not texture residency; the separate graphics quality setting still
+chooses the model texture set when a game starts or loads. Inspect slow zooms and representative
+hardware before expanding the reviewed geometry pilot.

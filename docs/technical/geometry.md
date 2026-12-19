@@ -184,6 +184,15 @@ lengths differ by a factor of 3.5. Both bias settings draw the same medium level
 This keeps the selected index buffer through each overlap without an extra draw, a transform
 upload or a global threshold change. See the [rendered checks](../papers/geometry-hysteresis-2026-12-19.md).
 
+Each selected scenery level also caps shader mip sampling: full detail uses 1024 px, medium 512 px
+and low 256 px on the largest texture side. Albedo, normal and roughness textures use their own
+dimensions, so a smaller source is never enlarged. The saved Scenery detail distance preference
+applies one shared projection multiplier before geometry selection and texture sampling: High
+keeps finer detail farther away (1.35×), Medium retains the current distances (1×), and Low
+switches sooner (0.75×). This affects sampled detail only; it does not unload texture mips or
+reduce resident video memory. The separate Graphics quality setting still chooses the model
+texture set for the next game begun or loaded (ADR-552).
+
 ### Spatial groups
 
 The [spatial pilot](../papers/geometry-regions-2026-12-19.md) keeps 32 × 32 tiles per map object

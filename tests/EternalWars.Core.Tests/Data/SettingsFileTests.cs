@@ -29,6 +29,19 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void SceneryLodQualityDefaultsToBalancedAndRoundTrips()
+    {
+        Assert.Equal(SceneryLodQuality.Medium, SettingsFile.ReadInterface("{}").SceneryLod);
+        foreach (var quality in Enum.GetValues<SceneryLodQuality>())
+        {
+            var json = SettingsFile.Write(SpeedSettings.Default, new InterfaceSettings(SceneryLod: quality));
+            Assert.Equal(quality, SettingsFile.ReadInterface(json).SceneryLod);
+        }
+
+        Assert.Equal(SceneryLodQuality.Medium, SettingsFile.ReadInterface("{\"interface\":{\"sceneryLod\":99}}").SceneryLod);
+    }
+
+    [Fact]
     public void TheSettings_RoundTripThroughTheFile()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

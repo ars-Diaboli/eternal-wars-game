@@ -52,6 +52,9 @@ public partial class GameMenuPanel : CenterContainer
     };
     private readonly OptionButton _graphics = WithTooltip(
         Choices(Texts.Key("settings.graphics.high"), Texts.Key("settings.graphics.medium"), Texts.Key("settings.graphics.low")), Texts.Key("settings.graphics.tip"));
+    private readonly OptionButton _sceneryLod = WithTooltip(
+        Choices(Texts.Key("settings.scenery-lod.high"), Texts.Key("settings.scenery-lod.medium"), Texts.Key("settings.scenery-lod.low")),
+        Texts.Key("settings.scenery-lod.tip"));
     private readonly OptionButton _transitions = Choices(
         Texts.Key("settings.transitions.normal"), Texts.Key("settings.transitions.reduced"), Texts.Key("settings.transitions.instant"));
     private readonly OptionButton _memory = WithTooltip(
@@ -204,7 +207,7 @@ public partial class GameMenuPanel : CenterContainer
             {
                 ChangeInterface(_interface with
                 {
-                    Graphics = defaults.Graphics, Memory = defaults.Memory, Window = defaults.Window, Transitions = defaults.Transitions,
+                    Graphics = defaults.Graphics, SceneryLod = defaults.SceneryLod, Memory = defaults.Memory, Window = defaults.Window, Transitions = defaults.Transitions,
                     Atmosphere = defaults.Atmosphere, GroundClutter = defaults.GroundClutter, CinematicDepthOfField = defaults.CinematicDepthOfField,
                     Icons = defaults.Icons, Cursors = defaults.Cursors,
                 });
@@ -269,6 +272,8 @@ public partial class GameMenuPanel : CenterContainer
         _atmosphere.Toggled += on => ChangeInterface(_interface with { Atmosphere = on });
         video.AddRow(Texts.Key("settings.graphics"), _graphics, 248); // the graphics level (ADR-530), in the order of GraphicsQuality
         _graphics.ItemSelected += index => ChangeInterface(_interface with { Graphics = (GraphicsQuality)index });
+        video.AddRow(Texts.Key("settings.scenery-lod"), _sceneryLod, 248); // the scenery geometry and texture switch distance (ADR-673)
+        _sceneryLod.ItemSelected += index => ChangeInterface(_interface with { SceneryLod = (SceneryLodQuality)index });
         video.AddRow(Texts.Key("settings.memory"), _memory, 248); // what the game keeps loaded (ADR-558), in the order of MemoryMode
         _memory.ItemSelected += index => ChangeInterface(_interface with { Memory = (MemoryMode)index });
         video.AddRow(Texts.Key("settings.window"), _window, 248);
@@ -434,6 +439,7 @@ public partial class GameMenuPanel : CenterContainer
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
         _depthOfField.SetPressedNoSignal(settings.CinematicDepthOfField);
         _graphics.Selected = (int)settings.Normalized().Graphics;
+        _sceneryLod.Selected = (int)settings.Normalized().SceneryLod;
         _transitions.Selected = (int)settings.Normalized().Transitions;
         _memory.Selected = (int)settings.Normalized().Memory;
         _window.Selected = (int)settings.Window;

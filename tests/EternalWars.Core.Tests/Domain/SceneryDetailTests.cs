@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Tests.Domain;
 
@@ -46,4 +47,27 @@ public class SceneryDetailTests
         Assert.Equal(SceneryDetail.Medium, SceneryDetailBands.Select(45f, SceneryDetail.Full));
         Assert.Equal(SceneryDetail.Medium, SceneryDetailBands.Select(160f, SceneryDetail.Low));
     }
+
+    [Theory]
+    [InlineData(120f, SceneryLodQuality.High, SceneryDetail.Full)]
+    [InlineData(120f, SceneryLodQuality.Medium, SceneryDetail.Medium)]
+    [InlineData(59.99f, SceneryLodQuality.Low, SceneryDetail.Low)]
+    public void SceneryQualityAdjustsTheSharedGeometryAndTextureBands(float pixels, SceneryLodQuality quality, SceneryDetail expected) =>
+        Assert.Equal(expected, SceneryDetailBands.Select(pixels, null, quality));
+
+    [Fact]
+    public void SceneryQualityKeepsTheExistingHysteresisOverlaps()
+    {
+        Assert.Equal(SceneryDetail.Full, SceneryDetailBands.Select(112f, SceneryDetail.Full, SceneryLodQuality.High));
+        Assert.Equal(SceneryDetail.Medium, SceneryDetailBands.Select(112f, SceneryDetail.Medium, SceneryLodQuality.High));
+        Assert.Equal(SceneryDetail.Low, SceneryDetailBands.Select(62f, SceneryDetail.Low, SceneryLodQuality.Low));
+        Assert.Equal(SceneryDetail.Medium, SceneryDetailBands.Select(62f, SceneryDetail.Medium, SceneryLodQuality.Low));
+    }
+
+    [Theory]
+    [InlineData(SceneryDetail.Full, 1024)]
+    [InlineData(SceneryDetail.Medium, 512)]
+    [InlineData(SceneryDetail.Low, 256)]
+    public void EachGeometryLevelHasItsTextureSideCap(SceneryDetail detail, int expected) =>
+        Assert.Equal(expected, SceneryDetailBands.TextureSide(detail));
 }

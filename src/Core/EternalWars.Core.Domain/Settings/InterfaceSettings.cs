@@ -18,7 +18,8 @@ namespace EternalWars.Core.Domain.Settings;
 /// adventure map's atmosphere (ADR-488, ADR-489; on by default), a graphics setting: ambient occlusion, the valley mist, cloud shadows, the
 /// colour grade, the wind in the trees, the birds and the fireflies; off, the map is drawn plainly in the day's light. <see cref="Graphics"/> is how
 /// much the 3D scenes may cost the graphics card (ADR-530; <see cref="GraphicsQuality.High"/>, the whole look, by default): the lower levels
-/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="Memory"/> is how much the game keeps loaded to spare
+/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="SceneryLod"/> adjusts how far the adventure map
+/// keeps each reviewed scenery detail level (ADR-673; Medium keeps the existing thresholds). <see cref="Memory"/> is how much the game keeps loaded to spare
 /// a later wait (ADR-558; <see cref="MemoryMode.Auto"/>, by the machine's free memory and the graphics level, by default; <c>MemoryPolicy</c>).
 /// <see cref="Language"/> is the
 /// screens' language, a text table's tag (ADR-496; English by default). Kept per computer in the settings file, like <see cref="SpeedSettings"/>; it changes no rule.
@@ -46,7 +47,8 @@ public sealed record InterfaceSettings(
     bool ShowObjectLabels = false,
     MapEdgeStyle MapEdge = MapEdgeStyle.CliffsAndMist,
     TransitionMode Transitions = TransitionMode.Normal,
-    bool CinematicDepthOfField = true)
+    bool CinematicDepthOfField = true,
+    SceneryLodQuality SceneryLod = SceneryLodQuality.Medium)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -91,6 +93,7 @@ public sealed record InterfaceSettings(
             MapEdge = Enum.IsDefined(MapEdge) ? MapEdge : MapEdgeStyle.CliffsAndMist,
             Transitions = Enum.IsDefined(Transitions) ? Transitions : TransitionMode.Normal,
             Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
+            SceneryLod = Enum.IsDefined(SceneryLod) ? SceneryLod : SceneryLodQuality.Medium,
         };
     }
 
@@ -129,6 +132,19 @@ public enum GraphicsQuality
     Medium,
 
     /// <summary>As cheap as the map stays readable, for integrated graphics.</summary>
+    Low,
+}
+
+/// <summary>How far the adventure map keeps finer scenery geometry and textures (ADR-673).</summary>
+public enum SceneryLodQuality
+{
+    /// <summary>Keeps finer scenery farther from the camera.</summary>
+    High,
+
+    /// <summary>The existing scenery switch distances.</summary>
+    Medium,
+
+    /// <summary>Switches to coarser scenery nearer the camera for weaker hardware.</summary>
     Low,
 }
 

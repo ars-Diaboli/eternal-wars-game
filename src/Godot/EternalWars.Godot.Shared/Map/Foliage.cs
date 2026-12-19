@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Presentation;
 using Godot;
 
@@ -11,6 +12,7 @@ namespace EternalWars.Godot.Shared.Map;
 internal static class Foliage
 {
     private const string ShaderPath = "res://shared/shaders/foliage.gdshader";
+    private const string SceneryShaderPath = "res://shared/shaders/scenery_detail.gdshader";
 
     /// <summary>The global the foliage shader reads for the wind's strength (0: still).</summary>
     public static readonly StringName Wind = "wind_strength";
@@ -18,9 +20,73 @@ internal static class Foliage
 
     private static Shader? _shader;
     private static Shader? _millShader;
+    private static Shader? _sceneryShader;
+    private static readonly ConditionalWeakTable<Mesh, Mesh> TextureMeshes = new();
+    private static readonly ConditionalWeakTable<Material, Dictionary<(float BaseY, float Height), Material>> TextureMaterials = new();
 
-    public static bool CanSnow(Mesh mesh) => _shader is not null &&
-        Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && material.Shader == _shader);
+    public static bool CanSnow(Mesh mesh) => mesh.GetSurfaceCount() > 0 &&
+        Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && SupportsTextureSide(material));
+
+    /// <summary>A cached mesh copy whose materials accept its geometry-LOD batch's texture-side cap.</summary>
+    public static Mesh TextureLod(Mesh source)
+    {
+        if (SceneryLod.BiasOf(source) <= 0f)
+        {
+            return source;
+        }
+
+        return TextureMeshes.GetValue(source, static mesh =>
+        {
+            if (mesh is not ArrayMesh sourceArray)
+            {
+                throw new InvalidDataException("A reviewed scenery LOD needs an array mesh for texture detail.");
+            }
+
+            var copy = (ArrayMesh)sourceArray.Duplicate();
+            var bounds = copy.GetAabb();
+            for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
+            {
+                copy.SurfaceSetMaterial(surface, TextureLod(copy.SurfaceGetMaterial(surface), bounds));
+            }
+
+            return copy;
+        });
+    }
+
+    /// <summary>A cached material compatible with the per-instance cap, or null when the mesh uses Godot's default surface.</summary>
+    public static Material? TextureLod(Material? source, Aabb bounds)
+    {
+        if (source is null)
+        {
+            return null;
+        }
+
+        if (source is ShaderMaterial shader)
+        {
+            return SupportsTextureSide(shader) ? shader : throw new InvalidDataException(
+                $"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
+        }
+
+        if (source is not BaseMaterial3D plain)
+        {
+            throw new InvalidDataException($"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
+        }
+
+        var variants = TextureMaterials.GetValue(source, static _ => []);
+        var key = (BaseY: bounds.Position.Y, Height: bounds.Size.Y);
+        if (!variants.TryGetValue(key, out var adapted))
+        {
+            adapted = Surface(plain, key.BaseY, key.Height, 0f, textureLod: true);
+            if (adapted is not ShaderMaterial compatible || !SupportsTextureSide(compatible))
+            {
+                throw new InvalidDataException($"A reviewed scenery LOD could not convert material {source.ResourceName}.");
+            }
+
+            variants.Add(key, adapted);
+        }
+
+        return adapted;
+    }
 
     // Bound a gust and a passing rider in the same direction. brush_past fades to zero
     // at a squared distance of 1.18 (radius < 1.09) and foliage.gdshader scales it by 1.8.
@@ -63,15 +129,22 @@ internal static class Foliage
     }
 
     // A single-surface model can put the finish directly on its region batch.
-    public static Material Surface(Material original, float baseY, float height, float sway, bool snow = false, int mill = 0, bool tree = false, RegionalFinish region = RegionalFinish.Plain)
+    public static Material Surface(Material original, float baseY, float height, float sway, bool snow = false, int mill = 0, bool tree = false,
+        RegionalFinish region = RegionalFinish.Plain, bool textureLod = false)
     {
         if ((_shader ??= GD.Load<Shader>(ShaderPath)) is not { } shader)
         {
             return original;
         }
 
-        var surfaceShader = mill == 0 ? shader : (_millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader"));
-        if (original is ShaderMaterial swaying && (swaying.Shader == shader || (_millShader != null && swaying.Shader == _millShader)))
+        var sceneryShader = textureLod ? (_sceneryShader ??= GD.Load<Shader>(SceneryShaderPath)) : null;
+        var surfaceShader = mill != 0 ? (_millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader")) : sceneryShader ?? shader;
+        if (surfaceShader is null)
+        {
+            return original;
+        }
+
+        if (original is ShaderMaterial swaying && SupportsTextureSide(swaying))
         {
             var dressed = (ShaderMaterial)swaying.Duplicate();
             if (!snow) dressed.SetShaderParameter("region_finish", (int)region);
@@ -133,6 +206,11 @@ internal static class Foliage
 
         // A cut-out leaf lets a little light through (ADR-554).
         material.SetShaderParameter("backlight", plain.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? 0.25f : 0f);
+        if (textureLod)
+        {
+            material.SetShaderParameter("cull_backfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Back);
+            material.SetShaderParameter("cull_frontfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Front);
+        }
         material.SetShaderParameter("sway_base", baseY);
         material.SetShaderParameter("sway_height", Math.Max(height, 0.01f));
         material.SetShaderParameter("sway", sway);
@@ -145,5 +223,13 @@ internal static class Foliage
         }
 
         return material;
+    }
+
+    private static bool SupportsTextureSide(ShaderMaterial material)
+    {
+        var foliage = _shader ??= GD.Load<Shader>(ShaderPath);
+        var scenery = _sceneryShader ??= GD.Load<Shader>(SceneryShaderPath);
+        var mill = _millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader");
+        return material.Shader == foliage || material.Shader == scenery || material.Shader == mill;
     }
 }

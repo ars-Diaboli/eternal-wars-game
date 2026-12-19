@@ -1,5 +1,6 @@
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+instance uniform float scenery_texture_side = 1024.0;
 uniform bool use_vertex_colour = false;
 uniform float roughness = 0.9;
 uniform float metallic = 0.0;
@@ -14,6 +15,8 @@ uniform bool use_roughness_texture = false;
 uniform sampler2D roughness_texture : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 roughness_channel = vec4(0.0, 1.0, 0.0, 0.0);
 uniform float backlight = 0.0;
+uniform bool cull_backfaces = false;
+uniform bool cull_frontfaces = false;
 
 // The height in the mesh where the sway starts and how tall the piece is, in the mesh's own units; how far its top moves, in its heights.
 uniform float sway_base = 0.0;
@@ -26,6 +29,13 @@ instance uniform bool winter_batch = false;
 varying vec3 snow_position;
 varying float exposure;
 
+vec4 sample_scenery_texture(sampler2D source, vec2 uv) {
+	ivec2 size = textureSize(source, 0);
+	float source_side = float(max(size.x, size.y));
+	float mip_scale = max(source_side / max(scenery_texture_side, 1.0), 1.0);
+	return textureGrad(source, uv, dFdx(uv) * mip_scale, dFdy(uv) * mip_scale);
+}
+
 #ifdef TREE_SIGHT
 global uniform vec4 hero_sight;
 uniform bool tree_canopy = false;
@@ -33,6 +43,9 @@ varying flat vec3 rider_view;
 #endif
 
 void fragment() {
+	if ((cull_backfaces && !FRONT_FACING) || (cull_frontfaces && FRONT_FACING)) {
+		discard;
+	}
 #ifdef TREE_SIGHT
 	// Project only foreground fragments back to the rider's depth. Feather the
 	// opening in world units so it shrinks with the hero at overview zoom.
@@ -47,7 +60,7 @@ void fragment() {
 	}
 #endif
 	float metallic_weight = 1.0;
-	vec4 colour = albedo * texture(albedo_texture, UV);
+	vec4 colour = albedo * sample_scenery_texture(albedo_texture, UV);
 	if (use_vertex_colour) {
 		colour *= COLOR;
 	}
@@ -71,7 +84,7 @@ void fragment() {
 		colour.rgb = mix(colour.rgb, vec3(0.69, 0.79, 0.91), cover * 0.86);
 	}
 	ALBEDO = colour.rgb;
-	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
+	ROUGHNESS = use_roughness_texture ? roughness * dot(sample_scenery_texture(roughness_texture, UV), roughness_channel) : roughness;
 	METALLIC = metallic * metallic_weight;
 	if (region_finish != 0 && alpha_scissor == 0.0 && metallic < 0.75) {
 		float matte = ROUGHNESS;
@@ -79,7 +92,7 @@ void fragment() {
 		ROUGHNESS = matte;
 	}
 	if (use_normal_map) {
-		NORMAL_MAP = texture(normal_texture, UV).rgb;
+		NORMAL_MAP = sample_scenery_texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;
 	}
 	if (backlight > 0.0) {

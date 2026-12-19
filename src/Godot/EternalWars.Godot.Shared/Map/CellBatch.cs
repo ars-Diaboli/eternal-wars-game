@@ -28,12 +28,19 @@ internal sealed class CellBatch
     /// <param name="changed">Told when the instances first change after an upload.</param>
     public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish = null)
     {
+        var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
+        if (lodBias > 0f)
+        {
+            mesh = Foliage.TextureLod(mesh);
+            finish = Foliage.TextureLod(finish, mesh.GetAabb());
+        }
+
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };
         if (bounds is null)
         {
             _part = mesh.GetAabb();
             _wind = Foliage.WindReach(mesh, finish);
-            _lodBias = SceneryLod.BiasOf(mesh);
+            _lodBias = lodBias;
         }
 
         Node = _lodBias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();

@@ -51,7 +51,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         // "Detailed tooltips" (ADR-154): the information windows' formulas and numbers, kept with the speeds.
         parts.Interface = SettingsFile.LoadInterface(parts.SettingsPath);
         WindowModes.Apply(parts.Interface.Window); // the window mode (ADR-186), at start and whenever it changes
-        GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), GraphicsLevel.Of(parts.Interface.Graphics)); // the graphics level (ADR-530), too
+        GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), GraphicsLevel.Of(parts.Interface.Graphics), parts.Interface.SceneryLod); // the graphics levels (ADR-530, ADR-673), too
         ApplyUiScale();
         EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = parts.Interface.PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
         // A smaller window may need a smaller scale. Setting the factor fires the signal once more; the size is the same, so is the factor.
@@ -173,7 +173,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         }
 
         var graphics = GraphicsLevel.Of(settings.Graphics); // ADR-530: the renderer, the map, the battle and the town scene
-        GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), graphics);
+        GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), graphics, settings.Normalized().SceneryLod);
         if (GodotObject.IsInstanceValid(parts.Atmosphere))
         {
             parts.Atmosphere.Enabled = settings.Atmosphere; // ADR-488
