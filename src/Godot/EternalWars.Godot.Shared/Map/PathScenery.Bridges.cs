@@ -16,8 +16,9 @@ internal sealed partial class PathScenery
         var half = span.HalfLength;
         var stone = map.GetRoad(tile) == RoadType.Cobblestone;
         var snow = map.GetTerrain(tile) is TerrainType.Snow or TerrainType.Ice;
-        var beam = new Color(stone ? "686257" : "60412d");
-        var deck = new Color(stone ? "aca393" : snow ? "a08768" : "b88651");
+        var warm = map.GetTerrain(tile) is TerrainType.Sand or TerrainType.Beach;
+        var beam = new Color(stone ? warm ? "976c48" : "686257" : "60412d");
+        var deck = new Color(stone ? warm ? "cda16e" : "aca393" : snow ? "a08768" : "b88651");
         var edge = snow ? new Color("c2d0d5") : deck.Lightened(0.13f);
         _seed = RiverBed.Seed(tile.X, tile.Y);
 
@@ -25,7 +26,8 @@ internal sealed partial class PathScenery
         {
             var p = (centre + (along * x) + (side * z)) * MapSpace.TileSize;
             var height = MapSpace.GroundY(map, level, p.X, p.Y);
-            var crown = 0.036f - (0.054f * Mathf.SmoothStep(0.42f, 1, Math.Abs(x) / half));
+            var t = x / half;
+            var crown = stone ? .078f - (.096f * t * t) : .036f - (.054f * Mathf.SmoothStep(.42f, 1, Math.Abs(t)));
             return new Vector3(p.X, height + ((crown + lift) * MapSpace.TileSize), p.Y);
         }
 
@@ -44,19 +46,49 @@ internal sealed partial class PathScenery
             Quad(d, d + down, a + down, a, wall);
         }
 
-        var count = stone ? 7 : 10;
+        var count = stone ? 9 : 11;
         var step = (2 * half) / count;
         for (var i = 0; i < count; i++)
         {
             var x = -half + (i * step);
             var width = stone ? 0.224f : 0.213f + (Next() * 0.017f);
-            Block(x, x + step - 0.006f, -width, width, Next() * 0.005f, 0.046f, deck.Darkened(0.18f * Next()));
+            if (stone)
+            {
+                var joint = i % 2 == 0 ? -.052f : .052f;
+                Block(x, x + step - .003f, -width, joint, 0, .04f, deck.Darkened(.16f * Next()));
+                Block(x, x + step - .003f, joint + .003f, width, 0, .04f, deck.Darkened(.16f * Next()));
+            }
+            else
+            {
+                Block(x, x + step - .006f, -width, width, Next() * .005f, .046f, deck.Darkened(.18f * Next()));
+            }
         }
 
         for (var s = -1; s <= 1; s += 2)
         {
             var z = s * 0.19f;
-            for (var i = -2; i < 2; i++)
+            if (stone)
+            {
+                // Taper the arch stones inward around a shallow elliptical opening.
+                Vector3 Rim(float angle, bool outer)
+                {
+                    var x = Mathf.Sin(angle) * half * (outer ? .9f : .75f);
+                    var rise = Mathf.Cos(angle);
+                    return At(x, s * .226f, (outer ? .032f : -.034f) - (.115f * (1 - rise)));
+                }
+
+                for (var i = -4; i <= 4; i++)
+                {
+                    var a = (i - .49f) * Mathf.Pi / 9;
+                    var b = (i + .49f) * Mathf.Pi / 9;
+                    var tint = i == 0 ? edge : deck.Darkened(.12f + (.22f * Next()));
+                    Quad(Rim(a, false), Rim(a, true), Rim(b, true), Rim(b, false), tint);
+                    Block((i - .49f) * step, (i + .49f) * step, z - .026f, z + .026f,
+                        .05f, .065f, snow ? edge : tint.Lightened(.11f));
+                }
+            }
+
+            for (var i = -2; !stone && i < 2; i++)
             {
                 var x = i * half * 0.5f;
                 Block(x, x + (half * 0.5f), z - 0.022f, z + 0.022f, -0.025f, 0.072f, beam);
@@ -67,6 +99,18 @@ internal sealed partial class PathScenery
             for (var end = -1; end <= 1; end += 2)
             {
                 var x = end * half * 0.76f;
+                // Dressed abutment and a short open drain, below the verge on the approach.
+                var rock = stone ? beam : new Color("827969");
+                Block(x - .072f, x + .072f, z - .053f, z + .053f, -.018f, .17f, rock);
+                var drain = end * (half + .082f);
+                var verge = s * .235f;
+                Block(drain - .094f, drain + .094f, verge - .041f, verge + .041f, .028f, .044f, rock.Darkened(.48f));
+                for (var sideOffset = -.044f; sideOffset <= .044f; sideOffset += .088f)
+                {
+                    var lip = verge + sideOffset;
+                    Block(drain - .098f, drain + .098f, lip - .012f, lip + .012f, .046f, .062f, rock.Lightened(.15f));
+                }
+
                 Block(x - 0.026f, x + 0.026f, z - 0.026f, z + 0.026f, 0.107f, 0.22f, beam);
                 Block(x - 0.03f, x + 0.03f, z - 0.03f, z + 0.03f, 0.12f, 0.018f, edge);
             }

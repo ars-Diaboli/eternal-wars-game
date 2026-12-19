@@ -5,7 +5,8 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>One opaque scenery surface per path layer and chunk. Only map coordinates seed its cosmetic variation.</summary>
-internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed bed, RoadBed roads)
+internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed bed, RoadBed roads,
+    IReadOnlySet<MapPosition> homes)
 {
     private readonly HashSet<(int, int)> _seen = [];
     private readonly List<Vector3> _points = [];
@@ -51,7 +52,7 @@ internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed 
 
         var tile = new MapPosition(piece.X, piece.Y, level);
         if (bed.Visible && roads.Visible && bed.Course(tile.X, tile.Y) is { } river &&
-            BridgeSites.Fit(map, tile, piece, river) is { } span)
+            BridgeSites.Fit(map, tile, piece, river, homes) is { } span)
         {
             Bridge(span, tile);
             return;

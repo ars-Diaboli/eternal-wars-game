@@ -287,6 +287,7 @@
 | [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 | [668](#adr-668-offline-scenery-index-order-2026-12-19) | Offline scenery index order (2026-12-19) | implemented |
+| [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4740,3 +4741,15 @@ Use the [selective order](../../docs/papers/geometry-order-2026-12-19.md) on fou
 the large boulder. It retains most of the modeled shadow benefit at a smaller storage cost than
 the wider trial. Frame times were effectively unchanged. Leave vertex welding and shared fetch
 remapping in the offline analysis until a full-stream implementation shows a measured benefit.
+
+### ADR-669: Road crossings and known settlements (2026-12-19)
+**Status**: implemented. Extends ADR-614 and ADR-632.
+
+Leave dirt crossings as fords. Require both approaches to meet the road grade. Before spacing
+and slope checks, admit 2 of 16 gravel scores and 5 of 16 cobblestone scores in the wilderness.
+Within five tiles of a known settlement, admit 6 and 10 respectively. Give the higher threshold
+priority within four tiles. Derive settlement influence from the viewer's drawn footprints so an
+unknown village cannot announce itself with a bridge. Rebuild affected road chunks on changes.
+
+Keep the timber supports, stone arches, drains and occasional wayside shrine in existing road
+surfaces. Preserve movement costs, saves and map generation.

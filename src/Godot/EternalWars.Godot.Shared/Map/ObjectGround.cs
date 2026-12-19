@@ -16,6 +16,8 @@ internal sealed class ObjectGround
     private readonly Image _image;
     private readonly ImageTexture _texture;
     private readonly Dictionary<MapObjectDefinition, Color> _marks = new(ReferenceEqualityComparer.Instance);
+    private static readonly HashSet<MapObjectKind> Settlements =
+        [MapObjectKind.Town, MapObjectKind.Dwelling, MapObjectKind.MapTavern, MapObjectKind.Marketplace];
     private static readonly Dictionary<MapObjectKind, Color> SiteMaterials = new()
     {
         [MapObjectKind.Monster] = default,
@@ -36,6 +38,7 @@ internal sealed class ObjectGround
     public void Mark(MapPosition tile) => _dirty.Add(tile);
 
     public SiteTracks Tracks { get; }
+    public PathStrips? Roads { get; set; }
 
     public void Upload(AdventureMap map, DrawnObjectTiles tiles, Dictionary<MapObjectId, KnownObject> objects)
     {
@@ -50,16 +53,19 @@ internal sealed class ObjectGround
                 continue;
             }
 
+            var inhabited = false;
             var colour = default(Color);
             if ((tiles.CoveredEntrance(tile) ?? tiles.At(tile)) is { } id && objects.TryGetValue(id, out var known)
                 && map.GetTerrain(tile) is not (TerrainType.Water or TerrainType.ShallowWater))
             {
+                inhabited = Settlements.Contains(known.Definition.Kind) || HamletYard.Supports(known.Definition.Id);
                 if (!_marks.TryGetValue(known.Definition, out colour))
                 {
                     _marks[known.Definition] = colour = MarkOf(known.Definition);
                 }
             }
 
+            Roads?.MarkHome(tile, inhabited);
             var pixel = _marksRgba.AsSpan(((tile.Y * map.Width) + tile.X) * 4, 4);
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(rgba, colour.ToRgba32());
             if (!pixel.SequenceEqual(rgba))
@@ -70,6 +76,7 @@ internal sealed class ObjectGround
         }
 
         _dirty.Clear();
+        Roads?.RefreshHomes();
         if (changed)
         {
             _image.SetData(map.Width, map.Height, false, Image.Format.Rgba8, _marksRgba);

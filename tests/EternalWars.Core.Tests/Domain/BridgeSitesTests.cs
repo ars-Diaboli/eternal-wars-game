@@ -6,7 +6,7 @@ namespace EternalWars.Core.Tests.Domain;
 
 public class BridgeSitesTests
 {
-    private static AdventureMap Cross(int x, int y, RoadType road = RoadType.Dirt, RiverType river = RiverType.Clear)
+    private static AdventureMap Cross(int x, int y, RoadType road = RoadType.Cobblestone, RiverType river = RiverType.Clear)
     {
         var state = TestWorld.Create("A......", ".......", ".......", ".......", ".......", ".......", "......B");
         TestWorld.Road(state, y, 0, 6, road);
@@ -19,7 +19,7 @@ public class BridgeSitesTests
     }
 
     [Theory]
-    [InlineData(RoadType.Dirt, RiverType.Clear)]
+    [InlineData(RoadType.Cobblestone, RiverType.Clear)]
     [InlineData(RoadType.Gravel, RiverType.Icy)]
     [InlineData(RoadType.Cobblestone, RiverType.Muddy)]
     public void TheSameSmallDeckJoinsBothHalfLinks(RoadType kind, RiverType water)
@@ -28,9 +28,10 @@ public class BridgeSitesTests
         var map = Cross(3, 3, kind, water);
         var roads = PathCurves.Roads(map, 0).Pieces.Where(p => p.X == 3 && p.Y == 3).ToArray();
         var rivers = PathCurves.Rivers(map, 0).Pieces.Where(p => p.X == 3 && p.Y == 3).ToArray();
-        var span = BridgeSites.Fit(map, tile, roads[0], rivers[0]);
+        var homes = new HashSet<MapPosition> { new(1, 1) };
+        var span = BridgeSites.Fit(map, tile, roads[0], rivers[0], homes);
         Assert.NotNull(span);
-        Assert.Equal(span, BridgeSites.Fit(map, tile, roads[1], rivers[1]));
+        Assert.Equal(span, BridgeSites.Fit(map, tile, roads[1], rivers[1], homes));
         Assert.InRange(span.Value.HalfLength, 0.43f, 0.52f);
         Assert.InRange(Vector2.Distance(span.Value.Centre, new Vector2(3, 3)), 0, 0.4f);
         Assert.True(Math.Abs(span.Value.Along.X) > 0.9f);
@@ -43,7 +44,7 @@ public class BridgeSitesTests
         var tile = new MapPosition(3, 3);
         for (var i = 0; i < 7; i++)
         {
-            map.SetRoad(new(i, i), RoadType.Dirt);
+            map.SetRoad(new(i, i), RoadType.Cobblestone);
             map.SetRiver(new(i, 6 - i), RiverType.Clear);
         }
 
@@ -89,7 +90,7 @@ public class BridgeSitesTests
         map.SetRoad(tile.Offset(0, -1), RoadType.None);
         Assert.False(BridgeSites.Selected(map, tile));
         Assert.False(BridgeSites.Selected(Cross(3, 3, river: RiverType.Lava), tile));
-        map.SetRoad(tile.Offset(1, 0), RoadType.Dirt);
+        map.SetRoad(tile.Offset(1, 0), RoadType.Cobblestone);
         map.SetTerrain(tile, TerrainType.Water);
         Assert.False(BridgeSites.Selected(map, tile));
     }
@@ -101,7 +102,7 @@ public class BridgeSitesTests
         var east = new MapPosition(6, 4);
         // Keep both roads through the tile, including the eastern bank.
         var wide = TestWorld.Create("A........", ".........", ".........", ".........", ".........", ".........", "........B");
-        TestWorld.Road(wide, 4, 0, 8);
+        TestWorld.Road(wide, 4, 0, 8, RoadType.Cobblestone);
         var map = wide.Map;
         for (var j = 0; j < map.Height; j++)
         {
@@ -116,14 +117,38 @@ public class BridgeSitesTests
     }
 
     [Fact]
-    public void MostIsolatedCrossingsRemainFords()
+    public void OnlyKnownNearbyHomesOnThisLevelEncourageTimberAndDirtAlwaysFords()
+    {
+        var tile = new MapPosition(3, 3);
+        var map = Cross(3, 3, RoadType.Gravel);
+        var homes = new HashSet<MapPosition> { new(1, 1, 1) };
+        Assert.False(BridgeSites.Selected(map, tile, homes));
+        homes.Add(new(1, 1));
+        Assert.True(BridgeSites.Selected(map, tile, homes));
+        Assert.False(BridgeSites.Selected(Cross(3, 3, RoadType.Dirt), tile, homes));
+        map.SetRoad(tile.Offset(-1, 0), RoadType.Dirt);
+        Assert.False(BridgeSites.Selected(map, tile, homes));
+        homes.Clear();
+        Assert.False(BridgeSites.Settled(tile, homes));
+    }
+
+    [Theory]
+    [InlineData(RoadType.Dirt, false, 0, 0)]
+    [InlineData(RoadType.Dirt, true, 0, 0)]
+    [InlineData(RoadType.Gravel, false, 25, 75)]
+    [InlineData(RoadType.Gravel, true, 120, 180)]
+    [InlineData(RoadType.Cobblestone, false, 95, 155)]
+    [InlineData(RoadType.Cobblestone, true, 220, 280)]
+    public void SurfaceAndSettlementControlTheShareOfSpans(RoadType kind, bool settled, int min, int max)
     {
         var map = new AdventureMap(122, 122);
+        var homes = new HashSet<MapPosition>();
         for (var i = 3; i < 120; i += 6)
         {
             for (var j = 0; j < map.Width; j++)
             {
-                map.SetRoad(new(i, j), RoadType.Gravel);
+                map.SetRoad(new(i, j), kind);
+                if (settled && j % 6 == 3) homes.Add(new(i + 1, j + 1));
                 map.SetRiver(new(j, i), RiverType.Clear);
             }
         }
@@ -133,13 +158,13 @@ public class BridgeSitesTests
         {
             for (var y = 3; y < 120; y += 6)
             {
-                if (BridgeSites.Selected(map, new(x, y)))
+                if (BridgeSites.Selected(map, new(x, y), homes))
                 {
                     count++;
                 }
             }
         }
 
-        Assert.InRange(count, 60, 130);
+        Assert.InRange(count, min, max);
     }
 }
