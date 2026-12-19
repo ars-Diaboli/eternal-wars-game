@@ -154,17 +154,7 @@ public sealed class ObjectMemory
             return;
         }
 
-        foreach (var cell in left)
-        {
-            if (memory.Bodies.TryGetValue(cell, out var ids))
-            {
-                Stamp(ids.First);
-                foreach (var id in ids.More ?? [])
-                {
-                    Stamp(id);
-                }
-            }
-        }
+        VisitBodies(player, left, Stamp);
 
         void Stamp(MapObjectId id)
         {
@@ -172,6 +162,27 @@ public sealed class ObjectMemory
             if (known.LastSeenDay != state.Date.AbsoluteDay && !IsInSight(state, player, known.Position, known.Footprint))
             {
                 memory.DateSighting(known, state.Date.AbsoluteDay);
+            }
+        }
+    }
+
+    /// <summary>All remembered bodies touching these cells, including sites covered by guards.</summary>
+    public void VisitBodies(PlayerId player, IReadOnlyList<MapPosition> cells, Action<MapObjectId> visit)
+    {
+        if (!_players.TryGetValue(player, out var memory))
+        {
+            return;
+        }
+
+        foreach (var cell in cells)
+        {
+            if (memory.Bodies.TryGetValue(cell, out var ids))
+            {
+                visit(ids.First);
+                foreach (var id in ids.More ?? [])
+                {
+                    visit(id);
+                }
             }
         }
     }

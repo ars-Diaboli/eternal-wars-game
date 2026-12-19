@@ -90,6 +90,10 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 
     private readonly HashSet<MapObjectId> _namedObjects = [];
     private HashSet<MapPosition> _sight = [];
+    private readonly HashSet<MapObjectId> _changedMemory = [];
+    private readonly HashSet<MapObjectId> _visible = [];
+    private readonly HashSet<int> _shownHeroes = [];
+    private bool _sightChanged;
 
     /// <summary>The next update looks at every piece: the first, and any after an event not <see cref="Localised"/>.</summary>
     private bool _everything = true;
@@ -121,7 +125,23 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     /// <summary>Notes an event the host's game just published, if the player may see it; <paramref name="battleSides"/> fight the current battle.</summary>
     public void Capture(IEvent e, IReadOnlyCollection<PlayerId> battleSides)
     {
-        Note(e);
+        if (e is KnownObjectsChanged known && known.Player == viewer)
+        {
+            _changedMemory.UnionWith(known.Objects);
+        }
+
+        if (e is SightChanged sight && sight.Player == viewer)
+        {
+            _sightChanged = true;
+            // LastSeenDay changes on leaving sight, even without a KnownObjectsChanged event.
+            state.Memory.VisitBodies(viewer, sight.Left, id => _changedMemory.Add(id));
+            state.Memory.VisitBodies(viewer, sight.Entered, id => _namedObjects.Add(id));
+        }
+
+        if (battleSides.Contains(viewer) || !BattleOnly(e))
+        {
+            Note(e);
+        }
         if (e is TilesRevealed revealed && revealed.Player == viewer)
         {
             _explored.AddRange(revealed.Positions);
@@ -132,6 +152,10 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             _events.Add(_codec.Write<IEvent>(e)!);
         }
     }
+
+    // Battle outcomes can also change the adventure map. Keep the end and its aftermath conservative.
+    private static bool BattleOnly(IEvent e) => e is not BattleEnded && (EventShape.Of(e.GetType()).Audience == Audience.BattleSides
+        || e is CommandExecuted { Command: IBattleCommand } or DecisionRequested { Decision: BattleDecision } or DecisionResolved { Decision: BattleDecision });
 
     /// <summary>The first update: the whole view.</summary>
     public ViewUpdate First()
@@ -161,10 +185,24 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 
         // The memory is compared before the objects (and sent after them): an object the player remembers anew or otherwise is looked at again.
         var memory = new List<ViewChange>();
-        var remembered = PutMemory(memory);
-        var now = state.Fog.Mode != FogMode.PermanentReveal ? state.Fog.SightOf(viewer) : null;
+        var scan = _sequence == 0 || LooksAtEverything;
+        var remembered = PutMemory(memory, scan);
+        var now = (scan || _sightChanged) && state.Fog.Mode != FogMode.PermanentReveal ? state.Fog.SightOf(viewer) : null;
         var sightNow = now is null ? null : new HashSet<MapPosition>(now);
-        PutObjects(changes, everything ? null : LookedAt(remembered, sightNow, heroesMoved));
+        var looked = LookedAt(remembered, sightNow, heroesMoved);
+        if (everything)
+        {
+            if (scan)
+            {
+                looked.UnionWith(_memory.Keys);
+            }
+            looked.UnionWith(state.Flaggables.OfType<MapObject>().Where(Owns).Select(o => o.Id));
+            looked.UnionWith(_visible);
+        }
+
+        PutObjects(changes, looked);
+        _changedMemory.Clear();
+        _sightChanged = false;
         changes.AddRange(memory);
         PutHeroes(changes, everything || heroesMoved);
         Put(changes, new Piece(PieceKind.Retired, 0), state.RetiredHeroesOf(viewer).ToList());
@@ -437,38 +475,50 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             }
         }
 
-        TakeAway(changes, PieceKind.Hero, shown);
+        _shownHeroes.ExceptWith(shown);
+        foreach (var id in _shownHeroes)
+        {
+            Remove(changes, new Piece(PieceKind.Hero, id));
+        }
+
+        _shownHeroes.Clear();
+        _shownHeroes.UnionWith(shown);
     }
 
-    /// <summary>The objects the player owns or sees; <paramref name="looked"/>, when given, the only ones sent before that may have changed.</summary>
-    private void PutObjects(List<ViewChange> changes, HashSet<MapObjectId>? looked)
+    /// <summary>Reconcile only objects affected by visibility, ownership, memory or rule changes.</summary>
+    private void PutObjects(List<ViewChange> changes, HashSet<MapObjectId> looked)
     {
-        var known = state.Memory.Of(viewer).Select(k => k.Id).ToHashSet();
-        foreach (var mapObject in state.Objects)
+        // Stable wire order whether this update came from an event delta or a full scan.
+        foreach (var id in looked.OrderBy(id => id.Value))
         {
-            var piece = new Piece(PieceKind.Object, mapObject.Id.Value);
-            if (looked is not null && !looked.Contains(mapObject.Id) && _sent.ContainsKey(piece))
+            var piece = new Piece(PieceKind.Object, id.Value);
+            var mapObject = state.FindObject(id);
+            var known = _memory.GetValueOrDefault(id);
+            if (mapObject is not null && (Owns(mapObject) || (known is not null && InSight(mapObject))))
             {
-                continue;
-            }
+                if (mapObject is not Scenery)
+                {
+                    _visible.Add(id);
+                }
 
-            if (Owns(mapObject) || (known.Contains(mapObject.Id) && InSight(mapObject)))
+                if (LooksAtEverything || mapObject is not Scenery || !_sent.ContainsKey(piece) || _changedMemory.Contains(id))
+                {
+                    Put(changes, piece, mapObject.ForViewer(state, viewer));
+                }
+            }
+            else
             {
-                Put(changes, piece, mapObject.ForViewer(state, viewer));
+                _visible.Remove(id);
+                if (known is null)
+                {
+                    Remove(changes, piece);
+                }
+                else if (!_sent.ContainsKey(piece) && Bare(known) is { } bare)
+                {
+                    Put(changes, piece, bare);
+                }
             }
         }
-
-        // Remembered but not seen since the client joined: an object of its kind, as the player last saw it (its place and flag).
-        foreach (var remembered in state.Memory.Of(viewer).Where(k => !_sent.ContainsKey(new Piece(PieceKind.Object, k.Id.Value))).OrderBy(k => k.Id.Value))
-        {
-            if (Bare(remembered) is { } bare)
-            {
-                Put(changes, new Piece(PieceKind.Object, remembered.Id.Value), bare);
-            }
-        }
-
-        // Gone, as far as the player knows: its memory let the object go (seen gone). What it owns it always knows.
-        TakeAway(changes, PieceKind.Object, known.Select(id => id.Value).Concat(state.Objects.Where(Owns).Select(o => o.Id.Value)));
     }
 
     private static MapObject? Bare(KnownObject known)
@@ -490,22 +540,29 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     }
 
     /// <summary>Sends what the player's memory changed; returns the objects whose memory did.</summary>
-    private List<MapObjectId> PutMemory(List<ViewChange> changes)
+    private List<MapObjectId> PutMemory(List<ViewChange> changes, bool everything)
     {
         var changed = new List<MapObjectId>();
-        var current = state.Memory.Of(viewer).ToDictionary(k => k.Id);
-        foreach (var (id, known) in current.Where(k => !_memory.TryGetValue(k.Key, out var sent) || sent != k.Value).OrderBy(k => k.Key.Value))
+        if (everything)
         {
-            _memory[id] = known;
-            changes.Add(new ViewChange("memory", id.Value, _codec.Write(known)));
-            changed.Add(id);
+            _changedMemory.UnionWith(_memory.Keys);
+            _changedMemory.UnionWith(state.Memory.Of(viewer).Select(k => k.Id));
         }
 
-        foreach (var id in _memory.Keys.Where(id => !current.ContainsKey(id)).ToList())
+        foreach (var id in _changedMemory.OrderBy(id => id.Value))
         {
-            _memory.Remove(id);
-            changes.Add(new ViewChange("memory", id.Value, null));
-            changed.Add(id);
+            var known = state.Memory.Get(viewer, id);
+            if (known is null && _memory.Remove(id))
+            {
+                changes.Add(new ViewChange("memory", id.Value, null));
+                changed.Add(id);
+            }
+            else if (known is not null && _memory.GetValueOrDefault(id) != known)
+            {
+                _memory[id] = known;
+                changes.Add(new ViewChange("memory", id.Value, _codec.Write(known)));
+                changed.Add(id);
+            }
         }
 
         return changed;
@@ -518,7 +575,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         if (!_sent.TryGetValue(piece, out var sent) || sent != hash)
         {
             _sent[piece] = hash;
-            changes.Add(new ViewChange(KindNames[(int)piece.Kind], piece.Id, _codec.Write(value)));
+            changes.Add(new ViewChange(KindNames[(int)piece.Kind], piece.Id, JsonNode.Parse(_json.WrittenSpan)));
         }
     }
 
@@ -535,14 +592,11 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         return System.Buffers.Binary.BinaryPrimitives.ReadUInt128LittleEndian(digest);
     }
 
-    /// <summary>Takes away the pieces of <paramref name="kind"/> sent before and not among <paramref name="kept"/>.</summary>
-    private void TakeAway(List<ViewChange> changes, PieceKind kind, IEnumerable<int> kept)
+    private void Remove(List<ViewChange> changes, Piece piece)
     {
-        var keep = kept.ToHashSet();
-        foreach (var piece in _sent.Keys.Where(p => p.Kind == kind && !keep.Contains(p.Id)).ToList())
+        if (_sent.Remove(piece))
         {
-            _sent.Remove(piece);
-            changes.Add(new ViewChange(KindNames[(int)kind], piece.Id, null));
+            changes.Add(new ViewChange(KindNames[(int)piece.Kind], piece.Id, null));
         }
     }
 

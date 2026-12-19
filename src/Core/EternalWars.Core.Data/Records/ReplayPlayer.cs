@@ -76,7 +76,7 @@ public sealed class ReplayPlayer
     public static ReplayPlayer Open(GameRecordDocument record, ContentCatalogs? content = null)
     {
         GameSession Create() =>
-            new(MapConverter.ToGameState(record.Map, content, record.Options));
+            GameSession.FromRecord(MapConverter.ToGameState(record.Map, content, record.Options), record.DigestVersion);
 
         var session = Create();
         var turns = new List<ReplayTurn>();

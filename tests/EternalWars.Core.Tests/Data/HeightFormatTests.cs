@@ -12,6 +12,13 @@ namespace EternalWars.Core.Tests.Data;
 /// <summary>Map format v39: the ground's height, one character per tile corner (ADR-182); older maps get their terrain's heights when read.</summary>
 public class HeightFormatTests
 {
+    [Fact]
+    public void VersionProbeIgnoresNestedVersionsAndStopsBeforeTheMapBody()
+    {
+        Assert.Equal(38, MapMigrations.PeekVersion("""{"other":{"formatVersion":4},"FORMATVERSION":38,"terrain":["""u8));
+        Assert.Equal(1, MapMigrations.PeekVersion("""{"other":{"formatVersion":4}}"""u8));
+    }
+
     private const string V38 = """
         {
           "formatVersion": 38, "name": "Old", "width": 6, "height": 3,

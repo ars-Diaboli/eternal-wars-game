@@ -15,6 +15,9 @@ namespace EternalWars.Core.Domain.Visibility;
 public sealed class FogOfWar(AdventureMap map, FogMode mode)
 {
     private readonly Dictionary<PlayerId, bool[][]> _explored = [];
+    private readonly Dictionary<PlayerId, int> _exploredCount = [];
+
+    internal int ExploredCount(PlayerId player) => _exploredCount.GetValueOrDefault(player);
 
     // Sets rather than full-map arrays: sight is a few hundred tiles even on 256×256 maps, so updates
     // and diffs stay proportional to what observers see, not to map size.
@@ -35,6 +38,7 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
     internal void Forget()
     {
         _explored.Clear();
+        _exploredCount.Clear();
         _inSight.Clear();
         _seenFrom.Clear();
     }
@@ -75,6 +79,7 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
             }
         }
 
+        _exploredCount[player] = ExploredCount(player) + revealed.Count;
         return revealed;
     }
 
@@ -272,7 +277,12 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
         var explored = ExploredLayer(player);
         foreach (var position in positions.Where(map.Contains))
         {
-            explored[position.Level][Index(position)] = true;
+            ref var flag = ref explored[position.Level][Index(position)];
+            if (!flag)
+            {
+                flag = true;
+                _exploredCount[player] = ExploredCount(player) + 1;
+            }
         }
     }
 

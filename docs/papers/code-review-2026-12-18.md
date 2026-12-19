@@ -143,6 +143,28 @@ The tests are a strength in their own right: `TestWorld` ASCII maps, `CheckRefus
 
 ## Algorithmic complexity
 
+**Disposition, 2026-12-19.** The tables below describe the reviewed revision. See
+[ADR-655](../../memory-bank/decisions/architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19).
+
+- **C1.** A* considers the direct walk and an optimistic chain of gates. Both search types cache tile rules.
+  The hover cursor gets travel days from one lazy flood per selected hero and change stamp. Drawing a route still uses A*.
+- **C2.** The host updates remembered and visible objects from events, including last-seen dates, and retains
+  a full-scan comparison in tests. Other players’ battle actions avoid broad refreshes. Battle aftermath still
+  refreshes visible pieces. Changed pieces reuse the bytes produced for hashing.
+- **C3.** Exploration reads the cost map’s cached rules in breadth-first order. Fully explored maps skip the walk.
+  After a large fruitless search, an ungated map can cache the absence of a terrain frontier until exploration
+  or terrain changes. Temporary blockers cannot establish that absence. The director yields between heroes.
+- **C4 and C8.** New saves put the version and label before map and command data. The old label order still reads.
+  The map version probe stops at the root version and leaves validation to the deserializer.
+- **C5.** The preview simulates a private battle copy on a worker. In one local Release run the seven-stack-per-side
+  castle siege preview took 170 ms. Its winner and casualties matched quick combat and the original digest did not change.
+  This is a measurement of one fixture, not a time limit.
+- **C6.** A detour beyond reach triggers the blocked-route return. Longer open routes credit travel already completed.
+  Old records retain earlier travel rules, including gate tie order. On `ffa-8` at 128, seed 1, 14 days,
+  legacy travel produced 683 commands and current travel produced 704. The new game replayed successfully.
+- **C7.** Each attempt runs fairness inline after relief. The Release simulator generated `ffa-8` at 256,
+  seed 2, in 4.1 s on the local machine. Parallel attempts and independent start walks remain enabled.
+
 Two searches carry the real risk at 256 × 256 two-level scale: the hero path search on maps with gates, and the LAN host's per-client view feed. Both grow with the whole map and run per pointer move or per frame. The AI's own search work is pinned by `WorkCountPinTests` and timed in CI on a 144-tile map, so its remaining risk is in the largest late-game maps.
 
 | ID | Finding and impact | Where | Severity | Fix |

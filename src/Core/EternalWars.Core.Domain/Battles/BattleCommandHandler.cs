@@ -242,24 +242,36 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     /// and tells how it ends. The game is not touched, so the player may still fight the battle by hand; quick combat
     /// (<see cref="Commands.AutoResolveBattleCommand"/>) right after this ends the battle exactly so.
     /// </summary>
-    public AutoCombatPreview Preview()
+    public AutoCombatPreview Preview() => DescribePreview(PreparePreview()());
+
+    // Capture every live input on the game thread. The worker only owns its battle copy and private bus.
+    internal Func<BattleState> PreparePreview()
     {
         var battle = (state.Battle ?? throw new CommandRefusedException("No battle is being fought.")).Copy();
-        var unheard = new EventBus();
+        var levels = flow.AiLevels;
+        var mayRetreat = !aftermath.IsDecidingBattle;
         battle.AutoResolve = true;
-        switch (battle.Phase)
+        return () =>
         {
-            case BattlePhase.ChoosingWidth:
-                flow.Deploy(battle, BattleState.DefaultWidth, unheard);
-                break;
-            case BattlePhase.Deploying:
-                flow.StartFighting(battle, unheard);
-                break;
-            default:
-                flow.Continue(battle, unheard);
-                break;
-        }
+            var unheard = new EventBus();
+            if (battle.Phase == BattlePhase.ChoosingWidth)
+            {
+                battle.Width = BattleState.DefaultWidth;
+                BattleSetup.Deploy(battle, battle.PendingStacks.Attackers, battle.PendingStacks.Defenders);
+            }
 
+            if (battle.Phase is BattlePhase.ChoosingWidth or BattlePhase.Deploying)
+            {
+                new BattleEngine(battle, unheard).StartFighting();
+            }
+
+            BattleFlow.PlayComputer(battle, unheard, levels, mayRetreat);
+            return battle;
+        };
+    }
+
+    internal AutoCombatPreview DescribePreview(BattleState battle)
+    {
         var outcome = BattleOutcome.Of(state, battle);
         return new AutoCombatPreview(
             outcome.Winner, outcome.Reason, outcome.Casualties, outcome.Experience, aftermath.PreviewRaised(battle, outcome), outcome.Loot);

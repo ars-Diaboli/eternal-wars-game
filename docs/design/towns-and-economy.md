@@ -123,7 +123,8 @@ ADR-054, ADR-073, ADR-075, ADR-079.
   between own towns count at the destination); orders at the limit are refused.
 - **Resource caravans** (TOWN-9): fetch the store of an own flagged [resource provider](adventure-map.md#mines-and-resource-providers) within
   reach for **100 gold**; same route rules and limit; resources join the treasury on arrival.
-- A blocked route sends a caravan back (refund; resources go back to the store); a captured destination scatters the creatures; at a full
+- A longer route delays arrival by the extra travel days, crediting days already travelled. A shorter route keeps the original arrival day.
+- A blocked route or a detour beyond reach sends a caravan back (refund; resources go back to the store); a captured destination scatters the creatures; at a full
   garrison a caravan waits at the gates.
 - The caravan screen shows the town's **queue**: incoming caravans (fewest days left first), then those waiting; outgoing ones apart.
 

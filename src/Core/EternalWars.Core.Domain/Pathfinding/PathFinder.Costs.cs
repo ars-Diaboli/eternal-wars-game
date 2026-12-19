@@ -69,8 +69,7 @@ public sealed partial class PathFinder
         private int[] _cost = [];
         private int[] _reached = [];
         private int[] _closed = [];
-        private int[] _ruledStamp = []; // per tile: the generation whose rule _ruled holds
-        private TileRule[] _ruled = [];
+        private readonly TileRules _rules = new();
         private readonly RouteCell[] _guards = new RouteCell[8];
         private int _generation;
         private long _started;
@@ -106,7 +105,6 @@ public sealed partial class PathFinder
             if (_cost.Length < nodes)
             {
                 (_cost, _reached, _closed) = (new int[nodes], new int[nodes], new int[nodes]);
-                (_ruledStamp, _ruled) = (new int[nodes / 2], new TileRule[nodes / 2]);
                 _generation = 0;
                 Grow(nodes);
             }
@@ -115,11 +113,11 @@ public sealed partial class PathFinder
             {
                 Array.Clear(_reached);
                 Array.Clear(_closed);
-                Array.Clear(_ruledStamp);
                 Forget();
                 _generation = 1;
             }
 
+            _rules.Begin(nodes / 2, _generation);
             Open.Clear();
             Array.Fill(TerrainCosts, -1);
             _counters = _counters with { Floods = _counters.Floods + 1 };
@@ -141,11 +139,11 @@ public sealed partial class PathFinder
 
         private protected bool IsClosed(int node) => _closed[node] == _generation;
 
-        private protected void Relax(int node, int cost)
+        private protected bool Relax(int node, int cost)
         {
             if (IsClosed(node) || cost >= CostOf(node))
             {
-                return;
+                return false;
             }
 
             if (_reached[node] != _generation)
@@ -156,6 +154,7 @@ public sealed partial class PathFinder
             _reached[node] = _generation;
             _cost[node] = cost;
             Open.Enqueue(node, cost);
+            return true;
         }
 
         /// <summary>Settles nodes while one cheaper than <paramref name="bound"/> waits; false when none does (the answer is final).</summary>
@@ -212,34 +211,53 @@ public sealed partial class PathFinder
         /// What the route rule says of <paramref name="position"/> in this search: a route may stand there (<see cref="RouteRules.Passable(RouteMap, Hero, MapPosition)"/>),
         /// the tile stands in the way (<see cref="RouteRules.StandsInTheWay(RouteMap, Hero, MapPosition)"/>), or neither (off the map too); the rule is asked once a search.
         /// </summary>
-        private protected TileRule Rule(MapPosition position)
+        private protected TileRule Rule(MapPosition position) => _rules.At(Finder, Known, Hero, position, _generation);
+
+        /// <summary>The monsters guarding <paramref name="tile"/> (<see cref="RouteRules.GuardsOf"/>), in a buffer the search keeps.</summary>
+        private protected ReadOnlySpan<RouteCell> GuardsOf(MapPosition tile) => _guards.AsSpan(0, RouteRules.GuardsOf(Known, tile, _guards));
+    }
+
+    internal enum TileRule : byte
+    {
+        Shut,
+        Stands,
+        InTheWay,
+    }
+
+    private sealed class TileRules
+    {
+        private int[] _stamp = [];
+        private TileRule[] _rule = [];
+
+        public void Begin(int tiles, int generation)
         {
-            if (!State.Map.Contains(position))
+            if (_stamp.Length < tiles)
+            {
+                _stamp = new int[tiles];
+                _rule = new TileRule[tiles];
+            }
+            else if (generation == 1)
+            {
+                Array.Clear(_stamp);
+            }
+        }
+
+        public TileRule At(PathFinder finder, RouteMap known, Hero hero, MapPosition position, int generation)
+        {
+            if (!known.State.Map.Contains(position))
             {
                 return TileRule.Shut;
             }
 
-            var tile = Finder.Node(position, teleported: false) >> 1;
-            if (_ruledStamp[tile] != _generation)
+            var tile = finder.Node(position, teleported: false) >> 1;
+            if (_stamp[tile] != generation)
             {
-                _ruledStamp[tile] = _generation;
-                _ruled[tile] = RouteRules.Passable(Known, Hero, position) ? TileRule.Stands
-                    : RouteRules.StandsInTheWay(Known, Hero, position) ? TileRule.InTheWay
-                    : TileRule.Shut;
+                _stamp[tile] = generation;
+                _rule[tile] = RouteRules.Passable(known, hero, position) ? TileRule.Stands
+                    : RouteRules.StandsInTheWay(known, hero, position) ? TileRule.InTheWay : TileRule.Shut;
             }
 
-            return _ruled[tile];
-        }
-
-        /// <summary>The monsters guarding <paramref name="tile"/> (<see cref="RouteRules.GuardsOf"/>), in a buffer the search keeps.</summary>
-        private protected ReadOnlySpan<RouteCell> GuardsOf(MapPosition tile) => _guards.AsSpan(0, RouteRules.GuardsOf(Known, tile, _guards));
-
-        /// <summary>What the route rule says of a tile (<see cref="Rule"/>).</summary>
-        private protected enum TileRule : byte
-        {
-            Shut,
-            Stands,
-            InTheWay,
+            return _rule[tile];
         }
     }
 
@@ -258,6 +276,51 @@ public sealed partial class PathFinder
         private int _start;
         private MapPosition _origin;
         private bool _passThrough;
+        private Dictionary<int, Arrival>? _arrivals;
+
+        private readonly record struct Arrival(int Turns, int Left);
+
+        // Only the cursor needs days. A separate terminal entry covers encounters and guards.
+        internal void BeginHover(PathFinder finder, Hero hero)
+        {
+            Begin(finder, hero, hero.Position, respectFog: true);
+            _arrivals ??= [];
+            _arrivals.Clear();
+            _arrivals[_start] = new Arrival(1, hero.MovementPoints);
+        }
+
+        // Exploration preserves breadth-first tie order but uses the same stamped tiles as pricing.
+        internal (Onward Onward, MapObjectId? Gate) ExploreStep(MapPosition tile) =>
+            CanStandOn(tile) ? RouteRules.After(Known, Hero, tile, teleported: false) : (Onward.Visit, null);
+
+        internal int? TurnsTo(MapPosition target)
+        {
+            if (CostTo(target) is not { } cost)
+            {
+                return null;
+            }
+
+            var walk = Finder.Node(target, teleported: false);
+            var key = CostOf(walk) == cost ? walk : CostOf(walk + 1) == cost ? walk + 1 : ~walk;
+            return _arrivals![key].Turns;
+        }
+
+        private void Arrive(int from, int to, int step)
+        {
+            if (_arrivals is null)
+            {
+                return;
+            }
+
+            var (turns, left) = _arrivals[from];
+            if (step > 0 && !HeroMovementService.CanAffordStep(left))
+            {
+                turns++;
+                left = MovementAllowance.Daily(State, Hero);
+            }
+
+            _arrivals[to] = new Arrival(turns, Math.Max(0, left - step));
+        }
 
         internal void Begin(PathFinder finder, Hero hero, MapPosition origin, bool respectFog, bool passThrough = false, List<int>? touched = null)
         {
@@ -368,7 +431,7 @@ public sealed partial class PathFinder
                 {
                     if (RouteRules.GuardEdge(Known, position, monster.VisitPosition) is { } toMonster)
                     {
-                        End(_guardEnd, monster.VisitPosition, cost + StepCost(position, monster.VisitPosition, toMonster));
+                        End(node, _guardEnd, monster.VisitPosition, cost + StepCost(position, monster.VisitPosition, toMonster));
                     }
                 }
 
@@ -384,7 +447,11 @@ public sealed partial class PathFinder
             {
                 if (RouteRules.TeleportExit(Known, Hero, gate!.Value) is { } exit)
                 {
-                    Relax(Finder.Node(exit, teleported: true), cost);
+                    var landing = Finder.Node(exit, teleported: true);
+                    if (Relax(landing, cost))
+                    {
+                        Arrive(node, landing, 0);
+                    }
                 }
 
                 return;
@@ -401,16 +468,22 @@ public sealed partial class PathFinder
                 switch (Rule(next))
                 {
                     case TileRule.Stands:
-                        Relax(Finder.Node(next, teleported: false), cost + StepCost(position, next, direction));
+                        var walk = Finder.Node(next, teleported: false);
+                        var step = StepCost(position, next, direction);
+                        if (Relax(walk, cost + step))
+                        {
+                            Arrive(node, walk, step);
+                        }
+
                         break;
                     case TileRule.InTheWay:
-                        End(_bump, next, cost + StepCost(position, next, direction));
+                        End(node, _bump, next, cost + StepCost(position, next, direction));
                         break;
                 }
             }
         }
 
-        private void End(int[] costs, MapPosition position, int cost)
+        private void End(int node, int[] costs, MapPosition position, int cost)
         {
             var tile = Finder.Node(position, teleported: false) >> 1;
             if (_endStamp[tile] != Generation)
@@ -423,6 +496,11 @@ public sealed partial class PathFinder
                 _endStamp[tile] = Generation;
                 _bump[tile] = int.MaxValue;
                 _guardEnd[tile] = int.MaxValue;
+            }
+
+            if (cost < Math.Min(_bump[tile], _guardEnd[tile]))
+            {
+                Arrive(node, ~(tile * 2), cost - CostOf(node));
             }
 
             costs[tile] = Math.Min(costs[tile], cost);

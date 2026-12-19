@@ -3,6 +3,7 @@ key,other
 # something adds the plural forms its language needs as columns (zero, one, two, few, many; "other" is always there). Keep a key's arguments
 # the same in every language. LocalisationTests checks that every key the code names is here.
 language.name,English
+battle.preview.pending,Calculating battle outcome…
 inspector.select,Use the Select tool and click a hero or object.
 inspector.name,Name
 inspector.none,none

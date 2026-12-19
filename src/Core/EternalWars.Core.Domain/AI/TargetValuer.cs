@@ -40,11 +40,14 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
     private readonly HashSet<MapPosition> _exploreSeen = [];
     private readonly Queue<MapPosition> _exploreQueue = new();
     private readonly List<MapPosition> _exploreFrontier = [];
+    private readonly Dictionary<PlayerId, (int Explored, int Revision, bool Empty)> _frontierChecks = [];
 
     private PathFinder Paths => _paths ??= new PathFinder(_state);
 
     /// <summary>The cost of the hero's cheapest route to <paramref name="target"/>, or null when there is none.</summary>
-    public int? WalkCost(Hero hero, MapPosition target)
+    public int? WalkCost(Hero hero, MapPosition target) => Costs(hero).CostTo(target);
+
+    private PathFinder.CostMap Costs(Hero hero)
     {
         // The game changes only through commands (and moves): until one runs, the same map answers.
         var key = (hero.Id, _session.ChangeStamp);
@@ -54,7 +57,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             _costsFor = key;
         }
 
-        return _costs.CostTo(target);
+        return _costs;
     }
 
     /// <summary>
@@ -601,6 +604,12 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var started = WorkClock.Now();
         var map = _state.Map;
         var owner = hero.Owner;
+        if (NoFrontier(owner))
+        {
+            return null;
+        }
+
+        var costs = Costs(hero);
         var known = RouteMap.Of(_state, owner, RouteView.Owner);
         var power = _ai.ArmyPower(hero.Army);
         var (seen, queue, frontier) = (_exploreSeen, _exploreQueue, _exploreFrontier);
@@ -624,7 +633,8 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     continue;
                 }
 
-                if (Teleport(next) is { } entrance)
+                var step = costs.ExploreStep(next);
+                if (step is (Onward.Teleport, { } entrance))
                 {
                     // A gate or portal: an unexplored exit is a place to explore (walking in takes the hero there), an explored one goes on
                     // when the route may land and walk on there.
@@ -653,7 +663,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                     continue;
                 }
 
-                if (!Open(next))
+                if (step.Onward != Onward.Walk)
                 {
                     continue;
                 }
@@ -671,7 +681,7 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
                 }
 
                 // Next to unknown ground first, the cheap test; the danger only for such a tile.
-                if (NextToUnknown(next) && _threats.Holds(power, _threats.Danger(owner, next)))
+                if (NextToUnknown(owner, next) && _threats.Holds(power, _threats.Danger(owner, next)))
                 {
                     frontier.Add(next);
                 }
@@ -687,31 +697,45 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
             }
         }
 
-        WorkCounters.Exploration(seen.Count, started);
-        return best;
-
-        // Exploring walks only where a route walks on (RouteRules, as the hero's owner knows the map): never into a hero it knows of, an
-        // object's entrance or guarded ground (those are targets with a fight check); a border post it has the key for, an own or allied
-        // garrison, a Quest Gate whose quest the hero meets and what is harmless to walk over are passes (ADR-070, ADR-071, EVT-6).
-        bool Open(MapPosition position) => RouteRules.WalksOver(known, hero, position);
-
-        bool NextToUnknown(MapPosition position)
+        if (frontier.Count == 0)
         {
-            foreach (var direction in DirectionExtensions.All)
-            {
-                if (_ai.Unknown(owner, position.Step(direction)))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            CheckFrontier(owner, seen.Count);
         }
 
-        // A gate's entrance the hero may step onto, unguarded.
-        MapObjectId? Teleport(MapPosition position) =>
-            RouteRules.Passable(known, hero, position) && RouteRules.After(known, hero, position, teleported: false) is (Onward.Teleport, { } gate)
-                ? gate
-                : null;
+        WorkCounters.Exploration(seen.Count, started);
+        return best;
+    }
+
+    private bool CheckedFrontier(PlayerId owner) =>
+        _frontierChecks.TryGetValue(owner, out var check) && check.Explored == _state.Fog.ExploredCount(owner) && check.Revision == _state.Map.Revision;
+
+    private bool NoFrontier(PlayerId owner)
+    {
+        var map = _state.Map;
+        return _state.Fog.ExploredCount(owner) == map.Width * map.Height * map.Levels
+            || (CheckedFrontier(owner) && _frontierChecks[owner].Empty && !_state.HasTeleporters);
+    }
+
+    // Only cache a structural absence. Enemies, guards, keys, claims and gate links can change without discovery.
+    private void CheckFrontier(PlayerId owner, int visited)
+    {
+        if (visited >= 1024 && !CheckedFrontier(owner) && !_state.HasTeleporters)
+        {
+            var empty = !_state.Fog.ExploredOf(owner).Any(p => MovementRules.CheckGround(_state, p) == MoveResult.Moved && NextToUnknown(owner, p));
+            _frontierChecks[owner] = (_state.Fog.ExploredCount(owner), _state.Map.Revision, empty);
+        }
+    }
+
+    private bool NextToUnknown(PlayerId owner, MapPosition position)
+    {
+        foreach (var direction in DirectionExtensions.All)
+        {
+            if (_ai.Unknown(owner, position.Step(direction)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

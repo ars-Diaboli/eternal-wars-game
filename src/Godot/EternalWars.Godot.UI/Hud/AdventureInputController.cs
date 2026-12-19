@@ -180,8 +180,8 @@ public sealed class AdventureInputController(
         }
 
         var hero = SelectedHero is { } chosen && session.State.HeroesOf(player).Any(h => h.Id == chosen) ? chosen : (HeroId?)null;
-        var path = hero is { } id && _aimedSpell is null && session.State.Map.Contains(pointed) ? session.Queries.FindPath(id, pointed) : null;
-        return AdventureCursors.For(session.State, player, hero, pointed, path, _aimedSpell is not null);
+        var turns = hero is { } id && _aimedSpell is null && session.State.Map.Contains(pointed) ? session.Queries.HoverTurns(id, pointed) : null;
+        return AdventureCursors.ForHover(session.State, player, hero, pointed, turns, _aimedSpell is not null);
     }
 
     /// <summary>The cursor is chosen again at the next pointer move (a selection, a spell or a move changed what a click does).</summary>

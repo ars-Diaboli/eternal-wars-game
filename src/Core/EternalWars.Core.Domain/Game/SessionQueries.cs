@@ -12,11 +12,13 @@ public sealed class SessionQueries
 
     public Economy.ResourceSet DailyIncome(PlayerId player) => _session.Economy.DailyIncome(player);
     public Pathfinding.HeroPath? FindPath(HeroId hero, MapPosition target) => _session.Movement.FindPath(hero, target);
+    public int? HoverTurns(HeroId hero, MapPosition target) => _session.Movement.HoverTurns(hero, target);
     public long ArmyPower(Heroes.Hero hero) => _session.Guards.ArmyPower(hero);
     public PlayerId? Commander(BattleSide side) => _session.Battles.Commander(side);
     public BattleSeats Seats(Func<PlayerId, bool>? playsHere = null, bool watching = false) => _session.Battles.Seats(playsHere, watching);
     public PlayerId? AutoCombatPlayer() => _session.Battles.AutoCombatPlayer();
     public AutoCombatPreview Preview() => _session.Battles.Preview();
+    public Task<AutoCombatPreview?> PreviewAsync() => _session.Battles.PreviewAsync();
     public bool EventRunning => _session.MapEvents.IsBusy;
     public MapEvents.MapEventQuestion? PendingQuestion => _session.MapEvents.PendingQuestion;
 }

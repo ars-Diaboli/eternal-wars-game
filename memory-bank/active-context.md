@@ -9,6 +9,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 Check [battle timeline slots](decisions/presentation.md#adr-657-square-battle-timeline-slots-2026-12-19)
 with `game-battle-3d` before and after Wait and `battle-hud-*` at both edges.
 
+The [algorithm review](../docs/papers/code-review-2026-12-18.md#algorithmic-complexity) covers pathfinding, LAN updates, AI, file reads and generation. Caravan detours use [digest 6](decisions/architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19).
+
 Check the [adventure camera](decisions/presentation.md#adr-654-adventure-camera-and-capture-2026-12-19)
 with `CameraMotionTests`, `game-map-camera` and `game-map-capture`. Compare the rider behind foreground
 trees, the clean screenshot and the restored play view. Check the same flyover with depth of field off.

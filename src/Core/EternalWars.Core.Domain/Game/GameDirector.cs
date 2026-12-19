@@ -207,7 +207,7 @@ public sealed class GameDirector
     }
 
     /// <summary>
-    /// The computer players play one turn when it is theirs (in a play-test whose others are off, they end it at once), unless <paramref name="screensOpen"/> (a person's battle or question may be open),
+    /// A computer player acts with up to one hero per frame (in a play-test whose others are off, they end it at once), unless <paramref name="screensOpen"/> (a person's battle or question may be open),
     /// the game is paused, or a battle waits for players elsewhere. True when the computer played.
     /// </summary>
     public bool PlayComputer(bool screensOpen)
@@ -224,7 +224,7 @@ public sealed class GameDirector
             return Ai.PassTurn();
         }
 
-        Ai.PlayTurn();
+        Ai.PlaySlice(oneHero: true);
         return true;
     }
 }

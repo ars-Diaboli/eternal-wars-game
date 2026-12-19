@@ -61,7 +61,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                 var reader = new Utf8JsonReader(buffer.AsSpan(start, length - start), final, state);
                 if (scan.Run(ref reader))
                 {
-                    return new GameRecordLabel(scan.Save, scan.MapName);
+                    return new GameRecordLabel(scan.Save, scan.MapName ?? scan.Save?.Map);
                 }
 
                 if (final)

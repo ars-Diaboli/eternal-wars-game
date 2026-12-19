@@ -32,17 +32,16 @@ internal static class MapMigrations
     private static readonly JsonNodeOptions NodeOptions = new() { PropertyNameCaseInsensitive = true };
 
     /// <summary>
-    /// The JSON upgraded to the current format, with the map at the root or at the root's <paramref name="mapProperty"/> (a saved game's map);
-    /// null when it needs no upgrade, or is no map at all (the reader then says why).
+    /// Returns an upgraded document only for old maps. The regular reader validates the full input.
     /// </summary>
-    public static JsonNode? Upgrade(string json, string? mapProperty = null)
+    public static JsonNode? Upgrade(string json) => Upgrade(System.Text.Encoding.UTF8.GetBytes(json));
+
+    internal static JsonNode? Upgrade(ReadOnlySpan<byte> json)
     {
         int version;
         try
         {
-            using var file = JsonDocument.Parse(json);
-            var map = mapProperty is null ? file.RootElement : Property(file.RootElement, mapProperty);
-            version = map is { } element ? VersionOf(element) : MapDocument.CurrentFormatVersion;
+            version = PeekVersion(json);
         }
         catch (JsonException)
         {
@@ -55,7 +54,7 @@ internal static class MapMigrations
         }
 
         var root = JsonNode.Parse(json, NodeOptions)!.AsObject();
-        Upgrade(mapProperty is null ? root : root[mapProperty]!.AsObject(), version);
+        Upgrade(root, version);
         return root;
     }
 
@@ -70,36 +69,28 @@ internal static class MapMigrations
         map["formatVersion"] = MapDocument.CurrentFormatVersion;
     }
 
-    /// <summary>The version a map's JSON says it is in; one that names none is the first. Anything unreadable counts as current, for the reader to refuse.</summary>
-    private static int VersionOf(JsonElement map)
+    internal static int PeekVersion(ReadOnlySpan<byte> json)
     {
-        if (map.ValueKind != JsonValueKind.Object)
+        var reader = new Utf8JsonReader(json);
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
         {
             return MapDocument.CurrentFormatVersion;
         }
 
-        return Property(map, "formatVersion") is not { } version ? UnversionedFormatVersion
-            : version.ValueKind == JsonValueKind.Number && version.TryGetInt32(out var number) ? number
-            : MapDocument.CurrentFormatVersion;
-    }
-
-    /// <summary>A property of an object, matched without case like the reader does.</summary>
-    private static JsonElement? Property(JsonElement element, string name)
-    {
-        if (element.ValueKind != JsonValueKind.Object)
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            return null;
-        }
-
-        foreach (var property in element.EnumerateObject())
-        {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            var version = reader.ValueTextEquals("formatVersion"u8)
+                || string.Equals(reader.GetString(), "formatVersion", StringComparison.OrdinalIgnoreCase);
+            reader.Read();
+            if (version)
             {
-                return property.Value;
+                return reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var number) ? number : MapDocument.CurrentFormatVersion;
             }
+
+            reader.Skip();
         }
 
-        return null;
+        return UnversionedFormatVersion;
     }
 
     private static IEnumerable<JsonObject> Items(JsonObject map, string name) => (map[name] as JsonArray ?? []).OfType<JsonObject>();

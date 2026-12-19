@@ -44,6 +44,20 @@ public sealed class GameSession
     /// </summary>
     internal static bool CheckRefusals { get; } = AppContext.TryGetSwitch(CheckRefusalsSwitch, out var on) && on;
 
+    public int RecordDigestVersion => State.LegacyTravel ? GameStateDigest.FifthVersion : GameStateDigest.CurrentVersion;
+
+    public static GameSession FromRecord(GameState state, int digestVersion)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        if (state.IsStarted)
+        {
+            throw new InvalidOperationException("A record needs an unstarted map.");
+        }
+
+        state.LegacyTravel = digestVersion <= GameStateDigest.FifthVersion;
+        return new GameSession(state);
+    }
+
     public GameSession(GameState state, IEventBus? bus = null)
         : this(state, bus, followsHost: false)
     {

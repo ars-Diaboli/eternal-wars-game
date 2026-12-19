@@ -88,15 +88,12 @@ public static class MapGenerator
             return null;
         }
 
-        // The whole-map check beside the relief (ADR-537): the check reads the terrain and the objects, the relief writes only the ground's
-        // heights, which no rule reads.
-        var fairness = Task.Run(() => (Report: MapFairness.Check(template, map, out var survey), Survey: survey));
-
         // The ground's height last, from the final terrain (the passages change it), then levelled under the objects (ADR-182).
         ReliefPainter.Paint(map, seed);
         ReliefShaper.Level(map.Map, map.Objects);
         clock?.Stage("relief", map);
-        var (report, walks) = fairness.GetAwaiter().GetResult();
+        // Run on the attempt worker so parallel attempts never wait on queued pool work.
+        var report = MapFairness.Check(template, map, out var walks);
 
         // Small gaps are mended before the attempt would be thrown away (ADR-551), after the relief, which reads the objects; a repair changes no
         // tile. Not when a stage left a problem of its own, which fails the attempt anyway, nor once an earlier attempt has passed.

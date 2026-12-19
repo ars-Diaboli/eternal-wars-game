@@ -6,8 +6,7 @@ using EternalWars.Core.Domain.Objects;
 namespace EternalWars.Core.Domain.Pathfinding;
 
 /// <summary>
-/// Cheapest-route search on the adventure map (A*, falling back to Dijkstra when gates make the
-/// distance heuristic unsafe).
+/// Cheapest-route search on the adventure map with a gate-aware A* lower bound.
 /// </summary>
 /// <remarks>
 /// Rules:
@@ -86,7 +85,9 @@ public sealed partial class PathFinder(GameState state)
 
     private HeroPath? Search(Hero hero, MapPosition origin, MapPosition target, bool targetIsEncounter, RouteMap known, SearchBuffers search, long started)
     {
-        var useHeuristic = !state.HasTeleporters;
+        var gates = search.Entrances;
+        var legacy = state.LegacyTravel && state.HasTeleporters;
+        var lastLeg = legacy ? int.MaxValue : GateBound(known, hero, target, gates);
         var terrainCosts = search.TerrainCosts;
         var open = search.Open;
         var start = Node(origin, teleported: false);
@@ -152,7 +153,7 @@ public sealed partial class PathFinder(GameState state)
         Count(expanded, found: false, started);
         return null;
 
-        bool CanStandOn(MapPosition position) => RouteRules.Passable(known, hero, position);
+        bool CanStandOn(MapPosition position) => search.CanStand(this, known, hero, position);
 
         void Relax(int from, int to, int stepCost, MapPosition toPosition)
         {
@@ -163,7 +164,7 @@ public sealed partial class PathFinder(GameState state)
             }
 
             search.Reach(to, candidate, from);
-            open.Enqueue(to, candidate + (useHeuristic ? Heuristic(toPosition, target) : 0));
+            open.Enqueue(to, candidate + (legacy ? 0 : Estimate(toPosition, target, gates, lastLeg)));
         }
     }
 
@@ -174,12 +175,57 @@ public sealed partial class PathFinder(GameState state)
         Time = _counters.Time + WorkClock.Since(started),
     };
 
+    // Even a chain of free jumps must walk to a first entrance and from a last exit.
+    // Allow any entrance to lead to any exit. This relaxation is consistent across zero-cost edges.
+    private int GateBound(RouteMap known, Hero hero, MapPosition target, List<MapPosition> gates)
+    {
+        gates.Clear();
+        var lastLeg = int.MaxValue;
+        foreach (var gate in state.ObjectsOf<TwoWayGate>())
+        {
+            Include(gate);
+        }
+
+        foreach (var gate in state.ObjectsOf<OneWayGateEntrance>())
+        {
+            Include(gate);
+        }
+
+        return lastLeg;
+
+        void Include(MapObject gate)
+        {
+            if (known.CellAt(gate.VisitPosition)?.Id == gate.Id && RouteRules.TeleportExit(known, hero, gate.Id) is { } exit)
+            {
+                gates.Add(gate.VisitPosition);
+                lastLeg = Math.Min(lastLeg, Heuristic(exit, target));
+            }
+        }
+    }
+
+    private static int Estimate(MapPosition position, MapPosition target, List<MapPosition> gates, int lastLeg)
+    {
+        var best = Heuristic(position, target);
+        if (lastLeg < best)
+        {
+            foreach (var entrance in gates)
+            {
+                if (position.Level == entrance.Level)
+                {
+                    best = Math.Min(best, Heuristic(position, entrance) + lastLeg);
+                }
+            }
+        }
+
+        return best == int.MaxValue ? 0 : best;
+    }
+
     /// <summary>Admissible lower bound: octile distance at the cheapest possible (road) cost.</summary>
     private static int Heuristic(MapPosition from, MapPosition to)
     {
         if (from.Level != to.Level)
         {
-            return 0;
+            return int.MaxValue;
         }
 
         var dx = Math.Abs(from.X - to.X);
@@ -241,6 +287,12 @@ public sealed partial class PathFinder(GameState state)
     /// </summary>
     private sealed class SearchBuffers
     {
+        private readonly TileRules _rules = new();
+        public List<MapPosition> Entrances { get; } = [];
+
+        public bool CanStand(PathFinder finder, RouteMap known, Hero hero, MapPosition position) =>
+            _rules.At(finder, known, hero, position, _generation) == TileRule.Stands;
+
         private int[] _cost = [];
         private int[] _parent = [];
         private int[] _reached = [];
@@ -267,6 +319,7 @@ public sealed partial class PathFinder(GameState state)
                 _generation = 1;
             }
 
+            _rules.Begin(nodeCount / 2, _generation);
             Open.Clear();
             Array.Fill(TerrainCosts, -1);
         }

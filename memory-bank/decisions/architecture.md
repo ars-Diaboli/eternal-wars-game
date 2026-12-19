@@ -77,6 +77,7 @@
 | [570](#adr-570-treasury-limits-dwelling-stock-and-remote-commands-2026-12-14) | Treasury limits, dwelling stock and remote commands (2026-12-14) | implemented |
 | [640](#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | Review boundaries for rules and views (2026-12-18) | implemented |
 | [652](#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | Rendered CI and deterministic checks (2026-12-19) | implemented |
+| [655](#adr-655-bounded-searches-and-frame-work-2026-12-19) | Bounded searches and frame work (2026-12-19) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1595,3 +1596,24 @@ time on one fixed GPU because software rendering and runner contention distort i
 separate from unit tests. Drive TCP write and heartbeat deadlines with a controllable clock, and test generated
 work by counts. Exercise replay on both shipping and CI platforms and run the Windows suite in Swedish to
 expose accidental dependence on numeric formatting.
+
+### ADR-655: Bounded searches and frame work (2026-12-19)
+
+**Status** implemented
+
+A route using gates must reach a first entrance and leave a last exit. Use those independent minima or a direct
+walk, whichever is cheaper. This permits chains of free jumps without overestimating. Cache passability per
+search and cursor movement days per hero and session stamp. Keep exploration in breadth-first order to preserve
+AI tie breaks. The director yields between heroes while the simulator plays the same order without yielding.
+
+The host keeps a per-viewer index of live objects. Visibility deltas include the date a remembered object left
+sight. Ignore other players’ battle-only events when choosing what to refresh, but recheck battle aftermath.
+The preview worker owns a battle copy and its random state. Resolve rewards on the game thread.
+
+Recheck caravan reach each travel day. A longer open route credits days already travelled, a shorter one keeps
+the promised arrival, and a route beyond reach uses the blocked-route refund. Replay reconstructs elapsed days
+from commands. Digest 6 includes this progress. Records through version 5 retain the earlier caravan and
+gate tie rules, including on subsequent saves, because choosing another equally cheap path can change play.
+
+Run fairness directly after relief on the attempt worker (supersedes that part of ADR-537). Put record version
+and save metadata before large payloads and probe only the root version before reading a current map.

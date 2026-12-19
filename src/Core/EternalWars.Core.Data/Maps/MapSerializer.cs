@@ -17,9 +17,10 @@ public static class MapSerializer
     {
         try
         {
-            return (MapMigrations.Upgrade(json) is { } upgraded
+            var utf8 = System.Text.Encoding.UTF8.GetBytes(json);
+            return (MapMigrations.Upgrade(utf8) is { } upgraded
                        ? upgraded.Deserialize<MapDocument>(JsonDefaults.ReadOptions)
-                       : JsonSerializer.Deserialize<MapDocument>(json, JsonDefaults.ReadOptions))
+                       : JsonSerializer.Deserialize<MapDocument>(utf8, JsonDefaults.ReadOptions))
                    ?? throw new FormatException("Map file is empty.");
         }
         catch (JsonException e)

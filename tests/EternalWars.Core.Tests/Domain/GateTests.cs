@@ -29,6 +29,39 @@ public class GateTests
     }
 
     [Fact]
+    public void HoverSharesOneFloodAcrossTargetsAndRefreshesAfterMovement()
+    {
+        var (state, _, _) = OneWayWorld();
+        var session = Start(state);
+        var before = PathFinder.Counters;
+        for (var x = 1; x < 10; x++)
+        {
+            var target = new MapPosition(x, 2);
+            Assert.Equal(session.Queries.FindPath(A, target)?.Turns, session.Queries.HoverTurns(A, target));
+        }
+
+        Assert.Equal(1, (PathFinder.Counters - before).Floods);
+        session.Step(A, Direction.East);
+        Assert.Null(session.Queries.HoverTurns(A, state.GetHero(A).Position));
+        Assert.Equal(2, (PathFinder.Counters - before).Floods);
+    }
+
+    [Fact]
+    public void TwoFreeJumpsCanBeatBothTheDirectWalkAndASingleGate()
+    {
+        var state = Create("A.............................", "..............................", "..............................");
+        var first = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 2, 0);
+        first.Exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 13, 0).Id;
+        var second = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 15, 0);
+        second.Exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 27, 0).Id;
+        var session = Start(state);
+        var target = new MapPosition(29, 1);
+        var path = session.Queries.FindPath(A, target)!;
+        Assert.Equal(2, path.Steps.Count(step => step.Kind == PathStepKind.Teleport));
+        Assert.Equal(new PathFinder(state).CostsFrom(A).CostTo(target), path.TotalCost);
+    }
+
+    [Fact]
     public void OneWayGate_PathTeleportsForward()
     {
         var (state, _, exit) = OneWayWorld();

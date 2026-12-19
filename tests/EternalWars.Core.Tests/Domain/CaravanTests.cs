@@ -268,6 +268,29 @@ public class CaravanTests
     }
 
     [Fact]
+    public void AnOpenDetourDelaysArrivalOnce()
+    {
+        var (session, town, dwelling) = Setup(dwellingX: 24, special: (x, y) => (x, y) switch
+        {
+            (13, 5) => 'B',
+            (39, 11) => '.',
+            (12, not (5 or 11)) => '#',
+            _ => null,
+        });
+        var state = session.State;
+        session.Execute(new OrderCaravanCommand(Blue, town.Id, dwelling.Id, 1)).ThrowIfRejected();
+        Assert.Equal(1, Assert.Single(state.Caravans).DaysLeft);
+        session.EndTurn();
+        session.Step(B, Direction.West);
+        session.EndTurn();
+        Assert.Equal(new MapPosition(12, 5), state.GetHero(B).Position);
+        Assert.Equal(1, Assert.Single(state.Caravans).DaysLeft);
+        NextDay(session);
+        Assert.Empty(state.Caravans);
+        Assert.Contains(town.Garrison.Stacks, stack => stack.Stack.Creature == Footman);
+    }
+
+    [Fact]
     public void WithoutAnOpenRoute_NoCaravanIsSent_AndABlockedRouteSendsItBackWithTheMoney()
     {
         // A rock wall across the map at x = 12 with a one-tile gap at y = 5.

@@ -44,6 +44,22 @@ public sealed class HeroMovementService(
         return path;
     }
 
+    private PathFinder.CostMap? _hover;
+    private (HeroId Hero, long Stamp) _hoverAt;
+
+    internal int? HoverTurns(HeroId hero, MapPosition target)
+    {
+        var key = (hero, changes?.Invoke() ?? 0);
+        if (_hover is null || changes is null || _hoverAt != key)
+        {
+            _hover ??= new PathFinder.CostMap();
+            _hover.BeginHover(_pathFinder, state.GetHero(hero));
+            _hoverAt = key;
+        }
+
+        return _hover.TurnsTo(target);
+    }
+
     /// <summary>Plans and follows a route as far as movement points allow (click-to-move).</summary>
     internal MovementOutcome MoveTo(HeroId heroId, MapPosition target)
     {

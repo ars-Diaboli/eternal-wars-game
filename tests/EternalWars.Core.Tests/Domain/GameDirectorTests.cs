@@ -40,6 +40,28 @@ public class GameDirectorTests
     }
 
     [Fact]
+    public void ComputerHeroesPlayOnSeparateFramesInTheSameOrderAsAWholeTurn()
+    {
+        static GameSession Game()
+        {
+            var state = Create("A.........", "C........B");
+            state.GetPlayer(Blue).IsHuman = false;
+            return Start(state);
+        }
+
+        var session = Game();
+        var director = new GameDirector(session);
+        Assert.True(director.PlayComputer(false));
+        Assert.Equal(Blue, session.State.CurrentPlayer.Id);
+        Assert.True(director.PlayComputer(false));
+        Assert.Equal(Red, session.State.CurrentPlayer.Id);
+
+        var whole = Game();
+        new Core.Domain.AI.AdventureAi(whole).PlayTurn();
+        Assert.Equal(GameStateDigest.Compute(whole.State), GameStateDigest.Compute(session.State));
+    }
+
+    [Fact]
     public void TheComputer_PlaysItsTurn_OnlyWhenNothingHoldsTheGame()
     {
         var state = Create("A...", "...B");

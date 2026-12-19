@@ -29,6 +29,7 @@ public sealed record GameRecordDocument
     /// <summary>The first version whose options name the difficulty <c>difficulty</c>, Easy … Master (ADR-225).</summary>
     internal const int DifficultyVersion = 5;
 
+    [JsonPropertyOrder(-2)]
     public int FormatVersion { get; init; } = CurrentFormatVersion;
 
     public required MapDocument Map { get; init; }
@@ -69,12 +70,15 @@ public sealed record GameRecordDocument
     }
 
     /// <summary>What the save menu shows; present in saved games.</summary>
+    [JsonPropertyOrder(-1)]
     public SaveInfo? Save { get; init; }
 
     /// <summary>How the map was generated, for a game on a random map (RMG-5); null for a hand-made map.</summary>
+    [JsonPropertyOrder(-1)]
     public GenerationInfo? Generated { get; init; }
 
     /// <summary>The campaign this game is a map of (ADR-241), so a loaded save goes on with it once the map is won; null for a single game.</summary>
+    [JsonPropertyOrder(-1)]
     public CampaignRecord? Campaign { get; init; }
 }
 
@@ -125,8 +129,8 @@ public static class GameReplay
         Campaign = campaign,
         Options = session.State.Options,
         Commands = session.CommandLog.ToList(),
-        FinalDigest = GameStateDigest.Compute(session.State),
-        DigestVersion = GameStateDigest.CurrentVersion,
+        FinalDigest = GameStateDigest.Compute(session.State, session.RecordDigestVersion),
+        DigestVersion = session.RecordDigestVersion,
         Save = saveName is null
             ? null
             : new SaveInfo(
@@ -145,7 +149,7 @@ public static class GameReplay
     /// </summary>
     public static GameSession Replay(GameRecordDocument record, ContentCatalogs? content = null)
     {
-        var session = new GameSession(MapConverter.ToGameState(record.Map, content, record.Options));
+        var session = GameSession.FromRecord(MapConverter.ToGameState(record.Map, content, record.Options), record.DigestVersion);
         session.Start();
         for (var i = 0; i < record.Commands.Count; i++)
         {

@@ -106,7 +106,11 @@ public sealed partial class AdventureAi
     /// Plays the rest of the current player's turn. True when the turn is over (it ended, or the player was defeated or
     /// the game ended meanwhile); false when it has to wait for a human or got stuck.
     /// </summary>
-    public bool PlayTurn()
+    public bool PlayTurn() => PlaySlice(oneHero: false);
+
+    private (PlayerId Player, int Day, Queue<HeroId> Heroes)? _remaining;
+
+    internal bool PlaySlice(bool oneHero)
     {
         if (!IsMyTurn)
         {
@@ -114,6 +118,13 @@ public sealed partial class AdventureAi
         }
 
         var player = _state.CurrentPlayer.Id;
+        var pending = _remaining;
+        _remaining = null;
+        if (pending is { } turn && turn.Player == player && turn.Day == _state.Date.AbsoluteDay)
+        {
+            return PlayHeroes(player, turn.Heroes, oneHero);
+        }
+
         _ai.Claimed.Clear();
         _ai.TownReserves.Clear();
         _doorChecks.Clear();
@@ -140,7 +151,13 @@ public sealed partial class AdventureAi
         }
 
         // The main hero moves first, so the carriers head for where it ends up.
-        foreach (var hero in _state.HeroesOf(player).OrderBy(h => h.Id != _ai.Main).ThenBy(h => h.Id.Value).Select(h => h.Id).ToList())
+        var heroes = new Queue<HeroId>(_state.HeroesOf(player).OrderBy(h => h.Id != _ai.Main).ThenBy(h => h.Id.Value).Select(h => h.Id));
+        return PlayHeroes(player, heroes, oneHero);
+    }
+
+    private bool PlayHeroes(PlayerId player, Queue<HeroId> heroes, bool oneHero)
+    {
+        while (heroes.TryDequeue(out var hero))
         {
             if (!PlayHero(player, hero))
             {
@@ -150,6 +167,12 @@ public sealed partial class AdventureAi
             if (!_ai.Active(player))
             {
                 return true;
+            }
+
+            if (oneHero && heroes.Count > 0)
+            {
+                _remaining = (player, _state.Date.AbsoluteDay, heroes);
+                return false;
             }
         }
 

@@ -30,7 +30,8 @@ public static class GameStateDigest
     public const int FourthVersion = 4;
 
     /// <summary>The version a new record's digest is computed with.</summary>
-    public const int CurrentVersion = 5; // invariant nested values
+    public const int FifthVersion = 5; // invariant nested values
+    public const int CurrentVersion = 6; // caravan progress on detours
 
     /// <summary>The digest of <paramref name="state"/> in <paramref name="version"/> (<see cref="CurrentVersion"/> when left out).</summary>
     public static string Compute(GameState state, int version = CurrentVersion)
@@ -103,7 +104,7 @@ public static class GameStateDigest
         Calendar(state, version, w);
         People(state, w);
         Objects(state, w);
-        Extras(state, w);
+        Extras(state, version, w);
 
         // Map events (ADR-115) only on maps that have them, so older replays keep their digests.
         // From version 3 the running events are the shared slot's (a person's are in its slot's line); before it the one slot's, whichever turn's.
@@ -217,7 +218,7 @@ public static class GameStateDigest
         }
     }
 
-    private static void Extras(GameState state, DigestWriter w)
+    private static void Extras(GameState state, int version, DigestWriter w)
     {
         if (state.DrawnRelics.Count > 0)
         {
@@ -232,6 +233,10 @@ public static class GameStateDigest
         foreach (var caravan in state.Caravans)
         {
             w.Line($"caravan {caravan.Id} owner {caravan.Owner.Value} {caravan.Source}->{caravan.Destination} {caravan.Creature}x{caravan.Count} days {caravan.DaysLeft} paid {caravan.Paid}{(caravan.Cargo is { } cargo ? $" cargo {cargo}" : "")}");
+            if (version > FifthVersion && caravan.DaysTravelled > 0)
+            {
+                w.Line($"travelled {caravan.DaysTravelled}");
+            }
         }
 
         // The Grail (ADR-140) only on maps that have one or holes, so older replays keep their digests; a tournament's per zone (ADR-366).

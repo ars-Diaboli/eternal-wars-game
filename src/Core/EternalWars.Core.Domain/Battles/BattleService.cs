@@ -51,6 +51,13 @@ public sealed class BattleService
     /// <inheritdoc cref="BattleCommandHandler.Preview"/>
     public AutoCombatPreview Preview() => _commands.Preview();
 
+    internal async Task<AutoCombatPreview?> PreviewAsync()
+    {
+        var original = _state.Battle;
+        var finished = await Task.Run(_commands.PreparePreview());
+        return ReferenceEquals(_state.Battle, original) ? _commands.DescribePreview(finished) : null;
+    }
+
     /// <summary>
     /// The battle AI's level for each side (ADR-188). The game plays <see cref="BattleAiLevel.Latest"/>; <c>sim ai</c> sets an earlier level for one
     /// side to measure a step against the one before it. Not part of the game state.

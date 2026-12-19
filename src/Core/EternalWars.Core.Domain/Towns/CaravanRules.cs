@@ -18,6 +18,10 @@ namespace EternalWars.Core.Domain.Towns;
 public sealed record Caravan(
     int Id, PlayerId Owner, MapObjectId Source, MapObjectId Destination, Common.CreatureId Creature, int Count, int DaysLeft, ResourceSet Paid, ResourceSet? Cargo = null)
 {
+    // Host-only progress, reconstructed by replay. A detour must credit days already travelled.
+    [field: NonSerialized]
+    internal int DaysTravelled { get; init; }
+
     public bool CarriesResources => Cargo is not null;
 }
 
@@ -363,7 +367,7 @@ public static class CaravanRules
         private int Node(MapPosition p) => ((p.Y - _top) * _width) + p.X - _left;
     }
 
-    private static int Days(int cost) => Math.Max(1, (cost + DailyMovement - 1) / DailyMovement);
+    internal static int Days(int cost) => Math.Max(1, (cost + DailyMovement - 1) / DailyMovement);
 
     private static int PlainStep(Direction direction) =>
         direction.IsDiagonal() ? MovementRules.DiagonalCost(TerrainCatalog.NativeCost) : TerrainCatalog.NativeCost;

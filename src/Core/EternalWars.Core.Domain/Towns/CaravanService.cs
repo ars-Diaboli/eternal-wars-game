@@ -90,15 +90,19 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
                     continue;
                 }
 
-                if (CaravanRules.FindRoute(state, player, source.VisitPosition, destination.VisitPosition) is null)
+                var distance = state.LegacyTravel
+                    ? CaravanRules.FindRoute(state, player, source.VisitPosition, destination.VisitPosition)?.Cost
+                    : CaravanRules.Distance(state, player, source.VisitPosition, destination.VisitPosition);
+                if (distance is not { } cost)
                 {
                     GoBack(caravan);
                     continue;
                 }
 
-                if (caravan.DaysLeft > 1)
+                var remaining = state.LegacyTravel ? caravan.DaysLeft : Math.Max(caravan.DaysLeft, CaravanRules.Days(cost) - caravan.DaysTravelled);
+                if (remaining > 1)
                 {
-                    state.ReplaceCaravan(caravan, caravan with { DaysLeft = caravan.DaysLeft - 1 });
+                    state.ReplaceCaravan(caravan, caravan with { DaysLeft = remaining - 1, DaysTravelled = caravan.DaysTravelled + 1 });
                     continue;
                 }
             }

@@ -42,7 +42,7 @@ public sealed class SaveFileStreamTests : IDisposable
         return GameReplay.Record(initial, session, name);
     }
 
-    /// <summary>A record of <paramref name="commands"/> end-turn commands: several megabytes, its label far behind the first buffer.</summary>
+    /// <summary>A record of <paramref name="commands"/> end-turn commands: several megabytes, its label before the command log.</summary>
     private static GameRecordDocument LargeRecord(int commands) => SavedRecord() with
     {
         Commands = [.. Enumerable.Range(0, commands).Select(i => new EndTurnCommand(new PlayerId(i % 2)))],
@@ -160,6 +160,7 @@ public sealed class SaveFileStreamTests : IDisposable
 
         Assert.Equal(record.Save, label.Save);
         Assert.Equal(record.Map.Name, label.MapName);
+        Assert.True(stream.Position < stream.Length / 2);
     }
 
     [Fact]

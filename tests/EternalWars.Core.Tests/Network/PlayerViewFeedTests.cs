@@ -15,6 +15,18 @@ namespace EternalWars.Core.Tests.Network;
 /// </summary>
 public class PlayerViewFeedTests
 {
+    [Fact]
+    public void BattleOnlyEventsDoNotInvalidateAnUninvolvedView()
+    {
+        var state = TestWorld.Create("A..B");
+        TestWorld.Start(state);
+        var feed = new PlayerViewFeed(state, TestWorld.Blue);
+        feed.First();
+        feed.Capture(new BattleUnitLeftKeep(1), [TestWorld.Red]);
+        Assert.Null(feed.Next());
+        Assert.Equal(1, feed.PartialUpdates);
+    }
+
     [Theory]
     [InlineData("ffa-4", 4, FogMode.PermanentReveal, 31UL)]
     [InlineData("ffa-4", 4, FogMode.ShroudWithRefog, 7UL)]

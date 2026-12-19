@@ -406,6 +406,36 @@ public class SiegeTests
     }
 
     [Fact]
+    public async Task LargeSiegePreviewMatchesTheSynchronousResultWithoutChangingTheBattle()
+    {
+        var state = Create(Rows);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Red);
+        town.SetLevel(BuiltInBuildings.Fort, 3);
+        var hero = state.GetHero(A);
+        hero.HasSpellBook = true;
+        hero.Knowledge = 5;
+        hero.Learn("arcana.magic-arrow");
+        for (var slot = 0; slot < 7; slot++)
+        {
+            hero.Army.Set(slot, new CreatureStack(BuiltInCreatures.Footman, 50));
+            town.Garrison.Set(slot, new CreatureStack(BuiltInCreatures.Footman, 30));
+        }
+
+        var session = Start(state);
+        session.Step(A, Direction.North);
+        var before = Core.Domain.Game.GameStateDigest.Compute(state);
+        var ended = new List<BattleEnded>();
+        session.Events.Subscribe<BattleEnded>(ended.Add);
+        var result = await session.Queries.PreviewAsync();
+        Assert.NotNull(result);
+        Assert.Equal(before, Core.Domain.Game.GameStateDigest.Compute(state));
+        session.AutoResolve();
+        var expected = Assert.Single(ended);
+        Assert.Equal(expected.Winner, result.Winner);
+        Assert.Equal(expected.Casualties, result.Casualties);
+    }
+
+    [Fact]
     public void QuickCombat_PlaysASiegeToTheEnd()
     {
         var state = Create(Rows);

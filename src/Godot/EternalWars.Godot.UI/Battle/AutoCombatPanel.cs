@@ -132,7 +132,40 @@ public partial class AutoCombatPanel : DimmedCenter
 
     private void ShowPreview(PlayerId player)
     {
-        var preview = _session.Queries.Preview();
+        _title.Text = Core.Domain.Localisation.Texts.Line("battle.preview.pending");
+        _text.Text = Names();
+        _losses.Visible = false;
+        SetButtons();
+        Visible = true;
+        _ = FinishPreview(player);
+    }
+
+    private async Task FinishPreview(PlayerId player)
+    {
+        AutoCombatPreview? result;
+        try
+        {
+            result = await _session.Queries.PreviewAsync();
+        }
+        catch (Exception error)
+        {
+            GD.PushError(error.ToString());
+            if (GodotObject.IsInstanceValid(this) && IsInsideTree() && Visible)
+            {
+                Hide();
+            }
+
+            return;
+        }
+
+        if (result is not null && GodotObject.IsInstanceValid(this) && IsInsideTree() && Visible)
+        {
+            ShowResult(player, result);
+        }
+    }
+
+    private void ShowResult(PlayerId player, AutoCombatPreview preview)
+    {
         var battle = _session.State.Battle!;
         var lines = new List<string>
         {

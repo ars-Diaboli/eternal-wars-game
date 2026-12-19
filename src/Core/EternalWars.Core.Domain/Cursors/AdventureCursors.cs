@@ -33,7 +33,10 @@ public static class AdventureCursors
     /// <paramref name="path"/> its route there (null: no route; the front-end finds it, <c>HeroMovementService.FindPath</c>).
     /// <paramref name="spellAimed"/>: an adventure spell waits for its cell.
     /// </summary>
-    public static CursorChoice For(GameState state, PlayerId viewer, HeroId? selected, MapPosition cell, HeroPath? path, bool spellAimed)
+    public static CursorChoice For(GameState state, PlayerId viewer, HeroId? selected, MapPosition cell, HeroPath? path, bool spellAimed) =>
+        ForHover(state, viewer, selected, cell, path?.Turns, spellAimed);
+
+    public static CursorChoice ForHover(GameState state, PlayerId viewer, HeroId? selected, MapPosition cell, int? turns, bool spellAimed)
     {
         if (spellAimed)
         {
@@ -45,8 +48,8 @@ public static class AdventureCursors
             return selected is null ? GameCursor.Pointer : GameCursor.Blocked;
         }
 
-        var reach = selected is not null && path is not null;
-        var days = path?.Turns ?? 1;
+        var reach = selected is not null && turns is not null;
+        var days = turns ?? 1;
         if (state.HeroAt(cell) is { } hero && state.CanSee(viewer, hero))
         {
             if (hero.Owner == viewer || state.AreAllies(viewer, hero.Owner))
@@ -57,6 +60,11 @@ public static class AdventureCursors
             return reach ? new CursorChoice(GameCursor.Attack, days) : selected is null ? GameCursor.Pointer : GameCursor.Blocked;
         }
 
+        return Ground(state, viewer, selected, cell, reach, days);
+    }
+
+    private static CursorChoice Ground(GameState state, PlayerId viewer, HeroId? selected, MapPosition cell, bool reach, int days)
+    {
         if (state.Memory.At(viewer, cell) is { } known)
         {
             // What the player remembers, never the live object: what became of it out of sight must not show.

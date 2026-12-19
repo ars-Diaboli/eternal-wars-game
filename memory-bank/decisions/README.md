@@ -8,7 +8,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 71 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 72 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 35 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -680,4 +680,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [652](architecture.md#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | architecture | Rendered CI and deterministic checks (2026-12-19) | implemented |
 | [653](presentation.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | presentation | Square army slots on the adventure map (2026-12-19) | implemented |
 | [654](presentation.md#adr-654-adventure-camera-and-capture-2026-12-19) | presentation | Adventure camera and capture (2026-12-19) | implemented |
+| [655](architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19) | architecture | Bounded searches and frame work (2026-12-19) | implemented |
 | [657](presentation.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation | Square battle timeline slots (2026-12-19) | implemented |

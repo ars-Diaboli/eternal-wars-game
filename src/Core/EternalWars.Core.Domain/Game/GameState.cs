@@ -179,6 +179,9 @@ public sealed class GameState
 
     public IReadOnlyList<MapObject> Objects => _objects;
 
+    // Replaying older command logs must preserve the order of equal-cost paths and caravan arrival days.
+    internal bool LegacyTravel { get; set; }
+
     /// <summary>Caravans on their way (ADR-054): virtual, they have no place on the map. Created by commands only, so replays rebuild them.</summary>
     public IReadOnlyList<Towns.Caravan> Caravans => _caravans;
 
@@ -363,7 +366,7 @@ public sealed class GameState
     private IReadOnlyList<Towns.Town> TownsById => ObjectsById<Towns.Town>();
 
     /// <summary>The objects that can fly a flag (towns, mines, dwellings, providers, garrisons), in map order (cached until one is added or removed).</summary>
-    internal IReadOnlyList<IFlaggable> Flaggables => _index.Flaggables;
+    public IReadOnlyList<IFlaggable> Flaggables => _index.Flaggables;
 
     /// <summary>Every hero of the player: on the map, then in garrisons (income, mana, movement and statuses count them all, ADR-112).</summary>
     public IEnumerable<Hero> AllHeroesOf(PlayerId owner) => HeroesOf(owner).Concat(GarrisonHeroes.Where(h => h.Owner == owner));
