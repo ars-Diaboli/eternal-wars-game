@@ -93,6 +93,9 @@ public partial class MapObjectsView
                 PixelSize = 0.006f,
                 Modulate = Colors.White,
                 OutlineSize = 8,
+                // MapCaptions gates labels on explored entrances. Keep remembered names legible under refog.
+                OutlineRenderPriority = FogView.Priority + 1,
+                RenderPriority = FogView.Priority + 2,
                 VisibilityRangeEnd = CaptionRange,
                 VisibilityRangeEndMargin = 2f,
                 VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self,

@@ -15,7 +15,7 @@ internal static class LastingEffects
     /// <summary>Puffs in one chimney's column at a time.</summary>
     public const int Puffs = 10;
 
-    /// <summary>Before the fog (<see cref="FogView"/>, at the default 0), as the other effects on the map (<c>Vfx</c>).</summary>
+    /// <summary>Draw before the map's default-priority effects and the fog.</summary>
     private const int UnderFogPriority = -1;
 
     /// <summary>The last quad carries the depth-tested light volume and terrain spill in the same draw call.</summary>

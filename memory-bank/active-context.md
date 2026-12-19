@@ -6,6 +6,9 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check the opening fog in `game-fog-grove` and `game-fog-reveal`. At travel zoom and while zooming out,
+plants should appear with the ground. Check remembered labels in `game-fog-memory`.
+
 Adventure map steps 20–21 use [regional finishes and generated settlements](decisions/presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19).
 Steps 23, 25 and 26 cover [geology and occlusion](decisions/presentation.md#adr-662-geology-occlusion-and-landscape-checks-2026-12-19).
 Run the [landscape comparisons](../docs/technical/development.md#landscape-comparisons) for terrain and preset changes.

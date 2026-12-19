@@ -24,6 +24,10 @@ public partial class FogView : Node3D
     private const string ShaderPath = "res://shared/shaders/fog_of_war.gdshader";
     private const string TextureFolder = "res://shared/textures/fog/";
 
+    // Distance fading moves foliage and clutter into the transparent pass at priority 0.
+    // Draw fog after them regardless of camera position, below captions and route markers.
+    internal const int Priority = 1;
+
     /// <summary>How long a tile takes to open; how long a tile takes to be veiled or unveiled when it leaves or enters sight.</summary>
     private const double RevealSeconds = 0.9;
     private const double SightSeconds = 0.5;
@@ -95,7 +99,7 @@ public partial class FogView : Node3D
         _reachImage = Image.CreateFromData(_width, _height, false, Image.Format.R8, _reach.Bytes);
         _reachTexture = ImageTexture.CreateFromImage(_reachImage);
 
-        _material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
+        _material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath), RenderPriority = Priority };
         _material.SetShaderParameter("fog_mask", _texture);
         _material.SetShaderParameter("fog_reach", _reachTexture);
         _material.SetShaderParameter("mask_size", new Vector2(_width, _height));

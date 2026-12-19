@@ -37,6 +37,7 @@ See [active context](active-context.md) for the current focus and next steps.
       set by hand in the editor; a dug hole on the map; Meteor Shower III's rubble on the 3D field
 
 ## Bugs
+- [x] Keep foliage and ground clutter behind the opening fog wave on Geometry Grove (ADR-176).
 - [x] At game start the fog opens around the starting hero, not around the starting town (owner, 2026-11-06): towns now see from their
       centre cell, radius 10 (ADR-141)
 

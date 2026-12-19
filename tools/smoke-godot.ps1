@@ -131,10 +131,19 @@ $scenarios = @(
     # keeps on the cursor's badge (5/8 past the boulders, 3/8 and 1/2 with the broken arrow behind the rock).
     @{ Name = 'game-shot-factor'; App = 'EternalWars.Game'; Frames = 70; Map = $battleMap; Args = @('--show-cursor')
        Input = '3:key:Enter;10:key:Right;30:key:W;38:move:1190,215;44:move:1215,295;50:move:1245,380;56:move:1275,480;62:move:1300,595' },
+    # At travel zoom the upper left of Geometry Grove should show stars at frame 22 and ground cover by frame 56.
+    @{ Name = 'game-fog-grove'; App = 'EternalWars.Game'; Frames = 72; Fps = 30; Seed = 42; Map = (Join-Path $PSScriptRoot 'smoke/geometry-grove.ewmap.json')
+       Args = @('--player=1', '--others=off', '--reveal')
+       Input = '6:expect:End turn' },
+    # Skip the loading fade and zoom out as the fog opens. Watch for bright plants ahead of the terrain.
+    @{ Name = 'game-fog-reveal'; App = 'EternalWars.Game'; Frames = 48; Fps = 30; Map = $natureMap
+       Settings = '{"interface":{"transitions":"Instant"}}'
+       Input = '3:key:Enter;6:expect:End turn;7:wheel:down,11,800,400' },
     # What a player remembers under the fog (ADR-541): Refog chosen on the new-game screen; Orrin walks five steps east, sees the imps and walks
     # back out of their sight; Red's Sandro walks eight steps west into them, quick combat, Enter on its result; on Blue's turn the camera pans
     # east: the imps' figure and their caption "Imp" still stand there under the fog (no count), as Blue last saw them.
     @{ Name = 'game-fog-memory'; App = 'EternalWars.Game'; Frames = 210; Map = $fogMemoryMap
+       Settings = '{"interface":{"showObjectLabels":true}}'
        Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') + (0..4 | ForEach-Object { "$(18 + 5 * $_):key:Right" }) +
            (0..4 | ForEach-Object { "$(44 + 5 * $_):key:Left" }) + @('70:press:End turn', '74:key:Enter') + (0..7 | ForEach-Object { "$(84 + 5 * $_):key:Left" }) +
            @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8')) -join ';' },

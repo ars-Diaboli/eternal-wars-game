@@ -34,7 +34,7 @@ public partial class AdventureMapView : Node3D
 
     /// <summary>
     /// The strips' order among transparent things: rivers above roads at fords, each kind's joints over its
-    /// strips, all before the fog and the overlays (priority 0).
+    /// strips, all before the overlays and fog.
     /// </summary>
     private const int RiverPriority = -2;
     private const int RoadPriority = -4;
