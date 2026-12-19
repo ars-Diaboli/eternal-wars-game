@@ -218,25 +218,29 @@ zero-triangle draws. The [comparison](geometry-plan.md#step-7--density-scaling--
 
 ### Regenerate the pilot buffers
 
-Use the imported game assets, Godot 4.8 .NET, Python 3.10+ with SciPy and a meshoptimizer shared library
+Use the imported game assets, Godot 4.8 .NET, Python 3.10+ with SciPy, NumPy and Pillow, and a meshoptimizer shared library
 with the [v1.1 simplifier API](https://github.com/zeux/meshoptimizer/blob/v1.1/src/meshoptimizer.h#L473).
 The measured run used Blender 5.3's Windows library. Set `$env:MESHOPTIMIZER` to the library file.
 
 ```powershell
-$out = (New-Item -ItemType Directory ".shots/indices-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
-$app = "$PWD/src/Apps/EternalWars.Game"
-& $env:GODOT --headless --path $app --script "$PWD/tools/geometry-index.gd" -- export $out
-if ($LASTEXITCODE) { throw 'Export failed' }
-python tools/geometry-simplify.py $out --library $env:MESHOPTIMIZER --permissive --normal-weight 0.02 --uv-weight 0.01
-if ($LASTEXITCODE) { throw 'Simplification failed' }
-& $env:GODOT --headless --path $app --script "$PWD/tools/geometry-index.gd" -- pack $out
-if ($LASTEXITCODE) { throw 'Packing failed' }
+$out = ".shots/indices-$(Get-Date -Format yyyyMMdd-HHmmss)"
+python -B tools/test_geometry_locality.py -v
+if ($LASTEXITCODE) { throw 'Mesh tests failed' }
+./tools/geometry-order.ps1 -Godot $env:GODOT -Library $env:MESHOPTIMIZER -Out $out -Runs 6
 ```
 
-[Export and pack](../../tools/geometry-index.gd) in the same scratch folder. The
-[simplifier](../../tools/geometry-simplify.py) starts each level from LOD0, limits error on
-thin shapes and keeps cutout cards and exposed twigs. Review the counts and copy the eight
-`.res` files to `src/Godot/EternalWars.Godot.Assets/models/lods/`. Import the affected apps
+The [runner](../../tools/geometry-order.ps1) uses the [imported order](../../tools/geometry-index.gd)
+to [simplify](../../tools/geometry-simplify.py) each level from LOD0 into `original/`. It
+limits error on thin shapes and keeps cutout cards and exposed twigs. To reuse an existing
+unoptimized baseline, pass its directory as `-Source`. The [buffer audit](../../tools/geometry-buffers.gd)
+checks both texture tiers. The [ordering pass](../../tools/geometry-order.py) writes trial
+permutations for opaque reduced levels only. Keep the shared imported vertex layout and
+review the main and shadow passes independently. See the [selection tests and results](../papers/geometry-order-2026-12-19.md).
+
+Review `candidate/locality.csv`, `sizes.csv`, `counts.csv`, `pixels.csv`, the paired images and
+`timings.csv`. Identical index streams can have different compressed resource hashes.
+Copy only the reviewed, changed `.res` files from `candidate/` to
+`src/Godot/EternalWars.Godot.Assets/models/lods/`. Import the affected apps
 and run the [paired checks](geometry-plan.md#step-2--screen-space-adaptive-lod--critical).
 Recheck both texture sets after any reimport. A new Godot version requires reviewing the serialized
 surface layout, vertex order and renderer counters.
