@@ -79,6 +79,10 @@ minimap, editor UI, 2D harness.
 - [x] Ease adventure camera movement, keep the rider visible through trees and add cinematic and screenshot modes (ADR-654).
 - [x] Localize showers, drifting snow, sun shafts, dust, heat and cold-water mist (step 17, ADR-659).
 - [x] Reflect visible banks and add submerged plants, debris, contact ripples and broken ice (step 18, ADR-659).
+- [ ] Step 19 — Environmental storytelling and terrain scars. **Skipped for now.**
+- [x] Apply regional weathering to buildings and yard materials (step 20, ADR-661).
+- [x] Fit groups from landscape stamps to generated settlements, mines, landmarks and roads (step 21, ADR-661).
+- [ ] Step 22 — Advanced infrastructure and crossings. **Skipped for now.**
 - [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).

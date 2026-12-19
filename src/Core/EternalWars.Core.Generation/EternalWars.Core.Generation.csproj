@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EternalWars.Core.Domain\EternalWars.Core.Domain.csproj" />
+    <!-- Share the editor's authored geometry without depending on the Data assembly. -->
+    <EmbeddedResource Include="../data/stamps/*.ewstamp.json" LogicalName="Composition.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

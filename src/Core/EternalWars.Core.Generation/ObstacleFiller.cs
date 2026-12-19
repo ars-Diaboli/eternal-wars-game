@@ -97,6 +97,7 @@ public static class ObstacleFiller
         var streams = new SeedStreams(seed);
         var sources = new Dictionary<int, List<Scenery>>();
         var taken = new SceneryCells(map);
+        var districts = new SettlementGroups(map, streams);
         for (var zone = 0; zone < template.Zones.Count; zone++)
         {
             var random = streams.For("fill", zone);
@@ -116,7 +117,7 @@ public static class ObstacleFiller
                 continue;
             }
 
-            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, density, taken.Flooded(zone), largeGoal: target / 2);
+            sources[zone] = Scatter(map, zone, target, existing.Count, scenery, random, density, taken.Flooded(zone), largeGoal: target / 2, groups: districts);
         }
     }
 
@@ -176,7 +177,7 @@ public static class ObstacleFiller
     /// </summary>
     private static List<Scenery> Scatter(GeneratedMap map, int zone, int target, int filled, SceneryPieces scenery, GameRandom random,
         ObstacleDensity density, int flooded, int largeGoal,
-        SceneryNeighbourhood? near = null)
+        SceneryNeighbourhood? near = null, SettlementGroups? groups = null)
     {
         var pieces = new List<Scenery>();
         if (filled >= target)
@@ -199,6 +200,17 @@ public static class ObstacleFiller
         Func<MapPosition, bool> open = free.Contains;
         Func<MapPosition, TerrainType> terrainAt = map.Map.GetTerrain;
         near ??= new SceneryNeighbourhood(); // like grows by like (ADR-555)
+        if (groups is not null)
+        {
+            filled += groups.Place(zone, (target - filled) / 8, scenery, near, pieces, free);
+            // Only small accents need compensation in the large-piece pass.
+            foreach (var accent in pieces)
+            {
+                var count = accent.Footprint.OccupiedCells.Count;
+                if (count < LargePiece) largeGoal += count;
+            }
+        }
+
         var anchor = default(MapPosition);
         int Affinity(string kind) => near.Affinity(kind) * map.Landscape.Weight(anchor, kind);
         Func<string, int> affinity = Affinity;

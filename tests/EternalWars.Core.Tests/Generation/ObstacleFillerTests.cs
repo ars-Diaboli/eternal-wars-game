@@ -11,6 +11,41 @@ public class ObstacleFillerTests
 {
     private static MapTemplate Shipped(string key) => BuiltInTemplates.Find(key)!;
 
+    [Fact]
+    public void QuarryUsesTheExistingMineAndRejectsAnIsolatedAccent()
+    {
+        var template = Shipped("duel");
+        var layout = ZoneLayouter.Layout(template, 96, 2);
+        var map = GeneratedMap.From(TerrainPainter.Paint(template, layout, 2));
+        var origin = new MapPosition(45, 45);
+        var mine = map.Add(new Mine(map.NextId(), map.Definition("mine.ore"), origin));
+        var zone = ZoneOf(map, mine.VisitPosition);
+        var groups = new SettlementGroups(map, new SeedStreams(2));
+        var scenery = new SceneryPieces([.. map.Content.Objects.OfKind(MapObjectKind.Scenery)]);
+        var near = new SceneryNeighbourhood();
+        var pieces = new List<Scenery>();
+        var free = new HashSet<MapPosition>();
+        foreach (var p in map.Map.Positions(0))
+        {
+            if (Math.Abs(p.X - origin.X) > 10 || Math.Abs(p.Y - origin.Y) > 10) continue;
+            map.Map.SetTerrain(p, TerrainType.Highlands);
+            free.Add(p);
+        }
+
+        free.ExceptWith(mine.OccupiedCells().Select(c => c.Position));
+        var before = free.ToHashSet();
+        Assert.Equal(0, groups.Place(zone, 11, scenery, near, pieces, free));
+        Assert.Equal(before, free);
+        Assert.Empty(pieces);
+        var used = groups.Place(zone, 18, scenery, near, pieces, free);
+        Assert.InRange(used, 2, 18);
+        Assert.Equal(used, before.Count - free.Count);
+        Assert.Contains(pieces, p => p.Definition.Id == "scenery.hamlet.charcoal-hut");
+        Assert.Same(mine, Assert.Single(map.Objects.OfType<Mine>()));
+        Assert.All(pieces, piece => Assert.All(piece.OccupiedCells(), cell => Assert.True(before.Remove(cell.Position))));
+        Assert.Equal(before, free);
+    }
+
     private static MapTemplate WithDensity(MapTemplate template, ObstacleDensity density) =>
         template with { Zones = [.. template.Zones.Select(z => z with { Obstacles = density })] };
 

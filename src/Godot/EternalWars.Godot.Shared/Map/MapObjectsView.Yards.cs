@@ -157,8 +157,9 @@ public partial class MapObjectsView
                 foreach (var part in layout.Draw())
                 {
                     var tile = MapSpace.ToMap(part.At, owner._level);
-                    var snow = owner._context.State.Map.Contains(tile) && SnowCover.Frozen(owner._context.State.Map.GetTerrain(tile));
-                    yard.Pieces.Add(owner.Piece(part.Shape, part.Size, part.Basis, part.At, part.Colour, snow));
+                    var map = owner._context.State.Map;
+                    var region = map.Contains(tile) ? SnowCover.For(map.GetTerrain(tile), tile.Level) : RegionalFinish.Plain;
+                    yard.Pieces.Add(owner.Piece(part.Shape, part.Size, part.Basis, part.At, part.Colour, region: region));
                 }
 
                 AddYardMotion(yard, layout);

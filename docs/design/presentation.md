@@ -85,6 +85,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Each lifting paddle sprays water from the millrace. Petals drift from the mystical garden with the breeze,
   motes rise from shrine books and glints follow the tilted rim of a portal. Small particles fade at overview
   zoom. Fog suppresses the local effects both at their source and on the surface behind them.
+- **Regional materials** (ADR-661). Fixed buildings take a finish from the majority of their blocked
+  cells. A tie keeps the original surface. Dust gathers on desert roofs, moss and damp streaks spread
+  over marsh foundations, and woodland walls carry lichen and trailing growth. Highlands expose stone,
+  lava leaves ash and soot, cursed masonry cracks and underground walls show damp mineral seams.
+  Yard pieces follow their own tile. Flags, monsters and pickups retain their identifying colours.
 - **Winter scenery** (ADR-604) uses conifers on snow where available. Snow collects on the exposed upper
   surfaces of nature models. Each tree and its undergrowth follow their tile. Autumn tundra stays bare.
   Towns, mines, deposits and other fixed sites collect snow on roofs and ledges (ADR-606). A structure or

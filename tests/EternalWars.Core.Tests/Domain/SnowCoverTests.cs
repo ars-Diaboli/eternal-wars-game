@@ -8,6 +8,31 @@ namespace EternalWars.Core.Tests.Domain;
 public class SnowCoverTests
 {
     [Theory]
+    [InlineData(TerrainType.Sand, RegionalFinish.Sand)]
+    [InlineData(TerrainType.Swamp, RegionalFinish.Marsh)]
+    [InlineData(TerrainType.ForestFloor, RegionalFinish.Woodland)]
+    [InlineData(TerrainType.Highlands, RegionalFinish.Highland)]
+    [InlineData(TerrainType.Lava, RegionalFinish.Ash)]
+    [InlineData(TerrainType.CursedLands, RegionalFinish.Cursed)]
+    [InlineData(TerrainType.Subterranean, RegionalFinish.Mineral)]
+    public void WeatheringFollowsBuildingsAndLeavesPickupsAlone(TerrainType terrain, RegionalFinish expected)
+    {
+        var map = TestWorld.Create(".....", ".....", ".....", ".....", ".....").Map;
+        foreach (var tile in map.Positions(0)) map.SetTerrain(tile, terrain);
+        RegionalFinish Finish(string id)
+        {
+            var site = MapObjectCatalog.Default.Get(id);
+            return SnowCover.Finish(map, site, new(0, 0), site.Footprint);
+        }
+
+        Assert.Equal(expected, Finish("mine.ore"));
+        Assert.Equal(expected, Finish("town.haven"));
+        Assert.Equal(RegionalFinish.Plain, Finish("chest"));
+        Assert.Equal(RegionalFinish.Plain, Finish("monster"));
+        Assert.Equal(RegionalFinish.Plain, Finish("scenery.tree.small"));
+    }
+
+    [Theory]
     [InlineData("town.haven", true)]
     [InlineData("mine.gold", true)]
     [InlineData("mine.abandoned.lumber", true)]

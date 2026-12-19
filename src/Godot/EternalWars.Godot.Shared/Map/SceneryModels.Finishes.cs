@@ -9,20 +9,25 @@ internal sealed partial class SceneryModels
     private readonly Dictionary<(string Id, int Tier), StandardMaterial3D> _materials = [];
     private readonly Dictionary<(string Path, string Finishes, int Tier, float Wind, bool Tree), SceneryModel> _prepared = [];
 
-    private readonly Dictionary<SceneryModel, SceneryModel> _snow = [];
+    private readonly Dictionary<(SceneryModel, RegionalFinish), SceneryModel> _coated = [];
 
     // Apply after resolving shared geometry, needle textures and wind. Never edit a summer mesh (ADR-604).
-    public SceneryModel SnowCovered(SceneryModel source)
+    public SceneryModel SnowCovered(SceneryModel source) => Coated(source, RegionalFinish.Snow);
+
+    public SceneryModel Coated(SceneryModel source, RegionalFinish region)
     {
-        if (_snow.TryGetValue(source, out var cached))
+        if (region == RegionalFinish.Plain) return source;
+        var key = (source, region);
+        var snow = region == RegionalFinish.Snow;
+        if (_coated.TryGetValue(key, out var cached))
         {
             return cached;
         }
 
-        return _snow[source] = new SceneryModel([.. source.Parts.Select(p =>
+        return _coated[key] = new SceneryModel([.. source.Parts.Select(p =>
         {
             var bounds = p.Mesh.GetAabb();
-            return (Foliage.Swaying(p.Mesh, bounds.Position.Y, bounds.Size.Y, 0f, snow: true, finish: source.Material), p.Place);
+            return (Foliage.Swaying(p.Mesh, bounds.Position.Y, bounds.Size.Y, 0f, snow, finish: source.Material, region: region), p.Place);
         })]);
     }
 

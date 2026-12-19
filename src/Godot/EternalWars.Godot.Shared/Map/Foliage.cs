@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Presentation;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -41,7 +42,7 @@ internal static class Foliage
     /// A copy of <paramref name="mesh"/> that sways from <paramref name="baseY"/> up (mesh units), <paramref name="height"/> tall, its top moving
     /// <paramref name="sway"/> of its height; the mesh itself when it has no plain material to carry over.
     /// </summary>
-    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null, int mill = 0, bool tree = false)
+    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null, int mill = 0, bool tree = false, RegionalFinish region = RegionalFinish.Plain)
     {
         if (mesh is not ArrayMesh source || (_shader ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null) is not { } shader)
         {
@@ -53,9 +54,10 @@ internal static class Foliage
         for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
         {
             var original = finish ?? copy.SurfaceGetMaterial(surface);
-            if (original is ShaderMaterial swaying && swaying.Shader == shader)
+            if (original is ShaderMaterial swaying && (swaying.Shader == shader || (_millShader != null && swaying.Shader == _millShader)))
             {
                 var dressed = (ShaderMaterial)swaying.Duplicate();
+                if (!snow) dressed.SetShaderParameter("region_finish", (int)region);
                 if (snow)
                 {
                     dressed.SetShaderParameter("snow_covered", true);
@@ -120,6 +122,7 @@ internal static class Foliage
             material.SetShaderParameter("sway", sway);
             if (tree) material.SetShaderParameter("tree_canopy", true);
             material.SetShaderParameter("snow_covered", snow);
+            if (!snow && region != RegionalFinish.Plain) material.SetShaderParameter("region_finish", (int)region);
             if (mill != 0)
             {
                 material.SetShaderParameter("mill", mill);

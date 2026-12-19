@@ -180,6 +180,11 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     backwater, shore wrecks and driftwood, ponds, lakes, mires; the desert: cacti, scrub, dunes; the village:
     hamlet buildings, farmyard props). A fill lays at most one giant skeleton, three hamlet buildings and three farmyard props; a zone's
     treasure seals are one fill. The editor's scatter shares these grouping rules.
+  - **Settlement groups** (ADR-661) use the scenery offsets of built-in stamps around existing towns,
+    mines, dwellings, markets, shrines, obelisks and occasional road tiles. A group can reflect sideways
+    and shift individual pieces one tile to fit. A source zone spends up to one eighth of its remaining
+    obstacle target on up to four groups of two to five pieces. Centres are at least nine tiles apart.
+    Incomplete groups give back their cells. The usual terrain, landmark caps and route protections apply.
   - **Surroundings** (ADR-637) guide the generator's fill order and weights. Woods gather by sawmills,
     stone by mines, and scrub and trees around water. Ponds favour low ground, river outlets and water
     wheels without a river. In a start zone the scatter pass limits new water to one tile in forty of its

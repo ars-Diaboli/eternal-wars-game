@@ -17,7 +17,7 @@ void vertex() {
 	}
 	float h = clamp((VERTEX.y - sway_base) / max(sway_height, 0.001), 0.0, 1.0);
 	// Sample before bending so the snow stays attached to the branches.
-	if (snow_covered) {
+	if (snow_covered || region_finish != 0) {
 		snow_position = VERTEX / max(sway_height, 0.001);
 		exposure = h;
 	}

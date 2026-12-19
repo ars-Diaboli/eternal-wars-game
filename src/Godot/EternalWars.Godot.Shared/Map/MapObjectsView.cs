@@ -76,6 +76,7 @@ public partial class MapObjectsView : Node3D
     private readonly Dictionary<MapObjectDefinition, Dictionary<Orientation, IReadOnlyList<ModelPart>>> _looks = new(ReferenceEqualityComparer.Instance);
     private readonly ShaderMaterial _pieceMaterial = PieceMeshes.Material();
     private readonly ShaderMaterial _winterPieces = PieceMeshes.Material(snow: true);
+    private readonly Dictionary<RegionalFinish, ShaderMaterial> _regionalPieces = [];
     private SceneryModels _scenery = null!;
     private RegionalArchitecture _architecture = null!;
     private MapViewContext _context = null!;
@@ -575,14 +576,14 @@ public partial class MapObjectsView : Node3D
             AddBedrock(known, cells);
         }
 
-        var snow = dressed is null && SnowCover.Applies(map, known.Definition, known.Position, known.Footprint);
+        var region = dressed is null ? SnowCover.Finish(map, known.Definition, known.Position, known.Footprint) : RegionalFinish.Plain;
         string? style = null;
         var model = dressed is not null ? null
             : isScenery ? _scenery.Find(map, known)
             : _scenery.FindObject(known, _architecture.Record(known), out style);
         if (model is not null)
         {
-            AddModel(known, snow ? _scenery.SnowCovered(model) : model, cells, isScenery, style);
+            AddModel(known, _scenery.Coated(model, region), cells, isScenery, style);
         }
 
         // A monster whose creature is known stands as that creature's figure, as it was seen (ADR-541); a random one keeps its block until the game
@@ -628,7 +629,7 @@ public partial class MapObjectsView : Node3D
             var ground = part.Cell is var (dx, dy)
                 ? MapSpace.ToGround(map, known.Position.Offset(dx, dy)) - (new Vector3(dx, 0, dy) * MapSpace.TileSize)
                 : origin;
-            cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color, snow));
+            cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color, region: region));
         }
 
         if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
@@ -686,19 +687,32 @@ public partial class MapObjectsView : Node3D
     }
 
     /// <summary>A piece of <paramref name="shape"/> and <paramref name="size"/>, turned by <paramref name="basis"/>, at <paramref name="at"/>: its shape's unit mesh, sized by the instance.</summary>
-    private (CellBatch Batch, int Slot) Piece(ModelShape shape, Vector3 size, Basis basis, Vector3 at, Color colour, bool snow = false)
+    private (CellBatch Batch, int Slot) Piece(ModelShape shape, Vector3 size, Basis basis, Vector3 at, Color colour, RegionalFinish region = RegionalFinish.Plain)
     {
         var (unit, scale) = PieceMeshes.Of(shape, size);
-        return Unit((shape, unit, snow), () => PlaceholderModel.Mesh(shape, unit), at, snow).Add(new Transform3D(basis * Basis.FromScale(scale), at), colour);
+        return Unit((shape, unit, region), () => PlaceholderModel.Mesh(shape, unit), at, region).Add(new Transform3D(basis * Basis.FromScale(scale), at), colour);
     }
 
     /// <summary>The batch in the square <paramref name="at"/> lies in of the unit mesh <paramref name="look"/> names, the mesh made once for every square.</summary>
-    private CellBatch Unit(object look, Func<PrimitiveMesh> mesh, Vector3 at, bool snow = false) => Batch(look, () =>
+    private CellBatch Unit(object look, Func<PrimitiveMesh> mesh, Vector3 at, RegionalFinish region = RegionalFinish.Plain) => Batch(look, () =>
     {
         if (!_units.TryGetValue(look, out var made))
         {
             var unit = mesh();
-            unit.Material = snow ? _winterPieces : _pieceMaterial;
+            if (region is RegionalFinish.Plain or RegionalFinish.Snow)
+            {
+                unit.Material = region == RegionalFinish.Snow ? _winterPieces : _pieceMaterial;
+            }
+            else
+            {
+                if (!_regionalPieces.TryGetValue(region, out var material))
+                {
+                    _regionalPieces[region] = material = PieceMeshes.Material();
+                    material.SetShaderParameter("region_finish", (int)region);
+                }
+
+                unit.Material = material;
+            }
             _units[look] = made = unit;
         }
 

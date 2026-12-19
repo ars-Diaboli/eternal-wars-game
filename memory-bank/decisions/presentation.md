@@ -279,6 +279,7 @@
 | [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented |
 | [657](#adr-657-square-battle-timeline-slots-2026-12-19) | Square battle timeline slots (2026-12-19) | implemented |
 | [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
+| [661](#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | Regional finishes and generated settlements (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4616,3 +4617,17 @@ Reflect nearby opaque geometry with a short screen-space trace checked against t
 Fade missing samples into the existing water shading to avoid a second scene render. Keep floating
 debris moving with the established current and preserve open channels through ice. Fallen branches
 stay away from roads. These effects change no rules, saves or map data.
+
+### ADR-661: Regional finishes and generated settlements (2026-12-19)
+**Status**: implemented. Extends ADR-606 and ADR-637.
+
+Apply one cached finish per model and climate. The blocked footprint decides by strict majority,
+so a road at the entrance cannot change a roof. Preserve ownership colours, pickups and dynamic
+materials. Fine growth and deposits are surface shading and add no geometry.
+
+Use the built-in editor stamps as relative scenery layouts around existing strategic sites and
+occasional road tiles. Embed the same authored files in Generation to keep Data's dependency
+one-way. Keep stamps out of the economy and never import their terrain or paths. Charge groups
+to the existing fill target before regular scatter and let the existing symmetry pass copy them.
+Generator v40 changes seeded obstacle layouts, so refresh the generated map digests and both AI
+work baselines (ADR-174, ADR-521). Existing maps retain their stored objects.

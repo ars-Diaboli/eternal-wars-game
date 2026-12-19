@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Adventure map steps 20–21 use [regional finishes and generated settlements](decisions/presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19).
+Steps 19 and 22 are deferred by the owner. Check the same town on different terrain and inspect
+a generated district from the game camera alongside the obstacle and symmetry tests.
+
 Adventure map steps 17–18 use [local weather and water reflections](decisions/presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19).
 Keep the hero, roads and crossings easy to read. Recheck storm fronts, snowbanks and reflected
 shorelines with fog of war when changing the map shaders.

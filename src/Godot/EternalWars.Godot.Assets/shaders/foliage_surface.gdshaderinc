@@ -21,6 +21,7 @@ uniform float sway_height = 1.0;
 uniform float sway = 0.05;
 
 uniform bool snow_covered = false;
+#include "regional_finish.gdshaderinc"
 varying vec3 snow_position;
 varying float exposure;
 
@@ -71,6 +72,11 @@ void fragment() {
 	ALBEDO = colour.rgb;
 	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
 	METALLIC = metallic * metallic_weight;
+	if (region_finish != 0 && alpha_scissor == 0.0 && metallic < 0.75) {
+		float matte = ROUGHNESS;
+		ALBEDO = weathered(colour.rgb, snow_position, exposure, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, matte);
+		ROUGHNESS = matte;
+	}
 	if (use_normal_map) {
 		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;

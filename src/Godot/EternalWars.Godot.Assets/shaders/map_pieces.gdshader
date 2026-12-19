@@ -6,10 +6,11 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
 uniform bool snow_covered = false;
+#include "regional_finish.gdshaderinc"
 varying vec4 snow_position;
 
 void vertex() {
-	if (snow_covered) {
+	if (snow_covered || region_finish != 0) {
 		snow_position = vec4((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, VERTEX.y);
 	}
 	// The engine turns NORMAL by the instance's basis M afterwards; M (MᵀM)⁻¹ n is M⁻ᵀ n, the normal of the scaled surface.
@@ -41,5 +42,10 @@ void fragment() {
 	}
 	METALLIC = 0.0;
 	ROUGHNESS = 1.0;
+	if (region_finish != 0) {
+		float matte = 1.0;
+		ALBEDO = weathered(COLOR.rgb, snow_position.xyz, snow_position.w + 0.5, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, matte);
+		ROUGHNESS = matte;
+	}
 	SPECULAR = 0.5;
 }
