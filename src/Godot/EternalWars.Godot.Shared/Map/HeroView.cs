@@ -44,8 +44,7 @@ public partial class HeroView : Node3D
     private const float LeanDegrees = 6f;
 
     private readonly Node3D _selection = new() { Visible = false };
-    private readonly Dictionary<FigurePaint, StandardMaterial3D> _paints = [];
-    private Node3D _body = null!;
+    private MeshInstance3D _body = null!;
     private Hero _hero = null!;
     private MapViewContext? _context;
     private Tween? _queue;
@@ -98,13 +97,7 @@ public partial class HeroView : Node3D
         {
             _selection.Visible = value;
             UpdateSight();
-            foreach (var (paint, material) in _paints)
-            {
-                if (paint is not (FigurePaint.Glow or FigurePaint.Side))
-                {
-                    material.EmissionEnergyMultiplier = value ? 0.38f : 0f;
-                }
-            }
+            _body?.SetInstanceShaderParameter("selected", value);
         }
     }
 
@@ -118,19 +111,7 @@ public partial class HeroView : Node3D
         Name = $"Hero_{hero.Id.Value}";
         Place(OnGround(hero.Position), hero.Position.Level);
         var color = Palette.ForPlayer(context.State, hero.Owner);
-        _body = PlaceholderFigure.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, paint =>
-            _paints.TryGetValue(paint, out var made) ? made : _paints[paint] = PlaceholderFigure.Material(paint, color, color.Lightened(0.25f)));
-        // Keep the rider legible in a gate's shadow without changing the map light.
-        foreach (var (paint, material) in _paints)
-        {
-            if (paint != FigurePaint.Glow)
-            {
-                material.EmissionEnabled = true;
-                material.Emission = material.AlbedoColor;
-                material.EmissionEnergyMultiplier = paint == FigurePaint.Side ? 0.85f : 0f;
-            }
-        }
-
+        _body = FigureMesh.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, color, color.Lightened(0.25f), rider: true);
         _body.Position = new Vector3(0, BodyHeight, 0);
         _body.RotationDegrees = new Vector3(0, RestingTurn, 0);
         AddChild(_body);

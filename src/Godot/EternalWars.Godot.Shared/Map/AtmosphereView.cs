@@ -171,6 +171,9 @@ public partial class AtmosphereView : Node3D
         }
 
         _shown = null;
+        RenderingServer.GlobalShaderParameterSet("map_grading", false);
+        RenderingServer.GlobalShaderParameterSet("map_lut", default);
+        RenderingServer.GlobalShaderParameterSet("cheap_ground", false);
         RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, 0.6f);
     }
@@ -315,6 +318,8 @@ public partial class AtmosphereView : Node3D
         _environment.VolumetricFogEnabled = volume;
         _mist.Visible = volume;
         _gradePass.Visible = _enabled;
+        RenderingServer.GlobalShaderParameterSet("map_grading", _enabled);
+        RenderingServer.GlobalShaderParameterSet("cheap_ground", _level == GraphicsLevel.Low);
         _environment.FogEnabled = _enabled && !volume;
         _context.AtmosphereEnabled = _enabled;
         if (!_editor)
@@ -383,7 +388,7 @@ public partial class AtmosphereView : Node3D
         light = _lit = air.Illuminate(light, breeze);
         var lighting = MapLighting.For(light, air, _enabled && _context.Level == 0);
         var haze = lighting.Haze;
-        _gradeMaterial.SetShaderParameter(AerialLightParameter, new Vector4(haze.R, haze.G, haze.B, lighting.HazeStrength));
+        RenderingServer.GlobalShaderParameterSet(AerialLightParameter, new Vector4(haze.R, haze.G, haze.B, lighting.HazeStrength));
         var tint = new Color(air.Tint.R, air.Tint.G, air.Tint.B);
         var mist = new Color(0.9f, 0.92f, 0.96f).Lerp(tint, air.Strength * 0.68f);
         if (lighting.HazeStrength > 0f)
@@ -436,7 +441,7 @@ public partial class AtmosphereView : Node3D
         {
             _lut = new ImageTexture3D();
             _lut.Create(Image.Format.Rgb8, LutSize, LutSize, LutSize, false, images);
-            _gradeMaterial.SetShaderParameter("grade", _lut);
+            RenderingServer.GlobalShaderParameterSet("map_lut", _lut);
         }
         else
         {

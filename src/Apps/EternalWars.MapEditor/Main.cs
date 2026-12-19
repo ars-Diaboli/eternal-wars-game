@@ -516,7 +516,7 @@ public partial class Main : Node3D
         layers.Bind(editor, _parts.ShowGrid, _view.ShowGrid);
         var overlays = _parts.OverlayPanel = new OverlaysPanel { Name = "Overlays" };
         workspace.AddTab(EditorRegion.Right, overlays, UiIcon.Overlays);
-        overlays.Bind(editor, state => GeneratedZones.Read(state, _generator.Offered, GameContent.All), workspace.MapView);
+        overlays.Bind(editor, state => GeneratedZones.Read(state, _generator.Offered, GameContent.All), workspace.MapView, StateOfSnapshot);
         var fairness = _fairness = new FairnessPanel { Name = "Fairness" };
         workspace.AddTab(EditorRegion.Right, fairness, UiIcon.Fairness);
         fairness.Changed += ShowWork;

@@ -1,6 +1,7 @@
 // The adventure map's water (ADR-478): one flat surface a level at the sea level, over its deep and shallow water and a tile round them.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
+#include "map_grading.gdshaderinc"
 
 // R = the shown ground's height in cells; `bed_density` texels a tile, (width * density + 1) by (height * density + 1).
 uniform sampler2D bed_heights : filter_linear, repeat_disable;
@@ -417,4 +418,5 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(normal_world, 0.0)).xyz);
 	ROUGHNESS = rough + foam * 0.36;
 	SPECULAR = 0.32;
+    grade_surface(ALBEDO, EMISSION, VERTEX, INV_VIEW_MATRIX);
 }

@@ -17,6 +17,7 @@ public partial class BattleUnitView : Node3D
 {
     private readonly MeshInstance3D _ring = new() { Visible = false };
     private readonly Label3D _count = new();
+    private MeshInstance3D? _figure;
     private StandardMaterial3D _bodyMaterial = null!;
 
     public int Unit { get; private set; }
@@ -53,7 +54,6 @@ public partial class BattleUnitView : Node3D
         var extent = Math.Max(width, height) * BattleSpace.CellSize;
         var plateMaterial = _plateMaterial;
         plateMaterial.AlbedoColor = sideColor;
-        _sideMaterial.AlbedoColor = sideColor;
         AddChild(new MeshInstance3D
         {
             Mesh = width == height
@@ -63,7 +63,6 @@ public partial class BattleUnitView : Node3D
         });
 
         BaseColor = machine is null ? PlaceholderFigure.ColourOf(creature.Id.Value) : new Color(0.50f, 0.36f, 0.22f);
-        _bodyMaterial = new StandardMaterial3D { AlbedoColor = BaseColor, Roughness = 0.8f };
         var scale = extent / (2 * BattleSpace.CellSize); // 1 for small, 1.5 medium, 2 large
         AddChild(Body);
 
@@ -75,13 +74,7 @@ public partial class BattleUnitView : Node3D
             var parts = PlaceholderFigure.Of(creature);
             var size = FigureScale * scale;
             var hover = creature.IsFlying ? Hover * scale : 0;
-            var materials = new Dictionary<FigurePaint, Material>();
-            var figure = PlaceholderFigure.Build(parts, size, paint => materials.TryGetValue(paint, out var made) ? made : materials[paint] = paint switch
-            {
-                FigurePaint.Body => _bodyMaterial,
-                FigurePaint.Side => _sideMaterial,
-                _ => PlaceholderFigure.Material(paint, BaseColor, sideColor),
-            });
+            var figure = _figure = FigureMesh.Build(parts, size, BaseColor, sideColor);
             figure.Position = new Vector3(0, hover, 0);
             figure.RotationDegrees = new Vector3(0, facing > 0 ? 0 : 180, 0);
             Body.AddChild(figure);
@@ -89,6 +82,7 @@ public partial class BattleUnitView : Node3D
         }
         else
         {
+            _bodyMaterial = new StandardMaterial3D { AlbedoColor = BaseColor, Roughness = 0.8f };
             bodyHeight = 0.2f * scale;
             Body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.7f, 0.4f, 0.55f) * scale, Material = _bodyMaterial }, Position = new Vector3(0, bodyHeight, 0) });
         }
@@ -102,7 +96,7 @@ public partial class BattleUnitView : Node3D
             Body.AddChild(MachinePart(kind, scale, facing, bodyHeight));
             Body.AddChild(new MeshInstance3D
             {
-                Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.08f, 0.08f) * scale, Material = _sideMaterial },
+                Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.08f, 0.08f) * scale, Material = plateMaterial },
                 Position = new Vector3(facing * 0.24f * scale, bodyHeight + (0.12f * scale), 0),
             });
         }
@@ -148,7 +142,6 @@ public partial class BattleUnitView : Node3D
     private const float Hover = 0.18f;
 
     private readonly StandardMaterial3D _plateMaterial = new();
-    private readonly StandardMaterial3D _sideMaterial = new();
 
     /// <summary>
     /// The stack fights for another side now (a control spell, ADR-150): the plate, shield and nose take that side's colour and the body turns to face
@@ -163,7 +156,7 @@ public partial class BattleUnitView : Node3D
 
         Side = side;
         _plateMaterial.AlbedoColor = sideColor;
-        _sideMaterial.AlbedoColor = sideColor;
+        FigureMesh.Side(_figure!, sideColor);
         Body.RotationDegrees = Body.RotationDegrees with { Y = Body.RotationDegrees.Y + 180 };
     }
 
@@ -207,8 +200,18 @@ public partial class BattleUnitView : Node3D
 
     public void SetCount(int count) => _count.Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The body material, for hit flashes.</summary>
-    public StandardMaterial3D BodyMaterial => _bodyMaterial;
+    /// <summary>Flash the body paint alone, leaving team colours and equipment intact.</summary>
+    public void TintBody(Color colour)
+    {
+        if (_figure is not null)
+        {
+            FigureMesh.Body(_figure, colour);
+        }
+        else
+        {
+            _bodyMaterial.AlbedoColor = colour;
+        }
+    }
 
     /// <summary>Barrel (offensive machines), roof (tent) or wheels (cart) on top of the machine's box.</summary>
     private static MeshInstance3D MachinePart(WarMachineKind kind, float scale, int facing, float height) => kind switch

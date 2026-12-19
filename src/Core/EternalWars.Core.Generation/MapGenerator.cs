@@ -137,14 +137,20 @@ public static class MapGenerator
     /// </summary>
     public static GenerationResult GenerateBest(
         MapTemplate template, int size, ulong seed, LayoutStrategy strategy = LayoutStrategy.Voronoi, ContentCatalogs? content = null,
-        IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal)
+        IReadOnlyDictionary<int, string>? startTowns = null, MapMonsterStrength monsters = MapMonsterStrength.Normal) =>
+        TryAttempts(template, size, seed, strategy, content, startTowns, monsters, CancellationToken.None);
+
+    private static GenerationResult TryAttempts(MapTemplate template, int size, ulong seed, LayoutStrategy strategy, ContentCatalogs? content,
+        IReadOnlyDictionary<int, string>? startTowns, MapMonsterStrength monsters, CancellationToken cancel)
     {
+        cancel.ThrowIfCancellationRequested();
         // The earliest attempt of the wave that passed so far.
         var passed = int.MaxValue;
         GenerationResult? Attempt(int attempt)
         {
+            cancel.ThrowIfCancellationRequested();
             var attemptSeed = AttemptSeed(seed, attempt);
-            if (Make(template, size, attemptSeed, strategy, content, startTowns, monsters, () => Volatile.Read(ref passed) < attempt) is not { } map)
+            if (Make(template, size, attemptSeed, strategy, content, startTowns, monsters, () => cancel.IsCancellationRequested || Volatile.Read(ref passed) < attempt) is not { } map)
             {
                 return null;
             }
@@ -199,6 +205,7 @@ public static class MapGenerator
                 });
             }
 
+            cancel.ThrowIfCancellationRequested();
             for (var i = 0; i < count; i++)
             {
                 failures[i]?.Throw();
@@ -229,11 +236,16 @@ public static class MapGenerator
     /// </summary>
     public static (GameState State, GenerationResult Generation) Build(
         MapTemplate template, int size, ulong seed, IReadOnlyList<PlayerSetup> players, GameOptions? options = null, ContentCatalogs? content = null, int? maxHeroes = null,
-        MapMonsterStrength monsters = MapMonsterStrength.Normal)
+        MapMonsterStrength monsters = MapMonsterStrength.Normal) =>
+        BuildScenario(template, size, seed, players, options, content, maxHeroes, monsters, CancellationToken.None);
+
+    internal static (GameState State, GenerationResult Generation) BuildScenario(MapTemplate template, int size, ulong seed,
+        IReadOnlyList<PlayerSetup> players, GameOptions? options, ContentCatalogs? content, int? maxHeroes, MapMonsterStrength monsters, CancellationToken cancel)
     {
         ScenarioAssembler.CheckTeams(template, players);
         var resolved = ScenarioAssembler.ResolveTowns(players, seed);
-        var generation = GenerateBest(template, size, seed, content: content, startTowns: ScenarioAssembler.StartTowns(resolved), monsters: monsters);
+        var generation = TryAttempts(template, size, seed, LayoutStrategy.Voronoi, content, ScenarioAssembler.StartTowns(resolved), monsters, cancel);
+        cancel.ThrowIfCancellationRequested();
         return (ScenarioAssembler.Build(template, generation.Map, resolved, seed, options, maxHeroes), generation);
     }
 }

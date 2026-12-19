@@ -215,43 +215,6 @@ public static class PlaceholderFigure
         _ => new TorusMesh { InnerRadius = size.X, OuterRadius = size.Y, Rings = 20, RingSegments = 6 },
     };
 
-    /// <summary>
-    /// The figure as nodes under one root, scaled by <paramref name="scale"/>; <paramref name="material"/> gives each paint's material, so a
-    /// view can share them or change one (a hit's flash).
-    /// </summary>
-    public static Node3D Build(IReadOnlyList<FigurePart> parts, float scale, Func<FigurePaint, Material> material)
-    {
-        ArgumentNullException.ThrowIfNull(parts);
-        ArgumentNullException.ThrowIfNull(material);
-        var root = new Node3D { Name = "Figure", Scale = Vector3.One * scale };
-        foreach (var part in parts)
-        {
-            root.AddChild(new MeshInstance3D { Mesh = Mesh(part.Shape, part.Size), MaterialOverride = material(part.Paint), Transform = part.Transform });
-        }
-
-        return root;
-    }
-
-    /// <summary>A material for <paramref name="paint"/>: glow lights itself.</summary>
-    public static StandardMaterial3D Material(FigurePaint paint, Color body, Color side)
-    {
-        var colour = Colour(paint, body, side);
-        var material = new StandardMaterial3D { AlbedoColor = colour, Roughness = paint is FigurePaint.Metal or FigurePaint.Gold ? 0.45f : 0.8f };
-        if (paint is FigurePaint.Metal or FigurePaint.Gold)
-        {
-            material.Metallic = 0.6f;
-        }
-
-        if (paint == FigurePaint.Glow)
-        {
-            material.EmissionEnabled = true;
-            material.Emission = colour;
-            material.EmissionEnergyMultiplier = 1.5f;
-        }
-
-        return material;
-    }
-
     /// <summary>How far above its centre the turned piece reaches (its unturned box's half sides, turned).</summary>
     private static float Reach(FigurePart part)
     {

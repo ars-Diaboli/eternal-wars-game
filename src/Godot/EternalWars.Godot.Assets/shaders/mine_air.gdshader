@@ -1,6 +1,7 @@
 // Small, instanced billboards. No particle nodes or lights are needed per mine.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+#include "map_grading.gdshaderinc"
 #include "mine_cycles.gdshaderinc"
 
 uniform bool sulfur_pile = false;
@@ -88,4 +89,6 @@ void fragment() {
 	ALBEDO = tint.rgb;
 	ALPHA = tint.a * clear_background(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX)
 		* falloff * falloff * (1.0 - smoothstep(0.74, 1.0, length(UV * 2.0 - 1.0)));
+	ALBEDO = grade_colour(ALBEDO);
+	ALBEDO = mix(ALBEDO, aerial_light.rgb, map_veil(ALBEDO, VERTEX, INV_VIEW_MATRIX));
 }

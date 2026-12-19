@@ -95,6 +95,20 @@ internal sealed partial class TemplateViews : TabContainer
 
     /// <summary>The newest Generate: an older one finishing later is dropped.</summary>
     private int _generation;
+    private CancellationTokenSource? _previewRun;
+
+    public override void _ExitTree()
+    {
+        _generation++;
+        CancelPreview();
+    }
+
+    private void CancelPreview()
+    {
+        _previewRun?.Cancel();
+        _previewRun?.Dispose();
+        _previewRun = null;
+    }
 
     /// <summary>Generates whose result has not come back yet.</summary>
     private int _pending;
@@ -176,6 +190,9 @@ internal sealed partial class TemplateViews : TabContainer
 
     private void Generate(MapTemplate template, int size, ulong seed)
     {
+        CancelPreview();
+        _previewRun = new CancellationTokenSource();
+        var cancel = _previewRun.Token;
         var run = ++_generation;
         var content = _host.Content;
         _pending++;
@@ -189,8 +206,13 @@ internal sealed partial class TemplateViews : TabContainer
             string? failure = null;
             try
             {
-                map = TemplateBatch.Generate(template, size, seed, content);
+                map = TemplateBatch.GeneratePreview(template, size, seed, content, cancel);
+                cancel.ThrowIfCancellationRequested();
                 picture = ZonePicture.Of(map);
+            }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+            {
+                // Still post completion to balance the pending count. Only the latest run may draw.
             }
             catch (Exception e)
             {
@@ -202,6 +224,8 @@ internal sealed partial class TemplateViews : TabContainer
                 _pending--;
                 if (run == _generation)
                 {
+                    _previewRun?.Dispose();
+                    _previewRun = null;
                     Generated(new PreviewedMap(template, size, seed, map!), picture, failure);
                 }
             });

@@ -5,6 +5,7 @@
 // facing the camera, added onto what lies behind it (the bloom takes it).
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "map_grading.gdshaderinc"
 
 const int SPARKLES = 4;
 const float LIFETIME = 1.6;
@@ -114,4 +115,6 @@ void fragment() {
 		float r = length(UV - 0.5) * 2.0;
 		ALPHA = (1.0 - smoothstep(0.25, 1.0, r)) * fade;
 	}
+	ALBEDO = grade_colour(ALBEDO);
+	ALPHA *= 1.0 - map_veil(ALBEDO, VERTEX, INV_VIEW_MATRIX);
 }

@@ -26,21 +26,21 @@ internal sealed partial class SceneryModels
 
         if (snow && source.Material is null && source.Parts.All(p => Foliage.CanSnow(p.Mesh)))
         {
-            return _coated[key] = new SceneryModel(source.Parts) { WinterBatch = true };
+            return _coated[key] = new SceneryModel(source.Parts) { WinterBatch = true, Small = source.Small };
         }
 
         if (source.Parts.Count == 1 && source.Parts[0].Mesh is ArrayMesh mesh && mesh.GetSurfaceCount() == 1)
         {
             var bounds = mesh.GetAabb();
             var finish = Foliage.Surface(source.Material ?? mesh.SurfaceGetMaterial(0), bounds.Position.Y, bounds.Size.Y, 0f, snow, region: region);
-            return _coated[key] = new SceneryModel(source.Parts, finish);
+            return _coated[key] = new SceneryModel(source.Parts, finish) { Small = source.Small };
         }
 
         return _coated[key] = new SceneryModel([.. source.Parts.Select(p =>
         {
             var bounds = p.Mesh.GetAabb();
             return (Foliage.Swaying(p.Mesh, bounds.Position.Y, bounds.Size.Y, 0f, snow, finish: source.Material, region: region), p.Place);
-        })]);
+        })]) { Small = source.Small };
     }
 
     private void IncludeFinishes(string variant, HashSet<string> paths)

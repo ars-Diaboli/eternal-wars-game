@@ -10,6 +10,15 @@ public sealed class TemplateBatchTests
     private static readonly MapTemplate Template = TemplateEditorSession.Blank();
 
     [Fact]
+    public void CancelledPreviewStopsBeforeGenerating()
+    {
+        using var source = new CancellationTokenSource();
+        source.Cancel();
+        var error = Assert.Throws<OperationCanceledException>(() => TemplateBatch.GeneratePreview(Template, 72, 1, null, source.Token));
+        Assert.Equal(source.Token, error.CancellationToken);
+    }
+
+    [Fact]
     public async Task ABatch_EqualsSingleRuns_InSeedOrder()
     {
         var reported = new System.Collections.Concurrent.ConcurrentBag<ulong>();

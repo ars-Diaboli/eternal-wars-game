@@ -2,6 +2,7 @@
 // above the tile. The opaque depth keeps the face of the object readable.
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+#include "map_grading.gdshaderinc"
 #include "smoke_visibility.gdshaderinc"
 #include "mine_cycles.gdshaderinc"
 
@@ -34,4 +35,6 @@ void fragment() {
 	float edge = 1.0 - smoothstep(0.68, 1.0, length(UV * 2.0 - 1.0));
 	ALBEDO = COLOR.rgb;
 	ALPHA = (0.091 * ground + 0.122 * haze) * edge * strength * clear_air(world.xz);
+	ALBEDO = grade_colour(ALBEDO);
+	ALPHA *= 1.0 - map_veil(ALBEDO, hit.xyz / max(0.00001, hit.w), INV_VIEW_MATRIX);
 }

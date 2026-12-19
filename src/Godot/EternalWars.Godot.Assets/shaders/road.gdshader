@@ -1,6 +1,7 @@
 // RoadType from PathStrips. Ground coordinates keep the grains continuous across chunk and joint seams.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
+#include "map_grading.gdshaderinc"
 
 uniform bool joint;
 uniform int kind;
@@ -184,4 +185,6 @@ void fragment() {
 	ALBEDO = mix(colour, vec3(0.33, 0.295, 0.22), pebble);
 	ALPHA = clamp((opacity + pebble * 0.76) * (1.0 - smoothstep(0.421, 0.499, r)), 0.0, 1.0);
 	ROUGHNESS = 0.94 - 0.17 * track - 0.52 * mud;
+    EMISSION = vec3(0.0);
+    grade_surface(ALBEDO, EMISSION, VERTEX, INV_VIEW_MATRIX);
 }

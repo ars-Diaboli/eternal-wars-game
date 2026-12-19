@@ -56,7 +56,6 @@ public sealed partial class UiSourceScanTests
     /// <summary>The handlers of <see cref="BurstEvents"/> that refresh directly, with why (the number of such handlers in the file).</summary>
     private static readonly Dictionary<string, int> DirectRefreshers = new(StringComparer.Ordinal)
     {
-        ["Godot/EternalWars.Godot.UI/Editor/MinimapPanel.cs"] = 1, // MinimapWidget.Refresh only marks the minimap whole and asks the widget's own scheduler
         ["Godot/EternalWars.Godot.UI/Editor/TemplateEditorPanel.cs"] = 1, // the graph a template change (2.6 ms a drag's step, kept by ADR-540); it mends the selection ShowTools then reads
         ["Godot/EternalWars.Godot.UI/Hud/TurnBannerPanel.cs"] = 1, // its refresh takes whether a turn has just begun (a brief banner starts its time again), which one scheduled refresh would lose
     };

@@ -20,6 +20,7 @@ Check [battle timeline slots](decisions/presentation.md#adr-657-square-battle-ti
 with `game-battle-3d` before and after Wait and `battle-hud-*` at both edges.
 
 The [memory review](../docs/papers/code-review-2026-12-18.md#memory-allocations-and-gc-pressure) covers map teardown, terrain arrays, editor caches and pooled buffers ([ADR-660](decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19)).
+The [rendering review](../docs/papers/code-review-2026-12-18.md#rendering-performance) covers figure batching, terrain and atmosphere, plant visibility and editor redraws ([ADR-663](decisions/presentation.md#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19)).
 
 The [algorithm review](../docs/papers/code-review-2026-12-18.md#algorithmic-complexity) covers pathfinding, LAN updates, AI, file reads and generation. Caravan detours use [digest 6](decisions/architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19).
 

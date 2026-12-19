@@ -22,8 +22,11 @@ internal sealed class RegionBatches
     public int Count => _batches.Count;
 
     // Batches with a different material or instance uniform must use separate nodes.
-    public static object MeshLook(Mesh mesh, Material? finish, bool winter) =>
-        winter ? (mesh, true) : finish is null ? mesh : (mesh, finish);
+    private readonly record struct DetailLook(Mesh Mesh, Material? Finish, bool Winter);
+
+    public static object MeshLook(Mesh mesh, Material? finish, SceneryModel model) =>
+        model.Small ? new DetailLook(mesh, finish, model.WinterBatch) :
+        model.WinterBatch ? (mesh, true) : finish is null ? mesh : (mesh, finish);
 
     /// <summary>
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
@@ -31,6 +34,7 @@ internal sealed class RegionBatches
     /// </summary>
     public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false)
     {
+        if (look is DetailLook) fitTiles = 8;
         var side = (fitTiles ?? MapObjectsView.RegionTiles) * MapSpace.TileSize;
         var key = (look, X: Mathf.FloorToInt((at.X + (MapSpace.TileSize / 2)) / side),
             Y: Mathf.FloorToInt((at.Z + (MapSpace.TileSize / 2)) / side), fitTiles ?? 0);
@@ -44,6 +48,13 @@ internal sealed class RegionBatches
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
             batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed, finish);
             batch.Node.MaterialOverlay = overlay;
+            if (look is DetailLook)
+            {
+                batch.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                batch.Node.VisibilityRangeEnd = GroundClutterView.RangeEnd;
+                batch.Node.VisibilityRangeEndMargin = GroundClutterView.FadeMargin;
+                batch.Node.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
+            }
             batch.Node.MaterialOverride = finish;
             if (winter)
             {

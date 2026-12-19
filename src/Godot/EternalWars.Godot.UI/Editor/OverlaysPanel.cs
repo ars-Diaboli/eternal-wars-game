@@ -40,7 +40,11 @@ public partial class OverlaysPanel : VBoxContainer
     private Func<GameState, ZoneReading> _zones = null!;
     private MapViewContext? _context;
     private OverlayView? _view;
+    private Func<Func<GameState>> _snapshot = null!;
     private bool _queued;
+    private bool _working;
+    private int _revision;
+    private (OverlayKind? Kind, int Level) _display;
 
     /// <summary>The zones read last, and the map they were read for (the layout runs again only when its description or size changes).</summary>
     private (string Key, ZoneReading Reading)? _zoneCache;
@@ -64,8 +68,9 @@ public partial class OverlaysPanel : VBoxContainer
     /// The session's map; <paramref name="zones"/> reads a map's generated zones (the app gives it the templates); the legend goes over
     /// <paramref name="mapView"/>.
     /// </summary>
-    public void Bind(MapEditorSession editor, Func<GameState, ZoneReading> zones, Control mapView)
+    public void Bind(MapEditorSession editor, Func<GameState, ZoneReading> zones, Control mapView, Func<Func<GameState>> snapshot)
     {
+        _snapshot = snapshot;
         _editor = editor;
         _zones = zones;
         AddChild(new Label { Text = "One overlay at a time over the map, with its legend.", AutowrapMode = TextServer.AutowrapMode.WordSmart });
@@ -107,6 +112,7 @@ public partial class OverlaysPanel : VBoxContainer
         };
         TreeExiting += () =>
         {
+            _revision++;
             if (IsInstanceValid(_legend))
             {
                 _legend.Hide();
@@ -157,6 +163,7 @@ public partial class OverlaysPanel : VBoxContainer
     /// <summary>The overlay is computed again once this frame's edits are done.</summary>
     private void Queue()
     {
+        _revision++;
         if (!_queued)
         {
             _queued = true;
@@ -172,27 +179,81 @@ public partial class OverlaysPanel : VBoxContainer
             return;
         }
 
-        var state = _editor.Scenario;
+        var kind = Kind;
         var level = _context.Level;
-        var starts = Kind == OverlayKind.Reach ? new MapAnalysis(state).Starts() : [];
-        var from = Kind == OverlayKind.Reach ? From(starts) : null;
-        ShowStarts(starts);
-        var overlay = Kind switch
+        if (_display != (kind, level))
         {
-            OverlayKind.Passability => MapOverlays.Passability(state, level),
-            OverlayKind.Owners => MapOverlays.Owners(state, level),
-            OverlayKind.GuardStrength => MapOverlays.GuardStrength(state, level),
-            OverlayKind.Reach => from is not null ? MapOverlays.Reach(state, from, level) : null,
-            OverlayKind.Zones => ZonesOverlay(state, level),
-            OverlayKind.Height => MapOverlays.Height(state, level),
-            _ => null,
-        };
-        _view.Show(overlay);
-        var title = Choices.First(c => c.Kind == Kind).Text;
-        _legend.Show(overlay, title, Kind == OverlayKind.Reach && overlay is null ? "No start: no player has a town or a hero on the map. Select a cell and choose \"The selected cell\"." : null);
+            _display = (kind, level);
+            _view.Show(null);
+            _legend.Hide();
+            _from.Hide();
+        }
+
+        if (kind is null)
+        {
+            return;
+        }
+
+        // At most one worker. A later stroke, level or choice supersedes its answer.
+        if (_working)
+        {
+            return;
+        }
+
+        var starts = kind == OverlayKind.Reach ? new MapAnalysis(_editor.Scenario).Starts() : [];
+        var from = kind == OverlayKind.Reach ? From(starts) : null;
+        ShowStarts(starts);
+        var work = _snapshot();
+        var revision = _revision;
+        var offset = _moved;
+        _working = true;
+        Task.Run(() =>
+        {
+            MapOverlay? overlay = null;
+            string? error = null;
+            try
+            {
+                var state = work();
+                overlay = kind switch
+                {
+                    OverlayKind.Passability => MapOverlays.Passability(state, level),
+                    OverlayKind.Owners => MapOverlays.Owners(state, level),
+                    OverlayKind.GuardStrength => MapOverlays.GuardStrength(state, level),
+                    OverlayKind.Reach => from is not null ? MapOverlays.Reach(state, from, level) : null,
+                    OverlayKind.Zones => ZonesOverlay(state, level, offset),
+                    OverlayKind.Height => MapOverlays.Height(state, level),
+                    _ => null,
+                };
+            }
+            catch (Exception e)
+            {
+                error = e.Message;
+            }
+
+            Callable.From(() => Complete(revision, overlay, error)).CallDeferred();
+        });
     }
 
-    private MapOverlay ZonesOverlay(GameState state, int level)
+    private void Complete(int revision, MapOverlay? overlay, string? error)
+    {
+        _working = false;
+        if (!IsInstanceValid(this) || !IsInsideTree() || _view is null)
+        {
+            return;
+        }
+
+        if (revision != _revision)
+        {
+            if (!_queued) Queue();
+            return;
+        }
+
+        _view.Show(overlay);
+        var title = Choices.First(c => c.Kind == Kind).Text;
+        _legend.Show(overlay, title, error ?? (Kind == OverlayKind.Reach && overlay is null ? "No start: no player has a town or a hero on the map. Select a cell and choose \"The selected cell\"." : null));
+    }
+
+    private MapOverlay ZonesOverlay(GameState state, int level, (int X, int Y) offset)
     {
         var key = $"{state.Map.Description}|{state.Map.Width}×{state.Map.Height}×{state.Map.Levels}";
         if (_zoneCache?.Key != key)
@@ -201,12 +262,12 @@ public partial class OverlaysPanel : VBoxContainer
         }
 
         var reading = _zoneCache.Value.Reading;
-        if (reading.Zones is not { } zones || _moved == (0, 0))
+        if (reading.Zones is not { } zones || offset == (0, 0))
         {
             return MapOverlays.Zones(state, level, reading.Zones, reading.Note);
         }
 
-        var (dx, dy) = _moved;
+        var (dx, dy) = offset;
         var moved = zones with { ZoneAt = t => zones.ZoneAt(new MapPosition(t.X - dx, t.Y - dy, t.Level)) };
         return MapOverlays.Zones(state, level, moved, $"{reading.Note} The map's content moved by {dx}, {dy} since: the zones moved with it.");
     }

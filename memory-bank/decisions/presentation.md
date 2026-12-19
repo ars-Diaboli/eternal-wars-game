@@ -282,6 +282,7 @@
 | [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
 | [661](#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | Regional finishes and generated settlements (2026-12-19) | implemented |
 | [662](#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | Geology, occlusion and landscape checks (2026-12-19) | implemented |
+| [663](#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4666,6 +4667,25 @@ to the lens so individual wings cannot clip across the ground.
 Keep the original three showcase maps as fixtures. Render every terrain and both density tests with
 the game camera at all three presets. Compare coarse colour and luminance contrast to tolerate
 small moving details. Gate portable renderer counts separately from machine-specific timing.
+
+### ADR-663: Map rendering and editor refresh costs (2026-12-19)
+**Status**: implemented. Extends ADR-530, ADR-621 and ADR-660.
+
+Use a rigid surface per placeholder figure, with paint roles and selection on the instance.
+Keep the root transform for movement and attacks. Group merlons by wall section so damage
+still removes the right pieces. Give short plants their own shadowless batches. Allow a grass
+chunk's nearest corner to flatten before the centre enters the visibility fade.
+
+Sample a shared 256 KiB noise lattice for ground variation. Retain the unwrapped grass placement
+field and stochastic material offsets. Low skips decorative patterns, cover and shingle.
+The screen texture contains only opaque geometry. Share the colour table and distance calculation
+with transparent map materials, keeping fog of war, navigation and HUD colours independent.
+Lit surfaces apply the grade to their base and add haze through emission before blending.
+
+Use incremental minimap events. Compute one overlay at a time on a detached snapshot and discard
+obsolete results. During a template drag redraw the graph immediately and defer auxiliary panels
+until release. Superseding a preview cancels its generation at stage boundaries. Retain the run
+number check for results already in transit.
 
 ### ADR-664: Boulder geometry and shadow casting (2026-12-19)
 **Status**: implemented. Extends ADR-651 and ADR-658.

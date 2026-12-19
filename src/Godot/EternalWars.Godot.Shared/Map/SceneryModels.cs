@@ -22,6 +22,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
 internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full)
 {
+    private readonly Dictionary<SceneryModel, SceneryModel> _details = [];
+
     public const string Folder = "res://shared/models/scenery/";
 
     private const string GuardFolder = "res://shared/models/creatures/";
@@ -236,9 +238,24 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The nature model <paramref name="art"/> names, or null when its file is not there (or not imported yet).</summary>
-    public SceneryModel? FindArt(SceneryArtModel art) => art.Role == SceneryRole.Clutter
-        ? ClutterModels.Instance.Plant(art.Model) : ScreeArt.For(art.Model) is not null
-        ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art), tree: art.Role is SceneryRole.Tree or SceneryRole.DeadTree);
+    public SceneryModel? FindArt(SceneryArtModel art)
+    {
+        var source = art.Role == SceneryRole.Clutter
+            ? ClutterModels.Instance.Plant(art.Model) : ScreeArt.For(art.Model) is not null
+            ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art), tree: art.Role is SceneryRole.Tree or SceneryRole.DeadTree);
+        if (source is null || !(art.Role == SceneryRole.Clutter ||
+            (art.Role == SceneryRole.Shrub && source.Bounds.Size.Y * BaseScale(art, source.Bounds, 1) <= MapSpace.TileSize)))
+        {
+            return source;
+        }
+
+        if (!_details.TryGetValue(source, out var detail))
+        {
+            _details[source] = detail = new SceneryModel(source.Parts, source.Material) { Small = true, WinterBatch = source.WinterBatch };
+        }
+
+        return detail;
+    }
 
     /// <summary>The folder a nature model is in.</summary>
     public static string FolderOf(SceneryArtModel art) => art.Role == SceneryRole.Clutter ? ClutterFolder : NatureFolder;
@@ -525,6 +542,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     public Material? Material { get; } = material;
 
     public bool WinterBatch { get; init; }
+    public bool Small { get; init; }
 
     public IReadOnlyList<(Mesh Mesh, Transform3D Place)> Parts { get; } = parts;
 

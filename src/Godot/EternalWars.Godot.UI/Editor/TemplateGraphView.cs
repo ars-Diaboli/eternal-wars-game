@@ -81,6 +81,7 @@ public partial class TemplateGraphView : Control
     public GraphSelection Selection { get; private set; } = GraphSelection.None;
 
     public event Action<GraphSelection>? SelectionChanged;
+    public event Action? DragFinished;
 
     /// <summary>Dragged zones and aligned rows land on the grid of <see cref="TemplateGraph.Grid"/> units, which the view draws (ADR-270).</summary>
     public bool SnapToGrid
@@ -221,10 +222,12 @@ public partial class TemplateGraphView : Control
     /// <summary>Ends a zone drag (one undo step); the editor calls it before a command changes the template (Delete, paste, align).</summary>
     public void EndDrag()
     {
+        var changed = _dragMoved;
         _session.EndStep();
         _drag = null;
         _dragMoved = false;
         _narrowOnRelease = null;
+        if (changed) DragFinished?.Invoke();
     }
 
     public override void _GuiInput(InputEvent @event)

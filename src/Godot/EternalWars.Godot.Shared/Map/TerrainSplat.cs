@@ -21,6 +21,26 @@ namespace EternalWars.Godot.Shared.Map;
 /// </summary>
 internal static class TerrainSplat
 {
+    private static ImageTexture? _noise;
+
+    // Periodic lattice. R supplies value noise, GB jitter the patch cells, A supplies a second independent field.
+    private static ImageTexture Noise()
+    {
+        const int side = 256;
+        var bytes = new byte[side * side * 4];
+        uint state = 0x9E3779B9;
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            bytes[i] = (byte)(state >> 24);
+        }
+
+        using var image = Image.CreateFromData(side, side, false, Image.Format.Rgba8, bytes);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     private const string ShaderPath = "res://shared/shaders/terrain_splat.gdshader";
 
     /// <summary>Pictures only the adventure map uses, in place of the shared ones of the same name.</summary>
@@ -79,6 +99,7 @@ internal static class TerrainSplat
         var layers = _layers ??= BuildLayers();
         var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
         material.SetShaderParameter("terrain_map", terrainMap);
+        material.SetShaderParameter("noise_field", _noise ??= Noise());
         material.SetShaderParameter("map_size", new Vector2(width, height));
         material.SetShaderParameter("tile_size", MapSpace.TileSize);
         material.SetShaderParameter("albedo_layers", layers.Textures);

@@ -1,6 +1,7 @@
 // UV.y follows the centreline. Banks stay in place as the current travels (ADR-598).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_never;
+#include "map_grading.gdshaderinc"
 
 uniform sampler2D channel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int kind;
@@ -222,4 +223,5 @@ void fragment() {
         ROUGHNESS = 0.41;
         ALPHA = fall.a;
     }
+    grade_surface(ALBEDO, EMISSION, VERTEX, INV_VIEW_MATRIX);
 }

@@ -2,6 +2,7 @@
 // Instance RGB is linear light. Alpha stores SiteMotion / 8. Freely culled with the building.
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled, skip_vertex_transform;
+#include "map_grading.gdshaderinc"
 #include "smoke_visibility.gdshaderinc"
 #include "mine_cycles.gdshaderinc"
 #include "mill_turn.gdshaderinc"
@@ -124,4 +125,6 @@ void fragment() {
 	}
 	ALBEDO = radiance * luminance;
 	ALPHA = depth > 0.0 ? clear_air(world.xz) : 0.0;
+	ALBEDO = grade_colour(ALBEDO);
+	ALPHA *= 1.0 - map_veil(ALBEDO, hit.xyz / max(0.00001, hit.w), INV_VIEW_MATRIX);
 }

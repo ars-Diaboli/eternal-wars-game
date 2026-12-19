@@ -30,6 +30,9 @@ public partial class GroundClutterView : Node3D
 
     /// <summary>How far from the camera a square's clutter is drawn (world units; the camera is 6 to 40 from what it looks at).</summary>
     public const float RangeEnd = 34f;
+    public const float FadeMargin = 3.5f;
+    // ground_cover flattens at 25. Start fading only once the nearest corner has flattened.
+    private const float GrassRange = 25f + ChunkTiles * MapSpace.TileSize * 0.707107f + FadeMargin;
 
     private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
@@ -510,8 +513,8 @@ public partial class GroundClutterView : Node3D
                         TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
                     },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    VisibilityRangeEnd = models.IsGrass(k) ? 26f : RangeEnd,
-                    VisibilityRangeEndMargin = 3.5f,
+                    VisibilityRangeEnd = models.IsGrass(k) ? GrassRange : RangeEnd,
+                    VisibilityRangeEndMargin = FadeMargin,
                     VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self,
                 };
                 if (models.IsGrass(k))

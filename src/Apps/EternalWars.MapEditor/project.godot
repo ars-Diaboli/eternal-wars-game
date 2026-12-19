@@ -26,6 +26,22 @@ project/assembly_name="EternalWars.MapEditor"
 
 [shader_globals]
 
+map_grading={
+"type": "bool",
+"value": false
+}
+map_lut={
+"type": "sampler3D",
+"value": ""
+}
+aerial_light={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cheap_ground={
+"type": "bool",
+"value": false
+}
 cloud_shadow={
 "type": "float",
 "value": 0.0

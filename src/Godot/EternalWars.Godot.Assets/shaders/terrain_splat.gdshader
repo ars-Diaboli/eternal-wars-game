@@ -156,7 +156,21 @@ vec3 hash32(vec2 p) {
 	return fract((p3.xxy + p3.yzz) * p3.zyx);
 }
 
+uniform sampler2D noise_field : filter_linear, repeat_enable;
+global uniform bool cheap_ground;
+
+vec2 noise_pair(vec2 p) {
+	vec2 f = fract(p);
+	vec2 uv = (floor(p) + smoothstep(vec2(0.0), vec2(1.0), f) + 0.5) / 256.0;
+	return textureLod(noise_field, uv, 0.0).ra;
+}
+
 float value_noise(vec2 p) {
+	return noise_pair(p).x;
+}
+
+// Match the unwrapped CPU field in GroundCover.Grass even on the largest maps.
+float grass_noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
@@ -301,7 +315,7 @@ vec2 patch_cells(vec2 p) {
 	for (int j = -1; j <= 1; j++) {
 		for (int i = -1; i <= 1; i++) {
 			vec2 k = vec2(float(i), float(j));
-			vec2 v = k + 0.12 + 0.76 * hash32(floor(p) + k).xy - fract(p);
+			vec2 v = k + 0.12 + 0.76 * textureLod(noise_field, (floor(p) + k + 0.5) / 256.0, 0.0).gb - fract(p);
 			float d = dot(v, v);
 			nearest = vec2(min(nearest.x, d), min(nearest.y, max(nearest.x, d)));
 		}
@@ -378,6 +392,7 @@ float ground_pattern(vec2 p, int id, float exposure) {
 
 // Tint each contributing ground before the height blend so patches follow the material at borders.
 vec3 patch_tint(int terrain, float t, vec3 slope) {
+	if (cheap_ground) { return vec3(1.0); }
 	int palette = patch_palette[terrain];
 	if (palette == 0) {
 		return vec3(1.0);
@@ -435,8 +450,8 @@ void fragment() {
 	// Tiles are centred on whole numbers. The terrain is read at a place pushed about by noise: broad bends plus a little fine wobble.
 	vec2 at = local_position.xz / tile_size;
 	vec2 bend = vec2(soft_noise(at * 0.8), soft_noise(at * 0.8 + vec2(37.2, 17.9))) - 0.5;
-	vec2 wobble = vec2(value_noise(at * 3.3 + 5.5), value_noise(at * 3.3 + vec2(71.1, 9.4))) - 0.5;
-	vec2 flecks = vec2(value_noise(at * 10.0), value_noise(at * 9.5 + 17.0)) - 0.5;
+	vec2 wobble = noise_pair(at * 3.3 + 5.5) - 0.5;
+	vec2 flecks = noise_pair(at * 10.0) - 0.5;
 	vec2 read_at = at + (bend * 2.2 + wobble * 1.24 + flecks * 0.64) * edge_noise;
 	vec2 cell = read_at / variation_cell + vec2(0.37, 0.61); // the cells' borders off the tile edges
 
@@ -503,9 +518,9 @@ void fragment() {
 	// Most pixels need one pattern. Only evaluate additional patterns inside the blend band.
 	vec2 edge = at + 0.5;
 	vec4 air = has_air ? textureLod(air_map, edge / map_size, 1.3) : vec4(0.0);
-	float exposure = land_exposure(at, up_normal, local_position.y - sea_y, air.a, bend);
+	float exposure = cheap_ground ? 0.5 : land_exposure(at, up_normal, local_position.y - sea_y, air.a, bend);
 	vec4 patch_t = vec4(0.5);
-	int count = influence.x >= 1.0 ? 1 : 4;
+	int count = cheap_ground ? 0 : (influence.x >= 1.0 ? 1 : 4);
 	for (int i = 0; i < count; i++) {
 		if (influence[i] > 0.0 && influence[i] + reach > strongest && patch_palette[terrains[i]] != 0) {
 			patch_t[i] = ground_pattern(at, terrains[i], exposure);
@@ -643,7 +658,7 @@ void fragment() {
 
 	// Leaf litter gathers in drifts. Moss shows through the lower, cooler gaps
 	// with a ragged edge that follows the height of the actual leaves.
-	if (woodland > 0.0) {
+	if (!cheap_ground && woodland > 0.0) {
 		float cover_depth = 0.55 * bend.y + 0.40 * wobble.x + 0.23 * flecks.y + 0.38 * (0.5 - ground_height);
 		float moss = smoothstep(0.02, 0.29, cover_depth + 0.22 * (0.5 - exposure)) * woodland;
 		vec3 bed = textureGrad(albedo_layers, vec3(p.xz * 0.74, float(layer_of[grass_id] - 1)), dx.xz * 0.74, dy.xz * 0.74).rgb;
@@ -652,9 +667,9 @@ void fragment() {
 	// Break the uniform turf with exposed loam between the blade patches. The
 	// same swathes as GroundCover.Grass continue into the distance. Keep the
 	// meadow dominant even without geometry and leave road and yard masks on top.
-	if (grass > 0.0) {
-		float sweep = value_noise(vec2(dot(at, vec2(0.63, 0.26)), dot(at, vec2(-0.35, 0.96))) + vec2(11.37, 7.19));
-		float clump = value_noise(vec2(dot(at, vec2(1.72, -0.93)), dot(at, vec2(0.51, 2.32))) + vec2(17.2, 15.7));
+	if (!cheap_ground && grass > 0.0) {
+		float sweep = grass_noise(vec2(dot(at, vec2(0.63, 0.26)), dot(at, vec2(-0.35, 0.96))) + vec2(11.37, 7.19));
+		float clump = grass_noise(vec2(dot(at, vec2(1.72, -0.93)), dot(at, vec2(0.51, 2.32))) + vec2(17.2, 15.7));
 		float growth = 1.55 * sweep + 1.02 * clump - 0.90;
 		float gaps = 1.0 - smoothstep(-0.49, 0.04, growth + 0.56 * flecks.y + 0.67 * (ground_height - 0.5) - 0.32 * (exposure - 0.5));
 		float roots = smoothstep(0.41, 1.16, growth + flecks.x * 0.41);
@@ -665,7 +680,7 @@ void fragment() {
 		}
 	}
 	// Follow the actual grass contribution through splat transitions, including patches under rock.
-	if (grass > 0.0) {
+	if (!cheap_ground && grass > 0.0) {
 		float heath = soft_noise(at * 0.52 + vec2(23.5, 17.1)) * 0.57
 			+ value_noise(at * 1.72) * 0.28 + value_noise(at * 6.4) * 0.15;
 		float meadow = smoothstep(0.026, 0.12, color.g - color.r * 0.77) * grass;
@@ -680,7 +695,7 @@ void fragment() {
 	}
 
 	float elevation = local_position.y - sea_y;
-	if (elevation > -0.2 && elevation < 0.84 && up_normal.y > 0.35) {
+	if (!cheap_ground && elevation > -0.2 && elevation < 0.84 && up_normal.y > 0.35) {
 		float beach = shore_proximity(at + bend * 0.44 + wobble * 0.22 + flecks * 0.08)
 			* smoothstep(-0.2, 0.0, elevation) * smoothstep(0.35, 0.82, up_normal.y);
 		float bank = elevation + (value_noise(at * 4.2) - 0.5) * 0.18 + (value_noise(at * 16.0) - 0.5) * 0.1;
@@ -695,7 +710,7 @@ void fragment() {
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
 	float on_map = step(0.0, min(min(edge.x, edge.y), min(map_size.x - edge.x, map_size.y - edge.y)));
 
-	if (has_cover && on_map > 0.0 && steep < 1.0 && elevation > -0.05 && !water.x) {
+	if (!cheap_ground && has_cover && on_map > 0.0 && steep < 1.0 && elevation > -0.05 && !water.x) {
 		float cover = (1.0 - steep) * smoothstep(-0.05, 0.03, elevation);
 		cover_soil(color, detail, at, wobble, flecks, ground_height, terrains.x, influence.x, cover);
 	}

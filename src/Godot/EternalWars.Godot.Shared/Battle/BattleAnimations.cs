@@ -34,18 +34,18 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
     {
         var text = field.FloatingText(caption, to + (Vector3.Up * ((target.BodyHeight * 2) + 0.4f)));
         t.TweenCallback(Callable.From(() => text.Visible = true));
-        t.TweenProperty(target.BodyMaterial, TweenPaths.AlbedoColor, HitColor, 0.08f);
+        t.TweenMethod(Callable.From<Color>(target.TintBody), target.BaseColor, HitColor, 0.08f);
         t.Parallel().TweenProperty(text, TweenPaths.Position, text.Position + (Vector3.Up * 0.6f), 0.45f);
         t.Parallel().TweenProperty(text, TweenPaths.ModulateAlpha, 0f, 0.45f);
-        t.Parallel().TweenProperty(target.BodyMaterial, TweenPaths.AlbedoColor, target.BaseColor, 0.15f).SetDelay(0.08f);
+        t.Parallel().TweenMethod(Callable.From<Color>(target.TintBody), HitColor, target.BaseColor, 0.15f).SetDelay(0.08f);
         t.TweenCallback(Callable.From(text.QueueFree));
     }
 
     /// <summary>The stack flashes red and back, without a caption.</summary>
     public static void Flash(Tween t, BattleUnitView unit)
     {
-        t.TweenProperty(unit.BodyMaterial, TweenPaths.AlbedoColor, HitColor, 0.08f);
-        t.TweenProperty(unit.BodyMaterial, TweenPaths.AlbedoColor, unit.BaseColor, 0.15f);
+        t.TweenMethod(Callable.From<Color>(unit.TintBody), unit.BaseColor, HitColor, 0.08f);
+        t.TweenMethod(Callable.From<Color>(unit.TintBody), HitColor, unit.BaseColor, 0.15f);
     }
 
     /// <summary>

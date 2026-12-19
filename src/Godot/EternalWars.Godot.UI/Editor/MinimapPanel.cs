@@ -71,9 +71,6 @@ public partial class MinimapPanel : VBoxContainer
 
             this.WhileInTree(() => context.GhostOtherLevelChanged += Follow, () => context.GhostOtherLevelChanged -= Follow);
         }
-
-        // Also cover bulk edits and undo operations that replace map data.
-        this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => _minimap.Refresh());
     }
 
     /// <summary>The ground under the map view's corners, in tiles; none when a corner looks past the ground's plane.</summary>

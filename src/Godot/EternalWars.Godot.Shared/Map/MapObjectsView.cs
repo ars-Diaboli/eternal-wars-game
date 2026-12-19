@@ -459,7 +459,7 @@ public partial class MapObjectsView : Node3D
             var transform = place * part;
             var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
             var finish = MapReactions.IsResourceSite(known.Definition) ? Sites.SiteFinish(mesh) ?? model.Material : model.Material;
-            var look = RegionBatches.MeshLook(mesh, finish, model.WinterBatch);
+            var look = RegionBatches.MeshLook(mesh, finish, model);
             var sculpted = tier.HasValue && mesh.SurfaceGetMaterial(0) is ShaderMaterial;
             var glow = tier.HasValue && !sculpted ? Glow(light) : null;
             // A set piece can share its fallback mesh with a regular artifact of the same tier.
@@ -488,18 +488,12 @@ public partial class MapObjectsView : Node3D
     // Soft contact under feet and roots, including when Low drops the sun shadow.
     private (CellBatch Batch, int Slot) Contact(MapPosition tile, float width)
     {
-        _contact ??= new PlaneMesh
+        if (_contact is null)
         {
-            Size = Vector2.One,
-            Material = new StandardMaterial3D
-            {
-                AlbedoTexture = Effects.Vfx.RoundTexture(0.25f),
-                AlbedoColor = new Color(0.025f, 0.016f, 0.01f, 0.65f),
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                RenderPriority = GlowPriority,
-            },
-        };
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_contact.gdshader"), RenderPriority = GlowPriority };
+            material.SetShaderParameter("footprint", Effects.Vfx.RoundTexture(0.25f));
+            _contact = new PlaneMesh { Size = Vector2.One, Material = material };
+        }
         var map = _context.State.Map;
         var at = MapSpace.ToGround(map, tile) + (MapSpace.GroundNormal(map, tile) * 0.025f);
         var basis = MapSpace.OnSlope(map, tile) * Basis.FromScale(new Vector3(width, 1, width * 0.8f));
@@ -664,7 +658,7 @@ public partial class MapObjectsView : Node3D
         {
             var transform = place * part;
             var mesh = _scenery.ForInstance(source, transform);
-            var look = RegionBatches.MeshLook(mesh, art.Material, art.WinterBatch);
+            var look = RegionBatches.MeshLook(mesh, art.Material, art);
             cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles, winter: art.WinterBatch).Add(transform, tint));
         }
     }

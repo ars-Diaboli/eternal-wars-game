@@ -263,6 +263,31 @@ The rules allocate little where it matters: a publish on the event bus allocates
 
 ## Rendering performance
 
+**Disposition, 2026-12-19.** The findings below describe the reviewed revision. See
+[ADR-663](../../memory-bank/decisions/presentation.md#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19).
+
+- **R1.** Each rigid figure uses one vertex-coloured mesh, cached primitive data and per-instance
+  paint and selection. Wall sections batch their merlons. The first siege sample in
+  `game-battle-budget` went from 421 draws (166 shadow) to 205 (58 shadow) at 65,282 triangles.
+- **R2.** A repeatable RGBA lattice supplies filtered noise and cell offsets. The two fields that
+  match grass placement retain their original coordinates and hashes. Low skips terrain patterns,
+  woodland and meadow detail, cover soil and beach shingle.
+- **R3.** Roads, rivers, water, contact shadows, glows and distorted mine heat share the opaque
+  pass's colour and haze functions. The screen copy excludes transparency, so changing only the
+  quad priority would overwrite those surfaces. Fog and route signs keep their own colours.
+- **R4.** The minimap follows edit events without a second rebuild on undo history changes.
+  Overlay workers use the editor snapshot, coalesce requests and drop stale results.
+- **R5–R6.** Clutter and shrubs up to one tile tall at base scale use shadowless, distance-limited
+  batches. Grass fades beyond the 25-unit flattening distance plus half a chunk diagonal.
+- **R7.** Only the graph redraws on drag steps. The scheduler refreshes tools, issues and preview
+  status after release. New previews cancel prior attempts and discard any late result.
+
+The first 2560 × 1440 `game-map-budget` sample went from 530 draws (215 shadow) to 444 (153 shadow).
+These are whole-scene samples in a shared checkout. Recorded CPU frame times exceeded 16.7 ms.
+They do not establish a sustained frame rate or isolate the cost of the terrain shader.
+
+### Reviewed rendering findings
+
 The adventure map batches well: one MultiMesh per look per 32 × 32 region, uploaded once a frame; ground in 32-tile chunks built off the main thread; shadow casters made only from steep triangles; and one full-screen fog pass. Draw calls, primitives and video memory are budgeted and tracked. The costs left are figures that bypass the batching, a ground shader that recomputes static noise for every pixel, draw order around the colour grade, and editor panels that redo whole-map work per stroke.
 
 | ID | Finding and impact | Where | Severity | Fix |

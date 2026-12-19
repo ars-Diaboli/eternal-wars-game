@@ -90,12 +90,17 @@ public partial class TemplateEditorPanel : PanelContainer
             _inspector.Rebuild();
             _top.ShowSizes();
         });
+        var details = new RefreshScheduler(this, () =>
+        {
+            ShowIssues(session.Issues);
+            _tools.ShowTools();
+            _views.ShowStale();
+        });
+        _graph.DragFinished += details.Request;
         this.SubscribeWhileInTree<TemplateChanged>(session.Events, e =>
         {
             _graph.Refresh();
-            ShowIssues(e.Issues);
-            _tools.ShowTools(); // the symmetry or a mirror may have changed
-            _views.ShowStale(); // the preview and the batch say when the template changed since
+            if (!session.IsStepOpen) details.Request();
             if (e.Replaced)
             {
                 _replaced.Request();

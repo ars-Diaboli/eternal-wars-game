@@ -108,17 +108,25 @@ public static class TemplateBatch
     /// The map the template editor generates (its preview and its batch): every start slot a player, towns drawn from the seed. Throws
     /// <see cref="ArgumentException"/> for a template with errors or a size it does not have (<see cref="EditorMapGenerator.Generate"/>).
     /// </summary>
-    public static EditorMap Generate(MapTemplate template, int size, ulong seed, ContentCatalogs? content = null)
+    public static EditorMap Generate(MapTemplate template, int size, ulong seed, ContentCatalogs? content = null) =>
+        GeneratePreview(template, size, seed, content, CancellationToken.None);
+
+    /// <summary>A preview that stops between generation stages when superseded.</summary>
+    public static EditorMap GeneratePreview(MapTemplate template, int size, ulong seed, ContentCatalogs? content, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(template);
-        return EditorMapGenerator.Generate(template, size, seed, template.MaxPlayers, new Dictionary<int, string>(), content);
+        cancel.ThrowIfCancellationRequested();
+        return EditorMapGenerator.Scenario(template, size, seed, template.MaxPlayers, new Dictionary<int, string>(), content, null, null, MapMonsterStrength.Normal, cancel);
     }
 
     /// <summary>One seed's map and its checks: generated twice to see that it comes out the same.</summary>
-    public static BatchMap Check(MapTemplate template, int size, ulong seed, ContentCatalogs? content = null)
+    public static BatchMap Check(MapTemplate template, int size, ulong seed, ContentCatalogs? content = null) =>
+        CheckSeed(template, size, seed, content, CancellationToken.None);
+
+    private static BatchMap CheckSeed(MapTemplate template, int size, ulong seed, ContentCatalogs? content, CancellationToken cancel)
     {
-        var map = Generate(template, size, seed, content);
-        var again = Generate(template, size, seed, content);
+        var map = GeneratePreview(template, size, seed, content, cancel);
+        var again = GeneratePreview(template, size, seed, content, cancel);
         var state = map.Scenario;
         var unreachable = state.Rules.Tournament
             ? [] // a tournament's players never reach each other (ADR-366); MapFairness checks they stay apart
@@ -183,7 +191,7 @@ public static class TemplateBatch
         await Parallel.ForEachAsync(Enumerable.Range(0, count), options, (i, token) =>
         {
             token.ThrowIfCancellationRequested();
-            maps[i] = select(Check(template, size, seeds[i], content));
+            maps[i] = select(CheckSeed(template, size, seeds[i], content, token));
             return ValueTask.CompletedTask;
         }).ConfigureAwait(false);
         return maps;

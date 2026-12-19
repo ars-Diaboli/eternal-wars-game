@@ -79,7 +79,11 @@ public static class EditorMapGenerator
         ContentCatalogs? content = null,
         int? maxHeroes = null,
         IReadOnlyList<bool>? humans = null,
-        MapMonsterStrength monsters = MapMonsterStrength.Normal)
+        MapMonsterStrength monsters = MapMonsterStrength.Normal) =>
+        Scenario(template, size, seed, players, towns, content, maxHeroes, humans, monsters, CancellationToken.None);
+
+    internal static EditorMap Scenario(MapTemplate template, int size, ulong seed, int? players, IReadOnlyDictionary<int, string>? towns,
+        ContentCatalogs? content, int? maxHeroes, IReadOnlyList<bool>? humans, MapMonsterStrength monsters, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(template);
         content ??= ContentCatalogs.Default;
@@ -93,7 +97,7 @@ public static class EditorMapGenerator
             throw new ArgumentOutOfRangeException(nameof(size), size, $"{template.Name} supports the sizes {string.Join(", ", template.Sizes)}.");
         }
 
-        var (scenario, generation) = MapGenerator.Build(template, size, seed, Players(template, players, towns, humans), new GameOptions(Seed: seed), content, maxHeroes, monsters);
+        var (scenario, generation) = MapGenerator.BuildScenario(template, size, seed, Players(template, players, towns, humans), new GameOptions(Seed: seed), content, maxHeroes, monsters, cancel);
         scenario.Map.Description = Describe(template, size, seed, generation);
         return new EditorMap(scenario, generation, MapValidator.Validate(scenario));
     }

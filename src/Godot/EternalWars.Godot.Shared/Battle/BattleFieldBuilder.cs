@@ -398,17 +398,18 @@ public sealed class BattleFieldBuilder(Node3D field)
             }
         }
 
-        var battlements = new Node3D { Name = "Battlements", Position = Vector3.Up * (top + (Merlon / 2)) };
-        foreach (var point in points)
+        var blocks = new MultiMesh
         {
-            battlements.AddChild(new MeshInstance3D
-            {
-                Mesh = new BoxMesh { Size = Vector3.One * Merlon, Material = material },
-                Position = new Vector3(point.X, 0, point.Y),
-            });
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+            Mesh = new BoxMesh { Size = Vector3.One * Merlon, Material = material },
+            InstanceCount = points.Count,
+        };
+        for (var i = 0; i < points.Count; i++)
+        {
+            blocks.SetInstanceTransform(i, new Transform3D(Basis.Identity, new Vector3(points[i].X, 0, points[i].Y)));
         }
 
-        parent.AddChild(battlements);
+        parent.AddChild(new MultiMeshInstance3D { Name = "Battlements", Position = Vector3.Up * (top + (Merlon / 2)), Multimesh = blocks });
     }
 
     /// <summary>The material of <paramref name="look"/> in <paramref name="color"/>, made on first use.</summary>
