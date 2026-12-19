@@ -12,7 +12,8 @@ internal sealed partial class PathStrips
         foreach (var piece in _curves.GetValueOrDefault((cx, cy)) ?? [])
         {
             var link = _bed.Reach(piece);
-            if (link.A.X != piece.X || link.A.Y != piece.Y || link.Cascade(_map, _roadBed.Visible) is not { } drop)
+            if (link.A.X != piece.X || link.A.Y != piece.Y || link.Cascade(_map, _roadBed.Visible) is not { } drop
+                || (drop.Head == link.End) != _bed.Flow.Reversed(piece))
             {
                 continue;
             }
@@ -23,7 +24,7 @@ internal sealed partial class PathStrips
         foreach (var (x, y) in _nodes.GetValueOrDefault((cx, cy)) ?? [])
         {
             var tile = new MapPosition(x, y, _level);
-            if (RiverReach.Mouth(_map, tile, _roadBed.Visible) is { } mouth)
+            if (!_bed.Upstream(tile) && RiverReach.Mouth(_map, tile, _roadBed.Visible) is { } mouth)
             {
                 AddDrop(tile, mouth);
             }

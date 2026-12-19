@@ -79,6 +79,7 @@ void vertex() {
 		float gust = 0.24 + 0.76 * gust_at(place.xz, TIME);
 		float bend = (sin(TIME * 1.7 + phase) * 0.7 + sin(TIME * 2.9 + phase * 1.31) * 0.3) * gust;
 		vec3 world_offset = vec3(BREEZE.x, 0.0, BREEZE.y) * bend * sway * h * h * wind_strength;
+		world_offset.xz += brush_past(place) * sway * h * h * 1.8;
 		mat3 basis = mat3(MODEL_MATRIX);
 		float scale = max(length(basis[1]), 0.0001);
 		VERTEX += inverse(basis) * (world_offset * sway_height * scale);

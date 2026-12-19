@@ -59,7 +59,10 @@ internal sealed class BattleAftermath(
         }
 
         state.Battle = null;
-        events.Publish(new BattleEnded(winner, reason, outcome.Casualties, outcome.Experience));
+        events.Publish(new BattleEnded(winner, reason, outcome.Casualties, outcome.Experience)
+        {
+            Site = deciding is null ? new BattleSite(battle.Location, battle.Attacker.Owner, battle.Defender.Owner) : null,
+        });
 
         // "For the next battle" statuses are used up by this one, whatever its outcome (ADR-068).
         progression.ExpireStatuses(new[] { winning.Hero, losing.Hero }.OfType<HeroId>().Select(state.GetHero), StatusExpiry.NextBattle);

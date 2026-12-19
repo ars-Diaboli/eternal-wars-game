@@ -13,14 +13,16 @@ internal static class Foliage
 
     /// <summary>The global the foliage shader reads for the wind's strength (0: still).</summary>
     public static readonly StringName Wind = "wind_strength";
+    internal const float RiderStrength = 1.65f;
 
     private static Shader? _shader;
 
-    // foliage.gdshader moves in world XZ by at most sway * height * length(basis.Y) * wind_strength.
-    // The strongest preset is bounded by 200, wind by 100 and AtmosphereView's gust by 1.35.
+    // Bound a gust and a passing rider in the same direction. brush_past fades to zero
+    // at a squared distance of 1.18 (radius < 1.09) and foliage.gdshader scales it by 1.8.
     public static float WindReach(Mesh mesh)
     {
-        const float peak = 200f * 100f / 5000f * 1.35f;
+        const float gust = 200f * 100f / 5000f * 1.35f;
+        const float peak = gust + RiderStrength * 1.09f * 1.8f;
         var reach = 0f;
         for (var i = 0; _shader is not null && i < mesh.GetSurfaceCount(); i++)
         {

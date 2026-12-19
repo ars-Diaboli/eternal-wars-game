@@ -81,8 +81,17 @@ vec4 spill(vec2 uv, vec2 profile, float seed, float seconds) {
 }
 
 varying vec2 world;
+varying vec2 course;
 
 void vertex() {
+    // Strips carry a direction bit. At a junction the same channel holds the
+    // downstream heading. Rotate only the moving water, keeping the banks fixed.
+    course = vec2(UV.x - 0.5, UV.y * 2.8);
+    if (joint) {
+        float angle = (COLOR.a - 0.5) * TAU;
+        vec2 dir = vec2(cos(angle), sin(angle));
+        course = vec2(dot(UV - 0.5, vec2(-dir.y, dir.x)), dot(UV - 0.5, dir));
+    }
     if (joint && UV2.x > 3.5) {
         vec2 dir = COLOR.rb * 2.0 - 1.0;
         float seed = COLOR.g;
@@ -97,7 +106,7 @@ void fragment() {
     bool hot = kind == LAVA;
     bool ice = kind == ICE;
     bool mud = kind == MUD;
-    vec2 p = (UV - vec2(0.5, joint ? 0.5 : 0.0)) * vec2(1.0, joint ? 1.0 : 2.8);
+    vec2 p = course;
     float radius = UV2.x;
     float reach = noise_at(world * 1.45);
     float broken = noise_at(world * 9.0);
@@ -181,7 +190,7 @@ void fragment() {
     NORMAL = normalize(mix(surface_up, NORMAL, 0.28 * edge));
     SPECULAR = 0.19;
     ROUGHNESS = mix(0.54, 0.95, edge);
-    float boundary = joint ? max(abs(p.x), abs(p.y)) : abs(p.x);
+    float boundary = joint ? max(abs(UV.x - 0.5), abs(UV.y - 0.5)) : abs(p.x);
     ALPHA = (1.0 - smoothstep(shelf * 0.24, shelf, inland)) * (1.0 - smoothstep(0.409, 0.499, boundary));
     if (joint && UV2.x > 1.5) {
         vec4 fall = spill(UV, UV2, COLOR.g, TIME);

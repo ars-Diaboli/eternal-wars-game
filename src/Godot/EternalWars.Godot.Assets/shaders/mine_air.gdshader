@@ -30,7 +30,7 @@ void vertex() {
 		// Loose piles have no marker geometry. Their quads start at the tile origin.
 		center = vec3(0.0, 0.44, 0.0);
 	}
-	float visible = clear_air((MODEL_MATRIX * vec4(center, 1.0)).xz);
+	float visible = COLOR.a * clear_air((MODEL_MATRIX * vec4(center, 1.0)).xz);
 	float size = 0.0;
 	curl = 0.0;
 	tint = vec4(0.0);

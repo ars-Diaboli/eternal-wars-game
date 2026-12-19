@@ -187,7 +187,7 @@ internal sealed partial class PathScenery(AdventureMap map, int level, RiverBed 
 
         // Open pools at the downstream end, a high broken rock face around the spring.
         var spring = bed.Spring(map, tile);
-        if (RiverReach.Mouth(map, tile, roads.Visible) is { } mouth)
+        if (!bed.Upstream(tile) && RiverReach.Mouth(map, tile, roads.Visible) is { } mouth)
         {
             var run = new Vector2(mouth.Foot.X - x, mouth.Foot.Y - y).Normalized();
             var side = new Vector2(-run.Y, run.X);

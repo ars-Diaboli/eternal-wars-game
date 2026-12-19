@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Visibility;
 using Godot;
 using static EternalWars.Godot.Shared.Map.PlaceholderLooks;
 using static EternalWars.Godot.Shared.Map.SiteLooks;
@@ -28,6 +29,56 @@ internal static class TownLooks
 
     /// <summary>A faction's town look: the walls' stone, the roofs' colour, the keep's roof, the towers' roofs (cone or dome) and the walls' tops.</summary>
     private sealed record TownStyle(Color Wall, Color Roof, KeepRoof Keep, bool DomedTowers, float SpireHeight, Crenel Top);
+
+    // Inside the common wall ring of site_towns.py, behind the arch at z=1.65.
+    // Work entirely in the authored coordinates so every addition follows the fitted model.
+    internal static void Courtyard(KnownObject known, Transform3D place, Action<Vector3, Basis, Vector3, Color> piece)
+    {
+        var stage = known.Look.Courtyard;
+        var style = TownLook(known.Definition.Town?.Value);
+        var trim = new Color("d5ac65");
+        var timber = new Color("563924");
+        var cloth = style.Roof.Lightened(.11f);
+        void Box(Vector3 at, Vector3 size, Color paint, float tilt = 0) =>
+            piece(size, place.Basis * new Basis(Vector3.Back, tilt), place * at, paint);
+
+        // A cloth merchant, then a second covered counter on the opposite side.
+        for (var side = -1; side <= (stage >= 2 ? 1 : -1); side += 2)
+        {
+            var x = side * .69f;
+            var z = side < 0 ? .50f : .91f;
+            Box(new(x, .27f, z), new(.38f, .29f, .59f), timber);
+            Box(new(x, .43f, z), new(.45f, .055f, .66f), trim);
+            foreach (var end in new[] { -.265f, .265f })
+            {
+                Box(new(x - side * .17f, .60f, z + end), new(.039f, .51f, .039f), timber);
+                Box(new(x + side * .17f, .69f, z + end), new(.039f, .69f, .039f), timber);
+            }
+
+            for (var k = -2; k <= 2; k++)
+            {
+                var colour = k % 2 == 0 ? cloth : style.Wall.Lightened(.38f);
+                Box(new(x, .92f, z + k * .154f), new(.61f, .046f, .155f), colour, side * .40f);
+                Box(new(x - side * .272f, .76f, z + k * .154f), new(.035f, .118f, .155f), colour);
+            }
+        }
+
+        if (stage >= 3)
+        {
+            // A procession carpet on the paving, ending inside the gate.
+            Box(new(0, .189f, .61f), new(.59f, .016f, 1.64f), cloth.Darkened(.17f));
+            for (var i = -1; i <= 1; i += 2)
+            {
+                Box(new(i * .243f, .202f, .61f), new(.035f, .015f, 1.63f), trim);
+            }
+
+            for (var i = 0; i < 4; i++)
+            {
+                piece(new(.14f, .018f, .14f), place.Basis * new Basis(Vector3.Up, Mathf.Pi / 4),
+                    place * new Vector3(0, .202f, .04f + i * .36f), trim);
+            }
+        }
+    }
 
     private static TownStyle TownLook(string? town) => town switch
     {

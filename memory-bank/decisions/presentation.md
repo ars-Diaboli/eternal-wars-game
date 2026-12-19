@@ -265,6 +265,8 @@
 | [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
 | [639](#adr-639-site-lighting-and-motion-2026-12-18) | Site lighting and motion (2026-12-18) | implemented |
 | [641](#adr-641-spatial-environmental-audio-2026-12-18) | Spatial environmental audio (2026-12-18) | implemented |
+| [645](#adr-645-adventure-map-reactions-2026-12-19) | Adventure map reactions (2026-12-19) | implemented |
+| [646](#adr-646-connected-river-flow-2026-12-19) | Connected river flow (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4469,3 +4471,22 @@ Combine each family at its strongest gain and weight the stereo direction by the
 Keep four families and a spare mixer strip for transitions, independent of the number of objects.
 The [regional mix](../../docs/design/presentation.md) continues beneath them. Use asynchronous synthesis,
 unequal loop periods and staggered entries. Nothing consumes simulation randomness or changes save data.
+
+### ADR-645: Adventure map reactions (2026-12-19)
+**Status**: implemented. Resolves REACTION-1.
+
+Use the last observed construction stage to dress a town's inner courtyard. Weekly stocks leave
+dwellings unchanged. Animate witnessed mine handovers and tie the lamps, equipment and local
+sound to operation. Avoid new actors. Show brief ground scuffs and battle approach effects only
+to directly witnessing participants. Ordinary travel needs direct sight of the rider and both
+ends of the step. The view drops temporary marks when sight or the viewer changes. Keep these
+effects out of game state, saves and movement rules.
+
+### ADR-646: Connected river flow (2026-12-19)
+**Status**: implemented. Extends ADR-634.
+
+Choosing a direction from each local gradient reversed short reaches. Choose one outlet for
+each connected network, preferring a water endpoint, then low ground away from mountains.
+Trace whole branches inland from it. Keep an unbroken direction on closed circuits. Local
+relief can add rapids and waterfalls only along the current. Bends, junctions and rock wakes
+use that same course in the game and editor. No map format change.

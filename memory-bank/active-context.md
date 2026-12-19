@@ -1,10 +1,15 @@
 # Active context
 
-**2026-12-18** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-19** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
 
 ## Current work
+
+Check [map reactions](decisions/presentation.md#adr-645-adventure-map-reactions-2026-12-19) with
+`MapReactionsTests` and `game-fog-sites`. Compare a mine on first capture and when returning through fog.
+For [river flow](decisions/presentation.md#adr-646-connected-river-flow-2026-12-19), run `RiverFlowTests`
+and paint a lake against one end of a winding channel. Watch the current around bends and through forks.
 
 Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)
 with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera

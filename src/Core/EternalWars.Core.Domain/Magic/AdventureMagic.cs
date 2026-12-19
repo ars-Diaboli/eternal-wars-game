@@ -99,10 +99,13 @@ public static class AdventureMagic
     /// Veil III: whether the hero is hidden on the map from <paramref name="viewer"/>, another player none of whose heroes is within
     /// <see cref="VeilSightRange"/> cells of it (<see cref="GameState.CanSee"/> asks).
     /// </summary>
-    public static bool HidesFrom(GameState state, Hero hero, PlayerId viewer) =>
+    public static bool HidesFrom(GameState state, Hero hero, PlayerId viewer) => VeilConcealsAt(state, hero, viewer, hero.Position);
+
+    // On a queued walk the rider's current position may be several steps past this tile.
+    internal static bool VeilConcealsAt(GameState state, Hero hero, PlayerId viewer, MapPosition at) =>
         hero.Owner != viewer && VeilRank(hero) >= 3
-        && !state.HeroesOf(viewer).Any(h => h.Position.Level == hero.Position.Level
-                                             && Math.Max(Math.Abs(h.Position.X - hero.Position.X), Math.Abs(h.Position.Y - hero.Position.Y)) <= VeilSightRange);
+        && !state.HeroesOf(viewer).Any(h => h.Position.Level == at.Level
+            && Math.Max(Math.Abs(h.Position.X - at.X), Math.Abs(h.Position.Y - at.Y)) <= VeilSightRange);
 
     /// <summary>
     /// What Grave Whisper adds to the hero's Necromancy share now, in percent (0 without it). Necromancy reads it with the hero's other points;

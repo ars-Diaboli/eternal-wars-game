@@ -54,6 +54,7 @@ public partial class MapObjectsView : Node3D
     private Mesh? _banner;
     private Mesh? _sparkles;
     private SiteEffects? _siteEffects;
+    private MineTransitions? _mines;
 
     private readonly Dictionary<Color, ShaderMaterial> _glows = [];
     private Mesh? _contact;
@@ -143,6 +144,13 @@ public partial class MapObjectsView : Node3D
 
     private void Follow(MapViewContext context)
     {
+        if (context.Viewer.HasValue)
+        {
+            _mines = new MineTransitions { Name = "MineTransitions" };
+            AddChild(_mines);
+            _mines.Bind(context, Rebuild);
+        }
+
         this.WhileInTree(
             () =>
             {
@@ -249,6 +257,13 @@ public partial class MapObjectsView : Node3D
 
     private void RefreshObject(MapObjectId id)
     {
+        if (_mines is not null && _drawn.TryGetValue(id, out var previous) &&
+            MapReactions.IsResourceSite(previous.Definition) &&
+            Find(id) is { } next && _mines.Schedule(previous, next))
+        {
+            return;
+        }
+
         if (_drawn.TryGetValue(id, out var drawn) && IsCollectable(drawn.Definition.Kind) && Find(id) is null)
         {
             _context.OnArrival(() =>
@@ -345,6 +360,7 @@ public partial class MapObjectsView : Node3D
 
     private void Remove(MapObjectId id)
     {
+        _mines?.Forget(id);
         _drawn.Remove(id, out var previous);
         _architecture.Forget(id);
         var wood = previous is not null && Woods.IsWood(previous);
@@ -409,6 +425,7 @@ public partial class MapObjectsView : Node3D
         var map = _context.State.Map;
         var tier = known.Definition.ArtifactTier;
         var place = model.Place(map, known);
+        var idle = _context.Viewer.HasValue && MapReactions.IdleMine(known);
         _yards.RegisterDoor(known, place);
         if (isScenery)
         {
@@ -416,7 +433,20 @@ public partial class MapObjectsView : Node3D
         }
         else
         {
-            Sites.AddLights(known.Definition.Id, style, place, cells);
+            if (!idle)
+            {
+                Sites.AddLights(known.Definition.Id, style, place, cells);
+            }
+            if (known.Look.Courtyard != 0)
+            {
+                TownLooks.Courtyard(known, place, (size, basis, at, colour) =>
+                    cells.Add(Piece(ModelShape.Box, size, basis, at, colour)));
+            }
+
+            if (MapReactions.IsResourceSite(known.Definition))
+            {
+                _mines?.Place(known.Id, place);
+            }
         }
 
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
@@ -424,7 +454,7 @@ public partial class MapObjectsView : Node3D
         {
             var transform = place * part;
             var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
-            if (MapObjectKinds.Get(known.Definition.Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite)
+            if (MapReactions.IsResourceSite(known.Definition))
             {
                 mesh = Sites.SiteMesh(mesh);
             }
@@ -439,7 +469,8 @@ public partial class MapObjectsView : Node3D
             }
 
             var batch = Batch(look, () => mesh, place.Origin, glow, model.Material, fit: isScenery);
-            cells.Add(batch.Add(transform, sculpted ? light : Colors.White));
+            // Mine shaders share instance alpha as their operating switch. Opaque stone and timber stay put.
+            cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White));
         }
 
         if (tier.HasValue)
@@ -491,7 +522,12 @@ public partial class MapObjectsView : Node3D
         cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, length, 0.03f), Basis.Identity, pole, PoleColour));
         var scale = known.Definition.Town.HasValue ? 1.65f : 1f;
         var cloth = new Transform3D(Basis.FromScale(Vector3.One * scale), top + new Vector3(0.16f * (scale - 1), 0.04f, 0));
-        cells.Add(Batch(BannerLook, Banner, top).Add(cloth, colour));
+        var flag = Batch(BannerLook, Banner, top).Add(cloth, colour);
+        cells.Add(flag);
+        if (MapReactions.IsResourceSite(known.Definition))
+        {
+            _mines?.Flag(known.Id, flag, cloth.Origin.Y);
+        }
     }
 
     private void Add(KnownObject known)

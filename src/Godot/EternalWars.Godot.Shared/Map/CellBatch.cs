@@ -60,6 +60,13 @@ internal sealed class CellBatch
         return (this, slot);
     }
 
+    /// <summary>Hoist one banner without touching the other cloths in the batch.</summary>
+    public void SetHeight(int slot, float y)
+    {
+        _buffer[(slot * Stride) + 7] = y;
+        Change();
+    }
+
     /// <summary>The instance is hidden: all zeros, a transform that scales to nothing.</summary>
     public void Remove(int slot)
     {

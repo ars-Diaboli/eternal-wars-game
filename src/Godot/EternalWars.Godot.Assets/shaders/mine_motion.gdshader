@@ -6,6 +6,10 @@ varying float light;
 void vertex() {
 	int part = int(round(UV2.x));
 	float clock = site_time(TIME, MODEL_MATRIX[3].xz);
+	bool operating = COLOR.a > 0.5;
+	if (!operating) {
+		clock = 0.0;
+	}
 	light = 0.0;
 	if (part == CART || part == WHEEL) {
 		float dz = cart_run(clock);
@@ -50,7 +54,7 @@ void vertex() {
 		float fall = min(1.0, t * 1.56);
 		VERTEX.y += 0.58 * (1.0 - fall * fall) + 0.098 * max(0.0, sin((t - 0.64) * 8.73)) * step(0.64, t);
 		VERTEX.xz -= vec2(0.16 * UV2.y, 0.384) * (1.0 - t);
-	} else if (part == EMBER || part == WICK) {
+	} else if (operating && (part == EMBER || part == WICK)) {
 		light = firelight(clock + UV2.y);
 	}
 }

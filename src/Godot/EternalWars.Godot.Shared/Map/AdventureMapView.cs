@@ -449,7 +449,16 @@ public partial class AdventureMapView : Node3D
         }
 
         _roads!.Reground(tiles);
-        _rivers!.Reground(tiles);
+        // Only a node or its neighbours can change the choice of outlet. A new
+        // outlet can reverse the current in chunks well outside the edited area.
+        if (_bed.Layout.Nodes.Any(p => reach.Contains(p.X, p.Y)) && _bed.Redirect(map, _level))
+        {
+            _rivers!.Refresh(tiles);
+        }
+        else
+        {
+            _rivers!.Reground(tiles);
+        }
     }
 
     /// <summary>Builds up to <paramref name="count"/> of the chunks <see cref="Bind"/> left for later; false once none is left.</summary>

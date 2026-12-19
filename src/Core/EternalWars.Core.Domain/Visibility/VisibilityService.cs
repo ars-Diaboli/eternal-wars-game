@@ -16,7 +16,8 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     : IFogRevealer, IEventHandler<GameStarted>, IEventHandler<HeroMoved>, IEventHandler<HeroTeleported>,
       IEventHandler<ObjectOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>, IEventHandler<HeroDismissed>,
       IEventHandler<HeroHired>, IEventHandler<HeroLeftGarrison>, IEventHandler<MapObjectChanged>, IEventHandler<HeroFreed>, IEventHandler<MapEventHeroGiven>,
-      IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>, IEventHandler<TownRenamed>
+      IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>, IEventHandler<TownRenamed>,
+      IEventHandler<DwellingBuilt>, IEventHandler<TownBuildingDowngraded>
 {
     /// <summary>
     /// Subscribes to every event that changes what a player sees. The session calls it before any other rule subscribes, so the fog is up to date
@@ -39,6 +40,8 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         bus.Subscribe<MapEventHeroGiven>(this);
         bus.Subscribe<HeroLeveledUp>(this);
         bus.Subscribe<TownBuilt>(this);
+        bus.Subscribe<DwellingBuilt>(this);
+        bus.Subscribe<TownBuildingDowngraded>(this);
         bus.Subscribe<TownRenamed>(this);
     }
 
@@ -137,7 +140,15 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         {
             OnOwnerChanged(@event.Town, ((Towns.Town)state.GetObject(@event.Town)).Owner);
         }
+        else
+        {
+            ObjectChanged(@event.Town);
+        }
     }
+
+    public void Handle(DwellingBuilt @event) => ObjectChanged(@event.Town);
+
+    public void Handle(TownBuildingDowngraded @event) => ObjectChanged(@event.Town);
 
     // A hired hero stands at a town entrance and looks around from there.
     public void Handle(HeroHired @event) => OnHeroRelocated(state.GetHero(@event.Hero), state.GetHero(@event.Hero).Position);

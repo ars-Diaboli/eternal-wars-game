@@ -4,6 +4,9 @@ shader_type spatial;
 void vertex() {
 	// Each mill has its own phase even when drawn in the same MultiMesh.
 	float cycles = TIME * 1.25 + 4.0 * fract(dot(MODEL_MATRIX[3].xz, vec2(0.347, 0.213)));
+	if (COLOR.a < 0.5) {
+		cycles = 0.0;
+	}
 	if (UV.x > -0.5) {
 		VERTEX.y += 0.114 * cos(TAU * cycles);
 	} else {

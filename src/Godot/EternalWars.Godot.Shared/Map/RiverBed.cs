@@ -15,11 +15,14 @@ internal sealed class RiverBed
 
     public PathCurves.Layout Layout { get; private set; } = new([], []);
 
+    public RiverFlow Flow { get; private set; } = null!;
+
     public bool Visible { get; set; } = true;
 
     public void Lay(AdventureMap map, int level)
     {
         Layout = PathCurves.Rivers(map, level);
+        Flow = RiverFlow.Trace(map, level, Layout);
         _samples.Clear();
         _rocks.Clear();
         _course.Clear();
@@ -71,15 +74,21 @@ internal sealed class RiverBed
 
     public RiverReach Reach(PathCurves.Piece piece) => _reaches[piece];
 
+    public bool Redirect(AdventureMap map, int level)
+    {
+        var next = RiverFlow.Trace(map, level, Layout);
+        var changed = Layout.Pieces.Any(p => Flow.Reversed(p) != next.Reversed(p));
+        Flow = next;
+        return changed;
+    }
+
+    public bool Upstream(MapPosition tile) =>
+        Course(tile.X, tile.Y) is { } piece && (Reach(piece).A == tile) != Flow.Reversed(piece);
+
     public bool Spring(AdventureMap map, MapPosition tile)
     {
-        if (Course(tile.X, tile.Y) is not { } piece || !System.Numerics.BitOperations.IsPow2((uint)PathLinks.Rivers(map, tile)))
-        {
-            return false;
-        }
-
-        var link = Reach(piece);
-        return (link.A == tile) == (link.Descent(map) >= 0) && RiverReach.Mouth(map, tile, false) is null;
+        return Upstream(tile) && System.Numerics.BitOperations.IsPow2((uint)PathLinks.Rivers(map, tile))
+            && RiverReach.Mouth(map, tile, false) is null;
     }
 
     public PathCurves.Piece? Course(int x, int y) => _course.GetValueOrDefault((x, y));
@@ -90,7 +99,7 @@ internal sealed class RiverBed
 
     // Narrow V-shaped trails open downstream of exposed rocks. Store their strength on the
     // strip vertices so the shader can move foam through each wake without a per-pixel search.
-    public float Foam(AdventureMap map, Vector2 at, RoadBed roads, out float wake)
+    public float Foam(Vector2 at, RoadBed roads, out float wake)
     {
         var nearest = 1f;
         wake = 0;
@@ -109,7 +118,7 @@ internal sealed class RiverBed
 
                     nearest = Math.Min(nearest, squared);
                     var run = delta.Dot(rock.Flow);
-                    if (Reach(_course[(x, y)]).Descent(map) < 0)
+                    if (Flow.Reversed(_course[(x, y)]))
                     {
                         run = -run;
                     }

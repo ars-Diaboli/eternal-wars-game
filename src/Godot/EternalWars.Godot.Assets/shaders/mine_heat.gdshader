@@ -15,7 +15,7 @@ void vertex() {
 	vec4 point = MODELVIEW_MATRIX * vec4(center, 1.0);
 	point.xy += corner * vec2(0.43, 0.54);
 	POSITION = PROJECTION_MATRIX * point;
-	visibility = clear_air((MODEL_MATRIX * vec4(center, 1.0)).xz);
+	visibility = COLOR.a * clear_air((MODEL_MATRIX * vec4(center, 1.0)).xz);
 	phase = site_time(TIME, MODEL_MATRIX[3].xz);
 }
 

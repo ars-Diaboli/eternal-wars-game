@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-642**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-647**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 74 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 19 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 259 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 261 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -668,3 +668,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [639](presentation.md#adr-639-site-lighting-and-motion-2026-12-18) | presentation | Site lighting and motion (2026-12-18) | implemented |
 | [640](architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18) | architecture | Review boundaries for rules and views (2026-12-18) | implemented |
 | [641](presentation.md#adr-641-spatial-environmental-audio-2026-12-18) | presentation | Spatial environmental audio (2026-12-18) | implemented |
+| [645](presentation.md#adr-645-adventure-map-reactions-2026-12-19) | presentation | Adventure map reactions (2026-12-19) | implemented |
+| [646](presentation.md#adr-646-connected-river-flow-2026-12-19) | presentation | Connected river flow (2026-12-19) | implemented |

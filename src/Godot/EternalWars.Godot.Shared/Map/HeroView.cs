@@ -8,7 +8,6 @@ using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
-using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -18,7 +17,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// Placeholder hero: a rider in its owner's colour (<see cref="PlaceholderFigure.Hero"/>: a warrior's helmet, lance and shield or a mage's hat
 /// and staff, and a banner). Each <see cref="HeroMoved"/> appends one step to a tween queue, so a multi-step move plays step by step, the rider
 /// turning smoothly towards each step and bobbing as it walks; the walk speeds up over its first step and slows down over its last
-/// (<see cref="StepEasing"/>, ADR-485), and each step raises a puff of dust in the ground's colour (ADR-487). <see cref="HeroTeleported"/>
+/// (<see cref="StepEasing"/>, ADR-485), with terrain reactions for witnessed steps (ADR-645). <see cref="HeroTeleported"/>
 /// jumps once the queue reaches it. Hidden on other levels and, through the context, when the viewer cannot see the hero.
 /// </summary>
 /// <remarks>
@@ -225,6 +224,9 @@ public partial class HeroView : Node3D
 
         if (seconds > 0)
         {
+            // A later step can reveal a place before the first tween runs. Capture the witness now.
+            PlayerId? witness = _context is { Viewer: { } viewer } map &&
+                MapReactions.WitnessedStep(map.State, viewer, _hero, from, to) ? viewer : null;
             var step = MapSpace.ToWorld(to) - MapSpace.ToWorld(from);
             var turned = step.LengthSquared() > 0.0001f;
             var turn = turned ? Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)) : 0f; // the figure faces +X
@@ -237,7 +239,10 @@ public partial class HeroView : Node3D
                 walk.Last = _stepsAhead == 0; // nothing queued after it: the walk ends here
                 walk.TurnFrom = _body.RotationDegrees.Y;
                 walk.TurnTo = turned ? turn : walk.TurnFrom;
-                Puff(from);
+                if (witness.HasValue && _context?.Viewer == witness && Visible && IsInsideTree())
+                {
+                    _context.ShowTrail(from, to);
+                }
             }));
 
             // Along the ground, sampled every frame, so the hero walks over a slope rather than through it; eased at the walk's ends, turning
@@ -263,18 +268,6 @@ public partial class HeroView : Node3D
             _shownPosition = to;
             UpdateVisibility();
         }));
-    }
-
-    /// <summary>A puff of dust under the hero where a step starts, when it is seen (ADR-487).</summary>
-    private void Puff(MapPosition at)
-    {
-        if (!Visible || _context is null || !IsInsideTree())
-        {
-            return;
-        }
-
-        var ground = Palette.ForTerrain(_context.State.Map.GetTerrain(at));
-        Vfx.Play(this, Vfx.Dust(ground), GlobalTransform * (OnGround(at) - Position) + (Vector3.Up * 0.03f));
     }
 
     private void UpdateVisibility() =>

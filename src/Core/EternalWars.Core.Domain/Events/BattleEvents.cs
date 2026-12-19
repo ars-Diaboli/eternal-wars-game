@@ -148,7 +148,13 @@ public sealed record BattleEnded(
     BattleSide Winner,
     BattleEndReason Reason,
     IReadOnlyList<BattleCasualty> Casualties,
-    int Experience) : IEvent;
+    int Experience) : IEvent
+{
+    /// <summary>The adventure location and sides before the armies disperse. Absent in deciding battles.</summary>
+    public BattleSite? Site { get; init; }
+}
+
+public readonly record struct BattleSite(MapPosition Position, PlayerId? Attacker, PlayerId? Defender);
 
 /// <summary>A stack gained Attack from a kill with Blood Rage (ADR-067); <paramref name="Attack"/> is the total it has gained.</summary>
 [SeenBy(Audience.BattleSides)]

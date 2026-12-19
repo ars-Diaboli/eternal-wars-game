@@ -252,6 +252,12 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>A hero's step starts playing (the app follows computer heroes with the camera).</summary>
     public event Action<Hero, MapPosition>? HeroStepShown;
 
+    internal event Action<MapPosition, MapPosition>? TrailShown;
+
+    internal bool Choosing { get; set; }
+
+    internal void ShowTrail(MapPosition from, MapPosition to) => TrailShown?.Invoke(from, to);
+
     /// <summary>Whether computer heroes' steps are still being shown (the app holds the next turn meanwhile).</summary>
     public bool IsShowingComputer => Now < ComputerPlaybackEnd;
 

@@ -212,8 +212,15 @@ creatures and buildings, heraldic player colours, iconic map objects).
   water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
   an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke (a thin grey column
   drifting with the wind, drawn by a shader, as the pickups' sparkles are, ADR-529).
-- **Effects** (ADR-487, ADR-587) *(placeholder particles)* include dust under a walking hero's feet in the ground's colour
-  and glints rising over artifacts. In battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
+- **Adventure map reactions** (ADR-645). At 4, 8 and 13 permanent building and dwelling levels, a town gains
+  details inside its courtyard. Only the last observed stage appears in fog. Weekly recruitment stock leaves
+  dwellings unchanged. During a witnessed mine capture the old flag lowers, the yard changes hands and the
+  new flag rises. A cleared ore mine sheds its boards. Neutral or abandoned mines are dark, still and quiet.
+  Riders leave brief hoofprints on snow, stir dust on dry ground and brush nearby vegetation. The viewer must
+  see the rider and both ends of a step as it happens. Battle approaches and subtle, fading ground scuffs
+  are restricted to participants with direct sight. Losing sight removes the marks.
+- **Effects** (ADR-487, ADR-587) include glints rising over artifacts.
+  In battle each spell bursts in its school's colour on its target (fire orange, water blue, air pale cyan, earth
   ochre, others violet), a spell on an area at its centre and on each stack it hurts; a lasting spell, healing (green) or a revival
   (gold) rises round the stack as a glow. Effects play with the battle's
   animations (not in quick combat or at instant speed).
@@ -227,8 +234,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   and low stone courses support steep cuts and the outside of uphill switchbacks. A few longer
   courses have a lintelled drainage opening (ADR-583, ADR-600, ADR-632).
   Rivers follow a recessed bed that widens at bends and confluences. Gravel bars, wet silt, reeds,
-  exposed roots and occasional driftwood break up the banks. Currents flow down the relief, with
-  wakes behind rocks, whitewater on slopes and cascades over ledges. An open end facing a lake or sea
+  exposed roots and occasional driftwood break up the banks. Every connected river drains toward one outlet.
+  An end facing a lake or sea takes priority. Inland, water runs from high or mountainous terrain toward a
+  lower end. Tributaries, junctions and rock wakes follow the same current through local rises. Closed loops
+  keep one direction. Downhill reaches can form rapids and cascades (ADR-646). A coastal outlet
   meets the water at a low outlet or falls over the cliff, with spray at the foot and icicles on frozen banks.
   Shallow shelves reveal cobbles. Lily pads gather in quiet ponds and peat channels (ADR-634).
   Lava moves more slowly under patches of cooling crust. Most roads ford the river over wet gravel.

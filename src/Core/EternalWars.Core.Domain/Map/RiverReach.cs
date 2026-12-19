@@ -15,8 +15,8 @@ public readonly record struct RiverReach(MapPosition A, MapPosition B, Vector2 S
         return new(new(first.X, first.Y, level), new(second.X, second.Y, level), first.Points[0], second.Points[^1]);
     }
 
-    // Sample the authored relief along the actual curve. Small wind ripples in the drawn
-    // terrain must not reverse the current every few feet. A flat reach keeps its chain order.
+    // Sample the authored relief along the actual curve for whitewater and cascades.
+    // Only RiverFlow decides the direction of the current.
     public float Descent(AdventureMap map)
     {
         ArgumentNullException.ThrowIfNull(map);

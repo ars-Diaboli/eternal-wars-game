@@ -7,7 +7,7 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-18**: MP-5 answered following the [fifth code review](../docs/papers/code-review-2026-12-18.md).
+**Updated 2026-12-19** following the adventure map decisions (REACTION-1).
 
 ## 🚧 Blocking now
 
@@ -50,6 +50,9 @@ the gate's cap and Defense, Earthquake, summon amounts, a creature caster's Spel
 and the *(proposal)* choices of ADR-123.
 
 ## Answered
+
+<a id="reaction-1"></a>
+- **REACTION-1** (2026-12-19) [Adventure map reactions](decisions/presentation.md#adr-645-adventure-map-reactions-2026-12-19) cover towns, mines, witnessed battles and travel. Weekly dwelling stocks leave the model unchanged.
 
 <a id="mp-5"></a>
 - **MP-5** (2026-12-18) The owner chose the full [LAN proposal](decisions/multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18).

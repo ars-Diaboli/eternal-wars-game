@@ -21,6 +21,9 @@ public readonly record struct ObjectLook(CreatureId? Creature, int? RandomTier, 
     /// <summary>Whether the mine had defenders when last seen, for route planning (ADR-599).</summary>
     public bool MineGuarded { get; init; }
 
+    /// <summary>Coarse courtyard growth as last seen. Never includes available recruits (ADR-645).</summary>
+    public byte Courtyard { get; init; }
+
     /// <summary>The artifact last seen on this tile. Unresolved random pickups have only a tier.</summary>
     public ArtifactId? Artifact { get; init; }
 
@@ -30,7 +33,7 @@ public readonly record struct ObjectLook(CreatureId? Creature, int? RandomTier, 
         MonsterGuard { RandomTier: { } tier } monster => new(null, tier, counts ? monster.Count : null, null, false),
         MonsterGuard monster => new(monster.Creature, null, counts ? monster.Count : null, null, false),
         Mine { Guard: not null } => new() { MineGuarded = true },
-        Town town => new(null, null, null, town.Name, town.IsRandom),
+        Town town => new(null, null, null, town.Name, town.IsRandom) { Courtyard = Presentation.MapReactions.Courtyard(town) },
         ArtifactPickup pickup => new() { Artifact = pickup.Artifact },
         CreatureDwelling dwelling => new(dwelling.Creature, null, null, null, false),
         _ => default,

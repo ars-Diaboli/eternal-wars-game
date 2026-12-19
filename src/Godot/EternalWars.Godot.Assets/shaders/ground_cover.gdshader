@@ -16,6 +16,7 @@ void vertex() {
 		float gust = gust_at(VERTEX.xz, TIME);
 		float sway = sin(dot(VERTEX.xz, vec2(3.1, 2.4)) + TIME * 2.7);
 		VERTEX.xz += BREEZE * (0.008 + 0.035 * gust + 0.011 * sway) * reach * wind_strength;
+		VERTEX.xz += brush_past(root) * reach * 0.21;
 		// Collapse each tuft onto its own roots as the terrain takes over at distance.
 		float flatten = smoothstep(17.0, 25.0, distance(CAMERA_POSITION_WORLD, root));
 		if (has_tracks) {

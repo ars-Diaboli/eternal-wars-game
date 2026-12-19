@@ -76,6 +76,15 @@ public partial class AdventureWorldView : Node3D
         grail.Bind(context);
         AddChild(PathPreview);
         PathPreview.Bind(context);
+        var reactions = new MapReactionsView { Name = "Reactions" };
+        AddChild(reactions);
+        reactions.Bind(context);
+        // A level-up can immediately follow a battle. Hold the reopening until the map is clear.
+        void CheckChoice() => context.Choosing = context.Viewer is { } viewer && state.DecisionFor(viewer) is not null;
+        this.SubscribeWhileInTree<DecisionRequested>(context.Events, _ => CheckChoice());
+        this.SubscribeWhileInTree<DecisionResolved>(context.Events, _ => CheckChoice());
+        this.WhileInTree(() => context.ViewerChanged += CheckChoice, () => context.ViewerChanged -= CheckChoice);
+        CheckChoice();
         foreach (var hero in state.Heroes)
         {
             AddHero(hero.Id);

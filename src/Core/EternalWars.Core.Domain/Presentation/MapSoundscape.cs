@@ -86,7 +86,8 @@ public sealed class MapSoundscape
                 // No activity from a remembered business, even on explored ground. Never consult
                 // the live object index on another player's behalf.
                 var definition = viewer is { } owner
-                    ? state.Fog.IsInSight(owner, at) ? state.Memory.At(owner, at)?.Definition : null
+                    ? state.Fog.IsInSight(owner, at) && state.Memory.At(owner, at) is { } seen &&
+                        !MapReactions.IdleMine(seen) ? seen.Definition : null
                     : state.ObjectCellAt(at)?.Object.Definition;
                 if (definition is not null && (hidden & MapLayers.Of(definition.Kind)) == 0)
                 {
