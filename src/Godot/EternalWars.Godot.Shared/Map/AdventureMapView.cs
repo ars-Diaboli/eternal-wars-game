@@ -78,6 +78,11 @@ public partial class AdventureMapView : Node3D
 
     private readonly MeshInstance3D _apron = new() { Name = "Apron", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     private readonly WaterView _water = new() { Name = "Water" };
+    internal void SetWaterMask(Texture2D mask)
+    {
+        _water.Surface.SetShaderParameter("fog_mask", mask);
+        _water.Surface.SetShaderParameter("reflect_banks", true);
+    }
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
 
     /// <summary>Each chunk's surface heights as last worked out (<see cref="Heights"/>).</summary>
@@ -130,7 +135,6 @@ public partial class AdventureMapView : Node3D
         CoverSurface = new CoverSurface(map, _material);
         var air = new AtmosphereField { Name = "AtmosphereField" };
         AddChild(air);
-        air.Bind(context, level, _material);
         _chunks = new MeshInstance3D[(map.Width + _chunkTiles - 1) / _chunkTiles, (map.Height + _chunkTiles - 1) / _chunkTiles];
         _heights = new float[_chunks.GetLength(0), _chunks.GetLength(1)][,];
         var all = new List<(int X, int Y)>();
@@ -164,6 +168,7 @@ public partial class AdventureMapView : Node3D
         ReplaceApron(apron.Result);
         AddChild(_water);
         _water.Bind(context, level);
+        air.Bind(context, level, _material, _water.Surface);
         void ShowApron()
         {
             _apron.Visible = _water.ApronVisible = context.Viewer is not null;

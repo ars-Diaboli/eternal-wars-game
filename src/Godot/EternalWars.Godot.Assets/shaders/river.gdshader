@@ -66,7 +66,10 @@ vec4 spill(vec2 uv, vec2 profile, float seed, float seconds) {
     veil *= mix(0.3, 1.0, lip);
     vec3 colour = mix(clear * (0.67 + 0.61 * stone), white, min(veil, 1.0));
     if (frozen) {
-        float shell = smoothstep(0.41, 0.68, edge * 0.54 + 0.51 * stone + band * 0.21);
+        // Fixed ice curtains hang from the lip, separated by running water.
+        float shell = smoothstep(0.43, 0.64, edge * 0.58 + 0.32 * stone + band * 0.17);
+        float tooth = noise_at(vec2(floor(x * 43.0), seed * 31.0));
+        shell = max(shell, smoothstep(0.51, 0.68, band) * (1.0 - smoothstep(0.27, 0.36, y - tooth * 0.47)));
         colour = mix(colour, mix(vec3(0.24, 0.51, 0.67), white, stone), shell);
     }
     float feather = 1.0 - smoothstep(0.52, 0.98, edge + 0.38 * (0.5 - band) + 0.18 * (0.5 - streak));
@@ -182,6 +185,26 @@ void fragment() {
         glint += (foam * 0.77 + wake + fringe) * (mud ? 0.23 : 0.53);
         glint += thread * (0.08 + 0.28 * depth) * (mud ? 0.38 : 1.0);
         vec3 sky = mud ? vec3(0.86, 0.77, 0.56) : vec3(0.72, 0.88, 1.0);
+        if (ice) {
+            float rim = smoothstep(-0.102, -0.076, inland + 0.089 * (broken - 0.5) + 0.03 * (grit - 0.5));
+            float sheet = rim * smoothstep(0.23, 0.65, reach + 0.27 * stone) * (1.0 - ford);
+            water = mix(water, mix(vec3(0.16, 0.36, 0.47), sky, 0.57 * stone), sheet);
+            glint *= 1.0 - 0.89 * sheet;
+        } else if (!joint && ford < 0.1 && rapid < 0.42) {
+            // Chain length continues through bends. Signed time follows the current.
+            float drift = p.y - t * 0.39;
+            float seed = hash_at(vec2(floor(drift / 2.8), 3.0));
+            vec2 d = vec2(p.x - 0.15 * (seed - 0.5) + 0.011 * swirl, mod(drift, 2.8) - 1.4);
+            d.x += d.y * (0.32 * sin(t + seed * 20.0));
+            bool twig = seed > 0.77;
+            float debris = 1.0 - smoothstep(0.62, 1.1, length(d / (twig ? vec2(0.014, 0.14) : vec2(0.024, 0.051))));
+            debris *= smoothstep(0.46, 0.62, seed) * smoothstep(0.0, 0.07, -inland);
+            debris *= (1.0 - smoothstep(0.0, 0.1, ford)) * (1.0 - smoothstep(0.15, 0.42, rapid));
+            water = mix(water, twig ? vec3(0.14, 0.073, 0.034) : vec3(0.41, 0.26, 0.045), 0.87 * debris);
+            glint *= 1.0 - debris;
+        }
+        float eddy = sin(87.0 * inland - TIME * 3.2 + 4.0 * broken);
+        glint += 0.16 * smoothstep(0.5, 1.0, eddy) * (wake + wash * ford * depth);
         ALBEDO = mix(water + sky * glint, shore, edge);
         EMISSION = (water * 0.26 + sky * glint * 0.51) * (1.0 - edge);
     }

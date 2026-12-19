@@ -68,6 +68,7 @@ public partial class AtmosphereView : Node3D
     private AirMix _target = Atmospheres.Neutral;
     private WeekLight _lit = WeekLight.Day;
     private readonly WeatherParticles _weather = new();
+    private readonly WeatherPatches _patches = new();
 
     private bool _enabled = true;
     private GraphicsLevel _level = GraphicsLevel.High;
@@ -195,6 +196,7 @@ public partial class AtmosphereView : Node3D
         {
             _gradeTimer = GradeEvery;
             _target = SampleAir(focus);
+            _patches.Place(_context, focus, _enabled ? _level.Fireflies : 0f, _lit.Dusk);
             var mix = Mix(focus);
             _gradeTarget = _enabled ? ColourGrade.For(mix) : ColourGrade.Neutral;
             _fertile = mix[TerrainType.Grass] + mix[TerrainType.ForestFloor] + mix[TerrainType.Swamp] + mix[TerrainType.Dirt];
@@ -210,7 +212,7 @@ public partial class AtmosphereView : Node3D
         }
 
         var ground = new Vector3(focus.X, MapSpace.GroundY(_context.State.Map, _context.Level, focus.X, focus.Z), focus.Z);
-        _weather.ShowAt(ground, _air, _enabled ? _level.Fireflies : 0f);
+        _weather.ShowAt(ground, _air, _enabled ? _level.Fireflies : 0f, _context);
         _fireflies.Position = ground + new Vector3(0, 0.7f, 0);
         var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_lit.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) * _level.Fireflies * _air.Particles : 0f; // evening only
         _fireflies.AmountRatio = fireflies;
@@ -276,6 +278,8 @@ public partial class AtmosphereView : Node3D
         _fireflies.Emitting = false;
         AddChild(_fireflies);
         AddChild(_weather);
+        AddChild(_patches);
+        _patches.Bind(_context);
         _weather.Build();
 
         _birds = new Node3D { Name = "Birds" };
@@ -324,6 +328,7 @@ public partial class AtmosphereView : Node3D
         _gradeTimer = 0f;
         UpdateLut(_grade);
         _weather.Clear();
+        _patches.Clear();
     }
 
     private void LevelChanged()

@@ -35,6 +35,7 @@ const int MAX_TERRAINS = 32;
 // R = the tile's terrain number / 255. One texel a tile.
 uniform sampler2D terrain_map : filter_nearest, repeat_disable;
 uniform bool has_air = false;
+#include "precipitation.gdshaderinc"
 uniform sampler2D air_map : filter_linear_mipmap, repeat_disable;
 uniform vec2 map_size = vec2(1.0);
 uniform float tile_size = 1.0;
@@ -197,6 +198,9 @@ vec4 terrain_sample(int terrain, vec3 p, vec3 sides, vec3 dx, vec3 dy, out vec4 
 		// A coarser sample of the same fissure lights the crust beside it. Keep the
 		// travelling heat anchored to the ground across texture rotations and blends.
 		vec3 seam = vec3(p.xz, float(glow_of[terrain]));
+		if (has_air) {
+			seam.x += 0.0012 * sin(230.0 * p.z - TIME * 3.8 + sin(p.x * 91.0));
+		}
 		vec3 hot = textureGrad(glow_layers, seam, dx.xz, dy.xz).rgb;
 		float spread = max(0.0, log2(float(textureSize(glow_layers, 0).x)) - 4.7);
 		vec3 bounce = textureLod(glow_layers, seam, spread).rgb;
@@ -765,6 +769,20 @@ void fragment() {
 	// Matte ground blends into the original ice and cliff finishes along their actual contours.
 	SPECULAR = mix(0.5 * (1.0 - soil), 0.16, exposed);
 	ROUGHNESS = mix(mix(detail.z, max(detail.z, 0.84), soil), 0.89, exposed);
+	if (has_air && on_map > 0.0) {
+		vec2 weather = weather_at(at);
+		float band = front(at, TIME);
+		float wet = weather.r * max(band, 0.74 * front(at, TIME - 4.0));
+		ALBEDO *= 1.0 - 0.067 * wet;
+		ROUGHNESS = mix(ROUGHNESS, 0.39, 0.57 * wet);
+		SPECULAR = mix(SPECULAR, 0.37, wet * 0.5);
+		if (weather.g > 0.01) {
+			vec3 windward = textureLod(object_ground, (edge - vec2(0.39, 0.13) + wobble * 0.15) / map_size, 0.0).rgb;
+			float lee = max(max(windward.r, windward.g), windward.b);
+			float powder = smoothstep(0.15, 0.74, lee + flecks.x * 0.28 + 0.15 * band);
+			ALBEDO = mix(ALBEDO, vec3(0.76, 0.83, 0.89), 0.29 * powder * weather.g * (1.0 - track));
+		}
+	}
 	// The map is lit mostly by the sun, so the occlusion darkens direct light as well, not only the (faint) ambient light.
 	AO = mix(pow(detail.w, occlusion_power), 1.0, exposed);
 	AO_LIGHT_AFFECT = occlusion_light_affect;

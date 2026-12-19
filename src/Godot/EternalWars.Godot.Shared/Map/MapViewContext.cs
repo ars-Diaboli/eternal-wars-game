@@ -23,6 +23,9 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 
     public event Action? AtmosphereChanged;
 
+    // The active level's precipitation mask is also sampled by camera-local particles.
+    internal Dictionary<int, (Texture2D Rates, Texture2D Footprints, bool Rain, bool Snow)> WeatherMaps { get; } = [];
+
     public bool AtmosphereEnabled
     {
         get => _atmosphere;

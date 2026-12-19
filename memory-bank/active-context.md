@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Adventure map steps 17–18 use [local weather and water reflections](decisions/presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19).
+Keep the hero, roads and crossings easy to read. Recheck storm fronts, snowbanks and reflected
+shorelines with fog of war when changing the map shaders.
+
 Check [battle timeline slots](decisions/presentation.md#adr-657-square-battle-timeline-slots-2026-12-19)
 with `game-battle-3d` before and after Wait and `battle-hud-*` at both edges.
 

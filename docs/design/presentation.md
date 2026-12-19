@@ -175,6 +175,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Bloom lifts only what is brighter than white: the pickups' glow, lava and spells, on the map and
   in battle. A graphics setting on this computer: **"Atmosphere"** in the F10 menu's "Settings" tab, on by default; off drops the
   occlusion, the mist, the cloud shadows, the grade, the wind and the birds (the week's light and the bloom stay).
+- **Local weather and water** (ADR-659). Showers move across explored rainy regions. The ground stays
+  damp briefly and drops make rings on open water. Snow gathers behind obstacles. Occasional dust
+  devils, shafts of sun, heat shimmer and cold-water wisps stay local. Atmosphere turns weather off.
+  Nearby visible banks, trees and buildings reflect in open water where the camera can see them.
+  Broken ice, floating debris, submerged plants and fallen branches are decorative. Only a road
+  crossing gives a bridge's movement benefit.
 - **Zone atmospheres** (ADR-574). Use the map editor's Atmosphere tool to paint a region or Fill a connected
   patch of the same terrain. Erase restores the automatic biome. Preview shows the result in the editor with
   medium effects and no sun shadows. Templates offer the same parameters and a seeded choice per zone.

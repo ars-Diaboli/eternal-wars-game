@@ -4,7 +4,7 @@ namespace EternalWars.Godot.Shared.Map;
 
 internal sealed partial class PathScenery
 {
-    // One bank supports the butt. A low fork rests in the stream so it never reads as a crossing.
+    // On narrow reaches the branch can catch on the far lip. Keep the fork thin and diagonal.
     private void Driftwood(Vector2 centre, Vector2 along, Vector2 side)
     {
         var root = centre + (side * .369f) - (along * .23f);
@@ -17,6 +17,11 @@ internal sealed partial class PathScenery
 
         var a = Ground(root) + (Vector3.Up * .027f);
         var b = Ground(tip) + (Vector3.Up * .078f);
+        var lip = centre - (side * .342f) + (along * .315f);
+        if (bed.Distance(lip) is > .28f and < .375f && (!roads.Visible || roads.Distance(lip) > .87f))
+        {
+            b = Ground(lip) + (Vector3.Up * .019f);
+        }
         if (Math.Abs(b.Y - a.Y) > .23f)
         {
             return;

@@ -20,6 +20,40 @@ uniform vec2 map_size = vec2(0.0);
 
 varying vec3 world;
 
+#include "smoke_visibility.gdshaderinc"
+#include "precipitation.gdshaderinc"
+uniform bool has_air = false;
+uniform bool reflect_banks = false;
+uniform sampler2D bank_color : hint_screen_texture, filter_linear, repeat_disable;
+
+// Trace a short distance into the opaque scene. Reject foreground objects,
+// missing geometry, the screen edge and any source behind the fog mask.
+vec4 bank_reflection(vec3 origin, vec3 ray, mat4 projection, mat4 inverse_projection, mat4 inverse_view, out float contact) {
+	contact = 0.0;
+	for (int i = 1; i <= 10; i++) {
+		float distance_along = float(i) * (0.055 + 0.021 * float(i));
+		vec3 sample_at = origin + ray * distance_along;
+		vec4 clip = projection * vec4(sample_at, 1.0);
+		if (clip.w <= 0.0) { break; }
+		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+		vec2 margin = min(uv, 1.0 - uv);
+		if (min(margin.x, margin.y) < 0.002) { break; }
+		float z = textureLod(fog_depth, uv, 0.0).r;
+		vec4 hit = inverse_projection * vec4(uv * 2.0 - 1.0, z, 1.0);
+		if (z <= 0.0 || hit.w <= 0.0) { continue; }
+		vec3 view_hit = hit.xyz / hit.w;
+		float delta = view_hit.z - sample_at.z;
+		if (delta < -0.02) { continue; }
+		vec3 point = (inverse_view * vec4(view_hit, 1.0)).xyz;
+		if (delta > 0.12 + 0.14 * distance_along || point.y < world.y + 0.024) { break; }
+		float weight = clear_air(point.xz) * smoothstep(0.002, 0.042, min(margin.x, margin.y));
+		contact = weight * (1.0 - smoothstep(0.075, 0.36, distance_along));
+		weight *= 1.0 - smoothstep(0.45, 2.66, distance_along);
+		return vec4(min(textureLod(bank_color, uv, 0.0).rgb, vec3(0.6)), weight);
+	}
+	return vec4(0.0);
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -307,6 +341,16 @@ void fragment() {
 		vec3 rock = mix(col * 0.41, shelf.rgb * (0.59 + 0.81 * grain), pebble);
 		col = mix(col, rock, lit_bed * bar * 0.58);
 		float caustic = 1.0 - smoothstep(0.01, 0.11, ray);
+		// Submerged ribbons sway at their tips. Their roots stay fixed to the bed.
+		vec2 plant = p * vec2(3.2, 2.8) + n * 0.12;
+		float sprout = hash12(floor(plant));
+		vec2 blade = fract(plant) - 0.5;
+		float height = 0.5 - blade.y;
+		blade.x += height * 0.14 * sin(clock + sprout * 32.0 + height * 3.0);
+		float frond = abs(abs(blade.x) - 0.28 * height);
+		float weed = 1.0 - smoothstep(0.013, 0.083, min(abs(blade.x), frond));
+		weed *= smoothstep(0.72, 0.92, sprout) * sin(PI * height);
+		col = mix(col, vec3(0.017, 0.099, 0.053), weed * lit_bed * 0.61);
 		vec3 bed_light = style == 7 ? vec3(0.09, 0.15, 0.043) :
 			(style == 6 ? vec3(0.17, 0.60, 0.47) : vec3(0.042, 0.225, 0.218));
 		col += bed_light * lit_bed * (0.16 + grain * 0.22 + caustic * (0.12 + 0.28 * sky));
@@ -333,6 +377,27 @@ void fragment() {
 		crest = mix(crest, vec3(0.70, 0.89, 0.89), 0.65 * fringe);
 		foam += 0.54 * settings.w * froth;
 		alpha = max(alpha, 0.86 * froth);
+	}
+	if (style == 0 || style >= 5) {
+		if (has_air) {
+			float shower = weather_at(p).r * front(p, TIME);
+			if (shower > 0.01) {
+				vec2 cell = p * 3.9;
+				float age = fract(TIME * 1.64 + hash12(floor(cell)));
+				float ring = abs(length(fract(cell) - 0.5) - 0.44 * age);
+				foam += 0.22 * shower * sin(PI * age) * (1.0 - smoothstep(0.01, 0.074, ring));
+			}
+		}
+		if (reflect_banks && depth < 1.2 && clear_air(world.xz) > 0.5) {
+			vec3 up = mat3(VIEW_MATRIX) * normalize(vec3(slope.x * 0.19, 1.0, -slope.y * 0.19));
+			float contact;
+			vec4 bank = bank_reflection(VERTEX, reflect(-VIEW, up), PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, contact);
+			float weight = bank.a * (1.0 - smoothstep(0.66, 1.2, depth));
+			col *= 1.0 - 0.29 * weight;
+			emit += bank.rgb * 0.19 * weight;
+			// A broken line of foam gathers where a piling or rock interrupts the surface.
+			foam += 0.16 * contact * smoothstep(0.34, 0.69, grain + wind * 0.41);
+		}
 	}
 	if ((style == 5 || style == 7) && depth > 0.033 && depth < 0.83) {
 		vec4 pads = leaves(p, t + warp);

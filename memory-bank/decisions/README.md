@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-658**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-660**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -683,3 +683,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [655](architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19) | architecture | Bounded searches and frame work (2026-12-19) | implemented |
 | [656](presentation.md#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | presentation | Scenery region sizes and live instances (2026-12-19) | implemented |
 | [657](presentation.md#adr-657-square-battle-timeline-slots-2026-12-19) | presentation | Square battle timeline slots (2026-12-19) | implemented |
+| [659](presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation | Local weather and water reflections (2026-12-19) | implemented |

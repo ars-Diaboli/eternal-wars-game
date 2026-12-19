@@ -172,6 +172,7 @@ public partial class AdventureWorldView : Node3D
         var fog = new FogView { Name = "Fog" };
         root.AddChild(fog);
         fog.Bind(_context, level);
+        map.SetWaterMask(fog.Mask);
         var objects = new MapObjectsView { Name = "Objects", Ground = map.ObjectGround, FogMask = fog.Mask };
         root.AddChild(objects);
         _objects[level] = objects;

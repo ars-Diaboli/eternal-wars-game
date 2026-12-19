@@ -16,12 +16,21 @@ internal partial class WeatherParticles : Node3D
         Shader = GD.Load<Shader>("res://shared/shaders/weather.gdshader"),
     };
 
+    private Texture2D? _mask;
+    private readonly ShaderMaterial _drops = new();
+    private readonly ShaderMaterial _flakes = new();
+
     public void Build()
     {
         _snow = Layer("Snow", 650, -1.05f, 0.031f, 0.031f, new Color(0.92f, 0.96f, 1f, 0.86f));
         _rain = Layer("Rain", 1000, -6.5f, 0.012f, 0.22f, new Color(0.65f, 0.79f, 0.93f, 0.44f));
         _sparks = Layer("Embers", 300, 0.84f, 0.023f, 0.045f, new Color(3.2f, 0.61f, 0.1f, 0.92f));
         _specks = Layer("Drift", 410, -0.29f, 0.028f, 0.025f, Colors.White);
+        _drops.Shader = _flakes.Shader = _soft.Shader;
+        _drops.SetShaderParameter("falling", 1);
+        _flakes.SetShaderParameter("falling", 2);
+        _rain.MaterialOverride = _drops;
+        _snow.MaterialOverride = _flakes;
     }
 
     private GpuParticles3D Layer(string name, int count, float speed, float width, float height, Color color)
@@ -61,12 +70,21 @@ internal partial class WeatherParticles : Node3D
         }
     }
 
-    public void ShowAt(Vector3 ground, AirMix air, float quality)
+    public void ShowAt(Vector3 ground, AirMix air, float quality, MapViewContext context)
     {
         Position = ground;
         Visible = quality > 0;
-        SetRate(_snow, air.Flakes * quality, air.Wind);
-        SetRate(_rain, air.Rain * quality, air.Wind);
+        var weather = context.WeatherMaps.GetValueOrDefault(context.Level);
+        Texture2D? mask = weather.Rates;
+        if (_mask != mask)
+        {
+            _mask = mask;
+            _drops.SetShaderParameter("precipitation", mask is null ? default(Variant) : mask);
+            _flakes.SetShaderParameter("precipitation", mask is null ? default(Variant) : mask);
+        }
+
+        SetRate(_snow, weather.Snow ? quality : 0, air.Wind);
+        SetRate(_rain, weather.Rain ? quality : 0, air.Wind);
         SetRate(_sparks, air.Fire * quality, air.Wind);
         SetRate(_specks, air.Specks * quality, air.Wind);
         if (_specks.Emitting)

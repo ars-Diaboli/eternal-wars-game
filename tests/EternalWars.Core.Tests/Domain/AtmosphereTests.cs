@@ -13,6 +13,31 @@ namespace EternalWars.Core.Tests.Domain;
 public class AtmosphereTests
 {
     [Fact]
+    public void WeatherRespectsUnseenBanksRoadsAndZoneSettings()
+    {
+        var map = TestWorld.Create("A..", "...", "..B").Map;
+        var p = new MapPosition(1, 1);
+        map.SetTerrain(p, TerrainType.Water);
+        map.SetTerrain(new(1, 0), TerrainType.Snow);
+        Assert.Equal(LocalWeather.None, WeatherSites.At(map, p, tile => tile == p));
+        Assert.Equal(LocalWeather.Mist, WeatherSites.At(map, p, _ => true));
+        map.SetTerrain(p, TerrainType.Sand);
+        Assert.Equal(LocalWeather.Dust, WeatherSites.At(map, p, _ => true));
+        Assert.Equal(LocalWeather.None, WeatherSites.At(map, p, _ => false));
+        map.SetTerrain(p, TerrainType.ForestFloor);
+        Assert.Equal(LocalWeather.Sunbeam, WeatherSites.At(map, p, _ => true));
+        map.SetRiver(p, RiverType.Lava);
+        Assert.Equal(LocalWeather.Heat, WeatherSites.At(map, p, _ => true));
+        map.SetRiver(p, RiverType.Icy);
+        Assert.Equal(LocalWeather.Mist, WeatherSites.At(map, p, _ => true));
+        map.SetRoad(p, RoadType.Dirt);
+        Assert.Equal(LocalWeather.None, WeatherSites.At(map, p, _ => true));
+        map.SetRoad(p, RoadType.None);
+        map.SetAtmosphere(p, new ZoneAtmosphere(Particles: false));
+        Assert.Equal(LocalWeather.None, WeatherSites.At(map, p, _ => true));
+    }
+
+    [Fact]
     public void SurfaceLight_FillsLongShadowsAndKeepsThePlainAndUndergroundViews()
     {
         var day = MapLighting.For(WeekLight.Day, Atmospheres.Neutral, true);

@@ -278,6 +278,7 @@
 | [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
 | [656](#adr-656-scenery-region-sizes-and-live-instances-2026-12-19) | Scenery region sizes and live instances (2026-12-19) | implemented |
 | [657](#adr-657-square-battle-timeline-slots-2026-12-19) | Square battle timeline slots (2026-12-19) | implemented |
+| [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4603,3 +4604,15 @@ logical slots for subsequent edits, layer changes and reveals. Leave ground cove
 
 Apply the wider portrait treatment from ADR-653 to both timeline positions. Measure all stacks,
 gaps and the waiting divider before choosing squares so the wider portraits never hide a turn.
+
+### ADR-659: Local weather and water reflections (2026-12-19)
+**Status**: implemented. Extends ADR-574, ADR-621 and ADR-646.
+
+Preserve map contrast in steps 17 and 18. Anchor fronts to explored terrain and sample the same
+band for precipitation, ripples and drying. Use sparse local wisps and viewer-owned footprints for
+shelter. Leave roads clear of wisp anchors and keep the existing fog density.
+
+Reflect nearby opaque geometry with a short screen-space trace checked against the level's fog mask.
+Fade missing samples into the existing water shading to avoid a second scene render. Keep floating
+debris moving with the established current and preserve open channels through ice. Fallen branches
+stay away from roads. These effects change no rules, saves or map data.

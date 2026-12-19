@@ -34,6 +34,7 @@ public partial class WaterView : Node3D
     private AdventureMap _map = null!;
     private int _level;
     private ShaderMaterial _material = null!;
+    internal ShaderMaterial Surface => _material;
     private Image _bedImage = null!;
     private ImageTexture _bedTexture = null!;
     private byte[] _bedBytes = [];

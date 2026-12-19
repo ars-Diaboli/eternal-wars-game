@@ -13,15 +13,21 @@ internal partial class AtmosphereField : Node
     private int _level;
     private ShaderMaterial _ground = null!;
     private ImageTexture? _texture;
+    private ImageTexture? _weather;
+    private byte[] _rates = [];
+    private int _rainTiles;
+    private int _snowTiles;
+    private ShaderMaterial _water = null!;
     private byte[] _pixels = [];
     private bool _all;
     private readonly HashSet<MapPosition> _changed = [];
 
-    public void Bind(MapViewContext context, int level, ShaderMaterial ground)
+    public void Bind(MapViewContext context, int level, ShaderMaterial ground, ShaderMaterial water)
     {
         _context = context;
         _level = level;
         _ground = ground;
+        _water = water;
         this.WhileInTree(() =>
         {
             context.ViewerChanged += Refresh;
@@ -46,6 +52,8 @@ internal partial class AtmosphereField : Node
     private void Refresh()
     {
         _ground.SetShaderParameter("has_air", false);
+        _water.SetShaderParameter("has_air", false);
+        _context.WeatherMaps.Remove(_level);
         _all = true;
         SetProcess(_context.AtmosphereEnabled);
     }
@@ -66,6 +74,8 @@ internal partial class AtmosphereField : Node
         if (_pixels.Length != map.Width * map.Height * 4)
         {
             _pixels = new byte[map.Width * map.Height * 4];
+            _rates = new byte[map.Width * map.Height * 2];
+            _rainTiles = _snowTiles = 0;
             _all = true;
             _texture = null;
         }
@@ -86,22 +96,38 @@ internal partial class AtmosphereField : Node
             _pixels[index + 1] = (byte)(tint.G * 200);
             _pixels[index + 2] = (byte)(tint.B * 200);
             _pixels[index + 3] = (byte)Math.Round(air.Wet * 255);
+            UpdateRate(index / 2, air.Rain, ref _rainTiles);
+            UpdateRate((index / 2) + 1, air.Flakes, ref _snowTiles);
         }
 
         _all = false;
         _changed.Clear();
         using var image = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, _pixels);
         image.GenerateMipmaps();
+        using var rates = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rg8, _rates);
         if (_texture is null)
         {
             _texture = ImageTexture.CreateFromImage(image);
             _ground.SetShaderParameter("air_map", _texture);
+            _weather = ImageTexture.CreateFromImage(rates);
+            _ground.SetShaderParameter("precipitation", _weather);
+            _water.SetShaderParameter("precipitation", _weather);
         }
         else
         {
             _texture.Update(image);
+            _weather!.Update(rates);
         }
 
+        _context.WeatherMaps[_level] = (_weather!, _ground.GetShaderParameter("object_ground").As<Texture2D>(), _rainTiles > 0, _snowTiles > 0);
         _ground.SetShaderParameter("has_air", true);
+        _water.SetShaderParameter("has_air", true);
+    }
+
+    private void UpdateRate(int index, float rate, ref int count)
+    {
+        var value = (byte)Math.Round(rate * 255);
+        count += Math.Sign((int)value) - Math.Sign((int)_rates[index]);
+        _rates[index] = value;
     }
 }

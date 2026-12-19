@@ -3,11 +3,19 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 
 varying float fade;
+#include "precipitation.gdshaderinc"
+uniform int falling = 0;
 
 void vertex() {
 	vec3 center = MODELVIEW_MATRIX[3].xyz;
 	float scale = length(MODEL_MATRIX[0].xyz);
 	fade = smoothstep(1.0, 3.8, -center.z);
+	if (falling != 0) {
+		vec2 p = MODEL_MATRIX[3].xz;
+		vec2 rate = weather_at(p);
+		float band = front(p, TIME);
+		fade *= falling == 1 ? rate.r * band : rate.g * (0.44 + 0.56 * band);
+	}
 	POSITION = PROJECTION_MATRIX * vec4(center + VERTEX * scale, 1.0);
 }
 
