@@ -110,6 +110,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   cinders, dark flowers, cave fungi, clay flakes and mine timbers. Low vines, roots, branches and drifts of leaves,
   gravel or wrack can span several cells. They stop at terrain changes, roads, rivers, known objects and unexplored ground.
   As grass fades with distance, moss, mud, worn soil and contact shade carry the same pattern across the surface.
+  [Decorative density](../technical/geometry.md#decorative-density) falls gradually for small grass
+  patches, daisies and bramble runners. Returning to the same zoom restores the same plants.
   Clutter is passable and absent from map files and saves. The same terrain and known surroundings give the same
   placement. **Ground clutter** in F10 → Settings and the editor's View menu controls this layer. Both default to on.
 - **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, ADR-483, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the

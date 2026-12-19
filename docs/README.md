@@ -72,6 +72,7 @@ The game design document, split by mechanic. Start at the overview.
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
 | [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
+| [geometry-cover-2026-12-19.md](papers/geometry-cover-2026-12-19.md) | Decorative density, camera checks and Spruce Bowl overdraw |
 | [geometry-rock-2026-12-19.md](papers/geometry-rock-2026-12-19.md) | Boulder reduction, baked normals, silhouette checks and shadow timing |
 | [geometry-hysteresis-2026-12-19.md](papers/geometry-hysteresis-2026-12-19.md) | Scenery LOD transitions, switch silhouettes and measured triangle counts |
 | [geometry-regions-2026-12-19.md](papers/geometry-regions-2026-12-19.md) | Spatial grouping, draw costs and the first geometry checkpoint |

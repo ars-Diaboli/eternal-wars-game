@@ -209,6 +209,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Apply [LOD hysteresis](../docs/papers/geometry-hysteresis-2026-12-19.md) to the pilot batches and check both projections, zoom reversals and render sizes (ADR-658).
 - [x] [Reduce and rebake the large boulder](../docs/papers/geometry-rock-2026-12-19.md) and check the full and light finishes (ADR-664).
 - [x] [Compare shadow LOD](../docs/papers/geometry-rock-2026-12-19.md#shadow-casting) with ordinary casting in the grove (ADR-664).
+- [x] [Scale decorative density](../docs/papers/geometry-cover-2026-12-19.md) and check pan, zoom reversals and both projections (ADR-665).
+- [x] [Measure canopy overdraw](../docs/papers/geometry-cover-2026-12-19.md#spruce-bowl) and test tighter Spruce Bowl cards (ADR-665).
 - [ ] Run the [geometry pilots](../docs/technical/geometry-plan.md) and compare camera frames and GPU times before wider reductions.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))

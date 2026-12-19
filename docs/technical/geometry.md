@@ -197,6 +197,25 @@ only for the listed meshes in a debug build. It checks editor paint, undo, redo,
 and mirrored orientation as well as a walk through fog. The fixed camera uses the baseline height even
 when terrain clearance lifts the normal game camera. Compare captures at the same camera pose.
 
+### Decorative density
+
+Only the ground-clutter layer thins grass patches, bramble runners and daisies. It keeps all
+placements, contact shading and the existing visibility ranges. Roads, vines, trails, blocking
+scenery and flower beds are outside this selection.
+
+The [density rule](../../src/Core/EternalWars.Core.Domain/Presentation/CoverDensity.cs) assigns
+each root a threshold from 3 to 16 projected pixels using its sub-tile coordinates, level and
+model index. Larger patches persist longer. The estimate uses the model's fitted equivalent
+side or a grass patch's horizontal extent. Grass also accounts for its 17–25 m shader fade
+using height above the highest root in the batch as a lower bound on distance.
+
+The [view](../../src/Godot/EternalWars.Godot.Shared/Map/GroundClutterView.Density.cs) sorts whole
+transforms and colours when a chunk is built. It uses render pixels per world unit at the
+level plane, or the orthographic projection directly. Panning at fixed height and pitch
+preserves the selection. Only the visible count changes on zoom. Hide empty batches to avoid
+zero-triangle draws. The [comparison](geometry-plan.md#step-7--density-scaling--high) uses
+`--geometry-full-cover` in a debug build to retain every root for the control.
+
 ### Regenerate the pilot buffers
 
 Use the imported game assets, Godot 4.8 .NET, Python 3.10+ with SciPy and a meshoptimizer shared library
