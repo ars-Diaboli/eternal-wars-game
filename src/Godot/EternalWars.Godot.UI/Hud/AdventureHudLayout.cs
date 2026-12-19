@@ -213,19 +213,20 @@ public partial class AdventureHudLayout : Container
     private Rect2? PlaceBottomRow(Vector2 screen, float top, float height, Rect2 column)
     {
         var row = HudArrangement.BottomRow(_layout).Where(_bottom.ContainsKey).ToList();
-        float Wanted(HudPart part) => _bottom[part] is CutPart cut ? cut.FullWidth : _bottom[part].GetCombinedMinimumSize().X;
-        float Over() => Math.Max(0, row.Sum(Wanted) + (Margin * (row.Count + 1)) - screen.X);
+        float Minimum(HudPart part) => _bottom[part].GetCombinedMinimumSize().X;
+        float StripRoom() => screen.X - Margin * (row.Count + 1) - row.Where(p => p != HudPart.ArmyStrip).Sum(Minimum);
 
-        var strip = row.Where(p => _bottom[p] is CutPart).Select(p => (HudPart?)p).FirstOrDefault();
-        var over = Over();
-        ActionsLifted = strip is { } cutPart && row.Contains(HudPart.Actions) && Wanted(cutPart) - over < Wanted(cutPart) * LeastStripShare;
+        var strip = _bottom.GetValueOrDefault(HudPart.ArmyStrip) as CutPart;
+        var room = StripRoom();
+        ActionsLifted = strip is not null && row.Contains(HudPart.Actions) && room < strip.FullWidth * LeastStripShare;
         if (ActionsLifted)
         {
             row.Remove(HudPart.Actions);
-            over = Over();
+            room = StripRoom();
         }
 
-        float Width(HudPart part) => _bottom[part] is CutPart ? Math.Max(0, Wanted(part) - over) : Wanted(part);
+        var stripWidth = strip is null ? 0 : ArmyStrip.WidthFor(strip, height, room);
+        float Width(HudPart part) => part == HudPart.ArmyStrip ? stripWidth : Minimum(part);
 
         var x = Margin;
         foreach (var part in row.Where(p => HudArrangement.SideOf(_layout, p) == ScreenSide.Left))

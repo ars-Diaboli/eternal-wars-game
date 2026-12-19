@@ -35,8 +35,10 @@ public partial class CutPart : Control
         SetProcess(false);
     }
 
-    /// <summary>The width the part takes uncut.</summary>
+    /// <summary>The minimum width the part takes uncut.</summary>
     public float FullWidth => _content.GetCombinedMinimumSize().X;
+
+    internal Vector2 FramePadding => _content.GetThemeStylebox("panel").GetMinimumSize();
 
     /// <summary>Whether the layout gave it less than its full width.</summary>
     public bool IsCut => _placed.Size.X < FullWidth;
@@ -92,15 +94,15 @@ public partial class CutPart : Control
     private void ShowWhole(bool whole)
     {
         _whole = whole;
-        var full = FullWidth;
-        var width = whole ? Math.Max(full, _placed.Size.X) : _placed.Size.X;
+        var full = Math.Max(FullWidth, _placed.Size.X);
+        var width = whole ? full : _placed.Size.X;
         var x = _cutAtRight ? _placed.Position.X : _placed.End.X - width; // the far end stays where the layout put it
         Position = new Vector2(x, _placed.Position.Y);
         Size = new Vector2(width, _placed.Size.Y);
         ZIndex = whole && IsCut ? 2 : 0; // over the action buttons while shown whole
         ClipContents = !whole; // cut, the hidden end takes no clicks either (the mask only hides it)
 
-        // The content keeps its full width; the cut end goes out of sight.
+        // Fill the allotted space, keeping the compact strip intact behind the mask when cut.
         _content.Position = new Vector2(_cutAtRight ? 0 : width - full, 0);
         _content.Size = new Vector2(full, _placed.Size.Y);
         QueueRedraw();

@@ -274,6 +274,7 @@
 | [649](#adr-649-scenery-optimization-pilots-2026-12-19) | Scenery optimization pilots (2026-12-19) | proposed |
 | [650](#adr-650-geometry-comparison-set-2026-12-19) | Geometry comparison set (2026-12-19) | accepted |
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
+| [653](#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | Square army slots on the adventure map (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1202,7 +1203,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
 
 ### ADR-309: The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24)
 **Status**: accepted (2026-11-24); building by the [adventure HUD plan](../../docs/papers/adventure-hud-plan.md#plan); superseded in part
-by ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
+by ADR-653 (army slot proportions), ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
 (the plan's step 2). The guide to every part is the [paper's guide](../../docs/papers/adventure-hud-plan.md#guide); the owner's decisions,
 row by row, are in the Claude doc it cites. Built so far: the town list's build mark and the "fully built" rule
 (`BuildingTree.IsFullyBuilt`), the mark over a route's end (`AdventureCursors.RouteEndOf`, `RouteEnd`), the replay bar's icons, and the
@@ -4562,3 +4563,10 @@ on private copies of the original meshes, including matching shadow indices. Let
 levels for the existing fitted batches. Keep close geometry, controls and unrelated meshes intact.
 The [authoring procedure](../../docs/technical/geometry.md#map-pilot-levels) and
 [measurements](../../docs/papers/geometry-lod-2026-12-19.md) cover the limits of this pilot.
+
+### ADR-653: Square army slots on the adventure map (2026-12-19)
+**Status**: implemented. Supersedes the fixed slot proportions in ADR-309.
+
+Use spare width in the bottom row to show more of each creature portrait. Give all seven slots a square
+when the framed strip fits beside the other controls. Keep the compact width as the basis for clipping
+and moving the actions up (ADR-315), so widening the slots never displaces a control.

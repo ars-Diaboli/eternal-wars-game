@@ -189,14 +189,15 @@ $scenarios = @(
     @{ Name = 'game-hud-parts'; App = 'EternalWars.Game'; Frames = 44; Map = $townsMap
        Input = '3:key:Enter;14:move:46,78;22:move:800,450;26:press:Zoom in;30:press:Zoom in;36:press:Zoom out' },
     # The bottom row (ADR-309) on the towns map: Tab selects Orrin (his card and army show), a click plans a route (day colours and tags),
-    # Move walks it; a right click on his first stack opens its information window, Escape closes it; End turn asks while he can still move,
+    # Move walks it. At x=488 the square first slot shows 20 Pikemen (the compact strip has Archers here, ADR-653).
+    # Escape closes the information window. End turn asks while he can still move,
     # Cancel; Z asks again and Z answers it.
     @{ Name = 'game-bottom-row'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap
-       Input = '3:key:Enter;8:key:Tab;14:click:1100,300;22:press:Move [Space];34:rclick:528,800;40:key:Escape;46:press:End turn [Z];52:press:Cancel;58:key:Z;64:key:Z' },
+       Input = '3:key:Enter;8:key:Tab;14:click:1100,300;22:press:Move [Space];34:rclick:488,800;37:expect:Count: 20;40:key:Escape;46:press:End turn [Z];52:press:Cancel;58:key:Z;64:key:Z' },
     # The UI scale (ADR-309) on the towns map: the Layout tab sets 150 %, the HUD grows at once; Tab selects Orrin, and on the narrow screen
     # his army strip is cut with a fade at its right end; the pointer on it shows it whole over the action buttons, then off it, cut again.
     @{ Name = 'game-ui-scale'; App = 'EternalWars.Game'; Frames = 50; Map = $townsMap
-       Input = '3:key:Enter;8:key:F10;10:click:@Layout;13:click:@100 %;16:choose:150 %;19:key:Escape;24:key:Tab;30:move:525,520;40:move:500,200' },
+       Input = '3:key:Enter;8:key:F10;10:click:@Layout;13:click:@100 %;16:choose:150 %;19:key:Escape;24:key:Tab;30:move:488,520;40:move:500,200;44:rclick:488,520;47:expect:Count: 10' },
     # The turn timer (ADR-091, ADR-225): tick it on the new-game screen and type 1 minute, start, open the hero screen and wait. The warnings come,
     # the turn passes to Red with the full time and the hero screen closes. At 2 frames a second, so the minute takes 120 frames instead of 600.
     @{ Name = 'game-turn-timer'; App = 'EternalWars.Game'; Frames = 140; Fps = 2

@@ -9,14 +9,14 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// The selected hero's army at the bottom, beside its card (ADR-309): always <see cref="Army.SlotCount"/> slots, empty ones dim. A stack shows
-/// the creature's portrait cut to 2:3 (taller than wide; the slots are as tall as the strip, which the HUD stretches to the bottom row's
-/// height) and the count; its name goes to the status bar on hover. A click on a stack opens the hero screen, a right click
+/// the creature's portrait and count in a square slot, or a 2:3 slot on narrow screens (ADR-653).
+/// Its name goes to the status bar on hover. A click on a stack opens the hero screen, a right click
 /// the creature's information window. The HUD hides it while no own hero is selected. Unlike the screens' <see cref="Widgets.ArmyBar"/> it
 /// moves nothing.
 /// </summary>
 public partial class ArmyStrip : HBoxContainer
 {
-    /// <summary>A slot's least height; it is as tall as the strip and two thirds as wide.</summary>
+    /// <summary>A slot's least height. It grows to the height of the strip.</summary>
     public const int SlotSize = 56;
 
     /// <summary>The size a creature's picture is loaded at.</summary>
@@ -41,8 +41,8 @@ public partial class ArmyStrip : HBoxContainer
             var slot = i;
             var button = new Button
             {
-                ThemeTypeVariation = UiTheme.SlotButton, CustomMinimumSize = Slot(SlotSize), FocusMode = FocusModeEnum.None,
-                SizeFlagsVertical = SizeFlags.Fill,
+                ThemeTypeVariation = UiTheme.SlotButton, CustomMinimumSize = CompactSlot(SlotSize), FocusMode = FocusModeEnum.None,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.Fill,
             };
             var picture = new TextureRect
             {
@@ -88,13 +88,21 @@ public partial class ArmyStrip : HBoxContainer
         {
             foreach (var slot in _slots)
             {
-                slot.CustomMinimumSize = Slot(Math.Max(SlotSize, Size.Y));
+                slot.CustomMinimumSize = CompactSlot(Math.Max(SlotSize, Size.Y));
             }
         };
     }
 
-    /// <summary>A slot <paramref name="height"/> tall: 2:3.</summary>
-    private static Vector2 Slot(float height) => new(MathF.Round(height * 2 / 3), height);
+    /// <summary>Keep the minimum compact even when the layout gives the buttons room to expand.</summary>
+    private static Vector2 CompactSlot(float height) => new(MathF.Round(height * 2 / 3), height);
+
+    /// <summary>Use squares only when the entire framed strip fits beside the other controls (ADR-653).</summary>
+    internal static float WidthFor(CutPart frame, float rowHeight, float room)
+    {
+        var padding = frame.FramePadding;
+        var squareWidth = padding.X + Army.SlotCount * (rowHeight - padding.Y) + (Army.SlotCount - 1) * UiSpacing.Cell;
+        return room >= squareWidth ? squareWidth : Math.Clamp(room, 0, frame.FullWidth);
+    }
 
     /// <summary>A stack was clicked: the hero screen.</summary>
     public event Action<HeroId>? HeroScreenRequested;

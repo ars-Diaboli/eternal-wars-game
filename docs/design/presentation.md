@@ -330,10 +330,12 @@ rendering and map UI (ADR-582).
   screen), two thin bars beside it (movement green, experience to the next level gold; the numbers in their tooltips), then three rows:
   the level and name ("Lv 3 | Orrin"); Attack, Defence, Spell power and Knowledge; morale and luck as icons with a signed value ("+2",
   "−1") and the mana left as an icon and a number (the maximum in its tooltip), then "Hero 1/1" when the player may have only one hero (a
-  tournament's, ADR-366; why in its tooltip); the card 360 px wide. The army strip: always seven slots
-  as tall as the row and two thirds as wide, empty ones dim; a stack shows the creature cut to 2:3 and the count in large type, its name on the status bar; a click opens the hero screen, a right click the creature's information window. A screen too
-  narrow for the whole row cuts the army strip at its end towards the middle, fading out over the map; the pointer on it shows it whole,
-  over the action buttons. Where the cut would leave the strip under half its width (ADR-315), the action buttons move up, just above
+  tournament's, ADR-366; why in its tooltip); the card 360 px wide.
+- **Army strip** (ADR-309, ADR-653). All seven slots are square when they fit beside the other controls.
+  Otherwise they keep their height and narrow to a 2:3 ratio. Empty slots are dim. Each stack shows the creature portrait and a
+  large count. Hovering shows its name on the status bar. A click opens the hero screen and a right click opens the creature's information window.
+  If the compact strip still needs more room, its inner end fades out over the map. Hovering reveals the full strip over the
+  action buttons. Where the cut would leave the strip under half its compact width (ADR-315), the action buttons move up, just above
   the place they leave (beside the minimap's panel, towards the middle, where they would cover it), and the strip takes that place; a
   list whose foot would stand under them stops above them.
 - **Action buttons** (ADR-210, ADR-309, ADR-316): two rows of four square icon buttons: Move (Space), spell book (C), kingdom (K),
@@ -557,7 +559,7 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   for a shooter, shots; health, Defence, initiative, luck and, for a creature caster, its casts left. The numbers are the effective ones;
   a creature without morale shows "–" there, a war machine only the numbers it has. A missing icon leaves the number's short name.
 - **Timeline**: in the middle of the bottom row, or under the round plate between the side plates when the Layout tab says top. Each
-  entry is a slot like the army strip's, 2:3 and as tall as the panel: the stack's portrait filling it (the defender's mirrored to face
+  entry is a slot like the compact army strip's, 2:3 and as tall as the panel: the stack's portrait filling it (the defender's mirrored to face
   its enemy, its name while it has no portrait), the count in the corner, rimmed in its side's colour. The active stack first with a
   bright rim, the stacks still to act this round, a bronze groove, then the waiting stacks dimmed; as many as fit the panel, from the
   front. The pointer on an entry lights the stack on the field and shows it in the stack panel; a right click opens its information

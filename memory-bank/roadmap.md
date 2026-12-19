@@ -412,6 +412,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] Pan the adventure map smoothly within and across tiles by dragging on the minimap.
       - [x] Show relief, paths, clustered strategic symbols, remembered sites and the clipped camera frame in both minimaps (ADR-633).
       - [x] The bottom row (hero card, army strip, 2×5 action grid, End turn's hourglass and question), the route's day colours and arrival status
+      - [x] Use square army slots when all seven fit beside the other adventure controls (ADR-653).
       - [x] D1 route wisps and terrain-aligned V2 action markers (ADR-581)
       - [x] Adventure map readability guidelines and rendered review checklist (ADR-582)
       - [x] Hero and guard visibility, grass blockers, pickup silhouettes and road contrast (ADR-583)
