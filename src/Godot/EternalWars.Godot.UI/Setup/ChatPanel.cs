@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
@@ -20,7 +21,7 @@ public partial class ChatPanel : VBoxContainer
         FocusMode = FocusModeEnum.None,
     };
 
-    private readonly LineEdit _line = new() { PlaceholderText = "Write to the other players (Enter sends)", MaxLength = 200 };
+    private readonly LineEdit _line = new() { PlaceholderText = Texts.Line("lan.write"), MaxLength = 200 };
     private int _lines;
 
     public ChatPanel()

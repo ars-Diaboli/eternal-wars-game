@@ -19,7 +19,6 @@ public class SizeRatchetTests
     private static readonly Dictionary<string, int> LargeFiles = new(StringComparer.Ordinal)
     {
         ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 850,
-        ["Core/EternalWars.Core.Network/StateCodec.cs"] = 910,
         ["Core/EternalWars.Core.Generation/ZoneLayouter.cs"] = 950,
         ["Core/EternalWars.Core.Generation/TemplateEditorSession.cs"] = 850,
     };

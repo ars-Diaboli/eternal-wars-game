@@ -15,6 +15,8 @@ See [active context](active-context.md) for the current focus and next steps.
 - [x] Algorithmic complexity C1–C8 ([ADR-655](decisions/architecture.md#adr-655-bounded-searches-and-frame-work-2026-12-19)).
 - [x] Memory allocations and GC pressure M1–M11 ([ADR-660](decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19)).
 - [x] Rendering performance R1–R7 ([ADR-663](decisions/presentation.md#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19)).
+- [x] Generator v40 fixtures, explicit LAN views, LAN and save localisation, hot-seat handovers and sustained probes ([ADR-666](decisions/architecture.md#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19)).
+- [ ] Reduce draw calls, geometry and video memory on fully revealed dense maps and recheck [60 FPS during pans and after handovers](../docs/papers/code-review-2026-12-18.md#sustained-rendering-and-restarts).
 
 ## Open checks in Godot
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):

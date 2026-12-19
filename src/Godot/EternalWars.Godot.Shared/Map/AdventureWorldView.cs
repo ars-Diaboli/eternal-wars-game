@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -116,10 +117,45 @@ public partial class AdventureWorldView : Node3D
         ShowLevel();
     }
 
+    /// <summary>Queue model files for small local starting areas after the first reveal (ADR-666).
+    /// Use a separate district index for each person's memory. A long-running save may have thousands
+    /// of remembered sites, so leave large areas to the usual on-demand load.</summary>
+    public void PrepareViewers(IEnumerable<PlayerId> viewers)
+    {
+        var state = _context.State;
+        foreach (var player in viewers.Where(id => id != _context.Viewer))
+        {
+            const int maxStartingObjects = 128;
+            var known = state.Memory.Of(player).Take(maxStartingObjects + 1).ToList();
+            if (known.Count is > 0 and <= maxStartingObjects)
+            {
+                var architecture = new RegionalArchitecture(state.Map, state.Creatures);
+                architecture.Reset(known);
+                _scenery.PrepareViewer(state.Map, known, architecture);
+            }
+        }
+    }
+
+    public bool PreparingViewers => _scenery?.IsPreparing == true;
+
+    public override void _ExitTree() => _scenery?.CollectBatch();
+
+    /// <summary>Called only for a retiring game. A temporarily detached world must keep its batches.</summary>
+    public void ReleaseModels()
+    {
+        foreach (var objects in _objects.OfType<MapObjectsView>())
+        {
+            objects.ReleaseModels();
+        }
+
+        _scenery?.ReleaseModels();
+    }
+
     /// <summary>The context's clock runs on the frame time, like the hero views' tweens; the levels left for later are built on.</summary>
     public override void _Process(double delta)
     {
         _context?.Advance(delta);
+        _scenery?.Advance();
         if (_later is not null && Engine.GetProcessFrames() > _boundFrame + 1)
         {
             var until = Time.GetTicksUsec() + LaterBudget;

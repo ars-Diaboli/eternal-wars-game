@@ -3,6 +3,7 @@ using System.Globalization;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -45,6 +46,8 @@ public partial class GamePerfProbe : Node
     private const int HandlersShown = 8; // the dearest handlers named on a switch's log line
     private const double DrawTimeoutMs = 60_000;
 
+    private readonly List<double> _restarts = [];
+    private readonly List<double> _menus = [];
     private readonly List<double> _idle = [];
     private readonly List<double> _panning = [];
     private readonly List<double> _switches = [];
@@ -103,7 +106,7 @@ public partial class GamePerfProbe : Node
         switch (_phase)
         {
             case Phase.Leaving when _inPhase >= SettleFrames:
-                _menu = RenderLoads.Sample(0, GetViewport());
+                _menus.Add(RenderLoads.Sample(0, GetViewport()).VideoMemoryBytes / 1048576.0);
                 Enter(Phase.Restarting);
                 _startedAt = Now;
                 try
@@ -120,6 +123,14 @@ public partial class GamePerfProbe : Node
                 Fail("new game did not settle");
                 break;
             case Phase.Restarting when _inPhase >= SettleFrames && !_host.Busy():
+                _restarts.Add(RenderLoads.Sample(_host.Batches(), GetViewport()).VideoMemoryBytes / 1048576.0);
+                if (_restarts.Count < LaunchArguments.PerfRestarts)
+                {
+                    Enter(Phase.Leaving);
+                    _host.Leave();
+                    break;
+                }
+
                 Finish();
                 break;
             case Phase.Start when _frame >= StartFrames:
@@ -149,7 +160,7 @@ public partial class GamePerfProbe : Node
                 var (gpuMs, cpuMs) = RenderLoads.RenderTimes(GetViewport());
                 _idleGpu.Add(gpuMs);
                 _idleCpu.Add(cpuMs);
-                if (_idle.Count >= IdleFrames)
+                if (_idle.Count >= IdleFrames && Now - _phaseStart >= LaunchArguments.PerfSeconds * 1000.0)
                 {
                     _idleLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
                     Enter(Phase.Panning);
@@ -161,7 +172,7 @@ public partial class GamePerfProbe : Node
                 var load = RenderLoads.Sample(_host.Batches(), GetViewport());
                 _panningPeak = _panningPeak?.Max(load) ?? load;
                 _host.Look(PanPoint(_panning.Count));
-                if (_panning.Count >= PanFrames)
+                if (_panning.Count >= PanFrames && Now - _phaseStart >= LaunchArguments.PerfSeconds * 1000.0)
                 {
                     Switch();
                 }
@@ -260,8 +271,11 @@ public partial class GamePerfProbe : Node
         _waitingFor = null;
     }
 
+    private double _phaseStart;
+
     private void Enter(Phase phase)
     {
+        _phaseStart = Now;
         _phase = phase;
         _inPhase = 0;
     }
@@ -297,7 +311,6 @@ public partial class GamePerfProbe : Node
     }
 
     private string _contents = "";
-    private RenderLoad _menu = null!;
 
     private void Finish()
     {
@@ -309,9 +322,13 @@ public partial class GamePerfProbe : Node
             {
                 IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad, IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)),
             };
-            var restart = RenderLoads.Sample(_host.Batches(), GetViewport());
-            var text = timings.Text() + $"\nafter Leave   {_menu.VideoMemoryBytes / 1048576.0:F1} MiB video" +
-                       $"\nnew game      {restart.VideoMemoryBytes / 1048576.0:F1} MiB video";
+            var text = timings.Text();
+            for (var i = 0; i < _restarts.Count; i++)
+            {
+                text += FormattableString.Invariant($"\nafter Leave   {_menus[i]:F1} MiB video\nnew game      {_restarts[i]:F1} MiB video");
+            }
+
+            text += FormattableString.Invariant($"\nframes over 16.67 ms: idle {_idle.Count(f => f > 1000.0 / 60)}/{_idle.Count}, pan {_panning.Count(f => f > 1000.0 / 60)}/{_panning.Count}");
             File.WriteAllText(_report, text + "\n");
             GD.Print(text);
             _host.Quit(timings.Misses().Count == 0 ? 0 : 3);

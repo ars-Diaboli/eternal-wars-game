@@ -81,6 +81,30 @@ internal sealed class WorldComposer(GameParts parts)
         });
     }
 
+    // On a one-layout budget stage at most two upcoming local starting areas. No hidden nodes are attached.
+    public void PrepareNext(PlayerId player)
+    {
+        if (parts.Host is not null || parts.Client is not null || parts.Director is not { } director ||
+            parts.Hud.TownScreen.Scene is not { KeptLayouts: 1 })
+        {
+            return;
+        }
+
+        var players = parts.Session.State.Players;
+        var upcoming = new List<PlayerId>(2);
+        var index = players.TakeWhile(p => p.Id != player).Count();
+        for (var i = 1; i < players.Count && upcoming.Count < 2; i++)
+        {
+            var next = players[(index + i) % players.Count];
+            if (!next.IsDefeated && director.PlaysHere(next.Id))
+            {
+                upcoming.Add(next.Id);
+            }
+        }
+
+        parts.World.PrepareViewers(upcoming);
+    }
+
     /// <summary>Hot-seat: the map is drawn through the eyes of whoever plays now, with their first hero selected.</summary>
     public void ShowTurn(PlayerId player)
     {
@@ -90,6 +114,7 @@ internal sealed class WorldComposer(GameParts parts)
         }
 
         parts.Context.SetViewer(player);
+        PrepareNext(player);
         parts.MapInput.Select(parts.Focus.FirstHeroOf(player), focus: true);
         FocusOnEventPlace(parts.Session.State.PendingDecision);
     }

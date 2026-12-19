@@ -531,6 +531,9 @@ $scenarios = @(
     # Startup settings persist across Escape and reopening. Load still opens the saves tab.
     @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true; Resolution = ''
        Input = '8:click:@Settings;14:click:@Sound;19:click:@Mute all sound;24:press:Apply;29:key:Escape;35:click:@Settings;40:click:@Sound;47:press:Close (Esc);53:press:Load' },
+    # Translated LAN controls still leave the address input and host actions reachable.
+    @{ Name = 'game-lan-pseudo'; App = 'EternalWars.Game'; Frames = 32; MainMenu = $true; Settings = '{ "interface": { "language": "pseudo" } }'
+       Input = '5:press:⟦Mültîplåýér····⟧;16:expect:Höšt å gåmé;23:press:⟦Jöîñ··⟧' },
     # Live LAN saves start disabled. Inspect the host's disclosure option before and after the click (ADR-638).
     @{ Name = 'game-lan-save-option'; App = 'EternalWars.Game'; Frames = 32; MainMenu = $true
        Input = '5:press:Multiplayer;15:expect:Allow client saves;20:click:@Allow client saves during play (reveals the full map)' },

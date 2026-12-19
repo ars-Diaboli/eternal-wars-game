@@ -423,12 +423,15 @@ the split ash GLB with this file, reimport both apps sequentially and repeat the
 out of the shipping folders. See the [pilot comparison](../papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood).
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-GameArguments ...] [-Sound]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames once the town layouts asked for are built, a slow pan
 of the camera round the map, then eight turns ended one after another (`-Switches 16`, `--perf-switches=16`, a second round): each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
-The probe then leaves play and starts the same map again. The report includes video memory after each transition (ADR-660).
+The probe then leaves play and starts the same map again. Use `-Restarts 3` to repeat this cycle three times in one process.
+The report includes video memory after each transition (ADR-660). Use `-Seconds 15` for at least 15 seconds each of idle and
+panning. Check the count above 16.67 ms as well as mean FPS. Use `-Dense -Reveal` as a separate stress test with every
+player's map revealed by the play-test rules. Inspect the run's Godot log for renderer errors before accepting timings.
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
 `LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it
 what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names

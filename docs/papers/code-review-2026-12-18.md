@@ -25,7 +25,7 @@ The review found 5 high, 25 medium and 32 low findings, plus 14 smaller gaps. Th
 | Findings | Implementation and checks |
 | --- | --- |
 | A1, A5–A7 | The architecture guard inspects compiled calls from AI, presentation, cursors and settings. The Domain analyzer bans parallel loops outside the two rendering calls. Starting play freezes map edits. Front-ends read through `SessionQueries`. Tests pin calendar order and compare simultaneous turns under different watches. |
-| A2 | Protocol 9 uses one streaming writer for payloads and hashes. Heroes, objects and visit logs have explicit member lists and logical wire keys. Foreign heroes and towns use restricted views. Nested values, battles and events still use reflection, so peers must still match schemas. |
+| A2 | Protocol 10 uses one streaming writer for payloads and hashes. Pieces, nested values, commands, battles and events have explicit member lists and logical wire keys. Foreign heroes and towns use restricted views. Peers must match schemas. See [follow-up checks](#follow-up-checks). |
 | A3 | The v39 relief algorithm and v52 footprint table are snapshots with golden tests. Unknown custom sites reserve their origin. The old file cannot supply their full shape. The v48 shallow bed uses the historical height. |
 | A4, A9 | `RegionBatches` owns the deferred uploads. Woods and yards own their dressing state. The scenery table supplies wood and tussock roles. Game and editor install named camera actions. `SpellAiming` and `StepAudio` have engine-free tests. |
 | A8, A10 | An ordered building effect registry handles visits and construction. Map event handlers receive operations instead of services. A guard checks shader terrain indices. The architecture guide explains battle refusals, and adventure analysis now returns `AdventureReachMap`. |
@@ -55,7 +55,7 @@ The architecture holds. Core never sees Godot, commands are the only way to chan
 
 | Findings | Implementation and limits |
 | --- | --- |
-| B1–B3, B7, B10 | Protocol 9 uses empty heartbeat frames every five idle seconds and a twenty-second receive timeout. A fresh token lets a running client reclaim its seat at the same address. Hosts opt in to live saves. Finished games permit client saves. The feed removes movement counters, box contents, hidden guard details and other heroes' visit histories. F9 checks play state and asks before leaving a LAN game. Transient resets no longer end acceptance or announcements. See A2 for the view contracts and C2 for the remaining feed work. |
+| B1–B3, B7, B10 | Protocol 10 uses empty heartbeat frames every five idle seconds and a twenty-second receive timeout. A fresh token lets a running client reclaim its seat at the same address. Hosts opt in to live saves. Finished games permit client saves. The feed removes movement counters, box contents, hidden guard details and other heroes' visit histories. F9 checks play state and asks before leaving a LAN game. Transient resets no longer end acceptance or announcements. See A2 for the view contracts and C2 for the remaining feed work. |
 | B4–B6, B16, B17 | The session rejects nested commands and treats refusal after an event as a rule failure. The extended refusal check includes fog, memory, player and turn flags, and box collections. Digest 5 uses invariant formatting throughout. Versions 1–4 retain their original formatting. A second question cannot replace a pending one and battle completion closes only a battle question. |
 | B8, B18 | Battle copies preserve the round in which each side considered a cast. Enemy reach expires on a session change. The two generator v39 benchmarks kept their command counts and digests. Correctly rechecking routes after moves added 43 enemy reach calculations in Duel and 37 in Free for all. |
 | B9, B13, B14 | Artifact commands reject unknown IDs. Campaign handoff filters missing creatures, spells and artifacts. Stack counts, experience and resource arithmetic saturate. A failed planned swap is an invariant failure. |
@@ -123,7 +123,7 @@ The two high-severity bugs are both in LAN play: a dropped player freezes the ga
 - **Q5–Q6.** Movement, caravans and AI share integer diagonal rounding with midpoint tests. The editor checks
   artifact loadouts through the same validation path as equipment changes without catching unrelated exceptions.
 - **Q7.** The inspector uses catalogue names and translated templates. Its literal-text allowance is gone.
-  Other screens remain on the localisation roadmap.
+  LAN setup, lobbies, chat, pause, joining, saved games and save status also use the catalogue. Other screens remain on the localisation roadmap.
 - **Q8.** CA1854, CA2016, CA1849 and CA1310 are enabled with no new suppressions.
 
 Day-to-day quality is high, and it is enforced rather than hoped for. Warnings are errors, there are no TODO, HACK or FIXME markers, no `async void`, and the core's two blocking waits are deliberate (C7 covers one). Catch-alls are narrow or record the exception, every user file is written atomically, and file, class and method sizes only go down (5 files still above 800 lines, 13 complexity suppressions). The gaps are in what these checks cannot see: Godot code that never runs in CI, a few hard-coded art details, and tests that lean on timing.
@@ -303,6 +303,48 @@ The adventure map batches well: one MultiMesh per look per 32 × 32 region, uplo
 **Draw-call model for map objects.** The cost is the sum, over visible 32 × 32 regions, of the distinct looks there (mesh × finish × winding × snow × glow), times surfaces, times passes (colour, depth prepass and up to 4 cascades for casters). Four visible regions with about 60 looks and 1.5 surfaces give about 360 colour draws, and up to about 2,000 with shadows on a varied area. Mirrored variants (ADR-594) and per-region keys multiply the looks. The 1,000-call benchmark budget suggests real maps sit below this, so the risk is dense, varied maps and late-game screens full of heroes (R1).
 
 No per-frame LINQ or string formatting turned up in the map views; idle frames do a clock tick, about 15 environment property writes in `AtmosphereView` and camera key polling.
+
+## Follow-up checks
+
+[ADR-666](../../memory-bank/decisions/architecture.md#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19)
+covers the generator v40 fixtures, LAN contracts, localisation and hot-seat handovers.
+
+- On Duel 96, Wasteland seed 2 covers 293 tiles in craters and 212 each in dead trees and rocks.
+  Check the dominant terrain kind on every layout and compare small kinds across seeds 1–3.
+  Six Banners 128 seed 40 exercises six guard adjustments, including repeated repairs.
+  The tests preserve the guard limits and verify reproduction. No generator rules or replay pins changed.
+- LAN protocol 10 binds only named Domain members. An unlisted object, missing member or unexpected
+  member fails decoding. Active spells travel as a sequence and rebuild their modifier and control caches.
+  Protocol 9 peers must upgrade together. The catalogue supplies the LAN screens and save messages.
+  Host-authored strings and content names can still appear in the host's language.
+- Hot-seat play with one town layout kept prepares files for the next two local starting areas.
+  A retiring world releases its instance batches and model caches. The game and editor reserve
+  262,144 global shader slots for large revealed maps. The default 65,536 exhausted the instance
+  buffer during the fully revealed dense check.
+
+### Sustained rendering and restarts
+
+Godot 4.8 .NET Debug, Vulkan on RX 7900 XT, 1920 × 1080, VSync off.
+One run per row with Eight Kingdoms, seed 1, two levels, eight local players and one town
+layout kept. Use `tools/perf-game.ps1 -Seconds 15 -Restarts 3` for standard and add
+`-Dense` for dense. The stress runs add `-Reveal` and use one restart. Each idle and pan
+phase lasts at least 15 seconds. The last column gives the slowest of eight handovers.
+
+| Map and visibility | Start (s) | Idle FPS | Pan FPS | Pan p95 (ms) | Pan frames over 16.67 ms | Peak pan VRAM (MiB) | Handover (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 256² standard, normal sight, High | 3.84 | 384.0 | 376.7 | 5.0 | 3/5651 | 687 | 227.3 |
+| 192² dense, normal sight, High | 3.55 | 360.1 | 387.2 | 4.3 | 4/5809 | 647 | 320.2 |
+| 192² dense, revealed, High | 8.09 | 130.8 | 66.9 | 25.1 | 384/1005 | 1964 | 217.3 |
+| 192² dense, revealed, Low | 19.89 | 99.1 | 91.8 | 17.6 | 129/1378 | 1080 | 204.1 |
+
+Both normal-sight runs met all budgets, with occasional slow frames. On successive restarts
+the standard game used 758, 745 and 745 MiB of video memory and the dense game used 699,
+702 and 695 MiB. The 800 MiB limit covers idle and pan. Memory can exceed it after switching
+viewers, reaching 938 MiB on the dense map.
+
+Full visibility still exceeds the start, draw, primitive, video memory and node growth budgets.
+Pan peaks reached 4,436 draws on High and 5,917 on Low. Frames immediately after handovers
+averaged 44.7 and 58.8 FPS respectively. Neither setting sustained a 60 FPS frame time in this case.
 
 ## Prioritised recommendations
 

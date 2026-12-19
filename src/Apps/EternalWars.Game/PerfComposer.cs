@@ -23,14 +23,19 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
         probe.Bind(
             new GamePerfHost(
                 () => Start(Path.GetFullPath(map)), Contents, Look, EndTurn, () => parts.World.LastObjectRebuild, () => parts.World.ObjectBatches,
-                () => GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town) && town.IsPreparing,
+                () => parts.World.PreparingViewers
+                    || (GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town) && town.IsPreparing),
                 parts.Audio.Quit, flow.LeaveGame, LaunchArguments.PerfSwitches ?? 8),
             Path.GetFullPath(report));
     }
 
     private void Start(string map)
     {
-        var options = GameOptions.Default with { Seed = LaunchArguments.Seed ?? 1 };
+        var options = GameOptions.Default with
+        {
+            Seed = LaunchArguments.Seed ?? 1,
+            PlayTest = LaunchArguments.PerfReveal ? new PlayTestRules { Reveal = true } : null,
+        };
         var state = MapConverter.ToGameState(MapSerializer.Load(map), GameContent.All, options);
         state.Setup.AssignControllers(state.Players.ToDictionary(p => p.Id, _ => true));
         parts.Generated = null;
@@ -43,7 +48,7 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
     {
         var state = parts.Session.State;
         var map = state.Map;
-        return $"{map.Name}, {map.Width} × {map.Height}, {map.Levels} level(s), {state.Players.Count} people, {state.Objects.Count} objects "
+        return $"{map.Name} ({(LaunchArguments.PerfReveal ? "fully revealed" : "normal sight")}, {parts.Root.GetViewport().GetVisibleRect().Size}), {map.Width} × {map.Height}, {map.Levels} level(s), {state.Players.Count} people, {state.Objects.Count} objects "
             + $"({state.Objects.Count(o => o.Definition.Kind == MapObjectKind.Scenery)} scenery), {parts.World.ClutterPieces} clutter pieces";
     }
 

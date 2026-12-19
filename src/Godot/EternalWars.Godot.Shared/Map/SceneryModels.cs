@@ -81,6 +81,97 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// </summary>
     public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn, RegionalArchitecture architecture)
     {
+        CollectBatch();
+        foreach (var path in Missing(Paths(map, drawn, architecture)))
+        {
+            if (ResourceLoader.Load(path) is { } resource)
+            {
+                _prefetched.Add(path, resource);
+            }
+        }
+    }
+
+    private readonly Queue<string> _upcoming = new();
+    private string[] _pending = [];
+
+    // Hot-seat only. Keep at most one batch in flight and never attach the other viewer's objects.
+    public void PrepareViewer(AdventureMap map, IEnumerable<KnownObject> known, RegionalArchitecture architecture)
+    {
+        var queued = _upcoming.ToHashSet(StringComparer.Ordinal);
+        foreach (var path in Missing(Paths(map, known, architecture)).Where(queued.Add))
+        {
+            _upcoming.Enqueue(path);
+        }
+    }
+
+    public bool IsPreparing => _pending.Length > 0 || _upcoming.Count > 0;
+
+    public void Advance()
+    {
+        if (_pending.Length > 0)
+        {
+            if (_pending.Any(path => ResourceLoader.LoadThreadedGetStatus(path) == ResourceLoader.ThreadLoadStatus.InProgress))
+            {
+                return;
+            }
+
+            CollectBatch();
+        }
+
+        if (_upcoming.Count > 0)
+        {
+            var batch = new List<string>();
+            while (batch.Count < 12 && _upcoming.TryDequeue(out var path))
+            {
+                if (!_loaded.ContainsKey(path) && !_prefetched.ContainsKey(path))
+                {
+                    batch.Add(path);
+                }
+            }
+
+            Request(batch);
+        }
+    }
+
+    private IEnumerable<string> Missing(IEnumerable<string> paths) =>
+        paths.Where(p => !_loaded.ContainsKey(p) && !_prefetched.ContainsKey(p));
+
+    private void Request(IEnumerable<string> batch) =>
+        _pending = batch.Where(path => ResourceLoader.LoadThreadedRequest(path) == Error.Ok).ToArray();
+
+    // Release retained mesh and texture wrappers even if a retired view is awaiting finalization.
+    public void ReleaseModels()
+    {
+        CollectBatch();
+        _upcoming.Clear();
+        _prefetched.Clear();
+        _loaded.Clear();
+        _found.Clear();
+        _details.Clear();
+        _reversed.Clear();
+        _rocks.Clear();
+        _variants.Clear();
+        _finishes.Clear();
+        _materials.Clear();
+        _prepared.Clear();
+        _coated.Clear();
+    }
+
+    public void CollectBatch()
+    {
+        foreach (var path in _pending)
+        {
+            if (ResourceLoader.LoadThreadedGet(path) is { } resource)
+            {
+                _prefetched.Add(path, resource);
+            }
+        }
+
+        _pending = [];
+    }
+
+    private HashSet<string> Paths(AdventureMap map, IEnumerable<KnownObject> drawn, RegionalArchitecture architecture)
+    {
         var paths = new HashSet<string>(StringComparer.Ordinal);
         var all = drawn.ToList();
         foreach (var known in all.Where(k => k.Definition.Kind != MapObjectKind.Scenery))
@@ -124,16 +215,14 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
         paths.UnionWith(paths.Where(p => !_loaded.ContainsKey(p)).Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
 
-        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_prefetched.ContainsKey(p)))
-        {
-            if (ResourceLoader.Load(path) is { } resource)
-            {
-                _prefetched.Add(path, resource);
-            }
-        }
+        return paths;
     }
 
-    private Resource TakeResource(string path) => _prefetched.Remove(path, out var resource) ? resource : ResourceLoader.Load(path);
+    private Resource TakeResource(string path)
+    {
+        CollectBatch();
+        return _prefetched.Remove(path, out var resource) ? resource : ResourceLoader.Load(path);
+    }
 
     private SceneryModel? _aqueduct;
 

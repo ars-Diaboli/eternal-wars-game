@@ -216,8 +216,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   keeps the town scenes of the factions the people at this screen hold (their towns', each person's in the town list's order, at most
   eight) while the computer's free memory leaves 2 GB over and the game's video memory leaves room under the town scene's 1 GB for one
   more and for one to open after it; one goes when no room is left to open one; on the Low graphics level it keeps one. **Keep more** keeps one a faction whatever the computer reports; **Keep less** keeps one.
-  A kept town scene opens at once and a hot-seat switch to its owner builds nothing; a scene not kept is built when its town opens,
-  behind a "Loading the town…" panel for that frame. Only the town scenes follow the setting today.
+  A kept town scene opens at once. Local hot-seat games can prepare model files for starting areas of up to 128 remembered
+  objects. With one town layout kept, only the next two local players are considered at a time. This does not reveal
+  other players' maps or run in a LAN game (ADR-666).
 - **No first-sight stutter** (ADR-494): as a game begins, every way the map draws something (the water, the glows, the effects, each
   kind of object) is drawn once out of sight, so the first time one comes into view does not stall a frame.
 - **A living world** (ADR-489): trees, shrubs and ground plants sway in the wind (a vertex shader; stiff pieces such as pebbles, bones,

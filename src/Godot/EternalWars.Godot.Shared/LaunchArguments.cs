@@ -102,6 +102,12 @@ public static class LaunchArguments
     /// </summary>
     public static int? PerfSwitches => int.TryParse(Value("--perf-switches="), out var switches) && switches > 0 ? switches : null;
 
+    public static bool PerfReveal { get; } = OS.GetCmdlineUserArgs().Contains("--perf-reveal");
+
+    public static int PerfSeconds { get; } = int.TryParse(Value("--perf-seconds="), out var seconds) ? Math.Clamp(seconds, 0, 120) : 0;
+
+    public static int PerfRestarts { get; } = int.TryParse(Value("--perf-restarts="), out var restarts) ? Math.Clamp(restarts, 1, 10) : 1;
+
     /// <summary><c>--fonts=b</c>: the UI in the second font pairing the plan proposes (ADR-294), for the owner's choice; the first otherwise.</summary>
     public static string? Fonts => Value("--fonts=");
 

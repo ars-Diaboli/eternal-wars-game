@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
@@ -28,7 +29,7 @@ public partial class PausePanel : PanelContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        var title = new Label { Text = "Game paused", HorizontalAlignment = HorizontalAlignment.Center };
+        var title = new Label { Text = Texts.Line("lan.paused"), HorizontalAlignment = HorizontalAlignment.Center };
         title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
         rows.AddChild(title);
         rows.AddChild(_text);
@@ -47,7 +48,7 @@ public partial class PausePanel : PanelContainer
         _buttons.ClearChildren(detach: true);
         foreach (var colour in handOver)
         {
-            var button = new Button { Text = $"Computer plays {colour.Colour}", FocusMode = FocusModeEnum.None };
+            var button = new Button { Text = Texts.Line("lan.ai", ("colour", colour.Colour)), FocusMode = FocusModeEnum.None };
             button.Pressed += () => HandOverRequested?.Invoke(colour.Id);
             _buttons.AddChild(button);
         }

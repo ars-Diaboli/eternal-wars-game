@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 namespace EternalWars.Core.Network;
 
 /// <summary>An address typed to join a LAN game (ADR-192, ADR-231): <c>name</c> or <c>name:port</c>.</summary>
@@ -26,25 +27,25 @@ public static class LanListing
         var info = game.Info;
         if (info.Protocol != NetSerializer.ProtocolVersion)
         {
-            return $"{info.Host}: another version of the game ({game.Address})";
+            return Texts.Line("lan.version", ("host", info.Host), ("address", game.Address));
         }
 
-        var state = info.Started ? "playing" : "in the lobby";
+        var state = info.Started ? Texts.Line("lan.playing") : Texts.Line("lan.setup");
         var open = info.OpenColours switch
         {
-            0 => "no open colour",
-            1 => "1 open colour",
-            var n => $"{n} open colours",
+            0 => Texts.Line("lan.none"),
+            1 => Texts.Line("lan.single"),
+            var n => Texts.Plural("lan.several", n),
         };
-        return $"{info.Host}: {info.Game}, {state}, {open} ({game.Address})";
+        return Texts.Line("lan.listing", ("host", info.Host), ("game", info.Game), ("state", state), ("open", open), ("address", game.Address));
     }
 
     /// <summary>Who plays a lobby's colour: the host's player, the computer, the player who took it, or "open".</summary>
     public static string WhoPlays(LobbySeat seat) => seat.Kind switch
     {
-        SeatKind.Host => $"{seat.Player} (host)",
-        SeatKind.Computer => "computer",
-        _ => seat.Player ?? "open",
+        SeatKind.Host => Texts.Line("lan.host.player", ("player", seat.Player)),
+        SeatKind.Computer => Texts.Line("lan.bot"),
+        _ => seat.Player ?? Texts.Line("lan.open"),
     };
 
     /// <summary>Whether a joined player may take a lobby's colour: one played on another computer that nobody has taken.</summary>

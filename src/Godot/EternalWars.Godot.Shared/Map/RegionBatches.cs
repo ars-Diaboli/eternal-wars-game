@@ -84,6 +84,17 @@ internal sealed class RegionBatches
         }
     }
 
+    public void Release()
+    {
+        foreach (var batch in _batches.Values)
+        {
+            batch.Release();
+        }
+
+        _batches.Clear();
+        _changedBatches.Clear();
+    }
+
     private void Upload()
     {
         if (!GodotObject.IsInstanceValid(_owner))

@@ -14,7 +14,7 @@ public static class SampleMaps
     public static IReadOnlyList<SampleMap> All { get; } =
     [
         new(EmberMarchScenario.Name, "Two players, Haven against Inferno, a ridge with one road and a guarded pass.", EmberMarchScenario.Create),
-        new("Two Towns", "Two players with a town each and a neutral town between them.", TownsScenario.Create),
+        new(TownsScenario.Name, "Two players with a town each and a neutral town between them.", TownsScenario.Create),
         new(ProvingGroundsScenario.Name, "An arena: a day to prepare, then one battle.", ProvingGroundsScenario.Create),
         new(FrostfangPassScenario.Name, "An arena: snow against wasteland across a ridge.", FrostfangPassScenario.Create),
         new(FourBannersScenario.Name, "An arena for four players.", FourBannersScenario.Create),

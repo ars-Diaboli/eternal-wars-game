@@ -43,6 +43,10 @@ param(
     [string]$Memory = 'KeepLess',
     # How many turns are handed over (8, a round of the eight people; 16 a second round as well).
     [int]$Switches = 8,
+    # Optional sustained phases, repeated Leave/start cycles and a separate fully visible stress case.
+    [ValidateRange(0, 120)][int]$Seconds = 0,
+    [ValidateRange(1, 10)][int]$Restarts = 1,
+    [switch]$Reveal,
     # More arguments for the game (--pipelines logs the render pipelines each frame compiled).
     [string[]]$GameArguments = @(),
     # Play the game's sound. Without it the run is silent (Godot's Dummy audio driver).
@@ -50,6 +54,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Seconds) { $GameArguments += "--perf-seconds=$Seconds" }
+if ($Restarts -gt 1) { $GameArguments += "--perf-restarts=$Restarts" }
+if ($Reveal) { $GameArguments += '--perf-reveal' }
 if ($Dense) {
     if (-not $PSBoundParameters.ContainsKey('Size')) { $Size = 192 }
     if (-not $Obstacles) { $Obstacles = 'dense' }
