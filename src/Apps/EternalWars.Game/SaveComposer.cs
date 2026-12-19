@@ -27,7 +27,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     public const string ReplaysFolder = "user://replays";
 
     /// <summary>The maps that ship with the game (by name); every other hand-made map is "custom" in the ranking (ADR-101).</summary>
-    private static readonly HashSet<string> ShippedMaps = ["Demo Valley", "Two Towns", EmberMarchScenario.Name, .. ArenaScenarios.All.Select(a => a.Name)];
+    private static readonly HashSet<string> ShippedMaps = [DemoScenario.Name, TownsScenario.Name, EmberMarchScenario.Name, .. ArenaScenarios.All.Select(a => a.Name)];
 
     /// <summary>The session last put into the ranking, so a game is entered once.</summary>
     private GameSession? _rankedSession;
@@ -51,7 +51,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
 
             if (GodotObject.IsInstanceValid(parts.Status))
             {
-                parts.Status.Text = $"Autosave failed: {failure.Message}";
+                parts.Status.Text = Texts.Line("save.autosave.error", ("error", failure.Message));
             }
         }
     }
@@ -90,7 +90,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
             if (AutoCombatSettingPlayer() is { } player && parts.Session.State.GetPlayer(player).AutoCombat != (AutoCombatMode)mode)
             {
                 var result = parts.Session.Execute(new SetAutoCombatCommand(player, (AutoCombatMode)mode));
-                parts.Menu.SetMessage(result.IsAccepted ? $"Auto combat: {(AutoCombatMode)mode}." : $"Refused: {result.Error}");
+                parts.Menu.SetMessage(result.IsAccepted ? Texts.Line("save.auto", ("mode", (AutoCombatMode)mode)) : Texts.Line("save.refused", ("reason", result.Error)));
             }
         };
     }
@@ -124,7 +124,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         }
         else
         {
-            parts.Status?.SetText("There is no quick save.");
+            parts.Status?.SetText(Texts.Line("save.none"));
         }
     }
 
@@ -133,17 +133,17 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         if (parts.Client is { } client)
         {
             // A LAN client's save is the host's whole record of the game (ADR-196), which loads on one computer.
-            parts.Menu.SetMessage("Asking the host for the game…");
+            parts.Menu.SetMessage(Texts.Line("save.ask"));
             client.RequestRecord(name.Trim(), (record, error) =>
             {
                 try
                 {
-                    Report(record is null ? $"Could not save: {error}" : $"Saved '{Path.GetFileName(GameSaves.SaveRecord(parts.SaveFolder, name, record))[..^GameRecordSerializer.SaveExtension.Length]}'.");
+                    Report(record is null ? Texts.Line("save.failed", ("error", error)) : Texts.Line("save.saved", ("name", Path.GetFileName(GameSaves.SaveRecord(parts.SaveFolder, name, record))[..^GameRecordSerializer.SaveExtension.Length])));
                     parts.Menu.SavesChanged();
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
                 {
-                    Report($"Could not save: {e.Message}");
+                    Report(Texts.Line("save.failed", ("error", e.Message)));
                 }
             });
             return;
@@ -152,12 +152,12 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         try
         {
             GameSaves.Save(parts.SaveFolder, name, parts.InitialMap, parts.Session, parts.Generated, parts.Campaign?.Record);
-            parts.Menu.SetMessage($"Saved '{name}'.");
-            parts.Status.Text = $"Saved '{name}'.";
+            parts.Menu.SetMessage(Texts.Line("save.saved", ("name", name)));
+            parts.Status.Text = Texts.Line("save.saved", ("name", name));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            parts.Menu.SetMessage($"Could not save: {e.Message}");
+            parts.Menu.SetMessage(Texts.Line("save.failed", ("error", e.Message)));
         }
     }
 
@@ -182,7 +182,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         parts.Autosaves.WaitForWrites();
         if (GameSaves.TryLoad(path, GameContent.All, out var error) is not { } loaded)
         {
-            Report($"Could not load: {error}");
+            Report(Texts.Line("save.load.error", ("error", error)));
             return;
         }
 
@@ -198,7 +198,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         if (GameSaves.LoadNewest(GameSaves.List(parts.SettledSaveFolder()), GameContent.All, out var skipped) is not { } loaded)
         {
             parts.Menu.Open();
-            parts.Menu.SetMessage($"Could not load: {SaveSlotText.Skipped(skipped)}");
+            parts.Menu.SetMessage(Texts.Line("save.load.error", ("error", SaveSlotText.Skipped(skipped))));
             return;
         }
 
@@ -242,7 +242,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
             shown = GameSaves.TryLoad(path, GameContent.All, out var error);
             if (shown is null)
             {
-                screen.ShowMessage($"Could not load: {error}");
+                screen.ShowMessage(Texts.Line("save.load.error", ("error", error)));
                 return;
             }
 
@@ -274,16 +274,19 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     private static SavedGameView ViewOfSave(LoadedSave saved)
     {
         var state = saved.Session.State;
-        var lines = new List<string> { $"{state.Date}, {state.CurrentPlayer.Name}'s turn{(state.OpenBattles.Count == 0 ? "" : ", in a battle")}" };
+        var turn = state.OpenBattles.Count == 0
+            ? Texts.Line("save.turn", ("date", state.Date), ("player", state.CurrentPlayer.Name))
+            : Texts.Line("save.battle", ("date", state.Date), ("player", state.CurrentPlayer.Name));
+        var lines = new List<string> { turn };
         return new SavedGameView(
-            $"{saved.Record.Map.Name}: '{saved.Record.Save?.Name ?? Path.GetFileName(saved.Path)}'",
+            Texts.Line("save.title", ("map", saved.Record.Map.Name), ("name", saved.Record.Save?.Name ?? Path.GetFileName(saved.Path))),
             lines,
             [
                 .. state.Players.Where(p => !p.IsDefeated).Select(p => new SavedSeat(
                     p.Id,
                     p.Name,
                     p.IsHuman,
-                    $"{state.ObjectsOf<Core.Domain.Towns.Town>().Count(t => t.Owner == p.Id)} towns, {state.AllHeroesOf(p.Id).Count()} heroes")),
+                    Texts.Line("save.forces", ("towns", state.ObjectsOf<Core.Domain.Towns.Town>().Count(t => t.Owner == p.Id)), ("heroes", state.AllHeroesOf(p.Id).Count())))),
             ]);
     }
 
@@ -344,7 +347,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            parts.Status.Text = $"Could not write the ranking: {e.Message}";
+            parts.Status.Text = Texts.Line("save.ranking.error", ("error", e.Message));
             return null;
         }
     }
@@ -372,25 +375,25 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
                 try
                 {
                     parts.Result.ShowMessage(record is null
-                        ? $"Could not save the replay: {error}"
-                        : $"Replay saved as {Path.GetFileName(GameSaves.SaveReplayRecord(folder, name, record))}.");
+                        ? Texts.Line("save.replay.error", ("error", error))
+                        : Texts.Line("save.replay", ("file", Path.GetFileName(GameSaves.SaveReplayRecord(folder, name, record)))));
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
-                    parts.Result.ShowMessage($"Could not save the replay: {e.Message}");
+                    parts.Result.ShowMessage(Texts.Line("save.replay.error", ("error", e.Message)));
                 }
             });
-            return "Asking the host for the game's record…";
+            return Texts.Line("save.record");
         }
 
         try
         {
             var path = GameSaves.SaveReplay(ProjectSettings.GlobalizePath(ReplaysFolder), name, parts.InitialMap, parts.Session, parts.Generated, parts.Campaign?.Record);
-            return $"Replay saved as {Path.GetFileName(path)}.";
+            return Texts.Line("save.replay", ("file", Path.GetFileName(path)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return $"Could not save the replay: {e.Message}";
+            return Texts.Line("save.replay.error", ("error", e.Message));
         }
     }
 }

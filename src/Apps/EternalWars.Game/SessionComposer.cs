@@ -130,6 +130,11 @@ internal sealed class SessionComposer(
                 saves.Autosave();
             }
         }
+
+        if (playing && parts.Context.Viewer is { } current)
+        {
+            world.PrepareNext(current);
+        }
     }
 
     /// <summary>Autosave once the command that began a turn is logged and settled (ADR-058).</summary>
@@ -221,9 +226,10 @@ internal sealed class SessionComposer(
         parts.Cheats = null;
     }
 
-    private static void Retire(Node game)
+    private void Retire(Node game)
     {
         var tree = game.GetTree();
+        parts.World.ReleaseModels();
         game.QueueFree();
         // QueueFree runs at frame end. Wait until the tree has released the views before
         // collecting their C# mesh, texture and material wrappers (as for town layouts).

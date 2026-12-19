@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-665**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-667**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 72 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 73 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 35 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -690,3 +690,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [662](presentation.md#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | presentation | Geology, occlusion and landscape checks (2026-12-19) | implemented |
 | [663](presentation.md#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19) | presentation | Map rendering and editor refresh costs (2026-12-19) | implemented |
 | [664](presentation.md#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | presentation | Boulder geometry and shadow casting (2026-12-19) | implemented |
+| [666](architecture.md#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19) | architecture | Explicit LAN views and hot-seat resource lifetime (2026-12-19) | implemented |

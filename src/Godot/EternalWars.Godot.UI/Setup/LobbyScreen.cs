@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
@@ -41,7 +42,7 @@ public partial class LobbyScreen : PanelContainer
         var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(480) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
-        rows.AddChild(new Label { Text = "LAN game", ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Line("lan.game"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(_message);
         rows.AddChild(_game);
         rows.AddChild(_settings);
@@ -49,7 +50,7 @@ public partial class LobbyScreen : PanelContainer
         rows.AddChild(new HSeparator());
         rows.AddChild(_seats);
         rows.AddChild(_waiting);
-        var leave = new Button { Text = "Leave (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+        var leave = new Button { Text = Texts.Line("lan.leave.lobby") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         leave.Pressed += () => BackRequested?.Invoke();
         rows.AddChild(new HSeparator());
         rows.AddChild(Screens.ButtonRow(leave));
@@ -72,7 +73,7 @@ public partial class LobbyScreen : PanelContainer
     /// <summary>The game as the host has set it up now.</summary>
     public void Show(LobbyView lobby)
     {
-        _game.Text = $"Map: {lobby.Game}";
+        _game.Text = Texts.Line("lan.map", ("map", lobby.Game));
         _settings.Text = string.Join("\n", lobby.Settings);
         _seats.ClearChildren(detach: true);
         foreach (var seat in lobby.Seats)
@@ -80,11 +81,11 @@ public partial class LobbyScreen : PanelContainer
             var colour = new Label { Text = seat.IsYours ? $"◆ {seat.Colour}" : seat.Colour };
             colour.AddThemeColorOverride("font_color", Palette.ForSlot(seat.Id).Lightened(0.3f));
             _seats.AddChild(colour);
-            _seats.AddChild(new Label { Text = seat.IsYours ? $"{seat.Who} (you)" : seat.Who });
+            _seats.AddChild(new Label { Text = seat.IsYours ? Texts.Line("lan.you", ("player", seat.Who)) : seat.Who });
             _seats.AddChild(new Label { Text = seat.Details });
             if (seat.CanTake)
             {
-                var take = new Button { Text = "Take", FocusMode = FocusModeEnum.None };
+                var take = new Button { Text = Texts.Line("lan.take"), FocusMode = FocusModeEnum.None };
                 take.Pressed += () => SeatRequested?.Invoke(seat.Id);
                 _seats.AddChild(take);
             }
@@ -94,6 +95,6 @@ public partial class LobbyScreen : PanelContainer
             }
         }
 
-        _waiting.Text = lobby.Waiting.Count == 0 ? "" : $"Waiting for a colour: {string.Join(", ", lobby.Waiting)}";
+        _waiting.Text = lobby.Waiting.Count == 0 ? "" : Texts.Line("lan.waiting", ("players", string.Join(", ", lobby.Waiting)));
     }
 }

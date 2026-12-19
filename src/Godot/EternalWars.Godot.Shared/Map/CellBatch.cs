@@ -44,6 +44,15 @@ internal sealed class CellBatch
 
     public MultiMeshInstance3D Node { get; }
 
+    // Only the MultiMesh belongs to this batch. The model mesh and materials may still be shared.
+    public void Release()
+    {
+        Node.Multimesh = null;
+        Node.MaterialOverride = null;
+        Node.MaterialOverlay = null;
+        _multi.Dispose();
+    }
+
     public (CellBatch Batch, int Slot) Add(Transform3D place, Color color)
     {
         if (!_free.TryPop(out var slot))

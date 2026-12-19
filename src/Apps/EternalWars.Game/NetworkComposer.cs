@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using System.Net.Sockets;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Common;
@@ -77,7 +78,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         }
         catch (SocketException e)
         {
-            screen.ShowMessage($"Cannot look for games on this network ({e.Message}); type the host's address.");
+            screen.ShowMessage(Texts.Line("lan.search.error", ("error", e.Message)));
         }
     }
 
@@ -97,7 +98,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         catch (SocketException e)
         {
             ShowMultiplayer();
-            _multiplayer?.ShowMessage($"Cannot host on port {LaunchArguments.HostPort ?? TcpGameListener.DefaultPort}: {e.Message}");
+            _multiplayer?.ShowMessage(Texts.Line("lan.host.error", ("port", LaunchArguments.HostPort ?? TcpGameListener.DefaultPort), ("error", e.Message)));
             return;
         }
 
@@ -114,7 +115,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         _lobby = lobby;
         var addresses = LanAnnouncer.LocalAddresses();
         var port = _listener.Port == TcpGameListener.DefaultPort ? "" : $":{_listener.Port}";
-        var hosting = new LanHosting(_playerName, addresses.Count == 0 ? "(no network found)" : string.Join(", ", addresses.Select(a => a + port)));
+        var hosting = new LanHosting(_playerName, addresses.Count == 0 ? Texts.Line("lan.unavailable") : string.Join(", ", addresses.Select(a => a + port)));
         if (saved)
         {
             flow.ShowSavedGame(hosting, loaded: null, screen =>
@@ -123,7 +124,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
                 lobby.Changed += () => screen.ShowLanPlayers(lobby.PlayerAt);
                 lobby.ChatReceived += screen.Chat.Add;
                 screen.Chat.Said += lobby.Say;
-                screen.Chat.Add("", "You host the saved game. Players join from Multiplayer on their computers.");
+                screen.Chat.Add("", Texts.Line("lan.hosting.saved"));
             });
             return;
         }
@@ -136,7 +137,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         lobby.Changed += () => setup.ShowLanPlayers(lobby.PlayerAt);
         lobby.ChatReceived += setup.Chat.Add;
         setup.Chat.Said += lobby.Say;
-        setup.Chat.Add("", $"You host. Players join from Multiplayer on their computers.");
+        setup.Chat.Add("", Texts.Line("lan.hosting"));
     }
 
     /// <summary>The game as the host has set it up, for the joined players.</summary>
@@ -194,7 +195,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         var (hostName, port) = LanAddress.Parse(address);
         var cancel = new CancellationTokenSource();
         _connecting = new PendingJoin(TcpConnection.ConnectAsync(hostName, port, TimeSpan.FromSeconds(5), cancel.Token), cancel, screen, hostName, port);
-        screen.ShowMessage($"Joining the game at {hostName}:{port}…");
+        screen.ShowMessage(Texts.Line("lan.joining", ("host", hostName), ("port", port)));
     }
 
     /// <summary>A connection to a host being made (<see cref="JoinGame"/>), for the lobby screen it was asked from.</summary>
@@ -221,7 +222,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure); // as the connection on the game's thread threw it
             }
 
-            screen.ShowMessage($"No game answered at {hostName}:{port}: {failure.Message}");
+            screen.ShowMessage(Texts.Line("lan.no.answer", ("host", hostName), ("port", port), ("error", failure.Message)));
             return;
         }
 
@@ -232,7 +233,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         screen.Chat.Said += client.Say;
         client.LobbyChanged += () =>
         {
-            screen.ShowMessage($"In the lobby of {client.Lobby!.Host}'s game at {hostName}:{port}. The host starts the game.");
+            screen.ShowMessage(Texts.Line("lan.lobby", ("player", client.Lobby!.Host), ("host", hostName), ("port", port)));
             screen.Show(ViewOf(client.Lobby, client.LobbySeat));
         };
         client.ChatReceived += (from, text) => (_joining?.Chat ?? parts.Chat)?.Add(from, text);
@@ -244,24 +245,24 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             parts.Generated = null;
             parts.Campaign = null;
             flow.BeginGame(client.Session!, client.Ground!, resume: true);
-            parts.Tell($"Joined the game at {hostName}:{port} as {client.Session!.State.GetPlayer(client.Seat!.Value).Name}.");
+            parts.Tell(Texts.Line("lan.joined", ("host", hostName), ("port", port), ("player", client.Session!.State.GetPlayer(client.Seat!.Value).Name)));
         };
         client.Disconnected += why =>
         {
             if (_joining is not null)
             {
-                _joining.ShowMessage($"The host at {hostName}:{port}: {why}");
+                _joining.ShowMessage(Texts.Line("lan.rejected", ("host", hostName), ("port", port), ("reason", why)));
             }
             else
             {
-                parts.Tell($"Cut off from the host: {why}");
-                parts.Chat?.Add("", $"Cut off from the host: {why}");
+                parts.Tell(Texts.Line("lan.lost", ("reason", why)));
+                parts.Chat?.Add("", Texts.Line("lan.lost", ("reason", why)));
             }
         };
         client.CommandRefused += parts.Tell;
         client.PauseChanged += ShowPause;
         client.Join(_playerName, rejoinToken: _tokens.GetValueOrDefault($"{hostName}:{port}"));
-        screen.ShowMessage($"Joining the game at {hostName}:{port}…");
+        screen.ShowMessage(Texts.Line("lan.joining", ("host", hostName), ("port", port)));
     }
 
     /// <summary>The lobby as the joined player sees it: who plays each colour, which it may take.</summary>
@@ -314,7 +315,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             parts.Host?.Say(text);
             parts.Client?.Say(text);
         };
-        chat.Add("", "Enter writes to the other players.");
+        chat.Add("", Texts.Line("lan.send"));
     }
 
     /// <summary>The pause card as the game stands: why it is paused and, on the host, the colours the computer may take over; the map dimmed behind it.</summary>

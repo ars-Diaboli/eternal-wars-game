@@ -17,13 +17,15 @@ namespace EternalWars.Core.Domain.Scenarios;
 /// </summary>
 public static class DemoScenario
 {
+    public const string Name = "Demo Valley";
+
     public static GameState Create(int width = 24, int height = 18, int seed = 1, bool withUnderground = true, ContentCatalogs? content = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 16);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 12);
         content ??= ContentCatalogs.Default;
 
-        var map = new AdventureMap(width, height, withUnderground ? 2 : 1) { Name = "Demo Valley" };
+        var map = new AdventureMap(width, height, withUnderground ? 2 : 1) { Name = DemoScenario.Name };
         // The one System.Random in the rules (ADR-521): the demo map's terrain has been drawn with it from the start, and a saved game or a
         // replay of this map builds it again from its seed, so another generator would break them. A seeded System.Random has kept its
         // numbers across platforms and .NET versions so far (.NET keeps the old algorithm for a seeded one), which is not a promise:

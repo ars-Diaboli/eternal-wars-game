@@ -17,13 +17,15 @@ namespace EternalWars.Core.Domain.Scenarios;
 /// </summary>
 public static class TownsScenario
 {
+    public const string Name = "Two Towns";
+
     public const int Width = 32;
     public const int Height = 22;
 
     public static GameState Create(ContentCatalogs? content = null)
     {
         content ??= ContentCatalogs.Default;
-        var map = new AdventureMap(Width, Height, 1) { Name = "Two Towns" };
+        var map = new AdventureMap(Width, Height, 1) { Name = TownsScenario.Name };
         for (var x = 1; x < Width - 1; x++)
         {
             map.SetRoad(new MapPosition(x, 10), RoadType.Dirt);

@@ -79,6 +79,7 @@
 | [652](#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | Rendered CI and deterministic checks (2026-12-19) | implemented |
 | [655](#adr-655-bounded-searches-and-frame-work-2026-12-19) | Bounded searches and frame work (2026-12-19) | implemented |
 | [660](#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19) | Map resource lifetime and buffer ownership (2026-12-19) | implemented |
+| [666](#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19) | Explicit LAN views and hot-seat resource lifetime (2026-12-19) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1641,3 +1642,25 @@ until enqueue, then the writer returns it after sending or discarding it. The wi
 
 Share a map document across editor checks until history moves. Give each worker a separate scenario.
 Share only read-only UI styles. Scope building previews to their plots and grade slices to their view.
+
+### ADR-666: Explicit LAN views and hot-seat resource lifetime (2026-12-19)
+
+**Status** implemented
+
+Protocol 10 defines the members of each Domain payload in ViewMembers, including nested values,
+commands, events and battle state. Reflection binds those entries to storage. Adding a local field
+cannot publish it. The same selection supplies the event subjects a viewer may witness and the
+references checked on receipt. Both ends must agree on the schema. Keep host and client messages
+in the text catalogue where they are displayed. Player names, addresses and saved map identifiers
+remain data. Preserve map identifiers when the interface language changes.
+
+A hot-seat handover can spend most of its time loading a newly visible district. With one town
+layout kept, prepare files for the next two local players, covering small starts of up to 128
+remembered objects apiece. A single player ahead was insufficient on dense maps in fast succession.
+Keep the files separate from the shown viewer's batches and skip network sessions. Release batch
+resources and drop model caches when retiring a game, never when merely hiding a level.
+Give the game and editor room for the shader instances of a fully revealed dense map.
+
+Test generator v40 against fixed seeds. Check terrain dominance per map and small-kind frequency
+over three layouts, since settlements can cause equal counts on one layout. Keep the per-round
+guard repair bounds, final count and determinism checks on a seed that exercises successive repairs.

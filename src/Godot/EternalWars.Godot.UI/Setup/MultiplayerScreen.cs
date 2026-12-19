@@ -41,38 +41,38 @@ public partial class MultiplayerScreen : PanelContainer
         var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(520) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        rows.AddChild(new Label { Text = "Multiplayer (LAN)", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Line("lan.title"), HorizontalAlignment = HorizontalAlignment.Center });
         _name.Text = playerName;
-        rows.AddRow("Your name", _name, 140);
+        rows.AddRow(Texts.Line("lan.name"), _name, 140);
 
-        var host = new Button { Text = "Host a game", TooltipText = "Set up a game the players on this network join" }.WithIcon(UiIcon.Confirm, keepText: true);
+        var host = new Button { Text = Texts.Line("lan.host"), TooltipText = Texts.Line("lan.host.tip") }.WithIcon(UiIcon.Confirm, keepText: true);
         host.Pressed += () => HostRequested?.Invoke(PlayerName);
         rows.AddChild(host);
-        var saved = new Button { Text = "Host a saved game", TooltipText = "Go on with a saved game, the players on this network joining its colours" };
+        var saved = new Button { Text = Texts.Line("lan.host.save"), TooltipText = Texts.Line("lan.host.save.tip") };
         saved.Pressed += () => HostSavedRequested?.Invoke(PlayerName);
         rows.AddChild(saved);
         var saves = new CheckBox { Text = Texts.Key("lan.live-saves") };
         saves.Toggled += enabled => AllowLiveClientSaves = enabled;
         rows.AddChild(saves);
 
-        rows.AddChild(new Label { Text = "Games on this network" });
+        rows.AddChild(new Label { Text = Texts.Line("lan.games") });
         rows.AddChild(_games);
         ShowGames([]);
 
-        var join = new Button { Text = "Join" };
+        var join = new Button { Text = Texts.Line("lan.join") };
         join.Pressed += JoinTyped;
         _address.TextSubmitted += _ => JoinTyped();
-        var addressRow = rows.AddRow("Address", _address, 140);
+        var addressRow = rows.AddRow(Texts.Line("lan.address"), _address, 140);
         addressRow.AddChild(join);
         rows.AddChild(_message);
 
-        var back = new Button { Text = "Back (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+        var back = new Button { Text = Texts.Line("lan.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         back.Pressed += () => BackRequested?.Invoke();
         rows.AddChild(Screens.ButtonRow(back));
         host.CallDeferred(Control.MethodName.GrabFocus);
     }
 
-    private string PlayerName => _name.Text.Trim().Length > 0 ? _name.Text.Trim() : "Player";
+    private string PlayerName => _name.Text.Trim().Length > 0 ? _name.Text.Trim() : Texts.Line("lan.player");
 
     /// <summary>The games found; one button each, which joins it.</summary>
     public void ShowGames(IReadOnlyList<LanGameListing> games)
@@ -80,7 +80,7 @@ public partial class MultiplayerScreen : PanelContainer
         _games.ClearChildren(detach: true);
         if (games.Count == 0)
         {
-            _games.AddChild(new Label { Text = "Looking for games…" });
+            _games.AddChild(new Label { Text = Texts.Line("lan.search") });
             return;
         }
 
@@ -99,7 +99,7 @@ public partial class MultiplayerScreen : PanelContainer
     {
         if (_address.Text.Trim().Length == 0)
         {
-            ShowMessage("Type the address of the computer that hosts the game.");
+            ShowMessage(Texts.Line("lan.enter.address"));
             return;
         }
 

@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using Godot;
@@ -52,13 +53,9 @@ public partial class NewGameScreen
 
     private CheckBox Simultaneous => _simultaneousBox ??= new()
     {
-        Text = "Simultaneous first week",
+        Text = Texts.Line("lan.simultaneous"),
         FocusMode = Control.FocusModeEnum.None,
-        TooltipText = "The people play each day of the first week at once, each on their own computer, the computer players after them. A hero "
-                      + "entering another person's start zone, seeing another person's hero or visiting what another person visited that day has "
-                      + "the day played again turn by turn, and every day after it. It needs a start zone for every person (random maps have "
-                      + "them; hand-made maps get them in the editor) and one colour here; otherwise the days are played turn by turn. On an arena "
-                      + "map it is the preparation day.",
+        TooltipText = Texts.Line("lan.simultaneous.tip"),
     };
 
     /// <summary>Set before <see cref="Bind"/>: the screen is a LAN host's lobby.</summary>
@@ -76,25 +73,25 @@ public partial class NewGameScreen
         var settings = new List<string>();
         if (SelectedTemplate is not null)
         {
-            settings.Add($"Size: {_random.SizeText}, hero limit {_random.MaxHeroes}");
+            settings.Add(Texts.Line("lan.size", ("size", _random.SizeText), ("limit", _random.MaxHeroes)));
         }
 
         if (_scenario.Arena)
         {
-            settings.Add("Arena: day 1 is preparation; the strongest heroes meet in one battle on day 2.");
+            settings.Add(Texts.Line("lan.arena"));
         }
 
         if (IsTournament)
         {
-            settings.Add($"Tournament: {TournamentRules.LengthText(_length.Days)} apart, then the two heroes meet in one battle.");
+            settings.Add(Texts.Line("lan.tournament", ("length", TournamentRules.LengthText(_length.Days))));
         }
 
-        settings.Add($"Fog of war: {_options.FogText}");
-        settings.Add($"Difficulty: {_options.Difficulty}; turn timer: {_options.TimerText}");
+        settings.Add(Texts.Line("lan.fog", ("fog", _options.FogText)));
+        settings.Add(Texts.Line("lan.difficulty", ("difficulty", _options.Difficulty), ("timer", _options.TimerText)));
         settings.Add(SimultaneousLine());
 
         List<LanSeat> seats = [.. _table.Seats.Select((s, i) => new LanSeat(s.Id, s.Name, _table.KindOf(s.Id), SeatDetails(s.Id, i)))];
-        return new LanSetup(SelectedTemplate is { } template ? $"Random map: {template.Name}" : SelectedMap?.Name ?? "", settings, seats);
+        return new LanSetup(SelectedTemplate is { } template ? Texts.Line("lan.random", ("map", template.Name)) : SelectedMap?.Name ?? "", settings, seats);
     }
 
     /// <summary>Shows who has joined each colour played on another computer.</summary>
@@ -111,22 +108,22 @@ public partial class NewGameScreen
     {
         if (!SimultaneousOn)
         {
-            return "Every day is played turn by turn.";
+            return Texts.Line("lan.turns");
         }
 
-        var days = _scenario.Arena ? "The preparation day is played at once"
-            : IsTournament ? "Every day before the battle is played at once"
-            : "The first week's days are played at once";
+        var days = _scenario.Arena ? Texts.Line("lan.prep")
+            : IsTournament ? Texts.Line("lan.before")
+            : Texts.Line("lan.week");
         var people = _table.Seats.Where(s => _table.KindOf(s.Id) != LanSeatKind.Computer).ToList();
         if (people.Count < 2)
         {
-            return $"{days} only with two people or more; here every day is played turn by turn.";
+            return Texts.Line("lan.two", ("days", days));
         }
 
         List<string> without = _scenario.ZoneOwners is not { } owners ? [] : [.. people.Where(s => !owners.Contains(s.Id)).Select(s => s.Name)];
         return without.Count == 0
             ? $"{days}."
-            : $"{days} only with a start zone for every person: {string.Join(", ", without)} {(without.Count == 1 ? "has" : "have")} none on this map, so every day is played turn by turn.";
+            : Texts.Line("lan.no.zones", ("days", days), ("players", string.Join(", ", without)));
     }
 
     /// <summary>The lobby is shown the setup from when the screen opens.</summary>
@@ -189,7 +186,7 @@ public partial class NewGameScreen
     {
         box.AddChild(new Label
         {
-            Text = $"Players join from Multiplayer on their computers, or by typing this computer's address: {Lan!.Addresses}.",
+            Text = Texts.Line("lan.host.address", ("address", Lan!.Addresses)),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth),
         });
@@ -221,14 +218,14 @@ public partial class NewGameScreen
         var seats = DescribeLan().Seats;
         if (seats.All(s => s.Kind != LanSeatKind.Here))
         {
-            return "Play at least one colour here, on this computer.";
+            return Texts.Line("lan.need.local");
         }
 
         if (SimultaneousOn && seats.Count(s => s.Kind == LanSeatKind.Here) > 1)
         {
             return IsTournament
-                ? "A tournament over the LAN plays every day at once, each person on their own computer: play one colour here."
-                : "A simultaneous first week needs each person on their own computer: play one colour here, or turn it off.";
+                ? Texts.Line("lan.one.tournament")
+                : Texts.Line("lan.one.week");
         }
 
         var open = seats.Where(s => s.Kind == LanSeatKind.Remote && _table.PlayerAt(s.Id) is null).Select(s => s.Colour).ToList();
@@ -238,7 +235,7 @@ public partial class NewGameScreen
         }
 
         _openConfirmed = true;
-        _start.SetLabel("Start anyway");
-        return $"Nobody has joined {string.Join(", ", open)} yet: start anyway, and each waits for a player to join during the game, or wait.";
+        _start.SetLabel(Texts.Line("lan.anyway"));
+        return Texts.Line("lan.unclaimed", ("colours", string.Join(", ", open)));
     }
 }

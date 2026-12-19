@@ -85,6 +85,12 @@ public partial class MapObjectsView : Node3D
     private MapLayer _hiddenObjects;
 
     private readonly RegionBatches _regions;
+
+    internal void ReleaseModels()
+    {
+        _cells.Clear();
+        _regions.Release();
+    }
     private readonly Woods _woods;
     private readonly Yards _yards;
 
