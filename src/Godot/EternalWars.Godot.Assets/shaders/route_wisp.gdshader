@@ -37,4 +37,9 @@ void fragment() {
     float hot = max(spark, core * (1.0 - smoothstep(size * 0.45, size * 0.8, r)));
     ALBEDO = COLOR.rgb * 1.25 + vec3(0.8) * hot;
     ALPHA = max(max(core, spark), glow * 0.67 * (0.36 + 0.18 * pulse)) * (sign_marker ? 1.0 : data.y);
+    if (!sign_marker) {
+        float rim = (1.0 - core) * (1.0 - smoothstep(size + 0.6, size + 1.8, r));
+        ALBEDO = mix(ALBEDO, vec3(0.024, 0.017, 0.012), rim);
+        ALPHA = max(ALPHA, rim * data.y * 0.85);
+    }
 }

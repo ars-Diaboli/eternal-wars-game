@@ -686,6 +686,14 @@ public partial class AdventureMapView : Node3D
                     // a top-left, b top-right, c bottom-left, d bottom-right; then the centre.
                     var (a, b, c, d) = (Corner(x, y), Corner(x + 1, y), Corner(x, y + 1), Corner(x + 1, y + 1));
                     var centre = Add((2 * x) + 2, (2 * y) + 2);
+                    // A half-step derivative at the lip can put every fan centre
+                    // on the other side of the cliff material threshold. Interpolate
+                    // the corners there so long scarps don't grow a row of teeth.
+                    if (normals[centre].Y < 0.95f)
+                    {
+                        var mean = (normals[a] + normals[b] + normals[c] + normals[d]).Normalized();
+                        normals[centre] = normals[centre].Lerp(mean, 0.85f).Normalized();
+                    }
                     foreach (var index in (ReadOnlySpan<int>)[a, b, centre, b, d, centre, d, c, centre, c, a, centre])
                     {
                         indices[next++] = index;

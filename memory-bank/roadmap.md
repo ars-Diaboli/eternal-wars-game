@@ -84,6 +84,9 @@ minimap, editor UI, 2D harness.
 - [x] Apply regional weathering to buildings and yard materials (step 20, ADR-661).
 - [x] Fit groups from landscape stamps to generated settlements, mines, landmarks and roads (step 21, ADR-661).
 - [ ] Step 22 — Advanced infrastructure and crossings. **Skipped for now.**
+- [x] Vary erosion, rock formations and drifting snow by region (step 23, ADR-662).
+- [x] Keep obscured targets and routes legible and soften rendering transitions (step 25, ADR-662).
+- [x] Check biome and showcase images, architecture and dense scene budgets (step 26, ADR-662).
 - [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).

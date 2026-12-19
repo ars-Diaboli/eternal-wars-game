@@ -175,6 +175,36 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
 - Maps live in `tools/smoke/` (or come from `sim generate` / `sim export`); `SmokeMapTests` checks they still do what
   the scripts expect.
 
+### Landscape comparisons
+
+After building and importing the game, run the following in PowerShell on Windows.
+
+```powershell
+dotnet test --solution EternalWars.sln --no-build --filter-class "*ModelTextureFilesTests" --filter-class "*ReliefSurfaceTests"
+./tools/check-landscapes.ps1 -Godot $godot -Out .shots/landscapes
+```
+
+Use the Godot .NET console executable for `$godot`. The tests check site and artifact coverage,
+surface maps, entrance clearance, architectural scale and both texture tiers. Fetch the LFS models
+first since mesh checks skip pointer files. The renderer uses the real game, a fixed seed, day,
+camera and isolated preferences. It writes 800×450 PNGs and logs in each preset folder. The atlas
+includes every code in TerrainCodes, with the same bent cliff on each dry surface. The original
+Willow Ford, The Blue Seam and The Sunken Crown fixtures are under `tools/smoke/landscapes`.
+The forest and settlement use deliberately dense repeated groups with open approaches.
+
+Review `comparison.csv` and inspect the images, including changes below the thresholds.
+Medium and Low are compared with High at 64×36. The mean absolute RGB error limit is 12%
+of full range and luminance contrast must retain 55% of the reference standard deviation
+with a two-level minimum. For regression checks add `-Reference .shots/approved` pointing
+at a previous capture with the same folder structure and renderer. The same-preset error
+limit is 3.5%. Use `-Scenes mill,pass,oasis` for a subset. Rerun just the comparison with
+`./tools/compare-landscapes.ps1 -Out .shots/landscapes`.
+
+The density checks request the 2560×1440 map budget and fail on excess triangles, draw
+calls or video memory. Inspect the logged CPU and GPU samples separately. Each density
+log also gives mean elapsed milliseconds per frame over 60 draws after warm-up, before
+readback. Fixed simulation time makes this an unsuitable test of sustained frame rate.
+
 ## Editor timing
 `./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-Sound]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a

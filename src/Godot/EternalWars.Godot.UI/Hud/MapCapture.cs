@@ -52,7 +52,7 @@ public partial class MapCapture : Node
     {
         if (_return.HasValue)
         {
-            RenderingServer.FramePostDraw -= SaveFrame;
+            if (_saving) RenderingServer.FramePostDraw -= SaveFrame;
             RestoreControls();
         }
     }

@@ -134,17 +134,40 @@ public static class LandscapeSurface
             var along = (0.58f * x) - (0.34f * y);
             var phase = (0.82f * x) + (1.16f * y) + (1.38f * MathF.Sin(along)) + MathF.Sin(0.39f * x);
             var crest = MathF.Sin(phase) - (0.16f * MathF.Sin(2 * phase));
-            return DuneStrength * (0.68f + (0.26f * MathF.Sin((0.49f * x) + (0.34f * y)))) * crest;
+            var dune = (0.68f + (0.26f * MathF.Sin((0.49f * x) + (0.34f * y)))) * crest;
+            return DuneStrength * float.Lerp(dune, Channel(x, y), 0.56f * Outcrop(x, y));
         }
 
         if (terrain == TerrainType.Snow)
         {
             var folds = MathF.Sin((0.88f * x) + (0.47f * y));
             var drift = MathF.Cos((1.31f * y) - (0.64f * x) + (1.2f * folds));
-            return DriftStrength * ((0.68f * drift) + (0.32f * folds));
+            var bank = MathF.Sin((0.43f * x) - (1.67f * y) + folds);
+            return DriftStrength * float.Lerp((0.68f * drift) + (0.32f * folds),
+                (0.78f * bank) - (0.21f * MathF.Sin(2.62f * y - 1.28f * x + folds)), 0.56f * Outcrop(x, y));
         }
 
         var hills = MathF.Sin((1.13f * x) + (0.56f * y)) * MathF.Cos((0.85f * y) - (0.34f * x));
+        if (terrain is TerrainType.Ice or TerrainType.Lava or TerrainType.Subterranean or TerrainType.Rough or TerrainType.Wasteland)
+        {
+            var form = terrain switch
+            {
+                TerrainType.Ice => 1f - (2f * Math.Abs(MathF.Sin((1.52f * x) + (0.44f * y) + (0.4f * hills)))),
+                TerrainType.Lava or TerrainType.Subterranean => Math.Clamp(hills * 2.8f, -1f, 1f),
+                _ => Channel(x, y),
+            };
+            return 0.40f * float.Lerp(hills, form, 0.32f + (0.68f * Outcrop(x, y)));
+        }
+
         return (terrain == TerrainType.Grass ? MeadowStrength : 0.40f) * hills;
+    }
+
+    private static float Outcrop(float x, float y) =>
+        Smooth(0.5f + (0.5f * MathF.Sin((0.31f * x) + (0.23f * y) + MathF.Cos(0.48f * y))));
+
+    private static float Channel(float x, float y)
+    {
+        var cut = MathF.Sin((0.8f * x) + (0.37f * y) + (0.76f * MathF.Sin(0.89f * y)));
+        return 0.62f - (1.62f * Smooth(Math.Max(0f, 1f - (cut * cut * 3f))));
     }
 }

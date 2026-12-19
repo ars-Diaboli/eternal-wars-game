@@ -43,6 +43,8 @@ public static class GraphicsLevels
             _ => DirectionalLight3D.ShadowMode.Parallel4Splits,
         };
         sun.DirectionalShadowMaxDistance = focusDistance is { } distance ? level.MapShadowRange(distance) : level.ShadowDistance;
+        sun.DirectionalShadowBlendSplits = level.ShadowSplits > 1;
+        sun.DirectionalShadowFadeStart = 0.82f;
     }
 
     /// <summary>An authored environment (a town layout's): its ambient occlusion and bloom as authored, where the level draws them.</summary>

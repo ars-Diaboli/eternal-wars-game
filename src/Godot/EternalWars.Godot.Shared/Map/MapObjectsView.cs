@@ -158,6 +158,8 @@ public partial class MapObjectsView : Node3D
                 context.ViewerChanged += RebuildAll;
                 context.ViewerChanged += _yards.RefreshYards;
                 context.HiddenChanged += ShowLayers;
+                context.AnnotationsHiddenChanged += Sites.HideCues;
+                Sites.HideCues(context.AnnotationsHidden);
                 context.HiddenChanged += _yards.RefreshYards;
                 context.PointedChanged += ShowPointedCaption;
                 context.ObjectLabelsChanged += RefreshCaptions;
@@ -168,6 +170,7 @@ public partial class MapObjectsView : Node3D
                 context.ViewerChanged -= RebuildAll;
                 context.ViewerChanged -= _yards.RefreshYards;
                 context.HiddenChanged -= ShowLayers;
+                context.AnnotationsHiddenChanged -= Sites.HideCues;
                 context.HiddenChanged -= _yards.RefreshYards;
                 context.PointedChanged -= ShowPointedCaption;
                 context.ObjectLabelsChanged -= RefreshCaptions;
@@ -638,7 +641,7 @@ public partial class MapObjectsView : Node3D
             AddSmoke(known, model, origin, cells);
         }
 
-        AddCollectableEffects(known, cells);
+        Sites.AddInteractions(_context, known, cells);
         _cells[known.Id] = cells;
         _tilesOf[known.Id] = tiles;
         _drawn[known.Id] = known;

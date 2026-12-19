@@ -1,0 +1,2175 @@
+{
+  "formatVersion": 52,
+  "name": "The Blue Seam",
+  "description": "A crystal caravan route cuts through a frozen valley beneath the high peaks.",
+  "width": 38,
+  "height": 32,
+  "terrain": [
+    [
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+    ]
+  ],
+  "roads": [
+    [
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "g.....................................",
+      ".g....................g...............",
+      "..gggggggg..........gg................",
+      "..........g......ggg..................",
+      "...........g....g...g.................",
+      "............gggg.....gggg.............",
+      ".........................g............",
+      "..........................g...........",
+      "...........................g..........",
+      "............................gggggggggg",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Orrin",
+      "owner": 0,
+      "x": 18,
+      "y": 15,
+      "level": 0,
+      "attack": 2,
+      "defense": 1,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.pikeman",
+          "count": 20
+        },
+        {
+          "slot": 1,
+          "creature": "haven.archer",
+          "count": 10
+        }
+      ],
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Sandro",
+      "owner": 1,
+      "x": 35,
+      "y": 2,
+      "level": 0,
+      "attack": 1,
+      "defense": 2,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "inferno.horned-demon",
+          "count": 22
+        },
+        {
+          "slot": 1,
+          "creature": "inferno.hell-hound",
+          "count": 8
+        }
+      ],
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "mine",
+      "id": 1,
+      "definition": "mine.crystal",
+      "x": 21,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.hamlet.alpine-home",
+      "x": 10,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.tree.pine-1",
+      "x": 13,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.tree.pine-1",
+      "x": 14,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.tree.pine-3",
+      "x": 15,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.tree.pine-2",
+      "x": 17,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.tree.pine-4",
+      "x": 18,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.tree.pine-4",
+      "x": 19,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.tree.pine-4",
+      "x": 12,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.tree.pine-2",
+      "x": 13,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.tree.pine-2",
+      "x": 14,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.tree.pine-2",
+      "x": 20,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.tree.pine-4",
+      "x": 21,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.tree.pine-1",
+      "x": 25,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.tree.pine-1",
+      "x": 26,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.tree.pine-4",
+      "x": 25,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.lake.medium",
+      "x": 15,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.mountain.medium",
+      "x": 7,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.mountain.medium",
+      "x": 13,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.mountain.medium",
+      "x": 18,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.mountain.medium",
+      "x": 27,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.mountain.medium",
+      "x": 8,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.mountain.medium",
+      "x": 27,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 24,
+      "definition": "chest",
+      "x": 16,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 3,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.tree.pine-1",
+      "x": 6,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.tree.pine-3",
+      "x": 7,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.tree.pine-4",
+      "x": 11,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.tree.pine-3",
+      "x": 15,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.tree.pine-3",
+      "x": 25,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.tree.pine-4",
+      "x": 7,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.rock.small",
+      "x": 9,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.rock.large",
+      "x": 10,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.tree.pine-4",
+      "x": 30,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.tree.pine-3",
+      "x": 33,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 6,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.tree.pine-3",
+      "x": 19,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.tree.pine-1",
+      "x": 24,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.rock.large",
+      "x": 33,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.tree.pine-3",
+      "x": 5,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.tree.pine-1",
+      "x": 10,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.tree.pine-3",
+      "x": 14,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 21,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.tree.pine-4",
+      "x": 27,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.tree.pine-3",
+      "x": 30,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.tree.pine-4",
+      "x": 3,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 47,
+      "definition": "scenery.tree.pine-4",
+      "x": 4,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 48,
+      "definition": "scenery.tree.pine-3",
+      "x": 5,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 49,
+      "definition": "scenery.tree.pine-4",
+      "x": 7,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 50,
+      "definition": "scenery.tree.pine-4",
+      "x": 15,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 51,
+      "definition": "scenery.rock.large",
+      "x": 24,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 52,
+      "definition": "scenery.tree.pine-1",
+      "x": 29,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 53,
+      "definition": "scenery.rock.small",
+      "x": 33,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 54,
+      "definition": "scenery.rock.small",
+      "x": 4,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 55,
+      "definition": "scenery.tree.pine-1",
+      "x": 12,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 56,
+      "definition": "scenery.rock.small",
+      "x": 23,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 57,
+      "definition": "scenery.tree.pine-3",
+      "x": 29,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 58,
+      "definition": "scenery.tree.pine-1",
+      "x": 33,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 59,
+      "definition": "scenery.tree.pine-4",
+      "x": 3,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 60,
+      "definition": "scenery.tree.pine-2",
+      "x": 4,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 61,
+      "definition": "scenery.tree.pine-4",
+      "x": 24,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 62,
+      "definition": "scenery.rock.small",
+      "x": 27,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 63,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 32,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 64,
+      "definition": "scenery.tree.pine-4",
+      "x": 6,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 65,
+      "definition": "scenery.tree.pine-4",
+      "x": 13,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 66,
+      "definition": "scenery.tree.pine-4",
+      "x": 7,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 67,
+      "definition": "scenery.tree.pine-2",
+      "x": 26,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 68,
+      "definition": "scenery.rock.small",
+      "x": 30,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 69,
+      "definition": "scenery.tree.pine-2",
+      "x": 28,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 70,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 29,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 71,
+      "definition": "scenery.rock.large",
+      "x": 33,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 72,
+      "definition": "scenery.rock.large",
+      "x": 3,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 73,
+      "definition": "scenery.tree.pine-3",
+      "x": 6,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 74,
+      "definition": "scenery.tree.pine-1",
+      "x": 9,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 75,
+      "definition": "scenery.rock.small",
+      "x": 13,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 76,
+      "definition": "scenery.rock.large",
+      "x": 8,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 77,
+      "definition": "scenery.rock.small",
+      "x": 26,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 78,
+      "definition": "scenery.tree.pine-1",
+      "x": 28,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 79,
+      "definition": "scenery.tree.pine-2",
+      "x": 3,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 80,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 5,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 81,
+      "definition": "scenery.tree.pine-1",
+      "x": 17,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 82,
+      "definition": "scenery.tree.pine-4",
+      "x": 26,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 83,
+      "definition": "scenery.rock.small",
+      "x": 27,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 84,
+      "definition": "scenery.tree.pine-3",
+      "x": 32,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 85,
+      "definition": "scenery.tree.pine-4",
+      "x": 33,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 86,
+      "definition": "scenery.tree.pine-3",
+      "x": 7,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 87,
+      "definition": "scenery.rock.small",
+      "x": 28,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 88,
+      "definition": "scenery.tree.pine-3",
+      "x": 32,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 89,
+      "definition": "scenery.rock.small",
+      "x": 6,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 90,
+      "definition": "scenery.rock.small",
+      "x": 25,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 91,
+      "definition": "scenery.tree.pine-2",
+      "x": 29,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 92,
+      "definition": "scenery.tree.pine-2",
+      "x": 31,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 93,
+      "definition": "scenery.tree.pine-1",
+      "x": 3,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 94,
+      "definition": "scenery.tree.pine-1",
+      "x": 6,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 95,
+      "definition": "scenery.tree.pine-3",
+      "x": 20,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 96,
+      "definition": "scenery.tree.pine-1",
+      "x": 5,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 97,
+      "definition": "scenery.tree.pine-1",
+      "x": 6,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 98,
+      "definition": "scenery.tree.pine-1",
+      "x": 15,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 99,
+      "definition": "scenery.rock.large",
+      "x": 16,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 100,
+      "definition": "scenery.tree.pine-2",
+      "x": 19,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 101,
+      "definition": "scenery.tree.pine-3",
+      "x": 3,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 102,
+      "definition": "scenery.rock.small",
+      "x": 20,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 103,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 23,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 104,
+      "definition": "scenery.tree.pine-1",
+      "x": 33,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 105,
+      "definition": "scenery.tree.pine-4",
+      "x": 5,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 106,
+      "definition": "scenery.rock.large",
+      "x": 10,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 107,
+      "definition": "scenery.tree.pine-3",
+      "x": 15,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 108,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 19,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 109,
+      "definition": "scenery.rock.large",
+      "x": 33,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 110,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 3,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 111,
+      "definition": "scenery.tree.pine-4",
+      "x": 9,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 112,
+      "definition": "scenery.rock.small",
+      "x": 22,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 113,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 26,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 114,
+      "definition": "scenery.rock.small",
+      "x": 7,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 115,
+      "definition": "scenery.tree.pine-2",
+      "x": 9,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 116,
+      "definition": "scenery.rock.large",
+      "x": 12,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 117,
+      "definition": "scenery.tree.pine-2",
+      "x": 17,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 118,
+      "definition": "scenery.rock.large",
+      "x": 22,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 119,
+      "definition": "scenery.rock.small",
+      "x": 17,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 120,
+      "definition": "scenery.tree.pine-4",
+      "x": 27,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 121,
+      "definition": "scenery.tree.pine-3",
+      "x": 33,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 122,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 13,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 123,
+      "definition": "scenery.tree.pine-3",
+      "x": 16,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 124,
+      "definition": "scenery.tree.pine-3",
+      "x": 17,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 125,
+      "definition": "scenery.tree.pine-2",
+      "x": 22,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 126,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 28,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 127,
+      "definition": "scenery.rock.small",
+      "x": 6,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 128,
+      "definition": "scenery.tree.pine-4",
+      "x": 5,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 129,
+      "definition": "scenery.rock.large",
+      "x": 16,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 130,
+      "definition": "scenery.tree.pine-4",
+      "x": 20,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 131,
+      "definition": "scenery.tree.pine-3",
+      "x": 21,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 132,
+      "definition": "scenery.rock.small",
+      "x": 23,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 133,
+      "definition": "scenery.rock.small",
+      "x": 29,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 134,
+      "definition": "scenery.tree.pine-4",
+      "x": 30,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 135,
+      "definition": "scenery.tree.pine-1",
+      "x": 3,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 136,
+      "definition": "scenery.tree.pine-1",
+      "x": 11,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 137,
+      "definition": "scenery.rock.small",
+      "x": 19,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 138,
+      "definition": "scenery.tree.pine-3",
+      "x": 8,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 139,
+      "definition": "scenery.rock.small",
+      "x": 20,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 140,
+      "definition": "scenery.tree.pine-3",
+      "x": 23,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 141,
+      "definition": "scenery.tree.pine-3",
+      "x": 28,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 142,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 3,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 143,
+      "definition": "scenery.rock.small",
+      "x": 32,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 144,
+      "definition": "scenery.rock.small",
+      "x": 5,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 145,
+      "definition": "scenery.tree.pine-4",
+      "x": 6,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 146,
+      "definition": "scenery.tree.pine-2",
+      "x": 24,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 147,
+      "definition": "scenery.tree.pine-3",
+      "x": 31,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 148,
+      "definition": "scenery.tree.pine-1",
+      "x": 5,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 149,
+      "definition": "scenery.rock.small",
+      "x": 28,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 150,
+      "definition": "scenery.tree.pine-4",
+      "x": 4,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 151,
+      "definition": "scenery.rock.small",
+      "x": 5,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 152,
+      "definition": "scenery.tree.pine-2",
+      "x": 33,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 153,
+      "definition": "scenery.tree.pine-3",
+      "x": 23,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 154,
+      "definition": "scenery.tree.pine-3",
+      "x": 3,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 155,
+      "definition": "scenery.tree.pine-4",
+      "x": 24,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 156,
+      "definition": "scenery.tree.pine-1",
+      "x": 25,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 157,
+      "definition": "scenery.tree.pine-4",
+      "x": 27,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 158,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 9,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 159,
+      "definition": "scenery.tree.pine-1",
+      "x": 11,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 160,
+      "definition": "scenery.tree.pine-2",
+      "x": 25,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 161,
+      "definition": "scenery.tree.pine-4",
+      "x": 5,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 162,
+      "definition": "scenery.tree.pine-3",
+      "x": 11,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 163,
+      "definition": "scenery.rock.small",
+      "x": 14,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 164,
+      "definition": "scenery.rock.small",
+      "x": 15,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 165,
+      "definition": "scenery.tree.pine-4",
+      "x": 18,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 166,
+      "definition": "scenery.tree.pine-2",
+      "x": 13,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 167,
+      "definition": "scenery.tree.pine-1",
+      "x": 14,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 168,
+      "definition": "scenery.tree.pine-2",
+      "x": 16,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 169,
+      "definition": "scenery.tree.pine-1",
+      "x": 22,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 170,
+      "definition": "scenery.tree.pine-1",
+      "x": 5,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 171,
+      "definition": "scenery.rock.small",
+      "x": 8,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 172,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 28,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 173,
+      "definition": "scenery.tree.pine-3",
+      "x": 6,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 174,
+      "definition": "scenery.rock.small",
+      "x": 8,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 175,
+      "definition": "scenery.rock.small",
+      "x": 10,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 176,
+      "definition": "scenery.tree.pine-1",
+      "x": 18,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 177,
+      "definition": "scenery.tree.pine-3",
+      "x": 33,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 178,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 7,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 179,
+      "definition": "scenery.tree.pine-4",
+      "x": 18,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 180,
+      "definition": "scenery.tree.pine-2",
+      "x": 28,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 181,
+      "definition": "scenery.treeline.mugo-bank",
+      "x": 29,
+      "y": 27,
+      "level": 0
+    }
+  ],
+  "heights": [
+    [
+      "UUTSSSTUUUUTSSSTTUUUTTSSSTUUUUTSSSTUUUU",
+      "TSSSSSSSTTSSSSSSSSTSSSSSSSSTTSSSSSSSTTS",
+      "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+      "PPQRRRQPPPPQRRRQQPPPQQRRRQPPPPQRRRQPPPP",
+      "NOPQQQPOONOPQQQPPONOPPQQQPONOOPQQQPONOO",
+      "NNOOPOONNNNOOPPOONNNOOPPOONNNNOOPOONNNN",
+      "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "MMLLLLLMMMMMLLLLMMMMMLLLLMMMMMLLLLLMMMM",
+      "MLKJJJKLMMLKKJJKLLMLLKJJKKLMMLKJJJKLMML",
+      "KKJIIIJKKLKJJIIJKKLKKJIIJJKLKKJIIIJKKKK",
+      "JIIIIIIIJJJIIIIIIJJJIIIIIIJJJIIIIIIIJJI",
+      "HHHHIHHHHHHHHIIHHHHHHHIIHHHHHHHHIHHHHHH",
+      "FFGHHHGGFFFGHHHHGFFFGHHHHGFFFGGHHHGFFFF",
+      "FFGHHHGFFFFGHHHHGFFFGHHHHGFFFFGHHHGFFFF",
+      "FGGHHHGGFFFGHHHGGFFFGGHHHGFFFGGHHHGGFFG",
+      "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+      "HGGFFFGGHHHGFFFGGHHHGGFFFGHHHGGFFFGGHHG",
+      "HHGFFFGHHHHGFFFFGHHHGFFFFGHHHHGFFFGHHHH",
+      "HHGFFFGGHHHGFFFFGHHHGFFFFGHHHGGFFFGHHHH",
+      "IHHHHHHHIIHHHHHHHHIHHHHHHHHIIHHHHHHHIIH",
+      "IIIJJJIIIIIIIJJIIIIIIIJJIIIIIIIJJJIIIII",
+      "IJJKLKKJIIIJKKKKJIIIJKKKKJIIIJKKLKJJIIJ",
+      "JKLLMMLKJJJKLMMLKJJJKLMMLKJJJKLMMLLKJJK",
+      "LLMMMMMLLLLLMMMMLLLLLMMMMLLLLLMMMMMLLLL",
+      "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+      "POONNNNOOPOONNNNOOPOONNNNOOPOONNNNOOPPO",
+      "QQPONOOPQQQPONOOPQQQPOONOPQQQPOONOPQQQQ",
+      "RRQPPPQQRRRQPPPPQRRRQPPPPQRRRQQPPPQRRRR",
+      "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+      "SSSSTTSSSSSSSTTSSSSSSSTTSSSSSSSTTSSSSSS",
+      "STTUUUUTSSSTUUUUTSSSTUUUUTSSSTUUUUTTSST",
+      "TUUVWVVUTTTUVWWVUTTTUVWWVUTTTUVVWVUUTTU",
+      "VVVWWWWVVVVVWWWWVVVVVWWWWVVVVVWWWWVVVVV"
+    ]
+  ],
+  "atmospheres": [
+    {
+      "level": 0,
+      "x": 0,
+      "y": 0,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 1,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 2,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 3,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 4,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 5,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 6,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 7,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 8,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 9,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 10,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 11,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 12,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 13,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 14,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 15,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 16,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 17,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 18,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 19,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 20,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 21,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 22,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 23,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 24,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 25,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 26,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 27,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 28,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 29,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 30,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 31,
+      "length": 38,
+      "settings": {
+        "preset": "SilentSnowfall",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    }
+  ],
+  "rivers": [
+    [
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      "..........................i...........",
+      ".........................i............",
+      ".........................i............",
+      ".........................i............",
+      ".........................i............",
+      "........................i.............",
+      ".......................i..............",
+      ".......................i..............",
+      ".......................i..............",
+      ".......................i..............",
+      "......................i...............",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................",
+      ".....................i................"
+    ]
+  ]
+}

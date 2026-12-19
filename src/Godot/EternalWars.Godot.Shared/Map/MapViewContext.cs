@@ -45,10 +45,13 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     public event Action? ObjectLabelsChanged;
 
     private bool _hideAnnotations;
+    internal bool AnnotationsHidden => _hideAnnotations;
+    internal event Action<bool>? AnnotationsHiddenChanged;
 
     internal void HideAnnotations(bool hide)
     {
         _hideAnnotations = hide;
+        AnnotationsHiddenChanged?.Invoke(hide);
         if (_showGrid) ShowGridChanged?.Invoke();
         if (_showObjectLabels) ObjectLabelsChanged?.Invoke();
         if (hide) Point(null);

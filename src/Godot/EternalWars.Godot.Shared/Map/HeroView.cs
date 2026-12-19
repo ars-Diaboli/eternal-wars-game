@@ -136,6 +136,21 @@ public partial class HeroView : Node3D
         AddChild(_body);
         _selection.AddChild(HeroSelection.Create(ProgressionService.TownOf(context.State, hero), color));
         AddChild(_selection);
+        var cue = new MeshInstance3D
+        {
+            Mesh = OcclusionCue.Create(context, null, rider: true),
+            Position = Vector3.Up * 0.56f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        _selection.AddChild(cue);
+        void HideCue(bool hide) => cue.Visible = !hide;
+        this.WhileInTree(
+            () =>
+            {
+                context.AnnotationsHiddenChanged += HideCue;
+                HideCue(context.AnnotationsHidden);
+            },
+            () => context.AnnotationsHiddenChanged -= HideCue);
         VisibilityChanged += UpdateSight;
         TreeExiting += ClearSight;
 

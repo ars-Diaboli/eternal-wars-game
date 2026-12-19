@@ -74,8 +74,8 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     public int Textures { get; } = ModelTextureSets.Normalized(textures);
 
     /// <summary>
-    /// Starts loading on worker threads the files <paramref name="drawn"/> will first be drawn from (ADR-533): a scenery row's first family with
-    /// a file, an object's own file. Collect each batch before instantiating or freeing model hierarchies (ADR-628).
+    /// Load the current view before instantiating any hierarchies. Blocking threaded gets for shared
+    /// dependencies can fail inside Godot's loader (ADR-662).
     /// </summary>
     public void Prefetch(AdventureMap map, IEnumerable<KnownObject> drawn, RegionalArchitecture architecture)
     {
@@ -122,17 +122,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
         paths.UnionWith(paths.Where(p => !_loaded.ContainsKey(p)).Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
 
-        // Keep the worker queue short. On a dense map, asking for hundreds of scenes
-        // together can leave Godot waiting for their dependent resources indefinitely.
-        foreach (var batch in paths.Where(p => !_loaded.ContainsKey(p) && !_prefetched.ContainsKey(p)).Chunk(12))
+        foreach (var path in paths.Where(p => !_loaded.ContainsKey(p) && !_prefetched.ContainsKey(p)))
         {
-            var requests = batch.Where(path => ResourceLoader.LoadThreadedRequest(path) == Error.Ok).ToArray();
-            foreach (var path in requests)
+            if (ResourceLoader.Load(path) is { } resource)
             {
-                if (ResourceLoader.LoadThreadedGet(path) is { } resource)
-                {
-                    _prefetched.Add(path, resource);
-                }
+                _prefetched.Add(path, resource);
             }
         }
     }

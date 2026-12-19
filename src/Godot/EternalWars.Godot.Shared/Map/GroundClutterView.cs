@@ -511,7 +511,8 @@ public partial class GroundClutterView : Node3D
                     },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                     VisibilityRangeEnd = models.IsGrass(k) ? 26f : RangeEnd,
-                    VisibilityRangeEndMargin = 2f,
+                    VisibilityRangeEndMargin = 3.5f,
+                    VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self,
                 };
                 if (models.IsGrass(k))
                 {

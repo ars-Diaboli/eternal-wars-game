@@ -286,6 +286,15 @@ and approaches. Ground type, travel costs and the height of the surface stay the
 
 ## Adventure map readability
 
+Wind piles snow into banks and scours parallel ridges into ice. Exposed dry ground forms folded
+channels and sandstone beds, while volcanic ground forms broken basalt shelves. Detached rock
+stacks occur only off steep coasts in deep water. These forms share the surface under paths and
+models and leave tile passability unchanged.
+
+When scenery blocks the camera, a gold diamond marks the selected rider and a small pale ring
+marks a currently visible visit point. Both fade at overview distance and hide in clean captures.
+Route lights have a dark edge to keep them distinct against bright roofs, stone and snow.
+
 At normal play zoom, players should see who can act, where they can travel and what is worth approaching
 before they hover or turn on the grid. Apply these rules to art briefs, hand-built and generated maps,
 rendering and map UI (ADR-582).

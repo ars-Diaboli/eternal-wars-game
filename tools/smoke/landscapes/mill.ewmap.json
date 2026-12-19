@@ -1,0 +1,2039 @@
+{
+  "formatVersion": 52,
+  "name": "Willow Ford",
+  "description": "Follow the western road across the millstream to the thatched hamlet.",
+  "width": 38,
+  "height": 32,
+  "terrain": [
+    [
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg",
+      "gggggggggggggggggggggggggggggggggggggg"
+    ]
+  ],
+  "roads": [
+    [
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "......................................",
+      "............d........dddddd...........",
+      "............d.......d......d..........",
+      ".............ddddddd........d.........",
+      "............d.......d........d........",
+      "..dddddddddd.........dd.......dddddddd",
+      ".d.....................d..............",
+      "d.......................d.............",
+      ".........................d............",
+      "..........................d...........",
+      "...........................d..........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d...........",
+      "..........................d..........."
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": true
+    }
+  ],
+  "teamsLocked": false,
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Orrin",
+      "owner": 0,
+      "x": 18,
+      "y": 15,
+      "level": 0,
+      "attack": 2,
+      "defense": 1,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "haven.pikeman",
+          "count": 20
+        },
+        {
+          "slot": 1,
+          "creature": "haven.archer",
+          "count": 10
+        }
+      ],
+      "spellBook": false
+    },
+    {
+      "id": 2,
+      "name": "Sandro",
+      "owner": 1,
+      "x": 35,
+      "y": 2,
+      "level": 0,
+      "attack": 1,
+      "defense": 2,
+      "army": [
+        {
+          "slot": 0,
+          "creature": "inferno.horned-demon",
+          "count": 22
+        },
+        {
+          "slot": 1,
+          "creature": "inferno.hell-hound",
+          "count": 8
+        }
+      ],
+      "spellBook": false
+    }
+  ],
+  "objects": [
+    {
+      "kind": "scenery",
+      "id": 1,
+      "definition": "scenery.hamlet.brook-mill",
+      "x": 11,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 2,
+      "definition": "scenery.hamlet.hearth-cottage",
+      "x": 21,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 3,
+      "definition": "scenery.hamlet.weaver-house",
+      "x": 26,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 4,
+      "definition": "scenery.hamlet.post-windmill",
+      "x": 23,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 5,
+      "definition": "scenery.hamlet.woodcutter-lodge",
+      "x": 9,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 17,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 16,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 8,
+      "definition": "chest",
+      "x": 20,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.tree.pair",
+      "x": 3,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.tree.grove",
+      "x": 6,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.tree.wood",
+      "x": 11,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 25,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.tree.small",
+      "x": 9,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.rock.small",
+      "x": 10,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.tree.wood",
+      "x": 30,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 33,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.tree.pair",
+      "x": 6,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.rock.small",
+      "x": 9,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.tree.small",
+      "x": 10,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 19,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.tree.grove",
+      "x": 24,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.rock.small",
+      "x": 33,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 5,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 6,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.tree.grove",
+      "x": 10,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 14,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.tree.pair",
+      "x": 21,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.tree.wood",
+      "x": 27,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 30,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.tree.wood",
+      "x": 3,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.tree.wood",
+      "x": 7,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.rock.small",
+      "x": 13,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.rock.small",
+      "x": 19,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.rock.small",
+      "x": 24,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.tree.small",
+      "x": 33,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.tree.pair",
+      "x": 10,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.tree.grove",
+      "x": 12,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 14,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.tree.wood",
+      "x": 18,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.tree.small",
+      "x": 23,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 29,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.tree.grove",
+      "x": 33,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.tree.wood",
+      "x": 3,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.tree.small",
+      "x": 7,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.tree.wood",
+      "x": 8,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.tree.wood",
+      "x": 21,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 47,
+      "definition": "scenery.rock.small",
+      "x": 12,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 48,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 16,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 49,
+      "definition": "scenery.tree.grove",
+      "x": 31,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 50,
+      "definition": "scenery.tree.wood",
+      "x": 27,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 51,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 30,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 52,
+      "definition": "scenery.tree.wood",
+      "x": 7,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 53,
+      "definition": "scenery.tree.small",
+      "x": 26,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 54,
+      "definition": "scenery.tree.small",
+      "x": 30,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 55,
+      "definition": "scenery.tree.small",
+      "x": 5,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 56,
+      "definition": "scenery.tree.small",
+      "x": 8,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 57,
+      "definition": "scenery.tree.small",
+      "x": 28,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 58,
+      "definition": "scenery.tree.pair",
+      "x": 29,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 59,
+      "definition": "scenery.rock.small",
+      "x": 33,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 60,
+      "definition": "scenery.rock.small",
+      "x": 3,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 61,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 6,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 62,
+      "definition": "scenery.tree.grove",
+      "x": 9,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 63,
+      "definition": "scenery.tree.small",
+      "x": 13,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 64,
+      "definition": "scenery.tree.small",
+      "x": 24,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 65,
+      "definition": "scenery.tree.small",
+      "x": 26,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 66,
+      "definition": "scenery.tree.grove",
+      "x": 28,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 67,
+      "definition": "scenery.tree.small",
+      "x": 3,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 68,
+      "definition": "scenery.tree.pair",
+      "x": 5,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 69,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 8,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 70,
+      "definition": "scenery.tree.small",
+      "x": 27,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 71,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 32,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 72,
+      "definition": "scenery.tree.wood",
+      "x": 33,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 73,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 7,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 74,
+      "definition": "scenery.tree.pair",
+      "x": 12,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 75,
+      "definition": "scenery.tree.small",
+      "x": 28,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 76,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 32,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 77,
+      "definition": "scenery.tree.small",
+      "x": 6,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 78,
+      "definition": "scenery.tree.small",
+      "x": 11,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 79,
+      "definition": "scenery.tree.small",
+      "x": 29,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 80,
+      "definition": "scenery.tree.small",
+      "x": 31,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 81,
+      "definition": "scenery.tree.grove",
+      "x": 3,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 82,
+      "definition": "scenery.tree.grove",
+      "x": 6,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 83,
+      "definition": "scenery.tree.grove",
+      "x": 11,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 84,
+      "definition": "scenery.tree.grove",
+      "x": 17,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 85,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 20,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 86,
+      "definition": "scenery.rock.small",
+      "x": 27,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 87,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 30,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 88,
+      "definition": "scenery.rock.small",
+      "x": 16,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 89,
+      "definition": "scenery.tree.small",
+      "x": 19,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 90,
+      "definition": "scenery.tree.wood",
+      "x": 30,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 91,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 3,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 92,
+      "definition": "scenery.tree.small",
+      "x": 20,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 93,
+      "definition": "scenery.tree.pair",
+      "x": 23,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 94,
+      "definition": "scenery.tree.grove",
+      "x": 33,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 95,
+      "definition": "scenery.tree.wood",
+      "x": 5,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 96,
+      "definition": "scenery.rock.small",
+      "x": 10,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 97,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 15,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 98,
+      "definition": "scenery.tree.pair",
+      "x": 19,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 99,
+      "definition": "scenery.tree.grove",
+      "x": 29,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 100,
+      "definition": "scenery.tree.pair",
+      "x": 3,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 101,
+      "definition": "scenery.tree.wood",
+      "x": 9,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 102,
+      "definition": "scenery.rock.small",
+      "x": 18,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 103,
+      "definition": "scenery.tree.pair",
+      "x": 19,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 104,
+      "definition": "scenery.tree.small",
+      "x": 22,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 105,
+      "definition": "scenery.rock.small",
+      "x": 4,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 106,
+      "definition": "scenery.tree.small",
+      "x": 7,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 107,
+      "definition": "scenery.tree.small",
+      "x": 17,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 108,
+      "definition": "scenery.rock.small",
+      "x": 22,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 109,
+      "definition": "scenery.tree.wood",
+      "x": 23,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 110,
+      "definition": "scenery.tree.small",
+      "x": 17,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 111,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 22,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 112,
+      "definition": "scenery.tree.wood",
+      "x": 27,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 113,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 33,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 114,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 16,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 115,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 17,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 116,
+      "definition": "scenery.tree.small",
+      "x": 22,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 117,
+      "definition": "scenery.rock.small",
+      "x": 26,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 118,
+      "definition": "scenery.tree.pair",
+      "x": 28,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 119,
+      "definition": "scenery.rock.small",
+      "x": 16,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 120,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 21,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 121,
+      "definition": "scenery.tree.small",
+      "x": 23,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 122,
+      "definition": "scenery.tree.small",
+      "x": 29,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 123,
+      "definition": "scenery.tree.small",
+      "x": 19,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 124,
+      "definition": "scenery.tree.small",
+      "x": 20,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 125,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 23,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 126,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 25,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 127,
+      "definition": "scenery.tree.pair",
+      "x": 25,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 128,
+      "definition": "scenery.tree.pair",
+      "x": 27,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 129,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 28,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 130,
+      "definition": "scenery.tree.pair",
+      "x": 30,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 131,
+      "definition": "scenery.tree.small",
+      "x": 18,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 132,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 25,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 133,
+      "definition": "scenery.rock.small",
+      "x": 33,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 134,
+      "definition": "scenery.tree.small",
+      "x": 5,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 135,
+      "definition": "scenery.tree.pair",
+      "x": 5,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 136,
+      "definition": "scenery.rock.small",
+      "x": 11,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 137,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 31,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 138,
+      "definition": "scenery.tree.small",
+      "x": 28,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 139,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 12,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 140,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 8,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 141,
+      "definition": "scenery.tree.small",
+      "x": 11,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 142,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 23,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 143,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 3,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 144,
+      "definition": "scenery.rock.small",
+      "x": 7,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 145,
+      "definition": "scenery.rock.small",
+      "x": 18,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 146,
+      "definition": "scenery.tree.small",
+      "x": 10,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 147,
+      "definition": "scenery.tree.small",
+      "x": 29,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 148,
+      "definition": "scenery.rock.small",
+      "x": 33,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 149,
+      "definition": "scenery.tree.pair",
+      "x": 9,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 150,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 21,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 151,
+      "definition": "scenery.tree.small",
+      "x": 25,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 152,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 28,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 153,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 11,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 154,
+      "definition": "scenery.tree.small",
+      "x": 15,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 155,
+      "definition": "scenery.tree.small",
+      "x": 11,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 156,
+      "definition": "scenery.tree.small",
+      "x": 16,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 157,
+      "definition": "scenery.tree.small",
+      "x": 8,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 158,
+      "definition": "scenery.tree.pair",
+      "x": 23,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 159,
+      "definition": "scenery.rock.small",
+      "x": 3,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 160,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 6,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 161,
+      "definition": "scenery.tree.small",
+      "x": 8,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 162,
+      "definition": "scenery.tree.grove",
+      "x": 18,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 163,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 33,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 164,
+      "definition": "scenery.tree.pair",
+      "x": 7,
+      "y": 27,
+      "level": 0
+    }
+  ],
+  "heights": [
+    [
+      "FEEDDDDEFFFEDDDDEFFFEDDDDEFFFEDDDDEEFFE",
+      "EEDDDDDDEEEDDDDDDEEEDDDDDDEEEDDDDDDEEEE",
+      "CDDDDDDDCCDDDDDDDCCCDDDDDDDCCDDDDDDDCCD",
+      "BCCDEDDCBBCCDDDDCBBBCDDDDCCBBCDDEDCCBBC",
+      "BBCDDDCBBABCDDDCCBABCCDDDCBABBCDDDCBBBB",
+      "ABBCCCCBBABBCCCCBBABBCCCCBBABBCCCCBBAAB",
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "BBAAAAABBBBAAAAABBBBBAAAAABBBBAAAAABBBB",
+      "BBA999AABBBA9999ABBBA9999ABBBAA999ABBBB",
+      "BA99889ABBA99889AABAA98899ABBA98899ABBA",
+      "999989999999989999999998999999998999999",
+      "889999988888999988888999988888999998888",
+      "778999887778999987778999987778899987777",
+      "778999877778999987778999987777899987777",
+      "788999887778999887778899987778899988778",
+      "888888888888888888888888888888888888888",
+      "988777889998777889998877789998877788998",
+      "998777899998777789998777789999877789999",
+      "998777889998777789998777789998877789999",
+      "998888899999888899999888899999888889999",
+      "899999999899999999899999999899999999889",
+      "89AABAA98899ABBA98889ABBA99889AABAA9889",
+      "99ABBBA9999ABBBBA999ABBBBA9999ABBBA9999",
+      "AABBBBBAAAAABBBBAAAAABBBBAAAAABBBBBAAAA",
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "CCBBABBCCCCBBABBCCCCCBBABBCCCCBBABBCCCC",
+      "DDCBABBCDDDCBBBBCDDDCBBBBCDDDCBBABCDDDD",
+      "DDCBBBCDDEDCCBBCDDEDDCBBCCDEDDCBBBCDDDD",
+      "DDDCCCDDDDDDDCCDDDDDDDCCDDDDDDDCCCDDDDD",
+      "DDDEEEDDDDDDEEEEDDDDDEEEEDDDDDDEEEDDDDD",
+      "DDEFFFEDDDDEEFFEEDDDEEFFEEDDDDEFFFEDDDD",
+      "DEEFGFFEDDDEFGFFEDDDEFFGFEDDDEFFGFEEDDE",
+      "EEFFGFFEEEEFFGGFFEEEFFGGFFEEEEFFGFFEEEE"
+    ]
+  ],
+  "atmospheres": [
+    {
+      "level": 0,
+      "x": 0,
+      "y": 0,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 1,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 2,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 3,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 4,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 5,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 6,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 7,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 8,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 9,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 10,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 11,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 12,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 13,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 14,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 15,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 16,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 17,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 18,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 19,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 20,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 21,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 22,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 23,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 24,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 25,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 26,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 27,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 28,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 29,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 30,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 31,
+      "length": 38,
+      "settings": {
+        "preset": "Morning",
+        "intensity": 80,
+        "blend": 6,
+        "followWeek": false,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    }
+  ],
+  "rivers": [
+    [
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "...............c......................",
+      "..............c.......................",
+      "..............c.......................",
+      "..............c.......................",
+      "..............c.......................",
+      "..............c.......................",
+      "...............c......................",
+      "................c.....................",
+      "................c.....................",
+      "................c.....................",
+      "...............c......................",
+      "..............c.......................",
+      ".............c........................",
+      "............c.........................",
+      "............c.........................",
+      "............c.........................",
+      "............c.........................",
+      "............c.........................",
+      "............c.........................",
+      "............c........................."
+    ]
+  ]
+}

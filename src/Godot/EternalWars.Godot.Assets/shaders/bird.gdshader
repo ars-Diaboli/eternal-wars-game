@@ -13,6 +13,10 @@ void vertex() {
 	float gliding = smoothstep(0.2, 0.6, sin(TIME * 0.7 + phase)); // now and then it glides, wings held
 	float flap = mix(sin(cycle), 0.25, gliding);
 	VERTEX.y += flap * span * span * 0.12 + span * 0.04;
+	// A close camera can pass through the flock. Shrink the whole silhouette
+	// before a single clipped wing spans an entrance, including at narrow FOV.
+	float half_height = -MODELVIEW_MATRIX[3].z / max(abs(PROJECTION_MATRIX[1].y), 0.001);
+	VERTEX *= smoothstep(2.4, 6.8, half_height);
 }
 
 void fragment() {

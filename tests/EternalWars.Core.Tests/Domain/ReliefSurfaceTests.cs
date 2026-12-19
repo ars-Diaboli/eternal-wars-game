@@ -83,6 +83,11 @@ public class ReliefSurfaceTests
     [InlineData(TerrainType.Grass, 0.30f)]
     [InlineData(TerrainType.Sand, 0.50f)]
     [InlineData(TerrainType.Snow, 0.70f)]
+    [InlineData(TerrainType.Ice, 0.40f)]
+    [InlineData(TerrainType.Lava, 0.40f)]
+    [InlineData(TerrainType.Subterranean, 0.40f)]
+    [InlineData(TerrainType.Rough, 0.40f)]
+    [InlineData(TerrainType.Wasteland, 0.40f)]
     public void RollingGround_StaysInTheTerrainEnvelope(TerrainType terrain, float strength)
     {
         var map = new AdventureMap(24, 24, fill: terrain);

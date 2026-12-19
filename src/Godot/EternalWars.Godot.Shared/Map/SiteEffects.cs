@@ -4,7 +4,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>Per-level meshes shared by every site that uses the same fog mask.</summary>
-internal sealed class SiteEffects(Texture2D? mask, Func<Mesh, Vector3, CellBatch> batch)
+internal sealed partial class SiteEffects(Texture2D? mask, Func<Mesh, Vector3, CellBatch> batch)
 {
     private readonly Dictionary<Mesh, Material?> _siteFinishes = [];
     private Mesh? _siteLight;

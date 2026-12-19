@@ -1,4 +1,5 @@
 using System.Buffers;
+using EternalWars.Core.Domain.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -9,7 +10,7 @@ public partial class AdventureMapView
     // Only the steep face gets extra geometry. The top stays below the playable lip.
     private readonly record struct Ledge(Vector3 Point, Vector3 Outward, float Top, float Foot, uint Seed, float Scale = 1f);
 
-    private static GroundSurface CliffLedges(GroundSurface ground, float sea)
+    private GroundSurface CliffLedges(GroundSurface ground, float sea)
     {
         var ledges = new List<Ledge>();
         for (var t = 0; t < ground.IndexCount; t += 12)
@@ -52,6 +53,17 @@ public partial class AdventureMapView
                         var across = new Vector3(outward.Z, 0, -outward.X);
                         ledges.Add(new(basePoint - (across * 0.12f), outward, sea + 0.11f, sea - 0.16f, seed >> 1, 0.58f));
                         ledges.Add(new(basePoint + (across * 0.09f), outward, sea + 0.05f, sea - 0.13f, ~seed, 0.34f));
+                        if ((seed & 255) > 243)
+                        {
+                            var stack = point + (outward * (0.72f + (0.38f * (seed >> 24) / 255f)));
+                            var tile = MapSpace.ToMap(stack, _level);
+                            if (_map!.Contains(tile) && _map.GetTerrain(tile) == TerrainType.Water)
+                            {
+                                var tip = Math.Min(high - 0.08f, sea + 0.22f + (0.34f * ((seed >> 16) & 255) / 255f));
+                                ledges.Add(new(stack, outward, tip, sea - 0.24f, seed >> 2, 0.87f));
+                                ledges.Add(new(stack + (across * 0.19f), outward, sea + 0.10f, sea - 0.16f, ~seed, 0.54f));
+                            }
+                        }
                     }
                 }
 

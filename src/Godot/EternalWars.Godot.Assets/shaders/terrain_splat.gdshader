@@ -606,6 +606,17 @@ void fragment() {
 		float wet_foot = 1.0 - smoothstep(0.03, 0.30, (local_position.y - sea_y) / tile_size + erosion);
 		rock.rgb *= stone * (1.0 - cliff_shade * steep) * (1.0 - 0.43 * wet_foot);
 		rock.rgb *= 1.0 + close * (strata + 0.28 * split - 0.47 * crack + 0.20 * wobble.x);
+		// Blend the lithology across tile borders, including detached shelves.
+		float sandstone = dot(influence, vec4(equal(terrains, ivec4(SAND))));
+		float beds = sandstone + dot(influence, vec4(equal(terrains, ivec4(ROUGH))) + vec4(equal(terrains, ivec4(WASTELAND))));
+		float basalt = dot(influence, vec4(equal(terrains, ivec4(LAVA))) + vec4(equal(terrains, ivec4(SUBTERRANEAN))));
+		float glacier = dot(influence, vec4(equal(terrains, ivec4(ICE))) + 0.64 * vec4(equal(terrains, ivec4(SNOW))));
+		float fold = sin(10.0 * bed + 1.8 * bend.y + wobble.x);
+		float vein = smoothstep(0.62, 1.0, fold);
+		rock.rgb *= 1.0 + sandstone * vec3(0.22, -0.035, -0.18) + basalt * vec3(-0.18, -0.15, -0.105);
+		rock.rgb *= 1.0 + close * (beds * (0.12 * fold - 0.11 * vein) + basalt * (0.21 * split - 0.16 * crack - strata * 0.6));
+		rock.rgb = mix(rock.rgb, vec3(0.37, 0.66, 0.83), glacier * (0.11 + close * (0.21 * vein + 0.13 * crack)));
+		rock_bend.y += close * (0.16 * beds * fold + 0.13 * basalt * split - 0.11 * glacier * vein);
 		float ledge = smoothstep(0.58, 0.96, up_normal.y) * smoothstep(0.0, 0.24, local_position.y - sea_y);
 		float moss = smoothstep(0.46, 0.75, bend.x + wobble.y * 0.48 + 0.45);
 		rock.rgb *= mix(vec3(1.0), vec3(0.72, 1.07, 0.55), grass * moss * ledge);

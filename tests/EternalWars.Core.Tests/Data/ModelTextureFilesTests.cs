@@ -98,6 +98,14 @@ public class ModelTextureFilesTests
             Assert.Equal(name, glb.GetProperty("nodes")[0].GetProperty("name").GetString());
             var slots = glb.GetProperty("materials").EnumerateArray().Select(m => m.GetProperty("name").GetString()).ToArray();
             Assert.InRange(slots.Length, 1, 5);
+            foreach (var material in glb.GetProperty("materials").EnumerateArray())
+            {
+                var pbr = material.GetProperty("pbrMetallicRoughness");
+                if (!pbr.TryGetProperty("baseColorTexture", out _) || !material.TryGetProperty("normalTexture", out _))
+                {
+                    issues.Add($"{name} has a site material without surface colour or relief");
+                }
+            }
             Assert.Equal(site.Id == BuiltInMapObjects.Windmill, slots.Contains("Sails"));
             Assert.Equal(site.Id == BuiltInMapObjects.WaterWheel, slots.Contains("Paddles"));
             Assert.Equal(site.Id.StartsWith("monolith.", StringComparison.Ordinal), slots.Contains("Portal"));
@@ -105,6 +113,19 @@ public class ModelTextureFilesTests
             var min = points.Aggregate(Vector3.Min);
             var max = points.Aggregate(Vector3.Max);
             var footprint = site.Footprint;
+            // Keep the settlement hierarchy legible even when a variant has a very different roof.
+            if (site.Town.HasValue && max.Y < 3f)
+            {
+                issues.Add($"{name} is below the town skyline ({max.Y:F2})");
+            }
+
+            if (name.StartsWith("object_dwelling", StringComparison.Ordinal) ||
+                name.StartsWith("object_tavern", StringComparison.Ordinal) ||
+                name.StartsWith("object_marketplace", StringComparison.Ordinal))
+            {
+                Assert.InRange(max.Y, 1.5f, 2.5f);
+            }
+
             if (max.X - min.X > footprint.Width || max.Z - min.Z > footprint.Height || max.Y > (site.Town.HasValue ? 4.25f : 2.5f))
             {
                 issues.Add($"{name} exceeds its footprint or skyline ({max - min})");

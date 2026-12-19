@@ -281,6 +281,7 @@
 | [658](#adr-658-hysteresis-for-scenery-batches-2026-12-19) | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
 | [661](#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | Regional finishes and generated settlements (2026-12-19) | implemented |
+| [662](#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | Geology, occlusion and landscape checks (2026-12-19) | implemented |
 | [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4646,6 +4647,25 @@ one-way. Keep stamps out of the economy and never import their terrain or paths.
 to the existing fill target before regular scatter and let the existing symmetry pass copy them.
 Generator v40 changes seeded obstacle layouts, so refresh the generated map digests and both AI
 work baselines (ADR-174, ADR-521). Existing maps retain their stored objects.
+
+### ADR-662: Geology, occlusion and landscape checks (2026-12-19)
+**Status**: implemented. Extends ADR-609, ADR-622 and ADR-627.
+
+Keep weathering within the shared landscape height envelope. Interpolate cliff normals at fan
+centres to suppress repeated spikes. Use the existing stone mesh for detached rocks in deep water.
+Draw a depth-tested cue for a blocked sightline to the selected rider or a visible entrance. Keep the
+terrain solid and use the level fog mask and screenshot controls. Fade ground cover and shadow
+cascades at range boundaries. None of these effects changes map data, sight or movement.
+
+The Willow Ford fixture repeatedly hit a Godot resource loader error collecting worker
+batches immediately. Load the current view's missing scenery synchronously before creating
+instances. This trades some potential load-time parallelism for reliable startup. Keep
+background preparation for a future viewer separate. Scale the existing flock down close
+to the lens so individual wings cannot clip across the ground.
+
+Keep the original three showcase maps as fixtures. Render every terrain and both density tests with
+the game camera at all three presets. Compare coarse colour and luminance contrast to tolerate
+small moving details. Gate portable renderer counts separately from machine-specific timing.
 
 ### ADR-664: Boulder geometry and shadow casting (2026-12-19)
 **Status**: implemented. Extends ADR-651 and ADR-658.
