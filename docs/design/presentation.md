@@ -282,7 +282,8 @@ rendering and map UI (ADR-582).
 - **Give the current action first claim on attention.** The selected hero, route and destination lead.
   Heroes, guards and towns stand out across the scene. Sites and pickups stand out locally. A chest beside
   an oak should catch the eye before the oak. Keep terrain types distinct and group detail into patches
-  with quiet ground between them.
+  with quiet ground between them. Use the [geometry and detail targets](../technical/geometry.md#authoring-limits)
+  to make interactables distinct from similarly sized scenery at 1440p.
 - **Design for the view from above.** Give each role a stable silhouette across biomes and reinforce it
   with light against dark, material or clear space. Enlarge the identifying feature where needed, such as
   a roof, gate, banner or creature's wings. Keep the rider distinct from a guard and the guard's stance
@@ -440,8 +441,9 @@ rendering and map UI (ADR-582).
 - **Language** (ADR-496): the screens' language, in the "Settings" tab, each language by its own name (English by default; "Pseudo
   (testing)" accents and lengthens every line moved to the text tables, to find those not yet moved and layouts too tight). Kept in
   `settings.json`; the open screens' labels, buttons and tabs change at once, lines already written when their screen is next opened.
-- **Window mode** (ADR-186): Windowed or Fullscreen (borderless, the screen's own size), in the "Settings" tab; Alt+Enter switches it, in
-  the game and in the map editor. Kept in `settings.json`, applied at once and at start.
+- **Window mode** (ADR-186). The game starts in a 1920 × 1080 window by default. In the game and map editor,
+  use Settings or Alt+Enter to switch between Windowed and borderless Fullscreen at the screen's own size.
+  The mode applies immediately and is saved in `settings.json` for the next launch.
 - **Icons and Cursors** (ADR-421): Aluminium (the default) or Coloured, in the "Settings" tab, each on its own; kept in `settings.json`.
   The cursors change at once; screens already built keep their icons until they are built again, so the whole HUD shows the new look
   after a restart.

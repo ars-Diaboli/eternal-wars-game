@@ -265,8 +265,15 @@
 | [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
 | [639](#adr-639-site-lighting-and-motion-2026-12-18) | Site lighting and motion (2026-12-18) | implemented |
 | [641](#adr-641-spatial-environmental-audio-2026-12-18) | Spatial environmental audio (2026-12-18) | implemented |
+| [643](#adr-643-screen-space-geometry-budgets-2026-12-18) | Screen-space geometry budgets (2026-12-18) | implemented |
+| [644](#adr-644-reference-resolutions-for-model-generation-2026-12-19) | Reference resolutions for model generation (2026-12-19) | implemented, briefs superseded by ADR-648 |
 | [645](#adr-645-adventure-map-reactions-2026-12-19) | Adventure map reactions (2026-12-19) | implemented |
 | [646](#adr-646-connected-river-flow-2026-12-19) | Connected river flow (2026-12-19) | implemented |
+| [647](#adr-647-lod-targets-for-future-models-2026-12-19) | LOD targets for future models (2026-12-19) | proposed |
+| [648](#adr-648-shared-reference-for-map-readability-2026-12-19) | Shared reference for map readability (2026-12-19) | accepted for briefs |
+| [649](#adr-649-scenery-optimization-pilots-2026-12-19) | Scenery optimization pilots (2026-12-19) | proposed |
+| [650](#adr-650-geometry-comparison-set-2026-12-19) | Geometry comparison set (2026-12-19) | accepted |
+| [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4472,6 +4479,27 @@ Keep four families and a spare mixer strip for transitions, independent of the n
 The [regional mix](../../docs/design/presentation.md) continues beneath them. Use asynchronous synthesis,
 unequal loop periods and staggered entries. Nothing consumes simulation randomness or changes save data.
 
+### ADR-643: Screen-space geometry budgets (2026-12-18)
+**Status**: implemented. Extends ADR-563 and ADR-623.
+
+The [survey](../../docs/papers/geometry-2026-12-18.md) found that some of the smallest props use
+more triangles than whole towns. Project the vertices at their fitted size and bound new geometry by
+its screen extent. Use the smallest sampled placement for a shared mesh and charge baked plants individually.
+Keep existing overages at most at their recorded counts while replacements undergo visual review.
+Measure imported LODs separately because the renderer may select much simpler geometry or keep full detail.
+The [intake rules](../../docs/technical/geometry.md) leave the visual error stop and protected silhouettes intact.
+
+### ADR-644: Reference resolutions for model generation (2026-12-19)
+**Status**: implemented. Extends ADR-643 at the owner's request. ADR-648 supersedes the reference for briefs.
+
+Budget non-interactive scenery at 1920 × 1080 and interactables at 2560 × 1440 at normal travel
+zoom. The higher resolution reserves more detail for subjects that players inspect. Keep the 2 px²
+area threshold and the existing [size bands](../../docs/technical/geometry.md#authoring-limits).
+Set the reference in generation briefs and use it both for the fitted LOD0 cap and when measuring
+the renderer's chosen LOD. Higher resolution can cause a finer LOD to be drawn. The
+[calibrated inventory](../../docs/papers/geometry-2026-12-19.md) preserves the same source counts
+for existing assets. These targets do not change game or editor display settings.
+
 ### ADR-645: Adventure map reactions (2026-12-19)
 **Status**: implemented. Resolves REACTION-1.
 
@@ -4490,3 +4518,47 @@ each connected network, preferring a water endpoint, then low ground away from m
 Trace whole branches inland from it. Keep an unbroken direction on closed circuits. Local
 relief can add rapids and waterfalls only along the current. Bends, junctions and rock wakes
 use that same course in the game and editor. No map format change.
+
+### ADR-647: LOD targets for future models (2026-12-19)
+**Status**: proposed. Extends ADR-643 and ADR-644. Implementation paused.
+
+The [survey](../../docs/papers/geometry-2026-12-19.md) found that nature obstacles and scenery
+retain nearly all their geometry at travel zoom. Record [screen-size LOD targets](../../docs/technical/geometry.md#lod-targets-for-future-models)
+for future briefs. Let each family preserve its identifying features and judge savings on submitted
+geometry in matched scenes. Existing intake caps and renderer settings remain in force.
+
+### ADR-648: Shared reference for map readability (2026-12-19)
+**Status**: accepted for briefs. Partly supersedes ADR-644. Implementation paused.
+
+Players see scenery and interactables together. Compare them at the same projected size in a
+single 1440p view. Give interactables more visible detail so players can pick out destinations,
+rewards and threats at travel zoom. The [authoring guide](../../docs/technical/geometry.md#authoring-limits)
+sets the relative budget. The [optimization priorities](../../docs/technical/geometry.md#optimization-priorities)
+guide future trials. The automated audit retains ADR-644's calibration.
+
+### ADR-649: Scenery optimization pilots (2026-12-19)
+**Status**: proposed. Extends ADR-647 and ADR-648. Implementation paused.
+
+The [target review](../../docs/papers/geometry-targets-2026-12-19.md) shows that the proposed
+switches leave many large landmarks at full detail. Use the existing pilot threshold as an
+initial checkpoint and reserve the larger goal for the combined work. The
+[plan](../../docs/technical/geometry-plan.md) tests level selection and spatial grouping separately
+and together before changing assets. Compare frame cost and readability before wider adoption.
+
+### ADR-650: Geometry comparison set (2026-12-19)
+**Status**: accepted for measurement. Implements the first step of ADR-649.
+
+Freeze the [three travel views](../../docs/papers/geometry-grove-2026-12-19.md) before tuning
+the renderer. Count submitted triangles by surface and drawn instance. Keep recognition controls
+and passes separate. Godot's raw primitive counter can omit repeated instances on surfaces with
+imported LODs. Cross-check the selected indices against the intact scene, and use independent
+launches for timing so screenshots and isolation work stay outside the samples.
+
+### ADR-651: Adaptive scenery pilot (2026-12-19)
+**Status**: accepted for eight source meshes under ADR-649 and ADR-650.
+
+Lowering the bias alone removed visible branches and cutout cards. Use reviewed index buffers
+on private copies of the original meshes, including matching shadow indices. Let Godot choose
+levels for the existing fitted batches. Keep close geometry, controls and unrelated meshes intact.
+The [authoring procedure](../../docs/technical/geometry.md#map-pilot-levels) and
+[measurements](../../docs/papers/geometry-lod-2026-12-19.md) cover the limits of this pilot.

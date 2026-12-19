@@ -57,7 +57,8 @@ low-poly flat shading, thin spindly parts
   **90 %**; the rest is the soft, fading edge (a road's trodden shoulder, a river's wet bank).
 - **Rivers** also get a **flow map**: a second normal map of small ripples, tileable top to bottom, that the game scrolls along the
   river *(proposal)*; the lava river gets an emissive map of its glowing parts.
-- **Bridges**: glTF binary, 1500–4000 triangles, one 1024 px texture set (albedo, normal, ORM); origin at the deck's centre at ground
+- **Bridges**: glTF binary within the [scenery intake cap](../../technical/geometry.md#authoring-limits),
+  one 1024 px texture set (albedo, normal, ORM), origin at the deck's centre at ground
   level, the deck along the X axis; Y up.
 - **Names**: `road_<id>.png` and `road_<id>_joint.png`; `river_<id>.png` and `river_<id>_joint.png`; *(proposal)* normal and roughness
   maps (`road_<id>_normal.png`, …), `river_<id>_flow.png`, `river_lava_emissive.png`; `bridge_<id>.glb` (one per road type). The game

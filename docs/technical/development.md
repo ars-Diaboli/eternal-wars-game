@@ -150,6 +150,8 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   Explicit `move` scenarios run individually after the parallel group at each resolution. They reposition the shared
   desktop pointer, which can interrupt another window's click. Use `-Jobs 1` when a frame must be exact.
 - A scenario runs at 10 frames a second; `Fps = <n>` in its entry changes that (the turn timer runs at 2, so its minute is 120 frames).
+- Game smoke tests default to 1600 × 900 for scripted clicks and material review crops. Set `Resolution = ''`
+  to use the game's startup size, as in `game-start-settings`.
 - `Settings = '<json>'` starts a game scenario from that settings file (a UI scale, the mirror). `Resolution = '<w>x<h>'` records it at
   that window size: Movie Maker ignores `--resolution`, so such scenarios run in groups of one size with an `override.cfg` beside the app's
   `project.godot`, removed after them; the window must fit on the desktop to be recorded whole. The `hud-*` scenarios shoot the adventure
@@ -202,6 +204,9 @@ Preserve UV2 (glTF `TEXCOORD_1`) on both texture tiers of the post windmill and 
 Fixed vertices carry zero. Each moving triangle carries its axle in local XY (sails) or YZ (wheel) on all
 three vertices. Keep the axle more than half a unit from the origin so `mill.gdshader` can distinguish it
 from compressed zeroes. After re-export, run `ModelTextureFilesTests` with LFS files and inspect `game-mills` in motion.
+Set the [screen-space triangle budget](geometry.md) in the brief at the shared 1440p reference.
+Run the role-specific intake check on the finished GLBs and baked pack, then measure the imported LOD.
+This applies to every model family, including guards, sites and pickups.
 
 For original procedural packs use Python 3.11+ with NumPy. The landmark generator also needs SciPy for rock fractures and Pillow to sample the terrain textures. Generate in staging first.
 
@@ -279,6 +284,9 @@ and runtime triangles, enforces fewer than 1,000 per mesh and verifies the pack 
 Check the result at play distance in `game-nature` and `editor-nature`.
 
 ## Model simplification
+The simplifier's goals guide the first pass. The [geometry check](geometry.md) enforces the final intake
+limits independently. Rework the source or author LODs if the error limit prevents a safe reduction.
+
 `python tools/simplify-models.py [--check] [--report] [model…]` (Python 3.10+, gltfpack on the PATH) simplifies, in place, each nature,
 clutter and map-object model with more triangles than its size on the map calls for (ADR-563): a goal by what it is (`target`: an
 obstacle 8,000 triangles on one cell, 10,000 on two, 12,000 up to four, 16,000 up to nine, 20,000 beyond; a dead tree 8,000, a tree

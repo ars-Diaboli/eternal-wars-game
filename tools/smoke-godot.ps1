@@ -7,7 +7,7 @@
 # Needs a GPU/display (Movie Maker renders for real). Builds the solution first. Frames go to .shots/<scenario>/:
 # frame.avi and its frames as frame00000000.jpg, …; with -Png lossless frame00000000.png, … instead.
 # Scenarios run side by side (-Jobs); the apps' windows take no focus under Movie Maker (no_focus.movie in project.godot).
-# Click coordinates assume the default window sizes in each project.godot.
+# Game click coordinates and material review crops assume 1600x900. An empty Resolution uses the app's startup size.
 
 param(
     [string]$Godot = $env:GODOT,
@@ -524,7 +524,7 @@ $scenarios = @(
     @{ Name = 'game-tournament-week'; App = 'EternalWars.Game'; Frames = 440; Seed = 1
        Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
     # Startup settings persist across Escape and reopening. Load still opens the saves tab.
-    @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true
+    @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true; Resolution = ''
        Input = '8:click:@Settings;14:click:@Sound;19:click:@Mute all sound;24:press:Apply;29:key:Escape;35:click:@Settings;40:click:@Sound;47:press:Close (Esc);53:press:Load' },
     # Live LAN saves start disabled. Inspect the host's disclosure option before and after the click (ADR-638).
     @{ Name = 'game-lan-save-option'; App = 'EternalWars.Game'; Frames = 32; MainMenu = $true
@@ -998,6 +998,9 @@ $scenarios += @{ Name = 'game-battle-budget'; App = 'EternalWars.Game'; Frames =
 # Every scenario has a seed of its own, so its games and battles are the same on every run (ADR-239): the entry's Seed, else one made from
 # its name (32-bit FNV-1a); -Seed overrides both. Scenarios without a new game (the main menu, a replay, the editor) pass it unused.
 foreach ($scenario in $scenarios) {
+    if ($scenario.App -eq 'EternalWars.Game' -and -not $scenario.ContainsKey('Resolution')) {
+        $scenario.Resolution = '1600x900'
+    }
     if ($null -ne $Seed) { $scenario.Seed = $Seed }
     elseif (-not $scenario.ContainsKey('Seed')) {
         [uint32]$hash = 2166136261

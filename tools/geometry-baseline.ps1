@@ -1,0 +1,244 @@
+#requires -Version 7.0
+# Compare unchanged inputs before testing geometry changes. See docs/technical/geometry-plan.md.
+param(
+    [string]$Godot = $env:GODOT,
+    [string]$Out = ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)",
+    [ValidateRange(1, 20)][int]$Runs = 3,
+    [switch]$CompareImported,
+    [switch]$NoBuild
+)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$game = "$root/src/Apps/EternalWars.Game"
+$editor = "$root/src/Apps/EternalWars.MapEditor"
+$smoke = "$PSScriptRoot/smoke"
+$reference = '2560x1440'
+$pilots = 'obstacle_pine_gate','obstacle_spruce_bowl','obstacle_stormfall','obstacle_tumble_snare','obstacle_rust_window',
+    'scenery_landmark_sootthorn_brake','scenery_landmark_heather_court','scenery_landmark_scarlet_hollow','scenery_rock_large_rock'
+$controls = 'object_chest','guard_inferno_imp'
+if (!$Godot -or !(Test-Path -LiteralPath $Godot -PathType Leaf)) { throw 'Set -Godot to the Godot .NET console executable' }
+if (Test-Path -LiteralPath $Out) { throw "Choose a fresh output directory to preserve previous runs: $Out" }
+if (!$NoBuild) {
+    dotnet build "$root/EternalWars.sln"
+    if ($LASTEXITCODE) { throw 'Build failed' }
+}
+$Out = (New-Item -ItemType Directory -Path $Out).FullName
+$grove = "$smoke/geometry-grove.ewmap.json"
+$sparse = Get-Content -Raw -LiteralPath $grove | ConvertFrom-Json
+$sparse.objects = @($sparse.objects | Where-Object id -lt 20)
+$sparse | ConvertTo-Json -Depth 20 | Set-Content "$Out/sparse.ewmap.json"
+
+function Invoke-GeometryProbe($name, $project, $script, $engineArgs, $userArgs) {
+    Write-Host "Measuring $name"
+    $dir = (New-Item -ItemType Directory -Path "$Out/$name").FullName
+    $log = "$dir/godot.log"
+    & $Godot --path $project --script "$PSScriptRoot/$script.gd" --audio-driver Dummy --log-file $log @engineArgs -- @userArgs > "$dir/console.log"
+    if ($LASTEXITCODE -or !(Test-Path $log) -or (Select-String -Path "$dir/console.log",$log -Pattern 'ERROR:|WARNING:')) {
+        throw "Renderer failure or warning, see $dir"
+    }
+}
+
+# Use one placement per model from the frozen audit. Keep caps at their original calibration.
+$source = Import-Csv "$root/docs/papers/geometry-2026-12-19.csv" | Where-Object {
+    [IO.Path]::GetFileNameWithoutExtension($_.model) -in ($pilots + $controls)
+}
+if ($source.Count -ne 11) { throw 'Expected nine pilots and both controls in the dated audit' }
+$inputs = foreach ($row in $source) {
+    $levels = "$game/shared/models/lods/$([IO.Path]::GetFileNameWithoutExtension($row.model)).res"
+    if (Test-Path -LiteralPath $levels) { $levels }
+    foreach ($set in '','256/') {
+        $path = "$game/shared/models/" + $row.model.Replace('/', "/$set")
+        if ($set -and !(Test-Path $path)) { continue }
+        $path
+        "$path.import"
+        $match = Select-String -LiteralPath "$path.import" -Pattern '^path="res://(.+)"'
+        if (!$match) { throw "Missing import for $path" }
+        "$game/" + $match.Matches[0].Groups[1].Value
+    }
+}
+$inputs += $grove, "$smoke/nature.ewmap.json", "$smoke/shores.ewmap.json", "$smoke/scenery-models.ewmap.json",
+    "$game/project.godot", "$editor/project.godot", "$game/shared/shaders/foliage.gdshader",
+    "$game/shared/shaders/guard_idle.gdshader", "$game/shared/shaders/coin_gold.gdshader", "$game/shared/shaders/chest_jewels.gdshader",
+    "$game/shared/shaders/meadow_wind.gdshaderinc"
+if (Select-String -Quiet -LiteralPath "$game/shared/shaders/foliage.gdshader" -SimpleMatch 'foliage_surface.gdshaderinc') {
+    $inputs += "$game/shared/shaders/foliage_surface.gdshaderinc"
+}
+function Get-GeometryHashes {
+    Get-FileHash -LiteralPath $inputs -Algorithm SHA256 | Select-Object @{n='path';e={[IO.Path]::GetRelativePath($root, $_.Path).Replace('\','/')}},Hash
+}
+Get-GeometryHashes | Export-Csv "$Out/inputs.csv"
+
+function Measure-ImportedLevels {
+    $columns = $source[0].PSObject.Properties.Name[0..20]
+    $rows = foreach ($width in 1920,2560) {
+        foreach ($row in $source) {
+            $row.width = $width
+            $row.height = $width * 9 / 16
+            $row | Select-Object $columns
+        }
+    }
+    $rows | Export-Csv "$Out/input.csv"
+    Invoke-GeometryProbe imports $game geometry-lod @('--disable-vsync') @("$Out/input.csv", "$Out/levels.csv")
+    if ((Import-Csv "$Out/levels.csv").Count -ne 22) { throw 'Incomplete isolated measurements' }
+}
+
+function Measure-SceneryPilots {
+    $dir = "$Out/pilots"
+    $options = @("--map=$Out/sparse.ewmap.json", "--geometry-dir=$dir", "--settings=$dir/settings.json",
+        "--saves=$dir/saves", '--seed=42','--player=1','--others=off','--reveal')
+    Invoke-GeometryProbe pilots $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',300) $options
+    $results = Import-Csv "$dir/pilots.csv"
+    if ($results.Count -ne 162) { throw 'Incomplete pilot comparison' }
+    foreach ($mesh in $pilots) {
+        $group = @($results | Where-Object { $_.mesh.StartsWith($mesh) })
+        if ($group.Count -ne 18) { throw "Missing angles or resolutions for $mesh" }
+        if ($mesh -ne 'scenery_landmark_scarlet_hollow' -and !($group | Where-Object { [int]$_.submitted -lt [int]$_.full })) {
+            throw "No reduced level drawn for $mesh"
+        }
+    }
+}
+
+function Measure-ReferenceViews($pass, $name, $project, $map, $frames, $inputEvents) {
+    $dir = "$Out/$name-$pass"
+    $options = @("--map=$smoke/$map.ewmap.json", "--geometry-size=$reference", "--geometry-dir=$dir",
+        "--geometry-frames=$($frames -join ',')", "--settings=$dir/settings.json", "--saves=$dir/saves", '--seed=42', "--autoinput=$inputEvents")
+    if ($project -eq $game) { $options += '--new-game' }
+    Invoke-GeometryProbe "$name-$pass" $project geometry-frame @('--fixed-fps',10,'--quit-after',($frames[-1] + 4)) $options
+    foreach ($frame in $frames) {
+        $scene = Import-Csv "$dir/$frame.csv"
+        $line = Select-String -Path "$dir/godot.log" -Pattern "^Geometry $frame .* primitives=(\d+) draws=(\d+) visible=(\d+) shadow=(\d+) pose=(.+)"
+        if (!$line -or !$scene -or !(Test-Path "$dir/$frame.png")) { throw "Missing $name frame $frame" }
+        [pscustomobject]@{
+            view=$name; frame=$frame; lod0_in_view=($scene | Measure-Object in_view -Sum).Sum
+            under_2=($scene | Measure-Object under_2 -Sum).Sum
+            raw_primitives=$line.Matches[0].Groups[1].Value; draws=$line.Matches[0].Groups[2].Value
+            visible=$line.Matches[0].Groups[3].Value; shadow=$line.Matches[0].Groups[4].Value; pose=$line.Matches[0].Groups[5].Value
+        }
+    }
+}
+
+function Measure-Grove($view, $run, $timed, $imported = $false) {
+    $label = if ($imported) { "imported-$view" } else { $view }
+    $name = "$label-$run"
+    $dir = "$Out/$name"
+    $size = if ($view -eq 'default') { '1920x1080' } else { $reference }
+    $tier = switch ($view) { 'low' {'Low'} 'medium' {'Medium'} default {'High'} }
+    $map = if ($view -eq 'sparse') { "$Out/sparse.ewmap.json" } else { $grove }
+    $settings = "$Out/$tier.json"
+    if (!(Test-Path $settings)) { @{interface=@{graphics=$tier}} | ConvertTo-Json | Set-Content $settings }
+    $options = @("--map=$map", "--geometry-size=$size", "--geometry-dir=$dir", "--geometry-tier=$tier",
+        "--settings=$settings", "--saves=$dir/saves", '--seed=42','--player=1','--others=off')
+    if ($view -ne 'fog') { $options += '--reveal' }
+    if ($imported) { $options += '--geometry-imported-lods' }
+    if ($timed) {
+        $options += '--geometry-timing'
+        $flags = @('--disable-vsync','--quit-after',1100)
+    } else {
+        $flags = @('--fixed-fps',10,'--gpu-profile','--quit-after',300)
+    }
+    Invoke-GeometryProbe $name $game geometry-grove $flags $options
+    $meta = Get-Content "$dir/view.json" -Raw | ConvertFrom-Json
+    if (!(Select-String -Path "$dir/godot.log" -Pattern "graphics $tier,")) { throw "Incorrect tier in $name" }
+    $expected = Get-Content "$Out/$label-a/view.json" -Raw | ConvertFrom-Json
+    if (($meta.placements -join '|') -ne ($expected.placements -join '|') -or $meta.render -ne $expected.render) {
+        throw "Different placements or render size in $name"
+    }
+    if (!$timed) {
+        if (!(Select-String -Path "$dir/console.log" -SimpleMatch -Pattern 'Render Depth Pre-Pass') -or
+            !(Select-String -Path "$dir/godot.log" -SimpleMatch -Pattern 'Intact ') -or !(Test-Path "$dir/grove.png")) {
+            throw "Incomplete pass evidence in $name"
+        }
+        $surfaces = Import-Csv "$dir/batches.csv"
+        foreach ($mesh in $pilots + $controls) {
+            $want = if ($mesh -in $controls -or $view -eq 'sparse') { 1 }
+                    elseif ($view -ne 'fog') { 4 }
+                    elseif ($mesh -in 'obstacle_pine_gate','obstacle_stormfall','obstacle_tumble_snare','scenery_rock_large_rock') { 2 }
+                    else { 1 }
+            $actual = ($surfaces | Where-Object { $_.mesh.StartsWith($mesh) -and $_.surface -eq 0 } | Measure-Object instances -Sum).Sum
+            if ($want -ne $actual) { throw "$name expected $want copies of $mesh, got $actual" }
+        }
+        if ($meta.scene -ne $expected.scene -or $meta.camera -ne $expected.camera -or
+            (Get-FileHash "$dir/batches.csv").Hash -ne (Get-FileHash "$Out/$label-a/batches.csv").Hash) {
+            throw "Unstable submissions in $name"
+        }
+        if ($imported) {
+            $baseline = Import-Csv "$root/docs/papers/geometry-grove-2026-12-19/batches.csv" | Where-Object view -eq $view
+            $current = Get-Content "$Out/$view-a/view.json" -Raw | ConvertFrom-Json
+            if (($meta.placements -join '|') -ne ($current.placements -join '|') -or $meta.camera -ne $current.camera -or
+                (Compare-Object $baseline $surfaces -Property mesh,batch,surface,material,instances,indices,triangles,visible_draws,shadow_triangles,shadow_draws)) {
+                throw "Imported control for $view differs from the frozen baseline or candidate pose"
+            }
+        }
+        return
+    }
+    $samples = Import-Csv "$dir/times.csv"
+    if ($samples.Count -ne 240 -or ($samples | Where-Object { [double]$_.gpu_ms -le 0 -or [double]$_.cpu_ms -le 0 })) {
+        throw "Incomplete timing in $name"
+    }
+    $record = [ordered]@{view=$label; run=$run; first_map_ms=$meta.first_map_ms}
+    foreach ($column in 'frame_ms','cpu_ms','gpu_ms','draws','raw_primitives') {
+        $values = [double[]]$samples.$column
+        [Array]::Sort($values)
+        foreach ($p in 50,95) { $record["${column}_p$p"] = [Math]::Round($values[[Math]::Ceiling($p*$values.Length/100)-1], 3) }
+    }
+    $record.peak_video_bytes = ($samples | Measure-Object video_bytes -Maximum).Maximum
+    [pscustomobject]$record
+}
+
+function Get-GeometrySummary($view) {
+    $rows = Import-Csv "$Out/$view-a/batches.csv"
+    foreach ($family in 'obstacle','scenery','control') {
+        $group = @($rows | Where-Object {
+            if ($family -eq 'control') { $_.mesh -match '^(guard|object)_' } else { $_.mesh.StartsWith($family + '_') }
+        })
+        $result = [ordered]@{view=$view; family=$family; instances=($group | Where-Object surface -eq 0 | Measure-Object instances -Sum).Sum}
+        foreach ($column in 'triangles','visible_draws','depth_inferred','shadow_triangles','shadow_draws','raw_visible') {
+            $result[$column] = ($group | Measure-Object $column -Sum).Sum
+        }
+        [pscustomobject]$result
+    }
+}
+
+$oldAppData = $env:APPDATA
+try {
+    $env:APPDATA = (New-Item -ItemType Directory "$Out/profile").FullName
+    Measure-ImportedLevels
+    Measure-SceneryPilots
+    $views = 'sparse','crowded','fog','default','medium','low'
+    $paired = if ($CompareImported) { @('sparse','crowded','fog') }
+    foreach ($pass in 'a','b') {
+        foreach ($view in $views) { Measure-Grove $view $pass $false }
+        foreach ($view in $paired) { Measure-Grove $view $pass $false $true }
+        $scenes = @(
+            Measure-ReferenceViews $pass nature $game nature @(28,42,60) '3:key:Enter;32:wheel:up,7,1280,640;47:wheel:down,24,1280,640'
+            Measure-ReferenceViews $pass scenery $game scenery-models @(28) '3:key:Enter'
+            Measure-ReferenceViews $pass editor $editor nature @(12) ''
+            Measure-ReferenceViews $pass shores $editor shores @(10) '4:wheel:down,4,1088,592'
+            Measure-ReferenceViews $pass grove-editor $editor geometry-grove @(12) ''
+        )
+        $scenes | Export-Csv "$Out/references-$pass.csv"
+    }
+    # Canvas text and hover indicators can change whole-frame totals independently of the 3D map.
+    if (Compare-Object (Import-Csv "$Out/references-a.csv") (Import-Csv "$Out/references-b.csv") -Property view,frame,lod0_in_view,under_2,visible,shadow,pose) {
+        throw 'Reference 3D scenes changed between runs'
+    }
+    foreach ($view in $views) {
+        Get-GeometrySummary $view | Export-Csv "$Out/families.csv" -Append
+        Import-Csv "$Out/$view-a/batches.csv" | Select-Object @{n='view';e={$view}},* | Export-Csv "$Out/batches.csv" -Append
+    }
+    foreach ($run in 1..$Runs) {
+        foreach ($view in $views) {
+            if ($view -in $paired -and $run % 2 -eq 1) {
+                Measure-Grove $view $run $true $true | Export-Csv "$Out/timings.csv" -Append
+            }
+            Measure-Grove $view $run $true | Export-Csv "$Out/timings.csv" -Append
+            if ($view -in $paired -and $run % 2 -eq 0) {
+                Measure-Grove $view $run $true $true | Export-Csv "$Out/timings.csv" -Append
+            }
+        }
+    }
+    if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+    Write-Host "Geometry baseline complete at $Out"
+} finally {
+    $env:APPDATA = $oldAppData
+}

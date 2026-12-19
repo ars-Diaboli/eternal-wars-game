@@ -91,7 +91,9 @@ For the scenery, the obstacles and the props; the ground clutter's are in [its f
 - **Height**: low, so heroes and objects behind it stay visible: at most the height in its prompt.
 - **Readability**: the camera looks down 15–30° from vertical, so the **top-down outline** carries the piece; one piece reads as one
   shape at 30 px a tile.
-- **Model**: glTF binary, PBR metal-roughness, **500–3000 triangles** for 1 tile, up to 8000 for 9 tiles *(proposal)*; one 1024 px
+- **Model**: follow the [scenery budget and intake cap](../../technical/geometry.md#authoring-limits).
+  Check the silhouette and triangles below 2 px² at 1440p travel zoom.
+  State the numeric cap in the generation request. Use glTF binary, PBR metal-roughness and one 1024 px
   texture set (albedo, normal, ORM), or the shared materials. No animation (the game sways trees and ripples water itself).
 - **Names**: `scenery_<kind>_<size>_<family>.glb` (`scenery_rock_small_green.glb`), with `<kind>` and
   `<size>` from the scenery id (`scenery.rock.small` → `rock_small`); `obstacle_<kind>_<family>.glb`; `scatter_<id>.glb`;

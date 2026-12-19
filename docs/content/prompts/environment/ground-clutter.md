@@ -30,7 +30,9 @@ in every block that has it (search for its first words).
   tile's centre and sizes it 0.45–1.65 times its model scale. The view fits the rotated footprint inside the tile.
 - **Origin** at the centre of its base on the ground, Y up. The game turns every piece at random about Y: no front, right from every
   side.
-- **Model** — glTF binary, **50–300 triangles**, one opaque material and vertex colours, optionally with a 256 px
+- **Model** — aim for 50–300 triangles within the [baked mesh cap](../../../technical/geometry.md#authoring-limits).
+  Review the plant at 1440p travel zoom.
+  Use glTF binary, one opaque material and vertex colours, optionally with a 256 px
   albedo. Keep thin parts in the mesh. No animation. See the [runtime bake](../../../technical/development.md#walkable-ground-cover).
 - **Drawn** tens of thousands a map, only near the camera and **without shadows**: occlusion baked in, nothing that needs a cast
   shadow to read.

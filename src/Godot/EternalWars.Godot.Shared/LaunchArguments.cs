@@ -80,6 +80,9 @@ public static class LaunchArguments
     /// </summary>
     public static string? PerfReport => Value("--perf=");
 
+    /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
+    internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
+
     /// <summary>
     /// <c>--perf-switches=N</c>: how many turns the game's timing hands over (8 without it; 16 times a second round of eight people, whose towns'
     /// layouts a kept layout spares, ADR-558).

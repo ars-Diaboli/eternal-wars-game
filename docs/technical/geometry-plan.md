@@ -1,0 +1,186 @@
+# Geometry optimization plan
+
+**Status — adaptive LOD active on eight pilot meshes.** Step 3 tests spatial groups. Keep the
+[authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
+and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
+and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
+Keep the remaining catalog on its existing settings until the pilot passes the rollout checks.
+
+## How to judge progress
+
+- **First checkpoint.** Aim for at least 30% fewer visible-pass triangle submissions across
+  the two pilot families in matched, representative 1440p travel views. Report each family
+  separately as well. The nominal catalog model suggests 36–38% from LOD selection.
+- **Combined stretch goal.** Keep 50–70% for these families after all applicable improvements.
+  Review what remains if gains level off. Preserve readability and frame stability ahead of the
+  percentage. Quieter shadows, less overdraw and fewer draws have separate measures.
+- **Measure like for like.** Sum actual submissions for the same families across the same
+  predetermined views, then divide the reduction by the baseline sum. Include unchanged objects
+  in both runs. Benchmark all other passes separately and compare complete frames. Never add
+  percentage savings from different experiments or use the catalog sum as a frame budget.
+
+## Step 1 · Establish the comparison set
+
+The [frozen measurements and protocol](../papers/geometry-grove-2026-12-19.md) cover the nine pilots
+and two readability controls. Reproduce them from the repository root with the game and editor
+assets linked and imported. Use a fresh output directory and leave the machine idle during timing.
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -Out .shots/geometry-before
+```
+
+Use the three High 1440p grove views in `families.csv` for the first checkpoint. Sum the
+`triangles` column for `obstacle` and `scenery`, including unchanged models, once per view.
+The baseline totals 1,152,194. A 30% reduction requires at most 806,535 across these views.
+Keep the other views, controls, shadow counts and inferred depth counts separate.
+
+1. Preserve the current models, imports, settings, hardware, engine version, placements and seeds.
+   Record the actual 3D render size. Use 2560 × 1440 High as the art reference, 1920 × 1080 High
+   for the game default, and Low for reduced resolution and light textures. Check Medium for
+   texture differences at native resolution. Leave the intake reference and legacy allowances intact.
+2. Use Pine Gate, Spruce Bowl and Stormfall for dense vegetation, Tumble Snare for thin detail,
+   Sootthorn Brake and Heather Court for medium landmarks, and a large rock for opaque surfaces.
+   Keep Scarlet Hollow at full detail at its nominal 183 px as a control. Include Rust Window
+   to test an asset with no imported LOD. Add a visible chest and guard as readability controls.
+3. Reproduce the [six baseline views](../papers/geometry-targets-2026-12-19.md#whole-scene-checks).
+   Add a fixed grove with groups of near and far copies straddling a region boundary. Include a
+   sparse view, a crowded view and one with partial fog. Verify the intended models are visible.
+   Lock these views before choosing settings.
+4. Use the [isolated probe](geometry.md#measure-imported-levels) for selected indices.
+   In a frame capture, identify the pilot draws by mesh and material, count indices divided by
+   three times drawn instances for triangle lists, and separate color, depth and shadow passes.
+   Record draws, CPU and GPU time, frame-time percentiles, memory and first-load cost without
+   readbacks. The [scene probe](geometry.md#check-an-actual-scene) locates source geometry only.
+
+**Exit check.** Repeat the baseline until the same scene contents and camera produce stable
+counts. Record the spread in timings. Defer performance claims for any view without attributable
+submitted counts.
+
+## Step 2 · Screen-space adaptive LOD — critical
+
+The [implementation](geometry.md#map-pilot-levels) and [measured comparison](../papers/geometry-lod-2026-12-19.md)
+cover the game and editor. Run the following from the root to compare with the original imports on
+the same build. The additional control launches apply to the three scoring views.
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -Out .shots/geometry-paired -CompareImported
+```
+
+The [pilot probe](../../tools/geometry-pilots.gd) compares simultaneous full and adaptive draws
+on transparent backgrounds. Check all 162 combinations of model, resolution, yaw and zoom.
+Use the following criteria when extending the pilot.
+
+- Start with one visible copy of each pilot using its actual scale, rotation, materials and
+  wind bounds. Compare Godot's imported levels with the [three target bands](geometry.md#lod-targets-for-future-models).
+  Use the projected equivalent side in rendered pixels for a particular view. The three-yaw
+  average serves authoring and catalog estimates.
+- Try local LOD bias on the relevant scenery batches in `MapObjectsView.AddModel` and `AddArt`.
+  Preserve the global viewport threshold and unrelated objects. Inspect actual surface indices
+  after import. A bias adjusts switching behavior without guaranteeing exact ratios or pixel
+  thresholds. Use authored levels for assets with missing levels or unsafe jumps.
+  [Godot mesh LOD](https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html)
+- Start at 100%, 50%, 25%. Keep cheaper existing levels where they pass review. A 10,000-triangle
+  example describes retention at each level, not a budget for every object. If a level still
+  overshoots its travel goal, flag the mesh for a source pass in step 5.
+
+**Exit check.** Keep full detail at close inspection, verify savings at travel and overview,
+and document exceptions per mesh. Reject global settings that damage a different family.
+
+## Step 3 · Spatial instancing — critical
+
+- Use the existing [region batches](../../src/Godot/EternalWars.Godot.Shared/Map/RegionBatches.cs)
+  and [fitted bounds](../../src/Godot/EternalWars.Godot.Shared/Map/CellBatch.cs) as the control.
+  Godot selects one LOD for a MultiMesh from the nearest point of its bounds.
+  [Godot MultiMesh behavior](https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html#using-mesh-lod-with-multimesh-and-particles)
+- Test the current 32 × 32 tile regions against 16 × 16 for the pilot families. Try 8 × 8 only
+  where large groups still force nearby detail onto distant copies. Compare four cases on identical
+  placements — original, LOD change alone, smaller groups alone and both together.
+- Retain tight bounds after removals, include maximum sway and mirrored scale, and preserve
+  material, snow and fog separation. Exercise editor paint, undo, layer visibility and fog reveals.
+  Keep ground cover on its existing 16 × 16 chunks for this experiment.
+
+**Exit check.** Choose the coarsest grouping that meets the visual and performance checks. Reject
+extra draws, uploads or CPU work that erase GPU savings. Evaluate the first checkpoint here.
+
+## Step 4 · LOD hysteresis — high
+
+Test the overlap rules during the critical pilots, then stabilize any visible switches. Zoom slowly
+in both directions and oscillate around 45, 50, 150 and 160 px. At first appearance prefer the
+more detailed level. Verify the [exact boundaries](geometry.md#lod-targets-for-future-models) and
+large jumps across both bands. Repeat while rotating, resizing and switching graphics quality.
+
+If authored transitions are needed, retain the last valid level inside each overlap and initialize
+it again for a new object. [Visibility margins](https://docs.godotengine.org/en/stable/tutorials/3d/visibility_ranges.html)
+are in world units. Recheck them at each resolution. Reject rapid toggling and visible popping.
+A switch that changes the silhouette too much needs a better mesh.
+
+## Step 5 · Normal-map baking and source reduction — high
+
+Start with opaque rock facets, bark grooves and carved relief on landmarks that still miss their
+travel target. Keep the original with the [simplification workflow](development.md#model-simplification).
+Bake fine surface relief into [normal maps](https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html#normal-map).
+Preserve outlines, openings, root contact, cutout leaves, UV seams, vertex colors, tangents and wind
+weights. Compare grazing light and snow at both texture sizes. Reimport one pilot before expanding.
+Accept only if the selected level also gets cheaper and the new maps fit the texture budget.
+
+## Step 6 · Shadow LOD — high
+
+Measure shadow draws and GPU time first. Skip ground cover, which already disables casting.
+[ArrayMesh.shadow_mesh](https://docs.godotengine.org/en/stable/classes/class_arraymesh.html#class-arraymesh-property-shadow-mesh)
+requires matching vertex positions for every level. Use it for compatible vertex sharing.
+For a genuinely coarser silhouette, test a separate
+[shadow-only caster](https://docs.godotengine.org/en/stable/classes/class_geometryinstance3d.html#enum-geometryinstance3d-shadowcastingsetting)
+on a large opaque rock and disable casting on its visible counterpart. Check low sun, cascade
+edges, fog and contact shadows. Reject double casting, detached shadows or extra cost.
+
+## Step 7 · Density scaling — high
+
+Measure decorative ground cover separately from the obstacle and scenery goal. Start with brambles,
+daisies and grass. Preserve the existing grass and clutter visibility cutoffs in
+[GroundClutterView](../../src/Godot/EternalWars.Godot.Shared/Map/GroundClutterView.cs) as controls.
+Try deterministic subsets keyed by tile and model as projected size falls. Restrict size-based
+culling below 3 px to purely decorative objects. Preserve gameplay generation, picking, routes
+and blocking silhouettes. Compare instance counts and pan footage for abrupt losses or shimmering.
+
+## Step 8 · Overdraw optimization — high
+
+Use a GPU capture to identify overlapping foliage cards and expensive cutout passes.
+Trim empty card edges and overlap on one canopy. Compare opaque and cutout cost, fragment work,
+and canopy coverage in still air and wind. Keep additional triangles only if the
+[fill-rate tradeoff](https://docs.godotengine.org/en/stable/tutorials/performance/optimizing_3d_performance.html)
+improves the measured frame and the image holds up.
+
+## Step 9 · Mesh optimization — medium
+
+Inspect the final imported buffers. Where there is opportunity, weld vertices with identical
+attributes, remove degenerate faces, optimize index locality, test opaque overdraw ordering,
+then reorder vertex fetches consistently across LODs. Follow the
+[meshoptimizer pipeline](https://meshoptimizer.org/#core-pipeline). Preserve hard edges, mirrored
+winding, UVs and material boundaries. Compare final buffer sizes, vertex work and timings. Drop
+redundant processing if import already delivers the result.
+
+## Step 10 · Verify and roll out by family
+
+Apply these checks after each pilot and again after combining successful changes.
+
+1. **Image.** Compare identical cameras at 6, 16 and 40 m and yaw −45°, 0° and +45°. Freeze motion
+   for silhouette masks, then inspect animation in motion. Compare opaque contour displacement in
+   both directions against the [quality targets](geometry.md#model-quality-targets). Check canopy gaps,
+   thin tips, wind extremes, mirrored variants, winter materials, shadow edges and transitions.
+   Preserve reward recognition, paths and entry tiles. Reject regressions even if counts improve.
+2. **Content.** Check full and light geometry, material slots, UVs, winding, pivots, collision and
+   pack membership. Reimport changed assets sequentially. Run the existing intake checks and
+   compare the loaded levels. Keep generator outputs and map pins stable.
+3. **Play.** Inspect `game-nature`, `editor-nature`, `game-scenery-models`, `game-material-grove`,
+   `game-material-quarry`, their light variants where available, `editor-shores` and `game-fog-sites`.
+   Use explicit 1440p and 1080p captures alongside the fixed-size [smoke tests](development.md#godot-smoke-tests).
+4. **Performance.** Compare at least three warmed runs of the same normal and dense maps, seed,
+   graphics settings and hardware. Include a lower-end device before general rollout. Keep first-run
+   shader costs separate. Check median and p95 CPU/GPU timings, draw calls, triangle counts per pass,
+   memory, loading and the [game](development.md#game-timing), [editor](development.md#editor-timing)
+   and [scene budgets](development.md#town-scene-budget). Repeat ambiguous results. Reject any
+   reproducible frame-time regression beyond baseline variation or a new budget failure.
+5. **Release decision.** Record baseline, candidate, images, measurements and exceptions per family.
+   Revert failing changes independently. Expand first to the remaining obstacles, then scenery.
+   Reassess creatures, artifacts, buildings and procedural shapes separately after these two families.
+   Keep the dated intake allowances unchanged.

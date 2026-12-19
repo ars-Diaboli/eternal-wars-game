@@ -56,7 +56,8 @@ another game's design
 - **Same family as the pile and icon**: the resource on show is the material of its pile in
   [map-object-prompts.md](map-object-prompts.md#resource-piles) and its icon in [icon-prompts.md](icon-prompts.md#resources). Since
   ADR-557, piles of it may lie beside the entrance, so the mine and the pile must match.
-- Use binary glTF with **4,000–10,000 triangles** per site. The shared 256 px quarry maps supply grain, stone, normals and
+- Use binary glTF with **4,000–10,000 triangles** per site within the [fitted size limit at 2560 × 1440](../../technical/geometry.md#authoring-limits).
+  The shared 256 px quarry maps supply grain, stone, normals and
   ORM. Vary material colour and bake local shading into the vertices. Use the pickup material on the product alone.
   Keep gold reflections and crystal facets on veins and chips, yellow bounce on sulfur, silver and glass on mercury,
   flecked dark iron on ore, and wood grain with visible rings on the stack. Structural timber has its own material.

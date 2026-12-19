@@ -1,0 +1,251 @@
+# Geometry budgets
+
+For new adventure art, put a **number of triangles for the whole fitted model** in the brief, including
+all material surfaces, backs and undersides. Keep a high-resolution source outside the runtime pack.
+Use the [target review](../papers/geometry-targets-2026-12-19.md) and [implementation plan](geometry-plan.md)
+to prioritize nature obstacles and scenery.
+
+## Authoring limits
+
+Use **2560 × 1440 (1440p) for all adventure models** in future briefs and visual comparisons.
+At normal travel zoom (16 m, 75° vertical field of view, High, native 3D resolution), a world
+unit across screen centre spans about 59 px.
+
+For [map readability](../design/presentation.md#adventure-map-readability), aim for **50–100% more
+geometry and visible detail** on interactables than on scenery of similar projected size at the
+same LOD. Use a tree, shrub, rock or other decoration as the 1× reference. Give a town, mine,
+visitable site, artifact, pickup or creature roughly 1.5–2× that triangle budget. Spend the extra
+detail on features players recognize from above, such as entrances, chest lids and creature outlines.
+Keep the surrounding scenery quieter when the interactive model already reaches its cap.
+
+The ratio is a planning target. **Current automated intake** still measures scenery at 1920 × 1080
+and interactables at 2560 × 1440. Use the auditor's hard cap for each mesh. The ratio gives no
+increase to those caps. The [dated inventory](../papers/geometry-2026-12-19.csv) uses the audit
+resolutions, so compare both roles in a matched 1440p view when judging readability.
+
+Record the role, reference resolution, fitted pixel dimensions, travel target and hard cap in the
+generation brief. Use the smallest nominal placement of a shared mesh. For an estimate, take the square root
+of the product of the projected width and height in pixels. A 40 × 20 px shape therefore uses the
+20–32 px band. The [auditor](../../tools/geometry-audit.cs) measures the projected vertex bounds
+at −45°, 0° and +45° yaw and averages these three equivalent side lengths before choosing a band.
+Use the unrounded length. A long narrow prop has less room for detail than a square with the same width.
+
+| Equivalent side | First travel LOD target | Hard LOD0 maximum |
+|---|---:|---:|
+| Below 12 px | 48 | 256 |
+| 12 to below 20 px | 128 | 640 |
+| 20 to below 32 px | 320 | 1,500 |
+| 32 to below 48 px | 720 | 3,000 |
+| 48 to below 72 px | 1,600 | 6,000 |
+| 72 to below 110 px | 3,200 | 10,000 |
+| 110 to below 160 px | 6,400 | 14,000 |
+| 160 px and up | 10,000 | 20,000 |
+
+These project limits reserve more geometry for close inspection. The travel targets start near
+one triangle per 2 px² of a representative filled rectangle in the smaller bands, rounded down for
+repeated props. Occupancy, overlapping surfaces and close-up silhouette complexity vary. Spend less
+on perforated shapes and repeated filler. Treat a travel LOD with **90% or more of triangles below
+2 px²** as a review flag. Thin silhouettes can warrant small triangles. Check the actual image.
+
+- Use the lower of the size limit and **999** per named mesh in `ground_cover.glb`, **10,000**
+  for a resource site or **12,000** for a visitable building other than a town. Keep the existing
+  mine minimum, material and UV rules. Ground cover inputs have no runtime cap until baked.
+- For generated primitives in other scenes use the same size bands at the normal camera of that scene.
+  Set segment counts explicitly. For repeated small decoration start with 6–10 sides and 0–4 rings.
+  For a large round silhouette start at 12–16 sides and 4–8 rings. A town layout's curved resources
+  must specify at most 16 radial segments and 8 rings, or 16 segments and 24 rings for a torus
+  (`TownLayoutTests`). Review code-built pieces in the frame probe. Apply budgets to a whole logical
+  prop, never to an entire batch or to each material individually.
+- For continuous terrain, paths, water, VFX and crowds, check in-view totals, draw calls, overdraw and
+  [whole-frame limits](development.md#town-scene-budget). Keep terrain seams, picking, shoreline,
+  wind clearance and viewer knowledge intact.
+
+Example briefs for two props that each project to 32 × 28 px at 1440p travel zoom
+
+- “Non-interactive shrub. Aim for 160 travel triangles and keep the full mesh within 1,500.
+  Preserve the crown outline, ground contact and wind anchors.”
+- “Interactive reward. Aim for 240–320 travel triangles and keep the full mesh within 1,500.
+  Preserve the lid silhouette and lock. Bake engraved detail into the finish.”
+
+For either brief, count projected triangle **area strictly below 2 px²** at travel zoom. Include this
+check in review and inspect the silhouette from above and from both turn limits.
+
+## LOD targets for future models
+
+These are targets for generation briefs and visual review. The [map pilot](#map-pilot-levels)
+approximates the bands. Intake still uses the [shared reference resolution and hard LOD0 caps](#authoring-limits)
+above. Use the projected equivalent side at the current view to estimate detail. A small shrub and
+a large landmark can need different levels at the same camera distance.
+
+| Detail level | Equivalent side | Share of LOD0 triangles | Example with 10,000 at LOD0 |
+|---|---:|---:|---:|
+| LOD0 | Above 150 px | 100% | 10,000 |
+| LOD1 | 45–160 px | 50% | 5,000 |
+| LOD2 | Below 50 px | 25% | 2,500 |
+| Cull decorative objects only | Below 3 px | 0% | 0 |
+
+Use both overlaps as hysteresis to prevent repeated switches. On first appearance in either
+overlap, choose the more detailed level. After that, keep the current level within the overlap.
+
+- Zooming out, switch from LOD0 to LOD1 at 150 px and from LOD1 to LOD2 below 45 px.
+- Zooming in, switch from LOD2 to LOD1 at 50 px and from LOD1 to LOD0 above 160 px.
+
+Cull only purely decorative objects below 3 px. Keep blockers, interactables and navigation cues
+visible at every zoom. Use the travel targets in the authoring table to guide the starting mesh
+budget while respecting the hard LOD0 caps.
+
+### Model quality targets
+
+| Metric | Target |
+|---|---|
+| Reference resolution | 2560 × 1440 for both roles |
+| Interactable geometry and detail | About 1.5–2× comparable scenery at the same projected size and LOD |
+| Silhouette deviation | ≤1 pixel at travel zoom |
+| Close-up deviation | ≤2 pixels |
+| Triangle coverage | Aim for ≥2 px² per triangle |
+| LOD transitions | No noticeable popping |
+| Materials per prop | Ideally 1–2 |
+| LOD reduction per step | 40–60% fewer triangles than the preceding level |
+
+Compare silhouettes against the original at the same camera pose and reference resolution.
+Preserve branch tips, canopy density and gaps, entrances, UVs and shading. Check slow zooms in
+both directions for rapid switching. The 100%, 50%, 25% sequence removes 50% at each step.
+
+For **nature obstacles and scenery**, keep **50–70% fewer submitted triangles** as the combined
+stretch goal at 2560 × 1440 and 16 m. Use **30%** as the first pilot checkpoint. Compare the
+same visible-pass draws across matched scenes. Check the game at its default 1920 × 1080 size
+as well. The [validation](../papers/geometry-targets-2026-12-19.md) explains the estimate and
+the [plan](geometry-plan.md) defines the visual, timing and rollout checks.
+
+### Optimization priorities
+
+| Technique | Purpose | Priority |
+|---|---|---|
+| Screen-space adaptive LOD | Select detail from projected size as the camera moves. | Critical |
+| Spatial instancing | Batch nearby copies so distant groups can be culled independently. | Critical |
+| Normal-map baking | Capture fine surface relief in textures while preserving silhouettes. | High |
+| Shadow LOD | Use simpler shadow casters that preserve the visible shadow outline. | High |
+| Density scaling | Gradually thin distant grass, flowers and small debris. | High |
+| LOD hysteresis | Use the overlapping thresholds above to prevent rapid switching. | High |
+| Overdraw optimization | Reduce overlapping transparent foliage surfaces while preserving canopy density. | High |
+| Mesh optimization | Improve vertex sharing, cache locality and index ordering. | Medium |
+
+## Check generation
+
+Run from the root with .NET 10 and Git LFS geometry present. Use the existing generators and refresh
+the [ground cover bake](development.md#walkable-ground-cover) and [texture sets](development.md#model-texture-sets)
+before checking. The audit reads the project assets and catalogs. It never writes a model.
+
+```powershell
+dotnet run --file tools/geometry-audit.cs -- --self-test
+dotnet run --file tools/geometry-audit.cs
+New-Item -ItemType Directory -Force .shots/geometry | Out-Null
+dotnet run --file tools/geometry-audit.cs -- --report .shots/geometry/source.csv
+```
+
+The second command enforces intake. The third and fourth prepare a diagnostic report even for a
+failed budget. [Geometry CI](../../.github/workflows/geometry.yml) fetches only the GLBs on relevant
+pull requests and geometry pushes to main. It checks the full catalog, including light-copy equality. A new model must meet the
+cap. An existing overage can stay at or below its [dated count](../papers/geometry-2026-12-19.csv)
+in the same or a larger band. A tighter band requires compliance. This allowance is keyed to the
+relative path and the plant name within the pack. Keep the dated survey immutable. Review any
+exception explicitly with side-by-side captures and measured frame cost. Never change scale or add
+invisible geometry to enter a larger band.
+
+The reader supports the shipped GLB 2.0 profile with flat static nodes, float VEC3 positions and
+indexed or sequential triangles. Flatten transforms before intake. Add a placement and a probe for
+a new family or file layout. Keep the camera and fitting code in sync with `MapCamera`, `StrategyCamera`,
+`SceneryModels`, `GroundClutterView`, `MapObjectsView` and `guard_idle.gdshader`. The catalog supplies
+footprints, building fits, role, scale overrides, shared bindings and creature sizes.
+
+## Map pilot levels
+
+The [pilot results](../papers/geometry-lod-2026-12-19.md) cover eight source meshes and an
+unchanged Scarlet Hollow. The [loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryLod.cs)
+uses reviewed index buffers from [models/lods](../../src/Godot/EternalWars.Godot.Assets/models/lods).
+Keep these binary Godot resources in Git LFS. They carry two reduced triangle lists per eligible
+surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
+vertex or index fingerprint triggers a warning and leaves that import on its original levels.
+
+The game and map editor load each copy before applying wind, snow or reversed winding. A fitted
+scenery batch takes its largest live scale, the model's calibrated effective side and the viewport
+render scale as a local LOD bias. Godot selects the level from screen projection and the nearest
+point of the batch bounds. Larger groups can keep high detail longer. Each threshold approximates
+a projected size, with a second cut 3.5 times farther out. This pilot adds no culling, hysteresis,
+per-frame classification or change to the global viewport threshold.
+
+### Regenerate the pilot buffers
+
+Use the imported game assets, Godot 4.8 .NET, Python 3.10+ and a meshoptimizer shared library
+with the [v1.1 simplifier API](https://github.com/zeux/meshoptimizer/blob/v1.1/src/meshoptimizer.h#L473).
+The measured run used Blender 5.3's Windows library. Set `$env:MESHOPTIMIZER` to the library file.
+
+```powershell
+$out = (New-Item -ItemType Directory ".shots/indices-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
+$app = "$PWD/src/Apps/EternalWars.Game"
+& $env:GODOT --headless --path $app --script "$PWD/tools/geometry-index.gd" -- export $out
+if ($LASTEXITCODE) { throw 'Export failed' }
+python tools/geometry-simplify.py $out --library $env:MESHOPTIMIZER --permissive --normal-weight 0.02 --uv-weight 0.01
+if ($LASTEXITCODE) { throw 'Simplification failed' }
+& $env:GODOT --headless --path $app --script "$PWD/tools/geometry-index.gd" -- pack $out
+if ($LASTEXITCODE) { throw 'Packing failed' }
+```
+
+[Export and pack](../../tools/geometry-index.gd) in the same scratch folder. The
+[simplifier](../../tools/geometry-simplify.py) starts each level from LOD0, limits error on
+thin shapes and keeps cutout cards and exposed twigs. Review the counts and copy the eight
+`.res` files to `src/Godot/EternalWars.Godot.Assets/models/lods/`. Import the affected apps
+and run the [paired checks](geometry-plan.md#step-2--screen-space-adaptive-lod--critical).
+Recheck both texture sets after any reimport. A new Godot version requires reviewing the serialized
+surface layout, vertex order and renderer counters.
+
+## Measure imported levels
+
+After [building and importing](development.md#running-the-apps), use the Godot 4.8 .NET console
+with a renderer. Keep `$env:GODOT` set for both probes.
+
+```powershell
+& $env:GODOT --path src/Apps/EternalWars.Game --script "$PWD/tools/geometry-lod.gd" --audio-driver Dummy --disable-vsync -- "$PWD/.shots/geometry/source.csv" "$PWD/.shots/geometry/ranked.csv"
+```
+
+The [probe](../../tools/geometry-lod.gd) bypasses the map loader and measures the original imported
+levels. It draws one instance in a MultiMesh with a tight box, one
+unshaded pass and no shadows, at zero yaw. It sets an isolated viewport to each target in turn and
+checks the render size, native scale, LOD threshold and a 12-triangle calibration box. At 6, 16 and
+40 m it records the viewport's submitted primitives. It matches each travel count to the imported
+surface index buffers, then projects those triangles. For multi-surface assets it verifies the sum
+of separate draws against an intact draw at every distance. Check exit status, loaded asset count
+and log. Revalidate the serialized `_surfaces` and `lods` layout after an engine upgrade.
+
+### Reading the CSV
+
+- `model` is relative to the models directory. `placement` identifies the sampled variant. `group=source`
+  denotes bake inputs, with cap 0 and blank renderer columns. Each `#` entry is one baked plant.
+- `triangles`, `cap`, `over` and `side_px` refer to LOD0. `under_2_count` and the percentages before
+  `surfaces` describe the full mesh averaged over three camera angles. `low_under_2_pct` scales the
+  internal resolution to 75% per axis. The pose columns and reference `width` and `height` feed the imported probe.
+- `lod_surfaces` counts surfaces with simpler indices. `coarsest` sums the smallest available levels.
+  `close`, `travel` and `far` are actual isolated submissions. Sort `travel_under_2` descending for the
+  largest absolute counts. `travel_under_1` is the stricter subset. `dense=1` applies the 90% flag.
+  `over=1` marks the size cap independently. A dense 50-triangle plant may matter only in a large patch.
+
+## Check an actual scene
+
+The [frame probe](../../tools/geometry-frame.gd) accepts the same maps and input sequences as
+[smoke tests](development.md#godot-smoke-tests). Use ascending frame numbers. Keep the rendered PNGs,
+log and per-node CSVs under a fresh directory in `.shots`. Pass `--geometry-size=2560x1440` after
+`--` to compare both roles in the same scene. Use `--geometry-size=1920x1080` to reproduce the
+scenery survey. The probe checks the pixel dimensions and 3D scale even on a smaller desktop.
+
+```powershell
+$out = (New-Item -ItemType Directory ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
+& $env:GODOT --path src/Apps/EternalWars.Game --script "$PWD/tools/geometry-frame.gd" --fixed-fps 10 --audio-driver Dummy --log-file "$out/godot.log" -- "--map=$PWD/tools/smoke/nature.ewmap.json" --geometry-size=2560x1440 "--geometry-dir=$out" "--geometry-frames=28,42,60" "--settings=$out/settings.json" "--saves=$out/saves" --seed=42 "--autoinput=3:key:Enter;32:wheel:up,7,1280,640;47:wheel:down,24,1280,640" --new-game
+```
+
+The log reports renderer totals. Node rows locate hot geometry using full-detail MeshInstance3D
+and MultiMeshInstance3D triangles whose centres project into the root camera, ignoring near-plane
+crossings, shadow-only nodes, particles, UI and subviewports. `instances` is batch capacity in use
+before clipping. `lod0` is per copy. `in_view`, `under_2` and `below_1` sum across copies. They include
+both windings, overlap, areas behind fog and ground, and omit vertex shader motion. Screen-space
+shader quads and zero-scale batch slots can give misleading results. Use the frame and counters
+together. Run [timing probes](development.md#game-timing) separately from this readback-heavy script.

@@ -46,6 +46,7 @@ internal sealed partial class SceneryModels
 
         var copy = new ArrayMesh();
         copy.Set("_surfaces", surfaces);
+        SceneryLod.CopyBias(source, copy);
         if (source.ShadowMesh is { } shadow)
         {
             copy.ShadowMesh = Reversed(shadow);

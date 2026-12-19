@@ -69,8 +69,9 @@ another game's design.
   strongly saturated cloth.
 - **Light**: the model has none of its own baked in; glowing parts (braziers, lava, runes, crystals) go in an **emissive** map, kept small:
   bloom is for magic only.
-- **Output**: glTF binary, `town_<id>.glb` (`town_haven.glb`, `town_swamp-bestiary.glb`, ...); **20 000–40 000 triangles**
-  *(proposal)*; PBR metal-roughness, one 2048 px texture set (albedo, normal, ORM, emissive), real-world scale as above; no animation
+- **Output**: glTF binary, `town_<id>.glb` (`town_haven.glb`, `town_swamp-bestiary.glb`, ...).
+  Specify the [map exterior triangle cap at 2560 × 1440](../../technical/geometry.md#authoring-limits) for each stage.
+  Use PBR metal-roughness, one 2048 px texture set (albedo, normal, ORM, emissive), real-world scale as above and no animation
   (flags, smoke and fire are added by the game).
 
 - **Look**: every town is **old, patched and scarred**, built on the ruins of earlier ages and repaired in a hurry, never pristine. Group

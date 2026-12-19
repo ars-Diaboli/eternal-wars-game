@@ -7,7 +7,8 @@ Part of the [environment prompts](../environment-prompts.md): read its [Use a pr
 The large kinds the random map generator places first (ADR-416), drawn today as placeholder blocks over their footprint. One model per
 row and family, as for the other scenery. They are the map's landmarks: a strong silhouette from above matters more than detail, and
 the outline follows the footprint's ragged shape, never a box. The heights are proposals *(proposal)* for the owner to confirm on the
-generated pictures before the models are made; the triangle budget is the 9-tile one, up to 12000 for 16 tiles or more *(proposal)*.
+generated pictures before the models are made. Specify the [1440p target and intake cap](../../../technical/geometry.md#authoring-limits)
+for the smallest placement that shares this mesh.
 
 **Avoid** on every piece: a scene (several kinds at once), anything taller than its size, a piece wider than its footprint.
 

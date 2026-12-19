@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Tests.TestWorld;
@@ -13,6 +14,30 @@ public partial class TownLayoutTests
 {
     public static TheoryData<string> Layouts =>
         [.. Directory.GetFiles(LayoutFolder(), "*.tscn").Select(p => Path.GetFileNameWithoutExtension(p)!).Order(StringComparer.Ordinal)];
+
+    [Theory]
+    [Trait("Category", "Guard")]
+    [MemberData(nameof(Layouts))]
+    public void ALayout_CurvedPrimitivesHaveExplicitTessellation(string townType)
+    {
+        var scene = File.ReadAllText(Path.Combine(LayoutFolder(), townType + ".tscn"));
+        foreach (Match mesh in CurvedMesh().Matches(scene))
+        {
+            var settings = MeshSetting().Matches(mesh.Value).ToDictionary(m => m.Groups[1].Value,
+                m => int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture));
+            var torus = mesh.Groups[1].Value == "Torus";
+            var segments = settings.GetValueOrDefault(torus ? "ring_segments" : "radial_segments");
+            var rings = settings.GetValueOrDefault("rings", -1);
+            Assert.True(segments is >= 3 and <= 16 && rings >= 0 && rings <= (torus ? 24 : 8),
+                $"{townType} {mesh.Groups[2].Value} needs explicit, bounded segments and rings (ADR-643).");
+        }
+    }
+
+    [GeneratedRegex("""\[sub_resource type="(Cylinder|Sphere|Torus|Capsule)Mesh"[^\]]*id="([^"]+)"[^\]]*\][^\[]*""")]
+    private static partial Regex CurvedMesh();
+
+    [GeneratedRegex("""\b(radial_segments|ring_segments|rings)\s*=\s*(\d+)""")]
+    private static partial Regex MeshSetting();
 
     [Theory]
     [MemberData(nameof(Layouts))]

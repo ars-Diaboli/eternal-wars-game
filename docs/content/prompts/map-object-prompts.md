@@ -37,7 +37,9 @@ shading, plastic, thin spindly parts, floating parts, perfectly symmetric, anoth
   saturated** than the land and the rocks around it, with one small bright highlight (a coin's glint, a crystal's facet, a lock).
 - **Same family as the icons**: each resource pile is the 3D heap of its icon in [icon-prompts.md](icon-prompts.md#resources) (the
   sun-stamped coins, the six-log pyramid, the rust-streaked ore, the rose-red crystals, the silver in glass, the yellow sulfur).
-- **Model**: glTF binary, PBR metal-roughness, **800–3000 triangles** (the wagon up to 5000) *(proposal)*; one 1024 px texture set
+- **Model**: state the [triangle cap at the final pickup scale](../../technical/geometry.md#authoring-limits)
+  at 2560 × 1440. Review triangles below 2 px² at travel zoom.
+  Use glTF binary, PBR metal-roughness and one 1024 px texture set
   (albedo, normal, ORM) and an **emissive** map only where a block asks for a glow (embers, crystal, runes, a relic's light). No
   animation: the game adds fire, smoke, sparkle and bobbing.
 - **Names**: `object_<id>.glb`, the definition id with its dots as underscores: `object_pile_gold.glb`, `object_chest.glb`,

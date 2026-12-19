@@ -32,4 +32,8 @@ New-Item .shots/guards -ItemType Directory -Force | Out-Null
 ```
 
 Append `light` to validate the 256 px set or `idle` to capture a rotated view and a 96-frame Sylvan sequence.
-The check requires a single textured mesh and fewer than 25,000 triangles for each of the 189 current units.
+The preview sanity check requires a single textured mesh and fewer than 25,000 triangles for each of the 189 current units.
+Budget creatures as interactables at **2560 × 1440** before generation. Apply the tighter
+[screen-size intake limits](../../docs/technical/geometry.md#authoring-limits) to the result and
+review triangles below 2 px² at normal travel zoom. The preview size only controls the contact sheet.
+Preserve the portrait perimeter, UVs and UV2 motion weights during reduction.

@@ -120,6 +120,8 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
+        paths.UnionWith(paths.Where(p => !_loaded.ContainsKey(p)).Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
+
         // Keep the worker queue short. On a dense map, asking for hundreds of scenes
         // together can leave Godot waiting for their dependent resources indefinitely.
         foreach (var batch in paths.Where(p => !_loaded.ContainsKey(p) && !_prefetched.ContainsKey(p)).Chunk(12))
@@ -493,6 +495,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     for (Node? node = instance; node is Node3D spatial && node != root; node = node.GetParent())
                     {
                         place = spatial.Transform * place;
+                    }
+
+                    if (SceneryLod.LevelsFor(path) is { } levels && TakeResource(levels) is { } indices)
+                    {
+                        mesh = SceneryLod.Prepare(path, mesh, indices);
                     }
 
                     parts.Add((mesh, place));

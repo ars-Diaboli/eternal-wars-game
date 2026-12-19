@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Effects;
@@ -24,6 +25,7 @@ public static class GraphicsLevels
         if (!LaunchArguments.Budget)
         {
             viewport.Scaling3DScale = level.RenderScale;
+            SceneryLod.Refresh(viewport);
         }
 
         RenderingServer.DirectionalShadowAtlasSetSize(level.ShadowAtlas, true);

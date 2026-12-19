@@ -61,6 +61,8 @@ The game design document, split by mechanic. Start at the overview.
 | [architecture.md](technical/architecture.md) | Three-tier solution layout, dependency rules, runtime composition |
 | [event-system.md](technical/event-system.md) | The custom pub/sub (event publisher / handler), conventions and event ordering |
 | [development.md](technical/development.md) | Toolchain, build/run/test commands, the simulator, smoke tests, coding conventions |
+| [geometry.md](technical/geometry.md) | Screen-size limits for new geometry and how to measure imported LODs and live scenes |
+| [geometry-plan.md](technical/geometry-plan.md) | Step-by-step optimization and acceptance checks for nature obstacles and scenery |
 
 ## Papers: plans and reports (`papers/`)
 
@@ -70,6 +72,9 @@ The game design document, split by mechanic. Start at the overview.
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
 | [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
+| [geometry-targets-2026-12-19.md](papers/geometry-targets-2026-12-19.md) | Measured comparisons at 1080p and 1440p, target review and estimated LOD savings |
+| [geometry-2026-12-19.md](papers/geometry-2026-12-19.md) | Geometry outliers and intake baseline for 1080p scenery and 1440p interactables |
+| [geometry-2026-12-18.md](papers/geometry-2026-12-18.md) | Original 900p survey, optimization plan and pilot acceptance criteria |
 | [material-audit.md](papers/material-audit.md) | Static model inventory, texture reuse candidates, fixed deadwood fixture, export and performance baseline |
 | [adventure-hud-plan.md](papers/adventure-hud-plan.md) | The adventure HUD redesign: the guide to every part as decided from the mockups, the open points, a six-step plan and the prompts for the next adventure and battle HUD mockups |
 | [battle-hud-plan.md](papers/battle-hud-plan.md) | The battle HUD restyle in the adventure HUD's look: the guide from the round-1 mockups' recommendations, pending the owner's decisions, and a five-step plan |

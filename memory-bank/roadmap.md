@@ -185,6 +185,16 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 
 ## Phase 5: Content and polish
 
+- [x] Measure the geometry catalog, imported LODs and representative scenes. Enforce size-based intake limits (ADR-643).
+- [x] Set reference resolutions for model generation and recalibrate the [geometry inventory](../docs/papers/geometry-2026-12-19.md) by gameplay role (ADR-644).
+- [x] Record proposed [LOD and visual quality targets](../docs/technical/geometry.md#lod-targets-for-future-models) for future generation briefs (ADR-647).
+- [x] Record the common visual reference, relative detail budget and [optimization priorities](../docs/technical/geometry.md#optimization-priorities) for model briefs (ADR-648).
+- [x] [Review geometry targets](../docs/papers/geometry-targets-2026-12-19.md) and plan optimization by priority (ADR-649).
+- [x] Freeze the [nature and scenery pilot baseline](../docs/papers/geometry-grove-2026-12-19.md) and verify repeated submissions and timing spread (ADR-650).
+- [x] Implement [screen-space LOD for the pilot meshes](../docs/papers/geometry-lod-2026-12-19.md) and check matched silhouettes and submissions (ADR-651).
+- [ ] Compare spatial groups with and without the pilot LODs and evaluate the first reduction checkpoint.
+- [ ] Run the [geometry pilots](../docs/technical/geometry-plan.md) and compare camera frames and GPU times before wider reductions.
+
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 - [x] Built: spell table, guild draw, spell books, rank I casting (ADR-106, ADR-110); summons, creature casters, adventure spells,
       shrines, spell books in the map (ADR-120); ranks II / III and mastery (ADR-122); the table follow-ups, control and resurrection
@@ -262,6 +272,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Information windows for the kingdom overview, the tavern and the decision prompts (ADR-178)
 - [x] Information windows on touch: a finger held still opens the window, a tap clicks, a moved finger drags (ADR-154, ADR-190)
 - [x] Fullscreen: a "Window mode" setting (Windowed / Fullscreen), Alt+Enter (ADR-186)
+- [x] Set the [game's windowed startup size](../docs/design/presentation.md#camera-and-ui) and preserve the existing smoke test coordinates.
 - [x] Short resource amounts: gold over 999 999 as "321.7m", other resources over 9 999 as "31.7k", across the UI (ADR-186)
 - [x] A status bar along the bottom of the adventure map (16:9 wide at most): tooltips and labels on the left, resources on the right (ADR-186)
 - [x] Decision prompts, notices and alerts in the centre of the screen (ADR-186)

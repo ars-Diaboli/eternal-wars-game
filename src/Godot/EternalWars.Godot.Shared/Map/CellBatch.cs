@@ -19,6 +19,7 @@ internal sealed class CellBatch
     private readonly Stack<int> _free = new();
     private readonly Aabb? _part;
     private readonly float _wind;
+    private readonly float _lodBias;
     private float[] _buffer = new float[Stride];
     private int _count;
     private bool _dirty;
@@ -31,6 +32,7 @@ internal sealed class CellBatch
         {
             _part = mesh.GetAabb();
             _wind = Foliage.WindReach(mesh);
+            _lodBias = SceneryLod.BiasOf(mesh);
         }
 
         Node = new MultiMeshInstance3D { Multimesh = _multi, Name = "Cells" };
@@ -99,6 +101,7 @@ internal sealed class CellBatch
     private Aabb Bounds(Aabb part)
     {
         Aabb? bounds = null;
+        var scaleSquared = 0f;
         for (var slot = 0; slot < _count; slot++)
         {
             var at = _buffer.AsSpan(slot * Stride, Stride);
@@ -109,6 +112,10 @@ internal sealed class CellBatch
             }
 
             var box = new Transform3D(basis, new(at[3], at[7], at[11])) * part;
+            if (_lodBias > 0)
+            {
+                scaleSquared = Math.Max(scaleSquared, Math.Max(basis.X.LengthSquared(), Math.Max(basis.Y.LengthSquared(), basis.Z.LengthSquared())));
+            }
             if (_wind > 0)
             {
                 var margin = new Vector3(1, 0, 1) * (_wind * Math.Max(basis.Y.Length(), 0.0001f));
@@ -116,6 +123,11 @@ internal sealed class CellBatch
             }
 
             bounds = bounds?.Merge(box) ?? box;
+        }
+
+        if (scaleSquared > 0)
+        {
+            SceneryLod.Fit(Node, _lodBias * Mathf.Sqrt(scaleSquared));
         }
 
         return bounds ?? default;

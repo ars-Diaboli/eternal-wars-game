@@ -5,7 +5,8 @@ Part of the [environment prompts](../environment-prompts.md): read its [Use a pr
 [`ENV-NEG`](../environment-prompts.md#negative-prompt) as the negative prompt with every block.
 
 Small non-blocking props for free tiles and the battlefield's edge *(proposal: not placed yet)*: one model each, the same in every
-family, about 0.3–0.6 units, 200–800 triangles, named `scatter_<id>.glb`. For the clutter the map scatters over walkable ground, see
+family, about 0.3–0.6 units, named `scatter_<id>.glb`. Use the [1440p scenery target and intake cap](../../../technical/geometry.md#authoring-limits).
+For the clutter the map scatters over walkable ground, see
 [Ground clutter](ground-clutter.md).
 
 **`scatter_log.glb`** · free tiles and the battlefield's edge

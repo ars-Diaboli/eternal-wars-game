@@ -8,10 +8,20 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 The [quality review](../docs/papers/code-review-2026-12-18.md#code-quality-and-maintainability) adds rendered CI. Nightly GPU checks need a configured [Windows runner](../docs/technical/development.md#continuous-integration).
 
+Use `game-start-settings` to check the game's windowed startup size. The
+[smoke test guide](../docs/technical/development.md#godot-smoke-tests) covers fixed-size recordings.
+
 Check [map reactions](decisions/presentation.md#adr-645-adventure-map-reactions-2026-12-19) with
 `MapReactionsTests` and `game-fog-sites`. Compare a mine on first capture and when returning through fog.
 For [river flow](decisions/presentation.md#adr-646-connected-river-flow-2026-12-19), run `RiverFlowTests`
 and paint a lake against one end of a winding channel. Watch the current around bends and through forks.
+
+Use the [authoring targets](../docs/technical/geometry.md#authoring-limits) for model briefs (ADR-648).
+The [grove baseline](../docs/papers/geometry-grove-2026-12-19.md) fixes the comparison set for
+nature obstacles and scenery (ADR-650). The [adaptive pilot](../docs/papers/geometry-lod-2026-12-19.md)
+uses reviewed index buffers for eight meshes (ADR-651). Next is spatial grouping in
+step 3 of the [pilot plan](../docs/technical/geometry-plan.md). Keep the original grouping as a control.
+Automated intake still follows ADR-643 and ADR-644.
 
 Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)
 with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera
