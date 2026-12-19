@@ -4,7 +4,9 @@ glTF models generated for this project by the owner (2026-11-29) from the prompt
 one per scenery row and ground family: `scenery_<kind>_<size>_<family>.glb`. The map draws a row's model on its family's grounds and the
 nearest family's elsewhere (`EternalWars.Godot.Shared.Map.SceneryModels`, ADR-429); a row without one keeps its stand-in boxes.
 
-Each model keeps its geometry and material; its pictures were taken out of the file into `textures/` (scaled to at most 1024 px, one file
+The [large boulder](../../../../../docs/technical/geometry.md#boulder-bake) uses a reduced mesh and a private
+512 px baked normal for the rock finish. The huge crag retains the original normal. Other models
+keep their geometry and materials. Pictures live in `textures/` (scaled to at most 1024 px, one file
 for a picture two models share: the huge rocks of the deep, dry, fire and rock families use the large ones'), imported compressed with mipmaps, the normal maps as normal maps. `256/` holds the light texture set (ADR-552), made by
 `tools/model-textures.py`: each model copied as it is, its pictures in `256/textures/` at most 256 px.
 

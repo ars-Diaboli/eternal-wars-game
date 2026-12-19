@@ -39,7 +39,17 @@ def floats(values):
     return data
 
 
-def make_levels(surface, simplify, args):
+def hull_locks(positions):
+    """Keep the boulders' extreme points for all viewing directions, including at a low sun."""
+    from scipy.spatial import ConvexHull
+    hull = ConvexHull([positions[i:i + 3] for i in range(0, len(positions), 3)])
+    locks = (ct.c_ubyte * (len(positions) // 3))()
+    for i in hull.vertices:
+        locks[i] = 1
+    return locks
+
+
+def make_levels(surface, simplify, args, rock=False):
     positions, indices = surface["positions"], surface["indices"]
     vertices = len(positions) // 3
     if len(positions) % 3 or len(indices) % 3:
@@ -52,7 +62,11 @@ def make_levels(surface, simplify, args):
 
     # Keep detached sprigs, branch tips and gaps in the arch within the silhouette budget.
     # Preserve the leaf cards and exposed dead branches above at both reduced levels.
-    first, second = args.error1, args.error2
+    first = args.error1 if args.error1 is not None else (0.006 if rock else 0.003)
+    second = args.error2 if args.error2 is not None else (0.015 if rock else 0.008)
+    if not 0 <= first <= second <= 1:
+        raise ValueError("require 0 <= error1 <= error2 <= 1")
+    locks = hull_locks(positions) if rock else None
     if name.endswith("_tundra"):
         first, second = min(first, 0.0015), min(second, 0.0025)
     elif "tumble_snare" in name:
@@ -78,9 +92,11 @@ def make_levels(surface, simplify, args):
     levels = []
     for divisor, error in ((2, first), (4, second)):
         target = 3 * max(1, len(indices) // (3 * divisor))
+        if rock:
+            target = min(target, 3 * (6400 // divisor))
         count = simplify(
             dest, source, len(indices), xyz, vertices, 3 * stride,
-            attributes, len(weights) * stride, priorities, len(weights), None,
+            attributes, len(weights) * stride, priorities, len(weights), locks,
             target, error, PERMISSIVE if args.permissive else 0, None,
         )
         if count % 3 or count > len(indices):
@@ -98,7 +114,7 @@ def process(path, simplify, args):
     surfaces = source["surfaces"]
     output = []
     for i, surface in enumerate(surfaces):
-        levels = make_levels(surface, simplify, args)
+        levels = make_levels(surface, simplify, args, rock=path.stem == "scenery_rock_large_rock")
         output.append(levels)
         counts = [len(surface["indices"]) // 3] + [len(level) // 3 for level in levels]
         print(f"{path.stem}[{i}] {surface['material']}    {' -> '.join(map(str, counts))} triangles")
@@ -110,14 +126,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--library", type=Path, required=True, help="meshoptimizer shared library")
-    parser.add_argument("--error1", type=float, default=0.003, help="relative error limit at 50%%")
-    parser.add_argument("--error2", type=float, default=0.008, help="relative error limit at 25%%")
+    parser.add_argument("--error1", type=float, help="override relative error limit at 50%%")
+    parser.add_argument("--error2", type=float, help="override relative error limit at 25%%")
     parser.add_argument("--normal-weight", type=float, default=0.5)
     parser.add_argument("--uv-weight", type=float, default=10.0)
     parser.add_argument("--permissive", action="store_true", help="allow collapses across attribute seams")
     args = parser.parse_args()
-    if not 0 <= args.error1 <= args.error2 <= 1:
-        parser.error("require 0 <= error1 <= error2 <= 1")
     if not all(0 <= weight and math.isfinite(ct.c_float(weight).value) for weight in (args.normal_weight, args.uv_weight)):
         parser.error("weights must be finite and nonnegative")
     paths = sorted(path for path in args.directory.glob("*.json") if not path.name.endswith(".lod.json"))
@@ -130,7 +144,7 @@ def main():
     for path in paths:
         try:
             process(path, simplify, args)
-        except (OSError, ValueError, KeyError, TypeError, OverflowError) as error:
+        except (ImportError, OSError, ValueError, KeyError, TypeError, OverflowError) as error:
             parser.error(f"{path}: {error}")
 
 

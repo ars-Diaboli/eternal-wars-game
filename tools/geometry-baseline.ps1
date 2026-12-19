@@ -5,11 +5,13 @@ param(
     [string]$Out = ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)",
     [ValidateRange(1, 20)][int]$Runs = 3,
     [switch]$CompareImported,
+    [switch]$CompareShadows,
     [ValidateSet(8, 16)][int]$CompareRegions,
     [string[]]$SplitMeshes,
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
+if ($CompareShadows -and ($CompareImported -or $CompareRegions)) { throw 'Run the shadow comparison separately' }
 $root = Split-Path -Parent $PSScriptRoot
 $game = "$root/src/Apps/EternalWars.Game"
 $editor = "$root/src/Apps/EternalWars.MapEditor"
@@ -42,10 +44,12 @@ function Invoke-GeometryProbe($name, $project, $script, $engineArgs, $userArgs) 
     }
 }
 
-# Use one placement per model from the frozen audit. Keep caps at their original calibration.
-$source = Import-Csv "$root/docs/papers/geometry-2026-12-19.csv" | Where-Object {
-    [IO.Path]::GetFileNameWithoutExtension($_.model) -in ($pilots + $controls)
-}
+# The rock has a new source mesh. Keep the original survey and intake limits immutable.
+$rockStudy = "$root/docs/papers/geometry-rock-2026-12-19"
+$source = @(Import-Csv "$root/docs/papers/geometry-2026-12-19.csv" | Where-Object {
+    [IO.Path]::GetFileNameWithoutExtension($_.model) -in ($pilots + $controls) -and $_.model -ne 'scenery/scenery_rock_large_rock.glb'
+})
+$source += @(Import-Csv "$rockStudy/audit.csv")
 if ($source.Count -ne 11) { throw 'Expected nine pilots and both controls in the dated audit' }
 $inputs = foreach ($row in $source) {
     $levels = "$game/shared/models/lods/$([IO.Path]::GetFileNameWithoutExtension($row.model)).res"
@@ -63,7 +67,11 @@ $inputs = foreach ($row in $source) {
 $inputs += $grove, "$smoke/nature.ewmap.json", "$smoke/shores.ewmap.json", "$smoke/scenery-models.ewmap.json",
     "$game/project.godot", "$editor/project.godot", "$game/shared/shaders/foliage.gdshader",
     "$game/shared/shaders/guard_idle.gdshader", "$game/shared/shaders/coin_gold.gdshader", "$game/shared/shaders/chest_jewels.gdshader",
-    "$game/shared/shaders/meadow_wind.gdshaderinc"
+    "$game/shared/shaders/meadow_wind.gdshaderinc", "$game/shared/shaders/regional_finish.gdshaderinc"
+foreach ($tierPath in '','256/') {
+    $normal = "$game/shared/models/scenery/${tierPath}textures/scenery_rock_large_baked_normal.png"
+    $inputs += $normal, "$normal.import"
+}
 if (Select-String -Quiet -LiteralPath "$game/shared/shaders/foliage.gdshader" -SimpleMatch 'foliage_surface.gdshaderinc') {
     $inputs += "$game/shared/shaders/foliage_surface.gdshaderinc"
 }
@@ -124,9 +132,10 @@ function Measure-ReferenceViews($pass, $name, $project, $map, $frames, $inputEve
     }
 }
 
-function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false) {
+function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false, $caster = '') {
     $label = if ($split) { "tiles$CompareRegions-$view" } else { $view }
     if ($imported) { $label = "imported-$label" }
+    if ($caster) { $label = "$caster-$label" }
     $name = "$label-$run"
     $dir = "$Out/$name"
     $size = if ($view -eq 'default') { '1920x1080' } else { $reference }
@@ -137,6 +146,29 @@ function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false)
     $options = @("--map=$map", "--geometry-size=$size", "--geometry-dir=$dir", "--geometry-tier=$tier",
         "--settings=$settings", "--saves=$dir/saves", '--seed=42','--player=1','--others=off')
     if ($view -ne 'fog') { $options += '--reveal' }
+    if ($CompareShadows) {
+        if ($timed) {
+            $options += "--geometry-timing=$caster"
+            $flags = @('--disable-vsync','--quit-after',3200)
+        } else {
+            $flags = @('--fixed-fps',10,'--disable-vsync','--quit-after',900)
+        }
+        Invoke-GeometryProbe $name $game geometry-shadows $flags $options
+        if (!(Select-String -Path "$dir/godot.log" -Pattern "graphics $tier,")) { throw "Incorrect tier in $name" }
+        if ($timed) {
+            Get-GroveTiming $dir $label $run
+        } else {
+            $counts = Import-Csv "$dir/counts.csv"
+            $contacts = Import-Csv "$dir/contacts.csv"
+            $copies = if ($view -eq 'sparse') { 1 } elseif ($view -eq 'fog') { 2 } else { 4 }
+            if (($counts | Measure-Object copies -Sum).Sum -ne $copies -or $contacts.Count -ne 6) {
+                throw "Incomplete shadow comparison in $name"
+            }
+            $counts | Select-Object @{n='view';e={$view}},* | Export-Csv "$Out/shadows.csv" -Append
+            $contacts | Select-Object @{n='view';e={$view}},* | Export-Csv "$Out/contacts.csv" -Append
+        }
+        return
+    }
     if ($imported) { $options += '--geometry-imported-lods' }
     if ($split) { $options += "--geometry-tiles=$CompareRegions","--geometry-meshes=$($SplitMeshes -join ',')" }
     if ($timed) {
@@ -174,18 +206,25 @@ function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false)
         }
         if (!$split -and ($imported -or $CompareRegions)) {
             $sourceRun = if ($imported) { 'grove' } else { 'hysteresis' }
-            $baseline = Import-Csv "$root/docs/papers/geometry-$sourceRun-2026-12-19/batches.csv" | Where-Object view -eq $view
+            $baseline = @(Import-Csv "$root/docs/papers/geometry-$sourceRun-2026-12-19/batches.csv" | Where-Object {
+                $_.view -eq $view -and !$_.mesh.StartsWith('scenery_rock_large_rock_')
+            })
+            $baseline += @(Import-Csv "$rockStudy/rock-batches.csv" | Where-Object view -eq $label)
             if (Compare-Object $baseline $surfaces -Property mesh,batch,surface,material,instances,indices,triangles,visible_draws,shadow_triangles,shadow_draws) {
                 throw "Control $label differs from the frozen baseline"
             }
         }
         return
     }
+    Get-GroveTiming $dir $label $run $meta.first_map_ms
+}
+
+function Get-GroveTiming($dir, $label, $run, $firstMap = $null) {
     $samples = Import-Csv "$dir/times.csv"
     if ($samples.Count -ne 240 -or ($samples | Where-Object { [double]$_.gpu_ms -le 0 -or [double]$_.cpu_ms -le 0 })) {
-        throw "Incomplete timing in $name"
+        throw "Incomplete timing in $dir"
     }
-    $record = [ordered]@{view=$label; run=$run; first_map_ms=$meta.first_map_ms}
+    $record = [ordered]@{view=$label; run=$run; first_map_ms=$firstMap}
     foreach ($column in 'frame_ms','cpu_ms','gpu_ms','draws','raw_primitives') {
         $values = [double[]]$samples.$column
         [Array]::Sort($values)
@@ -298,6 +337,22 @@ function Get-GroveCopies($meta) {
 $oldAppData = $env:APPDATA
 try {
     $env:APPDATA = (New-Item -ItemType Directory "$Out/profile").FullName
+    if ($CompareShadows) {
+        foreach ($view in 'sparse','crowded','fog','default','low') {
+            Measure-Grove $view 'capture' $false
+        }
+        foreach ($run in 1..$Runs) {
+            $order = if ($run % 2) { 'stock','candidate' } else { 'candidate','stock' }
+            foreach ($view in 'sparse','crowded') {
+                foreach ($caster in $order) {
+                    Measure-Grove $view $run $true -caster $caster | Export-Csv "$Out/timings.csv" -Append
+                }
+            }
+        }
+        if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+        Write-Host "Shadow comparison complete at $Out"
+        return
+    }
     if ($CompareRegions) {
         Compare-GroveRegions
         Test-RegionEdits

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-662**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-665**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 74 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 19 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 275 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 276 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -687,3 +687,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [659](presentation.md#adr-659-local-weather-and-water-reflections-2026-12-19) | presentation | Local weather and water reflections (2026-12-19) | implemented |
 | [660](architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19) | architecture | Map resource lifetime and buffer ownership (2026-12-19) | implemented |
 | [661](presentation.md#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | presentation | Regional finishes and generated settlements (2026-12-19) | implemented |
+| [664](presentation.md#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | presentation | Boulder geometry and shadow casting (2026-12-19) | implemented |

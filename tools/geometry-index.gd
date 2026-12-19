@@ -10,11 +10,14 @@ const PILOTS := [
 
 func _initialize():
     var args := OS.get_cmdline_user_args()
-    if args.size() != 2 or not args[0] in ["export", "pack"] or not DirAccess.dir_exists_absolute(args[1]):
-        push_error("Use -- export|pack <existing scratch directory>")
+    var rock_only := args.size() == 3 and args[2] == "rock"
+    if (args.size() != 2 and not rock_only) or not args[0] in ["export", "pack"] or not DirAccess.dir_exists_absolute(args[1]):
+        push_error("Use -- export|pack <existing scratch directory> [rock]")
         quit(1)
         return
     for model in PILOTS:
+        if rock_only and model != "scenery/scenery_rock_large_rock":
+            continue
         var scene := (load("res://shared/models/" + model + ".glb") as PackedScene).instantiate()
         var nodes := scene.find_children("*", "MeshInstance3D", true, false)
         if nodes.size() != 1 or not nodes[0].mesh is ArrayMesh:

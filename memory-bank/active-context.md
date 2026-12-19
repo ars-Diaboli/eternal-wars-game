@@ -44,7 +44,9 @@ nature obstacles and scenery (ADR-650). The [adaptive pilot](../docs/papers/geom
 uses reviewed index buffers for eight meshes (ADR-651). The [spatial comparison](../docs/papers/geometry-regions-2026-12-19.md)
 keeps the existing grid and tests live instance uploads (ADR-656). The
 [transition checks](../docs/papers/geometry-hysteresis-2026-12-19.md) exercise hysteresis (ADR-658).
-Next is the source and normal-map pass in step 5 of the [pilot plan](../docs/technical/geometry-plan.md).
+The [boulder pilot](../docs/papers/geometry-rock-2026-12-19.md) uses the reduced source and
+keeps ordinary shadow casting (ADR-664). Next is decorative density in step 7 of the
+[pilot plan](../docs/technical/geometry-plan.md).
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-environmental-audio-2026-12-18)

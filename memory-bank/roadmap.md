@@ -203,6 +203,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Implement [screen-space LOD for the pilot meshes](../docs/papers/geometry-lod-2026-12-19.md) and check matched silhouettes and submissions (ADR-651).
 - [x] [Compare spatial groups](../docs/papers/geometry-regions-2026-12-19.md) with and without adaptive LOD, evaluate the first checkpoint and skip freed scenery slots (ADR-656).
 - [x] Apply [LOD hysteresis](../docs/papers/geometry-hysteresis-2026-12-19.md) to the pilot batches and check both projections, zoom reversals and render sizes (ADR-658).
+- [x] [Reduce and rebake the large boulder](../docs/papers/geometry-rock-2026-12-19.md) and check the full and light finishes (ADR-664).
+- [x] [Compare shadow LOD](../docs/papers/geometry-rock-2026-12-19.md#shadow-casting) with ordinary casting in the grove (ADR-664).
 - [ ] Run the [geometry pilots](../docs/technical/geometry-plan.md) and compare camera frames and GPU times before wider reductions.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))

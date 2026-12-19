@@ -281,6 +281,7 @@
 | [658](#adr-658-hysteresis-for-scenery-batches-2026-12-19) | Hysteresis for scenery batches (2026-12-19) | implemented |
 | [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
 | [661](#adr-661-regional-finishes-and-generated-settlements-2026-12-19) | Regional finishes and generated settlements (2026-12-19) | implemented |
+| [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4645,3 +4646,16 @@ one-way. Keep stamps out of the economy and never import their terrain or paths.
 to the existing fill target before regular scatter and let the existing symmetry pass copy them.
 Generator v40 changes seeded obstacle layouts, so refresh the generated map digests and both AI
 work baselines (ADR-174, ADR-521). Existing maps retain their stored objects.
+
+### ADR-664: Boulder geometry and shadow casting (2026-12-19)
+**Status**: implemented. Extends ADR-651 and ADR-658.
+
+Replace only the large boulder source and its two reduced levels. Protect the UV boundaries,
+ground contact and outermost vertices. Give the rock finish its own baked normal so the huge
+crag can keep the original shading. Accept a small overage on the travel target to preserve
+the outline. Keep the historical survey and first checkpoint fixed.
+
+Keep the visible batch casting its own shadow. A separate caster sharing the same instance
+buffer cuts shadow triangles, but affects little of the full pass and changes contact shading.
+Keep the [paired experiment](../../docs/papers/geometry-rock-2026-12-19.md) in the measurement
+tools for evaluating future candidates.

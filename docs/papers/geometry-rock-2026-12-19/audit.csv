@@ -1,0 +1,2 @@
+model,group,placement,triangles,cap,over,side_px,under_2_count,under_2_pct,under_1_pct,low_under_2_pct,close_under_2_pct,far_under_2_pct,surfaces,scale_x,scale_y,scale_z,yaw,lift,width,height
+scenery/scenery_rock_large_rock.glb,scenery,scenery_rock_large_fire,8000,10000,0,78.14,5582.7,69.78,38.24,88.85,6.65,99.72,1,0.8737881,0.8737881,0.8737881,350,0,1920,1080

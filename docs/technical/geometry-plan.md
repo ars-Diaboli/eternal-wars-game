@@ -1,6 +1,7 @@
 # Geometry optimization plan
 
-**Status — pilot transitions checked.** Step 5 targets source geometry and normal maps. Keep the
+**Status — boulder pilot reviewed.** The [source and shadow tests](../papers/geometry-rock-2026-12-19.md)
+bring the fixed views to 22.40% fewer visible triangles. Step 7 covers decorative density. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -59,8 +60,9 @@ submitted counts.
 ## Step 2 · Screen-space adaptive LOD — critical
 
 The [implementation](geometry.md#map-pilot-levels) and [measured comparison](../papers/geometry-lod-2026-12-19.md)
-cover the game and editor. Run the following from the root to compare with the original imports on
-the same build. The additional control launches apply to the three scoring views.
+cover the game and editor. Run the following from the root to compare with Godot's automatic levels
+on the same source meshes and build. Use the frozen step 1 numbers to measure cumulative savings
+after a source replacement. The additional control launches apply to the three scoring views.
 
 ```powershell
 ./tools/geometry-baseline.ps1 -Godot $env:GODOT -Out .shots/geometry-paired -CompareImported
@@ -128,6 +130,9 @@ switching and visible popping. A switch that changes the silhouette too much nee
 
 ## Step 5 · Normal-map baking and source reduction — high
 
+The [large boulder](geometry.md#boulder-bake) is the first source replacement. Repeat the
+isolated bake comparison and live paired checks before expanding beyond this mesh.
+
 Start with opaque rock facets, bark grooves and carved relief on landmarks that still miss their
 travel target. Keep the original with the [simplification workflow](development.md#model-simplification).
 Bake fine surface relief into [normal maps](https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html#normal-map).
@@ -136,6 +141,14 @@ weights. Compare grazing light and snow at both texture sizes. Reimport one pilo
 Accept only if the selected level also gets cheaper and the new maps fit the texture budget.
 
 ## Step 6 · Shadow LOD — high
+
+Run the [shadow experiment](../../tools/geometry-shadows.gd) separately. It compares normal
+casting, disabled casting and a shadow-only copy with shared transforms. It leaves the game and
+editor unchanged. Review the crops and compare warmed timings within the same build.
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -Out .shots/geometry-shadows -CompareShadows -Runs 3
+```
 
 Measure shadow draws and GPU time first. Skip ground cover, which already disables casting.
 [ArrayMesh.shadow_mesh](https://docs.godotengine.org/en/stable/classes/class_arraymesh.html#class-arraymesh-property-shadow-mesh)

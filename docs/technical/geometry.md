@@ -199,7 +199,7 @@ when terrain clearance lifts the normal game camera. Compare captures at the sam
 
 ### Regenerate the pilot buffers
 
-Use the imported game assets, Godot 4.8 .NET, Python 3.10+ and a meshoptimizer shared library
+Use the imported game assets, Godot 4.8 .NET, Python 3.10+ with SciPy and a meshoptimizer shared library
 with the [v1.1 simplifier API](https://github.com/zeux/meshoptimizer/blob/v1.1/src/meshoptimizer.h#L473).
 The measured run used Blender 5.3's Windows library. Set `$env:MESHOPTIMIZER` to the library file.
 
@@ -221,6 +221,31 @@ thin shapes and keeps cutout cards and exposed twigs. Review the counts and copy
 and run the [paired checks](geometry-plan.md#step-2--screen-space-adaptive-lod--critical).
 Recheck both texture sets after any reimport. A new Godot version requires reviewing the serialized
 surface layout, vertex order and renderer counters.
+
+### Boulder bake
+
+The [large boulder](../papers/geometry-rock-2026-12-19.md) shares its geometry across six
+finishes. Keep its baked normal map separate. The huge crag still uses the original normal,
+and the five alternate boulder finishes supply their own texture sets.
+
+Use the same library as above plus NumPy and Pillow. The [baker](../../tools/geometry-bake.py)
+reads the original mesh from Git LFS at `348386be` and verifies its hash. For a shallow clone,
+pass `--source` with the original GLB beside its `textures/` and matching `256/` tree.
+Start with two unused directories.
+
+```powershell
+python tools/geometry-bake.py .shots/rock-stage --library $env:MESHOPTIMIZER
+if ($LASTEXITCODE) { throw 'Bake failed' }
+./tools/geometry-rock.ps1 -Stage .shots/rock-stage -Godot $env:GODOT -Library $env:MESHOPTIMIZER -Out .shots/rock-test
+```
+
+The stage includes an `originals/scenery/` backup. The [comparison](../../tools/geometry-rock.gd)
+renders strips in original, reduced and rebaked order. Inspect the edges, ground contact and
+shading at both texture sizes. The numeric checks cover triangle reductions, silhouette distance
+and mean lighting error. Only after review, copy the GLB and `textures/scenery_rock_large_baked_normal.png`
+from each staged tier into the matching scenery folder and the packed `indices/*.res` into
+`models/lods/`. Preserve existing import UIDs. Reimport game and editor sequentially, then run
+the [intake checks](#check-generation) and the [pilot plan](geometry-plan.md).
 
 ## Measure imported levels
 
