@@ -1,8 +1,9 @@
 # Geometry optimization plan
 
-**Status — [density and overdraw pilots](../papers/geometry-cover-2026-12-19.md) measured.**
+**Status — [mesh optimization](../papers/geometry-order-2026-12-19.md) measured on the pilot.**
 The [source and shadow tests](../papers/geometry-rock-2026-12-19.md) bring the fixed views to
-22.40% fewer visible triangles. Decorative cover is scored separately. Step 9 is next. Keep the
+22.40% fewer visible triangles. [Decorative cover](../papers/geometry-cover-2026-12-19.md)
+is scored separately. Combined verification in step 10 is next. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -196,6 +197,11 @@ and canopy coverage in still air and wind. Keep additional triangles only if the
 improves the measured frame and the image holds up.
 
 ## Step 9 · Mesh optimization — medium
+
+The [offline comparison](../papers/geometry-order-2026-12-19.md) selects 12 reduced
+index buffers on five meshes. [Regenerate the pilot buffers](geometry.md#regenerate-the-pilot-buffers)
+to compare the original order with the selective order. Add `-Explore` in a fresh directory
+to measure the wider candidate. Keep full-detail vertices and cutout geometry unchanged.
 
 Inspect the final imported buffers. Where there is opportunity, weld vertices with identical
 attributes, remove degenerate faces, optimize index locality, test opaque overdraw ordering,

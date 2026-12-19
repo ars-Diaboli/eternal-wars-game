@@ -286,6 +286,7 @@
 | [664](#adr-664-boulder-geometry-and-shadow-casting-2026-12-19) | Boulder geometry and shadow casting (2026-12-19) | implemented |
 | [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
+| [668](#adr-668-offline-scenery-index-order-2026-12-19) | Offline scenery index order (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4727,3 +4728,15 @@ Give the static remains more presence than the motion. Attach intermittent effec
 models, fade them at distance and mask them in fog. A coastal observatory doubles as a beacon.
 The calendar drives succession on original abandoned mines until restoration. No new actors,
 light sources affecting other tiles or persistent animation state are needed.
+
+### ADR-668: Offline scenery index order (2026-12-19)
+**Status**: implemented. Extends ADR-651 and ADR-664.
+
+Reorder opaque reduced triangles offline where both vertex cache estimates improve materially.
+Keep each surface's oriented triangles, thresholds, original packed attributes, full detail and
+material boundaries. Check the main and shadow resources independently against both texture tiers.
+
+Use the [selective order](../../docs/papers/geometry-order-2026-12-19.md) on four obstacles and
+the large boulder. It retains most of the modeled shadow benefit at a smaller storage cost than
+the wider trial. Frame times were effectively unchanged. Leave vertex welding and shared fetch
+remapping in the offline analysis until a full-stream implementation shows a measured benefit.

@@ -214,6 +214,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Compare shadow LOD](../docs/papers/geometry-rock-2026-12-19.md#shadow-casting) with ordinary casting in the grove (ADR-664).
 - [x] [Scale decorative density](../docs/papers/geometry-cover-2026-12-19.md) and check pan, zoom reversals and both projections (ADR-665).
 - [x] [Measure canopy overdraw](../docs/papers/geometry-cover-2026-12-19.md#spruce-bowl) and test tighter Spruce Bowl cards (ADR-665).
+- [x] [Measure packed meshes and optimize opaque LOD index order](../docs/papers/geometry-order-2026-12-19.md) for the pilot (ADR-668).
 - [ ] Run the [geometry pilots](../docs/technical/geometry-plan.md) and compare camera frames and GPU times before wider reductions.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
