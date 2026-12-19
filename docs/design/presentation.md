@@ -254,9 +254,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
   keep one direction. Downhill reaches can form rapids and cascades (ADR-646). A coastal outlet
   meets the water at a low outlet or falls over the cliff, with spray at the foot and icicles on frozen banks.
   Shallow shelves reveal cobbles. Lily pads gather in quiet ponds and peat channels (ADR-634).
-  Lava moves more slowly under patches of cooling crust. Most roads ford the river over wet gravel.
-  An occasional straight crossing has a low timber bridge or a stone deck on cobbled roads. Spans are
-  about one tile long and less than half a tile wide, with no other bridge within four tiles.
+  Lava moves more slowly under patches of cooling crust. Dirt roads always ford the river over wet gravel.
+  Gravel roads occasionally cross on timber spans with stone supports. Cobbled roads favor low masonry
+  arches. Both require suitable approaches and have small drains along the edges. Spans are about
+  one tile long and less than half a tile wide, with no other bridge within four tiles.
+  Known towns, dwellings, taverns, markets and inhabited hamlet buildings within five tiles make
+  bridges more likely. Here a roofed shrine can replace a cobbled road's milestone (ADR-669).
   The road-to-road movement bonus applies at both fords and bridges (ADR-598, ADR-614).
 - **Fog of war** (ADR-099, ADR-176, ADR-179): a smooth fade from visible to hidden over about two tiles, never a hard cell edge, so a revealed
   circle reads as a round clearing; a partly explored object shows its explored part.

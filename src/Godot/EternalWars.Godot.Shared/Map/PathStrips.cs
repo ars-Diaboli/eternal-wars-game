@@ -23,6 +23,28 @@ internal sealed partial class PathStrips
 
     private readonly RoadBed _roadBed;
     private readonly SiteTracks? _tracks;
+    private readonly HashSet<MapPosition> _homes = [];
+    private readonly HashSet<(int, int)> _changedRoads = [];
+
+    public void MarkHome(MapPosition tile, bool inhabited)
+    {
+        if (tile.Level != _level || !(inhabited ? _homes.Add(tile) : _homes.Remove(tile))) return;
+
+        // A new candidate can displace an existing span across a chunk boundary.
+        const int reach = BridgeSites.RefreshRadius;
+        for (var y = Math.Max(0, tile.Y - reach) / _size; y <= Math.Min(_map.Height - 1, tile.Y + reach) / _size; y++)
+        for (var x = Math.Max(0, tile.X - reach) / _size; x <= Math.Min(_map.Width - 1, tile.X + reach) / _size; x++)
+        {
+            if (_curves.ContainsKey((x, y))) _changedRoads.Add((x, y));
+        }
+    }
+
+    public void RefreshHomes()
+    {
+        if (_changedRoads.Count == 0) return;
+        Build([.. _changedRoads]);
+        _changedRoads.Clear();
+    }
     private readonly RiverBed _bed;
     private readonly StandardMaterial3D _scenery;
     private readonly AdventureMap _map;
@@ -334,7 +356,7 @@ internal sealed partial class PathStrips
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, joint ? look!.Joint! : look?.Strip ?? Flat(kind));
         }
 
-        var scenery = new PathScenery(_map, _level, _bed, _roadBed);
+        var scenery = new PathScenery(_map, _level, _bed, _roadBed, _homes);
         foreach (var piece in _curves.GetValueOrDefault((cx, cy)) ?? [])
         {
             if (_rivers)

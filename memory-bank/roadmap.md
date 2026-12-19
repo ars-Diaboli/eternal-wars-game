@@ -87,7 +87,7 @@ minimap, editor UI, 2D harness.
 - [x] Environmental storytelling and terrain scars (step 19, ADR-667).
 - [x] Apply regional weathering to buildings and yard materials (step 20, ADR-661).
 - [x] Fit groups from landscape stamps to generated settlements, mines, landmarks and roads (step 21, ADR-661).
-- [ ] Step 22 — Advanced infrastructure and crossings. **Skipped for now.**
+- [x] Match fords, bridges, verge drains and wayside shrines to roads and known settlements (step 22, ADR-669).
 - [x] Vary erosion, rock formations and drifting snow by region (step 23, ADR-662).
 - [x] Add restrained site machinery, coastal beacons, natural motion and mine regrowth (step 24, ADR-667).
 - [x] Keep obscured targets and routes legible and soften rendering transitions (step 25, ADR-662).

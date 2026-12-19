@@ -16,7 +16,10 @@ internal sealed partial class PathScenery
         {
             if (PathLinks.IsStraight(links))
             {
-                Milestone(foot, centre, snow);
+                if (map.GetRoad(tile) == RoadType.Cobblestone && BridgeSites.Settled(tile, homes))
+                    WaysideShrine(foot, centre, snow);
+                else
+                    Milestone(foot, centre, snow);
             }
             else
             {
@@ -46,6 +49,31 @@ internal sealed partial class PathScenery
         }
 
         return best;
+    }
+
+    // A small roofed niche takes a milestone's slot. No glow or interaction marker.
+    private void WaysideShrine(Vector2 foot, Vector2 centre, bool snow)
+    {
+        var root = Ground(foot);
+        var run = new Vector3(centre.Y - foot.Y, 0, foot.X - centre.X).Normalized();
+        var front = new Vector3(-run.Z, 0, run.X);
+        var pale = _stone.Lightened(.32f);
+        Block(root, run, .21f, .16f, -.08f, .07f, _stone);
+        Block(root, run, .16f, .12f, .06f, .19f, pale);
+        Block(root, run, .19f, .14f, .18f, .21f, _stone);
+        Block(root, run, .14f, .048f, .21f, .33f, _stone.Darkened(.54f));
+        Block(root, run, .043f, .082f, .21f, .29f, new Color("d7ac62"));
+        var ridge = root + Vector3.Up * .42f;
+        var roof = snow ? new Color("dae1e2") : new Color("90462e");
+        for (var s = -1; s <= 1; s += 2)
+        {
+            Block(root + run * (s * .07f), run, .032f, .11f, .21f, .33f, pale);
+            var eave = root + run * (s * .118f) + Vector3.Up * .315f;
+            var lip = front * (s * .096f);
+            Quad(ridge - lip, ridge + lip, eave + lip, eave - lip, roof);
+            Face(ridge + lip, eave + lip, root + lip + Vector3.Up * .315f, pale);
+            Face(ridge - lip, eave - lip, root - lip + Vector3.Up * .315f, pale);
+        }
     }
 
     private void Milestone(Vector2 foot, Vector2 centre, bool snow)

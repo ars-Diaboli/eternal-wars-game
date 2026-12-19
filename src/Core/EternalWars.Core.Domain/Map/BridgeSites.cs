@@ -9,10 +9,22 @@ public readonly record struct BridgeSpan(Vector2 Centre, Vector2 Along, float Ha
 /// <summary>Local, deterministic bridge placement for the game and editor (ADR-614). No map objects or simulation draws.</summary>
 public static class BridgeSites
 {
-    // One quarter of crossings can have a span. Keep only the lowest score within four tiles.
-    // The dependency on the next tile's links fits the path editor's refresh margin.
     private const int Radius = 4;
-    private const uint Threshold = 1u << 30;
+    private const int Reach = 5;
+    public const int RefreshRadius = Reach + Radius;
+
+    // Only the current viewer's known occupied cells can influence the road (ADR-669).
+    public static bool Settled(MapPosition tile, IReadOnlySet<MapPosition>? homes)
+    {
+        if (homes is null || homes.Count == 0) return false;
+        for (var y = -Reach; y <= Reach; y++)
+        for (var x = -Reach; x <= Reach; x++)
+        {
+            if ((x * x) + (y * y) <= Reach * Reach && homes.Contains(tile.Offset(x, y))) return true;
+        }
+
+        return false;
+    }
 
     private static uint Score(MapPosition p)
     {
@@ -23,31 +35,43 @@ public static class BridgeSites
     private static bool IsBank(TerrainType terrain) =>
         terrain is not (TerrainType.Rock or TerrainType.Lava or TerrainType.Water or TerrainType.ShallowWater);
 
-    private static bool Crosses(AdventureMap map, MapPosition tile)
+    private static long Rank(AdventureMap map, MapPosition tile, IReadOnlySet<MapPosition>? homes)
     {
-        if (!map.Contains(tile) || map.GetRoad(tile) == RoadType.None ||
+        if (!map.Contains(tile) || map.GetRoad(tile) is not (RoadType.Gravel or RoadType.Cobblestone) ||
             map.GetRiver(tile) is RiverType.None or RiverType.Lava || !IsBank(map.GetTerrain(tile)))
         {
-            return false;
+            return long.MaxValue;
         }
 
         var road = PathLinks.Roads(map, tile);
         // Rotate the two opposite road links by a quarter turn, including diagonal spans.
         if (!PathLinks.IsStraight(road) || PathLinks.Rivers(map, tile) != (((road << 2) | (road >> 6)) & 255))
         {
-            return false;
+            return long.MaxValue;
         }
 
         var (dx, dy) = PathLinks.Directions[BitOperations.TrailingZeroCount((uint)road)];
-        return IsBank(map.GetTerrain(tile.Offset(dx, dy))) && IsBank(map.GetTerrain(tile.Offset(-dx, -dy))) &&
-            map.GetRiver(tile.Offset(-dy, dx)) != RiverType.Lava && map.GetRiver(tile.Offset(dy, -dx)) != RiverType.Lava;
+        var a = tile.Offset(dx, dy);
+        var b = tile.Offset(-dx, -dy);
+        var grade = map.GetRoad(tile);
+        if (!IsBank(map.GetTerrain(a)) || !IsBank(map.GetTerrain(b)) ||
+            map.GetRoad(a) < grade || map.GetRoad(b) < grade ||
+            map.GetRiver(tile.Offset(-dy, dx)) == RiverType.Lava || map.GetRiver(tile.Offset(dy, -dx)) == RiverType.Lava)
+            return long.MaxValue;
+
+        // Sixteenths of eligible sites. A maintained road wins a nearby tie, then the better surface.
+        var settled = Settled(tile, homes);
+        var stone = grade == RoadType.Cobblestone;
+        var chance = stone ? (settled ? 10 : 5) : (settled ? 6 : 2);
+        var score = Score(tile);
+        return (score >> 28) < chance ? ((long)(16 - chance) << 32) + score : long.MaxValue;
     }
 
-    public static bool Selected(AdventureMap map, MapPosition tile)
+    public static bool Selected(AdventureMap map, MapPosition tile, IReadOnlySet<MapPosition>? homes = null)
     {
         ArgumentNullException.ThrowIfNull(map);
-        var rank = Score(tile);
-        if (rank >= Threshold || !Crosses(map, tile))
+        var rank = Rank(map, tile, homes);
+        if (rank == long.MaxValue)
         {
             return false;
         }
@@ -57,8 +81,9 @@ public static class BridgeSites
             for (var x = -Radius; x <= Radius; x++)
             {
                 var other = tile.Offset(x, y);
-                var score = Score(other);
-                if ((score < rank || (score == rank && (y < 0 || (y == 0 && x < 0)))) && Crosses(map, other))
+                if (x == 0 && y == 0) continue;
+                var score = Rank(map, other, homes);
+                if (score < rank || (score == rank && (y < 0 || (y == 0 && x < 0))))
                 {
                     return false;
                 }
@@ -70,11 +95,12 @@ public static class BridgeSites
 
     // The half-link endpoint closest to the tile centre is shared by the two halves.
     // Intersect their tangents after bending the road, so a meander moves the bridge with it.
-    public static BridgeSpan? Fit(AdventureMap map, MapPosition tile, PathCurves.Piece road, PathCurves.Piece river)
+    public static BridgeSpan? Fit(AdventureMap map, MapPosition tile, PathCurves.Piece road, PathCurves.Piece river,
+        IReadOnlySet<MapPosition>? homes = null)
     {
         ArgumentNullException.ThrowIfNull(road);
         ArgumentNullException.ThrowIfNull(river);
-        if (!Selected(map, tile))
+        if (!Selected(map, tile, homes))
         {
             return null;
         }

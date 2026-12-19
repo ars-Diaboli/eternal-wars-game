@@ -190,6 +190,7 @@ public partial class AdventureMapView : Node3D
         AddChild(roads);
         AddChild(rivers);
         _roads = new PathStrips(roads, map, level, rivers: false, RoadWidth, RoadLift, RoadPriority, _chunkTiles, _bed, _roadBed, ObjectGround.Tracks);
+        ObjectGround.Roads = _roads;
         _rivers = new PathStrips(rivers, map, level, rivers: true, RiverWidth, RiverLift, RiverPriority, _chunkTiles, _bed, _roadBed);
 
         // The editor's layers (ADR-262): the ground, the roads and the rivers each hide.
