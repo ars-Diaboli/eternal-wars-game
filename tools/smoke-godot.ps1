@@ -151,6 +151,10 @@ $scenarios = @(
     # the wheel zooms out to its farthest, S and D pan (Q opens the quest log in the game, so only E turns here).
     @{ Name = 'game-map-camera'; App = 'EternalWars.Game'; Frames = 125; Map = $emberMap
        Input = '3:key:Enter;10:hold:E,36;50:wheel:up,4,960,520;56:hold:W,12;70:hold:A,10;84:wheel:down,30,960,520;96:hold:S,10;110:hold:D,8' },
+    # Clean view, cinematic bookmark and orbit. End turn and a map click must not act in capture.
+    # Restore the original camera, save a clean PNG and compare the same shot with depth of field off.
+    @{ Name = 'game-map-capture'; App = 'EternalWars.Game'; Frames = 108; Map = $townsMap; Args = @('--light-day=7')
+       Input = '3:key:Enter;11:wheel:up,5,800,400;18:key:F11;21:key:Z;23:click:742,405;27:key:F8;30:key:Ctrl+Key1;32:key:F7;55:key:F12;74:key:Key1;78:key:Escape;81:key:F12;85:key:F10;88:click:@Graphics;91:click:@Cinematic depth of field (F8);94:press:Apply;97:key:Escape;100:key:F8;105:key:Escape' },
     # Click the mine, then drag two pixels within the hero's tile and two across its edge. Both should move the
     # view and outline equally. Drag towards the fog, then hover back over the hero without moving the view.
     @{ Name = 'game-minimap'; App = 'EternalWars.Game'; Frames = 36; Map = $emberMap

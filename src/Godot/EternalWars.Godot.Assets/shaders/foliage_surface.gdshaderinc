@@ -24,7 +24,26 @@ uniform bool snow_covered = false;
 varying vec3 snow_position;
 varying float exposure;
 
+#ifdef TREE_SIGHT
+global uniform vec4 hero_sight;
+uniform bool tree_canopy = false;
+varying flat vec3 rider_view;
+#endif
+
 void fragment() {
+#ifdef TREE_SIGHT
+	// Project only foreground fragments back to the rider's depth. Feather the
+	// opening in world units so it shrinks with the hero at overview zoom.
+	if (rider_view.z < -0.1 && VERTEX.z > rider_view.z) {
+		vec2 gap = VERTEX.xy * (rider_view.z / VERTEX.z) - rider_view.xy;
+		gap.y *= 0.78;
+		float fade = 1.0 - smoothstep(0.33, 0.63, length(gap));
+		float grain = fract(52.982 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711, 0.00584))));
+		if (grain < fade * 0.97) {
+			discard;
+		}
+	}
+#endif
 	float metallic_weight = 1.0;
 	vec4 colour = albedo * texture(albedo_texture, UV);
 	if (use_vertex_colour) {

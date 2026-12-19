@@ -6,9 +6,15 @@ render_mode cull_disabled, depth_draw_opaque;
 
 #include "meadow_wind.gdshaderinc"
 
+#define TREE_SIGHT
 #include "foliage_surface.gdshaderinc"
 
 void vertex() {
+	// No cutout in the sun's orthographic shadow pass or on non-tree vegetation.
+	rider_view = vec3(0.0);
+	if (tree_canopy && hero_sight.w > 0.0 && PROJECTION_MATRIX[3][3] == 0.0) {
+		rider_view = (VIEW_MATRIX * vec4(hero_sight.xyz, 1.0)).xyz;
+	}
 	float h = clamp((VERTEX.y - sway_base) / max(sway_height, 0.001), 0.0, 1.0);
 	// Sample before bending so the snow stays attached to the branches.
 	if (snow_covered) {

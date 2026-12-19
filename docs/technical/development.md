@@ -588,6 +588,7 @@ Notes for a Claude Code session or its agents:
 | Move hero | Click tile (preview), click again; arrows / numpad | Move tool (M), or drag a selected hero | Same |
 | Level | L or button | L or button | — |
 | Camera | WASD pan, Q/E rotate, wheel zoom | same | — |
+| [Capture](../design/presentation.md#camera-and-ui) | F7 flyover, F8 cinematic, F11 clean view, F12 screenshot, Esc return | F11 hide panels | — |
 | Edit | — | LMB with the active tool (Shift + click: a line); Ctrl+Z / Ctrl+Y; Ctrl+X / C / V / D | — |
 | Battle | Point to preview, click move / attack (from the pointer's side) / shoot; W wait, D defend, R retreat, Q quick combat (`BattleHotkeys`); wheel zoom; Enter / Esc leave the result | — | Click; same keys |
 | Save / load | F10 or Menu; F5 quick save, F9 quick load; autosave at turn start (two slots) | — | — |

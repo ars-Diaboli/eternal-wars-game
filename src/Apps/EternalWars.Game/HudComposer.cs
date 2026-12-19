@@ -56,6 +56,19 @@ internal sealed class HudComposer(GameParts parts)
         timer.Bind();
     }
 
+    public void BuildCapture()
+    {
+        var capture = new MapCapture { Name = "MapCapture" };
+        parts.Game!.AddChild(capture);
+        var hud = parts.Hud;
+        bool Blocked() => parts.Context is null || parts.Menu.Visible || hud.IsScreenOpen || hud.ScreenOverChat || hud.Paused || hud.EndTurnQuestion.Visible
+            || parts.Screens.IsSetupShown || parts.Chat?.IsWriting == true || parts.Info.Shown is not null
+            || parts.ShowingComputerMoves || parts.Director?.HasTurnToShow == true || parts.Director?.HandOver is not null
+            || parts.AutoCombat?.Visible == true || parts.HandOver?.IsOpen == true || parts.Playing && parts.Result.Visible;
+        capture.Bind(parts.World, parts.Camera, parts.Context, Blocked, parts.Tell, Core.Data.AtomicFile.Write);
+        parts.Camera.KeysBlocked = () => parts.Menu.Visible || hud.IsScreenOpen || hud.Paused || parts.HandOver?.IsOpen == true;
+    }
+
     /// <summary>The cheat panel of a play-test with cheats, over the map's edge away from the HUD's column.</summary>
     public void BuildCheats()
     {

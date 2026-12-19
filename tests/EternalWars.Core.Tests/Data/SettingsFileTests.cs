@@ -8,6 +8,16 @@ namespace EternalWars.Core.Tests.Data;
 public class SettingsFileTests
 {
     [Fact]
+    public void CinematicFocusDefaultsOnAndCanBeSavedIndependently()
+    {
+        Assert.True(SettingsFile.ReadInterface("{\"interface\":{\"atmosphere\":false}}").CinematicDepthOfField);
+        var json = SettingsFile.Write(SpeedSettings.Default, new InterfaceSettings(CinematicDepthOfField: false));
+        var saved = SettingsFile.ReadInterface(json);
+        Assert.False(saved.CinematicDepthOfField);
+        Assert.True(saved.Atmosphere);
+    }
+
+    [Fact]
     public void TheSettings_RoundTripThroughTheFile()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

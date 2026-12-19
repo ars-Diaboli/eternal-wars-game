@@ -39,8 +39,9 @@ internal sealed class WorldComposer(GameParts parts)
 
         var sun = new DirectionalLight3D { Name = "Sun", RotationDegrees = new Vector3(-55, -35, 0), ShadowEnabled = true };
         game.AddChild(sun);
-        parts.Camera = new StrategyCamera { Name = "Camera" };
+        parts.Camera = new StrategyCamera { Name = "Camera", DepthOfField = interfaceSettings.CinematicDepthOfField };
         game.AddChild(parts.Camera);
+        parts.Camera.Bind(parts.Context);
 
         // A game begun from inside another ("Play again", a load) would otherwise keep the old game's camera, freed at the end of the frame.
         parts.Camera.MakeCurrent();

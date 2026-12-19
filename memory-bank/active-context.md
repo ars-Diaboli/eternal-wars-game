@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Check the [adventure camera](decisions/presentation.md#adr-654-adventure-camera-and-capture-2026-12-19)
+with `CameraMotionTests`, `game-map-camera` and `game-map-capture`. Compare the rider behind foreground
+trees, the clean screenshot and the restored play view. Check the same flyover with depth of field off.
+
 Check [army slot sizing](decisions/presentation.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19)
 with `game-bottom-row` and `game-ui-scale`. The two checks target the same horizontal position at different UI scales.
 

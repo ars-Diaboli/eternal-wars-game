@@ -244,7 +244,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// <summary>The nature model <paramref name="art"/> names, or null when its file is not there (or not imported yet).</summary>
     public SceneryModel? FindArt(SceneryArtModel art) => art.Role == SceneryRole.Clutter
         ? ClutterModels.Instance.Plant(art.Model) : ScreeArt.For(art.Model) is not null
-        ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art));
+        ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art), tree: art.Role is SceneryRole.Tree or SceneryRole.DeadTree);
 
     /// <summary>The folder a nature model is in.</summary>
     public static string FolderOf(SceneryArtModel art) => art.Role == SceneryRole.Clutter ? ClutterFolder : NatureFolder;
@@ -271,7 +271,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     }
 
     /// <summary>The meshes made to sway <paramref name="sway"/> of the model's height, from its foot up; as they are for 0.</summary>
-    private static List<(Mesh Mesh, Transform3D Place)> Sway(float sway, List<(Mesh Mesh, Transform3D Place)> parts)
+    private static List<(Mesh Mesh, Transform3D Place)> Sway(float sway, List<(Mesh Mesh, Transform3D Place)> parts, bool tree)
     {
         if (sway == 0f)
         {
@@ -285,7 +285,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             {
                 var inverse = p.Place.AffineInverse();
                 var (low, high) = ((inverse * bounds.Position).Y, (inverse * bounds.End).Y);
-                return (Foliage.Swaying(p.Mesh, Math.Min(low, high), Math.Abs(high - low), sway), p.Place);
+                return (Foliage.Swaying(p.Mesh, Math.Min(low, high), Math.Abs(high - low), sway, tree: tree), p.Place);
             }),
         ];
     }
@@ -333,7 +333,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     /// The model <paramref name="name"/> of <paramref name="folder"/>: its first file that loads (a light copy not imported yet gives way to the full
     /// file), its meshes made to sway <paramref name="sway"/> (null: as its file name says, the family models').
     /// </summary>
-    private SceneryModel? Load(string folder, string name, float? sway = null, string? variant = null)
+    private SceneryModel? Load(string folder, string name, float? sway = null, string? variant = null, bool tree = false)
     {
         var binding = MaterialCatalog.Default.For(variant ?? name);
         if (binding is not null && (binding.Mesh != name || folder != NatureFolder) ||
@@ -347,7 +347,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
             var wind = sway ?? SwayOf(path);
             if (LoadSource(path, binding is not null) is { } model)
             {
-                return Prepare(path, model, binding, wind);
+                return Prepare(path, model, binding, wind, tree || (sway is null && wind > 0f));
             }
         }
 

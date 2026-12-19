@@ -39,6 +39,11 @@ public partial class GameMenuPanel : CenterContainer
     private readonly CheckBox _grid = new() { Text = Texts.Key("settings.grid") };
     private readonly CheckBox _labels = new() { Text = Texts.Key("settings.object-labels") };
     private readonly CheckBox _clutter = new() { Text = Texts.Key("settings.clutter") };
+    private readonly CheckBox _depthOfField = new()
+    {
+        Text = Texts.Key("settings.cinematic-focus"),
+        TooltipText = Texts.Key("settings.cinematic-focus.tip"),
+    };
     private readonly CheckBox _hints = new() { Text = Texts.Key("settings.hints") };
     private readonly CheckBox _atmosphere = new()
     {
@@ -184,7 +189,7 @@ public partial class GameMenuPanel : CenterContainer
                 ChangeInterface(_interface with
                 {
                     Graphics = defaults.Graphics, Memory = defaults.Memory, Window = defaults.Window,
-                    Atmosphere = defaults.Atmosphere, GroundClutter = defaults.GroundClutter,
+                    Atmosphere = defaults.Atmosphere, GroundClutter = defaults.GroundClutter, CinematicDepthOfField = defaults.CinematicDepthOfField,
                     Icons = defaults.Icons, Cursors = defaults.Cursors,
                 });
             }
@@ -256,6 +261,12 @@ public partial class GameMenuPanel : CenterContainer
         _icons.ItemSelected += index => ChangeInterface(_interface with { Icons = (IconStyle)index });
         video.AddRow(Texts.Key("settings.cursors"), _cursors, 248);
         _cursors.ItemSelected += index => ChangeInterface(_interface with { Cursors = (IconStyle)index });
+        var cameraRow = new HBoxContainer();
+        cameraRow.AddChild(_depthOfField);
+        cameraRow.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        cameraRow.AddChild(new Label { Text = Texts.Key("settings.capture-keys") });
+        video.AddChild(cameraRow);
+        _depthOfField.Toggled += on => ChangeInterface(_interface with { CinematicDepthOfField = on });
         settings.AddRow(Texts.Key("language.label"), _language, 248); // ADR-496
         _language.ItemSelected += index => ChangeInterface(_interface with { Language = _languages[(int)index].Language });
 
@@ -403,6 +414,7 @@ public partial class GameMenuPanel : CenterContainer
         _labels.SetPressedNoSignal(settings.ShowObjectLabels);
         _clutter.SetPressedNoSignal(settings.GroundClutter);
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
+        _depthOfField.SetPressedNoSignal(settings.CinematicDepthOfField);
         _graphics.Selected = (int)settings.Normalized().Graphics;
         _memory.Selected = (int)settings.Normalized().Memory;
         _window.Selected = (int)settings.Window;

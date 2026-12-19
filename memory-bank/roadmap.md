@@ -75,6 +75,7 @@ minimap, editor UI, 2D harness.
 - [x] Pan environmental sounds with the adventure camera and blend nearby sites with the explored landscape (ADR-641).
 - [x] Show courtyard growth, animated mine handovers and temporary traces of witnessed travel and battles (ADR-645).
 - [x] Direct whole river branches towards a shared outlet, including confluences, rock wakes and falls (ADR-646).
+- [x] Ease adventure camera movement, keep the rider visible through trees and add cinematic and screenshot modes (ADR-654).
 - [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).

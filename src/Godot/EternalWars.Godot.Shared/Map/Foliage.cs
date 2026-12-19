@@ -41,7 +41,7 @@ internal static class Foliage
     /// A copy of <paramref name="mesh"/> that sways from <paramref name="baseY"/> up (mesh units), <paramref name="height"/> tall, its top moving
     /// <paramref name="sway"/> of its height; the mesh itself when it has no plain material to carry over.
     /// </summary>
-    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null, int mill = 0)
+    public static Mesh Swaying(Mesh mesh, float baseY, float height, float sway, bool snow = false, Material? finish = null, int mill = 0, bool tree = false)
     {
         if (mesh is not ArrayMesh source || (_shader ??= ResourceLoader.Exists(ShaderPath) ? GD.Load<Shader>(ShaderPath) : null) is not { } shader)
         {
@@ -118,6 +118,7 @@ internal static class Foliage
             material.SetShaderParameter("sway_base", baseY);
             material.SetShaderParameter("sway_height", Math.Max(height, 0.01f));
             material.SetShaderParameter("sway", sway);
+            if (tree) material.SetShaderParameter("tree_canopy", true);
             material.SetShaderParameter("snow_covered", snow);
             if (mill != 0)
             {

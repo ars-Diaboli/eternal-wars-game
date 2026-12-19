@@ -7,7 +7,7 @@ internal sealed partial class SceneryModels
 {
     private const string ModelRoot = "res://shared/models/";
     private readonly Dictionary<(string Id, int Tier), StandardMaterial3D> _materials = [];
-    private readonly Dictionary<(string Path, string Finishes, int Tier, float Wind), SceneryModel> _prepared = [];
+    private readonly Dictionary<(string Path, string Finishes, int Tier, float Wind, bool Tree), SceneryModel> _prepared = [];
 
     private readonly Dictionary<SceneryModel, SceneryModel> _snow = [];
 
@@ -70,14 +70,14 @@ internal sealed partial class SceneryModels
     }
 
     // One imported part for converted nature meshes. Never edit a surface on that source or a cached finish.
-    private SceneryModel Prepare(string path, SceneryModel source, MaterialBinding? binding, float wind)
+    private SceneryModel Prepare(string path, SceneryModel source, MaterialBinding? binding, float wind, bool tree)
     {
         if (binding is null && wind == 0f)
         {
             return source;
         }
 
-        var key = (path, binding?.FinishKey ?? "", Textures, wind);
+        var key = (path, binding?.FinishKey ?? "", Textures, wind, tree);
         if (_prepared.TryGetValue(key, out var cached))
         {
             return cached;
@@ -106,6 +106,6 @@ internal sealed partial class SceneryModels
             parts[0] = (copy, place);
         }
 
-        return _prepared[key] = new SceneryModel(Sway(wind, parts));
+        return _prepared[key] = new SceneryModel(Sway(wind, parts, tree));
     }
 }

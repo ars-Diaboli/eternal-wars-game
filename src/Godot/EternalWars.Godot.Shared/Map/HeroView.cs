@@ -65,12 +65,39 @@ public partial class HeroView : Node3D
     /// <summary>Walking steps queued that have not started yet: the one starting when none is left after it ends the walk.</summary>
     private int _stepsAhead;
 
+    // At most one selected map figure owns this shader input. Old worlds may be
+    // freed after a loaded game's first selection has already taken its place.
+    private static readonly StringName Sight = "hero_sight";
+    private static ulong _sightOwner;
+
+    private void UpdateSight()
+    {
+        if (Selected && IsVisibleInTree())
+        {
+            _sightOwner = GetInstanceId();
+            var p = GlobalPosition;
+            RenderingServer.GlobalShaderParameterSet(Sight, new Vector4(p.X, p.Y + 0.53f, p.Z, 1f));
+        }
+        else
+        {
+            ClearSight();
+        }
+    }
+
+    private void ClearSight()
+    {
+        if (_sightOwner != GetInstanceId()) return;
+        _sightOwner = 0;
+        RenderingServer.GlobalShaderParameterSet(Sight, Vector4.Zero);
+    }
+
     public bool Selected
     {
         get => _selection.Visible;
         set
         {
             _selection.Visible = value;
+            UpdateSight();
             foreach (var (paint, material) in _paints)
             {
                 if (paint is not (FigurePaint.Glow or FigurePaint.Side))
@@ -109,6 +136,8 @@ public partial class HeroView : Node3D
         AddChild(_body);
         _selection.AddChild(HeroSelection.Create(ProgressionService.TownOf(context.State, hero), color));
         AddChild(_selection);
+        VisibilityChanged += UpdateSight;
+        TreeExiting += ClearSight;
 
         this.SubscribeWhileInTree<HeroMoved>(events, e =>
         {
@@ -277,6 +306,7 @@ public partial class HeroView : Node3D
     private void Place(Vector3 at, int level)
     {
         Position = at;
+        if (Selected) UpdateSight();
         var normal = MapSpace.GroundNormal(_context!.State.Map, level, at.X, at.Z);
         _selection.Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)), normal * 0.065f);
     }

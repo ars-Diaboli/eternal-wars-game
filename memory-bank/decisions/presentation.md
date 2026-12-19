@@ -275,6 +275,7 @@
 | [650](#adr-650-geometry-comparison-set-2026-12-19) | Geometry comparison set (2026-12-19) | accepted |
 | [651](#adr-651-adaptive-scenery-pilot-2026-12-19) | Adaptive scenery pilot (2026-12-19) | accepted |
 | [653](#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | Square army slots on the adventure map (2026-12-19) | implemented |
+| [654](#adr-654-adventure-camera-and-capture-2026-12-19) | Adventure camera and capture (2026-12-19) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4570,3 +4571,16 @@ The [authoring procedure](../../docs/technical/geometry.md#map-pilot-levels) and
 Use spare width in the bottom row to show more of each creature portrait. Give all seven slots a square
 when the framed strip fits beside the other controls. Keep the compact width as the basis for clipping
 and moving the actions up (ADR-315), so widening the slots never displaces a control.
+
+### ADR-654: Adventure camera and capture (2026-12-19)
+**Status**: implemented.
+
+Keep the strategic camera's zoom stops and tilt. Integrate motion in elapsed time, damp the zoom
+towards accumulated wheel input and limit height correction to explored ground. Project the visible
+selected rider into tree shaders. Fade overlapping foreground fragments with a feathered cutout so
+shared scenery batches, nearby crowns, shadow silhouettes and the playable grid stay intact.
+
+Keep [capture controls](../../docs/design/presentation.md#camera-and-ui) local to the view. Hide
+annotations and block map commands while preserving fog and turn timing. Scope bookmarks to the
+viewer, map level and open session. Only the optional cinematic lens uses depth of field, at 0.0525
+strength, half the reviewed example. The Graphics preference lives in local interface settings.

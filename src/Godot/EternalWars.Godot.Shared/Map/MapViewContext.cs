@@ -41,9 +41,19 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 
     public event Action? ObjectLabelsChanged;
 
+    private bool _hideAnnotations;
+
+    internal void HideAnnotations(bool hide)
+    {
+        _hideAnnotations = hide;
+        if (_showGrid) ShowGridChanged?.Invoke();
+        if (_showObjectLabels) ObjectLabelsChanged?.Invoke();
+        if (hide) Point(null);
+    }
+
     public bool ShowObjectLabels
     {
-        get => _showObjectLabels;
+        get => _showObjectLabels && !_hideAnnotations;
         set
         {
             if (_showObjectLabels != value)
@@ -151,7 +161,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>Whether the tile grid is drawn over the ground (ADR-183); the game sets it from the settings file, the editor from its toggle.</summary>
     public bool ShowGrid
     {
-        get => _showGrid;
+        get => _showGrid && !_hideAnnotations;
         set
         {
             if (value != _showGrid)
@@ -254,7 +264,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 
     internal event Action<MapPosition, MapPosition>? TrailShown;
 
-    internal bool Choosing { get; set; }
+    public bool Choosing { get; internal set; }
 
     internal void ShowTrail(MapPosition from, MapPosition to) => TrailShown?.Invoke(from, to);
 

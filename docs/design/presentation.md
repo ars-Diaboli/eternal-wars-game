@@ -317,6 +317,16 @@ rendering and map UI (ADR-582).
 - **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan. It glides (ADR-485),
   easing in and out over 0.35–0.9 s by the distance, to the hero picked (Tab, the hero list, a new turn's first hero) and to what the
   shown events point at (a computer hero coming into sight, a battle's place); it jumps between levels; panning by hand stops a glide.
+  Manual panning eases at both ends and wheel steps accumulate into a smooth zoom (ADR-654). The camera follows
+  a fraction of explored relief at close range. Where trees cover the selected rider, the overlapping branches
+  fade. The strategic view stays in focus.
+- **Screenshots and cinematic view** (ADR-654). F11 hides the interface, route, selection, grid and labels.
+  F8 frames the location from a lower angle, centring the courtyard at an explored town gate.
+  F7 starts a four-second flyover. Use WASD, Q/E and the
+  wheel to reframe. In either mode, Ctrl+1 through Ctrl+9 store views and 1 through 9 recall them for this
+  viewer and level until the game closes. Esc restores the play view. F12 saves a clean PNG in
+  `user://screenshots` from any adventure view. Fog and turn timers still apply. In Graphics, Cinematic
+  depth of field toggles soft focus for F8 and F7 only. It starts on.
 - **UI**: a HoMM-style side panel on the right, or the left when mirrored (ADR-191, ADR-309, ADR-313): the minimap in a framed panel in
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on

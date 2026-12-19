@@ -84,6 +84,11 @@ settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
 settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines (the models' lighter textures from the next game begun or loaded)"
+settings.cinematic-focus,Cinematic depth of field (F8)
+capture.saved,Screenshot saved to {path}
+capture.failed,Could not save screenshot in {folder} ({error})
+settings.cinematic-focus.tip,"F8 opens cinematic view. Soft focus affects only this view and flyovers. Ctrl+1–9 stores a view, 1–9 recalls it and Esc returns to play."
+settings.capture-keys,F7 Flyover   ·   F11 Hide UI   ·   F12 Screenshot
 settings.memory,Memory
 settings.memory.auto,Auto
 settings.memory.keep-more,Keep more

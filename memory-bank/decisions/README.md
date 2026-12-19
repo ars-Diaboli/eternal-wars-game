@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-654**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-655**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -679,3 +679,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [651](presentation.md#adr-651-adaptive-scenery-pilot-2026-12-19) | presentation | Adaptive scenery pilot (2026-12-19) | accepted |
 | [652](architecture.md#adr-652-rendered-ci-and-deterministic-checks-2026-12-19) | architecture | Rendered CI and deterministic checks (2026-12-19) | implemented |
 | [653](presentation.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19) | presentation | Square army slots on the adventure map (2026-12-19) | implemented |
+| [654](presentation.md#adr-654-adventure-camera-and-capture-2026-12-19) | presentation | Adventure camera and capture (2026-12-19) | implemented |

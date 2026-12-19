@@ -66,8 +66,9 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     protected abstract (float Near, float Far) TiltRange { get; }
 
     /// <summary>The camera looks at <paramref name="point"/> from where it is, its distance and turn kept.</summary>
-    public void FocusOn(Vector3 point)
+    public virtual void FocusOn(Vector3 point)
     {
+        StopPan();
         _glide = null;
         Focus = point;
         UpdateTransform();
@@ -79,6 +80,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     /// </summary>
     public void GlideTo(Vector3 point, float? seconds = null)
     {
+        StopPan();
         var length = seconds ?? Mathf.Clamp(MinGlideSeconds + (Focus.DistanceTo(point) * 0.012f), MinGlideSeconds, MaxGlideSeconds);
         if (length <= 0f || !IsInsideTree() || Focus.DistanceSquaredTo(point) < 0.0001f)
         {
@@ -110,7 +112,15 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     }
 
     /// <summary>The point of the plane at the focus's height under <paramref name="screen"/>, a point of the viewport; null where the view looks past it.</summary>
-    public Vector3? GroundAt(Vector2 screen) => CameraOrbit.GroundAt(this, screen, Focus.Y);
+    public Vector3? GroundAt(Vector2 screen) => CameraOrbit.GroundAt(this, screen, LookHeight);
+
+    protected virtual float LookHeight => Focus.Y;
+
+    protected virtual void StopPan() { }
+
+    protected virtual Vector2 PanTravel(Vector2 input, float dt) => input * dt;
+
+    protected virtual bool AdvanceLens(float dt, bool moved) => false;
 
     public override void _Process(double delta)
     {
@@ -126,7 +136,8 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
 
         if (KeysAreText())
         {
-            if (changed)
+            StopPan();
+            if (AdvanceLens(dt, changed) || changed)
             {
                 UpdateTransform();
             }
@@ -146,17 +157,18 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
         if (Held(CameraActions.Back)) pan.Y -= 1;
         if (Held(CameraActions.Left)) pan.X -= 1;
         if (Held(CameraActions.Right)) pan.X += 1;
-        if (pan != Vector2.Zero)
+        var travel = PanTravel(pan.Normalized(), dt);
+        if (travel != Vector2.Zero)
         {
             var forward = Vector3.Forward.Rotated(Vector3.Up, Mathf.DegToRad(YawDegrees));
             var right = forward.Cross(Vector3.Up);
-            var step = pan.Normalized() * PanSpeed * dt * (Distance / DefaultDistance);
+            var step = travel * PanSpeed * (Distance / DefaultDistance);
             _glide = null; // the player takes the camera
             Focus += (forward * step.Y) + (right * step.X);
             changed = true;
         }
 
-        if (changed)
+        if (AdvanceLens(dt, changed) || changed)
         {
             UpdateTransform();
         }
@@ -170,11 +182,11 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
             return;
         }
 
-        var (near, far) = TiltRange;
-        var tilt = CameraOrbit.TiltAt(Distance, near, far, MaxTiltFromVertical, MinTiltFromVertical);
-        CameraOrbit.Look(this, Focus, tilt, YawDegrees, Distance);
+        CameraOrbit.Look(this, new Vector3(Focus.X, LookHeight, Focus.Z), Tilt, YawDegrees, Distance);
         RaiseMoved();
     }
+
+    protected virtual float Tilt => CameraOrbit.TiltAt(Distance, TiltRange.Near, TiltRange.Far, MaxTiltFromVertical, MinTiltFromVertical);
 
     protected void RaiseMoved() => Moved?.Invoke();
 

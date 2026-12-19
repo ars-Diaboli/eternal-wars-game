@@ -16,6 +16,8 @@ namespace EternalWars.Godot.Shared.Map;
 public partial class AdventureWorldView : Node3D
 {
     private readonly Dictionary<HeroId, HeroView> _heroes = [];
+    private HeroId? _selected;
+    private bool _cleanView;
     /// <summary>The work a frame on the levels built later, in microseconds: a step may run past it.</summary>
     private const ulong LaterBudget = 6000;
 
@@ -218,10 +220,20 @@ public partial class AdventureWorldView : Node3D
     /// <summary>Highlights one hero (or none).</summary>
     public void Select(HeroId? hero)
     {
+        _selected = hero;
         foreach (var (id, view) in _heroes)
         {
-            view.Selected = id == hero;
+            view.Selected = !_cleanView && id == hero;
         }
+    }
+
+    /// <summary>Keep the route and selection intact while hiding their markers for a capture.</summary>
+    public void CleanView(bool enabled)
+    {
+        _cleanView = enabled;
+        PathPreview.Visible = !enabled;
+        _context.HideAnnotations(enabled);
+        Select(_selected);
     }
 
     private void AddHero(HeroId id)

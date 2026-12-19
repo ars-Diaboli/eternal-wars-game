@@ -24,7 +24,7 @@ internal sealed partial class SceneryModels
         var conifer = art.Mesh.StartsWith("tree_", StringComparison.Ordinal);
         var declared = MaterialCatalog.Default.For(name) is not null;
         // A declared variant already carries its own textures. Cache the swaying copy with its finish IDs.
-        var source = Load(ScreeFolder(art), art.Mesh, declared && conifer ? 0.05f : 0f, name);
+        var source = Load(ScreeFolder(art), art.Mesh, declared && conifer ? 0.05f : 0f, name, tree: conifer);
         if (source is null || declared || name == art.Mesh && art.Mesh == ScreeArt.Shared)
         {
             return source;
@@ -36,7 +36,7 @@ internal sealed partial class SceneryModels
         {
             // Keep the bark, cutout and wind shader on separate surfaces.
             var boundsY = mesh.GetAabb();
-            mesh = Foliage.Swaying(mesh, boundsY.Position.Y, boundsY.Size.Y, 0.05f);
+            mesh = Foliage.Swaying(mesh, boundsY.Position.Y, boundsY.Size.Y, 0.05f, tree: true);
             var light = Folder + "256/" + art.Texture;
             var path = Textures == ModelTextureSets.Light && ResourceLoader.Exists(light) ? light : Folder + art.Texture;
             if (mesh.SurfaceGetMaterial(1) is ShaderMaterial needles)

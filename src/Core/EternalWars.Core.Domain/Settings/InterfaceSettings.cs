@@ -44,7 +44,8 @@ public sealed record InterfaceSettings(
     GraphicsQuality Graphics = GraphicsQuality.High,
     MemoryMode Memory = MemoryMode.Auto,
     bool ShowObjectLabels = false,
-    MapEdgeStyle MapEdge = MapEdgeStyle.CliffsAndMist)
+    MapEdgeStyle MapEdge = MapEdgeStyle.CliffsAndMist,
+    bool CinematicDepthOfField = true)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;

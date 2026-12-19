@@ -95,6 +95,7 @@ internal sealed class SessionComposer(
             replays.BuildBar(); // the viewer's controls; no ranking, end screen, clock or autosave (ADR-164)
         }
 
+        hud.BuildCapture();
         settings.ApplySpeeds();
         FollowAutosave(game, session, autosave);
         FollowSimultaneousDays(game, session);
