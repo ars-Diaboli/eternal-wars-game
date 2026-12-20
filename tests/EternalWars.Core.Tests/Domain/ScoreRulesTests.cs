@@ -91,6 +91,20 @@ public class ScoreRulesTests
     }
 
     [Fact]
+    public void ResultLeadsWithLocalOutcomeAndTheWinningScoreOrFinishingDay()
+    {
+        var state = Won(Duel());
+        var won = ResultSummary.Of(state, state.Outcome!);
+        Assert.Equal(("Victory", state.GetPlayer(Blue).Name, "199 points"), (won.Result, won.Players, won.Metric));
+
+        var lost = ResultSummary.Of(state, new GameOutcome([Red], "Red wins.", new GameDate(3)));
+        Assert.Equal(("Defeat", state.GetPlayer(Blue).Name, "Day 3"), (lost.Result, lost.Players, lost.Metric));
+        Assert.Contains(state.GetPlayer(Red).Name, lost.Detail);
+        var draw = ResultSummary.Of(state, new GameOutcome([], "Draw.", GameDate.First));
+        Assert.Equal(("Draw", "Day 1"), (draw.Result, draw.Metric));
+    }
+
+    [Fact]
     public void AHumanWinner_ScoresWithItsStartTownAndTheDay()
     {
         var state = Won(Duel());

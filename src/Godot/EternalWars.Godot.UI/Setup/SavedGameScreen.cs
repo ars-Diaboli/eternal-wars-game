@@ -86,9 +86,10 @@ public partial class SavedGameScreen : PanelContainer
         rows.AddChild(_lines);
         _seats.AddThemeConstantOverride("h_separation", UiSpacing.Gap * 2);
         rows.AddChild(_seats);
+        _waiting.Visible = Lan is not null;
+        rows.AddChild(_waiting);
         if (Lan is not null)
         {
-            rows.AddChild(_waiting);
             rows.AddChild(new Label
             {
                 Text = Texts.Line("lan.host.address", ("address", Lan.Addresses)),

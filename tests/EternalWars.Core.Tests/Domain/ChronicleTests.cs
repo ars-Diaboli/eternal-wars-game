@@ -34,6 +34,21 @@ public class ChronicleTests
 
         Assert.Equal([1, 8], state.Chronicle.Of(Blue).Weeks.Select(w => w.Day));
         Assert.Equal([1, 8], state.Chronicle.Of(Red).Weeks.Select(w => w.Day));
+        Assert.Equal(8, state.Chronicle.Of(Blue).Turns);
+        Assert.Equal(7, state.Chronicle.Of(Red).Turns);
+    }
+
+    [Fact]
+    public void ReopeningATurnOnTheSameDay_CountsItOnce()
+    {
+        var state = Create("A...B");
+        var bus = new EternalWars.Core.Events.EventBus();
+        new ChronicleService(state).SubscribeTo(bus);
+        bus.Publish(new Core.Domain.Events.TurnStarted(Blue, GameDate.First));
+        bus.Publish(new Core.Domain.Events.TurnStarted(Red, GameDate.First));
+        bus.Publish(new Core.Domain.Events.TurnStarted(Blue, GameDate.First));
+        Assert.Equal(1, state.Chronicle.Of(Blue).Turns);
+        Assert.Equal(1, state.Chronicle.Of(Red).Turns);
     }
 
     [Fact]
@@ -68,6 +83,7 @@ public class ChronicleTests
         }
 
         Assert.Equal(state.Chronicle.Of(Blue).Weeks, again.Chronicle.Of(Blue).Weeks);
+        Assert.Equal(state.Chronicle.Of(Red).Turns, again.Chronicle.Of(Red).Turns);
         Assert.Equal(state.Chronicle.Of(Blue).ObjectsFlagged, again.Chronicle.Of(Blue).ObjectsFlagged);
     }
 

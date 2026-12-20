@@ -67,23 +67,17 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         parts.Menu.SaveRequested += name =>
         {
             var path = GameSaves.PathFor(parts.SaveFolder, name);
-            if (File.Exists(path))
+            if (GameSaves.SlotOf(path) is not null)
             {
-                var existing = SaveItems(GameSaves.List(parts.SettledSaveFolder()))
-                    .FirstOrDefault(item => Path.GetFileName(item.Path).Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase));
-                ConfirmDialog.Open(parts.Menu, Texts.Key("game-menu.save"),
-                    existing is null
-                        ? ConfirmDialog.Lines(Texts.Line("save.overwrite", ("name", name)))
-                        : ConfirmDialog.Lines(Texts.Line("save.overwrite", ("name", name)), existing.Preview),
-                    Texts.Key("save.replace"), () =>
-                    {
-                        Save(name);
-                        parts.Menu.SavesChanged();
-                    }, cancelFirst: true);
+                parts.Menu.SetMessage(Texts.Key("save.reserved"));
                 return;
             }
 
-            Save(name);
+            ConfirmReplacement(parts.Menu, path, replay: false, () =>
+            {
+                Save(name);
+                parts.Menu.SavesChanged();
+            });
         };
         parts.Menu.LoadRequested += Load;
         parts.Menu.MainMenuRequested += flow.ShowMainMenu;
@@ -101,33 +95,32 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         };
     }
 
+    // Resolve the actual file after sanitizing the proposed name. The existing title can differ from what was typed.
+    private void ConfirmReplacement(Node owner, string path, bool replay, Action write)
+    {
+        if (!File.Exists(path))
+        {
+            write();
+            return;
+        }
+
+        var item = SaveSlotText.Details(GameSaves.Inspect(path));
+        var prompt = Texts.Line(replay ? "save.overwrite-replay" : "save.overwrite", ("name", item.Title));
+        ConfirmDialog.Open(owner, Texts.Key(replay ? "result.save-replay" : "game-menu.save"),
+            ConfirmDialog.Lines(prompt, item.Preview), Texts.Key("save.replace"), write, cancelFirst: true);
+    }
+
     /// <summary>The save menu's and the replay list's lines for a folder's files.</summary>
     public static List<SaveItem> SaveItems(IReadOnlyList<SaveEntry> entries)
     {
         var lines = SaveSlotText.Lines(entries);
         return lines.Select((line, index) =>
         {
-            var entry = entries[index];
-            var compatibility = Compatibility(line.FormatVersion);
-            var preview = entry.Info is { } info
-                ? Texts.Line("save.preview.detail",
-                    ("map", info.Map),
-                    ("player", string.IsNullOrWhiteSpace(info.Player) ? Texts.Line("save.preview.unknown") : info.Player),
-                    ("day", string.IsNullOrWhiteSpace(info.Date) ? Texts.Line("save.preview.unknown") : info.Date),
-                    ("time", SaveSlotText.LocalTime(info.SavedAt)),
-                    ("compatibility", compatibility)) + "\n" + Texts.Line("save.preview.header-only")
-                : Texts.Line("save.preview.unreadable", ("error", entry.Error ?? Texts.Line("save.preview.unknown")));
-            return new SaveItem(line.Path, $"{line.Label}   {compatibility}", line.Name, line.Loadable, preview, line.Deletable);
+            var details = SaveSlotText.Details(entries[index]);
+            return new SaveItem(line.Path, $"{line.Label}   {details.Compatibility}", line.Name, line.Loadable, details.Preview, line.Deletable,
+                details.Title, details.Map, details.Player, details.Day, details.Time, details.Compatibility);
         }).ToList();
     }
-
-    private static string Compatibility(int? version) => version switch
-    {
-        null => Texts.Line("save.compatibility.unknown"),
-        > GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.newer", ("version", version.Value)),
-        < GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.legacy", ("version", version.Value)),
-        _ => Texts.Line("save.compatibility.current", ("version", version.Value)),
-    };
 
     /// <summary>
     /// Whose auto combat setting the menu shows (ADR-090): the human in the battle against the computer, else the current player if human; null
@@ -393,19 +386,26 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     }
 
     /// <summary>A ranking table as the victory screen and the leaderboard show it; <paramref name="highlight"/> are the rows to mark.</summary>
-    public static RankingView RankingViewOf(RankingTable table, IReadOnlyList<RankingEntry> rows, IReadOnlySet<int> highlight) => new(
+    public static RankingView RankingViewOf(RankingTable table, IReadOnlyList<RankingEntry> rows, IReadOnlySet<int> highlight, string? replayFolder = null) => new(
         RankingText.TableName(table),
         RankingText.Rows(rows, highlight)
-            .Select(r => new RankingRowView(r.Rank, r.Player, r.Faction, r.Map, r.Difficulty, r.Days, r.Score, r.Title, r.Date, r.Highlight)).ToList());
+            .Select((r, index) => new RankingRowView(r.Rank, r.Player, r.Faction, r.Map, r.Difficulty, r.Days, r.Score, r.Title, r.Date, r.Highlight,
+                replayFolder is null ? null : RankingFile.ReplayPath(replayFolder, rows[index]) is { } path && File.Exists(path) ? path : null)).ToList());
 
     /// <summary>"Save replay" on the end screen (ADR-101): the game's record in <c>user://replays</c>.</summary>
-    public string SaveReplay(string name)
+    public void SaveReplay(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             name = $"{parts.InitialMap.Name} day {parts.Session.State.Date.AbsoluteDay}";
         }
 
+        var path = GameSaves.ReplayPathFor(ProjectSettings.GlobalizePath(ReplaysFolder), name);
+        ConfirmReplacement(parts.Result, path, replay: true, () => parts.Result.ShowMessage(WriteReplay(name)));
+    }
+
+    private string WriteReplay(string name)
+    {
         if (parts.Client is { } client)
         {
             // A LAN client's replay is the host's record of the game (ADR-196).

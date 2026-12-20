@@ -6,9 +6,6 @@ using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
-/// <summary>One line of the save list and its selection preview; unreadable or newer records cannot be loaded.</summary>
-public sealed record SaveItem(string Path, string Label, string? Name, bool Loadable, string Preview = "", bool Deletable = true);
-
 /// <summary>
 /// The game menu, in category tabs. "Save and load" (ADR-058): the saves in a folder, newest first, a name field and Save / Load / Delete. Works on
 /// the adventure map and in battle, because a save is the game's command log; saving under an existing name replaces that save. "Settings":
@@ -19,7 +16,7 @@ public sealed record SaveItem(string Path, string Label, string? Name, bool Load
 /// </summary>
 public partial class GameMenuPanel : CenterContainer
 {
-    private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 150) };
+    private readonly RecordList _list = new() { CustomMinimumSize = UiSizes.Size(560, 150) };
     private readonly Label _preview = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly LineEdit _name = new() { PlaceholderText = Texts.Key("game-menu.save-name"), CustomMinimumSize = UiSizes.Width(300) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
@@ -84,7 +81,6 @@ public partial class GameMenuPanel : CenterContainer
     private readonly Label _graphicsPreviewDetails = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly OptionButton _language = new() { CustomMinimumSize = UiSizes.Width(200), TooltipText = Texts.Key("language.tip") };
     private IReadOnlyList<(string Language, string Name)> _languages = [];
-    private IReadOnlyList<SaveItem> _entries = [];
     private Func<IReadOnlyList<SaveItem>> _listSaves = null!;
     private Action<string> _deleteSave = null!;
     private bool _canSave;
@@ -182,7 +178,6 @@ public partial class GameMenuPanel : CenterContainer
         _graphicsTab = _tabs.GetTabCount() - 1;
         var battle = Tab(Texts.Key("game-menu.combat"));
         _battleTab = _tabs.GetTabCount() - 1;
-        _list.SizeFlagsVertical = SizeFlags.ExpandFill;
         rows.AddChild(_list);
         rows.AddChild(_preview);
 
@@ -340,16 +335,16 @@ public partial class GameMenuPanel : CenterContainer
             ChangeInterface(_interface with { PanelOpacityPercent = InterfaceSettings.PanelOpacities[(int)index] });
         ShowLayout(_layout);
 
-        _list.ItemSelected += index =>
+        _list.ItemSelected += () =>
         {
-            if (_entries[(int)index].Name is { } name)
+            if (_list.Selected?.Name is { } name)
             {
                 _name.Text = name;
             }
 
             UpdateButtons();
         };
-        _list.ItemActivated += index => RequestLoad((int)index);
+        _list.ItemActivated += RequestLoad;
         _save.Pressed += () =>
         {
             var name = _name.Text.Trim();
@@ -360,16 +355,14 @@ public partial class GameMenuPanel : CenterContainer
             }
 
             SaveRequested?.Invoke(name);
-            Refresh();
         };
-        _load.Pressed += () => RequestLoad(_list.GetSelectedItems().FirstOrDefault(-1));
+        _load.Pressed += RequestLoad;
         _delete.Pressed += () =>
         {
-            if (_list.GetSelectedItems().FirstOrDefault(-1) is var index and >= 0)
+            if (_list.Selected is { Deletable: true } entry)
             {
-                var entry = _entries[index];
                 ConfirmDialog.Open(_delete, Texts.Key("game-menu.delete"),
-                    ConfirmDialog.Lines(Texts.Line("save.delete", ("name", entry.Name ?? entry.Label)), entry.Preview),
+                    ConfirmDialog.Lines(Texts.Line("save.delete", ("name", entry.Title)), entry.Preview),
                     Texts.Key("game-menu.delete-confirm"), () => Delete(entry), cancelFirst: true);
             }
         };
@@ -710,46 +703,25 @@ public partial class GameMenuPanel : CenterContainer
         }
     }
 
-    private void RequestLoad(int index)
+    private void RequestLoad()
     {
-        if (index >= 0 && index < _entries.Count)
+        if (_list.Selected is { Loadable: true } entry)
         {
-            LoadRequested?.Invoke(_entries[index].Path);
+            LoadRequested?.Invoke(entry.Path);
         }
     }
 
     private void Refresh()
     {
-        var selectedIndex = _list.GetSelectedItems().FirstOrDefault(-1);
-        var selectedPath = selectedIndex >= 0 && selectedIndex < _entries.Count ? _entries[selectedIndex].Path : null;
-        _entries = _listSaves();
-        _list.Clear();
-        foreach (var entry in _entries)
-        {
-            _list.AddItem(entry.Label);
-        }
-
-        if (selectedPath is not null)
-        {
-            var restoredIndex = _entries.Select((entry, index) => (entry, index))
-                .Where(item => item.entry.Path == selectedPath)
-                .Select(item => item.index)
-                .FirstOrDefault(-1);
-            if (restoredIndex >= 0)
-            {
-                _list.Select(restoredIndex);
-            }
-        }
-
+        _list.Bind(_listSaves(), selectPath: _list.Selected?.Path);
         UpdateButtons();
     }
 
     private void UpdateButtons()
     {
-        var selected = _list.GetSelectedItems().Length > 0 ? _list.GetSelectedItems()[0] : -1;
-        var entry = selected >= 0 && selected < _entries.Count ? _entries[selected] : null;
+        var entry = _list.Selected;
         _load.Disabled = entry is null || !entry.Loadable;
         _delete.Disabled = entry is null || !entry.Deletable;
-        _preview.Text = entry?.Preview ?? Texts.Key("save.preview.select");
+        _preview.Text = entry?.Selection ?? Texts.Key("save.preview.select");
     }
 }

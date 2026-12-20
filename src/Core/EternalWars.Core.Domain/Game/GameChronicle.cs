@@ -27,6 +27,21 @@ public sealed class PlayerChronicle
     /// <summary>Its standing at the start, at each new week and at the end, in order.</summary>
     public IReadOnlyList<WeekRecord> Weeks => _weeks;
 
+    /// <summary>Adventure turns begun, including the final turn if the game ended during it (ADR-681).</summary>
+    public int Turns { get; private set; }
+
+    private int _lastTurnDay;
+
+    internal void BeginTurn(GameDate date)
+    {
+        // A simultaneous day can reopen the same turn in player order (ADR-366).
+        if (date.AbsoluteDay != _lastTurnDay)
+        {
+            _lastTurnDay = date.AbsoluteDay;
+            Turns++;
+        }
+    }
+
     public int BattlesWon { get; internal set; }
 
     public int BattlesLost { get; internal set; }
@@ -177,6 +192,7 @@ public sealed class ChronicleService(GameState state)
     public void SubscribeTo(IEventSubscriber bus)
     {
         bus.Subscribe<GameStarted>(_ => TakeStanding());
+        bus.Subscribe<TurnStarted>(e => Chronicle.Of(e.Player).BeginTurn(e.Date));
         bus.Subscribe<WeekStarted>(_ => TakeStanding());
         bus.Subscribe<GameEnded>(_ => TakeStanding());
         bus.Subscribe<BattleStarted>(OnBattleStarted);

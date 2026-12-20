@@ -350,6 +350,11 @@ internal sealed class SessionComposer(
         var result = parts.Result = new GameResultPanel();
         layer.AddChild(result);
         result.Bind(saves.EnterRanking, saves.SaveReplay);
+        // The viewer exits to the menu. Preserve the campaign's pending next map and any live LAN seats.
+        if (parts.Client is null && parts.Host is null && parts.Campaign is null)
+        {
+            result.WatchRequested += replays.WatchFinished;
+        }
         result.MainMenuRequested += flow.ShowMainMenu;
         result.PlayAgainRequested += PlayAgain;
         result.CampaignContinueRequested += campaigns.ContinueCampaign;

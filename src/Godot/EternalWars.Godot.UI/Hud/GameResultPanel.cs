@@ -21,23 +21,35 @@ namespace EternalWars.Godot.UI.Hud;
 /// </summary>
 public partial class GameResultPanel : CenterContainer
 {
-    private readonly Label _title = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel };
+    private readonly Label _lead = new()
+    {
+        SizeFlagsHorizontal = SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Center,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, VerticalAlignment = VerticalAlignment.Center,
+    };
+    private readonly Label _metric = new() { ThemeTypeVariation = UiTheme.HeadingLabel, VerticalAlignment = VerticalAlignment.Center };
     private readonly Label _text = new() { HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly VBoxContainer _scores = new();
+    private readonly HBoxContainer _ranking = new();
+    private readonly ScrollContainer _nameScroll = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, FollowFocus = true };
+    private readonly VBoxContainer _scores = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Button _enter = new() { Text = Texts.Key("result.enter-ranking") };
     private readonly RankingTableView _table = new();
     private readonly LineEdit _replayName = new() { PlaceholderText = Texts.Key("result.replay-name"), CustomMinimumSize = UiSizes.Width(UiSizes.NameFieldWidth) };
-    private readonly Label _message = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Button _watch = new() { Text = Texts.Key("result.watch") };
+    private readonly Label _message = new()
+    {
+        HorizontalAlignment = HorizontalAlignment.Center, Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, MaxLinesVisible = 2,
+    };
     private readonly Dictionary<PlayerId, LineEdit> _names = [];
-    private readonly TabContainer _summary = new() { CustomMinimumSize = UiSizes.Size(660, 270) };
+    private readonly TabContainer _summary = new() { CustomMinimumSize = UiSizes.Size(1024, 288) };
     private readonly Dictionary<ChronicleMetric, ChronicleChart> _charts = [];
-    private readonly HBoxContainer _legend = new() { Alignment = BoxContainer.AlignmentMode.Center };
     private readonly GridContainer _statistics = new() { Columns = StatisticsColumns.Length + 1 };
     private readonly VBoxContainer _achievements = new();
 
     /// <summary>The statistics table's columns: a heading, its tooltip and what it shows of a player's chronicle.</summary>
     private static readonly (string Heading, string Tip, Func<PlayerChronicle, long> Value)[] StatisticsColumns =
     [
+        (Texts.Key("statistics.turns"), Texts.Key("statistics.turns.tip"), c => c.Turns),
         (Texts.Key("statistics.won"), Texts.Key("statistics.won.tip"), c => c.BattlesWon),
         (Texts.Key("statistics.lost"), Texts.Key("statistics.lost.tip"), c => c.BattlesLost),
         (Texts.Key("statistics.killed"), Texts.Key("statistics.killed.tip"), c => c.CreaturesKilled),
@@ -50,7 +62,7 @@ public partial class GameResultPanel : CenterContainer
         (Texts.Key("statistics.best-army"), Texts.Key("statistics.best-army.tip"), c => c.StrongestArmy),
     ];
     private Func<IReadOnlyDictionary<PlayerId, string>, RankingView?> _enterRanking = _ => null;
-    private Func<string, string> _saveReplay = _ => string.Empty;
+    private Action<string> _saveReplay = _ => { };
     private bool _entered = true;
 
     private readonly Button _playAgain = new() { Text = Texts.Key("result.play-again"), Visible = false };
@@ -59,6 +71,9 @@ public partial class GameResultPanel : CenterContainer
 
     /// <summary>The player asked to go back to the main menu (the game is entered into the ranking first).</summary>
     public event Action? MainMenuRequested;
+
+    /// <summary>A local game can be watched immediately, including when it was unranked.</summary>
+    public event Action? WatchRequested;
 
     /// <summary>"Play again" on an arena's or a tournament's result screen (ADR-159, ADR-366): the same map with the same players, from the start.</summary>
     public event Action? PlayAgainRequested;
@@ -92,23 +107,39 @@ public partial class GameResultPanel : CenterContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(rows);
         _title.AddThemeFontSizeOverride("font_size", UiFonts.ResultTitleSize);
-        rows.AddChild(_title);
+        var heading = new HBoxContainer();
+        _lead.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
+        heading.AddChild(_title);
+        heading.AddChild(_lead);
+        heading.AddChild(_metric);
+        rows.AddChild(heading);
+        rows.AddChild(new HSeparator());
         rows.AddChild(_text);
-        rows.AddChild(_scores);
-        BuildSummary(rows);
+        _nameScroll.AddChild(_scores);
+        _ranking.AddChild(_nameScroll);
         _enter.Pressed += EnterRanking;
-        rows.AddChild(_enter);
-        rows.AddChild(_table);
+        _enter.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _ranking.AddChild(_enter);
+        rows.AddChild(_ranking);
+        BuildSummary(rows);
 
         var replay = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         replay.AddChild(_replayName);
         var save = new Button { Text = Texts.Key("result.save-replay") }.WithIcon(UiIcon.Save, keepText: true);
-        save.Pressed += () => _message.Text = _saveReplay(_replayName.Text);
+        save.Pressed += () => _saveReplay(_replayName.Text);
         replay.AddChild(save);
+        rows.AddChild(new HSeparator());
         rows.AddChild(replay);
         rows.AddChild(_message);
 
         var leave = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        _watch.WithIcon(UiIcon.Play, keepText: true);
+        _watch.Pressed += () =>
+        {
+            EnterRanking();
+            WatchRequested?.Invoke();
+        };
+        leave.AddChild(_watch);
         _playAgain.Pressed += () =>
         {
             Visible = false;
@@ -145,58 +176,25 @@ public partial class GameResultPanel : CenterContainer
         rows.AddChild(leave);
     }
 
-    /// <summary>
-    /// <paramref name="enterRanking"/> puts the game's scores into the ranking under the names typed (by player) and returns the table to show,
-    /// or null when no row made it; <paramref name="saveReplay"/> writes the game's replay under a name and returns what to tell the player.
-    /// </summary>
-    /// <summary>A message under "Save replay" that came later (a LAN client's replay arrives from the host, ADR-196).</summary>
-    public void ShowMessage(string text) => _message.Text = text;
+    public void ShowMessage(string text)
+    {
+        _message.Text = _message.TooltipText = text;
+        _message.Visible = text.Length > 0;
+    }
 
-    public void Bind(Func<IReadOnlyDictionary<PlayerId, string>, RankingView?> enterRanking, Func<string, string> saveReplay)
+    public void Bind(Func<IReadOnlyDictionary<PlayerId, string>, RankingView?> enterRanking, Action<string> saveReplay)
     {
         _enterRanking = enterRanking;
         _saveReplay = saveReplay;
     }
 
-    /// <summary>
-    /// The headline: Victory when a person won (in a LAN game, one played on this computer, <paramref name="playsHere"/>), Defeat when only others
-    /// did, Draw when nobody won.
-    /// </summary>
-    public static string Headline(GameState state, GameOutcome outcome, Func<PlayerId, bool>? playsHere = null)
-    {
-        var here = state.Players.Where(p => p.IsHuman && (playsHere?.Invoke(p.Id) ?? true)).ToList();
-        return Texts.Line(!outcome.HasWinner ? "result.draw"
-            : here.Any(p => outcome.Won(p.Id)) ? "result.victory"
-            : here.Count > 0 ? "result.defeat"
-            : "result.game-over");
-    }
-
-    /// <summary>A score line: the points, the rank title and what they come from.</summary>
-    public static string Describe(GameState state, GameScore score)
-    {
-        var title = state.Creatures.TryGet(score.Title, out var creature) ? creature.Name : score.Title;
-        var timer = score.TurnTimerMinutes is { } minutes ? Texts.Line("result.score.timer", ("minutes", minutes)) : string.Empty;
-        return Texts.Line("result.score", ("player", state.GetPlayer(score.Player).Name), ("score", score.Score), ("title", title), ("day", score.Days),
-            ("difficulty", score.Difficulty), ("timer", timer));
-    }
-
     public void ShowOutcome(GameState state, GameOutcome outcome)
     {
-        var lines = new List<string> { outcome.Reason };
-        if (state.DecidingBattle?.Summary is { } battle)
-        {
-            lines.Add(battle);
-        }
-
-        if (outcome.HasWinner)
-        {
-            lines.Add(Texts.Line("result.winners", ("names", string.Join(", ", outcome.Winners.Select(w => state.GetPlayer(w).Name)))));
-        }
-
-        lines.Add(state.Rules.Tournament
-            ? Texts.Line("result.day.tournament", ("day", outcome.Date.AbsoluteDay), ("date", outcome.Date), ("length", TournamentRules.LengthText(TournamentRules.Days(state.Options))))
-            : Texts.Line("result.day", ("day", outcome.Date.AbsoluteDay), ("date", outcome.Date)));
-        var scores = ScoreRules.Scores(state);
+        var summary = ResultSummary.Of(state, outcome, PlaysHere);
+        _title.Text = summary.Result;
+        _lead.Text = summary.Players;
+        _metric.Text = summary.Metric;
+        var lines = new List<string> { summary.Detail };
         if (DecidingBattles.Decides(state.Rules))
         {
             var unranked = Texts.Line(state.Rules.Tournament ? "result.tournament-unranked" : "result.arena-unranked");
@@ -207,7 +205,7 @@ public partial class GameResultPanel : CenterContainer
             lines.Add(campaign.Won ? campaign.Next is null ? Texts.Line("result.campaign-won") : Texts.Line("result.campaign-next", ("map", campaign.Next))
                 : Texts.Line("result.campaign-lost"));
         }
-        else if (outcome.HasWinner && scores.Count == 0 && state.Players.Any(p => p.IsHuman && outcome.Won(p.Id)))
+        else if (outcome.HasWinner && summary.Scores.Count == 0 && state.Players.Any(p => p.IsHuman && outcome.Won(p.Id)))
         {
             lines.Add(Texts.Line("result.unranked"));
         }
@@ -217,13 +215,12 @@ public partial class GameResultPanel : CenterContainer
         _campaignOn.Text = Texts.Key(Campaign is { Next: null } ? "result.campaign-finish" : "result.campaign-next-map");
         _campaignRetry.Visible = Campaign is { Won: false };
 
-        _title.Text = Headline(state, outcome, PlaysHere);
-        _text.Text = string.Join('\n', lines);
-        ShowScores(state, scores);
+        _text.Text = string.Join("   ·   ", lines);
+        _watch.Visible = WatchRequested is not null;
+        ShowScores(state, summary.Scores);
         ShowSummary(state);
-        _table.Display(null);
         _replayName.Text = string.Empty;
-        _message.Text = string.Empty;
+        ShowMessage(string.Empty);
         Visible = true;
     }
 
@@ -262,7 +259,8 @@ public partial class GameResultPanel : CenterContainer
         }
 
         var table = new ScrollContainer { Name = "Statistics" };
-        _statistics.AddThemeConstantOverride("h_separation", UiSpacing.Gap * 2);
+        _statistics.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _statistics.AddThemeConstantOverride("h_separation", UiSpacing.Gap * 3);
         table.AddChild(_statistics);
         _summary.AddChild(table);
         _summary.SetTabTitle(table.GetIndex(), Texts.Key("result.tab.statistics"));
@@ -270,39 +268,30 @@ public partial class GameResultPanel : CenterContainer
         achievements.AddChild(_achievements);
         _summary.AddChild(achievements);
         _summary.SetTabHidden(achievements.GetIndex(), true);
+        _summary.AddChild(_table);
+        _summary.SetTabHidden(_table.GetIndex(), true);
         rows.AddChild(_summary);
-        _legend.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
-        rows.AddChild(_legend);
     }
 
     /// <summary>The graphs, the legend and the table of <paramref name="state"/>'s chronicle (ADR-490).</summary>
     private void ShowSummary(GameState state)
     {
         var any = state.Players.Any(p => state.Chronicle.Of(p.Id).Weeks.Count > 0);
-        _summary.Visible = _legend.Visible = any;
-        ShowAchievements([]);
-        _summary.CurrentTab = 0;
-        if (!any)
+        _summary.SetTabHidden(_table.GetIndex(), true);
+        foreach (var chart in _charts.Values)
         {
-            return;
+            _summary.SetTabHidden(chart.GetIndex(), !any);
         }
+        ShowAchievements([]);
+        _summary.CurrentTab = any ? 0 : _statistics.GetParent().GetIndex();
 
         foreach (var (metric, chart) in _charts)
         {
             chart.Display(state, ChronicleSeries.Of(state, metric));
         }
 
-        _legend.ClearChildren();
-        foreach (var player in state.Players)
-        {
-            var swatch = new Label { Text = ChronicleChart.Marker(player.Id.Value), Modulate = Palette.ForPlayer(state, player.Id) };
-            swatch.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-            _legend.AddChild(swatch);
-            _legend.AddChild(new Label { Text = player.Name });
-        }
-
         _statistics.ClearChildren();
-        _statistics.AddChild(new Label());
+        _statistics.AddChild(new Label { Text = Texts.Key("records.player"), ThemeTypeVariation = UiTheme.QuietLabel });
         foreach (var (heading, tip, _) in StatisticsColumns)
         {
             var label = new Label { Text = heading, TooltipText = tip, MouseFilter = MouseFilterEnum.Pass, HorizontalAlignment = HorizontalAlignment.Right };
@@ -312,7 +301,8 @@ public partial class GameResultPanel : CenterContainer
 
         foreach (var player in state.Players)
         {
-            var name = new Label { Text = player.Name };
+            var name = new Label { Text = player.Name, TooltipText = player.Name, MouseFilter = MouseFilterEnum.Pass,
+                CustomMinimumSize = UiSizes.Width(125), TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
             name.AddThemeColorOverride("font_color", Palette.ForPlayer(state, player.Id).Lightened(0.25f));
             _statistics.AddChild(name);
             var chronicle = state.Chronicle.Of(player.Id);
@@ -336,18 +326,18 @@ public partial class GameResultPanel : CenterContainer
             {
                 line.AddChild(DifficultyIcons.Badge(score.Difficulty, DifficultyIcons.Size)); // the difficulty's chess piece (ADR-225)
             }
-            line.AddChild(new Label { Text = Describe(state, score), VerticalAlignment = VerticalAlignment.Center });
-            _scores.AddChild(line);
-            var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-            row.AddChild(new Label { Text = Texts.Key("result.ranking-name") });
+            line.AddChild(new Label { Text = ResultSummary.Describe(state, score), VerticalAlignment = VerticalAlignment.Center,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+            line.AddChild(new Label { Text = Texts.Key("result.ranking-name") });
             var name = new LineEdit { Text = state.GetPlayer(score.Player).Name, CustomMinimumSize = UiSizes.Width(220), MaxLength = 32 };
-            row.AddChild(name);
-            _scores.AddChild(row);
+            line.AddChild(name);
+            _scores.AddChild(line);
             _names[score.Player] = name;
         }
 
         _entered = scores.Count == 0;
-        _enter.Visible = !_entered;
+        _ranking.Visible = !_entered;
+        _nameScroll.CustomMinimumSize = UiSizes.Height(scores.Count > 1 ? 94 : 48);
     }
 
     /// <summary>Enters the game once; the table is shown when a row made it.</summary>
@@ -359,19 +349,20 @@ public partial class GameResultPanel : CenterContainer
         }
 
         _entered = true;
-        _enter.Visible = false;
-        foreach (var name in _names.Values)
-        {
-            name.Editable = false;
-        }
-
+        _ranking.Visible = false;
         var names = _names.ToDictionary(n => n.Key, n => string.IsNullOrWhiteSpace(n.Value.Text) ? Texts.Line("result.default-name") : n.Value.Text.Trim());
         var table = _enterRanking(names);
-        _table.Display(table);
         if (table is null)
         {
-            _message.Text = Texts.Line("result.not-ranked");
+            ShowMessage(Texts.Line("result.not-ranked"));
+            return;
         }
+
+        _table.Display(table);
+        var index = _table.GetIndex();
+        _summary.SetTabTitle(index, table.Table);
+        _summary.SetTabHidden(index, false);
+        _summary.CurrentTab = index;
     }
 }
 

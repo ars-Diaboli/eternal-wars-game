@@ -1,4 +1,5 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Data.Records;
 
@@ -11,6 +12,9 @@ namespace EternalWars.Core.Data.Records;
 /// <param name="Deletable">Whether this is not one of the protected autosave slots.</param>
 public sealed record SaveSlotLine(string Path, string Label, string? Name, bool Loadable, int? FormatVersion = null, bool Deletable = true);
 
+/// <summary>Compact columns for the record browsers and the complete text shown on selection or confirmation.</summary>
+public sealed record RecordDetails(string Title, string Map, string Player, string Day, string Time, string Compatibility, string Preview);
+
 /// <summary>Saved games and replays in words (ADR-058, ADR-101, ADR-679): the save menu's and the replay list's lines, the main menu's "Continue".</summary>
 public static class SaveSlotText
 {
@@ -20,7 +24,7 @@ public static class SaveSlotText
     /// </summary>
     public static List<SaveSlotLine> Lines(IReadOnlyList<SaveEntry> entries, TimeZoneInfo? zone = null) => entries
         .Select(e => e.Info is { } info
-            ? new SaveSlotLine(e.Path, info.Date.Length == 0
+            ? new SaveSlotLine(e.Path, string.IsNullOrEmpty(info.Date)
                 ? $"{info.Name}   {info.Map}   ({LocalTime(info.SavedAt, zone)})" // a replay: no save label
                 : $"{Title(e.Path, info)}   {info.Map}, {info.Date}, {info.Player}'s turn{(info.InBattle ? ", in battle" : string.Empty)}   ({LocalTime(info.SavedAt, zone)})",
                 GameSaves.SlotOf(e.Path) is null ? info.Name : null,
@@ -29,6 +33,48 @@ public static class SaveSlotText
                 GameSaves.SlotOf(e.Path) is null)
             : new SaveSlotLine(e.Path, $"{Path.GetFileName(e.Path)}   unreadable: {e.Error}", null, false, e.FormatVersion, GameSaves.SlotOf(e.Path) is null))
         .ToList();
+
+    /// <summary>Old replays may lack a day and player. A supported header still requires full playback verification.</summary>
+    public static RecordDetails Details(SaveEntry entry, TimeZoneInfo? zone = null)
+    {
+        var unknown = Texts.Line("save.preview.unknown");
+        if (entry.Info is not { } info)
+        {
+            var status = entry.FormatVersion is { } version
+                ? Texts.Line("records.unsupported", ("version", version))
+                : Texts.Line("records.unreadable");
+            return new(Path.GetFileName(entry.Path), unknown, unknown, unknown, unknown, status,
+                Texts.Line("save.preview.unreadable", ("error", entry.Error ?? unknown)));
+        }
+
+        var name = GameSaves.SlotOf(entry.Path) switch
+        {
+            AutosaveSlot.Current => Texts.Line("records.current"),
+            AutosaveSlot.Previous => Texts.Line("records.previous"),
+            _ => string.IsNullOrWhiteSpace(info.Name) ? Path.GetFileName(entry.Path) : info.Name,
+        };
+        var map = string.IsNullOrWhiteSpace(info.Map) ? unknown : info.Map;
+        var player = string.IsNullOrWhiteSpace(info.Player) ? unknown : info.Player;
+        var day = string.IsNullOrWhiteSpace(info.Date) ? unknown : info.Date;
+        var time = string.IsNullOrWhiteSpace(info.SavedAt) ? unknown : LocalTime(info.SavedAt, zone);
+        var header = entry.FormatVersion switch
+        {
+            null => Texts.Line("save.compatibility.unknown"),
+            < 1 or > GameRecordDocument.CurrentFormatVersion => Texts.Line("records.unsupported", ("version", entry.FormatVersion)),
+            _ => Texts.Line("records.supported", ("version", entry.FormatVersion)),
+        };
+        var compatibility = entry.FormatVersion switch
+        {
+            null or < 1 => Texts.Line("save.compatibility.unknown"),
+            > GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.newer", ("version", entry.FormatVersion)),
+            < GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.legacy", ("version", entry.FormatVersion)),
+            _ => Texts.Line("save.compatibility.current", ("version", entry.FormatVersion)),
+        };
+        var turn = Texts.Line("save.preview.detail", ("map", map), ("player", player), ("day", day));
+        var file = Texts.Line("save.preview.file", ("time", time), ("compatibility", compatibility));
+        var battle = info.InBattle ? "   ·   " + Texts.Line("save.preview.battle") : "";
+        return new(name, map, player, day, time, header, $"{turn}{battle}\n{file}\n{Texts.Line("save.preview.header-only")}");
+    }
 
     /// <summary>The main menu's "Continue" line for the latest readable save; null when there is none.</summary>
     public static string? Continue(SaveEntry? latest, TimeZoneInfo? zone = null) =>

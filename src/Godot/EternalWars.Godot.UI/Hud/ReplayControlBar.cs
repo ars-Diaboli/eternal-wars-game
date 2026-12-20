@@ -38,7 +38,8 @@ public partial class ReplayControlBar : PanelContainer
     private readonly HSlider _day = new()
     {
         Name = "DaySlider", MinValue = 1, MaxValue = 1, Step = 1, Scrollable = false, CustomMinimumSize = UiSizes.Width(220), SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        TooltipText = "The day to go to: drag or click, back or forward; a mark per week",
+        TooltipText = Texts.Key("replay.scrub"),
+        SizeFlagsHorizontal = SizeFlags.ExpandFill,
     };
     private readonly Label _dayText = new() { Name = "DayText", VerticalAlignment = VerticalAlignment.Center };
     private bool _dragging;
@@ -55,7 +56,7 @@ public partial class ReplayControlBar : PanelContainer
         SizeFlagsHorizontal = SizeFlags.ExpandFill,
     };
     private readonly HBoxContainer _branch = new();
-    private readonly HBoxContainer _controls = new();
+    private readonly HBoxContainer _controls = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private bool _takingOver;
 
     public event Action? PlayToggled;
@@ -140,8 +141,8 @@ public partial class ReplayControlBar : PanelContainer
         _nextTurn.WithIcon(UiIcon.NextTurn, UiIcons.WindowSize);
         _nextDay.WithIcon(UiIcon.NextDay, UiIcons.WindowSize);
         _skip.WithIcon(UiIcon.SkipToResult, UiIcons.WindowSize);
-        _takeOver.WithIcon(UiIcon.TakeOver, UiIcons.WindowSize);
-        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _previous, _next, _viewer, _skip })
+        _takeOver.WithIcon(UiIcon.TakeOver, UiIcons.WindowSize, keepText: true);
+        foreach (var control in new Control[] { _previous, _play, _next, _speed, _day, _dayText, _nextTurn, _nextDay, _viewer, _skip })
         {
             control.FocusMode = FocusModeEnum.None; // Space and Enter stay the viewer's keys
             _controls.AddChild(control);
@@ -208,6 +209,8 @@ public partial class ReplayControlBar : PanelContainer
         }
 
         _skip.Visible = state.InBattle;
+        _branchNote.Text = !state.InBattle ? Texts.Key("replay.branch.note")
+            : state.FromTheStart ? Texts.Key("replay.branch.restart") : Texts.Key("replay.branch.battle");
         _takeOver.Disabled = !state.CanTakeOver;
         _takeOver.TooltipText = (state.InBattle, state.CanTakeOver) switch
         {
@@ -236,12 +239,12 @@ public partial class ReplayControlBar : PanelContainer
 
         var size = _day.Size;
         var grabber = _day.GetThemeIcon("grabber").GetWidth();
-        var colour = UiTheme.DimmedMark;
+        var colour = UiTheme.TextHeroName;
         var step = size.X / last >= 4 ? 1 : 7;
         for (var day = 1; day <= last; day += step)
         {
             var x = (grabber / 2) + ((size.X - grabber) * (day - 1) / (last - 1));
-            _day.DrawLine(new Vector2(x, size.Y - ((day - 1) % 7 == 0 ? 6 : 3)), new Vector2(x, size.Y), colour, 1);
+            _day.DrawLine(new Vector2(x, size.Y - ((day - 1) % 7 == 0 ? 8 : 5)), new Vector2(x, size.Y), colour, 2);
         }
     }
 

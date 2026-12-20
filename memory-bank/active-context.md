@@ -6,6 +6,11 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Save and replay selection, takeover and results are implemented (ADR-679, ADR-681). Check named replacement and deletion with
+`game-record-confirm` and `game-record-list-720p`. The two `game-result-*` scenarios cover a ranked victory, a computer win, turn counts,
+the graph legend and opening replays directly or from the leaderboard. Campaign and LAN results keep replay saving alongside their
+existing progression and return actions. The hot-seat load screen now owns its waiting label even outside LAN games.
+
 [Adventure flags](decisions/presentation.md#adr-683-faction-charges-on-adventure-flags-2026-12-20) now carry faction charges (ADR-683).
 Compare the sawmill with the windmill before capture and the dwelling afterwards in `game-flags`.
 Check the garden's dark stitching in `game-flags-low`, the neutral mine in `editor-flags` and the remembered site in `game-fog-sites`.

@@ -92,6 +92,8 @@ public static class GameSaves
 
     public static string PathFor(string folder, string name) => Path.Combine(folder, Sanitize(name) + GameRecordSerializer.SaveExtension);
 
+    public static string ReplayPathFor(string folder, string name) => Path.Combine(folder, Sanitize(name) + GameRecordSerializer.FileExtension);
+
     /// <summary>
     /// Writes the session as <paramref name="name"/> in <paramref name="folder"/>, replacing a save of that name; the old
     /// file stays until the new one is complete. <paramref name="initialMap"/> is the map the game started from, <paramref name="generated"/>
@@ -131,7 +133,7 @@ public static class GameSaves
     /// <summary>Writes a game's record as the replay <paramref name="name"/>, like <see cref="SaveReplay"/> (a LAN client's is the host's, ADR-196).</summary>
     public static string SaveReplayRecord(string folder, string name, GameRecordDocument record)
     {
-        var path = Path.Combine(folder, Sanitize(name) + GameRecordSerializer.FileExtension);
+        var path = ReplayPathFor(folder, name);
         Directory.CreateDirectory(folder);
         var temp = path + ".tmp";
         var replay = record.Replay ?? (record.Save is { } save
@@ -231,35 +233,42 @@ public static class GameSaves
         foreach (var file in Directory.GetFiles(folder, "*" + extension))
         {
             var written = File.GetLastWriteTimeUtc(file);
-            try
-            {
-                var label = GameRecordLabel.Read(file);
-                var name = Path.GetFileName(file)[..^extension.Length];
-                var version = label.FormatVersion ?? 1;
-                if (version > GameRecordDocument.CurrentFormatVersion && label.Save is null && label.Replay is null && label.MapName is null)
-                {
-                    entries.Add((new SaveEntry(file, null, $"Game record version {version} requires a newer game.", version), written));
-                    continue;
-                }
-
-                var info = label.Save ?? new SaveInfo(
-                    name,
-                    string.IsNullOrEmpty(label.Replay?.RecordedAt)
-                        ? written.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
-                        : label.Replay.RecordedAt,
-                    label.Replay?.Date ?? "",
-                    label.Replay?.Player ?? "",
-                    false,
-                    label.Replay?.Map ?? label.MapName ?? throw new FormatException("The record's map has no name."));
-                entries.Add((new SaveEntry(file, info, null, version, label.Replay), written));
-            }
-            catch (Exception e) when (e is System.Text.Json.JsonException or FormatException or IOException or UnauthorizedAccessException or NotSupportedException)
-            {
-                entries.Add((new SaveEntry(file, null, e.Message), written));
-            }
+            entries.Add((Inspect(file, written), written));
         }
 
         return entries.OrderByDescending(e => e.Written).Select(e => e.Entry).ToList();
+    }
+
+    /// <summary>Read just the current target's header before confirmation, even when the file is damaged.</summary>
+    public static SaveEntry Inspect(string file) => Inspect(file, File.GetLastWriteTimeUtc(file));
+
+    private static SaveEntry Inspect(string file, DateTime written)
+    {
+        try
+        {
+            var label = GameRecordLabel.Read(file);
+            var name = Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(file));
+            var version = label.FormatVersion ?? 1;
+            if (version > GameRecordDocument.CurrentFormatVersion && label.Save is null && label.Replay is null && label.MapName is null)
+            {
+                return new SaveEntry(file, null, $"Game record version {version} requires a newer game.", version);
+            }
+
+            var info = label.Save ?? new SaveInfo(
+                name,
+                string.IsNullOrEmpty(label.Replay?.RecordedAt)
+                    ? written.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
+                    : label.Replay.RecordedAt,
+                label.Replay?.Date ?? "",
+                label.Replay?.Player ?? "",
+                false,
+                label.Replay?.Map ?? label.MapName ?? throw new FormatException("The record's map has no name."));
+            return new SaveEntry(file, info, null, version, label.Replay);
+        }
+        catch (Exception e) when (e is System.Text.Json.JsonException or FormatException or IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            return new SaveEntry(file, null, e.Message);
+        }
     }
 
     public static void Delete(string path)

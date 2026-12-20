@@ -95,6 +95,15 @@ $simFailed = @(
     if ($LASTEXITCODE -ne 0) { $_.What }
 }
 if ($simFailed) { throw "$($simFailed -join ', ') failed." }
+# Two Towns with an early objective for the results and replay actions. Keep the fixture and all records in this run.
+$victoryMap = Join-Path $Out 'victory.ewmap.json'
+$defeatMap = Join-Path $Out 'defeat.ewmap.json'
+$resultMap = Get-Content -Raw -LiteralPath $townsMap | ConvertFrom-Json -AsHashtable
+$resultMap.rules = @{ victory = @(@{ kind = 'SurviveUntilDay'; player = 0; day = 2 }) }
+$resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $victoryMap
+$resultMap.players[1].isHuman = $false
+$resultMap.rules.victory[0].player = 1
+$resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
 $scenarios = @(
     @{ Name = 'harness-guard-battle'; App = 'EternalWars.Harness2D'; Frames = 45
        Input = '5:click:133,263;12:click:133,263;20:click:@Fight;28:click:@Quick combat;35:key:Q' },
@@ -601,14 +610,23 @@ $scenarios = @(
     @{ Name = 'game-main-menu'; App = 'EternalWars.Game'; Frames = 69; MainMenu = $true
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
     # Select a replay and a save in turn. Switching tabs must clear the first preview.
-    @{ Name = 'game-record-list-720p'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1280x720'; SeedSaveReplay = $replayFile
-       Input = '3:press:Watch a replay;8:click:640,182;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:640,182;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here' },
+    @{ Name = 'game-record-list-720p'; App = 'EternalWars.Game'; Frames = 46; MainMenu = $true; Resolution = '1280x720'; SeedSaveReplay = $replayFile
+       Input = '3:press:Watch a replay;8:click:640,212;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:640,212;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here;26:press:Delete;29:expect:Delete “smoke” permanently?;31:press:Cancel;35:press:Delete;39:press:Delete permanently;43:expect:Deleted.;43:expect:Select an entry' },
     @{ Name = 'game-record-list-hd'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1920x1080'; SeedSaveReplay = $replayFile
-       Input = '3:press:Watch a replay;8:click:960,362;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:960,362;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here' },
+       Input = '3:press:Watch a replay;8:click:960,392;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:960,392;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here' },
+    # Local victory (ADR-681) from both sides of a hot-seat day. Verify the chart, turn counts, named overwrite, ranking and stored replay.
+    @{ Name = 'game-result-victory'; App = 'EternalWars.Game'; Frames = 100; Map = $victoryMap; Resolution = '1280x720'
+       Input = '3:key:Enter;10:press:End turn;14:key:Enter;21:key:Enter;26:press:End turn;30:key:Enter;37:expect:Victory;37:expect:Blue;37:expect:points;39:click:@Army strength;43:expect:Red;45:click:@Statistics;49:expect:Turns;51:press:Save replay;55:expect:Replay saved as;57:press:Save replay;60:expect:Replace “Two Towns day 2”;62:press:Cancel;66:press:Enter the ranking;70:expect:Victory on day 2;73:press:Main menu;78:press:Leaderboard;83:expect:Victory on day 2;85:press:Watch;96:expect:Day 2 / 2' },
+    # Red wins the same objective as a computer. Watch directly without writing a replay.
+    @{ Name = 'game-result-defeat'; App = 'EternalWars.Game'; Frames = 106; Map = $defeatMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;10:press:End turn;14:key:Enter;78:expect:Defeat;78:expect:Blue;78:expect:Winners: Red;80:click:@Statistics;84:expect:Turns;87:press:Watch replay;99:expect:Play from here' },
+    # The existing name and preview appear before either replacing or deleting a manual save.
+    @{ Name = 'game-record-confirm'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:key:F10;11:click:390,450;14:text:night;17:press:Save;21:click:640,212;24:press:Save;27:expect:Replace “night” with the current game?;28:expect:Map: Two Towns;30:press:Cancel;34:press:Delete;37:expect:Delete “night” permanently?;40:press:Delete save;44:expect:Deleted.' },
     # The person's records (ADR-491) under Leaderboard: the achievements (none earned in a fresh run: its records are its own, beside its
     # saves), then the lifetime statistics.
     @{ Name = 'game-records'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true
-       Input = '3:press:Leaderboard;10:click:@Achievements (0/20);18:click:@Statistics' },
+       Input = '3:press:Leaderboard;8:expect:No victories recorded yet.;10:click:@Achievements (0/20);14:expect:Victories 0 / 0;18:click:@Statistics;22:expect:Fastest victory' },
     # The pseudo-language (ADR-496), chosen in the settings: the main menu's keyed lines accented, a third longer and bracketed; the scenario
     # names the buttons and tabs as shown. The leaderboard, its achievements (a line made with arguments) and its statistics.
     @{ Name = 'game-pseudo'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true; Settings = '{ "interface": { "language": "pseudo" } }'
@@ -643,9 +661,9 @@ $scenarios = @(
        Input = '3:press:Settings;6:click:@Layout;9:click:@100 %;12:choose:150 %;15:expect:Effective UI scale: 150 %;17:click:@Minimap on the right;20:choose:Mirrored: minimap on the left;23:expect:Mirrored layout;26:click:@Reset category;29:expect:Effective UI scale: 100 %;32:click:@Graphics;35:expect:Atmosphere: Off;37:click:@Reset category;40:expect:Atmosphere: On;43:click:@Sound;46:click:@Reset category;49:press:Apply;52:key:Escape' },
     # The F10 footer's Resume action stays in the same place across every preference category at both sizes. Inspect the actual autosave before switching tabs.
     @{ Name = 'game-menu-footer-720p'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1280x720'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,182;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,212;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     @{ Name = 'game-menu-footer-hd'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,362;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,392;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     # A battle only the computer fights taken over (ADR-233): the same record and steps as game-replay-viewer, then Play from here in Red's battle
     # with the wolves: it starts again from its start with Red commanded by hand; quick combat, Enter on the result: back to the replay, paused.
     @{ Name = 'game-replay-take-over'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
@@ -658,8 +676,8 @@ $scenarios = @(
     # "Play from here" on the map (ADR-185): the same record paused, next day (Blue's day 2), back to day 1 by a click at the day slider's
     # start (ADR-309), next day again, Play from here: the viewer's bar goes, the game's
     # HUD comes with End turn; End turn passes to Red.
-    @{ Name = 'game-replay-play-on'; App = 'EternalWars.Game'; Frames = 40; Replay = $replayFile
-       Input = '3:key:Space;6:press:Next day;9:click:296,832;12:press:Next day;16:press:Play from here;28:press:End turn;32:key:Enter' },
+    @{ Name = 'game-replay-play-on'; App = 'EternalWars.Game'; Frames = 58; Replay = $replayFile
+       Input = '3:key:Space;6:press:Next day;13:expect:Day 2 / 5;15:click:296,782;22:expect:Day 1 / 5;24:press:Next day;31:expect:Day 2 / 5;34:press:Play from here;46:press:End turn;50:key:Enter' },
     # A siege (ADR-106, ADR-109): step into the neutral Castle-level town; walls, gate, moat, towers and keep. The footman defends, the
     # ballista (Basic Ballistics; in colour in the timeline and the stack panel, ADR-553) shoots the upper wall, two more defend, quick combat
     # mid-animation (ADR-112 check), Enter on the result.
@@ -691,7 +709,7 @@ $scenarios = @(
     # saved-game screen, Start; Main menu again, Load opens the save list over the main menu (no message left from the game), "smoke" picked and
     # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
     @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
-       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:600,540;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,296;140:expect:smoke;142:click:@Load#1;154:press:Start' },
+       Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:600,540;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,326;140:expect:smoke;142:click:@Load#1;154:press:Start' },
     # Ember March (ADR-114): start, end the turn (the computer plays Red; its battle with the cavern guard shows, Enter on its result), open
     # the town screen with its building tree, close it.
     @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap
@@ -816,7 +834,7 @@ $scenarios = @(
     # ranking and the replays folder stay as they are), the achievements the win earned (ADR-491; the run's records are its own), then the
     # army graph and the statistics table (ADR-490).
     @{ Name = 'game-battle-mirror'; App = 'EternalWars.Game'; Frames = 198; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Mirror Image;114:click:410,262;132:key:D;150:key:Q;180:key:Enter;188:click:@Army strength;194:click:@Statistics' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;114:click:@Mirror Image (10 mana);118:expect:Mirror Image: click a target;120:click:410,262;132:key:D;150:key:Q;180:key:Enter;186:expect:Victory;188:click:@Army strength;194:click:@Statistics;197:expect:Turns' },
     # A deployment step and war machines on the field (ADR-076): the battle width (Tactics); drag and drop in the deployment step (ADR-155):
     # the 60 stack is dragged down the zone (carried at frame 61, placed at 62), the 20 stack is dropped outside the zone (refused, back in
     # its place at 68); Start, quick combat, the result, then the Necromancy screen (ADR-078).

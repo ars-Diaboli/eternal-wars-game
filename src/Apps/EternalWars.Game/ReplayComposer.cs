@@ -28,7 +28,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
         screen.Bind(
             SaveComposer.SaveItems(GameSaves.ListReplays(ProjectSettings.GlobalizePath(ReplaysFolder))), SaveComposer.SaveItems(GameSaves.List(parts.SettledSaveFolder())));
         screen.BackRequested += flow.ShowMainMenu;
-        screen.WatchRequested += path => Watch(path, screen);
+        screen.WatchRequested += path => Watch(path, screen.SetMessage);
         screen.DeleteRequested += item => DeleteReplay(screen, item);
     }
 
@@ -47,34 +47,46 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
     }
 
     /// <summary>Opens a replay or a save in the viewer, playing from day 1; a record that does not replay stays on the list with the reason.</summary>
-    public void Watch(string path, ReplayListScreen? screen)
+    public void Watch(string path, Action<string>? report) => Watch(() => GameRecordSerializer.Load(path), report);
+
+    /// <summary>Local results can open the finished session without creating or replacing a replay file (ADR-681).</summary>
+    public void WatchFinished() => Watch(
+        () => GameReplay.Record(parts.InitialMap, parts.Session, generated: parts.Generated, campaign: parts.Campaign?.Record),
+        parts.Result.ShowMessage);
+
+    private void Watch(Func<GameRecordDocument> read, Action<string>? report)
     {
+        GameRecordDocument record;
+        ReplayPlayer player;
         try
         {
             parts.Screens.Loading.Begin(Texts.Line("loading.replay"), resume: true);
             parts.Screens.Loading.Stage(Texts.Line("loading.record"), 0.08f);
-            var record = GameRecordSerializer.Load(path);
-            var player = ReplayPlayer.Open(record, GameContent.All);
-            parts.Screens.CloseSetup();
-            parts.Replay = new ReplayController(player, parts.ReplaySpeed);
-            parts.Generated = record.Generated;
-            parts.Campaign = null; // the viewer only watches
-            flow.BeginGame(player.Session, record.Map, resume: true);
+            record = read();
+            player = ReplayPlayer.Open(record, GameContent.All);
         }
         catch (Exception e) when (e is InvalidOperationException or FormatException or System.Text.Json.JsonException or NotSupportedException or IOException
                                       or UnauthorizedAccessException or KeyNotFoundException)
         {
             parts.Screens.Loading.Clear();
-            var message = $"This cannot be watched: {e.Message}";
-            if (screen is null)
+            var message = Texts.Line("replay.unavailable", ("error", e.Message));
+            if (report is null)
             {
                 GD.PushError(message); // --replay= from the command line
             }
             else
             {
-                screen.SetMessage(message);
+                report(message);
             }
+
+            return;
         }
+
+        parts.Screens.CloseSetup();
+        parts.Replay = new ReplayController(player, parts.ReplaySpeed);
+        parts.Generated = record.Generated;
+        parts.Campaign = null; // the viewer only watches
+        flow.BeginGame(player.Session, record.Map, resume: true);
     }
 
     /// <summary>The viewer's controls along the bottom of the game being begun (no ranking, end screen, clock or autosave).</summary>

@@ -34,6 +34,7 @@
 | [490](#adr-490-the-end-of-game-summary-weekly-army-gold-and-territory-graphs-and-a-statistics-table-from-the-games-chronicle-owner-adr-057-2026-12-05) | The end-of-game summary: weekly army, gold and territory graphs and a statistics table from the game's chronicle (owner, ADR-057, 2026-12-05) | implemented |
 | [491](#adr-491-achievements-and-lifetime-statistics-per-computer-in-recordsjson-under-leaderboard-owner-adr-101-2026-12-05) | Achievements and lifetime statistics, per computer in records.json, under Leaderboard (owner, ADR-101, 2026-12-05) | implemented |
 | [679](#adr-679-replay-and-save-selection-metadata-protected-deletion-and-explicit-takeover-branches-2026-12-20) | Replay and save selection metadata, protected deletion and explicit takeover branches (2026-12-20) | implemented and verified in Godot |
+| [681](#adr-681-results-turn-counts-and-replay-access-2026-12-20) | Results, turn counts and replay access (2026-12-20) | implemented |
 
 
 ### ADR-057: Victory and defeat
@@ -821,3 +822,17 @@ are, no upgrade step). Points marked *(choice)* are the agent's and stand unless
 - **Tests**: `SaveFileStreamTests` cover replay summaries, header-only label reads, future-format visibility and autosave deletion protection;
   `SaveSlotTextTests` cover the protected slots. At 720p and 1080p, Godot captures showed the selected save and replay metadata and the
   separate playback and takeover rows below the HUD. Stepping forward and back returned the replay to the same command.
+
+### ADR-681: Results, turn counts and replay access (2026-12-20)
+
+**Status** implemented.
+
+The player needs to see the outcome and still reach the next action with a full ranking table or eight players.
+Keep the result, player and score or finishing day above the summary tabs. Show new ranking places inside the tabs,
+give each graph line a matching shape, name and final value, and lead personal records with wins and fastest victory.
+Count adventure turns started per player from TurnStarted, once per date even when a simultaneous turn reopens.
+The chronicle rebuilds from commands, so neither the record format nor scoring changes.
+
+Standalone local results can open the finished record directly. Leaderboard rows use the existing confined replay paths.
+Both use the viewer's complete validation before leaving the screen. Campaign and LAN games offer replay saving because
+opening the viewer would abandon the next chapter or disconnect the lobby. Named replay writes use the same cancel-first replacement prompt as saves.

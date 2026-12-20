@@ -241,7 +241,8 @@ public sealed class SaveFileStreamTests : IDisposable
     public void ListReplays_NamesAReplayByItsFileAndMap()
     {
         var (session, initial) = NewGame();
-        GameSaves.SaveReplay(_folder, "final", initial, session);
+        var saved = GameSaves.SaveReplay(_folder, "final", initial, session);
+        Assert.Equal(saved, GameSaves.ReplayPathFor(_folder, " final. "));
 
         var entry = Assert.Single(GameSaves.ListReplays(_folder));
         var info = entry.Info!;

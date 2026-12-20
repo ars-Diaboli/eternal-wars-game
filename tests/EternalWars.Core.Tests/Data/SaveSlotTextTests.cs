@@ -64,6 +64,27 @@ public sealed class SaveSlotTextTests : IDisposable
     }
 
     [Fact]
+    public void BrowserColumnsAndConfirmationPreview_KeepTheEntryIdentityAndHeaderStatus()
+    {
+        var info = Info("night:watch", inBattle: true);
+        var path = GameSaves.PathFor(Folder, info.Name);
+        var row = SaveSlotText.Details(new SaveEntry(path, info, null, GameRecordDocument.CurrentFormatVersion), Utc);
+        Assert.Equal((info.Name, info.Map, info.Player, info.Date, "2026-10-29 12:30"), (row.Title, row.Map, row.Player, row.Day, row.Time));
+        Assert.Contains("Supported", row.Compatibility);
+        Assert.Contains("In battle", row.Preview);
+        Assert.Contains(row.Time, row.Preview);
+        var older = SaveSlotText.Details(new SaveEntry(path, info with { Player = "", Date = "" }, null, 1));
+        Assert.Equal(("Unknown", "Unknown"), (older.Player, older.Day));
+        Assert.Contains("Older supported", older.Preview);
+        var future = SaveSlotText.Details(new SaveEntry(path, info, null, GameRecordDocument.CurrentFormatVersion + 1));
+        Assert.Contains("Unsupported", future.Compatibility);
+        Assert.Contains("newer game", future.Preview);
+        var broken = SaveSlotText.Details(new SaveEntry(path, null, "bad file"));
+        Assert.Equal(Path.GetFileName(path), broken.Title);
+        Assert.Contains("bad file", broken.Preview);
+    }
+
+    [Fact]
     public void Times_AreShownInTheZone_AndUnreadableOnesAsTheyAre()
     {
         Assert.Equal("2026-10-29 14:30", SaveSlotText.LocalTime("2026-10-29T12:30:00+00:00", TimeZoneInfo.CreateCustomTimeZone("plus2", TimeSpan.FromHours(2), "plus2", "plus2")));

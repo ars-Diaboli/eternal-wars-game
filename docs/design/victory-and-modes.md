@@ -26,8 +26,10 @@ ADR-057, ADR-073, ADR-075, ADR-094.
 
 ## Victory screen, ranking and replays
 ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
-- A won game on a map that is not campaign-like ends on a HoMM3-like **victory screen**: days, difficulty, **score**, rank title. A lost game,
-  or one won only by computers, has no score.
+- **Results** (ADR-681) lead with victory, defeat or draw from the local players' perspective, their names and the score for a ranked win
+  or the day the game ended. The map and deciding objective follow. A standalone local game offers immediate replay, a look at the map and
+  return to the main menu. Campaigns offer the next map, campaign finish or retry as appropriate. Campaign and LAN players can save a replay
+  while retaining chapter progress and network seats.
 - **Not ranked**: campaign-like maps (a human starts without a town, or map events give something only to humans; the editor's
   validator warns), a campaign's maps and arena maps. No editor switch.
 - **Difficulty** (Easy, Normal, Hard, Expert, Master; ADR-225): chosen on the new-game screen, the map's own difficulty (Normal when not
@@ -37,15 +39,17 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
   a dragon.
 - **Ranking table** (top 20, per computer): separate tables for random and shipped maps (editor maps join the shipped one as "custom"). Every
   human winner gets a row (hot-seat too): rank, name (asked on the victory screen), faction, map or template and size, difficulty, days,
-  score, title, date.
+  score, title, date. The leaderboard leads with the best victory and offers Watch for each available replay. Entering the ranking on
+  the result screen opens a tab with the new placements highlighted.
 - **Replays**: each row keeps its game's record; every end screen offers "Save replay" (`user://replays/*.ewreplay.json`); a replay made with
   other content fails like a save. Record format v9 adds an optional replay summary (map, final player and day, recorded time); older records
   still load and use their file and map data for a partial preview.
 - **End-of-game summary** (ADR-490): every end screen shows, one tab each, graphs of each player's **army strength** (the fight value of
   all its creatures, with its heroes and in its towns' garrisons), **gold** and **territory** (the towns, mines, dwellings and other
   flagged objects it owns), taken at the start, at the start of each week and at the end, every player's line in its colour with a
-  legend; a **Statistics** table of what each did (battles won and lost, creatures killed and fallen, towns taken, places flagged,
-  artifacts found, spells cast, buildings built, its strongest army); and the **achievements** the game earned. The game keeps this
+  distinct marker beside its name and final value. **Statistics** gives each player's adventure turns started (once per day, including
+  the final turn if it began), battles won and lost, creatures killed and fallen, towns taken, places flagged,
+  artifacts found, spells cast, buildings built and strongest army. New **achievements** have their own tab. The game keeps this
   chronicle as it goes (no rule reads it), so a loaded save, a LAN client and a replay show the same.
 - **Achievements and statistics** (ADR-491): a game finished at this computer counts into the person's **lifetime statistics** (games
   finished, won and lost, the fastest win, days played, battles, creatures, towns, artifacts, spells, buildings, the highest hero level,
@@ -57,7 +61,7 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
   ten won and 10 000 creatures slain. Counted for the human playing here who won (else the first one), once per game
   (loading the ended game again counts nothing); replays count nothing. Kept per computer in `user://records.json`, not in saves; a
   play-test or a run with its own saves folder keeps its own. Shown under **Leaderboard**: the ranking tables, then **Achievements** (the
-  earned first, with the day each was earned) and **Statistics**.
+  earned first, with the day each was earned) and **Statistics**. Both personal tabs open with victories, games finished and fastest win.
 - **Main menu**: Continue (the newest save that loads, naming any newer one that did not; disabled without a save), New game, Load, Multiplayer (LAN games), Campaign, Watch a replay,
   Leaderboard, Quit (unbuilt ones disabled), on a picture ([presentation.md](presentation.md#camera-and-ui)); reached from the end
   screen and the F10 menu.
@@ -65,7 +69,7 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
   first. Compact rows and a selection preview show map, player, day, saved time and header compatibility. Header compatibility is only an early
   filter; loading or watching still validates the entire record and digest. Damaged and newer-format entries remain visible with an explanation,
   but cannot be watched; legacy records remain available. Confirmations name the selected save or replay, and show its preview before deletion;
-  overwrite confirmation names the save and shows its current preview. The two autosave slots cannot be deleted or overwritten by name.
+  overwrite confirmation names the existing save or replay and shows its current preview. The two autosave slots cannot be deleted or overwritten by name.
 - **Replay viewer** (ADR-164, ADR-679): a record that does not replay to its digest is refused with the reason (other content). The viewer plays the record command by
   command on the map and in battles, computer turns and battles in full; it issues no command of its own. A bar along the bottom:
   one day scrub bar with calendar markers, play / pause (Space), four speeds (heroes and battles alike), previous and next event, next turn and

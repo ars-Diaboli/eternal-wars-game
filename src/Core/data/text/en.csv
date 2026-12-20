@@ -152,6 +152,9 @@ result.victory,Victory
 result.defeat,Defeat
 result.draw,Draw
 result.game-over,Game over
+result.points,{points} points
+result.end-day,Day {day}
+result.watch,Watch replay
 result.winners,Winners: {names}
 result.day,Day {day} ({date})
 result.day.tournament,"Day {day} ({date}), after {length} of building up"
@@ -180,6 +183,8 @@ result.tab.statistics,Statistics
 result.tab.achievements,Achievements ({count})
 #
 # The game's statistics table (ADR-490): a short heading and its tooltip
+statistics.turns,Turns
+statistics.turns.tip,Adventure turns started
 statistics.won,Won
 statistics.won.tip,Battles won
 statistics.lost,Lost
@@ -266,6 +271,21 @@ leaderboard.title,Leaderboard
 leaderboard.back,Back (Esc)
 leaderboard.achievements,Achievements ({earned}/{all})
 leaderboard.statistics,Statistics
+leaderboard.games,Games
+leaderboard.battles,Battles
+leaderboard.adventure,Adventure
+leaderboard.record,Victories {won} / {played}   ·   Fastest victory {fastest}
+ranking.lead,#{rank}   ·   {player}   ·   {points} points   ·   Victory on day {day}
+ranking.empty,No victories recorded yet.
+ranking.score,Score
+ranking.days,Days
+ranking.faction,Faction
+ranking.difficulty,Difficulty
+ranking.title,Title
+ranking.date,Date
+ranking.replay,Replay
+ranking.missing,This replay file is unavailable.
+replay.unavailable,Unable to play this record. {error}
 leaderboard.days,day {days}
 lifetime.games-played,Games finished
 lifetime.games-won,Won
@@ -558,8 +578,10 @@ save.delete,Delete “{name}” permanently?
 game-menu.delete-confirm,Delete save
 save.preview.select,Select an entry to preview it.
 save.preview.unknown,Unknown
-save.preview.detail,"Map: {map} · Player: {player} · Day: {day} · Time: {time} · Compatibility: {compatibility}"
-save.preview.header-only,"Header compatibility is checked here; the full record is checked when loaded or watched."
+save.preview.detail,"Map: {map} · Player: {player} · Day: {day}"
+save.preview.file,"Time: {time} · Compatibility: {compatibility}"
+save.preview.battle,In battle
+save.preview.header-only,Header compatibility is checked here. Loading or watching verifies the full record.
 save.preview.unreadable,"Record preview unavailable: {error}"
 save.compatibility.current,Supported header v{version}
 save.compatibility.legacy,Older supported header v{version}
@@ -575,12 +597,28 @@ replay.list.delete,Delete
 replay.list.back,Back (Esc)
 replay.list.delete-confirm,Delete permanently
 replay.list.checking,Checking the record…
-replay.branch.note,"Take over from here as a separate game; the saved replay stays unchanged."
+replay.scrub,Click or drag to a day. Longer marks start a week.
+replay.branch.note,Take over from here as a separate game. Your new branch leaves the saved replay unchanged.
+replay.branch.battle,Continue this battle in an unranked branch. Return to the paused replay when you finish.
+replay.branch.restart,Restart this battle as the attacker in an unranked branch. Return to the paused replay when you finish.
 editor.refused,Edit refused — {reason}
 lan.live-saves,Allow client saves during play (reveals the full map)
 lan.quick-load,Load quick save
 lan.leave,Leave the LAN game? If you host this ends the game for everyone.
 save.overwrite,Replace “{name}” with the current game?
+save.overwrite-replay,Replace “{name}” with this replay?
+save.reserved,Choose another name. This slot is reserved for autosaves.
+records.name,Name
+records.map,Map
+records.player,Player
+records.day,Day
+records.time,Local time
+records.compatibility,Compatibility
+records.current,Latest autosave
+records.previous,Previous autosave
+records.unreadable,Unreadable
+records.supported,Supported v{version}
+records.unsupported,Unsupported v{version}
 save.replace,Overwrite
 turn.jump,{hero} · {points} MP
 turn.end,End turn

@@ -84,9 +84,12 @@ internal sealed class SetupComposer(
     {
         var board = new LeaderboardPanel();
         parts.Screens.ShowSetup(board, back: ShowMainMenu);
-        var ranking = RankingFile.Load(Path.Combine(ProjectSettings.GlobalizePath("user://"), RankingFile.FileName));
+        var folder = ProjectSettings.GlobalizePath("user://");
+        var ranking = RankingFile.Load(Path.Combine(folder, RankingFile.FileName));
         var none = new HashSet<int>();
-        board.Bind([SaveComposer.RankingViewOf(RankingTable.Maps, ranking.Maps, none), SaveComposer.RankingViewOf(RankingTable.RandomMaps, ranking.RandomMaps, none)]);
+        board.Bind([SaveComposer.RankingViewOf(RankingTable.Maps, ranking.Maps, none, folder),
+            SaveComposer.RankingViewOf(RankingTable.RandomMaps, ranking.RandomMaps, none, folder)]);
+        board.WatchRequested += path => replays.Watch(path, board.SetMessage);
         board.BindRecords(ProfileRecordsFile.Load(parts.RecordsPath)); // ADR-491
         board.BackRequested += ShowMainMenu;
     }

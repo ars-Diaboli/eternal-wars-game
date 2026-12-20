@@ -75,7 +75,7 @@ public static class UiSizes
     public const int SliderCaptionWidth = 130;
 
     /// <summary>A window of tables: the kingdom overview, the leaderboard.</summary>
-    public static readonly Vector2 TableWindowSize = new(760, 420);
+    public static readonly Vector2 TableWindowSize = new(1024, 460);
 
     /// <summary>The chat beside a LAN lobby (the host's new-game screen, a saved game's lobby).</summary>
     public static readonly Vector2 LobbyChatSize = new(300, 320);
