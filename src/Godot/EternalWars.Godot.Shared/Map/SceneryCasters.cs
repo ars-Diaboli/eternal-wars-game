@@ -13,7 +13,10 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
     private readonly List<MultiMeshInstance3D> _draws = [owner];
     private MultiMeshInstance3D? _shadow;
     private MultiMeshInstance3D? _farShadow;
-    private int _treeLod;
+    private ArrayMesh? _nearMesh;
+    private ArrayMesh? _farMesh;
+    private int _nearLeaves;
+    private int _farLeaves;
 
     private static bool IsTree(string name) => name.StartsWith("tree_", StringComparison.Ordinal)
         || name.StartsWith("obstacle_weeping_willow_", StringComparison.Ordinal);
@@ -22,7 +25,22 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
     public void Reset(int capacity) => _group.Reset(capacity);
 
-    public void Add(int slot, Aabb box) => _group.Add(slot, Point(box.GetCenter()), Point(box.Size) * 0.5f);
+    public void Add(int slot, Aabb box, Basis basis)
+    {
+        var scale = tree is null ? 1f : UpperScale(basis);
+        _group.Add(slot, Point(box.GetCenter()), Point(box.Size) * 0.5f, scale);
+    }
+
+    // The largest squared stretch is bounded by the largest absolute row sum
+    // of BᵀB. This also covers a rotated child under a nonuniform parent.
+    private static float UpperScale(Basis basis)
+    {
+        var xy = Math.Abs(basis.X.Dot(basis.Y));
+        var xz = Math.Abs(basis.X.Dot(basis.Z));
+        var yz = Math.Abs(basis.Y.Dot(basis.Z));
+        return MathF.Sqrt(Math.Max(basis.X.LengthSquared() + xy + xz,
+            Math.Max(basis.Y.LengthSquared() + xy + yz, basis.Z.LengthSquared() + xz + yz)));
+    }
 
     public void Submit(Aabb bounds, float[] buffer)
     {
@@ -34,14 +52,25 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         }
 
         var refill = false;
-        if (tree is not null && !LaunchArguments.FullTreeShadows && view.TreeLod != _treeLod)
+        if (tree is not null && !LaunchArguments.FullTreeShadows)
         {
-            _treeLod = view.TreeLod;
-            refill = SelectShadow(tree.For(_treeLod));
+            if (view.TreeLod != 0)
+            {
+                refill = _group.UpdateShadowSplit(view);
+                var (near, far) = _group.LeafBudgets(view);
+                var mesh = tree.For(view.TreeLod, near, ref _nearLeaves);
+                var distant = _group.SeparateFar ? tree.For(view.TreeLod, far, ref _farLeaves) : null;
+                refill |= SelectShadow(mesh, distant);
+                if (!_group.SeparateFar) _farLeaves = 0;
+            }
+            else if (_nearMesh is not null)
+            {
+                SelectShadow(null, null);
+                _nearLeaves = _farLeaves = 0;
+            }
         }
 
-        var shadow = _shadow is { Visible: true } ? _shadow : null;
-        if (shadow is not null) refill |= _group.UpdateShadowSplit(view);
+        var shadow = _nearMesh is not null ? _shadow : null;
         if (!changed && !refill) return;
         var slots = ArrayPool<int>.Shared.Rent(_group.Visible);
         var packed = ArrayPool<float>.Shared.Rent(buffer.Length);
@@ -69,7 +98,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
             if (_farShadow is not null) _farShadow.Visible = _group.SeparateFar;
             if (_group.SeparateFar)
             {
-                _farShadow ??= AddDraw(shadow.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+                _farShadow ??= AddDraw(_farMesh!, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
                 for (var part = 0; part < 2; part++)
                 {
                     var count = _group.Gather(part, slots, out var low, out var high, shadow: true);
@@ -120,9 +149,11 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         multi.VisibleInstanceCount = count;
     }
 
-    // Both shadow partitions share a mesh. A change of detail alone keeps the buffers.
-    private bool SelectShadow(ArrayMesh? mesh)
+    // A detail change in either partition keeps the existing transform buffer.
+    private bool SelectShadow(ArrayMesh? mesh, ArrayMesh? distant)
     {
+        if (_nearMesh == mesh && _farMesh == distant) return false;
+        (_nearMesh, _farMesh) = (mesh, distant);
         if (mesh is null)
         {
             if (_shadow is not null) _shadow.Visible = false;
@@ -134,7 +165,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         var refill = _shadow is null || !_shadow.Visible;
         if (_shadow is null) _shadow = AddDraw(mesh, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
         else _shadow.Multimesh.Mesh = mesh;
-        if (_farShadow is not null) _farShadow.Multimesh.Mesh = mesh;
+        if (_farShadow is not null && distant is not null) _farShadow.Multimesh.Mesh = distant;
         _shadow.Visible = true;
         owner.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         return refill;

@@ -78,6 +78,17 @@ internal sealed class SceneryVisibility
             lastSplit = new(new(forward.X, forward.Y, forward.Z), -forward.Dot(pose.Origin) - depth);
         }
 
-        view.Set(planes, new(_sun.X, _sun.Y, _sun.Z), floor, distance, _fourCascades, lastSplit);
+        System.Numerics.Vector3 light = new(_sun.X, _sun.Y, _sun.Z);
+        LeafProjection leaves = default;
+        if (!LaunchArguments.FullLeafShadows && !camera.Cinematic && camera.Projection == Camera3D.ProjectionType.Perspective)
+        {
+            var size = camera.GetViewport().GetTexture().GetSize();
+            var axis = -pose.Basis.Z;
+            var focal = 0.5f * Math.Max(size.X * lens.X.X, size.Y * lens.Y.Y);
+            var eye = pose.Origin;
+            leaves = new(new(eye.X, eye.Y, eye.Z), new(axis.X, axis.Y, axis.Z), light, size.X, size.Y, focal);
+        }
+
+        view.Set(planes, light, floor, distance, _fourCascades, lastSplit, leaves);
     }
 }

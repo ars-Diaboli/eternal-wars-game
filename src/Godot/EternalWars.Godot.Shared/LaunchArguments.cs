@@ -91,6 +91,8 @@ public static class LaunchArguments
 
     internal static bool UnsplitTreeShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-unsplit-tree-shadows");
 
+    internal static bool FullLeafShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-leaf-shadows");
+
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
 

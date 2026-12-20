@@ -235,9 +235,9 @@ when terrain clearance lifts the normal game camera. Compare captures at the sam
 
 ### Tree shadows
 
-During play, two-surface nature trees can use a separate mesh for the sun (ADR-706).
-Only the opaque trunk and branch indices change. Both passes use the same positions, colours,
-wind, winter settings and cutout leaf geometry. The visible mesh keeps its usual detail.
+During play, two-surface nature trees can use a separate mesh for the sun (ADR-706, ADR-711).
+Only shadow indices change. Both passes use the same positions, colours, wind, winter
+settings and alpha textures. The visible mesh keeps its usual detail.
 Each retained tree casts once per applicable cascade. Each level shares the generated meshes across regions
 and reuses the shadow instance buffer when only the detail changes.
 
@@ -246,9 +246,20 @@ Zooming back in selects the first below 23 m and restores ordinary casting below
 Use the first reduction if no second one exists. Cinematic views, the editor, unfamiliar
 materials and trees without suitable indices keep ordinary casting.
 
-For a debug comparison use `--geometry-full-tree-shadows` with the same map, camera and sun.
-This keeps per-copy culling and the close tree groups active. Check trunk contact, canopy
-shadows and transitions in both zoom directions. Include the shadow-only instances when
+At travel and overview zoom, a four-triangle leaf card can cast as two triangles connecting
+its four outer corners. Keep their UVs and the original winding. Compare both ends of
+the bend and its crossing with the new diagonal, including the maximum difference in wind
+displacement. Keep unrecognized cards and materials with varying vertex alpha intact.
+Each shadow draw uses the tightest allowance among its trees. The estimate uses the
+output resolution, perspective, nearest wind-expanded depth, model scale and sun angle
+on level ground. Select a shared reduction below 0.45 px and restore finer detail at
+0.5 px. Close and cinematic views use the ordinary tree mesh throughout.
+
+Use `--geometry-full-leaf-shadows` to [compare leaf detail](../papers/geometry-shadow-culling-2026-12-20.md#screen-space-leaf-shadows)
+with the same wood and batches. For ordinary tree casting use `--geometry-full-tree-shadows`
+with the same map, camera and sun. This keeps per-copy culling and the close tree groups active.
+Check trunk contact, canopy shadows and transitions in both zoom directions.
+Include the shadow-only instances when
 counting shadow triangles and exclude them when counting visible copies.
 
 On High and Medium, a shadow batch that crosses the last cascade boundary can split into

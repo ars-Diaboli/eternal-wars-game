@@ -36,7 +36,8 @@ optimized run recorded 113.9 and 30.7 ms. All five later samples were at or belo
 
 These pairs isolate [wood detail](../technical/geometry.md#tree-shadows) with the same
 scenery culling in both runs. The first count uses `--geometry-full-tree-shadows`.
-The second uses `--geometry-unsplit-tree-shadows`. Both include all shadow casters across all cascades.
+The second uses `--geometry-unsplit-tree-shadows --geometry-full-leaf-shadows`.
+Both include all shadow casters across all cascades.
 
 | Scene | Shadow triangles at 15 m | Saved | Shadow triangles at 28 m | Saved |
 |---|---:|---:|---:|---:|
@@ -51,8 +52,8 @@ geometry savings only.
 
 ## Adaptive tree shadow batches
 
-These pairs start with `--geometry-unsplit-tree-shadows` and end with adaptive batching.
-Both use the same wood detail, leaf cards and visible draws at 2560 × 1440 High.
+Use `--geometry-full-leaf-shadows` for both runs and add `--geometry-unsplit-tree-shadows`
+for the first. Both use the same wood detail, leaf cards and visible draws at 2560 × 1440 High.
 
 | Scene | Zoom | Shadow triangles | Saved | Shadow draws |
 |---|---:|---:|---:|---:|
@@ -74,6 +75,32 @@ adaptive, control order. At 15 m, median viewport GPU times were 7.93 and 9.03 m
 the controls and 7.40 and 7.60 ms with batching. At 28 m, the ranges overlapped
 (9.64–10.43 and 9.38–9.65 ms). Background load varied, so the timings give no reliable
 estimate of the frame time gain.
+
+## Screen-space leaf shadows
+
+These pairs compare `--geometry-full-leaf-shadows` with the [half-pixel limit](../technical/geometry.md#tree-shadows)
+at 2560 × 1440 High. Both use adaptive batching and the same wood detail.
+
+| Scene | Shadow triangles at 15 m | Saved | Shadow triangles at 28 m | Saved |
+|---|---:|---:|---:|---:|
+| Dense forest | 4,791,082 → 4,787,722 | 0.07% | 4,421,700 → 4,399,108 | 0.51% |
+| Willow Ford | 4,078,132 → 4,076,820 | 0.03% | 3,726,744 → 3,721,240 | 0.15% |
+| The Blue Seam | 3,178,701 → 3,174,941 | 0.12% | 2,430,898 → 2,363,114 | 2.79% |
+
+At 7 m all shadow counts matched. Visible triangles and draw counts in both passes
+matched at all three distances. At 28 m in the winter pass, the same trees retained
+more shadow detail at 4K than at 1440p or 1080p. Returning to 1440p restored the
+original counts. The forest and winter pass retained the original meshes at close
+zoom and in cinematic framing after zooming, panning and turning. No loss of
+canopy detail was apparent in the paired views. The limit estimates displacement on
+level ground. Shadow filtering and moving particles can still change individual pixels.
+
+On The Blue Seam, the RX 7900 XT ran the control, two reduced runs and the control
+again. Median viewport GPU times at 15 m were 4.94 and 5.21 ms for the controls and
+5.11 and 5.27 ms with leaf reductions. At 28 m they were 6.67 and 6.99 ms for the
+controls and 6.66 and 6.96 ms with reductions. There was no consistent speedup.
+With the extra mesh variants cached, Godot reported about 2.8 MB more video memory
+at 15 m and 7.8 MB more after zooming to 28 m.
 
 ## Measurement
 

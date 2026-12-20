@@ -235,7 +235,7 @@ internal sealed class CellBatch
 
             // Fit and select native LOD on the original group before filtering either view.
             if (refit) bounds = bounds?.Merge(box) ?? box;
-            _casters?.Add(slot, box);
+            _casters?.Add(slot, box, basis);
             if (_occlusion?.Hidden(box) == true) continue;
             if (packed is not null)
             {

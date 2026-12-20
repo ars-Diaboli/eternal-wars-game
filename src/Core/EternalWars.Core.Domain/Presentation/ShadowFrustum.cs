@@ -15,12 +15,13 @@ public sealed class ShadowFrustum
 
     /// <summary>Outward facing, normalized camera planes and the direction light travels.</summary>
     public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity,
-        bool fourCascades = true, Plane lastSplit = default)
+        bool fourCascades = true, Plane lastSplit = default, LeafProjection leaves = default)
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
         Close = _ready && fourCascades && distance < 12f;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
+        Leaves = TreeLod > 0 ? leaves : default;
         // A caster beyond this plane may still reach an earlier cascade when the sun
         // shines towards the camera. This estimate only guides grouping, never visibility.
         _lastSplit = fourCascades && TreeLod > 0 && Vector3.Dot(lastSplit.Normal, light) > 0 ? lastSplit : default;
@@ -42,6 +43,7 @@ public sealed class ShadowFrustum
 
     /// <summary>Minimum imported level for opaque wood in the shadow pass. Zero keeps ordinary casting.</summary>
     public int TreeLod { get; private set; }
+    internal LeafProjection Leaves { get; private set; }
 
     internal bool CanSplitShadows => _lastSplit.Normal != Vector3.Zero;
 

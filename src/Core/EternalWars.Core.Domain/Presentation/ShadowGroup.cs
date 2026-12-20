@@ -5,7 +5,7 @@ namespace EternalWars.Core.Domain.Presentation;
 /// <summary>Stable logical slots, grouped for drawing only when the camera or the available copies change.</summary>
 public sealed class ShadowGroup(bool trees)
 {
-    private readonly record struct Copy(int Slot, Vector3 Centre, Vector3 HalfSize);
+    private readonly record struct Copy(int Slot, Vector3 Centre, Vector3 HalfSize, float Scale);
 
     private Copy[] _copies = [];
     private int _count;
@@ -32,7 +32,24 @@ public sealed class ShadowGroup(bool trees)
         SeparateFar = false;
     }
 
-    public void Add(int slot, Vector3 centre, Vector3 halfSize) => _copies[_count++] = new(slot, centre, halfSize);
+    public void Add(int slot, Vector3 centre, Vector3 halfSize, float scale = 1) => _copies[_count++] = new(slot, centre, halfSize, scale);
+
+    /// <summary>Each shadow draw must keep enough detail for its most demanding tree.</summary>
+    public (float Near, float Far) LeafBudgets(ShadowFrustum view)
+    {
+        var near = float.PositiveInfinity;
+        var far = float.PositiveInfinity;
+        for (var i = 0; i < _count; i++)
+        {
+            if (!_included[i]) continue;
+            ref readonly var copy = ref _copies[i];
+            var budget = view.Leaves.Budget(copy.Centre, copy.HalfSize, copy.Scale);
+            if (SeparateFar && _far[i]) far = Math.Min(far, budget);
+            else near = Math.Min(near, budget);
+        }
+
+        return (near, SeparateFar ? far : 0);
+    }
 
     /// <summary>Return true only when the renderer needs a fresh submission.</summary>
     public bool Update(ShadowFrustum view, Vector3 centre, Vector3 halfSize)

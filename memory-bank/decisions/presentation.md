@@ -313,6 +313,7 @@
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
 | [706](#adr-706-tree-trunk-shadow-detail-2026-12-20) | Tree trunk shadow detail (2026-12-20) | implemented |
 | [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented |
+| [711](#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | Screen-space leaf shadow detail (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5053,3 +5054,11 @@ pull a grove into two sun cascades. Individual draws avoid that overlap at a ste
 in draw calls. Allow one extra shadow draw where enough trees clear the last split
 together. Retain all visible instances and leaf cards. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
 and [measurements](../../docs/papers/geometry-shadow-culling-2026-12-20.md#adaptive-tree-shadow-batches).
+
+### ADR-711: Screen-space leaf shadow detail (2026-12-20)
+**Status**: implemented. Extends ADR-706 and ADR-709.
+
+Flattening every leaf card changed fine shadows in dense crowns. The owner chose to
+simplify only bends that project below half a pixel, preserving every card and its
+alpha texture. Use the existing shadow batches and keep full detail at close zoom
+and in cinematic views. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows).
