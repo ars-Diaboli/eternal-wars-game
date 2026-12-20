@@ -31,8 +31,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     public SceneryModel? FindGuard(string id) => Load(GuardFolder, GuardName(id), 0f);
 
-    internal SceneryModel? HavenHouse(bool tavern) => Load(ObjectFolder, tavern ? "object_tavern_haven" : "object_dwelling_haven");
-
     /// <summary>The folder of the other objects' models (ADR-437).</summary>
     public const string ObjectFolder = "res://shared/models/objects/";
 

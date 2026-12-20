@@ -1194,6 +1194,40 @@ $scenarios += @{ Name = 'game-battle-budget'; App = 'EternalWars.Game'; Frames =
        ExpectedLog = 'The Ballista hits the wall section'
     Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1568,343;90:key:D;100:key:D;125:key:Q;140:key:Enter' }
 
+# Compare the same approach and formation on each walkable ground. Use the existing battle and siege
+# fixtures so changes to their rosters, camera and controls exercise the new looks too (ADR-737).
+$grounds = [ordered]@{
+    grass = 'g'; dirt = 'd'; rough = 'r'; highlands = 'h'; forest = 'f'; wasteland = 'x'
+    snow = 'n'; lava = 'l'; subterranean = 'u'; sand = 's'; swamp = 'w'; beach = 'b'
+    ice = 'i'; shallows = '='; cursed = 'c'; rocky = 'k'; tundra = 't'; circles = 'o'; coal = 'm'
+}
+foreach ($ground in $grounds.Keys) {
+    $scenarios += @{ Name = "game-field-$ground"; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap
+        GroundCode = $grounds[$ground]; Seed = 42; Input = '3:key:Enter;10:key:Right;30:key:W'
+        ExpectedLog = 'Orrin against Neutral Imp' }
+}
+$townGrounds = [ordered]@{
+    haven = 'grass'; sylvan = 'forest'; academy = 'snow'; necropolis = 'cursed'; inferno = 'lava'
+    dungeon = 'subterranean'; stronghold = 'rough'; 'swamp-bestiary' = 'swamp'
+}
+foreach ($townId in $townGrounds.Keys) {
+    $shotSeed = if ($townId -in 'stronghold','swamp-bestiary') { 1 } else { 42 }
+    $scenarios += @{ Name = "game-fortress-$townId"; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
+        GroundCode = $grounds[$townGrounds[$townId]]; TownStyle = $townId; Seed = $shotSeed
+        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:972,327'; ExpectedLog = 'The Ballista destroys the gate' }
+}
+$scenarios += @{ Name = 'game-battle-inferno-budget'; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
+    GroundCode = $grounds.lava; TownStyle = 'inferno'; Seed = 42; Resolution = '2560x1440'; Args = @('--budget=2560x1440')
+    Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1600,592'; ExpectedLog = 'The Ballista destroys the gate' }
+$scenarios += @{ Name = 'game-battle-marsh-low'; App = 'EternalWars.Game'; Frames = 62; Map = $siegeMagicMap
+    GroundCode = $grounds.swamp; TownStyle = 'swamp-bestiary'; Seed = 1; Resolution = '1280x720'
+    Settings = '{"interface":{"graphics":"Low","atmosphere":false}}'
+    Input = '3:key:Enter;10:key:Up' }
+$scenarios += @{ Name = 'game-battle-ice-medium'; App = 'EternalWars.Game'; Frames = 62; Map = $siegeMagicMap
+    GroundCode = $grounds.ice; TownStyle = 'dungeon'; Seed = 42
+    Settings = '{"interface":{"graphics":"Medium","battleGrid":false,"battleReach":false}}'
+    Input = '3:key:Enter;10:key:Up' }
+
 # Every scenario has a seed of its own, so its games and battles are the same on every run (ADR-239): the entry's Seed, else one made from
 # its name (32-bit FNV-1a); -Seed overrides both. Scenarios without a new game (the main menu, a replay, the editor) pass it unused.
 foreach ($scenario in $scenarios) {
@@ -1209,6 +1243,19 @@ foreach ($scenario in $scenarios) {
 }
 $patterns = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $selected = @($scenarios | Where-Object { $name = $_.Name; @($patterns | Where-Object { $name -like $_ }).Count -gt 0 } | Sort-Object { -$_.Frames }) # the longest first, so they do not end the run alone
+foreach ($scenario in $selected) {
+    if (!$scenario.GroundCode) { continue }
+    $fixture = Get-Content -Raw -LiteralPath $scenario.Map | ConvertFrom-Json -AsHashtable
+    for ($row = 0; $row -lt $fixture.height; $row++) {
+        $fixture.terrain[0][$row] = $scenario.GroundCode * $fixture.width
+    }
+    if ($scenario.TownStyle) {
+        $fortress = $fixture.objects | Where-Object { $_.definition -eq 'town.haven' }
+        $fortress.definition = "town.$($scenario.TownStyle)"
+    }
+    $scenario.Map = Join-Path $Out "$($scenario.Name).ewmap.json"
+    $fixture | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $scenario.Map
+}
 foreach ($pattern in $patterns) {
     if (!($selected.Name -like $pattern)) { throw "No scenario matches $pattern." }
 }

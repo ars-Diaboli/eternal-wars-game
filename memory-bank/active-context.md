@@ -6,10 +6,11 @@ and [open questions](open-questions.md) tracks owner decisions.
 
 ## Current work
 
-The first [battle scenes](../docs/papers/battle-scene-plan.md) are in play (ADR-736). Compare
-`game-battle-3d`, `game-battle-zoom`, `game-siege-fort`, `game-siege-citadel` and `game-siege-gate`
-before expanding the art. Check the gate shot at frames 59 and 98, Low with `game-siege-low` and
-the full siege budget with `game-battle-budget`. Keep the camera and scripted target coordinates together.
+The [battle scenes](../docs/papers/battle-scene-plan.md#reproduction) cover all walkable terrains
+and playable siege factions (ADR-736, ADR-737). Check `game-field-*` at frame 24 and compare
+`game-fortress-*` before and after the gate shot at 59 and 98. Keep the camera and scripted targets
+together. Compare `game-battle-inferno-budget` with `game-battle-budget` at 1440p. Live timing,
+repeated transitions, spell effects and the remaining creature and machine art are still open.
 
 Check the [artifact slots over the four paper dolls](decisions/presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20)
 with `game-hero-figures`. Check the stance, blank slots, robe folds and knee heights (ADR-707, ADR-708). Watch Aldric's weapon

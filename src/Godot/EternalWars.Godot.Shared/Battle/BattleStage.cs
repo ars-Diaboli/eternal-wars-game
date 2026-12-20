@@ -26,7 +26,7 @@ public sealed class BattleStage(
     private readonly Dictionary<int, BattleUnitView> _units = [];
 
     /// <summary>A siege's structures by id (ADR-106).</summary>
-    private readonly Dictionary<int, (CellRect Rect, Node3D Node)> _structures = [];
+    private readonly Dictionary<int, (CellRect Rect, BattleFortification Node)> _structures = [];
 
     /// <summary>Where each unit will stand once the queue has played: the geometry of steps queued after a move.</summary>
     private readonly Dictionary<int, CellRect> _planned = [];
@@ -63,18 +63,9 @@ public sealed class BattleStage(
     public void Build(BattleStarted e, BattleState battle, GraphicsLevel graphics)
     {
         var land = new BattleLandscape(battle.Terrain, battle.Location, e.Width, e.IsAmbush, e.Siege);
-        if (land.Meadow || land.Haven)
-        {
-            _builder.Scenery = new BattleScenery(field, land, graphics);
-            _builder.Scenery.Build(e.Width, e.Height);
-        }
-
-        if (!land.Meadow)
-        {
-            _builder.Ground(battle.Terrain, e.Width, e.Height);
-        }
-
-        Grid = new BattleGridSurface(field, e.Width, e.Height);
+        _builder.Scenery = new BattleScenery(field, land, graphics);
+        _builder.Scenery.Build(e.Width, e.Height);
+        Grid = new BattleGridSurface(field, e.Width, e.Height, land.BrightColumns);
         foreach (var obstacle in e.Obstacles)
         {
             _builder.Obstacle(obstacle);
@@ -82,7 +73,7 @@ public sealed class BattleStage(
 
         if (e.Siege is { } layout)
         {
-            foreach (var (structure, node) in _builder.Siege(layout, e.Width))
+            foreach (var (structure, node) in _builder.Siege(layout))
             {
                 _structures[structure.Structure] = (structure.Rect, node);
             }
@@ -331,7 +322,7 @@ public sealed class BattleStage(
             },
             () =>
             {
-                BattleFieldBuilder.ShowHealth(structure.Node, e.Health);
+                structure.Node.ShowHealth(e.Health);
 
                 Narrate(line);
             });
@@ -350,7 +341,7 @@ public sealed class BattleStage(
             t => BattleAnimations.Shudder(t, structure.Node, new Vector3(1.06f, 0.94f, 1.06f)),
             () =>
             {
-                BattleFieldBuilder.ShowHealth(structure.Node, e.Health);
+                structure.Node.ShowHealth(e.Health);
 
                 Narrate(line);
             });
@@ -365,7 +356,7 @@ public sealed class BattleStage(
         }
 
         var to = BattleSpace.Center(_planned[e.Unit]);
-        var tower = e.Structure is { } id && _structures.TryGetValue(id, out var found) ? found : ((CellRect Rect, Node3D Node)?)null;
+        var tower = e.Structure is { } id && _structures.TryGetValue(id, out var found) ? found : ((CellRect Rect, BattleFortification Node)?)null;
         var line = Line(e);
         Step(
             t =>

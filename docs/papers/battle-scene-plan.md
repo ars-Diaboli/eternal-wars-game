@@ -2,9 +2,9 @@
 
 **Implementation proposal · 21 December 2026 · Godot 4.8 .NET**
 
-**First playable scenes** · [Grass and field controls](../design/presentation.md#battle-screen) · [Haven fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21)
+**Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21)
 
-The camera evidence below records the starting point. The first implementation covers the shared framing and grid, grass surfaces and planting, guard art, rock obstacles, the Ballista and Haven's three fort levels. It uses the existing ground plane and combat events. Terrain relief, bespoke zone effects, the other terrains and town kits, and the longer performance and replay checks remain in the plan.
+The camera evidence below records the starting point. Shared framing, grid, guard art and Ballista now work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and regional buildings. Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. Relief beyond the field, bespoke skyline art, zone effects, remaining actors and the longer performance and replay checks remain open.
 
 Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
@@ -255,6 +255,10 @@ The High Stonewatch capture used the same `game-battle-budget` fixture and 2560 
 
 Across 13 logged battle samples the peaks were 913,789 triangles, 250 draws, 80 shadow draws and 469 MiB. Three samples exceeded 16.7 ms, including 236.5 ms at entry. Movie Maker and the test suite were running on the same machine. Use the counts to size the next scene. Measure frame pacing and repeated entry separately in live play before expanding the roster or adding more shadow casters.
 
+#### Terrain and faction checks
+
+The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws, 83 shadow draws and 485 MiB total video memory across ten logged battle samples. Four exceeded 16.7 ms, including 197.7 ms at entry. These are Movie Maker samples. The Inferno and Haven fixtures have different formations and scripted targets, so compare each with its own future runs.
+
 #### Reproduction
 
 Run from the root with the [local toolchain and imports](../technical/development.md#running-the-apps) ready. Set `$env:GODOT` to the 4.8 .NET console executable. Use a fresh capture folder and keep the original scenario names.
@@ -264,6 +268,8 @@ dotnet build EternalWars.sln
 $out = Join-Path $PWD ".shots/battle-art-$(Get-Date -Format yyyyMMdd-HHmmss)"
 $views = 'game-fog-grove,game-ridges,game-battle-3d,game-battle-narrow,game-battle-zoom,game-necromancy,game-town-shell,game-siege-fort,game-siege-citadel,game-siege-gate,game-siege-low,game-battle-budget,game-battle-zone'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $views -Out $out
+$coverage = 'game-field-*,game-fortress-*,game-battle-inferno-budget,game-battle-marsh-low,game-battle-ice-medium'
+./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $coverage -Out "$out-coverage"
 ```
 
 Inspect the following frames in the captures. Keep the fixture seeds for outcome checks. A `-Seed` override deliberately skips the text assertions because hit rolls and targets can change.
@@ -277,11 +283,15 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-siege-gate` | 59, 98 | The Ballista destroys the gate. The bridge and neighbouring walls survive. |
 | `game-battle-budget` | 84 | Check the damaged wall and the full frame counters at 1440p. |
 | `game-battle-zone` | 130 | The Shadow bookmark selects Darkness. Verify the cast and the persistent zone on the target. |
+| `game-field-*` | 24 | Compare the 19 grounds, the reach boundary over ice and sand and the ends of the dividing cliffs on rough and rocky terrain. |
+| `game-fortress-*` | 59, 98 | Check each of the eight playable towns. Require the gate destruction message and inspect the open passage, adjacent targets, roofs and yard. |
+| `game-battle-inferno-budget` | 59, 98 | Inspect the lava channel, breached gate and full frame counters on High at 1440p. |
+| `game-battle-marsh-low`, `game-battle-ice-medium` | 59 | Check Bestiary at 720p without atmosphere and Dungeon on foreign ice with both overlays off. |
 
 #### Completion checklist for implementation
 
 - [ ] Add engine-free tests for stable placement, all terrain mappings, missing art, dimensions, reserved rectangles, off-grid structures, breach state and overlapping zone expiry. Extend `BattleGridTests`, `SiegeTests` and `SiegeGateAndKeepTests` where relevant. Use `TestWorld` for map scenarios and `session.Execute(command)` for game changes. Check model bindings and both texture tiers.
-- [ ] Exercise `game-shot-factor`, `game-battle-report-720p`, `game-layout`, `battle-hud-*`, `game-siege`, `game-siege-earthquake`, `game-meteor-rubble`, battle magic, control, mirror and teleport. Verify scripted selections against the current book. Add fixtures for widths 28 and 34, cliff gaps, unfortified town, creature bank, non-Haven sieges, a dense late battle and mid-damage restore.
+- [ ] Exercise `game-shot-factor`, `game-battle-report-720p`, `game-layout`, `battle-hud-*`, `game-siege`, `game-siege-earthquake`, `game-meteor-rubble`, battle magic, control, mirror and teleport. Verify scripted selections against the current book. Add fixtures for widths 28 and 34, unfortified town, creature bank, a dense late battle and mid-damage restore.
 - [ ] Compare 720p, 1080p and 1440p with supported UI scales, both timeline edges, ultrawide and replay controls. Check grid and reach combinations, controller and pointer selection, a deployment drag, a modal cancel, instant play, manual takeover, quick combat and return to the same map view.
 - [ ] Compare save/load, replay, hot-seat handover, spectator and LAN participants. Verify identical legal targets, event order, outcomes and simulation records. A hidden battle should allocate no scenery for an uninvolved viewer.
 - [ ] After implementation run `dotnet build EternalWars.sln`, `dotnet test --solution EternalWars.sln` and `sh tools/guard.sh`. Confirm nonzero selections. Review shared assets on the map and in the editor, rerun both hardware profiles and check exported resources.

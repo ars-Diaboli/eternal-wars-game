@@ -2,7 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
-using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Presentation;
 
@@ -17,8 +17,10 @@ public sealed class BattleLandscape
     public BattleLandscape(TerrainType terrain, MapPosition location, int columns, bool ambush, SiegeLayout? siege)
     {
         _width = columns * CellSize;
-        Meadow = terrain == TerrainType.Grass;
-        Haven = siege?.Town?.Value == TownIds.Haven;
+        Terrain = BattleBiome.Surface(terrain);
+        Art = BattleBiome.Of(Terrain);
+        Family = SceneryFamilies.Of(Terrain);
+        Town = siege?.Town;
         Fort = siege?.FortLevel ?? 0;
         var key = Mix(1, (int)terrain, location.X, location.Y);
         key = Mix(key, location.Level, columns, BattleState.Height);
@@ -30,9 +32,15 @@ public sealed class BattleLandscape
         _key = Mix(key, ambush ? 1 : 0, Fort, 0);
     }
 
-    public bool Meadow { get; }
-    public bool Haven { get; }
+    public TerrainType Terrain { get; }
+    public BattleBiome Art { get; }
+    public string Family { get; }
+    public TownTypeId? Town { get; }
     public int Fort { get; }
+    // The defender's yard has its own dark paving, even when the attacking army stands on snow.
+    public int BrightColumns => !BattleBiome.Bright(Terrain) ? 0
+        : Fort > 0 ? SiegeRules.WallX : (int)(_width / CellSize);
+
     public float Pattern => Sample(0, 0, 0) * 100;
 
     public readonly record struct Prop(string Model, float X, float Z, float Size, float Turn, bool Casts);
@@ -69,13 +77,21 @@ public sealed class BattleLandscape
         return Fort == 0 || x < _width || z < -pad || z > Depth + pad;
     }
 
-    public IEnumerable<Prop> Surround(bool sparse)
+    /// <summary>One-unit ridge segments with a half-unit cap for odd lengths. Both ends stay in the cliff.</summary>
+    public static IEnumerable<(float Center, float Length)> CliffSpans(int rows)
     {
-        if (!Meadow)
+        for (var start = 0; start < rows; start += 2)
         {
-            yield break;
+            var length = Math.Min(2, rows - start) * CellSize;
+            yield return ((start * CellSize) + (length / 2), length);
         }
+    }
 
+    public IEnumerable<Prop> Surround(bool sparse) =>
+        Skyline(sparse).Concat(Understory(sparse)).Concat(GroundCover(sparse));
+
+    private IEnumerable<Prop> Skyline(bool sparse)
+    {
         // Stagger the skyline, with breaks for the distant meadow. Keep the near bank low.
         for (var i = 0; i < 80; i++)
         {
@@ -84,20 +100,30 @@ public sealed class BattleLandscape
                 : i % 2 == 0 ? -3f - (Sample(1, i, 0) * 7) : _width + 3f + (Sample(1, i, 0) * 7);
             var z = back ? -2.6f - (Sample(1, i, 1) * 10) : (Sample(1, i, 1) * 11) - 2;
             var size = 1.65f + (Sample(1, i, 2) * 2.45f);
-            if (!Fits(x, z, size) || sparse && i % 3 == 0)
+            if (!Fits(x, z, size) || sparse && i % 3 == 0 || Sample(1, i, 4) * 100 >= Art.Density)
             {
                 continue;
             }
 
-            var model = (i % 5) switch
+            var model = i % 5 == 0 ? Art.Landmark : Art.Skyline;
+            if (Terrain == TerrainType.Grass && i % 5 is 1 or 2)
             {
-                0 => "tree_silver_birch",
-                1 or 2 => "tree_norway_spruce",
-                _ => "tree_pedunculate_oak",
-            };
+                model = "tree_norway_spruce";
+            }
+
             yield return new(model, x, z, size, Sample(1, i, 3) * 6.28f, z > -6);
         }
 
+        // One prominent landmark on the approach.
+        if (Terrain != TerrainType.Grass)
+        {
+            var z = 2.4f + (Sample(7, 0, 0) * 3);
+            yield return new(Art.Landmark, -4.25f, z, 3.9f, -0.25f, true);
+        }
+    }
+
+    private IEnumerable<Prop> Understory(bool sparse)
+    {
         for (var i = 0; i < 120; i++)
         {
             var x = (Sample(2, i, 0) * (_width + 16)) - 8;
@@ -108,12 +134,13 @@ public sealed class BattleLandscape
                 continue;
             }
 
-            yield return new((i % 4) switch
+            var brush = i % 4 == 0 ? Art.Big : Art.Brush;
+            if (Terrain == TerrainType.Grass && i % 4 == 1)
             {
-                0 => "obstacle_ivy_crag",
-                1 => "shrub_dog_rose",
-                _ => "shrub_common_hazel",
-            }, x, z, size, Sample(2, i, 3) * 6.28f, true);
+                brush = "shrub_dog_rose";
+            }
+
+            yield return new(brush, x, z, size, Sample(2, i, 3) * 6.28f, true);
         }
 
         // Low foreground clumps soften the near edge without hiding the last rank or the south tower.
@@ -129,13 +156,16 @@ public sealed class BattleLandscape
                 var size = 0.48f + (Sample(6, n, 2) * 0.87f);
                 if (Fits(px, pz, size) && (Fort == 0 || px < SiegeRules.WallX * CellSize))
                 {
-                    yield return new(j == 0 ? "obstacle_ivy_crag" : "shrub_dog_rose", px, pz, size, Sample(6, n, 3) * 6.28f, false);
+                    yield return new(j == 0 ? Art.Small : Art.Brush, px, pz, size, Sample(6, n, 3) * 6.28f, false);
                 }
             }
         }
+    }
 
+    private IEnumerable<Prop> GroundCover(bool sparse)
+    {
         // Broken patches of low litter, never tall enough to suggest a blocker.
-        for (var i = 0; i < 115; i++)
+        for (var i = 0; i < (Family == SceneryFamilies.Green ? 115 : 68); i++)
         {
             var x = (Sample(3, i, 0) * (_width + 10)) - 5;
             var z = (Sample(3, i, 1) * 18) - 4;
@@ -150,7 +180,7 @@ public sealed class BattleLandscape
                 var px = x + Sample(4, n, 0);
                 var pz = z + Sample(4, n, 1);
                 var size = (Fits(px, pz, 0.50f) ? 0.29f : 0.055f) * (0.7f + Sample(4, n, 2));
-                yield return new(j == 0 ? "clutter_white_clover" : "clutter_meadow_grass",
+                yield return new(j == 0 ? Art.Litter : Art.Tuft,
                     px, pz, size, Sample(4, n, 3) * 6.28f, false);
             }
         }

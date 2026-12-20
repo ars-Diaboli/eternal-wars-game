@@ -637,7 +637,7 @@ public partial class BattleView3D : Node3D
             cells.Clear(); // the combat setting hides the reach; the deployment zone stays
         }
 
-        _stage.Grid?.SetReach(cells, color);
+        _stage.Grid?.SetReach(cells, color, zone);
     }
 
     private void ApplyGrid() => _stage.Grid?.ShowLines(_showGrid);

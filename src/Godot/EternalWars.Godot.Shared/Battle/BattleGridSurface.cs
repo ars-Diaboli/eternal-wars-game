@@ -12,7 +12,7 @@ public sealed class BattleGridSurface
     private readonly int _width;
     private readonly int _height;
 
-    internal BattleGridSurface(Node3D field, int width, int height)
+    internal BattleGridSurface(Node3D field, int width, int height, int brightColumns)
     {
         _width = width;
         _height = height;
@@ -21,6 +21,7 @@ public sealed class BattleGridSurface
         _texture = ImageTexture.CreateFromImage(blank);
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_grid.gdshader") };
         _material.SetShaderParameter("coverage", _texture);
+        _material.SetShaderParameter("bright_columns", (float)brightColumns);
         _material.SetShaderParameter("cells", new Vector2(width, height));
         field.AddChild(new MeshInstance3D
         {
@@ -33,7 +34,7 @@ public sealed class BattleGridSurface
 
     public void ShowLines(bool visible) => _material.SetShaderParameter("lines", visible);
 
-    public void SetReach(IEnumerable<CellPosition> cells, Color colour)
+    public void SetReach(IEnumerable<CellPosition> cells, Color colour, bool deployment)
     {
         Array.Clear(_mask);
         foreach (var cell in cells)
@@ -44,5 +45,6 @@ public sealed class BattleGridSurface
         using var image = Image.CreateFromData(_width, _height, false, Image.Format.R8, _mask);
         _texture.Update(image);
         _material.SetShaderParameter("wash", colour);
+        _material.SetShaderParameter("deployment", deployment);
     }
 }

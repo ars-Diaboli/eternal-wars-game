@@ -691,12 +691,17 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   and the lower controls with room for the collapsed log. Expanding the log leaves the camera still.
   The outer edge remains visible with cell lines off. Reach covers every square of every legal landing
   with a stronger contour along its boundary. Deployment keeps the side's colour with reach off.
-- **Grass clearing** (ADR-736). Short grass, worn soil and scattered clover continue past the field.
-  Keep tall trees and brush outside the machine positions and the tower and street approaches.
-  Ground variation and planting stay in place across damage and reload. Low keeps a subset of the
-  same plants. Ivy-covered rocks mark actual obstacles. Creature stacks use the map guard art where
-  available, with mirrored poses, side plates, health bars and counts. Keep the simple figures as
-  fallbacks. Only combat footprints affect picking, movement or sight.
+- **Battle landscapes** (ADR-736, ADR-737). All 19 walkable terrains continue past the last rank.
+  The ground, patches of wear, horizon, plants and cover follow the encounter terrain. Grass has
+  clover and ivy boulders, snow has frosted firs, ice has blue ridges and coal has a worn haul track.
+  Shallow water shows the bed through the ripples. Lava glows most strongly outside the grid.
+  Snow, ice, sand, beach, rough, wasteland and shallows use dark grid lines and a deeper blue reach.
+  Keep tall scenery outside machine positions and the tower and street approaches. Ground variation
+  and planting stay in place across damage and reload. Low keeps a subset of the same planting.
+- **Cover and stacks**. Fit each obstacle to its blocked cells. A cliff with an odd number of rows
+  ends in a half-length section so both gaps stay open. Stacks use the map guard art where available,
+  with mirrored poses, side plates, health bars and counts. Keep simple figures as fallbacks.
+  Only combat footprints affect picking, movement or sight.
 - **Side plates**: top left the attacker, top right the defender, mirrored: the hero's portrait rimmed in the side's colour (a side
   without a hero shows its strongest stack) and the side's name; a side with a caster adds its mana as the mana icon, a thin blue bar and
   "14 / 24". A click on the portrait opens the hero's information window: one's own hero in full, the opponent's as the Scouting of the

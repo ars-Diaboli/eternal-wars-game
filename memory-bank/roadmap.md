@@ -124,8 +124,10 @@ minimap, editor UI, 2D harness.
       scene (ADR-052, ADR-085, ADR-113)
 - [x] [Grass clearing and Haven siege](../docs/design/presentation.md#battle-screen) with HUD-aware framing,
       tactical overlays, guard models, fort levels and visible breaches (CMB-15, ADR-736).
-- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with the remaining terrains,
-      towns, blockers, machines and animations including flyer arcs. Battle music remains a separate follow-up.
+- [x] [Battle landscapes and siege towns](../docs/design/combat.md#sieges) across all walkable terrain
+      and playable factions, including cliff spans and gate breach captures (ADR-737).
+- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with spell zones, remaining
+      machine and creature art, flyer arcs, live profiling and replay checks. Battle music remains separate.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 

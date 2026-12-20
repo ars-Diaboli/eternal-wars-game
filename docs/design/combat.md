@@ -168,11 +168,19 @@ ADR-099, ADR-106, built ADR-109 and ADR-120 (CMB-11). Numbers are placeholders; 
 - **Look** (ADR-144): the fortifications take the besieged town's own look: its stone, gate, roofs (cones, domes, pyramids, spikes or
   battlements on the keep and towers), moat (water, swamp, Inferno's lava, Conflux's shimmer) and the ground of its yard behind the walls, with a
   few of its houses beyond the defenders' edge (more behind a stronger fort).
-  Haven (ADR-736) has pale battlements, paired slate turrets and a gold sun over the gate. The approach
-  on grass runs through to a paved yard. Only a fort with a moat has a plank crossing. The keep and
-  flank towers each appear with their own target. Damage breaks the crown of the affected structure.
-  At zero health the centre clears and fragments remain at the ends. Other towns use simple shapes
-  in their faction colours.
+  In 3D (ADR-736, ADR-737) the field retains the encounter terrain up to the defences. Follow the
+  approach through the gate to the town's yard. Only a fort with a moat has a plank crossing.
+  Dwellings and an inn stand beyond the defenders. A Citadel adds a market and a Castle a second
+  row of houses. The keep and flank towers each have their own target. Damage breaks the crown
+  of the affected structure. At zero health the centre clears and fragments remain at the ends.
+  - Haven has pale battlements, paired slate turrets and a gold sun. Sylvan has tiered green
+    roofs above leaf-shaped parapets. Academy has bronze bands around verdigris domes.
+  - Necropolis has a pale-tipped needle among shorter spikes. Inferno has open crowns over
+    a lava channel. Dungeon has silver-edged parapets and violet pyramids.
+  - Stronghold has sharpened logs and crossbeams. Swamp Bestiary has rounded caps, low thatch,
+    a tusked gate and peat water. Both have packed earth in the yard.
+  - Special layouts can supply Conflux domes and a shimmering channel or Dragon Utopia's
+    red pyramids and bronze doors. Unrecognised towns use neutral stone and regional defaults.
 - **AI**: attacks a fortified town only when a siege estimate wins; defenders stay inside; walking attackers go round to a breach or the
   broken gate, close up to the moat without entering while walls hold, and break the gate with no machine and no breach. Walking attackers
   go in together (ADR-188): one with nothing to hit stops 4 cells short of the way in (an open breach or the broken gate, else the standing

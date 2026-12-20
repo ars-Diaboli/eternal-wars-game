@@ -346,6 +346,7 @@
 | [734](#adr-734-live-terrain-materials-2026-12-21) | Live terrain materials (2026-12-21) | implemented |
 | [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | implemented |
 | [736](#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | Grass battles and the Haven siege (2026-12-21) | implemented |
+| [737](#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | Battlefield terrain and town identity (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5409,3 +5410,14 @@ hidden information, and spending game randomness on decoration could change a re
 map's imported models and texture tiers in battle-local batches. Give each fort target a separate
 pivot so hits, restored damage and breaches leave the rest of the town alone. Keep the existing
 terrain and faction fallbacks while the remaining scenes are reviewed.
+
+### ADR-737: Battlefield terrain and town identity (2026-12-21)
+**Status**: implemented. Extends ADR-736 and ADR-144.
+
+A siege can happen on foreign ground. Choose the [landscape](../../docs/design/presentation.md#battle-screen)
+from the encounter terrain and the [defences](../../docs/design/combat.md#sieges) from the supplied town.
+Keep a shared implementation of the grid, crossing and damage states across those combinations.
+Use catalogued scenery, regional buildings and the map's material sets so both texture tiers draw
+the same silhouettes. Fit cliff segments to the exact blocked span, including the half-length cap.
+The [rendered fixtures](../../docs/papers/battle-scene-plan.md#reproduction) use the same formations
+across terrains to expose changes in contrast, spacing and targeting.

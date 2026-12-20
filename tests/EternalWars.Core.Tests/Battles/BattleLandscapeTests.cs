@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Towns;
 
@@ -22,7 +23,7 @@ public class BattleLandscapeTests
         var original = new BattleLandscape(TerrainType.Grass, Location, BattleState.SiegeWidth, false, layout);
         var restored = new BattleLandscape(TerrainType.Grass, Location, BattleState.SiegeWidth, false, broken);
 
-        Assert.True(original.Haven);
+        Assert.Equal(TownIds.Haven, original.Town?.Value);
         Assert.Equal(level, original.Fort);
         Assert.Equal(original.Pattern, restored.Pattern);
         Assert.Equal(original.Surround(false), restored.Surround(false));
@@ -62,7 +63,82 @@ public class BattleLandscapeTests
         var other = new BattleLandscape(TerrainType.Grass, Location with { Level = 1 }, 30, false, null);
         var dirt = new BattleLandscape(TerrainType.Dirt, Location, 30, false, null);
         Assert.NotEqual(field.Pattern, other.Pattern);
-        Assert.False(field.Haven);
-        Assert.Empty(dirt.Surround(false));
+        Assert.Null(field.Town);
+        Assert.NotEmpty(dirt.Surround(false));
+        Assert.DoesNotContain(dirt.Surround(false), p => p.Model == "clutter_white_clover");
+    }
+
+    [Fact]
+    public void EveryPassableGroundHasDistinctCataloguedArtAtBothDensities()
+    {
+        var names = SceneryArt.Default.Models.Select(m => m.Model).Concat(SceneryVariants.All.Select(v => v.Model)).ToHashSet();
+        var recipes = new HashSet<BattleBiome>();
+        foreach (var terrain in Enum.GetValues<TerrainType>().Where(TerrainCatalog.Default.IsPassable))
+        {
+            var land = new BattleLandscape(terrain, Location, 28, false, null);
+            Assert.Equal(terrain, land.Terrain);
+            Assert.True(recipes.Add(land.Art));
+            Assert.Contains(land.Art.Small, names);
+            Assert.Contains(land.Art.Big, names);
+            var full = land.Surround(false).ToHashSet();
+            var sparse = land.Surround(true).ToHashSet();
+            Assert.NotEmpty(sparse);
+            Assert.True(sparse.IsProperSubsetOf(full));
+            foreach (var prop in full)
+            {
+                Assert.Contains(prop.Model, names);
+                if (prop.Size >= 0.5f)
+                {
+                    Assert.True(land.Fits(prop.X, prop.Z, prop.Size));
+                }
+            }
+        }
+
+        Assert.Equal(TerrainType.ShallowWater, BattleBiome.Surface(TerrainType.Water));
+        Assert.Equal(TerrainType.RockyGround, BattleBiome.Surface(TerrainType.Rock));
+    }
+
+    [Fact]
+    public void EveryTownKeepsItsOwnIdentityOnForeignGroundAndReservesTheStreet()
+    {
+        var towns = BuiltInMapObjects.PlayableTowns.Select(t => t.Value).Append(TownIds.Conflux).Append(TownIds.DragonUtopia);
+        foreach (var town in towns)
+        {
+            var layout = SiegeLayout.Of(SiegeRules.Create(new SiegeSpec(3, 5, new TownTypeId(town))));
+            var land = new BattleLandscape(TerrainType.Snow, Location, BattleState.SiegeWidth, false, layout);
+            Assert.Equal(town, land.Town?.Value);
+            Assert.Equal(TerrainType.Snow, land.Terrain);
+            Assert.Equal(SiegeRules.WallX, land.BrightColumns);
+            Assert.False(land.Fits(19.5f, 6, 2));
+            Assert.Contains(town, RegionalArchitecture.Styles(BuiltInMapObjects.Dwelling));
+            Assert.DoesNotContain(land.Surround(false), p => p.X >= 18 && p.Z is >= 0 and <= 12);
+        }
+    }
+
+    [Theory]
+    [InlineData(TerrainType.Snow, 34)]
+    [InlineData(TerrainType.Ice, 34)]
+    [InlineData(TerrainType.Rough, 34)]
+    [InlineData(TerrainType.Lava, 0)]
+    public void GridContrastReachesTheFinalColumnOnOpenGround(TerrainType terrain, int bright)
+    {
+        var land = new BattleLandscape(terrain, Location, 34, false, null);
+        Assert.Equal(bright, land.BrightColumns);
+    }
+
+    [Fact]
+    public void CliffSegmentsEndAtTheLastBlockedCellEvenForOddLengths()
+    {
+        for (var rows = 6; rows <= 12; rows++)
+        {
+            var end = 0f;
+            foreach (var (center, length) in BattleLandscape.CliffSpans(rows))
+            {
+                Assert.Equal(end, center - (length / 2));
+                end = center + (length / 2);
+            }
+
+            Assert.Equal(rows * BattleLandscape.CellSize, end);
+        }
     }
 }
