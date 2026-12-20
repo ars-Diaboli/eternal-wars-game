@@ -50,16 +50,16 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
 
         // "Detailed tooltips" (ADR-154): the information windows' formulas and numbers, kept with the speeds.
         parts.Interface = SettingsFile.LoadInterface(parts.SettingsPath);
-        WindowModes.Apply(parts.Interface.Window); // the window mode (ADR-186), at start and whenever it changes
+        WindowModes.Apply(parts.Interface.Window, parts.Root.GetWindow()); // the window mode (ADR-186), at start and whenever it changes
         GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), GraphicsLevel.Of(parts.Interface.Graphics), parts.Interface.SceneryLod); // the graphics levels (ADR-530, ADR-673), too
         ApplyUiScale();
         EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = parts.Interface.PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
         // A smaller window may need a smaller scale. Setting the factor fires the signal once more; the size is the same, so is the factor.
-        parts.Root.GetWindow().SizeChanged += ApplyUiScale;
+        parts.Root.GetWindow().SizeChanged += OnWindowSizeChanged;
         parts.Root.AddChild(parts.Info);
         parts.Info.Detailed = parts.Interface.DetailedTooltips;
         ScreenMotion.Mode = parts.Interface.Transitions;
-        menu.ShowInterface(parts.Interface);
+        menu.ShowInterface(parts.Interface, parts.Root.GetWindow().Size.Y);
         menu.InterfaceChanged += ChangeInterface;
 
         // The volumes (ADR-486): applied at once, kept with the other settings.
@@ -158,7 +158,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         ScreenMotion.Mode = settings.Transitions;
         parts.Info.Detailed = settings.DetailedTooltips;
         ApplyIconStyles(settings);
-        WindowModes.Apply(settings.Window);
+        WindowModes.Apply(settings.Window, parts.Root.GetWindow());
         ApplyUiScale();
         EternalWars.Godot.UI.Widgets.BevelFrame.Opacity = settings.Normalized().PanelOpacityPercent / 100f; // the HUD's panels (ADR-310)
         if (parts.Context is { } context)
@@ -196,7 +196,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
             parts.Battle.ShowReach = settings.BattleReach;
         }
 
-        parts.Menu.ShowInterface(settings);
+        parts.Menu.ShowInterface(settings, parts.Root.GetWindow().Size.Y);
         ShowCombatSettings();
         KeepSettings();
     }
@@ -205,16 +205,22 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     public void ToggleWindowMode()
     {
         ChangeInterface(parts.Interface.WithWindowToggled());
-        parts.Menu.ShowInterface(parts.Interface);
+        parts.Menu.ShowInterface(parts.Interface, parts.Root.GetWindow().Size.Y);
     }
 
     /// <summary>
-    /// The UI scale (ADR-309), like the map editor's: the screens' 2D parts drawn larger, the 3D views at the window's own pixels; lowered on a
+    /// The UI scale (ADR-309, ADR-672), like the map editor's: the screens' 2D parts drawn larger, the 3D views at the window's own pixels; lowered on a
     /// small window so the HUD still fits (<see cref="InterfaceSettings.ScaleFor"/>).
     /// </summary>
     private void ApplyUiScale()
     {
         var window = parts.Root.GetWindow();
         window.ContentScaleFactor = parts.Interface.ScaleFor(window.Size.X, window.Size.Y);
+    }
+
+    private void OnWindowSizeChanged()
+    {
+        ApplyUiScale();
+        parts.Menu.RefreshUiScales(parts.Root.GetWindow().Size.Y);
     }
 }

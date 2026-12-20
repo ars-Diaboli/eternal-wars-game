@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Scenarios;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Controls;
@@ -45,6 +46,7 @@ public partial class Main : Node2D
 
     public override void _Ready()
     {
+        WindowModes.Apply(WindowMode.Windowed, GetWindow());
         UiTheme.Apply(); // the shared margins and gaps (ADR-163) and the look (ADR-191)
         if (AutoInput.FromLaunchArguments() is { } autoInput)
         {

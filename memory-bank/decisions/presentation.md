@@ -289,6 +289,7 @@
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 | [668](#adr-668-offline-scenery-index-order-2026-12-19) | Offline scenery index order (2026-12-19) | implemented |
 | [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
+| [672](#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
 | [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4771,6 +4772,15 @@ unknown village cannot announce itself with a bridge. Rebuild affected road chun
 
 Keep the timber supports, stone arches, drains and occasional wayside shrine in existing road
 surfaces. Preserve movement costs, saves and map generation.
+
+### ADR-672: Resolution-based UI scales and window bounds (2026-12-20)
+**Status**: implemented. Extends ADR-309; replaces its unrestricted scale availability and window-size behavior.
+
+Constrain windowed apps to 720–2560 vertical pixels. Do not resize native fullscreen, where the monitor mode may be outside those bounds.
+Offer 100 % at 720p, 150 % at 1080p and 200 % at 1440p, with smaller options retained at taller heights. Normalize legacy editor
+preferences to the shared 100/150/200 % choices. A saved preference above the current height's limit remains saved while its effective
+scale temporarily falls to the largest available choice; growing the window restores the preference. Keep the game's separate width-fit
+cap for the 960 × 540 HUD safety area.
 
 ### ADR-673: Scenery texture mips follow the reviewed geometry LOD (2026-12-20)
 **Status**: implemented. Extends ADR-651 and ADR-658.

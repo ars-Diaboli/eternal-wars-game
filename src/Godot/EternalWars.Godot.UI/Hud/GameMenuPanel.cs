@@ -74,8 +74,7 @@ public partial class GameMenuPanel : CenterContainer
     private readonly OptionButton _mirrored = WithTooltip(
         Choices(Texts.Key("layout.adventure-map.normal"), Texts.Key("layout.adventure-map.mirrored")), Texts.Key("layout.adventure-map.tip"));
     private LayoutSettings _layout = LayoutSettings.Default;
-    private readonly OptionButton _uiScale = WithTooltip(
-        Choices([.. InterfaceSettings.UiScales.Select(s => $"{s} %")]), Texts.Key("layout.ui-scale.tip"));
+    private readonly OptionButton _uiScale = WithTooltip(new OptionButton(), Texts.Key("layout.ui-scale.tip"));
     private readonly OptionButton _panelOpacity = WithTooltip(
         Choices([.. InterfaceSettings.PanelOpacities.Select(o => $"{o} %")]), Texts.Key("layout.panel-opacity.tip"));
     private readonly OptionButton _language = new() { CustomMinimumSize = UiSizes.Width(200), TooltipText = Texts.Key("language.tip") };
@@ -311,7 +310,7 @@ public partial class GameMenuPanel : CenterContainer
         _initiativeBar.ItemSelected += index => ChangeLayout(_layout with { InitiativeBar = (ScreenEdge)index });
         _mirrored.ItemSelected += index => ChangeLayout(_layout with { Mirrored = index == 1 });
         layout.AddRow(Texts.Key("layout.ui-scale"), _uiScale, 248);
-        _uiScale.ItemSelected += index => ChangeInterface(_interface with { UiScalePercent = InterfaceSettings.UiScales[(int)index] });
+        _uiScale.ItemSelected += _ => ChangeInterface(_interface with { UiScalePercent = _uiScale.GetSelectedId() });
         layout.AddRow(Texts.Key("layout.panel-opacity"), _panelOpacity, 248);
         _panelOpacity.ItemSelected += index =>
             ChangeInterface(_interface with { PanelOpacityPercent = InterfaceSettings.PanelOpacities[(int)index] });
@@ -426,7 +425,7 @@ public partial class GameMenuPanel : CenterContainer
     }
 
     /// <summary>Shows the interface settings read from the settings file.</summary>
-    public void ShowInterface(InterfaceSettings settings)
+    public void ShowInterface(InterfaceSettings settings, int height)
     {
         _interface = settings;
         _detailed.SetPressedNoSignal(settings.DetailedTooltips);
@@ -446,8 +445,22 @@ public partial class GameMenuPanel : CenterContainer
         _icons.Selected = (int)settings.Icons;
         _cursors.Selected = (int)settings.Cursors;
         ShowLanguages(settings.Normalized().Language);
-        _uiScale.Selected = Math.Max(0, InterfaceSettings.UiScales.ToList().IndexOf(settings.Normalized().UiScalePercent));
+        RefreshUiScales(height);
         _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(settings.Normalized().PanelOpacityPercent));
+    }
+
+    /// <summary>Refreshes the available scales without changing the saved preference on a resize.</summary>
+    public void RefreshUiScales(int height)
+    {
+        var scales = InterfaceSettings.UiScalesForHeight(height);
+        _uiScale.Clear();
+        foreach (var scale in scales)
+        {
+            _uiScale.AddItem($"{scale} %", scale);
+        }
+
+        var effective = InterfaceSettings.EffectiveUiScale(_interface.UiScalePercent, height);
+        _uiScale.Select(_uiScale.GetItemIndex(effective));
     }
 
     /// <summary>The language picker (ADR-496): every language with a table, by its own name, the one in use picked.</summary>

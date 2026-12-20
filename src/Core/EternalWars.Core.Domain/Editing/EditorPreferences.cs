@@ -1,20 +1,21 @@
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Domain.Editing;
 
 /// <summary>
-/// What the map editor's user sets in Preferences (EDIT-1, ADR-250): the UI's scale and contrast (ADR-277), how often unsaved work is autosaved, the camera's
+/// What the map editor's user sets in Preferences (EDIT-1, ADR-250): the UI's scale (ADR-277, ADR-672) and contrast (ADR-277), how often unsaved work is autosaved, the camera's
 /// speeds, the size of a new map, the game the Test starts (ADR-267) and the models' texture set (ADR-552). The values are what a new installation starts with; <see cref="Normalized"/> brings values read
 /// from a file or typed into a field into their ranges.
 /// </summary>
 public sealed record EditorPreferences
 {
-    public const int MinUiScale = 100;
-    public const int MaxUiScale = 200;
+    public const int MinUiScale = InterfaceSettings.MinUiScale;
+    public const int MaxUiScale = InterfaceSettings.MaxUiScale;
 
-    /// <summary>The UI scales the Preferences window offers, in percent.</summary>
-    public static IReadOnlyList<int> UiScales { get; } = [100, 125, 150, 175, 200];
+    /// <summary>The same UI scales as the game, in percent.</summary>
+    public static IReadOnlyList<int> UiScales => InterfaceSettings.UiScales;
 
     public const int MinAutosaveMinutes = 1;
     public const int MaxAutosaveMinutes = 30;
@@ -64,7 +65,7 @@ public sealed record EditorPreferences
     /// <summary>The same preferences with every value inside its range.</summary>
     public EditorPreferences Normalized() => this with
     {
-        UiScalePercent = Math.Clamp(UiScalePercent, MinUiScale, MaxUiScale),
+        UiScalePercent = InterfaceSettings.NormalizeUiScale(UiScalePercent),
         AutosaveMinutes = Math.Clamp(AutosaveMinutes, MinAutosaveMinutes, MaxAutosaveMinutes),
         CameraPanSpeed = Math.Clamp(CameraPanSpeed, MinPanSpeed, MaxPanSpeed),
         CameraRotateSpeed = Math.Clamp(CameraRotateSpeed, MinRotateSpeed, MaxRotateSpeed),

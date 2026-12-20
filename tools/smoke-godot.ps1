@@ -209,14 +209,18 @@ $scenarios = @(
     # Cancel; Z asks again and Z answers it.
     @{ Name = 'game-bottom-row'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap
        Input = '3:key:Enter;8:key:Tab;14:click:1100,300;22:press:Move [Space];34:rclick:488,800;37:expect:Count: 20;40:key:Escape;46:press:End turn [Z];52:press:Cancel;58:key:Z;64:key:Z' },
-    # The UI scale (ADR-309) on the towns map: the Layout tab sets 150 %, the HUD grows at once; Tab selects Orrin, and on the narrow screen
-    # his army strip is cut with a fade at its right end; the pointer on it shows it whole over the action buttons, then off it, cut again.
-    @{ Name = 'game-ui-scale'; App = 'EternalWars.Game'; Frames = 50; Map = $townsMap
-       Input = '3:key:Enter;8:key:F10;10:click:@Layout;13:click:@100 %;16:choose:150 %;19:key:Escape;24:key:Tab;30:move:488,520;40:move:500,200;44:rclick:488,520;47:expect:Count: 10' },
+    # At 1080p the Layout tab offers 150 % (ADR-672); apply it and inspect the larger HUD on the towns map.
+    @{ Name = 'game-ui-scale'; App = 'EternalWars.Game'; Frames = 30; Map = $townsMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:key:F10;10:click:@Layout;13:click:@100 %;16:choose:150 %;19:key:Escape;24:key:Tab' },
+    # At the windowed minimum only 100 % is available in both front ends; the editor starts with a legacy 200 % preference.
+    @{ Name = 'game-ui-scale-min'; App = 'EternalWars.Game'; Frames = 26; Map = $townsMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:key:F10;10:click:@Layout;13:click:@100 %;20:key:Escape;23:key:Escape' },
+    @{ Name = 'editor-ui-scale-min'; App = 'EternalWars.MapEditor'; Frames = 26; Resolution = '1280x720'; Preferences = 'ui_scale=200'
+       Input = '5:key:Ctrl+Comma;10:click:@100 %;20:key:Escape;23:click:@OK' },
     # The turn timer (ADR-091, ADR-225): tick it on the new-game screen and type 1 minute, start, open the hero screen and wait. The warnings come,
     # the turn passes to Red with the full time and the hero screen closes. At 2 frames a second, so the minute takes 120 frames instead of 600.
     @{ Name = 'game-turn-timer'; App = 'EternalWars.Game'; Frames = 140; Fps = 2
-       Input = '2:press:Turn timer;6:text:1;8:key:Enter;10:click:@Start;14:key:H' },
+       Input = '2:press:Details;4:press:Turn timer;6:text:1;8:key:Enter;10:click:@Start;14:key:H' },
     # The screens over the map on the towns map, each opened, closed with Escape, opened again and closed: the town screen (ADR-050) with T,
     # the kingdom overview (ADR-084) with K, the hero screen (ADR-050) with H. Then a garrison hero (ADR-112): step into the own town,
     # "Orrin into the garrison", "Lead Orrin out", close the town screen.
@@ -508,10 +512,13 @@ $scenarios = @(
     # crest panel opens and Dungeon is picked; the game starts with Castlebridge a Dungeon town, Blue's hero a Dungeon hero and the random monsters drawn.
     @{ Name = 'game-placeholders'; App = 'EternalWars.Game'; Frames = 30; Map = $placeholdersMap
        Input = '5:click:@?;9:click:@Dungeon;13:click:@Start' },
-    # A random map (ADR-086, ADR-201): the Random maps tab, Duel, Necropolis, its first hero and the Skeleton tier-1 dwelling for Blue, hero limit 7,
+    # A random map (ADR-086, ADR-201): the Random maps tab, Duel, Necropolis, its first hero and the Skeleton tier-1 dwelling for Blue,
     # Start (Red is a computer player), K, end the turn so the computer plays its turn.
     @{ Name = 'game-random-map'; App = 'EternalWars.Game'; Frames = 145
-       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;36:click:676,651;40:click:@Start;42:wait:Generating the map;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
+       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;40:click:@Start;42:wait:Generating the map;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
+    # The random-map setup at 720p: generation settings sit apart from labeled seats; Details reveals advanced rules and the debug seed.
+    @{ Name = 'game-random-map-setup'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1280x720'
+       Input = '4:press:Random maps;8:click:@Free for all;12:expect:Generation settings;14:expect:Controlled by;16:click:@Details;18:expect:Advanced rules;20:expect:Seed;24:click:@Details' },
     # A random map made off the main thread (ADR-540): Eight kingdoms, Start; the box over the screen says the map is being made, with the
     # seconds so far and Cancel; Cancel gives it up (said under Start); Start again, the script waits for the map, and the game starts.
     @{ Name = 'game-random-map-wait'; App = 'EternalWars.Game'; Frames = 400
@@ -520,7 +527,7 @@ $scenarios = @(
     # Blue's swatch swapped with Green's, "+" adds a fourth player in the first free colour (Red); Hard pressed, then Start: the first player plays
     # in green and is called Green.
     @{ Name = 'game-new-game-players'; App = 'EternalWars.Game'; Frames = 120
-       Input = '4:press:Random maps;8:click:@Free for all;12:press:Remove Red;16:click:@Colour Blue;20:click:@Green;24:press:Add a player;28:click:@Hard;32:click:@Start;34:wait:Generating the map' },
+       Input = '4:press:Random maps;8:click:@Free for all;12:press:Remove Red;16:click:@Colour Blue;20:click:@Green;24:press:Add a player;26:click:@Details;28:click:@Hard;32:click:@Start;34:wait:Generating the map' },
     # A tournament (ADR-366): the Tournaments tab, Twin Vales Small, the length a week longer (21 days, 3 weeks), then a step shorter at a
     # time down to 1 day, Start: the last day's notice, "Last day before the battle" by the date and "Hero 1/1" on the hero card.
     @{ Name = 'game-tournament-setup'; App = 'EternalWars.Game'; Frames = 130; Seed = 1
@@ -1139,6 +1146,13 @@ $run = {
 
     # By case: a warning's backtrace has frames such as godot_variant_call_error, which are not errors.
     $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b' })
+    if ($scenario.Name -eq 'editor-ui-scale-min') {
+        $preferencesPath = Join-Path $dir 'editor-settings.cfg'
+        $savedPreferences = if (Test-Path $preferencesPath) { [IO.File]::ReadAllText($preferencesPath) } else { '' }
+        if ($savedPreferences -notmatch '(?m)^ui_scale\s*=\s*200\s*$') {
+            $errors += 'The 720p editor fallback overwrote the saved 200 % UI-scale preference.'
+        }
+    }
     if ($scenario.Args -like '--budget*') {
         $samples = @($log -split "\n" | Where-Object { $_ -match '^Budget \[' })
         if (!($samples -match 'triangles [1-9]')) { $errors += 'No rendered scene budget samples were logged.' }

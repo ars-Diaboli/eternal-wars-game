@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Editor.Help;
 using EternalWars.Godot.UI.Editor.Shell;
@@ -32,7 +33,8 @@ internal sealed class WindowComposer(EditorParts parts)
     public void ApplyPreferences()
     {
         var preferences = parts.Preferences;
-        parts.Root.GetWindow().ContentScaleFactor = preferences.UiScalePercent / 100f;
+        var window = parts.Root.GetWindow();
+        window.ContentScaleFactor = InterfaceSettings.EffectiveUiScale(preferences.UiScalePercent, window.Size.Y) / 100f;
         if (UiTheme.HighContrast != preferences.HighContrast)
         {
             UiTheme.Apply(compact: true, preferences.HighContrast);

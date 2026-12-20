@@ -698,4 +698,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [669](presentation.md#adr-669-road-crossings-and-known-settlements-2026-12-19) | presentation | Road crossings and known settlements (2026-12-19) | implemented |
 | [670](random-maps-and-editor.md#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | random-maps-and-editor | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; representative-hardware performance follow-up open |
 | [671](architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20) | architecture | Durable memory for significant changes (2026-12-20) | implemented |
+| [672](presentation.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | presentation | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
 | [673](presentation.md#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | presentation | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |

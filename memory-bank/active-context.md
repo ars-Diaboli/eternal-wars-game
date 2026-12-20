@@ -10,6 +10,10 @@ New mechanics, substantial multi-system features, game or art-direction changes,
 changes now require a durable memory handoff before completion (ADR-671). See the [memory-bank rules](README.md); both agent entry
 points and the invariant reviewer link to them. The editor's representative-hardware performance follow-up remains open below.
 
+Windowed apps now enforce 720–2560 vertical pixels; 100%, 150% and 200% UI scales become available at 720p, 1080p and 1440p (ADR-672).
+The saved preference survives temporary resize fallback. The solution build, all 5,460 tests and the 139 guard checks passed; Godot 4.8
+captures at 1280×720 and 1920×1080 were inspected with no runtime errors. Confirming Preferences at 720p kept the stored 200 % choice.
+
 Scenery texture sampling follows the reviewed geometry LOD: 1024/512/256 px caps and a saved High/Medium/Low distance preference (ADR-673).
 Medium preserves existing switch distances. Build and focused settings/selector tests pass; inspect slow zooms, winter materials and the settings
 tab in the game camera, then compare the three preferences on representative hardware. The cap changes sampled mips, not resident texture memory.

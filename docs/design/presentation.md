@@ -504,11 +504,11 @@ rendering and map UI (ADR-582).
 - **Layout** (ADR-118, ADR-156, ADR-309): the "Layout" tab sets the battle's timeline (in the bottom row, the default, or at the top) and the adventure map's HUD:
   the default arrangement or its mirror, left and right swapped. The change shows at once and is kept in `settings.json` with the speeds,
   not in saves. An older saved layout loads as the default or its mirror, whichever side its HUD stood on.
-- **UI scale** (ADR-309): 100, 150 or 200 % of the game's UI, chosen on the "Layout" tab and applied at once and at start like the map
-  editor's (the 2D parts drawn larger, the 3D views at the window's own pixels); kept in `settings.json` with the interface settings; a
-  value outside the range is brought into it and onto the nearest of the three (the smaller of two as near). On a small window the scale
-  is lowered, never below 100 %, so the UI keeps at least 960 by 540 of its own pixels (where the HUD fits whole): 1280×720 draws 200 %
-  at 133 %.
+- **Window size and UI scale** (ADR-672): windowed apps are limited to 720–2560 pixels high; fullscreen keeps the monitor's native size.
+  The game and editor offer 100 % from 720 pixels, 150 % from 1080 and 200 % from 1440, shared by the game's Layout tab and editor
+  Preferences. The selected scale is saved, but resizing below its threshold temporarily uses the largest available scale no greater than
+  the preference and never overwrites it. The game also lowers the effective scale to keep at least 960 by 540 of its own pixels where the
+  HUD fits whole; this width-fit safety can produce a fractional effective scale.
 - **Frames** (ADR-310, ADR-311): every frame of the game is drawn in code by one shader, not painted: the map's HUD (the column, the
   hero list, the bottom row, the top bar, the status bar, the turn banner and timer, the map's hover card), the screens and their
   windows, questions, notices and the pause card, dialogs, tooltips, the menu's panels, cards and tiles, lists and text fields, and every

@@ -8,7 +8,7 @@ namespace EternalWars.Core.Domain.Settings;
 /// <see cref="ShowGrid"/> draws the tile grid over its ground (ADR-183; off by default). <see cref="Window"/> is whether the game fills the
 /// screen (ADR-186; a window by default). <see cref="MapSort"/>, <see cref="MapSortReversed"/> and <see cref="MapSizeFilter"/> are how the
 /// new-game screen's map lists are sorted and filtered (ADR-204; by name, every size, by default). <see cref="UiScalePercent"/> is the size of
-/// the game's UI (ADR-309; 100 % by default; <see cref="ScaleFor"/> lowers it on a small window). <see cref="PanelOpacityPercent"/> is how
+/// the game's UI (ADR-309, ADR-672; 100 % by default; <see cref="ScaleFor"/> lowers it on a small window). <see cref="PanelOpacityPercent"/> is how
 /// opaque the adventure HUD's panels are (ADR-310; 100 % by default), their rims staying whole. <see cref="BattleGrid"/> draws the cell grid
 /// over the battlefield and <see cref="BattleReach"/> lights the cells the active stack can reach (ADR-314; both on by default): the combat
 /// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). <see cref="Icons"/> and <see cref="Cursors"/> are the
@@ -52,9 +52,16 @@ public sealed record InterfaceSettings(
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
+    public const int MinWindowHeight = 720;
+    public const int MaxWindowHeight = 2560;
+    public const int UiScale150MinHeight = 1080;
+    public const int UiScale200MinHeight = 1440;
 
-    /// <summary>The UI scales the game offers, in percent (ADR-309).</summary>
+    /// <summary>The UI scales the game offers, in percent (ADR-309, ADR-672).</summary>
     public static IReadOnlyList<int> UiScales { get; } = [100, 150, 200];
+
+    private static readonly IReadOnlyList<int> UiScalesAt720 = [100];
+    private static readonly IReadOnlyList<int> UiScalesAt1080 = [100, 150];
 
     /// <summary>The panel opacities the game offers, in percent (ADR-310).</summary>
     public static IReadOnlyList<int> PanelOpacities { get; } = [40, 60, 80, 100];
@@ -64,13 +71,35 @@ public sealed record InterfaceSettings(
 
     public static InterfaceSettings Default { get; } = new();
 
+    /// <summary>The UI scales offered at a window height, including 100 % below the supported windowed minimum.</summary>
+    public static IReadOnlyList<int> UiScalesForHeight(int height) => height switch
+    {
+        >= UiScale200MinHeight => UiScales,
+        >= UiScale150MinHeight => UiScalesAt1080,
+        _ => UiScalesAt720,
+    };
+
+    /// <summary>The nearest scale in the shared list; a tie chooses the smaller scale.</summary>
+    public static int NormalizeUiScale(int percent)
+    {
+        var scale = Math.Clamp(percent, MinUiScale, MaxUiScale);
+        return UiScales.MinBy(s => Math.Abs(s - scale));
+    }
+
+    /// <summary>The largest offered scale no greater than the user's normalized preference at this height.</summary>
+    public static int EffectiveUiScale(int preferredPercent, int height)
+    {
+        var preferred = NormalizeUiScale(preferredPercent);
+        return UiScalesForHeight(height).Last(scale => scale <= preferred);
+    }
+
     /// <summary>
     /// The factor the UI is drawn at in a window of <paramref name="width"/> by <paramref name="height"/> pixels: the chosen scale (normalized),
     /// lowered as far as needed to leave the UI <see cref="MinScaledWidth"/> by <see cref="MinScaledHeight"/>, never below 1.
     /// </summary>
     public float ScaleFor(int width, int height)
     {
-        var chosen = Normalized().UiScalePercent / 100f;
+        var chosen = EffectiveUiScale(UiScalePercent, height) / 100f;
         var fits = Math.Min((float)width / MinScaledWidth, (float)height / MinScaledHeight);
         return Math.Max(1f, Math.Min(chosen, fits));
     }
@@ -82,10 +111,9 @@ public sealed record InterfaceSettings(
     /// </summary>
     public InterfaceSettings Normalized()
     {
-        var scale = Math.Clamp(UiScalePercent, MinUiScale, MaxUiScale);
         return this with
         {
-            UiScalePercent = UiScales.MinBy(s => Math.Abs(s - scale)),
+            UiScalePercent = NormalizeUiScale(UiScalePercent),
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
             Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
             Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,

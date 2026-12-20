@@ -19,6 +19,9 @@ See [active context](active-context.md) for the current focus and next steps.
 - [x] Durable memory handoff for new mechanics, substantial features, direction changes and project-wide changes ([ADR-671](decisions/architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20)).
 - [ ] Reduce draw calls, geometry and video memory on fully revealed dense maps and recheck [60 FPS during pans and after handovers](../docs/papers/code-review-2026-12-18.md#sustained-rendering-and-restarts).
 
+## Interface
+- [x] Bound windowed height to 720–2560 pixels and offer 100/150/200 % UI scales at 720p/1080p/1440p ([ADR-672](decisions/presentation.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20)).
+
 ## Open checks in Godot
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):
       - Spells and magic: rank display in the HUD and hero screen (ADR-122); ADR-123 control / resurrection spells and the AI's buffs,

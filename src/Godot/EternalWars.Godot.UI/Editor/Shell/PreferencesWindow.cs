@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.UI.Editor.Help;
 using Godot;
 
@@ -52,6 +53,8 @@ public static class PreferencesStore
 public partial class PreferencesWindow : Control
 {
     private readonly OptionButton _scale = new();
+    private Window? _window;
+    private int _preferredUiScale = InterfaceSettings.MinUiScale;
     private readonly CheckBox _contrast = new() { Text = "High contrast", TooltipText = "Opaque grounds, light frames and white text" };
     private readonly SpinBox _autosave = Spin(EditorPreferences.MinAutosaveMinutes, EditorPreferences.MaxAutosaveMinutes);
     private readonly SpinBox _pan = Spin(EditorPreferences.MinPanSpeed, EditorPreferences.MaxPanSpeed);
@@ -96,11 +99,6 @@ public partial class PreferencesWindow : Control
             }
         };
         _shortcuts.Bind([.. commands.All.Select(c => (c.Id, c.Name))], commands.Defaults, commands.Shortcuts);
-        foreach (var scale in EditorPreferences.UiScales)
-        {
-            _scale.AddItem($"{scale} %", scale);
-        }
-
         _textures.AddItem($"Full ({ModelTextureSets.Full} px)", ModelTextureSets.Full);
         _textures.AddItem($"Light ({ModelTextureSets.Light} px)", ModelTextureSets.Light);
 
@@ -114,6 +112,9 @@ public partial class PreferencesWindow : Control
         Row(grid, "Game (for Test, F5)", _game);
         Row(grid, "Model textures", _textures);
         Show(current);
+        _window = GetWindow();
+        _window.SizeChanged += OnWindowSizeChanged;
+        _scale.ItemSelected += _ => _preferredUiScale = _scale.GetSelectedId();
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
@@ -158,11 +159,18 @@ public partial class PreferencesWindow : Control
         }
     }
 
+    public override void _ExitTree()
+    {
+        if (_window is not null && GodotObject.IsInstanceValid(_window))
+        {
+            _window.SizeChanged -= OnWindowSizeChanged;
+        }
+    }
+
     private void Show(EditorPreferences preferences)
     {
-        // The offered scale nearest to the kept one (a file may hold any percent).
-        var nearest = EditorPreferences.UiScales.MinBy(s => Math.Abs(s - preferences.UiScalePercent));
-        _scale.Select(_scale.GetItemIndex(nearest));
+        _preferredUiScale = InterfaceSettings.NormalizeUiScale(preferences.UiScalePercent);
+        RefreshUiScales(GetWindow().Size.Y);
         _contrast.ButtonPressed = preferences.HighContrast;
         _autosave.Value = preferences.AutosaveMinutes;
         _pan.Value = preferences.CameraPanSpeed;
@@ -171,6 +179,21 @@ public partial class PreferencesWindow : Control
         _mapSize.Value = preferences.DefaultMapSize;
         _game.Text = preferences.GamePath;
         _textures.Select(_textures.GetItemIndex(ModelTextureSets.Normalized(preferences.ModelTextures)));
+    }
+
+    private void OnWindowSizeChanged() => RefreshUiScales(_window?.Size.Y ?? InterfaceSettings.MinWindowHeight);
+
+    private void RefreshUiScales(int height)
+    {
+        var scales = InterfaceSettings.UiScalesForHeight(height);
+        _scale.Clear();
+        foreach (var scale in scales)
+        {
+            _scale.AddItem($"{scale} %", scale);
+        }
+
+        var effective = InterfaceSettings.EffectiveUiScale(_preferredUiScale, height);
+        _scale.Select(_scale.GetItemIndex(effective));
     }
 
     private EditorPreferences Chosen()
@@ -182,7 +205,7 @@ public partial class PreferencesWindow : Control
 
         return new EditorPreferences
         {
-            UiScalePercent = _scale.GetSelectedId(),
+            UiScalePercent = _preferredUiScale,
             HighContrast = _contrast.ButtonPressed,
             AutosaveMinutes = (int)_autosave.Value,
             CameraPanSpeed = (int)_pan.Value,

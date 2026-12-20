@@ -63,7 +63,7 @@ public partial class Main : Node3D
         EternalWars.Godot.Shared.Cameras.CameraActions.InstallDefaults();
         UiTheme.Apply(compact: true); // the look (ADR-191) and the spacing (ADR-163) in the compact variant for a tool (ADR-250)
         UiIcons.LabelsOnStatusBar = false; // the editor's status bar shows no hints: icon buttons name themselves in their tooltips (ADR-204)
-        WindowModes.Apply(SettingsFile.LoadInterface(EditorFolders.SettingsPath).Window);
+        WindowModes.Apply(SettingsFile.LoadInterface(EditorFolders.SettingsPath).Window, GetWindow());
         if (AutoInput.FromLaunchArguments() is { } autoInput)
         {
             AddChild(autoInput);
@@ -101,6 +101,7 @@ public partial class Main : Node3D
         templateFiles.Changed += ShowTemplateFile;
         GetTree().AutoAcceptQuit = false; // the window's close request waits for the questions over unsaved work
         _windows.ApplyPreferences();
+        GetWindow().SizeChanged += _windows.ApplyPreferences;
         camera.KeysBlocked = () => _parts.IsBusy || _parts.Workspace.Page != EditorWorkspace.MapPage;
 
         // --perf=report times opening the --map= file, painting and validating (ADR-278): the editor starts blank and the probe opens it.
@@ -184,7 +185,7 @@ public partial class Main : Node3D
         GetViewport().SetInputAsHandled();
         var path = EditorFolders.SettingsPath;
         var settings = SettingsFile.LoadInterface(path).WithWindowToggled();
-        WindowModes.Apply(settings.Window);
+        WindowModes.Apply(settings.Window, GetWindow());
         try
         {
             SettingsFile.Save(path, SettingsFile.Load(path), settings, SettingsFile.LoadLayout(path), SettingsFile.LoadAudio(path));
