@@ -167,14 +167,6 @@ internal sealed class HeroGearSection : HeroSection
             }));
         }
 
-        actions.Add(new MenuAction("Information", null, () =>
-        {
-            if (InfoWindow.Current is { } window)
-            {
-                var rect = tile.GetGlobalRect();
-                window.Open(InfoSheets.Artifact(State, id, window.Detailed, hero), new Vector2(rect.End.X, rect.GetCenter().Y));
-            }
-        }));
         return actions;
     }
 

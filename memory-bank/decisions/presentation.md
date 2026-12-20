@@ -296,6 +296,8 @@
 | [680](#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20) | Game menu preferences, live previews and stable category actions (2026-12-20) | implemented and verified in Godot |
 | [682](#adr-682-protect-projected-outlines-and-cull-hidden-editor-geometry-2026-12-20) | Protect projected outlines and cull hidden editor geometry (2026-12-20) | limited pilot |
 | [683](#adr-683-faction-charges-on-adventure-flags-2026-12-20) | Faction charges on adventure flags (2026-12-20) | implemented |
+| [684](#adr-684-battle-forecasts-reports-and-controls-2026-12-20) | Battle forecasts, reports and controls (2026-12-20) | implemented |
+| [685](#adr-685-anchored-and-pinned-inspection-2026-12-20) | Anchored and pinned inspection (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -332,7 +334,7 @@ viewing direction; zoom and pan. Implemented in `StrategyCamera` (Godot.Shared),
   runs some scenarios.
 
 ### ADR-154: Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09)
-**Status**: implemented (2026-11-09); *(proposal)* marks the agent's choices, for play-testing.
+**Status**: implemented (2026-11-09), superseded in part by ADR-685 (placement and pinning). *(Proposal)* marks the agent's choices, for play-testing.
 
 - **Window**: a right click opens one panel beside the pointer, above every screen: a title, what kind of thing it is, then its lines.
   *(proposal)* Holding the right button and letting go after 0.3 s closes it again (read while held); a quick click leaves it open until the
@@ -1391,7 +1393,7 @@ and divider) and ADR-310 (the shader for the HUD only).
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
-**Status**: implemented (2026-11-26), superseded in part by ADR-657 (timeline proportions). See the [battle HUD plan](../../docs/papers/battle-hud-plan.md#plan). The rules are in
+**Status**: implemented (2026-11-26), superseded in part by ADR-657 (timeline proportions) and ADR-684 (reports and controls). See the [battle HUD plan](../../docs/papers/battle-hud-plan.md#plan). The rules are in
 [presentation.md](../../docs/design/presentation.md#battle-screen). Supersedes in part
 ADR-156 (the initiative bar's default place: the bottom row), ADR-110 (battle spells as one button each: a spell book window) and
 ADR-195 (the chat over a battle: bottom left above the stack panel). No rule, save or map format change; the settings file gains the
@@ -3226,7 +3228,7 @@ action grid, the towns listed as on the adventure map, a quick recruitment row l
   information).
 
 ### ADR-506: A short tooltip shows only on the status bar, whose line is always one line (owner, ADR-309, 2026-12-06)
-**Status**: implemented (2026-12-06). The owner's note: tooltips broke the status line's labels; drop short tooltips where the status bar
+**Status**: implemented (2026-12-06), superseded in part by ADR-685 (short artifact tips). The owner's note: tooltips broke the status line's labels; drop short tooltips where the status bar
 is, and say such brief descriptions there.
 
 - While a status bar shows, the popup of a tooltip of at most three lines and 120 characters (lines joined by " · ") is hidden as Godot
@@ -4865,3 +4867,23 @@ there is no faction to show. The editor can preview a fixed starting town before
 Sample the existing charge art on the moving cloth so it follows the folds and the mine's change of flag.
 Mipmapped layers let every faction share one regional cloth batch. Tilt the fabric beyond its hoist so
 the figure is legible from the [adventure camera](../../docs/design/presentation.md#adventure-map-readability).
+
+### ADR-684: Battle forecasts, reports and controls (2026-12-20)
+**Status**: implemented. Extends ADR-090 and ADR-680 and supersedes the result sequence in ADR-314.
+
+Use the [same rows](../../docs/design/presentation.md#battle-screen) before and after combat so the player can compare both
+armies at a glance. Fold Necromancy into the rewards section. Quick combat can finish drawing during `BattleEnded`,
+before the hero receives anything. Record the displayed battle's reward events and render after dispatch so that the
+report counts only loot the victor received. A forecast lists available loot because backpack capacity can limit it.
+
+Keep the choice between a reversible preview and immediate resolution visible beside the actions. Share the local
+battle controls between F10 and the battlefield so that skipping animations never implies handing over command.
+
+### ADR-685: Anchored and pinned inspection (2026-12-20)
+**Status**: implemented. Extends ADR-460 and supersedes the placement and dismissal rules in ADR-154 and the short artifact exception in ADR-506.
+
+Use the same [information sheet](../../docs/design/presentation.md#information-windows) for a right click, the controller
+and the action menu. A control's rectangle is a stable anchor regardless of where the pointer last rested. Keep long sheets
+scrollable and allow one pinned snapshot so the player can compare it with another control without losing the source.
+Dismiss it on handover so the next player cannot read it. Measure translated tips after hover details have loaded to keep
+brief descriptions in the status bar and leave the larger sheet for deliberate inspection.

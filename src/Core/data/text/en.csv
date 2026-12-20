@@ -4,6 +4,50 @@ key,other
 # the same in every language. LocalisationTests checks that every key the code names is here.
 language.name,English
 battle.preview.pending,Calculating battle outcome…
+battle.auto,Auto combat
+battle.fight,Fight manually
+battle.accept,Accept result
+battle.preview.ask,Preview the outcome or fight manually. You can take control until you accept the result.
+battle.preview.control,Fight manually from here or accept the result. Accepting ends the battle permanently.
+battle.preview.title,Auto combat preview
+battle.preview.armies,{attacker} against {defender}
+battle.preview.retreat,{loser} would retreat. {winner} would win.
+battle.preview.surrender,{loser} would surrender. {winner} would win.
+battle.preview.win,{winner} would win the battle.
+battle.preview.loot,Available loot · {items}. Only what fits can be kept.
+battle.report.victory,Victory
+battle.report.defeat,Defeat
+battle.report.title,{winner} wins
+battle.report.retreated,{loser} retreated.
+battle.report.surrendered,{loser} surrendered.
+battle.report.won,{winner} wins the battle.
+battle.report.army,Army
+battle.report.losses,Losses
+battle.report.attacker,Attacker
+battle.report.defender,Defender
+battle.report.total,Total
+battle.report.no-losses,No losses
+battle.report.rewards,Rewards for {winner}
+battle.report.experience,+{amount} experience
+battle.report.raised,Undead raised
+battle.report.loot,Artifacts gained · {items}
+battle.report.none,No rewards
+battle.report.return,Return to the map
+battle.report.level,Choose a skill
+battle.report.results,View results
+battle.report.replay,Continue replay
+battle.quick.tip,Quick combat [Q] finishes the battle immediately. You cannot resume manual control.
+battle.settings.title,Battle display on this computer
+battle.settings.grid,Show the battlefield grid
+battle.settings.reach,Highlight cells the active stack can reach
+battle.settings.instant,Instant skips animations. You still control your army.
+battle.settings.control,You can fight manually until you accept an auto combat preview. Quick combat [Q] ends the battle without a preview.
+info.pin,Keep open
+info.pinned,Pinned
+info.inspect,Information
+info.gesture,Right-click to inspect. Hold for a quick look.
+info.hold,Release to close. Right-click briefly to keep this window open.
+info.hint,Right-click to inspect another item. Esc closes this window.
 inspector.select,Use the Select tool and click a hero or object.
 inspector.name,Name
 inspector.none,none

@@ -103,9 +103,12 @@ public partial class BattleStackPanel : PanelContainer
     /// <summary>The name line shown ("Swordsmen ×7"), empty while the panel is blank: for the smoke checks.</summary>
     public string Title => _content.Visible ? _name.Text : "";
 
+    internal int? ShownUnit { get; private set; }
+
     /// <summary>Shows <paramref name="panel"/> (null: blank), the portrait <paramref name="portrait"/>, rimmed in <paramref name="side"/>'s colour.</summary>
     public void Show(StackPanel? panel, Texture2D? portrait, Color side)
     {
+        ShownUnit = panel?.Unit;
         var key = panel is null ? null : Key(panel);
         if (key is not null && key == _shown)
         {

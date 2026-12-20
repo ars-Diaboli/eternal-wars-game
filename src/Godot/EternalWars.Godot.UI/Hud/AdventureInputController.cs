@@ -295,15 +295,6 @@ public sealed class AdventureInputController(
         Report(session.Execute(new MoveHeroCommand(session.State.CurrentPlayer.Id, hero!.Id, route!.Destination)));
     }
 
-    /// <summary>A stack of the army strip right-clicked: its creature's information window at the pointer.</summary>
-    public void ShowStackInfo(HeroId hero, int slot, Vector2 at)
-    {
-        if (session.State.MapHero(hero)?.Army.Slots[slot] is { } stack)
-        {
-            info.Open(InfoSheets.Creature(session.State, stack.Creature, info.Detailed, InfoSheets.Known(stack)), at);
-        }
-    }
-
     /// <summary>
     /// The hotkey table (ADR-309) by Godot key. Each name is parsed when the controller's type first loads, so a name that is not a
     /// <see cref="Key"/> fails at start rather than leaving its key dead.

@@ -336,6 +336,7 @@ internal sealed class SessionComposer(
     {
         if (director.HandOver is { } player && parts.HandOver is { IsOpen: false } handOver)
         {
+            parts.Info.Close();
             handOver.Open(player);
         }
     }

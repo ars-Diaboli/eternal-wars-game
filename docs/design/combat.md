@@ -177,10 +177,12 @@ ADR-099, ADR-106, built ADR-109 and ADR-120 (CMB-11). Numbers are placeholders; 
   out of the town.
 
 ## Auto and quick combat
-- **Auto combat** (ADR-088, ADR-090), per human player in the game menu: off, ask before each battle, or always; for battles against
-  computer players and neutrals. The battle AI plays a copy for both sides and shows the outcome (casualties, experience, raised undead,
-  artifacts). **Accept** ends the battle exactly so; **Fight** plays it by hand from where it stands, re-rolling nothing.
-- **Quick combat**: either side may hand the rest of a battle to the deterministic battle AI; neutrals and computer players always use it.
+- **Auto combat** (ADR-090, ADR-684). Under F10 → Battle, each human player can turn previews off, ask before each battle or always
+  preview against the computer and neutrals. The AI plays a copy for both sides. **Fight manually** keeps the current position and
+  random sequence, even while the preview is being calculated. **Accept result** ends the battle and skips a second report.
+- **Quick combat** (Q) hands the rest of the battle to the deterministic battle AI immediately, without a preview.
+  Manual control ends for this battle when the player presses Q or accepts a preview. Battles between players on different
+  computers require manual play. Neutrals and computer players always use the AI.
 - **The battle AI's targets** (ADR-188): each unit shoots, else hits, the enemy stack that scores best, else walks at the enemy, else
   defends. A blow scores the Fight Value of the hit points it is expected to take off, counted up to twice by the target's **threat** (Fight
   Value × count, +25 % while it can shoot unhindered or still has casts) against the biggest threat on the field; a blow expected to destroy

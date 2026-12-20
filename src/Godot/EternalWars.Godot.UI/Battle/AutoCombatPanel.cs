@@ -2,11 +2,11 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Battle;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
-using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -23,10 +23,7 @@ namespace EternalWars.Godot.UI.Battle;
 /// </summary>
 public partial class AutoCombatPanel : DimmedCenter
 {
-    private readonly Label _title = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly VBoxContainer _losses = new();
-    private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
+    private readonly BattleReport _report = new();
     private GameSession _session = null!;
     private BattleState? _seen;
     private PlayerId? _waiting;
@@ -40,19 +37,7 @@ public partial class AutoCombatPanel : DimmedCenter
         Name = "AutoCombat";
         Visible = false;
 
-        var panel = new PanelContainer();
-        UiFrames.Bevel(panel, BevelKind.Panel, padding: UiSpacing.Section).OwnOpacity = 1f;
-        AddChild(panel);
-        var rows = new VBoxContainer();
-        rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        panel.AddChild(rows);
-        _title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        rows.AddChild(_title);
-        rows.AddChild(_text);
-        _losses.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        rows.AddChild(_losses);
-        _buttons.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        rows.AddChild(_buttons);
+        AddChild(_report);
 
         // A battle under way when the game is loaded is not asked about.
         _seen = session.State.Battle;
@@ -122,26 +107,25 @@ public partial class AutoCombatPanel : DimmedCenter
 
     private void Ask(PlayerId player)
     {
-        _title.Text = "Auto combat";
-        _text.Text = $"{Names()}.\n\nFight by hand, or see how auto combat would end it?";
-        _losses.ClearChildren(detach: true);
-        _losses.Visible = false;
-        SetButtons(("Auto combat", () => ShowPreview(player)), ("Fight", Hide));
+        _report.Prompt(Texts.Key("battle.auto"), Names(), Texts.Key("battle.preview.ask"));
+        _report.Actions.ClearChildren(detach: true);
+        AddAction(Texts.Line("battle.auto"), () => ShowPreview(player), UiIcon.AutoCombat);
+        AddAction(Texts.Line("battle.fight"), Hide);
         Visible = true;
     }
 
     private void ShowPreview(PlayerId player)
     {
-        _title.Text = Core.Domain.Localisation.Texts.Line("battle.preview.pending");
-        _text.Text = Names();
-        _losses.Visible = false;
-        SetButtons();
+        _report.Prompt(Texts.Key("battle.preview.pending"), Names(), "");
+        _report.Actions.ClearChildren(detach: true);
+        AddAction(Texts.Line("battle.fight"), Hide);
         Visible = true;
         _ = FinishPreview(player);
     }
 
     private async Task FinishPreview(PlayerId player)
     {
+        var original = _seen;
         AutoCombatPreview? result;
         try
         {
@@ -158,55 +142,21 @@ public partial class AutoCombatPanel : DimmedCenter
             return;
         }
 
-        if (result is not null && GodotObject.IsInstanceValid(this) && IsInsideTree() && Visible)
+        if (!IsInstanceValid(this) || !IsInsideTree() || !Visible || !ReferenceEquals(original, _seen))
         {
-            ShowResult(player, result);
-        }
-    }
-
-    private void ShowResult(PlayerId player, AutoCombatPreview preview)
-    {
-        var battle = _session.State.Battle!;
-        var lines = new List<string>
-        {
-            Names(),
-            string.Empty,
-            preview.Reason switch
-            {
-                BattleEndReason.Retreated => $"{SideName(battle, preview.Winner.Opponent())} would retreat: {SideName(battle, preview.Winner)} wins.",
-                BattleEndReason.Surrendered => $"{SideName(battle, preview.Winner.Opponent())} would surrender: {SideName(battle, preview.Winner)} wins.",
-                _ => $"{SideName(battle, preview.Winner)} would win the battle.",
-            },
-        };
-        _losses.ClearChildren(detach: true);
-        _losses.Visible = true;
-        foreach (var side in new[] { BattleSide.Attacker, BattleSide.Defender })
-        {
-            _losses.AddChild(BattleLossRow.Of(
-                $"{SideName(battle, side)} would lose:",
-                preview.Casualties.Where(c => c.Side == side).Select(c => (c.Creature.Value, CreatureName(c.Creature.Value), c.Lost))));
+            return;
         }
 
-        if (preview.Raised.Count > 0)
+        if (result is null || _session.Queries.AutoCombatPlayer() != player)
         {
-            _losses.AddChild(BattleLossRow.Of("Necromancy would raise:", preview.Raised.Select(r => (r.Creature.Value, CreatureName(r.Creature.Value), r.Count))));
+            Hide();
+            return;
         }
 
-        if (preview.Experience > 0)
-        {
-            lines.Add($"{SideName(battle, preview.Winner)} would gain {preview.Experience} experience.");
-        }
-
-        if (preview.Artifacts.Count > 0)
-        {
-            var names = preview.Artifacts.Select(a => _session.State.Artifacts.TryGet(a, out var artifact) ? artifact.Name : a);
-            lines.Add($"Artifacts taken from the defeated hero: {string.Join(", ", names)}.");
-        }
-
-        _title.Text = "Auto combat: the outcome";
-        _text.Text = string.Join('\n', lines);
-        SetButtons(("Accept", () => Accept(player)), ("Fight", Hide));
-        Visible = true;
+        _report.Display(_session.State, BattleSummary.Preview(result, SideName), preview: true);
+        _report.Actions.ClearChildren(detach: true);
+        AddAction(Texts.Line("battle.fight"), Hide);
+        AddAction(Texts.Line("battle.accept"), () => Accept(player), UiIcon.Confirm);
     }
 
     private void Accept(PlayerId player)
@@ -219,45 +169,21 @@ public partial class AutoCombatPanel : DimmedCenter
         }
     }
 
-    private void SetButtons(params (string Text, Action Pressed)[] buttons)
+    private void AddAction(string text, Action pressed, UiIcon? icon = null)
     {
-        _buttons.ClearChildren();
-
-        foreach (var (text, pressed) in buttons)
+        var button = new Button { Text = text, CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+        if (icon is { } glyph)
         {
-            var button = new Button { Text = text };
-            UiFrames.Bevel(button, BevelKind.Button);
-            if (text == "Accept")
-            {
-                button.WithIcon(UiIcon.Confirm, keepText: true);
-            }
-            else if (text == "Auto combat")
-            {
-                button.WithIcon(UiIcon.AutoCombat, keepText: true);
-            }
-
-            button.Pressed += pressed;
-            _buttons.AddChild(button);
+            button.WithIcon(glyph, keepText: true);
         }
+
+        UiFrames.Bevel(button, BevelKind.Button);
+        button.Pressed += pressed;
+        _report.Actions.AddChild(button);
     }
 
-    private string Names()
-    {
-        var battle = _session.State.Battle!;
-        return $"{SideName(battle, BattleSide.Attacker)} against {SideName(battle, BattleSide.Defender)}";
-    }
+    private string Names() => Texts.Line("battle.preview.armies",
+        ("attacker", SideName(BattleSide.Attacker)), ("defender", SideName(BattleSide.Defender)));
 
-    private string SideName(BattleState battle, BattleSide side)
-    {
-        var participant = battle.Participant(side);
-        var state = _session.State;
-        return participant.Hero is { } hero ? state.GetHero(hero).Name
-            : participant.Guard is { } guard && state.FindObject(guard) is Core.Domain.Objects.MonsterGuard monster ? $"Neutral {CreatureName(monster.Creature.Value)}"
-            : participant.Guard is { } other && state.FindObject(other) is { } held ? held.Definition.Name
-            : participant.Owner is { } owner ? state.GetPlayer(owner).Name
-            : "The neutrals";
-    }
-
-    private string CreatureName(string id) =>
-        _session.State.Creatures.TryGet(id, out var creature) || WarMachines.TryGet(id, out creature) ? creature.Name : id;
+    private string SideName(BattleSide side) => BattleNarrator.NameOf(_session.State, _session.State.Battle!.Participant(side));
 }

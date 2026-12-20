@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.UI.Battle;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -9,8 +10,8 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The game menu, in category tabs. "Save and load" (ADR-058): the saves in a folder, newest first, a name field and Save / Load / Delete. Works on
 /// the adventure map and in battle, because a save is the game's command log; saving under an existing name replaces that save. "Settings":
-/// the current human player's auto combat setting (ADR-090, CMB-10), which the app turns into a command, the speed settings (ADR-090, UI-1)
-/// "Detailed tooltips" (ADR-154), the fog, the grid, the atmosphere (ADR-488) and the window mode (ADR-186). "Sound" (ADR-486): the volumes of the
+/// map travel speeds, detailed tooltips (ADR-154), fog, grid, atmosphere (ADR-488) and window mode (ADR-186).
+/// "Battle": the current player's auto combat command and local battle display (ADR-684). "Sound" (ADR-486): the volumes of the
 /// whole, the music, the effects, the ambience and the screens, and a mute. "Layout" (ADR-156): the initiative bar's edge and whether the
 /// adventure map's HUD is mirrored (ADR-309). The app lists the saves, answers the events and keeps the settings in the settings file; the panel only shows and asks.
 /// </summary>
@@ -29,7 +30,7 @@ public partial class GameMenuPanel : CenterContainer
     private readonly OptionButton _autoCombat = new();
     private readonly OptionButton _ownSpeed = SpeedButton(withHidden: false);
     private readonly OptionButton _computerSpeed = SpeedButton(withHidden: true);
-    private readonly OptionButton _battleSpeed = SpeedButton(withHidden: false);
+    private readonly CombatOptions _combat = new();
     private SpeedSettings _speeds = SpeedSettings.Default;
     private readonly CheckBox _detailed = new() { Text = Texts.Key("settings.detailed-tooltips") };
     private readonly OptionButton _mapEdge = Choices(Texts.Key("settings.map-edge.cliffs"), Texts.Key("settings.map-edge.frame"));
@@ -224,6 +225,7 @@ public partial class GameMenuPanel : CenterContainer
             else if (_tabs.CurrentTab == _battleTab)
             {
                 ChangeSpeeds(_speeds with { Battle = SpeedSettings.Default.Battle });
+                ChangeInterface(_interface with { BattleGrid = defaults.BattleGrid, BattleReach = defaults.BattleReach });
             }
             else if (_tabs.CurrentTab == _soundTab)
             {
@@ -250,17 +252,22 @@ public partial class GameMenuPanel : CenterContainer
         _autoCombat.ItemSelected += index => AutoCombatSelected?.Invoke((int)index);
         _autoCombatRow.AddChild(_autoCombatLabel);
         _autoCombatRow.AddChild(_autoCombat);
-        settings.AddChild(_autoCombatRow);
+        battle.AddChild(_autoCombatRow);
+        var explanation = new Label { Text = Texts.Key("battle.settings.control"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        battle.AddChild(explanation);
+        battle.AddChild(new HSeparator());
+        battle.AddChild(new Label { Text = Texts.Key("battle.settings.title"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        battle.AddChild(_combat);
+        _combat.SpeedChanged += speed => ChangeSpeeds(_speeds with { Battle = speed });
+        _combat.FieldChanged += (grid, reach) => ChangeInterface(_interface with { BattleGrid = grid, BattleReach = reach });
 
         settings.AddHeading(Texts.Key("settings.speed"));
         settings.AddRow(Texts.Key("settings.speed.own"), _ownSpeed, 248);
         settings.AddRow(Texts.Key("settings.speed.computer"), _computerSpeed, 248);
-        battle.AddRow(Texts.Key("settings.speed.battle"), _battleSpeed, 248);
         _ownSpeed.ItemSelected += index => ChangeSpeeds(_speeds with { OwnHeroes = (AnimationSpeed)index });
         _computerSpeed.ItemSelected += index => ChangeSpeeds(index == HiddenItem
             ? _speeds with { ShowComputerHeroes = false }
             : _speeds with { ComputerHeroes = (AnimationSpeed)index, ShowComputerHeroes = true });
-        _battleSpeed.ItemSelected += index => ChangeSpeeds(_speeds with { Battle = (AnimationSpeed)index });
         ShowSpeeds(_speeds);
         settings.AddChild(new HSeparator());
         settings.AddChild(_detailed);
@@ -438,13 +445,14 @@ public partial class GameMenuPanel : CenterContainer
         _speeds = speeds;
         _ownSpeed.Selected = (int)speeds.OwnHeroes;
         _computerSpeed.Selected = speeds.ShowComputerHeroes ? (int)speeds.ComputerHeroes : HiddenItem;
-        _battleSpeed.Selected = (int)speeds.Battle;
+        _combat.ShowSettings(speeds.Battle, _interface.BattleGrid, _interface.BattleReach);
     }
 
     /// <summary>Shows the interface settings read from the settings file.</summary>
     public void ShowInterface(InterfaceSettings settings, int height, float effectiveUiScale)
     {
         _interface = settings;
+        _combat.ShowSettings(_speeds.Battle, settings.BattleGrid, settings.BattleReach);
         _detailed.SetPressedNoSignal(settings.DetailedTooltips);
         _hints.SetPressedNoSignal(settings.Hints);
         _fog.Selected = (int)settings.Fog;

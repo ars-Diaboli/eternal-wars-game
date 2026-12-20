@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Hud;
 using Godot;
 
 namespace EternalWars.Godot.UI.Widgets;
@@ -20,6 +22,12 @@ public static class ActionMenu
             return;
         }
 
+        // Information uses exactly the same sheet and anchor as right-click and controller Y.
+        if (InfoWindowExtensions.Registered(near))
+        {
+            actions = [.. actions, new MenuAction(Texts.Line("info.inspect"), null, () => InfoWindowExtensions.Inspect(near))];
+        }
+
         var menu = new PopupMenu();
         for (var i = 0; i < actions.Count; i++)
         {
@@ -38,6 +46,11 @@ public static class ActionMenu
                 menu.Hide();
                 actions[item].Act();
             }
+            else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+            {
+                menu.Hide();
+                InfoWindowExtensions.Inspect(near);
+            }
             else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B or JoyButton.X })
             {
                 menu.Hide(); // B (or X again) closes the list
@@ -45,7 +58,11 @@ public static class ActionMenu
         };
         menu.PopupHide += menu.QueueFree;
         near.AddChild(menu);
-        var rect = near.GetGlobalRect();
-        menu.Popup(new Rect2I((Vector2I)(rect.Position + new Vector2(0, rect.Size.Y)), Vector2I.Zero));
+        var rect = near.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, near.Size);
+        var screen = near.GetViewportRect().Size;
+        var size = menu.GetContentsMinimumSize();
+        var y = rect.End.Y + size.Y <= screen.Y ? rect.End.Y : Math.Max(0, rect.Position.Y - size.Y);
+        var x = Math.Clamp(rect.Position.X, 0, Math.Max(0, screen.X - size.X));
+        menu.Popup(new Rect2I((int)x, (int)y, 0, 0));
     }
 }

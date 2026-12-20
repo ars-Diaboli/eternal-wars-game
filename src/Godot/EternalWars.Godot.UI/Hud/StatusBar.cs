@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
@@ -40,6 +41,9 @@ public partial class StatusBar : PanelContainer
 
     /// <summary>The subject's icon and name, and the description it came with: what the pointer was last over.</summary>
     private (Texture2D? Icon, string? Name, string? Detail) _hover;
+    private (string Tip, string Language, string Subject, string Detail) _inspection;
+    private bool _describePending;
+    private Callable _describeHover;
 
     /// <summary>The subject's name, as shown (empty when there is none).</summary>
     public string Subject => _subject.Visible ? _subjectName.Text : "";
@@ -129,6 +133,10 @@ public partial class StatusBar : PanelContainer
     /// </summary>
     public void ShowSubject(string? name, string? detail = null, Texture2D? icon = null)
     {
+        if (name is not null)
+        {
+            _describePending = false; // a town plot supplied its own description for this event
+        }
         ControlSubject = false;
         Show(name, detail, icon);
     }
@@ -174,6 +182,7 @@ public partial class StatusBar : PanelContainer
 
     public override void _EnterTree()
     {
+        _describeHover = Callable.From(DescribeHover);
         GetViewport().SizeChanged += Place; // not _Ready: the adventure HUD moves the bar to another layer (ADR-204)
         GetViewport().GuiFocusChanged += DescribeControl;
         TreeWatch.Add<PopupPanel>(HideShortTip);
@@ -190,12 +199,30 @@ public partial class StatusBar : PanelContainer
     /// <summary>A control's label (an icon-only button's, ADR-204) and tooltip go to the status line as the pointer comes over it.</summary>
     public override void _Input(InputEvent @event)
     {
-        if (!IsVisibleInTree() || @event is not InputEventMouseMotion || GetViewport().GuiGetHoveredControl() is not { } control)
+        if (@event is InputEventMouseMotion && IsVisibleInTree() && !_describePending)
+        {
+            // _Input runs before GUI picking and MouseEntered (which builds lazy tooltips).
+            _describePending = true;
+            _describeHover.CallDeferred();
+        }
+    }
+
+    private void DescribeHover()
+    {
+        if (!_describePending || !IsInsideTree())
         {
             return;
         }
 
-        DescribeControl(control);
+        _describePending = false;
+        if (GetViewport().GuiGetHoveredControl() is { } control)
+        {
+            DescribeControl(control);
+        }
+        else if (ControlSubject)
+        {
+            ShowSubject(null);
+        }
     }
 
     private void DescribeControl(Control control)
@@ -211,7 +238,22 @@ public partial class StatusBar : PanelContainer
             var (label, tip) = UiIcons.StatusParts(item);
             if (label.Length > 0 || tip.Length > 0)
             {
-                Show(label, tip, label.Length > 0 ? (item as Button)?.Icon : null); // a tooltip with no label: the description alone
+                tip = Translated(tip);
+                if (InfoWindowExtensions.Registered(item))
+                {
+                    // Repeated motion over an army slot should neither split its sheet nor copy its heading each frame.
+                    if (_inspection.Tip != tip || _inspection.Language != Texts.Language)
+                    {
+                        var brief = IsShort(tip);
+                        var subject = !brief && tip.IndexOf('\n') is var end and > 0 and <= ShortTipLength ? tip[..end] : "";
+                        _inspection = (tip, Texts.Language, subject, brief ? tip : Texts.Line("info.gesture"));
+                    }
+
+                    label = label.Length > 0 ? label : _inspection.Subject;
+                    tip = _inspection.Detail;
+                }
+
+                Show(Translated(label), tip, label.Length > 0 ? (item as Button)?.Icon : null);
                 return;
             }
         }
@@ -229,13 +271,12 @@ public partial class StatusBar : PanelContainer
     private const string TooltipPanelType = "TooltipPanel";
 
     /// <summary>
-    /// Hides the popup of a short tooltip while the bar shows: the bar's line says it already. The tooltip itself stays as it is; a long one,
-    /// and an artifact's (its name in its rarity's colour), keep their popups.
+    /// Judge the displayed translation, not the length of its key. Long tooltips keep their popups.
     /// </summary>
     private void HideShortTip(PopupPanel popup)
     {
-        if (popup.ThemeTypeVariation != TooltipPanelType || popup.GetParent() is not Control owner || owner is ArtifactTile
-            || !IsVisibleInTree() || !IsShort(owner.TooltipText))
+        if (popup.ThemeTypeVariation != TooltipPanelType || popup.GetParent() is not Control owner
+            || !IsVisibleInTree() || !IsShort(Translated(owner.TooltipText)))
         {
             return;
         }
@@ -249,6 +290,8 @@ public partial class StatusBar : PanelContainer
             }
         }).CallDeferred();
     }
+
+    private static string Translated(string text) => Texts.Catalog.Table(TextCatalog.English).Forms(text) is null ? text : Texts.Line(text);
 
     private static bool IsShort(string tip)
     {

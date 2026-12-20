@@ -24,9 +24,8 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
         title.TooltipText = Texts.Key("hero.info");
         title.GuiInput += e =>
         {
-            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && InfoWindow.Current is { } window && Panel.Shown is { } hero)
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && InfoWindowExtensions.Inspect(title))
             {
-                window.Open(InfoSheets.Hero(State, hero, State.CurrentPlayer.Id, window.Detailed));
                 title.AcceptEvent();
             }
         };

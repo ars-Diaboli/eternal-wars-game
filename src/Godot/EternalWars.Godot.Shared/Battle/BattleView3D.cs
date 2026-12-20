@@ -146,6 +146,9 @@ public partial class BattleView3D : Node3D
 
     public BattleEnded? Result { get; private set; }
 
+    /// <summary>The displayed battle's rewards, delivered after its result even at instant speed.</summary>
+    public BattleRewards Rewards { get; private set; } = null!;
+
     /// <summary>The sides of the open battle played at this screen, for the result's title (<see cref="BattleSummary.SidesPlayedHere"/>; none when watching).</summary>
     public IReadOnlySet<BattleSide> PlayedHere { get; private set; } = new HashSet<BattleSide>();
 
@@ -304,8 +307,11 @@ public partial class BattleView3D : Node3D
         Tell<BattleUnitTerrified>(events);
         Tell<BattleUnitWaited>(events);
         Tell<BattleUnitDefended>(events);
+        On<UndeadRaised>(events, e => Rewards.Record(e));
+        On<ArtifactGained>(events, e => Rewards.Record(e));
         On<BattleEnded>(events, e =>
         {
+            Rewards.Record(e);
             var line = _stage.Line(e);
             Step(null, () =>
             {
@@ -438,6 +444,7 @@ public partial class BattleView3D : Node3D
         Clear();
         IsOpen = true;
         Result = null;
+        Rewards = new BattleRewards(battle.Attacker.Hero, battle.Defender.Hero);
         PlayedHere = Seats.SidesPlayedHere(battle);
         _width = e.Width;
         _instant = !Watching && (battle.AutoResolve || (battle.IsComputerControlled(BattleSide.Attacker) && battle.IsComputerControlled(BattleSide.Defender)));
@@ -569,7 +576,7 @@ public partial class BattleView3D : Node3D
         where T : IEvent =>
         this.SubscribeWhileInTree<T>(events, e =>
         {
-            if (_session.State.SlotPlayer == _slot)
+            if (IsOpen && _session.State.SlotPlayer == _slot)
             {
                 _current = e;
                 handler(e);

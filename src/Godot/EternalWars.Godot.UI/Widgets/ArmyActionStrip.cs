@@ -96,7 +96,7 @@ public partial class ArmyActionStrip : HFlowContainer
 
     /// <summary>
     /// The action list of the stack in <paramref name="at"/> (the Menu key, the controller's X; ADR-460): the stack is picked, then each button
-    /// the strip shows for it, greyed with its reason, and the stack's information. Empty for an empty slot.
+    /// the strip shows for it, greyed with its reason. Empty for an empty slot.
     /// </summary>
     public IReadOnlyList<MenuAction> Actions(ArmySlot at)
     {
@@ -110,13 +110,6 @@ public partial class ArmyActionStrip : HFlowContainer
         var actions = Buttons.Where(b => b.Visible)
             .Select(b => new MenuAction(b.Text.Length > 0 ? b.Text : UiIcons.StatusParts(b).Label, b.Disabled ? b.TooltipText : null, () => b.EmitSignal(BaseButton.SignalName.Pressed)))
             .ToList();
-        actions.Add(new MenuAction("Information", null, () =>
-        {
-            if (Hud.InfoWindow.Current is { } window && _group.Info(at, window.Detailed) is { } sheet)
-            {
-                window.Open(sheet);
-            }
-        }));
         return actions;
     }
 

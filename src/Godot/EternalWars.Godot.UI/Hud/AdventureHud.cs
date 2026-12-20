@@ -64,9 +64,6 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>The Move button (ADR-309): the selected hero walks the route shown on the map.</summary>
     public event Action? MoveRequested;
 
-    /// <summary>A stack of the army strip was right-clicked: the hero, the slot and where, for its information window.</summary>
-    public event Action<HeroId, int, Vector2>? StackInfoRequested;
-
     /// <summary>An adventure spell was armed on the hero screen and waits for its cell; the status line says what to click.</summary>
     public event Action<HeroId, string>? SpellAimed;
 
@@ -362,7 +359,6 @@ public partial class AdventureHud : CanvasLayer
         ArmyStrip.SizeFlagsVertical = Control.SizeFlags.Fill; // the slots as tall as the row
         _layout.SetBottom(HudPart.ArmyStrip, _armyFrame);
         ArmyStrip.HeroScreenRequested += hero => ShowHero(hero);
-        ArmyStrip.StackInfoRequested += (hero, slot, at) => StackInfoRequested?.Invoke(hero, slot, at);
 
         _actions = new AdventureActionButtons();
         _layout.SetBottom(HudPart.Actions, Framed("ActionsFrame", _actions));

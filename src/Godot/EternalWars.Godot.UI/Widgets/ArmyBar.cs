@@ -638,7 +638,7 @@ public partial class ArmyBar : HBoxContainer
             if (InfoWindow.Current is { } window && _group.Info(at, window.Detailed) is { } sheet)
             {
                 _group.Picked = null;
-                window.Open(sheet);
+                window.OpenBeside(sheet, _slots[at.Slot]);
                 _slots[at.Slot].AcceptEvent();
             }
         }

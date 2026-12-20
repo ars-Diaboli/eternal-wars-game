@@ -4,10 +4,11 @@ using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Battle;
 using EternalWars.Godot.Shared.Controls;
-using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
@@ -25,7 +26,7 @@ namespace EternalWars.Godot.UI.Battle;
 /// (<see cref="CombatSettingsWindow"/>) are windows over the battle. The combat log stands above the action grid, its last 3 lines
 /// see-through, the last 20 while the pointer is over it; the LAN chat's place is above the stack panel (<see cref="ChatRect"/>). During the
 /// deployment step (ADR-072) the timeline gives way to "Start battle" and the grid keeps Quick combat, Combat settings and Menu. The result
-/// window and, after it, the Necromancy window (ADR-072, MAG-7) stand framed over the field dimmed, the losses and the raised undead as
+/// window stands over the dimmed field with both armies’ losses and the raised undead as
 /// portraits. Below <see cref="NarrowWidth"/> of UI width the stack panel and the log take their short forms. Refreshes when
 /// <see cref="BattleView3D"/> is idle, so it matches what is shown. Buttons are commands; the root lets mouse input through to the battlefield.
 /// </summary>
@@ -75,15 +76,11 @@ public partial class BattleHud : Control
     private readonly Button _start = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Start battle"), Visible = false }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly BattleSpellBookWindow _spellBook = new();
     private readonly DimmedCenter _resultLayer = new() { Name = "Result", Visible = false };
-    private readonly PanelContainer _result = new();
-    private readonly Label _resultTitle = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Label _resultText = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly VBoxContainer _resultLosses = new();
-    private readonly Button _close = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Return to the map") }.WithIcon(UiIcon.Confirm, keepText: true);
+    private readonly BattleReport _result = new();
+    private readonly Button _close = new Button().WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Queue<string> _lines = new();
 
     private LayoutSettings _layout = LayoutSettings.Default;
-    private (string Hero, IReadOnlyList<RaisedUndead> Raised)? _raised;
     /// <summary>The prompt line as last written; null when the next refresh must write it whatever it says (a command was taken, a battle opened).</summary>
     private string? _prompt;
     private string? _bookRefusal;
@@ -171,9 +168,12 @@ public partial class BattleHud : Control
         _parts.Set(BattleHudPart.DefenderPlate, _defenderPlate);
         foreach (var plate in new[] { _attackerPlate, _defenderPlate })
         {
-            plate.PortraitPressed += () => ShowHero(plate.Side);
+            plate.Portrait.WithInfo(detailed => HeroSheet(plate.Side, detailed));
             plate.BookPressed += ToggleSpellBook;
         }
+
+        _stackPanel.WithInfo(detailed => session.State.Battle is { } battle && _stackPanel.ShownUnit is { } id
+            && battle.FindUnit(id) is { IsAlive: true } unit ? InfoSheets.BattleStack(battle, unit, detailed) : null);
 
         UiFrames.Bevel(_roundPlate, BevelKind.Panel, padding: UiSpacing.Gap);
         _roundPlate.CustomMinimumSize = UiSizes.Size(180, BattleHudLayout.RoundPlateHeight);
@@ -255,28 +255,15 @@ public partial class BattleHud : Control
         AddChild(CombatSettings);
         CombatSettings.Bind();
 
-        // The result and, after it, the Necromancy window: framed, over the field dimmed (ADR-314).
         AddChild(_resultLayer);
         _resultLayer.AddChild(_result);
-        UiFrames.Bevel(_result, BevelKind.Panel, padding: UiSpacing.Section).OwnOpacity = 1f;
-        var resultBox = new VBoxContainer();
-        resultBox.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _result.AddChild(resultBox);
-        _resultTitle.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
-        resultBox.AddChild(_resultTitle);
-        resultBox.AddChild(_resultText);
-        _resultLosses.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        resultBox.AddChild(_resultLosses);
         _close.Pressed += Continue;
-        _close.SizeFlagsHorizontal = SizeFlags.ShrinkEnd; // along the bottom, at the right (ADR-204)
         UiFrames.Bevel(_close, BevelKind.Button);
-        resultBox.AddChild(_close);
+        _result.Actions.AddChild(_close);
         MoveChild(Bar, -1); // the status bar over the dimmed field: it names the portraits of the losses, and its menu button stays at hand
-        this.SubscribeWhileInTree<UndeadRaised>(session.Events, e => _raised = (_session.State.GetHero(e.Hero).Name, e.Raised));
 
         view.Opened += () =>
         {
-            _raised = null;
             _prompt = null;
             _aim.Disarm();
             _lines.Clear();
@@ -309,7 +296,14 @@ public partial class BattleHud : Control
                 GD.Print($"battle log: {line}"); // a scripted run's log can be searched for what the battle did (ADR-235)
             }
         };
-        view.Finished += ShowResult;
+        // Instant combat finishes during BattleEnded. Allow the same command's rewards and level-up to arrive first.
+        view.Finished += ended => Callable.From(() =>
+        {
+            if (IsInsideTree() && view.IsOpen && ReferenceEquals(view.Result, ended))
+            {
+                ShowResult(ended);
+            }
+        }).CallDeferred();
         view.Closed += () =>
         {
             _view.Light(null);
@@ -340,22 +334,7 @@ public partial class BattleHud : Control
         _stackPanel.Show(StackPanel.Of(battle, unit, _session.State.Spells), CreatureIcons.Of(unit, BattleStackPanel.PortraitSize), _view.SideColor(unit.Side));
     }
 
-    /// <summary>"Return to the map" on the result window: first the Necromancy window if undead were raised, then the map.</summary>
-    public void Continue()
-    {
-        if (_raised is { } raised)
-        {
-            _raised = null;
-            _resultTitle.Text = "Necromancy";
-            _resultText.Text = $"{raised.Hero} raises undead from the fallen.";
-            _resultLosses.ClearChildren(detach: true);
-            _resultLosses.AddChild(BattleLossRow.Of("They join the army:", raised.Raised.Select(r => (r.Creature.Value, CreatureName(r.Creature.Value), r.Count))));
-            _close.Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Continue");
-            return;
-        }
-
-        _view.Close();
-    }
+    public void Continue() => _view.Close();
 
     /// <summary>A command's outcome: a refusal goes to the status bar.</summary>
     public void Report(CommandResult result)
@@ -531,21 +510,18 @@ public partial class BattleHud : Control
         : null;
 
     /// <summary>The hero of <paramref name="side"/> in its information window: one's own in full, the opponent's by the viewer's Scouting (ADR-314).</summary>
-    private void ShowHero(BattleSide side)
+    private InfoSheet? HeroSheet(BattleSide side, bool detailed)
     {
-        if (_session.State.Battle is not { } battle || InfoWindow.Current is not { } window)
+        if (_session.State.Battle is not { } battle)
         {
-            return;
+            return null;
         }
 
         var other = side == BattleSide.Attacker ? BattleSide.Defender : BattleSide.Attacker;
         var viewer = _view.PlayedHere.Contains(side) ? battle.Participant(side).Owner
             : _view.PlayedHere.Contains(other) ? battle.Participant(other).Owner
             : battle.Participant(side).Owner; // nobody here: the replay viewer sees it in full
-        if (viewer is { } player && InfoSheets.BattleHero(_session.State, battle, side, player, window.Detailed) is { } sheet)
-        {
-            window.Open(sheet);
-        }
+        return viewer is { } player ? InfoSheets.BattleHero(_session.State, battle, side, player, detailed) : null;
     }
 
     private void Act(Func<Core.Domain.Common.PlayerId, GameCommand> command)
@@ -580,7 +556,7 @@ public partial class BattleHud : Control
         RefreshSurrender(battle, commander);
         Enable(_quick, battle is null || _view.QuickCombatPlayer is null
             ? _view.PlaysHere is not null && _view.Result is null ? "A battle between players on two computers is fought by hand." : "Not now"
-            : null, "The computer fights the rest of the battle for both sides");
+            : null, Texts.Line("battle.quick.tip"));
         RefreshCreature(battle, commander);
         RefreshBook(battle);
         var deployer = _view.Deployer;
@@ -736,26 +712,20 @@ public partial class BattleHud : Control
         }
     }
 
-    private string CreatureName(string id) =>
-        _session.State.Creatures.TryGet(id, out var creature) || WarMachines.TryGet(id, out creature) ? creature.Name : id;
-
     private void ShowResult(BattleEnded ended)
     {
         Refresh();
         _spellBook.Close();
         CombatSettings.Close();
-        var summary = BattleSummary.Of(ended, _view.PlayedHere, _view.SideName); // the title for this screen, the reason, the losses (ADR-314)
-        _resultTitle.Text = summary.Title;
-        _resultText.Text = summary.Experience > 0
-            ? $"{summary.Reason}\n{_view.SideName(ended.Winner)} gains {summary.Experience} experience."
-            : summary.Reason;
-        _resultLosses.ClearChildren(detach: true);
-        foreach (var losses in summary.Losses)
-        {
-            _resultLosses.AddChild(BattleLossRow.Of($"{losses.Name} lost:", losses.Lost.Select(c => (c.Creature.Value, CreatureName(c.Creature.Value), c.Lost))));
-        }
-
-        _close.Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Return to the map");
+        var summary = BattleSummary.Of(ended, _view.PlayedHere, _view.SideName, _view.Rewards);
+        _result.Display(_session.State, summary, preview: false);
+        var next = _view.Watching ? Texts.Line("battle.report.replay")
+            : _session.State.IsOver ? Texts.Line("battle.report.results")
+            : _session.State.PendingDecision is LevelUpDecision && _view.Seats.Here(_session.State.CurrentPlayer.Id)
+                ? Texts.Line("battle.report.level")
+            : _session.State.PendingDecision is not null ? Texts.Line("menu.continue")
+            : Texts.Line("battle.report.return");
+        _close.Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs(next);
         _resultLayer.Visible = true;
         SetPrompt(string.Empty);
         Bar.ShowSubject(null);

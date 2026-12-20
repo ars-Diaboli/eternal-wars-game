@@ -377,8 +377,8 @@ rendering and map UI (ADR-582).
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. The F10 menu has four tabs: "Save and load", "Settings" (auto combat, speeds, detailed tooltips, the fog's look, the map edge, the tile grid, the ground clutter, the atmosphere, the graphics level, the memory setting, the window mode, the icons, the cursors, the language), "Sound" (below) and "Layout" (the battle's timeline, the adventure map's mirror, the UI scale, the panel
-  opacity).
+  full-screen town and hero screens. F10 opens Save and load, Settings (hero travel, tooltips, hints, map options and language),
+  Sound, Layout (timeline, mirror, UI scale and panel opacity), Graphics and [Battle](#battle-screen).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected
   the card and the strip are hidden and the others keep their places.
@@ -418,7 +418,8 @@ rendering and map UI (ADR-582).
   detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, a map object's wording by
   ownership: "Yours: +2 ore a day" against "Produces 2 ore a day when captured"), else the latest message; the hotkey hints are the
   first. The detail is always one line (a description's line breaks become " · "). While the bar shows, a short tooltip (up to three lines
-  and 120 characters) is said there alone, without its pop-up; a longer one, and an artifact's, keeps its pop-up (ADR-506). On the
+  and 120 characters after translation) appears there alone, including on artifacts. Longer tips keep their pop-ups.
+  For lengthy descriptions with a sheet, the bar gives the inspection gesture (ADR-506, ADR-685). On the
   adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
   "Menu [F10]" button stands on the bar's right end, and before a game and in the replay viewer's battles in the bottom right corner. In
   the replay viewer the bar stands above the viewer's bar. What it says in battle is in the [battle screen](#battle-screen).
@@ -490,7 +491,7 @@ rendering and map UI (ADR-582).
   turn; several show one after another. Routine outcomes (resources picked up, a site's ordinary reward, a mine or dwelling flagged, a
   town or hero lost) are only the status bar's line. The map (not the
   HUD) is dimmed behind a question, End turn's question and the LAN pause card. The pause card stands in the middle: "Game paused", why,
-  and on the host "Computer plays <colour>" buttons; no Resume. The information window (right click) opens at the pointer.
+  and on the host "Computer plays <colour>" buttons; no Resume.
 - **Hover card** (ADR-309): resting the pointer on a map object or a hero for a moment shows a small card beside it: the name, the owner
   ("you", a player's name, "none") and what it gives ("+2 ore a day"); no picture, none for the bare ground, none over a HUD control or
   while the map is dimmed. The name and its description are on the status bar at once.
@@ -635,9 +636,10 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   warcries it knows (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
   field is cast at once; any other is armed: the status bar asks for its target ("Teleport: click the stack, then where it goes (Esc
   cancels).") and a two-click spell for its second aim; Escape or another stack's turn drops it. Picking a warcry cries it. Warcries have no buttons of their own.
-- **Combat settings**: a window over the battle with its view settings, kept in `settings.json` and changing no rule: the battle's
-  animation speed, the grid over the field and the active stack's reach lit (both on by default; the deployment zone shows either way).
-  A change shows at once.
+- **Combat settings** (ADR-684). The battlefield window and F10 → Battle share animation speed, grid and reachable cells.
+  The two overlays default to on. The deployment zone always shows. Instant skips animations while the player keeps command.
+  These settings apply immediately and persist on this computer. Resetting Battle leaves hero travel unchanged.
+  The separate [auto combat choice](combat.md#auto-and-quick-combat) on this tab belongs to the player in this game.
 - **Log**: above the action grid, three see-through lines of the latest events; the pointer on it opens it upwards to the battle's last
   20 lines, no higher than the screen's top quarter.
 - **LAN chat**: at the bottom left above the stack panel.
@@ -650,15 +652,16 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   kills the whole stack before it could answer). Morale, luck, a second blow and the return blow's own damage are left out.
 - **Windows over the field**: while one is open the field takes no command and shows no preview; a click beside it or Escape closes
   it.
-- **Keys**: the action grid's keys above; Enter starts the battle; Enter or Escape leaves the result and Necromancy windows; Escape
+- **Keys**: the action grid's keys above; Enter starts the battle; Enter or Escape leaves the battle report; Escape
   also cancels a deployment drag.
 - **Deployment**: the deploying player's columns tinted in their colour; no timeline; a wide Start battle in the middle of the bottom row,
   and the grid shows only Quick combat, Combat settings and Menu. A stack is placed by dragging it, or by a click on it and then on a
   cell; while carried its place shows under the pointer, over the HUD too.
-- **Result and Necromancy**: the field dimmed above the status bar; a framed window titled "Victory" or "Defeat" for the player at this
-  screen ("<Name> wins" when both or neither side play here), the reason under it, each side's losses as portraits with counts, the
-  experience gained and Return to the map. Raised undead get their own window after it: the stack's portrait and count, Continue. Auto
-  combat's question (ADR-090) takes the same look: the expected losses as portraits, Fight and Accept.
+- **Battle report** (ADR-684). Victory or Defeat refers to the one player at this screen. With both or neither side here,
+  the title names the winner. Below the reason, the attacker and defender each have a row with portraits, counts and a total,
+  including zero. The winner's rewards include experience, raised troops and acquired loot. The action below the scrolling
+  report identifies what follows, including a skill choice, results, replay or the map. Auto combat uses these same rows
+  for its preview and lists available loot before backpack limits.
 - **Narrow form**: below 1,400 px of UI width the stack panel keeps the portrait, name and count, damage, Attack, health and Defence in a
   narrower panel, without the marks, and the log keeps two lines; the UI scale is lowered as on the map.
 - **Replay viewer**: the bottom row stands above the viewer's bar; the action grid keeps Combat settings, the spell book (greyed) and
@@ -811,7 +814,15 @@ ADR-118, ADR-154, ADR-178, ADR-190. A right click opens the window of what is un
 in battle a stack; on the screens a stack, a skill, a spell, an artifact or a building; in the kingdom overview a row (what it pays,
 then its town, mine, provider or hero) or the totals; in the tavern a hero for hire; on a decision prompt what it is about (the object
 visited and what it offers, the stack, the hero) and each skill, town or stack to choose. It shows only what the player may know (Scouting,
-ADR-125; objects under the fog as last seen). Held and let go it closes; a quick click leaves it open until the next click or key. On a
+ADR-125; objects under the fog as last seen).
+
+Right-click a control to inspect beside it. World picks use the pointer. The window switches sides at the edge,
+keeps the source visible when space allows and scrolls long details. The Menu key or controller X opens actions
+for a focused stack or artifact. Information and controller Y use the same sheet (ADR-685).
+
+Hold the right button to read until release. A quick click leaves details open until an outside click or key.
+**Keep open** pins the snapshot while other controls remain usable. Right-click another item to replace it.
+Escape, the close button or Y dismisses it. A hidden source or a change of viewer also closes the sheet. On a
 touch screen (ADR-190) a finger held still for half a second opens it and it stays open when lifted; a tap is a click, a moved finger a drag. The
 "Detailed tooltips" setting (off by default, the F10 menu's "Settings" tab, kept with the speed settings) adds the formulas and the raw numbers.
 A line of numbers shows each stat (Attack, Defense, Spell Power, Knowledge, Damage, Health, Speed, Initiative, Shots, Morale, Luck) as its
@@ -819,7 +830,8 @@ icon before the value, as the creature card and the tavern's sheet do (ADR-435).
 
 ## Speed settings
 ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data folder, not in saves; they change nothing in the game) for own
-heroes (every human player's), computer heroes (with "don't show") and battle animations, in the F10 menu (the battle's also in its combat settings window, ADR-314): slow (half), normal, fast
+heroes (every human player's) and computer heroes (with "don't show") under F10 → Settings, and battle animations under F10 → Battle
+and in the battlefield's combat settings window (ADR-684). Speeds are slow (half), normal, fast
 (double), instant. Heroes walk eased (ADR-485): they set off and slow to a stop at the route's ends, step on without a pause between
   tiles, bob a little, lean into the walk and turn smoothly towards each next tile. A computer turn plays back hero by hero where the player can see, the camera following;
 the next turn waits for it.

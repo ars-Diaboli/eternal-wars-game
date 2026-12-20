@@ -210,7 +210,7 @@ public sealed class BattleNarrator(Func<GameState> state)
 
     private string SpellName(Common.SpellId spell) => state().Spells.TryGet(spell, out var definition) ? definition.Name : spell.Value;
 
-    private static string NameOf(GameState state, BattleParticipant participant)
+    public static string NameOf(GameState state, BattleParticipant participant)
     {
         if (participant.Hero is { } hero && state.FindHero(hero) is { } found)
         {

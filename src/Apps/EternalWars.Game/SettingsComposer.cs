@@ -41,6 +41,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     {
         var menu = parts.Menu;
         menu.ApplyRequested += SavePreferences;
+        menu.Opened += parts.Info.Close;
 
         // The speed settings (ADR-090, UI-1) live in the settings file, not in the game.
         parts.SettingsPath = SettingsPath;
@@ -141,7 +142,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
     {
         if (GodotObject.IsInstanceValid(parts.BattleHud))
         {
-            parts.BattleHud.CombatSettings.ShowSettings(parts.Speeds.Battle, parts.Interface.BattleGrid, parts.Interface.BattleReach);
+            parts.BattleHud.CombatSettings.Options.ShowSettings(parts.Speeds.Battle, parts.Interface.BattleGrid, parts.Interface.BattleReach);
         }
     }
 

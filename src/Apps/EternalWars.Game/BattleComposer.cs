@@ -25,6 +25,8 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
         };
         game.AddChild(battle);
         battle.Bind(session);
+        battle.Opened += parts.Info.Close;
+        battle.Closed += parts.Info.Close;
 
         var layer = new CanvasLayer { Name = "BattleHud", Layer = 2 };
         game.AddChild(layer);
@@ -35,11 +37,9 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
         hud.BottomReserve = parts.Playing ? 0 : ReplayControlBar.ReservedHeight;
         hud.MenuRequested += parts.Menu.Toggle; // the action grid's Menu (ADR-314)
         settings.ShowCombatSettings();
-        hud.CombatSettings.Changed += (speed, grid, reach) =>
-        {
-            settings.ChangeSpeeds(parts.Speeds with { Battle = speed });
+        hud.CombatSettings.Options.SpeedChanged += speed => settings.ChangeSpeeds(parts.Speeds with { Battle = speed });
+        hud.CombatSettings.Options.FieldChanged += (grid, reach) =>
             settings.ChangeInterface(parts.Interface with { BattleGrid = grid, BattleReach = reach });
-        };
         parts.BattleInput = new BattleInputController(session, battle, hud, parts.Info);
 
         // Auto combat (ADR-090) asks above the battle scene and above the map (a battle still choosing its width); not in the replay viewer.

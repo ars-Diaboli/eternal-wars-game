@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -28,6 +29,7 @@ public partial class ArmyStrip : HBoxContainer
     private readonly Button[] _slots = new Button[Army.SlotCount];
     private readonly TextureRect[] _pictures = new TextureRect[Army.SlotCount];
     private readonly Label[] _counts = new Label[Army.SlotCount];
+    private GameState _state = null!;
     private HeroId? _hero;
     private bool _opens;
     private IReadOnlyList<CreatureStack?> _stacks = [];
@@ -69,15 +71,8 @@ public partial class ArmyStrip : HBoxContainer
                     HeroScreenRequested?.Invoke(hero);
                 }
             };
-            button.GuiInput += e =>
-            {
-                if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } click && _hero is { } hero
-                    && slot < _stacks.Count && _stacks[slot] is not null)
-                {
-                    StackInfoRequested?.Invoke(hero, slot, click.GlobalPosition);
-                    button.AcceptEvent();
-                }
-            };
+            button.WithInfo(detailed => slot < _stacks.Count && _stacks[slot] is { } stack
+                ? InfoSheets.Creature(_state, stack.Creature, detailed, InfoSheets.Known(stack)) : null);
             _slots[i] = button;
             _pictures[i] = picture;
             _counts[i] = count;
@@ -107,9 +102,6 @@ public partial class ArmyStrip : HBoxContainer
     /// <summary>A stack was clicked: the hero screen.</summary>
     public event Action<HeroId>? HeroScreenRequested;
 
-    /// <summary>A stack was right-clicked: its information window, at the pointer.</summary>
-    public event Action<HeroId, int, Vector2>? StackInfoRequested;
-
     /// <summary>The slots, for the smoke checks.</summary>
     public IReadOnlyList<Button> Slots => _slots;
 
@@ -119,6 +111,7 @@ public partial class ArmyStrip : HBoxContainer
     /// </summary>
     public void Show(GameState state, HeroCard card, string? refusal)
     {
+        _state = state;
         _hero = card.Hero;
         _opens = refusal is null;
         _stacks = card.Slots;

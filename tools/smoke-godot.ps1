@@ -124,6 +124,9 @@ $scenarios = @(
     # Touch (ADR-190): a finger held still on the hero opens its information window, which stays open when lifted; a tap closes it.
     @{ Name = 'game-info-windows'; App = 'EternalWars.Game'; Frames = 112; Map = $exchangeMap
        Input = '3:key:Enter;10:rclick:800,445;16:click:1500,850;20:key:H;24:rclick:@10 | Footman;28:rclick:@Rusted Blade;32:key:Escape;36:rclick:@Iron Band;42:key:Escape;46:key:Escape;52:touch:800,445,45;106:touch:400,300' },
+    # A pinned sheet stays up while picking a stack. Menu and controller inspection use that stack's own anchor.
+    @{ Name = 'game-info-pin-720p'; App = 'EternalWars.Game'; Frames = 73; Map = $heroScreenMap; Resolution = '1280x720'; Seed = 405099357
+       Input = '3:key:Enter;10:key:H;16:rclick:@10 | Footman;21:expect:Count: 10;22:click:@Keep open;26:click:@10 | Footman;30:expect:Pinned;31:key:Escape;35:key:Menu;40:choose:Information;45:expect:Count: 10;46:key:Escape;51:rclick:@Cape of Conjuring;56:expect:Keep open;58:key:Escape;62:key:H;67:rclick:422,620;70:expect:Count: 10' },
     # An arena map against the computer (ADR-097, ADR-159): Blue ends day 1, Red prepares, day 2's battle opens by itself at the combat place;
     # quick combat, the result screen (not ranked), then "Play again" starts the map anew.
     @{ Name = 'game-arena'; App = 'EternalWars.Game'; Frames = 110; Map = $arenaMap
@@ -182,7 +185,10 @@ $scenarios = @(
     # Auto combat (ADR-090): the menu sets "Ask before each battle", the step into the monster asks, Auto combat shows the outcome, Accept
     # returns to the map without a second result screen. The question waits until the imps' first moves have played.
     @{ Name = 'game-auto-combat'; App = 'EternalWars.Game'; Frames = 85; Map = $battleMap
-       Input = '3:key:Enter;8:key:F10;10:click:@Settings;13:click:@Off;16:choose:Ask before each battle;19:key:Escape;24:key:Right;60:click:@Auto combat;68:click:@Accept' },
+       Input = '3:key:Enter;8:key:F10;10:click:@Battle;13:click:@Off;16:choose:Ask before each battle;19:key:Escape;24:key:Right;58:expect:Preview the outcome;60:click:@Auto combat;68:expect:Auto combat preview;68:expect:Rewards for;70:click:@Accept result;80:expect:End turn' },
+    # Preview, resume manual control, inspect battlefield settings, then hand the rest to Quick combat.
+    @{ Name = 'game-battle-report-720p'; App = 'EternalWars.Game'; Frames = 100; Map = $battleMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:key:F10;11:click:@Battle;14:expect:Battle animations;15:click:@Normal;18:choose:Instant;21:click:@Off;24:choose:Always;27:key:Escape;32:key:Right;55:expect:Fight manually;56:expect:Attacker;56:expect:Defender;58:click:@Fight manually;62:click:@Combat settings;65:expect:Instant;66:click:@Show the battlefield grid;70:key:Escape;74:key:W;80:key:Q;88:expect:Losses;88:expect:Rewards for;88:expect:experience;94:key:Enter' },
     # Speed settings (ADR-090): the menu sets "Your heroes" to Slow, then the hero walks a route (its steps take twice as long).
     # The side panel (ADR-191): the framed column on the right by default, moved to the left by the "Layout" tab's mirror (ADR-309).
     @{ Name = 'game-map-edge'; App = 'EternalWars.Game'; Frames = 52; Map = $townsMap
@@ -273,10 +279,9 @@ $scenarios = @(
     # ADR-308); the governor list from its button; Escape twice leaves.
     @{ Name = 'game-town-open'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap
        Input = '3:key:Enter;12:key:T;48:press:No governor;58:key:Escape;62:key:Escape' },
-    # Tooltips on the status bar: T opens Castlebridge; the pointer rests on Upgrade all (a short tooltip: on the status bar alone, no popup),
-    # then on the growth (its parts: a long tooltip keeps its popup), then on the strip's first stack button (short again); Escape leaves.
+    # Right clicks on controls without a sheet prime local hover without warping the shared desktop cursor.
     @{ Name = 'game-town-tooltips'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:move:1537,725;32:move:1325,725;44:move:841,727;56:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:rclick:1537,725;29:expect:Nothing here can be upgraded;32:rclick:1325,725;41:expect:Before next week;44:rclick:841,727;56:key:Escape' },
     # The town scene's budget (ADR-308): the overlay shown from the start and the 3D rendered 2560 wide, as at 1440p (--budget=2560x1440: its
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
     # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
@@ -837,9 +842,9 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;114:click:@Mirror Image (10 mana);118:expect:Mirror Image: click a target;120:click:410,262;132:key:D;150:key:Q;180:key:Enter;186:expect:Victory;188:click:@Army strength;194:click:@Statistics;197:expect:Turns' },
     # A deployment step and war machines on the field (ADR-076): the battle width (Tactics); drag and drop in the deployment step (ADR-155):
     # the 60 stack is dragged down the zone (carried at frame 61, placed at 62), the 20 stack is dropped outside the zone (refused, back in
-    # its place at 68); Start, quick combat, the result, then the Necromancy screen (ADR-078).
+    # its place at 68). Start, quick combat, then check Necromancy in the result.
     @{ Name = 'game-necromancy'; App = 'EternalWars.Game'; Frames = 128; Map = $necromancyMap
-       Input = '3:key:Enter;10:key:Right;40:press:32;60:drag:425,305,360,600;66:drag:370,480,900,480;76:key:Enter;90:key:Q;118:key:Enter' },
+       Input = '3:key:Enter;10:key:Right;40:press:32;60:drag:425,305,360,600;66:drag:370,480,900,480;76:key:Enter;90:key:Q;115:expect:Undead raised;118:key:Enter' },
     # What ADR-148 had not seen, on the spells map (ADR-235), each with a fixed seed so its battle is the same every run.
     # Meteor Shower III's rubble: Pyro visits Emberkeep (the guild raises the spell to rank III), walks into the wolves and casts it on the
     # second wolf stack; stones lie on the free cells it hit.

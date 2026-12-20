@@ -152,7 +152,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
         switch (frame.Kind)
         {
             case ReplayAdvance.LeaveResult:
-                parts.BattleHud.Continue(); // the Necromancy screen first, if undead were raised, then the map
+                parts.BattleHud.Continue();
                 break;
             case ReplayAdvance.Diverged:
                 // The controller has put the record's game back where it was, paused: the views are built again on it.

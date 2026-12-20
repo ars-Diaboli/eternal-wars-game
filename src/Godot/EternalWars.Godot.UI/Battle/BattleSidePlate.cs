@@ -12,7 +12,7 @@ namespace EternalWars.Godot.UI.Battle;
 /// <summary>
 /// A side's plate in the battle HUD (ADR-314), the attacker's top left and the defender's top right, mirrored: the hero's portrait rimmed in the
 /// side's colour (a side without a hero shows its strongest stack), the side's name, and for a side with a caster its mana as the mana icon, a thin
-/// blue bar and "14 / 24". A click on the portrait opens the hero's information window (<see cref="PortraitPressed"/>). The spell book's button stands
+/// blue bar and "14 / 24". A click on the portrait opens the hero's information window. The spell book's button stands
 /// beside the plate of the side the book is for (<see cref="ShowBook"/>).
 /// </summary>
 public partial class BattleSidePlate : PanelContainer
@@ -48,7 +48,7 @@ public partial class BattleSidePlate : PanelContainer
         _portrait.ExpandIcon = true;
         _portrait.CustomMinimumSize = new Vector2(PortraitSize, PortraitSize);
         _rim = UiFrames.Bevel(_portrait, BevelKind.Slot, padding: 2);
-        _portrait.Pressed += () => PortraitPressed?.Invoke();
+        _portrait.Pressed += () => InfoWindowExtensions.Inspect(_portrait);
 
         var lines = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, MouseFilter = MouseFilterEnum.Ignore };
         lines.AddThemeConstantOverride("separation", UiSpacing.Cell);
@@ -90,8 +90,7 @@ public partial class BattleSidePlate : PanelContainer
     /// <summary>The side this plate shows.</summary>
     public BattleSide Side { get; }
 
-    /// <summary>The portrait was clicked: the hero's information window.</summary>
-    public event Action? PortraitPressed;
+    internal Control Portrait => _portrait;
 
     /// <summary>The spell book's button beside the plate was pressed.</summary>
     public event Action? BookPressed;

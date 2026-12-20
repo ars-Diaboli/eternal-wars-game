@@ -6,6 +6,12 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+The [battle report](decisions/presentation.md#adr-684-battle-forecasts-reports-and-controls-2026-12-20) and
+[inspection windows](decisions/presentation.md#adr-685-anchored-and-pinned-inspection-2026-12-20) are implemented.
+Use `game-auto-combat`, `game-battle-report-720p` and `game-necromancy` to check both preview choices and rewards.
+Compare `game-info-pin-720p` with `game-hero-screen-controller`, `game-info-windows` and `game-town-tooltips`
+for inspection from a slot, an action menu, touch and the controller.
+
 Save and replay selection, takeover and results are implemented (ADR-679, ADR-681). Check named replacement and deletion with
 `game-record-confirm` and `game-record-list-720p`. The two `game-result-*` scenarios cover a ranked victory, a computer win, turn counts,
 the graph legend and opening replays directly or from the leaderboard. Campaign and LAN results keep replay saving alongside their

@@ -56,6 +56,44 @@ public class BattleSummaryTests
     }
 
     [Fact]
+    public void ForecastAndResult_UseTheSameTwoRows_IncludingAnUnscathedArmy()
+    {
+        var ended = Ended(Defender, BattleEndReason.Retreated, new BattleCasualty(Attacker, Wolf, 2),
+            new BattleCasualty(Defender, Wolf, 0), new BattleCasualty(Attacker, Wolf, 3));
+        var preview = new AutoCombatPreview(ended.Winner, ended.Reason, ended.Casualties, ended.Experience,
+            [new RaisedUndead(Archer, 3)], ["iron-band"]);
+        var forecast = BattleSummary.Preview(preview, Name);
+        var result = BattleSummary.Of(ended, new HashSet<BattleSide>(), Name);
+        Assert.Equal("Alpha would retreat. Neutral wolves would win.", forecast.Reason);
+        Assert.Equal(result.Winner, forecast.Winner);
+        Assert.Equal([Attacker, Defender], forecast.Losses.Select(row => row.Side));
+        Assert.Equal(5, Assert.Single(forecast.Losses[0].Lost).Lost);
+        Assert.Empty(forecast.Losses[1].Lost);
+        Assert.Equal(5, forecast.Losses[0].TotalLost);
+        Assert.Equal(0, forecast.Losses[1].TotalLost);
+        Assert.Equal(result.Losses, forecast.Losses, (a, b) => a.Name == b.Name && a.Lost.SequenceEqual(b.Lost));
+        Assert.Equal(preview.Artifacts, forecast.Artifacts);
+        Assert.Equal(preview.Raised, forecast.Raised);
+    }
+
+    [Fact]
+    public void FinalRewards_UseOnlyTheWinnersLootAndRaisedTroopsAfterBattleEnd()
+    {
+        var rewards = new BattleRewards(TestWorld.A, TestWorld.B);
+        var ended = Ended(Defender);
+        rewards.Record(new ArtifactGained(TestWorld.B, "before", ArtifactSource.Loot));
+        rewards.Record(ended);
+        rewards.Record(new ArtifactGained(TestWorld.A, "other", ArtifactSource.Loot));
+        rewards.Record(new ArtifactGained(TestWorld.B, "pickup", ArtifactSource.Pickup));
+        rewards.Record(new ArtifactGained(TestWorld.B, "iron-band", ArtifactSource.Loot));
+        rewards.Record(new UndeadRaised(TestWorld.B, [new RaisedUndead(Wolf, 2)]));
+        rewards.Record(new UndeadRaised(TestWorld.A, [new RaisedUndead(Archer, 3)]));
+        var result = BattleSummary.Of(ended, new HashSet<BattleSide>(), Name, rewards);
+        Assert.Equal(["iron-band"], result.Artifacts);
+        Assert.Equal([new RaisedUndead(Wolf, 2)], result.Raised);
+    }
+
+    [Fact]
     public void TheSidesPlayedHere_AreThePeoplesPlayingAtThisScreen()
     {
         var state = TestWorld.Create("A.B");

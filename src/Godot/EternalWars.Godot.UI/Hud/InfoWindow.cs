@@ -1,126 +1,169 @@
 using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
-/// <summary>
-/// The right-click information window (ADR-118, UI-3; ADR-154): one <see cref="InfoSheet"/> in a panel beside the pointer, above every screen.
-/// A right click opens it; holding the button and letting go closes it again (read while held), a quick click leaves it open until the next
-/// click or key. A left click that closes it does nothing else; a right click goes on to open the next window. On the controller Y opens the
-/// focused control's window beside it and closes it again (ADR-460). <see cref="Detailed"/> is the "Detailed tooltips" setting the sheets are built
-/// with. The app adds one; controls reach it through <see cref="InfoWindowExtensions.WithInfo{T}"/>.
-/// </summary>
+/// <summary>One read-only snapshot beside its source. Hold to peek, click to inspect, or pin while using other controls (ADR-685).</summary>
 public partial class InfoWindow : CanvasLayer
 {
-    /// <summary>A right button held at least this long closes the window when it is let go.</summary>
     private const double HoldSeconds = 0.3;
-
-    private const float Width = 440;
-
-    /// <summary>A stat's icon in a line of numbers.</summary>
     private const int StatIconSize = 22;
+    private readonly PanelContainer _panel = new() { Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+    private readonly Label _title = new() { ThemeTypeVariation = UiTheme.HeadingLabel, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Label _kind = new() { ThemeTypeVariation = UiTheme.QuietLabel, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly ScrollContainer _scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+    private readonly VBoxContainer _lines = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+    private readonly Button _pin = new() { ToggleMode = true, FocusMode = Control.FocusModeEnum.None };
+    private readonly Label _hint = new() { ThemeTypeVariation = UiTheme.QuietLabel, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private Control? _source;
+    private Vector2 _point;
+    private double _shownFor;
 
-    private readonly PanelContainer _panel = new();
-    private readonly Label _title = new();
-    private readonly Label _kind = new() { Modulate = new Color(0.75f, 0.75f, 0.8f) };
-    private readonly VBoxContainer _lines = new();
-    private double _shownFor; // in the frames' own time, so a recorded run's slow frames do not turn a click into a hold
-
-    /// <summary>The window in the tree, if any.</summary>
     public static InfoWindow? Current { get; private set; }
-
-    /// <summary>The "Detailed tooltips" setting: the sheets add their formulas and numbers.</summary>
     public bool Detailed { get; set; }
-
-    /// <summary>The sheet shown, if the window is open.</summary>
     public InfoSheet? Shown { get; private set; }
 
     public InfoWindow()
     {
         Layer = 50;
         _panel.UseOpaqueBackground();
-        _panel.MouseFilter = Control.MouseFilterEnum.Ignore;
-        var box = new VBoxContainer();
+        var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(440) };
         _panel.AddChild(box);
-        _title.AddThemeFontSizeOverride("font_size", UiFonts.PanelTitleSize);
-        box.AddChild(_title);
-        box.AddChild(_kind);
+        var header = new HBoxContainer();
+        var names = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        names.AddChild(_title);
+        names.AddChild(_kind);
+        header.AddChild(names);
+        _pin.Toggled += pinned => _pin.Text = pinned ? Texts.Key("info.pinned") : Texts.Key("info.pin");
+        _pin.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        header.AddChild(_pin);
+        var close = Screens.CloseButton(Close);
+        close.FocusMode = Control.FocusModeEnum.None;
+        header.AddChild(close);
+        box.AddChild(header);
         box.AddChild(new HSeparator());
-        box.AddChild(_lines);
-        _panel.Visible = false;
+        _scroll.AddChild(_lines);
+        box.AddChild(_scroll);
+        box.AddChild(new HSeparator());
+        _hint.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+        box.AddChild(_hint);
         AddChild(_panel);
+        _lines.MinimumSizeChanged += Place;
+        _panel.MinimumSizeChanged += Place;
     }
 
-    public override void _EnterTree() => Current = this;
+    public override void _EnterTree()
+    {
+        Current = this;
+        GetViewport().SizeChanged += Place;
+    }
 
     public override void _ExitTree()
     {
+        Close();
+        GetViewport().SizeChanged -= Place;
         if (Current == this)
         {
             Current = null;
         }
     }
 
-    /// <summary>Shows <paramref name="sheet"/> beside <paramref name="at"/> (the pointer when null), kept on the screen.</summary>
-    public void Open(InfoSheet sheet, Vector2? at = null)
-    {
-        Shown = sheet;
-        _title.Text = sheet.Title;
-        _kind.Text = sheet.Kind;
-        // out now, so the panel's size is the new sheet's
-        _lines.ClearChildren(detach: true);
+    /// <summary>World picks have a screen point. UI controls supply their whole rectangle instead.</summary>
+    public void Open(InfoSheet sheet, Vector2 at) => ShowSheet(sheet, at, null);
 
-        foreach (var line in sheet.Lines)
+    internal void OpenBeside(InfoSheet sheet, Control control) => ShowSheet(sheet, default, control);
+
+    private void ShowSheet(InfoSheet sheet, Vector2 point, Control? source)
+    {
+        Close();
+        _point = point;
+        _source = source;
+        if (source is not null)
         {
-            // a line of numbers shows each stat as its icon (ADR-435)
-            _lines.AddChild(HeroIcons.StatLine(line, StatIconSize) is { } stats
-                ? stats
-                : new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(Width, 0) });
+            source.TreeExiting += Close;
+            source.VisibilityChanged += Close;
+            source.ItemRectChanged += Place;
         }
 
-        _panel.Visible = true;
-        _shownFor = 0;
-        var pointer = at ?? _panel.GetViewport().GetMousePosition();
-        Place(pointer);
-        Callable.From(() => Place(pointer)).CallDeferred(); // the wrapped labels know their height a frame later
-    }
+        _title.Text = sheet.Title;
+        _kind.Text = sheet.Kind;
+        _pin.SetPressedNoSignal(false);
+        _pin.Text = Texts.Key("info.pin");
+        _hint.Text = Texts.Key("info.hint");
+        _scroll.ScrollVertical = 0;
+        _lines.ClearChildren(detach: true);
+        foreach (var line in sheet.Lines)
+        {
+            _lines.AddChild(HeroIcons.StatLine(line, StatIconSize)
+                ?? new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        }
 
-    internal void OpenBeside(InfoSheet sheet, Control control)
-    {
-        var rect = control.GetGlobalRect();
-        var side = rect.GetCenter().X < control.GetViewportRect().Size.X / 2 ? rect.End.X : rect.Position.X;
-        Open(sheet, new Vector2(side, rect.GetCenter().Y));
+        Shown = sheet;
+        _shownFor = 0;
+        _panel.Visible = true;
+        Place();
     }
 
     public void Close()
     {
+        if (_source is { } source && IsInstanceValid(source))
+        {
+            source.TreeExiting -= Close;
+            source.VisibilityChanged -= Close;
+            source.ItemRectChanged -= Place;
+        }
+
+        _source = null;
         Shown = null;
         _panel.Visible = false;
     }
 
-    private void Place(Vector2 pointer)
+    private void Place()
     {
-        _panel.Size = Vector2.Zero; // shrink to the content
-        var screen = _panel.GetViewportRect().Size;
-        var size = _panel.GetCombinedMinimumSize();
-        var x = pointer.X + 16 + size.X > screen.X ? pointer.X - 16 - size.X : pointer.X + 16;
-        var y = Math.Clamp(pointer.Y - (size.Y / 2), UiSpacing.ScreenEdge, Math.Max(UiSpacing.ScreenEdge, screen.Y - size.Y - UiSpacing.ScreenEdge));
-        _panel.Position = new Vector2(Math.Clamp(x, UiSpacing.ScreenEdge, Math.Max(UiSpacing.ScreenEdge, screen.X - size.X - UiSpacing.ScreenEdge)), y);
+        if (Shown is null)
+        {
+            return;
+        }
+
+        var screen = _panel.GetViewportRect().Size - new Vector2(0, StatusBar.Height);
+        _scroll.CustomMinimumSize = UiSizes.Height(Math.Min(_lines.GetCombinedMinimumSize().Y, screen.Y * 0.65f));
+        _panel.ResetSize();
+        var rect = _source is null ? new Rect2(_point, Vector2.Zero)
+            : _source.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, _source.Size);
+        var size = _panel.Size;
+        const int edge = UiSpacing.ScreenEdge;
+        var right = rect.End.X + UiSpacing.Gap;
+        var left = rect.Position.X - UiSpacing.Gap - size.X;
+        var x = right + size.X <= screen.X - edge ? right : left;
+        var y = rect.GetCenter().Y - size.Y / 2;
+        if (x < edge)
+        {
+            // A wide control may leave no room on either side. Use the larger vertical gap.
+            x = rect.GetCenter().X - size.X / 2;
+            y = rect.GetCenter().Y < screen.Y / 2 ? rect.End.Y + UiSpacing.Gap : rect.Position.Y - size.Y - UiSpacing.Gap;
+        }
+
+        _panel.Position = new Vector2(Math.Clamp(x, edge, Math.Max(edge, screen.X - size.X - edge)),
+            Math.Clamp(y, edge, Math.Max(edge, screen.Y - size.Y - edge)));
     }
 
     public override void _Process(double delta)
     {
-        if (Shown is not null)
+        if (Shown is not null && _shownFor < HoldSeconds)
         {
             _shownFor += delta;
+            if (_shownFor >= HoldSeconds && Input.IsMouseButtonPressed(MouseButton.Right))
+            {
+                _hint.Text = Texts.Key("info.hold");
+            }
         }
     }
 
     public override void _Input(InputEvent @event)
     {
-        // The controller's Y (ADR-407, ADR-460): the focused control's window, or the open one closed.
         if (@event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
         {
             if (Shown is not null)
@@ -128,9 +171,8 @@ public partial class InfoWindow : CanvasLayer
                 Close();
                 GetViewport().SetInputAsHandled();
             }
-            else if (GetViewport().GuiGetFocusOwner() is { } focused && InfoWindowExtensions.SheetOf(focused, Detailed) is { } sheet)
+            else if (GetViewport().GuiGetFocusOwner() is { } focused && InfoWindowExtensions.Inspect(focused))
             {
-                OpenBeside(sheet, focused);
                 GetViewport().SetInputAsHandled();
             }
 
@@ -144,15 +186,16 @@ public partial class InfoWindow : CanvasLayer
 
         switch (@event)
         {
-            case InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Right } when _shownFor >= HoldSeconds:
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Middle }:
+            case InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Right } when _shownFor >= HoldSeconds && !_pin.ButtonPressed:
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Middle } click
+                when !_pin.ButtonPressed && !_panel.GetGlobalRect().HasPoint(click.Position):
             case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 Close();
                 GetViewport().SetInputAsHandled();
                 break;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right }:
-            case InputEventKey { Pressed: true }:
-                Close(); // another right click goes on to open the next window
+            case InputEventKey { Pressed: true } when !_pin.ButtonPressed:
+                Close();
                 break;
         }
     }
@@ -165,6 +208,19 @@ public partial class InfoWindow : CanvasLayer
 public static class InfoWindowExtensions
 {
     private static readonly ConditionalWeakTable<Control, Func<bool, InfoSheet?>> Sheets = new();
+
+    internal static bool Inspect(Control control)
+    {
+        if (InfoWindow.Current is not { } window || SheetOf(control, window.Detailed) is not { } sheet)
+        {
+            return false;
+        }
+
+        window.OpenBeside(sheet, control);
+        return true;
+    }
+
+    internal static bool Registered(Control control) => Sheets.TryGetValue(control, out _);
 
     /// <summary>
     /// The sheet of <paramref name="control"/> or the nearest control round it that has one (built with the "Detailed tooltips" setting), for
@@ -207,9 +263,8 @@ public static class InfoWindowExtensions
         control.WithFocusInfo(sheet);
         control.GuiInput += e =>
         {
-            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && InfoWindow.Current is { } window && sheet(window.Detailed) is { } shown)
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } && Inspect(control))
             {
-                window.OpenBeside(shown, control);
                 control.AcceptEvent();
             }
         };

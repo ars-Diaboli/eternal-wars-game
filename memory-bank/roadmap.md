@@ -388,8 +388,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [ ] Town armies, splits and artifact services. Show source and destination counts beside the slider. Preview restrictions on moving the last stack. Compare artifact effects before confirming a purchase or sacrifice.
 - [ ] Battle deployment, field and siege. Keep the initiative display, active stack and action group in consistent positions. Lighten reachable cell highlights so terrain stays readable. Use distinct outlines and symbols for attack, move, retaliation, gate and blocked cells.
 - [x] Battle stack details, spells and combat controls. Only move Retreat and Surrender away from routine combat actions.
-- [ ] Auto-combat, battle report and combat settings. Align both armies’ losses in rows and show rewards and the next action. Explain when players can resume manual control. Keep battle speed and animation controls separate from strategic settings.
-- [ ] Tooltips, context menus and information windows. Show short tooltips in the status bar. Anchor larger information windows beside the control. Use one consistent inspection gesture and offer a way to keep details open.
+- [x] Auto-combat, battle report and combat settings (ADR-684). Align both armies’ losses in rows and show rewards and the next action. Explain when players can resume manual control. Keep battle speed and animation controls separate from strategic settings.
+- [x] Tooltips, context menus and information windows (ADR-685). Show short tooltips in the status bar. Anchor larger information windows beside the control. Use one consistent inspection gesture and offer a way to keep details open.
 - [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576) as the screen proposals are approved.
 - [x] Zone atmospheres, seeded template choices, painting and live preview (ADR-574)
 - [x] Rolling terrain, meadow colours, blended ground boundaries and wet shorelines (ADR-573)

@@ -525,7 +525,7 @@ public partial class TownScreenPanel
             }
             else
             {
-                button.Pressed += () => InfoWindow.Current?.Open(InfoSheets.Building(_session.State, town, id, InfoWindow.Current.Detailed), button.GlobalPosition + new Vector2(0, -8));
+                button.Pressed += () => InfoWindowExtensions.Inspect(button);
             }
 
             _buildingButtons.Add(button);
