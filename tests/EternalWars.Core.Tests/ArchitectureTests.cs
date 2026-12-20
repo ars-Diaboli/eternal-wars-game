@@ -99,7 +99,7 @@ public class ArchitectureTests
         ["Core/EternalWars.Core.Domain/Objects/GuardService.cs"] = 8,
         ["Core/EternalWars.Core.Domain/Objects/MapObjectDefinition.cs"] = 19,
         ["Core/EternalWars.Core.Domain/Objects/QuestSite.cs"] = 6,
-        ["Core/EternalWars.Core.Domain/Pathfinding/RouteRules.cs"] = 5,
+        ["Core/EternalWars.Core.Domain/Pathfinding/RouteRules.cs"] = 3,
         ["Core/EternalWars.Core.Domain/Visibility/ObjectMemory.cs"] = 1,
         ["Core/EternalWars.Core.Domain/Visibility/VisibilityService.cs"] = 1,
         ["Core/EternalWars.Core.Generation/MapDensity.cs"] = 1,

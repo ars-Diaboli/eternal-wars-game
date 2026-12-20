@@ -24,7 +24,7 @@ namespace EternalWars.Core.Tests.Network;
 /// LAN games (ADR-192, ADR-193): a host runs the game, a client sends its own colour's commands and keeps only its player's view, which the host
 /// sends as it changes: nothing under the fog, events only where the player sees them.
 /// </summary>
-public class LanGameTests
+public partial class LanGameTests
 {
     /// <summary>Wide enough that a hero at one end does not see the other end (sight 5, refog margin 2).</summary>
     private const string Wide = "A..................B";

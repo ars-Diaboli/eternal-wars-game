@@ -131,6 +131,46 @@ public class AdventureAiEventTests
     }
 
     [Fact]
+    public void AnUnseenEventCannotChangeTheValueOfARememberedQuest()
+    {
+        var state = Create(new GameOptions(FogMode.ShroudWithRefog), ".....................", "........A...B........");
+        var hut = Add<QuestSite>(state, BuiltInMapObjects.SeerHut, 8, 0);
+        hut.Quest = "reward";
+        var gold = new ResourceAction(ResourceType.Gold, new VariableExpr("secret"));
+        state.Setup.SetMapEvents(new MapEventSet
+        {
+            Variables = new Dictionary<string, int> { ["secret"] = 0 },
+            Cells = [new EventCell(7, 1, 0, "change")],
+            Events =
+            [
+                new MapEventDefinition("reward", MapEventKind.Quest, [])
+                {
+                    Stages = [QuestForms.Level(1, "First", new IfAction(LevelAtLeast(1), [gold, new RunEventAction("extra")]))],
+                },
+                new MapEventDefinition("extra", MapEventKind.Hero, [new ExperienceAction(new NumberExpr(500))]) { Enabled = false },
+                new MapEventDefinition("change", MapEventKind.Hero,
+                    [new EnableEventAction("extra", true), new SetVariableAction("secret", VariableOp.Set, new NumberExpr(1000))]),
+            ],
+        });
+        var session = Start(state, revealAll: false);
+        session.EndTurn();
+        for (var i = 0; i < 8; i++)
+        {
+            session.Step(B, Direction.East);
+        }
+
+        session.EndTurn();
+        var ai = new AiContext(session, AiWeights.Default, controlHumanSlots: true);
+        var values = new TargetValuer(ai, new ThreatMap(ai));
+        Assert.False(state.Fog.IsInSight(Red, hut.VisitPosition));
+        Assert.Equal(0, values.QuestWorth(state.GetHero(B), hut));
+        session.Step(A, Direction.West);
+        Assert.Equal(1000, state.MapEvents.Variable("secret"));
+        Assert.True(state.MapEvents.IsEnabled("extra"));
+        Assert.Equal(0, values.QuestWorth(state.GetHero(B), hut));
+    }
+
+    [Fact]
     public void AHeroGoesToASeersHutWorthDoing()
     {
         var (session, hut) = Hut(20_000);

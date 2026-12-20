@@ -483,7 +483,10 @@ internal sealed partial class TargetValuer(AiContext ai, ThreatMap threats)
         var objects = (IReadOnlyList<MapObject>)_state.ObjectsOf<MapObject>();
         if (!ReferenceEquals(objects, _valuedFrom))
         {
-            _valued = [.. _state.Objects.Where(o => AiTargetValuers.For(o.Kind) is not null).OrderBy(o => o.Id.Value)];
+            // A guard completed out of sight is still a target until rediscovery. ListTargets checks each owner's
+            // memory and QuestWorth uses that owner's stage, so the shared list needs only the guard's identity and place.
+            var guards = _state.Memory.RemovedQuestSites().DistinctBy(k => k.Id).Select(k => k.CreatePlaceholder());
+            _valued = [.. _state.Objects.Where(o => AiTargetValuers.For(o.Kind) is not null).Concat(guards).OrderBy(o => o.Id.Value)];
             _valuedFrom = objects;
         }
 

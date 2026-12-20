@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Visibility;
@@ -21,6 +22,7 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
             Orientation = (mapObject as Scenery)?.Orientation ?? default,
             Look = ObjectLook.Of(mapObject, counts),
             TeleportTarget = mapObject.TeleportTarget,
+            QuestStage = (mapObject as QuestSite)?.Stage,
         };
 
     /// <summary>How a piece of scenery lay (ADR-252); none for everything else.</summary>
@@ -35,7 +37,10 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
     /// <summary>The link last seen on a gate. The exit's position still requires separate knowledge of that object.</summary>
     public MapObjectId? TeleportTarget { get; init; }
 
-    /// <summary>Reconstructs the remembered geometry and link for a joining client without reading the live map.</summary>
+    /// <summary>The stage number last seen at a quest site. The script stays on the host.</summary>
+    public int? QuestStage { get; init; }
+
+    /// <summary>Reconstructs the remembered geometry, link and stage for a joining client without reading the live map.</summary>
     public MapObject CreatePlaceholder()
     {
         if (!Orientation.IsNone)
@@ -46,6 +51,9 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
         var placeholder = MapObject.Create(Id, Definition, Position);
         switch (placeholder)
         {
+            case QuestSite site:
+                site.Stage = QuestStage ?? 0;
+                break;
             case ArtifactPickup pickup:
                 pickup.Artifact = Look.Artifact;
                 break;
@@ -85,11 +93,29 @@ public sealed class ObjectMemory
 {
     private readonly Dictionary<PlayerId, PlayerMemory> _players = [];
 
+    /// <summary>Only on a LAN client. The host supplies the results for this player's heroes instead of the stage definitions.</summary>
+    internal HashSet<QuestPass>? HostPasses { get; set; }
+
     public IReadOnlyCollection<KnownObject> Of(PlayerId player) =>
         _players.TryGetValue(player, out var memory) ? memory.Known.Values : [];
 
     public KnownObject? Get(PlayerId player, MapObjectId id) =>
         _players.TryGetValue(player, out var memory) ? memory.Known.GetValueOrDefault(id) : null;
+
+    /// <summary>Quest Guards gone from the map but still candidates for a player who remembers them (ADR-686).</summary>
+    internal IEnumerable<KnownObject> RemovedQuestSites()
+    {
+        foreach (var memory in _players.Values)
+        {
+            foreach (var id in memory.Gone)
+            {
+                if (memory.Known.TryGetValue(id, out var known) && known.QuestStage is not null)
+                {
+                    yield return known;
+                }
+            }
+        }
+    }
 
     /// <summary>
     /// The remembered object <paramref name="player"/> has at <paramref name="cell"/>: one whose body covers the cell, else one entered from it;
@@ -197,7 +223,7 @@ public sealed class ObjectMemory
         {
             if (IsInSight(state, player, mapObject.Position, mapObject.Footprint))
             {
-                Notice(memory, mapObject, ref changed);
+                Notice(state, memory, mapObject, ref changed);
             }
         }
 
@@ -229,7 +255,7 @@ public sealed class ObjectMemory
             {
                 if (IsInSight(state, player, live.Position, live.Footprint))
                 {
-                    Notice(memory, live, ref changed);
+                    Notice(state, memory, live, ref changed);
                 }
             }
             else if (memory.Known.TryGetValue(id, out var remembered) && IsInSight(state, player, remembered.Position, remembered.Footprint))
@@ -250,12 +276,12 @@ public sealed class ObjectMemory
                 {
                     if (changed is null || !changed.Contains(mapObject.Id))
                     {
-                        Notice(memory, mapObject, ref changed);
+                        Notice(state, memory, mapObject, ref changed);
                     }
 
                     if (mapObject is MonsterGuard && state.CoveredSiteAt(tile) is { } site && (changed is null || !changed.Contains(site.Id)))
                     {
-                        Notice(memory, site, ref changed);
+                        Notice(state, memory, site, ref changed);
                     }
                 }
             }
@@ -282,7 +308,7 @@ public sealed class ObjectMemory
         {
             if (Covers(shown, mapObject.Position, mapObject.Footprint))
             {
-                Notice(memory, mapObject, ref changed, state.Date.AbsoluteDay);
+                Notice(state, memory, mapObject, ref changed, state.Date.AbsoluteDay);
             }
         }
 
@@ -329,18 +355,19 @@ public sealed class ObjectMemory
     }
 
     /// <summary>Remembers the object as it is now, if that differs from what was remembered (a snapshot is made only then).</summary>
-    private static void Notice(PlayerMemory memory, MapObject mapObject, ref List<MapObjectId>? changed, int? shownOn = null)
+    private static void Notice(GameState state, PlayerMemory memory, MapObject mapObject, ref List<MapObjectId>? changed, int? shownOn = null)
     {
         if (mapObject is MonsterGuard monster)
         {
             memory.Sight(monster); // its count is not a part a view draws, so it is kept even when nothing drawn changed
         }
 
+        var questChanged = mapObject is QuestSite site && memory.ObserveQuest(state, site);
         var owner = (mapObject as IFlaggable)?.Owner;
         var orientation = (mapObject as Scenery)?.Orientation ?? default;
         if (memory.Known.TryGetValue(mapObject.Id, out var remembered) && remembered.Position == mapObject.Position && remembered.Owner == owner &&
             remembered.Orientation == orientation && remembered.Look == ObjectLook.Of(mapObject, counts: false) &&
-            Equals(remembered.Definition, mapObject.Definition))
+            !questChanged && remembered.QuestStage == (mapObject as QuestSite)?.Stage && Equals(remembered.Definition, mapObject.Definition))
         {
             if (shownOn is { } day && remembered.LastSeenDay != day)
             {
@@ -452,6 +479,11 @@ public sealed class ObjectMemory
         /// <summary>Per remembered monster: its count and guard mode as the player last noticed it (ADR-549).</summary>
         private protected Dictionary<MapObjectId, MonsterSighting> Sightings { get; } = [];
 
+        // The immutable stages used by planning. Never part of the LAN view.
+        private protected Dictionary<MapObjectId, QuestStage> Stages { get; } = [];
+
+        public QuestStage? StageOf(MapObjectId site) => Stages.GetValueOrDefault(site);
+
         /// <summary>Whether the player remembers the object (saw it, and has not seen it gone since).</summary>
         public abstract bool Remembers(MapObjectId id);
 
@@ -477,6 +509,22 @@ public sealed class ObjectMemory
         public override bool Remembers(MapObjectId id) => Known.ContainsKey(id);
 
         public void Sight(MonsterGuard monster) => Sightings[monster.Id] = new MonsterSighting(Math.Max(1, monster.Count ?? 1), monster.Mode);
+
+        public bool ObserveQuest(GameState state, QuestSite site)
+        {
+            if (QuestRules.ForPlanning(state, site) is not { } stage)
+            {
+                return Stages.Remove(site.Id);
+            }
+
+            if (ReferenceEquals(stage, StageOf(site.Id)))
+            {
+                return false;
+            }
+
+            Stages[site.Id] = stage;
+            return true;
+        }
 
         public void DateSighting(KnownObject known, int day)
         {
@@ -509,6 +557,7 @@ public sealed class ObjectMemory
 
             Gone.Remove(id);
             Sightings.Remove(id);
+            Stages.Remove(id);
         }
 
         private void Index(KnownObject known)

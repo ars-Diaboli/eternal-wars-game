@@ -17,7 +17,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
       IEventHandler<ObjectOwnerChanged>, IEventHandler<MapObjectRemoved>, IEventHandler<HeroDefeated>, IEventHandler<HeroDismissed>,
       IEventHandler<HeroHired>, IEventHandler<HeroLeftGarrison>, IEventHandler<MapObjectChanged>, IEventHandler<HeroFreed>, IEventHandler<MapEventHeroGiven>,
       IEventHandler<HeroLeveledUp>, IEventHandler<MapObjectPlaced>, IEventHandler<TownBuilt>, IEventHandler<TownRenamed>,
-      IEventHandler<DwellingBuilt>, IEventHandler<TownBuildingDowngraded>
+      IEventHandler<DwellingBuilt>, IEventHandler<TownBuildingDowngraded>, IEventHandler<QuestStageCompleted>, IEventHandler<MapEventEnabledChanged>
 {
     /// <summary>
     /// Subscribes to every event that changes what a player sees. The session calls it before any other rule subscribes, so the fog is up to date
@@ -43,6 +43,8 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         bus.Subscribe<DwellingBuilt>(this);
         bus.Subscribe<TownBuildingDowngraded>(this);
         bus.Subscribe<TownRenamed>(this);
+        bus.Subscribe<QuestStageCompleted>(this);
+        bus.Subscribe<MapEventEnabledChanged>(this);
     }
 
     public void Handle(GameStarted @event)
@@ -102,6 +104,21 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
 
     // A town's name is part of what the map shows of it (ADR-541): whoever sees the town reads the new one; the others keep the one they saw.
     public void Handle(TownRenamed @event) => ObjectChanged(@event.Town);
+
+    public void Handle(QuestStageCompleted @event) => ObjectChanged(@event.Site);
+
+    public void Handle(MapEventEnabledChanged @event)
+    {
+        // Each quest belongs to at most one site. Only observers learn that the stage became available or closed.
+        foreach (var site in state.ObjectsById<QuestSite>())
+        {
+            if (site.Quest == @event.Event)
+            {
+                ObjectChanged(site.Id);
+                break;
+            }
+        }
+    }
 
     // An observatory, a cartographer, View Terrain or a map event shows an area for good (explored, like any revealed terrain; ADR-068, ADR-214).
     // What it shows the player has seen at that moment: under refog its tiles are explored and not in sight, so the objects on them are noticed

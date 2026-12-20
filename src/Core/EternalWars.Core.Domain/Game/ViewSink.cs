@@ -75,6 +75,7 @@ internal sealed class ViewSink(GameState state) : IViewSink
         state.DecidingBattle = game.DecidingBattle;
         state.PendingDecision = game.Decision;
         state.Battle = game.Battle;
+        state.Memory.HostPasses = [.. game.QuestPasses];
     }
 
     public void ShowPlayer(PlayerId player, PlayerView view)
@@ -126,6 +127,11 @@ internal sealed class ViewSink(GameState state) : IViewSink
     {
         Writes++;
         state.Memory.Set(player, known);
+        // A one-time reveal can refresh a site without ever putting it back in sight for an object update.
+        if (known.QuestStage is { } stage && state.FindObject(known.Id) is QuestSite site)
+        {
+            site.Stage = stage;
+        }
     }
 
     public void Forget(PlayerId player, MapObjectId mapObject)
@@ -167,10 +173,13 @@ internal sealed class ViewSink(GameState state) : IViewSink
     }
 }
 
+/// <summary>One remembered Quest Gate the viewer's hero may route through, without the quest script (ADR-686).</summary>
+public readonly record struct QuestPass(MapObjectId Gate, HeroId Hero);
+
 /// <summary>The game as a whole, as one player may see it (ADR-193).</summary>
 public sealed record GameView(
     GameDate Date, WeekEvent WeekEvent, int CurrentPlayerIndex, bool IsStarted, GameOutcome? Outcome, DecidingBattle? DecidingBattle,
-    PendingDecision? Decision, BattleState? Battle)
+    PendingDecision? Decision, BattleState? Battle, IReadOnlyList<QuestPass> QuestPasses)
 {
     /// <summary>
     /// The game as <paramref name="viewer"/> sees it: on a simultaneous day (ADR-197) whose turn is open, it is the current player on its own
@@ -181,7 +190,31 @@ public sealed record GameView(
     {
         ArgumentNullException.ThrowIfNull(state);
         var current = state.OpenTurns.Contains(viewer) ? state.IndexOf(viewer) : state.CurrentPlayerPlace;
-        return new(state.Date, state.WeekEvent, current, state.IsStarted, state.Outcome, state.DecidingBattle, state.DecisionFor(viewer), state.BattleOf(viewer));
+        return new(state.Date, state.WeekEvent, current, state.IsStarted, state.Outcome, state.DecidingBattle, state.DecisionFor(viewer), state.BattleOf(viewer),
+            Passes(state, viewer));
+    }
+
+    // Hero stats, resources and the date can change even when no gate is in sight. Recheck only remembered gates.
+    private static IReadOnlyList<QuestPass> Passes(GameState state, PlayerId viewer)
+    {
+        List<QuestPass>? passes = null;
+        foreach (var gate in state.ObjectsById<QuestSite>())
+        {
+            if (!gate.IsGate || state.Memory.Get(viewer, gate.Id) is null)
+            {
+                continue;
+            }
+
+            foreach (var hero in state.Heroes)
+            {
+                if (hero.Owner == viewer && QuestRules.CanPlanThrough(state, hero, gate.Id))
+                {
+                    (passes ??= []).Add(new QuestPass(gate.Id, hero.Id));
+                }
+            }
+        }
+
+        return passes ?? [];
     }
 
     /// <summary>Whom a question asks: its hero's owner, else the current player (whose turn asked it).</summary>

@@ -447,10 +447,10 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     private bool SeesHeroAt(HeroId id, MapPosition from, MapPosition to) =>
         FindHero(id)?.Owner == viewer || state.Fog.IsInSight(viewer, from) || state.Fog.IsInSight(viewer, to);
 
-    /// <summary>The player's own objects, those with a cell in its sight, and one it remembers that is gone now.</summary>
+    /// <summary>Own or visible objects, and a removal the viewer has actually noticed. A remembered object may still stand under fog.</summary>
     private bool SeesObject(MapObjectId id) => state.FindObject(id) is { } mapObject
         ? Owns(mapObject) || InSight(mapObject)
-        : _memory.ContainsKey(id);
+        : _memory.ContainsKey(id) && state.Memory.Get(viewer, id) is null;
 
     private bool Owns(MapObject mapObject) => mapObject is IFlaggable { Owner: { } owner } && owner == viewer;
 

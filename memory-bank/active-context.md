@@ -284,7 +284,9 @@ use individual models from `tools/artifact-models.py` and the inventory rarity c
 - [Decided, to build](roadmap.md#decided-to-build) lists garrison visibility on capture (MAP-38, ADR-520).
   Check fog, compare simulator runs and inspect golden games.
 - The [fourth code review](../docs/papers/code-health-plan-2026-12-11.md) has delivered phases 0–5 (ADR-567, ADR-568).
-  Check its [remaining work](../docs/papers/code-health-plan-2026-12-11.md#remaining-work) before closing the review. Map format 50 tracks removed hero ids.
+  Its [quest checks](../docs/papers/code-health-plan-2026-12-11.md#quest-routes-under-fog) cover LAN joins,
+  hidden stage changes and rediscovery (ADR-686). Use matching LAN builds for the updated view schema.
+  The [rendering decision](../docs/papers/code-health-plan-2026-12-11.md#remaining-work) remains open. Map format 50 tracks removed hero ids.
 - The [fifth review](../docs/papers/code-review-2026-12-18.md#bugs-and-correctness-risks) covers the correctness fixes and [LAN policy](decisions/multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18). Next check gated path search and map resource lifetime. Use protocol 8 on both ends for LAN tests.
 - Balance needs measurements for tier 5 and ability upgrades (ADR-507, `sim worth`). On prologue seed 1 the
   main armies can stall at 1.2 to 1. Border Watch's story is provisional.

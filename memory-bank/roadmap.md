@@ -784,7 +784,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Godot 4.8 .NET and SDK 4.8.0 across the three apps and shared libraries (ADR-569).
 - [x] Correct resource overflow, Legion first stock and host command accounting (ADR-570). Verify backpack refusal and chronicle loss handling.
 - [x] Preserve remembered gate links on LAN join and verify unseen exits remain hidden (ADR-570).
-- [ ] Verify quest routes and stages under fog. See the [review register](../docs/papers/code-health-plan-2026-12-11.md#remaining-work).
+- [x] Verify quest routes and stages under fog (ADR-686). See the [review register](../docs/papers/code-health-plan-2026-12-11.md#quest-routes-under-fog).
 - [ ] Measure rendering and editor follow-ups on the new engine. Decide whether terrain baking, water chunks and a different
       town layout cache justify their cost. Keep the existing budgets until then.
 - [ ] Continue the UI text ratchet, editor cancellation and long-operation work. Probe scheduling remains an owner choice.

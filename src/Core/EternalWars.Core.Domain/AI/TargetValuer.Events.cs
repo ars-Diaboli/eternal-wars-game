@@ -19,17 +19,17 @@ internal sealed partial class TargetValuer
     private const int EventWorthDepth = 4;
 
     /// <summary>
-    /// What doing the quest object's current stage is worth to the hero, or 0 when it does not meet it (or it is a gate, which it simply walks
+    /// What doing the quest object's remembered stage is worth to the hero, or 0 when it does not meet it (or it is a gate, which it simply walks
     /// through once it does): the stage's actions (what it takes, then its rewards), and for a guard the way it opens.
     /// </summary>
     public double QuestWorth(Hero hero, QuestSite site)
     {
-        if (site.Kind == MapObjectKind.QuestGate || QuestRules.Current(_state, site) is not { } current || !QuestRules.Meets(_state, hero, site))
+        if (site.Kind == MapObjectKind.QuestGate || QuestRules.MeetsRemembered(_state, hero, site.Id) is not { } stage)
         {
             return 0;
         }
 
-        var worth = Worth(current.Stage.Actions, new EventScope(hero.Owner, hero, null), 0).Value;
+        var worth = Worth(stage.Actions, new EventScope(hero.Owner, hero, null), 0).Value;
         return site.Kind == MapObjectKind.QuestGuard ? worth + _weights.GuardOpened + OpensTheWay(hero.Owner, site.VisitPosition) : worth;
     }
 

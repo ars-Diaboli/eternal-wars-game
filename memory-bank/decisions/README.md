@@ -2,14 +2,14 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-686**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-687**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 74 |
-| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 35 |
+| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 36 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 21 |
@@ -712,3 +712,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [683](presentation.md#adr-683-faction-charges-on-adventure-flags-2026-12-20) | presentation | Faction charges on adventure flags (2026-12-20) | implemented |
 | [684](presentation.md#adr-684-battle-forecasts-reports-and-controls-2026-12-20) | presentation | Battle forecasts, reports and controls (2026-12-20) | implemented |
 | [685](presentation.md#adr-685-anchored-and-pinned-inspection-2026-12-20) | presentation | Anchored and pinned inspection (2026-12-20) | implemented |
+| [686](adventure-map.md#adr-686-quest-stages-and-route-planning-under-fog-2026-12-20) | adventure-map | Quest stages and route planning under fog (2026-12-20) | implemented |

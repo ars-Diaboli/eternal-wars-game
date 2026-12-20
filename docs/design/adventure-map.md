@@ -51,8 +51,15 @@ stops when it bumps into one.
 A route is planned over the objects **as the player remembers them** (ADR-542): what changed out of sight does not show in it. A monster
 beaten unseen still guards its tiles and a pile taken still ends the route there; a monster or anything else that appeared unseen is not there;
 a garrison flies the flag it was seen with (an own or allied one is a pass); a border guard that left unseen still bars a player without its
-key; a Quest Gate is judged by its quest as it stands. The player's own routes, the cursor and the computer players' routes all plan so; the
+key. The player's own routes, the cursor and the computer players' routes all plan so. The
 computer's guess of where an enemy hero can go uses the map as it is.
+
+Quest sites keep their last observed stage until seen or revealed again (ADR-686). A remembered Quest Guard still blocks
+the way. A route can cross a Quest Gate if its last observed requirement is active and the hero now meets it. The preview
+can use the hero, the player's resources and holdings, player and team details, the date and difficulty. If any part
+depends on a map variable, a particular town's owner or a defeat record, plan up to the gate. Trying to enter checks the
+actual requirement. The computer also skips prospective quest rewards that depend on those hidden inputs
+or call another event whose availability can change out of sight.
 
 The computer players also choose their targets from what they remember (ADR-549): an object never seen is no target, nor one seen gone.
 The monsters a computer player weighs around a target are the ones it remembers there. Each counts as it is when in sight, and with the

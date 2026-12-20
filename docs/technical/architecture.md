@@ -177,7 +177,10 @@ Front-ends read through `GameSession.Queries` and submit commands through `Execu
   explored ground, the map's objects as the owner remembers them and the heroes the owner can see, the game's `respectFog`;
   `RouteView.Full`: everything as it is). The objects a route reads are a `RouteMap`, made once a search: the live map, or the owner's
   `ObjectMemory.Recall` (the remembered object on each cell, the tiles remembered monsters guard), so a route never shows what changed out of
-  sight; terrain, the fog, heroes and keys are read as they are, and a gate's link and a quest's stage from the object with that id (ADR-542).
+  sight. Terrain, fog, heroes and keys are read as they are. Teleports use the link on the object with that id (ADR-542).
+  For [quest routes](../design/adventure-map.md#pathfinding), the host retains the last observed stage for planning.
+  The LAN view carries the last seen number in `KnownObject.QuestStage` and eligible gate and hero pairs in `GameView.QuestPasses`
+  (ADR-686). The client uses these answers without receiving event definitions.
   The hero that walks a route meets the map as it is (`HeroMovementService.MoveAlong`: a cell blocked in truth stops it before, a guarded
   tile starts the encounter, an entrance the route walked over is visited and ends the walk), and the walk stops where the rest no longer
   holds when the memory changes on the way (`RouteRules.Holds`). `FindPath`, both cost maps,

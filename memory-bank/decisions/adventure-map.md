@@ -41,6 +41,7 @@
 | [541](#adr-541-what-a-player-remembers-of-an-object-is-enough-to-draw-it-the-memory-carries-the-objects-look-adr-031-adr-469-adr-528-2026-12-12) | What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12) | implemented |
 | [542](#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |
 | [599](#adr-599-outside-mine-entrances-2026-12-17) | Outside mine entrances (2026-12-17) | implemented |
+| [686](#adr-686-quest-stages-and-route-planning-under-fog-2026-12-20) | Quest stages and route planning under fog (2026-12-20) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -768,7 +769,7 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
   pins, format samples and `HostileFileTests` unchanged. The in-sight rename test failed first without the `TownRenamed` handler.
 
 ### ADR-542: Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12)
-**Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md), left open by Phase 1.
+**Status**: implemented (2026-12-12). Quest Gate planning superseded by ADR-686. Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md), left open by Phase 1.
 
 - **Why**: with `RouteView.Owner` a player's route, the cursor and the AI's own routes asked `RouteRules` about the live map; the
   fog hid only unexplored ground. A route past a place that changed out of sight showed the change: a monster beaten there opened
@@ -822,3 +823,20 @@ targeting and combat. Its removal exposes the site again. Placement, moving, und
 Generator version 37 takes roads and piles to the outside entrance and levels touching foundations together. Map format 52
 expands older sites south when clear. If that would displace an object or a visiting hero, the building extends north to retain
 the old visit. Where neither fits, a compact site keeps the old footprint through a sale, clearance, save and reload.
+
+### ADR-686: Quest stages and route planning under fog (2026-12-20)
+**Status**: implemented. Supersedes the live Quest Gate check in ADR-542.
+
+Quest Gates have one stage and never advance. The host could still reveal a hidden change through a route
+when a script disabled a gate or changed a variable. A LAN client had no event definitions and could never
+plan through even an open gate. A joining client also lost the last stage seen at a multi-stage site.
+
+Remember the stage when the site is observed. Recheck predictable requirements against the hero and
+player's current information. Leave requirements with hidden inputs to an actual visit, including when
+nested under negation. This can shorten a preview to the gate. It keeps an unseen change from deciding
+which route appears. Full-map queries and the step itself still use the real quest.
+
+Send only the last seen stage number and permitted gate and hero pairs for the viewer. Sending a condition
+tree would disclose the author's script, and sending live answers for arbitrary tests could disclose hidden
+state. The LAN schema check rejects a different view contract. The map and replay formats stay unchanged.
+As in ADR-528, an old move that relied on live hidden information can take a different path and fail replay verification.

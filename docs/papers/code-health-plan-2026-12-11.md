@@ -14,11 +14,11 @@ should be confirmed with a failing test before it is fixed. Each reviewer lists 
 review changed no game code; the smoke and perf scripts now run silent by default (`-Sound` turns sound on). Phase 0 of the plan is
 done (ADR-521): its results are under [the plan](#phase-0-instruments-and-a-green-baseline-done-2026-12-11-adr-521).
 
-## Review status (2026-12-14)
+## Review status (2026-12-20)
 
 All six implementation phases have landed. The original measurements, hypotheses and “open after” notes below
-are dated evidence. Use this register for current status. The review remains open for the correctness checks and
-rendering decision below. A proposal in the original findings table alone does not establish a defect.
+are dated evidence. Use this register for current status. The review remains open for the rendering decision below.
+A proposal in the original findings table alone does not establish a defect.
 
 | Phase | Current disposition |
 |---|---|
@@ -43,11 +43,26 @@ rendering decision below. A proposal in the original findings table alone does n
 - No surviving battle loser was found. `BattleAftermath` removes the losing hero, including a garrison hero,
   and publishes `HeroDefeated` even for retreat and surrender. The chronicle consumes its mark there.
 
+### Quest routes under fog
+
+The [LAN regressions](../../tests/EternalWars.Core.Tests/Network/LanGameTests.Quests.cs) cover the following results (ADR-686).
+
+- Only huts and guards advance. The validator requires a single stage without actions at a Quest Gate,
+  and passing it updates the visitor's log without advancing the stage. A guard still barred both routes
+  after an unseen completion, but a joining client reset its stage to zero. A connected client also heard
+  an unseen removal and missed stage updates from a one-time reveal. The tests compare the remembered stage,
+  routes and rediscovery, including the computer player's choice of target.
+- The client lacked the quest definition even in sight. The host consulted live enablement and could reveal
+  a hidden variable through the route. Tests compare complete paths on join, after a day change, after an
+  unseen disable and on return. Opposite hidden values give the same preview and different results on entry.
+- `AdventureAiEventTests` reproduces a hidden reward change that raised a remembered hut's value from 0 to 1,500.
+  The prospective valuation now stays at zero. LAN join also handles unknown numeric resource ids and creature
+  counts spread across stacks whose total exceeds the signed integer limit.
+- The [planning rules](../design/adventure-map.md#pathfinding) identify which conditions use only the player's
+  information. The client needs no script to plan. It receives the result for each eligible hero and known gate.
+
 ## Remaining work
 
-- **Correctness before closure.** Compare client and host routes across remembered quest sites after a stage
-  changes under refog. Check which quest conditions a client can evaluate without exposing hidden script or state. Close each with a failing-then-passing
-  regression or a documented negative result. Do not refresh replay pins to hide a difference.
 - **Rendering decision.** Profile the same scene on the upgraded engine. For R7 compare imported arrays against current
   video memory, cold startup, export support and visual parity. For R8 and R9 measure large water edits and battle figures
   before adding chunks or caches. Keep or reject each proposal based on those results. Repeat editor painting against 60 fps,

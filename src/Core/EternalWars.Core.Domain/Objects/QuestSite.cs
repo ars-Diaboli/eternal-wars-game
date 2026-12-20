@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.MapEvents;
+using EternalWars.Core.Domain.MapEvents.Actions;
 
 namespace EternalWars.Core.Domain.Objects;
 
@@ -22,7 +23,9 @@ public sealed class QuestSite(MapObjectId id, MapObjectDefinition definition, Ma
     /// <summary>The stage the next completion finishes (game state; 0 on the map).</summary>
     public int Stage { get; internal set; }
 
-    public bool IsBarrier => Kind is MapObjectKind.QuestGuard or MapObjectKind.QuestGate;
+    internal bool IsGate => Kind == MapObjectKind.QuestGate;
+
+    public bool IsBarrier => Kind == MapObjectKind.QuestGuard || IsGate;
 }
 
 /// <summary>The rules of the quest objects that routes and steps need (EVT-5).</summary>
@@ -47,6 +50,57 @@ public static class QuestRules
     /// <summary>Whether the hero meets the quest object's current stage (never when there is none).</summary>
     public static bool Meets(GameState state, Hero hero, QuestSite site) =>
         Current(state, site) is { } current && MapEventEvaluator.Test(state, new EventScope(hero.Owner, hero, null), current.Stage.Requirement);
+
+    /// <summary>Owner routes and AI targets may test the last observed stage against the hero and public or own facts only (ADR-686).</summary>
+    internal static QuestStage? ForPlanning(GameState state, QuestSite site) =>
+        Current(state, site) is { } current && Predictable(current.Stage.Requirement) && PredictableRewards(current.Stage.Actions)
+            ? current.Stage : null;
+
+    // The AI also prices the actions. A called event can change enablement out of sight, even if its own rewards are constant.
+    private static bool PredictableRewards(IReadOnlyList<EventAction> actions)
+    {
+        foreach (var action in MapEventTree.Actions(actions))
+        {
+            var handler = MapEventActionHandlers.For(action);
+            if (action is RunEventAction || !handler.Conditions(action).All(Predictable) || !handler.Expressions(action).All(Predictable))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // A hidden input anywhere in the tree makes it a visit-only check. In particular, never negate an unknown as if it were false.
+    private static bool Predictable(EventCondition condition) => condition switch
+    {
+        AllCondition all => all.Conditions.All(Predictable),
+        AnyCondition any => any.Conditions.All(Predictable),
+        NotCondition negated => Predictable(negated.Condition),
+        CompareCondition comparison => Predictable(comparison.Left) && Predictable(comparison.Right),
+        HeroIsCondition or HeroClassCondition or PlayerIsCondition or PlayerIsHumanCondition
+            or FactionCondition or TeamCondition or AllyCondition => true,
+        _ => false,
+    };
+
+    private static bool Predictable(EventExpr expression) => expression switch
+    {
+        // MapEventRules forbids random requirements. The AI uses a reward roll's average without drawing it.
+        NumberExpr or RandomExpr => true,
+        ArithmeticExpr arithmetic => Predictable(arithmetic.Left) && Predictable(arithmetic.Right),
+        QuantityExpr quantity => quantity.Quantity is Quantity.Resource or Quantity.Creatures or Quantity.HeroLevel or Quantity.Experience
+            or Quantity.Attack or Quantity.Defense or Quantity.SpellPower or Quantity.Knowledge or Quantity.Mana or Quantity.MovementPoints
+            or Quantity.SkillLevel or Quantity.Artifacts or Quantity.Day or Quantity.DayOfWeek or Quantity.Week or Quantity.Month
+            or Quantity.Difficulty or Quantity.Heroes or Quantity.Towns,
+        _ => false,
+    };
+
+    internal static QuestStage? MeetsRemembered(GameState state, Hero hero, MapObjectId site) =>
+        state.Memory.Recall(hero.Owner).StageOf(site) is { } stage
+        && MapEventEvaluator.Test(state, new EventScope(hero.Owner, hero, null), stage.Requirement) ? stage : null;
+
+    internal static bool CanPlanThrough(GameState state, Hero hero, MapObjectId gate) =>
+        state.Memory.HostPasses?.Contains(new QuestPass(gate, hero.Id)) ?? MeetsRemembered(state, hero, gate) is not null;
 
     internal static MapObjectKind Check(MapObjectDefinition definition) =>
         definition.Kind is MapObjectKind.SeerHut or MapObjectKind.QuestGuard or MapObjectKind.QuestGate

@@ -81,9 +81,11 @@ internal static class MapEventEvaluator
         var player = scope.Player is { } id ? state.GetPlayer(id) : null;
         return quantity.Quantity switch
         {
-            Quantity.Resource => player is not null && Enum.TryParse<ResourceType>(quantity.Id, ignoreCase: true, out var resource) ? player.Resources[resource] : 0,
-            Quantity.Creatures => (hero?.Army ?? (scope.Town is { } town && state.FindObject(town) is Town t ? t.Garrison : null))?.Stacks
-                .Where(s => s.Stack.Creature.Value == quantity.Id).Sum(s => s.Stack.Count) ?? 0,
+            Quantity.Resource => player is not null && Enum.TryParse<ResourceType>(quantity.Id, ignoreCase: true, out var resource)
+                && Enum.IsDefined(resource) ? player.Resources[resource] : 0,
+            Quantity.Creatures => (int)Math.Min(int.MaxValue,
+                (hero?.Army ?? (scope.Town is { } town && state.FindObject(town) is Town t ? t.Garrison : null))?.Stacks
+                    .Where(s => s.Stack.Creature.Value == quantity.Id).Sum(s => (long)s.Stack.Count) ?? 0),
             Quantity.HeroLevel => hero?.Level ?? 0,
             Quantity.Experience => hero?.Experience ?? 0,
             Quantity.Attack => hero?.Attack ?? 0,

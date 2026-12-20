@@ -379,7 +379,8 @@ internal static class ViewMembers
         ["Game.DecidingBattle"] = "CombatPlace Attacker AttackerHero Defender DefenderHero Result Winner Reason Summary",
         ["Game.GameOptions"] = "FogMode RefogMargin Seed Difficulty TurnTimerMinutes CampaignVariables CarriedHeroes StartTowns Colours SimultaneousFirstWeek HostPlayer TournamentDays PlayTest",
         ["Game.GameOutcome"] = "Winners Reason Date",
-        ["Game.GameView"] = "Date WeekEvent CurrentPlayerIndex IsStarted Outcome DecidingBattle Decision Battle",
+        ["Game.GameView"] = "Date WeekEvent CurrentPlayerIndex IsStarted Outcome DecidingBattle Decision Battle QuestPasses",
+        ["Game.QuestPass"] = "Gate Hero",
         ["Game.MapBans"] = "Heroes Artifacts Spells Skills",
         ["Game.PlayTestRules"] = "OthersIdle Reveal Start Day Cheats",
         ["Game.PlayerView"] = "Name IsHuman Team IsDefeated MaxHeroes TownlessSince StartTown Resources AutoCombat",
@@ -451,7 +452,7 @@ internal static class ViewMembers
         ["Objects.Orientation"] = "Turns Mirrored",
         ["Objects.PandorasBox"] = "Event Contents Guard Message HiddenGuard",
         ["Objects.Prison"] = "Hero Level",
-        ["Objects.QuestSite"] = "Quest Stage",
+        ["Objects.QuestSite"] = "Stage",
         ["Objects.RefugeeCamp"] = "Creature Available",
         ["Objects.ResourcePile"] = "Amount",
         ["Objects.ResourceProvider"] = "Owner Stored WasClaimed",
@@ -476,7 +477,7 @@ internal static class ViewMembers
         ["Towns.Town"] = "_buildings _dwellings _available Owner IsRandom _name Garrison GarrisonHero Governor LastBuilt LastBuiltName LastBuiltPlot GuildSpells FixedGuildSpells SchoolSpells",
         ["Turns.WeekEvent"] = "Kind Creature",
         ["Turns.WeekEventSettings"] = "Enabled SkipWeeks WeeklyFactions MonthlyFactions",
-        ["Visibility.KnownObject"] = "Id Definition Position Owner Orientation Look LastSeenDay TeleportTarget",
+        ["Visibility.KnownObject"] = "Id Definition Position Owner Orientation Look LastSeenDay TeleportTarget QuestStage",
         ["Visibility.ObjectLook"] = "Creature RandomTier Count Name IsRandom MineGuarded Courtyard Artifact",
     };
 }

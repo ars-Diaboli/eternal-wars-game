@@ -46,8 +46,7 @@ internal readonly struct RouteMap
 
 /// <summary>
 /// An object's cell as a route reads it (<see cref="RouteMap.CellAt"/>): the live object, or what the player remembers of it. A route asks a
-/// remembered object only what was seen (its kind, colour, flag and place); what it is rather than what stands there (a gate's link, a quest's
-/// stage) is the map's, read from the object with its id (<see cref="Object"/>).
+/// remembered object only what was seen. A teleport's link is read from the gate with that id (<see cref="Object"/>).
 /// </summary>
 internal readonly struct RouteCell(MapObject? live, KnownObject? known, FootprintCell cell)
 {
@@ -66,6 +65,6 @@ internal readonly struct RouteCell(MapObject? live, KnownObject? known, Footprin
 
     public MapPosition VisitPosition => live?.VisitPosition ?? known!.VisitPosition;
 
-    /// <summary>The object with this id on the map now, if any: for what it is (a gate's link, a quest's stage), never for what stands where.</summary>
+    /// <summary>The object with this id on the map now, if any, for a teleport's fixed link.</summary>
     public MapObject? Object(GameState state) => live ?? state.FindObject(known!.Id);
 }

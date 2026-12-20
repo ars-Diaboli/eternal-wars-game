@@ -90,7 +90,7 @@ internal static class RouteRules
         }
 
         var cell = map.CellAt(tile);
-        return cell is not { Cell: FootprintCell.Blocked } && !BarredByPost(state, hero, cell) && !BarredByQuest(state, hero, cell) &&
+        return cell is not { Cell: FootprintCell.Blocked } && !BarredByPost(state, hero, cell) && !BarredByQuest(map, hero, cell) &&
             (map.View == RouteView.Full || state.Fog.IsExplored(hero.Owner, tile)) &&
             (state.HeroAt(tile) is not { } other || !IsKnown(state, hero, other, map.View));
     }
@@ -130,7 +130,7 @@ internal static class RouteRules
             kind = RouteEnd.Encounter;
         }
 
-        return BarredByQuest(state, hero, cell) ? RouteEnd.Encounter : kind;
+        return BarredByQuest(map, hero, cell) ? RouteEnd.Encounter : kind;
     }
 
     /// <summary><see cref="StandsInTheWay(RouteMap, Hero, MapPosition)"/> on the map <paramref name="hero"/>'s route reads in <paramref name="view"/>.</summary>
@@ -139,7 +139,7 @@ internal static class RouteRules
 
     /// <summary>A tile a route may step into only as its target: a hero it knows of, or a barring quest object (EVT-5).</summary>
     public static bool StandsInTheWay(RouteMap map, Hero hero, MapPosition tile) =>
-        (map.State.HeroAt(tile) is { } other && IsKnown(map.State, hero, other, map.View)) || BarredByQuest(map.State, hero, map.CellAt(tile));
+        (map.State.HeroAt(tile) is { } other && IsKnown(map.State, hero, other, map.View)) || BarredByQuest(map, hero, map.CellAt(tile));
 
     /// <summary>
     /// What a route standing on <paramref name="tile"/> (not its first tile) does next, and the gate's id for <see cref="Onward.Teleport"/>.
@@ -287,10 +287,11 @@ internal static class RouteRules
         cell is { Kind: MapObjectKind.BorderPost } post && BorderRules.Bars(state, hero.Owner, post.Definition.Colour!.Value);
 
     /// <summary>
-    /// A Quest Guard the route knows of on the cell stops everyone, a Quest Gate a hero that does not meet its quest (EVT-5): the quest and its
-    /// stage are the gate's with that id; a remembered gate no longer on the map bars, as it was seen.
+    /// A Quest Guard always stops the route. An owner may plan through a Quest Gate only from remembered information (ADR-686).
     /// </summary>
-    private static bool BarredByQuest(GameState state, Hero hero, RouteCell? cell) =>
-        cell is { Kind: MapObjectKind.QuestGuard or MapObjectKind.QuestGate } site
-        && (site.Kind == MapObjectKind.QuestGuard || site.Object(state) is not QuestSite live || !QuestRules.Meets(state, hero, live));
+    private static bool BarredByQuest(RouteMap map, Hero hero, RouteCell? cell) =>
+        cell is { Kind: MapObjectKind.QuestGuard } || cell is { Kind: MapObjectKind.QuestGate } gate
+        && (map.View == RouteView.Owner
+            ? !QuestRules.CanPlanThrough(map.State, hero, gate.Id)
+            : gate.Object(map.State) is not QuestSite live || !QuestRules.Meets(map.State, hero, live));
 }
