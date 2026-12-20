@@ -239,6 +239,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Choose tree shadow batches by triangle cost and fit tighter wind bounds](../docs/technical/geometry.md#tree-shadows) (ADR-715).
 - [x] [Use tree depth shaders, share cloud shadows and cull against known ground](../docs/technical/geometry.md#shadow-shaders-and-clouds). Verify a separate static depth cache prototype (ADR-716).
 - [x] Integrate opt-in [static shadow caching](../docs/technical/geometry.md#static-shadow-cache) and compare native redraws at 15 m and 28 m (ADR-718).
+- [x] Automatically cache expensive repeated static casters and share depth tiles across translations (ADR-730).
+- [x] Precompute terrain neighbourhoods, merge water by chunk and reuse bank projections (ADR-731). See [measurements](../docs/papers/map-surfaces-2026-12-20.md).
 - [x] Apply [GTAO, contact shadows, hierarchical depth culling and temporal lighting and mist](../docs/technical/geometry.md#map-lighting-and-occlusion). Check the shared cloud field over land and water (ADR-719).
 - [x] Stabilize [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), leaf cutouts, reflections and GTAO. Compare 7, 15 and 28 m (ADR-723).
 - [x] Blend scenery with terrain, gather indirect light with probes and adapt [map particles and resolution](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering) to GPU load, including an FSR2 option (ADR-725).
@@ -250,6 +252,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Apply [geometry and texture levels](../docs/papers/geometry-catalog-2026-12-20.md) to the remaining 350 obstacles and 228 scenery meshes, preserving protected surfaces (ADR-649, ADR-673, ADR-713).
 - [x] Extend [adaptive geometry and texture levels](../docs/papers/geometry-woodland-2026-12-20.md) to 53 trees, 17 dead trees and 12 shrubs, then 17 pickup meshes including piles and chests. Check repeated instances and separate tree shadows (ADR-720).
 - [x] Apply [adaptive map detail](../docs/papers/geometry-interactive-2026-12-20.md) to guards, artifacts, mines, sites, town exteriors, ground cover and the shared fossil mesh. Verify both switches and 1024 / 512 / 256 px sampling (ADR-721).
+- [x] Reduce [conifer overdraw and guard geometry](../docs/papers/geometry-refinements-2026-12-20.md), then retry the protected vegetation and scenery with tighter outline checks (ADR-727).
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
 - [x] Restore exact conifer coverage against the original masks before reviewing new opaque LODs (ADR-682).
 - [x] [Profile mixed batches and compare resident textures with synchronous streaming](../docs/papers/geometry-residency-2026-12-20.md) on both local GPUs (ADR-673).
@@ -825,8 +828,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Correct resource overflow, Legion first stock and host command accounting (ADR-570). Verify backpack refusal and chronicle loss handling.
 - [x] Preserve remembered gate links on LAN join and verify unseen exits remain hidden (ADR-570).
 - [x] Verify quest routes and stages under fog (ADR-686). See the [review register](../docs/papers/code-health-plan-2026-12-11.md#quest-routes-under-fog).
-- [ ] Measure rendering and editor follow-ups on the new engine. Decide whether terrain baking, water chunks and a different
-      town layout cache justify their cost. Keep the existing budgets until then.
+- [ ] Measure whether baking full terrain materials or changing the town layout cache justifies the cost in play and in the editor.
 - [ ] Continue the UI text ratchet, editor cancellation and long-operation work. Probe scheduling remains an owner choice.
 
 ## Code health, fifth review ([report](../docs/papers/code-review-2026-12-18.md))

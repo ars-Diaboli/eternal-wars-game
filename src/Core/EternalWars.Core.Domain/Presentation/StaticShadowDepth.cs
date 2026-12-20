@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace EternalWars.Core.Domain.Presentation;
 
-/// <summary>One tile per instance and native mesh level. Fold tall batches to stay within 8,192 texels.</summary>
+/// <summary>One tile per distinct orientation and scale at each native mesh level.</summary>
 public readonly record struct ShadowTileGrid(int Columns, int Rows, int Side)
 {
     public int Width => Columns * (Rows > 16 ? 2 : 1);
@@ -12,10 +12,16 @@ public readonly record struct ShadowTileGrid(int Columns, int Rows, int Side)
     public int X(int column, int row) => column + row / Height * Columns;
     public int Y(int row) => row % Height;
 
-    public static ShadowTileGrid? Fit(int levels, int copies, float span, int available)
+    // At least three settlement-sized casters. Small forest clutter is cheaper to redraw.
+    public static bool WorthCaching(int triangles, int copies) =>
+        copies is >= 3 and <= 32 && triangles >= 12000 && (long)triangles * copies >= 44000;
+
+    public static ShadowTileGrid? Fit(int levels, int copies, float span, int available, int? distinct = null)
     {
         if (levels is < 1 or > 8 || copies is < 2 or > 32 || !(span is > 0 and <= 8)) return null;
-        var grid = new ShadowTileGrid(levels, copies, span > 2 ? 512 : 256);
+        var rows = distinct ?? copies;
+        if (rows < 1 || rows > copies) return null;
+        var grid = new ShadowTileGrid(levels, rows, span > 2 ? 512 : 256);
         return grid.Bytes <= available ? grid : null;
     }
 }

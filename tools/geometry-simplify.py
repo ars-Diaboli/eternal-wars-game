@@ -107,7 +107,7 @@ def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None):
 
     # Keep detached sprigs, branch tips and gaps in the arch within the silhouette budget.
     # Preserve the leaf cards and exposed dead branches above at both reduced levels.
-    profile = OUTLINES.get(name, outline)
+    profile = OUTLINES.get(name, outline) if pinned is None else None
     defaults = profile[3:] if profile else ((0.006, 0.015) if rock else (0.003, 0.008))
     first = args.error1 if args.error1 is not None else defaults[0]
     second = args.error2 if args.error2 is not None else defaults[1]
@@ -132,8 +132,9 @@ def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None):
 
     # Interleave attributes for meshopt. Godot can omit either channel.
     streams, weights = [], []
-    for name, width, weight in (("normals", 3, args.normal_weight), ("uv", 2, args.uv_weight)):
-        stream = surface[name]
+    for name, width, weight in (("normals", 3, args.normal_weight), ("uv", 2, args.uv_weight),
+                                ("uv2", 2, getattr(args, "motion_weight", 0))):
+        stream = surface.get(name)
         if stream and len(stream) != vertices * width:
             raise ValueError(f"{name} length does not match positions")
         if stream and weight:

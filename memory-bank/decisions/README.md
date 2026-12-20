@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-730**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-732**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 76 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 21 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 332 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 335 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -744,7 +744,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [715](presentation.md#adr-715-tree-shadow-cost-and-wind-bounds-2026-12-20) | presentation | Tree shadow cost and wind bounds (2026-12-20) | implemented |
 | [716](presentation.md#adr-716-map-shadow-shaders-receivers-and-static-cache-2026-12-20) | presentation | Map shadow shaders, receivers and static cache (2026-12-20) | implemented, cache prototype |
 | [717](presentation.md#adr-717-living-ground-cover-and-regional-plants-2026-12-20) | presentation | Living ground cover and regional plants (2026-12-20) | implemented |
-| [718](presentation.md#adr-718-static-depth-replay-in-map-cascades-2026-12-20) | presentation | Static depth replay in map cascades (2026-12-20) | opt-in |
+| [718](presentation.md#adr-718-static-depth-replay-in-map-cascades-2026-12-20) | presentation | Static depth replay in map cascades (2026-12-20) | default superseded by ADR-730 |
 | [719](presentation.md#adr-719-map-lighting-history-and-occlusion-2026-12-20) | presentation | Map lighting history and occlusion (2026-12-20) | implemented |
 | [720](presentation.md#adr-720-adaptive-vegetation-and-pickups-2026-12-20) | presentation | Adaptive vegetation and pickups (2026-12-20) | implemented |
 | [721](presentation.md#adr-721-adaptive-detail-for-the-remaining-map-models-2026-12-20) | presentation | Adaptive detail for the remaining map models (2026-12-20) | implemented |
@@ -753,5 +753,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [724](presentation.md#adr-724-preset-video-memory-budgets-2026-12-20) | presentation | Preset video memory budgets (2026-12-20) | implemented |
 | [725](presentation.md#adr-725-map-lighting-and-adaptive-rendering-2026-12-20) | presentation | Map lighting and adaptive rendering (2026-12-20) | implemented |
 | [726](presentation.md#adr-726-integrated-graphics-benchmark-2026-12-20) | presentation | Integrated graphics benchmark (2026-12-20) | superseded by ADR-728 |
+| [727](presentation.md#adr-727-conifer-canopies-moving-guards-and-thin-scenery-2026-12-20) | presentation | Conifer canopies, moving guards and thin scenery (2026-12-20) | implemented |
 | [728](presentation.md#adr-728-integrated-graphics-at-720p-2026-12-20) | presentation | Integrated graphics at 720p (2026-12-20) | implemented |
 | [729](presentation.md#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | presentation | Low forest and map edge rendering (2026-12-20) | implemented |
+| [730](presentation.md#adr-730-automatic-static-shadow-caching-2026-12-20) | presentation | Automatic static shadow caching (2026-12-20) | implemented |
+| [731](presentation.md#adr-731-terrain-neighbourhoods-and-water-chunks-2026-12-20) | presentation | Terrain neighbourhoods and water chunks (2026-12-20) | implemented |

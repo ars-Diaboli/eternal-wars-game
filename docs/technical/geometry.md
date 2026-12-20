@@ -447,17 +447,21 @@ See the [comparison and reproduction steps](../papers/map-adaptive-2026-12-20.md
 
 ### Static shadow cache
 
-Pass `--static-shadows` after the game's `--` separator to try cached scenery
-shadows in Forward+ (ADR-718). Native casting remains the default. Use the
-[in-game comparison](../../tools/static-shadow-game.gd) for performance and
-[the isolated probe](../../tools/static-shadow-cache.gd) for two-layer depth tests.
+At travel and overview zoom with four sun cascades, Forward+ automatically caches
+repeated opaque, two-sided scenery with one stationary surface (ADR-718, ADR-730).
+Require 3–32 visible copies, at least 12,000 full-detail triangles each and 44,000
+in total. After the game's `--` separator, `--native-shadows` disables the cache.
+For comparisons, `--static-shadows` widens eligibility to 2–32 copies and 2,000
+triangles per copy. See the [settlement results](../papers/map-surfaces-2026-12-20.md),
+[in-game comparison](../../tools/static-shadow-game.gd) and
+[isolated depth probe](../../tools/static-shadow-cache.gd).
 
-At travel and overview zoom with four sun cascades, cache only repeated, opaque,
-two-sided scenery with one stationary surface. Each instance has one R16F depth
-tile per native mesh level. A worker rasterizes each tile from the sun, at 256²
-up to 2 m projected extent and 512² up to 8 m. Skip larger objects and batches
-outside 2–32 copies or the 64 MiB texture budget. The game keeps drawing the
-original casters during preparation. A shadow-only quad per copy then writes
+Wait 150 ms for the batch to settle before copying the mesh and starting work.
+Within a batch, translations with identical rotation, scale and mirroring share
+one row of R16F depth tiles, one tile per native mesh level. A worker rasterizes
+each tile from the sun, at 256² up to 2 m projected extent and 512² up to 8 m.
+Skip larger objects and keep the total within 64 MiB. The game keeps drawing
+the original casters during preparation. A shadow-only quad per copy then writes
 the cached depth to the native cascades. Keep bounds, LOD bias and switch distances
 in sync with the original batch. The depth test combines static and moving
 casters before soft filtering, including where their shadows overlap.
@@ -469,6 +473,19 @@ the texture budget only when enough space is available for its tiles.
 Close and cinematic cameras, moving foliage, cutouts, heroes and terrain use
 native casting. The [in-game measurements](../papers/geometry-shadow-culling-2026-12-20.md#static-depth-replay-in-game)
 include the sampling differences at roof edges.
+
+### Terrain and water
+
+Bake four adjacent terrain IDs and a 3 × 3 water mask into one RGBA8 texel per
+tile (ADR-731). The red channel remains the editor ghost's terrain ID. Painting
+refreshes the surrounding nine texels, clamping neighbours at map edges.
+The shader still blends materials, relief and lighting live.
+
+Cover deep and shallow water and their one-tile margins with sea-level rectangles.
+Merge equal horizontal runs vertically within each 32 × 32 tile chunk. Rebuild
+affected chunks on shoreline edits and remove empty ones. The map apron can hide
+independently. Reuse the projected ray across the bank reflection samples.
+See the [terrain and water measurements](../papers/map-surfaces-2026-12-20.md).
 
 ### Decorative density
 
@@ -499,6 +516,23 @@ and exposed tips. Check each cut against full geometry and the preceding level a
 of each overlap. A failed cut triggers a tighter trial or retains the finer geometry. Alpha cards
 and protected surfaces still use the batch's texture limit.
 
+For [moving guards and protected scenery](../papers/geometry-refinements-2026-12-20.md), use a fresh
+export with UV2. The reducer weights guard motion channels, locks animation boundaries and
+tests three idle phases at three compensated angles alongside the nine rest projections.
+When a thin part fails, pin triangles whose projected bounds touch the failed region and retry.
+Creosote retains full geometry at the middle level. Dune rose retains its middle mesh at the far level.
+On the protected scenery meshes, lock positions shared by different UV islands. Retry a cut
+if a triangle spans more than 0.13 in either texture coordinate and exceeds the original maximum.
+Inspect water and shoreline colours inside the silhouette at both switches.
+
+Eastern hemlock, subalpine fir and Engelmann spruce use [reviewed canopy cuts](../../tools/conifer_lod.py).
+Count overlapping cards from eight travel angles and overhead. Remove cards with at least five
+layers in front across all sampled pixels at the first cut, three at the second. Collapse a remaining
+two-strip card to its corners only within a 0.4 px displacement allowance including wind.
+Keep the original cards for the independent [shadow calculation](../../src/Core/EternalWars.Core.Domain/Presentation/LeafShadowLod.cs).
+Other cutouts retain full geometry. Run `tools/geometry-baseline.ps1 -RefinementSample` for the
+live camera comparisons, saved distances and additive card counts in still air and opposing gusts.
+
 ```powershell
 foreach ($family in 'obstacle','scenery','tree','deadtree','shrub','pickup','artifact','guard','mine','site','town','cover','fossil') {
     $dir = (New-Item -ItemType Directory ".shots/$family-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
@@ -519,6 +553,8 @@ the shared fossil model outside the survey. Inspect `levels.csv` and the [family
 before accepting the resources. Use `verify` in place of `pack` with the installed directory to
 check the full and light fingerprints and every main/shadow index pair. In debug builds,
 `--geometry-pilot-lods` restores the eight-mesh selection for the fixed pilot comparisons.
+For a partial rebuild append the same comma-separated model stems after the family on
+both `export` and `pack`. Always verify the entire family.
 
 For woody surfaces the generator also tries a small geometry error limit. If a silhouette fails,
 it pins vertices near the mismatched pixels and retries up to three times. It keeps the cheaper

@@ -60,9 +60,12 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
         // Keep the imported switch distances, but never let the first switch
         // restore denser branches after the base has already reached level two.
         if (level == 2) lods[1] = replacement;
+        // Colour LODs may cull overlapping cards. Only the shadow projection
+        // budget may alter the canopy on this private shadow caster.
+        using var leaves = surfaces[1].AsGodotDictionary();
+        leaves.Remove("lods");
         if (leafLevel > 0 && _cards is not null)
         {
-            using var leaves = surfaces[1].AsGodotDictionary();
             var data = leaves["index_data"].AsByteArray();
             var width = data.Length / leaves["index_count"].AsInt32();
             var length = _cards.Compact(data, width, leafLevel);

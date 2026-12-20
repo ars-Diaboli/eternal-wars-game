@@ -100,6 +100,7 @@ public static class LaunchArguments
     internal static bool ProceduralClouds { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-procedural-clouds");
     internal static bool FullShadowReach { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-shadow-reach");
     internal static bool StaticShadows { get; } = OS.GetCmdlineUserArgs().Contains("--static-shadows");
+    internal static bool NativeShadows { get; } = OS.GetCmdlineUserArgs().Contains("--native-shadows");
 
     // Independent controls for matched adventure rendering checks (ADR-719).
     internal static bool NoContactShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-contact-shadows");

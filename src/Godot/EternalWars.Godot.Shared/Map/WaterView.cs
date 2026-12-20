@@ -29,7 +29,8 @@ public partial class WaterView : Node3D
     /// <summary>The bed texture's samples a tile along each axis: fine enough for a cliff's face a third of a tile wide.</summary>
     public const int BedDensity = 4;
 
-    private readonly MeshInstance3D _surface = new() { Name = "Surface" };
+    private const int Chunk = AdventureMapView.ChunkTiles;
+    private readonly Dictionary<(int X, int Y), MeshInstance3D> _chunks = [];
     private readonly MeshInstance3D _apron = new() { Name = "Apron" };
     private AdventureMap _map = null!;
     private int _level;
@@ -51,7 +52,8 @@ public partial class WaterView : Node3D
 
     internal void ReleaseResources()
     {
-        AdventureMapView.Replace(_surface, null);
+        foreach (var chunk in _chunks.Values) AdventureMapView.Replace(chunk, null);
+        _chunks.Clear();
         AdventureMapView.Replace(_apron, null);
         _material.Dispose();
         _bedTexture.Dispose();
@@ -80,9 +82,8 @@ public partial class WaterView : Node3D
 
         _material.SetShaderParameter("tile_size", MapSpace.TileSize);
         _material.SetShaderParameter("floor_y", MapSpace.ToWorld(new MapPosition(0, 0, level)).Y);
-        AddChild(_surface);
         AddChild(_apron);
-        _surface.CastShadow = _apron.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        _apron.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         Refresh();
 
         // A single painted channel can join two whole lakes. Coalesce changes from the same
@@ -192,7 +193,7 @@ public partial class WaterView : Node3D
         }
 
         WholeBed();
-        BuildSurface();
+        BuildSurface(0, 0, width - 1, height - 1);
     }
 
     /// <summary>
@@ -248,51 +249,53 @@ public partial class WaterView : Node3D
 
         if (covered)
         {
-            BuildSurface();
+            BuildSurface(Math.Max(0, left - 1), Math.Max(0, top - 1),
+                Math.Min(width - 1, right + 1), Math.Min(height - 1, bottom + 1));
         }
     }
 
-    /// <summary>The surface over the water and the tiles round it, on the map and past its edge.</summary>
-    private void BuildSurface()
+    // Only chunks whose one-tile shore overlaps an edit need new geometry.
+    private void BuildSurface(int left, int top, int right, int bottom)
     {
         var (width, height) = (_map.Width, _map.Height);
-        bool Covered(int x, int y)
+        var rectangles = new List<WaterRectangle>();
+        for (var y = top / Chunk * Chunk; y <= bottom; y += Chunk)
+        for (var x = left / Chunk * Chunk; x <= right; x += Chunk)
         {
-            for (var dy = -1; dy <= 1; dy++)
+            rectangles.Clear();
+            if (_waterTiles > 0)
+                WaterRectangle.Append(rectangles, _water, width, height, x, y, Math.Min(x + Chunk, width), Math.Min(y + Chunk, height));
+            if (rectangles.Count == 0)
             {
-                for (var dx = -1; dx <= 1; dx++)
+                if (_chunks.Remove((x, y), out var empty))
                 {
-                    var (nx, ny) = (Math.Clamp(x + dx, 0, width - 1), Math.Clamp(y + dy, 0, height - 1));
-                    if (_water[(ny * width) + nx])
-                    {
-                        return true;
-                    }
+                    AdventureMapView.Replace(empty, null);
+                    empty.QueueFree();
                 }
+                continue;
             }
 
-            return false;
+            if (!_chunks.TryGetValue((x, y), out var chunk))
+            {
+                chunk = new MeshInstance3D { Name = $"Surface{x}_{y}", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                _chunks.Add((x, y), chunk);
+                AddChild(chunk);
+            }
+            AdventureMapView.Replace(chunk, ToMesh(rectangles));
         }
 
-        var inside = new List<Vector3>();
-        var outside = new List<Vector3>();
+        if (left > 0 && top > 0 && right < width - 1 && bottom < height - 1) return;
+        // The fog apron toggles independently. Top and bottom own the corners.
+        const int apron = AdventureMapView.ApronTiles;
+        rectangles.Clear();
         if (_waterTiles > 0)
         {
-            var apron = AdventureMapView.ApronTiles;
-            for (var y = -apron; y < height + apron; y++)
-            {
-                for (var x = -apron; x < width + apron; x++)
-                {
-                    var onMap = x >= 0 && y >= 0 && x < width && y < height;
-                    if (Covered(Math.Clamp(x, 0, width - 1), Math.Clamp(y, 0, height - 1)))
-                    {
-                        AddTile(onMap ? inside : outside, x, y);
-                    }
-                }
-            }
+            WaterRectangle.Append(rectangles, _water, width, height, -apron, -apron, width + apron, 0);
+            WaterRectangle.Append(rectangles, _water, width, height, -apron, height, width + apron, height + apron);
+            WaterRectangle.Append(rectangles, _water, width, height, -apron, 0, 0, height);
+            WaterRectangle.Append(rectangles, _water, width, height, width, 0, width + apron, height);
         }
-
-        AdventureMapView.Replace(_surface, ToMesh(inside));
-        AdventureMapView.Replace(_apron, ToMesh(outside));
+        AdventureMapView.Replace(_apron, rectangles.Count == 0 ? null : ToMesh(rectangles));
     }
 
     /// <summary>
@@ -433,30 +436,32 @@ public partial class WaterView : Node3D
         return false;
     }
 
-    /// <summary>A tile's square of surface, two triangles clockwise seen from above (Godot's front faces).</summary>
-    private void AddTile(List<Vector3> vertices, int x, int y)
+    // Water uses world coordinates for the bed, waves, foam and reflections.
+    // A flat rectangle needs only two triangles, regardless of the tiles it spans.
+    private ArrayMesh ToMesh(List<WaterRectangle> rectangles)
     {
         var level = MapSpace.ToWorld(new MapPosition(0, 0, _level)).Y;
         var surface = level + (((ReliefLimits.SeaLevel / (float)ReliefLimits.StepsPerCell) - Below) * MapSpace.TileSize);
-        var (left, top) = ((x - 0.5f) * MapSpace.TileSize, (y - 0.5f) * MapSpace.TileSize);
-        var (right, bottom) = (left + MapSpace.TileSize, top + MapSpace.TileSize);
-        Vector3 a = new(left, surface, top), b = new(right, surface, top), c = new(left, surface, bottom), d = new(right, surface, bottom);
-        vertices.AddRange([a, b, d, a, d, c]);
-    }
-
-    private ArrayMesh ToMesh(List<Vector3> vertices)
-    {
-        var mesh = new ArrayMesh();
-        if (vertices.Count == 0)
+        var vertices = new Vector3[rectangles.Count * 6];
+        var i = 0;
+        foreach (var rect in rectangles)
         {
-            return mesh;
+            var left = (rect.Left - 0.5f) * MapSpace.TileSize;
+            var top = (rect.Top - 0.5f) * MapSpace.TileSize;
+            var right = (rect.Right - 0.5f) * MapSpace.TileSize;
+            var bottom = (rect.Bottom - 0.5f) * MapSpace.TileSize;
+            vertices[i] = vertices[i + 3] = new(left, surface, top);
+            vertices[i + 1] = new(right, surface, top);
+            vertices[i + 2] = vertices[i + 4] = new(right, surface, bottom);
+            vertices[i + 5] = new(left, surface, bottom);
+            i += 6;
         }
 
-        var normals = Enumerable.Repeat(Vector3.Up, vertices.Count).ToArray();
-        var arrays = new global::Godot.Collections.Array();
+        var mesh = new ArrayMesh();
+        using var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = normals;
+        arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+        arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, vertices.Length).ToArray();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, _material);
         return mesh;

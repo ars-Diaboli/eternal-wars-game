@@ -74,6 +74,7 @@ func run():
     trial = make_view()
     reference.get_viewport().mesh_lod_threshold = 0.0
     var pilots := 0
+    var conifers: Array[MultiMeshInstance3D] = []
     for node in root.get_node("Main/Game/World/Level0/Objects").find_children("*", "MultiMeshInstance3D", true, false):
         if not node.is_visible_in_tree() or not node.multimesh or not node.multimesh.mesh:
             continue
@@ -92,10 +93,18 @@ func run():
         if node.multimesh.mesh.has_meta("scenery_lod_bias"):
             await sweep()
         node.reparent(parent)
+        if "tree_eastern_hemlock" in sample_models and node.multimesh.mesh.resource_name.begins_with("tree_"):
+            conifers.append(node)
     output.close()
     transitions.close()
     switches.close()
     await check_mips()
+    if not conifers.is_empty():
+        var layers := FileAccess.open(folder.path_join("overdraw.csv"), FileAccess.WRITE)
+        layers.store_csv_line(["mesh", "level", "yaw", "gust", "full_samples", "reduced_samples"])
+        for node in conifers:
+            await canopy_samples(node, layers)
+        layers.close()
     if failed or pilots != 9:
         push_error("Check the nine pilot comparisons")
     await finish(failed or pilots != 9)
@@ -209,6 +218,78 @@ func pilot_pose(pivot: Vector3, distance: float, yaw: float) -> Transform3D:
     # Repeated look_at calls can retain tiny scale differences after off-screen rotations.
     return Transform3D(Basis.looking_at(-offset), pivot + distance * offset)
 
+# Isolate rasterized card samples before depth rejection. The regular paired
+# images above use live materials, lighting, texture levels and wind.
+func canopy_samples(node: MultiMeshInstance3D, report: FileAccess):
+    var mesh: ArrayMesh = node.multimesh.mesh
+    var leaves: Dictionary = mesh.get("_surfaces")[1]
+    var cuts: Array = leaves.get("lods", [])
+    if cuts.size() != 4:
+        push_error("Expected two reviewed card reductions for " + mesh.resource_name)
+        failed = true
+        return
+    var view := make_view()
+    view.use_hdr_2d = true
+    view.size = Vector2i(512, 512)
+    var env := Environment.new()
+    env.background_mode = Environment.BG_COLOR
+    env.background_color = Color.BLACK
+    view.find_world_3d().environment = env
+    var sample := MeshInstance3D.new()
+    view.add_child(sample)
+    var place := node.global_transform * node.multimesh.get_instance_transform(0)
+    sample.transform = place
+    var probe := ShaderMaterial.new()
+    probe.shader = Shader.new()
+    probe.shader.code = load(get_script().resource_path.get_base_dir().path_join("geometry-canopy.gd")).LAYERS
+    var original := mesh.surface_get_material(1) as ShaderMaterial
+    probe.set_shader_parameter("leaves", original.get_shader_parameter("albedo_texture"))
+    probe.set_shader_parameter("cutoff", original.get_shader_parameter("alpha_scissor"))
+    probe.set_shader_parameter("foot", original.get_shader_parameter("sway_base"))
+    probe.set_shader_parameter("height", original.get_shader_parameter("sway_height"))
+    sample.material_override = probe
+    var scale := place.basis.get_scale().abs()
+    var side: float = mesh.get_meta("scenery_lod_bias") * 150.0 * scale[scale.max_axis_index()]
+    leaves.erase("lods")
+    var variants: Array[ArrayMesh] = []
+    for level in 3:
+        var cards := ArrayMesh.new()
+        var patch := leaves.duplicate()
+        if level:
+            patch.index_data = cuts[level * 2 - 1]
+            patch.index_count = patch.index_data.size() / 2
+        cards.set("_surfaces", [patch])
+        variants.append(cards)
+    var camera := view.get_camera_3d()
+    for level in [1, 2]:
+        var pixels := 160 if level == 1 else 50
+        camera.set_orthogonal(side * view.size.y / pixels, .05, 4000)
+        for yaw in [-45, 0, 45]:
+            camera.global_transform = pilot_pose(place * mesh.get_aabb().get_center(), 16, yaw)
+            for gust in [0.0, .05, -.05]:
+                probe.set_shader_parameter("gust", gust)
+                var row := PackedStringArray([mesh.resource_name, str(level), str(yaw), str(gust)])
+                for index in [0, level]:
+                    sample.mesh = variants[index]
+                    await RenderingServer.frame_post_draw
+                    var image := view.get_texture().get_image()
+                    var area := image.get_used_rect()
+                    var samples := 0
+                    var peak := 0
+                    for y in range(area.position.y, area.end.y):
+                        for x in range(area.position.x, area.end.x):
+                            var layers := image.get_pixel(x, y).r * 256
+                            samples += roundi(layers)
+                            peak = maxi(peak, roundi(layers))
+                            if absf(layers - roundi(layers)) > .01:
+                                failed = true
+                    if not samples or peak >= 256 or image.get_format() != Image.FORMAT_RGBAH or not Rect2i(Vector2i.ONE, view.size - 2 * Vector2i.ONE).encloses(area):
+                        push_error("Invalid overdraw capture for " + mesh.resource_name)
+                        failed = true
+                    row.append(str(samples))
+                report.store_csv_line(row)
+    view.queue_free()
+
 func measure(node: MultiMeshInstance3D):
     var mesh: ArrayMesh = node.multimesh.mesh
     var points := PackedVector3Array()
@@ -228,6 +309,10 @@ func measure(node: MultiMeshInstance3D):
     reference.multimesh = node.multimesh
     reference.global_transform = node.global_transform
     reference.material_override = node.material_override
+    # The reference is reused across snowy trees, bare scenery and guards.
+    # Match the batch finish so only the geometry and texture levels differ.
+    for parameter in ["winter_batch", "scenery_batch"]:
+        reference.set_instance_shader_parameter(parameter, node.get_instance_shader_parameter(parameter))
     reference.extra_cull_margin = node.extra_cull_margin
     # Small shrubs normally disappear at 34 m. Isolate geometry at overview
     # distance by keeping the same plant visible on both sides of the comparison.

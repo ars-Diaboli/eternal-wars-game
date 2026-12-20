@@ -30,6 +30,7 @@ internal sealed class StaticShadowCache
             || mesh.SurfaceGetPrimitiveType(0) != Mesh.PrimitiveType.Triangles || mesh.SurfaceGetArrayIndexLen(0) < 6000
             || RenderingServer.GetCurrentRenderingMethod() != "forward_plus") return null;
 
+        if (!LaunchArguments.StaticShadows && mesh.SurfaceGetArrayIndexLen(0) < 36000) return null;
         var material = owner.MaterialOverride ?? mesh.SurfaceGetMaterial(0);
         if (material?.NextPass is not null) return null;
         if (material is StandardMaterial3D { CullMode: BaseMaterial3D.CullModeEnum.Disabled,
@@ -78,13 +79,13 @@ internal sealed class StaticShadowCache
         Clear();
         _light = light;
         if (light == default || group.Visible is < 2 or > 32 || group.Parts != 1) return;
-        using var surfaces = _source.Get("_surfaces").AsGodotArray();
-        using var data = surfaces[0].AsGodotDictionary();
-        using var lods = data.TryGetValue("lods", out var levels) ? levels.AsGodotArray() : new global::Godot.Collections.Array();
-        var columns = 1 + lods.Count / 2;
+        if (!LaunchArguments.StaticShadows && !ShadowTileGrid.WorthCaching(_source.SurfaceGetArrayIndexLen(0) / 3, group.Visible))
+            return;
         var slots = new int[group.Visible];
         group.Gather(0, slots, out _, out _);
         var places = new Transform3D[slots.Length];
+        var rows = new int[slots.Length];
+        var unique = new Dictionary<Basis, int>();
         var sun = Basis.LookingAt(new(light.X, light.Y, light.Z));
         var span = 0f;
         var box = _source.GetAabb();
@@ -92,25 +93,40 @@ internal sealed class StaticShadowCache
         {
             var a = buffer.AsSpan(slots[i] * CellBatch.Stride, CellBatch.Stride);
             places[i] = new(new(a[0], a[4], a[8]), new(a[1], a[5], a[9]), new(a[2], a[6], a[10]), new(a[3], a[7], a[11]));
+            // Translation moves the quad but leaves depth relative to its plane unchanged.
+            if (unique.TryGetValue(places[i].Basis, out rows[i])) continue;
+            rows[i] = unique.Count;
+            unique.Add(places[i].Basis, rows[i]);
             var size = (new Transform3D(sun.Transposed() * places[i].Basis, Vector3.Zero) * box).Size;
             span = Math.Max(span, Math.Max(size.X, size.Y));
         }
 
-        if (ShadowTileGrid.Fit(columns, slots.Length, span, Budget) is not { } layout) return;
+        _pending = new CancellationTokenSource();
+        _ = Prepare(places, rows, unique.Count, span, sun, bounds, _pending);
+    }
+
+    private Bake? Capture(Transform3D[] places, int[] rows, int distinct, float span, Basis sun, out float[] cuts)
+    {
+        cuts = [];
+        using var surfaces = _source.Get("_surfaces").AsGodotArray();
+        using var data = surfaces[0].AsGodotDictionary();
+        using var lods = data.TryGetValue("lods", out var levels) ? levels.AsGodotArray() : new global::Godot.Collections.Array();
+        var columns = 1 + lods.Count / 2;
+        if (ShadowTileGrid.Fit(columns, places.Length, span, Budget, distinct) is not { } layout) return null;
         if (layout.Bytes > Budget - _reserved)
         {
             _waitingForBytes = layout.Bytes;
-            return;
+            return null;
         }
 
         using var arrays = _source.SurfaceGetArrays(0);
         var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var indices = new int[columns][];
         indices[0] = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-        if (indices[0].Length == 0) return;
+        if (indices[0].Length == 0) return null;
         var stride = data["index_data"].AsByteArray().Length / indices[0].Length;
-        if (stride is not (2 or 4)) return;
-        var cuts = new float[columns - 1];
+        if (stride is not (2 or 4)) return null;
+        cuts = new float[columns - 1];
         for (var i = 1; i < columns; i++)
         {
             cuts[i - 1] = lods[2 * i - 2].AsSingle();
@@ -119,21 +135,26 @@ internal sealed class StaticShadowCache
                 : Array.ConvertAll(MemoryMarshal.Cast<byte, ushort>(packed).ToArray(), static p => (int)p);
         }
 
-        _reserved += layout.Bytes;
-        _pending = new CancellationTokenSource();
-        _ = Prepare(new(vertices, indices, places, sun, layout), cuts, bounds, _pending);
+        return new(vertices, indices, places, rows, sun, layout);
     }
 
-    private async Task Prepare(Bake job, float[] cuts, Aabb bounds, CancellationTokenSource request)
+    private async Task Prepare(Transform3D[] places, int[] rows, int distinct, float span, Basis sun, Aabb bounds,
+        CancellationTokenSource request)
     {
-        var published = false;
+        var reserved = 0;
         try
         {
-            var atlas = await Task.Run(() => job.Render(request.Token));
+            // Avoid copying mesh streams or reserving tiles for transient pan and edit states.
+            await Task.Delay(150, request.Token);
             if (request.IsCancellationRequested || !GodotObject.IsInstanceValid(_owner) || !_owner.IsInsideTree()) return;
-            Publish(atlas, job.Corners, job.Grid, cuts, bounds);
-            _bytes = job.Grid.Bytes;
-            published = true;
+            if (Capture(places, rows, distinct, span, sun, out var cuts) is not { } job) return;
+            reserved = job.Grid.Bytes;
+            _reserved += reserved;
+            var atlas = await Task.Run(() => job.Render(request.Token), request.Token);
+            if (request.IsCancellationRequested || !GodotObject.IsInstanceValid(_owner) || !_owner.IsInsideTree()) return;
+            Publish(atlas, job.Corners, job.Rows, job.Grid, cuts, bounds);
+            _bytes = reserved;
+            reserved = 0;
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception error)
@@ -144,12 +165,12 @@ internal sealed class StaticShadowCache
         finally
         {
             if (_pending == request) _pending = null;
-            if (!published) _reserved -= job.Grid.Bytes;
+            _reserved -= reserved;
             request.Dispose();
         }
     }
 
-    private void Publish(StaticShadowDepth atlas, Vector3[] corners, ShadowTileGrid grid, float[] cuts, Aabb bounds)
+    private void Publish(StaticShadowDepth atlas, Vector3[] corners, int[] tiles, ShadowTileGrid grid, float[] cuts, Aabb bounds)
     {
         var rows = corners.Length / 4;
         var columns = cuts.Length + 1;
@@ -178,7 +199,8 @@ internal sealed class StaticShadowCache
                 for (var k = 0; k < 4; k++)
                 {
                     vertices[start + k] = corners[row * 4 + k];
-                    uv[start + k] = new((grid.X(column, row) + (k & 1)) / (float)grid.Width, (grid.Y(row) + (k >> 1)) / (float)grid.Height);
+                    uv[start + k] = new((grid.X(column, tiles[row]) + (k & 1)) / (float)grid.Width,
+                        (grid.Y(tiles[row]) + (k >> 1)) / (float)grid.Height);
                 }
 
                 Span<int> quad = indices.AsSpan(row * 6, 6);
@@ -208,8 +230,9 @@ internal sealed class StaticShadowCache
     }
 
     // Only value types and managed arrays cross the worker boundary.
-    private sealed class Bake(Vector3[] vertices, int[][] indices, Transform3D[] places, Basis sun, ShadowTileGrid grid)
+    private sealed class Bake(Vector3[] vertices, int[][] indices, Transform3D[] places, int[] tiles, Basis sun, ShadowTileGrid grid)
     {
+        public int[] Rows => tiles;
         public ShadowTileGrid Grid => grid;
         public Vector3[] Corners { get; } = new Vector3[places.Length * 4];
 
@@ -217,9 +240,20 @@ internal sealed class StaticShadowCache
         {
             var atlas = new StaticShadowDepth(grid.Width, grid.Height, grid.Side);
             var projected = new Point3[vertices.Length];
-            for (var row = 0; row < places.Length; row++)
+            var offsets = new Vector3[grid.Rows * 4];
+            var baked = 0;
+            for (var copy = 0; copy < places.Length; copy++)
             {
-                var place = places[row];
+                cancel.ThrowIfCancellationRequested();
+                var place = places[copy];
+                var row = tiles[copy];
+                if (row < baked)
+                {
+                    for (var k = 0; k < 4; k++)
+                        Corners[copy * 4 + k] = place.Origin + offsets[row * 4 + k];
+                    continue;
+                }
+                baked++;
                 var basis = sun.Transposed() * place.Basis;
                 var box = new Aabb(basis * vertices[0], Vector3.Zero);
                 foreach (var vertex in vertices) box = box.Expand(basis * vertex);
@@ -227,7 +261,8 @@ internal sealed class StaticShadowCache
                 for (var k = 0; k < 4; k++)
                 {
                     var corner = box.Position + new Vector3((k & 1) * box.Size.X, (k >> 1) * box.Size.Y, 0);
-                    Corners[row * 4 + k] = place.Origin + sun * corner;
+                    offsets[row * 4 + k] = sun * corner;
+                    Corners[copy * 4 + k] = place.Origin + offsets[row * 4 + k];
                 }
 
                 for (var i = 0; i < vertices.Length; i++)

@@ -327,7 +327,7 @@
 | [715](#adr-715-tree-shadow-cost-and-wind-bounds-2026-12-20) | Tree shadow cost and wind bounds (2026-12-20) | implemented |
 | [716](#adr-716-map-shadow-shaders-receivers-and-static-cache-2026-12-20) | Map shadow shaders, receivers and static cache (2026-12-20) | implemented, cache prototype |
 | [717](#adr-717-living-ground-cover-and-regional-plants-2026-12-20) | Living ground cover and regional plants (2026-12-20) | implemented |
-| [718](#adr-718-static-depth-replay-in-map-cascades-2026-12-20) | Static depth replay in map cascades (2026-12-20) | opt-in |
+| [718](#adr-718-static-depth-replay-in-map-cascades-2026-12-20) | Static depth replay in map cascades (2026-12-20) | default superseded by ADR-730 |
 | [719](#adr-719-map-lighting-history-and-occlusion-2026-12-20) | Map lighting history and occlusion (2026-12-20) | implemented |
 | [720](#adr-720-adaptive-vegetation-and-pickups-2026-12-20) | Adaptive vegetation and pickups (2026-12-20) | implemented |
 | [721](#adr-721-adaptive-detail-for-the-remaining-map-models-2026-12-20) | Adaptive detail for the remaining map models (2026-12-20) | implemented |
@@ -336,8 +336,11 @@
 | [724](#adr-724-preset-video-memory-budgets-2026-12-20) | Preset video memory budgets (2026-12-20) | implemented |
 | [725](#adr-725-map-lighting-and-adaptive-rendering-2026-12-20) | Map lighting and adaptive rendering (2026-12-20) | implemented |
 | [726](#adr-726-integrated-graphics-benchmark-2026-12-20) | Integrated graphics benchmark (2026-12-20) | superseded by ADR-728 |
+| [727](#adr-727-conifer-canopies-moving-guards-and-thin-scenery-2026-12-20) | Conifer canopies, moving guards and thin scenery (2026-12-20) | implemented |
 | [728](#adr-728-integrated-graphics-at-720p-2026-12-20) | Integrated graphics at 720p (2026-12-20) | implemented |
 | [729](#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | Low forest and map edge rendering (2026-12-20) | implemented |
+| [730](#adr-730-automatic-static-shadow-caching-2026-12-20) | Automatic static shadow caching (2026-12-20) | implemented |
+| [731](#adr-731-terrain-neighbourhoods-and-water-chunks-2026-12-20) | Terrain neighbourhoods and water chunks (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5216,7 +5219,7 @@ current sight. See [ground cover](../../docs/design/ground-cover-plan.md#6-envir
 and [regional coverage](../../docs/content/environment-gaps.md).
 
 ### ADR-718: Static depth replay in map cascades (2026-12-20)
-**Status**: opt-in. Extends ADR-716.
+**Status**: default superseded by ADR-730. Extends ADR-716.
 
 The owner asked to measure static shadow caching in the game at travel and overview
 zoom while preserving visual quality. Replay static scenery depth in the sun's existing
@@ -5303,6 +5306,19 @@ The owner selected 1440 × 900 output at 30 FPS for integrated graphics. Measure
 maximum zoom. Report the internal scale separately so adaptive resolution remains visible
 in comparisons. Keep the desktop profile and players' display settings unchanged.
 
+### ADR-727: Conifer canopies, moving guards and thin scenery (2026-12-20)
+**Status**: implemented. Extends ADR-711, ADR-713, ADR-720 and ADR-721.
+
+Repeated conifers still submitted nearly every needle card. Allow visible card reductions on
+the three [reviewed species](../../docs/papers/geometry-refinements-2026-12-20.md) at the two
+existing switches. Keep full-detail cards, texture coverage, the original spruce bowl pilot
+and independent shadow displacement limits. Require matched canopy masks and fewer measured
+card samples before extending this exception.
+
+Guard paint carries motion weights. Include those weights and displaced poses in the reduction
+checks. Protect narrow gaps and thin stems by pinning triangles near silhouette failures.
+Keep the finer mesh when the live camera exposes a gap, even if the offline checks passed.
+
 ### ADR-728: Integrated graphics at 720p (2026-12-20)
 **Status**: implemented. Supersedes ADR-726 and the integrated FPS target in ADR-705.
 
@@ -5321,3 +5337,21 @@ and sun, front-to-back drawing, cached fog detail and shared tree wind. Keep the
 geometry, motion, exploration rules and resolution. Limit the changes to Low gameplay
 and compare [identical views](../../docs/technical/geometry.md#low-forest-rendering) at
 all three zooms.
+
+### ADR-730: Automatic static shadow caching (2026-12-20)
+**Status**: implemented. Supersedes the opt-in default of ADR-718.
+
+The [settlement comparison](../../docs/papers/map-surfaces-2026-12-20.md) showed lower
+GPU times at both distances. Limit automatic replay to repeated, high-triangle stationary
+geometry. Keep native casting during edits, camera churn and preparation. Share the same
+depth row across translations of an identical basis. Keep native and expanded comparison
+modes because fine shadow edges differ and the forest gains little.
+
+### ADR-731: Terrain neighbourhoods and water chunks (2026-12-20)
+**Status**: implemented. Extends ADR-478 and ADR-533.
+
+Bake terrain IDs and shoreline membership per tile. Preserve live blending, relief and
+lighting and the editor's ghost layer. The flat water shader uses world coordinates,
+so equal spans of covered cells can share triangles. Split those rectangles at chunk
+boundaries to keep painting and culling local. Keep the apron independently visible.
+See the [surface checks](../../docs/papers/map-surfaces-2026-12-20.md).

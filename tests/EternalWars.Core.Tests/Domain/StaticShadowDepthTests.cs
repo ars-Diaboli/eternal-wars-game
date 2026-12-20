@@ -6,6 +6,27 @@ namespace EternalWars.Core.Tests.Domain;
 
 public class StaticShadowDepthTests
 {
+    [Theory]
+    [InlineData(14856, 3, true)]
+    [InlineData(19884, 2, false)]
+    [InlineData(12000, 3, false)]
+    [InlineData(12000, 4, true)]
+    [InlineData(3500, 32, false)]
+    [InlineData(15000, 33, false)]
+    public void AutomaticCacheRequiresRepeatedExpensiveCasters(int triangles, int copies, bool eligible) =>
+        Assert.Equal(eligible, ShadowTileGrid.WorthCaching(triangles, copies));
+
+    [Fact]
+    public void TranslatedCopiesShareOneDepthRowButStillRequireRepeatedGeometry()
+    {
+        const int row = 3 * 512 * 512 * 2;
+        Assert.Equal(row, ShadowTileGrid.Fit(3, 32, 4, row, 1)!.Value.Bytes);
+        Assert.Null(ShadowTileGrid.Fit(3, 32, 4, row, 2));
+        Assert.Null(ShadowTileGrid.Fit(3, 1, 4, row, 1));
+        Assert.Null(ShadowTileGrid.Fit(3, 2, 4, row, 0));
+        Assert.Null(ShadowTileGrid.Fit(3, 2, 4, row * 3, 3));
+    }
+
     [Fact]
     public void OddAndEvenBatchesGiveEveryLevelAnExclusiveTileWithinBudget()
     {

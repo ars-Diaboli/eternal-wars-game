@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Art;
 using Godot;
 
@@ -7,7 +8,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>
 /// The splat material of the adventure map's ground (ADR-183, <c>shaders/terrain_splat.gdshader</c>): every terrain's picture is a layer of
 /// one texture array, built once and shared by every level and map; which terrain a tile has is read from a map-sized texture
-/// (<see cref="TerrainMap"/>), so painting a tile is one texel, not a new mesh. A layer's alpha is its ground's height (bright = raised),
+/// (<see cref="TerrainNeighborhood"/>). Painting refreshes up to nine texels. A layer's alpha is its ground's height (bright = raised),
 /// which the shader's height blend reads: from <c>&lt;terrain&gt;_height.png</c> when there is one, else from the picture's brightness.
 /// A picture in <c>textures/terrain/adventure/</c> is used here instead of the shared one (the battlefield keeps that), and a picture with
 /// <c>_normal</c>, <c>_roughness</c> or <c>_ao</c> maps beside it gets a layer of a second array: normal XY, roughness, ambient occlusion;
@@ -93,7 +94,7 @@ internal static class TerrainSplat
         .Select(i => Enum.IsDefined((TerrainType)i) ? Palette.ForTerrain((TerrainType)i) : Colors.Magenta)];
 
     /// <summary>
-    /// The ground's material for one level: <paramref name="terrainMap"/> is <see cref="TerrainMap"/>'s texture; <paramref name="seaY"/> the water's
+    /// The ground's material for one level: <paramref name="terrainMap"/> holds <see cref="TerrainNeighborhood"/> data and <paramref name="seaY"/> the water's
     /// surface in the mesh's height (ADR-478).
     /// </summary>
     public static ShaderMaterial Material(Texture2D terrainMap, int width, int height, float worldUnitsPerRepeat, float seaY, bool low)
@@ -124,18 +125,6 @@ internal static class TerrainSplat
         material.SetShaderParameter("cliff_layer", layers.Cliff.Layer);
         material.SetShaderParameter("cliff_detail", layers.Cliff.Detail);
         return material;
-    }
-
-    /// <summary>One byte a tile, row by row: the terrain's number, as the shader reads it.</summary>
-    public static byte[] TerrainMap(AdventureMap map, int level)
-    {
-        var bytes = new byte[map.Width * map.Height];
-        foreach (var position in map.Positions(level))
-        {
-            bytes[(position.Y * map.Width) + position.X] = (byte)map.GetTerrain(position);
-        }
-
-        return bytes;
     }
 
     /// <summary>

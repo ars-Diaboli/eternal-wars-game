@@ -1,4 +1,4 @@
-// The adventure map's water (ADR-478): one flat surface a level at the sea level, over its deep and shallow water and a tile round them.
+// Flat water sheets at sea level, covering deep and shallow water and a tile round them.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
 #include "map_grading.gdshaderinc"
@@ -32,10 +32,13 @@ uniform sampler2D bank_color : hint_screen_texture, filter_linear, repeat_disabl
 // missing geometry, the screen edge and any source behind the fog mask.
 vec4 bank_reflection(vec3 origin, vec3 ray, mat4 projection, mat4 inverse_projection, mat4 inverse_view, out float contact) {
 	contact = 0.0;
+	// Both projections are constant along this ray. Reconstruct the full
+	// position only once a depth sample can actually touch the bank.
+	vec4 start_clip = projection * vec4(origin, 1.0);
+	vec4 step_clip = projection * vec4(ray, 0.0);
 	for (int i = 1; i <= 10; i++) {
 		float distance_along = float(i) * (0.055 + 0.021 * float(i));
-		vec3 sample_at = origin + ray * distance_along;
-		vec4 clip = projection * vec4(sample_at, 1.0);
+		vec4 clip = start_clip + step_clip * distance_along;
 		if (clip.w <= 0.0) { break; }
 		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
 		vec2 margin = min(uv, 1.0 - uv);
@@ -43,11 +46,12 @@ vec4 bank_reflection(vec3 origin, vec3 ray, mat4 projection, mat4 inverse_projec
 		float z = textureLod(fog_depth, uv, 0.0).r;
 		vec4 hit = inverse_projection * vec4(uv * 2.0 - 1.0, z, 1.0);
 		if (z <= 0.0 || hit.w <= 0.0) { continue; }
-		vec3 view_hit = hit.xyz / hit.w;
-		float delta = view_hit.z - sample_at.z;
+		float delta = hit.z / hit.w - (origin.z + ray.z * distance_along);
 		if (delta < -0.02) { continue; }
+		if (delta > 0.12 + 0.14 * distance_along) { break; }
+		vec3 view_hit = hit.xyz / hit.w;
 		vec3 point = (inverse_view * vec4(view_hit, 1.0)).xyz;
-		if (delta > 0.12 + 0.14 * distance_along || point.y < world.y + 0.024) { break; }
+		if (point.y < world.y + 0.024) { break; }
 		float weight = clear_air(point.xz) * smoothstep(0.002, 0.042, min(margin.x, margin.y));
 		contact = weight * (1.0 - smoothstep(0.075, 0.36, distance_along));
 		weight *= 1.0 - smoothstep(0.45, 2.66, distance_along);

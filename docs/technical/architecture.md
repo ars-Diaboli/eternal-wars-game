@@ -395,7 +395,8 @@ in its viewer's projection and reuses the bytes used for hashing when a piece ch
   water crosses a half, ADR-483)
   with rock lifted (`ReliefSurface.Lift`). `LandscapeSurface` adds the rolling ground shared by mesh chunks, picking,
   paths and placement (ADR-573). The terrain shader varies meadows, blends boundaries and shades wet banks.
-  The view draws water as one surface at the sea level over it (`WaterView`, ADR-478); views put things on it with `MapSpace.ToGround` (and `OnSlope` for flat markers) and pick tiles with
+  The view draws sea-level water rectangles in 32 × 32 tile chunks (`WaterView`, ADR-478 and ADR-731).
+  Views put things on the ground with `MapSpace.ToGround` (and `OnSlope` for flat markers) and pick tiles with
   `MapSpace.PickTile(camera, point, map, level)`, which follows the slopes. The editor shapes it through `MapEditorSession.Heights`
   (`HeightEditor`); terrain painting (Auto height) and object placement shape it inside their own commands. Every change publishes
   `GroundHeightsChanged(level, area)` and the views re-place what stands on tiles touching `ReliefSurface.Reach(area)`.

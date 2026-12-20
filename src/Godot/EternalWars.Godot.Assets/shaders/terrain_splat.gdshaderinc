@@ -30,7 +30,7 @@
 // the terrain `ghost_map` (the other level's terrain map) has there.
 const int MAX_TERRAINS = 32;
 
-// R = the tile's terrain number / 255. One texel a tile.
+// TerrainNeighborhood packs four terrain IDs and the 3x3 shoreline mask.
 uniform sampler2D terrain_map : filter_nearest, repeat_disable;
 uniform sampler2D fog_reach : hint_default_white, filter_nearest, repeat_disable;
 uniform bool has_air = false;
@@ -159,9 +159,16 @@ float soft_noise(vec2 p) {
 	return (value_noise(p) * 2.0 + value_noise(p * 2.13 + vec2(11.7, 3.1))) / 3.0;
 }
 
-int terrain_at(ivec2 tile) {
-	tile = clamp(tile, ivec2(0), ivec2(map_size) - 1);
-	return clamp(int(texelFetch(terrain_map, tile, 0).r * 255.0 + 0.5), 0, MAX_TERRAINS - 1);
+ivec4 terrain_block(ivec2 nearest, ivec2 toward) {
+	ivec2 origin = min(nearest, nearest + toward);
+	ivec2 tile = clamp(origin, ivec2(0), ivec2(map_size) - 1);
+	ivec4 ids = ivec4(texelFetch(terrain_map, tile, 0) * 255.0 + 0.5) & ivec4(31);
+	// The last row/column already repeats. Extend the first into the apron.
+	if (origin.x < 0) { ids = ids.xxzz; }
+	if (origin.y < 0) { ids = ids.xyxy; }
+	if (toward.x < 0) { ids = ids.yxwz; }
+	if (toward.y < 0) { ids = ids.zwxy; }
+	return ids;
 }
 
 // 0 well before an edge, 1 well past it, a smooth rise over `width` to each side; x is the distance past the edge.
@@ -411,12 +418,18 @@ vec3 patch_tint(int terrain, float t, vec3 slope) {
 // Only low banks need these reads. The weight reaches zero before a neighbour leaves the search.
 float shore_proximity(vec2 at) {
 	ivec2 center = ivec2(floor(at + 0.5));
+	ivec2 sample_at = clamp(center, ivec2(0), ivec2(map_size) - 1);
+	ivec3 rows = ivec3(texelFetch(terrain_map, sample_at, 0).gba * 255.0 + 0.5) >> ivec3(5);
+	// Beyond an edge all three neighbours clamp to the same tile. Only
+	// the centre of those three can be nearest along that axis.
+	if (sample_at.x != center.x) { rows &= ivec3(2); }
+	if (sample_at.y != center.y) { rows = ivec3(0, rows.y, 0); }
+	if (all(equal(rows, ivec3(0)))) { return 0.0; }
 	float nearest_sq = 2.25;
 	for (int j = -1; j <= 1; j++) {
 		for (int i = -1; i <= 1; i++) {
 			ivec2 tile = center + ivec2(i, j);
-			int id = terrain_at(tile);
-			if (id == water_terrains.x || id == water_terrains.y) {
+			if ((rows[j + 1] & (1 << (i + 1))) != 0) {
 				vec2 offset = at - vec2(tile);
 				nearest_sq = min(nearest_sq, dot(offset, offset));
 			}
@@ -459,28 +472,34 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 	ivec2 nearest = ivec2(floor(read_at + 0.5));
 	vec2 d = read_at - vec2(nearest);
 	ivec2 toward = ivec2(d.x < 0.0 ? -1 : 1, d.y < 0.0 ? -1 : 1);
-	vec2 own = vec2(ramp(d.x + 0.5, blend_width) - ramp(d.x - 0.5, blend_width), ramp(d.y + 0.5, blend_width) - ramp(d.y - 0.5, blend_width));
-	vec2 other = 1.0 - own;
+	ivec4 terrains = terrain_block(nearest, toward);
+	bool water_here = terrains.x == water_terrains.x || terrains.x == water_terrains.y;
+	// A uniform neighbourhood has exactly one contributor. Summing four
+	// rounded weights can otherwise send an interior pixel through the blend.
+	vec4 influence = vec4(1.0, 0.0, 0.0, 0.0);
+	if (any(notEqual(terrains, terrains.xxxx))) {
+		vec2 own = vec2(ramp(d.x + 0.5, blend_width) - ramp(d.x - 0.5, blend_width), ramp(d.y + 0.5, blend_width) - ramp(d.y - 0.5, blend_width));
+		vec2 other = 1.0 - own;
 
-	// Each terrain's influence: the four tiles' shares, the same terrain on several tiles added up in its first slot.
-	ivec4 terrains = ivec4(terrain_at(nearest), terrain_at(nearest + ivec2(toward.x, 0)), terrain_at(nearest + ivec2(0, toward.y)), terrain_at(nearest + toward));
-	vec4 influence = vec4(own.x * own.y, other.x * own.y, own.x * other.y, other.x * other.y);
-	if (terrains.y == terrains.x) { influence.x += influence.y; influence.y = 0.0; }
-	if (terrains.z == terrains.x) { influence.x += influence.z; influence.z = 0.0; }
-	else if (terrains.z == terrains.y && influence.y > 0.0) { influence.y += influence.z; influence.z = 0.0; }
-	if (terrains.w == terrains.x) { influence.x += influence.w; influence.w = 0.0; }
-	else if (terrains.w == terrains.y && influence.y > 0.0) { influence.y += influence.w; influence.w = 0.0; }
-	else if (terrains.w == terrains.z && influence.z > 0.0) { influence.z += influence.w; influence.w = 0.0; }
-	// At the waterline: above it the land's terrains, under it the water's bed, where both are among the four (ADR-478).
-	bvec4 water = bvec4(
-		terrains.x == water_terrains.x || terrains.x == water_terrains.y, terrains.y == water_terrains.x || terrains.y == water_terrains.y,
-		terrains.z == water_terrains.x || terrains.z == water_terrains.y, terrains.w == water_terrains.x || terrains.w == water_terrains.y);
-	vec4 wet_share = vec4(water);
-	float wet = dot(influence, wet_share);
-	float dry = dot(influence, 1.0 - wet_share);
-	if (wet > 0.0 && dry > 0.0) {
-		float above = smoothstep(sea_y - shore_band, sea_y + shore_band, local_position.y);
-		influence *= mix(vec4(above), vec4(1.0 - above), wet_share);
+		// Each terrain's influence: the four tiles' shares, the same terrain on several tiles added up in its first slot.
+		influence = vec4(own.x * own.y, other.x * own.y, own.x * other.y, other.x * other.y);
+		if (terrains.y == terrains.x) { influence.x += influence.y; influence.y = 0.0; }
+		if (terrains.z == terrains.x) { influence.x += influence.z; influence.z = 0.0; }
+		else if (terrains.z == terrains.y && influence.y > 0.0) { influence.y += influence.z; influence.z = 0.0; }
+		if (terrains.w == terrains.x) { influence.x += influence.w; influence.w = 0.0; }
+		else if (terrains.w == terrains.y && influence.y > 0.0) { influence.y += influence.w; influence.w = 0.0; }
+		else if (terrains.w == terrains.z && influence.z > 0.0) { influence.z += influence.w; influence.w = 0.0; }
+		// At the waterline: above it the land's terrains, under it the water's bed, where both are among the four (ADR-478).
+		bvec4 water = bvec4(
+			water_here, terrains.y == water_terrains.x || terrains.y == water_terrains.y,
+			terrains.z == water_terrains.x || terrains.z == water_terrains.y, terrains.w == water_terrains.x || terrains.w == water_terrains.y);
+		vec4 wet_share = vec4(water);
+		float wet = dot(influence, wet_share);
+		float dry = dot(influence, 1.0 - wet_share);
+		if (wet > 0.0 && dry > 0.0) {
+			float above = smoothstep(sea_y - shore_band, sea_y + shore_band, local_position.y);
+			influence *= mix(vec4(above), vec4(1.0 - above), wet_share);
+		}
 	}
 	float strongest = max(max(influence.x, influence.y), max(influence.z, influence.w));
 
@@ -696,19 +715,21 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 	if (!cheap_ground && elevation > -0.2 && elevation < 0.84 && up_normal.y > 0.35) {
 		float beach = shore_proximity(at + bend * 0.44 + wobble * 0.22 + flecks * 0.08)
 			* smoothstep(-0.2, 0.0, elevation) * smoothstep(0.35, 0.82, up_normal.y);
-		float bank = elevation + (value_noise(at * 4.2) - 0.5) * 0.18 + (value_noise(at * 16.0) - 0.5) * 0.1;
-		float sand = (1.0 - smoothstep(0.28, 0.69, bank)) * beach;
-		float soaked = (1.0 - smoothstep(0.09, 0.33, bank)) * beach;
-		vec3 shingle = vec3(0.29, 0.217, 0.148) * (0.52 + detail.w *
-			(0.6 * value_noise(at * 22.0) + 0.87 * value_noise(at * 69.0)));
-		color = mix(color, shingle, sand * 0.78);
-		color *= 1.0 - 0.65 * soaked;
+		if (beach > 0.0) {
+			float bank = elevation + (value_noise(at * 4.2) - 0.5) * 0.18 + (value_noise(at * 16.0) - 0.5) * 0.1;
+			float sand = (1.0 - smoothstep(0.28, 0.69, bank)) * beach;
+			float soaked = (1.0 - smoothstep(0.09, 0.33, bank)) * beach;
+			vec3 shingle = vec3(0.29, 0.217, 0.148) * (0.52 + detail.w *
+				(0.6 * value_noise(at * 22.0) + 0.87 * value_noise(at * 69.0)));
+			color = mix(color, shingle, sand * 0.78);
+			color *= 1.0 - 0.65 * soaked;
+		}
 	}
 
 	// Only on the map's own tiles, not on the ground that continues past its edge under the fog.
 	float on_map = step(0.0, min(min(edge.x, edge.y), min(map_size.x - edge.x, map_size.y - edge.y)));
 
-	if (!cheap_ground && has_cover && on_map > 0.0 && steep < 1.0 && elevation > -0.05 && !water.x) {
+	if (!cheap_ground && has_cover && on_map > 0.0 && steep < 1.0 && elevation > -0.05 && !water_here) {
 		float cover = (1.0 - steep) * smoothstep(-0.05, 0.03, elevation);
 		cover_soil(color, detail, at, wobble, flecks, ground_height, terrains.x, influence.x, cover);
 	}

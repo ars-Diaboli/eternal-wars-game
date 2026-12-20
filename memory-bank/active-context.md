@@ -105,6 +105,9 @@ The [catalog review](../docs/papers/geometry-catalog-2026-12-20.md) extends geom
 the remaining obstacles and scenery (ADR-713). [Vegetation and pickup checks](../docs/papers/geometry-woodland-2026-12-20.md)
 cover the next 99 meshes (ADR-720). The [remaining model families](../docs/papers/geometry-interactive-2026-12-20.md)
 include guards, artifacts, mines, sites, town exteriors and baked cover (ADR-721).
+The [second pass](../docs/papers/geometry-refinements-2026-12-20.md) covers three conifers,
+moving guards and protected scenery (ADR-727). Run `-RefinementSample` for the two canopy
+switches, wind overdraw, dragon ribs and shoreline masks. Five ground-cover models retain full geometry.
 Use `-InteractiveSample` and `-WoodlandSample` for the camera sweeps and
 `geometry-instances.gd` for repeated models. Keep checking both [game profiles](../docs/technical/development.md#game-timing).
 The [dense retest](../docs/papers/geometry-interactive-2026-12-20.md#timing-checks) missed Low idle FPS
@@ -189,9 +192,11 @@ boundary (ADR-709). Only subpixel leaf bends can simplify in those shadow meshes
 (ADR-711). Tree shadow batches weigh saved geometry against extra draws and fit
 the moving crown separately (ADR-715). Check shadow draws and GPU time together.
 The [map shadow checks](../docs/technical/geometry.md#shadow-shaders-and-clouds) cover tree
-depth materials, cloud sampling and terrain receivers (ADR-716). Compare opt-in
-[static depth replay](../docs/technical/geometry.md#static-shadow-cache) with native
-casting in the forest and settlement. Check roof edges and cache warm-up (ADR-718).
+depth materials, cloud sampling and terrain receivers (ADR-716). Compare automatic
+[static depth replay](../docs/technical/geometry.md#static-shadow-cache) with
+`--native-shadows` at settlement roof edges and during warm-up (ADR-718, ADR-730).
+Use the [surface checks](../docs/papers/map-surfaces-2026-12-20.md) for terrain blends,
+bank reflections, shoreline edits and fog across water chunks (ADR-731).
 Use the [map lighting probes](../docs/technical/geometry.md#map-lighting-and-occlusion) to
 check contact shadows, GTAO history on pans, mist after cuts, cloud drift and hidden draws (ADR-719).
 For [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), check wind and

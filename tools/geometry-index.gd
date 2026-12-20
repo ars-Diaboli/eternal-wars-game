@@ -12,13 +12,24 @@ const PILOTS := [
 
 func _initialize():
     var args := OS.get_cmdline_user_args()
-    if args.size() not in [2, 3] or not args[0] in ["export", "pack", "verify"] or not DirAccess.dir_exists_absolute(args[1]):
-        push_error("Use -- export|pack <scratch directory> [rock|family] or -- verify <resource directory> <family>")
+    if args.size() not in [2, 3, 4] or not args[0] in ["export", "pack", "verify"] or not DirAccess.dir_exists_absolute(args[1]):
+        push_error("Use -- export|pack <scratch directory> [rock|family [stem,...]] or -- verify <resource directory> <family>")
         quit(1)
         return
     var models := PackedStringArray(PILOTS)
-    if args.size() == 3:
+    if args.size() >= 3:
         models = PackedStringArray(["scenery/scenery_rock_large_rock"]) if args[2] == "rock" else catalog(args[2])
+    if args.size() == 4:
+        var stems := args[3].split(",")
+        var selected := PackedStringArray()
+        for model in models:
+            if model.get_file() in stems:
+                selected.append(model)
+        if selected.size() != stems.size():
+            push_error("Unknown or duplicate model in " + args[3])
+            quit(1)
+            return
+        models = selected
     if models.is_empty() or (args[0] == "verify" and (args.size() != 3 or args[2] == "rock")):
         push_error("Expected a catalog family")
         quit(1)
@@ -36,7 +47,7 @@ func _initialize():
             push_error("Could not pack " + stem)
             quit(1)
             return
-        elif args.size() == 3 and args[2] != "rock" and not verify_pack(model, stem, mesh):
+        elif args.size() >= 3 and args[2] != "rock" and not verify_pack(model, stem, mesh):
             push_error("Invalid levels or mismatched light import for " + model)
             quit(1)
             return
@@ -136,11 +147,13 @@ func export_mesh(mesh: ArrayMesh, stem: String):
         var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
         var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
         var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+        var motion = arrays[Mesh.ARRAY_TEX_UV2]
         surfaces.append({
             "positions": Array(points.to_byte_array().to_float32_array()),
             "normals": Array(normals.to_byte_array().to_float32_array()),
             "cutout": mesh.surface_get_material(i) is BaseMaterial3D and mesh.surface_get_material(i).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
             "uv": Array(uv.to_byte_array().to_float32_array()),
+            "uv2": Array(motion.to_byte_array().to_float32_array()) if motion != null else [],
             "indices": Array(arrays[Mesh.ARRAY_INDEX]),
             "material": mesh.surface_get_material(i).resource_name,
         })

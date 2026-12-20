@@ -7,11 +7,42 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+import numpy as np
+from conifer_lod import card_errors, leaf_levels
 from geometry_locality import Locality
 
 ORDER = runpy.run_path(str(Path(__file__).with_name("geometry-order.py")))
 SIMPLIFY = runpy.run_path(str(Path(__file__).with_name("geometry-simplify.py")))
 CATALOG = runpy.run_path(str(Path(__file__).with_name("geometry-catalog.py")))
+
+
+class ConiferTests(unittest.TestCase):
+    def setUp(self):
+        self.cards = np.array([[0, 3, 2, 0, 1, 3, 2, 3, 5, 2, 5, 4]])
+        self.uv = np.array([[0, 1], [1, 1], [0, .5], [1, .5], [0, 0], [1, 0]])
+        self.points = np.column_stack((self.uv, np.zeros((6, 2))))
+
+    def test_bend_and_diagonal_are_included_in_displacement(self):
+        self.assertEqual(card_errors(self.points, self.uv, self.cards)[0], 0)
+        self.points[[1, 3, 5], 2] = [2, 1, 0]
+        self.points[[2, 3], 3] = .25
+        self.assertAlmostEqual(card_errors(self.points, self.uv, self.cards)[0], .75)
+
+    def test_unknown_strip_and_uv_seam_are_rejected(self):
+        with self.assertRaises(ValueError):
+            card_errors(self.points, self.uv, self.cards[:, ::-1])
+        self.uv[2, 0] = .2
+        with self.assertRaises(ValueError):
+            card_errors(self.points, self.uv, self.cards)
+
+    def test_only_buried_cards_are_removed_and_winding_is_kept(self):
+        leaves = dict(indices=(self.cards + np.arange(3)[:, None] * 6).flatten().tolist(),
+                      positions=self.points[:, :3].flatten().tolist() * 3,
+                      uv=self.uv.flatten().tolist() * 3, cutout=True)
+        with patch("conifer_lod.overlap", return_value=[0, 3, 5]):
+            middle, far = leaf_levels([dict(positions=[0, -100, 0]), leaves], 1)
+        self.assertEqual(middle, [0, 5, 4, 0, 1, 5, 6, 11, 10, 6, 7, 11])
+        self.assertEqual(far, middle[:6])
 
 
 class CatalogTests(unittest.TestCase):
@@ -33,11 +64,35 @@ class CatalogTests(unittest.TestCase):
         for material in ("Sails", "Paddles", "MillSaw", "MineMotion", "MineAir", "MineHeat", "Glow", "Portal"):
             self.assertEqual(CATALOG["checked"](dict(self.surface, material=material), 1, None), ([], 0))
 
+    def test_atlas_locks_only_positions_with_distinct_uvs(self):
+        surface = dict(positions=[0, 0, 0, 1, 0, 0] * 2, uv=[0, 0, .1, 0, .5, 0, .1, 0])
+        self.assertEqual(CATALOG["atlas_locks"](surface).tolist(), [1, 0, 1, 0])
+
+    def test_pond_rejects_texture_stretch_inside_an_unchanged_outline(self):
+        # Two coincident vertices at the edge of different atlas islands.
+        surface = dict(self.surface, material="setpiece_stone",
+                       positions=self.surface["positions"] + [0, 0, 0],
+                       uv=[0, 0, .1, 0, .1, .1, 0, .1, .5, 0])
+        with patch.object(CATALOG["builder"], "make_levels", return_value=[[4, 1, 2, 4, 2, 3]]):
+            self.assertEqual(CATALOG["checked"](surface, 1, None, refine=True, attempts=0), ([], 1))
+
     def test_guard_locks_preserve_the_front_outline(self):
         front = dict(self.surface, positions=[0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0])
         self.assertEqual(CATALOG["guard_locks"](front).tolist(), [1, 1, 1, 1])
         side = CATALOG["equivalent_side"]
         self.assertGreater(side([front], guard=True), side([front]))
+
+    def test_idle_poses_preserve_input_and_respect_motion_channels(self):
+        points = np.array(self.surface["positions"], dtype=float).reshape(-1, 3)
+        motion = np.zeros((len(points), 2))
+        rest = list(CATALOG["guard_views"](points, motion))
+        motion[1, 0], motion[2, 1] = 1.5, 1
+        moving = list(CATALOG["guard_views"](points, motion))
+        self.assertEqual(len(moving), 9)
+        np.testing.assert_array_equal(points.flatten(), self.surface["positions"])
+        np.testing.assert_array_equal(np.array(rest)[:, [0, 3]], np.array(moving)[:, [0, 3]])
+        for i in (1, 2):
+            self.assertFalse(np.allclose(np.array(rest)[:, i], np.array(moving)[:, i]))
 
     def test_branch_retry_pins_a_lost_corner_and_keeps_the_smaller_safe_cut(self):
         attempts = []

@@ -131,8 +131,8 @@ public partial class AdventureMapView : Node3D
         _bed.Visible = context.Shows(MapLayer.Rivers);
         _bed.Lay(map, level);
         MapSpace.ForgetGroundRange(map, level); // views made again for a resized or shifted map: its ground is another
-        _terrainBytes = TerrainSplat.TerrainMap(map, level);
-        _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
+        _terrainBytes = TerrainNeighborhood.Build(map.Terrains(level), map.Width, map.Height);
+        _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
         if (!LaunchArguments.NoTerrainBlend) BindContact(context);
         var seaY = MapSpace.WaterY(level);
@@ -255,14 +255,14 @@ public partial class AdventureMapView : Node3D
             {
                 if (position.Level == _level && map.Contains(position))
                 {
-                    _terrainBytes[(position.Y * map.Width) + position.X] = (byte)map.GetTerrain(position);
+                    TerrainNeighborhood.Refresh(_terrainBytes, map.Terrains(_level), map.Width, map.Height, position.X, position.Y);
                     painted.Add(position);
                 }
             }
 
             if (painted.Count > 0)
             {
-                _terrainImage.SetData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
+                _terrainImage.SetData(map.Width, map.Height, false, Image.Format.Rgba8, _terrainBytes);
                 _terrainTexture.Update(_terrainImage);
                 ReshapeLater(ReliefSurface.ReachOfPaint(painted));
             }

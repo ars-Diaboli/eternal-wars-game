@@ -1,5 +1,5 @@
-# Run the game with --static-shadows, --geometry-dir, a fully revealed landscape
-# and --disable-vsync --fixed-fps 24. Measure both paths at identical camera poses.
+# Use a revealed settlement with --geometry-dir and --disable-vsync --fixed-fps 24.
+# Add --static-shadows for the wider forest comparison. Both paths use identical poses.
 extends SceneTree
 
 var folder: String
@@ -13,8 +13,8 @@ func _initialize():
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--geometry-dir="):
             folder = arg.trim_prefix("--geometry-dir=")
-    if not DirAccess.dir_exists_absolute(folder) or not OS.get_cmdline_user_args().has("--static-shadows"):
-        push_error("Use --static-shadows and --geometry-dir=<existing directory>")
+    if not DirAccess.dir_exists_absolute(folder):
+        push_error("Use --geometry-dir=<existing directory>")
         quit(1)
         return
     root.gui_disable_input = true

@@ -12,6 +12,7 @@ param(
     [switch]$CatalogSample,
     [switch]$WoodlandSample,
     [switch]$InteractiveSample,
+    [switch]$RefinementSample,
     [switch]$ComparePresets,
     [switch]$Combined,
     [ValidateRange(0, 31)][int]$GpuIndex,
@@ -21,10 +22,10 @@ param(
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
-if (($WoodlandSample -and $InteractiveSample) -or ($CatalogSample -and ($WoodlandSample -or $InteractiveSample))) {
+if (@($CatalogSample,$WoodlandSample,$InteractiveSample,$RefinementSample | Where-Object { $_ }).Count -gt 1) {
     throw 'Choose one catalog sample'
 }
-if ($WoodlandSample -or $InteractiveSample) { $CatalogSample = $true }
+if ($WoodlandSample -or $InteractiveSample -or $RefinementSample) { $CatalogSample = $true }
 if ($CatalogSample -and ($CompareOpening -or $Combined -or $CompareShadows -or $CompareRegions -or $CompareImported -or $CompareResidency -or $ComparePresets)) {
     throw 'Run the catalog sample separately'
 }
@@ -65,7 +66,25 @@ $Out = (New-Item -ItemType Directory -Path $Out).FullName
 $grove = "$smoke/geometry-grove.ewmap.json"
 $sparse = Get-Content -Raw -LiteralPath $grove | ConvertFrom-Json
 $sparse.objects = @($sparse.objects | Where-Object id -lt 20)
-if ($InteractiveSample) {
+if ($RefinementSample) {
+    # The snow stand selects these three species by tile. Wet set pieces
+    # on the right use their swamp meshes, including the pond shoreline.
+    $sparse.terrain[0] = @(1..36 | ForEach-Object { 'n'*30 + 'g'*5 + 'w'*29 })
+    $sparse.objects = @(
+        @{kind='scenery';id=11;definition='scenery.tree.small';x=26;y=16;level=0},
+        @{kind='scenery';id=12;definition='scenery.tree.small';x=28;y=14;level=0},
+        @{kind='scenery';id=13;definition='scenery.tree.small';x=24;y=13;level=0},
+        @{kind='scenery';id=14;definition='scenery.scrub.dune-rose';x=32;y=13;level=0},
+        @{kind='scenery';id=15;definition='scenery.scrub.gale-cedar';x=28;y=19;level=0},
+        @{kind='scenery';id=16;definition='scenery.mire.medium';x=36;y=15;level=0},
+        @{kind='scenery';id=17;definition='scenery.pond.large';x=36;y=19;level=0},
+        @{kind='monster';id=18;definition='monster';x=33;y=16;creature='inferno.imp';count=9;disposition='Savage'},
+        @{kind='monster';id=19;definition='monster';x=33;y=20;creature='necropolis.bone-dragon';count=2;disposition='Savage'}
+    )
+    $pilots = 'tree_eastern_hemlock','tree_subalpine_fir','tree_engelmann_spruce','obstacle_dune_rose',
+        'obstacle_gale_cedar','scenery_mire_medium_wet','scenery_pond_large_wet','guard_inferno_imp','guard_necropolis_bone-dragon'
+    $controls = @()
+} elseif ($InteractiveSample) {
     $towns = Get-Content "$smoke/towns.ewmap.json" -Raw | ConvertFrom-Json
     $sites = Get-Content "$smoke/sites.ewmap.json" -Raw | ConvertFrom-Json
     $sparse.objects = @($towns.objects | Where-Object { $_.id -in 1,2,4,7 })
@@ -98,7 +117,7 @@ if ($InteractiveSample) {
         'object_chest','object_pile_gold','object_pile_lumber','object_pile_ore','object_pile_mercury'
     $controls = @()
 } elseif ($CatalogSample) {
-    # Keep one copy of each. Include texture-only, far-only, multi-material and mirrored-capable art.
+    # Keep one copy of each. Include far-only, multi-material and mirrored-capable art.
     $sample = [ordered]@{
         obstacle_larch_hollow = 'scenery.treeline.larch-hollow'
         obstacle_tarn_rim = 'scenery.treeline.tarn-rim'
@@ -123,7 +142,7 @@ function Invoke-GeometryProbe($name, $project, $script, $engineArgs, $userArgs) 
     $log = "$dir/godot.log"
     # Keep Scarlet Hollow as the fixed control in the historical pilot comparisons.
     if (!$CatalogSample -and $script -in 'geometry-pilots','geometry-grove','geometry-residency') { $userArgs += '--geometry-pilot-lods' }
-    if ($WoodlandSample -or $InteractiveSample) { $userArgs += "--geometry-sample=$($pilots -join ',')" }
+    if ($WoodlandSample -or $InteractiveSample -or $RefinementSample) { $userArgs += "--geometry-sample=$($pilots -join ',')" }
     & $Godot --path $project --script "$PSScriptRoot/$script.gd" --audio-driver Dummy --log-file $log @adapter @engineArgs -- @userArgs > "$dir/console.log"
     if ($LASTEXITCODE -or !(Test-Path $log) -or (Select-String -Path "$dir/console.log",$log -Pattern 'ERROR:|WARNING:')) {
         throw "Renderer failure or warning, see $dir"
@@ -201,6 +220,12 @@ function Measure-SceneryPilots {
     $adaptive = if ($CatalogSample) { 9 } else { 8 }
     if ($steps.Count -ne 144 * $adaptive -or ($steps | Where-Object { $_.expected -ne $_.submitted })) { throw 'Incomplete or incorrect LOD sweep' }
     if ((Import-Csv "$dir/mips.csv").Count -ne 18) { throw 'Incomplete texture sampling check' }
+    if ($RefinementSample) {
+        $cards = Import-Csv "$dir/overdraw.csv"
+        if ($cards.Count -ne 54 -or ($cards | Where-Object { [int]$_.reduced_samples -ge [int]$_.full_samples })) {
+            throw 'Check conifer overdraw in both reduced levels'
+        }
+    }
     foreach ($quality in 'High','Medium','Low') {
         $check = "$Out/distance-$quality"
         $settings = "$Out/distance-$quality.json"
@@ -219,7 +244,7 @@ function Measure-SceneryPilots {
     foreach ($mesh in $pilots) {
         $group = @($results | Where-Object { $_.mesh.StartsWith($mesh) })
         if ($group.Count -ne 18) { throw "Missing angles or resolutions for $mesh" }
-        $unchanged = if ($CatalogSample) { 'obstacle_creosote' } else { 'scenery_landmark_scarlet_hollow' }
+        $unchanged = if (!$CatalogSample) { 'scenery_landmark_scarlet_hollow' }
         $draws = if ($CatalogSample) { $steps | Where-Object { $_.mesh.StartsWith($mesh) } } else { $group }
         if ($mesh -ne $unchanged -and !($draws | Where-Object { [int]$_.submitted -lt [int]$group[0].full })) {
             throw "No reduced level drawn for $mesh"

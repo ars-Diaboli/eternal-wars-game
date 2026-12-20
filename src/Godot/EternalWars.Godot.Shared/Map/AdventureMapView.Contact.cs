@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -91,8 +92,8 @@ public partial class AdventureMapView
         var right = Math.Min(width - 1, u / 2);
         var top = Math.Max(0, (v - 1) / 2) * width;
         var bottom = Math.Min(height - 1, v / 2) * width;
-        return (Soil[_terrainBytes[top + left]] + Soil[_terrainBytes[top + right]]
-              + Soil[_terrainBytes[bottom + left]] + Soil[_terrainBytes[bottom + right]]) * 0.25f;
+        Color Tint(int tile) => Soil[TerrainNeighborhood.TerrainId(_terrainBytes, tile)];
+        return (Tint(top + left) + Tint(top + right) + Tint(bottom + left) + Tint(bottom + right)) * 0.25f;
     }
 
     private void UploadContact()
