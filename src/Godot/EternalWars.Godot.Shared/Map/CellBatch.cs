@@ -31,9 +31,11 @@ internal sealed class CellBatch
     private readonly ShadowFrustum? _shadows;
     private readonly bool _winter;
     private SceneryCasters? _casters;
+    private readonly TreeWindBatch? _windBatch;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter, TreeShadowLevels? tree)
+    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter,
+        TreeShadowLevels? tree, TreeWindAtlas? wind)
     {
         _winter = winter;
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
@@ -62,11 +64,20 @@ internal sealed class CellBatch
         Node.Multimesh = _multi;
         Node.MaterialOverride = finish;
         Node.Name = "Cells";
-        if (_shadows is not null && tree is not null) _casters = new SceneryCasters(Node, _shadows, winter, tree);
+        if (_shadows is not null && tree is not null)
+        {
+            if (wind is not null) _windBatch = new TreeWindBatch(wind);
+            _casters = new SceneryCasters(Node, _shadows, winter, tree, _windBatch);
+        }
         _changed = changed;
     }
 
     public MultiMeshInstance3D Node { get; }
+
+    public void RefreshWind()
+    {
+        if (_windBatch is not null) Change();
+    }
 
     public void ShadowsChanged()
     {
@@ -145,6 +156,7 @@ internal sealed class CellBatch
     /// <summary>The instances as written, in one call; the instance count doubles when they no longer fit.</summary>
     public void Upload()
     {
+        _windBatch?.Reset();
         _dirty = false;
         var capacity = _buffer.Length / Stride;
         if (_multi.InstanceCount != capacity)

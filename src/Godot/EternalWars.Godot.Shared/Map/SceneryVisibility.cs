@@ -20,6 +20,17 @@ internal sealed class SceneryVisibility
 
     public event Action? Changed;
 
+    // FSR2 needs stable instance order and the previous frame's wind for
+    // motion vectors. The wind texture stores only the current frame.
+    public bool TemporalTrees { get; private set; }
+
+    public void SetTemporalTrees(bool enabled)
+    {
+        if (TemporalTrees == enabled) return;
+        TemporalTrees = enabled;
+        Refresh();
+    }
+
     public void Bind(AtmosphereView owner, StrategyCamera camera, MapViewContext context)
     {
         var viewport = camera.GetViewport();
@@ -114,7 +125,9 @@ internal sealed class SceneryVisibility
         }
 
         var origin = pose.Origin;
+        var direction = TemporalTrees || LaunchArguments.LegacyTreeSubmission ? default : -pose.Basis.Z;
         view.Set(planes, light, floor, distance, _fourCascades, lastSplit, leaves,
-            _receivers, level, new(origin.X, origin.Y, origin.Z), _sunSettled);
+            _receivers, level, new(origin.X, origin.Y, origin.Z), _sunSettled,
+            new(direction.X, direction.Y, direction.Z));
     }
 }

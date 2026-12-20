@@ -124,6 +124,99 @@ public class ShadowFrustumTests
     }
 
     [Fact]
+    public void CameraTreeOrderingNeedsALowGameplayViewAndAnExplicitAxis()
+    {
+        var view = new ShadowFrustum();
+        var axis = -Vector3.UnitY;
+        view.Set(View, axis, 0, 7, fourCascades: false, treeForward: axis);
+        Assert.Equal(axis, view.TreeForward);
+        view.Set(View, axis, 0, 15, treeForward: axis);
+        Assert.Equal(Vector3.Zero, view.TreeForward);
+        view.Set(View, axis, 0, float.PositiveInfinity, fourCascades: false, treeForward: axis);
+        Assert.Equal(Vector3.Zero, view.TreeForward);
+        view.Set(View, axis, 0, 28, fourCascades: false);
+        Assert.Equal(Vector3.Zero, view.TreeForward);
+        view.Set([], axis, 0, 28, fourCascades: false, treeForward: axis);
+        Assert.Equal(Vector3.Zero, view.TreeForward);
+    }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(15)]
+    [InlineData(28)]
+    public void OffscreenCastersSurviveEvenAnEmptyCameraPrefix(float distance)
+    {
+        var group = new ShadowGroup(trees: true);
+        group.Reset(8);
+        group.Add(2, new(-4, 5, 0), new(0.1f));
+        group.AddTree(6, new(-1.5f, 4, 0), new(0.6f), 1, new(-1.5f, 4, 0), new(0.1f));
+        var view = new ShadowFrustum();
+        view.Set(View, new(1, -1, 0), 0, distance, fourCascades: false, treeForward: -Vector3.UnitY);
+        var changed = group.Update(view, new(-3, 5, 0), new(3));
+        Assert.True(group.UpdateCamera(view, changed));
+        var slots = new int[2];
+        Assert.Equal(1, group.CameraCount);
+        group.GatherCamera(slots);
+        Assert.Equal(6, slots[0]); // Use the full wind envelope, never the tight caster box.
+
+        var right = View.Select(p => new Plane(p.Normal, p.D - p.Normal.X)).ToArray();
+        view.Set(right, new(1, -1, 0), 0, distance, fourCascades: false, treeForward: -Vector3.UnitY);
+        Assert.False(group.Update(view, new(-3, 5, 0), new(3)));
+        Assert.True(group.UpdateCamera(view, rebuild: false));
+        Assert.Equal(0, group.CameraCount);
+        Assert.Equal(2, group.Gather(0, slots, out _, out _, shadow: true));
+        Assert.Equal([2, 6], slots);
+        Assert.False(group.UpdateCamera(view, rebuild: false));
+    }
+
+    [Fact]
+    public void SunDirectionAloneCanChangeCasterMembershipWithoutRepackingTheCamera()
+    {
+        var view = new ShadowFrustum();
+        var group = new ShadowGroup(trees: true);
+        group.Reset(3);
+        group.Add(0, new(0, 3, 0), new(0.1f));
+        group.Add(2, new(-3, 4, 0), new(0.1f));
+        view.Set(View, new(1, -1, 0), 0, 15, fourCascades: false, treeForward: -Vector3.UnitY);
+        Assert.True(group.Update(view, new(-1, 3, 0), new(3)));
+        Assert.True(group.UpdateCamera(view, rebuild: true));
+        Assert.Equal(2, group.Visible);
+        view.Set(View, new(-1, -1, 0), 0, 15, fourCascades: false, treeForward: -Vector3.UnitY);
+        Assert.True(group.Update(view, new(-1, 3, 0), new(3)));
+        Assert.False(group.UpdateCamera(view, rebuild: false));
+        Assert.Equal(1, group.Visible);
+        Assert.Equal(1, group.CameraCount);
+    }
+
+    [Fact]
+    public void CameraSortChangesOnlyWhenDepthOrderChangesAndLeavesCasterSlotsStable()
+    {
+        var view = new ShadowFrustum();
+        var group = new ShadowGroup(trees: true);
+        group.Reset(8);
+        group.Add(1, new(0.5f, 1, 0), new(0.1f));
+        group.Add(3, new(-0.5f, 1, 0), new(0.1f));
+        group.Add(7, new(0, 3, 0), new(0.1f));
+        bool Rotate(float x)
+        {
+            view.Set(View, -Vector3.UnitY, 0, 15, fourCascades: false, treeForward: Vector3.Normalize(new(x, -1, 0)));
+            return group.UpdateCamera(view, group.Update(view, new(0, 2, 0), new(2)));
+        }
+
+        var slots = new int[3];
+        Assert.True(Rotate(0.2f));
+        group.GatherCamera(slots);
+        Assert.Equal([7, 3, 1], slots);
+        Assert.False(Rotate(0.25f));
+        Assert.True(Rotate(0));
+        group.GatherCamera(slots);
+        Assert.Equal([7, 1, 3], slots);
+        Assert.False(Rotate(-0.2f));
+        Assert.Equal(3, group.Gather(0, slots, out _, out _, shadow: true));
+        Assert.Equal([1, 3, 7], slots);
+    }
+
+    [Fact]
     public void CloseTreesSplitAroundRetainedCentresAndMergeWithoutLosingSlots()
     {
         var view = new ShadowFrustum();

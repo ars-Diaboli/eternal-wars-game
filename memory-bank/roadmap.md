@@ -243,7 +243,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Stabilize [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), leaf cutouts, reflections and GTAO. Compare 7, 15 and 28 m (ADR-723).
 - [x] Blend scenery with terrain, gather indirect light with probes and adapt [map particles and resolution](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering) to GPU load, including an FSR2 option (ADR-725).
 - [x] Meet the [game targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets) on both large maps, including hot-seat handovers (ADR-693, ADR-705).
-- [ ] Recheck [dense game performance](../docs/papers/geometry-interactive-2026-12-20.md#timing-checks) after the rendering changes. Restore 30 FPS idle on Zen 4 Low and verify handovers under 400 ms.
+- [x] Set the [integrated GPU benchmark](../docs/technical/development.md#game-timing) to 20 FPS at 1280 × 720 on Low and check all three zooms (ADR-728).
+- [x] Separate tree camera and shadow lists, order cutouts by depth and share tree wind and map-edge calculations on Low. [Compare three zooms](../docs/papers/low-forest-2026-12-20.md) (ADR-729).
+- [x] Close integrated GPU optimization at the owner's request. Keep the [normal and dense checks](../docs/papers/low-forest-2026-12-20.md#normal-sight) for regressions. The revealed forest remains below target.
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).
 - [x] Apply [geometry and texture levels](../docs/papers/geometry-catalog-2026-12-20.md) to the remaining 350 obstacles and 228 scenery meshes, preserving protected surfaces (ADR-649, ADR-673, ADR-713).
 - [x] Extend [adaptive geometry and texture levels](../docs/papers/geometry-woodland-2026-12-20.md) to 53 trees, 17 dead trees and 12 shrubs, then 17 pickup meshes including piles and chests. Check repeated instances and separate tree shadows (ADR-720).

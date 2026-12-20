@@ -19,6 +19,7 @@ internal sealed class RegionBatches
     private EditorOcclusion? _occlusion;
     private SceneryVisibility? _visibility;
     private ShadowFrustum? _shadows;
+    private TreeWindAtlas? _wind;
     private bool _viewChanged;
     private readonly List<CellBatch> _scenery = [];
     private readonly Dictionary<ArrayMesh, TreeShadowLevels> _trees = [];
@@ -39,6 +40,12 @@ internal sealed class RegionBatches
     {
         _visibility = context.SceneryVisibility;
         _shadows = new ShadowFrustum();
+        if (!LaunchArguments.LegacyTreeWind) _wind = new TreeWindAtlas(_owner, context);
+        void RefreshWind()
+        {
+            foreach (var batch in _scenery) batch.RefreshWind();
+            ViewChanged();
+        }
         void RefreshShownLevel()
         {
             if (context.Level == _level()) ViewChanged();
@@ -47,8 +54,18 @@ internal sealed class RegionBatches
         _owner.WhileInTree(() =>
         {
             context.SceneryVisibility.Changed += RefreshShownLevel;
+            context.GroundQualityChanged += RefreshWind;
+            context.AtmosphereChanged += ViewChanged;
+            _owner.VisibilityChanged += ViewChanged;
             RefreshShownLevel();
-        }, () => context.SceneryVisibility.Changed -= RefreshShownLevel);
+        }, () =>
+        {
+            context.SceneryVisibility.Changed -= RefreshShownLevel;
+            context.GroundQualityChanged -= RefreshWind;
+            context.AtmosphereChanged -= ViewChanged;
+            _owner.VisibilityChanged -= ViewChanged;
+            _wind?.Disable();
+        });
     }
 
     public void Follow(EditorCamera camera)
@@ -101,7 +118,7 @@ internal sealed class RegionBatches
             var shadows = scenery && fitTiles.HasValue && look is not DetailLook ? _shadows : null;
             var model = mesh is null ? (Mesh)look : mesh();
             var tree = shadows is not null && finish is null && overlay is null ? TreeLevels(model) : null;
-            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree);
+            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree, _wind);
             if (scenery && fitTiles.HasValue && _camera is not null)
             {
                 _scenery.Add(batch);
@@ -168,6 +185,8 @@ internal sealed class RegionBatches
     public void Release()
     {
         Buildings?.Release();
+        _wind?.Release();
+        _wind = null;
         foreach (var batch in _batches.Values)
         {
             batch.Release();
@@ -224,5 +243,6 @@ internal sealed class RegionBatches
         }
 
         _changedBatches.Clear();
+        _wind?.Flush();
     }
 }

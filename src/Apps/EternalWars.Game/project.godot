@@ -32,6 +32,14 @@ limits/global_shader_variables/buffer_size=262144
 
 [shader_globals]
 
+tree_wind={
+"type": "sampler2D",
+"value": ""
+}
+use_tree_wind={
+"type": "bool",
+"value": false
+}
 map_contact_reach={
 "type": "sampler2D",
 "value": ""

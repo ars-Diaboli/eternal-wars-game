@@ -258,7 +258,9 @@ for images and resource counts.
 dotnet build EternalWars.sln -t:Rebuild -p:Optimize=true
 foreach ($kind in 'normal','dense') {
     $map = @{ Dense = $kind -eq 'dense'; Runs = 3; NoBuild = $true }
-    ./tools/perf-game.ps1 @map -Profile Zen4Low -GpuIndex 1 -Out ".perf/zen4-$kind"
+    foreach ($zoom in 7,15,28) {
+        ./tools/perf-game.ps1 @map -Profile Zen4Low -GpuIndex 1 -Zoom $zoom -Out ".perf/zen4-$kind-$zoom"
+    }
     ./tools/perf-game.ps1 @map -Profile Rx7900XtHigh -GpuIndex 0 -Out ".perf/rx-$kind"
     foreach ($side in 1024,256) {
         ./tools/perf-editor.ps1 @map -Profile Rx7900Xt -LodRollout -GpuIndex 0 -ModelTextures $side -Out ".perf/editor-$side-$kind"

@@ -408,6 +408,7 @@ public partial class AtmosphereView : Node3D
         _sun.ShadowContactShadowsBlur = 0.35f;
         MapSpecular.Apply(active && _history is not null && _level != GraphicsLevel.Low && !LaunchArguments.LegacySpecular);
         _antialiasing?.Configure(IsVisibleInTree(), _enabled, _level, Scaling);
+        _context.SceneryVisibility.SetTemporalTrees(Scaling == MapScaling.Fsr2);
         _history?.Enable(active && _level.VolumetricMist);
     }
 

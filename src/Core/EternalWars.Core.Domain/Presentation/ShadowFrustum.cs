@@ -19,9 +19,11 @@ public sealed class ShadowFrustum
     /// <summary>Outward facing, normalized camera planes and the direction light travels.</summary>
     public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity,
         bool fourCascades = true, Plane lastSplit = default, LeafProjection leaves = default,
-        ShadowReceivers? receivers = null, int level = 0, Vector3 eye = default, bool sunSettled = true)
+        ShadowReceivers? receivers = null, int level = 0, Vector3 eye = default, bool sunSettled = true,
+        Vector3 treeForward = default)
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
+        TreeForward = _ready && !fourCascades && float.IsFinite(distance) ? treeForward : default;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
         Close = _ready && fourCascades && distance < 12f;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
@@ -48,6 +50,20 @@ public sealed class ShadowFrustum
     }
 
     internal bool Close { get; private set; }
+
+    /// <summary>A nonzero forward axis requests a separate front-to-back camera list for cutout trees (ADR-729).</summary>
+    public Vector3 TreeForward { get; private set; }
+
+    internal bool InCamera(Vector3 centre, Vector3 halfSize)
+    {
+        // The original wind-expanded box, plus room for lens jitter at the screen edge.
+        foreach (ref readonly var side in _sides.AsSpan())
+        {
+            if (Plane.DotCoordinate(side.Plane, centre) > Vector3.Dot(side.AbsoluteNormal, halfSize) + 0.1f) return false;
+        }
+
+        return true;
+    }
 
     /// <summary>Minimum imported level for opaque wood in the shadow pass. Zero keeps ordinary casting.</summary>
     public int TreeLod { get; private set; }

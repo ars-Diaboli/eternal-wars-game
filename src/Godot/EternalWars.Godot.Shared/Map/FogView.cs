@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -51,6 +52,7 @@ public partial class FogView : Node3D
 
     internal void ReleaseResources()
     {
+        ReleaseEdgeField();
         _screen.MaterialOverride = null;
         AdventureMapView.Replace(_screen, null);
         _material.Dispose();
@@ -62,6 +64,8 @@ public partial class FogView : Node3D
 
     private ShaderMaterial _material = null!;
     private MeshInstance3D _screen = null!;
+    private bool _canCacheEdge;
+    private bool _edgeCached;
 
     // What the blurred mask can be near each tile (ADR-530), uploaded with the mask: the shader skips its blur and its sky where it is known.
     private FogReach _reach = null!;
@@ -137,11 +141,14 @@ public partial class FogView : Node3D
             {
                 context.ViewerChanged += Snap;
                 context.FogLookChanged += ApplyLook;
+                context.GroundQualityChanged += ApplyEdgeQuality;
+                ApplyEdgeQuality();
             },
             () =>
             {
                 context.ViewerChanged -= Snap;
                 context.FogLookChanged -= ApplyLook;
+                context.GroundQualityChanged -= ApplyEdgeQuality;
             });
         this.SubscribeWhileInTree<TilesRevealed>(context.Events, e =>
         {
@@ -172,6 +179,15 @@ public partial class FogView : Node3D
 
     public override void _Process(double delta)
     {
+        if (_canCacheEdge && IsVisibleInTree())
+        {
+            // The camera is installed after the level. Allocate on the first
+            // ordinary map view and retain the field across cinematic shots.
+            var play = GetViewport().GetCamera3D() is StrategyCamera { Cinematic: false };
+            if (play) _context.EdgeField ??= new EdgeFogField(this);
+            UseEdgeField(play && _context.EdgeField is { Ready: true });
+        }
+
         if (_snapPending && IsVisibleInTree())
         {
             SnapNow();
@@ -228,6 +244,29 @@ public partial class FogView : Node3D
         {
             Upload();
         }
+    }
+
+    private void ApplyEdgeQuality()
+    {
+        _canCacheEdge = _context.LowGround && _context.CastsShadows && !LaunchArguments.LegacyEdgeFog
+            && RenderingServer.GetCurrentRenderingMethod() == "forward_plus";
+        if (!_canCacheEdge) ReleaseEdgeField();
+    }
+
+    private void ReleaseEdgeField()
+    {
+        _canCacheEdge = false;
+        UseEdgeField(false);
+        _context.EdgeField?.Release();
+        _context.EdgeField = null;
+    }
+
+    private void UseEdgeField(bool enabled)
+    {
+        if (_edgeCached == enabled) return;
+        _edgeCached = enabled;
+        _material.SetShaderParameter("edge_field", enabled ? _context.EdgeField!.Texture : default(Variant));
+        _material.SetShaderParameter("use_edge_cache", enabled);
     }
 
     private void ApplyLook()

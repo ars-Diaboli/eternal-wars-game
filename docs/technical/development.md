@@ -438,7 +438,7 @@ the split ash GLB with this file, reimport both apps sequentially and repeat the
 out of the shipping folders. See the [pilot comparison](../papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood).
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-GpuIndex N] [-Profile Standard|Zen4Low|Rx7900XtHigh] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-GpuIndex N] [-Profile Standard|Zen4Low|Rx7900XtHigh] [-Zoom 7|15|28] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames once the town layouts asked for are built, a slow pan
@@ -448,16 +448,23 @@ The report includes video memory after each transition (ADR-660). Use `-Seconds 
 panning. Check the count over the profile's frame budget as well as mean FPS. Use `-Dense -Reveal` as a separate stress test with every
 player's map revealed by the play-test rules. Inspect the run's Godot log for renderer errors before accepting timings.
 
-Use the two hardware profiles for [scenery rollout](geometry-plan.md#step-10--verify-and-roll-out-by-family) (ADR-705).
-Both fix the game output at 1920 × 1080 even on a smaller desktop. Select the local adapter with `-GpuIndex`.
-The script checks its reported name, quality, output size and profile. Verify the host CPU as several integrated
+Use the two hardware profiles for [scenery rollout](geometry-plan.md#step-10--verify-and-roll-out-by-family) (ADR-705, ADR-728).
+Each fixes the output including the HUD even on a smaller desktop. Select the local adapter with `-GpuIndex`.
+The script checks its reported name, quality, output size, profile and requested zoom. Verify the host CPU as several integrated
 adapters report the same name. Use the default `Standard` probe for other hardware or custom `-Settings`.
 
-| Profile | GPU | Graphics | 3D resolution | Minimum mean FPS, idle and pan separately |
+| Profile | GPU | Graphics | Output | Minimum mean FPS, idle and pan separately |
 |---|---|---|---|---:|
-| `Zen4Low` | Ryzen 7 7700X integrated Radeon | Low | 1440 × 810 | 30 |
+| `Zen4Low` | Ryzen 7 7700X integrated Radeon | Low | 1280 × 720 | 20 |
 | `Rx7900XtHigh` | Radeon RX 7900 XT | High | 1920 × 1080 | 120 |
-| `Standard` | General check | High by default | Follows the window and preset | 60 |
+| `Standard` | General check | High by default | Follows the window | 60 |
+
+Run `Zen4Low` separately at `-Zoom 7`, `-Zoom 15` (default) and `-Zoom 28` metres on both maps.
+Check each distance independently against 50 ms per frame on average. At 720p, Low renders
+the 3D scene at 75% (960 × 540). This already reaches Auto's 540-line minimum, so the scale
+should stay at 75% throughout the run. The report gives the end-of-idle scale and panning range.
+If a Full HD estimate is useful, label it separately and interpolate frame times from measurements
+bracketing that size at the same scale and camera. Only direct measurements count toward rollout.
 
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
 `LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it

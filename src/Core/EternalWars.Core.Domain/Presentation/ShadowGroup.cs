@@ -16,9 +16,13 @@ public sealed class ShadowGroup(bool trees)
     private Vector3 _middle;
     private bool _split;
     private bool[] _far = [];
+    private bool[] _onScreen = [];
+    private (float Depth, int Index)[] _camera = [];
+    private Vector3 _forward;
     public bool SeparateFar { get; private set; }
 
     public int Visible { get; private set; }
+    public int CameraCount { get; private set; }
     public int Parts => _split ? 4 : 1;
 
     public void Reset(int capacity)
@@ -112,6 +116,56 @@ public sealed class ShadowGroup(bool trees)
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Build a separate prefix for the opaque wood and cutout cards. Keep caster membership and order intact.
+    /// Translation alone cannot reorder copies. A rotation only needs a sort when two depths cross (ADR-729).
+    /// </summary>
+    public bool UpdateCamera(ShadowFrustum view, bool rebuild)
+    {
+        if (_camera.Length < _count)
+        {
+            _camera = new (float, int)[_copies.Length];
+            _onScreen = new bool[_copies.Length];
+            rebuild = true;
+        }
+
+        for (var i = 0; i < _count; i++)
+        {
+            ref readonly var copy = ref _copies[i];
+            var visible = _included[i] && view.InCamera(copy.Centre, copy.HalfSize);
+            rebuild |= _onScreen[i] != visible;
+            _onScreen[i] = visible;
+        }
+
+        if (!rebuild && _forward == view.TreeForward) return false;
+        _forward = view.TreeForward;
+        if (rebuild)
+        {
+            CameraCount = 0;
+            for (var i = 0; i < _count; i++)
+            {
+                if (_onScreen[i]) _camera[CameraCount++].Index = i;
+            }
+        }
+
+        var sort = false;
+        for (var i = 0; i < CameraCount; i++)
+        {
+            ref var item = ref _camera[i];
+            item.Depth = Vector3.Dot(_copies[item.Index].Centre, _forward);
+            // Index breaks depth ties in stable logical slot order, independent of camera history.
+            if (i != 0 && _camera[i - 1].CompareTo(item) > 0) sort = true;
+        }
+
+        if (sort) Array.Sort(_camera, 0, CameraCount);
+        return rebuild || sort;
+    }
+
+    public void GatherCamera(Span<int> slots)
+    {
+        for (var i = 0; i < CameraCount; i++) slots[i] = _copies[_camera[i].Index].Slot;
     }
 
     /// <summary>Split only when the triangles saved in one cascade justify both extra surface draws (ADR-715).</summary>

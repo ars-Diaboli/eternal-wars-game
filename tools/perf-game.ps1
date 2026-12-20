@@ -8,7 +8,7 @@
 #
 #   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
-#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1 -Profile Zen4Low       # 30 fps at 1080p output
+#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1 -Profile Zen4Low -Zoom 15  # 20 fps at 1280 x 720 output
 #   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900XtHigh  # 120 fps at 1080p output
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)
 #   ./tools/perf-game.ps1 -Godot "..." -Memory KeepMore -Switches 16  # the town layouts kept (ADR-558): a second round of switches finds them built
@@ -54,6 +54,7 @@ param(
     # Play the game's sound. Without it the run is silent (Godot's Dummy audio driver).
     [switch]$Sound,
     [ValidateRange(0, 31)][int]$GpuIndex,
+    [ValidateSet(7, 15, 28)][int]$Zoom,
     [ValidateSet('Standard', 'Zen4Low', 'Rx7900XtHigh')][string]$Profile = 'Standard'
 )
 
@@ -63,14 +64,17 @@ if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$
 if ($Profile -ne 'Standard') {
     if ($Settings) { throw 'Use the standard probe for custom settings. Named profiles supply their own graphics preset.' }
     if ($Profile -eq 'Zen4Low') {
+        $outputSize = '(1280, 720)'
         $graphics = 'Low'
         $device = 'AMD Radeon(TM) Graphics'
     } else {
         $graphics = 'High'
+        $outputSize = '(1920, 1080)'
         $device = 'AMD Radeon RX 7900 XT'
     }
     $GameArguments += "--perf-profile=$Profile"
 }
+if ($Zoom) { $GameArguments += "--perf-zoom=$Zoom" }
 if ($Seconds) { $GameArguments += "--perf-seconds=$Seconds" }
 if ($Restarts -gt 1) { $GameArguments += "--perf-restarts=$Restarts" }
 if ($Reveal) { $GameArguments += '--perf-reveal' }
@@ -153,11 +157,14 @@ for ($run = 1; $run -le $Runs; $run++) {
     }
 
     Get-Content $report | ForEach-Object { Write-Host "  $_" }
+    if ($Zoom -and !(Select-String -Quiet -Path $report -Pattern "^map\s+.*zoom $Zoom m$")) {
+        throw "Expected camera distance $Zoom m. Check $report."
+    }
     if ($Profile -ne 'Standard') {
         $adapterPattern = '(?m)Forward\+ - Using Device #\d+: AMD - ' + [regex]::Escape($device) + '\s*$'
         if ($log -notmatch $adapterPattern -or $log -notmatch "graphics $graphics," -or
             !(Select-String -Quiet -Path $report -Pattern "^profile\s+$Profile,") -or
-            !(Select-String -Quiet -Path $report -SimpleMatch '(1920, 1080)')) {
+            !(Select-String -Quiet -Path $report -SimpleMatch $outputSize)) {
             throw "Wrong adapter, preset, profile or output size for $Profile. Check $dir/godot.log and report.txt."
         }
     }

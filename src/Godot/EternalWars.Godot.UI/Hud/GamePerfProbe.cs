@@ -68,6 +68,9 @@ public partial class GamePerfProbe : Node
     private ulong _lastTicks;
     private double _startedAt;
     private double _startMs;
+    private float _idleScale;
+    private float _panMinScale = float.MaxValue;
+    private float _panMaxScale;
     private double _switchedAt;
     private double _commandMs;
     private Action? _waitingFor;
@@ -96,12 +99,12 @@ public partial class GamePerfProbe : Node
     {
         _host = host;
         _report = report;
-        if (LaunchArguments.PerfProfile != GamePerfProfile.Standard)
+        if (GameTimings.OutputSize(LaunchArguments.PerfProfile) is { } output)
         {
             // A small desktop can clamp the game window. Freeze the reference output
             // while retaining the preset's own internal 3D scale and the real HUD.
             var window = GetWindow();
-            window.ContentScaleSize = new Vector2I(1920, 1080);
+            window.ContentScaleSize = new Vector2I(output.Width, output.Height);
             window.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
             window.ContentScaleMode = Window.ContentScaleModeEnum.Viewport;
         }
@@ -177,6 +180,7 @@ public partial class GamePerfProbe : Node
                 if (_idle.Count >= IdleFrames && Now - _phaseStart >= LaunchArguments.PerfSeconds * 1000.0)
                 {
                     _idleLoad = RenderLoads.Sample(_host.Batches(), GetViewport());
+                    _idleScale = GetViewport().Scaling3DScale;
                     Enter(Phase.Panning);
                 }
 
@@ -187,6 +191,9 @@ public partial class GamePerfProbe : Node
                 _panGpu.Add(panGpuMs);
                 _panCpu.Add(panCpuMs);
                 var load = RenderLoads.Sample(_host.Batches(), GetViewport());
+                var scale = GetViewport().Scaling3DScale;
+                _panMinScale = Math.Min(scale, _panMinScale);
+                _panMaxScale = Math.Max(scale, _panMaxScale);
                 _panningPeak = _panningPeak?.Max(load) ?? load;
                 _host.Look(PanPoint(_panning.Count));
                 if (_panning.Count >= PanFrames && Now - _phaseStart >= LaunchArguments.PerfSeconds * 1000.0)
@@ -343,6 +350,7 @@ public partial class GamePerfProbe : Node
                 PanRender = (FrameStats.Of(_panGpu), FrameStats.Of(_panCpu)),
             };
             var text = timings.Text();
+            text += FormattableString.Invariant($"\n3D scale    end of idle {_idleScale:P1}, pan {_panMinScale:P1} to {_panMaxScale:P1}");
             for (var i = 0; i < _restarts.Count; i++)
             {
                 text += FormattableString.Invariant($"\nafter Leave   {_menus[i]:F1} MiB video\nnew game      {_restarts[i]:F1} MiB video");

@@ -7,9 +7,16 @@ uniform float sway = 0.05;
 #include "meadow_wind.gdshaderinc"
 uniform float stem_rate = 1.0;
 uniform bool floating_plant = false;
+global uniform sampler2D tree_wind : filter_nearest, repeat_disable;
+global uniform bool use_tree_wind;
 
 // Both depth and colour passes must move each vertex by exactly the same amount.
-vec3 bend_tree(vec3 vertex, mat4 model, float h) {
+vec3 bend_tree(vec3 vertex, mat4 model, float h, vec4 slot) {
+	// Only tree draws with ordinary stems carry a negative custom.w sentinel.
+	if (use_tree_wind && slot.w == -1.0 && !floating_plant && stem_rate == 1.0) {
+		vec3 bend = texelFetch(tree_wind, ivec2(slot.xy), 0).xyz;
+		return vertex + bend * (sway * sway_height * h * h);
+	}
 	vec3 place = model[3].xyz;
 	float phase = place.x * 0.73 + place.z * 0.91;
 	if (floating_plant) {

@@ -31,6 +31,14 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [shader_globals]
 
+tree_wind={
+"type": "sampler2D",
+"value": ""
+}
+use_tree_wind={
+"type": "bool",
+"value": false
+}
 map_contact_reach={
 "type": "sampler2D",
 "value": ""

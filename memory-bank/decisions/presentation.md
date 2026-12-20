@@ -335,6 +335,9 @@
 | [723](#adr-723-adventure-map-antialiasing-2026-12-20) | Adventure map antialiasing (2026-12-20) | implemented |
 | [724](#adr-724-preset-video-memory-budgets-2026-12-20) | Preset video memory budgets (2026-12-20) | implemented |
 | [725](#adr-725-map-lighting-and-adaptive-rendering-2026-12-20) | Map lighting and adaptive rendering (2026-12-20) | implemented |
+| [726](#adr-726-integrated-graphics-benchmark-2026-12-20) | Integrated graphics benchmark (2026-12-20) | superseded by ADR-728 |
+| [728](#adr-728-integrated-graphics-at-720p-2026-12-20) | Integrated graphics at 720p (2026-12-20) | implemented |
+| [729](#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | Low forest and map edge rendering (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5089,7 +5092,7 @@ Keep the four costumes from ADR-701 behind the tiles. The tiles alone show equip
 can change appearance with the portrait and class while the familiar drop targets stay in place.
 
 ### ADR-705: Adventure map performance by hardware (2026-12-20)
-**Status**: implemented. Extends ADR-472, ADR-530, ADR-590 and ADR-649. ADR-713 supersedes the editor painting requirement for LOD rollout.
+**Status**: implemented. Extends ADR-472, ADR-530, ADR-590 and ADR-649. ADR-713 supersedes the editor painting requirement for LOD rollout. ADR-728 supersedes the integrated FPS target.
 
 The owner chose 30 FPS on Low for the Zen 4 integrated Radeon and at least 120 FPS on High for
 the RX 7900 XT. Use the [game timing profiles](../../docs/technical/development.md#game-timing)
@@ -5291,3 +5294,30 @@ terrain. Reuse the ground samples for contact shading and gather diffuse return 
 terrain into a small probe grid. Keep the HUD and gameplay effects independent of GPU pressure.
 Offer FSR2 explicitly because its reconstruction and memory cost vary across adapters. Preserve
 the graphics preset in cinematic views and other scenes. See the [rendering rules](../../docs/technical/geometry.md#map-lighting-and-adaptive-rendering).
+
+### ADR-726: Integrated graphics benchmark (2026-12-20)
+**Status**: superseded by ADR-728. Extends ADR-705 and ADR-725.
+
+The owner selected 1440 × 900 output at 30 FPS for integrated graphics. Measure the
+[game profile](../../docs/technical/development.md#game-timing) at minimum, default and
+maximum zoom. Report the internal scale separately so adaptive resolution remains visible
+in comparisons. Keep the desktop profile and players' display settings unchanged.
+
+### ADR-728: Integrated graphics at 720p (2026-12-20)
+**Status**: implemented. Supersedes ADR-726 and the integrated FPS target in ADR-705.
+
+After the [forest measurements](../../docs/papers/integrated-900p-2026-12-20.md), the owner chose
+20 FPS at 1280 × 720 output on Low for the [integrated GPU benchmark](../../docs/technical/development.md#game-timing).
+Retain all three zooms and report the internal 3D scale. Keep player settings, the desktop
+profile and the separate revealed stress test. The benchmark sets a minimum, leaving faster
+frames uncapped.
+
+### ADR-729: Low forest and map edge rendering (2026-12-20)
+**Status**: implemented. Extends ADR-703, ADR-706 and ADR-728.
+
+The [revealed forest](../../docs/papers/integrated-720p-2026-12-20.md#revealed-forest) is GPU
+bound even at Low's minimum scale. The owner requested separate tree visibility for camera
+and sun, front-to-back drawing, cached fog detail and shared tree wind. Keep the current
+geometry, motion, exploration rules and resolution. Limit the changes to Low gameplay
+and compare [identical views](../../docs/technical/geometry.md#low-forest-rendering) at
+all three zooms.

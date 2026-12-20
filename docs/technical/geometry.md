@@ -252,6 +252,34 @@ only for the listed meshes in a debug build. It checks editor paint, undo, redo,
 and mirrored orientation as well as a walk through fog. The fixed camera uses the baseline height even
 when terrain clearance lifts the normal game camera. Compare captures at the same camera pose.
 
+### Low forest rendering
+
+On the Low game preset, test each two-surface tree against the camera as well as
+the sun (ADR-729). Use the original wind-expanded box with 10 cm of extra camera
+margin. Draw opaque trunks and cutout crowns front to back within each MultiMesh,
+with logical order breaking ties. Keep the original bounds for LOD. Off-screen
+trees that can shade the view stay in the shadow list, including full-detail
+casters at close zoom. An empty camera list can still have a live shadow draw.
+
+For ordinary wind-driven trees on Low, assign one GPU texel to each retained tree.
+The colour and shadow instances use the same address even when sorted differently.
+Upload root positions and scaled inverse basis vectors when membership changes.
+Each frame, evaluate the gust and the rider's displacement in a small HDR viewport.
+Apply the original per-vertex height curve and material sway in both passes. Fall
+back to vertex evaluation outside the 16,384-slot capacity, for unusual stem rates
+and for floating plants. FSR2 keeps the original tree order and wind calculations
+so motion vectors can use both frame times.
+
+The Low fog pass caches star and cloud cell parameters in a shared 768 × 1280
+RGBA16F texture. Recompute near the star density cutoff and outside the cached
+domain. Clip cloud work where both density and shade must be zero, retaining all
+21 integration steps, the live wind and the rock depth limit. The cache holds
+no map visibility. Masking and reveals use the current viewer on every frame.
+
+The editor, other presets and cinematic views keep their ordinary paths.
+Use `--legacy-tree-submission`, `--legacy-tree-wind` and `--legacy-edge-fog`
+in debug builds for [matched forest checks](../papers/low-forest-2026-12-20.md).
+
 ### Tree shadows
 
 During play, two-surface nature trees can use a separate mesh for the sun (ADR-706, ADR-711).

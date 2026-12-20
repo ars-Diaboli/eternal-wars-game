@@ -201,8 +201,10 @@ Check [map lighting and adaptive rendering](../docs/technical/geometry.md#map-li
 with `game-map-scaling`, hot-seat, terrain edits and `tools/map-adaptive.gd` (ADR-725). Compare
 Fixed, Auto and FSR2 on the same adapter. Keep revealed landscape stress timings separate
 from normal sight and the game rollout budgets.
-The [game profiles](../docs/technical/development.md#game-timing) pass at normal sight on both maps.
-Low uses fewer ground samples on the integrated Radeon. Fully revealed maps remain a separate stress case.
+The owner has stopped further integrated GPU optimization. Retain the
+[Low benchmark](../docs/technical/development.md#game-timing) for regression checks
+(ADR-728). [Normal sight passed at all three zooms](../docs/papers/low-forest-2026-12-20.md#normal-sight).
+The fully revealed forest remains below target as a separate stress case (ADR-729).
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [loading and screen transitions](decisions/presentation.md#adr-642-loading-and-screen-transitions-2026-12-18) in

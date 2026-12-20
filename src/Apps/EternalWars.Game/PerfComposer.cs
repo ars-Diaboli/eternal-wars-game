@@ -45,6 +45,10 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
         parts.Generated = null;
         parts.Campaign = null;
         flow.StartGame(state);
+        if (LaunchArguments.PerfZoom is { } distance)
+        {
+            parts.Camera.Show(parts.Camera.View with { Distance = distance });
+        }
     }
 
     /// <summary>The map's size, levels, players and objects (the scenery among them) and the ground clutter drawn.</summary>
@@ -53,7 +57,8 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
         var state = parts.Session.State;
         var map = state.Map;
         return $"{map.Name} ({(LaunchArguments.PerfReveal ? "fully revealed" : "normal sight")}, {parts.Root.GetViewport().GetVisibleRect().Size}), {map.Width} × {map.Height}, {map.Levels} level(s), {state.Players.Count} people, {state.Objects.Count} objects "
-            + $"({state.Objects.Count(o => o.Definition.Kind == MapObjectKind.Scenery)} scenery), {parts.World.ClutterPieces} clutter pieces";
+            + $"({state.Objects.Count(o => o.Definition.Kind == MapObjectKind.Scenery)} scenery), {parts.World.ClutterPieces} clutter pieces"
+            + FormattableString.Invariant($", zoom {parts.Camera.FocusDistance:0.##} m");
     }
 
     /// <summary>The camera over a point of the map's shown level, given as a fraction of its width and height.</summary>

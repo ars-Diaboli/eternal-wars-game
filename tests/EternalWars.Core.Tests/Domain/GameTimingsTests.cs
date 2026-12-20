@@ -45,8 +45,16 @@ public class GameTimingsTests
     public void NoTurnHandedOver_IsAMiss() =>
         Assert.Equal("no turn was handed over", Assert.Single(Timings(switches: FrameStats.None).Misses()));
 
+    [Fact]
+    public void IntegratedProfileUses720pWithoutChangingOtherOutputs()
+    {
+        Assert.Equal((1280, 720), GameTimings.OutputSize(GamePerfProfile.Zen4Low));
+        Assert.Equal((1920, 1080), GameTimings.OutputSize(GamePerfProfile.Rx7900XtHigh));
+        Assert.Null(GameTimings.OutputSize(GamePerfProfile.Standard));
+    }
+
     [Theory]
-    [InlineData(GamePerfProfile.Zen4Low, 30)]
+    [InlineData(GamePerfProfile.Zen4Low, 20)]
     [InlineData(GamePerfProfile.Standard, 60)]
     [InlineData(GamePerfProfile.Rx7900XtHigh, 120)]
     public void ProfileChecksBothMeansAndKeepsOtherBudgets(GamePerfProfile profile, int fps)

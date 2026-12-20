@@ -8,7 +8,7 @@ render_mode cull_disabled, unshaded, depth_draw_opaque;
 
 void vertex() {
 	float h = clamp((VERTEX.y - sway_base) / max(sway_height, 0.001), 0.0, 1.0);
-	VERTEX = bend_tree(VERTEX, MODEL_MATRIX, h);
+	VERTEX = bend_tree(VERTEX, MODEL_MATRIX, h, INSTANCE_CUSTOM);
 	UV = UV * uv_scale.xy + uv_offset.xy;
 }
 

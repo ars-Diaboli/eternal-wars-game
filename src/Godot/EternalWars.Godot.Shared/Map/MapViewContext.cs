@@ -43,6 +43,9 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     // The active level's precipitation mask is also sampled by camera-local particles.
     internal Dictionary<int, (Texture2D Rates, Texture2D Footprints, bool Rain, bool Snow)> WeatherMaps { get; } = [];
 
+    // All levels of the Low adventure view sample the same decorative sky and cliff cells.
+    internal EdgeFogField? EdgeField { get; set; }
+
     public bool AtmosphereEnabled
     {
         get => _atmosphere;

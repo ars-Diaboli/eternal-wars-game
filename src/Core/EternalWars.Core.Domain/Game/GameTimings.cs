@@ -32,12 +32,20 @@ public sealed record GameTimings(
 
     public double TargetFps => Profile switch
     {
-        GamePerfProfile.Zen4Low => 30,
+        GamePerfProfile.Zen4Low => 20,
         GamePerfProfile.Rx7900XtHigh => 120,
         _ => FrameFps,
     };
 
     public double FrameBudgetMs => 1000.0 / TargetFps;
+
+    /// <summary>Fixed output including the HUD. The 3D buffer can be smaller (ADR-728).</summary>
+    public static (int Width, int Height)? OutputSize(GamePerfProfile profile) => profile switch
+    {
+        GamePerfProfile.Zen4Low => (1280, 720),
+        GamePerfProfile.Rx7900XtHigh => (1920, 1080),
+        _ => null,
+    };
 
     /// <summary>
     /// The most a frame of the timed map may cost the renderer (ADR-521). Counts, not times: they do not depend on the machine's speed (the memory a little on its driver) for the benchmark map

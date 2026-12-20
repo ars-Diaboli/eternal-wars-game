@@ -21,6 +21,8 @@ render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_dis
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D opaque_map : hint_screen_texture, filter_nearest, repeat_disable;
+uniform sampler2D edge_field : filter_nearest, repeat_disable;
+uniform bool use_edge_cache = false;
 
 // R = hidden (1 = unexplored), G = out of sight (1 = explored but not in sight; refog mode). One texel a tile, with a hidden border.
 uniform sampler2D fog_mask : filter_linear, repeat_disable;
@@ -50,17 +52,7 @@ void vertex() {
 	POSITION = vec4(VERTEX.xy, 0.5, 1.0);
 }
 
-float hash12(vec2 p) {
-	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-	p3 += dot(p3, p3.yzx + 33.33);
-	return fract((p3.x + p3.y) * p3.z);
-}
-
-vec2 hash22(vec2 p) {
-	vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-	p3 += dot(p3, p3.yzx + 33.33);
-	return fract((p3.xx + p3.yz) * p3.zy);
-}
+#include "fog_edge.gdshaderinc"
 
 float value_noise(vec2 p) {
 	vec2 i = floor(p);
@@ -148,15 +140,23 @@ vec3 star_layer(vec2 grid, float density, float time, bool beacon) {
 	vec2 dx = dFdx(grid);
 	vec2 dy = dFdy(grid);
 	vec2 id = floor(grid);
-	float chance = hash12(id + 71.3);
+	ivec2 tap = ivec2(id) + STAR_ORIGIN;
+	bool cached = use_edge_cache && all(greaterThanEqual(tap, ivec2(0)))
+		&& tap.x < textureSize(edge_field, 0).x && tap.y < STAR_ROWS;
+	vec4 star = vec4(0.0);
+	if (cached) {
+		star = texelFetch(edge_field, tap, 0);
+	}
+	// Recheck marginal cells so half-float storage never changes membership.
+	float chance = cached && abs(star.x - density) > 0.00007 ? star.x : hash12(id + 71.3);
 	if (chance > density) {
 		return vec3(0.0);
 	}
-	vec2 delta = fract(grid) - (0.18 + 0.64 * hash22(id + 3.3));
+	vec2 delta = fract(grid) - (0.18 + 0.64 * (cached ? star.yz : hash22(id + 3.3)));
 	vec2 px = abs(vec2(dot(delta, vec2(dy.y, -dy.x)), dot(delta, vec2(-dx.y, dx.x))))
 		/ max(abs(dx.x * dy.y - dx.y * dy.x), 0.000001);
 	float d2 = dot(px, px);
-	float seed = hash12(id + 9.7);
+	float seed = cached ? star.w : hash12(id + 9.7);
 	float pulse = 0.82 + 0.18 * sin(time * (0.7 + seed) + chance * 356.0);
 	// Colour stays fixed as the star twinkles. Bright cores wash out
 	// toward white while the halo and diffraction spikes retain the hue.
@@ -292,19 +292,38 @@ float mist_noise(vec3 p) {
 	return mix(row.x, row.y, t.z);
 }
 
+// ADR-729. Height is within +/-0.59 and radius <= 1.01, including wind.
+// Density requires |delta.y| < 1 and cover requires |delta.y + 0.40|
+// < sqrt(0.74). Their union fits in [-0.59 - 1.01*(sqrt(0.74)+0.40),
+// 0.59 + 1.01], rounded outwards here. Test the actual smoothstep weight
+// too: exactly zero removes both density and shade, however tall the lobe.
+bool bank_contributes(float y, float amount) {
+	return !use_edge_cache || (amount > 0.0 && y >= -1.87 && y <= 1.61);
+}
+
 // Blend round, overlapping billows (ADR-617). Each cell has its own centre and radius.
 // Return local density and the amount of cloud between this sample and the sun.
 vec2 cloud_bank(vec3 p, float time, vec2 sun) {
 	vec2 cell = floor(p.xz);
+	// Reserve the whole 3x3 neighbourhood, including the halo, in the lower field.
+	ivec2 tap = ivec2(cell) + BANK_ORIGIN;
+	bool cached = use_edge_cache && all(greaterThanEqual(tap, ivec2(1, STAR_ROWS + 1)))
+		&& all(lessThan(tap, textureSize(edge_field, 0) - ivec2(1)));
 	vec2 sum = vec2(0.0);
 	for (int z = -1; z <= 1; z++) {
 		for (int x = -1; x <= 1; x++) {
 			vec2 id = cell + vec2(float(x), float(z));
-			vec2 seed = hash22(id + 19.3);
+			vec4 bank;
+			if (cached) {
+				bank = texelFetch(edge_field, tap + ivec2(x, z), 0);
+			} else {
+				bank = bank_cell(id);
+			}
+			vec2 seed = bank.xy;
 			vec2 centre = id + 0.18 + 0.64 * seed;
 			float roll = sin(time * 0.36 + seed.x * 6.28);
-			float height = (hash12(id + 54.2) - 0.5) * 0.92 + 0.13 * roll;
-			float radius = 0.58 + 0.43 * hash12(id - 11.6);
+			float height = (bank.z - 0.5) * 0.92 + 0.13 * roll;
+			float radius = 0.58 + 0.43 * bank.w;
 			vec3 delta = (p - vec3(centre.x, height, centre.y)) / radius;
 			float r2 = dot(delta, delta);
 			float weight = max(0.0, 1.0 - r2);
@@ -322,19 +341,26 @@ vec2 cloud_bank(vec3 p, float time, vec2 sun) {
 // Wind shears a few tufts away from the bank and across the wall. Their
 // centres rise and dip independently, leaving the rock visible between them.
 float cliff_wisps(vec2 at, float drop, float time, float curl) {
+	// The wall multiplies both layers and is zero outside (0.95, 6.2).
+	vec2 outside = max(vec2(-0.5) - at, at - (mask_size - 2.5));
+	float radius = length(max(outside, vec2(0.0)));
+	float wall = smoothstep(0.95, 1.85, radius) * (1.0 - smoothstep(3.65, 6.2, radius));
+	if (use_edge_cache && wall == 0.0) {
+		return 0.0;
+	}
 	vec2 wind = at + vec2(0.43, -0.16) * time;
 	float lift = mist_noise(vec3(wind * 0.39, time * 0.08));
 	float centre = 0.06 + 2.04 * lift + 0.4 * curl;
 	float band = 1.0 - smoothstep(0.06, 0.84, abs(drop - centre));
 	float billow = mist_noise(vec3(wind * vec2(0.53, 0.87), drop * 0.6 + 17.0));
-	vec2 outside = max(vec2(-0.5) - at, at - (mask_size - 2.5));
-	float radius = length(max(outside, vec2(0.0)));
-	float wall = smoothstep(0.95, 1.85, radius) * (1.0 - smoothstep(3.65, 6.2, radius));
 	float lower = band * smoothstep(0.33, 0.83, billow + curl * 0.42);
 	// A thinner, faster wisp occasionally curls up across the mineral seams.
+	float upper = 1.0 - smoothstep(0.05, 0.79, abs(drop + 0.43 + 0.46 * curl));
+	if (use_edge_cache && upper == 0.0) {
+		return wall * lower;
+	}
 	vec2 crest = at + vec2(0.49, 0.21) * time;
 	float tuft = mist_noise(vec3(crest * vec2(0.56, 1.12), 7.4 + time * 0.11));
-	float upper = 1.0 - smoothstep(0.05, 0.79, abs(drop + 0.43 + 0.46 * curl));
 	return wall * (lower + upper * smoothstep(0.41, 0.83, tuft + curl * 0.27) * 0.75);
 }
 
@@ -369,7 +395,10 @@ vec4 cliff_mist(vec3 origin, vec3 dir, float surface_y, float time) {
 			vec3 p = vec3(high.x / 1.68, (height - y) / 1.33, high.y / 1.68);
 			p.xz += 0.37 * (rise - 0.5);
 			p.y += 0.33 * curl;
-			cloud = cloud_bank(p, time * 1.3, turn * sun) * smoothstep(0.30, 0.78, rise + curl * 0.26) * smoothstep(0.0, 0.85, y);
+			float amount = smoothstep(0.30, 0.78, rise + curl * 0.26);
+			if (bank_contributes(p.y, amount)) {
+				cloud = cloud_bank(p, time * 1.3, turn * sun) * amount * smoothstep(0.0, 0.85, y);
+			}
 		}
 		if (y > 1.0) {
 			vec2 low = at + vec2(0.115, -0.035) * time;
@@ -378,7 +407,10 @@ vec4 cliff_mist(vec3 origin, vec3 dir, float surface_y, float time) {
 			vec3 p = vec3(low.x / 2.55, (height - y) / 2.1, low.y / 2.55);
 			p.xz += 0.48 * (swell - 0.5);
 			p.y += 0.25 * curl;
-			cloud += cloud_bank(p, time * 0.72, sun) * smoothstep(0.09, 0.69, swell + curl * 0.26);
+			float amount = smoothstep(0.09, 0.69, swell + curl * 0.26);
+			if (bank_contributes(p.y, amount)) {
+				cloud += cloud_bank(p, time * 0.72, sun) * amount;
+			}
 		}
 		// Integrate only the part between the eye and the first rock hit.
 		// The separate lighting keeps thin sunlit wisps translucent.

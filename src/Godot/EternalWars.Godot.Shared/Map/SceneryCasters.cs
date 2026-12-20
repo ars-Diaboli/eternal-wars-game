@@ -5,14 +5,18 @@ using Point3 = System.Numerics.Vector3;
 
 namespace EternalWars.Godot.Shared.Map;
 
-/// <summary>Close groves split the visible draw. At travel zoom only tree shadows can split.</summary>
-internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum view, bool winter, TreeShadowLevels? tree = null)
+/// <summary>Keep camera-visible trees separate from off-screen casters on Low.
+/// On four-cascade presets split close groves or distant shadow draws.</summary>
+internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum view, bool winter, TreeShadowLevels? tree = null,
+    TreeWindBatch? wind = null)
 {
     private const int Stride = CellBatch.Stride;
     private readonly ShadowGroup _group = new(IsTree(owner.Multimesh.Mesh.ResourceName));
     private readonly List<MultiMeshInstance3D> _draws = [owner];
     private MultiMeshInstance3D? _shadow;
     private MultiMeshInstance3D? _farShadow;
+    private MultiMeshInstance3D? _fullShadow;
+    private bool _ordered;
     private ArrayMesh? _nearMesh;
     private ArrayMesh? _farMesh;
     private int _nearLeaves;
@@ -25,7 +29,11 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
     private static Point3 Point(Vector3 v) => new(v.X, v.Y, v.Z);
 
-    public void Reset(int capacity) => _group.Reset(capacity);
+    public void Reset(int capacity)
+    {
+        _group.Reset(capacity);
+        _ordered = false;
+    }
 
     public void ClearStaticShadow() => _cache?.Clear();
 
@@ -60,11 +68,36 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         _cache?.Update(view.StaticLight, changed, _group, buffer, bounds);
         if (_group.Visible == 0)
         {
+            _ordered = false;
             if (changed) owner.Visible = false;
             return;
         }
 
-        var refill = false;
+        // Only RegionBatches' verified wood/cutout pair may be reordered. Its original
+        // fitted bounds still select colour LOD, even when the camera prefix is empty.
+        var ordered = tree is not null && view.TreeForward != default;
+        var cameraChanged = ordered ? _group.UpdateCamera(view, rebuild: !_ordered) : changed || _ordered;
+        _ordered = ordered;
+        var shadow = ChooseShadow(out var refill);
+        if (!changed && !cameraChanged && !refill) return;
+        var slots = ArrayPool<int>.Shared.Rent(_group.Visible);
+        var packed = ArrayPool<float>.Shared.Rent(buffer.Length);
+        try
+        {
+            if (cameraChanged) UploadCamera(bounds, buffer, slots, packed, shadow);
+            if (shadow is not null && (!ordered || changed || refill))
+                UploadShadows(bounds, buffer, slots, packed, shadow, cameraChanged);
+        }
+        finally
+        {
+            ArrayPool<int>.Shared.Return(slots);
+            ArrayPool<float>.Shared.Return(packed);
+        }
+    }
+
+    private MultiMeshInstance3D? ChooseShadow(out bool refill)
+    {
+        refill = false;
         if (tree is not null && !LaunchArguments.FullTreeShadows)
         {
             if (view.TreeLod != 0)
@@ -79,57 +112,89 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         }
 
         var shadow = _nearMesh is not null ? _shadow : null;
-        if (!changed && !refill) return;
-        var slots = ArrayPool<int>.Shared.Rent(_group.Visible);
-        var packed = ArrayPool<float>.Shared.Rent(buffer.Length);
-        try
+        if (_ordered && shadow is null && _group.CameraCount < _group.Visible)
         {
-            if (changed)
+            // Close zoom and models without private shadow LODs still need every
+            // off-screen caster. Use the original mesh, materials and batch uniforms.
+            if (_fullShadow is not { Visible: true })
             {
-                var draws = 0;
-                for (var part = 0; part < _group.Parts; part++)
-                {
-                    var mirror = _group.SeparateFar ? null : shadow?.Multimesh;
-                    var count = _group.Gather(part, slots, out var low, out var high, shadow: mirror is not null);
-                    if (count == 0) continue;
-                    if (draws == _draws.Count) _draws.Add(AddDraw(owner.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.On));
-                    var draw = _draws[draws++];
-                    var fit = _group.Parts == 1 ? bounds : Fit(low, high);
-                    if (draw is SceneryBatch batch && owner is SceneryBatch primary)
-                    {
-                        batch.Bind(fit, primary.FittedBias);
-                    }
-                    var mirrorFit = mirror is null || LaunchArguments.WideTreeBounds ? bounds : Fit(low, high);
-                    Upload(draw.Multimesh, fit, buffer, slots, packed, count, mirror, mirrorFit);
-                    draw.Visible = true;
-                }
+                _fullShadow ??= AddDraw(owner.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.On);
+                _fullShadow.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+                _fullShadow.Visible = true;
+                owner.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                refill = true;
+            }
+            shadow = _fullShadow;
+        }
+        else if (_fullShadow is { Visible: true })
+        {
+            _fullShadow.Visible = false;
+            if (shadow is null) owner.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+        }
 
-                for (var i = draws; i < _draws.Count; i++) _draws[i].Visible = false;
+        return shadow;
+    }
+
+    private void UploadCamera(Aabb bounds, float[] buffer, int[] slots, float[] packed, MultiMeshInstance3D? shadow)
+    {
+        if (_ordered)
+        {
+            // Hiding the parent also hides its shadow children. A zero prefix
+            // leaves their independent caster buffers active (ADR-729).
+            if (_group.CameraCount == 0) owner.Multimesh.VisibleInstanceCount = 0;
+            else
+            {
+                _group.GatherCamera(slots);
+                Upload(owner.Multimesh, bounds, buffer, slots, packed, _group.CameraCount);
+            }
+            if (owner is SceneryBatch primary) primary.Bind(bounds, primary.FittedBias);
+            owner.Visible = true;
+            for (var i = 1; i < _draws.Count; i++) _draws[i].Visible = false;
+        }
+        else
+        {
+            var draws = 0;
+            for (var part = 0; part < _group.Parts; part++)
+            {
+                var mirror = _group.SeparateFar ? null : shadow?.Multimesh;
+                var count = _group.Gather(part, slots, out var low, out var high, shadow: mirror is not null);
+                if (count == 0) continue;
+                if (draws == _draws.Count) _draws.Add(AddDraw(owner.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.On));
+                var draw = _draws[draws++];
+                var fit = _group.Parts == 1 ? bounds : Fit(low, high);
+                if (draw is SceneryBatch batch && owner is SceneryBatch primary)
+                {
+                    batch.Bind(fit, primary.FittedBias);
+                }
+                var mirrorFit = mirror is null || LaunchArguments.WideTreeBounds ? bounds : Fit(low, high);
+                Upload(draw.Multimesh, fit, buffer, slots, packed, count, mirror, mirrorFit);
+                draw.Visible = true;
             }
 
-            if (shadow is null) return;
-            if (_farShadow is not null) _farShadow.Visible = _group.SeparateFar;
-            if (_group.SeparateFar)
+            for (var i = draws; i < _draws.Count; i++) _draws[i].Visible = false;
+        }
+    }
+
+    private void UploadShadows(Aabb bounds, float[] buffer, int[] slots, float[] packed, MultiMeshInstance3D shadow, bool cameraChanged)
+    {
+        if (_farShadow is not null) _farShadow.Visible = _group.SeparateFar;
+        if (_group.SeparateFar)
+        {
+            _farShadow ??= AddDraw(_farMesh!, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
+            for (var part = 0; part < 2; part++)
             {
-                _farShadow ??= AddDraw(_farMesh!, GeometryInstance3D.ShadowCastingSetting.ShadowsOnly);
-                for (var part = 0; part < 2; part++)
-                {
-                    var count = _group.Gather(part, slots, out var low, out var high, shadow: true);
-                    var draw = part == 0 ? shadow : _farShadow;
-                    Upload(draw.Multimesh, Fit(low, high), buffer, slots, packed, count);
-                }
-            }
-            else if (!changed)
-            {
-                // A merge or return from close zoom can leave the visible draw untouched.
-                var count = _group.Gather(0, slots, out var low, out var high, shadow: true);
-                Upload(shadow.Multimesh, LaunchArguments.WideTreeBounds ? bounds : Fit(low, high), buffer, slots, packed, count);
+                var count = _group.Gather(part, slots, out var low, out var high, shadow: true);
+                var draw = part == 0 ? shadow : _farShadow;
+                Upload(draw.Multimesh, Fit(low, high), buffer, slots, packed, count);
             }
         }
-        finally
+        else if (_ordered || !cameraChanged)
         {
-            ArrayPool<int>.Shared.Return(slots);
-            ArrayPool<float>.Shared.Return(packed);
+            // Only camera copies were sorted. The light retains its stable slots.
+            var count = _group.Gather(0, slots, out var low, out var high, shadow: true);
+            if (shadow is SceneryBatch batch && owner is SceneryBatch primary) batch.Bind(bounds, primary.FittedBias);
+            var fit = shadow == _fullShadow || LaunchArguments.WideTreeBounds ? bounds : Fit(low, high);
+            Upload(shadow.Multimesh, fit, buffer, slots, packed, count);
         }
     }
 
@@ -162,7 +227,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         return new Aabb(new(low.X, low.Y, low.Z), new(size.X, size.Y, size.Z));
     }
 
-    private static void Upload(MultiMesh multi, Aabb fit, float[] buffer, int[] slots, float[] packed, int count,
+    private void Upload(MultiMesh multi, Aabb fit, float[] buffer, int[] slots, float[] packed, int count,
         MultiMesh? mirror = null, Aabb mirrorFit = default)
     {
         if (multi.InstanceCount < count) multi.InstanceCount = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)count);
@@ -173,16 +238,25 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         }
 
         output[(count * Stride)..].Clear();
-        SubmitBuffer(multi, fit, output, count);
+        SubmitBuffer(multi, fit, output, count, slots);
         if (mirror is null) return;
         if (mirror.InstanceCount != multi.InstanceCount) mirror.InstanceCount = multi.InstanceCount;
-        SubmitBuffer(mirror, mirrorFit, output, count);
+        SubmitBuffer(mirror, mirrorFit, output, count, slots);
     }
 
-    private static void SubmitBuffer(MultiMesh multi, Aabb fit, Span<float> output, int count)
+    private void SubmitBuffer(MultiMesh multi, Aabb fit, Span<float> output, int count, int[] slots)
     {
+        var cached = wind is { Enabled: true };
+        if (wind is not null && multi.UseCustomData != cached)
+        {
+            var capacity = multi.InstanceCount;
+            multi.InstanceCount = 0;
+            multi.UseCustomData = cached;
+            multi.InstanceCount = capacity;
+        }
         multi.CustomAabb = fit;
-        RenderingServer.MultimeshSetBuffer(multi.GetRid(), output);
+        if (cached) wind!.Upload(multi, output, slots.AsSpan(0, count));
+        else RenderingServer.MultimeshSetBuffer(multi.GetRid(), output);
         multi.VisibleInstanceCount = count;
     }
 
@@ -233,6 +307,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         _cache?.Clear();
         if (_shadow is not null) ReleaseDraw(_shadow);
         if (_farShadow is not null) ReleaseDraw(_farShadow);
+        if (_fullShadow is not null) ReleaseDraw(_fullShadow);
         for (var i = 1; i < _draws.Count; i++) ReleaseDraw(_draws[i]);
     }
 
