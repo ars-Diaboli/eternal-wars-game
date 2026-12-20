@@ -1,10 +1,28 @@
 # Environment gaps
 
-Which grounds lack trees, shrubs, obstacles and ground clutter, and what they should get. The models the map draws are in the nature
-catalog (`src/Core/data/scenery-models.csv`, ADR-554) and in `models/nature/` and `models/clutter/`
-([development.md](../technical/development.md#nature-models)). The counts below are the catalog's: how many models suit each ground.
-Water and rock (the cliff) have no scenery or clutter. The figures below describe the nature pack,
-excluding the separate [landscape variants](../../src/Core/data/scenery-variants.csv).
+## Regional plants
+
+Six grounds have dedicated [small meshes](../../src/Godot/EternalWars.Godot.Shared/Map/HabitatMeshes.cs)
+alongside the nature pack and landscape variants. [Scatter](../../src/Core/EternalWars.Core.Domain/Map/LocalScatter.cs)
+uses existing open positions. These plants share a vertex-colour material, fit a 0.28–0.55 m patch before
+placement variation and use at most 256 triangles each. [Projected density](../technical/geometry.md#decorative-density)
+thins them at distance. They add no texture loads, collision, map entries or generator weights.
+
+| Ground | Detail | Placement |
+|---|---|---|
+| Ice | Frost-tipped reeds | Only beside a known shore |
+| Lava | Scorched rosette | More frequent in shelter |
+| Subterranean | Cave moss and small fungi | More frequent in shelter |
+| Coal mine | Soot-dark grass with pale seed heads | Among the spoil and timbers |
+| Stone circles | Crowberry cushions | Favour sheltered patches |
+| Snow | Winter berries | Favour sheltered patches |
+
+## Pack intake
+
+The [nature catalog](../../src/Core/data/scenery-models.csv) lists imported models in `models/nature/`
+and `models/clutter/` (ADR-554). Palm blades have shaped geometry and need no added cutout where
+their albedo is RGB. [Nature intake](../../tools/nature-models.py) strips source collision hulls,
+including the oversized river shingle and chalk scree hulls. Tile footprints govern movement.
 
 New models follow the nature packs' conventions:
 - static GLB, PBR, vertex colours kept, 2–8 k triangles for a tree or an obstacle on one cell (10–20 k for a set piece of several
@@ -16,21 +34,19 @@ New models follow the nature packs' conventions:
 - stony clutter dresses `pebbles` and lists its grounds, like the plants;
 - the intake is `tools/nature-models.py`.
 
-## Grounds with almost nothing
+## Nature pack counts and optional art directions
 
-| Ground | What it has | What it should get |
+The counts describe the imported pack alone, excluding regional plants and named landscape variants.
+The last column gives motifs for future packs. Some already have a counterpart in another layer.
+
+| Ground | Pack coverage | Art directions |
 |---|---|---|
 | **Ice** (pale cyan lake ice) | 2 rock outcrops, 2 tors (a blue fissure, a snowbound scree); 3 stony clutter pieces (shards, snow dust, hoarfrost) | Ice boulders and seracs, pressure-ridge slabs, frozen-in dead trunks and branches, frost-rimed dwarf shrubs at the shore; clutter: ice chips, wind-blown snow drifts, frozen reeds, cracked ice plates. |
 | **Lava** (black basalt with glowing cracks) | 1 tree, 3 dead trees, 9 outcrops (a basalt organ among them); 3 stony pieces (ash, split basalt, grey gravel) and 3 more (cinders, obsidian, slag) | Charred and still-smouldering trees, ash-grey fire-hardy scrub, basalt columns, cooled lava tongues, steam vents and fumaroles, sulphur-crusted rocks; clutter: glowing cinders, obsidian shards, sulphur crust, ash tufts, scorched twigs. |
 | **Subterranean** (wet blue-grey flowstone) | 11 outcrops; a spore mound, a strangler fig, a funnel den, a brood nest and silk-hung crags; a shed carapace; 5 fungus and litter plants and a quartz-veined slab | Giant cave mushrooms as its trees (several shapes and colours), fungus shrubs and shelf-fungus clusters, stalagmites and flowstone columns, crystal clusters, cave pools' rims; clutter: small glowing fungi, cave moss, mineral crystals, wet pebbles, roots from above. |
 | **Coal mine** (coal dust and slack) | 9 outcrops, anthracite, pit spoil and split coal | Coal heaps and spoil tips, abandoned mine carts and rails, timber pit props and collapsed headframes, blackened dead trees, soot-grey scrub; clutter: coal lumps, slack, broken timber, rusted iron bits, sooty grass. |
 | **Stone circles** (frost-sorted rings of stones) | 6 outcrops, 4 tors, 1 relic, a chained menhir, a sundial; 3 clutter plants, 4 stony pieces; no trees or shrubs | Dwarf birch and willow, crowberry and heather cushions, lichen-covered standing stones; clutter: sorted gravel rings, moss cushions. |
-
-## Grounds thin in one part
-
-| Ground | What it lacks | What it should get |
-|---|---|---|
-| **Snow** | Ground plants (8) | Snow-laden bushes, grass tips through snow, frozen twigs and cones, small frozen berries. |
+| **Snow** | 8 ground plants | Snow-laden bushes, grass tips through snow, frozen twigs and cones, small frozen berries. |
 
 ## Large scenery and ground detail
 
@@ -41,8 +57,7 @@ several related surfaces. Active volcanoes are placed only on lava. Generated po
 water under ADR-478. See [the intake guide](../technical/development.md#nature-models) for reproduction.
 
 The ground scatter set includes ice, shells, bones, driftwood and stones. Grass has field flint, moss cobbles
-and chalk chips. Coal mine ground has anthracite, pit spoil and split coal. Further work should focus on
-individual plants and small ground clutter in the thin grounds above.
+and chalk chips. Coal mine ground has anthracite, pit spoil and split coal.
 
 The six grounds above each have 25 dedicated, named landmarks covering four to nine tiles.
 Ice includes seracs and frozen timber, lava has vents and charred groves, and the underground set

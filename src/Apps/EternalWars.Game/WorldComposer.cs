@@ -30,6 +30,7 @@ internal sealed class WorldComposer(GameParts parts)
             ShowObjectLabels = interfaceSettings.ShowObjectLabels,
             ShowHints = interfaceSettings.Hints,
             PlaysElsewhere = director.PlaysElsewhere,
+            LowGround = GraphicsLevel.Of(interfaceSettings.Graphics) == GraphicsLevel.Low,
             ModelTextures = GraphicsLevel.Of(interfaceSettings.Graphics).ModelTextures, // the models' texture set, from the next game begun (ADR-552)
         };
 

@@ -30,6 +30,11 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
         // Keep all vertex streams and change only the private shadow mesh.
         using var surfaces = source.Get("_surfaces").AsGodotArray();
         using var wood = surfaces[0].AsGodotDictionary();
+        if (source.HasMeta(SceneryLod.ShadowWood))
+        {
+            // Level two replaces a cut below. Keep the saved family data immutable.
+            wood["lods"] = source.GetMeta(SceneryLod.ShadowWood).AsGodotArray().Duplicate();
+        }
         if (!wood.TryGetValue("lods", out var cuts) || !wood.TryGetValue("index_data", out var indices)
             || !wood.TryGetValue("index_count", out var count) || count.AsInt32() <= 0)
         {

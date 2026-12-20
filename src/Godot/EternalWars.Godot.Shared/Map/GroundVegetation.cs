@@ -12,6 +12,30 @@ internal sealed class GroundVegetation
     private readonly List<Vector2> _uv = [];
     private readonly List<int> _indices = [];
 
+    // Both halves fold independently around the body. Less than 0.14 m across, ten triangles.
+    public static Mesh Wings()
+    {
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        foreach (var sign in new[] { -1f, 1f })
+        {
+            Vector3[] edge = [new(0, 0, -0.024f), new(sign * 0.061f, 0, -0.047f),
+                new(sign * 0.064f, 0, -0.013f), new(sign * 0.038f, 0, 0.005f),
+                new(sign * 0.041f, 0, 0.036f), new(0, 0, 0.024f)];
+            for (var i = 1; i < edge.Length; i++)
+            {
+                tool.AddVertex(new Vector3(0, 0.007f, 0));
+                tool.AddVertex(edge[i - 1]);
+                tool.AddVertex(edge[i]);
+            }
+        }
+
+        var mesh = tool.Commit();
+        mesh.ResourceName = "MeadowFlight";
+        mesh.SurfaceSetMaterial(0, new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/meadow_flight.gdshader") });
+        return mesh;
+    }
+
     public static Mesh Grass(GrassForm form)
     {
         var mesh = new GroundVegetation();

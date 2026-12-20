@@ -83,6 +83,52 @@ public class CoverSiteTests
         Assert.Equal(TerrainType.Subterranean, terrainOf[LocalDetail.CaveShelf]);
         Assert.Equal(TerrainType.Sand, terrainOf[LocalDetail.DesertBloom]);
         Assert.Equal(TerrainType.CoalMine, terrainOf[LocalDetail.RustSeam]);
+        Assert.Equal(TerrainType.Snow, terrainOf[LocalDetail.WinterBerries]);
+        Assert.Equal(TerrainType.Ice, terrainOf[LocalDetail.FrozenReeds]);
+        Assert.Equal(TerrainType.CoalMine, terrainOf[LocalDetail.SootGrass]);
+        Assert.Equal(TerrainType.Lava, terrainOf[LocalDetail.AshRosette]);
+        Assert.Equal(TerrainType.Subterranean, terrainOf[LocalDetail.CaveMoss]);
+        Assert.Equal(TerrainType.StoneCircles, terrainOf[LocalDetail.Crowberry]);
+    }
+
+    [Fact]
+    public void ReedsFreezeOnlyBesideKnownWaterAndBerriesPreferShelter()
+    {
+        var map = TestWorld.Create("A..B", "....").Map;
+        var tile = new MapPosition(1, 0, 0);
+        map.SetTerrain(tile, TerrainType.Ice);
+        map.SetTerrain(tile.Offset(1, 0), TerrainType.ShallowWater);
+        var seen = CoverSite.At(map, tile, new Dictionary<MapPosition, int>(), new Dictionary<MapPosition, CoverEdge>(), _ => true);
+        var unseen = CoverSite.At(map, tile, new Dictionary<MapPosition, int>(), new Dictionary<MapPosition, CoverEdge>(), p => p == tile);
+        var piece = new ClutterPiece(ClutterKind.Pebbles, 0, 0, 0, 1, .2f);
+        Assert.Equal(LocalDetail.FrozenReeds, LocalScatter.Pick(TerrainType.Ice, seen, piece));
+        Assert.Equal(LocalDetail.Rime, LocalScatter.Pick(TerrainType.Ice, unseen, piece));
+        Assert.Equal(LocalDetail.WinterBerries, LocalScatter.Pick(TerrainType.Snow, new CoverSite { East = CoverEdge.Stone }, piece));
+        Assert.Equal(LocalDetail.SnowStems, LocalScatter.Pick(TerrainType.Snow, default, piece));
+    }
+
+    [Fact]
+    public void FlightsAreSparseRepeatableAndMatchThePlantCommunity()
+    {
+        var counts = new int[3];
+        var rows = Enumerable.Repeat(new string('.', 32), 32).ToArray();
+        rows[0] = "A" + new string('.', 30) + "B";
+        foreach (var p in TestWorld.Create(rows).Map.Positions(0))
+        {
+            var butterfly = MeadowMotion.Flight(p, TerrainType.Grass, Habitat.Flowers, ClutterKind.Flower);
+            Assert.Equal(butterfly, MeadowMotion.Flight(p, TerrainType.Grass, Habitat.Flowers, ClutterKind.Flower));
+            Assert.Null(MeadowMotion.Flight(p, TerrainType.Grass, Habitat.Flowers, ClutterKind.Pebbles));
+            Assert.Null(MeadowMotion.Flight(p, TerrainType.Grass, Habitat.Plain, ClutterKind.Flower));
+            Assert.Null(MeadowMotion.Flight(p, TerrainType.Ice, Habitat.Frost, ClutterKind.Tuft));
+            if (butterfly == FlightKind.Butterfly) counts[0]++;
+            if (MeadowMotion.Flight(p, TerrainType.ForestFloor, Habitat.Litter, ClutterKind.Tuft) == FlightKind.Leaf) counts[1]++;
+            if (MeadowMotion.Flight(p, TerrainType.Swamp, Habitat.Bank, ClutterKind.Reed) == FlightKind.Midge) counts[2]++;
+        }
+
+        Assert.All(counts, n => Assert.InRange(n, 30, 250));
+        var floating = GroundCover.Models(TerrainType.ShallowWater, ClutterKind.Reed).Where(MeadowMotion.Floats);
+        Assert.Equal(6, floating.Count());
+        Assert.DoesNotContain(GroundCover.Models(TerrainType.Swamp, ClutterKind.Reed), MeadowMotion.Floats);
     }
 
     [Fact]

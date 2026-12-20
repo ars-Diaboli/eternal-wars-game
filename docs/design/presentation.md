@@ -111,7 +111,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   gravel or wrack can span several cells. They stop at terrain changes, roads, rivers, known objects and unexplored ground.
   As grass fades with distance, moss, mud, worn soil and contact shade carry the same pattern across the surface.
   [Decorative density](../technical/geometry.md#decorative-density) falls gradually for small grass
-  patches, daisies and bramble runners. Returning to the same zoom restores the same plants.
+  patches, daisies, bramble runners and [regional plants](../content/environment-gaps.md).
+  Returning to the same zoom restores the same plants. [Environmental motion](ground-cover-plan.md#6-environmental-motion)
+  includes recovering grass and floating leaves. Airborne details appear only in live sight.
   Clutter is passable and absent from map files and saves. The same terrain and known surroundings give the same
   placement. **Ground clutter** in F10 → Settings and the editor's View menu controls this layer. Both default to on.
 - **Relief** (ADR-075, ADR-181, ADR-182, ADR-478, ADR-483, Warcraft III-like): looks only; no rule, the AI or a battle reads it, and the
@@ -208,10 +210,18 @@ creatures and buildings, heraldic player colours, iconic map objects).
   object models from their light textures (256 px a side against the full set's 1024, a sixteenth of the video memory; softer only at the
   closest zoom, from the next game begun or loaded, ADR-552); **Low**, for integrated
   graphics, also leaves out the bloom, the fireflies and the void's nebula (its stars stay), draws smaller hard shadows nearer the
-  camera and the 3D scenes at three quarters of the window's resolution (the UI stays sharp). The level holds on the map, in battle
-  and in the town scene; the "Atmosphere" switch keeps its meaning (the mood on or off) at every level. The map editor, which draws every
-  object of the map, has the models' texture set alone as its preference ("Model textures": full by default, or light; from the next map
-  opened). The models' levels of detail are Godot's own, made on import, at the renderer's threshold at every level.
+  camera and the 3D scenes at three quarters of the window's resolution (the UI stays sharp). On Low the adventure map samples
+  one pattern per terrain, varying its coordinates smoothly to hide repetition. Neighbouring terrain types still blend by height,
+  and the colour, lighting and glow maps move together (ADR-705). The level holds on the map, in battle
+  and in the town scene. The "Atmosphere" switch keeps its meaning (the mood on or off) at every level.
+- **Scenery detail distance** (ADR-673, ADR-720). High retains finer shapes and surface detail farther away.
+  Low switches sooner. The setting covers scenery, trees, shrubs, resource piles, chests and other
+  [reviewed pickups](../technical/geometry.md#map-pilot-levels). The graphics preset determines which textures are loaded.
+- **Editor hardware** (ADR-590, ADR-705). The map editor supports Medium and High only. Low-end hardware, including the
+  Zen 4 integrated Radeon, is outside editor support. The editor shows the whole map. Its "Model textures" preference
+  selects High (1024 px, default) or Medium (256 px) from the next map opened. Both keep native rendering and full
+  terrain shading. The [editor timing target](../technical/development.md#editor-timing) is 120 FPS while painting
+  on the RX 7900 XT. [Map detail](../technical/geometry.md#map-pilot-levels) adapts independently.
 - **Memory** (ADR-558): how much the game keeps loaded to spare a wait, a setting on this computer below "Graphics": **Auto** (default)
   keeps the town scenes of the factions the people at this screen hold (their towns', each person's in the town list's order, at most
   eight) while the computer's free memory leaves 2 GB over and the game's video memory leaves room under the town scene's 1 GB for one

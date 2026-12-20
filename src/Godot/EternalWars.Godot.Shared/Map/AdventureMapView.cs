@@ -88,7 +88,7 @@ public partial class AdventureMapView : Node3D
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
 
     /// <summary>Each chunk's surface heights as last worked out (<see cref="Heights"/>).</summary>
-    private float[,][] _heights = new float[0, 0][];
+    private (float[]? Samples, bool Coast)[,] _heights = new (float[]?, bool)[0, 0];
     private AdventureMap? _map;
 
     /// <summary>Whether the ground builds its shadow casters: the scene's sun casts shadows (<see cref="MapViewContext.CastsShadows"/>).</summary>
@@ -132,13 +132,15 @@ public partial class AdventureMapView : Node3D
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
         var seaY = MapSpace.WaterY(level);
-        _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY);
+        _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY, context.LowGround);
+        void ChangeGround() => _material.Shader = TerrainSplat.GroundShader(context.LowGround);
+        this.WhileInTree(() => context.GroundQualityChanged += ChangeGround, () => context.GroundQualityChanged -= ChangeGround);
         ObjectGround = new ObjectGround(map, _material);
         CoverSurface = new CoverSurface(map, _material);
         var air = new AtmosphereField { Name = "AtmosphereField" };
         AddChild(air);
         _chunks = new MeshInstance3D[(map.Width + _chunkTiles - 1) / _chunkTiles, (map.Height + _chunkTiles - 1) / _chunkTiles];
-        _heights = new float[_chunks.GetLength(0), _chunks.GetLength(1)][];
+        _heights = new (float[]?, bool)[_chunks.GetLength(0), _chunks.GetLength(1)];
         var all = new List<(int X, int Y)>();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
@@ -422,10 +424,8 @@ public partial class AdventureMapView : Node3D
     {
         var pending = _pending;
         _pending = null;
-        if (pending is not { } changed || !IsInstanceValid(this) || !IsInsideTree())
-        {
-            return; // left the tree meanwhile (a resized map's views are made again)
-        }
+        // A resize can replace the whole view before this deferred call.
+        if (pending is not { } changed || !IsInstanceValid(this) || !IsInsideTree()) return;
 
         Reshape(changed);
         _water.Refresh(changed);
@@ -492,7 +492,8 @@ public partial class AdventureMapView : Node3D
             if (!redirected) _rivers!.PrepareReground(chunks, reach, strips);
         }
 
-        var surfaces = new (GroundSurface Shown, GroundSurface? Caster)[chunks.Count];
+        if (chunks.Count > 0) ShownRelief.Corners(map, _level); // publish the shared heights before the workers fan out
+        var surfaces = new (GroundSurface Shown, GroundSurface? Caster)?[chunks.Count];
         // Local edits usually reach just a few chunks. Compute strips beside the ground
         // in one fork/join, with all material lookup and mesh replacement on the main thread.
         Parallel.For(0, chunks.Count + strips.Count, i =>
@@ -503,76 +504,21 @@ public partial class AdventureMapView : Node3D
                 return;
             }
 
+            if (Heights(chunks[i].X, chunks[i].Y, moved) is not { } heights) return;
             var (x0, y0) = (chunks[i].X * _chunkTiles, chunks[i].Y * _chunkTiles);
             (int, int, int, int)[] rectangle = [(x0, y0, Math.Min(_chunkTiles, map.Width - x0), Math.Min(_chunkTiles, map.Height - y0))];
-            var shown = CliffLedges(Surface(rectangle, Heights(chunks[i].X, chunks[i].Y, moved)), MapSpace.WaterY(_level));
+            var shown = CliffLedges(Surface(rectangle, heights), MapSpace.WaterY(_level));
             surfaces[i] = (shown, _casts ? Steep(shown) : null);
         });
         for (var i = 0; i < chunks.Count; i++)
         {
-            Replace(_chunks[chunks[i].X, chunks[i].Y], surfaces[i]);
+            if (surfaces[i] is { } surface) Replace(_chunks[chunks[i].X, chunks[i].Y], surface);
             _unbuilt.Remove(chunks[i]);
         }
 
         foreach (var strip in strips) strip.Apply();
         if (redirected) _rivers!.RefreshChunks([.. chunks]);
     }
-
-    /// <summary>
-    /// A chunk's surface heights on its grid of samples (<see cref="Surface"/>), kept from one rebuild to the next: worked out whole the first
-    /// time, then only over the tiles whose shown ground <paramref name="moved"/> (from left, top to right, bottom), two tiles more on every
-    /// side; each sample is worked out exactly as the whole grid works it out (ADR-533).
-    /// </summary>
-    private float[] Heights(int cx, int cy, (int Left, int Top, int Right, int Bottom)? moved)
-    {
-        const int steps = Subdivisions * 2;
-        const float step = MapSpace.TileSize / steps;
-        var map = _map!;
-        var (x0, y0) = (cx * _chunkTiles, cy * _chunkTiles);
-        var (columns, rows) = ((Math.Min(_chunkTiles, map.Width - x0) * steps) + 3, (Math.Min(_chunkTiles, map.Height - y0) * steps) + 3);
-        var (firstX, firstZ) = (((x0 - 0.5f) * MapSpace.TileSize) - step, ((y0 - 0.5f) * MapSpace.TileSize) - step);
-        var kept = _heights[cx, cy];
-        if (kept is null || moved is not { } tiles)
-        {
-            kept = _heights[cx, cy] = new float[columns * rows];
-            Sample(kept, columns, firstX, firstZ, 0, 0, columns, rows);
-            return kept;
-        }
-
-        // Sample i lies at x0 - 1/2 - 1/6 + i/6 tiles: tile t's samples are 6 (t - x0) + 1 to 6 (t - x0 + 1) + 1, one more each way here.
-        var (i0, j0) = (Math.Max(steps * (tiles.Left - MovedMargin - x0), 0), Math.Max(steps * (tiles.Top - MovedMargin - y0), 0));
-        var (i1, j1) = (Math.Min((steps * (tiles.Right + MovedMargin - x0 + 1)) + 2, columns - 1), Math.Min((steps * (tiles.Bottom + MovedMargin - y0 + 1)) + 2, rows - 1));
-        if (i0 > i1 || j0 > j1)
-        {
-            return kept;
-        }
-
-        Sample(kept, columns, firstX, firstZ, i0, j0, i1 - i0 + 1, j1 - j0 + 1);
-        return kept;
-    }
-
-    // Keep the finished world heights, including the beds. Path edits expand the dirty area by
-    // four tiles and toggling a path layer refreshes the whole map. Use the original grid origin
-    // even for a partial update so shared vertices and their normals round identically.
-    private void Sample(float[] ys, int stride, float firstX, float firstZ, int i0, int j0, int width, int height)
-    {
-        const float step = MapSpace.TileSize / (Subdivisions * 2);
-        var floor = MapSpace.ToWorld(new MapPosition(0, 0, _level)).Y;
-        var part = LandscapeSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize,
-            step / MapSpace.TileSize, i0, j0, width, height);
-        for (var j = j0; j < j0 + height; j++)
-        {
-            for (var i = i0; i < i0 + width; i++)
-            {
-                var at = new Vector2(firstX + (i * step), firstZ + (j * step)) / MapSpace.TileSize;
-                var cut = Math.Max(_bed.Cut(at), _roadBed.Cut(at));
-                ys[(j * stride) + i] = floor + ((part[i - i0, j - j0] - cut) * MapSpace.TileSize);
-            }
-        }
-    }
-
-    /// <summary>How many tiles past those whose shown ground moved a chunk's heights are worked out again.</summary>
-    private const int MovedMargin = 2;
 
     /// <summary>
     /// Puts <paramref name="mesh"/> on <paramref name="node"/> and disposes the mesh it had (only that node held it): left to the garbage

@@ -94,7 +94,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Editor/Shell/MapSettingsWindow.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/NameBox.cs"] = 2,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/NewMapWizard.cs"] = 22,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/PreferencesWindow.cs"] = 16,
+        ["Godot/EternalWars.Godot.UI/Editor/Shell/PreferencesWindow.cs"] = 15,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/ResizeWindow.cs"] = 29,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/ShortcutEditor.cs"] = 12,
         ["Godot/EternalWars.Godot.UI/Editor/Shell/StatusBarView.cs"] = 7,

@@ -977,10 +977,9 @@ $scenarios = @(
     # palette again, "panel" lists the panel commands with their shortcuts, Down and Enter run the second (the bottom panel collapses).
     @{ Name = 'editor-palette'; App = 'EternalWars.MapEditor'; Frames = 50
        Input = '3:key:Ctrl+Shift+P;10:text:roa;18:key:Enter;24:key:Ctrl+Shift+P;30:text:panel;38:key:Down;42:key:Enter' },
-    # Preferences (EDIT-1, ADR-250): Ctrl+Comma opens the window; the UI scale goes to 150 %, OK applies it; the window again shows
-    # what was kept.
-    @{ Name = 'editor-preferences'; App = 'EternalWars.MapEditor'; Frames = 40
-       Input = '3:key:Ctrl+Comma;9:click:@100 %;13:choose:150 %;19:click:@OK;28:key:Ctrl+Comma' },
+    # Preferences (ADR-250, ADR-705). 150 % is available from 1080p. Reopen to check both saved choices.
+    @{ Name = 'editor-preferences'; App = 'EternalWars.MapEditor'; Frames = 50; Resolution = '1920x1080'
+       Input = '3:key:Ctrl+Comma;9:click:@High (1024 px);13:choose:Medium (256 px);19:click:@100 %;23:choose:150 %;29:click:@OK;38:key:Ctrl+Comma' },
     # The shortcut editor (ADR-275): Preferences' Shortcuts tab, "undo" in the filter; Undo's key gets Ctrl+S, Save's (the conflict in
     # red, OK disabled), then Ctrl+U; OK keeps it; the tab again shows Undo on Ctrl+U.
     @{ Name = 'editor-shortcuts'; App = 'EternalWars.MapEditor'; Frames = 50

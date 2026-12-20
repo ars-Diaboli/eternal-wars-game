@@ -8,7 +8,8 @@
 #
 #   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
-#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1             # check game-run1/godot.log for the adapter
+#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1 -Profile Zen4Low       # 30 fps at 1080p output
+#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900XtHigh  # 120 fps at 1080p output
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)
 #   ./tools/perf-game.ps1 -Godot "..." -Memory KeepMore -Switches 16  # the town layouts kept (ADR-558): a second round of switches finds them built
 #
@@ -52,12 +53,24 @@ param(
     [string[]]$GameArguments = @(),
     # Play the game's sound. Without it the run is silent (Godot's Dummy audio driver).
     [switch]$Sound,
-    [ValidateRange(0, 31)][int]$GpuIndex
+    [ValidateRange(0, 31)][int]$GpuIndex,
+    [ValidateSet('Standard', 'Zen4Low', 'Rx7900XtHigh')][string]$Profile = 'Standard'
 )
 
 $ErrorActionPreference = 'Stop'
 $adapter = @()
 if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
+if ($Profile -ne 'Standard') {
+    if ($Settings) { throw 'Use the standard probe for custom settings. Named profiles supply their own graphics preset.' }
+    if ($Profile -eq 'Zen4Low') {
+        $graphics = 'Low'
+        $device = 'AMD Radeon(TM) Graphics'
+    } else {
+        $graphics = 'High'
+        $device = 'AMD Radeon RX 7900 XT'
+    }
+    $GameArguments += "--perf-profile=$Profile"
+}
 if ($Seconds) { $GameArguments += "--perf-seconds=$Seconds" }
 if ($Restarts -gt 1) { $GameArguments += "--perf-restarts=$Restarts" }
 if ($Reveal) { $GameArguments += '--perf-reveal' }
@@ -108,6 +121,7 @@ for ($run = 1; $run -le $Runs; $run++) {
     # The memory setting (ADR-558) put into the run's settings, unless the file given sets one.
     $document = if ($Settings) { Get-Content $Settings -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
     if (-not $document.ContainsKey('interface')) { $document['interface'] = @{} }
+    if ($Profile -ne 'Standard') { $document['interface']['graphics'] = $graphics }
     if (-not $document['interface'].ContainsKey('memory')) { $document['interface']['memory'] = $Memory }
     $document | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $dir 'settings.json')
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
@@ -139,6 +153,14 @@ for ($run = 1; $run -le $Runs; $run++) {
     }
 
     Get-Content $report | ForEach-Object { Write-Host "  $_" }
+    if ($Profile -ne 'Standard') {
+        $adapterPattern = '(?m)Forward\+ - Using Device #\d+: AMD - ' + [regex]::Escape($device) + '\s*$'
+        if ($log -notmatch $adapterPattern -or $log -notmatch "graphics $graphics," -or
+            !(Select-String -Quiet -Path $report -Pattern "^profile\s+$Profile,") -or
+            !(Select-String -Quiet -Path $report -SimpleMatch '(1920, 1080)')) {
+            throw "Wrong adapter, preset, profile or output size for $Profile. Check $dir/godot.log and report.txt."
+        }
+    }
     # Each switch and what the views' handlers took of it (HandlerTimes, ADR-521).
     $log -split "`n" | Where-Object { $_ -match "^switch \d+:|^  views' handlers|^pipelines:|^Memory \(|^Town layout " } | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
     # Case matters: a warning's backtrace has frames named ..._error.

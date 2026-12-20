@@ -39,8 +39,14 @@ internal sealed class CellBatch
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
         if (lodBias > 0f)
         {
-            mesh = Foliage.TextureLod(mesh);
-            finish = Foliage.TextureLod(finish, mesh.GetAabb());
+            // A single material can ride on the batch without duplicating any vertex or index buffers.
+            if (finish is null && mesh.GetSurfaceCount() == 1)
+            {
+                finish = mesh.SurfaceGetMaterial(0);
+            }
+
+            if (finish is null) mesh = Foliage.TextureLod(mesh);
+            else finish = Foliage.TextureLod(finish, mesh.GetAabb());
         }
 
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };
@@ -54,6 +60,7 @@ internal sealed class CellBatch
 
         Node = _lodBias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();
         Node.Multimesh = _multi;
+        Node.MaterialOverride = finish;
         Node.Name = "Cells";
         if (_shadows is not null && tree is not null) _casters = new SceneryCasters(Node, _shadows, winter, tree);
         _changed = changed;

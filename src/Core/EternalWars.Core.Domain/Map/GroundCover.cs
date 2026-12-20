@@ -38,8 +38,7 @@ public static class GroundCover
         {
             "clutter_sawn_logs" or "clutter_sawn_rounds" or "clutter_split_firewood" => false,
             "clutter_broken_birch" => terrain == TerrainType.Snow,
-            "clutter_frogbit" or "clutter_duckweed" or "clutter_white_water_lily" or "clutter_water_crowfoot"
-                or "clutter_lotus_bud" or "clutter_fringed_hearts" => terrain == TerrainType.ShallowWater,
+            _ when MeadowMotion.Floats(name) => terrain == TerrainType.ShallowWater,
             _ => true,
         });
         return kind == ClutterKind.Pebbles ? models.Concat(LooseStones(terrain)) : models;

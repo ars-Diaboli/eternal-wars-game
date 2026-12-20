@@ -101,6 +101,7 @@ public static class LaunchArguments
 
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
+    internal static bool PilotSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-pilot-lods");
 
     internal static bool FullCover { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-cover");
 
@@ -122,6 +123,13 @@ public static class LaunchArguments
     public static int? PerfSwitches => int.TryParse(Value("--perf-switches="), out var switches) && switches > 0 ? switches : null;
 
     public static bool PerfReveal { get; } = OS.GetCmdlineUserArgs().Contains("--perf-reveal");
+
+    public static bool PerfEditorRx7900Xt => OS.GetCmdlineUserArgs().Contains("--perf-editor-rx7900xt");
+    public static bool PerfEditorLodRollout => OS.GetCmdlineUserArgs().Contains("--perf-editor-lod-rollout");
+
+    public static GamePerfProfile PerfProfile =>
+        Enum.TryParse<GamePerfProfile>(Value("--perf-profile="), ignoreCase: true, out var profile) && Enum.IsDefined(profile)
+            ? profile : GamePerfProfile.Standard;
 
     public static int PerfSeconds { get; } = int.TryParse(Value("--perf-seconds="), out var seconds) ? Math.Clamp(seconds, 0, 120) : 0;
 

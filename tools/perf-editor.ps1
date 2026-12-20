@@ -1,13 +1,14 @@
 #!/usr/bin/env pwsh
 # The map editor's timing (ADR-278): a 256 x 256 two-level map generated from the shipped eight-player template, then opened in the editor,
-# painted with the Terrain tool and validated, against the budgets of the editor plan (open under 3 s, paint at 60 fps, no frame over 50 ms
-# while the map is validated). Fails when a budget is missed. -Dense times a 192 x 192 map of the same template with every zone's obstacles
+# painted with the Terrain tool and validated, against the budgets of the editor plan (open under 3 s, paint at 60 fps or 120 on the RX profile, no frame over 50 ms
+# while the map is validated). With -Profile Rx7900Xt -LodRollout only slow painting is advisory (ADR-713).
+# -Dense times a 192 x 192 map of the same template with every zone's obstacles
 # dense instead (thousands of scenery pieces and the ground clutter, ADR-425); -Template and -Obstacles pick another.
 #
 #   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-editor.ps1 -Godot "..." -Dense
 #   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 1            # choose a specific adapter, check run1/godot.log
-#   ./tools/perf-editor.ps1 -Godot "..." -ModelTextures 256     # the models' light texture set (ADR-552)
+#   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900Xt -ModelTextures 256   # Medium, 120 fps
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
 # computer's. The map and the report go to .perf/; -Runs repeats the timing and keeps every report.
@@ -33,9 +34,11 @@ param(
     [switch]$OpeningInput,
     # How long one run may take before the editor is stopped and the run fails.
     [int]$TimeoutSeconds = 300,
-    # The models' texture set the run draws (ADR-552): 1024, the default preference, or 256, the light set.
+    # High (1024, the default) or Medium (256).
     [ValidateSet(1024, 256)]
     [int]$ModelTextures = 1024,
+    [ValidateSet('Standard', 'Rx7900Xt')][string]$Profile = 'Standard',
+    [switch]$LodRollout,
     # Play the editor's sound. Without it the run is silent (Godot's Dummy audio driver).
     [switch]$Sound,
     [ValidateRange(0, 31)][int]$GpuIndex,
@@ -46,6 +49,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $adapter = @()
 if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
+if ($Profile -eq 'Rx7900Xt' -and $OpeningInput) { throw 'Use the standard probe for opening input. The RX profile measures painting.' }
+if ($LodRollout -and $Profile -ne 'Rx7900Xt') { throw '-LodRollout requires -Profile Rx7900Xt.' }
 if ($Dense) {
     if (-not $PSBoundParameters.ContainsKey('Size')) { $Size = 192 }
     if (-not $Obstacles) { $Obstacles = 'dense' }
@@ -57,7 +62,10 @@ if (-not $Godot -or -not (Test-Path $Godot)) {
 
 & (Join-Path $PSScriptRoot 'link-shared-assets.ps1') | Out-Null
 if (-not $NoBuild) {
-    dotnet build (Join-Path $root 'EternalWars.sln') --nologo -v quiet
+    # Rebuild dependencies too: an incremental Debug build can retain unoptimized brush code.
+    $buildOptions = @()
+    if ($Profile -eq 'Rx7900Xt') { $buildOptions = @('-t:Rebuild', '-p:Optimize=true') }
+    dotnet build (Join-Path $root 'EternalWars.sln') --nologo -v quiet @buildOptions
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
 }
 
@@ -99,6 +107,8 @@ for ($run = 1; $run -le $Runs; $run++) {
     foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync') + $audio + $adapter + @('--',
             "--settings=$(Join-Path $dir 'settings.json')", "--map=$Map", "--perf=$report")) { $start.ArgumentList.Add($argument) }
     if ($OpeningInput) { $start.ArgumentList.Add('--opening-input') }
+    if ($Profile -eq 'Rx7900Xt') { $start.ArgumentList.Add('--perf-editor-rx7900xt') }
+    if ($LodRollout) { $start.ArgumentList.Add('--perf-editor-lod-rollout') }
     if ($ImportedGeometry) {
         $start.ArgumentList.Add('--geometry-imported-lods')
         $start.ArgumentList.Add('--geometry-full-cover')
@@ -126,6 +136,11 @@ for ($run = 1; $run -le $Runs; $run++) {
 
     $rows = Get-Content $report
     $rows | ForEach-Object { Write-Host "  $_" }
+    if ($Profile -eq 'Rx7900Xt' -and (
+            $log -notmatch '(?m)Forward\+ - Using Device #\d+: AMD - AMD Radeon RX 7900 XT\s*$' -or
+            -not ($rows -match '^profile\s+Rx7900Xt,') -or -not ($rows -match "textures=$ModelTextures, viewport=\(1600, 900\)"))) {
+        throw "Wrong adapter, profile, texture tier or viewport. Check $dir/godot.log and report.txt."
+    }
     if ($OpeningInput -and (
             -not ($rows -match ' PASS settled terrain texel \d+$') -or
             -not ($rows -match ' PASS undo restored terrain texel \d+$') -or

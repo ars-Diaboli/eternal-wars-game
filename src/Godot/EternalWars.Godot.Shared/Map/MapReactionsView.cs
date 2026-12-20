@@ -12,12 +12,17 @@ namespace EternalWars.Godot.Shared.Map;
 internal partial class MapReactionsView : Node3D
 {
     private static readonly StringName RiderSway = "rider_sway";
+    private static readonly StringName RiderWake = "rider_wake";
     private readonly List<Mark> _marks = [];
     private MapViewContext _context = null!;
     private Texture2D? _snow;
     private Texture2D? _scuffs;
     private Vector3 _brush;
     private float _swayLeft;
+    private MapPosition? _swayTile;
+    private MapPosition? _wakeTile;
+    private Vector3 _wake;
+    private float _wakeLeft;
 
     public void Bind(MapViewContext context)
     {
@@ -28,11 +33,15 @@ internal partial class MapReactionsView : Node3D
             context.TrailShown += Step;
             context.ViewerChanged += Clear;
             context.LevelChanged += Clear;
+            context.AtmosphereChanged += StopSway;
+            context.GroundClutterChanged += StopSway;
         }, () =>
         {
             context.TrailShown -= Step;
             context.ViewerChanged -= Clear;
             context.LevelChanged -= Clear;
+            context.AtmosphereChanged -= StopSway;
+            context.GroundClutterChanged -= StopSway;
             Clear();
         });
         this.SubscribeWhileInTree<BattleEnded>(context.Events, Ended);
@@ -48,7 +57,8 @@ internal partial class MapReactionsView : Node3D
                     }
                 }
 
-                StopSway();
+                if ((_swayTile is { } current && !context.IsInSight(current)) ||
+                    (_wakeTile is { } previous && !context.IsInSight(previous))) StopSway();
             }
         });
     }
@@ -95,7 +105,15 @@ internal partial class MapReactionsView : Node3D
 
         if (surface != TrailSurface.None && _context.AtmosphereEnabled)
         {
+            if (surface == TrailSurface.Vegetation && _context.GroundClutter)
+            {
+                _wake = point;
+                _wakeTile = from;
+                _wakeLeft = .72f;
+            }
+
             _brush = point;
+            _swayTile = from;
             _swayLeft = .48f;
             SetProcess(true);
         }
@@ -139,12 +157,22 @@ internal partial class MapReactionsView : Node3D
             return;
         }
 
+        if (_wakeLeft > 0f)
+        {
+            _wakeLeft = Math.Max(0, _wakeLeft - (float)delta);
+            // Press down during the brush, then spring back after the stems stop swaying.
+            var strength = Mathf.SmoothStep(0f, .12f, .72f - _wakeLeft) * Mathf.SmoothStep(0f, .6f, _wakeLeft);
+            RenderingServer.GlobalShaderParameterSet(RiderWake, new Vector4(_wake.X, _wake.Y, _wake.Z, strength));
+            if (_wakeLeft == 0f) _wakeTile = null;
+        }
+
         if (_swayLeft > 0)
         {
             _swayLeft = Math.Max(0, _swayLeft - (float)delta);
             var t = 1 - _swayLeft / .48f;
             var bend = Mathf.Sin(t * Mathf.Tau) * (1 - t) * Foliage.RiderStrength;
             RenderingServer.GlobalShaderParameterSet(RiderSway, new Vector4(_brush.X, _brush.Y, _brush.Z, bend));
+            if (_swayLeft == 0f) _swayTile = null;
         }
 
         for (var i = _marks.Count - 1; i >= 0; --i)
@@ -162,11 +190,17 @@ internal partial class MapReactionsView : Node3D
             }
         }
 
-        SetProcess(_swayLeft > 0 || _marks.Count != 0);
+        SetProcess(_swayLeft > 0 || _wakeLeft > 0 || _marks.Count != 0);
     }
 
     private void StopSway()
     {
+        _swayTile = _wakeTile = null;
+        if (_wakeLeft > 0)
+        {
+            RenderingServer.GlobalShaderParameterSet(RiderWake, Vector4.Zero);
+            _wakeLeft = 0;
+        }
         if (_swayLeft > 0)
         {
             RenderingServer.GlobalShaderParameterSet(RiderSway, Vector4.Zero);

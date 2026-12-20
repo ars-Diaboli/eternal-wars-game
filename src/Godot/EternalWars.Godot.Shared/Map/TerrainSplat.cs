@@ -41,7 +41,9 @@ internal static class TerrainSplat
         return ImageTexture.CreateFromImage(image);
     }
 
-    private const string ShaderPath = "res://shared/shaders/terrain_splat.gdshader";
+    public static Shader GroundShader(bool low) => GD.Load<Shader>(low
+        ? "res://shared/shaders/terrain_splat_low.gdshader"
+        : "res://shared/shaders/terrain_splat.gdshader");
 
     /// <summary>Pictures only the adventure map uses, in place of the shared ones of the same name.</summary>
     private const string AdventureFolder = "res://shared/textures/terrain/adventure/";
@@ -94,10 +96,10 @@ internal static class TerrainSplat
     /// The ground's material for one level: <paramref name="terrainMap"/> is <see cref="TerrainMap"/>'s texture; <paramref name="seaY"/> the water's
     /// surface in the mesh's height (ADR-478).
     /// </summary>
-    public static ShaderMaterial Material(Texture2D terrainMap, int width, int height, float worldUnitsPerRepeat, float seaY)
+    public static ShaderMaterial Material(Texture2D terrainMap, int width, int height, float worldUnitsPerRepeat, float seaY, bool low)
     {
         var layers = _layers ??= BuildLayers();
-        var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
+        var material = new ShaderMaterial { Shader = GroundShader(low) };
         CloudShadows.Bind(material);
         material.SetShaderParameter("terrain_map", terrainMap);
         material.SetShaderParameter("noise_field", _noise ??= Noise());

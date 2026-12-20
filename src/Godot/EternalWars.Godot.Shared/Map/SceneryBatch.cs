@@ -16,6 +16,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     private float _appliedTextureSide;
     private bool _shown;
     private SceneryDetail? _detail;
+    internal float FittedBias => _bias;
 
     public override void _EnterTree()
     {
@@ -44,7 +45,8 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     internal void Bind(Aabb bounds, float bias)
     {
         // Slots may have been reused for an entirely different set of objects.
-        _bounds = bounds;
+        // Forward+ includes the pickup motion margin when choosing a native cut.
+        _bounds = bounds.Grow(ExtraCullMargin);
         _bias = bias;
         _detail = null;
         _view?.Queue();

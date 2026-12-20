@@ -116,7 +116,6 @@ internal sealed class RegionBatches
                 batch.Node.VisibilityRangeEndMargin = GroundClutterView.FadeMargin;
                 batch.Node.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
             }
-            batch.Node.MaterialOverride = finish;
             if (winter)
             {
                 batch.Node.SetInstanceShaderParameter("winter_batch", true);

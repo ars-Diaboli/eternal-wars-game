@@ -368,6 +368,8 @@ public sealed class GameState
     /// <summary>The objects that can fly a flag (towns, mines, dwellings, providers, garrisons), in map order (cached until one is added or removed).</summary>
     public IReadOnlyList<IFlaggable> Flaggables => _index.Flaggables;
 
+    internal IReadOnlyList<MapObject> LevelledObjects => _index.Levelled;
+
     /// <summary>Every hero of the player: on the map, then in garrisons (income, mana, movement and statuses count them all, ADR-112).</summary>
     public IEnumerable<Hero> AllHeroesOf(PlayerId owner) => HeroesOf(owner).Concat(GarrisonHeroes.Where(h => h.Owner == owner));
 

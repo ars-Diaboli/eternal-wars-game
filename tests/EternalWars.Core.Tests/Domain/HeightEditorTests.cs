@@ -290,6 +290,25 @@ public class HeightEditorTests
     }
 
     [Fact]
+    public void AutoHeightTracksSitesThroughPlacementMovementRemovalAndUndo()
+    {
+        var editor = Editor();
+        editor.Terrain.Paint(new MapPosition(2, 2), TerrainType.Snow);
+        Assert.Empty(editor.Scenario.LevelledObjects);
+        var mine = Place(editor, BuiltInMapObjects.MineId(ResourceType.Gold), new MapPosition(5, 5));
+        Assert.Same(mine, Assert.Single(editor.Scenario.LevelledObjects));
+        Assert.Equal(EditResult.Ok, editor.Objects.Move(mine.Id, new MapPosition(12, 12)));
+        editor.Terrain.Paint(mine.VisitPosition.Offset(-2, 1), TerrainType.Highlands, radius: 1);
+        AssertFlat(editor, mine, editor.Heights.HeightAt(mine.VisitPosition));
+        Assert.Equal(EditResult.Ok, editor.Objects.Remove(mine.Id));
+        Assert.Empty(editor.Scenario.LevelledObjects);
+        Assert.True(editor.Undo());
+        Assert.Equal(mine.Id, Assert.Single(editor.Scenario.LevelledObjects).Id);
+        Assert.True(editor.Redo());
+        Assert.Empty(editor.Scenario.LevelledObjects);
+    }
+
+    [Fact]
     public void PaintingNearATown_KeepsItsGroundLevel()
     {
         var editor = Editor();

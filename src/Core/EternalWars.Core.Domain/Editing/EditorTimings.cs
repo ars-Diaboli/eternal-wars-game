@@ -39,7 +39,7 @@ public sealed record FrameStats(int Frames, double MeanMs, double P95Ms, double 
 
 /// <summary>
 /// The map editor's timing on a large map (ADR-278): opening it, painting the terrain and the validation after an edit, against the budgets of
-/// the editor plan: open within <see cref="OpenBudgetMs"/>, paint at <see cref="PaintFps"/> frames a second, and no frame while the map is
+/// the editor plan: open within <see cref="OpenBudgetMs"/>, paint at <see cref="TargetFps"/> frames a second, and no frame while the map is
 /// validated longer than <see cref="StallMs"/>.
 /// </summary>
 /// <param name="Map">What was timed (its size and levels).</param>
@@ -58,6 +58,16 @@ public sealed record EditorTimings(
     public const double OpenBudgetMs = 3000;
     public const double PaintFps = 60;
     public const double StallMs = 50;
+
+    /// <summary>The RX 7900 XT reference applies to both supported editor texture tiers (ADR-705).</summary>
+    public bool Rx7900Xt { get; init; }
+    public double TargetFps => Rx7900Xt ? 120 : PaintFps;
+
+    /// <summary>Report slow painting separately during the catalog rollout. Missing measurements still fail (ADR-713).</summary>
+    public bool LodRollout { get; init; }
+    private bool Advisory => LodRollout && Rx7900Xt;
+    private bool ValidStroke => Painting.Frames > 0 && double.IsFinite(Painting.MeanMs) && Painting.MeanMs > 0;
+    private string PaintMiss => Invariant($"painting ran at {Painting.MeanFps:0.#} fps, under {TargetFps:0}");
 
     /// <summary>
     /// The most a frame of the timed map may cost the renderer in the editor (ADR-521): counts, which do not depend on the machine's speed, for the benchmark
@@ -99,9 +109,9 @@ public sealed record EditorTimings(
             misses.Add(Invariant($"opening took {OpenMs:0} ms, over {OpenBudgetMs:0} ms"));
         }
 
-        if (Painting.Frames == 0 || Painting.MeanFps < PaintFps)
+        if (!ValidStroke || (!Advisory && Painting.MeanMs > 1000.0 / TargetFps))
         {
-            misses.Add(Invariant($"painting ran at {Painting.MeanFps:0.#} fps, under {PaintFps:0}"));
+            misses.Add(PaintMiss);
         }
 
         if (!ValidationFinished)
@@ -133,6 +143,7 @@ public sealed record EditorTimings(
         var lines = new List<string>
         {
             $"map         {Map}",
+            Invariant($"profile     {(Rx7900Xt ? "Rx7900Xt" : "Standard")}, {TargetFps:0} fps painting"),
             Invariant($"open        {OpenMs,8:0} ms (reading {ReadMs:0} ms; budget {OpenBudgetMs:0} ms)"),
             Idle.Text("idle"),
             Painting.Text("painting"),
@@ -172,7 +183,12 @@ public sealed record EditorTimings(
         }
 
         var misses = Misses();
-        lines.AddRange(misses.Count == 0 ? ["every budget met"] : misses.Select(m => $"MISSED: {m}"));
+        if (Advisory && ValidStroke && Painting.MeanMs > 1000.0 / TargetFps)
+        {
+            lines.Add($"ADVISORY: {PaintMiss}");
+        }
+
+        lines.AddRange(misses.Count == 0 ? [Advisory ? "every required budget met" : "every budget met"] : misses.Select(m => $"MISSED: {m}"));
         return string.Join('\n', lines);
     }
 

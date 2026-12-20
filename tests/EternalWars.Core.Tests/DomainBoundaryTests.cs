@@ -63,7 +63,7 @@ public class DomainBoundaryTests
     [Fact]
     public void TerrainShaderUsesEnumIndices()
     {
-        var shader = File.ReadAllText(Path.Combine(SourceTree.Root, "src/Godot/EternalWars.Godot.Assets/shaders/terrain_splat.gdshader"));
+        var shader = File.ReadAllText(Path.Combine(SourceTree.Root, "src/Godot/EternalWars.Godot.Assets/shaders/terrain_splat.gdshaderinc"));
         Assert.Contains("const int MAX_TERRAINS = 32;", shader);
         foreach (var terrain in Enum.GetValues<TerrainType>())
         {

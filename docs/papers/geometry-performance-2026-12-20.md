@@ -1,10 +1,9 @@
 # Geometry pilot performance review · 20 December 2026
 
-**Hold both families at the existing eight adaptive meshes.** The fixed comparison passes.
-The integrated Radeon misses the game and editor frame budgets by a wide margin. The
-[follow-up](#painting-and-handover-follow-up) addresses dense painting and hot-seat handovers
-on the RX 7900 XT. Keep the existing budgets, artwork, object groups, texture residency
-and import limits (ADR-649, ADR-673, ADR-682).
+The [hardware targets](#hardware-targets) below reflect ADR-705. For the later editor FPS decision
+and family measurements see the [catalog review](geometry-catalog-2026-12-20.md) (ADR-713). Earlier measurements
+use a common 60 FPS threshold and include unsupported editor hardware. Keep the artwork,
+object groups, texture residency and import limits (ADR-649, ADR-673, ADR-682).
 
 ## What was measured
 
@@ -314,7 +313,121 @@ and matched again on restoration. A repeat matched during export and changed 39
 pixels by the same pickup after restoration. The difference did not consistently
 follow the dock setting.
 
-**Keep the rollout on hold.** The next cost to isolate is winter scenery in the
-visible part of the editor. In the game, profile lighting and fog on the exposed
-starting area as well as over unexplored ground. A largely hidden pan can
-overstate the benefit on an explored map.
+Those results held up expansion under the original budgets. A largely hidden pan can
+overstate performance on an explored map.
+
+## Hardware targets
+
+**Pilot decision before ADR-713.** The game passes at normal sight
+and the fixed views meet the 30% checkpoint. [Editor painting](#editor-brush-and-first-press)
+still misses 120 FPS on dense High and normal Medium. This delayed expansion under ADR-705.
+The texture limits stay at 1024/512/256 px.
+
+The [game](../technical/development.md#game-timing) and
+[editor](../technical/development.md#editor-timing) profiles measure mean FPS on the same
+seed 1, two-level `ffa-8` files, normal 256² and dense 192². The [run table](geometry-performance-2026-12-20/hardware.csv)
+includes cold starts, tuning runs and misses. Adapter 1 is the integrated Radeon of the 7700X.
+Adapter 0 is the RX 7900 XT. These are uncapped real-time measurements in Godot 4.8 .NET
+on Windows with Forward+. The isolated game build includes the camera and culling from ADR-703
+and predates the independent tree shadow work in ADR-706.
+
+### Game at normal sight
+
+Each cell gives the range over three warmed runs, with 1920 × 1080 output. Low renders 3D at
+1440 × 810. High renders at full resolution. The named checks fix the output size even when
+the desktop shrinks the window. All twelve runs passed, including startup, handovers and resources.
+
+| GPU and preset | Map | Target FPS | Idle FPS | Pan FPS | Slowest handover |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Integrated Low | Normal | 30 | 33.5–33.6 | 40.8–40.9 | 173.3 ms |
+| Integrated Low | Dense | 30 | 33.6–33.9 | 44.8–45.0 | 282.0 ms |
+| RX High | Normal | 120 | 436.1–485.3 | 657.5–712.3 | 187.7 ms |
+| RX High | Dense | 120 | 399.7–456.0 | 661.5–673.6 | 176.5 ms |
+
+With the earlier Low ground shader, idle averaged 28.2 FPS normal and 29.0 dense. On the
+paused dense opening, hiding terrain cut frame time from 34.4 to 13.3 ms. Changing just the
+terrain sampling pattern brought it from 34.0 to 29.4 ms and restoring the original gave
+34.0 ms. Low now offsets the coordinates continuously and samples each contributing material
+once, retaining the height blend. Medium, High and the editor retain the full pattern.
+
+The integrated GPU still had 32–51 of 300 pan frames over 33.3 ms per run. Pan p95 was
+50.0–51.7 ms normal and 41.2–42.3 ms dense. These means describe ordinary sight with fog.
+Fully revealed maps remain a separate stress test.
+
+### Fixed views and repeated comparisons
+
+The [family counts](geometry-performance-2026-12-20/hardware-counts.csv) at the reference
+camera give 794,886 → 595,167 obstacle triangles and 357,308 → 210,150 scenery triangles,
+or 1,152,194 → 805,317 combined (30.11% saved). The reviewed masks matched.
+At near, travel and far zoom I checked the paths, trees, shore, guard and chest in the
+sparse, crowded and fog views. Dressed rocks still looked slightly darker in the pilot.
+The [prior outline review](geometry-outlines-2026-12-20.md) applies to these assets only.
+
+The first three RX pairs had disjoint ranges for sparse frame p95 and CPU median by
+0.015 and 0.005 ms. Retaining those and adding five more 240-frame pairs per map passed
+`geometry-rollout.ps1 -ExpectedRuns 8 -RequireCheckpoint`. The [individual samples](geometry-performance-2026-12-20/hardware-pairs.csv)
+give median frame p95 of 4.363 → 4.301 ms sparse and 4.863 → 4.689 ms crowded, imported
+to pilot. Background builds and a second Godot player overlapped parts of the extension.
+Treat this as a check for repeatable regressions. It cannot establish a small speed gain.
+
+### Editor brush and first press
+
+The editor supports Medium (256 px models) and High (1024 px models) on the RX for this
+check. Both draw the full map with the same ground shader at 1600 × 900. The target is
+120 FPS averaged over the 300 brush frames, including the first press. Opening still has a
+3 s limit and validation a 50 ms stall limit. Opening measures the first visible frame.
+Construction outside that view continues afterward.
+
+The original unoptimized C# build painted at 56.9–70.0 FPS dense and 79.4–85.7 normal.
+The editor now indexes sites requiring level ground, places affected objects once after
+the brush has finished updating heights, and retains the canopy for trees that stay on
+the same tiles. A chunk with unchanged height samples can keep its mesh unless it has
+or had a cliff shore. Paint still updates the ground texture, water, paths and clutter.
+
+In an instrumented normal-map run, 1,187 ms of one 1,243 ms frame passed inside the
+parallel terrain rebuild. On dense, the first 18 workers reached the height lookup
+within 0.3 ms and all finished around 510 ms. The shared cache scheduled parallel
+corner passes while holding the lock those workers needed. One thread now finishes
+those passes before the mesh workers start. This removed the long first-press wait.
+
+The RX probe rebuilds with C# optimization enabled. The improvement includes compiler
+optimization. The `tuning` rows include intermediate changes and two rejected experiments.
+Disabling tiered compilation increased first-press time. A separate rendering thread
+reported synchronization warnings and errors at shutdown. Both settings remain at their
+defaults. The `busy` and `retry` series include other Godot workloads and tests on the host.
+Some brush runs dropped below 100 FPS under contention.
+
+For the final series, check for other running players and test processes before each
+launch and sample their presence every second until exit. Exclude the two existing
+idle Godot development windows. Repeat any overlapping launch regardless of FPS,
+retaining it as `overlap` in the run table. The `measured` rows use the first three
+uncontested runs per map and tier. Other desktop activity is still possible.
+
+| Preset | Map | Three brush means (FPS) | Brush p95 (ms) | Longest open | Worst validation frame |
+| --- | --- | --- | ---: | ---: | ---: |
+| High | Normal | 123.6, 135.3, 134.6 | 12.3–13.8 | 1,014 ms | 15.0 ms |
+| High | Dense | 133.9, **106.1**, 131.8 | 13.0–14.3 | 858 ms | 17.4 ms |
+| Medium | Normal | **114.8**, **112.1**, 148.0 | 11.6–14.9 | 1,117 ms | 14.3 ms |
+| Medium | Dense | 139.5, 147.6, 132.3 | 11.0–12.9 | 779 ms | 16.5 ms |
+
+Repeating both mixed results on the same build gave 121.5, 118.1 and 118.1 FPS for
+dense High and 131.2, 141.7 and 97.3 FPS for normal Medium. The `repeat` rows retain
+all six results. All opening, validation and resource checks passed in both sets.
+Deferred work continued for 7.2–21.4 s after opening. The slowest brush frame was
+60.6 ms. On dense High the render CPU median rose from 2.0 ms at 133.9 FPS to 3.0 ms
+at 106.1 FPS. The GPU median rose from 3.0 to 3.3 ms.
+
+A separate experiment compared the previous and current instance buffers before uploading
+an edited batch. Only one dense High run was free of other players (104.5 FPS). Three
+overlapped and further sampling timed out waiting for an idle GPU. That is insufficient
+evidence to keep the extra memory and copying. The `cache` row records the experiment.
+The next comparison should time the render CPU cost of rebuilding the affected batches
+and terrain meshes separately on an otherwise idle machine.
+
+Both large maps passed the opening-input probe. It moved the camera, switched levels,
+painted a deferred chunk and checked the terrain texture after construction, after undo
+and on returning to the surface. I inspected the game and editor frames for tree cover,
+rocky shores, terrain boundaries, roads, raised and lowered ground, layers and the village
+stamp. The game retained its terrain when changing presets. The editor preferences check
+at 1080p saved and reopened Medium at 150% UI scale. The earlier 900p test window
+offered only 100%, so its scale selection could never succeed.

@@ -25,6 +25,7 @@ internal sealed class ClutterModels
     public bool IsGrass(int index) => index >= _grass && index < _trails;
     public int Trail(TrailKind kind) => _trails + (int)kind;
     public int Vine { get; }
+    public int Flight { get; }
     public int Count => _models.Count;
     public Model this[int index] => _models[index];
     public SceneryModel? Plant(string name) => _plants.GetValueOrDefault(name);
@@ -46,6 +47,16 @@ internal sealed class ClutterModels
                 if (art?.Sways == true)
                 {
                     mesh = Foliage.Swaying(mesh, 0, size.Y, 0.12f);
+                    var floating = MeadowMotion.Floats(name);
+                    var rate = art.Dresses.Contains(SceneryArt.Reed) ? 0.67f : art.Dresses.Contains(SceneryArt.Flower) ? 1.34f : 1f;
+                    for (var i = 0; i < mesh.GetSurfaceCount(); i++)
+                    {
+                        if (mesh.SurfaceGetMaterial(i) is ShaderMaterial plant)
+                        {
+                            plant.SetShaderParameter("stem_rate", rate);
+                            plant.SetShaderParameter("floating_plant", floating);
+                        }
+                    }
                 }
 
                 _byName.Add(name, Count);
@@ -81,11 +92,15 @@ internal sealed class ClutterModels
         foreach (var detail in Enum.GetValues<LocalDetail>())
         {
             var mesh = HabitatMeshes.Create(detail);
-            _models.Add(new Model(mesh, mesh.GetAabb().Size, 1));
+            var size = mesh.GetAabb().Size;
+            var side = detail >= LocalDetail.FrozenReeds ? MathF.Sqrt(size.X * size.Z) : 0f;
+            _models.Add(new Model(mesh, size, 1, side, detail.ToString()));
         }
 
         Vine = Count;
         _models.Add(new Model(GroundVegetation.Vine(), Vector3.Zero, 1));
+        Flight = Count;
+        _models.Add(new Model(GroundVegetation.Wings(), Vector3.Zero, 1));
 
         _remnants = Count;
         foreach (var kind in Enum.GetValues<Remnant>())

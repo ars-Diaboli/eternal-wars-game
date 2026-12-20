@@ -42,10 +42,6 @@ aerial_light={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
-cheap_ground={
-"type": "bool",
-"value": false
-}
 cloud_shadow={
 "type": "float",
 "value": 0.0
@@ -55,6 +51,10 @@ fog_nebula={
 "value": 1.0
 }
 hero_sight={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+rider_wake={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }

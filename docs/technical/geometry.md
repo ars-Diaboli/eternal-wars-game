@@ -163,15 +163,17 @@ footprints, building fits, role, scale overrides, shared bindings and creature s
 
 ## Map pilot levels
 
-The [pilot results](../papers/geometry-outlines-2026-12-20.md) cover eight source meshes and an
-unchanged Scarlet Hollow. The [loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryLod.cs)
+The [obstacle and scenery catalog](../papers/geometry-catalog-2026-12-20.md) includes the
+[eight pilot meshes](../papers/geometry-outlines-2026-12-20.md). The same selector covers
+[trees, dead trees, shrubs and pickups](../papers/geometry-woodland-2026-12-20.md).
+The [loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryLod.cs)
 uses reviewed index buffers from [models/lods](../../src/Godot/EternalWars.Godot.Assets/models/lods).
-Keep these binary Godot resources in Git LFS. They carry two reduced triangle lists per eligible
+Keep these binary Godot resources in Git LFS. They carry up to two reduced triangle lists per eligible
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
 The game and map editor load each copy before applying wind, snow or reversed winding. Each
-[pilot batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
+[scenery batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
 level across camera moves, viewport resizes and graphics changes. A refit, re-entry or visibility
 change restarts the [overlap rule](#lod-targets-for-future-models). Leaving the camera frustum
 clears the history while keeping a bias for shadow casters. There is no new size cull.
@@ -180,6 +182,13 @@ The estimate uses the model's calibrated side times the largest live scale, half
 render width and the horizontal projection coefficient. In perspective divide by the distance
 from the eye to the nearest point of the fitted bounds. In the top-down editor use the orthographic
 projection directly. A large group can hold more detail than one copy near the edge would need.
+
+Visible partitions of a close grove each use their own fitted bounds. Foliage keeps its cutout
+triangles at all three levels. Only the supporting wood changes. Tree shadow meshes retain their
+independent imported wood cuts, including on mirrored instances. The selector includes the
+pickup motion margin in the distance calculation, matching Forward+. Glass and glowing inlays
+keep their original materials. Procedural glints, facets and fire need no mip selection.
+Mineral paint and relief use the same sampling limit as textured timber and stone.
 
 The [selector](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDetail.cs) runs once per
 batch after coalescing changes to the view. A local bias steers the two Godot cuts, whose edge
@@ -310,14 +319,15 @@ gameplay. Compare its two-layer depth result with a full redraw using the
 
 ### Decorative density
 
-Only the ground-clutter layer thins grass patches, bramble runners and daisies. It keeps all
+The ground-clutter layer thins grass patches, bramble runners, daisies and the six
+[regional plants](../content/environment-gaps.md). It keeps all
 placements, contact shading and the existing visibility ranges. Roads, vines, trails, blocking
 scenery and flower beds are outside this selection.
 
 The [density rule](../../src/Core/EternalWars.Core.Domain/Presentation/CoverDensity.cs) assigns
 each root a threshold from 3 to 16 projected pixels using its sub-tile coordinates, level and
 model index. Larger patches persist longer. The estimate uses the model's fitted equivalent
-side or a grass patch's horizontal extent. Grass also accounts for its 17–25 m shader fade
+side or the horizontal extent of a grass patch or regional plant. Grass also accounts for its 17–25 m shader fade
 using height above the highest root in the batch as a lower bound on distance.
 
 The [view](../../src/Godot/EternalWars.Godot.Shared/Map/GroundClutterView.Density.cs) sorts whole
@@ -326,6 +336,49 @@ level plane, or the orthographic projection directly. Panning at fixed height an
 preserves the selection. Only the visible count changes on zoom. Hide empty batches to avoid
 zero-triangle draws. The [comparison](geometry-plan.md#step-7--density-scaling--high) uses
 `--geometry-full-cover` in a debug build to retain every root for the control.
+
+### Regenerate the catalog buffers
+
+Use the [pilot prerequisites](#regenerate-the-pilot-buffers) and fresh output directories.
+The [catalog tool](../../tools/geometry-catalog.py) derives the model-space side from the square
+root of projected silhouette area averaged over three travel views. Outline locks preserve holes
+and exposed tips. Check each cut against full geometry and the preceding level at the upper end
+of each overlap. A failed cut triggers a tighter trial or retains the finer geometry. Alpha cards
+and protected surfaces still use the batch's texture limit.
+
+```powershell
+foreach ($family in 'obstacle','scenery','tree','deadtree','shrub','pickup') {
+    $dir = (New-Item -ItemType Directory ".shots/$family-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
+    $app = 'src/Apps/EternalWars.Game'
+    $script = "$PWD/tools/geometry-index.gd"
+    & $env:GODOT --headless --path $app --script $script -- export $dir $family
+    if ($LASTEXITCODE) { throw 'Export failed' }
+    python -B tools/geometry-catalog.py $dir --library $env:MESHOPTIMIZER
+    if ($LASTEXITCODE) { throw 'Reduction failed' }
+    & $env:GODOT --headless --path $app --script $script -- pack $dir $family
+    if ($LASTEXITCODE) { throw 'Packing or verification failed' }
+}
+```
+
+The families come from the [survey](../papers/geometry-targets-2026-12-19.csv), excluding the eight
+pilots. Inspect `levels.csv` and the [family checks](geometry-plan.md#step-10--verify-and-roll-out-by-family)
+before accepting the resources. Use `verify` in place of `pack` with the installed directory to
+check the full and light fingerprints and every main/shadow index pair. In debug builds,
+`--geometry-pilot-lods` restores the eight-mesh selection for the fixed pilot comparisons.
+
+For woody surfaces the generator also tries a small geometry error limit. If a silhouette fails,
+it pins vertices near the mismatched pixels and retries up to three times. It keeps the cheaper
+passing result at the first cut, breaking ties on the second. Run `tools/geometry-baseline.ps1
+-WoodlandSample` for the live tree, shrub and pickup comparisons. The sample holds the shrub
+visible at 40 m to isolate its mesh beyond the normal range fade.
+
+For repeated models, Godot 4.8 can count surfaces with native LODs only once per MultiMesh.
+Run [geometry-instances.gd](../../tools/geometry-instances.gd) in the editor on a dense map
+with `--map`, an isolated `--settings` file and an existing `--geometry-dir`. Repeat in another
+directory with `--geometry-imported-lods`. The probe holds the rendered bounds and camera fixed,
+isolates one batch at a time and multiplies its single-instance count by the live prefix length.
+Compare matching populations separately from changes in culling. Keep the standard frame
+budget checks and measure GPU time independently.
 
 ### Regenerate the pilot buffers
 

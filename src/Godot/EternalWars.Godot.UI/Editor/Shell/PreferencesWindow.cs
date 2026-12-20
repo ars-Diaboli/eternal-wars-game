@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.UI.Editor.Help;
@@ -70,7 +71,7 @@ public partial class PreferencesWindow : Control
     private readonly OptionButton _textures = new()
     {
         Name = "ModelTextures",
-        TooltipText = "The scenery's and the objects' textures: full, or light for a weaker graphics card (a sixteenth of the video memory). Shown from the next map opened",
+        TooltipText = Texts.Line("editor.model-textures.hint"),
     };
 
     private readonly ShortcutEditor _shortcuts = new() { Name = "Shortcuts" };
@@ -99,8 +100,8 @@ public partial class PreferencesWindow : Control
             }
         };
         _shortcuts.Bind([.. commands.All.Select(c => (c.Id, c.Name))], commands.Defaults, commands.Shortcuts);
-        _textures.AddItem($"Full ({ModelTextureSets.Full} px)", ModelTextureSets.Full);
-        _textures.AddItem($"Light ({ModelTextureSets.Light} px)", ModelTextureSets.Light);
+        _textures.AddItem(Texts.Line("editor.model-textures.high", ("size", ModelTextureSets.Full)), ModelTextureSets.Full);
+        _textures.AddItem(Texts.Line("editor.model-textures.medium", ("size", ModelTextureSets.Light)), ModelTextureSets.Light);
 
         Row(grid, "UI scale", _scale);
         Row(grid, "Contrast", _contrast);

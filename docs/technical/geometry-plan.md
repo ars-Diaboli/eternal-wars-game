@@ -1,14 +1,14 @@
 # Geometry optimization plan
 
 **[The pilot meets the triangle checkpoint](../papers/geometry-outlines-2026-12-20.md).
-The [performance review](../papers/geometry-performance-2026-12-20.md) blocks expansion.**
+Both game profiles pass.** Track [editor painting](development.md#editor-timing) separately (ADR-713).
 The three fixed views total 805,317 visible triangles, a
 30.11% reduction. [Decorative cover](../papers/geometry-cover-2026-12-19.md) is scored separately.
 Require passing performance checks on representative hardware before expansion. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
-Keep the remaining catalog on its existing settings until the pilot passes the rollout checks.
+See the [obstacle and scenery results](../papers/geometry-catalog-2026-12-20.md) for the expanded catalog.
 
 ## How to judge progress
 
@@ -73,6 +73,9 @@ after a source replacement. The additional control launches apply to the three s
 
 The [pilot probe](../../tools/geometry-pilots.gd) compares simultaneous full and adaptive draws
 on transparent backgrounds. Check all 162 combinations of model, resolution, yaw and zoom.
+Use `./tools/geometry-baseline.ps1 -Godot $env:GODOT -CatalogSample -Out .shots/catalog-sample` for
+five additional obstacles and four scenery meshes. This also covers a retained silhouette and
+surfaces that reduce only at the far switch. The original pilot keeps Scarlet Hollow as its control.
 Use the following criteria when extending the pilot.
 
 - Start with one visible copy of each pilot using its actual scale, rotation, materials and
@@ -240,12 +243,28 @@ Low observations separate from the High geometry score. Verify the adapter in ea
 ./tools/geometry-baseline.ps1 -Godot $env:GODOT -GpuIndex 0 -ComparePresets -Out .shots/geometry-presets
 ```
 
-For the [large maps](development.md#editor-timing), use the same seed 1 `ffa-8` files for both
-apps and both adapters. Run the normal map and `-Dense` separately. Use fresh `-Out` directories,
+For the [large maps](development.md#editor-timing), use the same seed 1 `ffa-8` files in both apps.
+Run the normal map and `-Dense` separately. Use fresh `-Out` directories,
 one warm-up if caches are cold, then `-Runs 3` or more. Retain every report including budget misses.
+Use both [game profiles](development.md#game-timing) at normal sight (ADR-705). Keep the fully
+revealed stress case separate. Check both supported editor tiers on the RX 7900 XT against the
+[editor budgets](development.md#editor-timing). Low-end hardware is outside editor support.
 Repeat with the [imported geometry control](development.md#editor-timing) before attributing a
 difference to the pilot. Use the real-time probes for frame rates and the recorded smoke scenarios
 for images and resource counts.
+
+```powershell
+# Replace the adapter indices with those reported by Godot on the test host.
+dotnet build EternalWars.sln -t:Rebuild -p:Optimize=true
+foreach ($kind in 'normal','dense') {
+    $map = @{ Dense = $kind -eq 'dense'; Runs = 3; NoBuild = $true }
+    ./tools/perf-game.ps1 @map -Profile Zen4Low -GpuIndex 1 -Out ".perf/zen4-$kind"
+    ./tools/perf-game.ps1 @map -Profile Rx7900XtHigh -GpuIndex 0 -Out ".perf/rx-$kind"
+    foreach ($side in 1024,256) {
+        ./tools/perf-editor.ps1 @map -Profile Rx7900Xt -LodRollout -GpuIndex 0 -ModelTextures $side -Out ".perf/editor-$side-$kind"
+    }
+}
+```
 
 1. **Image.** Compare identical cameras at 6, 16 and 40 m and yaw −45°, 0° and +45°. Freeze motion
    for silhouette masks, then inspect animation in motion. Compare opaque contour displacement in
@@ -265,8 +284,9 @@ for images and resource counts.
    and [scene budgets](development.md#town-scene-budget). Repeat ambiguous results. Reject any
    reproducible frame-time regression beyond baseline variation or a new budget failure.
 5. **Release decision.** Record baseline, candidate, images, measurements and exceptions per family.
-   Revert failing changes independently. Expand first to the remaining obstacles, then scenery.
-   Reassess creatures, artifacts, buildings and procedural shapes separately after these two families.
+   Revert failing changes independently. See the [obstacle and scenery results](../papers/geometry-catalog-2026-12-20.md)
+   and [woodland and pickup results](../papers/geometry-woodland-2026-12-20.md).
+   Reassess creatures, artifacts, buildings and procedural shapes separately.
    Keep the dated intake allowances unchanged.
 
 ## Editor opening population capture
@@ -287,11 +307,11 @@ comparison, not a frame-time, triangle-submission or texture-residency measureme
 
 ## Step 11 · Texture resolution by mesh LOD
 
-**Implemented for the eight adaptive scenery meshes (ADR-673). Expansion is on hold.**
+**Implemented for obstacles, scenery, trees, shrubs and pickups (ADR-673, ADR-713, ADR-720).** Wider use follows the
+[family rollout checks](#step-10--verify-and-roll-out-by-family).
 The [batch selector](geometry.md#map-pilot-levels) sets the native mesh bias and each batch's
 texture limit from the same projected size and hysteresis state. The saved scenery distance
-setting is independent of the graphics preset. The static pilot and interactables keep their
-existing paths.
+setting is independent of the graphics preset. Guards, artifacts, sites, mines and towns keep their existing paths.
 
 | Mesh level | Maximum texture side | First eligible mip of a 1024 px source |
 | --- | ---: | ---: |

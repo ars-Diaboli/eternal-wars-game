@@ -28,6 +28,7 @@ internal sealed class MapIndex
     private readonly Dictionary<Type, object> _objectsOfType = []; // T -> read-only list of T, in Objects order
     private readonly Dictionary<Type, object> _objectsOfTypeById = []; // T -> read-only list of T, lowest id first
     private List<IFlaggable>? _flaggables;
+    private MapObject[]? _levelled;
 
     /// <summary>The index of <paramref name="objects"/> and <paramref name="heroes"/> (the state's own lists, which it reads as they change).</summary>
     public MapIndex(AdventureMap map, IReadOnlyList<MapObject> objects, IReadOnlyList<Hero> heroes, HeroMoveCounter heroMoves)
@@ -238,6 +239,10 @@ internal sealed class MapIndex
     /// <summary>The objects that can fly a flag, in the objects' order (cached until one is added or removed).</summary>
     public IReadOnlyList<IFlaggable> Flaggables => _flaggables ??= [.. _objects.OfType<IFlaggable>()];
 
+    // Eligibility depends only on the definition. Keep map order and read live positions
+    // and orientations at the brush, so moving a site never leaves stale bounds here.
+    public IReadOnlyList<MapObject> Levelled => _levelled ??= [.. _objects.Where(ReliefShaper.IsLevelled)];
+
     private int TileIndex(MapPosition position) => (((position.Level * _map.Height) + position.Y) * _map.Width) + position.X;
 
     /// <summary>Puts the object's cells on the index, and a monster's guards on the tiles around them.</summary>
@@ -316,6 +321,11 @@ internal sealed class MapIndex
         if (mapObject is IFlaggable)
         {
             _flaggables = null;
+        }
+
+        if (_levelled is not null && ReliefShaper.IsLevelled(mapObject))
+        {
+            _levelled = null;
         }
     }
 }

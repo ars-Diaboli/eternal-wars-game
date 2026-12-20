@@ -10,30 +10,96 @@ const PILOTS := [
 
 func _initialize():
     var args := OS.get_cmdline_user_args()
-    var rock_only := args.size() == 3 and args[2] == "rock"
-    if (args.size() != 2 and not rock_only) or not args[0] in ["export", "pack"] or not DirAccess.dir_exists_absolute(args[1]):
-        push_error("Use -- export|pack <existing scratch directory> [rock]")
+    if args.size() not in [2, 3] or not args[0] in ["export", "pack", "verify"] or not DirAccess.dir_exists_absolute(args[1]):
+        push_error("Use -- export|pack <scratch directory> [rock|family] or -- verify <resource directory> <family>")
         quit(1)
         return
-    for model in PILOTS:
-        if rock_only and model != "scenery/scenery_rock_large_rock":
-            continue
-        var scene := (load("res://shared/models/" + model + ".glb") as PackedScene).instantiate()
-        var nodes := scene.find_children("*", "MeshInstance3D", true, false)
-        if nodes.size() != 1 or not nodes[0].mesh is ArrayMesh:
+    var models := PackedStringArray(PILOTS)
+    if args.size() == 3:
+        models = PackedStringArray(["scenery/scenery_rock_large_rock"]) if args[2] == "rock" else catalog(args[2])
+    if models.is_empty() or (args[0] == "verify" and (args.size() != 3 or args[2] == "rock")):
+        push_error("Expected a catalog family")
+        quit(1)
+        return
+    for model in models:
+        var mesh := load_mesh(model)
+        if not mesh:
             push_error("Expected one imported mesh for " + model)
             quit(1)
             return
-        var mesh: ArrayMesh = nodes[0].mesh
-        scene.free()
         var stem := args[1].path_join(model.get_file())
         if args[0] == "export":
             export_mesh(mesh, stem)
-        elif not pack(mesh, stem):
+        elif args[0] == "pack" and not pack(mesh, stem):
             push_error("Could not pack " + stem)
             quit(1)
             return
+        elif args.size() == 3 and args[2] != "rock" and not verify_pack(model, stem, mesh):
+            push_error("Invalid levels or mismatched light import for " + model)
+            quit(1)
+            return
+    print(args[0], " completed for ", models.size(), " models")
     quit()
+
+func catalog(family: String) -> PackedStringArray:
+    var names := PackedStringArray()
+    var table := FileAccess.open(get_script().resource_path.get_base_dir().path_join("../docs/papers/geometry-targets-2026-12-19.csv"), FileAccess.READ)
+    if not table or family not in ["obstacle", "scenery", "tree", "deadtree", "shrub", "pickup"]:
+        return names
+    while not table.eof_reached():
+        var row := table.get_csv_line()
+        if row.size() >= 2 and row[1] == family and row[0].get_basename() not in PILOTS:
+            names.append(row[0].get_basename())
+    return names
+
+func load_mesh(model: String) -> ArrayMesh:
+    var source := load("res://shared/models/" + model + ".glb") as PackedScene
+    if not source:
+        return null
+    var scene := source.instantiate()
+    var nodes := scene.find_children("*", "MeshInstance3D", true, false)
+    var mesh := nodes[0].mesh as ArrayMesh if nodes.size() == 1 else null
+    scene.free()
+    return mesh
+
+func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
+    var levels := ResourceLoader.load(stem + ".res", "", ResourceLoader.CACHE_MODE_IGNORE)
+    var light_name := model.get_base_dir().path_join("256").path_join(model.get_file())
+    var light := load_mesh(light_name) if ResourceLoader.exists("res://shared/models/" + light_name + ".glb") else mesh
+    if not levels or not light or not light.shadow_mesh:
+        return false
+    var side := float(levels.get_meta("side", 0.0))
+    var count := light.get_surface_count()
+    if not is_finite(side) or side <= 0.0 or levels.get_meta("main_levels", []).size() != count or levels.get_meta("shadow_levels", []).size() != count:
+        return false
+    if not mesh.shadow_mesh or fingerprint(mesh) != levels.get_meta("main_signature") or fingerprint(mesh.shadow_mesh) != levels.get_meta("shadow_signature"):
+        return false
+    if light != mesh and (fingerprint(light) != levels.get_meta("main_signature") or fingerprint(light.shadow_mesh) != levels.get_meta("shadow_signature")):
+        return false
+    for i in light.get_surface_count():
+        var main: Array = levels.get_meta("main_levels")[i]
+        var depth: Array = levels.get_meta("shadow_levels")[i]
+        var points: PackedVector3Array = light.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+        var reduced: PackedVector3Array = light.shadow_mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]
+        if main.size() != depth.size() or main.size() not in [0, 2, 4]:
+            return false
+        var previous := 0.0
+        var limit := light.surface_get_array_index_len(i) * 2
+        for j in range(0, main.size(), 2):
+            var a: PackedByteArray = main[j + 1]
+            var b: PackedByteArray = depth[j + 1]
+            if main[j] != depth[j] or main[j] not in [1.0, 3.5] or main[j] <= previous:
+                return false
+            if a.size() != b.size() or a.is_empty() or a.size() >= limit or a.size() % 6:
+                return false
+            previous = main[j]
+            limit = a.size()
+            for k in range(0, a.size(), 2):
+                var vertex := a.decode_u16(k)
+                var depth_vertex := b.decode_u16(k)
+                if vertex >= points.size() or depth_vertex >= reduced.size() or points[vertex] != reduced[depth_vertex]:
+                    return false
+    return true
 
 func export_mesh(mesh: ArrayMesh, stem: String):
     var surfaces := []
@@ -45,6 +111,7 @@ func export_mesh(mesh: ArrayMesh, stem: String):
         surfaces.append({
             "positions": Array(points.to_byte_array().to_float32_array()),
             "normals": Array(normals.to_byte_array().to_float32_array()),
+            "cutout": mesh.surface_get_material(i) is BaseMaterial3D and mesh.surface_get_material(i).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
             "uv": Array(uv.to_byte_array().to_float32_array()),
             "indices": Array(arrays[Mesh.ARRAY_INDEX]),
             "material": mesh.surface_get_material(i).resource_name,
@@ -67,7 +134,7 @@ func fingerprint(mesh: ArrayMesh) -> PackedByteArray:
 func pack(mesh: ArrayMesh, stem: String) -> bool:
     var data = JSON.parse_string(FileAccess.get_file_as_string(stem + ".lod.json"))
     var shadow := mesh.shadow_mesh
-    if not shadow or not data is Dictionary or data.get("signature") != fingerprint(mesh).hex_encode():
+    if not shadow or not data is Dictionary or data.get("signature") != fingerprint(mesh).hex_encode() or data.get("surfaces", []).size() != mesh.get_surface_count():
         return false
     var colors := []
     var shadows := []
@@ -110,6 +177,8 @@ func pack(mesh: ArrayMesh, stem: String) -> bool:
         colors.append(levels)
         shadows.append(depth)
     var resource := Resource.new()
+    if data.has("side"):
+        resource.set_meta("side", float(data.side))
     resource.set_meta("main_signature", fingerprint(mesh))
     resource.set_meta("shadow_signature", fingerprint(shadow))
     resource.set_meta("main_levels", colors)

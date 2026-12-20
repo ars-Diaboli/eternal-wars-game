@@ -10,6 +10,7 @@ var trial: SubViewport
 var transitions: FileAccess
 var switches: FileAccess
 var quality := ""
+var sample_models := PackedStringArray()
 
 func _initialize():
     for arg in OS.get_cmdline_user_args():
@@ -17,6 +18,8 @@ func _initialize():
             folder = arg.get_slice("=", 1)
         if arg.begins_with("--geometry-quality="):
             quality = arg.get_slice("=", 1)
+        if arg.begins_with("--geometry-sample="):
+            sample_models = arg.get_slice("=", 1).split(",")
     if not DirAccess.dir_exists_absolute(folder) or DisplayServer.get_name() == "headless":
         push_error("Use geometry-baseline.ps1 with a renderer")
         quit(1)
@@ -37,6 +40,17 @@ func make_view() -> SubViewport:
     light.rotation_degrees = Vector3(-60, -35, 0)
     view.add_child(light)
     return view
+
+func selected(node: MultiMeshInstance3D) -> bool:
+    if node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+        return false
+    var model := node.multimesh.mesh.resource_name
+    if sample_models.is_empty():
+        return model.begins_with("obstacle_") or model.begins_with("scenery_") or model.begins_with("building_")
+    for stem in sample_models:
+        if model.begins_with(stem + "_"):
+            return true
+    return false
 
 func run():
     for frame in 28:
@@ -63,8 +77,7 @@ func run():
     for node in root.get_node("Main/Game/World/Level0/Objects").find_children("*", "MultiMeshInstance3D", true, false):
         if not node.is_visible_in_tree() or not node.multimesh or not node.multimesh.mesh:
             continue
-        var name: String = node.multimesh.mesh.resource_name
-        if not (name.begins_with("obstacle_") or name.begins_with("scenery_")):
+        if not selected(node):
             continue
         if node.multimesh.visible_instance_count != 1:
             push_error("Expected one visible copy per model")
@@ -159,9 +172,11 @@ func check_quality():
     for node in root.get_node("Main/Game/World/Level0/Objects").find_children("*", "MultiMeshInstance3D", true, false):
         if not node.is_visible_in_tree() or not node.multimesh or not node.multimesh.mesh or not node.multimesh.mesh.has_meta("scenery_lod_bias"):
             continue
+        if not selected(node):
+            continue
         var mesh: ArrayMesh = node.multimesh.mesh
         var counts := triangle_counts(mesh)
-        var bounds: AABB = node.multimesh.custom_aabb
+        var bounds: AABB = node.multimesh.custom_aabb.grow(node.extra_cull_margin)
         var focus := bounds.get_center()
         var nearest := focus + bounds.size * direction.sign() * 0.5
         var scale: Vector3 = node.multimesh.get_instance_transform(0).basis.get_scale().abs()
@@ -182,10 +197,11 @@ func check_quality():
         node.layers = layers
         tested += 1
     report.close()
-    if failed or tested != 8:
-        push_error("Check the eight adaptive meshes at " + quality + " in quality.csv")
+    var expected := 8 if "--geometry-pilot-lods" in OS.get_cmdline_user_args() else 9
+    if failed or tested != expected:
+        push_error("Check the adaptive meshes at " + quality + " in quality.csv")
     camera.queue_free()
-    await finish(failed or tested != 8)
+    await finish(failed or tested != expected)
 
 func pilot_pose(pivot: Vector3, distance: float, yaw: float) -> Transform3D:
     var tilt := deg_to_rad(30.0 - (distance - 6.0) * 15.0 / 34.0)
@@ -207,6 +223,11 @@ func measure(node: MultiMeshInstance3D):
     reference.multimesh = node.multimesh
     reference.global_transform = node.global_transform
     reference.material_override = node.material_override
+    reference.extra_cull_margin = node.extra_cull_margin
+    # Small shrubs normally disappear at 34 m. Isolate geometry at overview
+    # distance by keeping the same plant visible on both sides of the comparison.
+    var range_end := node.visibility_range_end
+    node.visibility_range_end = 0.0
     for height in [1440, 1080]:
         var size := Vector2i(height * 16 / 9, height)
         reference.get_viewport().size = size
@@ -220,7 +241,7 @@ func measure(node: MultiMeshInstance3D):
                 trial.size_changed.emit()
                 await RenderingServer.frame_post_draw
                 var count := submitted(candidate)
-                if submitted(reference) != full or count <= 0 or count > full or (distance == 6 and count != full):
+                if submitted(reference) != full or count <= 0 or count > full or (distance == 6 and sample_models.is_empty() and count != full):
                     push_error("Unexpected count %s at %s m: %s vs %s" % [mesh.resource_name, distance, count, full])
                     failed = true
                 var camera := candidate.get_viewport().get_camera_3d()
@@ -235,13 +256,17 @@ func measure(node: MultiMeshInstance3D):
                 var a := reference.get_viewport().get_texture().get_image().get_region(clip)
                 var b := candidate.get_viewport().get_texture().get_image().get_region(clip)
                 var diff := compare(a, b)
-                if (distance == 16 and diff.z > 0) or (distance == 6 and diff.y > 0):
+                # Small items may already select medium at 6 m. Use the close
+                # contour limit for them and keep the original grove exact.
+                var close_error := diff.y if sample_models.is_empty() else diff.w
+                if (distance == 16 and diff.z > 0) or (distance == 6 and close_error > 0):
                     push_error("Silhouette exceeded tolerance for %s at %s m, %sp yaw %s" % [mesh.resource_name, distance, height, yaw])
                     failed = true
                 output.store_csv_line([mesh.resource_name, str(height), str(yaw), str(distance),
                     "%.2f" % sqrt(bounds.get_area()), str(full), str(count), str(diff.x), str(diff.y), str(diff.z)])
                 if yaw == 0 and height == 1440:
                     save_pair(a, b, "%s-%s.png" % [mesh.resource_name, distance])
+    node.visibility_range_end = range_end
 
 func submitted(sample: MultiMeshInstance3D) -> int:
     return sample.get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
@@ -253,13 +278,19 @@ func triangle_counts(mesh: ArrayMesh) -> Vector3i:
         var lods: Array = surface.get("lods", [])
         var full: int = surface.index_count / 3
         var stride: int = surface.index_data.size() / surface.index_count
-        counts += Vector3i(full, lods[1].size() / (stride * 3), lods[3].size() / (stride * 3)) if lods else Vector3i.ONE * full
+        var sizes := Vector3i.ONE * full
+        for i in range(0, lods.size(), 2):
+            var triangles: int = lods[i + 1].size() / (stride * 3)
+            if lods[i] == 1.0:
+                sizes.y = triangles
+            sizes.z = triangles
+        counts += sizes
     return counts
 
 func sweep():
     var mesh: ArrayMesh = candidate.multimesh.mesh
     var counts := triangle_counts(mesh)
-    var bounds := candidate.multimesh.custom_aabb
+    var bounds := candidate.multimesh.custom_aabb.grow(candidate.extra_cull_margin)
     var scale := candidate.multimesh.get_instance_transform(0).basis.get_scale().abs()
     var side: float = mesh.get_meta("scenery_lod_bias") * 150.0 * scale[scale.max_axis_index()]
     var camera := trial.get_camera_3d()

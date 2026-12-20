@@ -17,7 +17,7 @@ See [active context](active-context.md) for the current focus and next steps.
 - [x] Rendering performance R1–R7 ([ADR-663](decisions/presentation.md#adr-663-map-rendering-and-editor-refresh-costs-2026-12-19)).
 - [x] Generator v40 fixtures, explicit LAN views, LAN and save localisation, hot-seat handovers and sustained probes ([ADR-666](decisions/architecture.md#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19)).
 - [x] Durable memory handoff for new mechanics, substantial features, direction changes and project-wide changes ([ADR-671](decisions/architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20)).
-- [ ] Reduce draw calls, geometry and video memory on fully revealed dense maps and recheck [60 FPS during pans and after handovers](../docs/papers/code-review-2026-12-18.md#sustained-rendering-and-restarts).
+- [ ] Continue reducing draw calls, geometry and video memory in the fully revealed dense-map stress test. Report it separately from the [normal-sight hardware targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets).
 
 ## Interface
 - [x] Bound windowed height to 720–2560 pixels and offer 100/150/200 % UI scales at 720p/1080p/1440p ([ADR-672](decisions/presentation.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20)).
@@ -100,7 +100,7 @@ minimap, editor UI, 2D harness.
 - [x] Add restrained site machinery, coastal beacons, natural motion and mine regrowth (step 24, ADR-667).
 - [x] Keep obscured targets and routes legible and soften rendering transitions (step 25, ADR-662).
 - [x] Check biome and showcase images, architecture and dense scene budgets (step 26, ADR-662).
-- [ ] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Explore grass recovering behind heroes, drifting leaves, moving water plants and insects.
+- [x] [Ground cover phase 6](../docs/design/ground-cover-plan.md#6-environmental-motion). Grass recovery, different stem rhythms, drifting leaves, floating water plants and insects (ADR-717).
 - [x] Choose cliffs and mist or an ornamental frame at the explored map boundary (ADR-610).
 - [x] Give the map boundary three-dimensional rock faces and drifting mist below the lip (ADR-612).
 - [x] Shape a single deep cliff with attached rock outcrops (ADR-613).
@@ -231,15 +231,17 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Measure packed meshes and optimize opaque LOD index order](../docs/papers/geometry-order-2026-12-19.md) for the pilot (ADR-668).
 - [x] [Compare combined pilot frames and GPU times](../docs/papers/geometry-rollout-2026-12-19.md) and gate expansion (ADR-649).
 - [x] [Protect projected outlines](../docs/papers/geometry-outlines-2026-12-20.md) and clear the 30% triangle target in the fixed views (ADR-682).
-- [x] [Evaluate the remaining performance checks](../docs/papers/geometry-performance-2026-12-20.md) on both local GPUs. Hold obstacle and scenery expansion (ADR-649).
+- [x] [Evaluate the performance checks](../docs/papers/geometry-performance-2026-12-20.md) on both local GPUs (ADR-649).
 - [x] [Cull off-screen scenery and split close tree draws](../docs/technical/geometry.md#spatial-groups) while keeping visible cast shadows (ADR-703).
 - [x] [Simplify trunk and branch shadows](../docs/technical/geometry.md#tree-shadows) at travel and overview zoom while retaining leaf detail (ADR-706).
 - [x] [Split tree shadows at the last cascade boundary](../docs/technical/geometry.md#tree-shadows) when enough trees can skip the nearer cascade (ADR-709).
 - [x] [Simplify subpixel leaf bends in tree shadows](../docs/technical/geometry.md#tree-shadows) while keeping full detail at close zoom and in cinematic views (ADR-711).
 - [x] [Choose tree shadow batches by triangle cost and fit tighter wind bounds](../docs/technical/geometry.md#tree-shadows) (ADR-715).
 - [x] [Use tree depth shaders, share cloud shadows and cull against known ground](../docs/technical/geometry.md#shadow-shaders-and-clouds). Verify a separate static depth cache prototype (ADR-716).
-- [ ] Resolve the dense painting, hot-seat handover and integrated GPU frame misses and pass the [rollout checks](../docs/technical/geometry-plan.md#step-10--verify-and-roll-out-by-family) on idle hardware before expanding.
-  - [Follow-up](../docs/papers/geometry-performance-2026-12-20.md#painting-and-handover-follow-up) covers smaller terrain chunks, dock culling and staged textures. Integrated frame times still block rollout (ADR-628, ADR-693).
+- [x] Meet the [game targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets) on both large maps, including hot-seat handovers (ADR-693, ADR-705).
+- [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).
+- [x] Apply [geometry and texture levels](../docs/papers/geometry-catalog-2026-12-20.md) to the remaining 350 obstacles and 228 scenery meshes, preserving protected surfaces (ADR-649, ADR-673, ADR-713).
+- [x] Extend [adaptive geometry and texture levels](../docs/papers/geometry-woodland-2026-12-20.md) to 53 trees, 17 dead trees and 12 shrubs, then 17 pickup meshes including piles and chests. Check repeated instances and separate tree shadows (ADR-720).
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
 - [x] Restore exact conifer coverage against the original masks before reviewing new opaque LODs (ADR-682).
 - [x] [Profile mixed batches and compare resident textures with synchronous streaming](../docs/papers/geometry-residency-2026-12-20.md) on both local GPUs (ADR-673).
@@ -901,9 +903,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] [Inspect slow zooms and winter scenery](../docs/papers/geometry-residency-2026-12-20.md#foliage-and-movement) across both detail switches.
 - [x] [Compare High, Medium and Low](../docs/papers/geometry-performance-2026-12-20.md#graphics-presets) on the discrete and integrated GPUs before widening the geometry pilot (ADR-649).
 - [x] Cull editor-only object batches, start-zone plates and fragments behind opaque docks (ADR-682).
-- [ ] Meet the editor budgets on lower-end hardware independently of the game's minimum specifications.
-- [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
-      and hulls taller than their art.
+- [x] Set [editor hardware requirements](../docs/technical/development.md#editor-timing) independently of the game. Support Medium and High only, targeting 120 FPS on the RX 7900 XT. Low-end hardware is outside editor support (ADR-705).
+- [x] Add [regional ground plants](../docs/content/environment-gaps.md) on six sparse grounds and verify palm blades and discarded source hulls (ADR-554, ADR-717).
 - [ ] Left by them: an event's Capitol without its six dwellings (ADR-291's are not a listed requirement); `ExploreValue` 900 to
       about 1,200 with `sim balance` (a trial shortened duels by about nine days under both fogs); a mirrored template's treasure
       and guard gaps not repaired, Three Crowns' mine gaps rarely repairable; the shoot-weak cursor still switching at a 4/8

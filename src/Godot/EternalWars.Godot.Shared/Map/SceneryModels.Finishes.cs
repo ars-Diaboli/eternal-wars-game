@@ -24,7 +24,7 @@ internal sealed partial class SceneryModels
             return cached;
         }
 
-        if (snow && source.Material is null && source.Parts.All(p => Foliage.CanSnow(p.Mesh)))
+        if (snow && source.Material is null && source.Parts.All(p => Foliage.SupportsBatchParameters(p.Mesh)))
         {
             return _coated[key] = new SceneryModel(source.Parts) { WinterBatch = true, Small = source.Small };
         }

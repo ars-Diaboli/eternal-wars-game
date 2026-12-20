@@ -64,6 +64,7 @@ public partial class GroundClutterView : Node3D
 
     internal void ReleaseResources()
     {
+        _flights.Clear();
         _density.Clear();
         foreach (var chunk in _chunks)
         {
@@ -104,15 +105,23 @@ public partial class GroundClutterView : Node3D
                 context.GroundClutterChanged += ShowClutter;
                 context.HiddenChanged += ShowClutter;
                 context.ViewerChanged += Reoccupy;
+                context.AtmosphereChanged += RefreshFlights;
+                context.GroundQualityChanged += RefreshFlights;
             },
             () =>
             {
                 context.GroundClutterChanged -= ShowClutter;
                 context.HiddenChanged -= ShowClutter;
                 context.ViewerChanged -= Reoccupy;
+                context.AtmosphereChanged -= RefreshFlights;
+                context.GroundQualityChanged -= RefreshFlights;
             });
 
         var events = context.Events;
+        this.SubscribeWhileInTree<SightChanged>(events, e =>
+        {
+            if (e.Player == _context.Viewer) RefreshFlights(e.Entered, e.Left);
+        });
         this.SubscribeWhileInTree<TilesRevealed>(events, e =>
         {
             if (e.Player == _context.Viewer)
@@ -325,6 +334,7 @@ public partial class GroundClutterView : Node3D
     private void Reoccupy()
     {
         RefreshExploration();
+        RefreshFlights();
         var before = new HashSet<MapPosition>(_occupied.Keys);
         var edges = new Dictionary<MapPosition, CoverEdge>(_scenery);
         Occupy();
@@ -484,6 +494,12 @@ public partial class GroundClutterView : Node3D
                 }
 
                 var pieces = PlantCommunities.Scatter(_map, tile, site, colony, scatter);
+                if (_explored is not null && pieces > 0 && MeadowMotion.Flight(tile, terrain, colony.Habitat, scatter[0].Piece.Kind) is { } flight)
+                {
+                    var origin = Ground(x, y);
+                    if (terrain == TerrainType.ShallowWater) origin.Y = Math.Max(origin.Y, MapSpace.WaterY(_level));
+                    Write(models.Flight, Basis.Identity, origin, new Color((int)flight * 0.5f, scatter[0].Piece.Turn, 0));
+                }
                 foreach (var item in scatter.AsSpan(0, pieces))
                 {
                     var piece = item.Piece;
@@ -644,6 +660,13 @@ public partial class GroundClutterView : Node3D
             }
 
             var data = buffers[k].AsSpan(0, count * Stride);
+            if (k == models.Flight)
+            {
+                node.ExtraCullMargin = 1f;
+                _flights[node] = data.ToArray();
+                ShowFlights(node, _flights[node]);
+                continue;
+            }
             if (models[k].DensitySide > 0)
             {
                 _density[node].Order(data, _level, _coverPixels, _eyeHeight);

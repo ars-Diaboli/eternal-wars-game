@@ -2,6 +2,7 @@ using System.Diagnostics;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Godot.Shared;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Shell;
@@ -332,6 +333,8 @@ public partial class EditorPerfProbe : Node
             $"{Path.GetFileName(_map)}, {map.Width} × {map.Height}, {map.Levels} level(s), {_host.Contents()}", _openMs, _readMs,
             FrameStats.Of(_idle), FrameStats.Of(_painting), FrameStats.Of(_validating), snapshotMs, validateMs, _checked)
         {
+            Rx7900Xt = LaunchArguments.PerfEditorRx7900Xt,
+            LodRollout = LaunchArguments.PerfEditorLodRollout,
             IdleLoad = _idleLoad, EndLoad = RenderLoads.Sample(_host.Batches(), GetViewport()),
             IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)), PaintRender = (FrameStats.Of(_paintGpu), FrameStats.Of(_paintCpu)),
             BuiltLater = FrameStats.Of(_later), LevelSwitch = FrameStats.Of(_switches),

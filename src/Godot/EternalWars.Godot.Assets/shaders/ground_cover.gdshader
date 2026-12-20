@@ -8,6 +8,7 @@ uniform bool runner = false;
 uniform sampler2D yard_tracks : filter_linear, repeat_disable;
 uniform bool has_tracks = false;
 uniform vec2 track_size;
+global uniform vec4 rider_wake;
 
 void vertex() {
 	if (!runner) {
@@ -17,6 +18,12 @@ void vertex() {
 		float sway = sin(dot(VERTEX.xz, vec2(3.1, 2.4)) + TIME * 2.7);
 		VERTEX.xz += BREEZE * (0.008 + 0.035 * gust + 0.011 * sway) * reach * wind_strength;
 		VERTEX.xz += brush_past(root) * reach * 0.21;
+		if (rider_wake.w > 0.0) {
+			vec3 gap = root - rider_wake.xyz;
+			float wake = rider_wake.w * (1.0 - smoothstep(0.03, 0.58, dot(gap, gap)));
+			VERTEX.xz += gap.xz * (wake * reach * 0.24);
+			VERTEX.y -= max(0.0, VERTEX.y - root.y) * reach * wake * 0.49;
+		}
 		// Collapse each tuft onto its own roots as the terrain takes over at distance.
 		float flatten = smoothstep(17.0, 25.0, distance(CAMERA_POSITION_WORLD, root));
 		if (has_tracks) {

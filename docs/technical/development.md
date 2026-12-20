@@ -206,14 +206,23 @@ log also gives mean elapsed milliseconds per frame over 60 draws after warm-up, 
 readback. Fixed simulation time makes this an unsuitable test of sustained frame rate.
 
 ## Editor timing
-`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-GpuIndex N] [-ImportedGeometry] [-Sound]`
+`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-GpuIndex N] [-Profile Standard|Rx7900Xt] [-LodRollout] [-ImportedGeometry] [-Sound]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
 192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`; named by the generator
 version, so a new generator makes a new map; one saved with problems is timed with a warning), then runs the editor in a real window with
 vsync off and `--map=<file> --perf=<report>`. `EditorPerfProbe` opens the map as File → Open does, times idle frames, paints a Terrain
 stroke of real mouse events that crosses new ground every frame, waits for the Problems panel's check, and writes `EditorTimings` to
-`.perf/run<N>/report.txt`. The budgets: open within 3 s (from the command to the first frame that shows the map), paint at a mean of
-60 fps, and no frame over 50 ms while the map is validated (nor the validation's copy on the main thread). A missed budget or an error
+`.perf/run<N>/report.txt`. For LOD rollout, use `-Profile Rx7900Xt -LodRollout` and the RX 7900 XT adapter.
+The switch reports slow painting as advisory (ADR-713). Missing samples, opening, validation and resource
+failures still block rollout. Without the switch the RX profile enforces the target of 120 FPS
+mean while painting on both High (`-ModelTextures 1024`) and Medium (`-ModelTextures 256`) at the editor's
+1600 × 900 default. The script checks the adapter and the loaded texture tier. The editor has no Low tier or
+low-end hardware support (ADR-705). The default `Standard` probe keeps a 60 FPS diagnostic threshold.
+The RX profile rebuilds with C# optimizations enabled. When reusing a build with `-NoBuild`,
+first run `dotnet build EternalWars.sln -t:Rebuild -p:Optimize=true`. Rebuild without the property
+to return to ordinary stepping in the debugger.
+Both require opening within 3 s (from the command to the first frame that shows the map), and no frame over
+50 ms while the map is validated (nor the validation's copy on the main thread). A missed budget or an error
 in the log fails the script, as does a map that did not open or a run past the timeout (300 s). The report's first line names what the
 map holds: its objects, the scenery among them and the ground clutter pieces with the time building them took. The times are this
 computer's: compare runs on one machine. The report also has the renderer's load (`RenderLoad`, ADR-521) on the last idle frame and at
@@ -428,19 +437,31 @@ the split ash GLB with this file, reimport both apps sequentially and repeat the
 out of the shipping folders. See the [pilot comparison](../papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood).
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-GpuIndex N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-GpuIndex N] [-Profile Standard|Zen4Low|Rx7900XtHigh] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames once the town layouts asked for are built, a slow pan
 of the camera round the map, then eight turns ended one after another (`-Switches 16`, `--perf-switches=16`, a second round): each switch from End turn to the end of the frame that shows the next person's map, and the frames after it.
 The probe then leaves play and starts the same map again. Use `-Restarts 3` to repeat this cycle three times in one process.
 The report includes video memory after each transition (ADR-660). Use `-Seconds 15` for at least 15 seconds each of idle and
-panning. Check the count above 16.67 ms as well as mean FPS. Use `-Dense -Reveal` as a separate stress test with every
+panning. Check the count over the profile's frame budget as well as mean FPS. Use `-Dense -Reveal` as a separate stress test with every
 player's map revealed by the play-test rules. Inspect the run's Godot log for renderer errors before accepting timings.
+
+Use the two hardware profiles for [scenery rollout](geometry-plan.md#step-10--verify-and-roll-out-by-family) (ADR-705).
+Both fix the game output at 1920 × 1080 even on a smaller desktop. Select the local adapter with `-GpuIndex`.
+The script checks its reported name, quality, output size and profile. Verify the host CPU as several integrated
+adapters report the same name. Use the default `Standard` probe for other hardware or custom `-Settings`.
+
+| Profile | GPU | Graphics | 3D resolution | Minimum mean FPS, idle and pan separately |
+|---|---|---|---|---:|
+| `Zen4Low` | Ryzen 7 7700X integrated Radeon | Low | 1440 × 810 | 30 |
+| `Rx7900XtHigh` | Radeon RX 7900 XT | High | 1920 × 1080 | 120 |
+| `Standard` | General check | High by default | Follows the window and preset | 60 |
+
 `GameTimings` goes to `.perf/game-run<N>/report.txt`, with how many objects the switches kept and drew again (the map view's
 `LastRebuild`); `godot.log` (and the script's output) has a line a switch with the part spent in End turn and its events, and under it
 what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names
-its handlers. The budgets: start within 7 s, idle and panning frames at a mean of 60 fps, no switch over 400 ms. The report also has the
+its handlers. All profiles require a start within 7 s and no switch over 400 ms. The report also has the
 renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end, the shadow passes' share of the
 draw calls and primitives last (`shadows N / M`), and what drawing idle and moving frames took on the GPU and CPU (`idle render`, `pan render`,
 ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass. The idle frame and the pan's are

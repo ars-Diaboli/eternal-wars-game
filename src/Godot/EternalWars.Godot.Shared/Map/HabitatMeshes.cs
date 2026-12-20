@@ -41,10 +41,82 @@ internal sealed class HabitatMeshes
             case LocalDetail.Husk: piece.Husk(); break;
             case LocalDetail.RustSeam: piece.RustSeam(); break;
             case LocalDetail.PitSplinters: piece.PitSplinters(); break;
+            case LocalDetail.FrozenReeds: piece.Stalks(true); break;
+            case LocalDetail.SootGrass: piece.Stalks(false); break;
+            case LocalDetail.AshRosette: piece.AshRosette(); break;
+            case LocalDetail.CaveMoss: piece.CaveMoss(); break;
+            case LocalDetail.Crowberry: piece.Berries(false); break;
+            case LocalDetail.WinterBerries: piece.Berries(true); break;
             default: throw new ArgumentOutOfRangeException(nameof(detail));
         }
 
         return piece.ToMesh(detail);
+    }
+
+    private void Stalks(bool frozen)
+    {
+        var stem = new Color(frozen ? "827a61" : "544833");
+        var tip = new Color(frozen ? "c1dada" : "afa06a");
+        for (var i = 0; i < 13; i++)
+        {
+            var axis = Direction(i * 2.4f);
+            var root = axis * (0.023f + 0.014f * (i % 5));
+            var end = root + axis * (frozen ? 0.06f : 0.102f)
+                + Vector3.Up * ((frozen ? 0.145f : 0.051f) + 0.024f * (i % 4));
+            Leaf(root, end, frozen ? 0.009f : 0.016f, frozen ? 0.013f : 0.058f, stem.Lerp(tip, (i % 4) * 0.18f));
+            if (i % 4 == 0)
+            {
+                Twig(end, end + Vector3.Up * 0.049f + axis * 0.021f, 0.014f, 0.007f, tip);
+            }
+        }
+    }
+
+    private void AshRosette()
+    {
+        // Shrivelled outer leaves around a paler, pointed centre.
+        for (var i = 0; i < 18; i++)
+        {
+            var age = i / 18f;
+            var axis = Direction(i * 2.4f);
+            var tip = axis * (0.054f + age * 0.145f) + Vector3.Up * (0.162f - age * 0.15f);
+            Leaf(axis * 0.015f, tip, 0.032f, 0.041f, new Color("b19569").Lerp(new Color("57423e"), age));
+        }
+    }
+
+    private void CaveMoss()
+    {
+        for (var i = 0; i < 6; i++)
+        {
+            var axis = Direction(i * 2.4f);
+            var foot = axis * (i * 0.029f);
+            Chip(foot, 0.094f, 0.065f, 0.051f, i, new("203e3d"), new("47715c"));
+            if (i % 2 == 0)
+            {
+                var neck = foot + Vector3.Up * (0.139f - i * 0.012f) + axis * 0.024f;
+                Twig(foot, neck, 0.012f, 0.007f, new("79927a"));
+                Chip(neck, 0.034f, 0.027f, 0.019f, i, new("588679"), new("91b59b"));
+            }
+        }
+    }
+
+    private void Berries(bool winter)
+    {
+        var leaf = new Color(winter ? "739086" : "506338");
+        var berry = new Color(winter ? "a83d30" : "3d3049");
+        for (var i = 0; i < 5; i++)
+        {
+            var axis = Direction(i * 2.4f);
+            var end = axis * 0.144f + Vector3.Up * (0.061f + 0.025f * (i % 3));
+            Twig(Vector3.Zero, end, 0.017f, 0.007f, new("6b4c37"));
+            for (var j = 0; j < 5; j++)
+            {
+                var basePoint = end * (0.28f + 0.16f * j);
+                var reach = Direction(i * 2.4f + (j % 2 == 0 ? 0.89f : -0.89f));
+                Leaf(basePoint, basePoint + reach * 0.092f + Vector3.Up * 0.022f, 0.027f, 0.025f,
+                    winter && j == 2 ? new Color("d2e3e1") : leaf.Lightened(0.038f * j));
+            }
+            Chip(end, 0.024f, 0.024f, 0.038f, i, berry.Darkened(0.25f), berry);
+        }
     }
 
     // Two offset rosettes with fleshy leaves in the dunes, drooping dark petals on the blighted ground.
@@ -431,7 +503,8 @@ internal sealed class HabitatMeshes
         }
 
         var span = Math.Max(bounds.Size.X, bounds.Size.Z);
-        if (_points.Count >= 3_000 || !bounds.Size.IsFinite() || span is < 0.1f or > 0.65f || bounds.Size.Y is <= 0 or > 0.34f)
+        var limit = detail >= LocalDetail.FrozenReeds ? 256 : 999;
+        if (_points.Count > limit * 3 || !bounds.Size.IsFinite() || span is < 0.1f or > 0.65f || bounds.Size.Y is <= 0 or > 0.34f)
         {
             throw new InvalidOperationException($"Invalid ground detail {detail}, {_points.Count / 3} triangles, bounds {bounds}.");
         }
@@ -448,7 +521,7 @@ internal sealed class HabitatMeshes
         arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
         arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = _colours.ToArray();
-        var mesh = new ArrayMesh();
+        var mesh = new ArrayMesh { ResourceName = detail.ToString() };
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, Finish);
         return mesh;

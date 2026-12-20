@@ -93,6 +93,15 @@ public partial class GamePerfProbe : Node
     {
         _host = host;
         _report = report;
+        if (LaunchArguments.PerfProfile != GamePerfProfile.Standard)
+        {
+            // A small desktop can clamp the game window. Freeze the reference output
+            // while retaining the preset's own internal 3D scale and the real HUD.
+            var window = GetWindow();
+            window.ContentScaleSize = new Vector2I(1920, 1080);
+            window.ContentScaleAspect = Window.ContentScaleAspectEnum.Keep;
+            window.ContentScaleMode = Window.ContentScaleModeEnum.Viewport;
+        }
         Engine.MaxFps = 0; // as fast as it goes: the frame times are the work's (vsync is off on the command line)
         ProcessPriority = int.MinValue; // first in the frame: a frame's time runs from one start of a frame to the next
         _clock.Start();
@@ -325,6 +334,7 @@ public partial class GamePerfProbe : Node
             var timings = new GameTimings(
                 _contents, _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn)
             {
+                Profile = LaunchArguments.PerfProfile,
                 IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad, IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)),
                 PanRender = (FrameStats.Of(_panGpu), FrameStats.Of(_panCpu)),
             };
@@ -334,7 +344,8 @@ public partial class GamePerfProbe : Node
                 text += FormattableString.Invariant($"\nafter Leave   {_menus[i]:F1} MiB video\nnew game      {_restarts[i]:F1} MiB video");
             }
 
-            text += FormattableString.Invariant($"\nframes over 16.67 ms: idle {_idle.Count(f => f > 1000.0 / 60)}/{_idle.Count}, pan {_panning.Count(f => f > 1000.0 / 60)}/{_panning.Count}");
+            var budget = timings.FrameBudgetMs;
+            text += FormattableString.Invariant($"\nframes over {budget:0.00} ms: idle {_idle.Count(f => f > budget)}/{_idle.Count}, pan {_panning.Count(f => f > budget)}/{_panning.Count}");
             File.WriteAllText(_report, text + "\n");
             GD.Print(text);
             _host.Quit(timings.Misses().Count == 0 ? 0 : 3);

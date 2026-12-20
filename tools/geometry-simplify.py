@@ -94,7 +94,7 @@ def outline_locks(positions, indices, density, radius, views):
     return (ct.c_ubyte * len(mapping)).from_buffer_copy(locked[mapping].astype(np.uint8))
 
 
-def make_levels(surface, simplify, args, rock=False):
+def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None):
     positions, indices = surface["positions"], surface["indices"]
     vertices = len(positions) // 3
     if len(positions) % 3 or len(indices) % 3:
@@ -107,13 +107,17 @@ def make_levels(surface, simplify, args, rock=False):
 
     # Keep detached sprigs, branch tips and gaps in the arch within the silhouette budget.
     # Preserve the leaf cards and exposed dead branches above at both reduced levels.
-    profile = OUTLINES.get(name)
+    profile = OUTLINES.get(name, outline)
     defaults = profile[3:] if profile else ((0.006, 0.015) if rock else (0.003, 0.008))
     first = args.error1 if args.error1 is not None else defaults[0]
     second = args.error2 if args.error2 is not None else defaults[1]
     if not 0 <= first <= second <= 1:
         raise ValueError("require 0 <= error1 <= error2 <= 1")
     locks = hull_locks(positions) if rock else None
+    if pinned is not None:
+        if len(pinned) != vertices:
+            raise ValueError("one lock required per vertex")
+        locks = (ct.c_ubyte * vertices).from_buffer_copy(pinned)
     if profile:
         density, radius, views, limit1, limit2 = profile
         locks = outline_locks(positions, indices, density, radius, views)

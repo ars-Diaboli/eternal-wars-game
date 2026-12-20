@@ -7,6 +7,7 @@ namespace EternalWars.Godot.Shared.Map;
 internal static class SceneryLod
 {
     private const string Bias = "scenery_lod_bias";
+    internal const string ShadowWood = "imported_wood_lods";
 
     // Resolve once per cached model, before mirroring. Only the explicit experiment uses smaller groups.
     public static int RegionTiles(Mesh source)
@@ -28,7 +29,7 @@ internal static class SceneryLod
 
     // Effective model-space side at travel, corrected for Godot measuring to the closest
     // point of the fitted bounds. The two authored edge lengths are 1 and 3.5.
-    private static float Side(string file) => file switch
+    private static float PilotSide(string file) => file switch
     {
         "obstacle_pine_gate.glb" => 5.85f,
         "obstacle_spruce_bowl.glb" => 7.10f,
@@ -43,24 +44,41 @@ internal static class SceneryLod
 
     public static string? LevelsFor(string path)
     {
-        if (LaunchArguments.ImportedSceneryLods)
+        if (LaunchArguments.ImportedSceneryLods ||
+            !(path.StartsWith(SceneryModels.NatureFolder, StringComparison.Ordinal) ||
+              path.StartsWith(SceneryModels.Folder, StringComparison.Ordinal) ||
+              path.StartsWith(SceneryModels.ObjectFolder, StringComparison.Ordinal)))
         {
             return null;
         }
 
         var file = path.GetFile();
-        return Side(file) > 0 ? $"res://shared/models/lods/{file.GetBaseName()}.res" : null;
+        if (LaunchArguments.PilotSceneryLods && PilotSide(file) == 0f)
+        {
+            return null;
+        }
+
+        var levels = $"res://shared/models/lods/{file.GetBaseName()}.res";
+        return ResourceLoader.Exists(levels) ? levels : null;
     }
 
     // Work on a private copy once per loaded model. Reimports can reorder the vertices
     // without changing their count, so reject both sets if either fingerprint changed.
     public static Mesh Prepare(string path, Mesh mesh, Resource levels)
     {
-        if (mesh is ArrayMesh { ShadowMesh: { } shadow } source
+        var side = levels.GetMeta("side", PilotSide(path.GetFile())).AsSingle();
+        if (side > 0f && float.IsFinite(side) && mesh is ArrayMesh { ShadowMesh: { } shadow } source
             && WithLevels(source, levels, "main") is { } copy && WithLevels(shadow, levels, "shadow") is { } depth)
         {
             copy.ShadowMesh = depth;
-            copy.SetMeta(Bias, Side(path.GetFile()) / 150f);
+            copy.SetMeta(Bias, side / 150f);
+            // The separate tree depth pass has its own validated cuts and thresholds.
+            if (source.ResourceName.StartsWith("tree_", StringComparison.Ordinal) && source.GetSurfaceCount() == 2)
+            {
+                using var surfaces = source.Get("_surfaces").AsGodotArray();
+                using var wood = surfaces[0].AsGodotDictionary();
+                if (wood.TryGetValue("lods", out var lods)) copy.SetMeta(ShadowWood, lods);
+            }
             return copy;
         }
 

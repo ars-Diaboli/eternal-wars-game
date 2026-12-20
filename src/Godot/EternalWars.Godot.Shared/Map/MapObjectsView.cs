@@ -31,7 +31,6 @@ public partial class MapObjectsView : Node3D
     /// <summary>The side of the square of tiles whose pieces of one shape share a <see cref="MultiMesh"/>.</summary>
     public const int RegionTiles = 32;
 
-    private const int BucketShift = 3; // squares of 8 tiles
     private const string GlowShaderPath = "res://shared/shaders/pickup_glow.gdshader";
 
     /// <summary>The glow's place among transparent things: over the roads' strips, under the fog.</summary>
@@ -65,8 +64,7 @@ public partial class MapObjectsView : Node3D
     private SiteEffects Sites => _siteEffects ??= new SiteEffects(FogMask, MeshEffect);
     private readonly Dictionary<MapObjectId, List<MapPosition>> _tilesOf = [];
 
-    /// <summary>The objects with a tile drawn in each square of 8 tiles, to find those a reshape reaches (ADR-533).</summary>
-    private readonly Dictionary<(int X, int Y), HashSet<MapObjectId>> _inBucket = [];
+    private readonly HashSet<MapObjectId> _reground = [];
     private readonly Dictionary<object, Mesh> _units = [];
     private readonly Dictionary<MapObjectDefinition, Dictionary<Orientation, IReadOnlyList<ModelPart>>> _looks = new(ReferenceEqualityComparer.Instance);
     private readonly ShaderMaterial _pieceMaterial = PieceMeshes.Material();
@@ -83,6 +81,7 @@ public partial class MapObjectsView : Node3D
 
     internal void ReleaseModels()
     {
+        _reground.Clear();
         _cells.Clear();
         _regions.Release();
     }
@@ -214,45 +213,39 @@ public partial class MapObjectsView : Node3D
         this.SubscribeWhileInTree<TerrainPainted>(events, e =>
         {
             var area = ReliefSurface.ReachOfPaint(e.Positions.Where(p => p.Level == _level));
-            if (!area.IsEmpty)
-            {
-                Reached(area).ForEach(Rebuild);
-            }
+            if (!area.IsEmpty) RegroundLater(area);
         });
         // The editor reshaped the ground: what stands there is placed again on it (found from the tiles drawn, not every object known).
         this.SubscribeWhileInTree<GroundHeightsChanged>(events, e =>
         {
-            if (e.Level == _level)
-            {
-                var reach = ReliefSurface.Reach(e.Area);
-                Reached(reach).ForEach(Rebuild);
-            }
+            if (e.Level == _level && !e.Area.IsEmpty) RegroundLater(ReliefSurface.Reach(e.Area));
         });
     }
 
-    /// <summary>The objects with a tile drawn that <paramref name="reach"/> touches, looked up by square, not searched for among every one drawn.</summary>
-    private List<MapObjectId> Reached(CornerArea reach)
+    // Auto height publishes paint and corner changes for the same brush dab. Place each
+    // affected object once against the finished surface, as the terrain chunks do.
+    private void RegroundLater(CornerArea reach)
     {
-        var found = new List<MapObjectId>();
-        var seen = new HashSet<MapObjectId>();
-        for (var by = Bucket(reach.Top - 1); by <= Bucket(reach.Bottom); by++)
-        {
-            for (var bx = Bucket(reach.Left - 1); bx <= Bucket(reach.Right); bx++)
-            {
-                foreach (var id in _inBucket.GetValueOrDefault((bx, by)) ?? [])
-                {
-                    if (seen.Add(id) && _tilesOf[id].Any(reach.Touches))
-                    {
-                        found.Add(id);
-                    }
-                }
-            }
-        }
+        var pending = _reground.Count != 0;
+        _objectsAt.CollectTouched(reach, _tilesOf, _reground);
 
-        return found;
+        if (!pending && _reground.Count != 0)
+        {
+            Callable.From(Reground).CallDeferred();
+        }
     }
 
-    private static int Bucket(int tile) => tile >> BucketShift; // rounded down, below 0 too
+    private void Reground()
+    {
+        if (IsInstanceValid(this) && IsInsideTree())
+        {
+            foreach (var id in _reground)
+            {
+                if (_drawn.TryGetValue(id, out var known) && !_woods.Reground(known)) Rebuild(id);
+            }
+        }
+        _reground.Clear();
+    }
 
     private void RebuildLive(MapObjectId id)
     {
@@ -410,10 +403,6 @@ public partial class MapObjectsView : Node3D
             }
             Ground?.Mark(tile);
             _yards.MarkYard(tile);
-            if (_inBucket.TryGetValue((Bucket(tile.X), Bucket(tile.Y)), out var bucket))
-            {
-                bucket.Remove(id);
-            }
         }
     }
 
@@ -475,6 +464,12 @@ public partial class MapObjectsView : Node3D
         Sites.AddMotion(_context, known, model, place, cells);
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         var fitTiles = isScenery ? model.RegionTiles : _context.ObjectRegionTiles(known.Definition);
+        // Reviewed loose objects need fitted bounds in the game as well as the editor.
+        // The extra margin below encloses the rotating campfire sheets and moving liquid.
+        if (!isScenery && !fitTiles.HasValue && SceneryLod.BiasOf(model.Parts[0].Mesh) > 0)
+        {
+            fitTiles = _context.InteractiveRegionTiles ?? RegionTiles;
+        }
         foreach (var (source, part) in model.Parts)
         {
             var transform = place * part;
@@ -550,13 +545,6 @@ public partial class MapObjectsView : Node3D
             Ground?.Mark(tile);
             _yards.MarkYard(tile);
             tiles.Add(tile);
-            var square = (Bucket(tile.X), Bucket(tile.Y));
-            if (!_inBucket.TryGetValue(square, out var bucket))
-            {
-                _inBucket[square] = bucket = [];
-            }
-
-            bucket.Add(known.Id);
         }
 
         // The model (PlaceholderModel): every piece is one of a batch; a piece on a tile of the footprint stands on that tile's ground, the rest

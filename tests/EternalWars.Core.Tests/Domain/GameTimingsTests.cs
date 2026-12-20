@@ -35,8 +35,33 @@ public class GameTimingsTests
     }
 
     [Fact]
+    public void InvalidFrameMeansMissBothBudgets()
+    {
+        var invalid = FrameStats.Of([double.NaN]);
+        Assert.Equal(2, Timings(idle: invalid, panning: invalid).Misses().Count);
+    }
+
+    [Fact]
     public void NoTurnHandedOver_IsAMiss() =>
         Assert.Equal("no turn was handed over", Assert.Single(Timings(switches: FrameStats.None).Misses()));
+
+    [Theory]
+    [InlineData(GamePerfProfile.Zen4Low, 30)]
+    [InlineData(GamePerfProfile.Standard, 60)]
+    [InlineData(GamePerfProfile.Rx7900XtHigh, 120)]
+    public void ProfileChecksBothMeansAndKeepsOtherBudgets(GamePerfProfile profile, int fps)
+    {
+        var ms = 1000.0 / fps;
+        var exact = FrameStats.Of([ms]);
+        var slow = FrameStats.Of([ms + 1]);
+        var timings = Timings(idle: exact, panning: exact) with { Profile = profile };
+        Assert.Equal(ms, timings.FrameBudgetMs);
+        Assert.Empty(timings.Misses());
+        Assert.Contains($"{profile}, {fps} fps", timings.Text(), StringComparison.Ordinal);
+        Assert.StartsWith("idle frames", Assert.Single((timings with { Idle = slow }).Misses()), StringComparison.Ordinal);
+        Assert.StartsWith("panning", Assert.Single((timings with { Panning = slow }).Misses()), StringComparison.Ordinal);
+        Assert.Equal(2, (timings with { StartMs = 7001, Switches = FrameStats.Of([401]) }).Misses().Count);
+    }
 
     [Fact]
     public void NoTimedFrames_MissTheFrameBudgets() =>

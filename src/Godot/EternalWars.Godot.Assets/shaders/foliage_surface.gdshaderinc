@@ -3,6 +3,9 @@
 
 uniform float roughness = 0.9;
 uniform float metallic = 0.0;
+#ifdef MODEL_EMISSION
+uniform vec3 detail_emission = vec3(0.0);
+#endif
 // The plain material's normal map and roughness map, when it has them (the nature models', ADR-554); a leaf lets some light through.
 uniform bool use_normal_map = false;
 uniform sampler2D normal_texture : hint_normal, MODEL_FILTER, repeat_enable;
@@ -66,6 +69,9 @@ void fragment() {
 		colour.rgb = mix(colour.rgb, vec3(0.69, 0.79, 0.91), cover * 0.86);
 	}
 	ALBEDO = colour.rgb;
+#ifdef MODEL_EMISSION
+	EMISSION = detail_emission;
+#endif
 	ROUGHNESS = use_roughness_texture ? roughness * dot(sample_scenery_texture(roughness_texture, UV), roughness_channel) : roughness;
 	METALLIC = metallic * metallic_weight;
 	if (region_finish != 0 && alpha_scissor == 0.0 && metallic < 0.75) {

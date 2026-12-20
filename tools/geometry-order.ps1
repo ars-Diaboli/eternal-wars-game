@@ -80,7 +80,7 @@ function Measure-Order($view, $run = 0) {
     $size = if ($view -eq 'default') { '1920x1080' } else { '2560x1440' }
     $tier = if ($view -eq 'low') { 'Low' } else { 'High' }
     @{interface=@{graphics=$tier}} | ConvertTo-Json | Set-Content -LiteralPath "$dir/settings.json"
-    $options = @('--geometry-reference-camera', "--map=$PSScriptRoot/smoke/geometry-grove.ewmap.json", '--seed=42','--player=1','--others=off','--reveal',
+    $options = @('--geometry-reference-camera', '--geometry-pilot-lods', "--map=$PSScriptRoot/smoke/geometry-grove.ewmap.json", '--seed=42','--player=1','--others=off','--reveal',
         "--geometry-dir=$dir", "--geometry-size=$size", "--geometry-tier=$tier", "--levels=$candidate", "--source=$Source",
         "--settings=$dir/settings.json", "--saves=$dir/saves")
     $modes = 'stock','candidate'

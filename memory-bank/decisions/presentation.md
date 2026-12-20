@@ -314,17 +314,21 @@
 | [702](#adr-702-weapons-and-shields-on-paper-dolls-2026-12-20) | Weapons and shields on paper dolls (2026-12-20) | superseded by ADR-704 |
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
 | [704](#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20) | Artifact slots over the four paper dolls (2026-12-20) | implemented |
+| [705](#adr-705-adventure-map-performance-by-hardware-2026-12-20) | Adventure map performance by hardware (2026-12-20) | implemented |
 | [706](#adr-706-tree-trunk-shadow-detail-2026-12-20) | Tree trunk shadow detail (2026-12-20) | implemented |
-| [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented, threshold superseded by ADR-715 |
 | [707](#adr-707-paper-doll-stance-and-empty-slots-2026-12-20) | Paper doll stance and empty slots (2026-12-20) | implemented |
 | [708](#adr-708-paper-doll-proportions-and-tailoring-2026-12-20) | Paper doll proportions and tailoring (2026-12-20) | implemented |
-| [711](#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | Screen-space leaf shadow detail (2026-12-20) | implemented |
+| [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented, threshold superseded by ADR-715 |
 | [710](#adr-710-war-machines-above-miscellaneous-artifacts-2026-12-20) | War machines above miscellaneous artifacts (2026-12-20) | implemented |
-
+| [711](#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | Screen-space leaf shadow detail (2026-12-20) | implemented |
 | [712](#adr-712-shared-equipment-column-2026-12-20) | Shared equipment column (2026-12-20) | implemented |
+| [713](#adr-713-editor-painting-target-and-catalog-lods-2026-12-20) | Editor painting target and catalog LODs (2026-12-20) | implemented |
 | [714](#adr-714-equipment-actions-beside-the-boots-2026-12-20) | Equipment actions beside the boots (2026-12-20) | implemented |
 | [715](#adr-715-tree-shadow-cost-and-wind-bounds-2026-12-20) | Tree shadow cost and wind bounds (2026-12-20) | implemented |
 | [716](#adr-716-map-shadow-shaders-receivers-and-static-cache-2026-12-20) | Map shadow shaders, receivers and static cache (2026-12-20) | implemented, cache prototype |
+| [717](#adr-717-living-ground-cover-and-regional-plants-2026-12-20) | Living ground cover and regional plants (2026-12-20) | implemented |
+| [720](#adr-720-adaptive-vegetation-and-pickups-2026-12-20) | Adaptive vegetation and pickups (2026-12-20) | implemented |
+
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
 We keep HoMM3's loop and structure but take deliberate departures, logged in [departures.md](../../docs/design/departures.md).
@@ -5035,8 +5039,6 @@ exchange the materials. Keeping Coloured as a separate option preserves existing
 recognition of painted artwork. The Hall identifies types by stable building ids and dwellings by their
 creatures, so different languages and upgrades need no new initials or artwork.
 
-### ADR-703: Adventure map shadow culling (2026-12-20)
-
 ### ADR-701: Might and Magic paper dolls (2026-12-20)
 **Status**: implemented. Slot placement superseded by ADR-704. Supersedes HXS-7 of ADR-407. Extends ADR-461 and ADR-503.
 
@@ -5059,6 +5061,9 @@ in hand matches its slot. Fit each weapon by the grip and each costume by the ha
 gear visible without separate paintings for every combination. A relic that occupies both hands shows
 the corresponding pieces because its combined icon depicts the whole outfit. Keep the interaction and
 the complete relic icon on the existing tiles.
+
+### ADR-703: Adventure map shadow culling (2026-12-20)
+
 **Status**: implemented. Extends ADR-022, ADR-588 and ADR-656.
 
 The owner chose a 7–28 m play camera starting at 15 m. Close to the ground, one tree can
@@ -5068,9 +5073,6 @@ at close range. The extra draws buy little at travel zoom. Coarse shadow meshes 
 canopy in a matched view, so keep the original meshes and sun settings. See the
 [spatial groups](../../docs/technical/geometry.md#spatial-groups) for the rendering rules.
 
-### ADR-706: Tree trunk shadow detail (2026-12-20)
-**Status**: implemented. Extends ADR-703.
-
 ### ADR-704: Artifact slots over the four paper dolls (2026-12-20)
 **Status**: implemented. Supersedes the layout in ADR-701 and all of ADR-702.
 
@@ -5078,6 +5080,32 @@ After reviewing the equipped figures, the owner chose the original artifact posi
 [hero and exchange screens](../../docs/design/presentation.md#hero-and-exchange-screens).
 Keep the four costumes from ADR-701 behind the tiles. The tiles alone show equipment, so the hero
 can change appearance with the portrait and class while the familiar drop targets stay in place.
+
+### ADR-705: Adventure map performance by hardware (2026-12-20)
+**Status**: implemented. Extends ADR-472, ADR-530, ADR-590 and ADR-649. ADR-713 supersedes the editor painting requirement for LOD rollout.
+
+The owner chose 30 FPS on Low for the Zen 4 integrated Radeon and at least 120 FPS on High for
+the RX 7900 XT. Use the [game timing profiles](../../docs/technical/development.md#game-timing)
+for the large-map rollout checks. Keep the general probe and the loading, handover and resource
+limits. A window that shrinks to the desktop can mask a miss, so fix the output size for both profiles.
+
+The integrated GPU spent most of the opening frame shading terrain. Compile the two ground paths
+separately and reduce repeated samples on [Low](../../docs/design/presentation.md) while retaining
+the preset's resolution and height blending across different terrains. Keep the full pattern on
+Medium, High and the editor.
+
+The owner excludes low-end hardware from editor support. Keep the two existing texture sets
+as High and Medium. Require both to meet the [editor target](../../docs/technical/development.md#editor-timing)
+of 120 FPS on the RX 7900 XT. The editor draws the entire map and has different hardware
+requirements from play. Integrated editor timings are diagnostic only.
+Use optimized C# for the editor stroke. The [measurements](../../docs/papers/geometry-performance-2026-12-20.md#hardware-targets)
+include the initial press. Keep terrain chunks parallel and finish the shared corner calculation
+before dispatching the chunks. Scheduling more workers while readers waited for the same
+height cache could stall a single brush press for over a second.
+
+### ADR-706: Tree trunk shadow detail (2026-12-20)
+**Status**: implemented. Extends ADR-703.
+
 The owner asked to reduce shadow geometry at travel and overview zoom. At those distances
 most trees in the landscape fixtures still cast visible shadows. Splitting groups further
 adds many draws for little gain, and simplifying the leaf cards lightens the canopy. Use
@@ -5085,22 +5113,6 @@ the imported lower-detail trunk and branch indices only in the shadow pass. Keep
 surface and the camera-facing tree intact. The [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
 cover the zoom thresholds, fallback and comparison control.
 
-### ADR-709: Adaptive tree shadow batches (2026-12-20)
-**Status**: implemented. Extends ADR-703 and ADR-706. Split threshold superseded by ADR-715.
-
-The owner chose adaptive shadow batching to preserve canopy detail. One nearby tree can
-pull a grove into two sun cascades. Individual draws avoid that overlap at a steep cost
-in draw calls. Allow one extra shadow draw where enough trees clear the last split
-together. Retain all visible instances and leaf cards. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
-and [measurements](../../docs/papers/geometry-shadow-culling-2026-12-20.md#adaptive-tree-shadow-batches).
-
-### ADR-711: Screen-space leaf shadow detail (2026-12-20)
-**Status**: implemented. Extends ADR-706 and ADR-709.
-
-Flattening every leaf card changed fine shadows in dense crowns. The owner chose to
-simplify only bends that project below half a pixel, preserving every card and its
-alpha texture. Use the existing shadow batches and keep full detail at close zoom
-and in cinematic views. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows).
 ### ADR-707: Paper doll stance and empty slots (2026-12-20)
 **Status**: implemented. Extends ADR-704.
 
@@ -5118,6 +5130,16 @@ the [hero panel](../../docs/design/presentation.md#hero-and-exchange-screens) us
 and knee positions. As a visual reference, the [FAA anthropometry tables](https://hf.tc.faa.gov/hfds/download-hfds/hfds_pdfs/Ch14_Anthropometry_and_biomechanics_Oct2009.pdf#page=25)
 (measurements 34, 38 and 49) give ratios of roughly 47–48% and 28–29% of stature above the floor
 from the male and female medians. Allow for headgear and preserve the original equipment targets.
+
+### ADR-709: Adaptive tree shadow batches (2026-12-20)
+**Status**: implemented. Extends ADR-703 and ADR-706. Split threshold superseded by ADR-715.
+
+The owner chose adaptive shadow batching to preserve canopy detail. One nearby tree can
+pull a grove into two sun cascades. Individual draws avoid that overlap at a steep cost
+in draw calls. Allow one extra shadow draw where enough trees clear the last split
+together. Retain all visible instances and leaf cards. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
+and [measurements](../../docs/papers/geometry-shadow-culling-2026-12-20.md#adaptive-tree-shadow-batches).
+
 ### ADR-710: War machines above miscellaneous artifacts (2026-12-20)
 **Status**: implemented. Supersedes the hero screen's machine placement in ADR-461.
 
@@ -5125,12 +5147,29 @@ The owner wanted a larger figure without losing equipment space. Combining the t
 lets the figure grow while the artifact targets stay the size of backpack cells. The exchange
 still fits two heroes side by side. See the [equipment layout](../../docs/design/presentation.md#hero-and-exchange-screens).
 
+### ADR-711: Screen-space leaf shadow detail (2026-12-20)
+**Status**: implemented. Extends ADR-706 and ADR-709.
+
+Flattening every leaf card changed fine shadows in dense crowns. The owner chose to
+simplify only bends that project below half a pixel, preserving every card and its
+alpha texture. Use the existing shadow batches and keep full detail at close zoom
+and in cinematic views. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows).
+
 ### ADR-712: Shared equipment column (2026-12-20)
 **Status**: implemented. Extends ADR-710 and supersedes exchange machine placement in ADR-461.
 
 The owner wanted both heroes in an exchange to use the same equipment layout as the hero screen.
 Anchoring the two groups at opposite ends separates machines from artifacts and keeps the lower
 edge aligned with the actions. See the [equipment layout](../../docs/design/presentation.md#hero-and-exchange-screens).
+
+### ADR-713: Editor painting target and catalog LODs (2026-12-20)
+**Status**: implemented. Supersedes the editor FPS gate in ADR-705. Extends ADR-651 and ADR-673.
+
+The owner kept the 120 FPS editor target on the RX 7900 XT and made it advisory for LOD rollout.
+Keep measuring both editor tiers and require valid samples, opening, validation, resource and game
+checks. The [editor timing probe](../../docs/technical/development.md#editor-timing) retains strict
+standalone checks. Extend the [map levels](../../docs/technical/geometry.md#map-pilot-levels) to
+obstacles first and then scenery. Protect thin surfaces even when only texture detail can change.
 
 ### ADR-714: Equipment actions beside the boots (2026-12-20)
 **Status**: implemented. Extends ADR-712.
@@ -5155,3 +5194,25 @@ the shadow-only tree meshes, share a cloud field over terrain and water and reje
 off-screen casters only when known terrain rules out every receiver. Separate static
 and moving depth in an isolated prototype so invalidation and overlap can be tested
 before changing the game's sun cascades. See the [map shadow rules](../../docs/technical/geometry.md#shadow-shaders-and-clouds).
+
+### ADR-717: Living ground cover and regional plants (2026-12-20)
+**Status**: implemented. Extends ADR-554, ADR-625 and ADR-645.
+
+The owner asked to complete environmental motion and fill the remaining regional plant gaps.
+Reuse existing scatter positions and the projected density rule for six small shared meshes.
+Keep motion in the renderer so camera, visibility and quality changes leave the simulation
+and saved maps alone. Batch the rare airborne details by clutter chunk and filter them by
+current sight. See [ground cover](../../docs/design/ground-cover-plan.md#6-environmental-motion)
+and [regional coverage](../../docs/content/environment-gaps.md).
+
+### ADR-720: Adaptive vegetation and pickups (2026-12-20)
+**Status**: implemented. Extends ADR-673, ADR-706 and ADR-713.
+
+The owner asked to extend adaptive detail to living trees, deadwood and shrubs, then resource
+piles, chests and pickups. Reuse the scenery distance setting and projected-size bands.
+Retain leaf cards and independent tree shadow cuts to protect canopy gaps and the existing
+depth pass. Fit reviewed pickups to their live instances and allow for vertex motion. Keep
+procedural effects and transparent surfaces intact. Compare repeated models by instance
+because the Godot 4.8 primitive counter can omit copies of surfaces with LODs.
+See the [map detail rules](../../docs/technical/geometry.md#map-pilot-levels) and
+[rendered comparison](../../docs/papers/geometry-woodland-2026-12-20.md).

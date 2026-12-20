@@ -3,10 +3,13 @@ using EternalWars.Core.Domain.Editing;
 
 namespace EternalWars.Core.Domain.Game;
 
+/// <summary>Matched game rendering checks. The general probe keeps its 60 fps target.</summary>
+public enum GamePerfProfile { Standard, Zen4Low, Rx7900XtHigh }
+
 /// <summary>
 /// The game's timing on a large map played hot-seat (ADR-472, <c>tools/perf-game.ps1</c>): starting it, the frames with nothing happening and while
-/// the camera pans, and the hand-over from one person's turn to the next (the map shown from the next player's memory), against the reference PC's
-/// 60 frames a second (<see cref="FrameFps"/>), a start within <see cref="StartBudgetMs"/> and a switch within <see cref="SwitchBudgetMs"/>.
+/// the camera pans, and the hand-over from one person's turn to the next (the map shown from the next player's memory), against the chosen
+/// <see cref="TargetFps"/>, a start within <see cref="StartBudgetMs"/> and a switch within <see cref="SwitchBudgetMs"/>.
 /// </summary>
 /// <param name="Map">What was timed (its size, levels and contents).</param>
 /// <param name="StartMs">From starting the game to the end of the first frame that shows the map.</param>
@@ -22,6 +25,17 @@ public sealed record GameTimings(
     public const double StartBudgetMs = 7000;
     public const double FrameFps = 60;
     public const double SwitchBudgetMs = 400; // ADR-531
+
+    public GamePerfProfile Profile { get; init; }
+
+    public double TargetFps => Profile switch
+    {
+        GamePerfProfile.Zen4Low => 30,
+        GamePerfProfile.Rx7900XtHigh => 120,
+        _ => FrameFps,
+    };
+
+    public double FrameBudgetMs => 1000.0 / TargetFps;
 
     /// <summary>
     /// The most a frame of the timed map may cost the renderer (ADR-521). Counts, not times: they do not depend on the machine's speed (the memory a little on its driver) for the benchmark map
@@ -64,14 +78,14 @@ public sealed record GameTimings(
             misses.Add(Invariant($"starting took {StartMs:0} ms, over {StartBudgetMs:0} ms"));
         }
 
-        if (Idle.Frames == 0 || Idle.MeanFps < FrameFps)
+        if (Idle.Frames == 0 || !(Idle.MeanMs > 0 && Idle.MeanMs <= FrameBudgetMs))
         {
-            misses.Add(Invariant($"idle frames ran at {Idle.MeanFps:0.#} fps, under {FrameFps:0}"));
+            misses.Add(Invariant($"idle frames ran at {Idle.MeanFps:0.#} fps, under {TargetFps:0}"));
         }
 
-        if (Panning.Frames == 0 || Panning.MeanFps < FrameFps)
+        if (Panning.Frames == 0 || !(Panning.MeanMs > 0 && Panning.MeanMs <= FrameBudgetMs))
         {
-            misses.Add(Invariant($"panning ran at {Panning.MeanFps:0.#} fps, under {FrameFps:0}"));
+            misses.Add(Invariant($"panning ran at {Panning.MeanFps:0.#} fps, under {TargetFps:0}"));
         }
 
         if (Switches.Frames == 0)
@@ -115,6 +129,7 @@ public sealed record GameTimings(
         var lines = new List<string>
         {
             $"map         {Map}",
+            Invariant($"profile     {Profile}, {TargetFps:0} fps ({FrameBudgetMs:0.00} ms)"),
             Invariant($"start       {StartMs,8:0} ms (budget {StartBudgetMs:0} ms)"),
             Idle.Text("idle"),
             Panning.Text("panning"),

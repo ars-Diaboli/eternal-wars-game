@@ -35,12 +35,7 @@ internal sealed partial class SceneryModels
             surface["index_data"] = ReverseTriangles(indices, width);
             if (surface.TryGetValue("lods", out var levels))
             {
-                // Alternating distance and packed index buffer for each level.
-                var lods = levels.AsGodotArray();
-                for (var i = 1; i < lods.Count; i += 2)
-                {
-                    lods[i] = ReverseTriangles(lods[i].AsByteArray(), width);
-                }
+                ReverseLevels(levels.AsGodotArray(), width);
             }
         }
 
@@ -48,12 +43,28 @@ internal sealed partial class SceneryModels
         var copy = new ArrayMesh { ResourceName = source.ResourceName };
         copy.Set("_surfaces", surfaces);
         SceneryLod.CopyBias(source, copy);
+        if (source.HasMeta(SceneryLod.ShadowWood))
+        {
+            using var lods = source.GetMeta(SceneryLod.ShadowWood).AsGodotArray().Duplicate();
+            using var wood = surfaces[0].AsGodotDictionary();
+            ReverseLevels(lods, wood["index_data"].AsByteArray().Length / wood["index_count"].AsInt32());
+            copy.SetMeta(SceneryLod.ShadowWood, lods);
+        }
         if (source.ShadowMesh is { } shadow)
         {
             copy.ShadowMesh = Reversed(shadow);
         }
 
         return _reversed[source] = copy;
+    }
+
+    private static void ReverseLevels(global::Godot.Collections.Array lods, int width)
+    {
+        // Alternating distance and packed index buffer for each level.
+        for (var i = 1; i < lods.Count; i += 2)
+        {
+            lods[i] = ReverseTriangles(lods[i].AsByteArray(), width);
+        }
     }
 
     private static byte[] ReverseTriangles(byte[] data, int width)

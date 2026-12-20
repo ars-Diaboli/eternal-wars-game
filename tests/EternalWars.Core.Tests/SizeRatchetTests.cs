@@ -41,7 +41,6 @@ public class SizeRatchetTests
     private static readonly string[] BannedApiExceptions =
     [
         "Core/EternalWars.Core.Domain/Common/WorkClock.cs", // the one clock, for profiles
-        "Core/EternalWars.Core.Domain/Map/ShownRelief.cs", // independent rendering samples only
         "Core/EternalWars.Core.Domain/Scenarios/DemoScenario.cs", // the demo map, rebuilt from its seed by saves and replays
     ];
 

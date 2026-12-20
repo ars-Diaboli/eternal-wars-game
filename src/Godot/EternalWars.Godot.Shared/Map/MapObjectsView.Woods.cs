@@ -15,6 +15,7 @@ public partial class MapObjectsView
     private sealed class Woods(MapObjectsView owner)
     {
         private readonly ForestCanopy _canopy = new();
+        private readonly HashSet<MapObjectId> _planted = [];
         private readonly HashSet<MapPosition> _banks = [];
         private Func<MapPosition, bool> _explored = null!;
         private bool _showRivers;
@@ -25,6 +26,7 @@ public partial class MapObjectsView
 
         public void Add(KnownObject known, IEnumerable<MapPosition> tiles, IReadOnlyList<(SceneryModel Model, Transform3D Place, float Brightness)> dressed)
         {
+            _planted.Add(known.Id);
             foreach (var tile in tiles)
             {
                 _canopy.Plant(tile, known.Id);
@@ -34,7 +36,32 @@ public partial class MapObjectsView
             owner.QueueUpload();
         }
 
-        public void Forget(MapObjectId id) => _newWoods.Remove(id);
+        public void Forget(MapObjectId id)
+        {
+            _planted.Remove(id);
+            _newWoods.Remove(id);
+        }
+
+        // A ground edit changes placement, snow and banks, but leaves the footprint and
+        // neighbouring crown sizes intact. Keep the canopy and spatial indices in place.
+        public bool Reground(KnownObject known)
+        {
+            if (!_planted.Contains(known.Id) || owner._scenery.Dress(owner._context.State.Map, known) is not { } dressed)
+            {
+                return false;
+            }
+
+            foreach (var tile in owner._tilesOf[known.Id])
+            {
+                owner.Ground?.Mark(tile);
+                owner._yards.MarkYard(tile);
+            }
+
+            _newWoods[known.Id] = dressed;
+            _canopy.MarkChanged(known.Id);
+            owner.QueueUpload();
+            return true;
+        }
 
         public void Remove(MapPosition tile, MapObjectId id)
         {

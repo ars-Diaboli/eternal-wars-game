@@ -1,6 +1,7 @@
 // Iron and silver on sites and loose piles keep the pickup's rough stone base and normal map.
 shader_type spatial;
 #include "mine_cycles.gdshaderinc"
+#include "model_mip.gdshaderinc"
 uniform sampler2D stone : source_color;
 uniform sampler2D relief : hint_normal;
 uniform bool loose_flask = false;
@@ -24,8 +25,8 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb * texture(stone, UV).rgb;
-	NORMAL_MAP = texture(relief, UV).rgb;
+	ALBEDO = COLOR.rgb * sample_scenery_texture(stone, UV).rgb;
+	NORMAL_MAP = sample_scenery_texture(relief, UV).rgb;
 	NORMAL_MAP_DEPTH = ore_matrix ? 0.44 : 0.24;
 	ROUGHNESS = ore_matrix ? 0.76 : 0.26;
 	METALLIC = ore_matrix ? 0.02 : 0.56;

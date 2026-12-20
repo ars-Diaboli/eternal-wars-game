@@ -81,6 +81,8 @@ public static class ShownRelief
             return done;
         }
 
+        // A terrain worker can be the first reader after an edit. Finish the corner passes on
+        // that thread: queuing more work while the other workers wait here can starve the pool.
         lock (kept)
         {
             levels = kept.Levels;
@@ -238,9 +240,7 @@ public static class ShownRelief
     private static void Classify(AdventureMap map, int level, sbyte[] stored, Kind[] kinds, float[] first, CornerArea area)
     {
         var stride = map.Width + 1;
-#pragma warning disable RS0030 // Presentation-only corner smoothing reads an immutable input window.
-        Parallel.For(area.Top, area.Bottom + 1, cy => // each corner from the map and the arrays read only (ADR-533)
-#pragma warning restore RS0030
+        for (var cy = area.Top; cy <= area.Bottom; cy++)
         {
             for (var cx = area.Left; cx <= area.Right; cx++)
             {
@@ -260,7 +260,7 @@ public static class ShownRelief
                     _ => stored[i],
                 };
             }
-        });
+        }
     }
 
     /// <summary>
@@ -270,9 +270,7 @@ public static class ShownRelief
     private static void Even(AdventureMap map, sbyte[] stored, Kind[] kinds, float[] first, float[] shown, CornerArea area)
     {
         var (stride, rows) = (map.Width + 1, map.Height + 1);
-#pragma warning disable RS0030 // Presentation-only corner smoothing reads an immutable input window.
-        Parallel.For(area.Top, area.Bottom + 1, cy => // each corner from the map and the arrays read only (ADR-533)
-#pragma warning restore RS0030
+        for (var cy = area.Top; cy <= area.Bottom; cy++)
         {
             for (var cx = area.Left; cx <= area.Right; cx++)
             {
@@ -322,7 +320,7 @@ public static class ShownRelief
                 var mean = sum / total;
                 shown[i] = water ? Math.Min(mean, Under) : Math.Max(mean, Math.Min(own, ReliefLimits.SeaLevel + 0.5f));
             }
-        });
+        }
     }
 
     /// <summary>The whole level's cliff coasts, and the tiles round a lip (without the ring past them that <see cref="CliffCoast.Tiles"/> adds).</summary>

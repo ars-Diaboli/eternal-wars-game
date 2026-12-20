@@ -90,6 +90,10 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
                     if (draws == _draws.Count) _draws.Add(AddDraw(owner.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.On));
                     var draw = _draws[draws++];
                     var fit = _group.Parts == 1 ? bounds : Fit(low, high);
+                    if (draw is SceneryBatch batch && owner is SceneryBatch primary)
+                    {
+                        batch.Bind(fit, primary.FittedBias);
+                    }
                     var mirrorFit = mirror is null || LaunchArguments.WideTreeBounds ? bounds : Fit(low, high);
                     Upload(draw.Multimesh, fit, buffer, slots, packed, count, mirror, mirrorFit);
                     draw.Visible = true;
@@ -201,17 +205,16 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
     private MultiMeshInstance3D AddDraw(Mesh mesh, GeometryInstance3D.ShadowCastingSetting casting)
     {
-        var draw = new MultiMeshInstance3D
+        MultiMeshInstance3D draw = owner is SceneryBatch && casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly
+            ? new SceneryBatch() : new MultiMeshInstance3D();
+        draw.Multimesh = new MultiMesh
         {
-            Multimesh = new MultiMesh
-            {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh,
-            },
-            CastShadow = casting,
-            MaterialOverride = owner.MaterialOverride,
-            MaterialOverlay = owner.MaterialOverlay,
-            Layers = owner.Layers,
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh,
         };
+        draw.CastShadow = casting;
+        draw.MaterialOverride = owner.MaterialOverride;
+        draw.MaterialOverlay = owner.MaterialOverlay;
+        draw.Layers = owner.Layers;
         if (winter && (casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly || LaunchArguments.FullShadowMaterials))
             draw.SetInstanceShaderParameter("winter_batch", true);
         owner.AddChild(draw);

@@ -101,13 +101,18 @@ submissions and sampled mips (ADR-673). The [outline pilot](../docs/papers/geome
 the original conifer coverage and meets the triangle checkpoint with seven revised resources (ADR-682).
 The [mixed batch and winter checks](../docs/papers/geometry-residency-2026-12-20.md) support keeping textures resident.
 Sampling limits preserved nearby copies on both local GPUs. Synchronous replacement raised peak memory and upload costs.
-The [performance review](../docs/papers/geometry-performance-2026-12-20.md) blocks wider use on both families (ADR-649).
+The [catalog review](../docs/papers/geometry-catalog-2026-12-20.md) extends geometry and texture selection to
+the remaining obstacles and scenery (ADR-713). [Vegetation and pickup checks](../docs/papers/geometry-woodland-2026-12-20.md)
+cover the next 99 meshes (ADR-720). Use `-WoodlandSample` for the camera sweep and
+`geometry-instances.gd` for repeated models. Keep checking both [game profiles](../docs/technical/development.md#game-timing).
 
 Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
 pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels.
 Road and river geometry now rebuilds alongside edited ground. Soil updates include neighbouring texture borders.
-The interaction probe passed on both maps. Dense painting still varies on the discrete GPU. Profile the winter
-scenery and terrain passes separately on the integrated GPU before widening coverage.
+The [editor target](../docs/technical/development.md#editor-timing) is 120 FPS painting on the RX 7900 XT at both
+Medium and High. The editor has no Low tier and does not support low-end hardware (ADR-705).
+Track [painting performance](../docs/papers/geometry-catalog-2026-12-20.md#editor) independently.
+Use `-LodRollout` for the advisory FPS check and keep the other editor budgets binding (ADR-713).
 
 Software-rendered CI runs `game-fog-grove`, `game-fog-reveal` and `game-fog-memory`, checking opening fog,
 zoom reveal, and the live, remembered and rediscovered Imp captions. Inspect the captures to confirm plants
@@ -180,8 +185,8 @@ the moving crown separately (ADR-715). Check shadow draws and GPU time together.
 The [map shadow checks](../docs/technical/geometry.md#shadow-shaders-and-clouds) cover tree
 depth materials, cloud sampling and terrain receivers (ADR-716). The static cache runs
 in a standalone fixture. Native cascades still update normally.
-Hold both families until the integrated GPU meets the [rollout checks](../docs/technical/geometry-plan.md)
-on idle hardware. Terrain shading alone can exhaust the frame budget.
+The [game profiles](../docs/technical/development.md#game-timing) pass at normal sight on both maps.
+Low uses fewer ground samples on the integrated Radeon. Fully revealed maps remain a separate stress case.
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [loading and screen transitions](decisions/presentation.md#adr-642-loading-and-screen-transitions-2026-12-18) in
@@ -228,8 +233,9 @@ use the [site generator](../docs/technical/development.md#nature-models). Compar
 against the [faction paintings](../docs/content/faction-art.md), especially the gate and skyline at travel zoom.
 
 [Plant communities and terrain detail](decisions/presentation.md#adr-625-plant-communities-and-terrain-detail-2026-12-18)
-cover phases 1–5 of the [ground cover plan](../docs/design/ground-cover-plan.md). Check `game-nature`,
-`editor-nature` and `game-route-and-move` at travel and close zoom. Phase 6 covers environmental motion.
+and [environmental motion](decisions/presentation.md#adr-717-living-ground-cover-and-regional-plants-2026-12-20)
+cover all six phases of the [ground cover plan](../docs/design/ground-cover-plan.md). Check `game-nature`,
+`editor-nature` and `game-route-and-move` at travel and close zoom. Check flight visibility under fog and on Low.
 
 Check [flat beaches and outer banks](decisions/presentation.md#adr-626-flat-beaches-and-outer-banks-2026-12-18)
 with `ShorelineTests`, `editor-coasts` and `game-shores`, including water reaching the map edge.
@@ -319,7 +325,7 @@ use individual models from `tools/artifact-models.py` and the inventory rarity c
 - Phases 0–4 are closed in code. Phase 5 covers content and polish. Phase 6 has started with campaigns and
   story events (ADR-241, ADR-242). LAN, arena and tournament play are implemented.
 - [Landscape variants](../src/Core/data/scenery-variants.csv), resource sites, obelisk, scatter and moss grass
-  are in place (ADR-571). See [environment gaps](../docs/content/environment-gaps.md) for remaining needs and
+  are in place (ADR-571). See [regional plants](../docs/content/environment-gaps.md) for coverage and
   [the model pipeline](../docs/technical/development.md#nature-models) for rebuilding. Generator weights are unchanged.
 - Parallel smoke checks now fail on timeouts and resource leaks (ADR-566). Clutter loads once on the calling thread.
   Check startup cost when changing model loading. See [Choosing checks](../docs/technical/development.md#choosing-checks)

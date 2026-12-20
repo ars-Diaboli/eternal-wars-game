@@ -5,11 +5,65 @@ from pathlib import Path
 import runpy
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from geometry_locality import Locality
 
 ORDER = runpy.run_path(str(Path(__file__).with_name("geometry-order.py")))
 SIMPLIFY = runpy.run_path(str(Path(__file__).with_name("geometry-simplify.py")))
+CATALOG = runpy.run_path(str(Path(__file__).with_name("geometry-catalog.py")))
+
+
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.square = [0, 1, 2, 0, 2, 3]
+        self.surface = dict(material="stone", cutout=False, positions=[0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1],
+                            indices=self.square * 3)
+
+    def test_overlapping_materials_do_not_inflate_side(self):
+        side = CATALOG["equivalent_side"]
+        self.assertAlmostEqual(side([self.surface]), side([self.surface, self.surface]))
+
+    def test_cutouts_are_never_simplified(self):
+        self.surface["cutout"] = True
+        self.assertEqual(CATALOG["checked"](self.surface, 1, None), ([], 0))
+        self.assertEqual(CATALOG["checked"](self.surface, 1, None, woody=True), ([], 0))
+
+    def test_branch_retry_pins_a_lost_corner_and_keeps_the_smaller_safe_cut(self):
+        attempts = []
+
+        def candidate(*args, **kwargs):
+            pinned = kwargs.get("pinned")
+            if pinned is not None:
+                attempts.append(pinned.tolist())
+                return [self.square]
+            if "outline" in kwargs:
+                return [self.square * 2]
+            return [[0, 1, 2]]
+
+        with patch.object(CATALOG["builder"], "make_levels", candidate):
+            cuts, rejected = CATALOG["checked"](self.surface, 1, None, woody=True)
+        self.assertEqual(cuts, [self.square])
+        self.assertEqual(attempts[0][3], 1)
+        self.assertGreater(rejected, 0)
+
+    def test_unsafe_medium_keeps_full_geometry_and_far_slot(self):
+        def candidate(*args, **kwargs):
+            return [[0, 1, 2] * 3, self.square]
+
+        with patch.object(CATALOG["builder"], "make_levels", candidate):
+            cuts, rejected = CATALOG["checked"](self.surface, 1, None)
+        self.assertEqual(cuts, [self.surface["indices"], self.square])
+        self.assertGreater(rejected, 0)
+
+    def test_unsafe_far_retains_accepted_medium(self):
+        def candidate(*args, **kwargs):
+            return [self.square, [0, 2, 3]]
+
+        with patch.object(CATALOG["builder"], "make_levels", candidate):
+            cuts, rejected = CATALOG["checked"](self.surface, 1, None)
+        self.assertEqual(cuts, [self.square])
+        self.assertGreater(rejected, 0)
 
 
 class OutlineTests(unittest.TestCase):

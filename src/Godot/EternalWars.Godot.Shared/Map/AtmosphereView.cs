@@ -174,7 +174,6 @@ public partial class AtmosphereView : Node3D
         _shown = null;
         RenderingServer.GlobalShaderParameterSet("map_grading", false);
         RenderingServer.GlobalShaderParameterSet("map_lut", default);
-        RenderingServer.GlobalShaderParameterSet("cheap_ground", false);
         RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, 0f);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, 0.6f);
     }
@@ -320,7 +319,7 @@ public partial class AtmosphereView : Node3D
         _mist.Visible = volume;
         _gradePass.Visible = _enabled;
         RenderingServer.GlobalShaderParameterSet("map_grading", _enabled);
-        RenderingServer.GlobalShaderParameterSet("cheap_ground", _level == GraphicsLevel.Low);
+        _context.LowGround = _level == GraphicsLevel.Low;
         _environment.FogEnabled = _enabled && !volume;
         _context.AtmosphereEnabled = _enabled;
         if (!_editor)

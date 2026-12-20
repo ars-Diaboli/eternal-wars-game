@@ -24,6 +24,22 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
 
     public event Action? AtmosphereChanged;
 
+    internal event Action? GroundQualityChanged;
+
+    /// <summary>Use the Low preset's single pattern per terrain, including on levels built later.</summary>
+    public bool LowGround
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                GroundQualityChanged?.Invoke();
+            }
+        }
+    }
+
     // The active level's precipitation mask is also sampled by camera-local particles.
     internal Dictionary<int, (Texture2D Rates, Texture2D Footprints, bool Rain, bool Snow)> WeatherMaps { get; } = [];
 

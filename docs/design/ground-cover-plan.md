@@ -3,7 +3,7 @@
 The ground should tell a player where a clearing is damp, where a path is worn and where a hillside is exposed.
 Keep routes, entrances, pickups and blockers easy to read from the adventure camera. Follow the
 [map readability guidelines](presentation.md#adventure-map-readability). Track delivery in the
-[roadmap](../../memory-bank/roadmap.md). Phases 1–5 form the first implementation pass.
+[roadmap](../../memory-bank/roadmap.md).
 
 ## 1. Plant communities and grass
 
@@ -69,9 +69,14 @@ Keep decorative minerals and flowers quieter than collectables.
 
 ## 6. Environmental motion
 
-Vary how grass, reeds and flowers respond to travelling gusts. Try grass bending and recovering behind a
-passing hero, tumbling leaves, floating water plants, rare butterflies in flowering meadows and insects over
-wet ground. Keep movement subtle and respect fog and graphics settings.
+Grass, reeds and flowers share travelling gusts. Reeds sway slowly and flower heads move more quickly.
+Floating plants rise and drift as a whole at the waterline. As a visible hero leaves vegetation, nearby
+blades press down and recover over 0.72 seconds. A change of viewer or level clears the effect.
+
+On Medium and High with Atmosphere and Ground clutter enabled, a few open patches in live sight carry
+tumbling woodland leaves, butterflies among meadow flowers or midges over marshes and shallows.
+They shrink away between 13 and 21 m. The editor shows the underlying planting without these flights.
+See [regional plants](../content/environment-gaps.md) for the species that share the existing scatter.
 
 ## Constraints and checks
 

@@ -33,13 +33,13 @@ internal static class Foliage
         wood.GetShaderParameter("alpha_scissor").AsSingle() == 0f &&
         leaves.GetShaderParameter("alpha_scissor").AsSingle() > 0f;
 
-    public static bool CanSnow(Mesh mesh) => mesh.GetSurfaceCount() > 0 &&
+    public static bool SupportsBatchParameters(Mesh mesh) => mesh.GetSurfaceCount() > 0 &&
         Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && SupportsTextureSide(material));
 
     /// <summary>A cached mesh copy whose materials accept its geometry-LOD batch's texture-side cap.</summary>
     public static Mesh TextureLod(Mesh source)
     {
-        if (SceneryLod.BiasOf(source) <= 0f)
+        if (SceneryLod.BiasOf(source) <= 0f || SupportsBatchParameters(source))
         {
             return source;
         }
@@ -72,6 +72,11 @@ internal static class Foliage
 
         if (source is ShaderMaterial shader)
         {
+            // Mineral paint shares the mip floor. The other pickup effects are procedural.
+            if (shader.Shader?.ResourcePath is "res://shared/shaders/mine_mineral.gdshader"
+                or "res://shared/shaders/coin_gold.gdshader" or "res://shared/shaders/chest_jewels.gdshader"
+                or "res://shared/shaders/red_crystal.gdshader" or "res://shared/shaders/campfire.gdshader"
+                or "res://shared/shaders/site_glow.gdshader") return shader;
             return SupportsTextureSide(shader) ? shader : throw new InvalidDataException(
                 $"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
         }
@@ -80,6 +85,11 @@ internal static class Foliage
         {
             throw new InvalidDataException($"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
         }
+
+        // Glass, burning coals and glowing inlays have no texture and need their original blend/emission.
+        if (plain.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) &&
+            plain.AlbedoTexture is null && plain.NormalTexture is null && plain.RoughnessTexture is null)
+            return plain;
 
         var variants = TextureMaterials.GetValue(source, static _ => []);
         var key = (BaseY: bounds.Position.Y, Height: bounds.Size.Y);
@@ -224,6 +234,11 @@ internal static class Foliage
         material.SetShaderParameter("backlight", plain.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? 0.25f : 0f);
         if (textureLod)
         {
+            if (plain.EmissionEnabled)
+            {
+                var colour = plain.Emission.SrgbToLinear() * plain.EmissionEnergyMultiplier;
+                material.SetShaderParameter("detail_emission", new Vector3(colour.R, colour.G, colour.B));
+            }
             material.SetShaderParameter("cull_backfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Back);
             material.SetShaderParameter("cull_frontfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Front);
         }

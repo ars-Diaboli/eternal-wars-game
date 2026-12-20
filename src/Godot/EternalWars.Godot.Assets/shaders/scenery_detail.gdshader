@@ -5,6 +5,7 @@ render_mode cull_disabled, depth_draw_opaque;
 // Match the imported standard materials. Anisotropy changes which needles survive
 // the alpha cut even at full detail, before a mip limit takes effect.
 #define MODEL_FILTER filter_linear_mipmap
+#define MODEL_EMISSION
 #include "foliage_surface.gdshaderinc"
 
 void vertex() {
