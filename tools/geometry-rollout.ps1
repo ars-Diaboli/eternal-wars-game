@@ -9,14 +9,28 @@ $results = Import-Csv "$RunDirectory/families.csv"
 $timings = Import-Csv "$RunDirectory/timings.csv"
 $views = 'sparse','crowded','fog'
 
-# Compare parsed values so a checkout with CRLF works too. Keep accepted outliers tied
-# to their exact pose and mesh. A different mask requires new visual review.
-foreach ($file in 'pilots','switches') {
-    $expected = Import-Csv "$papers/geometry-rock-2026-12-19/$file.csv"
-    $observed = Import-Csv "$RunDirectory/pilots/$file.csv"
-    if (Compare-Object $expected $observed -Property @($expected[0].PSObject.Properties.Name) -CaseSensitive) {
-        throw "$file changed since the approved pilot. Review the affected silhouettes before rollout."
+# Keep the original full-detail coverage at every camera, even after reviewing new
+# reduced index buffers. Compare parsed values so a checkout with CRLF works too.
+$originalPoses = Import-Csv "$papers/geometry-rock-2026-12-19/pilots.csv"
+$poses = Import-Csv "$RunDirectory/pilots/pilots.csv"
+if (Compare-Object $originalPoses $poses -Property mesh,height,yaw,distance,side_px,full,covered -CaseSensitive) {
+    throw 'Full-detail geometry, camera or silhouette coverage changed. Review the affected materials before rollout.'
+}
+
+# A report must reproduce one entire reviewed set. Never mix approvals by pose,
+# mesh or switch, or accept a new mask merely because its deviation is small.
+function Test-ReviewedMasks($study) {
+    foreach ($file in 'pilots','switches') {
+        $expected = Import-Csv "$papers/$study/$file.csv"
+        $observed = Import-Csv "$RunDirectory/pilots/$file.csv"
+        if (Compare-Object $expected $observed -Property @($expected[0].PSObject.Properties.Name) -CaseSensitive) {
+            return $false
+        }
     }
+    return $true
+}
+if (!(Test-ReviewedMasks 'geometry-outlines-2026-12-20') -and !(Test-ReviewedMasks 'geometry-rock-2026-12-19')) {
+    throw 'Pilot or switch masks changed since review. Inspect the affected silhouettes before rollout.'
 }
 
 function Get-FamilyRow($rows, $view, $family) {

@@ -1,10 +1,9 @@
 # Geometry optimization plan
 
-**Status — [combined verification](../papers/geometry-rollout-2026-12-19.md) holds expansion.**
-The [source and shadow tests](../papers/geometry-rock-2026-12-19.md) bring the fixed views to
-22.40% fewer visible triangles. [Decorative cover](../papers/geometry-cover-2026-12-19.md)
-is scored separately. The pilot needs another 87,580 fewer visible triangles, passing performance
-checks and a lower-end hardware comparison before expansion. Keep the
+**Status — [the pilot meets the triangle checkpoint](../papers/geometry-outlines-2026-12-20.md).
+Wider rollout remains on hold.** The three fixed views total 805,317 visible triangles, a
+30.11% reduction. [Decorative cover](../papers/geometry-cover-2026-12-19.md) is scored separately.
+Require passing performance checks on representative hardware before expansion. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
 and current automated intake caps. The [target review](../papers/geometry-targets-2026-12-19.md)
 and [per-model comparison](../papers/geometry-targets-2026-12-19.csv) provide the starting measurements.
@@ -199,8 +198,8 @@ improves the measured frame and the image holds up.
 
 ## Step 9 · Mesh optimization — medium
 
-The [offline comparison](../papers/geometry-order-2026-12-19.md) selects 12 reduced
-index buffers on five meshes. [Regenerate the pilot buffers](geometry.md#regenerate-the-pilot-buffers)
+The [outline-aware comparison](../papers/geometry-outlines-2026-12-20.md) selects 14 reduced
+index buffers on five meshes for reordering. [Regenerate the pilot buffers](geometry.md#regenerate-the-pilot-buffers)
 to compare the original order with the selective order. Add `-Explore` in a fresh directory
 to measure the wider candidate. Keep full-detail vertices and cutout geometry unchanged.
 
@@ -292,7 +291,8 @@ on the game viewport (`distance-*/quality.csv`), comparing actual submitted tria
 the instance limit. `pilots/transitions.csv` checks both at the overlap boundaries.
 `pilots/mips.csv` uses colour-coded mip chains on three simultaneous instances sharing one
 material to distinguish the sampled mip from the requested limit. See the
-[rendered results and remaining mask differences](../papers/geometry-followup-2026-12-20.md).
+[mip checks](../papers/geometry-followup-2026-12-20.md) and
+[cutout coverage comparison](../papers/geometry-outlines-2026-12-20.md).
 
 Repeat the [mixed batch and residency comparison](../papers/geometry-residency-2026-12-20.md)
 on an idle machine with a fresh output directory. Select another adapter with `-GpuIndex`.

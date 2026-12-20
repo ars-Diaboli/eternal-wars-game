@@ -6,6 +6,7 @@
 #
 #   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-editor.ps1 -Godot "..." -Dense
+#   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 1            # choose a specific adapter, check run1/godot.log
 #   ./tools/perf-editor.ps1 -Godot "..." -ModelTextures 256     # the models' light texture set (ADR-552)
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
@@ -36,10 +37,13 @@ param(
     [ValidateSet(1024, 256)]
     [int]$ModelTextures = 1024,
     # Play the editor's sound. Without it the run is silent (Godot's Dummy audio driver).
-    [switch]$Sound
+    [switch]$Sound,
+    [ValidateRange(0, 31)][int]$GpuIndex
 )
 
 $ErrorActionPreference = 'Stop'
+$adapter = @()
+if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
 if ($Dense) {
     if (-not $PSBoundParameters.ContainsKey('Size')) { $Size = 192 }
     if (-not $Obstacles) { $Obstacles = 'dense' }
@@ -90,7 +94,7 @@ for ($run = 1; $run -le $Runs; $run++) {
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
     $start = [Diagnostics.ProcessStartInfo]::new($Godot)
     $audio = if ($Sound) { @() } else { @('--audio-driver', 'Dummy') }
-    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync') + $audio + @('--',
+    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync') + $audio + $adapter + @('--',
             "--settings=$(Join-Path $dir 'settings.json')", "--map=$Map", "--perf=$report")) { $start.ArgumentList.Add($argument) }
     if ($OpeningInput) { $start.ArgumentList.Add('--opening-input') }
     $start.RedirectStandardOutput = $true

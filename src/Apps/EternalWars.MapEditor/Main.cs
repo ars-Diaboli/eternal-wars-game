@@ -343,7 +343,12 @@ public partial class Main : Node3D
     private void NewViewContext()
     {
         var editor = _parts.Editor;
-        _parts.Context = new MapViewContext(editor.Scenario, editor.Events) { CastsShadows = false, GroundChunkTiles = 16, BuildsHiddenLevelsLater = true, ModelTextures = _parts.Preferences.ModelTextures, ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter, Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel };
+        _parts.Context = new MapViewContext(editor.Scenario, editor.Events)
+        {
+            CastsShadows = false, GroundChunkTiles = 16, InteractiveRegionTiles = 8, BuildsHiddenLevelsLater = true,
+            ModelTextures = _parts.Preferences.ModelTextures, ShowGrid = _parts.ShowGrid, GroundClutter = _parts.GroundClutter,
+            Hidden = editor.Layers.Hidden, GhostOtherLevel = _parts.GhostLevel,
+        };
         _parts.Context.GhostOtherLevelChanged += _view.GhostChanged;
     }
 
@@ -354,6 +359,7 @@ public partial class Main : Node3D
             _preview = new AtmosphereView();
             _parts.World!.AddChild(_preview);
             _preview.Bind(_parts.Context, _sun, _parts.Camera, () => _parts.Camera.Target, enabled, GraphicsLevel.Medium, editor: true);
+            _parts.Workspace?.CameraEnvironmentChanged();
         }
         else
         {
@@ -371,6 +377,7 @@ public partial class Main : Node3D
         world.Bind(context);
         _preview = null;
         _parts.Camera.Environment = null;
+        _parts.Workspace?.CameraEnvironmentChanged();
         _sun.LightEnergy = 1f;
         _sun.LightColor = Colors.White;
         _sun.RotationDegrees = new Vector3(-55, -35, 0);

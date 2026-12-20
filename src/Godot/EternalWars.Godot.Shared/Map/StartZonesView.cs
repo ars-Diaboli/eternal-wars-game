@@ -15,10 +15,10 @@ namespace EternalWars.Godot.Shared.Map;
 public partial class StartZonesView : Node3D
 {
     private MapViewContext _context = null!;
-    private MultiMeshInstance3D? _plates;
+    private readonly List<MultiMeshInstance3D> _plates = [];
 
-    /// <summary>Each plate's instance in <see cref="_plates"/>, by tile.</summary>
-    private readonly Dictionary<MapPosition, int> _plateOf = [];
+    /// <summary>Each plate's drawing square and slot, by tile.</summary>
+    private readonly Dictionary<MapPosition, (MultiMesh Batch, int Slot)> _plateOf = [];
 
     /// <summary>
     /// Each tile's plate as last laid, on any level: a redraw lays again only the tiles without one, a change of the ground forgets those it
@@ -70,36 +70,39 @@ public partial class StartZonesView : Node3D
             return;
         }
 
-        _plates?.QueueFree();
-        _plates = null;
+        foreach (var plates in _plates)
+        {
+            plates.QueueFree();
+        }
+
+        _plates.Clear();
         _plateOf.Clear();
         var map = _context.State.Map;
-        var tiles = map.Positions(_context.Level).Where(p => map.GetStartZone(p) is not null).ToList();
-        if (tiles.Count == 0)
+        // A single map-wide batch submits every start zone even when none is on screen.
+        // Keep the plate order within each square, sharing the same box and material.
+        const int side = MapObjectsView.RegionTiles;
+        var squares = map.Positions(_context.Level).Where(p => map.GetStartZone(p) is not null)
+            .GroupBy(p => (p.X / side, p.Y / side)).Select(g => g.ToArray()).ToArray();
+        if (squares.Length == 0)
         {
             return;
         }
 
-        var multi = new MultiMesh
+        var mesh = new BoxMesh
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseColors = true,
-            Mesh = new BoxMesh
+            Size = new Vector3(0.96f, 0.02f, 0.96f),
+            Material = new StandardMaterial3D
             {
-                Size = new Vector3(0.96f, 0.02f, 0.96f),
-                Material = new StandardMaterial3D
-                {
-                    VertexColorUseAsAlbedo = true,
-                    Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                },
+                VertexColorUseAsAlbedo = true,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             },
-            InstanceCount = tiles.Count,
         };
         // The plates worked out side by side on the thread pool (they read the map and the ground only), written into one array (a
-        // transform's 12 floats, row by row with the origin last in each, then the colour's 4) and sent in one call (ADR-533).
-        var buffer = new float[tiles.Count * 16];
-        Parallel.For(0, tiles.Count, i =>
+        // transform's 12 floats, row by row with the origin last in each, then the colour's 4) and sent once per square (ADR-533).
+        var tiles = squares.SelectMany(square => square).ToArray();
+        var buffer = new float[tiles.Length * 16];
+        Parallel.For(0, tiles.Length, i =>
         {
             var tile = tiles[i];
             var plate = _laid.GetOrAdd(tile, Plate);
@@ -111,21 +114,33 @@ public partial class StartZonesView : Node3D
             (at[8], at[9], at[10], at[11]) = (basis.Row2.X, basis.Row2.Y, basis.Row2.Z, origin.Z);
             (at[12], at[13], at[14], at[15]) = (colour.R, colour.G, colour.B, colour.A);
         });
-        for (var i = 0; i < tiles.Count; i++)
+        var first = 0;
+        foreach (var square in squares)
         {
-            _plateOf[tiles[i]] = i;
+            var multi = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                UseColors = true,
+                Mesh = mesh,
+                InstanceCount = square.Length,
+            };
+            for (var i = 0; i < square.Length; i++)
+            {
+                _plateOf[square[i]] = (multi, i);
+            }
+
+            RenderingServer.MultimeshSetBuffer(multi.GetRid(), buffer.AsSpan(first * 16, square.Length * 16));
+            first += square.Length;
+            var plates = new MultiMeshInstance3D { Multimesh = multi };
+            _plates.Add(plates);
+            AddChild(plates);
         }
-
-        RenderingServer.MultimeshSetBuffer(multi.GetRid(), buffer);
-
-        _plates = new MultiMeshInstance3D { Multimesh = multi };
-        AddChild(_plates);
     }
 
     /// <summary>Lays again the plates on the tiles with a corner in <paramref name="area"/> (they lie on their tile's slope).</summary>
     private void Relay(CornerArea area)
     {
-        if (_plates?.Multimesh is not { } multi || area.IsEmpty)
+        if (_plates.Count == 0 || area.IsEmpty)
         {
             return;
         }
@@ -138,7 +153,7 @@ public partial class StartZonesView : Node3D
                 var tile = new MapPosition(x, y, _context.Level);
                 if (_plateOf.TryGetValue(tile, out var plate))
                 {
-                    multi.SetInstanceTransform(plate, _laid.GetOrAdd(tile, Plate));
+                    plate.Batch.SetInstanceTransform(plate.Slot, _laid.GetOrAdd(tile, Plate));
                 }
             }
         }

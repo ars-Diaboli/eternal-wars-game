@@ -160,7 +160,7 @@ footprints, building fits, role, scale overrides, shared bindings and creature s
 
 ## Map pilot levels
 
-The [pilot results](../papers/geometry-lod-2026-12-19.md) cover eight source meshes and an
+The [pilot results](../papers/geometry-outlines-2026-12-20.md) cover eight source meshes and an
 unchanged Scarlet Hollow. The [loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryLod.cs)
 uses reviewed index buffers from [models/lods](../../src/Godot/EternalWars.Godot.Assets/models/lods).
 Keep these binary Godot resources in Git LFS. They carry two reduced triangle lists per eligible
@@ -184,7 +184,9 @@ lengths differ by a factor of 3.5. Both bias settings draw the same medium level
 This keeps the selected index buffer through each overlap without an extra draw, a transform
 upload or a global threshold change. See the [rendered checks](../papers/geometry-hysteresis-2026-12-19.md).
 
-Each selected scenery level also caps shader mip sampling: full detail uses 1024 px, medium 512 px
+Static scenery retains the imported linear mipmap filter. The alpha threshold and filter
+together determine coverage on conifer cards. Wind-animated materials retain anisotropic filtering.
+Each selected scenery level also caps shader mip sampling. Full detail uses 1024 px, medium 512 px
 and low 256 px on the largest texture side. Albedo, normal and roughness textures use their own
 dimensions, so a smaller source is never enlarged. The saved Scenery detail distance preference
 applies one shared projection multiplier before geometry selection and texture sampling: High
@@ -201,7 +203,14 @@ copies. A dirty batch with holes uploads a packed prefix of live transforms and 
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
 disabled. Ground cover continues to use its own 16 × 16 chunks.
 
-The [comparison runner](geometry-plan.md#step-3--spatial-instancing--critical) selects smaller regions
+The editor sees through fog. It groups guards, static sites and pickups separately in
+8 × 8 tile regions with conservative motion bounds. Machinery, flames and flags keep
+their own bounds. Editor start-zone plates use 32 × 32 tile groups. In the default
+Forward+ editor view, opaque dock interiors write depth to avoid shading the hidden map.
+The map camera, screen positions and picking remain unchanged. Atmosphere previews
+skip this mask so they can sample the surrounding scene (ADR-682).
+
+The [comparison runner](geometry-plan.md#step-3--spatial-instancing--critical) selects smaller scenery regions
 only for the listed meshes in a debug build. It checks editor paint, undo, redo, erase, layer visibility
 and mirrored orientation as well as a walk through fog. The fixed camera uses the baseline height even
 when terrain clearance lifts the normal game camera. Compare captures at the same camera pose.
@@ -239,8 +248,11 @@ if ($LASTEXITCODE) { throw 'Mesh tests failed' }
 ```
 
 The [runner](../../tools/geometry-order.ps1) uses the [imported order](../../tools/geometry-index.gd)
-to [simplify](../../tools/geometry-simplify.py) each level from LOD0 into `original/`. It
-limits error on thin shapes and keeps cutout cards and exposed twigs. To reuse an existing
+to [simplify](../../tools/geometry-simplify.py) each level from LOD0 into `original/`.
+On reviewed opaque surfaces, lock the outlines and holes from overhead and a ring of
+oblique projections before simplifying. Keep cutout cards and exposed twigs. Use the
+[outline comparison](../papers/geometry-outlines-2026-12-20.md) to review both switch
+directions and the interior of each reduced mesh. To reuse an existing
 unoptimized baseline, pass its directory as `-Source`. The [buffer audit](../../tools/geometry-buffers.gd)
 checks both texture tiers. The [ordering pass](../../tools/geometry-order.py) writes trial
 permutations for opaque reduced levels only. Keep the shared imported vertex layout and

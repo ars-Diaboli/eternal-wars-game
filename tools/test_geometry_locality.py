@@ -3,11 +3,47 @@
 import os
 from pathlib import Path
 import runpy
+from types import SimpleNamespace
 import unittest
 
 from geometry_locality import Locality
 
 ORDER = runpy.run_path(str(Path(__file__).with_name("geometry-order.py")))
+SIMPLIFY = runpy.run_path(str(Path(__file__).with_name("geometry-simplify.py")))
+
+
+class OutlineTests(unittest.TestCase):
+    def test_outer_edges_and_holes_are_locked_across_uv_seams(self):
+        # A square ring on the ground, split along the diagonal into two UV islands.
+        points = [0, 0, 0, 6, 0, 0, 6, 0, 6, 0, 0, 6,
+                  2, 0, 2, 4, 0, 2, 4, 0, 4, 2, 0, 4,
+                  0, 0, 0, 2, 0, 2, 3, 0, 3]
+        ring = [0, 1, 4, 4, 1, 5, 1, 2, 5, 5, 2, 6,
+                2, 3, 6, 6, 3, 7, 3, 8, 7, 7, 8, 9]
+        filled = ring + [4, 5, 10, 5, 6, 10, 6, 7, 10, 7, 9, 10]
+        locks = SIMPLIFY["outline_locks"]
+        self.assertEqual(list(locks(points, ring, 128, 1, 8))[:10], [1] * 10)
+        self.assertEqual(list(locks(points, filled, 128, 1, 8)), [1] * 4 + [0] * 4 + [1, 0, 0])
+
+    def test_cutouts_and_exposed_branches_bypass_the_simplifier(self):
+        for material in ("tree_foliage", "obstacle_tundra_stormfall_bark", "setpiece_leaves"):
+            surface = dict(material=material, positions=[0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1],
+                           indices=[0, 1, 2, 0, 2, 3])
+            with self.subTest(material=material):
+                self.assertEqual(SIMPLIFY["make_levels"](surface, None, None), [])
+
+    def test_both_levels_keep_the_outline_and_respect_error_limits(self):
+        surface = dict(material="setpiece_stone", positions=[0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1],
+                       indices=[0, 1, 2, 0, 2, 3], normals=[], uv=[])
+        calls = []
+
+        def capture(*params):
+            calls.append((list(params[10]), params[12]))
+            return 0
+
+        args = SimpleNamespace(error1=0.001, error2=1, normal_weight=0, uv_weight=0, permissive=True)
+        SIMPLIFY["make_levels"](surface, capture, args)
+        self.assertEqual(calls, [([1] * 4, 0.001), ([1] * 4, 0.012)])
 
 
 class OrderTests(unittest.TestCase):

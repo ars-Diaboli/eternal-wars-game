@@ -294,6 +294,7 @@
 | [675](#adr-675-spell-costs-and-details-stay-within-the-open-book-2026-12-20) | Spell costs and details stay within the open book (2026-12-20) | implemented |
 | [678](#adr-678-sortable-kingdom-guild-and-intelligence-reports-2026-12-20) | Sortable kingdom, guild and intelligence reports (2026-12-20) | implemented; final rendered check pending |
 | [680](#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20) | Game menu preferences, live previews and stable category actions (2026-12-20) | implemented and verified in Godot |
+| [682](#adr-682-protect-projected-outlines-and-cull-hidden-editor-geometry-2026-12-20) | Protect projected outlines and cull hidden editor geometry (2026-12-20) | limited pilot |
 | [683](#adr-683-faction-charges-on-adventure-flags-2026-12-20) | Faction charges on adventure flags (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4836,6 +4837,21 @@ Show a lightweight illustrative map/HUD in Layout and Graphics. It reflects the 
 also indicates Atmosphere on or off. This preview communicates settings but is not an in-world scene or a performance simulation. Smoke checks cover
 pre-game changes and category resets at 1280×720 and 1920×1080. Rendered frames at both sizes confirmed the preview changes and stable F10
 footer across all five preference categories, with 150% scale and reset also checked at 1080p.
+
+### ADR-682: Protect projected outlines and cull hidden editor geometry (2026-12-20)
+**Status**: limited to the reviewed pilot and editor. Extends ADR-651, ADR-668, ADR-670 and ADR-673.
+
+Uniformly simplifying opaque surfaces erased thin details in the fixed comparison views.
+Lock projected outlines and holes from multiple directions before reducing those surfaces.
+Keep the imported filter on static cutouts, original canopy cards, full-detail vertices and
+the fixed comparison set. Review the new reduced silhouettes separately while checking the
+same full-detail coverage. Meeting the triangle target alone does not authorize expansion.
+
+The integrated GPU spends much of the editor frame drawing objects outside the visible map
+and shading ground behind docks. Limit submissions with conservative local bounds and use
+the opaque interiors of editor panels to reject hidden fragments. Keep the gameplay camera,
+editor picking coordinates, resolution and performance budgets unchanged. See the
+[measurements](../../docs/papers/geometry-outlines-2026-12-20.md).
 
 ### ADR-683: Faction charges on adventure flags (2026-12-20)
 **Status**: implemented. Extends ADR-211, ADR-301 and ADR-489.

@@ -67,6 +67,7 @@ public partial class EditorWorkspace : Control
     private readonly Dictionary<EditorRegion, (Control Header, TextureRect Icon, Label Title)> _headers = [];
     private EditorSettingsFile _settings = null!;
     private readonly List<Control> _pages = [];
+    private DockDepth? _dockDepth;
     private readonly TabBar _pageTabs = new TabBar { Name = "Pages", ClipTabs = false, FocusMode = FocusModeEnum.None, SizeFlagsVertical = SizeFlags.ShrinkEnd }
         .Tag("tools-map-and-template-tabs"); // F1 (ADR-276)
     private readonly Control _body = new() { Name = "Body", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ExpandFill };
@@ -130,7 +131,8 @@ public partial class EditorWorkspace : Control
         _body.AddChild(frame);
         frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _pages.Add(frame);
-        frame.AddChild(SideBar("LeftBar", EditorRegion.Left, EditorRegion.Bottom));
+        var left = SideBar("LeftBar", EditorRegion.Left, EditorRegion.Bottom);
+        frame.AddChild(left);
         var outer = Splitter(new HSplitContainer { Name = "Outer", SizeFlagsHorizontal = SizeFlags.ExpandFill }, EditorRegion.Left);
         frame.AddChild(outer);
         outer.AddChild(Region(EditorRegion.Left));
@@ -141,14 +143,19 @@ public partial class EditorWorkspace : Control
         centre.AddChild(MapView);
         centre.AddChild(Region(EditorRegion.Bottom));
         inner.AddChild(Region(EditorRegion.Right));
-        frame.AddChild(SideBar("RightBar", EditorRegion.Right, null));
+        var right = SideBar("RightBar", EditorRegion.Right, null);
+        frame.AddChild(right);
 
         var status = Opaque(new PanelContainer { Name = "StatusPanel" });
         rows.AddChild(status);
         status.AddChild(StatusBar);
         ApplyVisibility();
         _body.Resized += FitRegions;
+        _dockDepth = new DockDepth(this, [bar, left, right, status, .. _panels.Values]);
     }
+
+    /// <summary>A new camera environment may sample the hidden scene for post-processing.</summary>
+    public void CameraEnvironmentChanged() => _dockDepth?.Refresh();
 
     /// <summary>Each region at its kept size, or at its share of the room when that is less (<see cref="MostOfRoom"/>).</summary>
     private void FitRegions()

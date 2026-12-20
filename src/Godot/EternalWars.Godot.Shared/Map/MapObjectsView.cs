@@ -464,6 +464,7 @@ public partial class MapObjectsView : Node3D
 
         Sites.AddMotion(_context, known, model, place, cells);
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
+        var fitTiles = isScenery ? model.RegionTiles : _context.ObjectRegionTiles(known.Definition);
         foreach (var (source, part) in model.Parts)
         {
             var transform = place * part;
@@ -478,7 +479,11 @@ public partial class MapObjectsView : Node3D
                 look = (look, glow);
             }
 
-            var batch = Batch(look, () => mesh, place.Origin, glow, finish, fitTiles: isScenery ? model.RegionTiles : null, winter: model.WinterBatch);
+            var batch = Batch(look, () => mesh, place.Origin, glow, finish, fitTiles, model.WinterBatch);
+            if (!isScenery && fitTiles.HasValue)
+            {
+                batch.Node.ExtraCullMargin = 0.25f * MapSpace.TileSize; // pickup hover and liquid motion
+            }
             // Mine shaders share instance alpha as their operating switch. Opaque stone and timber stay put.
             cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White));
         }
@@ -601,7 +606,8 @@ public partial class MapObjectsView : Node3D
             {
                 foreach (var (mesh, part) in figure.Parts)
                 {
-                    cells.Add(Batch(mesh, () => mesh, ground).Add(place * part, Colors.White));
+                    var batch = _regions.Batch(mesh, null, ground, fitTiles: _context.InteractiveRegionTiles, guard: true);
+                    cells.Add(batch.Add(place * part, Colors.White));
                 }
             }
             else

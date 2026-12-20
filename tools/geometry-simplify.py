@@ -20,6 +20,19 @@ FLOATS = ct.POINTER(ct.c_float)
 INDICES = ct.POINTER(ct.c_uint)
 
 
+# Sample density (pixels on the longest axis), outline radius, azimuth count,
+# then the LOD1 and LOD2 simplifier error limits. A wider band protects thin
+# stems and small gaps. Only the reviewed opaque surfaces use these settings.
+OUTLINES = {
+    "obstacle_tundra_pine_gate_tundra": (320, 1, 8, 0.005, 0.009),
+    "obstacle_tundra_spruce_bowl_tundra": (384, 2, 12, 0.0045, 0.006),
+    "obstacle_tundra_stormfall_tundra": (384, 2, 12, 0.0045, 0.006),
+    "obstacle_sand_tumble_snare_sand": (448, 2, 8, 0.004, 0.005),
+    "obstacle_wasteland_rust_window_badlands": (320, 1, 8, 0.0035, 0.005),
+    "setpiece_stone": (320, 1, 8, 0.006, 0.012),
+}
+
+
 def load_simplifier(path: Path):
     library = ct.CDLL(str(path.resolve(strict=True)))
     simplify = library.meshopt_simplifyWithAttributes
@@ -49,6 +62,38 @@ def hull_locks(positions):
     return locks
 
 
+def outline_locks(positions, indices, density, radius, views):
+    """Keep vertices near any projected boundary, including holes and detached pieces."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    from scipy.ndimage import minimum_filter
+
+    # Share the classification across UV and normal seams, never weld the mesh.
+    points, mapping = np.unique(np.asarray(positions).reshape(-1, 3), axis=0, return_inverse=True)
+    mapping = mapping.reshape(-1)
+    triangles = mapping[indices].reshape(-1, 3)
+    side = np.ptp(points, axis=0).max()
+    if not math.isfinite(side) or side <= 0:
+        raise ValueError("invalid surface extent")
+    centered = (points - points.mean(axis=0)) * (density / side)
+    locked = np.zeros(len(points), dtype=bool)
+    for view in range(views + 1):
+        # A ring of travel views and the editor's top-down view.
+        yaw = math.tau * view / views
+        tilt = 0 if view == views else math.radians(26.5)
+        c, s = math.cos(yaw), math.sin(yaw)
+        projected = centered @ np.array([[c, 0, -s],
+                                         [s * math.cos(tilt), -math.sin(tilt), c * math.cos(tilt)]]).T
+        pixels = np.rint(projected - projected.min(axis=0)).astype(np.int32) + radius + 1
+        mask = Image.new("L", tuple(pixels.max(axis=0) + radius + 2))
+        draw = ImageDraw.Draw(mask)
+        for triangle in pixels[triangles].reshape(-1, 6).tolist():
+            draw.polygon(triangle, fill=1)
+        interior = minimum_filter(np.asarray(mask), 2 * radius + 1)
+        locked |= interior[pixels[:, 1], pixels[:, 0]] == 0
+    return (ct.c_ubyte * len(mapping)).from_buffer_copy(locked[mapping].astype(np.uint8))
+
+
 def make_levels(surface, simplify, args, rock=False):
     positions, indices = surface["positions"], surface["indices"]
     vertices = len(positions) // 3
@@ -62,12 +107,18 @@ def make_levels(surface, simplify, args, rock=False):
 
     # Keep detached sprigs, branch tips and gaps in the arch within the silhouette budget.
     # Preserve the leaf cards and exposed dead branches above at both reduced levels.
-    first = args.error1 if args.error1 is not None else (0.006 if rock else 0.003)
-    second = args.error2 if args.error2 is not None else (0.015 if rock else 0.008)
+    profile = OUTLINES.get(name)
+    defaults = profile[3:] if profile else ((0.006, 0.015) if rock else (0.003, 0.008))
+    first = args.error1 if args.error1 is not None else defaults[0]
+    second = args.error2 if args.error2 is not None else defaults[1]
     if not 0 <= first <= second <= 1:
         raise ValueError("require 0 <= error1 <= error2 <= 1")
     locks = hull_locks(positions) if rock else None
-    if name.endswith("_tundra"):
+    if profile:
+        density, radius, views, limit1, limit2 = profile
+        locks = outline_locks(positions, indices, density, radius, views)
+        first, second = min(first, limit1), min(second, limit2)
+    elif name.endswith("_tundra"):
         first, second = min(first, 0.0015), min(second, 0.0025)
     elif "tumble_snare" in name:
         # A detached stem crossed the two-pixel limit at the near switch.

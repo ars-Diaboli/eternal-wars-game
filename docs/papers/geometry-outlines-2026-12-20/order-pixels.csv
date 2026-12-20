@@ -1,0 +1,10 @@
+view,distance,frame_max,frame_above_2,scene_max,scene_above_2
+high,6,2,0,2,0
+high,16,243,341,1,0
+high,40,1,0,1,0
+default,6,1,0,1,0
+default,16,1,0,1,0
+default,40,1,0,1,0
+low,6,0,0,0,0
+low,16,243,381,0,0
+low,40,0,0,0,0

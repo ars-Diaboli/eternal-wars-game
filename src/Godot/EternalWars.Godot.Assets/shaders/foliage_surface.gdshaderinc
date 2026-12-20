@@ -1,5 +1,8 @@
+#ifndef MODEL_FILTER
+#define MODEL_FILTER filter_linear_mipmap_anisotropic
+#endif
 uniform vec4 albedo : source_color = vec4(1.0);
-uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform sampler2D albedo_texture : source_color, MODEL_FILTER, repeat_enable, hint_default_white;
 instance uniform float scenery_texture_side = 1024.0;
 uniform bool use_vertex_colour = false;
 uniform float roughness = 0.9;
@@ -9,10 +12,10 @@ uniform vec3 uv_scale = vec3(1.0, 1.0, 1.0);
 uniform vec3 uv_offset = vec3(0.0);
 // The plain material's normal map and roughness map, when it has them (the nature models', ADR-554); a leaf lets some light through.
 uniform bool use_normal_map = false;
-uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_texture : hint_normal, MODEL_FILTER, repeat_enable;
 uniform float normal_scale = 1.0;
 uniform bool use_roughness_texture = false;
-uniform sampler2D roughness_texture : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roughness_texture : hint_default_white, MODEL_FILTER, repeat_enable;
 uniform vec4 roughness_channel = vec4(0.0, 1.0, 0.0, 0.0);
 uniform float backlight = 0.0;
 uniform bool cull_backfaces = false;

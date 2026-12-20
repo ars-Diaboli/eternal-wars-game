@@ -60,7 +60,8 @@ The saved preference survives temporary resize fallback. The solution build, all
 captures at 1280×720 and 1920×1080 were inspected with no runtime errors. Confirming Preferences at 720p kept the stored 200 % choice.
 
 The [scenery and editor checks](../docs/papers/geometry-followup-2026-12-20.md) cover the saved distance settings, native mesh
-submissions and sampled mips (ADR-673). Investigate changed Pine Gate, Spruce Bowl and Stormfall masks before updating any reference.
+submissions and sampled mips (ADR-673). The [outline pilot](../docs/papers/geometry-outlines-2026-12-20.md) restores
+the original conifer coverage and meets the triangle checkpoint with seven revised resources (ADR-682).
 The [mixed batch and winter checks](../docs/papers/geometry-residency-2026-12-20.md) support keeping textures resident.
 Sampling limits preserved nearby copies on both local GPUs. Synchronous replacement raised peak memory and upload costs.
 Inspect the settings tab and repeat performance checks on representative hardware before expanding.
@@ -127,8 +128,8 @@ keeps ordinary shadow casting (ADR-664). The [cover and canopy pilots](../docs/p
 thin small decorative plants and retain the original Spruce Bowl (ADR-665). The
 [index order pilot](../docs/papers/geometry-order-2026-12-19.md) covers four obstacles
 and the boulder (ADR-668). [Combined verification](../docs/papers/geometry-rollout-2026-12-19.md)
-holds wider rollout. Next investigate obstacle costs, foliage masks and integrated GPU editor performance,
-then repeat the [checks](../docs/technical/geometry-plan.md) on lower-end hardware.
+holds wider rollout. Prioritize integrated GPU editor performance and repeat the
+[performance checks](../docs/technical/geometry-plan.md) before expanding the pilot.
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [loading and screen transitions](decisions/presentation.md#adr-642-loading-and-screen-transitions-2026-12-18) in

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
@@ -115,6 +116,16 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// level it shows; the game builds every level before its first frame. Set before the views are made.
     /// </summary>
     public bool BuildsHiddenLevelsLater { get; init; }
+
+    /// <summary>Fit batches of guards, pickups and static sites to their instances within squares this many tiles across.
+    /// The editor sees every object on the map. A viewer with fog keeps the usual region bounds.</summary>
+    public int? InteractiveRegionTiles { get; init; }
+
+    // Keep broad bounds for custom vertex motion (mine machinery, mill blades and
+    // campfire flames). Flags and other separate effects have their own batches.
+    internal int? ObjectRegionTiles(MapObjectDefinition definition) =>
+        MapReactions.IsResourceSite(definition) || definition.Provider is not null || definition.Loot is not null
+            ? null : InteractiveRegionTiles;
 
     /// <summary>
     /// The texture set the scenery and object models are read from, their pictures' largest side in pixels (ADR-552): the game's graphics

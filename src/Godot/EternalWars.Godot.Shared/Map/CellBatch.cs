@@ -26,7 +26,7 @@ internal sealed class CellBatch
     private bool _dirty;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish = null)
+    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish = null, bool guard = false)
     {
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
         if (lodBias > 0f)
@@ -38,7 +38,7 @@ internal sealed class CellBatch
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };
         if (bounds is null)
         {
-            _part = mesh.GetAabb();
+            _part = guard ? GuardBounds(mesh.GetAabb()) : mesh.GetAabb();
             _wind = Foliage.WindReach(mesh, finish);
             _lodBias = lodBias;
         }
@@ -50,6 +50,14 @@ internal sealed class CellBatch
     }
 
     public MultiMeshInstance3D Node { get; }
+
+    // guard_idle.gdshader turns and tilts each figure around the local origin. Enclose its
+    // full sweep, including the 0.15 * x turn and the wing, breathing and tail offsets.
+    private static Aabb GuardBounds(Aabb rest)
+    {
+        var reach = rest.Position.Abs().Max(rest.End.Abs()).Length() * 1.15f + 0.3f;
+        return new Aabb(-Vector3.One * reach, Vector3.One * (2 * reach));
+    }
 
     // Only the MultiMesh belongs to this batch. The model mesh and materials may still be shared.
     public void Release()
