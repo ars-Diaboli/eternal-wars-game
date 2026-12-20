@@ -89,6 +89,8 @@ public static class LaunchArguments
     /// <summary>Keep camera culling but use the visible tree mesh for every shadow.</summary>
     internal static bool FullTreeShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-tree-shadows");
 
+    internal static bool UnsplitTreeShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-unsplit-tree-shadows");
+
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
 

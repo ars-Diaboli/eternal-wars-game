@@ -167,6 +167,8 @@ and splits crowded tree draws during close zooms. The [landscape checks](../docs
 measure both the saved triangles and extra draws (ADR-703).
 At travel and overview zoom the [tree shadow pass](../docs/technical/geometry.md#tree-shadows)
 uses simpler wood geometry while retaining the original leaf cards (ADR-706).
+Crowded batches can draw distant tree shadows separately across the last cascade
+boundary (ADR-709). Check both triangle counts and draw calls in the landscape fixtures.
 Hold both families until the integrated GPU meets the [rollout checks](../docs/technical/geometry-plan.md)
 on idle hardware. Terrain shading alone can exhaust the frame budget.
 Automated intake still follows ADR-643 and ADR-644.

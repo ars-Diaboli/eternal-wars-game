@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-707**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-710**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -729,3 +729,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [700](presentation.md#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | presentation | Shared beige and command icon finishes (2026-12-20) | implemented |
 | [703](presentation.md#adr-703-adventure-map-shadow-culling-2026-12-20) | presentation | Adventure map shadow culling (2026-12-20) | implemented |
 | [706](presentation.md#adr-706-tree-trunk-shadow-detail-2026-12-20) | presentation | Tree trunk shadow detail (2026-12-20) | implemented |
+| [709](presentation.md#adr-709-adaptive-tree-shadow-batches-2026-12-20) | presentation | Adaptive tree shadow batches (2026-12-20) | implemented |

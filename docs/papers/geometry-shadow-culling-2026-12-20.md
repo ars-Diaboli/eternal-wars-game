@@ -36,7 +36,7 @@ optimized run recorded 113.9 and 30.7 ms. All five later samples were at or belo
 
 These pairs isolate [wood detail](../technical/geometry.md#tree-shadows) with the same
 scenery culling in both runs. The first count uses `--geometry-full-tree-shadows`.
-The second uses normal play. Both include all shadow casters across all cascades.
+The second uses `--geometry-unsplit-tree-shadows`. Both include all shadow casters across all cascades.
 
 | Scene | Shadow triangles at 15 m | Saved | Shadow triangles at 28 m | Saved |
 |---|---:|---:|---:|---:|
@@ -48,6 +48,32 @@ At 7 m both runs cast full-detail shadows and the counts matched. Visible triang
 and draw counts in both passes matched at all three distances. The canopy retained
 its leaf geometry. Fine branch shadows can shift slightly. The percentages measure
 geometry savings only.
+
+## Adaptive tree shadow batches
+
+These pairs start with `--geometry-unsplit-tree-shadows` and end with adaptive batching.
+Both use the same wood detail, leaf cards and visible draws at 2560 × 1440 High.
+
+| Scene | Zoom | Shadow triangles | Saved | Shadow draws |
+|---|---:|---:|---:|---:|
+| Dense forest | 15 m | 5,350,650 → 4,791,082 | 10.5% | 142 → 158 |
+| Dense forest | 28 m | 4,640,576 → 4,421,700 | 4.7% | 146 → 154 |
+| Willow Ford | 15 m | 4,140,436 → 4,078,132 | 1.5% | 197 → 199 |
+| Willow Ford | 28 m | 3,726,744 → 3,726,744 | 0% | 185 → 185 |
+| The Blue Seam | 15 m | 3,178,701 → 3,178,701 | 0% | 196 → 196 |
+| The Blue Seam | 28 m | 2,430,898 → 2,430,898 | 0% | 162 → 162 |
+
+At 7 m all three scenes kept their close groups and counts. At 15 m, splitting every
+forest group into individual trees saved 14.6% but took 1,850 shadow draws. The adaptive
+split kept most of those savings with 16 extra draws. During turns and pans we checked
+that the two shadow buffers together contained the same transforms and colours as the
+visible trees, including on return from close zoom.
+
+On the RX 7900 XT, the two forest runs in each mode alternated in control, adaptive,
+adaptive, control order. At 15 m, median viewport GPU times were 7.93 and 9.03 ms for
+the controls and 7.40 and 7.60 ms with batching. At 28 m, the ranges overlapped
+(9.64–10.43 and 9.38–9.65 ms). Background load varied, so the timings give no reliable
+estimate of the frame time gain.
 
 ## Measurement
 

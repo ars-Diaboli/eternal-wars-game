@@ -11,6 +11,7 @@ internal sealed class SceneryVisibility
 {
     private StrategyCamera? _camera;
     private Vector3 _sun;
+    private DirectionalLight3D? _light;
     private Vector3 _rotation;
     private bool _fourCascades;
 
@@ -39,6 +40,7 @@ internal sealed class SceneryVisibility
 
     public void SetSun(DirectionalLight3D sun, Vector3 rotation, bool fourCascades)
     {
+        _light = sun;
         if (_rotation == rotation && _fourCascades == fourCascades) return;
         _rotation = rotation;
         _fourCascades = fourCascades;
@@ -67,6 +69,15 @@ internal sealed class SceneryVisibility
         // A map-wide lower bound also covers water beds without reading unexplored terrain.
         var floor = ((float)ReliefLimits.StoredMin / ReliefLimits.StepsPerCell * MapSpace.TileSize) - (level * MapSpace.LevelSpacing);
         var distance = camera.Cinematic ? float.PositiveInfinity : camera.FocusDistance;
-        view.Set(planes, new(_sun.X, _sun.Y, _sun.Z), floor, distance, _fourCascades);
+        System.Numerics.Plane lastSplit = default;
+        if (_fourCascades && !LaunchArguments.UnsplitTreeShadows && _light is { ShadowEnabled: true } sun)
+        {
+            var end = Math.Min(camera.Far, sun.DirectionalShadowMaxDistance);
+            var depth = Mathf.Lerp(camera.Near, end, sun.DirectionalShadowSplit3);
+            var forward = -pose.Basis.Z;
+            lastSplit = new(new(forward.X, forward.Y, forward.Z), -forward.Dot(pose.Origin) - depth);
+        }
+
+        view.Set(planes, new(_sun.X, _sun.Y, _sun.Z), floor, distance, _fourCascades, lastSplit);
     }
 }

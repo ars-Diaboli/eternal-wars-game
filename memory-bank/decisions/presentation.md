@@ -312,6 +312,7 @@
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
 | [706](#adr-706-tree-trunk-shadow-detail-2026-12-20) | Tree trunk shadow detail (2026-12-20) | implemented |
+| [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5043,3 +5044,12 @@ adds many draws for little gain, and simplifying the leaf cards lightens the can
 the imported lower-detail trunk and branch indices only in the shadow pass. Keep the leaf
 surface and the camera-facing tree intact. The [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
 cover the zoom thresholds, fallback and comparison control.
+
+### ADR-709: Adaptive tree shadow batches (2026-12-20)
+**Status**: implemented. Extends ADR-703 and ADR-706.
+
+The owner chose adaptive shadow batching to preserve canopy detail. One nearby tree can
+pull a grove into two sun cascades. Individual draws avoid that overlap at a steep cost
+in draw calls. Allow one extra shadow draw where enough trees clear the last split
+together. Retain all visible instances and leaf cards. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
+and [measurements](../../docs/papers/geometry-shadow-culling-2026-12-20.md#adaptive-tree-shadow-batches).

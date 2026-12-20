@@ -158,6 +158,110 @@ public class ShadowFrustumTests
     }
 
     [Fact]
+    public void OnlyTheShadowSplitsAndEveryVisibleSlotIsSubmittedOnce()
+    {
+        var view = new ShadowFrustum();
+        var group = new ShadowGroup(trees: true);
+        group.Reset(12);
+        for (var i = 0; i < 10; i++) group.Add(i + 1, new(0, i % 5 == 0 ? 6 : 2, 0), new(0.25f));
+        group.Add(11, new(10, 2, 0), new(0.25f)); // Outside the camera and its shadow reach.
+        view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: new(-Vector3.UnitY, 5));
+        Assert.True(group.Update(view, new(5, 4, 0), new(6)));
+        Assert.True(group.UpdateShadowSplit(view));
+        Assert.True(group.SeparateFar);
+        Assert.False(group.UpdateShadowSplit(view));
+        Assert.Equal(1, group.Parts);
+        var slots = new int[12];
+        Assert.Equal(10, group.Gather(0, slots, out _, out _));
+        Assert.Equal(Enumerable.Range(1, 10), slots.Take(10));
+        Assert.Equal(2, group.Gather(0, slots, out _, out _, shadow: true));
+        Assert.Equal([1, 6], slots[..2]);
+        Assert.Equal(8, group.Gather(1, slots, out var low, out var high, shadow: true));
+        Assert.Equal([2, 3, 4, 5, 7, 8, 9, 10], slots[..8]);
+        Assert.Equal(1.75f, low.Y);
+        Assert.Equal(2.25f, high.Y);
+
+        // A sun or projection change can merge shadows without changing visible slots.
+        view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: new(Vector3.UnitY, -5));
+        Assert.False(group.Update(view, new(5, 4, 0), new(6)));
+        Assert.True(group.UpdateShadowSplit(view));
+        Assert.False(group.SeparateFar);
+        Assert.Equal(10, group.Gather(0, slots, out _, out _, shadow: true));
+    }
+
+    [Fact]
+    public void ShadowSplitUsesTheWholeWindBoxAndHysteresisInBothDirections()
+    {
+        var view = new ShadowFrustum();
+        var group = new ShadowGroup(trees: true);
+        group.Reset(10);
+        for (var i = 0; i < 10; i++) group.Add(i, new(0, i + 1, 0), new(0.25f));
+        bool Split(float boundary, bool four = true)
+        {
+            view.Set(View, -Vector3.UnitY, 0, 15, four, new(-Vector3.UnitY, boundary));
+            group.Update(view, new(0, 5, 0), new(6));
+            group.UpdateShadowSplit(view);
+            return group.SeparateFar;
+        }
+
+        Assert.False(Split(8.3f));
+        Assert.True(Split(8.4f));
+        Assert.True(Split(8.3f));
+        Assert.True(Split(6.3f));
+        Assert.False(Split(6.26f));
+        Assert.False(Split(7.5f));
+        Assert.False(Split(11)); // Already entirely beyond the split.
+        Assert.False(Split(9, four: false));
+        Assert.True(Split(9));
+        group.Reset(10);
+        group.Add(7, new(0, 2, 0), Vector3.One);
+        group.Update(view, new(0, 2, 0), Vector3.One);
+        group.UpdateShadowSplit(view);
+        Assert.False(group.SeparateFar);
+    }
+
+    [Fact]
+    public void ReturningTreeMustClearTheEntryThresholdEvenIfTheGroveStayedSplit()
+    {
+        var view = new ShadowFrustum();
+        var wide = View.ToArray();
+        wide[0] = new(Vector3.UnitX, -3);
+        var group = new ShadowGroup(trees: true);
+        group.Reset(10);
+        for (var i = 0; i < 8; i++) group.Add(i, new(0, 3, 0), new(0.1f));
+        group.Add(8, new(0, 6, 0), new(0.1f));
+        group.Add(9, new(2, 4.85f, 0), new(0.1f));
+
+        int FarCount(Plane[] planes, float boundary)
+        {
+            view.Set(planes, -Vector3.UnitY, 0, 15, lastSplit: new(-Vector3.UnitY, boundary));
+            group.Update(view, new(1, 4, 0), new(3));
+            group.UpdateShadowSplit(view);
+            Assert.True(group.SeparateFar);
+            return group.Gather(1, stackalloc int[10], out _, out _, shadow: true);
+        }
+
+        Assert.Equal(9, FarCount(wide, 5.2f));
+        Assert.Equal(8, FarCount(View, 5));
+        Assert.Equal(8, FarCount(wide, 5)); // Five centimetres is enough to stay, but not to rejoin.
+        Assert.Equal(9, FarCount(wide, 5.2f));
+    }
+
+    [Fact]
+    public void DiagonalViewRejectsAnEnclosingBoxThatWouldBringTheFarTreesBack()
+    {
+        var group = new ShadowGroup(trees: true);
+        group.Reset(9);
+        for (var i = 0; i < 8; i++) group.Add(i, new(i % 2 == 0 ? -0.8f : 0.8f, i % 2 == 0 ? 3 : 4.6f, 0), new(0.1f));
+        group.Add(8, new(0, 6, 0), Vector3.One);
+        var view = new ShadowFrustum();
+        view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: Plane.Normalize(new(new Vector3(1, -1, 0), 5)));
+        group.Update(view, new(0, 4, 0), new(3));
+        Assert.False(group.UpdateShadowSplit(view));
+        Assert.False(group.SeparateFar);
+    }
+
+    [Fact]
     public void ReturningToAChangedGroveRestoresOnlyLiveCopies()
     {
         var group = new ShadowGroup(trees: true);

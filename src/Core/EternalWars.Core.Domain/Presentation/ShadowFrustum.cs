@@ -11,14 +11,19 @@ public sealed class ShadowFrustum
     private float _floor;
     private float _spread;
     private bool _ready;
+    private Plane _lastSplit;
 
     /// <summary>Outward facing, normalized camera planes and the direction light travels.</summary>
-    public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity, bool fourCascades = true)
+    public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity,
+        bool fourCascades = true, Plane lastSplit = default)
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
         Close = _ready && fourCascades && distance < 12f;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
+        // A caster beyond this plane may still reach an earlier cascade when the sun
+        // shines towards the camera. This estimate only guides grouping, never visibility.
+        _lastSplit = fourCascades && TreeLod > 0 && Vector3.Dot(lastSplit.Normal, light) > 0 ? lastSplit : default;
         if (!_ready) return;
 
         _floor = floor;
@@ -37,6 +42,11 @@ public sealed class ShadowFrustum
 
     /// <summary>Minimum imported level for opaque wood in the shadow pass. Zero keeps ordinary casting.</summary>
     public int TreeLod { get; private set; }
+
+    internal bool CanSplitShadows => _lastSplit.Normal != Vector3.Zero;
+
+    internal float BeyondSplit(Vector3 centre, Vector3 halfSize) =>
+        Plane.DotCoordinate(_lastSplit, centre) - Vector3.Dot(Vector3.Abs(_lastSplit.Normal), halfSize);
 
     // Keep a metre of hysteresis when zooming back in. Never simplify a split group.
     private int SelectTreeLod(float distance)

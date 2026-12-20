@@ -214,7 +214,7 @@ slots. The authored LOD pilot retains its full fitted bounds.
 
 Below 12 m on High and Medium, a tree batch with at least six retained copies can draw up to four groups
 around their midpoint. Each has its own bounds so a nearby tree need not carry the rest
-through every shadow cascade. Reuse those draws and merge at wider zooms. The shadow maps,
+through every shadow cascade. Reuse those draws and merge the visible trees at wider zooms. The shadow maps,
 mesh assets and sun settings stay the same (ADR-703). For a matched debug control use
 `--geometry-full-batches` to submit the unsplit groups without camera filtering.
 
@@ -238,7 +238,7 @@ when terrain clearance lifts the normal game camera. Compare captures at the sam
 During play, two-surface nature trees can use a separate mesh for the sun (ADR-706).
 Only the opaque trunk and branch indices change. Both passes use the same positions, colours,
 wind, winter settings and cutout leaf geometry. The visible mesh keeps its usual detail.
-At most one mesh casts per draw. Each level shares the generated meshes across regions
+Each retained tree casts once per applicable cascade. Each level shares the generated meshes across regions
 and reuses the shadow instance buffer when only the detail changes.
 
 Zooming out selects the first imported wood reduction at 13 m and the second at 24 m.
@@ -250,6 +250,15 @@ For a debug comparison use `--geometry-full-tree-shadows` with the same map, cam
 This keeps per-copy culling and the close tree groups active. Check trunk contact, canopy
 shadows and transitions in both zoom directions. Include the shadow-only instances when
 counting shadow triangles and exclude them when counting visible copies.
+
+On High and Medium, a shadow batch that crosses the last cascade boundary can split into
+two draws (ADR-709). Only do this when sunlight travels away from the camera in depth.
+In slot order, grow a separate group of at least eight distant trees whose combined
+wind-expanded box clears the boundary by 10 cm. Allow existing members to stay until
+the clearance drops to 2 cm and merge below six. Keep every other eligible tree in the
+first shadow draw. The split never removes a tree or changes the visible draw.
+Use `--geometry-unsplit-tree-shadows` to [compare](../papers/geometry-shadow-culling-2026-12-20.md#adaptive-tree-shadow-batches)
+with the same wood detail and camera culling.
 
 ### Decorative density
 
