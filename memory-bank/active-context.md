@@ -6,6 +6,8 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Use `game-fps-limit` to check the Graphics frame rate preference before play and `game-graphics` for the same row in F10 (ADR-680).
+
 The [quest log and adventure cards](decisions/presentation.md#adr-687-quest-history-and-adventure-cards-2026-12-20)
 are implemented. Use `game-quest-card-720p` and `game-quest-rival` for stage changes, map focus and failed offers,
 `game-puzzle-720p` for a partially opened puzzle and `game-intel-table-min` for the spell report jump.

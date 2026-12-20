@@ -7,6 +7,32 @@ namespace EternalWars.Core.Tests.Data;
 /// <summary>The speed, interface and layout settings and their file (ADR-090, UI-1; ADR-154; ADR-156; ADR-309).</summary>
 public class SettingsFileTests
 {
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"interface":{"atmosphere":false}}""")]
+    [InlineData("""{"interface":{"fpsLimit":-1}}""")]
+    [InlineData("""{"interface":{"fpsLimit":999}}""")]
+    public void MissingOrUnsupportedFpsLimitsUseTheBuildDefault(string json)
+    {
+        var settings = SettingsFile.ReadInterface(json);
+        Assert.Equal(120, settings.EffectiveFpsLimit(debugBuild: false));
+        Assert.Equal(0, settings.EffectiveFpsLimit(debugBuild: true));
+    }
+
+    [Fact]
+    public void EveryFpsLimitIncludingUnlimitedOverridesBothBuildDefaults()
+    {
+        Assert.Contains(0, InterfaceSettings.FpsLimits);
+        Assert.Contains(120, InterfaceSettings.FpsLimits);
+        foreach (var limit in InterfaceSettings.FpsLimits)
+        {
+            var json = SettingsFile.Write(SpeedSettings.Default, new InterfaceSettings(FpsLimit: limit));
+            var saved = SettingsFile.ReadInterface(json);
+            Assert.Equal(limit, saved.EffectiveFpsLimit(debugBuild: false));
+            Assert.Equal(limit, saved.EffectiveFpsLimit(debugBuild: true));
+        }
+    }
+
     [Fact]
     public void CinematicFocusDefaultsOnAndCanBeSavedIndependently()
     {

@@ -581,6 +581,8 @@ rendering and map UI (ADR-582).
   Pages scroll within a bounded viewport; the footer stays in one place across categories with Reset category, Apply and Resume (Close before a
   game). Reset affects only the selected category; changes apply immediately and Apply or leaving with Resume/Close saves them. The Layout and
   Graphics previews are illustrative, not a loaded or performance-representative map scene.
+- **FPS limit** in Graphics caps the game's frame rate across menus and gameplay. Release builds default to 120 FPS
+  and debug builds to Unlimited. Reset category restores the build default. Unlimited removes the game's cap and leaves VSync unchanged.
 - **Before a game** (ADR-163): the main menu, the new-game screen and the leaderboard stand on a full-window picture (cropped to fit, never
   stretched, a little darkened), in dark panels that let some of it through. The main menu is a column on its left. The game's "Menu [F10]"
   button shows only in a game (F10 still opens the menu). The F10 menu and the result screen are opaque, so the map does not show through.

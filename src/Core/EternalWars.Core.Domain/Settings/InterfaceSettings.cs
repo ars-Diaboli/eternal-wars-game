@@ -48,7 +48,8 @@ public sealed record InterfaceSettings(
     MapEdgeStyle MapEdge = MapEdgeStyle.CliffsAndMist,
     TransitionMode Transitions = TransitionMode.Normal,
     bool CinematicDepthOfField = true,
-    SceneryLodQuality SceneryLod = SceneryLodQuality.Medium)
+    SceneryLodQuality SceneryLod = SceneryLodQuality.Medium,
+    int? FpsLimit = null)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -65,6 +66,12 @@ public sealed record InterfaceSettings(
 
     /// <summary>The panel opacities the game offers, in percent (ADR-310).</summary>
     public static IReadOnlyList<int> PanelOpacities { get; } = [40, 60, 80, 100];
+
+    /// <summary>Frames per second offered in Graphics. Zero explicitly removes the cap.</summary>
+    public static IReadOnlyList<int> FpsLimits { get; } = [0, 30, 60, 75, 90, 120, 144, 165, 240];
+
+    /// <summary>Missing preferences and a category reset use the build's default.</summary>
+    public int EffectiveFpsLimit(bool debugBuild) => FpsLimit ?? (debugBuild ? 0 : 120);
 
     /// <summary>The smallest screen, in the UI's own pixels, the adventure HUD fits on whole (ADR-309): a UI scale never leaves less.</summary>
     public const int MinScaledWidth = 960, MinScaledHeight = 540;
@@ -122,6 +129,7 @@ public sealed record InterfaceSettings(
             Transitions = Enum.IsDefined(Transitions) ? Transitions : TransitionMode.Normal,
             Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
             SceneryLod = Enum.IsDefined(SceneryLod) ? SceneryLod : SceneryLodQuality.Medium,
+            FpsLimit = FpsLimit is int limit && FpsLimits.Contains(limit) ? limit : null,
         };
     }
 

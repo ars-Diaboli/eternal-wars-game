@@ -679,6 +679,10 @@ $scenarios = @(
        Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
     @{ Name = 'game-replay-controls-hd'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1920x1080'
        Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
+    # A saved cap overrides the debug default. Graphics reset restores Unlimited and the choice survives reopening.
+    @{ Name = 'game-fps-limit'; App = 'EternalWars.Game'; Frames = 35; MainMenu = $true; Resolution = '1280x720'
+       Settings = '{"interface":{"fpsLimit":60}}'
+       Input = '3:press:Settings;7:expect:FPS limit;7:click:@60 FPS;10:choose:120 FPS;13:expect:120 FPS;14:press:Apply;18:key:Escape;21:press:Settings;25:expect:120 FPS;26:click:@Reset category;29:expect:Unlimited;32:key:Escape' },
     # Preferences can be configured before a game: Layout and Graphics show responsive illustrations, while each Reset only affects its category.
     @{ Name = 'game-preferences-720p'; App = 'EternalWars.Game'; Frames = 55; MainMenu = $true; Resolution = '1280x720'
        Settings = '{"interface":{"atmosphere":false}}'

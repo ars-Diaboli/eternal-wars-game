@@ -51,6 +51,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
 
         // "Detailed tooltips" (ADR-154): the information windows' formulas and numbers, kept with the speeds.
         parts.Interface = SettingsFile.LoadInterface(parts.SettingsPath);
+        Engine.MaxFps = parts.Interface.EffectiveFpsLimit(OS.IsDebugBuild());
         WindowModes.Apply(parts.Interface.Window, parts.Root.GetWindow()); // the window mode (ADR-186), at start and whenever it changes
         GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), GraphicsLevel.Of(parts.Interface.Graphics), parts.Interface.SceneryLod); // the graphics levels (ADR-530, ADR-673), too
         ApplyUiScale();
@@ -154,6 +155,11 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         if (settings.Normalized().Language != parts.Interface.Normalized().Language)
         {
             TextTranslation.Use(settings.Normalized().Language, parts.Root.GetTree()); // the open screens' keyed texts redraw (ADR-496)
+        }
+
+        if (settings.FpsLimit != parts.Interface.FpsLimit)
+        {
+            Engine.MaxFps = settings.EffectiveFpsLimit(OS.IsDebugBuild());
         }
 
         parts.Interface = settings;

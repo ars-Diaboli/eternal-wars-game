@@ -51,6 +51,7 @@ public partial class GameMenuPanel : CenterContainer
     };
     private readonly OptionButton _graphics = WithTooltip(
         Choices(Texts.Key("settings.graphics.high"), Texts.Key("settings.graphics.medium"), Texts.Key("settings.graphics.low")), Texts.Key("settings.graphics.tip"));
+    private readonly OptionButton _fpsLimit = WithTooltip(Choices(), Texts.Key("settings.fps-limit.tip"));
     private readonly OptionButton _sceneryLod = WithTooltip(
         Choices(Texts.Key("settings.scenery-lod.high"), Texts.Key("settings.scenery-lod.medium"), Texts.Key("settings.scenery-lod.low")),
         Texts.Key("settings.scenery-lod.tip"));
@@ -219,7 +220,7 @@ public partial class GameMenuPanel : CenterContainer
                 {
                     Graphics = defaults.Graphics, SceneryLod = defaults.SceneryLod, Memory = defaults.Memory, Window = defaults.Window, Transitions = defaults.Transitions,
                     Atmosphere = defaults.Atmosphere, GroundClutter = defaults.GroundClutter, CinematicDepthOfField = defaults.CinematicDepthOfField,
-                    Icons = defaults.Icons, Cursors = defaults.Cursors,
+                    Icons = defaults.Icons, Cursors = defaults.Cursors, FpsLimit = defaults.FpsLimit,
                 });
             }
             else if (_tabs.CurrentTab == _battleTab)
@@ -282,7 +283,7 @@ public partial class GameMenuPanel : CenterContainer
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
         settings.AddChild(_labels);
         _labels.Toggled += on => ChangeInterface(_interface with { ShowObjectLabels = on });
-        video.AddChild(new HSeparator());
+        video.AddThemeConstantOverride("separation", UiSpacing.Row);
         video.AddChild(new Label { Text = Texts.Key("game-menu.preview.heading") });
         video.AddChild(_graphicsPreview);
         video.AddChild(_graphicsPreviewDetails);
@@ -292,6 +293,13 @@ public partial class GameMenuPanel : CenterContainer
         _atmosphere.Toggled += on => ChangeInterface(_interface with { Atmosphere = on });
         video.AddRow(Texts.Key("settings.graphics"), _graphics, 248); // the graphics level (ADR-530), in the order of GraphicsQuality
         _graphics.ItemSelected += index => ChangeInterface(_interface with { Graphics = (GraphicsQuality)index });
+        foreach (var limit in InterfaceSettings.FpsLimits)
+        {
+            _fpsLimit.AddItem(limit == 0 ? Texts.Key("settings.fps-limit.unlimited") : Texts.Line("settings.fps-limit.value", ("fps", limit)), limit);
+        }
+
+        video.AddRow(Texts.Key("settings.fps-limit"), _fpsLimit, 248);
+        _fpsLimit.ItemSelected += _ => ChangeInterface(_interface with { FpsLimit = _fpsLimit.GetSelectedId() });
         video.AddRow(Texts.Key("settings.scenery-lod"), _sceneryLod, 248); // the scenery geometry and texture switch distance (ADR-673)
         _sceneryLod.ItemSelected += index => ChangeInterface(_interface with { SceneryLod = (SceneryLodQuality)index });
         video.AddRow(Texts.Key("settings.memory"), _memory, 248); // what the game keeps loaded (ADR-558), in the order of MemoryMode
@@ -463,6 +471,7 @@ public partial class GameMenuPanel : CenterContainer
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
         _depthOfField.SetPressedNoSignal(settings.CinematicDepthOfField);
         _graphics.Selected = (int)settings.Normalized().Graphics;
+        _fpsLimit.Select(_fpsLimit.GetItemIndex(settings.EffectiveFpsLimit(OS.IsDebugBuild())));
         _sceneryLod.Selected = (int)settings.Normalized().SceneryLod;
         _transitions.Selected = (int)settings.Normalized().Transitions;
         _memory.Selected = (int)settings.Normalized().Memory;

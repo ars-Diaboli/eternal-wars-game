@@ -136,6 +136,10 @@ settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
 settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines (the models' lighter textures from the next game begun or loaded)"
+settings.fps-limit,FPS limit
+settings.fps-limit.unlimited,Unlimited
+settings.fps-limit.value,{fps} FPS
+settings.fps-limit.tip,A lower frame rate can reduce power use.
 settings.scenery-lod,Scenery detail distance
 settings.scenery-lod.high,High
 settings.scenery-lod.medium,Medium
