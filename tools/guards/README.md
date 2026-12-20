@@ -8,7 +8,8 @@ the repeated texture and the compressed depth of overlapping parts. Cropped deta
 
 UV is the portrait coordinate. UV2 contains wing influence plus the flight flag, then tail or cloth influence.
 The adventure shader partially compensates for the high camera angle and animates the mesh from world position
-and time. A GLB viewer shows the rest pose. A dedicated rig would be needed for articulated battle animation.
+and time. A GLB viewer shows an unpainted rest pose. The view selects [world paint](../../docs/technical/development.md#guard-paint)
+separately. A dedicated rig would be needed for articulated battle animation.
 
 ## Regenerate
 
@@ -32,7 +33,7 @@ New-Item .shots/guards -ItemType Directory -Force | Out-Null
 ```
 
 Append `light` to validate the 256 px set or `idle` to capture a rotated view and a 96-frame Sylvan sequence.
-The preview sanity check requires a single textured mesh and fewer than 25,000 triangles for each of the 189 current units.
+The preview sanity check requires a single mesh, external paint and fewer than 25,000 triangles for each of the 189 current units.
 Budget creatures as interactables at **2560 × 1440** before generation. Apply the tighter
 [screen-size intake limits](../../docs/technical/geometry.md#authoring-limits) to the result and
 review triangles below 2 px² at normal travel zoom. The preview size only controls the contact sheet.

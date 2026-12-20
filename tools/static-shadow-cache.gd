@@ -155,7 +155,12 @@ func model(path: String, width: float, point: Vector3, mask: int) -> Node3D:
             check(false, "Expected opaque surfaces in " + path)
             visible.free()
             return anchor
-        var material := surface(source.albedo_texture)
+        var paint := source.albedo_texture
+        if path.begins_with("creatures/guard_"):
+            var id := path.get_file().trim_prefix("guard_").replace("_", ".")
+            paint = load("res://shared/models/creatures/textures/icon_creature_" + id + ".png")
+            check(paint != null, "Missing guard paint for " + path)
+        var material := surface(paint)
         material.set_shader_parameter("tint", source.albedo_color)
         material.set_shader_parameter("vertex_colour", source.vertex_color_use_as_albedo)
         visible.set_surface_override_material(i, material)

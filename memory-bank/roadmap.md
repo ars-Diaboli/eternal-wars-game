@@ -80,7 +80,7 @@ minimap, editor UI, 2D harness.
 - [x] Smooth the waterline on flat beaches and fade the sea into the outer bank (ADR-626).
 - [x] Show damp ground through darker hollows and moss along peat channels (ADR-629).
 - [x] Replace adventure-site placeholders with visitable buildings and eight town exteriors based on the faction paintings (ADR-627).
-- [x] Offer twelve reusable settlement and landscape compositions with rendered previews in the object browser (ADR-631).
+- [x] Offer fourteen reusable [landscape stamps](../docs/design/tools.md#editor-stamps) including a working landing and an abandoned fishery (ADR-631, ADR-738).
 - [x] Connect known entrances with worn paths and add junction wear, drifting snow and sand, roadside markers and retaining stones (ADR-632).
 - [x] Show downhill currents, rapids, waterfalls, coastal outlets and sheltered water plants (ADR-634).
 - [x] Vary regional landscapes and give dwellings, markets and taverns faction architecture (ADR-635).
@@ -218,6 +218,11 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 
 ## Phase 5: Content and polish
 
+- [ ] Rework every adventure map currently shipped with the game, one map at a time. Give each map a distinct
+  landscape through varied landforms, waterways, vegetation and landmarks. Enrich roadsides, settlements and
+  wilderness with more scenery, local environmental details and a wider mix of visitable sites and pickups.
+  Check [map readability](../docs/design/presentation.md#adventure-map-readability) at travel zoom and verify
+  that routes, entrances and starting positions remain playable and balanced.
 - [x] The War Council and Necropolis loading screens, configurable screen transitions and hot-seat model preparation (ADR-642).
 - [x] Measure the geometry catalog, imported LODs and representative scenes. Enforce size-based intake limits (ADR-643).
 - [x] Set reference resolutions for model generation and recalibrate the [geometry inventory](../docs/papers/geometry-2026-12-19.md) by gameplay role (ADR-644).
@@ -244,6 +249,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Use tree depth shaders, share cloud shadows and cull against known ground](../docs/technical/geometry.md#shadow-shaders-and-clouds). Verify a separate static depth cache prototype (ADR-716).
 - [x] Integrate opt-in [static shadow caching](../docs/technical/geometry.md#static-shadow-cache) and compare native redraws at 15 m and 28 m (ADR-718).
 - [x] Automatically cache expensive repeated static casters and share depth tiles across translations (ADR-730).
+- [x] [Share each guard mesh across paint tiers](../docs/papers/asset-reuse-plan.md#first-results) in the game and editor (ADR-738).
 - [x] Precompute terrain neighbourhoods, merge water by chunk and reuse bank projections (ADR-731). See [measurements](../docs/papers/map-surfaces-2026-12-20.md).
 - [x] Apply [GTAO, contact shadows, hierarchical depth culling and temporal lighting and mist](../docs/technical/geometry.md#map-lighting-and-occlusion). Check the shared cloud field over land and water (ADR-719).
 - [x] Stabilize [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), leaf cutouts, reflections and GTAO. Compare 7, 15 and 28 m (ADR-723).
@@ -535,13 +541,13 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       - [x] The battle part of presentation.md: its battle screen section
 
 ### Hero and exchange screens (ADR-407; [plan](../docs/papers/hero-screen-plan.md#plan), HXS-1 … HXS-13 answered)
-- [x] Step 0: the owner's answers to HXS-1 … HXS-12 and the rarity tints (ADR-407); the mockups are optional
 - [x] Show male and female Might and Magic paper dolls behind the original artifact slots on both screens (ADR-701, ADR-704).
 - [x] Bring the feet closer together and leave empty artifact cells blank (ADR-707).
 - [x] Give both Magic robes tailored openings and fit all four figures to adult proportions (ADR-708).
 - [x] Stack war machines above miscellaneous artifacts and enlarge the hero figure (ADR-710).
 - [x] Separate the two groups and share their layout with both exchange heroes (ADR-712).
 - [x] Place actions beside the boots and let players inspect both spell books in exchange (ADR-714).
+- [x] Step 0: the owner's answers to HXS-1 … HXS-12 and the rarity tints (ADR-407); the mockups are optional
 - [x] Step 1: Core: the army arrangements, artifact and machine transfers, the exchange's revert, dismissing a hero, the stat sources,
   artifact compare and rarity (`ArrangeArmyCommand` with `ArmyArrangements`, `TransferArtifactsCommand`, `UnequipAllCommand`,
   `GiveWarMachinesCommand`, `RevertExchangeCommand`, `OpenTownExchangeCommand`, `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder`,

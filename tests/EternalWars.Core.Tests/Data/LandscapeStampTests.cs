@@ -14,13 +14,30 @@ public class LandscapeStampTests
     public void TheBrowserHasDistinctNamesAndPreviewKeys()
     {
         var entries = BuiltInStamps.All;
-        Assert.Equal(12, entries.Count);
+        Assert.Equal(14, entries.Count);
         Assert.Distinct(entries.Select(s => s.Key), StringComparer.OrdinalIgnoreCase);
         Assert.Distinct(entries.Select(s => s.Document.Name), StringComparer.OrdinalIgnoreCase);
         Assert.Equal(entries.OrderBy(s => s.Document.Name, StringComparer.Ordinal), entries);
     }
 
     public static IEnumerable<object[]> Keys => BuiltInStamps.All.Select(s => new object[] { s.Key });
+
+    [Theory]
+    [InlineData("landing", 'b', "scenery.shore.lobster-creels", "loot.supply-crates")]
+    [InlineData("fishery", 'w', "scenery.relic.willow-creels", "loot.lean-to")]
+    public void FishingSettlementsKeepTheHutAndTrapsOnTheirOwnBank(string key, char bank, string traps, string site)
+    {
+        var document = BuiltInStamps.All.Single(s => s.Key == key).Document;
+        var fragment = StampSerializer.ToFragment(document, BlankScenario.Create(40, 30));
+        foreach (var id in new[] { "scenery.hamlet.fisher-stilts", traps })
+        {
+            var prop = Assert.Single(fragment.Objects, o => o.Definition.Id == id);
+            Assert.All(prop.OccupiedCells(), c => Assert.Equal(bank, document.Terrain[c.Position.Y][c.Position.X]));
+        }
+
+        Assert.Contains(document.Objects, o => o.Definition == site);
+        if (key == "fishery") Assert.Contains(document.Objects, o => o.Definition == "scenery.shore.log-jam");
+    }
 
     [Theory]
     [MemberData(nameof(Keys))]

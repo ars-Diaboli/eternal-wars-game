@@ -1,0 +1,57 @@
+{
+  "formatVersion": 1,
+  "mapFormat": 52,
+  "name": "Fishing landing",
+  "width": 13,
+  "height": 9,
+  "terrain": [
+    "   bbbbbbb   ",
+    " bbbbbbbbbbb ",
+    " bbbbbbbbbbb ",
+    "bbbbbbbbbbb=b",
+    "bbbbbbbbbb==~",
+    "bbbbbbbbb==~~",
+    " bbb=b=b==~~ ",
+    " bb==~~~~~~~ ",
+    "   ~~~~~~~   "
+  ],
+  "roads": [
+    "   .......   ",
+    " ........... ",
+    " ........... ",
+    "ddd..........",
+    "..ddd........",
+    "....ddd......",
+    " ........... ",
+    " ........... ",
+    "   .......   "
+  ],
+  "heights": [
+    "   35435435   ",
+    " 333333333333 ",
+    " 333333333333 ",
+    "33333333333003",
+    "22222222220000",
+    "22222222200@@;",
+    "2222000000@@;;",
+    " 22000000@@;; ",
+    " 220@@;;;;;;; ",
+    "   ;;;;;;;;   "
+  ],
+  "objects": [
+    {"kind": "loot", "id": 1, "definition": "loot.supply-crates", "x": 4, "y": 3, "level": 0},
+    {"kind": "scenery", "id": 2, "definition": "scenery.hamlet.fisher-stilts", "x": 6, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 3, "definition": "scenery.shore.lobster-creels", "x": 8, "y": 5, "level": 0},
+    {"kind": "scenery", "id": 4, "definition": "scenery.relic.grounded-skiff", "x": 9, "y": 4, "level": 0},
+    {"kind": "scenery", "id": 5, "definition": "scenery.relic.broken-jetty", "x": 5, "y": 6, "level": 0},
+    {"kind": "scenery", "id": 6, "definition": "scenery.scrub.wind-juniper", "x": 3, "y": 1, "level": 0},
+    {"kind": "scenery", "id": 7, "definition": "scenery.scrub.sea-holly", "x": 2, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 8, "definition": "scenery.outcrop.sea-cobbles", "x": 8, "y": 1, "level": 0},
+    {"kind": "scenery", "id": 9, "definition": "scenery.scrub.wind-juniper", "x": 9, "y": 1, "level": 0},
+    {"kind": "scenery", "id": 10, "definition": "scenery.rock.small", "x": 10, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 11, "definition": "scenery.shore.kelp-pool", "x": 2, "y": 6, "level": 0},
+    {"kind": "scenery", "id": 12, "definition": "scenery.outcrop.barnacle-reef", "x": 3, "y": 7, "level": 0},
+    {"kind": "scenery", "id": 13, "definition": "scenery.scrub.sea-holly", "x": 1, "y": 5, "level": 0},
+    {"kind": "scenery", "id": 14, "definition": "scenery.marsh.reed-shingle", "x": 7, "y": 6, "level": 0}
+  ]
+}

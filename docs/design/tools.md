@@ -180,7 +180,9 @@ copied objects from the map (the terrain, roads, rivers and ground stay), as one
 **Stamps** (ADR-250, ADR-251, ADR-631). Choose a stamp in the object browser, then click the map to place it.
 Each click is one undo step. The Paste tool shows the footprint and lets you choose which layers to bring.
 Escape ends placement. The clipboard stays as it was.
-- **Landscape stamps** holds twelve built-in scenes. Hover for a game-camera preview, size, main terrain and visitable sites.
+- **Landscape stamps** holds fourteen built-in scenes. Hover for a game-camera preview, size, main terrain and visitable sites.
+  **Fishing landing** has a western road to supply crates beside a beach hut. **Abandoned fishery** has an eastern
+  approach to a marsh lean-to. Both are 13 × 9 tiles with water to the south. The hut and traps are scenery.
   Line up the roads with existing routes, the Riverside village stream with a river or the south edge of Smuggler's cove
   with open water. Bridges appear only at crossings that qualify. The unpainted corners keep their original terrain.
   To keep the map's ground and paths, leave only Objects checked.

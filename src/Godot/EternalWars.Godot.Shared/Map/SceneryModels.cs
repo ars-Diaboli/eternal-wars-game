@@ -27,10 +27,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     public const string Folder = "res://shared/models/scenery/";
     internal const string GuardFolder = "res://shared/models/creatures/";
 
-    private static string GuardName(string id) => "guard_" + id.Replace('.', '_');
-
-    public SceneryModel? FindGuard(string id) => Load(GuardFolder, GuardName(id), 0f);
-
     /// <summary>The folder of the other objects' models (ADR-437).</summary>
     public const string ObjectFolder = "res://shared/models/objects/";
 
@@ -177,7 +173,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         {
             if (MapObjectsView.GuardOf(known) is { } guard)
             {
-                paths.UnionWith(FilesOf(GuardFolder, GuardName(guard.Value)).Take(1));
+                IncludeGuard(guard.Value, paths);
             }
 
             paths.UnionWith(FilesOf(ObjectFolder, ObjectModelName(known, architecture.Variant(known))).Take(1));
@@ -212,7 +208,8 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
-        paths.UnionWith(paths.Where(p => !_loaded.ContainsKey(p)).Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
+        paths.UnionWith(paths.Where(p => p.EndsWith(".glb", StringComparison.Ordinal) && !_loaded.ContainsKey(p))
+            .Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
         return paths;
     }
 
@@ -539,7 +536,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
     }
 
-    private SceneryModel? LoadSource(string path, bool converted)
+    private SceneryModel? LoadSource(string path, bool converted, string? guardPaint = null)
     {
         if (_loaded.TryGetValue(path, out var model))
         {
@@ -589,12 +586,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     {
                         ApplyObjectMaterials(mesh, path.GetFile());
                     }
-                    else if (path.StartsWith(GuardFolder, StringComparison.Ordinal) && mesh.SurfaceGetMaterial(0) is BaseMaterial3D { AlbedoTexture: { } paint })
-                    {
-                        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/guard_idle.gdshader") };
-                        material.SetShaderParameter("paint", paint);
-                        mesh.SurfaceSetMaterial(0, material);
-                    }
 
                     var place = Transform3D.Identity;
                     for (Node? node = instance; node is Node3D spatial && node != root; node = node.GetParent())
@@ -605,6 +596,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     if (SceneryLod.LevelsFor(path) is { } levels && TakeResource(levels) is { } indices)
                     {
                         mesh = SceneryLod.Prepare(path, mesh, indices);
+                    }
+
+                    if (guardPaint is not null)
+                    {
+                        mesh = PaintGuard(mesh, instance.Mesh, guardPaint);
                     }
 
                     if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))

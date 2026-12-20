@@ -47,7 +47,7 @@ def triangulate(mask,dist,step):
 
 def surface(key):
     path=ART/f'icon_creature_{key}.png'
-    # Keep glTF paths relative to their own folder for the 256px texture set.
+    # World paint has its own mipmapped import, separate from the UI portrait.
     shutil.copyfile(path,OUT/'textures'/path.name)
     rgba=np.asarray(Image.open(path).convert('RGBA'))
     depth=np.load(cached(path))

@@ -7,7 +7,8 @@
 The full set is the models where they are, `models/<folder>/<name>.glb`, their pictures at most 1024 px a side: a larger picture is
 scaled down in place, a smaller one is kept. The light set is `models/<folder>/256/<name>.glb`, its pictures at most 256 px a side:
 
-- a model whose pictures lie beside it (`textures/<picture>.png`, as the scenery's and the objects' do) is copied byte for byte, so its
+- guards keep one mesh with a Paint slot. Only their external world paint is scaled into `256/textures/`;
+- a model referencing pictures beside it (`textures/<picture>.png`, as the scenery's and the objects' do) is copied byte for byte, so its
   pictures are found in `256/textures/` (git keeps one copy of the same file), and each picture is written there scaled down;
 - a model with its pictures inside the file is written again with them scaled down, everything else (meshes, materials, nodes) as it was;
 - a model with no picture over 256 px has no light copy (the game then draws the full one), and a light file no model asks for is removed.
@@ -218,9 +219,22 @@ class Run:
         if not self.check:
             own.write_text("\n".join(["[remap]", "", *head, "", *params]) + "\n", encoding="utf-8", newline="\n")
 
+    def guard_paint(self, path: Path) -> None:
+        """One untextured mesh and two external, mipmapped paint imports per creature."""
+        creature = path.stem.removeprefix("guard_").replace("_", ".")
+        source = path.parent / "textures" / f"icon_creature_{creature}.png"
+        target = path.parent / LIGHT_FOLDER / "textures" / source.name
+        self.put(target, self.resized_picture(source, LIGHT, {"colour"}, 0.5) or source.read_bytes())
+        self.import_file(source, target)
+
     def model(self, path: Path) -> None:
         data = path.read_bytes()
         document, binary = read_glb(data)
+        if path.parent.name == "creatures" and path.stem.startswith("guard_"):
+            if document.get("images") or document.get("textures"):
+                raise ValueError(f"{path.name}: guard paint must be bound by the view")
+            self.guard_paint(path)
+            return
         if any(m.get("name", "").startswith("ew_") for m in document.get("materials", [])):
             import material_library as library
             if self.catalog is None:

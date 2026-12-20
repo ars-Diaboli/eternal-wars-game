@@ -1,0 +1,59 @@
+{
+  "formatVersion": 1,
+  "mapFormat": 52,
+  "name": "Abandoned fishery",
+  "width": 13,
+  "height": 9,
+  "terrain": [
+    "   wwwwwww   ",
+    " wwwwwwwwwww ",
+    " wwwwwwwwwww ",
+    "wwwwwwwwwwwww",
+    "w==wwwwwwwwww",
+    "==wwwww==wwww",
+    " =~==w=~~==w ",
+    " ~~~~~~~=ww= ",
+    "   ~~~~~==   "
+  ],
+  "roads": [
+    "   .......   ",
+    " ........... ",
+    " ........... ",
+    ".............",
+    "..........ddd",
+    ".........dd..",
+    " ........... ",
+    " ........... ",
+    "   .......   "
+  ],
+  "heights": [
+    "   35435435   ",
+    " 333333333333 ",
+    " 333333333333 ",
+    "33333333333333",
+    "20002222222222",
+    "00002220002222",
+    "@@000000@00022",
+    " @@@@00@@0000 ",
+    " ;;;;;;;@000@ ",
+    "   ;;;;;@@@   "
+  ],
+  "objects": [
+    {"kind": "loot", "id": 1, "definition": "loot.lean-to", "x": 8, "y": 3, "level": 0},
+    {"kind": "scenery", "id": 2, "definition": "scenery.hamlet.fisher-stilts", "x": 4, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 3, "definition": "scenery.relic.willow-creels", "x": 6, "y": 5, "level": 0},
+    {"kind": "scenery", "id": 4, "definition": "scenery.shore.log-jam", "x": 2, "y": 5, "level": 0},
+    {"kind": "scenery", "id": 5, "definition": "scenery.marsh.weeping-willow", "x": 3, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 6, "definition": "scenery.marsh.bog-snag", "x": 1, "y": 3, "level": 0},
+    {"kind": "scenery", "id": 7, "definition": "scenery.marsh.swamp-arum", "x": 6, "y": 1, "level": 0},
+    {"kind": "scenery", "id": 8, "definition": "scenery.backwater.reed-crescent", "x": 7, "y": 5, "level": 0},
+    {"kind": "scenery", "id": 9, "definition": "scenery.marsh.cotton-hummock", "x": 7, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 10, "definition": "scenery.marsh.weeping-willow", "x": 10, "y": 1, "level": 0},
+    {"kind": "scenery", "id": 11, "definition": "scenery.marsh.lily-shoal", "x": 5, "y": 6, "level": 0},
+    {"kind": "scenery", "id": 12, "definition": "scenery.marsh.bog-snag", "x": 9, "y": 7, "level": 0},
+    {"kind": "scenery", "id": 13, "definition": "scenery.marsh.reed-shingle", "x": 10, "y": 6, "level": 0},
+    {"kind": "scenery", "id": 14, "definition": "scenery.marsh.reed-shingle", "x": 2, "y": 3, "level": 0},
+    {"kind": "scenery", "id": 15, "definition": "scenery.marsh.cotton-hummock", "x": 11, "y": 2, "level": 0},
+    {"kind": "scenery", "id": 16, "definition": "scenery.marsh.lily-shoal", "x": 10, "y": 7, "level": 0}
+  ]
+}

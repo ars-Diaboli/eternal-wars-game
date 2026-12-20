@@ -347,6 +347,7 @@
 | [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | implemented |
 | [736](#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | Grass battles and the Haven siege (2026-12-21) | implemented |
 | [737](#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | Battlefield terrain and town identity (2026-12-21) | implemented |
+| [738](#adr-738-shared-guard-geometry-and-fishing-settlements-2026-12-21) | Shared guard geometry and fishing settlements (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5421,3 +5422,12 @@ Use catalogued scenery, regional buildings and the map's material sets so both t
 the same silhouettes. Fit cliff segments to the exact blocked span, including the half-length cap.
 The [rendered fixtures](../../docs/papers/battle-scene-plan.md#reproduction) use the same formations
 across terrains to expose changes in contrast, spacing and targeting.
+
+### ADR-738: Shared guard geometry and fishing settlements (2026-12-21)
+**Status**: implemented. Extends ADR-552 and ADR-631.
+
+Godot packages two imported scenes when identical guard meshes live under two paths. Keep one
+geometry source and bind [world paint](../../docs/technical/development.md#guard-paint) per view.
+Keep the UI import separate for its different filtering. Use the existing [landscape stamps](../../docs/design/tools.md#editor-stamps)
+for arrangements whose parts already have independent footprints. A pair of fishing settlements
+tests this approach without new meshes or changes to shipped scenarios. See the [measurements](../../docs/papers/asset-reuse-plan.md#first-results).

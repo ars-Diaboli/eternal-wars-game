@@ -1,0 +1,17 @@
+path_a,path_b,width,height,import_bytes_a,import_bytes_b,identical_png_file
+nature/256/textures/obstacle_curtain_willow_foliage_normal.png,nature/256/textures/tree_mountain_birch_leaves_normal.png,256,256,87460,87460,1
+nature/256/textures/obstacle_curtain_willow_foliage_orm.png,nature/256/textures/tree_mountain_birch_leaves_orm.png,256,256,43756,43756,1
+nature/256/textures/obstacle_moss_matriarch_foliage_normal.png,nature/256/textures/tree_alpine_larch_leaves_normal.png,256,256,87460,87460,1
+nature/256/textures/obstacle_moss_matriarch_foliage_orm.png,nature/256/textures/tree_alpine_larch_leaves_orm.png,256,256,43756,43756,1
+nature/256/textures/obstacle_pine_scour_foliage_normal.png,nature/256/textures/tree_bristlecone_pine_leaves_normal.png,256,256,87460,87460,1
+nature/256/textures/obstacle_pine_scour_foliage_orm.png,nature/256/textures/tree_bristlecone_pine_leaves_orm.png,256,256,43756,43756,1
+nature/textures/obstacle_curtain_willow_foliage_albedo.png,nature/textures/tree_mountain_birch_leaves_albedo.png,512,512,349604,349604,1
+nature/textures/obstacle_curtain_willow_foliage_orm.png,nature/textures/tree_mountain_birch_leaves_orm.png,512,512,174828,174828,1
+nature/textures/obstacle_larch_hollow_foliage_albedo.png,nature/textures/tree_alpine_larch_leaves_albedo.png,512,512,349604,349604,1
+nature/textures/obstacle_moss_matriarch_foliage_normal.png,nature/textures/tree_alpine_larch_leaves_normal.png,512,512,349604,349604,1
+nature/textures/obstacle_moss_matriarch_foliage_orm.png,nature/textures/tree_alpine_larch_leaves_orm.png,512,512,174828,174828,1
+nature/textures/obstacle_pine_scour_foliage_albedo.png,nature/textures/tree_bristlecone_pine_leaves_albedo.png,512,512,349604,349604,1
+nature/textures/obstacle_pine_scour_foliage_normal.png,nature/textures/tree_bristlecone_pine_leaves_normal.png,512,512,349604,349604,1
+nature/textures/obstacle_pine_scour_foliage_orm.png,nature/textures/tree_bristlecone_pine_leaves_orm.png,512,512,174828,174828,1
+nature/textures/obstacle_spruce_bowl_foliage_albedo.png,nature/textures/tree_mountain_hemlock_leaves_albedo.png,512,512,349604,349604,1
+scenery/textures/rift_fire.png,scenery/textures/wall_fire.png,256,256,45252,45252,1

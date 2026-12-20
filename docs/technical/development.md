@@ -370,6 +370,25 @@ model, then import the apps; `--check` writes nothing and exits 1 when a set is 
 fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference); the ground clutter
 always draws the light set (ADR-562).
 
+### Guard paint
+
+[Guard generation](../../tools/guards/generate.py) writes one geometry-only `models/creatures/guard_<id>.glb`
+per creature, replacing dots with underscores in the mesh name. Keep the single `Paint` slot, the original
+UVs and the UV2 motion weights. The generator copies the portrait to the world texture folder, where it
+gets a separate mipmapped import. [ModelTextureSets.Guard](../../src/Core/EternalWars.Core.Domain/Presentation/ModelTextureSets.cs)
+uses the original dotted catalog ID for the two world files under `models/creatures/`.
+
+| Model texture setting | Paint for the Imp |
+|---|---|
+| Full | `textures/icon_creature_inferno.imp.png` (512 px) |
+| Light | `256/textures/icon_creature_inferno.imp.png` (256 px) |
+
+Run `python tools/model-textures.py --check` and import all three apps. With each app as the Godot project,
+run [geometry-index.gd](../../tools/geometry-index.gd) with `-- verify <absolute models/lods directory> guard`.
+This checks both paints and the shared visible and shadow indices. Run [preview.gd](../../tools/guards/preview.gd)
+twice with the Game project and `-- <output directory> idle full` or `idle light`. Use separate output folders.
+Check the exported pack for both sets of PNG imports and a single imported scene per creature.
+
 ### Deadwood finish
 
 The [deadwood models](../papers/material-closeout.md) each have one geometry-only GLB (ADR-584, ADR-585).

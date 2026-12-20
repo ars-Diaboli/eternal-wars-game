@@ -17,10 +17,8 @@ def export(folder,name,pts,idx,uv,motion):
     normals/=np.maximum(1e-10,np.linalg.norm(normals,axis=1,keepdims=True))
     doc=dict(asset=dict(version='2.0',generator='Eternal Wars guard sculptor'),
              scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name=name)],
-             images=[dict(uri=f'textures/icon_creature_{name}.png')],
-             textures=[dict(source=0)],
-             materials=[dict(name='Paint',pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),
-                             metallicFactor=0,roughnessFactor=.75))],
+             # The view binds the requested world paint without loading the other tier.
+             materials=[dict(name='Paint',pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.75))],
              accessors=[],bufferViews=[])
     blob = bytearray()
 

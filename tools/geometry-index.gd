@@ -13,7 +13,7 @@ const PILOTS := [
 func _initialize():
     var args := OS.get_cmdline_user_args()
     if args.size() not in [2, 3, 4] or not args[0] in ["export", "pack", "verify"] or not DirAccess.dir_exists_absolute(args[1]):
-        push_error("Use -- export|pack <scratch directory> [rock|family [stem,...]] or -- verify <resource directory> <family>")
+        push_error("Use -- export|pack <scratch directory> [rock|family [stem,...]] or -- verify <resource directory> <family> [stem,...]")
         quit(1)
         return
     var models := PackedStringArray(PILOTS)
@@ -30,7 +30,7 @@ func _initialize():
             quit(1)
             return
         models = selected
-    if models.is_empty() or (args[0] == "verify" and (args.size() != 3 or args[2] == "rock")):
+    if models.is_empty() or (args[0] == "verify" and (args.size() < 3 or args[2] == "rock")):
         push_error("Expected a catalog family")
         quit(1)
         return
@@ -94,7 +94,11 @@ func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
     if not levels or not light or not light.shadow_mesh:
         return false
     if model.begins_with("creatures/"):
-        if not check_paint(mesh.surface_get_material(0).albedo_texture, 512) or not check_paint(light.surface_get_material(0).albedo_texture, 256):
+        if mesh.surface_get_material(0).albedo_texture or light != mesh:
+            return false
+        var id := model.get_file().trim_prefix("guard_").replace("_", ".")
+        var paint := "textures/icon_creature_" + id + ".png"
+        if not check_paint(load("res://shared/models/creatures/" + paint), 512) or not check_paint(load("res://shared/models/creatures/256/" + paint), 256):
             return false
     var paint_name := mesh.surface_get_material(0).resource_name
     if paint_name.begins_with("Artifact_"):

@@ -173,6 +173,11 @@ Keep these binary Godot resources in Git LFS. They carry up to two reduced trian
 surface and the corresponding shadow indices. Both reuse the imported vertex streams. A changed
 vertex or index fingerprint triggers a warning and leaves that import on its original levels.
 
+Guards use the same scene and level resource at both [paint resolutions](development.md#guard-paint).
+The view prefetches just the selected paint and binds it to a private mesh after applying the level indices.
+The source scene stays unpainted so another view can choose a different tier. The shader's distance cap
+still applies to the selected texture, up to its actual resolution.
+
 The game and map editor load each copy before applying wind, snow or reversed winding. Each
 [scenery batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
 level across camera moves, viewport resizes, graphics changes and overlapping refits at the same scale.

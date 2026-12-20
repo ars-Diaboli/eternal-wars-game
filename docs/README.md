@@ -72,6 +72,7 @@ The game design document, split by mechanic. Start at the overview.
 | [game-ui-review-2026-12-20.md](papers/game-ui-review-2026-12-20.md) | Compact game UI review, accepted improvements and outstanding proposals |
 | [game-ui-review-2026-12-14.md](papers/game-ui-review-2026-12-14.md) | Visual directions and decisions by game screen |
 | [master-material-library-plan.md](papers/master-material-library-plan.md) | Shared environment materials, deadwood pilot, art contract and batch criteria |
+| [asset-reuse-plan.md](papers/asset-reuse-plan.md) | Mesh and texture audit, reusable object parts, composition trials and a plan for the five shipped maps |
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
 | [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |

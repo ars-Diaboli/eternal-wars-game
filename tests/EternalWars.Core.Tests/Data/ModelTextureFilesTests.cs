@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Text;
 using System.Text.Json;
 using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 
@@ -203,7 +204,7 @@ public class ModelTextureFilesTests
     }
 
     [Fact]
-    public void AdventureModelsHaveLevelResourcesAndPaintedFiguresHaveMipmaps()
+    public void AdventureModelsHaveLevelResources()
     {
         var root = Path.Combine(Root(), Models);
         foreach (var family in new[] { "nature", "scenery", "objects", "creatures" })
@@ -224,15 +225,43 @@ public class ModelTextureFilesTests
             }
         }
 
-        foreach (var picture in Directory.EnumerateFiles(Path.Combine(root, "creatures", "textures"), "*.png"))
-        {
-            Assert.Contains("mipmaps/generate=true", File.ReadAllLines(picture + ".import"));
-        }
-
         void CheckLevels(string name)
         {
             var path = Path.Combine(root, "lods", name + ".res");
             Assert.True(File.Exists(path), Relative(path));
+        }
+    }
+
+    [Fact]
+    public void GuardTiersShareUnpaintedGeometryAndSelectOnlyTheirWorldPaint()
+    {
+        var folder = Path.Combine(Root(), Models, "creatures") + "/";
+        Assert.Null(ModelTextureSets.Guard(folder, "../unknown", ModelTextureSets.Light));
+        foreach (var creature in CreatureCatalog.Default.All)
+        {
+            var id = creature.Id.Value;
+            var full = ModelTextureSets.Guard(folder, id, ModelTextureSets.Full)!.Value;
+            var light = ModelTextureSets.Guard(folder, id, ModelTextureSets.Light)!.Value;
+            Assert.Equal(full.Mesh, light.Mesh);
+            Assert.True(File.Exists(full.Mesh + ".import"), id);
+            var duplicate = Path.Combine(folder, "256", Path.GetFileName(full.Mesh));
+            Assert.False(File.Exists(duplicate) || File.Exists(duplicate + ".import"), id);
+            foreach (var (paint, pixels) in new[] { (full.Paint, 512), (light.Paint, 256) })
+            {
+                Assert.Contains("mipmaps/generate=true", File.ReadAllLines(paint + ".import"));
+                if (Longest(paint) is > 0 and var side) Assert.Equal(pixels, side);
+            }
+
+            using var model = Json(full.Mesh);
+            if (model is null) continue; // Git LFS pointer
+            var glb = model.RootElement;
+            Assert.False(glb.TryGetProperty("images", out _) || glb.TryGetProperty("textures", out _), id);
+            var surface = Assert.Single(glb.GetProperty("meshes")[0].GetProperty("primitives").EnumerateArray());
+            var slot = glb.GetProperty("materials")[surface.GetProperty("material").GetInt32()];
+            Assert.Equal("Paint", slot.GetProperty("name").GetString());
+            Assert.False(slot.GetProperty("pbrMetallicRoughness").TryGetProperty("baseColorTexture", out _));
+            var attributes = surface.GetProperty("attributes");
+            Assert.True(attributes.TryGetProperty("TEXCOORD_0", out _) && attributes.TryGetProperty("TEXCOORD_1", out _), id);
         }
     }
 

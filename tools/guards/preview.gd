@@ -32,9 +32,9 @@ func render():
     if animate:
         camera.position = Vector3(3.2, 10, 3.2)
         camera.look_at(Vector3.ZERO)
-    var looks := FileAccess.open(out + "/../../tools/guards/motion.txt", FileAccess.READ)
+    var looks := FileAccess.open(get_script().resource_path.get_base_dir().path_join("motion.txt"), FileAccess.READ)
     if looks == null:
-        push_error("Use the repository's .shots/guards directory")
+        push_error("Missing tools/guards/motion.txt")
         quit(1)
         return
     var models := []
@@ -44,7 +44,7 @@ func render():
     for line in looks.get_as_text().strip_edges().split("\n"):
         var id = line.get_slice(" ",0)
         var folder = "res://shared/models/creatures/256/" if light_set else "res://shared/models/creatures/"
-        var scene = load(folder + "guard_" + id.replace(".", "_") + ".glb")
+        var scene = load("res://shared/models/creatures/guard_" + id.replace(".", "_") + ".glb")
         if scene == null:
             quit(1)
             return
@@ -56,7 +56,7 @@ func render():
         for part in parts:
             triangles += part.mesh.get_faces().size() / 3
             var instance = material.duplicate()
-            var paint = part.mesh.surface_get_material(0).albedo_texture
+            var paint = load(folder + "textures/icon_creature_" + id + ".png")
             if paint == null:
                 push_error(id+" missing texture")
                 quit(1)
