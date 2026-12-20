@@ -59,6 +59,39 @@ class CatalogTests(unittest.TestCase):
         self.surface["cutout"] = True
         self.assertEqual(CATALOG["checked"](self.surface, 1, None), ([], 0))
         self.assertEqual(CATALOG["checked"](self.surface, 1, None, woody=True), ([], 0))
+        self.assertEqual(CATALOG["complete_pair"](self.surface, 1, None, []), ([], 0))
+
+    def test_packed_miss_pins_long_face_endpoints_but_not_other_islands(self):
+        surface = dict(positions=[-1, 0, 0, 1, 0, 0, 0, 0, 1, 3, 0, 0, 4, 0, 0, 4, 0, 1],
+                       indices=[0, 1, 2, 3, 4, 5])
+        pins = CATALOG["projection_locks"](surface, 1, np.array([1, 0, 0]), {(50, 0): [(-50, 1)]})
+        self.assertEqual(pins.tolist(), [1, 1, 1, 0, 0, 0])
+
+    def test_disconnected_far_mesh_can_restore_one_island(self):
+        surface = dict(positions=self.surface["positions"] + [2, 0, 0, 3, 0, 0, 3, 0, 1, 2, 0, 1],
+                       material="Ground cover")
+        other = [i + 4 for i in self.square]
+        surface["indices"] = (self.square + other) * 2
+        far = self.square + other
+        middle, last = CATALOG["split_islands"](surface, 1, far)
+        self.assertEqual(middle, self.square * 2 + other)
+        self.assertEqual(last, far)
+
+    def test_equal_error_cuts_split_the_available_collapses(self):
+        def candidate(*args, target_triangles, **kwargs):
+            return [self.square * (2 if target_triangles > 2 else 1)]
+
+        with patch.object(CATALOG["builder"], "make_levels", candidate):
+            cuts, _ = CATALOG["complete_pair"](self.surface, 1, None, [self.square])
+        self.assertEqual(cuts, [self.square * 2, self.square])
+
+    def test_secondary_surface_can_contribute_only_a_far_cut(self):
+        def candidate(surface, simplify, options, **kwargs):
+            return [self.square] if options.error1 > .008 else []
+
+        with patch.object(CATALOG["builder"], "make_levels", candidate):
+            cuts, _ = CATALOG["complete_pair"](self.surface, 1, None, [])
+        self.assertEqual(cuts, [self.surface["indices"], self.square])
 
     def test_motion_and_light_surfaces_do_not_lose_parts(self):
         for material in ("Sails", "Paddles", "MillSaw", "MineMotion", "MineAir", "MineHeat", "Glow", "Portal"):
@@ -129,6 +162,23 @@ class CatalogTests(unittest.TestCase):
             cuts, rejected = CATALOG["checked"](self.surface, 1, None)
         self.assertEqual(cuts, [self.square])
         self.assertGreater(rejected, 0)
+
+    def test_far_retry_keeps_the_accepted_travel_cut(self):
+        middle = self.square * 2
+        # A missing triangle forces a retry. The new locks make the first
+        # cut more expensive, while the new second cut is safe.
+        trials = [[middle, [0, 1, 2]], [self.surface["indices"], self.square]]
+        with patch.object(CATALOG["builder"], "make_levels", side_effect=trials):
+            cuts, rejected = CATALOG["checked"](self.surface, 1, None, woody=True, refine=True, paired=True)
+        self.assertEqual(cuts, [middle, self.square])
+        self.assertEqual(rejected, 1)
+
+    def test_far_retry_must_improve_the_travel_count(self):
+        middle = self.square * 2
+        trials = [[middle, [0, 1, 2]], [self.surface["indices"], middle]]
+        with patch.object(CATALOG["builder"], "make_levels", side_effect=trials):
+            cuts, _ = CATALOG["checked"](self.surface, 1, None, woody=True, refine=True, paired=True)
+        self.assertEqual(cuts, [middle])
 
 
 class OutlineTests(unittest.TestCase):

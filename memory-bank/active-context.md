@@ -108,6 +108,12 @@ include guards, artifacts, mines, sites, town exteriors and baked cover (ADR-721
 The [second pass](../docs/papers/geometry-refinements-2026-12-20.md) covers three conifers,
 moving guards and protected scenery (ADR-727). Run `-RefinementSample` for the two canopy
 switches, wind overdraw, dragon ribs and shoreline masks. Five ground-cover models retain full geometry.
+Use `-DesertSample` for the [ten desert plants and eight heavy guards](../docs/papers/map-detail-2026-12-21.md)
+(ADR-732). The same report covers tree ordering,
+shadow warm-up, roof edges and the offline terrain bake (ADR-733, ADR-734). Normal sight passed
+on High. The fully revealed 192² test still misses startup, panning, draw, primitive and node budgets.
+The [remaining 130 meshes](../docs/papers/geometry-pairs-2026-12-21.md) now have two reductions
+(ADR-735). Run `geometry-pairs.gd` against their packed levels after changing the reducer.
 Use `-InteractiveSample` and `-WoodlandSample` for the camera sweeps and
 `geometry-instances.gd` for repeated models. Keep checking both [game profiles](../docs/technical/development.md#game-timing).
 The [dense retest](../docs/papers/geometry-interactive-2026-12-20.md#timing-checks) missed Low idle FPS

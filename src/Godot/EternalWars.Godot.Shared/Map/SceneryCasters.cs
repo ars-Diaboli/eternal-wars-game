@@ -5,8 +5,8 @@ using Point3 = System.Numerics.Vector3;
 
 namespace EternalWars.Godot.Shared.Map;
 
-/// <summary>Keep camera-visible trees separate from off-screen casters on Low.
-/// On four-cascade presets split close groves or distant shadow draws.</summary>
+/// <summary>Keep camera-visible trees separate from off-screen casters.
+/// Four-cascade close views retain their spatially split groves.</summary>
 internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum view, bool winter, TreeShadowLevels? tree = null,
     TreeWindBatch? wind = null)
 {

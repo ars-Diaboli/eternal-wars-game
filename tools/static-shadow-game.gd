@@ -126,7 +126,19 @@ func run():
     await wait_frames(32 if short_run else 60)
     check(cached_draws(objects).is_empty(), "Close camera still replaying")
     cam.call("Zoom", -24)
-    await wait_frames(80 if short_run else 360)
+    var reentry := Time.get_ticks_usec()
+    var first := 0.0
+    var settled := 0.0
+    var count := 0
+    for frame in (80 if short_run else 360):
+        await wait_frames(1)
+        var current := cached_draws(objects).size()
+        if current > count:
+            settled = (Time.get_ticks_usec() - reentry) / 1000.0
+            if count == 0:
+                first = settled
+            count = current
+    print("Shadow re-entry: first %.1f ms, last %.1f ms, %s batches" % [first, settled, count])
     check(not cached_draws(objects).is_empty(), "No cache after re-entry")
     cam.call("FrameCinematic")
     await wait_frames(32 if short_run else 60)

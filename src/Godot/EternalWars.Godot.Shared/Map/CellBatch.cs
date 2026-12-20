@@ -27,6 +27,7 @@ internal sealed class CellBatch
     private bool _dirty;
     private Aabb _bounds;
     private bool _filtered;
+    private bool _singleHidden;
     private EditorOcclusion? _occlusion;
     private readonly ShadowFrustum? _shadows;
     private readonly bool _winter;
@@ -83,8 +84,20 @@ internal sealed class CellBatch
     {
         if (!_dirty && _free.Count != _count)
         {
-            _casters?.Submit(_bounds, _buffer);
+            if (_casters is not null) _casters.Submit(_bounds, _buffer);
+            else if (_shadows is not null) ShowSingle(_shadows, false);
         }
+    }
+
+    // A fitted singleton already has a tight motion-expanded box. Test it
+    // directly, without allocating a group or rewriting its instance buffer.
+    private void ShowSingle(ShadowFrustum view, bool upload)
+    {
+        var centre = _bounds.GetCenter();
+        var half = _bounds.Size * 0.5f;
+        var hidden = !view.CanReach(new(centre.X, centre.Y, centre.Z), new(half.X, half.Y, half.Z));
+        if (upload || hidden != _singleHidden) Node.Visible = !hidden;
+        _singleHidden = hidden;
     }
 
     public void ViewChanged(EditorOcclusion? occlusion)
@@ -216,7 +229,8 @@ internal sealed class CellBatch
 
             RenderingServer.MultimeshSetBuffer(_multi.GetRid(), upload);
             _multi.VisibleInstanceCount = count;
-            Node.Visible = true;
+            if (_shadows is not null) ShowSingle(_shadows, true);
+            else Node.Visible = true;
         }
         finally
         {

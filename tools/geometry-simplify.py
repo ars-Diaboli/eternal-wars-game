@@ -94,7 +94,7 @@ def outline_locks(positions, indices, density, radius, views):
     return (ct.c_ubyte * len(mapping)).from_buffer_copy(locked[mapping].astype(np.uint8))
 
 
-def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None):
+def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None, target_triangles=None):
     positions, indices = surface["positions"], surface["indices"]
     vertices = len(positions) // 3
     if len(positions) % 3 or len(indices) % 3:
@@ -147,7 +147,7 @@ def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None):
     stride = ct.sizeof(ct.c_float)
     levels = []
     for divisor, error in ((2, first), (4, second)):
-        target = 3 * max(1, len(indices) // (3 * divisor))
+        target = 3 * max(1, target_triangles if target_triangles is not None else len(indices) // (3 * divisor))
         if rock:
             target = min(target, 3 * (6400 // divisor))
         count = simplify(
@@ -162,6 +162,8 @@ def make_levels(surface, simplify, args, rock=False, outline=None, pinned=None):
             if divisor == 4 and not levels:
                 levels.append(indices)
             levels.append(dest[:count])
+        if target_triangles is not None:
+            break
     return levels
 
 

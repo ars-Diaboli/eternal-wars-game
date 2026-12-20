@@ -23,10 +23,12 @@ public sealed class ShadowFrustum
         Vector3 treeForward = default)
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
-        TreeForward = _ready && !fourCascades && float.IsFinite(distance) ? treeForward : default;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
         Close = _ready && fourCascades && distance < 12f;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
+        // Keep the close four-cascade partition. At travel and overview its
+        // independent shadow draw can retain casters outside the colour pass.
+        TreeForward = _ready && (!fourCascades || TreeLod > 0) && float.IsFinite(distance) ? treeForward : default;
         StaticLight = TreeLod > 0 && fourCascades && sunSettled ? light : default;
         Leaves = TreeLod > 0 ? leaves : default;
         _receivers = TreeLod > 0 && receivers?.Covers(level, eye) == true ? receivers : null;

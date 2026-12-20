@@ -341,6 +341,10 @@
 | [729](#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | Low forest and map edge rendering (2026-12-20) | implemented |
 | [730](#adr-730-automatic-static-shadow-caching-2026-12-20) | Automatic static shadow caching (2026-12-20) | implemented |
 | [731](#adr-731-terrain-neighbourhoods-and-water-chunks-2026-12-20) | Terrain neighbourhoods and water chunks (2026-12-20) | implemented |
+| [732](#adr-732-desert-plants-and-heavy-guards-2026-12-21) | Desert plants and heavy guards (2026-12-21) | implemented |
+| [733](#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
+| [734](#adr-734-live-terrain-materials-2026-12-21) | Live terrain materials (2026-12-21) | implemented |
+| [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5355,3 +5359,38 @@ lighting and the editor's ghost layer. The flat water shader uses world coordina
 so equal spans of covered cells can share triangles. Split those rectangles at chunk
 boundaries to keep painting and culling local. Keep the apron independently visible.
 See the [surface checks](../../docs/papers/map-surfaces-2026-12-20.md).
+
+### ADR-732: Desert plants and heavy guards (2026-12-21)
+**Status**: implemented. Extends ADR-727.
+
+Keep a passing middle reduction while independently retrying the far mesh against both
+references. Accept a heavier middle mesh where moving guard outlines need it. Preserve
+agave leaf seams and check colour inside the silhouette because an outline test missed
+yellow patches. See the [18 comparisons](../../docs/papers/map-detail-2026-12-21.md).
+
+### ADR-733: Scenery visibility and cached roof shadows (2026-12-21)
+**Status**: implemented. Extends ADR-729 and ADR-730.
+
+Cull bounded single copies with the same conservative shadow test as repeated scenery.
+Order trees independently of their shadow casters at four-cascade travel and overview
+zoom. The [forest and settlement checks](../../docs/papers/map-detail-2026-12-21.md)
+support fewer submitted primitives and a shorter cache delay. Reconstruct roof slopes
+inside each tile while rejecting depth discontinuities at eaves.
+
+### ADR-734: Live terrain materials (2026-12-21)
+**Status**: implemented. Extends ADR-731.
+
+Keep full material baking in an offline probe. The [three fixtures](../../docs/papers/map-detail-2026-12-21.md#terrain-materials)
+show a GPU saving, but the textures alone exceed High memory limits on large maps at
+64 texels per tile. The bake also loses close detail and captures time-dependent shading.
+Keep the live shader in both game and editor.
+
+### ADR-735: Paired geometry for static models (2026-12-21)
+**Status**: implemented. Extends ADR-732.
+
+Retry middle and far cuts independently on static surfaces. Require a decreasing
+total at each switch across the mesh, allowing protected surfaces to stay intact.
+The [rendered checks](../../docs/papers/geometry-pairs-2026-12-21.md) caught small
+disconnected features that passed the offline masks. Store their projected positions
+with the reduction settings so rebuilds protect the same regions. Keep native vertex
+streams, texture caps, shadow correspondence and switching thresholds.

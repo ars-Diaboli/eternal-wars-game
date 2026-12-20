@@ -13,6 +13,7 @@ param(
     [switch]$WoodlandSample,
     [switch]$InteractiveSample,
     [switch]$RefinementSample,
+    [switch]$DesertSample,
     [switch]$ComparePresets,
     [switch]$Combined,
     [ValidateRange(0, 31)][int]$GpuIndex,
@@ -22,10 +23,11 @@ param(
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
-if (@($CatalogSample,$WoodlandSample,$InteractiveSample,$RefinementSample | Where-Object { $_ }).Count -gt 1) {
+if (@($CatalogSample,$WoodlandSample,$InteractiveSample,$RefinementSample,$DesertSample | Where-Object { $_ }).Count -gt 1) {
     throw 'Choose one catalog sample'
 }
-if ($WoodlandSample -or $InteractiveSample -or $RefinementSample) { $CatalogSample = $true }
+$namedSample = $WoodlandSample -or $InteractiveSample -or $RefinementSample -or $DesertSample
+if ($namedSample) { $CatalogSample = $true }
 if ($CatalogSample -and ($CompareOpening -or $Combined -or $CompareShadows -or $CompareRegions -or $CompareImported -or $CompareResidency -or $ComparePresets)) {
     throw 'Run the catalog sample separately'
 }
@@ -66,7 +68,24 @@ $Out = (New-Item -ItemType Directory -Path $Out).FullName
 $grove = "$smoke/geometry-grove.ewmap.json"
 $sparse = Get-Content -Raw -LiteralPath $grove | ConvertFrom-Json
 $sparse.objects = @($sparse.objects | Where-Object id -lt 20)
-if ($RefinementSample) {
+if ($DesertSample) {
+    $sparse.terrain[0] = @(1..36 | ForEach-Object { 's'*64 })
+    $plants = 'salt-tamarisk','creosote','desert-sage','silver-saltbush','dune-rose',
+        'ivory-thorn','creosote-ring','fan-palm','striped-agave','yucca-bells'
+    $guards = 'dungeon.shadow-horror','swamp-bestiary.chaos-hydra','swamp-bestiary.hydra','sylvan.phoenix',
+        'inferno.lacerator','swamp-bestiary.mantis','necropolis.dark-knight','swamp-bestiary.wyvern-monarch'
+    $pilots = @($plants | ForEach-Object { 'obstacle_' + $_.Replace('-','_') })
+    $pilots += @($guards | ForEach-Object { 'guard_' + $_.Replace('.','_') })
+    $controls = @()
+    $sparse.objects = @(for ($i = 0; $i -lt $pilots.Count; $i++) {
+        $item = @{id=11+$i; x=26+2*($i%6); y=13+3*[int][math]::Floor($i/6); level=0}
+        if ($i -lt $plants.Count) {
+            $item + @{kind='scenery';definition="scenery.scrub.$($plants[$i])"}
+        } else {
+            $item + @{kind='monster';definition='monster';creature=$guards[$i-$plants.Count];count=3;disposition='Savage'}
+        }
+    })
+} elseif ($RefinementSample) {
     # The snow stand selects these three species by tile. Wet set pieces
     # on the right use their swamp meshes, including the pond shoreline.
     $sparse.terrain[0] = @(1..36 | ForEach-Object { 'n'*30 + 'g'*5 + 'w'*29 })
@@ -142,7 +161,7 @@ function Invoke-GeometryProbe($name, $project, $script, $engineArgs, $userArgs) 
     $log = "$dir/godot.log"
     # Keep Scarlet Hollow as the fixed control in the historical pilot comparisons.
     if (!$CatalogSample -and $script -in 'geometry-pilots','geometry-grove','geometry-residency') { $userArgs += '--geometry-pilot-lods' }
-    if ($WoodlandSample -or $InteractiveSample -or $RefinementSample) { $userArgs += "--geometry-sample=$($pilots -join ',')" }
+    if ($namedSample) { $userArgs += "--geometry-sample=$($pilots -join ',')" }
     & $Godot --path $project --script "$PSScriptRoot/$script.gd" --audio-driver Dummy --log-file $log @adapter @engineArgs -- @userArgs > "$dir/console.log"
     if ($LASTEXITCODE -or !(Test-Path $log) -or (Select-String -Path "$dir/console.log",$log -Pattern 'ERROR:|WARNING:')) {
         throw "Renderer failure or warning, see $dir"
@@ -155,7 +174,7 @@ $source = @(Import-Csv "$root/docs/papers/geometry-2026-12-19.csv" | Where-Objec
     [IO.Path]::GetFileNameWithoutExtension($_.model) -in ($pilots + $controls) -and $_.model -ne 'scenery/scenery_rock_large_rock.glb'
 })
 if (!$CatalogSample) { $source += @(Import-Csv "$rockStudy/audit.csv") }
-if ($source.Count -ne 9 + $controls.Count) { throw 'Expected all nine sample models and their controls in the dated audit' }
+if ($source.Count -ne $pilots.Count + $controls.Count) { throw 'Expected all sample models and controls in the dated audit' }
 $inputs = foreach ($row in $source) {
     $levels = "$game/shared/models/lods/$([IO.Path]::GetFileNameWithoutExtension($row.model)).res"
     if (Test-Path -LiteralPath $levels) { $levels }
@@ -215,9 +234,9 @@ function Measure-SceneryPilots {
     $dir = "$Out/pilots"
     $options = @("--map=$Out/sparse.ewmap.json", "--geometry-dir=$dir", "--settings=$dir/settings.json",
         "--saves=$dir/saves", '--seed=42','--player=1','--others=off','--reveal')
-    Invoke-GeometryProbe pilots $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',2000) $options
+    Invoke-GeometryProbe pilots $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',(2000 * [math]::Ceiling($pilots.Count / 9))) $options
     $steps = Import-Csv "$dir/transitions.csv"
-    $adaptive = if ($CatalogSample) { 9 } else { 8 }
+    $adaptive = if ($CatalogSample) { $pilots.Count } else { 8 }
     if ($steps.Count -ne 144 * $adaptive -or ($steps | Where-Object { $_.expected -ne $_.submitted })) { throw 'Incomplete or incorrect LOD sweep' }
     if ((Import-Csv "$dir/mips.csv").Count -ne 18) { throw 'Incomplete texture sampling check' }
     if ($RefinementSample) {
@@ -240,12 +259,21 @@ function Measure-SceneryPilots {
     }
     if ((Import-Csv "$dir/switches.csv").Count -ne 4 * $adaptive) { throw 'Missing LOD transition comparisons' }
     $results = Import-Csv "$dir/pilots.csv"
-    if ($results.Count -ne 162) { throw 'Incomplete pilot comparison' }
+    if ($results.Count -ne 18 * $pilots.Count) { throw 'Incomplete pilot comparison' }
     foreach ($mesh in $pilots) {
-        $group = @($results | Where-Object { $_.mesh.StartsWith($mesh) })
+        # A creosote ring and a single creosote have a shared prefix.
+        $longer = @($pilots | Where-Object { $_.StartsWith($mesh + '_') })
+        $group = @($results | Where-Object {
+            $key = $_.mesh
+            $key.StartsWith($mesh + '_') -and !($longer | Where-Object { $key.StartsWith($_ + '_') })
+        })
         if ($group.Count -ne 18) { throw "Missing angles or resolutions for $mesh" }
         $unchanged = if (!$CatalogSample) { 'scenery_landmark_scarlet_hollow' }
-        $draws = if ($CatalogSample) { $steps | Where-Object { $_.mesh.StartsWith($mesh) } } else { $group }
+        $draws = if ($CatalogSample) { $steps | Where-Object mesh -eq $group[0].mesh } else { $group }
+        if ($DesertSample -and (@($draws | Select-Object -ExpandProperty submitted -Unique).Count -ne 3 -or
+                ($draws | Where-Object { [int]$_.texture_side -ne (1024 -shr [int]$_.level) }))) {
+            throw "Expected two distinct cuts and matching texture levels for $mesh"
+        }
         if ($mesh -ne $unchanged -and !($draws | Where-Object { [int]$_.submitted -lt [int]$group[0].full })) {
             throw "No reduced level drawn for $mesh"
         }

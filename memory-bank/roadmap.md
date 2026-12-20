@@ -253,6 +253,10 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Extend [adaptive geometry and texture levels](../docs/papers/geometry-woodland-2026-12-20.md) to 53 trees, 17 dead trees and 12 shrubs, then 17 pickup meshes including piles and chests. Check repeated instances and separate tree shadows (ADR-720).
 - [x] Apply [adaptive map detail](../docs/papers/geometry-interactive-2026-12-20.md) to guards, artifacts, mines, sites, town exteriors, ground cover and the shared fossil mesh. Verify both switches and 1024 / 512 / 256 px sampling (ADR-721).
 - [x] Reduce [conifer overdraw and guard geometry](../docs/papers/geometry-refinements-2026-12-20.md), then retry the protected vegetation and scenery with tighter outline checks (ADR-727).
+- [x] Add second reductions to ten desert plants and eight heavy guards, retest dense rendering,
+  order travel foliage and refine cached roof shadows ([measurements](../docs/papers/map-detail-2026-12-21.md), ADR-732, ADR-733).
+- [x] Add second reductions to the [remaining 130 meshes](../docs/papers/geometry-pairs-2026-12-21.md)
+  and verify both transitions in three views per model (ADR-735).
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
 - [x] Restore exact conifer coverage against the original masks before reviewing new opaque LODs (ADR-682).
 - [x] [Profile mixed batches and compare resident textures with synchronous streaming](../docs/papers/geometry-residency-2026-12-20.md) on both local GPUs (ADR-673).
@@ -828,7 +832,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Correct resource overflow, Legion first stock and host command accounting (ADR-570). Verify backpack refusal and chronicle loss handling.
 - [x] Preserve remembered gate links on LAN join and verify unseen exits remain hidden (ADR-570).
 - [x] Verify quest routes and stages under fog (ADR-686). See the [review register](../docs/papers/code-health-plan-2026-12-11.md#quest-routes-under-fog).
-- [ ] Measure whether baking full terrain materials or changing the town layout cache justifies the cost in play and in the editor.
+- [x] Evaluate [full terrain materials](../docs/papers/map-detail-2026-12-21.md#terrain-materials) and retain live shading (ADR-734).
+- [ ] Measure whether changing the town layout cache justifies the cost in play and in the editor.
 - [ ] Continue the UI text ratchet, editor cancellation and long-operation work. Probe scheduling remains an owner choice.
 
 ## Code health, fifth review ([report](../docs/papers/code-review-2026-12-18.md))

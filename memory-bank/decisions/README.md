@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-732**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-736**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 76 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 21 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 335 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 339 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -758,3 +758,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [729](presentation.md#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | presentation | Low forest and map edge rendering (2026-12-20) | implemented |
 | [730](presentation.md#adr-730-automatic-static-shadow-caching-2026-12-20) | presentation | Automatic static shadow caching (2026-12-20) | implemented |
 | [731](presentation.md#adr-731-terrain-neighbourhoods-and-water-chunks-2026-12-20) | presentation | Terrain neighbourhoods and water chunks (2026-12-20) | implemented |
+| [732](presentation.md#adr-732-desert-plants-and-heavy-guards-2026-12-21) | presentation | Desert plants and heavy guards (2026-12-21) | implemented |
+| [733](presentation.md#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | presentation | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
+| [734](presentation.md#adr-734-live-terrain-materials-2026-12-21) | presentation | Live terrain materials (2026-12-21) | implemented |
+| [735](presentation.md#adr-735-paired-geometry-for-static-models-2026-12-21) | presentation | Paired geometry for static models (2026-12-21) | implemented |

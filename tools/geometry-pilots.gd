@@ -105,9 +105,10 @@ func run():
         for node in conifers:
             await canopy_samples(node, layers)
         layers.close()
-    if failed or pilots != 9:
-        push_error("Check the nine pilot comparisons")
-    await finish(failed or pilots != 9)
+    var expected := 9 if sample_models.is_empty() else sample_models.size()
+    if failed or pilots != expected:
+        push_error("Check the %s pilot comparisons (found %s)" % [expected, pilots])
+    await finish(failed or pilots != expected)
 
 func finish(rejected: bool):
     paused = false
@@ -206,7 +207,9 @@ func check_quality():
         node.layers = layers
         tested += 1
     report.close()
-    var expected := 8 if "--geometry-pilot-lods" in OS.get_cmdline_user_args() else 9
+    var expected := 9 if sample_models.is_empty() else sample_models.size()
+    if "--geometry-pilot-lods" in OS.get_cmdline_user_args():
+        expected = 8
     if failed or tested != expected:
         push_error("Check the adaptive meshes at " + quality + " in quality.csv")
     camera.queue_free()
@@ -352,6 +355,8 @@ func measure(node: MultiMeshInstance3D):
                 var a := original.get_region(clip)
                 var b := rendered.get_region(clip)
                 var diff := compare(a, b)
+                if mesh.resource_name.begins_with("obstacle_striped_agave_") and distance <= 16:
+                    check_leaf_colour(a, b)
                 # Small items may already select medium at 6 m. Use the close
                 # contour limit for them and keep the original grove exact.
                 var close_error := diff.y if sample_models.is_empty() else diff.w
@@ -363,6 +368,24 @@ func measure(node: MultiMeshInstance3D):
                 if yaw == 0 and height == 1440:
                     save_pair(a, b, "%s-%s.png" % [mesh.resource_name, distance])
     node.visibility_range_end = range_end
+
+func check_leaf_colour(a: Image, b: Image):
+    # A stretched triangle can sample the yellow leaf margin across its
+    # green centre without changing a single pixel of the outer contour.
+    var changed := 0
+    var common := 0
+    for y in a.get_height():
+        for x in a.get_width():
+            var u := a.get_pixel(x, y)
+            var v := b.get_pixel(x, y)
+            if u.a < 0.5 or v.a < 0.5:
+                continue
+            common += 1
+            if maxf(absf(u.r - v.r), maxf(absf(u.g - v.g), absf(u.b - v.b))) > 60.0 / 255.0:
+                changed += 1
+    if common == 0 or changed * 20 > common:
+        push_error("Inspect agave UVs: %s of %s opaque pixels shifted by more than 60/255" % [changed, common])
+        failed = true
 
 func submitted(sample: MultiMeshInstance3D) -> int:
     return sample.get_viewport().get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)
@@ -483,6 +506,13 @@ func save_pair(a: Image, b: Image, file: String):
 
 # Symmetric silhouette coverage including gaps and alpha-scissored leaves.
 func compare(a: Image, b: Image) -> Vector4i:
+    var counts := compare_coverage(a, b)
+    if not counts.x:
+        push_error("Empty silhouette")
+        failed = true
+    return counts
+
+static func compare_coverage(a: Image, b: Image, misses: Array = [], tolerance := 2) -> Vector4i:
     var diff := Vector4i.ZERO
     var original := BitMap.new()
     var trial := BitMap.new()
@@ -490,8 +520,7 @@ func compare(a: Image, b: Image) -> Vector4i:
     trial.create_from_image_alpha(b, 0.5)
     diff.x = original.get_true_bit_count()
     if not diff.x or not trial.get_true_bit_count():
-        push_error("Empty silhouette")
-        failed = true
+        return Vector4i.ZERO
     for y in range(1, a.get_height() - 1):
         for x in range(1, a.get_width() - 1):
             if original.get_bit(x, y) != trial.get_bit(x, y):
@@ -501,9 +530,12 @@ func compare(a: Image, b: Image) -> Vector4i:
                     diff.z += 1
                     if not within_two(other, x, y):
                         diff.w += 1
+                        misses.append(Vector2i(x, y))
+                    elif tolerance == 1:
+                        misses.append(Vector2i(x, y))
     return diff
 
-func within_two(mask: BitMap, x: int, y: int) -> bool:
+static func within_two(mask: BitMap, x: int, y: int) -> bool:
     for offset in [Vector2i(-1, -1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(1, 1),
             Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]:
         if mask.get_bit(x + offset.x, y + offset.y):

@@ -145,7 +145,7 @@ internal sealed class StaticShadowCache
         try
         {
             // Avoid copying mesh streams or reserving tiles for transient pan and edit states.
-            await Task.Delay(150, request.Token);
+            await Task.Delay(50, request.Token);
             if (request.IsCancellationRequested || !GodotObject.IsInstanceValid(_owner) || !_owner.IsInsideTree()) return;
             if (Capture(places, rows, distinct, span, sun, out var cuts) is not { } job) return;
             reserved = job.Grid.Bytes;
@@ -180,6 +180,7 @@ internal sealed class StaticShadowCache
         var shader = GD.Load<Shader>("res://shared/shaders/static_shadow.gdshader") ?? throw new InvalidDataException("Missing depth shader");
         _material = new ShaderMaterial { Shader = shader };
         _material.SetShaderParameter("static_depth", _depth);
+        _material.SetShaderParameter("tile_side", grid.Side);
 
         // Identical native LOD thresholds, bounds and bias. Each index buffer points to
         // a different column, so shadow cascades can choose different depth tiles.

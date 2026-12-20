@@ -225,7 +225,7 @@ copies. A dirty batch with holes uploads a packed prefix of live transforms and 
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
 disabled. Ground cover continues to use its own 16 × 16 chunks.
 
-During play, test repeated scenery copies against the camera and sweep their bounds along
+During play, test scenery copies against the camera and sweep their bounds along
 the sun rays down to the lowest possible receiver on the current level. Include wind, soft
 edges and off-screen casters. Skip the test for unbounded motion. Refresh on camera, viewport,
 level, light or membership changes. Use only the viewer's known copies and keep their logical
@@ -260,6 +260,11 @@ margin. Draw opaque trunks and cutout crowns front to back within each MultiMesh
 with logical order breaking ties. Keep the original bounds for LOD. Off-screen
 trees that can shade the view stay in the shadow list, including full-detail
 casters at close zoom. An empty camera list can still have a live shadow draw.
+
+On the four-cascade presets, use the same camera test and ordering at travel and overview
+zoom (ADR-733). Keep the close split, cinematic path and FSR2 exclusions. For a single
+bounded scenery copy, hide its node only if neither the object nor its shadow can reach
+the view. Preserve the instance buffer and logical slot.
 
 For ordinary wind-driven trees on Low, assign one GPU texel to each retained tree.
 The colour and shadow instances use the same address even when sorted differently.
@@ -456,7 +461,7 @@ triangles per copy. See the [settlement results](../papers/map-surfaces-2026-12-
 [in-game comparison](../../tools/static-shadow-game.gd) and
 [isolated depth probe](../../tools/static-shadow-cache.gd).
 
-Wait 150 ms for the batch to settle before copying the mesh and starting work.
+Wait 50 ms for the batch to settle before copying the mesh and starting work.
 Within a batch, translations with identical rotation, scale and mirroring share
 one row of R16F depth tiles, one tile per native mesh level. A worker rasterizes
 each tile from the sun, at 256² up to 2 m projected extent and 512² up to 8 m.
@@ -465,6 +470,10 @@ the original casters during preparation. A shadow-only quad per copy then writes
 the cached depth to the native cascades. Keep bounds, LOD bias and switch distances
 in sync with the original batch. The depth test combines static and moving
 casters before soft filtering, including where their shadows overlap.
+
+Clamp each of the four replay samples to the chosen atlas tile. Require half of the
+bilinear weight to be covered. Blend depths within 6 cm of the reference sample
+to follow roof slopes without interpolating across a drop to a wall (ADR-733).
 
 Reuse tiles across camera moves while membership, transforms and sun direction
 hold. On a change, discard stale work and restore native casts immediately.
@@ -479,7 +488,9 @@ include the sampling differences at roof edges.
 Bake four adjacent terrain IDs and a 3 × 3 water mask into one RGBA8 texel per
 tile (ADR-731). The red channel remains the editor ghost's terrain ID. Painting
 refreshes the surrounding nine texels, clamping neighbours at map edges.
-The shader still blends materials, relief and lighting live.
+The shader still blends materials, relief and lighting live. Keep the
+[full material bake](../papers/map-detail-2026-12-21.md#terrain-materials) offline
+because of its memory cost and dependence on changing map conditions (ADR-734).
 
 Cover deep and shallow water and their one-tile margins with sea-level rectangles.
 Merge equal horizontal runs vertically within each 32 × 32 tile chunk. Rebuild
@@ -520,10 +531,28 @@ For [moving guards and protected scenery](../papers/geometry-refinements-2026-12
 export with UV2. The reducer weights guard motion channels, locks animation boundaries and
 tests three idle phases at three compensated angles alongside the nine rest projections.
 When a thin part fails, pin triangles whose projected bounds touch the failed region and retry.
-Creosote retains full geometry at the middle level. Dune rose retains its middle mesh at the far level.
+For the [desert plants and heavy guards](../papers/map-detail-2026-12-21.md), keep a passing
+middle mesh while retrying the far reduction. Compare the far silhouette against both earlier
+levels. Preserve UV seams on striped agave and check interior leaf colour as well as the outline
+at close and travel distances (ADR-732).
 On the protected scenery meshes, lock positions shared by different UV islands. Retry a cut
 if a triangle spans more than 0.13 in either texture coordinate and exceeds the original maximum.
 Inspect water and shoreline colours inside the silhouette at both switches.
+
+For the [paired static models](../papers/geometry-pairs-2026-12-21.md), the
+[recipe](../../tools/geometry-pairs.json) names every participating mesh (ADR-735).
+An empty list requests independent middle and far reductions. Each nonempty entry
+also records the projected size, yaw and pixel centres to protect relative to the
+mesh bounds. Keep the two total triangle counts strictly below their predecessors.
+Leave cutouts, moving parts and light markers intact. Where multiple disconnected
+parts share a mesh, a middle cut can restore a whole part of a passing far mesh.
+
+Run [geometry-pairs.gd](../../tools/geometry-pairs.gd) on the packed results. At
+160 px allow two pixels of silhouette movement and at 50 px allow one. Use the
+three rendered views alongside the nine offline projections. After a source shape
+change, review its stored points against the new bounds and rerun the comparison.
+Horsetail, iron nodules, sea thrift, soft rush and wood chips keep full geometry
+at all texture levels.
 
 Eastern hemlock, subalpine fir and Engelmann spruce use [reviewed canopy cuts](../../tools/conifer_lod.py).
 Count overlapping cards from eight travel angles and overhead. Remove cards with at least five

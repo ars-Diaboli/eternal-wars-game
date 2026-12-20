@@ -124,14 +124,18 @@ public class ShadowFrustumTests
     }
 
     [Fact]
-    public void CameraTreeOrderingNeedsALowGameplayViewAndAnExplicitAxis()
+    public void CameraTreeOrderingRequiresAnAxisAndKeepsCloseCascadePartitions()
     {
         var view = new ShadowFrustum();
         var axis = -Vector3.UnitY;
         view.Set(View, axis, 0, 7, fourCascades: false, treeForward: axis);
         Assert.Equal(axis, view.TreeForward);
-        view.Set(View, axis, 0, 15, treeForward: axis);
+        view.Set(View, axis, 0, 7, treeForward: axis);
         Assert.Equal(Vector3.Zero, view.TreeForward);
+        view.Set(View, axis, 0, 15, treeForward: axis);
+        Assert.Equal(axis, view.TreeForward);
+        view.Set(View, axis, 0, 28, treeForward: axis);
+        Assert.Equal(axis, view.TreeForward);
         view.Set(View, axis, 0, float.PositiveInfinity, fourCascades: false, treeForward: axis);
         Assert.Equal(Vector3.Zero, view.TreeForward);
         view.Set(View, axis, 0, 28, fourCascades: false);
@@ -141,17 +145,19 @@ public class ShadowFrustumTests
     }
 
     [Theory]
-    [InlineData(7)]
-    [InlineData(15)]
-    [InlineData(28)]
-    public void OffscreenCastersSurviveEvenAnEmptyCameraPrefix(float distance)
+    [InlineData(7, false)]
+    [InlineData(15, false)]
+    [InlineData(28, false)]
+    [InlineData(15, true)]
+    [InlineData(28, true)]
+    public void OffscreenCastersSurviveEvenAnEmptyCameraPrefix(float distance, bool fourCascades)
     {
         var group = new ShadowGroup(trees: true);
         group.Reset(8);
         group.Add(2, new(-4, 5, 0), new(0.1f));
         group.AddTree(6, new(-1.5f, 4, 0), new(0.6f), 1, new(-1.5f, 4, 0), new(0.1f));
         var view = new ShadowFrustum();
-        view.Set(View, new(1, -1, 0), 0, distance, fourCascades: false, treeForward: -Vector3.UnitY);
+        view.Set(View, new(1, -1, 0), 0, distance, fourCascades, treeForward: -Vector3.UnitY);
         var changed = group.Update(view, new(-3, 5, 0), new(3));
         Assert.True(group.UpdateCamera(view, changed));
         var slots = new int[2];
@@ -160,7 +166,7 @@ public class ShadowFrustumTests
         Assert.Equal(6, slots[0]); // Use the full wind envelope, never the tight caster box.
 
         var right = View.Select(p => new Plane(p.Normal, p.D - p.Normal.X)).ToArray();
-        view.Set(right, new(1, -1, 0), 0, distance, fourCascades: false, treeForward: -Vector3.UnitY);
+        view.Set(right, new(1, -1, 0), 0, distance, fourCascades, treeForward: -Vector3.UnitY);
         Assert.False(group.Update(view, new(-3, 5, 0), new(3)));
         Assert.True(group.UpdateCamera(view, rebuild: false));
         Assert.Equal(0, group.CameraCount);
