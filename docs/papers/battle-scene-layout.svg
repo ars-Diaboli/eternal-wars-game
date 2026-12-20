@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="756" viewBox="0 0 1200 756" role="img" aria-labelledby="title description">
+  <title id="title">Castle siege, overhead placement study</title>
+  <desc id="description">Each square is one cell. The 36 by 24 field has a wall in column 24, moat in columns 22 and 23, bridge and gate on rows 10 through 13, and an open yard to the right. Targets outside the grid have clear space. Houses stand beyond the defenders. Clusters of trees and rocks frame the far side.</desc>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#edf1de" stroke-opacity=".46" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="water" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect width="20" height="20" fill="#287780"/>
+      <path d="M2 5q4 -3 8 0t8 0M5 14h10" stroke="#78b8b9" stroke-width="1.3" fill="none"/>
+    </pattern>
+    <g id="wood" stroke="#1b312a" stroke-width="3">
+      <circle cx="0" cy="0" r="22" fill="#375748"/><circle cx="32" cy="5" r="17" fill="#55704f"/>
+      <circle cx="13" cy="-13" r="16" fill="#6c825e"/><circle cx="58" cy="-12" r="24" fill="#375748"/>
+    </g>
+    <g id="roof" stroke="#25323a" stroke-width="2">
+      <rect width="54" height="34" fill="#7e919d"/><path d="M0 34V0l13 17h28L54 0v34Z" fill="#4a6070"/>
+      <path d="M0 34l13-17h28l13 17" fill="none"/>
+    </g>
+    <g id="wall" stroke="#302a25" stroke-width="2">
+      <rect width="20" height="100" fill="#c6b591"/><path d="M6 4v92" stroke="#e8dcc5" stroke-dasharray="9 6" stroke-width="6"/>
+    </g>
+    <g id="tower"><rect width="20" height="40" fill="#7d96ad" stroke="#f4dc9e" stroke-width="2"/><path d="M0 20 10 5 20 20 10 35Z" fill="#30495d"/></g>
+    <g id="rock" stroke="#354235" stroke-width="2">
+      <path d="M2 12 13 3 29 1 38 14 35 33 17 39 5 32Z" fill="#9e9179"/>
+      <path d="M4 13 20 20 29 3 38 14 35 33 17 39 5 32Z" fill="#625e52"/>
+    </g>
+  </defs>
+  <rect width="1200" height="756" rx="14" fill="#122027"/>
+  <g font-family="Segoe UI, sans-serif" fill="#f1eedc">
+    <text x="42" y="46" font-size="26" font-weight="600">Castle siege  /  Haven</text>
+    <text x="1158" y="45" text-anchor="end" fill="#c5d2cd" font-size="18">Placement study    ·    36 × 24 cells    ·    Camera below</text>
+    <rect x="40" y="72" width="1120" height="636" rx="10" fill="#273c35"/>
+    <path d="M42 145Q146 76 274 116T515 98L602 130H42Z" fill="#43594c"/>
+    <use href="#wood" x="85" y="128"/><use href="#wood" x="155" y="115"/><use href="#wood" x="370" y="120"/>
+    <use href="#wood" x="446" y="110"/><use href="#wood" x="840" y="120"/>
+    <path d="M916 180 1040 116 1158 158V618L916 594Z" fill="#4a5043"/>
+    <path d="M945 389H1090V194M1090 390V566" fill="none" stroke="#8f815f" stroke-width="22"/>
+    <use href="#roof" x="946" y="207"/><use href="#roof" x="1008" y="192"/><use href="#roof" x="1016" y="236"/>
+    <use href="#roof" x="1112" y="243" transform="rotate(90 1129 260)"/>
+    <use href="#roof" x="998" y="509"/><use href="#roof" x="974" y="552"/><use href="#roof" x="1110" y="484" transform="rotate(90 1127 501)"/>
+    <rect x="180" y="160" width="720" height="480" fill="#56674a"/>
+    <rect x="680" y="160" width="220" height="480" fill="#786f58"/>
+    <path d="M394 421 Q464 401 508 404T626 400H900" stroke="#ae9668" stroke-width="48" stroke-opacity=".45" fill="none"/>
+    <rect x="620" y="160" width="40" height="200" fill="url(#water)"/>
+    <rect x="620" y="440" width="40" height="200" fill="url(#water)"/>
+    <rect x="620" y="360" width="40" height="80" fill="#d2af75"/>
+    <path d="M628 361V439M640 361V439M652 361V439" stroke="#725432" stroke-width="2"/>
+    <rect x="180" y="160" width="720" height="480" fill="url(#grid)" stroke="#d4d7b6" stroke-width="2"/>
+    <use href="#wall" x="660" y="160"/><use href="#wall" x="660" y="260"/>
+    <use href="#wall" x="660" y="440"/><use href="#wall" x="660" y="540"/>
+    <rect x="660" y="360" width="20" height="80" fill="#794126" stroke="#ffda87" stroke-width="2"/>
+    <path d="M663 365 677 395 663 395 677 365M663 405 677 435 663 435 677 405" stroke="#ffda87" stroke-width="2" fill="none"/>
+    <use href="#tower" x="660" y="120"/><use href="#tower" x="660" y="640"/>
+    <rect x="900" y="360" width="40" height="80" fill="#7d96ad" stroke="#f4dc9e" stroke-width="2"/>
+    <path d="M900 400 920 370 940 400 920 430Z" fill="#30495d"/>
+    <use href="#rock" x="340" y="280"/><use href="#rock" transform="translate(480 500) scale(1.5)"/>
+    <path d="M136 195V605M147 195V605" stroke="#a1b4a1" stroke-width="2" stroke-dasharray="4 7"/>
+    <g font-size="18" font-weight="600" text-anchor="middle" fill="#faf6e6" stroke="#23352f" stroke-width="4" paint-order="stroke">
+      <text x="390" y="217">Open approach</text>
+      <text x="790" y="217">Paved yard</text>
+      <text x="99" y="400" transform="rotate(-90 99 400)">Machine clearance</text>
+      <text x="1032" y="168">Roof groups</text>
+      <text x="1021" y="344">Keep</text>
+      <text x="670" y="105">Tower</text>
+      <text x="670" y="703">Tower</text>
+      <text x="555" y="337">Moat</text>
+      <text x="500" y="391">Bridge</text>
+      <text x="750" y="390">Gate</text>
+      <text x="559" y="586">Wall</text>
+    </g>
+    <path d="M587 332H637M540 386H631M723 386H674M588 580H670M996 340 920 380" stroke="#fff1ba" fill="none" stroke-width="2"/>
+    <text x="180" y="682" font-size="18" fill="#c5d2cd">Keep the near edge low and open</text>
+    <text x="1158" y="739" text-anchor="end" font-size="16" fill="#aebfbf">One square = 0.5 world units   /   Trees, houses and paths are illustrative</text>
+  </g>
+</svg>

@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions.
 
 ## Current work
 
+The [battle scene proposal](../docs/papers/battle-scene-plan.md) is ready for review (CMB-15).
+Start with the grass clearing and Haven siege. See [the capture instructions](../docs/papers/battle-scene-plan.md#reproduction)
+for the Shadow bookmark input that reaches Darkness in `game-battle-zone`.
+
 Check the [artifact slots over the four paper dolls](decisions/presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20)
 with `game-hero-figures`. Check the stance, blank slots, robe folds and knee heights (ADR-707, ADR-708). Watch Aldric's weapon
 and shield slots empty and refill, then pick the ring in the exchange. Check the larger figure and

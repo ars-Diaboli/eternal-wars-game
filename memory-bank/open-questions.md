@@ -7,11 +7,19 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-20** with the owner’s icon finish choice (ICON-1).
+**Updated 2026-12-21** with the battle scene proposal (CMB-15).
 
 ## 🚧 Blocking now
 
 Nothing blocking.
+
+## Combat
+
+<a id="cmb-15"></a>
+**CMB-15 Battle scene art.** Which scenes should set the quality and readability standard for combat?
+
+**Proposal** — Review the [grass clearing and Haven siege](../docs/papers/battle-scene-plan.md) with the grid and reach
+enabled, then expand by terrain and faction after checking silhouettes, targeting and frame cost.
 
 ## Heroes
 
