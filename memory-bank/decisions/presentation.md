@@ -160,7 +160,7 @@
 | [458](#adr-458-ground-textures-painted-as-120-m-of-ground-the-surface-only-no-scattered-flowers-leaves-or-stones-owner-adr-244-adr-415-adr-441-2026-11-30) | Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30) | accepted; battlefield scale superseded by ADR-473 |
 | [459](#adr-459-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
 | [460](#adr-460-the-hero-and-exchange-screens-checked-pages-that-scroll-when-too-small-the-maps-mirror-the-controllers-x-and-y-a-focus-rim-the-old-screens-retired-adr-313-adr-407-2026-12-02) | The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02) | implemented |
-| [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
+| [461](#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented, machine placement superseded by ADR-710 |
 | [463](#adr-463-the-hero-screens-second-round-72-px-artifacts-the-close-button-on-the-resources-bar-panel-padding-whole-skill-groups-a-backpack-without-an-idle-scroll-bar-owner-adr-461-2026-12-03) | The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03) | implemented |
 | [466](#adr-466-placeholder-figures-for-creatures-and-heroes-primitives-put-together-by-kind-owner-2026-12-03) | Placeholder figures for creatures and heroes: primitives put together by kind (owner, 2026-12-03) | implemented |
 | [470](#adr-470-the-themes-near-values-unified-two-wrapping-widths-one-screen-title-size-one-window-dim-the-events-tabs-colours-follow-the-high-contrast-owner-ui-4-adr-459-2026-12-03) | The theme's near values unified: two wrapping widths, one screen title size, one window dim; the Events tab's colours follow the high contrast (owner, UI-4, ADR-459, 2026-12-03) | implemented |
@@ -310,11 +310,19 @@
 | [698](#adr-698-adventure-and-replay-symbols-2026-12-20) | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
+| [701](#adr-701-might-and-magic-paper-dolls-2026-12-20) | Might and Magic paper dolls (2026-12-20) | partly superseded by ADR-704 |
+| [702](#adr-702-weapons-and-shields-on-paper-dolls-2026-12-20) | Weapons and shields on paper dolls (2026-12-20) | superseded by ADR-704 |
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
+| [704](#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20) | Artifact slots over the four paper dolls (2026-12-20) | implemented |
 | [706](#adr-706-tree-trunk-shadow-detail-2026-12-20) | Tree trunk shadow detail (2026-12-20) | implemented |
 | [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented |
+| [707](#adr-707-paper-doll-stance-and-empty-slots-2026-12-20) | Paper doll stance and empty slots (2026-12-20) | implemented |
+| [708](#adr-708-paper-doll-proportions-and-tailoring-2026-12-20) | Paper doll proportions and tailoring (2026-12-20) | implemented |
 | [711](#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | Screen-space leaf shadow detail (2026-12-20) | implemented |
+| [710](#adr-710-war-machines-above-miscellaneous-artifacts-2026-12-20) | War machines above miscellaneous artifacts (2026-12-20) | implemented |
 
+| [712](#adr-712-shared-equipment-column-2026-12-20) | Shared equipment column (2026-12-20) | implemented |
+| [714](#adr-714-equipment-actions-beside-the-boots-2026-12-20) | Equipment actions beside the boots (2026-12-20) | implemented |
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
 We keep HoMM3's loop and structure but take deliberate departures, logged in [departures.md](../../docs/design/departures.md).
@@ -2767,7 +2775,7 @@ terrain textures only; no code, rule or format change. The prompts are in
   commands run through a LAN client in the core tests (`LanGameTests`); the two-process run in Godot is still to do.
 
 ### ADR-461: The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02)
-**Status**: implemented (2026-12-02). The owner's notes on the new hero screen (ADR-460's step).
+**Status**: implemented (2026-12-02). ADR-710 and ADR-712 supersede machine placement on the hero and exchange screens.
 
 - **Four misc slots** (were three): a hero wears four miscellaneous artifacts, and a fifth takes off the first. The paper doll has
   thirteen places. This is a rule change with no rules version: a save or replay whose record put on a fourth misc artifact replays
@@ -5027,6 +5035,28 @@ creatures, so different languages and upgrades need no new initials or artwork.
 
 ### ADR-703: Adventure map shadow culling (2026-12-20)
 
+### ADR-701: Might and Magic paper dolls (2026-12-20)
+**Status**: implemented. Slot placement superseded by ADR-704. Supersedes HXS-7 of ADR-407. Extends ADR-461 and ADR-503.
+
+The owner asked for male and female figures for both Might and Magic. Use four painted costumes on the
+[hero and exchange screens](../../docs/design/presentation.md#hero-and-exchange-screens). The hero's class
+selects the costume family. The [roster](../../docs/technical/development.md#editing-heroes) associates the
+cut with the displayed portrait so renamed heroes and map portrait overrides work without new saved state.
+The figure is an art choice even for nonhuman portraits and has no effect on equipment rules.
+
+In the game camera a central head slot covered the entire visor or hood. Flanking the figure with the
+equipment keeps both visible and gives the four costumes the same drop targets. Muting the figure
+during a transfer leaves the highlighted destinations easy to distinguish on both sides.
+
+### ADR-702: Weapons and shields on paper dolls (2026-12-20)
+**Status**: superseded by ADR-704. Extends ADR-701.
+
+The owner asked to see equipped weapons and shields on all four figures. Reuse each artifact's painting
+on the [hero and exchange screens](../../docs/design/presentation.md#hero-and-exchange-screens) so the item
+in hand matches its slot. Fit each weapon by the grip and each costume by the hand. This keeps changes of
+gear visible without separate paintings for every combination. A relic that occupies both hands shows
+the corresponding pieces because its combined icon depicts the whole outfit. Keep the interaction and
+the complete relic icon on the existing tiles.
 **Status**: implemented. Extends ADR-022, ADR-588 and ADR-656.
 
 The owner chose a 7–28 m play camera starting at 15 m. Close to the ground, one tree can
@@ -5039,6 +5069,13 @@ canopy in a matched view, so keep the original meshes and sun settings. See the
 ### ADR-706: Tree trunk shadow detail (2026-12-20)
 **Status**: implemented. Extends ADR-703.
 
+### ADR-704: Artifact slots over the four paper dolls (2026-12-20)
+**Status**: implemented. Supersedes the layout in ADR-701 and all of ADR-702.
+
+After reviewing the equipped figures, the owner chose the original artifact positions on the
+[hero and exchange screens](../../docs/design/presentation.md#hero-and-exchange-screens).
+Keep the four costumes from ADR-701 behind the tiles. The tiles alone show equipment, so the hero
+can change appearance with the portrait and class while the familiar drop targets stay in place.
 The owner asked to reduce shadow geometry at travel and overview zoom. At those distances
 most trees in the landscape fixtures still cast visible shadows. Splitting groups further
 adds many draws for little gain, and simplifying the leaf cards lightens the canopy. Use
@@ -5062,3 +5099,40 @@ Flattening every leaf card changed fine shadows in dense crowns. The owner chose
 simplify only bends that project below half a pixel, preserving every card and its
 alpha texture. Use the existing shadow batches and keep full detail at close zoom
 and in cinematic views. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows).
+### ADR-707: Paper doll stance and empty slots (2026-12-20)
+**Status**: implemented. Extends ADR-704.
+
+The empty helmet and armour glyphs doubled the painted details and the boots slot sat between widely
+spaced feet. The owner chose a narrower stance and blank empty cells on the
+[hero and exchange screens](../../docs/design/presentation.md#hero-and-exchange-screens).
+Keep the slot outlines and original targets so players can still see where to drop equipment.
+
+### ADR-708: Paper doll proportions and tailoring (2026-12-20)
+**Status**: implemented. Extends ADR-707.
+
+The owner asked for more natural robe openings and adult proportions across the four figures.
+Paint the folds, lining and boots together so the cloth hangs around the legs. Fit each costume to
+the [hero panel](../../docs/design/presentation.md#hero-and-exchange-screens) using estimated inseam
+and knee positions. As a visual reference, the [FAA anthropometry tables](https://hf.tc.faa.gov/hfds/download-hfds/hfds_pdfs/Ch14_Anthropometry_and_biomechanics_Oct2009.pdf#page=25)
+(measurements 34, 38 and 49) give ratios of roughly 47–48% and 28–29% of stature above the floor
+from the male and female medians. Allow for headgear and preserve the original equipment targets.
+### ADR-710: War machines above miscellaneous artifacts (2026-12-20)
+**Status**: implemented. Supersedes the hero screen's machine placement in ADR-461.
+
+The owner wanted a larger figure without losing equipment space. Combining the two side columns
+lets the figure grow while the artifact targets stay the size of backpack cells. The exchange
+still fits two heroes side by side. See the [equipment layout](../../docs/design/presentation.md#hero-and-exchange-screens).
+
+### ADR-712: Shared equipment column (2026-12-20)
+**Status**: implemented. Extends ADR-710 and supersedes exchange machine placement in ADR-461.
+
+The owner wanted both heroes in an exchange to use the same equipment layout as the hero screen.
+Anchoring the two groups at opposite ends separates machines from artifacts and keeps the lower
+edge aligned with the actions. See the [equipment layout](../../docs/design/presentation.md#hero-and-exchange-screens).
+
+### ADR-714: Equipment actions beside the boots (2026-12-20)
+**Status**: implemented. Extends ADR-712.
+
+The owner asked for the same controls on both screens. Flanking the boots leaves more height for
+the figure. In exchange the book supports inspection while a transfer is pending, so spells cannot
+interrupt that decision. See the [equipment actions](../../docs/design/presentation.md#hero-and-exchange-screens).

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-712**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-715**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 76 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 21 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 308 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 316 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -487,7 +487,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [458](presentation.md#adr-458-ground-textures-painted-as-120-m-of-ground-the-surface-only-no-scattered-flowers-leaves-or-stones-owner-adr-244-adr-415-adr-441-2026-11-30) | presentation | Ground textures painted as 120 m of ground, the surface only: no scattered flowers, leaves or stones (owner, ADR-244, ADR-415, ADR-441, 2026-11-30) | accepted; battlefield scale superseded by ADR-473 |
 | [459](presentation.md#adr-459-code-health-phase-5-theme-tokens-for-font-sizes-least-sizes-and-dimmed-colours-a-ratchet-test-adr-163-adr-250-adr-294-2026-12-01) | presentation | Code health Phase 5: theme tokens for font sizes, least sizes and dimmed colours; a ratchet test (ADR-163, ADR-250, ADR-294, 2026-12-01) | implemented |
 | [460](presentation.md#adr-460-the-hero-and-exchange-screens-checked-pages-that-scroll-when-too-small-the-maps-mirror-the-controllers-x-and-y-a-focus-rim-the-old-screens-retired-adr-313-adr-407-2026-12-02) | presentation | The hero and exchange screens checked: pages that scroll when too small, the map's mirror, the controller's X and Y, a focus rim; the old screens retired (ADR-313, ADR-407, 2026-12-02) | implemented |
-| [461](presentation.md#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | presentation | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented |
+| [461](presentation.md#adr-461-the-hero-screens-layout-by-the-owner-four-misc-slots-the-misc-column-and-the-war-machines-beside-the-doll-the-army-half-the-row-icon-stats-numbers-inside-the-bars-the-preferred-creature-and-the-specialty-on-the-portrait-card-owner-adr-407-2026-12-02) | presentation | The hero screen's layout by the owner: four misc slots, the misc column and the war machines beside the doll, the army half the row, icon stats, numbers inside the bars, the preferred creature and the specialty on the portrait card (owner, ADR-407, 2026-12-02) | implemented, machine placement superseded by ADR-710 |
 | [462](combat.md#adr-462-army-formations-loose-and-tight-chosen-on-the-hero-screen-owner-adr-073-2026-12-03) | combat | Army formations, loose and tight, chosen on the hero screen (owner, ADR-073, 2026-12-03) | implemented |
 | [463](presentation.md#adr-463-the-hero-screens-second-round-72-px-artifacts-the-close-button-on-the-resources-bar-panel-padding-whole-skill-groups-a-backpack-without-an-idle-scroll-bar-owner-adr-461-2026-12-03) | presentation | The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03) | implemented |
 | [464](combat.md#adr-464-the-defenders-of-a-siege-do-not-retreat-owner-adr-081-adr-106-2026-12-03) | combat | The defenders of a siege do not retreat (owner, ADR-081, ADR-106, 2026-12-03) | implemented |
@@ -727,7 +727,15 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [698](presentation.md#adr-698-adventure-and-replay-symbols-2026-12-20) | presentation | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](presentation.md#adr-699-compact-actions-and-readable-details-2026-12-20) | presentation | Compact actions and readable details (2026-12-20) | implemented |
 | [700](presentation.md#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | presentation | Shared beige and command icon finishes (2026-12-20) | implemented |
+| [701](presentation.md#adr-701-might-and-magic-paper-dolls-2026-12-20) | presentation | Might and Magic paper dolls (2026-12-20) | partly superseded by ADR-704 |
+| [702](presentation.md#adr-702-weapons-and-shields-on-paper-dolls-2026-12-20) | presentation | Weapons and shields on paper dolls (2026-12-20) | superseded by ADR-704 |
 | [703](presentation.md#adr-703-adventure-map-shadow-culling-2026-12-20) | presentation | Adventure map shadow culling (2026-12-20) | implemented |
+| [704](presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20) | presentation | Artifact slots over the four paper dolls (2026-12-20) | implemented |
 | [706](presentation.md#adr-706-tree-trunk-shadow-detail-2026-12-20) | presentation | Tree trunk shadow detail (2026-12-20) | implemented |
 | [709](presentation.md#adr-709-adaptive-tree-shadow-batches-2026-12-20) | presentation | Adaptive tree shadow batches (2026-12-20) | implemented |
+| [707](presentation.md#adr-707-paper-doll-stance-and-empty-slots-2026-12-20) | presentation | Paper doll stance and empty slots (2026-12-20) | implemented |
+| [708](presentation.md#adr-708-paper-doll-proportions-and-tailoring-2026-12-20) | presentation | Paper doll proportions and tailoring (2026-12-20) | implemented |
 | [711](presentation.md#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | presentation | Screen-space leaf shadow detail (2026-12-20) | implemented |
+| [710](presentation.md#adr-710-war-machines-above-miscellaneous-artifacts-2026-12-20) | presentation | War machines above miscellaneous artifacts (2026-12-20) | implemented |
+| [712](presentation.md#adr-712-shared-equipment-column-2026-12-20) | presentation | Shared equipment column (2026-12-20) | implemented |
+| [714](presentation.md#adr-714-equipment-actions-beside-the-boots-2026-12-20) | presentation | Equipment actions beside the boots (2026-12-20) | implemented |

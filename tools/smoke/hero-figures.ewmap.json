@@ -1,0 +1,18 @@
+{
+  "formatVersion": 4,
+  "name": "Hero equipment figures",
+  "width": 10,
+  "height": 8,
+  "terrain": [
+    [ "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg", "gggggggggg" ],
+    [ "uuuuuuuuuu", "uuuuuuuuuu", "uuuuuuuuuu", "uuuuuuuuuu", "uuuuuuuuuu", "uuuuuuuuuu", "uuuuuuuuuu", "uuuuuuuuuu" ]
+  ],
+  "players": [ { "name": "Blue", "isHuman": true }, { "name": "Red", "isHuman": true } ],
+  "heroes": [
+    { "id": 1, "name": "Aldric Vane", "type": "haven.aldric", "owner": 0, "x": 1, "y": 1, "artifacts": [ "sword-of-judgement", "lions-shield-of-courage" ], "backpack": [ "iron-band" ], "army": [ { "slot": 0, "creature": "haven.footman", "count": 10 } ] },
+    { "id": 2, "name": "Maren Holt", "type": "haven.maren", "owner": 0, "x": 1, "y": 3, "artifacts": [ "centaurs-ax", "squires-shield" ], "army": [ { "slot": 0, "creature": "haven.pikeman", "count": 8 } ] },
+    { "id": 3, "name": "Elodie Marsh", "type": "haven.elodie", "owner": 0, "x": 2, "y": 1, "artifacts": [ "sword-of-hellfire", "aegis-of-ash" ], "army": [ { "slot": 0, "creature": "haven.archer", "count": 6 } ] },
+    { "id": 4, "name": "Ansel Wren", "type": "haven.ansel", "owner": 0, "x": 2, "y": 3, "artifacts": [ "wardens-edge", "buckler-of-the-lizard-king" ], "army": [ { "slot": 0, "creature": "haven.footman", "count": 4 } ] },
+    { "id": 5, "name": "Sandro", "owner": 1, "x": 8, "y": 6, "army": [ { "slot": 0, "creature": "inferno.imp", "count": 15 } ] }
+  ]
+}

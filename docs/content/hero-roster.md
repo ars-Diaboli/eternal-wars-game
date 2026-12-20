@@ -10,6 +10,8 @@ and dwellings in [town-buildings.md](town-buildings.md). Names and numbers are a
 
 - **Town and class**: every playable town has **16 heroes**, a **Might** hero and a **Magic** hero for each of its eight
   tier 1–4 creature lines.
+- **Portrait**. The roster's `figure` column selects the [paper doll](../design/presentation.md#hero-and-exchange-screens)
+  for the portrait, including a portrait assigned by a map author. It has no effect on the hero's stats or skills.
 - **Campaign heroes** (ADR-298): four more per playable town and eight each for Conflux and Dragon Utopia (whose towns
   are not playable). Random draws never pick them (taverns, hero placeholders, random prisons, random starts); a map or campaign
   brings one into play by placing it (a hero on the map, a prison, a Give hero event). Each copies a standard hero's specialty,

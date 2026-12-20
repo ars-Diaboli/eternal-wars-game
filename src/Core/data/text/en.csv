@@ -415,6 +415,7 @@ town-list.governed,{state} · governor {governor}
 replay.previous-event,Previous event
 replay.next-event,Next event
 fort.growth,Weekly growth bonus · {percent} %
+book.title,Spell book
 book.all-tiers,All tiers
 book.tier,Tier {tier}
 book.details,Details
@@ -422,6 +423,7 @@ book.details-prompt,Inspect a spell
 book.details-hint,"Hover, focus or right-click a spell to read about it."
 book.unavailable,Unavailable: {reason}
 book.battle-only,Available in battle only
+book.exchange,Finish the exchange to cast.
 report.columns,Report columns
 report.sort,Sort {column} {direction}
 report.sort.ascending,ascending

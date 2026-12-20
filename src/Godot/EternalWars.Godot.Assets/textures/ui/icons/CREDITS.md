@@ -90,7 +90,13 @@ cleared when cut. Where a sheet had a spare cell (a second take of its hardest i
 |---|---|
 | icon_artifact_<artifact id>.png | the 117 artifacts of `artifacts.csv` (sheets 1 to 24); a written spell scroll shows its blank scroll's icon |
 | slot_<slot>.png | the empty places' glyphs on the paper doll, one for each of the nine slots (sheets 25 and 26) |
-| doll.png | the paper doll's figure behind the places, cropped to the figure (sheet 27) |
+| doll.png | neutral fallback if a costume file is missing (sheet 27) |
+| doll_might_male.png, doll_might_female.png | overlapping plate and winged plate |
+| doll_magic_male.png, doll_magic_female.png | diamond-trimmed riding coat and curved crescent robe, both with painted leather boots |
+
+The four 1024 × 1536 costume cutouts were generated for Eternal Wars with OpenAI's built-in image
+generation on 2026-12-20 under the applicable OpenAI terms. The companion designs use the project's
+own paired figures as references. See `docs/content/prompts/artifact-icon-prompts.md`, section 27.
 
 ## Hero stat icons
 

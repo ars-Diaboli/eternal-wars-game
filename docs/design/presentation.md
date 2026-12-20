@@ -618,10 +618,10 @@ Keep the name available to assistive technology and scripted input. The map edit
 - **Artifacts** (ADR-596) use silver-white for Treasure, blue for Minor, yellow for Major and orange for Relic (the
   tier, an assembled relic, the Grail), a set's piece green whatever its tier. An artifact tile has a face washed in that colour, a rim of
   it and the rarity's corner mark (a square, a dot, a diamond, a star, three leaves), so the colour is never the only cue; its tooltip names the
-  artifact in the colour. Until the icons are drawn a tile shows the name's initials, and an empty place its slot's name; a place an
+  artifact in the colour. A missing artifact picture falls back to the item's initials. A place an
   assembled relic blocks shows the relic dimmed. While an artifact is moved, the places that take it are ringed and marked and the rest
-  dim. The paper doll is a dark, neutral figure with the twelve places on it and the four misc places in a column on its left; the
-  backpack a paged grid with its count, a sort (slot, tier, value, newest) and a filter by slot kind that change only the view.
+  dim. The [paper doll](#hero-and-exchange-screens) shows thirteen artifact slots. Sorting the backpack by slot,
+  tier, value or newest and filtering by slot kind change only the view.
 - **Spacing** (ADR-118, ADR-163): one set of margins and gaps for every panel:
   4 px between slots and the cells of a grid (army slots, paper doll, backpack), 6 between rows, 8 between controls side by side, 16
   above a section's heading (Army, Worn artifacts, Buildings, ...), 8 inside a panel, 16 inside a screen or window over the map, 8 from
@@ -824,12 +824,29 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../pa
   - **Dismiss hero** sits at the foot of the portrait card. The question names the hero and lists the troops,
     machines, spell book, equipped and carried items and governorships that will be lost. It explains whether
     the hero can return at level one and whether the town keeps its garrison. Cancel has initial focus.
-  - **Paper doll** (centre) has miscellaneous slots on the left and three war machines on the right. In hero and
-    exchange views, show machine names and availability in the status bar on hover or focus (ADR-699). Keep
+  - **Paper doll** (centre, ADR-701, ADR-704). Both screens show plate for Might or hooded robes for Magic.
+    Each has a male and a female cut, chosen from the displayed portrait. Equipment appears only in the slots
+    over the figure. Centre the helmet on the head, armour on the chest and boots on the feet, with the neck and cloak at the shoulders,
+    weapon and shield at the hands, rings at the hips and four miscellaneous slots in a column on the left.
+    Keep the feet close together under the boots slot (ADR-707). Fit the figures to adult proportions
+    with the inseam just below halfway and the knees about 28% of standing height above the soles.
+    Allow for the extra height of a pointed hood (ADR-708). Both robes part above the knees to show
+    trousers and tall boots. The male coat has long embroidered side panels. The female robe has curved,
+    overlapping folds and a modest flare that leaves the ring slots clear.
+    Empty slots have a translucent fill and an outline. Leave the inside blank and show the slot name
+    on hover or focus. Use solid fills in high contrast. Dim the figure while an artifact is picked or
+    dragged so valid destinations stand out.
+  - **War machines** occupy three places at the top left of each figure on both screens (ADR-710, ADR-712).
+    Leave a gap before the four miscellaneous slots and align the last slot with the bottom of the equipment area.
+    Scale the figure proportionally to fit, keeping the artifact tiles the same size as the backpack tiles.
+    In both views, show machine names and
+    availability in the status bar on hover or focus (ADR-699). Keep
     “Siege only” visible for an offensive machine below Advanced Ballistics. Use a dashed slot for absent equipment.
     Keep “Missing” if the empty slot can be mistaken for disabled equipment. Inspection sheets retain machine names.
-    Below the figure are Join
-    and Take apart for relics, the spell book (Ctrl + Tab) and Take off all.
+  - **Equipment actions** flank the boots on both screens. Give the spell book an artifact-sized cell
+    under the left ring. On the right, stack the relic name above Take off all and align Join or Take
+    apart beneath it. Ctrl + Tab toggles the hero screen's book. During an exchange each hero's book
+    opens for inspection only. Escape returns to the same transfer.
   - **Artifact tooltips**: the slot and what it gives; a relic's or set's piece adds its whole: how many pieces are worn, what the whole
     gives and each piece worn, carried or missing (ADR-501; the information window too); a carried one what putting it on would change.
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,

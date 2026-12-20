@@ -45,7 +45,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         _bars = bars;
         Header = new HeroHeaderSection(this);
         var wide = width >= 1760;
-        var tile = wide ? 48 : 40;
+        var tile = wide ? 48 : width < 1500 ? 36 : 40;
         Card = new HeroCardSection(this, wide ? 112 : 88);
         Skills = new HeroSkillIconsSection(this, SkillIcon);
         Gear = new HeroGearSection(this, tile, scrollingBackpack: true, backpackColumns: BackpackColumns) { Arrow = left ? "→" : "←" };
@@ -168,19 +168,9 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         _card = HeroScreenPanel.Frame(Card.Card);
         _card.CustomMinimumSize = UiSizes.Width((wide ? 300 : 260) + (2 * UiSpacing.PanelSide));
 
-        // The figure with its machines beside the transfers, the relics and Take off all under it, then the backpack.
-        var figure = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-        figure.AddThemeConstantOverride("separation", Gear.Doll.ColumnGap); // the machines as far from the figure as the misc column
-        Machines.Row.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
-        Ordered(figure, Gear.Doll, Machines.Row);
         var gear = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         gear.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        gear.AddChild(figure);
-        Gear.Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        Gear.Relics.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        gear.AddChild(Gear.Relics);
-        Gear.TakeOffAll.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        gear.AddChild(Gear.TakeOffAll);
+        gear.AddChild(Gear.Equipment(Machines.Row));
         Gear.Backpack.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         // Leave space between the sort controls and the receiving backpack's outline.
         Gear.Backpack.AddThemeConstantOverride("separation", UiSpacing.Gap + UiSpacing.Cell);

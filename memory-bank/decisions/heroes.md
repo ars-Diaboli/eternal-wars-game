@@ -391,7 +391,7 @@ once the roster is play-tested. **Nothing implemented.**
 
 ### ADR-407: The hero and exchange screens: the owner's answers to HXS-1 … HXS-12, dismissing a hero, artifact rarity tints (owner, 2026-11-28)
 **Status**: accepted (2026-11-28); being built by [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#plan): step 1, the core,
-built (2026-11-28).
+built (2026-11-28). [ADR-701](presentation.md#adr-701-might-and-magic-paper-dolls-2026-12-20) supersedes HXS-7.
 
 - **Owner**: the recommendations of [hero-screen-plan.md](../../docs/papers/hero-screen-plan.md#decisions) for every question except
   HXS-10, and an addition:

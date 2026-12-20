@@ -51,9 +51,6 @@ public static class ArtifactLook
     public static Texture2D? Icon(ArtifactDefinition artifact, int size) =>
         Load(IconLibrary.Path($"icon_artifact_{ArtifactCatalog.BaseOf(artifact.Id).Value}"), size);
 
-    /// <summary>The empty slot's glyph (<c>slot_head.png</c>, …), or null while it has none.</summary>
-    public static Texture2D? SlotGlyph(ArtifactSlot slot, int size) => Load(IconLibrary.Path($"slot_{slot.ToString().ToLowerInvariant()}"), size);
-
     /// <summary>The placeholder's letters: the first letters of the name's first two words that count ("Helm of the Alabaster Unicorn": HA).</summary>
     public static string Initials(string name)
     {
@@ -176,8 +173,8 @@ public partial class RarityMark : Control
 
 /// <summary>
 /// An artifact in a slot's frame (ADR-407), on the paper doll, in the backpack and on the exchange screen: its icon, or until the icons are drawn its
-/// initials, on a face washed in its rarity's colour, with a rim of that colour and the rarity's corner mark (HXS-13). An empty place shows its
-/// slot's glyph (its name until the glyphs are drawn); a place an assembled relic blocks shows the relic dimmed. The tooltip names the artifact in
+/// initials, on a face washed in its rarity's colour, with a rim of that colour and the rarity's corner mark (HXS-13). Empty places stay blank.
+/// A place an assembled relic blocks shows the relic dimmed. The tooltip names the artifact in
 /// its rarity's colour, then the screen's details (what it gives, the compare line). While an artifact is moved the screen marks the places that
 /// take it (<see cref="Mark"/>); a hover badge (<see cref="SetBadge"/>) gives it to the other hero. What a click, a drag or a drop does is the
 /// screen's, as on the other slots.
@@ -191,6 +188,7 @@ public partial class ArtifactTile : Button, ISelectionHighlight
 
     /// <summary>The rims' boxes by colour and contrast (<see cref="Rim"/>).</summary>
     private static readonly Dictionary<(Color Colour, bool HighContrast), StyleBox> Rims = [];
+    private static readonly StyleBox EmptyDollSlot = UiFrames.Themed(BevelKind.Slot, 2, opacity: 0.32f);
 
     private readonly int _size;
     private readonly ColorRect _wash = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -269,16 +267,16 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         var shown = artifact ?? HeldBy;
         var rarity = shown is null ? (ArtifactRarity?)null : ArtifactRarities.Of(shown);
         var colour = rarity is { } r ? ArtifactLook.Colour(r) : (Color?)null;
-        Style(colour);
+        Style(colour, emptyOnDoll: slot is not null && shown is null);
         _wash.Visible = colour is not null;
         _wash.Color = colour is { } c ? new Color(c, artifact is null ? 0.08f : 0.2f) : Colors.Transparent;
         _mark.Rarity = rarity;
 
-        var picture = shown is not null ? ArtifactLook.Icon(shown, _size) : slot is { } kind ? ArtifactLook.SlotGlyph(kind, _size) : null;
+        var picture = shown is not null ? ArtifactLook.Icon(shown, _size) : null;
         _picture.Texture = picture;
-        _picture.Modulate = shown is null ? UiTheme.DimmedGlyph : artifact is null ? UiTheme.DimmedMissing : Colors.White;
-        _letters.Visible = picture is null;
-        _letters.Text = shown is not null ? ArtifactLook.Initials(shown.Name) : slot?.ToString() ?? "";
+        _picture.Modulate = HeldBy is not null ? UiTheme.DimmedMissing : Colors.White;
+        _letters.Visible = shown is not null && picture is null;
+        _letters.Text = shown is not null ? ArtifactLook.Initials(shown.Name) : "";
         var letters = (shown is not null ? Math.Max(12, _size * 2 / 5) : Math.Max(10, _size / 5),
             colour is { } tint ? new Color(tint, artifact is null ? 0.45f : 1f) : UiTheme.TextQuiet with { A = 0.6f });
         if (letters != _lettersLook)
@@ -386,14 +384,15 @@ public partial class ArtifactTile : Button, ISelectionHighlight
     /// The rim in the rarity's colour (the flat box's border in high contrast), or the plain slot's frame when empty. The bevel frame follows
     /// the button's state itself (brighter under the pointer), so every state takes the same box.
     /// </summary>
-    private void Style(Color? colour)
+    private void Style(Color? colour, bool emptyOnDoll = false)
     {
         if (_highlighted && UiTheme.HighContrast)
         {
             colour = UiTheme.BorderBright;
         }
 
-        var box = colour is { } rim ? Rim(rim) : null;
+        // Let the costume show through the fill while keeping the rim and glyph legible.
+        var box = colour is { } rim ? Rim(rim) : emptyOnDoll && !UiTheme.HighContrast ? EmptyDollSlot : null;
         if (ReferenceEquals(box, _rim))
         {
             return; // every override is already this box: setting it again would restyle the tile and its frame for nothing

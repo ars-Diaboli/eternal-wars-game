@@ -5,7 +5,6 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Settings;
-using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud.HeroScreen;
@@ -19,7 +18,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <list type="bullet">
 /// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: the name, level and class, the preferred creature and the specialty
 /// under the portrait, the stats, morale, luck and scouting, the bars, waiting level-ups, the secondary skills by whole groups, ADR-463); the
-/// paper doll with its misc column on the left and the war machines upright on its right (in colour), the relics and sets under it, the spell
+/// paper doll with the war machines above the misc slots on the left, the relics and sets under the figure, the spell
 /// book and Take off all, and the backpack beside it, its scroll bar only while the artifacts do not fit; the
 /// player's heroes in a column on the right, from the top;</item>
 /// <item>under the doll the army with its formation (loose or tight, ADR-462) and its action strip.</item>
@@ -54,8 +53,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly VBoxContainer _page = new();
     private readonly HeroListPanel _heroes = new() { CardToLeft = true };
     private readonly ColorRect _bookOverlay = new() { Color = UiTheme.WindowDim, Visible = false, MouseFilter = MouseFilterEnum.Stop };
-    private readonly Button _bookButton = new Button { Text = "Spell book" }.WithIcon(UiIcon.SpellBook);
-    private Texture2D? _disabledBookIcon;
     private HBoxContainer _columns = null!;
     private readonly HBoxContainer _equipmentRow = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private bool _mirrored;
@@ -149,9 +146,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         var tile = GearTileSize;
         _gear = new HeroGearSection(this, tile, scrollingBackpack: true);
         _machines = new WarMachineSlotsSection(this, vertical: true, tile);
-        var slotGap = Mathf.RoundToInt(tile * 0.2f);
-        _gear.Doll.SpaceMiscSlots(slotGap);
-        _machines.Row.AddThemeConstantOverride("separation", slotGap);
         _sections = [_header, _card, _gear, _skills, _spellBook, _army, _formation, _machines, _dismiss];
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
@@ -407,7 +401,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         HideBook();
         ChainFocus();
-        _bookButton.GrabFocus();
+        _gear.BookButton.GrabFocus();
     }
 
     void IHeroSectionHost.ArmAdventureSpell(HeroId hero, string spell)
@@ -478,34 +472,10 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         card.CustomMinimumSize = UiSizes.Width((_narrow ? 320 : 380) + 2 * UiSpacing.PanelSide);
         columns.AddChild(card);
 
-        // The figure with its misc column, and the war machines upright on its right (ADR-461).
-        var doll = new VBoxContainer();
-        doll.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var figure = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
-        figure.AddThemeConstantOverride("separation", _gear.Doll.ColumnGap); // the machines as far from the figure as the misc column
-        figure.AddChild(_gear.Doll);
-        _machines.Row.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-        figure.AddChild(_machines.Row);
-        doll.AddChild(figure);
-        _gear.Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        _gear.Relics.SizeFlagsHorizontal = SizeFlags.ShrinkCenter; // under the figure, as wide as a long relic's line
-        _gear.Relics.CustomMinimumSize = UiSizes.Width(340);
-        doll.AddChild(_gear.Relics);
-        var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        actions.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        if (IconLibrary.Path("spell_book", IconStyle.Aluminium) is { } silverBook)
-        {
-            _disabledBookIcon = UiIcons.LoadScaled(silverBook, UiIcons.WindowSize);
-        }
-        _bookButton.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
-        _bookButton.Pressed += OpenBook;
-        actions.AddChild(_bookButton);
-        actions.AddChild(_gear.TakeOffAll);
-        doll.AddChild(actions);
+        _gear.BookButton.Pressed += OpenBook;
         var inventory = new HBoxContainer();
         inventory.AddThemeConstantOverride("separation", UiSpacing.Section);
-        doll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        inventory.AddChild(doll);
+        inventory.AddChild(_gear.Equipment(_machines.Row));
         inventory.AddChild(_gear.Backpack);
         var centre = Frame(inventory);
         centre.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -593,8 +563,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         }
 
         Visible = true;
-        _bookButton.Disabled = !hero.HasSpellBook;
-        _bookButton.Icon = _bookButton.Disabled && _disabledBookIcon is not null ? _disabledBookIcon : UiIcons.Get(UiIcon.SpellBook, UiIcons.WindowSize);
         _heroes.ShowSelected(hero.Id);
         foreach (var section in _sections)
         {

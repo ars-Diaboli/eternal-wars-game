@@ -30,7 +30,8 @@ internal static class HeroSpellBook
     /// <summary>The book's last chapter, after the six schools.</summary>
     public const string WarcriesTitle = "Warcries";
 
-    public static SpellBookContent Of(GameState state, Hero hero, HeroBookActions actions)
+    /// <summary>Without actions the book is for inspection during an exchange.</summary>
+    public static SpellBookContent Of(GameState state, Hero hero, HeroBookActions? actions)
     {
         var entries = new List<(TownTypeId? School, SpellBookEntry Entry)>();
         foreach (var spell in AdventureMagic.Known(state, hero))
@@ -43,9 +44,9 @@ internal static class HeroSpellBook
                 spell,
                 rank,
                 cost,
-                AdventureMagic.Refusal(state, hero, id, null, aimed: false), // an aimed spell's cell is picked on the map
+                actions is null ? Texts.Line("book.exchange") : AdventureMagic.Refusal(state, hero, id, null, aimed: false),
                 "",
-                () =>
+                actions is null ? null : () =>
                 {
                     if (AdventureMagic.NeedsTarget(state, hero, id))
                     {
@@ -60,12 +61,12 @@ internal static class HeroSpellBook
         }
 
         // The week-long ranks III read again, beside their spells, whether or not the spell is still known (one lent by an artifact taken off).
-        if (AdventureMagic.ReadsLedger(hero) && state.Spells.TryGet(AdventureMagic.LedgerOfAges, out var ledger))
+        if (actions is not null && AdventureMagic.ReadsLedger(hero) && state.Spells.TryGet(AdventureMagic.LedgerOfAges, out var ledger))
         {
             entries.Add((ledger.School, Again(ledger, "Read the Ledger of Ages again", "Its rank III lasts the week: read it again at no cost.", actions.Ledger)));
         }
 
-        if (AdventureMagic.ListensTo(hero) is { } town && state.FindObject(town) is Town listened && state.Spells.TryGet(AdventureMagic.Eavesdrop, out var eavesdrop))
+        if (actions is not null && AdventureMagic.ListensTo(hero) is { } town && state.FindObject(town) is Town listened && state.Spells.TryGet(AdventureMagic.Eavesdrop, out var eavesdrop))
         {
             entries.Add((eavesdrop.School, Again(
                 eavesdrop, $"Listen at {listened.Name} again", "Eavesdrop III lasts the week: listen again at no cost.", () => actions.Eavesdrop(town), listened.Name)));

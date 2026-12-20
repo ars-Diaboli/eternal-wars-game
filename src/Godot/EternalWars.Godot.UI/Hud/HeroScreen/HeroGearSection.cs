@@ -3,7 +3,10 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Widgets;
@@ -57,6 +60,12 @@ internal sealed class HeroGearSection : HeroSection
         : base(panel)
     {
         Doll = new PaperDoll(tile);
+        _compact = tile < 50;
+        BookButton.CustomMinimumSize = UiSizes.Square(tile);
+        BookButton.AddThemeColorOverride("icon_disabled_color", UiTheme.DimmedMissing);
+        _bookIcon = UiIcons.Get(UiIcon.SpellBook, tile - 16);
+        _disabledBookIcon = IconLibrary.Path("spell_book", IconStyle.Aluminium) is { } silverBook
+            ? UiIcons.LoadScaled(silverBook, tile - 16) : _bookIcon;
         Backpack = new BackpackGrid(columns: backpackColumns ?? (scrollingBackpack ? 5 : 10), tile: tile, scrolling: scrollingBackpack);
         foreach (var (_, dollTile) in Doll.Places)
         {
@@ -93,10 +102,55 @@ internal sealed class HeroGearSection : HeroSection
 
     public PaperDoll Doll { get; }
 
+    public Button BookButton { get; } = new Button { Text = Texts.Line("book.title") }.WithIcon(UiIcon.SpellBook);
+    private readonly Texture2D? _bookIcon;
+    private readonly Texture2D? _disabledBookIcon;
+
+    public HBoxContainer Equipment(Control machines)
+    {
+        var column = new VBoxContainer();
+        column.AddThemeConstantOverride("separation", UiSpacing.Section);
+        column.AddChild(machines);
+        Doll.MiscSlots.SizeFlagsVertical = Control.SizeFlags.Expand | Control.SizeFlags.ShrinkEnd;
+        column.AddChild(Doll.MiscSlots);
+
+        var centre = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        centre.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        centre.AddChild(Doll);
+        Relics.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        centre.AddChild(Relics);
+        var actions = new VBoxContainer();
+        actions.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _relicName.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+        _relicName.AddThemeConstantOverride("outline_size", 3);
+        _relicName.AddThemeColorOverride("font_outline_color", Colors.Black);
+        actions.AddChild(_relicName);
+        actions.AddChild(TakeOffAll);
+        if (_compact)
+        {
+            // Leave room for the boots between the exchange's two smaller equipment columns.
+            TakeOffAll.Icon = null;
+        }
+
+        TakeOffAll.CustomMinimumSize = UiSizes.Width(_compact ? 86 : 112);
+        Relics.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
+        Relics.CustomMinimumSize = TakeOffAll.CustomMinimumSize;
+        Doll.PlaceActions(BookButton, actions);
+        Relics.Hide();
+
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", UiSpacing.Section);
+        row.AddChild(column);
+        row.AddChild(centre);
+        return row;
+    }
+
     public BackpackGrid Backpack { get; }
 
     /// <summary>Under the figure: each relic and set the hero has pieces of.</summary>
     public VBoxContainer Relics { get; } = new();
+    private readonly bool _compact;
+    private readonly Label _relicName = new() { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true, Visible = false };
 
     /// <summary>Takes off everything worn into the backpack (<see cref="UnequipAllCommand"/>).</summary>
     public Button TakeOffAll { get; } = new Button { Text = "Take off all" }.WithIcon(UiIcon.TakeOffAll, keepText: true);
@@ -120,6 +174,8 @@ internal sealed class HeroGearSection : HeroSection
 
     public override void Show(Hero hero)
     {
+        BookButton.Disabled = !hero.HasSpellBook;
+        BookButton.Icon = hero.HasSpellBook ? _bookIcon : _disabledBookIcon;
         var selection = SlotOverlay.SelectionColour(State, hero.Owner);
         if (selection != _selectionColour)
         {
@@ -523,7 +579,8 @@ internal sealed class HeroGearSection : HeroSection
     /// </summary>
     private void ShowRelics(Hero hero)
     {
-        Relics.ClearChildren();
+        Relics.ClearChildren(detach: true);
+        _relicName.Hide();
         var state = State;
         var artifacts = state.Artifacts;
         var player = state.CurrentPlayer.Id;
@@ -541,7 +598,7 @@ internal sealed class HeroGearSection : HeroSection
                     Unpick(); // the backpack's places move
                     Run(new TakeRelicApartCommand(player, hero.Id, id));
                 };
-                Relics.AddChild(Line(relic.Name, ArtifactLook.Colour(relic), $"{relic.Name}: {bonus}", apart));
+                AddRelic(relic, bonus, apart);
             }
             else if (ready.Contains(id))
             {
@@ -551,28 +608,34 @@ internal sealed class HeroGearSection : HeroSection
                     Unpick(); // the pieces leave their places
                     Run(new AssembleRelicCommand(player, hero.Id, id));
                 };
-                Relics.AddChild(Line(relic.Name, ArtifactLook.Colour(relic), $"{relic.Name}: {bonus}", join));
+                AddRelic(relic, bonus, join);
             }
         }
+
+        Relics.Visible = _relicName.Visible;
     }
 
-    private static HBoxContainer Line(string text, Color colour, string tooltip, Button? button)
+    private void AddRelic(ArtifactDefinition relic, string bonus, Button button)
     {
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var label = new Label
+        var label = _relicName;
+        if (label.Visible)
         {
-            Text = text, TooltipText = tooltip, MouseFilter = Control.MouseFilterEnum.Pass, ClipText = true,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center,
-        };
-        label.AddThemeColorOverride("font_color", colour);
-        row.AddChild(label);
-        if (button is not null)
-        {
-            row.AddChild(button);
+            label = new Label { ClipText = true, HorizontalAlignment = HorizontalAlignment.Center };
+            Relics.AddChild(label);
         }
 
-        return row;
+        label.Text = relic.Name;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        label.TooltipText = $"{relic.Name}: {bonus}";
+        label.MouseFilter = Control.MouseFilterEnum.Pass;
+        label.AddThemeColorOverride("font_color", ArtifactLook.Colour(relic));
+        label.Show();
+        if (_compact)
+        {
+            button.Icon = null;
+        }
+
+        Relics.AddChild(button);
     }
 
     /// <summary>The picked artifact and its place: a doll place, or a backpack index.</summary>

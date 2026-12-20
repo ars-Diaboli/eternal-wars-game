@@ -162,9 +162,6 @@ public static partial class UiTheme
     /// <summary>A placeholder picture in an empty frame: the army bar's hero frame without a hero.</summary>
     public static readonly Color DimmedPlaceholder = new(1, 1, 1, 0.3f);
 
-    /// <summary>A glyph that stands for something absent: an empty artifact slot's outline, the exchange's arrow for a move it refuses.</summary>
-    public static readonly Color DimmedGlyph = new(1, 1, 1, 0.35f);
-
     /// <summary>
     /// Something not had or not open: a war machine the hero lacks, a hall tile off the chosen chain, the disabled End turn icon, an artifact
     /// tile's picture of what another hero holds.

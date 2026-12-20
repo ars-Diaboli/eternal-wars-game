@@ -172,13 +172,31 @@ public class HeroProgressionTests
     public void HeroTable_RoundTrips_AndReportsBadCells()
     {
         var text = HeroTable.Format(HeroCatalog.Default.All);
-        Assert.Equal(HeroCatalog.Default.All.Count(), HeroTable.Parse(text).Count);
+        Assert.Equal(HeroCatalog.Default.All.Select(h => (h.Id, h.Figure)), HeroTable.Parse(text).Select(h => (h.Id, h.Figure)));
 
         const string header = "id,name,town,class,preferred,specialty,skills\n";
+        const string row = "x.y,Y,haven,Mage,haven.footman,spell light.heal,";
+        Assert.Null(Assert.Single(HeroTable.Parse(header + row)).Figure);
+        Assert.StartsWith("Line 2, column 'figure'", Assert.Throws<FormatException>(() =>
+            HeroTable.Parse(header.TrimEnd() + ",figure\n" + row + ",unknown")).Message);
         Assert.StartsWith("Line 2, column 'specialty'", Assert.Throws<FormatException>(() =>
             HeroTable.Parse(header + "x.y,Y,haven,Mage,haven.footman,resource gems 2,")).Message);
         Assert.StartsWith("Line 2, column 'skills'", Assert.Throws<FormatException>(() =>
             HeroTable.Parse(header + "x.y,Y,haven,Mage,haven.footman,spell light.heal,tactics.tactics Master")).Message);
+    }
+
+    [Fact]
+    public void EquipmentFigure_FollowsThePortrait_WhileClassStaysWithTheHero()
+    {
+        var roster = HeroCatalog.Default;
+        var mage = roster.Get("haven.ansel");
+        var original = Hero.Create(A, Blue, default, null, mage);
+        var changed = Hero.Create(A, Blue, default, null, mage, new HeroSetup { Portrait = "haven.maren" });
+
+        Assert.Equal(HeroFigure.Male, roster.FigureOf(original));
+        Assert.Equal(HeroFigure.Female, roster.FigureOf(changed));
+        Assert.Equal(HeroClass.Mage, changed.Class);
+        Assert.Null(roster.FigureOf(Hero.Create(A, Blue, default, null, null)));
     }
 
     [Fact]

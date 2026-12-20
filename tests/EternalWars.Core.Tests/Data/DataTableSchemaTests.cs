@@ -43,6 +43,7 @@ public class DataTableSchemaTests
         // Skills and specialty skills are checked while parsing; preferred creatures against the creature table.
         var catalog = new HeroCatalog(HeroTable.Parse(text));
         Assert.All(catalog.All, h => Assert.Contains(h.Town.Value, Towns));
+        Assert.All(catalog.All, h => Assert.NotNull(h.Figure));
         Assert.Empty(catalog.Check(CreatureCatalog.Default));
     }
 

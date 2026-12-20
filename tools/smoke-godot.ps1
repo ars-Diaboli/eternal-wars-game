@@ -485,10 +485,17 @@ $scenarios = @(
     # Elodie is the first Haven hero of week 1's tavern pool, so the tavern's native slot is hers once she is off the map.
     @{ Name = 'game-hero-screen'; App = 'EternalWars.Game'; Frames = 180; Map = $heroScreenMap; Seed = 405099357
        Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;26:click:@Join;32:dclick:@Boots of Speed;40:drag:@Plate of the Faithful>@Body: —;48:click:@Shield: —;52:click:@Shield: —;56:click:@Sort: Slot;58:choose:Sort: Tier;64:click:@Iron Band;68:key:Escape;70:move:1016,756;82:rclick:@Helm of Chaos;86:key:Escape;88:click:@Tight;90:click:@Spell book;94:key:Escape;100:click:@Valeska#2;104:key:Bracketleft;108:key:Ctrl+Tab;110:key:Ctrl+Tab;112:key:H;116:key:H;120:key:Tab;124:click:@Hearth Charm;128:key:Escape;130:key:Enter;132:click:@10 | Footman;134:press:One;136:click:@Dismiss hero;142:key:Right;146:key:Enter;154:key:T;162:key:V' },
+    # Check the spell book and stacked relic actions beside the boots at minimum width.
+    @{ Name = 'game-hero-relic-720p'; App = 'EternalWars.Game'; Frames = 75; Map = $heroScreenMap; Resolution = '1280x720'; Seed = 405099357
+       Input = '3:key:Enter;10:key:H;16:click:@Cape of Conjuring;20:click:@Cloak: —;25:expect:Join;27:click:@Join;33:expect:Take apart;36:click:@Take apart;41:expect:Join;44:click:@Spell book;50:key:Escape;54:key:Bracketright;62:key:Bracketleft;68:expect:Join;71:key:H' },
+    # Compare the same slot layout on all four figures, then empty and refill Aldric's weapon and shield slots.
+    # Check Aldric beside Elodie in exchange before and after picking a ring (ADR-701, ADR-704).
+    @{ Name = 'game-hero-figures'; App = 'EternalWars.Game'; Frames = 120; Map = Join-Path $PSScriptRoot 'smoke/hero-figures.ewmap.json'
+       Input = '3:key:Enter;10:key:H;15:expect:Aldric Vane;18:key:Bracketright;23:expect:Maren Holt;26:key:Bracketright;31:expect:Elodie Marsh;34:key:Bracketright;39:expect:Ansel Wren;42:key:Bracketright;47:expect:Aldric Vane;49:dclick:@Lion''s Shield of Courage;53:expect:Backpack 2/50;55:dclick:@Sword of Judgement;60:expect:Backpack 3/50;62:dclick:@Lion''s Shield of Courage;67:expect:Backpack 2/50;69:dclick:@Sword of Judgement;74:expect:Backpack 1/50;76:key:H;80:key:Right;86:expect:Transfer All;88:click:@Iron Band;94:key:Escape;97:click:@Spell book#2;104:key:Escape;110:expect:Transfer All;114:click:@Done' },
     # Artifact tooltips (ADR-407, ADR-544): on Elodie's hero screen the pointer rests on her first carried artifact (its name in its rarity's
     # colour, what it gives, "Put on:" with what it would change; the status bar's line the same), then on the second, then on her worn helm.
     @{ Name = 'game-artifact-tooltip'; App = 'EternalWars.Game'; Frames = 60; Map = $heroScreenMap; Seed = 405099357
-       Input = '3:key:Enter;10:key:H;16:move:1100,150;17:move:1104,154;32:move:1176,150;33:move:1180,154;46:move:742,84;47:move:746,88' },
+       Input = '3:key:Enter;10:key:H;16:move:1100,150;17:move:1104,154;32:move:1176,150;33:move:1180,154;46:move:787,84;47:move:791,88' },
     # The hero screen on the controller (ADR-407, ADR-460): her footmen clicked (focused), X lists the action strip's buttons, the d-pad goes
     # to One and A splits one off; the Cape of Conjuring clicked, X and A put it on; Y opens its information beside it and Y closes it; B
     # drops the pick and closes the screen.
@@ -502,14 +509,14 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury · Basic;24:joy:DpadRight;28:expect:Prospecting · Not learned;30:click:@Tight;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
     # An explicit target swaps different creatures or puts the displaced axe in the receiver's backpack.
     @{ Name = 'game-exchange-targets'; App = 'EternalWars.Game'; Frames = 84; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:1024,812;20:move:1028,814;21:move:1030,816;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1098,203;41:move:1100,205;42:move:1104,207;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
+       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:1024,812;20:move:1028,814;21:move:1030,816;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1022,256;41:move:1024,258;42:move:1028,260;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
     # The exchange screen (ADR-407): Orrin steps onto Valeska. The footmen's hover badge; Alt + → gives his whole army
     # (one footman stays), Space swaps the armies, Alt + ← is refused (her one footman stays); give every artifact right, Ctrl +
     # Space swaps the worn sets, the hover badge on his axe; her Iron Band dragged onto his ring, Shift + ← gives hers back, Ctrl + → gives
     # everything right (the machines, which both have, stay out); Ctrl + Z reverts all of it (HXS-5), so Undo is greyed and its click does
     # nothing; Escape ends the exchange.
     @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:144,812;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Transfer artifacts;36:key:Ctrl+Space;40:move:420,205;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Undo;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:144,812;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Transfer artifacts;36:key:Ctrl+Space;40:move:422,258;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Undo;64:key:Escape' },
     # A hero hired in Brightwall's tavern (T, then V) stands at the town's entrance with its model on the map once the town screen closes
     # (ADR-465).
     @{ Name = 'game-hire-hero'; App = 'EternalWars.Game'; Frames = 44; Map = $heroScreenMap; Seed = 405099357
@@ -528,7 +535,7 @@ $scenarios = @(
     # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
     # it into his backpack; Escape ends the exchange.
     @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1008,812;25:move:980,792;26:hold:Shift,4;27:click:980,792;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:@9 | Footman>@—#2;48:move:414,206;49:move:401,201;50:click:401,201;54:expect:Backpack 1/50;56:move:1108,206;57:move:1095,201;58:hold:Shift,4;59:click:1095,201;62:expect:Backpack 2/50;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1008,812;25:move:980,792;26:hold:Shift,4;27:click:980,792;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:@9 | Footman>@—#2;48:move:416,259;49:move:403,254;50:click:403,254;54:expect:Backpack 1/50;56:move:1032,259;57:move:1019,254;58:hold:Shift,4;59:click:1019,254;62:expect:Backpack 2/50;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole

@@ -3,7 +3,7 @@
 Prompts for the **artifact icons**: the paper doll and the backpack of the hero screen, the exchange, the artifact merchant, the
 tooltips and the messages of a find. One icon for each artifact in `artifacts.csv` (117), generated as **sheets of 6 (2 × 3) or 4 (2 ×
 2)** and cut into one file each. A sheet holds items that should come out matching: the parts of a combination with the relic they
-make, the pieces of a set together, the rest by slot. Sheets 25 to 27 are the empty slots' glyphs and the paper doll's figure. The
+make, the pieces of a set together, the rest by slot. Sections 25 to 27 cover empty slot glyphs and paper doll costumes. The
 designs are original: the prompts never imitate another game's artifact icons.
 
 ## Use a prompt
@@ -36,7 +36,7 @@ item, magic sparkles, lens flare, smoke clouds, coloured backdrop, card frame, i
 
 **`NEG-ALU`** (sheets 25 and 26): the one in [icon-prompts.md](icon-prompts.md#negative-prompts).
 
-**`NEG-DOLL`** (sheet 27):
+**`NEG-DOLL`** (neutral fallback only):
 
 ```text
 text, letters, numbers, labels, frames, borders, background, scenery, ground, floor, ground shadow, drop shadow, face, eyes, hair,
@@ -89,7 +89,7 @@ cartoon, anime, glossy plastic, bright colours, glow, rim light
 | 24 | Combination: the Bow of the Sharpshooter | 2 × 2 |
 | 25 | Slot glyphs: worn places | 2 × 3 |
 | 26 | Slot glyphs: rings, boots, misc | 2 × 2 |
-| 27 | The paper doll's figure | one picture |
+| 27 | [Paper doll costumes](#27--paper-doll-costumes) | four pictures and a fallback |
 
 ## Arms and armour
 
@@ -884,9 +884,8 @@ silver necklace wound around its grip, one silver-fletched arrow nocked
 
 ## Slots and the paper doll
 
-An empty place on the paper doll shows its slot's glyph, dimmed (`ArtifactLook.SlotGlyph`), and the doll stands behind the twelve
-places (`PaperDoll`). The glyphs are aluminium glyphs like the hero screen's other icons (tier B of
-[icon-prompts.md](icon-prompts.md#detail-tiers)).
+The figure sits behind the [equipment slots](../../design/presentation.md#hero-and-exchange-screens).
+The aluminium glyph sheets below are retained for reference. The paper doll leaves empty slots blank.
 
 ### 25 · Slot glyphs: worn places (2 × 3)
 
@@ -946,7 +945,83 @@ in profile, the toe pointing right; 3 a small pouch tied at the neck with a draw
 | 3 | `slot_misc` |
 | 4 | (spare) |
 
-### 27 · The paper doll's figure
+### 27 · Paper doll costumes
+
+**Prompt** · 1024 × 1536 each · transparent PNG · one full-length figure per file
+
+Keep the same canvas and vertical alignment across all four pictures. In the shared prompt replace `CLASS`
+with Might or Magic and `DESIGN` with the corresponding paragraph below.
+
+```text
+A single original dark-fantasy RPG inventory paper doll for the CLASS hero type. One standalone full-body painted
+character cutout, transparent PNG with real alpha. Tall portrait canvas. Orthodox straight-on front elevation,
+symmetrical, calm, perfectly upright like an armour stand, neutral adult proportions, hands open and relaxed a short
+distance away from hips, feet planted apart, whole from head to toe, centred, fills 96 percent of the canvas height. No
+cropping. Faceless, no visible skin, fully dressed. DESIGN
+Hand-painted realistic medieval fantasy game art. Entire palette monochrome desaturated blue-grey slate, gunmetal and
+pewter. Soft directional silver light from upper left catches the contours and a few engraved bevels, charcoal shadow
+masses with readable lighter planes. Dramatic sculpted folds and convincing material texture, strong simple silhouette
+readable at 200px tall. This is subdued background art behind colourful gear slots. Leave the chest and belt centre
+quiet, put the distinctive forms at shoulders and sides. No text, no slots, no frame, no scenery, no floor or cast
+shadow, no aura, no glow, no particle effects, no weapons, no shield, no held objects, no gold, no bright accents, no
+insignia.
+```
+
+**Might · `doll_might_male.png`**
+
+```text
+Might is a powerful knight in a fitted suit of dark burnished steel plate. Closed angular visor helm. Very broad angular
+layered plate pauldrons sweeping outward, crisp overlapping spaulders, articulated gauntlets extending slightly away
+from hips, steel cuirass with a strong central ridge, narrow belt, segmented faulds, short split mail skirt. Two clearly
+separate sturdy legs, boldly sculpted knee guards, tapering plated greaves and sabatons. No cloak or long cloth.
+```
+
+**Magic · `doll_magic_female.png`**
+
+```text
+Magic is an archmage in rich heavy graphite velvet robes. A deep pointed hood with a completely shadowed interior and a
+high standing collar fanning out behind the hood, sloping shawl shoulders with elegant narrow silver embroidered
+borders. A fitted waist above a narrow travelling robe with a modest flare. Generous hanging
+bell sleeves with graceful pointed cuffs. Fine crescent filigree at the sleeve ends and hem. A pair of dark gloved
+hands. No armour. Overlapping front panels with crescent and vine trim roll back in curved folds above the knees.
+Show the dark lining, charcoal trousers and both tall leather boots with crescent cuffs. Feet close together.
+```
+
+For the two companion pictures, attach the first picture of that class and prepend this instruction.
+
+```text
+Create a companion piece to this reference. Match the reference's art style, scale, stance, tonal range, light and
+canvas proportions exactly, but change the costume and silhouette as specified.
+```
+
+**Might · `doll_might_female.png`**
+
+```text
+Might, adult female knight in fully enclosing burnished dark steel plate. Slender athletic proportions, feminine
+silhouette with tapered waist and broader hips. Closed visor helm. Gracefully upswept, wing-shaped pauldrons of layered
+overlapping curved steel feathers, gauntlets extending slightly away from hips. A smooth single-piece fluted cuirass
+fitted at the waist, a slim belt, distinctive flared skirt of petal-shaped steel faulds, two pointed fabric tails
+flowing down behind the legs almost to the calves, open between the legs. Two clearly separate legs with gracefully
+sculpted knee guards, tapering plated greaves and sabatons. Practical protective armour with flat chest, no exposed
+skin, no heels.
+```
+
+**Magic · `doll_magic_male.png`**
+
+```text
+Magic, adult male archmage, strong broad angular masculine silhouette. He wears a tall pointed hood with a completely
+shadowed interior, a broad squared-off embroidered shoulder mantle draped over the upper arms and fastened by two ornate
+round silver clasps. Thick heavy layered graphite wool and velvet robes fall straight down like a column. A pair of wide
+silver-edged embroidered vertical stole bands extend from the shoulders to mid calf. Wide square-cut hanging sleeves,
+gloved hands. A short tailored front layer ends above the knees. Twin diamond-trimmed panels sweep to each side
+with dark lining behind the legs. Show the charcoal trousers and both tall leather boots with turned cuffs, straps
+and silver buckles. Feet close together. No armour.
+```
+
+Import the four costumes with mipmaps and a 1024 px size limit. Check `game-hero-figures` for shoulder
+and hem clearance between the slots, including the smaller exchange versions.
+
+#### Neutral fallback
 
 **Prompt** · 1024 × 1536 · negative `NEG-DOLL`
 
@@ -959,8 +1034,7 @@ no other detail. Painterly and realistic, not a cartoon. Transparent background,
 height of the picture.
 ```
 
-Save it as `doll.png` (cropped to the figure) beside the icons. The game draws it from the head place to the boots place, as wide as
-its proportions make it, and lays the tiles over it, so the figure must stay dark and quiet.
+Save it as `doll.png` (cropped to the figure) beside the costumes.
 
 ## After generating
 

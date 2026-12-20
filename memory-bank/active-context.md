@@ -6,6 +6,12 @@ and [open questions](open-questions.md) tracks owner decisions.
 
 ## Current work
 
+Check the [artifact slots over the four paper dolls](decisions/presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20)
+with `game-hero-figures`. Check the stance, blank slots, robe folds and knee heights (ADR-707, ADR-708). Watch Aldric's weapon
+and shield slots empty and refill, then pick the ring in the exchange. Check the larger figure and
+seven left-hand slots (ADR-710, ADR-712) at minimum size with `game-hero-formation-720p` and `game-exchange-preview-720p`.
+Check the actions beside the boots with `game-hero-relic-720p` and Elodie's exchange book with `game-hero-figures` (ADR-714).
+
 The [compact UI review](../docs/papers/game-ui-review-2026-12-20.md) tracks the implemented screen decisions
 (ADR-694 through ADR-700). The [shared accent and icon finishes](decisions/presentation.md#adr-700-shared-beige-and-command-icon-finishes-2026-12-20)
 apply to the command artwork and Hall placeholders. Compare `game-town-shell` with `game-beige-icons`.

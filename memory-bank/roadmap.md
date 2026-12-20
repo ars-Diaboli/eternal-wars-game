@@ -513,6 +513,12 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 
 ### Hero and exchange screens (ADR-407; [plan](../docs/papers/hero-screen-plan.md#plan), HXS-1 … HXS-13 answered)
 - [x] Step 0: the owner's answers to HXS-1 … HXS-12 and the rarity tints (ADR-407); the mockups are optional
+- [x] Show male and female Might and Magic paper dolls behind the original artifact slots on both screens (ADR-701, ADR-704).
+- [x] Bring the feet closer together and leave empty artifact cells blank (ADR-707).
+- [x] Give both Magic robes tailored openings and fit all four figures to adult proportions (ADR-708).
+- [x] Stack war machines above miscellaneous artifacts and enlarge the hero figure (ADR-710).
+- [x] Separate the two groups and share their layout with both exchange heroes (ADR-712).
+- [x] Place actions beside the boots and let players inspect both spell books in exchange (ADR-714).
 - [x] Step 1: Core: the army arrangements, artifact and machine transfers, the exchange's revert, dismissing a hero, the stat sources,
   artifact compare and rarity (`ArrangeArmyCommand` with `ArmyArrangements`, `TransferArtifactsCommand`, `UnequipAllCommand`,
   `GiveWarMachinesCommand`, `RevertExchangeCommand`, `OpenTownExchangeCommand`, `HeroStatSources`, `ArtifactWearPreview`, `ArtifactOrder`,

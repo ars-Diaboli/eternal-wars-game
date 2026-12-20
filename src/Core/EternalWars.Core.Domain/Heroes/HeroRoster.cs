@@ -12,6 +12,13 @@ public enum HeroClass
     Mage,
 }
 
+/// <summary>Costume cut for a roster portrait on the equipment screen (ADR-701).</summary>
+public enum HeroFigure
+{
+    Male,
+    Female,
+}
+
 public static class HeroClassNames
 {
     /// <summary>Keep the original file identifiers independent of the hero type shown to players.</summary>
@@ -99,6 +106,8 @@ public sealed record HeroSpecialty(SpecialtyKind Kind, string Target, int Amount
 /// </summary>
 public sealed record HeroDefinition(HeroTypeId Id, string Name, TownTypeId Town, HeroClass Class, Common.CreatureId PreferredCreature, HeroSpecialty Specialty)
 {
+    public HeroFigure? Figure { get; init; }
+
     public IReadOnlyDictionary<SkillId, SkillLevel> StartingSkills { get; init; } = new Dictionary<SkillId, SkillLevel>();
 
     public int Attack { get; init; }
@@ -126,6 +135,7 @@ public static class HeroTable
     public const string Name = "name";
     public const string Town = "town";
     public const string Class = "class";
+    public const string Figure = "figure";
     public const string Preferred = "preferred";
     public const string Specialty = "specialty";
     public const string Skills = "skills";
@@ -140,7 +150,7 @@ public static class HeroTable
     /// <summary>The <see cref="Campaign"/> cell of a campaign hero (ADR-298); empty for the others.</summary>
     public const string CampaignMark = "yes";
 
-    public static IReadOnlyList<string> Columns { get; } = [Id, Name, Town, Class, Preferred, Specialty, Skills, Spell, Attack, Defense, SpellPower, Knowledge, Campaign, Notes];
+    public static IReadOnlyList<string> Columns { get; } = [Id, Name, Town, Class, Figure, Preferred, Specialty, Skills, Spell, Attack, Defense, SpellPower, Knowledge, Campaign, Notes];
 
     public static IReadOnlyList<HeroDefinition> Parse(string text) =>
         CsvTable.Parse(text, "Hero", [Id, Name, Town, Class, Preferred, Specialty])
@@ -151,7 +161,7 @@ public static class HeroTable
     public static string Format(IEnumerable<HeroDefinition> heroes, Func<HeroDefinition, string?>? notes = null) =>
         CsvTable.Format(Columns, heroes.Select(h => (IReadOnlyList<string>)
         [
-            h.Id.Value, h.Name, h.Town.Value, h.Class.ToString(), h.PreferredCreature.Value, h.Specialty.ToString(),
+            h.Id.Value, h.Name, h.Town.Value, h.Class.ToString(), h.Figure?.ToString() ?? "", h.PreferredCreature.Value, h.Specialty.ToString(),
             FormatSkills(h.StartingSkills), h.StartingSpell?.Value ?? "", CsvTable.Number(h.Attack), CsvTable.Number(h.Defense),
             CsvTable.Number(h.SpellPower), CsvTable.Number(h.Knowledge), h.Campaign ? CampaignMark : "", notes?.Invoke(h) ?? "",
         ]));
@@ -206,6 +216,7 @@ public static class HeroTable
 
         return new HeroDefinition(id, row.Text(Name), row.Text(Town), row.Enum<HeroClass>(Class), row.Text(Preferred), specialty)
         {
+            Figure = row.Optional(Figure) is null ? null : row.Enum<HeroFigure>(Figure),
             StartingSkills = skills,
             StartingSpell = row.Optional(Spell) is { } spell ? new Common.SpellId(spell) : (Common.SpellId?)null,
             Attack = row.Int(Attack, 0),
@@ -249,6 +260,10 @@ public sealed class HeroCatalog
         _heroes.TryGetValue(id, out var hero) ? hero : throw new KeyNotFoundException($"Unknown hero '{id}'.");
 
     public bool Contains(HeroTypeId id) => _heroes.ContainsKey(id);
+
+    /// <summary>A map portrait changes the cut of the costume. The hero keeps their own class.</summary>
+    public HeroFigure? FigureOf(Hero hero) =>
+        hero.PortraitHero is { } portrait && _heroes.TryGetValue(portrait, out var entry) ? entry.Figure : null;
 
     /// <summary>
     /// Problems against the creature roster: every preferred creature must be a tier 1–4 base line of the hero's town (a campaign hero's may

@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.UI.Books;
 using EternalWars.Godot.UI.Hud.ExchangeScreen;
 using EternalWars.Godot.UI.Hud.HeroScreen;
 using EternalWars.Godot.UI.Widgets;
@@ -57,6 +58,8 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     private ArmyBarGroup _bars = null!;
     private ExchangeHeroPanel _left = null!;
     private ArmyActionStrip _strip = null!;
+    private readonly SpellBookView _book = new();
+    private Button? _bookOwner;
     private ExchangeHeroPanel _right = null!;
     private HeroExchangeDecision? _exchange;
     private object? _shownDecision; // the question the screen was last refreshed with
@@ -139,6 +142,11 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         columns.AddChild(_right.Top);
         _page.AddChild(columns);
         _page.AddChild(ArmyRow());
+        AddChild(_book);
+        _book.CloseRequested += CloseBook;
+        _left.Gear.BookButton.Pressed += () => OpenBook(_left);
+        _right.Gear.BookButton.Pressed += () => OpenBook(_right);
+        _strip.KeysAllowed = () => !_book.Visible;
         Resized += FitPanels;
         FitPanels();
         Visible = false;
@@ -172,10 +180,49 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     /// The transfer keys and the focus keys, ahead of the GUI: an arrow with a modifier would move the focus and Space would press the focused
     /// button. A focus outside the screen comes to its first control.
     /// </summary>
+    private void OpenBook(ExchangeHeroPanel side)
+    {
+        if (side.Shown is not { HasSpellBook: true } hero)
+        {
+            return;
+        }
+
+        _bookOwner = side.Gear.BookButton;
+        _bookOwner.ReleaseFocus();
+        _book.Show(HeroSpellBook.Of(_session.State, hero, null));
+    }
+
+    private void CloseBook()
+    {
+        _book.Close();
+        _bookOwner?.GrabFocus();
+        _bookOwner = null;
+    }
+
     public override void _Input(InputEvent @event)
     {
         if (!KeysOn())
         {
+            return;
+        }
+
+        if (_book.Visible)
+        {
+            if (ExchangeScreenKeys.Pressed(@event, ExchangeKey.Back))
+            {
+                CloseBook();
+                GetViewport().SetInputAsHandled();
+            }
+            else if (@event is InputEventKey { Pressed: true, Keycode: Key.Left or Key.Right } keyEvent)
+            {
+                _book.TurnPage(keyEvent.Keycode == Key.Left ? -1 : 1);
+                GetViewport().SetInputAsHandled();
+            }
+            else if (FocusOrder.IsFocusKey(@event) && FocusOrder.Enter(_book, ChainFocus(), @event))
+            {
+                GetViewport().SetInputAsHandled();
+            }
+
             return;
         }
 
@@ -213,6 +260,11 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
+        if (_book.Visible)
+        {
+            return;
+        }
+
         if (KeysOn() && ExchangeScreenKeys.Pressed(@event, ExchangeKey.Back))
         {
             Back();
@@ -317,7 +369,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     /// </summary>
     private List<Control> ChainFocus()
     {
-        var chain = FocusOrder.Focusable(_page).Where(c => c is not BaseButton { Disabled: true }).ToList();
+        var chain = FocusOrder.Focusable(_book.Visible ? _book : _page).Where(c => c is not BaseButton { Disabled: true }).ToList();
         FocusOrder.Chain(chain);
         return chain;
     }
@@ -406,6 +458,10 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         }
 
         _shownDecision = _session.State.PendingDecision;
+        if (_book.Visible && !Equals(_shownDecision, _exchange))
+        {
+            CloseBook();
+        }
         if (_session.State.PendingDecision is not HeroExchangeDecision exchange)
         {
             Visible = false;
