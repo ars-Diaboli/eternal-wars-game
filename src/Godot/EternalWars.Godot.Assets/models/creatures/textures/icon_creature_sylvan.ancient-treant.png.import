@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cjbvo13stj1hr"
-path="res://.godot/imported/icon_creature_sylvan.ancient-treant.png-07c1a9e2a6a48e4c59406971be9f5f6f.ctex"
+path.bptc="res://.godot/imported/icon_creature_sylvan.ancient-treant.png-07c1a9e2a6a48e4c59406971be9f5f6f.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://shared/models/creatures/textures/icon_creature_sylvan.ancient-treant.png"
-dest_files=["res://.godot/imported/icon_creature_sylvan.ancient-treant.png-07c1a9e2a6a48e4c59406971be9f5f6f.ctex"]
+dest_files=["res://.godot/imported/icon_creature_sylvan.ancient-treant.png-07c1a9e2a6a48e4c59406971be9f5f6f.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -24,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

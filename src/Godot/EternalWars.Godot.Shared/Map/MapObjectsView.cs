@@ -466,12 +466,6 @@ public partial class MapObjectsView : Node3D
         Sites.AddMotion(_context, known, model, place, cells);
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         var fitTiles = isScenery ? model.RegionTiles : _context.ObjectRegionTiles(known.Definition);
-        // Reviewed loose objects need fitted bounds in the game as well as the editor.
-        // The extra margin below encloses the rotating campfire sheets and moving liquid.
-        if (!isScenery && !fitTiles.HasValue && SceneryLod.BiasOf(model.Parts[0].Mesh) > 0)
-        {
-            fitTiles = _context.InteractiveRegionTiles ?? RegionTiles;
-        }
         foreach (var (source, part) in model.Parts)
         {
             var transform = place * part;
@@ -486,10 +480,14 @@ public partial class MapObjectsView : Node3D
                 look = (look, glow);
             }
 
-            var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, fitTiles, model.WinterBatch, scenery: isScenery);
-            if (!isScenery && fitTiles.HasValue)
+            // Fit only the solid part of a mine. Its detached smoke and heat
+            // sheets can travel far outside the model and keep region bounds.
+            var tiles = fitTiles ?? AdaptiveRegion(mesh);
+            var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, tiles, model.WinterBatch, scenery: isScenery);
+            if (!isScenery && tiles.HasValue)
             {
-                batch.Node.ExtraCullMargin = 0.25f * MapSpace.TileSize; // pickup hover and liquid motion
+                batch.Node.ExtraCullMargin = MapReactions.IsResourceSite(known.Definition) || known.Definition.Provider is not null
+                    ? MapSpace.TileSize : 0.25f * MapSpace.TileSize;
             }
             // Mine shaders share instance alpha as their operating switch. Opaque stone and timber stay put.
             cells.Add(batch.Add(transform, idle ? new Color(1, 1, 1, 0) : sculpted ? light : Colors.White));
@@ -506,6 +504,9 @@ public partial class MapObjectsView : Node3D
                 .Add(new Transform3D(Basis.FromScale(Vector3.One * SceneryModel.ArtifactScale), sparkles), glowData));
         }
     }
+
+    private int? AdaptiveRegion(Mesh mesh) =>
+        SceneryLod.BiasOf(mesh) > 0 ? _context.InteractiveRegionTiles ?? RegionTiles : null;
 
     // Soft contact under feet and roots, including when Low drops the sun shadow.
     private (CellBatch Batch, int Slot) Contact(MapPosition tile, float width)
@@ -606,7 +607,7 @@ public partial class MapObjectsView : Node3D
             {
                 foreach (var (mesh, part) in figure.Parts)
                 {
-                    var batch = _regions.Batch(mesh, null, ground, fitTiles: _context.InteractiveRegionTiles, guard: true);
+                    var batch = _regions.Batch(mesh, null, ground, fitTiles: _context.InteractiveRegionTiles ?? AdaptiveRegion(mesh), guard: true);
                     cells.Add(batch.Add(place * part, Colors.White));
                 }
             }

@@ -41,6 +41,10 @@ internal sealed class ClutterModels
             {
                 string name = node.Name;
                 var mesh = node.Mesh;
+                if (SceneryLod.ResourceFor(name) is { } path)
+                {
+                    mesh = SceneryLod.Prepare(name, mesh, GD.Load<Resource>(path));
+                }
                 var size = mesh.GetAabb().Size;
                 SceneryModels.TintByVertices(mesh);
                 var art = catalog.GetValueOrDefault(name);
@@ -171,5 +175,8 @@ internal sealed class ClutterModels
     private static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
 
     // Bounds are read here on the main thread. Chunk workers only need the values.
-    public sealed record Model(Mesh Mesh, Vector3 Size, float Scale, float DensitySide = 0, string Family = "");
+    public sealed record Model(Mesh Mesh, Vector3 Size, float Scale, float DensitySide = 0, string Family = "")
+    {
+        public float Bias { get; } = SceneryLod.BiasOf(Mesh);
+    }
 }

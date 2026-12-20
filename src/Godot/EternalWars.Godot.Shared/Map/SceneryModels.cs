@@ -26,7 +26,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     public const string Folder = "res://shared/models/scenery/";
 
-    private const string GuardFolder = "res://shared/models/creatures/";
+    internal const string GuardFolder = "res://shared/models/creatures/";
 
     private static string GuardName(string id) => "guard_" + id.Replace('.', '_');
 

@@ -45,11 +45,12 @@ internal partial class SceneryBatch : MultiMeshInstance3D
 
     internal void Bind(Aabb bounds, float bias)
     {
-        // Slots may have been reused for an entirely different set of objects.
-        // Forward+ includes the pickup motion margin when choosing a native cut.
-        _bounds = bounds.Grow(ExtraCullMargin);
+        // Keep hysteresis through an edit to the same group. A replacement
+        // elsewhere starts fresh. Forward+ includes the motion margin.
+        var fitted = bounds.Grow(ExtraCullMargin);
+        if (_bias != bias || !_bounds.Intersects(fitted)) _detail = null;
+        _bounds = fitted;
         _bias = bias;
-        _detail = null;
         _view?.Queue();
     }
 

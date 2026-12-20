@@ -29,6 +29,16 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(CATALOG["checked"](self.surface, 1, None), ([], 0))
         self.assertEqual(CATALOG["checked"](self.surface, 1, None, woody=True), ([], 0))
 
+    def test_motion_and_light_surfaces_do_not_lose_parts(self):
+        for material in ("Sails", "Paddles", "MillSaw", "MineMotion", "MineAir", "MineHeat", "Glow", "Portal"):
+            self.assertEqual(CATALOG["checked"](dict(self.surface, material=material), 1, None), ([], 0))
+
+    def test_guard_locks_preserve_the_front_outline(self):
+        front = dict(self.surface, positions=[0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0])
+        self.assertEqual(CATALOG["guard_locks"](front).tolist(), [1, 1, 1, 1])
+        side = CATALOG["equivalent_side"]
+        self.assertGreater(side([front], guard=True), side([front]))
+
     def test_branch_retry_pins_a_lost_corner_and_keeps_the_smaller_safe_cut(self):
         attempts = []
 

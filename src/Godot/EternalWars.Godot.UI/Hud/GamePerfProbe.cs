@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared;
 using Godot;
@@ -19,6 +20,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <param name="Switches">How many turns to hand over.</param>
 /// <param name="Leave">Return to the menu between measurements.</param>
 /// <param name="Quit">Shut down the game with the probe's exit code.</param>
+/// <param name="Graphics">Active graphics preset for the video memory budget, including custom settings.</param>
 public sealed record GamePerfHost(
     Action Start,
     Func<string> Contents,
@@ -29,6 +31,7 @@ public sealed record GamePerfHost(
     Func<bool> Busy,
     Action<int> Quit,
     Action Leave,
+    GraphicsQuality Graphics,
     int Switches = 8);
 
 /// <summary>
@@ -335,6 +338,7 @@ public partial class GamePerfProbe : Node
                 _contents, _startMs, FrameStats.Of(_idle), FrameStats.Of(_panning), FrameStats.Of(_switches), FrameStats.Of(_after), _kept, _redrawn)
             {
                 Profile = LaunchArguments.PerfProfile,
+                Graphics = _host.Graphics,
                 IdleLoad = _idleLoad, PanningPeak = _panningPeak, EndLoad = _endLoad, IdleRender = (FrameStats.Of(_idleGpu), FrameStats.Of(_idleCpu)),
                 PanRender = (FrameStats.Of(_panGpu), FrameStats.Of(_panCpu)),
             };

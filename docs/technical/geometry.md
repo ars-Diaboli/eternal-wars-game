@@ -165,7 +165,8 @@ footprints, building fits, role, scale overrides, shared bindings and creature s
 
 The [obstacle and scenery catalog](../papers/geometry-catalog-2026-12-20.md) includes the
 [eight pilot meshes](../papers/geometry-outlines-2026-12-20.md). The same selector covers
-[trees, dead trees, shrubs and pickups](../papers/geometry-woodland-2026-12-20.md).
+[trees, dead trees, shrubs and pickups](../papers/geometry-woodland-2026-12-20.md) and
+[guards, artifacts, sites, mines, town exteriors and ground cover](../papers/geometry-interactive-2026-12-20.md).
 The [loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryLod.cs)
 uses reviewed index buffers from [models/lods](../../src/Godot/EternalWars.Godot.Assets/models/lods).
 Keep these binary Godot resources in Git LFS. They carry up to two reduced triangle lists per eligible
@@ -174,8 +175,9 @@ vertex or index fingerprint triggers a warning and leaves that import on its ori
 
 The game and map editor load each copy before applying wind, snow or reversed winding. Each
 [scenery batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
-level across camera moves, viewport resizes and graphics changes. A refit, re-entry or visibility
-change restarts the [overlap rule](#lod-targets-for-future-models). Leaving the camera frustum
+level across camera moves, viewport resizes, graphics changes and overlapping refits at the same scale.
+A disjoint refit, scale change, re-entry or visibility change restarts the
+[overlap rule](#lod-targets-for-future-models). Leaving the camera frustum
 clears the history while keeping a bias for shadow casters. There is no new size cull.
 
 The estimate uses the model's calibrated side times the largest live scale, half the internal
@@ -190,6 +192,13 @@ pickup motion margin in the distance calculation, matching Forward+. Glass and g
 keep their original materials. Procedural glints, facets and fire need no mip selection.
 Mineral paint and relief use the same sampling limit as textured timber and stone.
 
+Guards use the projected area after the camera-facing tilt. Protect their front profiles as well
+as the travel and overhead silhouettes. For animated buildings, retain the vertices that encode
+machinery motion, portals and glow. Keep mine smoke and heat in separate fog-masked draws with
+broad bounds. The solid model retains matching depth cuts. Fit each ground-cover chunk before
+thinning so changing the visible prefix cannot change its mesh level. The baked cover pack uses
+vertex colours. Procedural grass, particles and fallback shapes retain their own render paths.
+
 The [selector](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDetail.cs) runs once per
 batch after coalescing changes to the view. A local bias steers the two Godot cuts, whose edge
 lengths differ by a factor of 3.5. Both bias settings draw the same medium level around 100 px.
@@ -199,8 +208,9 @@ upload or a global threshold change. See the [rendered checks](../papers/geometr
 Static scenery retains the imported linear mipmap filter. The alpha threshold and filter
 together determine coverage on conifer cards. Wind-animated materials retain anisotropic filtering.
 Each selected scenery level also caps shader mip sampling. Full detail uses 1024 px, medium 512 px
-and low 256 px on the largest texture side. Albedo, normal and roughness textures use their own
-dimensions, so a smaller source is never enlarged. The saved Scenery detail distance preference
+and low 256 px on the largest texture side. Albedo, normal, roughness and emission textures use
+their own dimensions, so a smaller source is never enlarged. Preserve the emission mask on lava
+rocks and rifts when converting the material. The saved Scenery detail distance preference
 applies one shared projection multiplier before geometry selection and texture sampling: High
 keeps finer detail farther away (1.35×), Medium retains the current distances (1×), and Low
 switches sooner (0.75×). This affects sampled detail only; it does not unload texture mips or
@@ -399,7 +409,7 @@ of each overlap. A failed cut triggers a tighter trial or retains the finer geom
 and protected surfaces still use the batch's texture limit.
 
 ```powershell
-foreach ($family in 'obstacle','scenery','tree','deadtree','shrub','pickup') {
+foreach ($family in 'obstacle','scenery','tree','deadtree','shrub','pickup','artifact','guard','mine','site','town','cover','fossil') {
     $dir = (New-Item -ItemType Directory ".shots/$family-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
     $app = 'src/Apps/EternalWars.Game'
     $script = "$PWD/tools/geometry-index.gd"
@@ -413,7 +423,8 @@ foreach ($family in 'obstacle','scenery','tree','deadtree','shrub','pickup') {
 ```
 
 The families come from the [survey](../papers/geometry-targets-2026-12-19.csv), excluding the eight
-pilots. Inspect `levels.csv` and the [family checks](geometry-plan.md#step-10--verify-and-roll-out-by-family)
+pilots. The `cover` group reads named meshes in `ground_cover.glb`. The `fossil` group adds
+the shared fossil model outside the survey. Inspect `levels.csv` and the [family checks](geometry-plan.md#step-10--verify-and-roll-out-by-family)
 before accepting the resources. Use `verify` in place of `pack` with the installed directory to
 check the full and light fingerprints and every main/shadow index pair. In debug builds,
 `--geometry-pilot-lods` restores the eight-mesh selection for the fixed pilot comparisons.
@@ -423,6 +434,11 @@ it pins vertices near the mismatched pixels and retries up to three times. It ke
 passing result at the first cut, breaking ties on the second. Run `tools/geometry-baseline.ps1
 -WoodlandSample` for the live tree, shrub and pickup comparisons. The sample holds the shrub
 visible at 40 m to isolate its mesh beyond the normal range fade.
+
+Use `tools/geometry-baseline.ps1 -InteractiveSample` to check two towns, two mines, two
+sites, two guards and a pendant. The close camera is 10 m from each town centre to keep
+the entire roof in view, and 6 m from the other objects. All use 16 m and 40 m for travel
+and overview. Check both zoom directions and all three saved distances.
 
 For repeated models, Godot 4.8 can count surfaces with native LODs only once per MultiMesh.
 Run [geometry-instances.gd](../../tools/geometry-instances.gd) in the editor on a dense map

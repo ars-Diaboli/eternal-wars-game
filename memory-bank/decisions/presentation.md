@@ -199,7 +199,7 @@
 | [553](#adr-553-the-owners-notes-of-2026-12-12-a-shots-penalty-beside-the-cursor-a-green-check-mark-for-a-town-that-built-today-hero-portraits-as-tall-as-the-town-pictures-war-machines-in-colour-adr-204-adr-309-adr-421-adr-461-owner-2026-12-12) | The owner's notes of 2026-12-12: a shot's penalty beside the cursor, a green check mark for a town that built today, hero portraits as tall as the town pictures, war machines in colour (ADR-204, ADR-309, ADR-421, ADR-461, owner, 2026-12-12) | implemented |
 | [554](#adr-554-the-nature-models-trees-shrubs-obstacles-remains-a-hamlet-and-ground-plants-from-the-owners-packs-each-for-several-grounds-drawn-turned-and-sized-from-the-tiles-owner-adr-157-adr-425-adr-429-adr-489-adr-552-2026-12-13) | The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13) | implemented; stony clutter partly superseded by ADR-561 |
 | [558](#adr-558-the-memory-setting-town-layouts-kept-a-faction-where-the-machine-has-room-a-loading-panel-where-it-has-not-owner-town-24-adr-306-adr-308-adr-530-adr-545-2026-12-13) | The memory setting: town layouts kept a faction where the machine has room, a loading panel where it has not (owner, TOWN-24, ADR-306, ADR-308, ADR-530, ADR-545, 2026-12-13) | implemented |
-| [563](#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented |
+| [563](#adr-563-the-models-simplified-where-their-size-on-the-map-does-not-call-for-their-triangles-within-half-a-percent-of-their-shape-the-owners-frame-budgets-for-the-nature-packs-owner-adr-521-adr-552-adr-554-adr-562-2026-12-13) | The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13) | implemented, editor video memory superseded by ADR-722 |
 | [565](#adr-565-the-model-tools-in-the-repository-the-packs-notes-kept-catalog-rows-from-a-spec-originals-kept-and-compared-by-eye-what-lies-outside-the-repository-written-down-owner-adr-554-adr-563-adr-564-2026-12-14) | The model tools in the repository: the packs' notes kept, catalog rows from a spec, originals kept and compared by eye; what lies outside the repository written down (owner, ADR-554, ADR-563, ADR-564, 2026-12-14) | implemented |
 | [571](#adr-571-landscape-variants-resource-sites-and-grass-2026-12-14) | Landscape variants, resource sites and grass (2026-12-14) | implemented |
 | [572](#adr-572-road-surfaces-and-map-startup-2026-12-14) | Road surfaces and map startup (2026-12-14) | implemented |
@@ -330,6 +330,9 @@
 | [718](#adr-718-static-depth-replay-in-map-cascades-2026-12-20) | Static depth replay in map cascades (2026-12-20) | opt-in |
 | [719](#adr-719-map-lighting-history-and-occlusion-2026-12-20) | Map lighting history and occlusion (2026-12-20) | implemented |
 | [720](#adr-720-adaptive-vegetation-and-pickups-2026-12-20) | Adaptive vegetation and pickups (2026-12-20) | implemented |
+| [721](#adr-721-adaptive-detail-for-the-remaining-map-models-2026-12-20) | Adaptive detail for the remaining map models (2026-12-20) | implemented |
+| [722](#adr-722-editor-video-memory-budget-2026-12-20) | Editor video memory budget (2026-12-20) | superseded by ADR-724 |
+| [724](#adr-724-preset-video-memory-budgets-2026-12-20) | Preset video memory budgets (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -3605,7 +3608,7 @@ nine creatures in five rows by tier, the unbuilt ones faded but selectable, the 
   [combat.md](../../docs/design/combat.md) (ranged penalty), [icon-prompts.md](../../docs/content/prompts/icon-prompts.md) (war machines).
 
 ### ADR-554: The nature models: trees, shrubs, obstacles, remains, a hamlet and ground plants from the owner's packs, each for several grounds, drawn turned and sized from the tiles (owner, ADR-157, ADR-425, ADR-429, ADR-489, ADR-552, 2026-12-13)
-**Status**: implemented (2026-12-13); the stony clutter partly superseded by ADR-561 (the catalog's stones join a ground's own). Rendering and data: the obstacles, skeletons and hamlet are new scenery rows (`scenery.csv`), so the
+**Status**: implemented (2026-12-13). ADR-724 supersedes the game video memory limit. ADR-561 partly supersedes the stony clutter (the catalog's stones join a ground's own). Rendering and data: the obstacles, skeletons and hamlet are new scenery rows (`scenery.csv`), so the
 generator gives other maps (ADR-555); no rule, save format, map format or LAN change. Replaces the scenery's tree, forest and dead-tree
 models (ADR-429) and the vegetation pieces of the ground clutter (ADR-425, ADR-441).
 
@@ -3756,7 +3759,7 @@ models (ADR-429) and the vegetation pieces of the ground clutter (ADR-425, ADR-4
   freed at once as ADR-308 means; the budget measured on the reference PC and the Deck (ADR-308's open item) now for both modes.
 
 ### ADR-563: The models simplified where their size on the map does not call for their triangles, within half a percent of their shape; the owner's frame budgets for the nature packs (owner, ADR-521, ADR-552, ADR-554, ADR-562, 2026-12-13)
-**Status**: implemented (2026-12-13). Rendering and tools only: no rule, save, map format or LAN change. Settles ADR-562's missed
+**Status**: implemented (2026-12-13). ADR-722 supersedes the editor video memory limit. Rendering and tools only: no rule, save, map format or LAN change. Settles ADR-562's missed
 budgets.
 
 - **Owner**: "lets go both ways: increase budgets - Game, primitives (still / panning) to 2M; Game, draw calls while panning to 1k;
@@ -5237,3 +5240,31 @@ procedural effects and transparent surfaces intact. Compare repeated models by i
 because the Godot 4.8 primitive counter can omit copies of surfaces with LODs.
 See the [map detail rules](../../docs/technical/geometry.md#map-pilot-levels) and
 [rendered comparison](../../docs/papers/geometry-woodland-2026-12-20.md).
+
+### ADR-721: Adaptive detail for the remaining map models (2026-12-20)
+**Status**: implemented. Extends ADR-673 and ADR-720.
+
+The owner asked for smooth geometry switches and three texture sampling limits across the
+remaining map models. Share the projected-size bands and retain their history through edits to
+the same group. Protect camera-facing guard contours, moving machinery and entrance lights.
+Keep smoke and heat separate so fitted bounds cannot clip the effect or change fog handling.
+The [map detail rules](../../docs/technical/geometry.md#map-pilot-levels) apply to the baked
+cover pack independently of density. See the [camera checks](../../docs/papers/geometry-interactive-2026-12-20.md).
+
+### ADR-722: Editor video memory budget (2026-12-20)
+**Status**: superseded by ADR-724. Supersedes only the editor video memory limit in ADR-563.
+
+The owner raised the editor limit to 3.5 GB to accommodate the full map with adaptive models.
+Keep the existing probe units and enforce the limit for both supported texture sets, including
+during LOD rollout. Gameplay budgets and the advisory painting target remain unchanged.
+See [editor timing](../../docs/technical/development.md#editor-timing).
+
+### ADR-724: Preset video memory budgets (2026-12-20)
+**Status**: implemented. Supersedes ADR-722 and the game video memory limit in ADR-554.
+
+After the dense map checks, the owner requested 900 MB for Low gameplay, 1.9 GB for Medium,
+3.7 GB for High and 5.5 GB for both editor presets. Use the active graphics setting for the
+[game probe](../../docs/technical/development.md#game-timing) so custom runs get the same allowance
+as matching hardware profiles. Keep the existing probe units. The
+[editor probe](../../docs/technical/development.md#editor-timing)
+still enforces memory during LOD rollout. All frame rate and handover targets stay unchanged.

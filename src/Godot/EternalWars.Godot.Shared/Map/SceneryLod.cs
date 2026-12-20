@@ -44,16 +44,20 @@ internal static class SceneryLod
 
     public static string? LevelsFor(string path)
     {
-        if (LaunchArguments.ImportedSceneryLods ||
-            !(path.StartsWith(SceneryModels.NatureFolder, StringComparison.Ordinal) ||
+        if (!(path.StartsWith(SceneryModels.NatureFolder, StringComparison.Ordinal) ||
+              path.StartsWith(SceneryModels.GuardFolder, StringComparison.Ordinal) ||
               path.StartsWith(SceneryModels.Folder, StringComparison.Ordinal) ||
               path.StartsWith(SceneryModels.ObjectFolder, StringComparison.Ordinal)))
         {
             return null;
         }
 
-        var file = path.GetFile();
-        if (LaunchArguments.PilotSceneryLods && PilotSide(file) == 0f)
+        return ResourceFor(path.GetFile());
+    }
+
+    internal static string? ResourceFor(string file)
+    {
+        if (LaunchArguments.ImportedSceneryLods || (LaunchArguments.PilotSceneryLods && PilotSide(file) == 0f))
         {
             return null;
         }

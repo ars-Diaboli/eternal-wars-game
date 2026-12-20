@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation
+from scipy.ndimage import binary_dilation, minimum_filter
 
 builder = importlib.import_module("geometry-simplify")
 OPTIONS = argparse.Namespace(normal_weight=0.02, uv_weight=0.01, permissive=True,
@@ -34,7 +34,7 @@ def pixels(points, scale):
     return np.rint((points - points.min(axis=0)) * scale).astype(np.int32) + 1
 
 
-def equivalent_side(surfaces):
+def equivalent_side(surfaces, guard=False):
     # Use the projected union, so overlapping surfaces don't count twice.
     points = np.vstack([np.asarray(s["positions"]).reshape(-1, 3) for s in surfaces])
     offset = 0
@@ -45,18 +45,41 @@ def equivalent_side(surfaces):
     scale = 384 / np.ptp(points, axis=0).max()
     sides = []
     for yaw in (-45, 0, 45):
-        xy = project(points, math.radians(yaw), math.radians(26.5))
+        xy = project(points, math.radians(yaw * 0.31), math.pi / 2 - 0.24) if guard else project(
+            points, math.radians(yaw), math.radians(26.5))
         sides.append(math.sqrt(mask(pixels(xy, scale), np.concatenate(indices)).sum()) / scale)
     return round(sum(sides) / len(sides), 5)
+
+
+def guard_locks(surface):
+    """Keep the front-facing outline and thin moving parts through the guard shader's tilt."""
+    points = np.asarray(surface["positions"]).reshape(-1, 3)
+    scale = 384 / np.ptp(points, axis=0).max()
+    locked = np.ctypeslib.as_array(builder.outline_locks(surface["positions"], surface["indices"], 320, 1, 8))
+    # guard_idle compensates for 69% of camera yaw and all but 0.24 radians
+    # of pitch. Include head-on and both directions of the breathing turn.
+    for yaw in (-0.4, 0, 0.4):
+        for tilt in (math.pi / 2 - 0.24, math.pi / 2):
+            grid = pixels(project(points, yaw, tilt), scale) + 4
+            silhouette = mask(grid, surface["indices"])
+            inside = minimum_filter(silhouette, 7, mode="constant")
+            locked[~inside[grid[:, 1], grid[:, 0]]] = 1
+    return locked
 
 
 def checked(surface, side, simplify, retry=False, woody=False, pinned=None, attempts=3):
     # Alpha coverage cannot be inferred from geometry. Preserve all card triangles.
     name = surface["material"].lower()
+    # These surfaces encode moving parts in UV2 or identify entrances by light.
+    # Their rest poses alone cannot establish a safe cut.
+    if name in {"minemotion", "mineair", "mineheat", "millsaw", "sails", "paddles", "portal", "glow"}:
+        return [], 0
     if surface["cutout"] or name.endswith(("_leaves", "_twigs", "_foliage")):
         return [], 0
     profile = (384, 2, 12, 0.002, 0.004) if retry else (320, 1, 8, 0.004, 0.008)
-    if woody and not retry:
+    if name == "paint":
+        levels = builder.make_levels(surface, simplify, OPTIONS, pinned=guard_locks(surface))
+    elif woody and not retry:
         # A thin branch can have no interior vertices at all. Try a tight
         # geometric error bound first, then test the same nine projections.
         options = argparse.Namespace(**vars(OPTIONS))
@@ -104,7 +127,7 @@ def checked(surface, side, simplify, retry=False, woody=False, pinned=None, atte
         levels.pop()
     if levels == [source]:
         levels.clear()
-    if (rejected or woody) and not retry:
+    if (rejected or woody) and not retry and name != "paint":
         if woody and rejected and attempts and locks.any() and not np.array_equal(locks, pinned):
             safer, failures = checked(surface, side, simplify, woody=True, pinned=locks, attempts=attempts - 1)
         else:
@@ -121,7 +144,7 @@ def build(job):
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
-    side = equivalent_side(surfaces)
+    side = equivalent_side(surfaces, guard=path.stem.startswith("guard_"))
     cuts = []
     totals = [0, 0, 0]
     rejected = 0

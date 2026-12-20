@@ -241,9 +241,11 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Integrate opt-in [static shadow caching](../docs/technical/geometry.md#static-shadow-cache) and compare native redraws at 15 m and 28 m (ADR-718).
 - [x] Apply [GTAO, contact shadows, hierarchical depth culling and temporal lighting and mist](../docs/technical/geometry.md#map-lighting-and-occlusion). Check the shared cloud field over land and water (ADR-719).
 - [x] Meet the [game targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets) on both large maps, including hot-seat handovers (ADR-693, ADR-705).
+- [ ] Recheck [dense game performance](../docs/papers/geometry-interactive-2026-12-20.md#timing-checks) after the rendering changes. Restore 30 FPS idle on Zen 4 Low and verify handovers under 400 ms.
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).
 - [x] Apply [geometry and texture levels](../docs/papers/geometry-catalog-2026-12-20.md) to the remaining 350 obstacles and 228 scenery meshes, preserving protected surfaces (ADR-649, ADR-673, ADR-713).
 - [x] Extend [adaptive geometry and texture levels](../docs/papers/geometry-woodland-2026-12-20.md) to 53 trees, 17 dead trees and 12 shrubs, then 17 pickup meshes including piles and chests. Check repeated instances and separate tree shadows (ADR-720).
+- [x] Apply [adaptive map detail](../docs/papers/geometry-interactive-2026-12-20.md) to guards, artifacts, mines, sites, town exteriors, ground cover and the shared fossil mesh. Verify both switches and 1024 / 512 / 256 px sampling (ADR-721).
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
 - [x] Restore exact conifer coverage against the original masks before reviewing new opaque LODs (ADR-682).
 - [x] [Profile mixed batches and compare resident textures with synchronous streaming](../docs/papers/geometry-residency-2026-12-20.md) on both local GPUs (ADR-673).
@@ -873,7 +875,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
       texture set; generator v32
 - [x] Models simplified and the owner's budgets (ADR-563): `tools/simplify-models.py` (gltfpack, 0.5 % error, goals by role and
       footprint) took 115 models from 1.65 M to 1.24 M triangles; leaf cards and two grassy clutter pieces left as made; the game 1,000
-      draw calls and 2 M primitives, the editor 11 M primitives and 1.9 GB; generator 32's map within all of them
+      draw calls and 2 M primitives, the editor 11 M primitives
+- [x] Apply preset-specific [game video memory limits](../docs/technical/development.md#game-timing) and raise the [editor budget](../docs/technical/development.md#editor-timing) on both presets (ADR-724).
 - [x] The ridges and red-rock models (ADR-564): ten packs, 72 obstacles and 24 clutter pieces for the wasteland, rocky ground, sand
       and the cursed lands, the catalog 606 models; the butte kind for the desert's red-rock formations; generator v33, its map within
       the budgets

@@ -51,14 +51,18 @@ internal static class Foliage
                 throw new InvalidDataException("A reviewed scenery LOD needs an array mesh for texture detail.");
             }
 
-            var copy = (ArrayMesh)sourceArray.Duplicate();
-            var bounds = copy.GetAabb();
-            for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
+            ArrayMesh? copy = null;
+            var bounds = sourceArray.GetAabb();
+            for (var surface = 0; surface < sourceArray.GetSurfaceCount(); surface++)
             {
-                copy.SurfaceSetMaterial(surface, TextureLod(copy.SurfaceGetMaterial(surface), bounds));
+                var original = sourceArray.SurfaceGetMaterial(surface);
+                var adapted = TextureLod(original, bounds);
+                if (adapted == original) continue;
+                copy ??= (ArrayMesh)sourceArray.Duplicate();
+                copy.SurfaceSetMaterial(surface, adapted);
             }
 
-            return copy;
+            return copy ?? sourceArray;
         });
     }
 
@@ -72,8 +76,12 @@ internal static class Foliage
 
         if (source is ShaderMaterial shader)
         {
-            // Mineral paint shares the mip floor. The other pickup effects are procedural.
+            // Full-colour materials share the mip floor. Procedural effects,
+            // including the portal and mill, have no model texture to cap.
             if (shader.Shader?.ResourcePath is "res://shared/shaders/mine_mineral.gdshader"
+                or "res://shared/shaders/artifact.gdshader" or "res://shared/shaders/guard_idle.gdshader"
+                or "res://shared/shaders/site_portal.gdshader" or "res://shared/shaders/site_machinery.gdshader"
+                or "res://shared/shaders/mine_motion.gdshader" or "res://shared/shaders/mill_saw.gdshader"
                 or "res://shared/shaders/coin_gold.gdshader" or "res://shared/shaders/chest_jewels.gdshader"
                 or "res://shared/shaders/red_crystal.gdshader" or "res://shared/shaders/campfire.gdshader"
                 or "res://shared/shaders/site_glow.gdshader") return shader;
@@ -85,6 +93,12 @@ internal static class Foliage
         {
             throw new InvalidDataException($"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
         }
+
+        // A 256 px building atlas already satisfies every cap. Keep its opaque
+        // depth pass and avoid duplicating a mesh just to install a no-op shader.
+        if (plain.ResourceName is "Alloy" or "Timber" or "Weathered" &&
+            FitsAllLevels(plain.AlbedoTexture) && FitsAllLevels(plain.NormalTexture) && FitsAllLevels(plain.RoughnessTexture))
+            return plain;
 
         // Glass, burning coals and glowing inlays have no texture and need their original blend/emission.
         if (plain.ResourceName.StartsWith("Pickup_", StringComparison.Ordinal) &&
@@ -105,6 +119,9 @@ internal static class Foliage
         }
 
         return adapted;
+
+        static bool FitsAllLevels(Texture2D? texture) => texture is null ||
+            Math.Max(texture.GetWidth(), texture.GetHeight()) <= ModelTextureSets.Light;
     }
 
     // Bound a gust and a passing rider in the same direction. brush_past fades to zero
@@ -234,11 +251,7 @@ internal static class Foliage
         material.SetShaderParameter("backlight", plain.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? 0.25f : 0f);
         if (textureLod)
         {
-            if (plain.EmissionEnabled)
-            {
-                var colour = plain.Emission.SrgbToLinear() * plain.EmissionEnergyMultiplier;
-                material.SetShaderParameter("detail_emission", new Vector3(colour.R, colour.G, colour.B));
-            }
+            ApplyEmission(material, plain);
             material.SetShaderParameter("cull_backfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Back);
             material.SetShaderParameter("cull_frontfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Front);
         }
@@ -254,6 +267,20 @@ internal static class Foliage
         }
 
         return material;
+    }
+
+    // Lava rocks and rifts use white emission multiplied by the painted cracks.
+    // Carry the mask through material conversion so only those cracks glow.
+    private static void ApplyEmission(ShaderMaterial material, BaseMaterial3D plain)
+    {
+        if (!plain.EmissionEnabled) return;
+        var energy = plain.EmissionEnergyMultiplier;
+        var colour = plain.Emission.SrgbToLinear() * energy;
+        material.SetShaderParameter("detail_emission", new Vector3(colour.R, colour.G, colour.B));
+        if (plain.EmissionTexture is not { } paint) return;
+        material.SetShaderParameter("emission_texture", paint);
+        material.SetShaderParameter("emission_energy", energy);
+        material.SetShaderParameter("multiply_emission", plain.EmissionOperator == BaseMaterial3D.EmissionOperatorEnum.Multiply);
     }
 
     private static bool SupportsTextureSide(ShaderMaterial material)

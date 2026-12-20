@@ -76,6 +76,7 @@ The game design document, split by mechanic. Start at the overview.
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
 | [geometry-catalog-2026-12-20.md](papers/geometry-catalog-2026-12-20.md) | Obstacle and scenery LOD coverage, retained surfaces, visual checks and both hardware targets |
 | [geometry-woodland-2026-12-20.md](papers/geometry-woodland-2026-12-20.md) | Tree, shrub and pickup LODs, camera checks and per-instance geometry counts |
+| [geometry-interactive-2026-12-20.md](papers/geometry-interactive-2026-12-20.md) | Adaptive detail for guards, artifacts, mines, sites, town exteriors and baked cover |
 | [geometry-performance-2026-12-20.md](papers/geometry-performance-2026-12-20.md) | Pilot rollout decision, paired timings, game and editor budgets and renderer costs on two GPUs |
 | [geometry-outlines-2026-12-20.md](papers/geometry-outlines-2026-12-20.md) | Protected silhouettes, the 30% geometry checkpoint and editor measurements on two GPUs |
 | [geometry-residency-2026-12-20.md](papers/geometry-residency-2026-12-20.md) | Foliage coverage, mixed detail levels, texture memory and upload costs on two GPUs |

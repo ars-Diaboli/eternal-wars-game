@@ -203,6 +203,40 @@ public class ModelTextureFilesTests
     }
 
     [Fact]
+    public void AdventureModelsHaveLevelResourcesAndPaintedFiguresHaveMipmaps()
+    {
+        var root = Path.Combine(Root(), Models);
+        foreach (var family in new[] { "nature", "scenery", "objects", "creatures" })
+        {
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(root, family), "*.glb"))
+            {
+                CheckLevels(Path.GetFileNameWithoutExtension(file));
+            }
+        }
+
+        // The small source GLBs in clutter/ are baked into this single runtime pack.
+        using var pack = Json(Path.Combine(root, "ground_cover.glb"));
+        if (pack is not null)
+        {
+            foreach (var node in pack.RootElement.GetProperty("nodes").EnumerateArray())
+            {
+                if (node.TryGetProperty("mesh", out _)) CheckLevels(node.GetProperty("name").GetString()!);
+            }
+        }
+
+        foreach (var picture in Directory.EnumerateFiles(Path.Combine(root, "creatures", "textures"), "*.png"))
+        {
+            Assert.Contains("mipmaps/generate=true", File.ReadAllLines(picture + ".import"));
+        }
+
+        void CheckLevels(string name)
+        {
+            var path = Path.Combine(root, "lods", name + ".res");
+            Assert.True(File.Exists(path), Relative(path));
+        }
+    }
+
+    [Fact]
     public void EveryArtifactHasItsOwnMapMeshAndMatchingPaint()
     {
         var root = Path.Combine(Root(), Models);
@@ -212,6 +246,7 @@ public class ModelTextureFilesTests
             var path = Path.Combine(root, "objects", $"object_artifact_{id}.glb");
             var paint = Path.Combine(root, "../textures/ui/icons/game/colour/artifacts", $"icon_artifact_{id}.png");
             Assert.True(File.Exists(paint), paint);
+            Assert.Contains("mipmaps/generate=true", File.ReadAllLines(paint + ".import"));
             Assert.True(File.Exists(path), path);
             using var model = Json(path);
             if (model is null) continue; // Git LFS pointer

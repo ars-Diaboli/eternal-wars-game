@@ -217,9 +217,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   one pattern per terrain, varying its coordinates smoothly to hide repetition. Neighbouring terrain types still blend by height,
   and the colour, lighting and glow maps move together (ADR-705). The level holds on the map, in battle
   and in the town scene. The "Atmosphere" switch keeps its meaning (the mood on or off) at every level.
-- **Scenery detail distance** (ADR-673, ADR-720). High retains finer shapes and surface detail farther away.
-  Low switches sooner. The setting covers scenery, trees, shrubs, resource piles, chests and other
-  [reviewed pickups](../technical/geometry.md#map-pilot-levels). The graphics preset determines which textures are loaded.
+- **Scenery detail distance** (ADR-673, ADR-720, ADR-721). High retains finer shapes and surface detail farther away.
+  Low switches sooner. This covers [map models](../technical/geometry.md#map-pilot-levels) from ground cover
+  and trees to guards, pickups, artifacts, mines, sites and town exteriors. The graphics preset determines
+  which textures are loaded. Preserve the outlines of wings, rewards and entrances as the camera moves.
 - **Editor hardware** (ADR-590, ADR-705). The map editor supports Medium and High only. Low-end hardware, including the
   Zen 4 integrated Radeon, is outside editor support. The editor shows the whole map. Its "Model textures" preference
   selects High (1024 px, default) or Medium (256 px) from the next map opened. Both keep native rendering and full

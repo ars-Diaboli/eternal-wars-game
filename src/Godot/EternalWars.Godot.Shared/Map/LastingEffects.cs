@@ -60,7 +60,7 @@ internal static class LastingEffects
     // same geometry, with their own fog sampler supplied by the batch override.
     public static IEnumerable<Mesh> SiteParts(Mesh mesh)
     {
-        if (mesh is not ArrayMesh || mesh.GetSurfaceCount() <= 1 ||
+        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() <= 1 ||
             !Enumerable.Range(0, mesh.GetSurfaceCount()).Any(i => mesh.SurfaceGetMaterial(i)?.ResourceName is "MineAir" or "MineHeat"))
         {
             yield return mesh;
@@ -69,6 +69,8 @@ internal static class LastingEffects
 
         var surfaces = mesh.Get("_surfaces").AsGodotArray();
         var solid = new global::Godot.Collections.Array();
+        using var shadows = source.ShadowMesh?.Get("_surfaces").AsGodotArray();
+        using var depth = new global::Godot.Collections.Array();
         for (var i = 0; i < surfaces.Count; i++)
         {
             if (mesh.SurfaceGetMaterial(i)?.ResourceName is "MineAir" or "MineHeat")
@@ -80,13 +82,23 @@ internal static class LastingEffects
             else
             {
                 solid.Add(surfaces[i]);
+                if (shadows is not null) depth.Add(shadows[i]);
             }
         }
 
         if (solid.Count > 0)
         {
-            var body = new ArrayMesh();
+            // Fog-masked effects retain broad bounds. The remaining surfaces share
+            // the building's projected size and matching shadow index buffers.
+            var body = new ArrayMesh { ResourceName = mesh.ResourceName };
             body.Set("_surfaces", solid);
+            if (depth.Count > 0)
+            {
+                var shadow = new ArrayMesh();
+                shadow.Set("_surfaces", depth);
+                body.ShadowMesh = shadow;
+            }
+            SceneryLod.CopyBias(mesh, body);
             yield return body;
         }
     }

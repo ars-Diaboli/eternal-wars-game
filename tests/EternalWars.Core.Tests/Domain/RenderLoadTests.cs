@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Tests.Domain;
 
@@ -136,6 +137,40 @@ public class RenderLoadTests
         Assert.Equal(
             ["2 more nodes outside the tree after the switches than before (removed and never freed)"],
             Game(end: Within with { OrphanNodes = Within.OrphanNodes + 2 }).Misses());
+
+    [Theory]
+    [InlineData(GamePerfProfile.Standard, GraphicsQuality.High, 3700)]
+    [InlineData(GamePerfProfile.Standard, GraphicsQuality.Medium, 1900)]
+    [InlineData(GamePerfProfile.Standard, GraphicsQuality.Low, 900)]
+    [InlineData(GamePerfProfile.Rx7900XtHigh, GraphicsQuality.High, 3700)]
+    [InlineData(GamePerfProfile.Zen4Low, GraphicsQuality.Low, 900)]
+    public void GameMemoryLimitFollowsGraphicsAtIdleAndDuringPanning(GamePerfProfile profile, GraphicsQuality graphics, int mb)
+    {
+        var exact = Within with { VideoMemoryBytes = mb * Megabyte };
+        var over = exact with { VideoMemoryBytes = exact.VideoMemoryBytes + 1 };
+        var fast = FrameStats.Of([6, 6]);
+        var game = Game(exact, exact) with { Profile = profile, Graphics = graphics, Idle = fast, Panning = fast };
+        Assert.Empty(game.Misses());
+        Assert.Contains(FormattableString.Invariant($"{mb:N0} MB video"), game.Text(), StringComparison.Ordinal);
+        Assert.Equal(2, (game with { IdleLoad = over, PanningPeak = over }).Misses().Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EditorMemoryLimitAppliesAtIdleAndAfterPainting(bool rollout)
+    {
+        const long limit = 5_500L * Megabyte;
+        var exact = Within with { VideoMemoryBytes = limit };
+        var over = exact with { VideoMemoryBytes = limit + 1 };
+        var editor = new EditorTimings("test map", 1200, 200, Smooth, FrameStats.Of([6, 6]), Smooth, 20, 90)
+        {
+            Rx7900Xt = true, LodRollout = rollout, IdleLoad = exact, EndLoad = exact,
+        };
+        Assert.Empty(editor.Misses());
+        Assert.Contains("5,500 MB video", editor.Text(), StringComparison.Ordinal);
+        Assert.Equal(2, (editor with { IdleLoad = over, EndLoad = over }).Misses().Count);
+    }
 
     [Fact]
     public void TheEditor_OverAFrameBudget_MissesIt()

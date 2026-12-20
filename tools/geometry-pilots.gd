@@ -220,6 +220,11 @@ func measure(node: MultiMeshInstance3D):
     points = transform * points
     var pivot := transform.origin
     pivot.y = 0.0
+    # A town fills several tiles and has a buried footing. Aim at its
+    # actual centre and back up for the close view to keep every roof in frame.
+    var town := mesh.resource_name.begins_with("object_town_")
+    if town:
+        pivot = transform * mesh.get_aabb().get_center()
     reference.multimesh = node.multimesh
     reference.global_transform = node.global_transform
     reference.material_override = node.material_override
@@ -233,7 +238,8 @@ func measure(node: MultiMeshInstance3D):
         reference.get_viewport().size = size
         candidate.get_viewport().size = size
         for yaw in [0, -45, 45]:
-            for distance in [6, 16, 40]:
+            var close := 10 if town else 6
+            for distance in [close, 16, 40]:
                 var pose := pilot_pose(pivot, distance, yaw)
                 for sample in [reference, candidate]:
                     sample.get_viewport().get_camera_3d().global_transform = pose
@@ -248,18 +254,23 @@ func measure(node: MultiMeshInstance3D):
                 var bounds := Rect2(camera.unproject_position(points[0]), Vector2.ZERO)
                 for point in points:
                     bounds = bounds.expand(camera.unproject_position(point))
-                var clip := Rect2i(bounds.grow(12))
+                var original := reference.get_viewport().get_texture().get_image()
+                var rendered := candidate.get_viewport().get_texture().get_image()
+                # The guard shader tilts the entire figure towards the camera.
+                # Include moving extremities beyond the projected rest pose.
+                var ink := original.get_used_rect().merge(rendered.get_used_rect())
+                var clip := Rect2i(bounds.grow(12)).merge(ink.grow(4))
                 if not Rect2i(Vector2i.ZERO, size).encloses(clip):
                     push_error("Pilot out of frame: " + mesh.resource_name)
                     failed = true
                     continue
-                var a := reference.get_viewport().get_texture().get_image().get_region(clip)
-                var b := candidate.get_viewport().get_texture().get_image().get_region(clip)
+                var a := original.get_region(clip)
+                var b := rendered.get_region(clip)
                 var diff := compare(a, b)
                 # Small items may already select medium at 6 m. Use the close
                 # contour limit for them and keep the original grove exact.
                 var close_error := diff.y if sample_models.is_empty() else diff.w
-                if (distance == 16 and diff.z > 0) or (distance == 6 and close_error > 0):
+                if (distance == 16 and diff.z > 0) or (distance == close and close_error > 0):
                     push_error("Silhouette exceeded tolerance for %s at %s m, %sp yaw %s" % [mesh.resource_name, distance, height, yaw])
                     failed = true
                 output.store_csv_line([mesh.resource_name, str(height), str(yaw), str(distance),

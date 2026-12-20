@@ -27,7 +27,7 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
                 // At high frame rates the settling frames can end during the loading fade.
                 () => parts.Screens.Loading.Visible || parts.World.PreparingViewers
                     || (GodotObject.IsInstanceValid(parts.Hud) && parts.Hud.TownScreen.Scene is { } town && GodotObject.IsInstanceValid(town) && town.IsPreparing),
-                parts.Audio.Quit, flow.LeaveGame, LaunchArguments.PerfSwitches ?? 8),
+                parts.Audio.Quit, flow.LeaveGame, parts.Interface.Graphics, LaunchArguments.PerfSwitches ?? 8),
             Path.GetFullPath(report));
     }
 

@@ -1,6 +1,8 @@
 # Offline transfer of Godot's imported vertex order. See docs/technical/geometry.md.
 extends SceneTree
 
+var cover := {}
+
 const PILOTS := [
     "nature/obstacle_pine_gate", "nature/obstacle_spruce_bowl", "nature/obstacle_stormfall",
     "nature/obstacle_tumble_snare", "nature/obstacle_rust_window",
@@ -43,16 +45,28 @@ func _initialize():
 
 func catalog(family: String) -> PackedStringArray:
     var names := PackedStringArray()
+    if family == "fossil":
+        return PackedStringArray(["scenery/scenery_fossil"])
     var table := FileAccess.open(get_script().resource_path.get_base_dir().path_join("../docs/papers/geometry-targets-2026-12-19.csv"), FileAccess.READ)
-    if not table or family not in ["obstacle", "scenery", "tree", "deadtree", "shrub", "pickup"]:
+    if not table or family not in ["obstacle", "scenery", "tree", "deadtree", "shrub", "pickup",
+            "artifact", "guard", "mine", "site", "town", "cover"]:
         return names
     while not table.eof_reached():
         var row := table.get_csv_line()
         if row.size() >= 2 and row[1] == family and row[0].get_basename() not in PILOTS:
-            names.append(row[0].get_basename())
+            names.append("cover/" + row[0].get_slice("#", 1) if family == "cover" else row[0].get_basename())
     return names
 
 func load_mesh(model: String) -> ArrayMesh:
+    if model.begins_with("cover/"):
+        if cover.is_empty():
+            var pack := load("res://shared/models/ground_cover.glb") as PackedScene
+            var root_node := pack.instantiate()
+            for child in root_node.get_children():
+                if child is MeshInstance3D:
+                    cover[str(child.name)] = child.mesh
+            root_node.free()
+        return cover.get(model.get_file())
     var source := load("res://shared/models/" + model + ".glb") as PackedScene
     if not source:
         return null
@@ -68,6 +82,14 @@ func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
     var light := load_mesh(light_name) if ResourceLoader.exists("res://shared/models/" + light_name + ".glb") else mesh
     if not levels or not light or not light.shadow_mesh:
         return false
+    if model.begins_with("creatures/"):
+        if not check_paint(mesh.surface_get_material(0).albedo_texture, 512) or not check_paint(light.surface_get_material(0).albedo_texture, 256):
+            return false
+    var paint_name := mesh.surface_get_material(0).resource_name
+    if paint_name.begins_with("Artifact_"):
+        var icon := "res://shared/textures/ui/icons/game/colour/artifacts/icon_artifact_%s.png" % paint_name.trim_prefix("Artifact_")
+        if not check_paint(load(icon), 512):
+            return false
     var side := float(levels.get_meta("side", 0.0))
     var count := light.get_surface_count()
     if not is_finite(side) or side <= 0.0 or levels.get_meta("main_levels", []).size() != count or levels.get_meta("shadow_levels", []).size() != count:
@@ -100,6 +122,12 @@ func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
                 if vertex >= points.size() or depth_vertex >= reduced.size() or points[vertex] != reduced[depth_vertex]:
                     return false
     return true
+
+func check_paint(paint: Texture2D, side: int) -> bool:
+    if not paint or maxi(paint.get_width(), paint.get_height()) != side:
+        return false
+    var image := paint.get_image()
+    return image != null and image.has_mipmaps()
 
 func export_mesh(mesh: ArrayMesh, stem: String):
     var surfaces := []

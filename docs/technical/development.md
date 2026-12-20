@@ -228,9 +228,10 @@ map holds: its objects, the scenery among them and the ground clutter pieces wit
 computer's: compare runs on one machine. The report also has the renderer's load (`RenderLoad`, ADR-521) on the last idle frame and at
 the end: draw calls, primitives, video memory, nodes alive (and outside the tree) and the batches the map's objects are drawn with.
 These are counts: they do not depend on how fast the machine is (the draw calls and primitives are the same on every run; the video
-memory moves by a few per cent). The idle frame and the frame after the stroke have a budget (`EditorTimings.FrameBudget`: a tenth
-over what the benchmark map cost, its primitives and video memory since set by the owner with room for the nature packs, ADR-563; lower it
-when a change makes the frame cheaper, never raise it without an ADR).
+memory moves by a few per cent). On both Medium and High the idle frame and the frame after the stroke must each
+stay within 3,550 draw calls, 11 million primitives and **5,500 MB of video memory**. The editor probe counts
+1,024² bytes per MB (`EditorTimings.FrameBudget`, ADR-563 and ADR-724). These limits still apply with
+`-LodRollout`. Record any increase in an ADR.
 The report also has what drawing the idle frames and the stroke's frames took on the GPU and on the CPU (`idle render`, `paint render`,
 ADR-533: a GPU time near the frame time says the picture holds the frame up, not the stroke's work), the frames after the first that built
 the level not shown and the dearest of them (`built later`), and two switches of the level shown, to the other level and back
@@ -464,10 +465,12 @@ what the views' handlers took of it, the eight dearest by view class and what ea
 its handlers. All profiles require a start within 7 s and no switch over 400 ms. The report also has the
 renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end, the shadow passes' share of the
 draw calls and primitives last (`shadows N / M`), and what drawing idle and moving frames took on the GPU and CPU (`idle render`, `pan render`,
-ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass. The idle frame and the pan's are
-held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map cost, its draw calls and primitives since set by the owner,
-ADR-563); the end's is not (after eight switches
-the frame draws every person's view of the objects, which Phase 2 of the code health plan removes), but the run fails when more than
+ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass.
+The idle frame and pan peak must stay within 1,000 draw calls and 2 million primitives. The active graphics
+preset sets the video memory limit, including for custom settings. High allows **3,700 MB**, Medium
+**1,900 MB** and Low **900 MB**. The probe counts 1,024² bytes per MB (`GameTimings.FrameBudget`, ADR-563 and ADR-724).
+After eight switches the frame draws every person's view of the objects. The final frame is exempt from
+the rendering limits, but the run fails when more than
 1,500 more nodes are alive after the switches than before, or any more outside the tree. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same objects, so the
 switches keep them. `-Settings <file>` starts every run from that settings file (`{"interface":{"atmosphere":false}}` to time the map
 without its mood, `{"interface":{"graphics":"Low"}}` at the cheapest graphics level, ADR-530). `-Memory` is the memory setting the runs play with

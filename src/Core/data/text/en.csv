@@ -149,7 +149,7 @@ settings.scenery-lod,Scenery detail distance
 settings.scenery-lod.high,High
 settings.scenery-lod.medium,Medium
 settings.scenery-lod.low,Low
-settings.scenery-lod.tip,"Controls how far scenery, trees, shrubs and pickups retain fine shapes and textures. High keeps detail farther away. Low switches sooner. Medium uses standard distances. Texture memory stays the same."
+settings.scenery-lod.tip,"Controls how far scenery, ground cover, guards, buildings and collectables retain fine shapes and textures. High keeps detail farther away. Low switches sooner. Medium uses standard distances. Texture memory stays the same."
 settings.transitions,Screen transitions
 settings.cinematic-focus,Cinematic depth of field (F8)
 capture.saved,Screenshot saved to {path}

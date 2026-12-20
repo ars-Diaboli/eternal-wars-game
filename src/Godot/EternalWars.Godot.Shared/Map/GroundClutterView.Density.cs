@@ -10,6 +10,29 @@ public partial class GroundClutterView
     private float _coverPixels = float.PositiveInfinity;
     private float _eyeHeight = float.NegativeInfinity;
 
+    // Fit the whole chunk once at upload. Thinning a visible prefix must not
+    // change the mesh thresholds or feed back into density selection.
+    private static void FitCover(SceneryBatch node, ClutterModels.Model model, ReadOnlySpan<float> data)
+    {
+        var part = model.Mesh.GetAabb();
+        var maxScaleSquared = 0f;
+        Aabb? bounds = null;
+        foreach (ref readonly var r in MemoryMarshal.Cast<float, System.Numerics.Matrix4x4>(data))
+        {
+            var basis = new Basis(new(r.M11, r.M21, r.M31), new(r.M12, r.M22, r.M32), new(r.M13, r.M23, r.M33));
+            var box = new Transform3D(basis, new(r.M14, r.M24, r.M34)) * part;
+            bounds = bounds?.Merge(box) ?? box;
+            // Ground cover is uniformly scaled, including on slopes.
+            maxScaleSquared = Math.Max(maxScaleSquared, basis.X.LengthSquared());
+        }
+
+        if (bounds is { } fitted)
+        {
+            node.Multimesh.CustomAabb = fitted;
+            node.Bind(fitted, model.Bias * Mathf.Sqrt(maxScaleSquared));
+        }
+    }
+
     internal void SelectDensity(Transform3D pose, bool orthographic, float projection)
     {
         if (!_built || !IsVisibleInTree() || LaunchArguments.FullCover)

@@ -135,12 +135,12 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// </summary>
     public bool BuildsHiddenLevelsLater { get; init; }
 
-    /// <summary>Fit batches of guards, pickups and static sites to their instances within squares this many tiles across.
-    /// The editor sees every object on the map. A viewer with fog keeps the usual region bounds.</summary>
+    /// <summary>Override the usual group size for interactive models in the full-map editor.
+    /// Reviewed models also fit their active instances in the game.</summary>
     public int? InteractiveRegionTiles { get; init; }
 
-    // Keep broad bounds for custom vertex motion (mine machinery, mill blades and
-    // campfire flames). Flags and other separate effects have their own batches.
+    // Detached effects and unreviewed motion keep broad bounds. The adaptive
+    // solid batches get their own margins in MapObjectsView.
     internal int? ObjectRegionTiles(MapObjectDefinition definition) =>
         MapReactions.IsResourceSite(definition) || definition.Provider is not null || definition.Loot is not null
             ? null : InteractiveRegionTiles;

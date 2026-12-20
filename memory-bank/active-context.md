@@ -103,8 +103,12 @@ The [mixed batch and winter checks](../docs/papers/geometry-residency-2026-12-20
 Sampling limits preserved nearby copies on both local GPUs. Synchronous replacement raised peak memory and upload costs.
 The [catalog review](../docs/papers/geometry-catalog-2026-12-20.md) extends geometry and texture selection to
 the remaining obstacles and scenery (ADR-713). [Vegetation and pickup checks](../docs/papers/geometry-woodland-2026-12-20.md)
-cover the next 99 meshes (ADR-720). Use `-WoodlandSample` for the camera sweep and
+cover the next 99 meshes (ADR-720). The [remaining model families](../docs/papers/geometry-interactive-2026-12-20.md)
+include guards, artifacts, mines, sites, town exteriors and baked cover (ADR-721).
+Use `-InteractiveSample` and `-WoodlandSample` for the camera sweeps and
 `geometry-instances.gd` for repeated models. Keep checking both [game profiles](../docs/technical/development.md#game-timing).
+The [dense retest](../docs/papers/geometry-interactive-2026-12-20.md#timing-checks) missed Low idle FPS
+and had intermittent handover stalls. Its High pan peak fits the current preset budget (ADR-724).
 
 Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
 pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels.
@@ -113,6 +117,8 @@ The [editor target](../docs/technical/development.md#editor-timing) is 120 FPS p
 Medium and High. The editor has no Low tier and does not support low-end hardware (ADR-705).
 Track [painting performance](../docs/papers/geometry-catalog-2026-12-20.md#editor) independently.
 Use `-LodRollout` for the advisory FPS check and keep the other editor budgets binding (ADR-713).
+The [editor memory limit](../docs/technical/development.md#editor-timing) applies on both presets
+at idle and after painting (ADR-724).
 
 Software-rendered CI runs `game-fog-grove`, `game-fog-reveal` and `game-fog-memory`, checking opening fog,
 zoom reveal, and the live, remembered and rediscovered Imp captions. Inspect the captures to confirm plants

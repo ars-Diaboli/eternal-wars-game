@@ -72,7 +72,7 @@ public sealed record EditorTimings(
     /// <summary>
     /// The most a frame of the timed map may cost the renderer in the editor (ADR-521): counts, which do not depend on the machine's speed, for the benchmark
     /// map at the project's window size, set a tenth over what that map cost; the primitives and video memory since raised by the owner to leave room
-    /// for the nature packs (ADR-563).
+    /// for the nature packs and full-map editing (ADR-563, ADR-724).
     /// </summary>
     public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
 
@@ -80,7 +80,7 @@ public sealed record EditorTimings(
     // 32's, before ADR-563's simplification, 3,346 draw calls, 8,679,717 primitives and 1,288 MB.
     public const long DrawCallBudget = 3_550;
     public const long PrimitiveBudget = 11_000_000; // the owner's (ADR-563)
-    public const long VideoMemoryBudgetBytes = 1_900L * 1024 * 1024; // the owner's 1.9 GB (ADR-563)
+    public const long VideoMemoryBudgetBytes = 5_500L * 1024 * 1024; // both editor presets (ADR-724)
 
     /// <summary>The renderer's and the tree's numbers on the last idle frame; null when not sampled.</summary>
     public RenderLoad? IdleLoad { get; init; }

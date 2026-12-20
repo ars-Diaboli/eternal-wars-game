@@ -616,18 +616,16 @@ public partial class GroundClutterView : Node3D
 
             if (node is null)
             {
-                node = new MultiMeshInstance3D
+                node = models[k].Bias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();
+                node.Name = $"Clutter{cx}_{cy}_{k}";
+                node.Multimesh = new MultiMesh
                 {
-                    Name = $"Clutter{cx}_{cy}_{k}",
-                    Multimesh = new MultiMesh
-                    {
-                        TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
-                    },
-                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                    VisibilityRangeEnd = models.IsGrass(k) ? GrassRange : RangeEnd,
-                    VisibilityRangeEndMargin = FadeMargin,
-                    VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self,
+                    TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = models[k].Mesh,
                 };
+                node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+                node.VisibilityRangeEnd = models.IsGrass(k) ? GrassRange : RangeEnd;
+                node.VisibilityRangeEndMargin = FadeMargin;
+                node.VisibilityRangeFadeMode = GeometryInstance3D.VisibilityRangeFadeModeEnum.Self;
                 if (models.IsGrass(k))
                 {
                     if (_grass is null)
@@ -674,6 +672,7 @@ public partial class GroundClutterView : Node3D
 
             if (count > 0)
             {
+                if (node is SceneryBatch adaptive) FitCover(adaptive, models[k], data);
                 RenderingServer.MultimeshSetBuffer(multimesh.GetRid(), data);
             }
         }

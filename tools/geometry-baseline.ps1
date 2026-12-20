@@ -11,6 +11,7 @@ param(
     [switch]$CompareResidency,
     [switch]$CatalogSample,
     [switch]$WoodlandSample,
+    [switch]$InteractiveSample,
     [switch]$ComparePresets,
     [switch]$Combined,
     [ValidateRange(0, 31)][int]$GpuIndex,
@@ -20,8 +21,10 @@ param(
     [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'
-if ($WoodlandSample -and $CatalogSample) { throw 'Choose one catalog sample' }
-if ($WoodlandSample) { $CatalogSample = $true }
+if (($WoodlandSample -and $InteractiveSample) -or ($CatalogSample -and ($WoodlandSample -or $InteractiveSample))) {
+    throw 'Choose one catalog sample'
+}
+if ($WoodlandSample -or $InteractiveSample) { $CatalogSample = $true }
 if ($CatalogSample -and ($CompareOpening -or $Combined -or $CompareShadows -or $CompareRegions -or $CompareImported -or $CompareResidency -or $ComparePresets)) {
     throw 'Run the catalog sample separately'
 }
@@ -62,7 +65,25 @@ $Out = (New-Item -ItemType Directory -Path $Out).FullName
 $grove = "$smoke/geometry-grove.ewmap.json"
 $sparse = Get-Content -Raw -LiteralPath $grove | ConvertFrom-Json
 $sparse.objects = @($sparse.objects | Where-Object id -lt 20)
-if ($WoodlandSample) {
+if ($InteractiveSample) {
+    $towns = Get-Content "$smoke/towns.ewmap.json" -Raw | ConvertFrom-Json
+    $sites = Get-Content "$smoke/sites.ewmap.json" -Raw | ConvertFrom-Json
+    $sparse.objects = @($towns.objects | Where-Object { $_.id -in 1,2,4,7 })
+    $sparse.objects += @($sites.objects | Where-Object { $_.id -in 1,6 } | ForEach-Object {
+        $_.id += 40
+        $_.x += 36
+        $_.y = 12
+        $_
+    })
+    $sparse.objects += @(
+        @{kind='monster';id=51;definition='monster';x=33;y=16;creature='inferno.imp';count=9;disposition='Savage'},
+        @{kind='monster';id=52;definition='monster';x=33;y=20;creature='necropolis.bone-dragon';count=2;disposition='Savage'},
+        @{kind='artifact';id=53;definition='artifact.major';x=30;y=16;artifact='pendant-of-courage'}
+    )
+    $pilots = 'object_town_haven','object_town_inferno','object_mine_gold','object_mine_ore',
+        'object_university','object_sphinx','guard_inferno_imp','guard_necropolis_bone-dragon','object_artifact_pendant-of-courage'
+    $controls = @()
+} elseif ($WoodlandSample) {
     $grove = "$smoke/material-grove.ewmap.json"
     $sparse = Get-Content -Raw -LiteralPath $grove | ConvertFrom-Json
     $sparse.objects = @($sparse.objects | Where-Object { $_.id -in 9,11,14,17 })
@@ -102,7 +123,7 @@ function Invoke-GeometryProbe($name, $project, $script, $engineArgs, $userArgs) 
     $log = "$dir/godot.log"
     # Keep Scarlet Hollow as the fixed control in the historical pilot comparisons.
     if (!$CatalogSample -and $script -in 'geometry-pilots','geometry-grove','geometry-residency') { $userArgs += '--geometry-pilot-lods' }
-    if ($WoodlandSample) { $userArgs += "--geometry-sample=$($pilots -join ',')" }
+    if ($WoodlandSample -or $InteractiveSample) { $userArgs += "--geometry-sample=$($pilots -join ',')" }
     & $Godot --path $project --script "$PSScriptRoot/$script.gd" --audio-driver Dummy --log-file $log @adapter @engineArgs -- @userArgs > "$dir/console.log"
     if ($LASTEXITCODE -or !(Test-Path $log) -or (Select-String -Path "$dir/console.log",$log -Pattern 'ERROR:|WARNING:')) {
         throw "Renderer failure or warning, see $dir"
@@ -131,7 +152,7 @@ $inputs = foreach ($row in $source) {
 }
 $inputs += $grove, "$smoke/nature.ewmap.json", "$smoke/shores.ewmap.json", "$smoke/scenery-models.ewmap.json",
     "$game/project.godot", "$editor/project.godot", "$game/shared/shaders/foliage.gdshader", "$game/shared/shaders/scenery_detail.gdshader",
-    "$game/shared/shaders/guard_idle.gdshader", "$game/shared/shaders/coin_gold.gdshader", "$game/shared/shaders/chest_jewels.gdshader",
+    "$game/shared/shaders/guard_idle.gdshader", "$game/shared/shaders/artifact.gdshader", "$game/shared/shaders/coin_gold.gdshader", "$game/shared/shaders/chest_jewels.gdshader",
     "$game/shared/shaders/meadow_wind.gdshaderinc", "$game/shared/shaders/regional_finish.gdshaderinc"
 foreach ($tierPath in '','256/') {
     $normal = "$game/shared/models/scenery/${tierPath}textures/scenery_rock_large_baked_normal.png"
@@ -140,7 +161,7 @@ foreach ($tierPath in '','256/') {
 if (Select-String -Quiet -LiteralPath "$game/shared/shaders/foliage.gdshader" -SimpleMatch 'foliage_surface.gdshaderinc') {
     $inputs += "$game/shared/shaders/foliage_surface.gdshaderinc"
 }
-foreach ($shader in 'foliage_cutout.gdshaderinc','model_mip.gdshaderinc','mine_mineral.gdshader','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc','map_gtao.glsl','map_gtao_resolve.glsl') {
+foreach ($shader in 'foliage_cutout.gdshaderinc','model_mip.gdshaderinc','mine_mineral.gdshader','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc','map_gtao.glsl','map_gtao_resolve.glsl','map_detail.gdshader','water.gdshader') {
     $path = "$game/shared/shaders/$shader"
     if (Test-Path -LiteralPath $path) { $inputs += $path }
 }

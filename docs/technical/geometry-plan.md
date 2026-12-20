@@ -286,7 +286,8 @@ foreach ($kind in 'normal','dense') {
 5. **Release decision.** Record baseline, candidate, images, measurements and exceptions per family.
    Revert failing changes independently. See the [obstacle and scenery results](../papers/geometry-catalog-2026-12-20.md)
    and [woodland and pickup results](../papers/geometry-woodland-2026-12-20.md).
-   Reassess creatures, artifacts, buildings and procedural shapes separately.
+   See the [interactive and ground-cover checks](../papers/geometry-interactive-2026-12-20.md)
+   for map creatures, artifacts, buildings and the baked cover pack. Assess procedural shapes separately.
    Keep the dated intake allowances unchanged.
 
 ## Editor opening population capture
@@ -307,11 +308,13 @@ comparison, not a frame-time, triangle-submission or texture-residency measureme
 
 ## Step 11 · Texture resolution by mesh LOD
 
-**Implemented for obstacles, scenery, trees, shrubs and pickups (ADR-673, ADR-713, ADR-720).** Wider use follows the
+**Implemented for the adventure map model catalog (ADR-673, ADR-713, ADR-720, ADR-721).** New models follow the
 [family rollout checks](#step-10--verify-and-roll-out-by-family).
 The [batch selector](geometry.md#map-pilot-levels) sets the native mesh bias and each batch's
 texture limit from the same projected size and hysteresis state. The saved scenery distance
-setting is independent of the graphics preset. Guards, artifacts, sites, mines and towns keep their existing paths.
+setting is independent of the graphics preset. Guards and artifacts use the same sampling function as scenery.
+An opaque building atlas that already fits the smallest cap keeps its original material. Vertex-coloured
+ground cover has no model textures to sample.
 
 | Mesh level | Maximum texture side | First eligible mip of a 1024 px source |
 | --- | ---: | ---: |
