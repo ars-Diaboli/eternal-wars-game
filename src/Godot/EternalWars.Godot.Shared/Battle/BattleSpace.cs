@@ -11,7 +11,7 @@ namespace EternalWars.Godot.Shared.Battle;
 public static class BattleSpace
 {
     /// <summary>World units per cell: a 2×2 creature covers one adventure-map tile.</summary>
-    public const float CellSize = 0.5f;
+    public const float CellSize = Core.Domain.Presentation.BattleLandscape.CellSize;
 
     public static readonly Vector3 Origin = new(0, 200, 0);
 

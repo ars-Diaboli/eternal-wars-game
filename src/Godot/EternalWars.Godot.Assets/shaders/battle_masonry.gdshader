@@ -1,0 +1,27 @@
+// MultiMesh colours are linear. World-space courses continue around each separately targetable pier.
+shader_type spatial;
+uniform sampler2D noise_field : filter_linear, repeat_enable;
+varying vec3 point;
+varying vec3 tint;
+
+void vertex() {
+    point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    tint = COLOR.rgb;
+}
+
+void fragment() {
+    vec3 n = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+    vec2 uv = n.y > 0.65 ? point.xz : vec2(n.x > n.z ? point.z : point.x, point.y);
+    bool stone = tint.b > tint.r * 0.39 && tint.b < tint.r;
+    bool roof = tint.b > tint.r;
+    vec2 block = uv * (roof ? vec2(8.0, 10.0) : vec2(3.2, 6.4));
+    block.x += mod(floor(block.y), 2.0) * 0.5;
+    float value = texture(noise_field, (floor(block) + 0.5) / 256.0).r;
+    vec2 seam = min(fract(block), 1.0 - fract(block));
+    vec2 aa = max(fwidth(uv) * vec2(3.2, 6.4), vec2(0.01));
+    vec2 joint = smoothstep(vec2(0.0), aa + 0.045, seam);
+    float course = min(joint.x, joint.y);
+    ALBEDO = tint * ((stone || roof) ? (0.76 + 0.38*value) * (0.68 + 0.32*course) : 1.0);
+    ROUGHNESS = 0.84;
+    SPECULAR = 0.22;
+}

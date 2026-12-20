@@ -105,6 +105,17 @@ $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $victoryMap
 $resultMap.players[1].isHuman = $false
 $resultMap.rules.victory[0].player = 1
 $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
+
+# Exercise the same gate at each fort level without maintaining copies of Stonewatch.
+$fortMap = Join-Path $Out 'fort.ewmap.json'
+$citadelMap = Join-Path $Out 'citadel.ewmap.json'
+$stonewatch = Get-Content -Raw -LiteralPath $siegeMap | ConvertFrom-Json -AsHashtable
+$town = $stonewatch.objects | Where-Object { $_.definition -eq 'town.haven' }
+$town.buildings.fort = 1
+$stonewatch | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fortMap
+$town.buildings.fort = 2
+$stonewatch | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $citadelMap
+
 $scenarios = @(
     @{ Name = 'harness-guard-battle'; App = 'EternalWars.Harness2D'; Frames = 45
        Input = '5:click:133,263;12:click:133,263;19:expect:Choice required;20:click:@Fight;23:expect:Confirm  ·  Fight;24:press:Confirm;28:click:@Quick combat;35:key:Q' },
@@ -138,12 +149,12 @@ $scenarios = @(
        Input = '4:press:Arenas;8:click:@Four Banners;12:click:@Start;30:press:End turn;34:key:Enter' },
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
-       Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:960,600;58:key:Q;68:key:Enter' },
+       Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:944,477;58:key:Q;68:key:Enter' },
     # A shot's penalty beside the cursor (ADR-553), the cursor drawn into the frames (--show-cursor): the step into the imps opens the battle,
     # the footmen wait; the pointer over each imp stack in turn while the archers act shows the bow with the share of its damage the shot
     # keeps on the cursor's badge (5/8 past the boulders, 3/8 and 1/2 with the broken arrow behind the rock).
     @{ Name = 'game-shot-factor'; App = 'EternalWars.Game'; Frames = 70; Map = $battleMap; Args = @('--show-cursor')
-       Input = '3:key:Enter;10:key:Right;30:key:W;38:move:1190,215;44:move:1215,295;50:move:1245,380;56:move:1275,480;62:move:1300,595' },
+       Input = '3:key:Enter;10:key:Right;30:key:W;38:move:1159,151;44:move:1180,220;50:move:1205,293;56:move:1229,377;62:move:1249,473' },
     # At travel zoom the upper left of Geometry Grove should show stars at frame 22 and ground cover by frame 56.
     @{ Name = 'game-fog-grove'; App = 'EternalWars.Game'; Frames = 72; Fps = 30; Seed = 42; Map = (Join-Path $PSScriptRoot 'smoke/geometry-grove.ewmap.json')
        Args = @('--player=1', '--others=off', '--reveal')
@@ -730,7 +741,7 @@ $scenarios = @(
     # ballista (Basic Ballistics; in colour in the timeline and the stack panel, ADR-553) shoots the upper wall, two more defend, quick combat
     # mid-animation (ADR-112 check), Enter on the result.
     @{ Name = 'game-siege'; App = 'EternalWars.Game'; Frames = 150; Map = $siegeMap
-       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:955,280;90:key:D;100:key:D;125:key:Q;140:key:Enter' },
+       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:962,181;90:key:D;100:key:D;125:key:Q;140:key:Enter' },
     # Dwellings and caravans (ADR-054, ADR-073): visit a map dwelling and recruit the week, close; T, C opens the caravan window, hire
     # from the owned dwelling, Escape twice, end two turns (hot-seat) and look again: the footmen are in the garrison.
     @{ Name = 'game-dwelling-caravan'; App = 'EternalWars.Game'; Frames = 135; Map = $caravanMap; Resolution = '1280x720'
@@ -875,33 +886,39 @@ $scenarios = @(
     # Battle magic (ADR-122, ADR-123) and surrender (ADR-081): Distant Vision on the computer mage, then Magus attacks it, casts Blind from the spell book (C, ADR-314), defends
     # until the AI has cast its spells, surrenders.
     @{ Name = 'game-battle-magic'; App = 'EternalWars.Game'; Frames = 196; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;116:press:Blind;122:click:1257,490;132:key:D;142:key:D;152:key:D;180:press:Surrender' },
+       ExpectedLog = 'Magus casts Blind'
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;116:press:Blind;122:click:1213,386;132:key:D;142:key:D;152:key:D;180:press:Surrender' },
     # A field zone (ADR-149): the same battle, Darkness cast on the computer mage's stack and drawn over its cells, still there in round 2.
     @{ Name = 'game-battle-zone'; App = 'EternalWars.Game'; Frames = 210; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;112:press:Darkness (10 mana);114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;178:key:D;200:press:Surrender' },
+       ExpectedLog = 'Magus casts Darkness'
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:click:1358,577;118:press:Darkness;122:click:1213,386;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;178:key:D;200:press:Surrender' },
     # A control spell (ADR-150): the same battle, Hypnotize cast on the computer mage's stack, which turns to Magus' colour and side until its turn
     # is over.
     @{ Name = 'game-battle-control'; App = 'EternalWars.Game'; Frames = 200; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;112:press:Hypnotize (18 mana);114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;184:press:Surrender' },
+       ExpectedLog = 'Magus casts Hypnotize'
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:click:1358,577;118:press:Hypnotize;122:click:1213,386;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;184:press:Surrender' },
     # A two-click spell (ADR-151): the same battle, Teleport cast on Magus' footmen (first click), which land 8 cells on (second click); the Griffin then defends.
     @{ Name = 'game-battle-teleport'; App = 'EternalWars.Game'; Frames = 150; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Teleport;114:click:410,262;120:click:650,290;132:key:D' },
+       ExpectedLog = 'Teleport takes Footman across the field'
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;115:press:Teleport;121:click:442,192;126:click:663,216;132:key:D' },
     # A copy (ADR-152): the same battle, Mirror Image cast on Magus' footmen; the copy stands next to them; the Footman then defends.
     # Then the victory screen (ADR-103): quick combat beats the last enemy hero; the screen shows the score (nothing is pressed, so the
     # ranking and the replays folder stay as they are), the achievements the win earned (ADR-491; the run's records are its own), then the
     # army graph and the statistics table (ADR-490).
     @{ Name = 'game-battle-mirror'; App = 'EternalWars.Game'; Frames = 198; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;114:click:@Mirror Image (10 mana);118:expect:Mirror Image: click a target;120:click:410,262;132:key:D;150:key:Q;180:key:Enter;186:expect:Victory;188:click:@Army strength;194:click:@Statistics;197:expect:Turns' },
+       ExpectedLog = 'Magus casts Mirror Image'
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;114:click:@Mirror Image (10 mana);118:expect:Mirror Image: click a target;120:click:442,192;132:key:D;150:key:Q;180:key:Enter;186:expect:Victory;188:click:@Army strength;194:click:@Statistics;197:expect:Turns' },
     # A deployment step and war machines on the field (ADR-076): the battle width (Tactics); drag and drop in the deployment step (ADR-155):
     # the 60 stack is dragged down the zone (carried at frame 61, placed at 62), the 20 stack is dropped outside the zone (refused, back in
     # its place at 68). Start, quick combat, then check Necromancy in the result.
     @{ Name = 'game-necromancy'; App = 'EternalWars.Game'; Frames = 128; Map = $necromancyMap
-       Input = '3:key:Enter;10:key:Right;40:press:32;60:drag:425,305,360,600;66:drag:370,480,900,480;76:key:Enter;90:key:Q;115:expect:Undead raised;118:key:Enter' },
+       Input = '3:key:Enter;10:key:Right;40:press:32;60:drag:412,240,345,530;66:drag:355,410,897,410;76:key:Enter;90:key:Q;115:expect:Undead raised;118:key:Enter' },
     # What ADR-148 had not seen, on the spells map (ADR-235), each with a fixed seed so its battle is the same every run.
     # Meteor Shower III's rubble: Pyro visits Emberkeep (the guild raises the spell to rank III), walks into the wolves and casts it on the
     # second wolf stack; stones lie on the free cells it hit.
     @{ Name = 'game-meteor-rubble'; App = 'EternalWars.Game'; Frames = 100; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;64:press:Meteor Shower III (18 mana);67:click:1205,300' },
+       ExpectedLog = 'Meteor Shower leaves rubble'
+       Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;65:press:Next page;70:press:Meteor Shower;75:click:1171,225' },
     # Grave Whisper (its window), Ledger of Ages (next week, the Red heroes' armies), then Eavesdrop on Gloomhold (its buildings and garrison).
     @{ Name = 'game-adventure-intel'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
        Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);26:press:Close;28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:750,263;55:click:@Report columns;58:expect:Last seen;60:click:@town' },
@@ -913,7 +930,7 @@ $scenarios = @(
     # The computer's battle magic: Medic attacks Warlock and defends; Warlock casts Bless, Slow, Resurrection and Haste (the godot.log's
     # "battle log:" lines); Medic casts Resurrection on the archers in round 3.
     @{ Name = 'game-ai-spells'; App = 'EternalWars.Game'; Frames = 310; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Medic;12:key:Right;36:key:D;46:key:D;56:key:D;66:key:D;76:key:D;86:key:D;96:key:D;106:key:D;116:key:D;118:key:C;120:press:Resurrection (25 mana);124:click:335,490;136:key:D;146:key:D;156:key:D;166:key:D;176:key:D;186:key:D;196:key:D;206:key:D;216:key:D;226:key:D;236:key:D;246:key:D;256:key:D;266:key:D;276:key:D;286:key:D;296:key:D' },
+       Input = '3:key:Enter;8:press:Medic;12:key:Right;36:key:D;46:key:D;56:key:D;66:key:D;76:key:D;86:key:D;96:key:D;106:key:D;116:key:D;118:key:C;120:press:Resurrection (25 mana);124:click:380,386;136:key:D;146:key:D;156:key:D;166:key:D;176:key:D;186:key:D;196:key:D;206:key:D;216:key:D;226:key:D;236:key:D;246:key:D;256:key:D;266:key:D;276:key:D;286:key:D;296:key:D' },
     # A dug hole on the map: Digger digs (G), the turn ends, and on day 2 Digger steps west off the hole.
     @{ Name = 'game-dug-hole'; App = 'EternalWars.Game'; Frames = 70; Map = $spellsMap; Seed = 1
        Input = '3:key:Enter;8:press:Digger;12:key:G;20:press:End turn;24:key:Enter;44:press:Digger;50:key:Left' },
@@ -922,8 +939,17 @@ $scenarios = @(
     @{ Name = 'editor-guild-spell'; App = 'EternalWars.MapEditor'; Frames = 40; Map = $spellsMap
        Input = '5:press:Select;10:click:400,300;20:press:— drawn —;26:click:@— drawn —#1;34:press:Brand' },
     # The siege's gate, keep and towers and Earthquake (ADR-120): the ballista breaks the gate; a second run casts Earthquake.
+    @{ Name = 'game-siege-fort'; App = 'EternalWars.Game'; Frames = 62; Map = $fortMap; Seed = 42
+       Input = '3:key:Enter;10:key:Up' },
+    @{ Name = 'game-siege-citadel'; App = 'EternalWars.Game'; Frames = 62; Map = $citadelMap; Seed = 42
+       Settings = '{"interface":{"graphics":"Medium","battleGrid":false,"battleReach":false}}'
+       Input = '3:key:Enter;10:key:Up' },
+    @{ Name = 'game-siege-low'; App = 'EternalWars.Game'; Frames = 62; Map = $siegeMap; Seed = 42; Resolution = '1280x720'
+       Settings = '{"interface":{"graphics":"Low","atmosphere":false}}'
+       Input = '3:key:Enter;10:key:Up' },
     @{ Name = 'game-siege-gate'; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
-       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:958,432' },
+       ExpectedLog = 'The Ballista destroys the gate'
+       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:972,327' },
     @{ Name = 'game-siege-earthquake'; App = 'EternalWars.Game'; Frames = 150; Map = $siegeMagicMap
        Input = '3:key:Enter;10:key:Up;62:key:C;64:press:Earthquake;100:key:D;110:key:D;120:key:D;135:key:D' },
     # The editor's Grail tool, the map settings window's difficulty and hero limit rows (ADR-083, ADR-103) and the town inspector's faction
@@ -1165,7 +1191,8 @@ foreach ($size in '1280x720', '1280x800', '1920x1080', '2560x1440', '2560x1080')
 # The battle scene's budget (ADR-308) in a full battle: the siege at 2560x1440 with the overlay from the start (its numbers in the log every
 # ten frames): walls, towers, moat, both armies and the HUD; the footman defends, the ballista shoots the wall, quick combat.
 $scenarios += @{ Name = 'game-battle-budget'; App = 'EternalWars.Game'; Frames = 150; Map = $siegeMap; Resolution = '2560x1440'; Args = @('--budget=2560x1440')
-    Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1528,448;90:key:D;100:key:D;125:key:Q;140:key:Enter' }
+       ExpectedLog = 'The Ballista hits the wall section'
+    Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1568,343;90:key:D;100:key:D;125:key:Q;140:key:Enter' }
 
 # Every scenario has a seed of its own, so its games and battles are the same on every run (ADR-239): the entry's Seed, else one made from
 # its name (32-bit FNV-1a); -Seed overrides both. Scenarios without a new game (the main menu, a replay, the editor) pass it unused.
@@ -1302,6 +1329,10 @@ $run = {
 
     # By case: a warning's backtrace has frames such as godot_variant_call_error, which are not errors.
     $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b' })
+    # A click missing its square can otherwise pass without firing a shot or casting a spell.
+    if ($null -eq $using:Seed -and $scenario.ExpectedLog -and !$log.Contains($scenario.ExpectedLog)) {
+        $errors += "Missing battle outcome: $($scenario.ExpectedLog)"
+    }
     if ($scenario.Name -eq 'editor-ui-scale-min') {
         $preferencesPath = Join-Path $dir 'editor-settings.cfg'
         $savedPreferences = if (Test-Path $preferencesPath) { [IO.File]::ReadAllText($preferencesPath) } else { '' }

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Cameras;
@@ -14,7 +15,7 @@ namespace EternalWars.Godot.Shared.Battle;
 
 /// <summary>
 /// The battle scene of the 3D game: ground textured with the terrain the battle is fought on, a cell grid, obstacles
-/// and placeholder units (<see cref="BattleUnitView"/>), with its own camera. It opens on <see cref="BattleStarted"/>
+/// and units (<see cref="BattleUnitView"/>), with its own camera. It opens on <see cref="BattleStarted"/>
 /// and builds everything from that event (<see cref="BattleFieldBuilder"/>); later battle events become steps of one animation queue
 /// (<see cref="BattleAnimationQueue"/>: moves, lunges, projectiles, hit flashes, deaths), so a whole AI turn that the core resolved at once
 /// plays in order. Each step's combat log line (<see cref="BattleNarrator"/>) is raised as <see cref="Narrated"/> when it plays. Quick combat
@@ -29,10 +30,11 @@ namespace EternalWars.Godot.Shared.Battle;
 public partial class BattleView3D : Node3D
 {
     private const float TiltDegrees = 38f;
+    internal static readonly Vector3 ScreenUp = Vector3.Up.Rotated(Vector3.Left, Mathf.DegToRad(90 - TiltDegrees));
     private const float MinZoom = 0.55f;
     private const float MaxZoom = 1.6f;
 
-    private static readonly Color ReachColor = new(1, 1, 1, 0.085f);
+    private static readonly Color ReachColor = new(0.74f, 0.94f, 0.91f, 0.058f);
     private static readonly Color MoveColor = new(0.30f, 0.90f, 0.30f, 0.45f);
     private static readonly Color AttackColor = new(0.95f, 0.25f, 0.20f, 0.50f);
     private static readonly Color ShootColor = new(0.95f, 0.60f, 0.15f, 0.50f);
@@ -48,7 +50,6 @@ public partial class BattleView3D : Node3D
     private readonly BattleAnimationQueue _queue;
     private readonly BattleNarrator _narrator;
     private readonly BattleStage _stage;
-    private MultiMesh _reach = null!;
     private GameSession _session = null!;
     private bool _instant;
 
@@ -95,6 +96,21 @@ public partial class BattleView3D : Node3D
     public event Action? Closed;
 
     public bool IsOpen { get; private set; }
+
+    public GraphicsLevel Graphics
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            _stage.SetGraphics(value);
+        }
+    } = GraphicsLevel.High;
 
     /// <summary>How fast the battle animations play (ADR-090, UI-1); instant shows each step's result at once. A change applies to the queue playing.</summary>
     public AnimationSpeed Speed
@@ -242,13 +258,6 @@ public partial class BattleView3D : Node3D
         Visible = false;
         AddChild(_field);
         AddChild(_camera);
-        _reach = new MultiMesh
-        {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-            UseColors = true,
-            Mesh = new BoxMesh { Size = new Vector3(BattleSpace.CellSize * 0.9f, 0.01f, BattleSpace.CellSize * 0.9f), Material = OverlayMaterial() },
-        };
-        AddChild(new MultiMeshInstance3D { Multimesh = _reach, Name = "Reach" });
         AddChild(_ghost);
         AddChild(_target);
         AddChild(_lit);
@@ -454,7 +463,7 @@ public partial class BattleView3D : Node3D
             _sideColors[side] = battle.Participant(side).Owner is { } owner ? Palette.ForPlayer(state, owner) : Palette.Neutral;
         }
 
-        _stage.Build(e, battle);
+        _stage.Build(e, battle, Graphics);
         ApplyGrid();
         _zoom = 1f;
         Visible = true;
@@ -628,37 +637,57 @@ public partial class BattleView3D : Node3D
             cells.Clear(); // the combat setting hides the reach; the deployment zone stays
         }
 
-        _reach.InstanceCount = cells.Count;
-        var i = 0;
-        foreach (var cell in cells)
-        {
-            _reach.SetInstanceTransform(i, new Transform3D(Basis.Identity, BattleSpace.ToWorld(cell) + (Vector3.Up * 0.015f)));
-            _reach.SetInstanceColor(i, color);
-            i++;
-        }
+        _stage.Grid?.SetReach(cells, color);
     }
 
-    private void ApplyGrid()
-    {
-        if (_stage.Grid is { } grid)
-        {
-            grid.Visible = _showGrid;
-        }
-    }
+    private void ApplyGrid() => _stage.Grid?.ShowLines(_showGrid);
 
     private void Clear()
     {
         _stage.Clear();
-        _reach.InstanceCount = 0;
         _ghost.Visible = false;
         _target.Visible = false;
         _lit.Visible = false;
     }
 
+    private (float Top, float Bottom, float Aspect) _frame = (0.09f, 0.70f, 16f / 9);
+
+    /// <summary>Keep the field inside the HUD at normal zoom, including after layout and interface scale changes.</summary>
+    public void FrameField(float top, float bottom, float aspect)
+    {
+        if (bottom - top < 0.25f || _frame == (top, bottom, aspect))
+        {
+            return;
+        }
+
+        _frame = (top, bottom, aspect);
+        if (IsOpen)
+        {
+            UpdateCamera();
+        }
+    }
+
     private void UpdateCamera()
     {
-        var focus = BattleSpace.ToWorld(_width / 2f, BattleState.Height / 2f) + new Vector3(0, 0, 0.6f);
-        var distance = _width * BattleSpace.CellSize * 1.15f * _zoom;
+        // Intersect the top and bottom rays with the play plane at unit orbit distance.
+        var theta = Mathf.DegToRad(TiltDegrees);
+        var span = 2 * Mathf.Tan(Mathf.DegToRad(_camera.Fov / 2));
+        float Ground(float y)
+        {
+            var v = (y - 0.5f) * span;
+            return v / (Mathf.Cos(theta) + (v * Mathf.Sin(theta)));
+        }
+
+        var depth = BattleState.Height * BattleSpace.CellSize;
+        var near = Ground(_frame.Bottom);
+        var far = Ground(_frame.Top);
+        var fitHeight = (depth + 1.8f) / (near - far);
+        var fitWidth = ((_width * BattleSpace.CellSize) + 2.6f) / (_frame.Aspect * span * (1 - (near * Mathf.Sin(theta))));
+        var fit = Math.Max(fitWidth, fitHeight);
+        var normal = Math.Max(depth / 2, depth + 0.15f - (fit * near));
+        var center = Mathf.Lerp(depth / 2, normal, Mathf.Clamp((_zoom - MinZoom) / (1 - MinZoom), 0, 1));
+        var focus = BattleSpace.Origin + new Vector3(_width * BattleSpace.CellSize / 2, 0, center);
+        var distance = fit * _zoom;
         CameraOrbit.Look(_camera, focus, TiltDegrees, 0, distance); // square to the field, never turned (ADR-456)
     }
 

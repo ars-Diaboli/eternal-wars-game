@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-736**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-737**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -762,3 +762,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [733](presentation.md#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | presentation | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
 | [734](presentation.md#adr-734-live-terrain-materials-2026-12-21) | presentation | Live terrain materials (2026-12-21) | implemented |
 | [735](presentation.md#adr-735-paired-geometry-for-static-models-2026-12-21) | presentation | Paired geometry for static models (2026-12-21) | implemented |
+| [736](presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | presentation | Grass battles and the Haven siege (2026-12-21) | implemented |

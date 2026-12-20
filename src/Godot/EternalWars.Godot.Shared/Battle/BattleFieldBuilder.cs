@@ -15,7 +15,9 @@ namespace EternalWars.Godot.Shared.Battle;
 /// </summary>
 public sealed class BattleFieldBuilder(Node3D field)
 {
-    private const float GroundMargin = 6f;
+    private const float GroundMargin = 64f;
+
+    internal BattleScenery? Scenery { get; set; }
 
     private readonly Dictionary<(Look Look, Color Color), StandardMaterial3D> _materials = [];
     private readonly Dictionary<TerrainType, (StandardMaterial3D Ground, StandardMaterial3D Surround)> _grounds = [];
@@ -63,29 +65,6 @@ public sealed class BattleFieldBuilder(Node3D field)
         });
     }
 
-    public MeshInstance3D Grid(int width, int height)
-    {
-        var mesh = new ImmediateMesh();
-        mesh.SurfaceBegin(Mesh.PrimitiveType.Lines, Material(Look.Glass, new Color(1, 1, 1, 0.12f)));
-        var lift = Vector3.Up * 0.01f;
-        for (var x = 0; x <= width; x++)
-        {
-            mesh.SurfaceAddVertex(BattleSpace.ToWorld(x, 0) + lift);
-            mesh.SurfaceAddVertex(BattleSpace.ToWorld(x, height) + lift);
-        }
-
-        for (var y = 0; y <= height; y++)
-        {
-            mesh.SurfaceAddVertex(BattleSpace.ToWorld(0, y) + lift);
-            mesh.SurfaceAddVertex(BattleSpace.ToWorld(width, y) + lift);
-        }
-
-        mesh.SurfaceEnd();
-        var grid = new MeshInstance3D { Name = "Grid", Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        field.AddChild(grid);
-        return grid;
-    }
-
     /// <summary>A field zone (ADR-149) as a translucent block over its cells, in its spell's placeholder look (<see cref="ZoneLook"/>).</summary>
     public MeshInstance3D Zone(int id, string spell, CellRect rect)
     {
@@ -108,6 +87,11 @@ public sealed class BattleFieldBuilder(Node3D field)
     /// <summary>Small obstacles are boulders, big ones crags, cliffs (ADR-146) long ridges, rubble (ADR-177) low heaps, wall segments blocks.</summary>
     public void Obstacle(BattleObstacle obstacle)
     {
+        if (Scenery?.TryRock(obstacle) == true)
+        {
+            return;
+        }
+
         var extent = obstacle.Rect.Width * BattleSpace.CellSize;
         if (obstacle.Class == ObstacleClass.Cliff)
         {
@@ -148,35 +132,54 @@ public sealed class BattleFieldBuilder(Node3D field)
     /// behind the walls in the town's ground, and a few of the town's houses beyond the defenders' edge. Destroyed structures stand as
     /// rubble. Gives the structures' nodes by id.
     /// </summary>
-    public IReadOnlyList<(SiegeStructureInfo Structure, MeshInstance3D Node)> Siege(SiegeLayout layout, int width)
+    public IReadOnlyList<(SiegeStructureInfo Structure, Node3D Node)> Siege(SiegeLayout layout, int width)
     {
+        var structures = new List<(SiegeStructureInfo, Node3D)>();
         var look = SiegeLook.Of(layout.Town);
-        var water = Material(look.MoatGlows ? Look.GlowingWater : Look.Water, look.Moat);
-        var yard = new CellRect(SiegeRules.WallX + 1, 0, width - SiegeRules.WallX - 1, BattleState.Height);
-        field.AddChild(new MeshInstance3D
+        if (Scenery?.Paved != true)
         {
-            Name = "Yard",
-            Mesh = new PlaneMesh
+            var yard = new CellRect(SiegeRules.WallX + 1, 0, width - SiegeRules.WallX - 1, BattleState.Height);
+            field.AddChild(new MeshInstance3D
             {
-                Size = new Vector2(yard.Width, yard.Height) * BattleSpace.CellSize,
-                Material = Material(Look.Wash, look.Yard with { A = 0.45f }),
-            },
-            Position = BattleSpace.Center(yard) + (Vector3.Up * 0.006f),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
+                Name = "Yard",
+                Mesh = new PlaneMesh
+                {
+                    Size = new Vector2(yard.Width, yard.Height) * BattleSpace.CellSize,
+                    Material = Material(Look.Wash, look.Yard with { A = 0.45f }),
+                },
+                Position = BattleSpace.Center(yard) + (Vector3.Up * 0.006f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
 
+        if (Scenery is { Haven: true })
+        {
+            Scenery.Crossing(layout);
+            var masonry = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_masonry.gdshader") };
+            masonry.SetShaderParameter("noise_field", TerrainSplat.NoiseField);
+            foreach (var info in layout.Structures)
+            {
+                var node = new HavenStructure();
+                node.Bind(info, layout.FortLevel, masonry);
+                field.AddChild(node);
+                structures.Add((info, node));
+            }
+
+            return structures;
+        }
+
+        var water = Material(look.MoatGlows ? Look.GlowingWater : Look.Water, look.Moat);
         foreach (var moat in layout.Moat)
         {
             field.AddChild(new MeshInstance3D
             {
                 Name = "Moat",
-                Mesh = new BoxMesh { Size = new Vector3(moat.Width * BattleSpace.CellSize, 0.02f, moat.Height * BattleSpace.CellSize), Material = water },
-                Position = BattleSpace.Center(moat) + (Vector3.Up * 0.012f),
+                Mesh = new BoxMesh { Size = new Vector3(moat.Width * BattleSpace.CellSize, 0.01f, moat.Height * BattleSpace.CellSize), Material = water },
+                Position = BattleSpace.Center(moat) + (Vector3.Up * 0.003f),
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
         }
 
-        var structures = new List<(SiegeStructureInfo, MeshInstance3D)>();
         foreach (var structure in layout.Structures)
         {
             var node = StructureNode(structure, look);
@@ -204,7 +207,19 @@ public sealed class BattleFieldBuilder(Node3D field)
     }
 
     /// <summary>A destroyed structure: a low, dark heap of rubble where it stood; its roof and battlements are gone.</summary>
-    public static void Ruin(MeshInstance3D node)
+    public static void ShowHealth(Node3D target, int health)
+    {
+        if (target is HavenStructure haven)
+        {
+            haven.ShowHealth(health);
+        }
+        else if (health == 0 && target is MeshInstance3D mesh)
+        {
+            Ruin(mesh);
+        }
+    }
+
+    private static void Ruin(MeshInstance3D node)
     {
         foreach (var child in node.GetChildren().OfType<Node3D>())
         {

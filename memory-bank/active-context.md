@@ -1,14 +1,15 @@
 # Active context
 
-**2026-12-20** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
+**2026-12-21** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
 and [open questions](open-questions.md) tracks owner decisions.
 
 ## Current work
 
-The [battle scene proposal](../docs/papers/battle-scene-plan.md) is ready for review (CMB-15).
-Start with the grass clearing and Haven siege. See [the capture instructions](../docs/papers/battle-scene-plan.md#reproduction)
-for the Shadow bookmark input that reaches Darkness in `game-battle-zone`.
+The first [battle scenes](../docs/papers/battle-scene-plan.md) are in play (ADR-736). Compare
+`game-battle-3d`, `game-battle-zoom`, `game-siege-fort`, `game-siege-citadel` and `game-siege-gate`
+before expanding the art. Check the gate shot at frames 59 and 98, Low with `game-siege-low` and
+the full siege budget with `game-battle-budget`. Keep the camera and scripted target coordinates together.
 
 Check the [artifact slots over the four paper dolls](decisions/presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20)
 with `game-hero-figures`. Check the stance, blank slots, robe folds and knee heights (ADR-707, ADR-708). Watch Aldric's weapon

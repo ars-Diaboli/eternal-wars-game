@@ -1,15 +1,16 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Godot.Shared.Art;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Battle;
 
 /// <summary>
-/// Placeholder creature stack on the battlefield: a base plate in the side's colour covering the footprint, the creature's
+/// A stack has a plate in its side’s colour and a guard model where available. The fallback uses the creature’s
 /// <see cref="PlaceholderFigure"/> (its kind and weapons, its colour from the creature id, its shield in the side's colour; flyers hover) facing
-/// the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. War machines are
-/// a wooden box with a nose towards the enemy: with a barrel for offensive machines, a pale roof for the tent, wheels for the cart. A machine's footprint is one
+/// the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. The ballista has a wheeled stock and drawn bow.
+/// Other machines use a barrel, tent roof or cart wheels. A machine's footprint is one
 /// column (1 × 3 or 1 × 2, ADR-073); its model is sized by the footprint's length and overhangs the grid's edge.
 /// <see cref="BattleView3D"/> moves and animates it; the view never reads the core state itself.
 /// </summary>
@@ -19,6 +20,9 @@ public partial class BattleUnitView : Node3D
     private readonly Label3D _count = new();
     private MeshInstance3D? _figure;
     private StandardMaterial3D _bodyMaterial = null!;
+
+    internal SceneryModel? Guard { private get; set; }
+    private readonly List<MeshInstance3D> _guards = [];
 
     public int Unit { get; private set; }
 
@@ -69,7 +73,26 @@ public partial class BattleUnitView : Node3D
         // Attackers face +X, defenders −X.
         var facing = side == BattleSide.Attacker ? 1 : -1;
         float bodyHeight;
-        if (machine is null)
+        if (Guard is { } guard)
+        {
+            // The painted relief faces +Z. Mirror it across the field so both sides retain a full silhouette.
+            BaseColor = Colors.White;
+            var bounds = guard.Bounds;
+            var fit = extent / Math.Max(bounds.Size.X, bounds.Size.Y * 0.92f);
+            var hover = creature.IsFlying ? Hover * scale : 0;
+            var foot = bounds.GetCenter() with { Y = bounds.Position.Y };
+            var place = new Transform3D(Basis.FromScale(Vector3.One * fit), (Vector3.Up * (hover + 0.04f)) - (foot * fit));
+            foreach (var (mesh, part) in guard.Parts)
+            {
+                var node = new MeshInstance3D { Mesh = mesh, Transform = place * part };
+                _guards.Add(node);
+                Body.AddChild(node);
+            }
+
+            Body.Scale = new Vector3(facing, 1, 1);
+            bodyHeight = (hover + (bounds.Size.Y * fit)) * 0.50f;
+        }
+        else if (machine is null)
         {
             var parts = PlaceholderFigure.Of(creature);
             var size = FigureScale * scale;
@@ -79,6 +102,13 @@ public partial class BattleUnitView : Node3D
             figure.RotationDegrees = new Vector3(0, facing > 0 ? 0 : 180, 0);
             Body.AddChild(figure);
             bodyHeight = hover + (PlaceholderFigure.Height(parts) * size / 2);
+        }
+        else if (machine == WarMachineKind.Ballista)
+        {
+            _figure = FigureMesh.Build(Ballista, scale, BaseColor, sideColor);
+            _figure.RotationDegrees = new Vector3(0, facing > 0 ? 0 : 180, 0);
+            Body.AddChild(_figure);
+            bodyHeight = 0.30f * scale;
         }
         else
         {
@@ -91,7 +121,7 @@ public partial class BattleUnitView : Node3D
 
         // A machine's model is as long as its footprint and sticks out over its side's edge (ADR-073).
         Body.Position = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, 0);
-        if (machine is { } kind)
+        if (machine is { } kind && kind != WarMachineKind.Ballista)
         {
             Body.AddChild(MachinePart(kind, scale, facing, bodyHeight));
             Body.AddChild(new MeshInstance3D
@@ -111,11 +141,15 @@ public partial class BattleUnitView : Node3D
         AddChild(_ring);
 
         _count.Billboard = BaseMaterial3D.BillboardModeEnum.Enabled;
-        _count.PixelSize = 0.005f;
+        _count.PixelSize = 0.007f;
         _count.FontSize = 40;
         _count.OutlineSize = 10;
         _count.NoDepthTest = true;
-        _count.Position = new Vector3(0, (bodyHeight * 2) + 0.36f, 0);
+        // Keep the labels centred over the visible figure even at the near corners of the perspective view.
+        var up = Guard is null ? Vector3.Up : BattleView3D.ScreenUp;
+        // A flyer's wings rise into the next rank. Put its label beside the shoulder, clear of the plate behind.
+        var offset = Guard is not null && creature.IsFlying ? (Vector3.Left * facing * extent * 0.54f) - (up * 0.48f) : Vector3.Zero;
+        _count.Position = offset + (up * ((bodyHeight * 2) + 0.36f));
         AddChild(_count);
         SetCount(count);
 
@@ -124,12 +158,12 @@ public partial class BattleUnitView : Node3D
         AddChild(new MeshInstance3D
         {
             Mesh = new QuadMesh { Size = new Vector2(BarWidth + 0.03f, BarHeight + 0.03f), Material = BarMaterial(new Color(0.05f, 0.05f, 0.05f, 0.85f), 0) },
-            Position = new Vector3(0, barY, 0),
+            Position = offset + (up * barY),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         _barFill.Material = _barMaterial;
         _bar.Mesh = _barFill;
-        _bar.Position = new Vector3(0, barY, 0);
+        _bar.Position = offset + (up * barY);
         _bar.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         AddChild(_bar);
         SetHealth(creature.Health);
@@ -156,8 +190,27 @@ public partial class BattleUnitView : Node3D
 
         Side = side;
         _plateMaterial.AlbedoColor = sideColor;
+        if (Guard is not null)
+        {
+            Body.Scale = new Vector3(side == BattleSide.Attacker ? 1 : -1, 1, 1);
+            return;
+        }
+
         FigureMesh.Side(_figure!, sideColor);
         Body.RotationDegrees = Body.RotationDegrees with { Y = Body.RotationDegrees.Y + 180 };
+    }
+
+    internal void ChangeGuard(SceneryModel model)
+    {
+        // Texture tiers share geometry, pivots and part order. Leave the live pose and flash alone.
+        if (model.Parts.Count == _guards.Count)
+        {
+            Guard = model;
+            for (var i = 0; i < _guards.Count; i++)
+            {
+                _guards[i].Mesh = model.Parts[i].Mesh;
+            }
+        }
     }
 
     private const float BarWidth = 0.6f;
@@ -203,7 +256,14 @@ public partial class BattleUnitView : Node3D
     /// <summary>Flash the body paint alone, leaving team colours and equipment intact.</summary>
     public void TintBody(Color colour)
     {
-        if (_figure is not null)
+        if (Guard is not null)
+        {
+            foreach (var part in _guards)
+            {
+                part.SetInstanceShaderParameter("battle_flash", 1f - colour.G);
+            }
+        }
+        else if (_figure is not null)
         {
             FigureMesh.Body(_figure, colour);
         }
@@ -214,6 +274,27 @@ public partial class BattleUnitView : Node3D
     }
 
     /// <summary>Barrel (offensive machines), roof (tent) or wheels (cart) on top of the machine's box.</summary>
+    // A single coloured surface. The two arms pull back to the cord at the tail of the bolt.
+    private static readonly FigurePart[] Ballista =
+    [
+        new(FigureShape.Box, new(0.68f, 0.12f, 0.30f), new(0, 0.18f, 0), default, FigurePaint.Body),
+        new(FigureShape.Box, new(0.16f, 0.30f, 0.16f), new(0, 0.30f, 0), default, FigurePaint.Metal),
+        new(FigureShape.Box, new(0.81f, 0.12f, 0.14f), new(0, 0.46f, 0), default, FigurePaint.Body),
+        new(FigureShape.Box, new(0.25f, 0.13f, 0.15f), new(-0.25f, 0.46f, 0), default, FigurePaint.Side),
+        new(FigureShape.Box, new(0.83f, 0.035f, 0.035f), new(0.07f, 0.55f, 0), default, FigurePaint.Bone),
+        new(FigureShape.Cylinder, new(0, 0.08f, 0.17f), new(0.54f, 0.55f, 0), new(0, 0, -90), FigurePaint.Metal),
+        .. new[] { -1, 1 }.SelectMany(Arm),
+    ];
+
+    private static FigurePart[] Arm(int side) =>
+    [
+        new(FigureShape.Cylinder, new(0.18f, 0.18f, 0.08f), new(0.10f, 0.18f, side * 0.20f), new(90, 0, 0), FigurePaint.Trim),
+        new(FigureShape.Cylinder, new(0.12f, 0.12f, 0.09f), new(0.10f, 0.18f, side * 0.21f), new(90, 0, 0), FigurePaint.Gold),
+        new(FigureShape.Box, new(0.085f, 0.095f, 0.48f), new(0.17f, 0.46f, side * 0.22f), new(0, -side * 26, 0), FigurePaint.Wood),
+        new(FigureShape.Box, new(0.025f, 0.025f, 0.61f), new(-0.13f, 0.47f, side * 0.22f), new(0, side * 42, 0), FigurePaint.Bone),
+        new(FigureShape.Box, new(0.12f, 0.12f, 0.09f), new(0.07f, 0.46f, side * 0.43f), default, FigurePaint.Gold),
+    ];
+
     private static MeshInstance3D MachinePart(WarMachineKind kind, float scale, int facing, float height) => kind switch
     {
         WarMachineKind.HealingTent => new MeshInstance3D

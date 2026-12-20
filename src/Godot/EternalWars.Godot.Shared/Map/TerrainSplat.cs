@@ -24,6 +24,8 @@ internal static class TerrainSplat
 {
     private static ImageTexture? _noise;
 
+    internal static ImageTexture NoiseField => _noise ??= Noise();
+
     // Periodic lattice. R supplies value noise, GB jitter the patch cells, A supplies a second independent field.
     private static ImageTexture Noise()
     {
@@ -103,7 +105,7 @@ internal static class TerrainSplat
         var material = new ShaderMaterial { Shader = GroundShader(low) };
         CloudShadows.Bind(material);
         material.SetShaderParameter("terrain_map", terrainMap);
-        material.SetShaderParameter("noise_field", _noise ??= Noise());
+        material.SetShaderParameter("noise_field", NoiseField);
         material.SetShaderParameter("map_size", new Vector2(width, height));
         material.SetShaderParameter("tile_size", MapSpace.TileSize);
         material.SetShaderParameter("albedo_layers", layers.Textures);

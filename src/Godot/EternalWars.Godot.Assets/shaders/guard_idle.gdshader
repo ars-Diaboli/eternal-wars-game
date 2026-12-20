@@ -1,6 +1,7 @@
 shader_type spatial;
 
 #include "model_mip.gdshaderinc"
+instance uniform float battle_flash = 0.0;
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
 
 // The map camera looks down 60–75 degrees. Partly compensate for that
@@ -39,6 +40,7 @@ void fragment() {
     ALBEDO = pigment * 0.74;
     float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
     EMISSION = pigment * 0.54 + vec3(0.18, 0.14, 0.10) * edge;
+    EMISSION += vec3(1.0, 0.06, 0.02) * battle_flash;
     ROUGHNESS = 0.88;
     SPECULAR = 0.12;
 }

@@ -122,8 +122,10 @@ minimap, editor UI, 2D harness.
       battle (ADR-035, ADR-038), battle AI and quick combat, neutral guards and dispositions (ADR-040, ADR-065), all eight rosters and
       `creatures.csv` (ADR-044, ADR-049), terrain model (ADR-045), creature capabilities (ADR-042); 2D battle board and 3D battle
       scene (ADR-052, ADR-085, ADR-113)
-- [ ] [Battle scene proposal](../docs/papers/battle-scene-plan.md) (CMB-15) covers terrain, backdrops, tactical overlays,
-      siege towns, creature models and animations including flyer arcs. Battle music remains a separate follow-up.
+- [x] [Grass clearing and Haven siege](../docs/design/presentation.md#battle-screen) with HUD-aware framing,
+      tactical overlays, guard models, fort levels and visible breaches (CMB-15, ADR-736).
+- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with the remaining terrains,
+      towns, blockers, machines and animations including flyer arcs. Battle music remains a separate follow-up.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 

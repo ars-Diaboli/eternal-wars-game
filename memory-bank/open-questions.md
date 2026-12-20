@@ -7,19 +7,11 @@ Every question has a stable id (`RMG-8`, `TOWN-4`, …) so the roadmap and ADRs 
 design area**; its lettered points (a, b, …) are parts of the same decision. **🚧** marks a question that stops a roadmap
 item; the others can wait. Each question ends with a **proposal** the agent will use if the owner agrees.
 
-**Updated 2026-12-21** with the battle scene proposal (CMB-15).
+**Updated 2026-12-21** with the first combat art references (CMB-15).
 
 ## 🚧 Blocking now
 
 Nothing blocking.
-
-## Combat
-
-<a id="cmb-15"></a>
-**CMB-15 Battle scene art.** Which scenes should set the quality and readability standard for combat?
-
-**Proposal** — Review the [grass clearing and Haven siege](../docs/papers/battle-scene-plan.md) with the grid and reach
-enabled, then expand by terrain and faction after checking silhouettes, targeting and frame cost.
 
 ## Heroes
 
@@ -58,6 +50,9 @@ the gate's cap and Defense, Earthquake, summon amounts, a creature caster's Spel
 and the *(proposal)* choices of ADR-123.
 
 ## Answered
+
+<a id="cmb-15"></a>
+- **CMB-15** (2026-12-21) [Grass battles and the Haven siege](decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) set the first combat art references.
 
 <a id="icon-1"></a>
 - **ICON-1** (2026-12-20) [Shared beige and command icon finishes](decisions/presentation.md#adr-700-shared-beige-and-command-icon-finishes-2026-12-20).

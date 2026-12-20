@@ -2,7 +2,11 @@
 
 **Implementation proposal · 21 December 2026 · Godot 4.8 .NET**
 
-Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. All proposed art, thresholds and implementation names below are pending review.
+**First playable scenes** · [Grass and field controls](../design/presentation.md#battle-screen) · [Haven fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21)
+
+The camera evidence below records the starting point. The first implementation covers the shared framing and grid, grass surfaces and planting, guard art, rock obstacles, the Ballista and Haven's three fort levels. It uses the existing ground plane and combat events. Terrain relief, bespoke zone effects, the other terrains and town kits, and the longer performance and replay checks remain in the plan.
+
+Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
 **Build two scenes first.** Turn the grass encounter with the Imps into a worn clearing, then turn Stonewatch into a Haven gate under attack. Show both beside the adventure grove at normal zoom, with the grid and reach enabled. The first review should answer three questions before commissioning more art.
 
@@ -240,6 +244,17 @@ The overlay uses [TownSceneBudget](../../src/Core/EternalWars.Core.Domain/Towns/
 4. **Proposed initial limits** — Start with the map's 1,000 draws and the overlay's 1.5 million triangles as whole-frame review limits including shadows. Retain preset game memory checks of 900 / 1,900 / 3,700 MiB for Low / Medium / High and report the battle increment separately. Flag warm entry or return regressions above 100 ms against the paired baseline. Investigate p95 over target even if the mean passes.
 5. **Isolate regressions.** Disable one group at a time, starting with fog, animated particles, reflections, contact passes, distant casters, foliage and then material layers. Keep the cheapest version that passes the camera review. Repeat ten enter/exit cycles after warm-up. Require no progressive resource growth, orphan nodes, leaked RIDs, recurring shader compilation or map setting drift.
 
+#### Pilot measurement
+
+The High Stonewatch capture used the same `game-battle-budget` fixture and 2560 × 1440 viewport as the starting measurement. Frame 84 shows the first wall section damaged, with one hit point left.
+
+| Frame 84 | Triangles | Draws | Shadow draws | Total video memory |
+|---|---:|---:|---:|---:|
+| Starting scene | 69,434 | 217 | 57 | 430 MiB |
+| Grass and Haven pilot | 905,541 | 242 | 79 | 466 MiB |
+
+Across 13 logged battle samples the peaks were 913,789 triangles, 250 draws, 80 shadow draws and 469 MiB. Three samples exceeded 16.7 ms, including 236.5 ms at entry. Movie Maker and the test suite were running on the same machine. Use the counts to size the next scene. Measure frame pacing and repeated entry separately in live play before expanding the roster or adding more shadow casters.
+
 #### Reproduction
 
 Run from the root with the [local toolchain and imports](../technical/development.md#running-the-apps) ready. Set `$env:GODOT` to the 4.8 .NET console executable. Use a fresh capture folder and keep the original scenario names.
@@ -247,17 +262,21 @@ Run from the root with the [local toolchain and imports](../technical/developmen
 ```powershell
 dotnet build EternalWars.sln
 $out = Join-Path $PWD ".shots/battle-art-$(Get-Date -Format yyyyMMdd-HHmmss)"
-$views = 'game-fog-grove,game-ridges,game-battle-3d,game-battle-narrow,game-battle-zoom,game-necromancy,game-town-shell,game-siege-gate,game-battle-budget'
+$views = 'game-fog-grove,game-ridges,game-battle-3d,game-battle-narrow,game-battle-zoom,game-necromancy,game-town-shell,game-siege-fort,game-siege-citadel,game-siege-gate,game-siege-low,game-battle-budget,game-battle-zone'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $views -Out $out
 ```
 
-The nine listed scenarios passed. A tenth, `game-battle-zone` (seed 898217009), failed at frame 112. Its page showed Blind and Teleport. A local retry with an extra page press also missed Darkness. A temporary copy using the Shadow bookmark passed at 1600 × 900. For a durable fix, use a named school selector when available and assert the resulting cast in the log. The following input worked between opening the book and defending.
+Inspect the following frames in the captures. Keep the fixture seeds for outcome checks. A `-Seed` override deliberately skips the text assertions because hit rolls and targets can change.
 
-```text
-109:click:1358,577;115:dump;118:press:Darkness;122:click:1257,490
-```
-
-The log confirmed Magus cast Darkness and the effect lasted into round two. A separate local `game-battle-narrow` trial used `{"interface":{"graphics":"Low","atmosphere":false}}` on the same GPU. Neither trial changes the checked-in runner. Check every log, including warnings. Inspect actual action frames before accepting a run.
+| Scene | Frame | Check |
+|---|---:|---|
+| `game-battle-3d`, `game-battle-narrow` | 24, 34 | Footmen and Imps read against the grove. The last row clears the collapsed log. |
+| `game-battle-zoom` | 32, 40 | Inspect the closest silhouettes and the far extent of the ground. |
+| `game-necromancy` | 61, 63, 68 | Carry the first stack down its zone, place it and refuse the second drop outside the zone. |
+| `game-siege-fort`, `game-siege-citadel`, `game-siege-low` | 59 | Compare the dry threshold, bridge with grid and reach off on Medium, then both towers on Low at 720p. |
+| `game-siege-gate` | 59, 98 | The Ballista destroys the gate. The bridge and neighbouring walls survive. |
+| `game-battle-budget` | 84 | Check the damaged wall and the full frame counters at 1440p. |
+| `game-battle-zone` | 130 | The Shadow bookmark selects Darkness. Verify the cast and the persistent zone on the target. |
 
 #### Completion checklist for implementation
 

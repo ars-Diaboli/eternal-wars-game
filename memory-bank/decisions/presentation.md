@@ -345,6 +345,7 @@
 | [733](#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
 | [734](#adr-734-live-terrain-materials-2026-12-21) | Live terrain materials (2026-12-21) | implemented |
 | [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | implemented |
+| [736](#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | Grass battles and the Haven siege (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5394,3 +5395,17 @@ The [rendered checks](../../docs/papers/geometry-pairs-2026-12-21.md) caught sma
 disconnected features that passed the offline masks. Store their projected positions
 with the reduction settings so rebuilds protect the same regions. Keep native vertex
 streams, texture caps, shadow correspondence and switching thresholds.
+
+### ADR-736: Grass battles and the Haven siege (2026-12-21)
+**Status**: implemented. Extends ADR-052, ADR-144 and ADR-314. Answers CMB-15.
+
+Use the grass clearing and Stonewatch as the first [combat art references](../../docs/design/presentation.md#battle-screen).
+The [camera study](../../docs/papers/battle-scene-plan.md) showed lost foreground cells, repetitive ground
+and a gate that was hard to distinguish from the wall. Fit the default view to the HUD and draw grid
+and coverage together so a different ground material cannot hide the movement boundary.
+
+Derive the dressing from stable encounter data. Looking up neighbouring map objects could disclose
+hidden information, and spending game randomness on decoration could change a replay. Reuse the
+map's imported models and texture tiers in battle-local batches. Give each fort target a separate
+pivot so hits, restored damage and breaches leave the rest of the town alone. Keep the existing
+terrain and faction fallbacks while the remaining scenes are reviewed.

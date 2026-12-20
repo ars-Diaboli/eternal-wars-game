@@ -25,19 +25,19 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     private readonly Dictionary<SceneryModel, SceneryModel> _details = [];
 
     public const string Folder = "res://shared/models/scenery/";
-
     internal const string GuardFolder = "res://shared/models/creatures/";
 
     private static string GuardName(string id) => "guard_" + id.Replace('.', '_');
 
     public SceneryModel? FindGuard(string id) => Load(GuardFolder, GuardName(id), 0f);
 
+    internal SceneryModel? HavenHouse(bool tavern) => Load(ObjectFolder, tavern ? "object_tavern_haven" : "object_dwelling_haven");
+
     /// <summary>The folder of the other objects' models (ADR-437).</summary>
     public const string ObjectFolder = "res://shared/models/objects/";
 
     /// <summary>The folders of the nature catalog's models (ADR-554): trees, shrubs and obstacles; the clutter.</summary>
     public const string NatureFolder = "res://shared/models/nature/";
-
     public const string ClutterFolder = "res://shared/models/clutter/";
 
     /// <summary>How large a tree is drawn: a tenth of a tile a metre, at most <see cref="TreeHeight"/> tall and <see cref="TreeWidth"/> across.</summary>

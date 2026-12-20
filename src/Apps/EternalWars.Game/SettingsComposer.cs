@@ -200,6 +200,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
 
         if (GodotObject.IsInstanceValid(parts.Battle))
         {
+            parts.Battle.Graphics = graphics;
             parts.Battle.CameraEnvironment = AtmosphereView.BattleEnvironment(settings.Atmosphere, graphics);
             parts.Battle.ShowGrid = settings.BattleGrid;
             parts.Battle.ShowReach = settings.BattleReach;

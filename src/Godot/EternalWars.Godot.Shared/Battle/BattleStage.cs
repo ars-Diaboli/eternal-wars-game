@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -25,7 +26,7 @@ public sealed class BattleStage(
     private readonly Dictionary<int, BattleUnitView> _units = [];
 
     /// <summary>A siege's structures by id (ADR-106).</summary>
-    private readonly Dictionary<int, (CellRect Rect, MeshInstance3D Node)> _structures = [];
+    private readonly Dictionary<int, (CellRect Rect, Node3D Node)> _structures = [];
 
     /// <summary>Where each unit will stand once the queue has played: the geometry of steps queued after a move.</summary>
     private readonly Dictionary<int, CellRect> _planned = [];
@@ -40,7 +41,7 @@ public sealed class BattleStage(
     public IReadOnlyDictionary<int, BattleUnitView> Units => _units;
 
     /// <summary>The field's cell grid; null before the field is built.</summary>
-    public MeshInstance3D? Grid { get; private set; }
+    public BattleGridSurface? Grid { get; private set; }
 
     /// <summary>Where each unit will stand once the queue has played.</summary>
     public IReadOnlyDictionary<int, CellRect> Planned => _planned;
@@ -59,10 +60,21 @@ public sealed class BattleStage(
     }
 
     /// <summary>Builds the field of <paramref name="e"/>: ground, grid, obstacles, a siege's fortifications and the stacks as they start.</summary>
-    public void Build(BattleStarted e, BattleState battle)
+    public void Build(BattleStarted e, BattleState battle, GraphicsLevel graphics)
     {
-        _builder.Ground(battle.Terrain, e.Width, e.Height);
-        Grid = _builder.Grid(e.Width, e.Height);
+        var land = new BattleLandscape(battle.Terrain, battle.Location, e.Width, e.IsAmbush, e.Siege);
+        if (land.Meadow || land.Haven)
+        {
+            _builder.Scenery = new BattleScenery(field, land, graphics);
+            _builder.Scenery.Build(e.Width, e.Height);
+        }
+
+        if (!land.Meadow)
+        {
+            _builder.Ground(battle.Terrain, e.Width, e.Height);
+        }
+
+        Grid = new BattleGridSurface(field, e.Width, e.Height);
         foreach (var obstacle in e.Obstacles)
         {
             _builder.Obstacle(obstacle);
@@ -78,7 +90,7 @@ public sealed class BattleStage(
 
         foreach (var info in e.Units)
         {
-            var view = new BattleUnitView();
+            var view = new BattleUnitView { Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null };
             view.Bind(info.Unit, info.Side, battle.GetUnit(info.Unit).Creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);
             var rect = info.Rect;
             view.Position = BattleSpace.Center(rect);
@@ -88,11 +100,29 @@ public sealed class BattleStage(
         }
     }
 
+    internal void SetGraphics(GraphicsLevel graphics)
+    {
+        if (_builder.Scenery is not { } scenery)
+        {
+            return;
+        }
+
+        scenery.SetGraphics(graphics);
+        foreach (var unit in _units.Values)
+        {
+            if (unit.Machine is null && scenery.Guard(unit.Creature.Id.Value) is { } model)
+            {
+                unit.ChangeGuard(model);
+            }
+        }
+    }
+
     /// <summary>Frees every piece of the field.</summary>
     public void Clear()
     {
         field.ClearChildren();
         Grid = null;
+        _builder.Scenery = null;
 
         _units.Clear();
         _structures.Clear();
@@ -301,10 +331,7 @@ public sealed class BattleStage(
             },
             () =>
             {
-                if (e.Health == 0)
-                {
-                    BattleFieldBuilder.Ruin(structure.Node);
-                }
+                BattleFieldBuilder.ShowHealth(structure.Node, e.Health);
 
                 Narrate(line);
             });
@@ -323,10 +350,7 @@ public sealed class BattleStage(
             t => BattleAnimations.Shudder(t, structure.Node, new Vector3(1.06f, 0.94f, 1.06f)),
             () =>
             {
-                if (e.Health == 0)
-                {
-                    BattleFieldBuilder.Ruin(structure.Node);
-                }
+                BattleFieldBuilder.ShowHealth(structure.Node, e.Health);
 
                 Narrate(line);
             });
@@ -341,7 +365,7 @@ public sealed class BattleStage(
         }
 
         var to = BattleSpace.Center(_planned[e.Unit]);
-        var tower = e.Structure is { } id && _structures.TryGetValue(id, out var found) ? found : ((CellRect Rect, MeshInstance3D Node)?)null;
+        var tower = e.Structure is { } id && _structures.TryGetValue(id, out var found) ? found : ((CellRect Rect, Node3D Node)?)null;
         var line = Line(e);
         Step(
             t =>
@@ -407,7 +431,7 @@ public sealed class BattleStage(
     {
         if (!_units.TryGetValue(info.Unit, out var view))
         {
-            view = new BattleUnitView();
+            view = new BattleUnitView { Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null };
             view.Bind(info.Unit, info.Side, state().Creatures.Get(info.Creature), info.Count, info.Width, info.Height, SideColor(info.Side));
             view.Position = BattleSpace.Center(info.Rect);
             field.AddChild(view);

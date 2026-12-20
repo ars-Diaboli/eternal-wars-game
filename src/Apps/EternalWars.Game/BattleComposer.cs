@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Battle;
 using EternalWars.Godot.UI.Battle;
@@ -20,6 +21,7 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
         // A LAN game shows only the battles of this computer's players, each commanding its own side (ADR-195).
         var battle = parts.Battle = new BattleView3D
         {
+            Graphics = GraphicsLevel.Of(parts.Interface.Graphics),
             Watching = parts.Watching, PlaysHere = parts.Host is null && parts.Client is null ? null : p => !director.PlaysElsewhere(p),
             ShowGrid = parts.Interface.BattleGrid, ShowReach = parts.Interface.BattleReach, // the combat settings (ADR-314)
         };

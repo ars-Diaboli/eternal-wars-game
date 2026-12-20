@@ -160,7 +160,22 @@ public partial class BattleHud : Control
         Bar.Bind(null);
         AddChild(_parts);
         Layout = _layout;
-        _parts.Arranged += () => ChatPlaceChanged?.Invoke();
+        _parts.Arranged += () =>
+        {
+            ChatPlaceChanged?.Invoke();
+            var size = _parts.Size;
+            if (size.X <= 0 || size.Y <= 0)
+            {
+                return;
+            }
+
+            // Reserve the collapsed log even before the first line. Expanding it must never move a target.
+            var lines = _narrow ? LogLines - 1 : LogLines;
+            var log = (lines * (_log.GetLineHeight() + _log.GetThemeConstant("line_spacing"))) + (2 * UiSpacing.Padding);
+            var top = _parts.Placed[_parts.TimelineOnTop ? BattleHudPart.Timeline : BattleHudPart.AttackerPlate].End.Y;
+            var bottom = _parts.Placed[BattleHudPart.Actions].Position.Y - log - (BattleHudLayout.Margin + UiSpacing.Cell);
+            _view.FrameField(top / size.Y, bottom / size.Y, size.Aspect());
+        };
         Resized += FitWidth;
 
         // Along the top: the plates and the round.
