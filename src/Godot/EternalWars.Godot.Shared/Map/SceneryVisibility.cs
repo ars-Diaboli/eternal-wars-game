@@ -66,6 +66,7 @@ internal sealed class SceneryVisibility
 
         // A map-wide lower bound also covers water beds without reading unexplored terrain.
         var floor = ((float)ReliefLimits.StoredMin / ReliefLimits.StepsPerCell * MapSpace.TileSize) - (level * MapSpace.LevelSpacing);
-        view.Set(planes, new(_sun.X, _sun.Y, _sun.Z), floor, _fourCascades ? camera.FocusDistance : float.PositiveInfinity);
+        var distance = camera.Cinematic ? float.PositiveInfinity : camera.FocusDistance;
+        view.Set(planes, new(_sun.X, _sun.Y, _sun.Z), floor, distance, _fourCascades);
     }
 }

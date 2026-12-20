@@ -21,6 +21,7 @@ internal sealed class RegionBatches
     private ShadowFrustum? _shadows;
     private bool _viewChanged;
     private readonly List<CellBatch> _scenery = [];
+    private readonly Dictionary<ArrayMesh, TreeShadowLevels> _trees = [];
     private readonly Dictionary<(object Look, int X, int Y, int FitTiles), CellBatch> _batches = [];
 
     public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
@@ -95,7 +96,9 @@ internal sealed class RegionBatches
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
             var shadows = scenery && fitTiles.HasValue && look is not DetailLook ? _shadows : null;
-            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter);
+            var model = mesh is null ? (Mesh)look : mesh();
+            var tree = shadows is not null && finish is null && overlay is null ? TreeLevels(model) : null;
+            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree);
             if (scenery && fitTiles.HasValue && _camera is not null)
             {
                 _scenery.Add(batch);
@@ -124,6 +127,14 @@ internal sealed class RegionBatches
         }
 
         return batch;
+    }
+
+    private TreeShadowLevels? TreeLevels(Mesh model)
+    {
+        if (model is not ArrayMesh source || !source.ResourceName.StartsWith("tree_", StringComparison.Ordinal)) return null;
+        if (_trees.TryGetValue(source, out var levels)) return levels;
+        if (!Foliage.HasSeparateWood(source)) return null;
+        return _trees[source] = new TreeShadowLevels(source);
     }
 
     /// <summary>A batch's instances changed: it goes up once, at the end of the frame, however many changes it had.</summary>
@@ -156,6 +167,8 @@ internal sealed class RegionBatches
         }
 
         _batches.Clear();
+        foreach (var tree in _trees.Values) tree.Release();
+        _trees.Clear();
         _scenery.Clear();
         _changedBatches.Clear();
     }

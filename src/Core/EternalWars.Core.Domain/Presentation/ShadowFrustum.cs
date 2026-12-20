@@ -13,11 +13,12 @@ public sealed class ShadowFrustum
     private bool _ready;
 
     /// <summary>Outward facing, normalized camera planes and the direction light travels.</summary>
-    public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity)
+    public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity, bool fourCascades = true)
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
-        Close = _ready && distance < 12f;
+        Close = _ready && fourCascades && distance < 12f;
+        TreeLod = _ready ? SelectTreeLod(distance) : 0;
         if (!_ready) return;
 
         _floor = floor;
@@ -33,6 +34,16 @@ public sealed class ShadowFrustum
     }
 
     internal bool Close { get; private set; }
+
+    /// <summary>Minimum imported level for opaque wood in the shadow pass. Zero keeps ordinary casting.</summary>
+    public int TreeLod { get; private set; }
+
+    // Keep a metre of hysteresis when zooming back in. Never simplify a split group.
+    private int SelectTreeLod(float distance)
+    {
+        if (!float.IsFinite(distance) || distance < (TreeLod == 0 ? 13f : 12f)) return 0;
+        return distance >= (TreeLod == 2 ? 23f : 24f) ? 2 : 1;
+    }
 
     /// <summary>
     /// Clip the box's travel down to the lowest receiver against all six half-spaces.

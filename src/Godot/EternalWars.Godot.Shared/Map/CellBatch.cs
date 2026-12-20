@@ -33,7 +33,7 @@ internal sealed class CellBatch
     private SceneryCasters? _casters;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter)
+    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter, TreeShadowLevels? tree)
     {
         _winter = winter;
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
@@ -55,6 +55,7 @@ internal sealed class CellBatch
         Node = _lodBias > 0 ? new SceneryBatch() : new MultiMeshInstance3D();
         Node.Multimesh = _multi;
         Node.Name = "Cells";
+        if (_shadows is not null && tree is not null) _casters = new SceneryCasters(Node, _shadows, winter, tree);
         _changed = changed;
     }
 

@@ -24,6 +24,14 @@ internal static class Foliage
     private static readonly ConditionalWeakTable<Mesh, Mesh> TextureMeshes = new();
     private static readonly ConditionalWeakTable<Material, Dictionary<(float BaseY, float Height), Material>> TextureMaterials = new();
 
+    // The nature pack's two-surface trees use opaque wood followed by cutout leaf cards.
+    public static bool HasSeparateWood(ArrayMesh mesh) =>
+        _shader is not null && mesh.GetSurfaceCount() == 2 &&
+        mesh.SurfaceGetMaterial(0) is ShaderMaterial wood && wood.Shader == _shader &&
+        mesh.SurfaceGetMaterial(1) is ShaderMaterial leaves && leaves.Shader == _shader &&
+        wood.GetShaderParameter("alpha_scissor").AsSingle() == 0f &&
+        leaves.GetShaderParameter("alpha_scissor").AsSingle() > 0f;
+
     public static bool CanSnow(Mesh mesh) => mesh.GetSurfaceCount() > 0 &&
         Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && SupportsTextureSide(material));
 

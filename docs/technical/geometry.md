@@ -233,6 +233,24 @@ only for the listed meshes in a debug build. It checks editor paint, undo, redo,
 and mirrored orientation as well as a walk through fog. The fixed camera uses the baseline height even
 when terrain clearance lifts the normal game camera. Compare captures at the same camera pose.
 
+### Tree shadows
+
+During play, two-surface nature trees can use a separate mesh for the sun (ADR-706).
+Only the opaque trunk and branch indices change. Both passes use the same positions, colours,
+wind, winter settings and cutout leaf geometry. The visible mesh keeps its usual detail.
+At most one mesh casts per draw. Each level shares the generated meshes across regions
+and reuses the shadow instance buffer when only the detail changes.
+
+Zooming out selects the first imported wood reduction at 13 m and the second at 24 m.
+Zooming back in selects the first below 23 m and restores ordinary casting below 12 m.
+Use the first reduction if no second one exists. Cinematic views, the editor, unfamiliar
+materials and trees without suitable indices keep ordinary casting.
+
+For a debug comparison use `--geometry-full-tree-shadows` with the same map, camera and sun.
+This keeps per-copy culling and the close tree groups active. Check trunk contact, canopy
+shadows and transitions in both zoom directions. Include the shadow-only instances when
+counting shadow triangles and exclude them when counting visible copies.
+
 ### Decorative density
 
 Only the ground-clutter layer thins grass patches, bramble runners and daisies. It keeps all

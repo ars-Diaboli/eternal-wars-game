@@ -311,6 +311,7 @@
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
+| [706](#adr-706-tree-trunk-shadow-detail-2026-12-20) | Tree trunk shadow detail (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5032,3 +5033,13 @@ whose wind-expanded bounds or cast shadows can reach the view. Partition crowded
 at close range. The extra draws buy little at travel zoom. Coarse shadow meshes lightened the
 canopy in a matched view, so keep the original meshes and sun settings. See the
 [spatial groups](../../docs/technical/geometry.md#spatial-groups) for the rendering rules.
+
+### ADR-706: Tree trunk shadow detail (2026-12-20)
+**Status**: implemented. Extends ADR-703.
+
+The owner asked to reduce shadow geometry at travel and overview zoom. At those distances
+most trees in the landscape fixtures still cast visible shadows. Splitting groups further
+adds many draws for little gain, and simplifying the leaf cards lightens the canopy. Use
+the imported lower-detail trunk and branch indices only in the shadow pass. Keep the leaf
+surface and the camera-facing tree intact. The [tree shadow rules](../../docs/technical/geometry.md#tree-shadows)
+cover the zoom thresholds, fallback and comparison control.

@@ -14,6 +14,37 @@ public class ShadowFrustumTests
     ];
 
     [Fact]
+    public void TreeShadowDetailTracksZoomAndKeepsAMetreOfHysteresis()
+    {
+        var view = new ShadowFrustum();
+        foreach (var (distance, expected) in new (float Distance, int Level)[]
+        {
+            (7, 0), (12.5f, 0), (13, 1), (15, 1), (23.5f, 1), (24, 2), (28, 2),
+            (23, 2), (22.9f, 1), (12, 1), (11.9f, 0), (28, 2), (7, 0),
+        })
+        {
+            view.Set(View, -Vector3.UnitY, 0, distance);
+            Assert.Equal(expected, view.TreeLod);
+        }
+    }
+
+    [Fact]
+    public void TwoCascadeViewsStillSelectTreeDetailAndUnavailableViewsRestoreOriginalShadows()
+    {
+        var view = new ShadowFrustum();
+        view.Set(View, -Vector3.UnitY, 0, 15, fourCascades: false);
+        Assert.Equal(1, view.TreeLod);
+        view.Set(View, -Vector3.UnitY, 0);
+        Assert.Equal(0, view.TreeLod);
+        view.Set(View, -Vector3.UnitY, 0, 28, fourCascades: false);
+        Assert.Equal(2, view.TreeLod);
+        view.Set([], -Vector3.UnitY, 0, 28);
+        Assert.Equal(0, view.TreeLod);
+        view.Set(View, Vector3.UnitX, 0, 28);
+        Assert.Equal(0, view.TreeLod);
+    }
+
+    [Fact]
     public void KeepVisibleBoxesEvenWhenSunCastsAwayFromCamera()
     {
         var view = new ShadowFrustum();

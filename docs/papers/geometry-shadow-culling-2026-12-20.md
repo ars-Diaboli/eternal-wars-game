@@ -32,6 +32,23 @@ first two samples with both paths. The control recorded 131.6 and 39.8 ms, and t
 optimized run recorded 113.9 and 30.7 ms. All five later samples were at or below
 9.4 ms in both runs.
 
+## Trunk and branch shadows at 2560 × 1440 High
+
+These pairs isolate [wood detail](../technical/geometry.md#tree-shadows) with the same
+scenery culling in both runs. The first count uses `--geometry-full-tree-shadows`.
+The second uses normal play. Both include all shadow casters across all cascades.
+
+| Scene | Shadow triangles at 15 m | Saved | Shadow triangles at 28 m | Saved |
+|---|---:|---:|---:|---:|
+| Willow Ford | 4,813,564 → 4,140,436 | 14.0% | 4,762,276 → 3,726,744 | 21.7% |
+| Dense forest | 6,832,108 → 5,350,650 | 21.7% | 6,929,182 → 4,640,576 | 33.0% |
+| The Blue Seam | 3,539,251 → 3,178,701 | 10.2% | 2,888,050 → 2,430,898 | 15.8% |
+
+At 7 m both runs cast full-detail shadows and the counts matched. Visible triangles
+and draw counts in both passes matched at all three distances. The canopy retained
+its leaf geometry. Fine branch shadows can shift slightly. The percentages measure
+geometry savings only.
+
 ## Measurement
 
 Use the [landscape fixtures](../../tools/check-landscapes.ps1) `mill`, `forest` and `pass`
