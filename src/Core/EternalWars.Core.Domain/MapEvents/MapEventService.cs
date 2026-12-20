@@ -173,7 +173,7 @@ public sealed class MapEventService(
 
     internal void WriteLog(PlayerId player, QuestLogEntry entry)
     {
-        if (Data.SetQuestLog(player, entry))
+        if (Data.SetQuestLog(player, entry, (QuestSite)State.GetObject(entry.Site)))
         {
             Events.Publish(new QuestLogChanged(player));
         }

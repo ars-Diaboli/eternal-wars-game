@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents.Actions;
 
 namespace EternalWars.Core.Domain.MapEvents;
@@ -16,14 +17,19 @@ public static class MapEventText
     /// <summary>The action's line, its handler's (ADR-237).</summary>
     public static string Describe(EventAction action, GameState? state = null) => MapEventActionHandlers.For(action).Line(action, state);
 
-    public static string Describe(EventCondition condition, GameState? state = null) => condition switch
+    public static string Describe(EventCondition condition, GameState? state = null) => Describe(condition, state, forQuest: false);
+
+    /// <summary>A public requirement may name catalogue entries, but never inspect live map objects or expose script variables.</summary>
+    internal static string Requirement(GameState state, QuestStage stage) => Describe(stage.Requirement, state, forQuest: true);
+
+    private static string Describe(EventCondition condition, GameState? state, bool forQuest) => condition switch
     {
         AllCondition { Conditions.Count: 0 } => "always",
         AnyCondition { Conditions.Count: 0 } => "never",
-        AllCondition all => string.Join(" and ", all.Conditions.Select(c => Grouped(c, state))),
-        AnyCondition any => string.Join(" or ", any.Conditions.Select(c => Grouped(c, state))),
-        NotCondition not => $"not {Grouped(not.Condition, state)}",
-        CompareCondition compare => $"{Describe(compare.Left)} {Symbol(compare.Op)} {Describe(compare.Right)}",
+        AllCondition all => string.Join(" and ", all.Conditions.Select(c => Grouped(c, state, forQuest))),
+        AnyCondition any => string.Join(" or ", any.Conditions.Select(c => Grouped(c, state, forQuest))),
+        NotCondition not => $"not {Grouped(not.Condition, state, forQuest)}",
+        CompareCondition compare => $"{Describe(compare.Left, forQuest ? state : null)} {Symbol(compare.Op)} {Describe(compare.Right, forQuest ? state : null)}",
         HeroIsCondition hero => $"the hero is {(state is not null && state.HeroRoster.Contains(hero.Hero) ? state.HeroRoster.Get(hero.Hero).Name : hero.Hero)}",
         HeroClassCondition kind => $"the hero is a {kind.Class.DisplayName()} hero{(kind.Town is null ? "" : $" of {kind.Town}")}",
         PlayerIsCondition player => $"the player is player {player.Player + 1}",
@@ -31,8 +37,8 @@ public static class MapEventText
         FactionCondition faction => $"the player started as {faction.Town}",
         TeamCondition team => $"the player is on team {team.Team + 1}",
         AllyCondition ally => $"the player is an ally of player {ally.Player + 1}",
-        TownOwnerCondition owner => $"town {Object(owner.Town, state)} {(owner.Owner is { } slot ? $"belongs to player {slot + 1}" : "is neutral")}",
-        MonsterDefeatedCondition monster => $"monster {Object(monster.Monster, state)} was beaten by {(monster.Player is { } slot ? $"player {slot + 1}" : "the player")}",
+        TownOwnerCondition owner => $"town {Object(owner.Town, forQuest ? null : state)} {(owner.Owner is { } slot ? $"belongs to player {slot + 1}" : "is neutral")}",
+        MonsterDefeatedCondition monster => $"monster {Object(monster.Monster, forQuest ? null : state)} was beaten by {(monster.Player is { } slot ? $"player {slot + 1}" : "the player")}",
         HeroDefeatedCondition hero => $"hero {hero.Hero} was beaten by {(hero.Player is { } slot ? $"player {slot + 1}" : "the player")}",
         _ => condition.GetType().Name,
     };
@@ -41,18 +47,26 @@ public static class MapEventText
     private static string Object(int id, GameState? state) =>
         state?.FindObject(new Common.MapObjectId(id))?.Name is { } name ? $"{name} (#{id})" : id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    public static string Describe(EventExpr expr) => expr switch
+    public static string Describe(EventExpr expr) => Describe(expr, null);
+
+    private static string Describe(EventExpr expr, GameState? catalog) => expr switch
     {
         NumberExpr number => number.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        VariableExpr variable => variable.Name,
+        VariableExpr variable => catalog is null ? variable.Name : Texts.Line("quests.visit-check"),
         RandomExpr random => $"random {random.Min}…{random.Max}",
-        ArithmeticExpr arithmetic => $"({Describe(arithmetic.Left)} {arithmetic.Op switch
+        ArithmeticExpr arithmetic => $"({Describe(arithmetic.Left, catalog)} {arithmetic.Op switch
         {
             ArithmeticOp.Add => "+",
             ArithmeticOp.Subtract => "−",
             ArithmeticOp.Multiply => "×",
             _ => "÷",
-        }} {Describe(arithmetic.Right)})",
+        }} {Describe(arithmetic.Right, catalog)})",
+        QuantityExpr { Quantity: Quantity.Creatures, Id: { } id } when catalog is not null && catalog.Creatures.TryGet(id, out var unit) =>
+            $"{unit.Name} in the army",
+        QuantityExpr { Quantity: Quantity.Artifacts, Id: { } id } when catalog is not null && catalog.Artifacts.TryGet(id, out var item) =>
+            $"{item.Name} carried",
+        QuantityExpr { Quantity: Quantity.SkillLevel, Id: { } id } when catalog is not null && BuiltInSkills.Contains(id) =>
+            $"{BuiltInSkills.Get(id).Name} level",
         QuantityExpr quantity => quantity.Quantity switch
         {
             Quantity.Resource => $"the player's {quantity.Id}",
@@ -68,8 +82,11 @@ public static class MapEventText
         _ => expr.GetType().Name,
     };
 
-    private static string Grouped(EventCondition condition, GameState? state) =>
-        condition is AllCondition { Conditions.Count: > 1 } or AnyCondition { Conditions.Count: > 1 } ? $"({Describe(condition, state)})" : Describe(condition, state);
+    private static string Grouped(EventCondition condition, GameState? state, bool forQuest)
+    {
+        var text = Describe(condition, state, forQuest);
+        return condition is AllCondition { Conditions.Count: > 1 } or AnyCondition { Conditions.Count: > 1 } ? $"({text})" : text;
+    }
 
     private static string Symbol(CompareOp op) => op switch
     {

@@ -483,14 +483,14 @@ rendering and map UI (ADR-582).
   pointer's place round the target's centre (eight 45° sectors) picks the side to strike from, one of eight; the sword points that way and the cells the
   attacker would stand on are highlighted; an unreachable side gives way to the nearest reachable one. Still images drawn at 64 px, shown at 43 px (the arrow, the hourglass and the
   blocked sign at 32 px); while an image is missing the nearest system cursor stands in (arrow, hand, cross, forbidden, busy). Controls show the arrow.
-- **Pop-ups** (ADR-186, ADR-309, ADR-317): questions open in the middle of the screen as a card: a picture of the kind of question on top (one
-  per kind, `q_<id>.png`; until it is painted a low slate box with its name; none for the battle), the question, one button per answer;
-  more than four answers (a town gate's towns) are a scrolling list of rows (picture and name), the card's height capped. Notices are the
-  same card with Continue, for what the player must not miss (ADR-317): a map event's or an object's message, the new week, a player
-  defeated, a quest done or lost to another player, an artifact picked up. A card for a human whose turn it is not waits for its next
-  turn; several show one after another. Routine outcomes (resources picked up, a site's ordinary reward, a mine or dwelling flagged, a
-  town or hero lost) are only the status bar's line. The map (not the
-  HUD) is dimmed behind a question, End turn's question and the LAN pause card. The pause card stands in the middle: "Game paused", why,
+- **Adventure cards** (ADR-687) use a shared illustration, subject and labelled consequences. A required choice keeps all offers
+  available for comparison. Select one to enable Confirm and change the selection freely before submitting. Long lists scroll.
+  A full army confirms its checked stacks with Keep. Messages and dialogues require acknowledgement with OK after the last line.
+  Battles and hero exchanges keep their own controls.
+  Pickups, site visits and passive notices show the outcome without dimming the map or requesting a game command.
+  Continue or Escape dismisses one. Movement leaves unread cards in the player's queue. Required decisions take priority and
+  handover hides the queue until its owner's return. The map dims behind a question, End turn's question and the LAN pause card.
+  The pause card stands in the middle with "Game paused", why,
   and on the host "Computer plays <colour>" buttons; no Resume.
 - **Hover card** (ADR-309): resting the pointer on a map object or a hero for a moment shows a small card beside it: the name, the owner
   ("you", a player's name, "none") and what it gives ("+2 ore a day"); no picture, none for the bare ground, none over a HUD control or
@@ -807,7 +807,8 @@ tournament keeps the guild closed.
 Intelligence tables name each fact and unit and include its source and report day when supplied. They show only data supplied by the spell or
 Scouting report: hidden stack counts stay as ranges, range totals remain ranges, and fields not shown by Scouting stay Unknown rather than
 becoming zero. A known empty count is shown as zero. Report dates are not historical per-object sighting dates; if a Scouting snapshot has no
-date, show Unknown rather than the current day.
+date, show Unknown rather than the current day. A map button on an explored report location centres the reported tile on its
+level. Town reports use the remembered entrance. Jumps never track a moving target or reveal fog (ADR-687).
 
 ## Information windows
 ADR-118, ADR-154, ADR-178, ADR-190. A right click opens the window of what is under the pointer: on the map a hero, a stack, a town, an object or the ground;

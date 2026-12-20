@@ -134,6 +134,7 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         _intelScreen = new AdventureIntelPanel();
         AddChild(_intelScreen);
         _intelScreen.Bind(_session);
+        _intelScreen.ShowRequested += ShowPosition;
         HeroScreen.LedgerReopened += ShowLedger;
         HeroScreen.EavesdropReopened += (hero, town) =>
         {
@@ -172,14 +173,17 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         QuestScreen = new QuestLogPanel();
         AddChild(QuestScreen);
         QuestScreen.Bind(_session);
-        QuestScreen.ShowRequested += position =>
-        {
-            _context.SetLevel(position.Level);
-            _camera.FocusOn(MapSpace.ToWorld(position));
-        };
+        QuestScreen.ShowRequested += ShowPosition;
         PuzzleScreen = new PuzzleMapPanel();
         AddChild(PuzzleScreen);
         PuzzleScreen.Bind(_session);
+    }
+
+    private void ShowPosition(MapPosition position)
+    {
+        CloseAll();
+        _context.SetLevel(position.Level);
+        _camera.FocusOn(MapSpace.ToWorld(position));
     }
 
     /// <summary>The selected hero's spell book (ADR-210): its adventure spells are cast as from the hero screen.</summary>

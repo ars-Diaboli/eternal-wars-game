@@ -179,6 +179,19 @@ public class MapEventTests
     }
 
     [Fact]
+    public void PlayerQuestion_PreviewsOnlyRewardsWithATarget()
+    {
+        var offer = new EventAnswer("Accept", [new ExperienceAction(N(500)), new CreaturesAction(BuiltInCreatures.Footman, N(4)),
+            new ResourceAction(ResourceType.Gold, N(50))]);
+        var question = new QuestionAction("Accept the gift?", [offer, new EventAnswer("Decline", [])]);
+        var session = World(new MapEventSet { Events = [new MapEventDefinition("gift", MapEventKind.Player, [question])] });
+        Assert.Equal(["+50 Gold", ""], AdventureReport.AnswerEffects(session.State, Blue));
+        var gold = Gold(session, Blue);
+        Answer(session);
+        Assert.Equal(gold + 50, Gold(session, Blue));
+    }
+
+    [Fact]
     public void ATurnStartMessage_NamesThePlaceItConcerns_ForTheCamera()
     {
         static MapEventDecision First(MapEventSet events, Action<GameState>? setup = null) =>

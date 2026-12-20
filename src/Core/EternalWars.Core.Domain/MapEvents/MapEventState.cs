@@ -35,6 +35,9 @@ public sealed class MapEventState
     private readonly Dictionary<MapObjectId, PlayerId> _monstersDefeated = [];
     private readonly Dictionary<HeroId, PlayerId> _heroesDefeated = [];
     private readonly Dictionary<PlayerId, List<QuestLogEntry>> _questLogs = [];
+    // History for presentation only. Replayed from the same completions, outside the active log and its save digest.
+    private readonly Dictionary<PlayerId, List<QuestLogEntry>> _failed = [];
+    private readonly Dictionary<MapObjectId, (string Name, bool IsBarrier)> _sites = [];
 
     public MapEventSet Set { get; private set; } = MapEventSet.Empty;
 
@@ -88,6 +91,11 @@ public sealed class MapEventState
     /// <summary>The player's quest log (EVT-5): the quests its heroes were shown, in the order they were first shown; empty for none.</summary>
     public IReadOnlyList<QuestLogEntry> QuestLog(PlayerId player) => _questLogs.TryGetValue(player, out var log) ? log : [];
 
+    internal IReadOnlyList<QuestLogEntry> FailedStages(PlayerId player) => _failed.TryGetValue(player, out var log) ? log : [];
+
+    // Keep the label and type after a completed guard leaves. Navigation still needs the viewer's memory.
+    internal (string Name, bool IsBarrier) OfferedAt(MapObjectId site) => _sites[site];
+
     /// <summary>The text a quest log entry shows: its stage's proposal (the completed quest's last one).</summary>
     public string QuestText(QuestLogEntry entry) =>
         Set.Find(entry.Quest) is { Stages: { Count: > 0 } stages } ? stages[Math.Min(entry.Stage, stages.Count - 1)].Proposal : "";
@@ -114,6 +122,8 @@ public sealed class MapEventState
         _disabled.Clear();
         _cells.Clear();
         _questLogs.Clear();
+        _failed.Clear();
+        _sites.Clear();
         Runs.Clear();
         Current = null;
         foreach (var (name, value) in set.Variables)
@@ -164,8 +174,9 @@ public sealed class MapEventState
     internal bool RemoveCell(MapPosition position) => _cells.Remove(position);
 
     /// <summary>Writes the player's entry for the quest object (a new one goes last); false when it was already so.</summary>
-    internal bool SetQuestLog(PlayerId player, QuestLogEntry entry)
+    internal bool SetQuestLog(PlayerId player, QuestLogEntry entry, Objects.QuestSite site)
     {
+        _sites.TryAdd(entry.Site, (site.Definition.Name, site.IsBarrier));
         if (!_questLogs.TryGetValue(player, out var log))
         {
             _questLogs[player] = log = [];
@@ -189,14 +200,21 @@ public sealed class MapEventState
         return true;
     }
 
-    /// <summary>Removes every other player's open entry for the quest object (its stage was completed or it left); the players whose log changed.</summary>
-    internal List<PlayerId> DropOpenQuestEntries(MapObjectId site, PlayerId except)
+    /// <summary>Archive the exact stage each rival knew before another player advanced the quest (ADR-687).</summary>
+    internal List<PlayerId> FailOpenQuestEntries(MapObjectId site, PlayerId except)
     {
         var changed = new List<PlayerId>();
         foreach (var (player, log) in _questLogs.OrderBy(l => l.Key.Value))
         {
-            if (player != except && log.RemoveAll(e => e.Site == site && !e.Done) > 0)
+            if (player != except && log.Find(e => e.Site == site && !e.Done) is { } entry)
             {
+                if (!_failed.TryGetValue(player, out var history))
+                {
+                    _failed[player] = history = [];
+                }
+
+                history.Add(entry);
+                log.Remove(entry);
                 changed.Add(player);
             }
         }

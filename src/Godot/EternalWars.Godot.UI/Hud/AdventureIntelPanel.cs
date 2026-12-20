@@ -18,6 +18,27 @@ public partial class AdventureIntelPanel : PanelContainer
     private readonly SortableReportTable _table = new(UiSizes.Size(1080, 500));
     private GameSession _session = null!;
 
+    public event Action<MapPosition>? ShowRequested;
+
+    private Action? JumpTo(MapPosition? destination)
+    {
+        var state = _session.State;
+        var viewer = state.CurrentPlayer.Id;
+        if (destination is not { } position || !AdventureReport.CanShow(state, viewer, position))
+        {
+            return null;
+        }
+
+        return () =>
+        {
+            if (Visible && viewer == state.CurrentPlayer.Id && AdventureReport.CanShow(state, viewer, position))
+            {
+                Close();
+                ShowRequested?.Invoke(position);
+            }
+        };
+    }
+
     public void Bind(GameSession session)
     {
         _session = session;

@@ -37,16 +37,17 @@ public class DecisionTextTests
         var box = Add<PandorasBox>(state, BuiltInMapObjects.PandorasBox, 8, 0);
         Start(state);
 
-        Assert.Equal("Treasure chest: take the gold or 500 experience?", DecisionText.Chest(new TreasureChestDecision(Hero, Thing, 1000, 500)));
-        Assert.Equal("The cartographer sells the map of the surface.", DecisionText.Cartographer(new CartographerDecision(Hero, Thing, 0, 1000)));
-        Assert.Equal("The cartographer sells the map of the underground.", DecisionText.Cartographer(new CartographerDecision(Hero, Thing, 1, 1000)));
+        Assert.Equal("Which treasure do you want?", DecisionText.Chest);
+        Assert.Equal("Buy the map of the surface?", DecisionText.Cartographer(new CartographerDecision(Hero, Thing, 0, 1000)));
+        Assert.Equal("Buy the map of the underground?", DecisionText.Cartographer(new CartographerDecision(Hero, Thing, 1, 1000)));
+        Assert.Equal("Spend 1000 gold to reveal the surface", DecisionText.MapOffer(new CartographerDecision(Hero, Thing, 0, 1000)));
         Assert.Equal("Open the crystal vein as a mine?", DecisionText.Deposit(state, new DepositDecision(Hero, deposit.Id, default)));
         Assert.Equal("The sphinx asks: What runs?", DecisionText.Sphinx(new SphinxDecision(Hero, Thing, "What runs?", ["a", "b"], 0)));
         Assert.Equal(
             "A Pandora's box. Nobody knows what waits inside, or what guards it. Open it?", DecisionText.PandorasBox(state, new PandorasBoxDecision(Hero, box.Id)));
         Assert.Equal(
-            "The witch offers to teach Alpha one skill (one witch hut lesson per level).", DecisionText.WitchHut(state, new WitchHutDecision(Hero, Thing, [])));
-        Assert.Equal("Arena: Alpha may train once here.", DecisionText.Training(state, new TrainingDecision(Hero, arena.Id, [TrainingOption.Attack], false)));
+            "Which skill should Alpha learn?", DecisionText.WitchHut(state, new WitchHutDecision(Hero, Thing, [])));
+        Assert.Equal("How should Alpha train at the Arena?", DecisionText.Training(state, new TrainingDecision(Hero, arena.Id, [TrainingOption.Attack], false)));
         Assert.Equal("+2 Attack", DecisionText.TrainingStat(PrimaryStat.Attack));
         Assert.Equal("+2 Spell Power", DecisionText.TrainingStat(PrimaryStat.SpellPower));
         Assert.Equal("Town gate: go to which town?", DecisionText.TownGate);

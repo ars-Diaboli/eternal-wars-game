@@ -419,6 +419,9 @@ public sealed class GameState
     /// <summary>The map events (ADR-115): the author's events and what changed while the game ran.</summary>
     public MapEventState MapEvents { get; }
 
+    /// <summary>Only on a LAN client. The host supplies the viewer's reports without the underlying scripts or buried position.</summary>
+    internal AdventureReport? HostAdventure { get; set; }
+
     /// <summary>Where the Grail lies, whether it was found, and the holes dug (ADR-140).</summary>
     public Objects.GrailState Grail { get; } = new();
 

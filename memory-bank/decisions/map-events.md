@@ -139,7 +139,7 @@ EVT-1 … EVT-6 in `open-questions.md`, each with a proposal. Reference: the "Ex
 
 ### ADR-127: Map events, step 2 in core: quests, the Seer's Hut, Quest Guard and Quest Gate, the quest log, map format v32 (ADR-115, EVT-5, 2026-11-04)
 **Status**: implemented in core (2026-11-04). The quest log window, the object shapes and the inspector link: ADR-128; writing quests in the
-editor and the AI weighing them: ADR-129.
+editor and the AI weighing them: ADR-129. Superseded in part by ADR-687 for failed quest history.
 
 - **Quests are map events** of a fourth kind, `Quest`: instead of actions a quest has **stages**, done one after another. A stage has a
   **requirement** (any condition of EVT-3, but no random numbers, so routes can test it), a **proposal** (first visit and the quest log), an
@@ -167,6 +167,7 @@ editor and the AI weighing them: ADR-129.
 ### ADR-128: Map events: the game app's windows and quest log, quest object shapes; step 3: loops, "run another event", a Pandora's Box's hero event, map format v33 (ADR-115, ADR-124, ADR-127, MAP-35, 2026-11-04)
 **Status**: implemented (2026-11-04); core tested; the game app checked in Godot 4.7.2 with the new smoke scenario `game-quests`. The camera moving to what a
 turn-start message concerns (EVT-2 f): ADR-132. The editor's "Events" tab and the AI's use of events and quests: ADR-129. Choices made here are marked *(choice)*.
+ADR-687 supersedes the quest log presentation.
 
 - **Step 3, loops** (`RepeatAction`, `WhileAction`): a repeat's count is drawn once, when it starts; 0 or less runs nothing. A while loop tests
   its condition before every round. Both stop after **100 rounds** (`MaxLoopRounds`) *(choice)*. A message, question, battle or full army

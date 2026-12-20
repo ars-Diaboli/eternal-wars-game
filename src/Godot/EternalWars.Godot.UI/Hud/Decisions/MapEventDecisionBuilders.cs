@@ -1,6 +1,8 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -27,12 +29,20 @@ internal sealed class MapEventBuilder : DecisionBuilder<MapEventDecision>
         }
 
         _dialogue = null;
-        card.Prompt = DecisionText.MapEvent(message);
+        card.Prompt = message.Text;
+        foreach (var line in message.Lines)
+        {
+            card.Effect(line);
+        }
+
         if (message.IsQuestion)
         {
+            var effects = AdventureReport.AnswerEffects(card.State, card.Player);
             for (var i = 0; i < message.Answers.Count; i++)
             {
-                card.Button(message.Answers[i], new AnswerMapEventCommand(card.Player, i));
+                var effect = effects.ElementAtOrDefault(i) ?? Texts.Line("card.unknown");
+                card.Button(message.Answers[i], new AnswerMapEventCommand(card.Player, i),
+                    effect: effect.Length == 0 ? Texts.Line("card.unchanged") : effect);
             }
         }
         else
@@ -75,6 +85,7 @@ internal sealed class MapEventArmyBuilder : DecisionBuilder<MapEventArmyDecision
     {
         var player = card.Player;
         card.Prompt = DecisionText.ArmyChoice(card.State, army);
+        card.Effect(Texts.Line("card.army"));
         var ticks = army.Stacks.Select((stack, i) => new CheckBox
         {
             Text = DecisionText.Stack(card.State, stack),

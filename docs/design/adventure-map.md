@@ -323,6 +323,8 @@ Rules: [shared object rules](#shared-object-rules).
 - **Puzzle map** (P), one per player: **20×20 cells** in **100 pieces of 2×2**, placed so the Grail lies in its centre 4×4 cells. It shows
   terrain and the objects that stay, without owners; not piles, chests, artifacts, loot, boxes, monsters, prisons or quest guards.
   Closed pieces show the picture of the player's starting faction in a wooden frame (parchment for a faction without one).
+  The counters show personal visits and uncovered pieces. The level and cross appear only on a complete puzzle while the Grail
+  remains buried. There are no world coordinates or map jumps. LAN clients receive the opened cells relative to the frame (ADR-687).
 - **Obelisks** (at most 25): the 100 pieces split evenly over them, the first visits opening the smaller shares (11 obelisks: ten 9s, then
   10). The first half of a player's visits (rounded down) open random pieces of the outer ring (outside the middle 6×6 pieces), the next
   ones but the last pieces of the outer and mid rings, the last the rest with the centre, where a cross marks the spot. Allies' visits do
@@ -402,13 +404,16 @@ Rules: [shared object rules](#shared-object-rules).
     - **Seer's Hut**: shows the proposal (later the progress) or, when met, asks to complete; then shows the next stage; empty after the last.
     - **Quest Guard**: a one-tile barrier every hero bumps into; it leaves after its last stage.
     - **Quest Gate**: a one-tile barrier with one stage that takes nothing; heroes meeting it walk through, the others bump and see it.
-    - **Quest log** per player: the quests its heroes were shown, their stage and whether it completed them; another player's completion
-      drops the open entries.
+    - **Quest log** (Q, ADR-687) groups the stages shown to this player under Active, Completed and Failed. A rival completing
+      a shared stage moves the player's offer to Failed. A later visit can start the next stage without erasing that history.
+      Select an entry to read its proposal, requirements, any payment and the offered reward. Variable or conditional effects
+      stay uncertain. Show on map centres the remembered entrance on its own level only when explored and within reach.
+      A guard known to have gone keeps its journal entry with the jump disabled.
   - **Loops and shared events**: a repeat (its count drawn once) and a while loop, each at most 100 rounds; "run another event" runs that
     event's actions for the same hero, player and town (a disabled one is skipped, a stop in it ends only it, at most 16 deep).
   - **A Pandora's Box** may name a hero event, run for the opener after the contents.
-  - **Game app**: messages, questions and the full army's choice in the decision prompt (a hint with the hints off answered unseen); the quest
-    log (Q) with "Show" to look at a quest's object.
+  - **Game app** uses [adventure cards](presentation.md#camera-and-ui) for messages, questions and a full army's choices.
+    Hidden hints are acknowledged automatically.
   - **The AI** answers a question with the answer worth the most (random numbers as their average, a battle by the estimator, a lost one
     worst), does a quest stage only when what it gives is worth more than what it takes (a Quest Guard also for the way it opens), treats Quest
     Guards and Gates as obstacles until its hero meets them, and does not look ahead at events (cells, player and town events, a box's event).

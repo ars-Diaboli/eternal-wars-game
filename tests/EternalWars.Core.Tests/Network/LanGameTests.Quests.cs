@@ -18,6 +18,31 @@ public partial class LanGameTests
 {
     private static readonly MapPosition Beyond = new(8, 0);
 
+    [Fact]
+    public void JoiningWithAHalfOpenPuzzle_GetsOnlyTheSeatsOpenedCells()
+    {
+        var rows = Enumerable.Repeat(new string('.', 30), 30).ToArray();
+        rows[2] = "...B" + new string('.', 26);
+        rows[29] = "A" + new string('.', 29);
+        var state = Create(Refog, rows);
+        Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 3, 0);
+        Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 6, 0);
+        var session = Start(state, revealAll: false);
+        session.EndTurn();
+        session.Step(B, Direction.North);
+
+        using var host = new GameHost(session, [Red]);
+        using var client = Join(host);
+        var view = client.Session!.State;
+        var puzzle = Assert.IsType<PuzzleReport>(PuzzleReport.For(view, Red));
+        Assert.Equal(200, puzzle.Cells.Count);
+        Assert.Equal(PuzzleReport.For(state, Red)!.Cells, puzzle.Cells);
+        Assert.Null(puzzle.Mark);
+        Assert.Null(puzzle.Level);
+        Assert.Null(view.Grail.Position);
+        Assert.Null(PuzzleReport.For(view, Blue));
+    }
+
     private static MapEventDefinition Quest(params QuestStage[] stages) =>
         new("private-script", MapEventKind.Quest, []) { Stages = stages };
 
@@ -80,6 +105,8 @@ public partial class LanGameTests
         var view = client.Session!;
         CompareRoutes(session, view, site, through: false);
         Assert.True(view.State.MapEvents.Set.IsEmpty);
+        Assert.Empty(QuestObjective.For(view.State, Red));
+        Assert.False(AdventureReport.CanShow(view.State, Red, new MapPosition(0, 0)));
         Assert.Null(Assert.IsType<QuestSite>(view.State.FindObject(site.Id)).Quest);
         for (var day = session.State.Date.AbsoluteDay; day < 3; day++)
         {
@@ -96,6 +123,10 @@ public partial class LanGameTests
         Pump(host, client);
         Assert.Equal(Beyond, session.State.GetHero(B).Position);
         Assert.Equal(Beyond, view.State.GetHero(B).Position);
+        var entry = Assert.Single(QuestObjective.For(view.State, Red));
+        Assert.Equal(QuestStatus.Completed, entry.Status);
+        Assert.Equal(site.VisitPosition, entry.Destination(view.State, Red));
+        Assert.Empty(QuestObjective.For(view.State, Blue));
         Assert.Equal(0, site.Stage);
     }
 
@@ -139,6 +170,10 @@ public partial class LanGameTests
         Pump(host, client);
         Assert.Equal(secret == 1, session.State.GetHero(B).Position == site.Position);
         Assert.Equal(secret == 0, view.State.PendingDecision is not null);
+        var entry = Assert.Single(QuestObjective.For(view.State, Red));
+        Assert.DoesNotContain("private-variable", entry.Requirement);
+        Assert.Contains("Checked at the site", entry.Requirement);
+        Assert.Equal(secret == 0 ? QuestStatus.Active : QuestStatus.Completed, entry.Status);
     }
 
     [Fact]

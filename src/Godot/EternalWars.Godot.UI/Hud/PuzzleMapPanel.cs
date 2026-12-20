@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -27,7 +28,10 @@ public partial class PuzzleMapPanel : PanelContainer
     /// <summary>The faction pictures by town type, scaled to the puzzle once (null: none drawn, parchment stays).</summary>
     private static readonly Dictionary<string, Texture2D?> Pictures = [];
 
-    private readonly Label _title = new();
+    private readonly Label _visits = new();
+    private readonly Label _pieces = new();
+    private readonly ProgressBar _progress = new() { ShowPercentage = false, CustomMinimumSize = UiSizes.Height(14) };
+    private readonly Label _hint = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly PuzzleCanvas _canvas = new();
     private GameSession _session = null!;
     private PlayerId _player;
@@ -40,8 +44,7 @@ public partial class PuzzleMapPanel : PanelContainer
         AddChild(box);
         var header = new HBoxContainer();
         box.AddChild(header);
-        _title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        header.AddChild(_title);
+        header.AddChild(new Label { Text = Texts.Key("puzzle.title"), ThemeTypeVariation = UiTheme.TitleLabel });
         header.AddCloseButton(() => Visible = false);
         _canvas.CustomMinimumSize = new Vector2(CanvasPixels, CanvasPixels);
         var frame = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ShrinkCenter }; // the title can be wider; the puzzle stays square
@@ -56,13 +59,22 @@ public partial class PuzzleMapPanel : PanelContainer
         }
 
         frame.AddChild(_canvas);
-        box.AddChild(frame);
+        var body = new HBoxContainer();
+        box.AddChild(body);
+        body.AddChild(frame);
+        var progress = new VBoxContainer { CustomMinimumSize = UiSizes.Width(254), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        body.AddChild(progress);
+        progress.AddChild(_visits);
+        progress.AddChild(_progress);
+        progress.AddChild(_pieces);
+        progress.AddChild(new HSeparator());
+        progress.AddChild(_hint);
         Visible = false;
 
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Visible = false);
-        this.SubscribeWhileInTree<ObeliskVisited>(session.Events, _ =>
+        this.SubscribeWhileInTree<ObeliskVisited>(session.Events, e =>
         {
-            if (Visible)
+            if (Visible && e.Player == _player)
             {
                 Fill();
             }
@@ -100,13 +112,26 @@ public partial class PuzzleMapPanel : PanelContainer
 
     private void Fill()
     {
-        var puzzle = GrailRules.Puzzle(_session.State, _player);
-        _title.Text = puzzle is null ? "Puzzle map: no Grail lies on this map."
-            : GrailRules.SiteOf(_session.State, _player) is { IsFound: true } ? $"Puzzle map: the Grail has been dug up. Obelisks visited: {puzzle.Visited} of {puzzle.Obelisks}."
-            : puzzle.Obelisks == 0 ? "Puzzle map: this map has no obelisks; the Grail is found only by digging at random."
-            : $"Puzzle map ({(puzzle.Origin.Level == 0 ? "surface" : "underground")}): {puzzle.Revealed} of {puzzle.Pieces.Count} pieces, {puzzle.Visited} of {puzzle.Obelisks} obelisks visited."
-              + (puzzle.Grail is null ? "" : " The cross marks the spot: dig there with a whole day's movement (G).");
-        _canvas.Display(_session.State, puzzle, Picture(_session.State.GetPlayer(_player).StartTown?.Value));
+        var puzzle = PuzzleReport.For(_session.State, _player);
+        _visits.Visible = _pieces.Visible = puzzle is not null;
+        _progress.Visible = puzzle is { Obelisks: > 0 };
+        if (puzzle is not null)
+        {
+            _visits.Text = Texts.Line("puzzle.visited", ("count", puzzle.Visited), ("total", puzzle.Obelisks));
+            _progress.MaxValue = Math.Max(1, puzzle.Obelisks);
+            _progress.Value = puzzle.Visited;
+            _pieces.Text = Texts.Line("puzzle.pieces", ("count", puzzle.Revealed), ("total", GrailRules.PieceCount));
+        }
+
+        _hint.Text = puzzle switch
+        {
+            null => Texts.Key("puzzle.empty"),
+            { Found: true } => Texts.Key("puzzle.found"),
+            { Obelisks: 0 } => Texts.Key("puzzle.no-obelisks"),
+            { Level: { } level } => Texts.Line("puzzle.complete", ("level", Texts.Line(level == 0 ? "adventure.surface" : "adventure.underground"))),
+            _ => Texts.Key("puzzle.hint"),
+        };
+        _canvas.Display(puzzle, Picture(_session.State.GetPlayer(_player).StartTown?.Value));
     }
 
     /// <summary>The puzzle picture of <paramref name="townType"/> (<c>puzzle_&lt;town&gt;.png</c>, docs/content/prompts/puzzle-map-prompts.md), or null.</summary>

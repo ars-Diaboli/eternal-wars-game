@@ -5,6 +5,8 @@ namespace EternalWars.Core.Domain.MapEvents.Actions;
 /// <summary>The hero fights the author's army (EVT-4 d); with nobody to fight with the event stops and the hero stays.</summary>
 internal sealed class BattleHandler : MapEventActionHandler<BattleAction>
 {
+    public override bool RequiresHero => true;
+
     protected override bool Apply(MapEventActionContext context, BattleAction action)
     {
         if (context.Hero is not { } hero)

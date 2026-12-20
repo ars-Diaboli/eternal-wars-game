@@ -1,250 +1,302 @@
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
-/// <summary>
-/// A short message from the map for the player whose turn it is (ADR-068): a sign's text, why an object turned the hero away, an emptied
-/// object, a freed prisoner, what a Pandora's Box held, what an Astrologer's Tower foretells, what a town's unique building gave (ADR-138), a sphinx's verdict, the week's event when a human's first turn of the week starts (ADR-073), and a tournament's last day (ADR-366).
-/// The cards of ADR-317 too: an artifact picked up, a quest done or lost to another player, a player defeated. A card for a human whose
-/// turn it is not waits for that player's next turn. It is the question card's look with one answer (ADR-309); Continue shows the next
-/// waiting card, and Escape or the hero's next step hides them all.
-/// </summary>
+/// <summary>Passive cards never command the game. Keep them per seat until acknowledged, behind required decisions (ADR-687).</summary>
 public partial class NoticePanel : PanelContainer
 {
-    private readonly Label _text = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly Queue<string> _next = new();
-    private readonly Dictionary<Core.Domain.Common.PlayerId, List<string>> _waiting = [];
-    private GameSession _session = null!;
+    private sealed record Notice(string Kind, string Subject, string Text, string Picture);
 
-    public void Bind(GameSession session)
+    private readonly AdventureCard _card = new();
+    private readonly Dictionary<PlayerId, Queue<Notice>> _waiting = [];
+    private readonly List<string> _gains = [];
+    private (HeroId Hero, MapObject Site)? _collection;
+    private GameSession _session = null!;
+    private Func<PlayerId, bool> _playsHere = null!;
+    private Notice? _shown;
+    private bool _covered;
+    private GameState State => _session.State;
+
+    public void Bind(GameSession session, Func<PlayerId, bool> playsHere)
     {
         _session = session;
-        var box = new VBoxContainer();
-        AddChild(box);
-        box.AddChild(_text);
-        var ok = new Button { Text = "Continue" }.WithIcon(UiIcon.Confirm, keepText: true);
-        ok.Pressed += ShowNext;
-        box.AddChild(Screens.ButtonRow(ok));
-        Visible = false;
-
-        this.SubscribeWhileInTree<SignRead>(session.Events, e => Show(e.Hero, $"The sign reads: \"{e.Message}\""));
-        this.SubscribeWhileInTree<MapObjectRefused>(session.Events, e => Show(e.Hero, e.Reason));
-        this.SubscribeWhileInTree<MapObjectFoundEmpty>(session.Events, e => Show(e.Hero, $"Nothing more to find at the {NameOf(e.Object)} for now."));
-        this.SubscribeWhileInTree<HeroFreed>(session.Events, e => Show(e.Hero, $"{_session.State.GetHero(e.Hero).Name} (level {e.Level}) is free and joins you."));
+        _playsHere = playsHere;
+        AddChild(_card);
+        _card.Bind(passive: true);
+        _card.Prompt.Visible = false;
+        var ok = new Button { Text = Texts.Key("card.continue") }.WithIcon(UiIcon.Confirm, keepText: true);
+        ok.Pressed += Continue;
+        _card.AddChild(Screens.ButtonRow(ok));
+        Hide();
+        FollowRewards(session);
+        this.SubscribeWhileInTree<SignRead>(session.Events, e => Visit(e.Hero, $"The sign reads: \"{e.Message}\""));
+        this.SubscribeWhileInTree<MapObjectRefused>(session.Events, e => Visit(e.Hero, e.Reason));
+        this.SubscribeWhileInTree<MapObjectFoundEmpty>(session.Events, e => Visit(e.Hero, $"Nothing more to find at the {NameOf(e.Object)} for now."));
+        this.SubscribeWhileInTree<HeroFreed>(session.Events, e => Visit(e.Hero, $"{State.GetHero(e.Hero).Name} (level {e.Level}) is free and joins you."));
         this.SubscribeWhileInTree<CreatureBankPlundered>(session.Events, e =>
-            Show(e.Hero, $"The {NameOf(e.Bank)} is yours to plunder: {Core.Domain.Objects.ResourceProviderRules.Describe(e.Resources)}"
-                         + (e.Artifact is { } artifact ? $" and {_session.State.Artifacts.Get(artifact).Name}." : ".")));
-        this.SubscribeWhileInTree<PandorasBoxOpened>(session.Events, e => Show(e.Hero, BoxText(e)));
+            Visit(e.Hero, $"The {NameOf(e.Bank)} is yours to plunder: {ResourceProviderRules.Describe(e.Resources)}"
+                         + (e.Artifact is { } artifact ? $" and {State.Artifacts.Get(artifact).Name}." : ".")));
+        this.SubscribeWhileInTree<PandorasBoxOpened>(session.Events, e => Visit(e.Hero, NoticeText.Box(State, e), "q_pandoras-box"));
         this.SubscribeWhileInTree<AstrologerConsulted>(session.Events, e =>
-            Show(e.Hero, e.Next.Kind == Core.Domain.Turns.WeekEventKind.None
+            Visit(e.Hero, e.Next.Kind == Core.Domain.Turns.WeekEventKind.None
                 ? "The astrologer reads nothing unusual in the stars: next week will be an ordinary week."
-                : $"The astrologer reads the stars. Next week: {e.Next.Describe(_session.State.Creatures)}"));
+                : $"The astrologer reads the stars. Next week: {e.Next.Describe(State.Creatures)}"));
         this.SubscribeWhileInTree<ObeliskVisited>(session.Events, e =>
-            Show(e.Hero, Core.Domain.Objects.GrailRules.Puzzle(_session.State, e.Player) is { } puzzle
-                ? $"The obelisk's carvings add to your puzzle map: {puzzle.Revealed} of {puzzle.Pieces.Count} pieces (Puzzle map, P)."
-                  + (puzzle.Grail is null ? "" : " The last piece is in place: a cross marks where the Grail lies.")
-                : "The obelisk's carvings tell of a Grail, but no Grail lies on this map."));
+            Visit(e.Hero, NoticeText.Obelisk(State, e.Player), "q_cartographer"));
         this.SubscribeWhileInTree<HoleDug>(session.Events, e =>
-            Show(e.Hero, e.Grail is { } grail ? $"{_session.State.GetHero(e.Hero).Name} digs up the {_session.State.Artifacts.Get(grail).Name}! Bring it into one of your towns."
-                : Core.Domain.Objects.GrailRules.SiteOf(_session.State, _session.State.GetHero(e.Hero).Owner) is { IsFound: false } site && site.Position == e.Position
+            Visit(e.Hero, e.Grail is { } grail ? $"{State.GetHero(e.Hero).Name} digs up the {State.Artifacts.Get(grail).Name}! Bring it into one of your towns."
+                : GrailRules.SiteOf(State, State.GetHero(e.Hero).Owner) is { IsFound: false } site && site.Position == e.Position
                     ? "Something lies here, but there is no room left to carry it."
                 : "Nothing here but earth and stones."));
         this.SubscribeWhileInTree<GrailBuildingRaised>(session.Events, e =>
-            Show(e.Hero, $"The Grail is laid to rest, and {e.Name} rises in {(_session.State.FindObject(e.Town) is Core.Domain.Towns.Town raisedIn ? raisedIn.Name : "your town")}: +5000 gold a day, +50 % growth, and stronger defenders in a siege."));
-        this.SubscribeWhileInTree<UniqueBuildingVisited>(session.Events, e => Show(e.Hero, UniqueText(e)));
-        this.SubscribeWhileInTree<SphinxAnswered>(session.Events, e => Show(e.Hero,
-            !e.Right ? $"Wrong. The sphinx's stare ends {_session.State.GetHero(e.Hero).Name}'s day ({Core.Domain.Objects.Sphinx.WrongMorale} morale for the next battle)."
-            : e.Artifact is { } prize ? $"Right. The sphinx gives {_session.State.GetHero(e.Hero).Name} the {_session.State.Artifacts.Get(prize).Name}."
-            : e.Experience > 0 ? $"Right. The sphinx's lesson gives {_session.State.GetHero(e.Hero).Name} {e.Experience} experience."
-            : "Right, but there is no room left to carry the sphinx's prize."));
+            Visit(e.Hero, $"The Grail is laid to rest, and {e.Name} rises in {(State.FindObject(e.Town) is Core.Domain.Towns.Town raisedIn ? raisedIn.Name : "your town")}: +5000 gold a day, +50 % growth, and stronger defenders in a siege."));
+        this.SubscribeWhileInTree<UniqueBuildingVisited>(session.Events, e => Visit(e.Hero, NoticeText.Unique(State, e)));
+        this.SubscribeWhileInTree<SphinxAnswered>(session.Events, e => Visit(e.Hero,
+            !e.Right ? $"Wrong. The sphinx's stare ends {State.GetHero(e.Hero).Name}'s day ({Sphinx.WrongMorale} morale for the next battle)."
+            : e.Artifact is { } prize ? $"Right. The sphinx gives {State.GetHero(e.Hero).Name} the {State.Artifacts.Get(prize).Name}."
+            : e.Experience > 0 ? $"Right. The sphinx's lesson gives {State.GetHero(e.Hero).Name} {e.Experience} experience."
+            : "Right, but there is no room left to carry the sphinx's prize.", "q_sphinx"));
+        this.SubscribeWhileInTree<QuestStageCompleted>(session.Events, e =>
+        {
+            var stages = State.MapEvents.Set.Find(e.Quest)?.Stages.Count
+                ?? QuestObjective.For(State, e.Player).FirstOrDefault(q => q.Site == e.Site)?.Stages;
+            if (e.Stage + 1 == stages)
+            {
+                Tell(e.Player, Texts.Line("quests.done", ("site", SiteName(e.Player, e.Site))), "q_event-reward");
+            }
+        });
+        this.SubscribeWhileInTree<QuestLost>(session.Events, e =>
+            Tell(e.Player, Texts.Line("quests.lost", ("player", State.GetPlayer(e.By).Name), ("site", SiteName(e.Player, e.Site)))));
+        this.SubscribeWhileInTree<PlayerDefeated>(session.Events, e =>
+        {
+            foreach (var player in State.Players.Where(p => p.Id != e.Player && p.IsHuman && !p.IsDefeated))
+            {
+                Tell(player.Id, $"{State.GetPlayer(e.Player).Name} is defeated: {e.Reason}");
+            }
+        });
+        this.SubscribeWhileInTree<TurnStarted>(session.Events, e => StartTurn(e.Player));
+        this.SubscribeWhileInTree<TurnEnded>(session.Events, e =>
+        {
+            if (e.Player == State.CurrentPlayer.Id)
+            {
+                Hide();
+            }
+        });
+    }
+
+    private void FollowRewards(GameSession session)
+    {
+        this.SubscribeWhileInTree<ResourcePileCollected>(session.Events, e =>
+            Pickup(e.Hero, ResourceProviderRules.Describe(ResourceSet.Of(e.Resource, e.Amount))));
+        this.SubscribeWhileInTree<LootFound>(session.Events, e => Pickup(e.Hero, NoticeText.Loot(State, e)));
         this.SubscribeWhileInTree<ArtifactGained>(session.Events, e =>
         {
             if (e.Source == ArtifactSource.Pickup)
             {
-                Show(e.Hero, $"{_session.State.GetHero(e.Hero).Name} picks up the {_session.State.Artifacts.Get(e.Artifact).Name}.");
+                Pickup(e.Hero, State.Artifacts.Get(e.Artifact).Name);
             }
         });
-        this.SubscribeWhileInTree<QuestStageCompleted>(session.Events, e =>
+        this.SubscribeWhileInTree<ArtifactBackpackFull>(session.Events, e =>
+            Visit(e.Hero, Texts.Line("card.full", ("hero", State.GetHero(e.Hero).Name), ("artifact", State.Artifacts.Get(e.Artifact).Name))));
+        this.SubscribeWhileInTree<ResourcesFound>(session.Events, e =>
+            Visit(e.Hero, ResourceProviderRules.Describe(e.Resources), "q_event-reward", e.Object));
+        this.SubscribeWhileInTree<SpellsLearned>(session.Events, e =>
         {
-            if (e.Stage + 1 >= (_session.State.MapEvents.Set.Find(e.Quest)?.Stages.Count ?? 0))
+            if (State.FindObject(e.Town) is Shrine)
             {
-                Tell(e.Player, $"Quest done: {SiteName(e.Site)}.");
+                Visit(e.Hero, Texts.Line("card.spell", ("hero", State.GetHero(e.Hero).Name),
+                    ("spell", string.Join(", ", e.Spells.Select(id => State.Spells.Get(id).Name)))), "q_event-reward", e.Town);
             }
         });
-        this.SubscribeWhileInTree<QuestLost>(session.Events, e =>
-            Tell(e.Player, $"{_session.State.GetPlayer(e.By).Name} completed the quest of the {SiteName(e.Site)} first: it is gone from your quest log."));
-        this.SubscribeWhileInTree<PlayerDefeated>(session.Events, e =>
+        this.SubscribeWhileInTree<SurroundingsRevealed>(session.Events, e =>
         {
-            foreach (var player in _session.State.Players.Where(p => p.Id != e.Player && p.IsHuman && !p.IsDefeated))
+            if (State.FindObject(e.Object) is { } site)
             {
-                Tell(player.Id, $"{_session.State.GetPlayer(e.Player).Name} is defeated: {e.Reason}");
+                Visit(e.Hero, Texts.Line("card.sight", ("site", site.Definition.Name)), "q_cartographer");
             }
         });
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => StartTurn());
-        this.SubscribeWhileInTree<HeroMoved>(session.Events, _ => Close());
+        this.SubscribeWhileInTree<KeyReceived>(session.Events, e =>
+            Visit(e.Hero, Texts.Line("card.key", ("hero", State.GetHero(e.Hero).Name), ("colour", e.Colour)), "q_event-reward"));
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
+        {
+            if (e.Current is { } owner && _playsHere(owner) && State.FindObject(e.Object) is { } site
+                && site is Mine or CreatureDwelling)
+            {
+                Tell(owner, Texts.Line("card.captured", ("site", site.Definition.Name), ("player", State.GetPlayer(owner).Name)),
+                    "q_event-reward", Texts.Key("card.visit"));
+            }
+        });
+
+        // A single visit can give four stats, or a status and movement. Keep its effects together.
+        this.SubscribeWhileInTree<MapObjectCollected>(session.Events, e =>
+        {
+            FinishCollection();
+            if (State.FindObject(e.Object) is BuffSite or TrainingSite && State.FindHero(e.Hero) is { } hero && _playsHere(hero.Owner))
+            {
+                _collection = (e.Hero, State.GetObject(e.Object));
+            }
+        });
+        this.SubscribeWhileInTree<HeroStatusGained>(session.Events, e =>
+        {
+            if (_collection?.Site.Definition.Id == e.Status.Source)
+            {
+                Gain(e.Hero, NoticeText.Status(e.Status));
+            }
+        });
+        this.SubscribeWhileInTree<HeroMovementGained>(session.Events, e =>
+        {
+            if (_collection?.Site is BuffSite { Rule: not BuffRule.Stables })
+            {
+                Gain(e.Hero, Texts.Line("card.status", ("amount", $"+{e.Amount}"), ("stat", Texts.Line("card.movement")),
+                    ("duration", Texts.Line("card.today"))));
+            }
+        });
+        this.SubscribeWhileInTree<HeroManaRestored>(session.Events, e =>
+            Gain(e.Hero, Texts.Line("card.mana", ("current", e.Mana), ("max", e.MaxMana))));
+        this.SubscribeWhileInTree<HeroExperienceGained>(session.Events, e =>
+            Gain(e.Hero, Texts.Line("card.earned", ("amount", e.Amount))));
+        this.SubscribeWhileInTree<HeroPrimaryStatRaised>(session.Events, e =>
+            Gain(e.Hero, Texts.Line("card.effect", ("label", DecisionText.StatName(e.Stat)), ("value", $"+{e.Amount}"))));
+        this.SubscribeWhileInTree<MapObjectVisited>(session.Events, _ => FinishCollection());
+        this.SubscribeWhileInTree<CommandExecuted>(session.Events, _ => FinishCollection());
+    }
+
+    private void Gain(HeroId hero, string effect)
+    {
+        if (_collection?.Hero == hero)
+        {
+            _gains.Add(effect);
+        }
+    }
+
+    private void FinishCollection()
+    {
+        if (_collection is { } visit)
+        {
+            if (_gains.Count > 0)
+            {
+                Visit(visit.Hero, string.Join('\n', _gains), "q_event-reward", visit.Site.Id);
+            }
+
+            _gains.Clear();
+            _collection = null;
+        }
     }
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (Visible && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })
+        if (IsVisibleInTree() && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
         {
-            Close();
+            Continue();
             GetViewport().SetInputAsHandled();
         }
     }
 
-    /// <summary>
-    /// A turn starts: the last turn's cards go; each human sees the week's event on its first turn of the week (hot-seat players each get
-    /// it) and a tournament's last day, then the cards that waited for it.
-    /// </summary>
-    private void StartTurn()
+    private void StartTurn(PlayerId player)
     {
-        Close();
-        var state = _session.State;
-        if (!state.CurrentPlayer.IsHuman)
+        if (!_session.InShownTurn)
         {
             return;
         }
 
-        if (state.Date.IsFirstDayOfWeek && state.WeekEvent.Kind != Core.Domain.Turns.WeekEventKind.None)
-        {
-            Show($"{(state.Date.Week == 1 ? "A new month" : "A new week")} begins. {state.WeekEvent.Describe(state.Creatures)}");
-        }
-
-        if (TournamentRules.IsLastDay(state))
-        {
-            Show(TournamentRules.LastDayNotice);
-        }
-
-        if (_waiting.Remove(state.CurrentPlayer.Id, out var waiting))
-        {
-            waiting.ForEach(Show);
-        }
-    }
-
-    /// <summary>The box's message, then what the hero got (ADR-100).</summary>
-    private string BoxText(PandorasBoxOpened opened)
-    {
-        var state = _session.State;
-        var c = opened.Received;
-        var gains = new List<string>();
-        if (!c.Resources.IsEmpty)
-        {
-            gains.Add(Core.Domain.Objects.ResourceProviderRules.Describe(c.Resources));
-        }
-
-        foreach (var (amount, what) in new[] { (c.Experience, "experience"), (c.Mana, "mana"), (c.Attack, "Attack"), (c.Defense, "Defense"), (c.SpellPower, "Spell Power"), (c.Knowledge, "Knowledge") })
-        {
-            if (amount > 0)
-            {
-                gains.Add($"{amount} {what}");
-            }
-        }
-
-        if (c.Morale > 0)
-        {
-            gains.Add($"+{c.Morale} morale for the next battle");
-        }
-
-        if (c.Luck > 0)
-        {
-            gains.Add($"+{c.Luck} luck for the next battle");
-        }
-
-        gains.AddRange(c.Skills.Select(s => $"{Core.Domain.Heroes.BuiltInSkills.Get(s.Key).Name} ({s.Value})"));
-        gains.AddRange(c.Artifacts.Select(a => state.Artifacts.TryGet(a, out var artifact) ? artifact.Name : a.Value));
-        gains.AddRange(c.Creatures.Select(s => $"{s.Count} × {(state.Creatures.TryGet(s.Creature, out var creature) ? creature.Name : s.Creature)}"));
-        var found = gains.Count == 0 ? "The box is empty, or nothing in it was of use." : $"Inside: {string.Join(", ", gains)}.";
-        return opened.Message is { } message ? $"{message}\n\n{found}" : found;
-    }
-
-    /// <summary>What a town's unique building gave the visiting hero (ADR-138).</summary>
-    private string UniqueText(UniqueBuildingVisited visited)
-    {
-        var state = _session.State;
-        var hero = state.GetHero(visited.Hero);
-        var name = state.FindObject(visited.Town) is Core.Domain.Towns.Town town
-            ? Core.Domain.Towns.TownRules.Buildings(state, town).Get(visited.Building, 1).Name
-            : visited.Building;
-        var gift = Core.Domain.Towns.UniqueBuildings.Get(visited.Building)?.Bonus switch
-        {
-            Core.Domain.Towns.UniqueBonus.Stables => $"+{Core.Domain.Objects.BuffRules.StablesMovement} movement today and every day until the week ends",
-            Core.Domain.Towns.UniqueBonus.Attack => "+1 Attack",
-            Core.Domain.Towns.UniqueBonus.Defense => "+1 Defense",
-            Core.Domain.Towns.UniqueBonus.Knowledge => "+1 Knowledge",
-            Core.Domain.Towns.UniqueBonus.SpellPower => "+1 Spell Power",
-            Core.Domain.Towns.UniqueBonus.Experience => $"+{Core.Domain.Towns.UniqueBuildings.ExperienceBonus} experience",
-            Core.Domain.Towns.UniqueBonus.ManaSpring => $"mana {hero.Mana}/{hero.MaxMana}",
-            _ => "its blessing",
-        };
-        return $"{hero.Name} visits the {name}: {gift}.";
-    }
-
-    private string SiteName(Core.Domain.Common.MapObjectId id) => _session.State.FindObject(id)?.Definition.Name ?? "quest";
-
-    private string NameOf(Core.Domain.Common.MapObjectId id) =>
-        _session.State.FindObject(id)?.Definition.Name.ToLowerInvariant() ?? "place";
-
-    /// <summary>Only the player whose hero it is, and only a human, sees it.</summary>
-    private void Show(Core.Domain.Common.HeroId hero, string text)
-    {
-        var state = _session.State;
-        if (state.MapHero(hero) is { } found && found.Owner == state.CurrentPlayer.Id && state.CurrentPlayer.IsHuman)
-        {
-            Show(text);
-        }
-    }
-
-    /// <summary>A card for a human player: now when it is that player's turn, else at the start of its next turn.</summary>
-    private void Tell(Core.Domain.Common.PlayerId player, string text)
-    {
-        var state = _session.State;
-        if (!state.GetPlayer(player).IsHuman)
+        ShowCurrent();
+        if (!_playsHere(player))
         {
             return;
         }
 
-        if (state.CurrentPlayer.Id == player)
+        if (State.Date.IsFirstDayOfWeek && State.WeekEvent.Kind != Core.Domain.Turns.WeekEventKind.None)
         {
-            Show(text);
+            Tell(player, $"{(State.Date.Week == 1 ? "A new month" : "A new week")} begins. {State.WeekEvent.Describe(State.Creatures)}");
         }
-        else
+
+        if (TournamentRules.IsLastDay(State))
         {
-            (_waiting.TryGetValue(player, out var list) ? list : _waiting[player] = []).Add(text);
+            Tell(player, TournamentRules.LastDayNotice);
         }
     }
 
-    /// <summary>Shows the card, or queues it behind the one showing.</summary>
-    private void Show(string text)
+    private string SiteName(PlayerId player, MapObjectId id) =>
+        QuestObjective.For(State, player).FirstOrDefault(q => q.Site == id)?.Name ?? Texts.Line("quests.site");
+
+    private string NameOf(MapObjectId id) => State.FindObject(id)?.Definition.Name.ToLowerInvariant() ?? Texts.Line("card.place");
+
+    private void Pickup(HeroId id, string reward)
     {
-        if (Visible)
+        if (State.FindHero(id) is { } hero)
         {
-            _next.Enqueue(text);
+            Tell(hero.Owner, reward, "q_event-reward", Texts.Key("card.pickup"), hero.Name);
+        }
+    }
+
+    private void Visit(HeroId id, string text, string picture = "q_event-message", MapObjectId? site = null)
+    {
+        if (State.FindHero(id) is { } hero)
+        {
+            var subject = site is { } target && State.FindObject(target) is { } place
+                ? Texts.Line("card.event", ("hero", hero.Name), ("site", place.Definition.Name)) : hero.Name;
+            Tell(hero.Owner, text, picture, Texts.Key("card.visit"), subject);
+        }
+    }
+
+    private void Tell(PlayerId player, string text, string picture = "q_event-message", string? kind = null, string subject = "")
+    {
+        if (!_playsHere(player))
+        {
             return;
         }
 
-        _text.Text = text;
-        Visible = true;
-    }
-
-    private void ShowNext()
-    {
-        if (_next.TryDequeue(out var text))
+        if (!_waiting.TryGetValue(player, out var queue))
         {
-            _text.Text = text;
+            _waiting[player] = queue = [];
         }
-        else
+
+        queue.Enqueue(new Notice(kind ?? Texts.Key("card.notice"), subject, text, picture));
+        if (player == State.CurrentPlayer.Id && _session.InShownTurn)
         {
-            Visible = false;
+            ShowCurrent();
         }
     }
 
-    private void Close()
+    public void Cover(bool covered)
     {
-        _next.Clear();
-        Visible = false;
+        _covered = covered;
+        ShowCurrent();
+    }
+
+    private void Continue()
+    {
+        if (_waiting.TryGetValue(State.CurrentPlayer.Id, out var queue) && queue.TryPeek(out var first) && ReferenceEquals(first, _shown))
+        {
+            queue.Dequeue();
+            ShowCurrent();
+        }
+    }
+
+    private void ShowCurrent()
+    {
+        if (_covered || !_waiting.TryGetValue(State.CurrentPlayer.Id, out var queue) || !queue.TryPeek(out var notice))
+        {
+            Hide();
+            return;
+        }
+
+        if (!ReferenceEquals(_shown, notice))
+        {
+            _shown = notice;
+            _card.Present(notice.Kind, notice.Subject, notice.Picture);
+            _card.Consequences(notice.Text, result: true);
+        }
+
+        Show();
     }
 }

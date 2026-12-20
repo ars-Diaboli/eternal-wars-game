@@ -23,7 +23,8 @@ internal sealed record ReportTableCell(
     long? Number = null,
     string? TextSort = null,
     bool Unknown = false,
-    Func<bool, InfoSheet?>? Info = null);
+    Func<bool, InfoSheet?>? Info = null,
+    Action? Jump = null);
 
 internal sealed record ReportTableRow(IReadOnlyList<ReportTableCell> Cells, bool Pinned = false);
 
@@ -89,12 +90,13 @@ internal sealed partial class SortableReportTable : VBoxContainer
             var column = _columns[index];
             var active = columnIndex == _sortColumn;
             var direction = _descending ? "↓" : "↑";
+            var title = Tr(column.Title);
             var button = new Button
             {
-                Text = active ? $"{column.Title} {direction}" : column.Title,
+                Text = active ? $"{title} {direction}" : column.Title,
                 CustomMinimumSize = UiSizes.Width(column.Width),
                 FocusMode = Control.FocusModeEnum.None,
-                TooltipText = Texts.Line("report.sort", ("column", column.Title), ("direction", Texts.Key(_descending && active ? "report.sort.descending" : "report.sort.ascending"))),
+                TooltipText = Texts.Line("report.sort", ("column", title), ("direction", Texts.Line(_descending && active ? "report.sort.descending" : "report.sort.ascending"))),
             };
             button.Pressed += () => SortBy(columnIndex);
             _grid.AddChild(button);
@@ -161,6 +163,18 @@ internal sealed partial class SortableReportTable : VBoxContainer
         {
             var column = _columns[index];
             var cell = row.Cells[index];
+            if (cell.Jump is { } jump)
+            {
+                var button = new Button
+                {
+                    Text = cell.Text, CustomMinimumSize = UiSizes.Width(column.Width),
+                    TooltipText = Texts.Key("adventure.show"), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                }.WithIcon(UiIcon.Map, keepText: true);
+                button.Pressed += jump;
+                _grid.AddChild(button);
+                continue;
+            }
+
             var label = new Label
             {
                 Text = cell.Text,

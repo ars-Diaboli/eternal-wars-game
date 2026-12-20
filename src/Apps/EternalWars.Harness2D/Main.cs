@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
@@ -47,6 +48,7 @@ public partial class Main : Node2D
     public override void _Ready()
     {
         WindowModes.Apply(WindowMode.Windowed, GetWindow());
+        TextTranslation.Use(LaunchArguments.Language ?? TextCatalog.English);
         UiTheme.Apply(); // the shared margins and gaps (ADR-163) and the look (ADR-191)
         if (AutoInput.FromLaunchArguments() is { } autoInput)
         {

@@ -43,6 +43,7 @@ public partial class AdventureHud : CanvasLayer
     private Control _popUps = null!;
     private ColorRect _dim = null!;
     private DecisionPanel? _decisions;
+    private NoticePanel? _notices;
     public event Action<Core.Domain.Commands.GameCommand>? HintSkipped;
     private Control _cardFrame = null!;
     private Control _armyFrame = null!;
@@ -286,19 +287,19 @@ public partial class AdventureHud : CanvasLayer
         middle.AddChild(popUps);
         if (playing)
         {
-            // The replay viewer leaves out the questions: the record answers them (and an unbound panel's parts would never enter the tree).
+            // A replay answers from the record and has no local player to dismiss queued cards.
             _decisions = new DecisionPanel();
             _decisions.UseOpaqueBackground();
             popUps.AddChild(_decisions);
             _decisions.VisibilityChanged += RefreshDim;
             _decisions.HintSkipped += command => HintSkipped?.Invoke(command);
             _decisions.Bind(_session, _context.PlaysHere, () => _context.ShowHints);
-        }
 
-        var notice = new NoticePanel();
-        notice.UseOpaqueBackground();
-        popUps.AddChild(notice);
-        notice.Bind(_session);
+            _notices = new NoticePanel();
+            _notices.UseOpaqueBackground();
+            popUps.AddChild(_notices);
+            _notices.Bind(_session, _context.PlaysHere);
+        }
         return popUps;
     }
 
@@ -337,6 +338,7 @@ public partial class AdventureHud : CanvasLayer
     private void RefreshDim()
     {
         _dim.Visible = _paused || _endTurnQuestion?.IsVisibleInTree() == true || _decisions?.IsVisibleInTree() == true; // not over the town scene
+        _notices?.Cover(_dim.Visible);
         if (_dim.Visible)
         {
             HoverCard.Leave();

@@ -76,6 +76,7 @@ internal sealed class ViewSink(GameState state) : IViewSink
         state.PendingDecision = game.Decision;
         state.Battle = game.Battle;
         state.Memory.HostPasses = [.. game.QuestPasses];
+        state.HostAdventure = game.Adventure;
     }
 
     public void ShowPlayer(PlayerId player, PlayerView view)
@@ -179,7 +180,7 @@ public readonly record struct QuestPass(MapObjectId Gate, HeroId Hero);
 /// <summary>The game as a whole, as one player may see it (ADR-193).</summary>
 public sealed record GameView(
     GameDate Date, WeekEvent WeekEvent, int CurrentPlayerIndex, bool IsStarted, GameOutcome? Outcome, DecidingBattle? DecidingBattle,
-    PendingDecision? Decision, BattleState? Battle, IReadOnlyList<QuestPass> QuestPasses)
+    PendingDecision? Decision, BattleState? Battle, IReadOnlyList<QuestPass> QuestPasses, AdventureReport Adventure)
 {
     /// <summary>
     /// The game as <paramref name="viewer"/> sees it: on a simultaneous day (ADR-197) whose turn is open, it is the current player on its own
@@ -191,7 +192,7 @@ public sealed record GameView(
         ArgumentNullException.ThrowIfNull(state);
         var current = state.OpenTurns.Contains(viewer) ? state.IndexOf(viewer) : state.CurrentPlayerPlace;
         return new(state.Date, state.WeekEvent, current, state.IsStarted, state.Outcome, state.DecidingBattle, state.DecisionFor(viewer), state.BattleOf(viewer),
-            Passes(state, viewer));
+            Passes(state, viewer), AdventureReport.Of(state, viewer));
     }
 
     // Hero stats, resources and the date can change even when no gate is in sight. Recheck only remembered gates.

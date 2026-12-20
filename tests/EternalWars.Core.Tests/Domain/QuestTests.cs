@@ -70,6 +70,13 @@ public class QuestTests
         Assert.Equal(new QuestLogEntry(site.Id, "quest", 0, Done: false), entry);
         Assert.Equal("Bring me 100000 gold.", session.State.MapEvents.QuestText(entry));
         Assert.Empty(session.State.MapEvents.QuestLog(Red));
+        var objective = Assert.Single(QuestObjective.For(session.State, Blue));
+        Assert.Equal(QuestStatus.Active, objective.Status);
+        Assert.Equal("the player's Gold ≥ 100000", objective.Requirement);
+        Assert.Equal("-100000 Gold", objective.Cost);
+        Assert.Equal("+5 Crystal", objective.Reward);
+        Assert.Equal(site.VisitPosition, objective.Destination(session.State, Blue));
+        Assert.Empty(QuestObjective.For(session.State, Red));
 
         session.Step(A, Direction.South);
         session.Step(A, Direction.North);
@@ -92,6 +99,11 @@ public class QuestTests
         var offer = Pending(session);
         Assert.True(offer.IsQuestion);
         Assert.Equal(["Complete", "Not now"], offer.Answers);
+        var effects = AdventureReport.AnswerEffects(session.State, Blue);
+        Assert.Contains("-100000 Gold", effects[0]);
+        Assert.Contains("+5 Crystal", effects[0]);
+        Assert.Empty(effects[1]);
+        Assert.Empty(AdventureReport.AnswerEffects(session.State, Red));
 
         Answer(session, 1); // not now: nothing taken, the stage stays
         Assert.Equal(Asked + 50, Resources(session, Blue).Gold);
@@ -128,6 +140,10 @@ public class QuestTests
 
         Assert.Equal(new QuestLogEntry(site.Id, "quest", 0, Done: true), Assert.Single(session.State.MapEvents.QuestLog(Red)));
         Assert.Empty(session.State.MapEvents.QuestLog(Blue));
+        var failed = Assert.Single(QuestObjective.For(session.State, Blue));
+        Assert.Equal(QuestStatus.Failed, failed.Status);
+        Assert.Equal("Bring me 100000 gold.", failed.Proposal);
+        Assert.Equal(QuestStatus.Completed, Assert.Single(QuestObjective.For(session.State, Red)).Status);
         Assert.Null(QuestRules.Current(session.State, site));
         Assert.Same(site, session.State.FindObject(site.Id)); // a hut stays
 
@@ -137,6 +153,50 @@ public class QuestTests
         session.Step(B, Direction.West);
         Assert.Null(session.State.PendingDecision);
         Assert.Single(empty);
+    }
+
+    [Fact]
+    public void LosingAStage_KeepsOnlyThatOffer_UntilTheNextVisit()
+    {
+        var (session, site) = World(BuiltInMapObjects.SeerHut, 2, 0, Quest(
+            QuestForms.BePlayer(Red.Value, "First", new ExperienceAction(new NumberExpr(5))), QuestForms.Level(99, "Private next stage")));
+        session.MoveTo(A, site.VisitPosition);
+        Answer(session);
+        session.Step(A, Direction.South);
+        session.EndTurn();
+        session.MoveTo(B, site.VisitPosition);
+        Answer(session);
+        Answer(session);
+        var first = Assert.Single(QuestObjective.For(session.State, Blue));
+        Assert.Equal((QuestStatus.Failed, "First", "+5 experience"), (first.Status, first.Proposal, first.Reward));
+        session.Step(B, Direction.East);
+        session.EndTurn();
+        session.MoveTo(A, site.VisitPosition);
+        Assert.Collection(QuestObjective.For(session.State, Blue),
+            active => Assert.Equal((QuestStatus.Active, 1, "Private next stage"), (active.Status, active.Stage, active.Proposal)),
+            old => Assert.Equal(first, old));
+    }
+
+    [Fact]
+    public void Report_DoesNotEvaluatePrivateInputsOrExposeFutureOrHiddenRewards()
+    {
+        var (session, site) = World(BuiltInMapObjects.SeerHut, 2, 0, Quest(QuestForms.Level(99, "A promise",
+            new MessageAction("Private") { Rewards = [new ResourceAction(ResourceType.Gold, new NumberExpr(100))] },
+            new ResourceAction(ResourceType.Ore, new RandomExpr(2, 7)),
+            new BuildAction(BuiltInCreatures.Monk),
+            new AvailableCreaturesAction(BuiltInCreatures.Monk, new NumberExpr(9)),
+            new RevealAction(4, 3, 0, 1),
+            new IfAction(new PlayerIsCondition(0), [new ExperienceAction(new NumberExpr(999))]))));
+        session.MoveTo(A, site.VisitPosition);
+        var objective = Assert.Single(QuestObjective.For(session.State, Blue));
+        Assert.Contains("+100 Gold", objective.Reward);
+        Assert.Contains("Amount varies", objective.Reward);
+        Assert.DoesNotContain("Private", objective.Reward);
+        Assert.DoesNotContain("Build", objective.Reward);
+        Assert.DoesNotContain("to hire", objective.Reward);
+        Assert.DoesNotContain("999", objective.Reward);
+        Assert.DoesNotContain("(4", objective.Reward);
+        Assert.False(AdventureReport.CanShow(session.State, Blue, new MapPosition(-1, 0)));
     }
 
     [Fact]
@@ -153,6 +213,24 @@ public class QuestTests
     }
 
     // Quest Guard -----------------------------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATerminatingStage_DoesNotPromisePassageOrLaterRewards(bool endGame)
+    {
+        EventAction stop = endGame ? new EndGameAction(true) : new StopAction();
+        var (session, guard) = World(BuiltInMapObjects.QuestGuard, 2, 1, Quest(QuestForms.Level(1, "Halt.",
+            stop, new ExperienceAction(new NumberExpr(500)))));
+        session.MoveTo(A, guard.Position);
+        var offer = Assert.Single(QuestObjective.For(session.State, Blue));
+        var effect = AdventureReport.AnswerEffects(session.State, Blue)[0];
+        Assert.Equal(endGame ? "Win the game" : "", offer.Reward);
+        Assert.Equal(offer.Reward, effect);
+        Answer(session);
+        Assert.Equal(0, guard.Stage);
+        Assert.Same(guard, session.State.FindObject(guard.Id));
+    }
 
     [Fact]
     public void AQuestGuard_IsAWallRoutesGoAround_ABumpShowsTheQuest_AndCompletingItRemovesTheGuard()
@@ -174,6 +252,10 @@ public class QuestTests
         Assert.Equal(MoveResult.QuestVisited, session.Step(A, Direction.East));
         Answer(session, 0);
         Assert.Null(session.State.FindObject(guard.Id));
+        var finished = Assert.Single(QuestObjective.For(session.State, Blue));
+        Assert.Equal(guard.Definition.Name, finished.Name);
+        Assert.Contains("Passage", finished.Reward);
+        Assert.Null(finished.Destination(session.State, Blue));
         Assert.Equal(0, Resources(session, Blue).Gold);
         Assert.True(Assert.Single(session.State.MapEvents.QuestLog(Blue)).Done);
         Assert.Equal(MoveResult.Moved, session.Step(A, Direction.East));

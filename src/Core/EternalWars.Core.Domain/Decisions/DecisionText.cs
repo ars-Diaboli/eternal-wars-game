@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
 
@@ -69,11 +70,23 @@ public static class DecisionText
     };
 
     /// <summary>The treasure chest's question.</summary>
-    public static string Chest(TreasureChestDecision chest) => $"Treasure chest: take the gold or {chest.Experience} experience?";
+    public static string Chest => Texts.Line("card.chest");
 
     /// <summary>The cartographer's offer: the map of its level.</summary>
     public static string Cartographer(CartographerDecision cartographer) =>
-        $"The cartographer sells the map of the {(cartographer.Level == 0 ? "surface" : "underground")}.";
+        Texts.Line("card.cartographer", ("level", MapLevel(cartographer)));
+
+    public static string MapOffer(CartographerDecision cartographer) =>
+        Texts.Line("card.map", ("price", cartographer.Price), ("level", MapLevel(cartographer)));
+
+    private static string MapLevel(CartographerDecision cartographer) =>
+        Texts.Line(cartographer.Level == 0 ? "adventure.surface" : "adventure.underground").ToLowerInvariant();
+
+    public static string MineOffer(GameState state, DepositDecision deposit)
+    {
+        var mine = state.ObjectCatalog.Get(state.GetObject(deposit.Deposit).Definition.Becomes!);
+        return Texts.Line("card.mine", ("price", ResourceProviderRules.Describe(deposit.Price)), ("yield", mine.DailyYield), ("resource", mine.Resource));
+    }
 
     /// <summary>A deposit's offer to become a mine.</summary>
     public static string Deposit(GameState state, DepositDecision deposit) =>
@@ -90,7 +103,7 @@ public static class DecisionText
 
     /// <summary>The witch hut's offer.</summary>
     public static string WitchHut(GameState state, WitchHutDecision hut) =>
-        $"The witch offers to teach {state.GetHero(hut.Hero).Name} one skill (one witch hut lesson per level).";
+        Texts.Line("card.witch", ("hero", state.GetHero(hut.Hero).Name));
 
     /// <summary>A skill the witch hut offers, with the level the hero would reach.</summary>
     public static string WitchHutSkill(Hero hero, SkillId skill) => $"{BuiltInSkills.Get(skill).Name} ({hero.Skills.Level(skill) + 1})";
@@ -100,7 +113,14 @@ public static class DecisionText
 
     /// <summary>A training site's offer.</summary>
     public static string Training(GameState state, TrainingDecision training) =>
-        $"{state.GetObject(training.Site).Definition.Name}: {state.GetHero(training.Hero).Name} may train once here.";
+        Texts.Line("card.training", ("site", state.GetObject(training.Site).Definition.Name), ("hero", state.GetHero(training.Hero).Name));
+
+    public static string Lesson(GameState state, TrainingDecision training, TrainingOption option)
+    {
+        var site = (TrainingSite)state.GetObject(training.Site);
+        var amount = site.Rule == TrainingRule.Gazebo ? TrainingRules.GazeboExperience : TrainingRules.ExperienceToNextLevel(state.GetHero(training.Hero));
+        return Texts.Line("card.pay", ("price", ResourceProviderRules.Describe(TrainingRules.Price(site.Rule, option))), ("amount", amount));
+    }
 
     /// <summary>A training option that raises a stat; one that costs a price is <see cref="Pay"/>.</summary>
     public static string TrainingStat(PrimaryStat stat) => $"+{TrainingRules.StatBonus} {StatName(stat)}";

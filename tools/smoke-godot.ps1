@@ -106,7 +106,7 @@ $resultMap.rules.victory[0].player = 1
 $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
 $scenarios = @(
     @{ Name = 'harness-guard-battle'; App = 'EternalWars.Harness2D'; Frames = 45
-       Input = '5:click:133,263;12:click:133,263;20:click:@Fight;28:click:@Quick combat;35:key:Q' },
+       Input = '5:click:133,263;12:click:133,263;19:expect:Choice required;20:click:@Fight;23:expect:Selected  ·  Fight;24:press:Confirm;28:click:@Quick combat;35:key:Q' },
     # A route and a walk, then a week of turns through "End turn" (two human seats, 14 clicks): the new week's notice and its event next
     # to the date (ADR-084).
     @{ Name = 'game-route-and-move'; App = 'EternalWars.Game'; Frames = 150
@@ -309,8 +309,8 @@ $scenarios = @(
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
     # Orrin previews gold without a floating action icon (20), rides towards the still visible pile (24), then collects it (30).
-    @{ Name = 'game-pickup-arrival'; App = 'EternalWars.Game'; Frames = 32; Map = $pickupsMap; Args = @('--show-cursor')
-       Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463' },
+    @{ Name = 'game-pickup-arrival'; App = 'EternalWars.Game'; Frames = 46; Map = $pickupsMap; Args = @('--show-cursor')
+       Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463;30:expect:Pickup;32:key:Right;38:expect:500 gold;40:press:Continue' },
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
     # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
     # textures, once with the light ones.
@@ -535,7 +535,20 @@ $scenarios = @(
     # Quests (ADR-127, ADR-128): the Seer's Hut, Quest Guard and Quest Gate shapes; the hero walks into the hut and completes its first stage, the next one shows; Q opens the
     # quest log, Q closes it.
     @{ Name = 'game-quests'; App = 'EternalWars.Game'; Frames = 64; Map = $questsMap
-       Input = '3:key:Enter;12:key:Up;20:key:Up;26:click:@Complete;32:click:@OK;40:key:Q;52:key:Q' },
+       Input = '3:key:Enter;12:key:Up;20:key:Up;25:expect:+1000 Gold;26:click:@Complete;29:press:Confirm;34:click:@OK;40:key:Q;46:expect:+5000 experience;52:key:Q' },
+    # Compare both answers before confirmation, then inspect the new stage and jump to the remembered entrance.
+    @{ Name = 'game-quest-card-720p'; App = 'EternalWars.Game'; Frames = 76; Map = $questsMap; Resolution = '1280x720'
+       Input = '3:key:Enter;12:key:Up;20:key:Up;25:expect:Choice required;26:press:Not now;29:expect:+1000 Gold;31:press:Complete;34:expect:Selected  ·  Complete;36:press:Confirm;41:press:OK;47:key:Q;52:expect:Requirements;52:expect:Reward;52:expect:Failed;52:expect:+5000 experience;58:press:Show on map;67:key:Q;72:key:Escape' },
+    # Blue defers the first stage, Red claims it, then Blue sees its failed offer without the second proposal.
+    @{ Name = 'game-quest-rival'; App = 'EternalWars.Game'; Frames = 162; Map = $questsMap
+       Input = (@('3:key:Enter','12:key:Up','20:key:Up','26:press:Not now','29:press:Confirm','34:key:Down','39:key:Left','44:press:End turn','48:key:Enter') +
+           (0..4 | ForEach-Object { "$(56 + 5 * $_):key:Left" }) + (0..4 | ForEach-Object { "$(81 + 5 * $_):key:Up" }) +
+           @('108:press:Complete','112:press:Confirm','118:press:OK','124:press:End turn','128:key:Enter','136:expect:completed this stage','138:press:Continue',
+             '142:key:Q','149:expect:Failed  ·  1','149:expect:+1000 Gold','154:key:Q')) -join ';' },
+    @{ Name = 'game-puzzle-720p'; App = 'EternalWars.Game'; Frames = 56; Map = $grailMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:press:Obelisa;12:key:P;16:expect:0 / 2;19:key:P;23:key:Up;32:expect:Site visit;32:expect:1/2;34:press:Continue;40:key:P;46:expect:1 / 2;46:expect:50 / 100;51:key:Escape' },
+    @{ Name = 'game-chest-card-hd'; App = 'EternalWars.Game'; Frames = 62; Map = $servicesMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:press:Chester;12:key:Up;22:expect:Choice required;24:press:Experience;28:expect:Selected  ·  Experience;30:press:Gold;34:expect:Selected  ·  Gold;34:expect:experience for Chester;38:press:Confirm;42:press:Delve;46:key:Up;54:expect:per day;55:press:Leave;58:press:Confirm' },
     # Turn-start messages (EVT-2 f): Blue's player event reveals Grimhollow and says so, the camera moves there; Enter closes it; the town
     # event's message for Castlebridge moves the camera to the town; OK closes each.
     @{ Name = 'game-turn-start-camera'; App = 'EternalWars.Game'; Frames = 40; Map = $turnStartMap
@@ -794,22 +807,22 @@ $scenarios = @(
     # transforms them; Ilya enters the Sylvan town (Elder Grove: a notice and a level-up). Stables and the Marketplace screen (ADR-067):
     # Gareth enters the Haven town (Stables: a notice), then the HUD's Marketplace button.
     @{ Name = 'game-unique-buildings'; App = 'EternalWars.Game'; Frames = 100; Map = $uniqueMap
-       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:Garrison: 12 Pikeman;24:press:Hero: 20 Footman;30:press:Transform;32:key:Right;33:key:Enter;35:key:Escape;37:key:Escape;40:press:Ilya;44:key:Up;56:press:→ Basic;60:key:Escape;64:press:Continue;68:key:Escape;74:press:Gareth;78:key:Up;90:key:Escape;92:key:Escape;94:press:Marketplace' },
+       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:Garrison: 12 Pikeman;24:press:Hero: 20 Footman;30:press:Transform;32:key:Right;33:key:Enter;35:key:Escape;37:key:Escape;40:press:Ilya;44:key:Up;56:press:→ Basic;60:press:Confirm;64:key:Escape;68:key:Escape;74:press:Gareth;78:key:Up;90:key:Escape;92:key:Escape;94:press:Marketplace' },
     # Map sites (ADR-079, ADR-080, ADR-082, ADR-105, ADR-139): each hero steps north onto its site: the University's lessons, the War
     # Academy's, the Arena's choice, Pandora's Box, the Witch Hut, the Sphinx (the map's riddle, answered wrong: a right answer's 5000 experience would bring level-ups), the Sacrificial Altar, the Artifact Merchant.
     # At the Witch Hut, information windows on a decision prompt (ADR-178), in the middle of the screen (ADR-186): right-click the prompt
     # (the hut), then the skill offered. After Blue's turn Red's map sites: the Refugee Camp and the Cartographer (Buy reveals the surface).
     @{ Name = 'game-map-sites'; App = 'EternalWars.Game'; Frames = 244; Map = $sitesMap
-       Input = '3:key:Enter;8:press:Ulric;12:key:Up;24:key:Escape;28:press:Wenda;32:key:Up;44:key:Escape;48:press:Lior;52:key:Up;62:press:+2 Attack;68:press:Pella;72:key:Up;82:press:Open;90:key:Escape;94:press:Hagan;98:key:Up;108:rclick:800,430;112:key:Escape;114:rclick:640,477;118:key:Escape;120:press:Leave;124:press:Sefra;128:key:Up;138:press:A cave;144:press:Mortis;148:key:Up;158:key:Escape;160:press:Bram;164:key:Up;176:key:Escape;180:press:End turn;184:key:Enter;188:press:Corin;192:key:Up;204:key:Escape;208:press:Tamsin;212:key:Up;224:press:Buy' },
+       Input = '3:key:Enter;8:press:Ulric;12:key:Up;24:key:Escape;28:press:Wenda;32:key:Up;44:key:Escape;48:press:Lior;52:key:Up;60:press:+2 Attack;64:press:Confirm;68:press:Continue;71:press:Pella;75:key:Up;82:press:Open;86:press:Confirm;90:key:Escape;94:press:Hagan;98:key:Up;108:rclick:800,498;112:key:Escape;114:rclick:775,622;118:key:Escape;120:press:Leave;124:press:Confirm;127:press:Sefra;131:key:Up;138:press:A cave;142:press:Confirm;146:press:Continue;149:press:Mortis;152:key:Up;158:key:Escape;160:press:Bram;164:key:Up;176:key:Escape;180:press:End turn;184:key:Enter;188:press:Corin;192:key:Up;204:key:Escape;208:press:Tamsin;212:key:Up;224:press:Buy;228:press:Confirm' },
     # The Grail (ADR-140): Obelisa visits the obelisk (notice), P opens the puzzle map and closes it; Spade digs (an empty hole), Digby digs up the
     # Grail; two turns later Digby carries it into Castlebridge (the Grail building's notice).
     # Object services and questions the map sites leave out (ADR-068, ADR-070, ADR-242, ADR-453): each hero steps north onto its object: the Hill
     # Fort's upgrades, the War Machine Factory, the map Tavern, an own Garrison, a Treasure Chest (Gold), a crystal vein's offer (Leave), then a
     # map event's two-line dialogue (Next, OK) that gives a full army paladins (the stacks to keep, Keep).
     @{ Name = 'game-object-services'; App = 'EternalWars.Game'; Frames = 172; Map = $servicesMap
-       Input = '3:key:Enter;8:press:Fortis;12:key:Up;24:key:Escape;28:press:Mechan;32:key:Up;44:key:Escape;48:press:Tavo;52:key:Up;64:key:Escape;68:press:Gart;72:key:Up;84:key:Escape;88:press:Chester;92:key:Up;104:press:Gold;108:press:Delve;112:key:Up;124:press:Leave;128:press:Herald;132:key:Up;144:press:Next;150:press:OK;160:press:Keep' },
+       Input = '3:key:Enter;8:press:Fortis;12:key:Up;24:key:Escape;28:press:Mechan;32:key:Up;44:key:Escape;48:press:Tavo;52:key:Up;64:key:Escape;68:press:Gart;72:key:Up;84:key:Escape;88:press:Chester;92:key:Up;102:press:Gold;106:press:Confirm;110:press:Delve;114:key:Up;122:press:Leave;126:press:Confirm;130:press:Herald;134:key:Up;144:press:Next;150:press:OK;160:press:Keep' },
     @{ Name = 'game-grail'; App = 'EternalWars.Game'; Frames = 100; Map = $grailMap
-       Input = '3:key:Enter;8:press:Obelisa;12:key:Up;24:key:P;34:key:P;38:press:Spade;42:key:G;50:press:Digby;54:key:G;62:press:End turn;66:key:Enter;68:press:End turn;72:key:Enter;76:press:Digby;80:key:Up' },
+       Input = '3:key:Enter;8:press:Obelisa;12:key:Up;21:press:Continue;24:key:P;30:expect:Pieces revealed;34:key:P;38:press:Spade;42:key:G;47:press:Continue;50:press:Digby;54:key:G;60:press:Continue;62:press:End turn;66:key:Enter;68:press:End turn;72:key:Enter;76:press:Digby;80:key:Up' },
     # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus opens the second page to cast Detect Magic, then Bookless buys a spell book in the
     # second town's mage guild window (G).
     @{ Name = 'game-magic'; App = 'EternalWars.Game'; Frames = 86; Map = $magicMap
@@ -851,12 +864,12 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;64:press:Meteor Shower III (18 mana);67:click:1205,300' },
     # Grave Whisper (its window), Ledger of Ages (next week, the Red heroes' armies), then Eavesdrop on Gloomhold (its buildings and garrison).
     @{ Name = 'game-adventure-intel'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);26:press:Close;28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:750,263;55:expect:Last seen;60:click:@town' },
     # Scouting reports show their source and game day, keep range/unknown values visible, and sort by a headed column at both target heights.
     @{ Name = 'game-intel-table-min'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1; Resolution = '1280x720'
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;28:press:Ledger of Ages (10 mana);31:expect:Ledger of Ages;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210;55:expect:Eavesdrop;55:expect:Last seen' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;26:press:Close;28:press:Ledger of Ages (10 mana);31:expect:Next week;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210;55:expect:Eavesdrop;55:expect:Last seen;60:click:@town' },
     @{ Name = 'game-intel-table-1080'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;28:press:Ledger of Ages (10 mana);31:expect:Ledger of Ages;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:900,315;55:expect:Eavesdrop;55:expect:Last seen' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;26:press:Close;28:press:Ledger of Ages (10 mana);31:expect:Next week;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:900,315;55:expect:Eavesdrop;55:expect:Last seen;60:click:@town' },
     # The computer's battle magic: Medic attacks Warlock and defends; Warlock casts Bless, Slow, Resurrection and Haste (the godot.log's
     # "battle log:" lines); Medic casts Resurrection on the archers in round 3.
     @{ Name = 'game-ai-spells'; App = 'EternalWars.Game'; Frames = 310; Map = $spellsMap; Seed = 1

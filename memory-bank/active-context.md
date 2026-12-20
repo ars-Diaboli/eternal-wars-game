@@ -6,6 +6,12 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+The [quest log and adventure cards](decisions/presentation.md#adr-687-quest-history-and-adventure-cards-2026-12-20)
+are implemented. Use `game-quest-card-720p` and `game-quest-rival` for stage changes, map focus and failed offers,
+`game-puzzle-720p` for a partially opened puzzle and `game-intel-table-min` for the spell report jump.
+Compare `game-chest-card-hd`, `game-map-sites` and `game-pickup-arrival` for selection, confirmation and passive outcomes.
+Use matching builds on LAN for the new per-player reports.
+
 The [battle report](decisions/presentation.md#adr-684-battle-forecasts-reports-and-controls-2026-12-20) and
 [inspection windows](decisions/presentation.md#adr-685-anchored-and-pinned-inspection-2026-12-20) are implemented.
 Use `game-auto-combat`, `game-battle-report-720p` and `game-necromancy` to check both preview choices and rewards.

@@ -7,12 +7,14 @@ using EternalWars.Core.Domain.Objects;
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
 /// <summary>
-/// The last step of a quest stage's completion (EVT-5): the quest object moves on, the other players' open entries for it go, and the completer's
-/// log shows the next stage (each of those players is told it lost the quest) (its proposal is shown at once) or the quest done; a Quest Guard whose last stage is done leaves the map.
+/// The last step of a quest stage's completion (EVT-5): the quest object moves on, rivals' open entries become failed history, and the completer's
+/// log shows the next proposal or the finished quest. A Quest Guard leaves the map when its last stage is done.
 /// </summary>
 internal sealed class AdvanceQuestHandler : MapEventActionHandler<MapEventService.AdvanceQuestAction>
 {
     public override bool IsReward => false;
+
+    public override bool RequiresHero => true;
 
     protected override bool Apply(MapEventActionContext context, MapEventService.AdvanceQuestAction action)
     {
@@ -34,7 +36,7 @@ internal sealed class AdvanceQuestHandler : MapEventActionHandler<MapEventServic
 
         site.Stage++;
         events.Publish(new QuestStageCompleted(site.Id, run.Event.Name, advance.Stage, hero.Id, completer));
-        foreach (var player in context.Data.DropOpenQuestEntries(site.Id, completer))
+        foreach (var player in context.Data.FailOpenQuestEntries(site.Id, completer))
         {
             events.Publish(new QuestLogChanged(player));
             events.Publish(new QuestLost(site.Id, run.Event.Name, player, completer));

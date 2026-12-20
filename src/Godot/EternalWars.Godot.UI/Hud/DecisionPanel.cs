@@ -23,21 +23,10 @@ public partial class DecisionPanel : PanelContainer
     /// <summary>The most answers shown as a row of buttons; more are a list.</summary>
     public const int MaxButtons = 4;
 
-    /// <summary>The picture's size on the card (the files are 1024 × 576).</summary>
-    public static readonly Vector2 PictureSize = new(480, 270);
-
-    /// <summary>Where the question pictures are, <c>q_&lt;id&gt;.png</c>.</summary>
-    private const string PictureFolder = "res://shared/textures/ui/questions/";
-
-    /// <summary>The list's tallest before it scrolls.</summary>
-    private const float ListHeight = 240;
-
-    private readonly Label _prompt = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly AdventureCard _view = new();
     private readonly HBoxContainer _buttons = new() { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
     private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly ScrollContainer _listScroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
-    private readonly PanelContainer _picture = new() { Name = "Picture", CustomMinimumSize = Vector2.Zero };
-    private string? _pictureId;
     private GameSession _session = null!;
     private object? _shownDecision; // the question the panel was last refreshed with
     private Func<Core.Domain.Common.PlayerId, bool> _playsHere = null!;
@@ -58,21 +47,20 @@ public partial class DecisionPanel : PanelContainer
         _session = session;
         _playsHere = playsHere ?? (player => session.State.GetPlayer(player).IsHuman);
         _showHints = showHints ?? (() => true);
-        _card = new DecisionCard(session, _prompt, _buttons, Answer, () => Visible = false);
+        _card = new DecisionCard(session, _view, _buttons, Answer, Hide);
         _builders = DecisionBuilders.Create(_playsHere, session);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        AddChild(box);
-        _picture.AddThemeStyleboxOverride("panel", UiTheme.Box(QuestionSlate, Colors.Transparent, 0, borderWidth: 0));
-        _picture.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-        box.AddChild(_picture);
-        box.AddChild(_prompt.WithInfo(detailed => _session.State.PendingDecision is { } decision
+        AddChild(_view);
+        _view.Bind(passive: false);
+        _view.Prompt.WithInfo(detailed => _session.State.PendingDecision is { } decision
             ? InfoSheets.Decision(_session.State, _session.State.CurrentPlayer.Id, decision, detailed)
-            : null));
+            : null);
         _list.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _listScroll.FollowFocus = true;
         _listScroll.AddChild(_list);
-        box.AddChild(_listScroll);
-        box.AddChild(_buttons);
+        _view.AddChild(_listScroll);
+        _view.AddChild(_buttons);
+        _card.Bind();
+        _view.AddChild(_card.Footer);
         Visible = false;
 
         // Once for a burst (a round's start, a question and its battle), at the end of the frame. An event of another person's command of a
@@ -119,7 +107,6 @@ public partial class DecisionPanel : PanelContainer
 
         _buttons.ClearChildren(detach: true);
         _list.ClearChildren(detach: true);
-        _card.Closer = null;
 
         var state = _session.State;
         Visible = state.PendingDecision is BattleDecision || (state.PendingDecision is not null && _playsHere(state.CurrentPlayer.Id));
@@ -129,52 +116,12 @@ public partial class DecisionPanel : PanelContainer
             other.Forget();
         }
 
-        builder?.Build(_card, state.PendingDecision!);
-        ShowPicture(state.PendingDecision is { } pending ? QuestionPictures.Of(state, pending) : null);
-        ListLongAnswers();
-    }
-
-    /// <summary>The card's slate, which the pictures' faded edges meet (RGB 28, 31, 38).</summary>
-    private static readonly Color QuestionSlate = new(28 / 255f, 31 / 255f, 38 / 255f);
-
-    /// <summary>
-    /// The picture of the kind of question, <paramref name="id"/>'s file; until the file exists, a low slate box with the picture's name. No
-    /// picture (null): the card has none.
-    /// </summary>
-    private void ShowPicture(string? id)
-    {
-        _picture.Visible = id is not null;
-        if (id == _pictureId)
+        if (Visible && builder is not null)
         {
-            return;
+            _card.Reset(state.PendingDecision);
+            builder.Build(_card, state.PendingDecision!);
+            ListLongAnswers();
         }
-
-        _pictureId = id;
-        _picture.ClearChildren(detach: true);
-        if (id is null)
-        {
-            return;
-        }
-
-        var path = PictureFolder + id + ".png";
-        if (ResourceLoader.Exists(path) && ResourceLoader.Load<Texture2D>(path) is { } texture)
-        {
-            _picture.AddChild(new TextureRect
-            {
-                Texture = texture, CustomMinimumSize = PictureSize, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore,
-            });
-            return;
-        }
-
-        // A placeholder until the question pictures are painted (step 5 of the HUD plan): low, so the card does not stand empty.
-        var name = id.StartsWith("q_", StringComparison.Ordinal) ? id[2..] : id;
-        _picture.AddChild(new Label
-        {
-            Text = char.ToUpperInvariant(name[0]) + name[1..].Replace('-', ' '), ThemeTypeVariation = UiTheme.QuietLabel,
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            CustomMinimumSize = new Vector2(PictureSize.X, 72), MouseFilter = MouseFilterEnum.Ignore,
-        });
     }
 
     /// <summary>More than <see cref="MaxButtons"/> answers: they move into the scrolling list, one row each, the text at the left; the
@@ -182,7 +129,8 @@ public partial class DecisionPanel : PanelContainer
     private void ListLongAnswers()
     {
         var answers = _buttons.GetChildren().OfType<Control>().ToList();
-        _listScroll.Visible = answers.Count > MaxButtons;
+        _listScroll.Visible = answers.Count > MaxButtons || _buttons.GetCombinedMinimumSize().X > UiSizes.MessageWidth;
+        _view.LimitBody(_listScroll.Visible ? 112 : 218);
         if (!_listScroll.Visible)
         {
             return;
@@ -195,12 +143,14 @@ public partial class DecisionPanel : PanelContainer
             if (answer is Button row)
             {
                 row.Alignment = HorizontalAlignment.Left;
+                row.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             }
 
             _list.AddChild(answer);
         }
 
-        _listScroll.CustomMinimumSize = new Vector2(0, Math.Min(ListHeight, _list.GetCombinedMinimumSize().Y));
+        _listScroll.CustomMinimumSize = UiSizes.Height(148);
+        _listScroll.ScrollVertical = 0;
     }
 
     /// <summary>

@@ -298,6 +298,7 @@
 | [683](#adr-683-faction-charges-on-adventure-flags-2026-12-20) | Faction charges on adventure flags (2026-12-20) | implemented |
 | [684](#adr-684-battle-forecasts-reports-and-controls-2026-12-20) | Battle forecasts, reports and controls (2026-12-20) | implemented |
 | [685](#adr-685-anchored-and-pinned-inspection-2026-12-20) | Anchored and pinned inspection (2026-12-20) | implemented |
+| [687](#adr-687-quest-history-and-adventure-cards-2026-12-20) | Quest history and adventure cards (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1378,7 +1379,7 @@ and divider) and ADR-310 (the shader for the HUD only).
 
 ### ADR-317: Notice cards for what the player must not miss, the rest on the status line; more than four answers as a scrolling list (HUD-1, HUD-2, owner, 2026-11-25)
 
-**Status**: implemented (2026-11-25); settles HUD-1 (decision 9.2) and HUD-2 (decision 9.1) of ADR-309.
+**Status**: implemented (2026-11-25); settles HUD-1 (decision 9.2) and HUD-2 (decision 9.1) of ADR-309. Superseded in part by ADR-687 for notices and answer confirmation.
 
 - **Decision**: a notice card (Continue) stops play for a map event's message, the new week's announcement, a player defeated, a quest
   done or failed (another player completed it first), and an artifact picked up from the map; the objects' own messages stay cards
@@ -4887,3 +4888,15 @@ and the action menu. A control's rectangle is a stable anchor regardless of wher
 scrollable and allow one pinned snapshot so the player can compare it with another control without losing the source.
 Dismiss it on handover so the next player cannot read it. Measure translated tips after hover details have loaded to keep
 brief descriptions in the status bar and leave the larger sheet for deliberate inspection.
+
+### ADR-687: Quest history and adventure cards (2026-12-20)
+**Status**: implemented. Extends ADR-678 and ADR-686. Supersedes the notice and answer presentation in ADR-317.
+
+Keep the [stage a rival won](../../docs/design/adventure-map.md) as personal history. Replaying the same commands rebuilds it
+without changing quest eligibility or the save digest. Use remembered entrances for navigation. Send each LAN seat only
+its offered objectives, answer effects and opened puzzle cells relative to the frame. This keeps scripts, other stages
+and the puzzle origin private. The view schema requires matching builds.
+
+Use one [illustrated card](../../docs/design/presentation.md#camera-and-ui) for requests and reports. Selecting an answer
+leaves the consequences available for comparison until confirmation. Queue passive results separately for each player
+so movement and a follow-up question cannot discard a reward or obscure a required choice.

@@ -37,7 +37,8 @@ public partial class AdventureIntelPanel
     {
         var title = Texts.Line("intel.title.detect-magic", ("x", report.Center.X), ("y", report.Center.Y), ("radius", report.Radius));
         var rows = report.Objects.SelectMany(item => item.Contents.Select(content =>
-            Fact(item.Name, Texts.Line("report.unit.at", ("x", item.Position.X), ("y", item.Position.Y)), content))).ToList();
+            Fact(item.Name, Texts.Line("report.unit.at", ("x", item.Position.X), ("y", item.Position.Y)), content,
+                jump: JumpTo(item.Position)))).ToList();
         ShowReport(title, "intel.source.detect-magic", rows, Total("intel.total.objects", "report.unit.objects", report.Objects.Count));
     }
 
@@ -77,7 +78,8 @@ public partial class AdventureIntelPanel
         var caption = title ?? Texts.Line("intel.source.eavesdrop");
         var rows = new List<ReportTableRow>
         {
-            Fact(town.Name, Texts.Key("report.unit.town"), Texts.Line("intel.town.identity", ("type", town.TownType.Value), ("owner", owner))),
+            Fact(town.Name, Texts.Key("report.unit.town"), Texts.Line("intel.town.identity", ("type", town.TownType.Value), ("owner", owner)),
+                jump: JumpTo(state.Memory.Get(state.CurrentPlayer.Id, town.Town)?.VisitPosition)),
         };
 
         AddBuildings(rows, town.Buildings);
@@ -131,7 +133,7 @@ public partial class AdventureIntelPanel
             : army.Name;
         var location = Texts.Line("report.unit.at", ("x", army.Position.X), ("y", army.Position.Y));
         var total = StackTotal(army.Stacks);
-        rows.Add(Fact(name, location, total.Text, total.SortNumber));
+        rows.Add(Fact(name, location, total.Text, total.SortNumber, jump: JumpTo(army.Position)));
         rows.AddRange(army.Stacks.Select(StackFact));
 
         if (army.Hero is not null)
@@ -212,11 +214,12 @@ public partial class AdventureIntelPanel
         long? number = null,
         string? textSort = null,
         bool unknown = false,
-        bool pinned = false) =>
+        bool pinned = false,
+        Action? jump = null) =>
         new(
         [
             new ReportTableCell(name, TextSort: name),
-            new ReportTableCell(unit, TextSort: unit),
+            new ReportTableCell(unit, TextSort: unit, Jump: jump),
             new ReportTableCell(value, number, textSort, unknown),
         ], pinned);
 

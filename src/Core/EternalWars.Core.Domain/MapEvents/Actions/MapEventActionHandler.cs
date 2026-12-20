@@ -12,6 +12,8 @@ internal abstract class MapEventActionHandler<TAction> : IMapEventActionHandler
 
     public virtual bool IsReward => true;
 
+    public virtual bool RequiresHero => false;
+
     public bool Apply(MapEventActionContext context, EventAction action) => Apply(context, (TAction)action);
 
     public EventAction Fix(MapEventActionContext context, EventAction action) => Fix(context, (TAction)action);
@@ -82,6 +84,8 @@ internal abstract class MapEventActionHandler<TAction> : IMapEventActionHandler
 internal abstract class HeroActionHandler<TAction> : MapEventActionHandler<TAction>
     where TAction : EventAction
 {
+    public sealed override bool RequiresHero => true;
+
     protected sealed override bool Apply(MapEventActionContext context, TAction action)
     {
         if (context.Hero is { } hero)

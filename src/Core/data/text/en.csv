@@ -516,6 +516,99 @@ intel.veiled,Veil
 intel.army.owner,"{army} · {owner}"
 quests.active,Active
 quests.completed,Completed
+quests.failed,Failed
+quests.title,Quest log  ·  {player}
+quests.empty,"Visit a Seer's Hut, Quest Guard or Quest Gate to learn about a quest."
+quests.group,{status}  ·  {count}
+quests.stage,Stage {current} of {total}
+quests.site,Quest
+quests.requirement,Requirements
+quests.cost,Cost
+quests.reward,Reward
+quests.none,No reward listed
+quests.visit-check,Checked at the site
+quests.passage,Passage through the barrier
+quests.advance,Complete this stage
+quests.variable,Amount varies
+quests.battle,Battle required
+quests.reveal,Reveal an area
+quests.win,Win the game
+quests.lose,Lose the game
+quests.conditional,Further effects depend on the outcome
+quests.lost,{player} completed this stage at the {site} first. See Failed in your quest log.
+quests.failure,Another player completed this stage first.
+quests.done,Quest completed at the {site}.
+card.place,site
+adventure.show,Show on map
+adventure.unavailable,Location unavailable
+adventure.location,"({x}, {y})  ·  {level}"
+adventure.surface,Surface
+adventure.underground,Underground
+puzzle.title,Puzzle map
+puzzle.visited,Obelisks visited  {count} / {total}
+puzzle.pieces,Pieces revealed  {count} / {total}
+puzzle.empty,There is no Grail on this map.
+puzzle.found,The Grail has been dug up.
+puzzle.no-obelisks,There are no obelisks on this map. Search by digging.
+puzzle.hint,Visit every obelisk to uncover the final clue.
+puzzle.complete,{level}  ·  Dig at the cross with a full day's movement (G).
+puzzle.notice,Obelisks visited {count}/{total}  ·  Pieces revealed {pieces}/{all}. Open the puzzle map (P).
+card.choice,Choice required
+card.acknowledge,Acknowledgement required
+card.notice,Notice
+card.pickup,Pickup
+card.visit,Site visit
+card.result,Outcome
+card.effects,Consequences
+card.confirm,Confirm
+card.continue,Continue
+card.select,Select an answer
+card.chosen,Selected  ·  {answer}
+card.option,{answer}  ·  {effect}
+card.chest,Which treasure do you want?
+card.gold,+{amount} gold for your kingdom
+card.experience,+{amount} experience for {hero}
+card.cartographer,Buy the map of the {level}?
+card.map,Spend {price} gold to reveal the {level}
+card.mine,Spend {price} for +{yield} {resource} per day
+card.no-cost,Keep your resources
+card.closed,Leave the box sealed
+card.open,Face any guards and claim what is inside
+card.witch,Which skill should {hero} learn?
+card.lesson,Learn one of the listed skills at the level shown. One witch's lesson per hero level.
+card.decline,Save the lesson for later
+card.training,How should {hero} train at the {site}?
+card.train,Gain the selected bonus permanently. Each hero can train here once.
+card.pay,Spend {price} for +{amount} experience
+card.pay-gold,Pay gold
+card.pay-resources,Pay resources
+card.train-later,Pay nothing and return later
+card.sphinx,"Right answer  ·  Major artifact if space permits, or {amount} experience"
+card.wrong,Wrong answer  ·  Lose today's remaining movement and suffer {morale} morale in the next battle
+card.gate,Travel to the selected town or stay here
+card.join,Add the guards to your army for free
+card.flee,Let the guards escape without a battle
+card.fight,Fight the guards
+card.army,Unchecked stacks will be left behind.
+card.unknown,Outcome unknown
+card.unchanged,No immediate change
+card.empty,Nothing collected
+card.full,{hero} has no room for {artifact}.
+card.spell,{hero} learns {spell}.
+card.sight,{site} reveals the surrounding area.
+card.key,{hero} receives the {colour} key.
+card.captured,{site} now belongs to {player}.
+card.status,{amount} {stat}  ·  {duration}
+card.battle,Next battle
+card.week,Until the end of the week
+card.today,Today
+card.mana,Mana {current}/{max}
+card.movement,Movement
+card.event,{hero}  ·  {site}
+card.effect,{label}  ·  {value}
+card.guard,What will you do?
+card.skill,Gain one of the listed skills at the level shown.
+card.earned,{amount} experience
 setup.details,Details
 setup.advanced-rules,Advanced rules
 setup.generation-settings,Generation settings

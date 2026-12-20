@@ -20,6 +20,9 @@ internal interface IMapEventActionHandler
     /// </summary>
     bool IsReward { get; }
 
+    /// <summary>Whether a run without a visiting hero skips this action.</summary>
+    bool RequiresHero { get; }
+
     /// <summary>Runs the action, publishing what happens, in order; false stops the event.</summary>
     bool Apply(MapEventActionContext context, EventAction action);
 

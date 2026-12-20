@@ -135,12 +135,21 @@ public class GrailTests
         Assert.Equal(75, third.Count);
         Assert.DoesNotContain(third, i => RingAt(i) == PuzzleRing.Centre);
         Assert.Null(GrailRules.Puzzle(state, Blue)!.Grail);
+        var report = Assert.IsType<PuzzleReport>(GameView.Of(state, Blue).Adventure.Puzzle);
+        Assert.Equal((3, 4, 75), (report.Visited, report.Obelisks, report.Revealed));
+        Assert.Null(report.Mark);
+        Assert.Null(report.Level);
+        Assert.Equal(300, report.Cells.Count);
+        Assert.Empty(GameView.Of(state, Red).Adventure.Puzzle!.Cells);
 
         session.MoveTo(A, new MapPosition(12, 1));
         var whole = GrailRules.Puzzle(state, Blue)!;
         Assert.True(whole.IsComplete);
         Assert.Equal(new MapPosition(15, 15), whole.Grail);
         Assert.True(whole.Shows(new MapPosition(15, 15)));
+        var complete = PuzzleReport.For(state, Blue)!;
+        Assert.Equal(0, complete.Level);
+        Assert.Equal((15 - whole.Origin.Y) * whole.Size + 15 - whole.Origin.X, complete.Mark);
     }
 
     [Fact]
