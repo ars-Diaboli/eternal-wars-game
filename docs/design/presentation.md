@@ -69,6 +69,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   clears its mark. Selected hamlet models carry small work props. Crops require clear growing ground,
   and a brook mill needs an explored clear or muddy river beside its wheel to show a channel.
   These details have no collision or interaction of their own.
+- **Ground contact and reflected light** (ADR-725). Trunks, stone and compatible foundations
+  pick up a little soil colour where they meet the slope. On High with Atmosphere enabled,
+  explored ground reflects light onto the scenery and hills screen some skylight. Keep the rider,
+  guards and pickups free of the soil tint.
 - **Entrance paths** (ADR-632) start at a building's visit tile or a cottage's turned doorway. Worn lanes
   run to nearby roads, or between neighbouring doors where a clear yard separates them. They stay on
   explored ground, avoid other occupied cells, steep drops and rivers, and disappear with the Roads layer.
@@ -180,6 +184,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   On High, ground-truth ambient occlusion (GTAO) darkens crevices and the bases of trees and buildings.
   Short screen-space contact shadows anchor feet, grass, fences and props. Keep the rider and route
   easy to distinguish from dark ground during pans and after a handover (ADR-719).
+- **Image stability** (ADR-723). On High with Atmosphere on, use temporal antialiasing on the adventure
+  map. Keep wind moving through the canopy, maintain small gaps between branches and preserve the
+  sharpness of labels and interface text. On High and Medium, soften glints smaller than a pixel.
+  Keep the colour of glowing pickups, spells and lava visible in crevices.
 - **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
   thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
   ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little
@@ -213,10 +221,16 @@ creatures and buildings, heraldic player colours, iconic map objects).
   object models from their light textures (256 px a side against the full set's 1024, a sixteenth of the video memory; softer only at the
   closest zoom, from the next game begun or loaded, ADR-552); **Low**, for integrated
   graphics, also leaves out the bloom, the fireflies and the void's nebula (its stars stay), draws smaller hard shadows nearer the
-  camera and the 3D scenes at three quarters of the window's resolution (the UI stays sharp). On Low the adventure map samples
+  camera and the 3D scenes at a base scale of three quarters of the window's resolution. On Low the adventure map samples
   one pattern per terrain, varying its coordinates smoothly to hide repetition. Neighbouring terrain types still blend by height,
   and the colour, lighting and glow maps move together (ADR-705). The level holds on the map, in battle
   and in the town scene. The "Atmosphere" switch keeps its meaning (the mood on or off) at every level.
+- **Map resolution** (ADR-725). In F10 → Graphics, Auto adapts on integrated graphics and keeps the preset
+  scale elsewhere. Fixed keeps the preset on any adapter. Dynamic lowers 3D resolution when the GPU
+  falls behind. Dynamic (FSR 2) reconstructs the picture using previous frames. It can preserve finer
+  detail and costs extra video memory. The HUD stays at full resolution. Cinematic views, towns and
+  battles use the preset. On High and Medium, sustained GPU load also reduces weather and fireflies.
+  Selection markers, routes and action effects keep their normal timing.
 - **Scenery detail distance** (ADR-673, ADR-720, ADR-721). High retains finer shapes and surface detail farther away.
   Low switches sooner. This covers [map models](../technical/geometry.md#map-pilot-levels) from ground cover
   and trees to guards, pickups, artifacts, mines, sites and town exteriors. The graphics preset determines

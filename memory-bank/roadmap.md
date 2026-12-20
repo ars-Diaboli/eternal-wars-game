@@ -240,6 +240,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Use tree depth shaders, share cloud shadows and cull against known ground](../docs/technical/geometry.md#shadow-shaders-and-clouds). Verify a separate static depth cache prototype (ADR-716).
 - [x] Integrate opt-in [static shadow caching](../docs/technical/geometry.md#static-shadow-cache) and compare native redraws at 15 m and 28 m (ADR-718).
 - [x] Apply [GTAO, contact shadows, hierarchical depth culling and temporal lighting and mist](../docs/technical/geometry.md#map-lighting-and-occlusion). Check the shared cloud field over land and water (ADR-719).
+- [x] Stabilize [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), leaf cutouts, reflections and GTAO. Compare 7, 15 and 28 m (ADR-723).
+- [x] Blend scenery with terrain, gather indirect light with probes and adapt [map particles and resolution](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering) to GPU load, including an FSR2 option (ADR-725).
 - [x] Meet the [game targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets) on both large maps, including hot-seat handovers (ADR-693, ADR-705).
 - [ ] Recheck [dense game performance](../docs/papers/geometry-interactive-2026-12-20.md#timing-checks) after the rendering changes. Restore 30 FPS idle on Zen 4 Low and verify handovers under 400 ms.
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).

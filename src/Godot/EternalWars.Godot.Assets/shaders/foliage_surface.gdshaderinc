@@ -1,5 +1,6 @@
 #include "foliage_cutout.gdshaderinc"
 #include "foliage_motion.gdshaderinc"
+#include "map_irradiance.gdshaderinc"
 
 uniform float roughness = 0.9;
 uniform float metallic = 0.0;
@@ -21,6 +22,10 @@ uniform float backlight = 0.0;
 uniform bool snow_covered = false;
 #include "regional_finish.gdshaderinc"
 instance uniform bool winter_batch = false;
+instance uniform bool scenery_batch = false;
+global uniform sampler2D map_contact : filter_linear, repeat_disable;
+global uniform sampler2D map_contact_reach : filter_nearest, repeat_disable;
+global uniform vec2 map_contact_uv;
 varying vec3 snow_position;
 varying float exposure;
 
@@ -48,7 +53,7 @@ void fragment() {
 	}
 #endif
 	float metallic_weight = 1.0;
-	vec4 colour = albedo * sample_scenery_texture(albedo_texture, UV);
+	vec4 colour = albedo * sample_foliage_albedo(UV);
 	if (use_vertex_colour) {
 		colour *= COLOR;
 	}
@@ -86,11 +91,32 @@ void fragment() {
 		ALBEDO = weathered(colour.rgb, snow_position, exposure, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, matte);
 		ROUGHNESS = matte;
 	}
+	// Match the drawn relief, including slopes and cut beds, at the actual fragment.
+	// The first texel centre sits at the map corner (-0.5, -0.5), two intervals per tile.
+	if (scenery_batch && alpha_scissor == 0.0 && map_contact_uv.x > 0.0) {
+		vec3 point = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		// FogReach covers all four contributors, even during a reveal.
+		// Only Clear (0) and Veiled (2) guarantee explored neighbours.
+		vec2 reach_uv = (point.xz + 1.5) / vec2(textureSize(map_contact_reach, 0));
+		int reach = int(round(textureLod(map_contact_reach, reach_uv, 0.0).r * 3.0));
+		if (reach == 0 || reach == 2) {
+			vec4 soil = textureLod(map_contact, (point.xz * 2.0 + 1.5) * map_contact_uv, 0.0);
+			float contact = 1.0 - smoothstep(0.0, 0.14, abs(point.y - soil.a));
+			ALBEDO = mix(ALBEDO, ALBEDO * 0.76 + soil.rgb * 0.13, contact);
+		}
+	}
 	if (use_normal_map) {
 		NORMAL_MAP = sample_scenery_texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;
 	}
 	if (backlight > 0.0) {
 		BACKLIGHT = colour.rgb * backlight;
+	}
+	if (scenery_batch && map_bounce.w > 0.0) {
+		vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		AO = 1.0;
+		AO_LIGHT_AFFECT = 0.0;
+		apply_map_irradiance(world.xz, up, ALBEDO * (1.0 - METALLIC), EMISSION, AO, AO_LIGHT_AFFECT);
 	}
 }

@@ -64,6 +64,33 @@ func check_history():
     print("History mask brightness, still / moving / cut: ", still, " / ", moving, " / ", cut)
     check(still < cut * 0.65 and moving < cut * 0.98, "Missing reprojection or stale history after lens change")
 
+# Compare the actual visible and shadow materials independently of the source table.
+func check_leaves():
+    var colour := {}
+    var shadow := {}
+    for node in root.find_children("*", "MultiMeshInstance3D", true, false):
+        if not node.multimesh or not node.multimesh.mesh: continue
+        var mesh: Mesh = node.multimesh.mesh
+        for i in mesh.get_surface_count():
+            var mat := mesh.surface_get_material(i) as ShaderMaterial
+            if not mat or not mat.shader: continue
+            var first = mat.get_shader_parameter("leaf_mips_1_4")
+            if first == null or first.x <= 0.0: continue
+            var key: String = mat.get_shader_parameter("albedo_texture").resource_path
+            var bank := shadow if mat.shader.resource_path.ends_with("/tree_leaf_shadow.gdshader") else colour
+            bank[key] = [first, mat.get_shader_parameter("leaf_mips_5_8")]
+    print("Leaf coverage textures, visible / depth: ", colour.size(), " / ", shadow.size())
+    if OS.get_cmdline_user_args().has("--legacy-leaf-mips"):
+        check(colour.is_empty() and shadow.is_empty(), "Leaf control unexpectedly active")
+    else:
+        check(not colour.is_empty() and not shadow.is_empty(), "No calibrated foliage")
+        for key in shadow:
+            check(colour.has(key) and colour[key] == shadow[key], "Mismatched depth coverage for " + key)
+
+func temporal_aa() -> bool:
+    var detail := cam.get_node_or_null("MapDetail") as CanvasLayer
+    return root.use_taa and detail != null and detail.visible
+
 func run():
     await skip(46)
     cam = root.get_camera_3d()
@@ -77,6 +104,8 @@ func run():
     var sun := root.get_node("Main/Game/Sun") as DirectionalLight3D
     var ao := not OS.get_cmdline_user_args().has("--native-ssao")
     var contact := not OS.get_cmdline_user_args().has("--no-contact-shadows")
+    var taa := not OS.get_cmdline_user_args().has("--no-map-taa")
+    check(temporal_aa() == taa, "Unexpected temporal AA setting")
     check((cam.compositor != null) == ao and cam.environment.ssao_enabled != ao, "Wrong occlusion pass")
     check(sun.shadow_contact_shadows_allow == contact, "Wrong contact pass")
     check(cam.environment.volumetric_fog_temporal_reprojection_enabled, "Mist history unavailable")
@@ -94,9 +123,12 @@ func run():
     var vp:=root.get_viewport_rid()
     output=FileAccess.open(folder.path_join("times.csv"),FileAccess.WRITE)
     output.store_csv_line(["distance","gpu50","gpu95","cpu50","cpu95","frame50","frame95","counter","draws","shadows","video"])
-    for d in [15,28]:
+    var compare := OS.get_cmdline_user_args().has("--full-zoom-check")
+    for d in ([15,7,28] if compare else [15,28]):
+        if d == 7: cam.call("Zoom", 24)
         if d == 28: cam.call("Zoom", -24)
         await skip(80)
+        if d == 15 and OS.get_cmdline_user_args().has("--check-leaves"): check_leaves()
         var tilt := rad_to_deg(acos(cam.global_basis.z.y))
         var expected: float = 30.0 - 15.0*(d-7)/21.0
         check(absf(tilt-expected)<0.001,"Camera moved")
@@ -119,19 +151,27 @@ func run():
         output.flush()
         var img := root.get_texture().get_image()
         check(img.save_png(folder.path_join(str(d)+".png")) == OK, "Could not save frame")
+        if compare:
+            await skip(1)
+            check(root.get_texture().get_image().save_png(folder.path_join(str(d)+"-next.png")) == OK, "Could not save wind frame")
     output.close()
     Input.action_press("camera_forward")
-    await skip(9)
+    if compare:
+        for i in [3,6,9]:
+            await skip(3)
+            check(root.get_texture().get_image().save_png(folder.path_join("pan%d.png" % i)) == OK, "Pan capture failed")
+    else:
+        await skip(9)
     check(is_equal_approx(cam.environment.volumetric_fog_temporal_reprojection_amount, 0.65), "No moving mist weight")
     Input.action_release("camera_forward")
     await skip(16)
     check(is_equal_approx(cam.environment.volumetric_fog_temporal_reprojection_amount, 0.9), "No settled mist weight")
     sky.set("Enabled", false)
     await skip(4)
-    check(cam.compositor == null and not sun.shadow_contact_shadows_allow and not cam.environment.volumetric_fog_enabled, "Effects still active")
+    check(cam.compositor == null and not temporal_aa() and not sun.shadow_contact_shadows_allow and not cam.environment.volumetric_fog_enabled, "Effects still active")
     sky.set("Enabled", true)
     await skip(8)
-    check((cam.compositor != null) == ao and sun.shadow_contact_shadows_allow == contact, "Could not restore effects")
+    check((cam.compositor != null) == ao and sun.shadow_contact_shadows_allow == contact and temporal_aa() == taa, "Could not restore effects")
     cam.call("FrameCinematic")
     await skip(42)
     check(cam.fov < 40.0, "Cinematic view missing")

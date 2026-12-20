@@ -483,7 +483,8 @@ public partial class MapObjectsView : Node3D
             // Fit only the solid part of a mine. Its detached smoke and heat
             // sheets can travel far outside the model and keep region bounds.
             var tiles = fitTiles ?? AdaptiveRegion(mesh);
-            var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, tiles, model.WinterBatch, scenery: isScenery);
+            var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, tiles, model.WinterBatch,
+                scenery: isScenery, foundation: BuildingLayout.Applies(known.Definition));
             if (!isScenery && tiles.HasValue)
             {
                 batch.Node.ExtraCullMargin = MapReactions.IsResourceSite(known.Definition) || known.Definition.Provider is not null

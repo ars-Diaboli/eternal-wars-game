@@ -692,6 +692,10 @@ $scenarios = @(
        Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
     @{ Name = 'game-replay-controls-hd'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1920x1080'
        Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
+    # Switch reconstruction on a live map, enter a different 3D scene, return and restore the fixed preset.
+    @{ Name = 'game-map-scaling'; App = 'EternalWars.Game'; Frames = 92; Map = $townsMap
+       Settings = '{"interface":{"scaling":"Fixed"}}'
+       Input = '3:key:Enter;10:key:F10;13:click:@Graphics;16:wheel:down,6,850,520;20:click:@Fixed;23:choose:Dynamic (FSR 2);26:expect:Dynamic (FSR 2);28:press:Apply;32:key:Escape;40:key:T;51:key:Escape;61:key:F10;64:click:@Graphics;66:wheel:up,18,850,520;68:wheel:down,6,850,520;72:click:@Dynamic (FSR 2);75:choose:Fixed;78:expect:Fixed;80:press:Apply;84:key:Escape' },
     # A saved cap overrides the debug default. Graphics reset restores Unlimited and the choice survives reopening.
     @{ Name = 'game-fps-limit'; App = 'EternalWars.Game'; Frames = 35; MainMenu = $true; Resolution = '1280x720'
        Settings = '{"interface":{"fpsLimit":60}}'

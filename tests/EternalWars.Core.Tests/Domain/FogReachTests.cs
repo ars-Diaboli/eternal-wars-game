@@ -47,6 +47,24 @@ public class FogReachTests
         Assert.Equal(FogReach.Veiled, At(reach, 10, 16));
     }
 
+    [Theory]
+    [InlineData(0, FogReach.Clear)]
+    [InlineData(255, FogReach.Veiled)]
+    public void ContactAtAnExploredEdgeWaitsForItsSoilDonorAndResetsOnHandover(byte unseen, byte safe)
+    {
+        var mask = Mask(0, unseen);
+        var reach = new FogReach(Size, Size);
+        // The eastern neighbour contributes one quarter of the colour at x = 9.25.
+        Set(mask, 10, 10, 255, 0);
+        reach.UpdateAll(mask);
+        Assert.Equal(FogReach.Mixed, At(reach, 10, 11));
+        Set(mask, 10, 10, 0, unseen);
+        reach.Update(mask, 11, 11, 11, 11);
+        Assert.Equal(safe, At(reach, 10, 11));
+        reach.UpdateAll(Mask(255, 0));
+        Assert.Equal(FogReach.Hidden, At(reach, 10, 11));
+    }
+
     [Fact]
     public void ARegionWorkedOutAgain_EndsAsTheWholeMaskWorkedOut()
     {

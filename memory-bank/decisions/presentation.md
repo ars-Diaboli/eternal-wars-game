@@ -332,7 +332,9 @@
 | [720](#adr-720-adaptive-vegetation-and-pickups-2026-12-20) | Adaptive vegetation and pickups (2026-12-20) | implemented |
 | [721](#adr-721-adaptive-detail-for-the-remaining-map-models-2026-12-20) | Adaptive detail for the remaining map models (2026-12-20) | implemented |
 | [722](#adr-722-editor-video-memory-budget-2026-12-20) | Editor video memory budget (2026-12-20) | superseded by ADR-724 |
+| [723](#adr-723-adventure-map-antialiasing-2026-12-20) | Adventure map antialiasing (2026-12-20) | implemented |
 | [724](#adr-724-preset-video-memory-budgets-2026-12-20) | Preset video memory budgets (2026-12-20) | implemented |
+| [725](#adr-725-map-lighting-and-adaptive-rendering-2026-12-20) | Map lighting and adaptive rendering (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5259,6 +5261,17 @@ Keep the existing probe units and enforce the limit for both supported texture s
 during LOD rollout. Gameplay budgets and the advisory painting target remain unchanged.
 See [editor timing](../../docs/technical/development.md#editor-timing).
 
+### ADR-723: Adventure map antialiasing (2026-12-20)
+**Status**: implemented. Extends ADR-716 and ADR-719.
+
+The owner asked for temporal and specular filtering, stable leaf coverage and better
+occlusion during pans. On High, use Forward+ motion vectors with native-resolution
+temporal AA. Restore local contrast after accumulation to keep distant crowns and grass
+readable. Draw the HUD afterwards and isolate history by viewer.
+Use one set of measured alpha scales for visible and shadow foliage. Keep the existing
+normal variance filter and adjust its strength on the map. See the
+[rendering rules](../../docs/technical/geometry.md#adventure-map-antialiasing).
+
 ### ADR-724: Preset video memory budgets (2026-12-20)
 **Status**: implemented. Supersedes ADR-722 and the game video memory limit in ADR-554.
 
@@ -5268,3 +5281,13 @@ After the dense map checks, the owner requested 900 MB for Low gameplay, 1.9 GB 
 as matching hardware profiles. Keep the existing probe units. The
 [editor probe](../../docs/technical/development.md#editor-timing)
 still enforces memory during LOD rollout. All frame rate and handover targets stay unchanged.
+
+### ADR-725: Map lighting and adaptive rendering (2026-12-20)
+**Status**: implemented. Extends ADR-530, ADR-605 and ADR-723.
+
+The owner asked for terrain contact blending, indirect lighting, adaptive particles and dynamic
+resolution with FSR2. Generated maps and editor strokes need lighting that follows the current
+terrain. Reuse the ground samples for contact shading and gather diffuse return from explored
+terrain into a small probe grid. Keep the HUD and gameplay effects independent of GPU pressure.
+Offer FSR2 explicitly because its reconstruction and memory cost vary across adapters. Preserve
+the graphics preset in cinematic views and other scenes. See the [rendering rules](../../docs/technical/geometry.md#map-lighting-and-adaptive-rendering).

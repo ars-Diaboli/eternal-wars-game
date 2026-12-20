@@ -13,7 +13,8 @@ layout(set = 0, binding = 5, rg16f) uniform writeonly image2D attenuation;
 layout(push_constant, std430) uniform Params {
     mat4 to_previous;
     vec4 lens; // projection scales and depth conversion coefficients
-    vec4 frame; // inverse dimensions, perpendicular slice, history valid
+    vec4 frame; // inverse dimensions, perpendicular slice (+2 for legacy), history valid
+    vec4 offsets; // current and previous GPU projection Z.xy including jitter
 } p;
 
 const float PI = 3.14159265;
@@ -23,7 +24,7 @@ vec3 position_at(ivec2 pixel) {
     float depth = texelFetch(depths, pixel, 0).r;
     float z = 1.0 / (depth * p.lens.z + p.lens.w);
     vec2 ndc = (vec2(pixel) + 0.5) * p.frame.xy * 2.0 - 1.0;
-    return vec3(ndc / p.lens.xy, -1.0) * z;
+    return vec3((ndc + p.offsets.xy) / p.lens.xy, -1.0) * z;
 }
 
 float horizon(ivec2 pixel, vec3 point, vec3 eye, vec2 ray, float initial, float jitter) {
@@ -47,18 +48,15 @@ float arc(float h, float angle, vec2 n) {
     return 0.25 * (n.x + 2.0 * h * n.y - cos(2.0 * h - angle));
 }
 
-vec2 obscurance(ivec2 pixel, vec3 point, vec3 normal, bool reuse) {
+vec2 obscurance(ivec2 pixel, vec3 point, vec3 normal, bool reuse, float noise, int slice) {
     vec3 eye = normalize(-point);
     float radius = clamp(0.5 * RADIUS * p.lens.x / (-point.z * p.frame.x), 2.0, 96.0);
-    float noise = fract(52.982 * fract(dot(vec2(pixel), vec2(0.06711, 0.00584))));
     float phase = noise * PI * 0.5;
     vec2 first = vec2(cos(phase), sin(phase));
     vec2 blocked = vec2(0.0);
-    // Alternate slices. They are perpendicular at rest, with independent
-    // pixel rotations when the previous sample came from a different cell.
-    // Newly uncovered surfaces use both directions immediately.
+    // Alternate perpendicular slices. Newly uncovered surfaces use both immediately.
     for (int i = 0; i < (reuse ? 1 : 2); ++i) {
-        vec2 dir = i == int(p.frame.z) ? first : vec2(-first.y, first.x);
+        vec2 dir = i == slice ? first : vec2(-first.y, first.x);
         vec3 axis = vec3(dir.x, -dir.y, 0.0);
         vec3 tangent = normalize(axis - eye * dot(eye, axis));
         vec2 n = vec2(max(0.001, dot(normal, eye)), dot(normal, tangent));
@@ -93,24 +91,41 @@ void main() {
     vec3 point = position_at(pixel);
     vec3 normal = normalize(texelFetch(normals, pixel, 0).xyz * 2.0 - 1.0);
     float light = max(dot(imageLoad(scene, pixel).rgb, vec3(0.2126, 0.7152, 0.0722)), 0.001);
+    bool legacy = p.frame.z >= 2.0;
+    int slice = int(p.frame.z) & 1;
+    float noise = fract(52.982 * fract(dot(vec2(pixel), vec2(0.06711, 0.00584))));
+    uint rotation = uint(noise * 16.0);
     bool reuse = false;
     float previous = light;
     if (p.frame.w > 0.0) {
         vec3 prev = (p.to_previous * vec4(point, 1.0)).xyz;
-        vec2 uv = (prev.xy * p.lens.xy / max(-prev.z, 0.001) + 1.0) * 0.5;
+        vec2 uv = (prev.xy * p.lens.xy / max(-prev.z, 0.001) - p.offsets.zw + 1.0) * 0.5;
         ivec2 last = ivec2(floor((uv / p.frame.xy - 0.5) * 0.5));
         if (all(greaterThanEqual(last, ivec2(0))) && all(lessThan(last, textureSize(history, 0)))) {
             vec4 old = texelFetch(history, last, 0);
             float dz = abs(old.w + prev.z);
             float dl = abs(old.y - light) / light;
-            if (old.w > 0.0 && dz < max(0.012, -prev.z * 0.0025) && dl < 0.045 &&
-                    old.z == encode_normal(mat3(p.to_previous) * normal)) {
+            uint code = packHalf2x16(vec2(old.z, 0.0)) - 0x0400u;
+            float previous_normal = legacy ? old.z : float(code & 1023u);
+            float expected = encode_normal(mat3(p.to_previous) * normal);
+            // Jitter moves a receiver inside its pixel. Allow one adjacent normal
+            // bin and small texture variations, keeping the depth test strict.
+            bool jitter = !legacy && any(notEqual(p.offsets.xy, p.offsets.zw));
+            vec2 diff = abs(vec2(mod(previous_normal, 32.0), floor(previous_normal / 32.0))
+                          - vec2(mod(expected, 32.0), floor(expected / 32.0)));
+            bool compatible = jitter ? max(diff.x, diff.y) <= 1.0 && dl < 0.12
+                                     : previous_normal == expected && dl < 0.045;
+            if (old.w > 0.0 && dz < max(0.012, -prev.z * 0.0025) && compatible) {
                 reuse = true;
                 previous = old.x / old.y;
+                // Follow the reprojected surface's sampling pattern. A pan changes
+                // its pixel hash, even when the surface and lighting are unchanged.
+                if (!legacy) rotation = (code >> 10u) & 15u;
             }
         }
     }
-    vec2 shaded = 1.0 - obscurance(pixel, point, normal, reuse) * 0.31;
+    if (!legacy) noise = (float(rotation) + 0.5) / 16.0;
+    vec2 shaded = 1.0 - obscurance(pixel, point, normal, reuse, noise, slice) * 0.31;
     // Keep one independent lighting sample. Both slices have equal
     // weight and no sample survives a second frame, even when the camera stops.
     // Both halves of a pair use the same precision, whichever one came from history.
@@ -119,5 +134,9 @@ void main() {
     float factor = (current.x / current.y + other) * 0.5;
     if (p.frame.w > 1.0) factor = reuse ? 0.0 : 1.0;
     imageStore(attenuation, cell, vec4(factor, -point.z, 0, 0));
-    imageStore(result, cell, vec4(current, encode_normal(normal), -point.z));
+    // Ten normal bits and four rotation bits occupy binary16 codes 0x0400–0x43ff.
+    // All are finite normal values, including the code for rotation and normal zero.
+    float packed_normal = encode_normal(normal);
+    if (!legacy) packed_normal = unpackHalf2x16(0x0400u + (rotation << 10u) + uint(packed_normal)).x;
+    imageStore(result, cell, vec4(current, packed_normal, -point.z));
 }

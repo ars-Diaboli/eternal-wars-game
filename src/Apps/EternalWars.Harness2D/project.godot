@@ -31,6 +31,30 @@ renderer/rendering_method.mobile="gl_compatibility"
 
 [shader_globals]
 
+map_contact_reach={
+"type": "sampler2D",
+"value": ""
+}
+map_contact={
+"type": "sampler2D",
+"value": ""
+}
+map_contact_uv={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+map_irradiance={
+"type": "sampler2D",
+"value": ""
+}
+map_bounce={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+map_specular_aa={
+"type": "bool",
+"value": false
+}
 map_grading={
 "type": "bool",
 "value": false

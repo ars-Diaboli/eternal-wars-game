@@ -517,6 +517,29 @@ public class SettingsFileTests
         }
     }
 
+    [Theory]
+    [InlineData(MapScaling.Auto)]
+    [InlineData(MapScaling.Fixed)]
+    [InlineData(MapScaling.Dynamic)]
+    [InlineData(MapScaling.Fsr2)]
+    public void MapScalingRoundTripsIndependentlyOfGraphicsQuality(MapScaling scaling)
+    {
+        var settings = new InterfaceSettings(Graphics: GraphicsQuality.Low, Scaling: scaling);
+        var json = SettingsFile.Write(SpeedSettings.Default, settings);
+
+        Assert.Contains($"\"scaling\": \"{scaling}\"", json, StringComparison.Ordinal);
+        Assert.Equal(settings, SettingsFile.ReadInterface(json));
+    }
+
+    [Theory]
+    [InlineData("""{"interface":{"graphics":"Medium"}}""")]
+    [InlineData("""{"interface":{"graphics":"Medium","scaling":99}}""")]
+    public void MissingOrUnknownMapScalingUsesAutoAndKeepsThePreset(string json)
+    {
+        Assert.Equal(MapScaling.Auto, InterfaceSettings.Default.Scaling);
+        Assert.Equal(new InterfaceSettings(Graphics: GraphicsQuality.Medium), SettingsFile.ReadInterface(json));
+    }
+
     [Fact]
     public void TheMemoryMode_IsKeptWithTheInterfaceSettings_AutoWhenTheFileHasNoneOrOneUnknown()
     {

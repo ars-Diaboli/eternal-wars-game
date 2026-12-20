@@ -25,6 +25,7 @@ varying vec3 world;
 #include "precipitation.gdshaderinc"
 uniform bool has_air = false;
 uniform bool reflect_banks = false;
+global uniform bool map_specular_aa;
 uniform sampler2D bank_color : hint_screen_texture, filter_linear, repeat_disable;
 
 // Trace a short distance into the opaque scene. Reject foreground objects,
@@ -235,7 +236,11 @@ void fragment() {
 	float wind = field(p * vec2(2.4, 11.0) + warp * 1.52 + t * 0.48) - 0.5;
 	float ripple = dot(n, vec2(0.83, -0.6)) + wind * 0.84;
 	float sky = smoothstep(0.22, 0.85, cloud + ripple * 0.42);
-	float sparkle = smoothstep(0.24, 0.43, ripple + warp.x * 0.23);
+	// This painted glint bypasses the light's roughness limiter (ADR-723).
+	// Only widen its transition if it spans less than a pixel, at most doubling it.
+	float glint = ripple + warp.x * 0.23;
+	float extra = map_specular_aa ? clamp(0.5 * (fwidth(glint) - 0.19), 0.0, 0.095) : 0.0;
+	float sparkle = smoothstep(0.24 - extra, 0.43 + extra, glint);
 	if (style == 1) {
 		vec2 lava = cells(p * 1.36 + warp * 0.87 + 0.065 * t);
 		float heat = 1.0 - smoothstep(0.012, 0.14, lava.y + (0.52 - grain) * 0.27);

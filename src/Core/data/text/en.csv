@@ -145,6 +145,12 @@ settings.fps-limit,FPS limit
 settings.fps-limit.unlimited,Unlimited
 settings.fps-limit.value,{fps} FPS
 settings.fps-limit.tip,A lower frame rate can reduce power use.
+settings.scaling,Map resolution
+settings.scaling.auto,Auto
+settings.scaling.fixed,Fixed
+settings.scaling.dynamic,Dynamic
+settings.scaling.fsr2,Dynamic (FSR 2)
+settings.scaling.tip,"Fixed uses the graphics preset. Dynamic lowers adventure map resolution under load and restores it when possible. FSR 2 uses previous frames to recover detail. Auto uses Dynamic on integrated graphics and Fixed elsewhere."
 settings.scenery-lod,Scenery detail distance
 settings.scenery-lod.high,High
 settings.scenery-lod.medium,Medium

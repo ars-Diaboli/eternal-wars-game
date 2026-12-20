@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
@@ -51,6 +52,7 @@ public partial class AtmosphereView : Node3D
     private DirectionalLight3D _sun = null!;
     private StrategyCamera? _strategy;
     private MapMistHistory? _history;
+    private MapAntialiasing? _antialiasing;
     private MapAmbientLight? _ambientLight;
     private bool _nativeOcclusion;
     private Func<Vector3> _focus = () => Vector3.Zero;
@@ -74,12 +76,16 @@ public partial class AtmosphereView : Node3D
     private WeekLight _lit = WeekLight.Day;
     private readonly WeatherParticles _weather = new();
     private readonly WeatherPatches _patches = new();
+    private readonly ParticleBudget _particles = new();
+    private readonly MapIrradiance _irradiance = new();
 
     private bool _enabled = true;
     private GraphicsLevel _level = GraphicsLevel.High;
 
     /// <summary>The environment the strategy camera draws through.</summary>
     public global::Godot.Environment Environment => _environment;
+
+    public MapScaling Scaling { get; set; }
 
     /// <summary>Whether the atmosphere is drawn (the setting, ADR-488): off, the map is drawn plainly in the day's light with the bloom.</summary>
     public bool Enabled
@@ -117,6 +123,9 @@ public partial class AtmosphereView : Node3D
     {
         _editor = editor;
         _shown?._history?.Enable(false);
+        _shown?._antialiasing?.Release();
+        _shown?._irradiance.Release();
+        MapSpecular.Apply(false);
         _shown = this;
         _context = context;
         _sun = sun;
@@ -127,14 +136,19 @@ public partial class AtmosphereView : Node3D
             {
                 var history = _history = new MapMistHistory(_environment, strategy);
                 var viewport = strategy.GetViewport();
+                var aa = _antialiasing = new MapAntialiasing(strategy, viewport);
                 this.WhileInTree(() =>
                 {
+                    strategy.Moved += aa.CameraMoved;
                     strategy.Moved += history.CameraMoved;
                     viewport.SizeChanged += history.Invalidate;
+                    viewport.SizeChanged += aa.Resize;
                 }, () =>
                 {
+                    strategy.Moved -= aa.CameraMoved;
                     strategy.Moved -= history.CameraMoved;
                     viewport.SizeChanged -= history.Invalidate;
+                    viewport.SizeChanged -= aa.Resize;
                 });
             }
             this.WhileInTree(() => strategy.Zoomed += ApplySun, () => strategy.Zoomed -= ApplySun);
@@ -150,6 +164,7 @@ public partial class AtmosphereView : Node3D
         camera.Environment = _environment;
         _light = _to = _from = LightNow();
         _air = _target = SampleAir(_focus());
+        _irradiance.Bind(this, context);
         ShowLight(_light);
         _gradeTarget = _gradeShown = _grade = GradeNow();
         UpdateLut(_grade);
@@ -192,6 +207,9 @@ public partial class AtmosphereView : Node3D
         }
 
         _history?.Enable(false);
+        _antialiasing?.Release();
+        _irradiance.Release();
+        MapSpecular.Apply(false);
         _shown = null;
         RenderingServer.GlobalShaderParameterSet("map_grading", false);
         RenderingServer.GlobalShaderParameterSet("map_lut", default);
@@ -226,12 +244,13 @@ public partial class AtmosphereView : Node3D
         }
 
         var focus = _focus();
+        var budget = _antialiasing?.Advance(_particles, delta) ?? ParticleTier.Full;
         _gradeTimer -= dt;
         if (_gradeTimer <= 0f)
         {
             _gradeTimer = GradeEvery;
             _target = SampleAir(focus);
-            _patches.Place(_context, focus, _enabled ? _level.Fireflies : 0f, _lit.Dusk);
+            _patches.Place(_context, focus, _enabled ? _level.Fireflies : 0f, _lit.Dusk, budget);
             var mix = Mix(focus);
             _gradeTarget = _enabled ? ColourGrade.For(mix) : ColourGrade.Neutral;
             _fertile = mix[TerrainType.Grass] + mix[TerrainType.ForestFloor] + mix[TerrainType.Swamp] + mix[TerrainType.Dirt];
@@ -247,11 +266,10 @@ public partial class AtmosphereView : Node3D
         }
 
         var ground = new Vector3(focus.X, MapSpace.GroundY(_context.State.Map, _context.Level, focus.X, focus.Z), focus.Z);
-        _weather.ShowAt(ground, _air, _enabled ? _level.Fireflies : 0f, _context);
+        _weather.ShowAt(ground, _air, _enabled ? _level.Fireflies : 0f, _context, budget);
         _fireflies.Position = ground + new Vector3(0, 0.7f, 0);
         var fireflies = _enabled && _context.Level == 0 ? Math.Clamp((_lit.Dusk - 0.5f) * 2f * _fertile * 1.4f, 0f, 1f) * _level.Fireflies * _air.Particles : 0f; // evening only
-        _fireflies.AmountRatio = fireflies;
-        _fireflies.Emitting = fireflies > 0.05f;
+        WeatherParticles.Fireflies(_fireflies, fireflies, budget);
         var levelY = -_context.Level * MapSpace.LevelSpacing;
         var mistY = levelY + 0.3f + (_air.Mist * _air.Strength * 0.92f);
         _mist.Position = _mist.Position with { Y = mistY };
@@ -311,6 +329,7 @@ public partial class AtmosphereView : Node3D
 
         _fireflies = Vfx.Fireflies(new Vector3(7f, 0.5f, 6f));
         _fireflies.Emitting = false;
+        WeatherParticles.Prepare(_fireflies);
         AddChild(_fireflies);
         AddChild(_weather);
         AddChild(_patches);
@@ -336,6 +355,7 @@ public partial class AtmosphereView : Node3D
         }
 
         var surface = _context.Level == 0;
+        _irradiance.Enable(_enabled && _level == GraphicsLevel.High && !LaunchArguments.NoMapBounce);
         ApplyOcclusion();
         _environment.GlowEnabled = _level.Bloom;
         var volume = _enabled && _level.VolumetricMist;
@@ -386,11 +406,14 @@ public partial class AtmosphereView : Node3D
         var active = _enabled && IsVisibleInTree();
         _sun.ShadowContactShadowsAllow = active && _history is not null && _level.Occlusion && !LaunchArguments.NoContactShadows;
         _sun.ShadowContactShadowsBlur = 0.35f;
+        MapSpecular.Apply(active && _history is not null && _level != GraphicsLevel.Low && !LaunchArguments.LegacySpecular);
+        _antialiasing?.Configure(IsVisibleInTree(), _enabled, _level, Scaling);
         _history?.Enable(active && _level.VolumetricMist);
     }
 
     private void ViewerChanged()
     {
+        _antialiasing?.Invalidate();
         _ambientLight?.Invalidate();
         _history?.Invalidate();
         _air = _target = SampleAir(_focus());
@@ -398,6 +421,8 @@ public partial class AtmosphereView : Node3D
         _gradeTimer = 0f;
         UpdateLut(_grade);
         _weather.Clear();
+        _particles.Reset();
+        WeatherParticles.Clear(_fireflies);
         _patches.Clear();
     }
 
@@ -445,6 +470,7 @@ public partial class AtmosphereView : Node3D
         var air = _enabled ? _air : Atmospheres.Neutral;
         light = _lit = air.Illuminate(light, breeze);
         var lighting = MapLighting.For(light, air, _enabled && _context.Level == 0);
+        _irradiance.Illuminate(lighting, light.SunElevation);
         var haze = lighting.Haze;
         RenderingServer.GlobalShaderParameterSet(AerialLightParameter, new Vector4(haze.R, haze.G, haze.B, lighting.HazeStrength));
         var tint = new Color(air.Tint.R, air.Tint.G, air.Tint.B);

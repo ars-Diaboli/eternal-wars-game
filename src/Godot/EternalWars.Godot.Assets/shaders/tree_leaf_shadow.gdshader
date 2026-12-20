@@ -16,7 +16,7 @@ void fragment() {
 	if ((cull_backfaces && !FRONT_FACING) || (cull_frontfaces && FRONT_FACING)) {
 		discard;
 	}
-	float alpha = albedo.a * sample_scenery_texture(albedo_texture, UV).a;
+	float alpha = albedo.a * sample_foliage_albedo(UV).a;
 	if (use_vertex_colour) {
 		alpha *= COLOR.a;
 	}

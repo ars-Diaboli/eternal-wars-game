@@ -161,7 +161,7 @@ foreach ($tierPath in '','256/') {
 if (Select-String -Quiet -LiteralPath "$game/shared/shaders/foliage.gdshader" -SimpleMatch 'foliage_surface.gdshaderinc') {
     $inputs += "$game/shared/shaders/foliage_surface.gdshaderinc"
 }
-foreach ($shader in 'foliage_cutout.gdshaderinc','model_mip.gdshaderinc','mine_mineral.gdshader','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc','map_gtao.glsl','map_gtao_resolve.glsl','map_detail.gdshader','water.gdshader') {
+foreach ($shader in 'foliage_cutout.gdshaderinc','model_mip.gdshaderinc','mine_mineral.gdshader','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc','map_gtao.glsl','map_gtao_resolve.glsl','map_detail.gdshader','water.gdshader','map_irradiance.gdshaderinc','terrain_splat.gdshaderinc') {
     $path = "$game/shared/shaders/$shader"
     if (Test-Path -LiteralPath $path) { $inputs += $path }
 }

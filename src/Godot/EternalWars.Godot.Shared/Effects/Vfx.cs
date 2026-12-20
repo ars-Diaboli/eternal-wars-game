@@ -97,7 +97,7 @@ public static class Vfx
         MaterialOverride = Glowing(),
         Amount = 60,
         Lifetime = 4f,
-        Preprocess = 4f,
+        Preprocess = 0.4f,
         Randomness = 0.8f,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         VisibilityAabb = new Aabb(-extents * 1.5f, extents * 3f),

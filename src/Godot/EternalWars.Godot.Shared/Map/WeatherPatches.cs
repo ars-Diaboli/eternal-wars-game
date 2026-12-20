@@ -11,7 +11,7 @@ internal partial class WeatherPatches : MultiMeshInstance3D
 {
     private const int Radius = 4;
     private Func<MapPosition, bool> _known = null!;
-    private (int X, int Y, int Level, float Quality, Texture2D Marks)? _last;
+    private (int X, int Y, int Level, float Quality, Texture2D Marks, ParticleTier Budget)? _last;
     private readonly ShaderMaterial _material = new() { Shader = GD.Load<Shader>("res://shared/shaders/local_weather.gdshader") };
 
     public WeatherPatches()
@@ -52,7 +52,7 @@ internal partial class WeatherPatches : MultiMeshInstance3D
         _last = null;
     }
 
-    public void Place(MapViewContext context, Vector3 focus, float quality, float dusk)
+    public void Place(MapViewContext context, Vector3 focus, float quality, float dusk, ParticleTier budget)
     {
         if (quality <= 0 || !context.WeatherMaps.TryGetValue(context.Level, out var weather))
         {
@@ -62,7 +62,7 @@ internal partial class WeatherPatches : MultiMeshInstance3D
 
         Visible = true;
         _material.SetShaderParameter("daylight", 1f - dusk);
-        var anchor = (Mathf.RoundToInt(focus.X), Mathf.RoundToInt(focus.Z), context.Level, quality, weather.Footprints);
+        var anchor = (Mathf.RoundToInt(focus.X), Mathf.RoundToInt(focus.Z), context.Level, quality, weather.Footprints, budget);
         if (_last == anchor)
         {
             return;
@@ -85,6 +85,10 @@ internal partial class WeatherPatches : MultiMeshInstance3D
 
                 var seed = unchecked(((uint)x * 73856093u) ^ ((uint)y * 19349663u));
                 var p = new MapPosition((3 * x) + (int)(seed % 3), (3 * y) + (int)((seed >> 5) % 3), context.Level);
+                // Keep the same centre patches and thin the fringe. Omit fully
+                // faded quads before querying a site or sampling terrain.
+                var distance = new Vector2(p.X * MapSpace.TileSize - focus.X, p.Y * MapSpace.TileSize - focus.Z).Length();
+                if (distance >= budget.PatchRadius) continue;
                 var kind = map.Contains(p) ? WeatherSites.At(map, p, _known) : LocalWeather.None;
                 if (kind == LocalWeather.None)
                 {
@@ -92,7 +96,7 @@ internal partial class WeatherPatches : MultiMeshInstance3D
                 }
 
                 var pos = MapSpace.ToGround(map, p);
-                var fade = 1 - Mathf.SmoothStep(7, 11, new Vector2(pos.X - focus.X, pos.Z - focus.Z).Length());
+                var fade = 1 - Mathf.SmoothStep(budget.PatchRadius - 4f, budget.PatchRadius, distance);
                 var intensity = (map.GetAtmosphere(p)?.Intensity ?? 100) * 0.01f;
                 Multimesh.SetInstanceTransform(count, new Transform3D(Basis.Identity, pos));
                 Multimesh.SetInstanceCustomData(count++, new Color((float)kind, (seed % 997) / 997f, quality * fade * intensity));

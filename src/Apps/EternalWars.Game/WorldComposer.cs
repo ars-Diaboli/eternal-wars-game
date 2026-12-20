@@ -49,7 +49,7 @@ internal sealed class WorldComposer(GameParts parts)
 
         // The week's light, the bloom and, with the setting, the atmosphere (ADR-488, ADR-489), drawn through the strategy camera; under the world,
         // so a town scene or a battle in its place hides it and stops its work with the map's (ADR-530).
-        parts.Atmosphere = new AtmosphereView();
+        parts.Atmosphere = new AtmosphereView { Scaling = interfaceSettings.Scaling };
         parts.World.AddChild(parts.Atmosphere);
         var camera = parts.Camera;
         parts.Atmosphere.Bind(parts.Context, sun, camera, () => camera.Target, interfaceSettings.Atmosphere, GraphicsLevel.Of(interfaceSettings.Graphics));

@@ -184,6 +184,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         GraphicsLevels.ApplyToRenderer(parts.Root.GetViewport(), graphics, settings.Normalized().SceneryLod);
         if (GodotObject.IsInstanceValid(parts.Atmosphere))
         {
+            parts.Atmosphere.Scaling = settings.Scaling;
             parts.Atmosphere.Enabled = settings.Atmosphere; // ADR-488
             parts.Atmosphere.Graphics = graphics;
         }

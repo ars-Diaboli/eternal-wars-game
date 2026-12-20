@@ -8,6 +8,7 @@ layout(set = 0, binding = 1) uniform sampler2D lighting;
 layout(set = 0, binding = 2, rgba16f) uniform image2D scene;
 layout(push_constant, std430) uniform Params {
     vec4 lens;
+    vec4 frame;
 } p;
 
 void main() {
@@ -28,6 +29,16 @@ void main() {
         sum += vec2(sample_light.x, 1.0) * weight;
     }
     vec4 colour = imageLoad(scene, pixel);
-    colour.rgb *= (sum.x + 0.01) / (sum.y + 0.01);
+    float factor = (sum.x + 0.01) / (sum.y + 0.01);
+    if (p.frame.z < 2.0 && p.frame.w <= 1.0) {
+        // Post-sky colour combines ambient, direct and emissive light. Protect
+        // highlights using the brightest linear channel, including saturated
+        // colours that a luminance-only threshold would miss. Keep the hue.
+        float peak = max(colour.r, max(colour.g, colour.b));
+        float weight = 1.0 - smoothstep(0.16, 1.0, peak);
+        float ceiling = min(0.26, 0.06 / max(peak, 0.001));
+        factor = 1.0 - min((1.0 - factor) * weight, ceiling);
+    }
+    colour.rgb *= factor;
     imageStore(scene, pixel, colour);
 }

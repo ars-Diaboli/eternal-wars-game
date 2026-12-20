@@ -220,6 +220,8 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         draw.MaterialOverride = owner.MaterialOverride;
         draw.MaterialOverlay = owner.MaterialOverlay;
         draw.Layers = owner.Layers;
+        if (casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly)
+            draw.SetInstanceShaderParameter("scenery_batch", true);
         if (winter && (casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly || LaunchArguments.FullShadowMaterials))
             draw.SetInstanceShaderParameter("winter_batch", true);
         owner.AddChild(draw);

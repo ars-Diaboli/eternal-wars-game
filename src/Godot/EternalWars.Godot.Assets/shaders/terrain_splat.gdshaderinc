@@ -110,6 +110,7 @@ uniform vec4 grid_color : source_color = vec4(0.0, 0.0, 0.0, 0.4);
 const vec4 FLAT_DETAIL = vec4(0.5, 0.5, 0.95, 1.0);
 
 #include "cloud_shadows.gdshaderinc"
+#include "map_irradiance.gdshaderinc"
 #include "meadow_wind.gdshaderinc"
 #include "cliff_basalt.gdshaderinc"
 
@@ -818,4 +819,7 @@ void fragment() {
 	ground_surface(UV, UV2, bent, ALBEDO, EMISSION, SPECULAR, ROUGHNESS, AO);
 	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
 	AO_LIGHT_AFFECT = occlusion_light_affect;
+	if (!cheap_ground && map_bounce.w > 0.0) {
+		apply_map_irradiance(local_position.xz, bent.y, ALBEDO, EMISSION, AO, AO_LIGHT_AFFECT);
+	}
 }

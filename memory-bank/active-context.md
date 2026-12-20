@@ -194,6 +194,13 @@ depth materials, cloud sampling and terrain receivers (ADR-716). Compare opt-in
 casting in the forest and settlement. Check roof edges and cache warm-up (ADR-718).
 Use the [map lighting probes](../docs/technical/geometry.md#map-lighting-and-occlusion) to
 check contact shadows, GTAO history on pans, mist after cuts, cloud drift and hidden draws (ADR-719).
+For [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), check wind and
+cutout coverage at all three zooms and test GTAO history with projection jitter (ADR-723).
+
+Check [map lighting and adaptive rendering](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering)
+with `game-map-scaling`, hot-seat, terrain edits and `tools/map-adaptive.gd` (ADR-725). Compare
+Fixed, Auto and FSR2 on the same adapter. Keep revealed landscape stress timings separate
+from normal sight and the game rollout budgets.
 The [game profiles](../docs/technical/development.md#game-timing) pass at normal sight on both maps.
 Low uses fewer ground samples on the integrated Radeon. Fully revealed maps remain a separate stress case.
 Automated intake still follows ADR-643 and ADR-644.

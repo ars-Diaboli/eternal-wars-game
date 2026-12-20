@@ -109,6 +109,15 @@ public static class LaunchArguments
     internal static bool NoLightHistory { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-light-history");
     internal static bool ShowLightHistory { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--show-light-history");
 
+    // Independent controls for the map image comparisons (ADR-723).
+    internal static bool LegacyLeafMips { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-leaf-mips");
+    internal static bool LegacySpecular { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-specular");
+    internal static bool LegacyGtao { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-gtao");
+    internal static bool NoTerrainBlend { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-terrain-blend");
+    internal static bool NoMapBounce { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-map-bounce");
+    internal static bool FixedParticles { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--fixed-particles");
+    internal static bool NoMapTaa { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-map-taa");
+
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
     internal static bool PilotSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-pilot-lods");

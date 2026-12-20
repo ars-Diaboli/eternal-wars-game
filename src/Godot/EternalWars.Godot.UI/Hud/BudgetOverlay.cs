@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Effects;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -182,12 +183,12 @@ public partial class BudgetOverlay : CanvasLayer
         _sinceRefresh.Restart();
     }
 
-    /// <summary>The viewport's render times are measured only while the overlay is shown: measuring costs a little.</summary>
+    /// <summary>Release the overlay's interest in GPU timings when hidden.</summary>
     private void Measure(bool on)
     {
         if (_viewport.IsValid)
         {
-            RenderingServer.ViewportSetMeasureRenderTime(_viewport, on);
+            ViewportTiming.Set(_viewport, ViewportTiming.Consumer.Overlay, on);
         }
 
         (_cpu, _gpu, _frames, _warmingUp) = (0, 0, 0, on);

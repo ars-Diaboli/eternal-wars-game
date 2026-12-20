@@ -222,8 +222,7 @@ internal static class Foliage
         material.SetShaderParameter("use_vertex_colour", plain.VertexColorUseAsAlbedo);
         material.SetShaderParameter("roughness", plain.Roughness);
         material.SetShaderParameter("metallic", plain.Metallic);
-        material.SetShaderParameter("alpha_scissor", plain.Transparency is BaseMaterial3D.TransparencyEnum.AlphaScissor or BaseMaterial3D.TransparencyEnum.Alpha
-            ? Math.Max(plain.AlphaScissorThreshold, 0.3f) : 0f);
+        ApplyCutout(material, plain);
         material.SetShaderParameter("uv_scale", plain.Uv1Scale);
         material.SetShaderParameter("uv_offset", plain.Uv1Offset);
         if (plain.NormalEnabled && plain.NormalTexture is { } normal)
@@ -267,6 +266,20 @@ internal static class Foliage
         }
 
         return material;
+    }
+
+    private static void ApplyCutout(ShaderMaterial material, BaseMaterial3D plain)
+    {
+        var cut = plain.Transparency is BaseMaterial3D.TransparencyEnum.AlphaScissor or BaseMaterial3D.TransparencyEnum.Alpha
+            ? Math.Max(plain.AlphaScissorThreshold, 0.3f) : 0f;
+        material.SetShaderParameter("alpha_scissor", cut);
+        if (cut <= 0 || LaunchArguments.LegacyLeafMips || plain.AlbedoColor.A != 1f || plain.AlbedoTexture is not { } leaves) return;
+        var path = leaves.ResourcePath;
+        if (!path.StartsWith(SceneryModels.NatureFolder, StringComparison.Ordinal)) return;
+        var scales = LeafMipCoverage.Scales(path[SceneryModels.NatureFolder.Length..], cut);
+        if (scales.IsEmpty) return;
+        material.SetShaderParameter("leaf_mips_1_4", new Vector4(scales[0], scales[1], scales[2], scales[3]) / 1000f);
+        material.SetShaderParameter("leaf_mips_5_8", new Vector4(scales[4], scales[5], scales[6], scales[7]) / 1000f);
     }
 
     // Lava rocks and rifts use white emission multiplied by the painted cracks.

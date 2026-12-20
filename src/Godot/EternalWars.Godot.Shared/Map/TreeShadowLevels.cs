@@ -109,6 +109,8 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
             Copy("albedo");
             Copy("albedo_texture");
             Copy("alpha_scissor");
+            Copy("leaf_mips_1_4");
+            Copy("leaf_mips_5_8");
             Copy("use_vertex_colour");
             Copy("uv_scale");
             Copy("uv_offset");

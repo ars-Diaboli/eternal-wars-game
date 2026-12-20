@@ -18,7 +18,8 @@ namespace EternalWars.Core.Domain.Settings;
 /// adventure map's atmosphere (ADR-488, ADR-489; on by default), a graphics setting: ambient occlusion, the valley mist, cloud shadows, the
 /// colour grade, the wind in the trees, the birds and the fireflies; off, the map is drawn plainly in the day's light. <see cref="Graphics"/> is how
 /// much the 3D scenes may cost the graphics card (ADR-530; <see cref="GraphicsQuality.High"/>, the whole look, by default): the lower levels
-/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="SceneryLod"/> adjusts how far the adventure map
+/// draw the same scenes more cheaply for weaker machines (<c>GraphicsLevel</c>). <see cref="Scaling"/> controls how the adventure map adjusts
+/// its drawing resolution under load. <see cref="SceneryLod"/> adjusts how far the adventure map
 /// keeps each reviewed scenery detail level (ADR-673; Medium keeps the existing thresholds). <see cref="Memory"/> is how much the game keeps loaded to spare
 /// a later wait (ADR-558; <see cref="MemoryMode.Auto"/>, by the machine's free memory and the graphics level, by default; <c>MemoryPolicy</c>).
 /// <see cref="Language"/> is the
@@ -49,7 +50,8 @@ public sealed record InterfaceSettings(
     TransitionMode Transitions = TransitionMode.Normal,
     bool CinematicDepthOfField = true,
     SceneryLodQuality SceneryLod = SceneryLodQuality.Medium,
-    int? FpsLimit = null)
+    int? FpsLimit = null,
+    MapScaling Scaling = MapScaling.Auto)
 {
     public const int MinUiScale = 100;
     public const int MaxUiScale = 200;
@@ -124,6 +126,7 @@ public sealed record InterfaceSettings(
             PanelOpacityPercent = PanelOpacities.MinBy(o => Math.Abs(o - PanelOpacityPercent)),
             Language = string.IsNullOrWhiteSpace(Language) ? "en" : Language.Trim(),
             Graphics = Enum.IsDefined(Graphics) ? Graphics : GraphicsQuality.High,
+            Scaling = Enum.IsDefined(Scaling) ? Scaling : MapScaling.Auto,
             Fog = Enum.IsDefined(Fog) ? Fog : FogLook.Dark,
             MapEdge = Enum.IsDefined(MapEdge) ? MapEdge : MapEdgeStyle.CliffsAndMist,
             Transitions = Enum.IsDefined(Transitions) ? Transitions : TransitionMode.Normal,
@@ -173,6 +176,22 @@ public enum GraphicsQuality
 
     /// <summary>As cheap as the map stays readable, for integrated graphics.</summary>
     Low,
+}
+
+/// <summary>Adventure map resolution choices in Graphics menu order. UI resolution is independent.</summary>
+public enum MapScaling
+{
+    /// <summary>Dynamic on integrated graphics, fixed elsewhere.</summary>
+    Auto,
+
+    /// <summary>Always use the graphics preset's resolution.</summary>
+    Fixed,
+
+    /// <summary>Adapt resolution to load and scale with bilinear filtering.</summary>
+    Dynamic,
+
+    /// <summary>Adapt resolution to load and reconstruct detail with FSR 2.</summary>
+    Fsr2,
 }
 
 /// <summary>How far the adventure map keeps finer scenery geometry and textures (ADR-673).</summary>

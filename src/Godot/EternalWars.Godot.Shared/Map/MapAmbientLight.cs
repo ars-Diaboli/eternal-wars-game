@@ -118,22 +118,22 @@ internal partial class MapAmbientLight : CompositorEffect
         }
 
         var revision = Volatile.Read(ref _revision);
-        var reuse = _temporal && _last == previous && _size == size && _applied == revision && _lens == lens
-            && pose.Origin.DistanceSquaredTo(_pose.Origin) < 4f && pose.Basis.Z.Dot(_pose.Basis.Z) > 0.99f
-            && pose.Basis.X.Dot(_pose.Basis.X) > 0.99f;
+        var reuse = _temporal && _last == previous && _size == size && _applied == revision && CanReproject(pose, lens);
         var motion = reuse ? new Projection(_pose.AffineInverse() * pose) : Projection.Identity;
         // RenderSceneData supplies the GPU perspective matrix, including reverse Z.
         // depth = -Z.z + W.z / distance. Projection.GetZNear expects a CPU projection.
-        Span<Vector4> parameters = stackalloc Vector4[6];
+        Span<Vector4> parameters = stackalloc Vector4[7];
         parameters[0] = motion.X;
         parameters[1] = motion.Y;
         parameters[2] = motion.Z;
         parameters[3] = motion.W;
         parameters[4] = new(lens.X.X, lens.Y.Y, 1f / lens.W.Z, lens.Z.Z / lens.W.Z);
-        parameters[5] = new(1f / size.X, 1f / size.Y, _frame & 1, !reuse ? 0f : _showReuse ? 2f : 1f);
+        parameters[5] = new(1f / size.X, 1f / size.Y, (_frame & 1) + (LaunchArguments.LegacyGtao ? 2 : 0),
+            !reuse ? 0f : _showReuse ? 2f : 1f);
+        parameters[6] = new(lens.Z.X, lens.Z.Y, _lens.Z.X, _lens.Z.Y);
 
         if (!_integrate.Dispatch(_device, _sampler, [depth, normals, colour, previous, next, attenuation], 0b001011, parameters, half)
-            || !_resolve.Dispatch(_device, _sampler, [depth, attenuation, colour], 0b011, parameters.Slice(4, 1), size))
+            || !_resolve.Dispatch(_device, _sampler, [depth, attenuation, colour], 0b011, parameters.Slice(4, 2), size))
         {
             Fail();
             return;
@@ -146,6 +146,13 @@ internal partial class MapAmbientLight : CompositorEffect
         _last = next;
         _frame++;
     }
+
+    // Subpixel jitter changes only the projection centre. Reproject that shift in
+    // the shader and discard previous samples on real changes of lens or cuts.
+    private bool CanReproject(Transform3D pose, Projection lens) =>
+        _lens.X == lens.X && _lens.Y == lens.Y && _lens.W == lens.W && _lens.Z.Z == lens.Z.Z
+        && pose.Origin.DistanceSquaredTo(_pose.Origin) < 4f && pose.Basis.Z.Dot(_pose.Basis.Z) > 0.99f
+        && pose.Basis.X.Dot(_pose.Basis.X) > 0.99f;
 
     private static Rid Buffer(RenderSceneBuffersRD buffers, StringName name, Vector2I size,
         RD.DataFormat format = RD.DataFormat.R16G16B16A16Sfloat) =>

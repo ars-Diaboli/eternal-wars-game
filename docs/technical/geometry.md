@@ -333,12 +333,13 @@ if the camera cannot run the compute passes. Use `--native-ssao` or
 `--no-contact-shadows` to isolate the two effects.
 
 Reproject one frame of occluded light into the current view. An accepted sample
-supplies one slice, so only the other slice needs new horizon samples. The pair
-is perpendicular at rest. During a pan the previous pixel's sampling angle can
-differ because each pixel has its own rotation.
+supplies one slice and its rotation, so only the perpendicular slice needs new
+horizon samples. Pack 16 rotation bins and the ten-bit normal in a half float.
+Include the current and previous subpixel projection offsets. With jitter, allow
+one normal bin per axis and 12% brightness variation, retaining the depth test.
 Check depth, normal and brightness before reuse. Recompute both slices for newly
-exposed surfaces, cuts, changes of lens, size, player, level or day. Never carry
-scene colour across frames. Use `--no-light-history` to evaluate both slices every
+exposed surfaces, cuts, changes of lens, size, player, level or day. GTAO stores
+no scene colour. Use `--no-light-history` to evaluate both slices every
 frame or `--show-light-history` in a debug build to darken reused samples.
 
 The map uses Godot's volumetric fog history with weight 0.9 at rest, 0.65 in
@@ -353,6 +354,68 @@ buildings by 32 × 32 tile region and update changed regions on upload. Keep
 gaps open and remove occluders with their displayed objects. This test is
 independent of shadow caster selection. Use `--geometry-no-map-occlusion` for
 the [rendered comparison](../papers/geometry-shadow-culling-2026-12-20.md#map-lighting-and-occlusion).
+
+### Adventure map antialiasing
+
+On High with Atmosphere on and the preset scale, the Forward+ game camera uses native-resolution
+temporal antialiasing (ADR-723). Keep wind displacement in the vertex shader so
+the renderer can evaluate it at both frame times for motion vectors. Reset history
+on a player or level change and camera cuts. Restore the viewport setting when the
+map hides. A bounded local contrast pass draws after accumulation and before the
+HUD. The terrain, models and screen effects retain the same resolution and LODs.
+
+The GTAO resolve sees combined opaque lighting. Fade its effect on bright surfaces
+using the strongest linear colour channel and preserve hue. Limit the darkening
+to 26% and at most 0.06 per channel. This protects highlights without requiring
+separate light buffers. On High and Medium the map increases the existing normal
+variance filter to at least 0.36 while retaining the project limit. Filter the
+painted glint in water separately by its pixel footprint.
+
+Leaves and needles with the measured 0.39 alpha cutoff use the same mip coverage
+scales in visible and depth passes. Keep mip zero intact and interpolate the
+correction at the sampled mip, including the per-instance texture floor. Unknown
+textures and cutoffs use their authored alpha. Regenerate the table after leaf
+imports change, using the imported game's renderer and the absolute paths below.
+
+```powershell
+& $Godot --path "$PWD/src/Apps/EternalWars.Game" --audio-driver Dummy --script "$PWD/tools/leaf-mips.gd" -- "$PWD/src/Core/EternalWars.Core.Domain/Presentation/LeafMipCoverage.cs"
+```
+
+In a debug build, isolate the changes with `--no-map-taa`, `--legacy-specular`,
+`--legacy-leaf-mips` and `--legacy-gtao`. See the [camera checks](../papers/map-antialiasing-2026-12-20.md).
+
+### Map lighting and adaptive rendering
+
+The adventure map reuses the terrain chunk samples to pack world height and linear
+terrain colour at half-tile spacing (ADR-725). Opaque scenery and foundation fragments
+using the shared foliage or scenery shader blend over the first 0.14 m of ground contact.
+The map and editor share this field. Sample only where the current viewer's fog reach
+marks the whole neighbourhood clear or explored and veiled, so hidden ground cannot
+tint an adjacent model during a reveal. Cutout cards, pickups, figures and models using plain
+materials keep their own finish. Contact shading adds no geometry or depth passes.
+
+On High with Atmosphere, a probe every two tiles gathers diffuse return and sky
+occlusion in eight directions out to two tiles. The lookup estimates one bounce from
+terrain colour and relief. It excludes unexplored sources. Viewer or level changes
+replace the grid before drawing. New reveals update the affected area. The week's
+sun, sky and local weather change the incident light without rebuilding the grid.
+
+The Forward+ game camera measures GPU time on the active map. Target 30 fps on
+integrated graphics or Low and 60 otherwise, subject to a lower user cap. Sustained
+pressure reduces ambient emission to 80% then 60%, simulation from 30 to 24 then
+15 Hz with interpolation, and the outer weather radius from 11 to 9 then 7 m.
+Leave two seconds of headroom per recovery step. Limit weather and firefly
+preprocessing to 0.4 seconds. Low omits these effects.
+
+[Map resolution](../design/presentation.md) applies to 3D only. Allow dynamic scaling
+down to two thirds on High and half on Medium or Low, keeping at least 540 internal
+rows where the preset permits. FSR2 starts at 75% and replaces native temporal AA
+while active. Bilinear scaling starts at the preset. Discard delayed samples after
+each change, require sustained pressure to lower the scale and reserve time for
+the additional pixels before increasing it. Refresh scenery detail when scale changes.
+The editor and `--budget` retain control of their own scale.
+
+See the [comparison and reproduction steps](../papers/map-adaptive-2026-12-20.md).
 
 ### Static shadow cache
 

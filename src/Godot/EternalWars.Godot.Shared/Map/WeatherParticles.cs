@@ -46,31 +46,44 @@ internal partial class WeatherParticles : Node3D
         };
         var layer = new GpuParticles3D
         {
-            Name = name, Emitting = false, Amount = count, Lifetime = life, Preprocess = life * 0.6f,
+            Name = name, Emitting = false, Amount = count, Lifetime = life, Preprocess = 0.4f,
             Position = Vector3.Up * (speed > 0 ? 0.4f : Math.Min(4f, -speed * life * 0.7f)),
             ProcessMaterial = process, DrawPass1 = new QuadMesh { Size = new Vector2(width, height) },
             VisibilityAabb = new Aabb(-12, -9, -11, 24, 18, 22),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             MaterialOverride = _soft,
         };
+        Prepare(layer);
         AddChild(layer);
         return layer;
     }
 
-    public void Clear()
+    public static void Prepare(GpuParticles3D layer)
     {
-        foreach (var layer in new[] { _snow, _rain, _sparks, _specks })
-        {
-            if (layer.Emitting || layer.AmountRatio > 0f)
-            {
-                layer.AmountRatio = 0f;
-                layer.Restart();
-                layer.Emitting = false;
-            }
-        }
+        layer.FixedFps = ParticleTier.Full.FixedFps;
+        layer.Interpolate = true;
+        layer.AmountRatio = 0f;
+        layer.Visible = false;
     }
 
-    public void ShowAt(Vector3 ground, AirMix air, float quality, MapViewContext context)
+    public void Clear()
+    {
+        Clear(_snow);
+        Clear(_rain);
+        Clear(_sparks);
+        Clear(_specks);
+    }
+
+    // Only on a viewer/level switch. Even a stopped emitter may still hold living particles.
+    public static void Clear(GpuParticles3D layer)
+    {
+        layer.Visible = false;
+        layer.AmountRatio = 0f;
+        layer.Restart();
+        layer.Emitting = false;
+    }
+
+    public void ShowAt(Vector3 ground, AirMix air, float quality, MapViewContext context, ParticleTier budget)
     {
         Position = ground;
         Visible = quality > 0;
@@ -83,10 +96,10 @@ internal partial class WeatherParticles : Node3D
             _flakes.SetShaderParameter("precipitation", mask is null ? default(Variant) : mask);
         }
 
-        SetRate(_snow, weather.Snow ? quality : 0, air.Wind);
-        SetRate(_rain, weather.Rain ? quality : 0, air.Wind);
-        SetRate(_sparks, air.Fire * quality, air.Wind);
-        SetRate(_specks, air.Specks * quality, air.Wind);
+        SetRate(_snow, weather.Snow ? quality : 0, air.Wind, budget);
+        SetRate(_rain, weather.Rain ? quality : 0, air.Wind, budget);
+        SetRate(_sparks, air.Fire * quality, air.Wind, budget);
+        SetRate(_specks, air.Specks * quality, air.Wind, budget);
         if (_specks.Emitting)
         {
             var c = air.SpeckColor;
@@ -94,13 +107,29 @@ internal partial class WeatherParticles : Node3D
         }
     }
 
-    private static void SetRate(GpuParticles3D layer, float rate, float wind)
+    public static void Fireflies(GpuParticles3D layer, float rate, ParticleTier budget) =>
+        Emit(layer, rate > 0.05f ? rate : 0f, budget);
+
+    private static void SetRate(GpuParticles3D layer, float rate, float wind, ParticleTier budget)
     {
-        layer.Emitting = rate > 0.01f;
-        if (layer.Emitting)
+        if (Emit(layer, rate > 0.01f ? rate : 0f, budget))
         {
-            layer.AmountRatio = rate;
             ((ParticleProcessMaterial)layer.ProcessMaterial).Gravity = new Vector3(wind * 0.12f, 0, wind * 0.04f);
         }
+    }
+
+    // AmountRatio controls density without reallocating the emitter. FixedFps cuts
+    // simulation work even though the particle buffer retains its full capacity.
+    private static bool Emit(GpuParticles3D layer, float rate, ParticleTier budget)
+    {
+        if (layer.FixedFps != budget.FixedFps) layer.FixedFps = budget.FixedFps;
+        var active = rate > 0;
+        if (active || layer.Emitting) layer.AmountRatio = Math.Min(1f, rate * budget.Share);
+        if (layer.Emitting != active)
+        {
+            layer.Emitting = active;
+            layer.Visible = active;
+        }
+        return active;
     }
 }

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Godot.Shared.Effects;
 using Godot;
 
 namespace EternalWars.Godot.UI;
@@ -24,7 +25,7 @@ public static class RenderLoads
     };
 
     /// <summary>Starts timing <paramref name="viewport"/>'s drawing on the GPU and the CPU, for <see cref="RenderTimes"/>.</summary>
-    public static void MeasureRenderTimes(Viewport viewport) => RenderingServer.ViewportSetMeasureRenderTime(viewport.GetViewportRid(), true);
+    public static void MeasureRenderTimes(Viewport viewport) => ViewportTiming.Set(viewport.GetViewportRid(), ViewportTiming.Consumer.Probe, true);
 
     /// <summary>What drawing <paramref name="viewport"/> took on the GPU and on the CPU in a recent frame, in milliseconds (once measured).</summary>
     public static (double GpuMs, double CpuMs) RenderTimes(Viewport viewport) =>

@@ -81,6 +81,8 @@ public partial class AdventureMapView : Node3D
     private readonly WaterView _water = new() { Name = "Water" };
     internal void SetFog(Texture2D mask, Texture2D reach)
     {
+        _contactReach = reach;
+        if (_contactVisible) UploadContact();
         _material.SetShaderParameter("fog_reach", reach);
         _water.Surface.SetShaderParameter("fog_mask", mask);
         _water.Surface.SetShaderParameter("reflect_banks", true);
@@ -132,6 +134,7 @@ public partial class AdventureMapView : Node3D
         _terrainBytes = TerrainSplat.TerrainMap(map, level);
         _terrainImage = Image.CreateFromData(map.Width, map.Height, false, Image.Format.R8, _terrainBytes);
         _terrainTexture = ImageTexture.CreateFromImage(_terrainImage);
+        if (!LaunchArguments.NoTerrainBlend) BindContact(context);
         var seaY = MapSpace.WaterY(level);
         _material = TerrainSplat.Material(_terrainTexture, map.Width, map.Height, TilesPerTextureRepeat * MapSpace.TileSize, seaY, context.LowGround);
         void ChangeGround() => _material.Shader = TerrainSplat.GroundShader(context.LowGround);
@@ -523,6 +526,7 @@ public partial class AdventureMapView : Node3D
             _unbuilt.Remove(chunks[i]);
         }
 
+        UpdateContact(chunks);
         foreach (var strip in strips) strip.Apply();
         if (redirected) _rivers!.RefreshChunks([.. chunks]);
     }
@@ -555,6 +559,7 @@ public partial class AdventureMapView : Node3D
         _water.ReleaseResources();
         _material.Dispose();
         _terrainTexture.Dispose();
+        ReleaseContact();
         _terrainImage.Dispose();
         CoverSurface.Release();
         ObjectGround.Release();
