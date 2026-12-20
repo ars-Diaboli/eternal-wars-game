@@ -5,21 +5,20 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
-using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// The kingdom overview (ADR-077, ADR-084): every town, mine, flagged provider and hero that brings the player resources, with what each pays a day
-/// and the totals, from <see cref="KingdomOverviews.For"/>; providers show what a week brings and what waits there. A right click on a row opens
-/// its information window (ADR-154). Opened from the HUD (or K), closed with Escape or "Close".
+/// The kingdom overview (ADR-077, ADR-084, ADR-678): named and sortable income rows with explicit resource columns, units and pinned totals.
+/// A right click on a source or total opens its information window (ADR-154). Opened from the HUD (or K), closed with Escape or "Close".
 /// </summary>
 public partial class KingdomOverviewPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly GridContainer _table = new() { Columns = 2 + 6 };
+    private readonly SortableReportTable _table = new(UiSizes.Size(1120, 500));
     private GameSession _session = null!;
 
     public void Bind(GameSession session)
@@ -31,43 +30,44 @@ public partial class KingdomOverviewPanel : PanelContainer
         var header = new HBoxContainer();
         box.AddChild(header);
         header.AddChild(_title);
-        header.AddCloseButton(() => Visible = false);
-        var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Size(UiSizes.TableWindowSize) };
-        box.AddChild(scroll);
-        scroll.AddChild(_table);
+        header.AddCloseButton(Close);
+        box.AddChild(_table);
         Visible = false;
 
-        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Visible = false);
+        this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Close());
     }
 
     public void Open(PlayerId player)
     {
         var overview = KingdomOverviews.For(_session.State, player);
-        _title.Text = $"Kingdom of {_session.State.GetPlayer(player).Name}: {_session.State.Date}";
-        _table.ClearChildren(detach: true);
-
-        _table.AddChild(new Label { Text = "Source", CustomMinimumSize = UiSizes.Width(UiSizes.TableTitleWidth) });
-        _table.AddChild(new Label());
-        foreach (var resource in Enum.GetValues<ResourceType>())
+        _title.Text = Texts.Line("kingdom.title", ("player", _session.State.GetPlayer(player).Name), ("date", _session.State.Date));
+        var columns = new List<ReportTableColumn>
         {
-            var badge = ResourceIcons.Badge(resource);
-            badge.SizeFlagsHorizontal = SizeFlags.ShrinkEnd; // over the right-aligned amounts
-            _table.AddChild(badge);
-        }
+            new(Texts.Key("report.column.source"), 180),
+            new(Texts.Key("report.column.detail"), 230),
+            new(Texts.Key("report.column.unit"), 110),
+        };
+        columns.AddRange(Enum.GetValues<ResourceType>().Select(resource =>
+            new ReportTableColumn(Texts.Key($"report.resource.{resource.ToString().ToLowerInvariant()}"), 88, ReportTableSortKind.Number, HorizontalAlignment.Right)));
+        var rows = new List<ReportTableRow>();
 
         foreach (var row in overview.Rows)
         {
-            var amounts = row.Kind == IncomeSourceKind.Provider ? row.Stored : row.Daily;
-            var crest = row.Kind == IncomeSourceKind.Town && row.Object is { } id && _session.State.FindObject(id) is Town town ? town.TownType.Value : null;
-            Row(row.Name, row.Kind == IncomeSourceKind.Provider ? $"{row.Detail}; waiting:" : row.Detail, Amounts(amounts),
-                detailed => InfoSheets.Income(_session.State, player, row, detailed), crest);
+            var stored = row.Kind == IncomeSourceKind.Provider;
+            var amounts = stored ? row.Stored : row.Daily;
+            var info = (bool detailed) => InfoSheets.Income(_session.State, player, row, detailed);
+            rows.Add(new ReportTableRow(
+            [
+                new ReportTableCell(row.Name, TextSort: row.Name, Info: info),
+                new ReportTableCell(row.Detail, TextSort: row.Detail, Info: info),
+                new ReportTableCell(Texts.Key(stored ? "report.unit.stored" : "report.unit.per-day")),
+                .. Amounts(amounts),
+            ]));
         }
 
-        Row("Every day", "", Amounts(overview.DailyTotal), _ => InfoSheets.KingdomTotal(overview));
-        if (overview.StoredTotal != ResourceSet.Empty)
-        {
-            Row("Waiting at providers", "fetch with a hero or a caravan", Amounts(overview.StoredTotal), _ => InfoSheets.KingdomTotal(overview));
-        }
+        rows.Add(TotalRow("kingdom.total.daily", "report.unit.per-day", overview.DailyTotal, overview));
+        rows.Add(TotalRow("kingdom.total.stored", "report.unit.stored", overview.StoredTotal, overview));
+        _table.Display(columns, rows.Take(rows.Count - 2).ToList(), rows.TakeLast(2).ToList());
 
         Visible = true;
     }
@@ -76,27 +76,30 @@ public partial class KingdomOverviewPanel : PanelContainer
     {
         if (Visible && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })
         {
-            Visible = false;
+            Close();
             GetViewport().SetInputAsHandled();
         }
     }
 
-    private static IEnumerable<string> Amounts(ResourceSet amounts) =>
-        Enum.GetValues<ResourceType>().Select(r => amounts[r] == 0 ? "" : ResourceAmountText.Short(r, amounts[r])); // in full in the row's information window
-
-    /// <summary>
-    /// A row of the table, a town's name after its <paramref name="crest"/>; a right click on its name or detail opens <paramref name="info"/>
-    /// (ADR-154).
-    /// </summary>
-    private void Row(string name, string detail, IEnumerable<string> cells, Func<bool, InfoSheet?> info, string? crest = null)
+    private void Close()
     {
-        var title = crest is null ? new Label { Text = name } : Heraldry.Titled(crest, name);
-        title.CustomMinimumSize = UiSizes.Width(UiSizes.TableTitleWidth);
-        _table.AddChild(title.WithInfo(info));
-        _table.AddChild(new Label { Text = detail, CustomMinimumSize = UiSizes.Width(220), AutowrapMode = TextServer.AutowrapMode.WordSmart }.WithInfo(info));
-        foreach (var cell in cells)
-        {
-            _table.AddChild(new Label { Text = cell, CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right });
-        }
+        _table.Clear();
+        Visible = false;
+    }
+
+    private static IEnumerable<ReportTableCell> Amounts(ResourceSet amounts) =>
+        Enum.GetValues<ResourceType>().Select(resource =>
+            new ReportTableCell(amounts[resource].ToString("N0", CultureInfo.InvariantCulture), Number: amounts[resource]));
+
+    private static ReportTableRow TotalRow(string nameKey, string unitKey, ResourceSet amounts, KingdomOverview overview)
+    {
+        var info = (bool _) => InfoSheets.KingdomTotal(overview);
+        return new ReportTableRow(
+        [
+            new ReportTableCell(Texts.Key(nameKey), Info: info),
+            new ReportTableCell(""),
+            new ReportTableCell(Texts.Key(unitKey)),
+            .. Amounts(amounts),
+        ], Pinned: true);
     }
 }

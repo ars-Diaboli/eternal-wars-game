@@ -6,6 +6,14 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Kingdom income, the Thieves' Guild and adventure intelligence now use sortable tables with named columns, units, explicit zeroes and pinned totals
+(ADR-678). Captures at 1280×720 and 1920×1080 show the Kingdom and guild tables and intelligence source/day fields; Grave Whisper and Eavesdrop
+reports passed their visible-text checks. `TownIntel` carries no observation day, so the Scouting overload displays Unknown instead of inventing one.
+The solution now builds cleanly. The final table-level right-click info dispatcher still needs a fresh rendered run. The full suite was not
+rerun after the menu fix; the earlier run failed only on menu translations. `UiSourceScanTests` (6) and `SizeRatchetTests`
+(5) passed; `tools/guard.sh` timed out after 1,200 seconds without output. Earlier report smoke had 6/9 scenarios pass; Kingdom and the existing
+town-screen scenario report Godot shutdown leaks, so investigate teardown separately before considering that check clean.
+
 Godot 4.8 review is complete for save/replay selection and controls (ADR-679) and game preferences (ADR-680). All eight focused scenarios passed
 at 1280×720 and 1920×1080 with clean logs. Frame inspection covered the selected replay, save and in-game autosave, the two replay rows clear
 of the HUD, mirrored and standard layouts, atmosphere changes and the shared F10 footer. The HD run also exercised 150% UI scale and reset.
@@ -14,6 +22,11 @@ The solution build, 139 guard tests and 35 focused save tests passed.
 LAN multiplayer groups hosting and discovery, shows connection and seat readiness, marks the local seat, names unseated players and separates
 Ready from Leave. Readiness is advisory and tied to a setup revision; setup and seat changes clear it. Lobby chat history and drafts carry into play,
 and pause messages identify each waiting colour and reason (ADR-677, protocol 11). Godot rendered browser and host-lobby review remains open.
+
+Spellbooks keep six cost-labelled entries on the left page and show the selected spell's details and refusal on the free right page (ADR-675).
+Unavailable spells remain inspectable but cannot be cast; category, school and tier filters stay separate and clear stale details. Build passed with
+zero warnings and errors; all 139 guard tests passed (the shell wrapper did not return); four Godot 4.8 smoke scenarios passed for refusal details
+at 720p/1080p and existing adventure/battle casts. I inspected both detail captures and confirmed Magus casts Blind in the battle log.
 
 New mechanics, substantial multi-system features, game or art-direction changes, and project-wide architecture/build/agent-workflow
 changes now require a durable memory handoff before completion (ADR-671). See the [memory-bank rules](README.md); both agent entry

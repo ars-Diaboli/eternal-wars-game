@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Towns;
 using Godot;
@@ -13,10 +14,10 @@ namespace EternalWars.Godot.UI.Books;
 internal sealed record HeroBookActions(Action<string> Cast, Action<string> Arm, Action Ledger, Action<MapObjectId> Eavesdrop);
 
 /// <summary>
-/// A hero's spell book outside battle (ADR-120, ADR-210, ADR-407, ADR-493), as the adventure map and the hero screen open it: every spell it
-/// knows in its school's chapter, under its category (<see cref="SpellCategories"/>). The adventure spells are cast from their pages (greyed with
-/// the reason while they cannot be: mana, movement, a target), the week-long ranks III read again beside them; a click on a battle spell
-/// explains it, a warcry's tooltip says what it does. The book's shared parts: the chapters (<see cref="Chapters"/>), a spell's line (<see cref="Spell"/>), a warcry's.
+/// A hero's spell book outside battle (ADR-120, ADR-210, ADR-407, ADR-493, ADR-675), as the adventure map and the hero screen open it: every
+/// spell it knows in its school's chapter, under its category (<see cref="SpellCategories"/>). Adventure spells are cast or armed from their
+/// pages; their actual costs stay visible and a refusal is explained on the right page. Week-long ranks III read again beside their spells,
+/// and warcries are inspectable there too. The book's shared parts: the chapters (<see cref="Chapters"/>), a spell's line (<see cref="Spell"/>), a warcry's.
 /// </summary>
 internal static class HeroSpellBook
 {
@@ -72,7 +73,8 @@ internal static class HeroSpellBook
 
         foreach (var (spell, rank) in MagicRules.Known(hero, state.Spells).Where(k => !k.Spell.IsAdventure))
         {
-            entries.Add((spell.School, Spell(state, spell, rank, ManaRules.SpellCost(hero, spell.Mana), null, " Cast in battle.", null, hero)));
+            entries.Add((spell.School, Spell(
+                state, spell, rank, ManaRules.SpellCost(hero, spell.Mana), Texts.Line("book.battle-only"), "", null, hero)));
         }
 
         entries.AddRange(PrimalFury.KnownBy(hero).Select(w => ((TownTypeId?)null, WarcryLine(w, null, null))));

@@ -1,6 +1,5 @@
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Controls;
-using EternalWars.Godot.UI.Hud;
 using Godot;
 
 namespace EternalWars.Godot.UI.Books;
@@ -37,8 +36,8 @@ internal abstract partial class BookButton : Button
 
 /// <summary>
 /// One spell on a page: its picture in a gilded frame, its rank II or III on a gilded badge at the frame's lower right corner, its plain name
-/// in ink and a small line under it (level, rank and mana, or in red ink why it cannot be cast). Under the pointer the picture glows in its chapter's colour and the name darkens. A click picks it (or, without a pick, opens its
-/// window); a right click opens its window.
+/// in ink and a line with its level, rank and mana. An unavailable spell is dimmed and marked; its reason is on the other page. Under the
+/// pointer the picture glows in its chapter's colour and the name darkens. Hovering, focusing or right-clicking inspects it; a left click picks it.
 /// </summary>
 internal sealed partial class SpellCell : BookButton
 {
@@ -59,50 +58,57 @@ internal sealed partial class SpellCell : BookButton
     private readonly Label _name;
     private readonly Label _detail;
 
+    public event Action<SpellBookEntry>? Inspected;
+
     public SpellCell(SpellBookEntry entry, Color glow, Texture2D? emblem) : base(entry.Label, entry.Refusal is { } why ? $"{entry.Tip}\n{why}" : entry.Tip)
     {
         _entry = entry;
         _glow = entry.Glow ?? glow;
         _emblem = entry.Emblem ?? emblem;
         Size = CellSize;
-        Disabled = entry.Refusal is not null && entry.Picked is not null;
-        if (entry.Picked is null && entry.Info is null)
-        {
-            MouseDefaultCursorShape = CursorShape.Arrow; // nothing to do with it here (a warcry outside battle): its tooltip says what it is
-        }
         _name = SpellBookArt.Text(entry.Name, UiFonts.Heading, UiFonts.EmphasisSize, SpellBookArt.Ink);
         _name.Position = new Vector2(0, FrameAt.Y + Frame + (SpellBookArt.Medallion is null ? 6 : MedallionRim + 2)); // below the medallion
         _name.Size = new Vector2(CellSize.X, 26);
         _name.ClipText = true;
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         AddChild(_name);
-        _detail = SpellBookArt.Text(entry.Refusal ?? entry.Detail, UiFonts.Body, UiFonts.CompactBodySize, entry.Refusal is null ? SpellBookArt.InkFaded : SpellBookArt.InkRed);
+        _detail = SpellBookArt.Text(entry.Detail, UiFonts.Body, UiFonts.CompactBodySize, SpellBookArt.InkFaded);
         _detail.Position = new Vector2(8, _name.Position.Y + 26);
         _detail.Size = new Vector2(CellSize.X - 16, 20);
         _detail.ClipText = true;
         _detail.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         AddChild(_detail);
-        if (entry.Info is { } info)
-        {
-            this.WithInfo(info);
-        }
 
         Pressed += Pick;
         MouseEntered += Restyle;
         MouseExited += Restyle;
         FocusEntered += Restyle;
         FocusExited += Restyle;
+        MouseEntered += Inspect;
+        FocusEntered += Inspect;
+        GuiInput += @event =>
+        {
+            if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
+            {
+                Inspect();
+                AcceptEvent();
+            }
+        };
     }
+
+    private bool Unavailable => _entry.Refusal is not null;
+
+    private void Inspect() => Inspected?.Invoke(_entry);
 
     private void Pick()
     {
-        if (_entry.Picked is { } picked)
+        if (Unavailable || _entry.Picked is null)
         {
-            picked();
+            Inspect();
         }
-        else if (_entry.Info is { } info && InfoWindow.Current is { } window && info(window.Detailed) is { } sheet)
+        else
         {
-            window.OpenBeside(sheet, this);
+            _entry.Picked();
         }
     }
 
@@ -125,7 +131,7 @@ internal sealed partial class SpellCell : BookButton
         // The frame's shadow on the page, the picture up to the gilded rim, the rim over its edge (its rounded corners hide the picture's).
         Shadow.Draw(GetCanvasItem(), new Rect2(frame.Position + new Vector2(2, 4), frame.Size));
         var picture = frame.Grow(-3);
-        var tint = Disabled ? new Color(0.62f, 0.56f, 0.5f) : Colors.White;
+        var tint = Unavailable ? new Color(0.62f, 0.56f, 0.5f) : Colors.White;
         if (_entry.Icon is { } icon)
         {
             DrawTextureRect(icon, picture, false, tint);
@@ -136,14 +142,14 @@ internal sealed partial class SpellCell : BookButton
             DrawRect(picture, _glow.Darkened(0.55f));
             if (_emblem is not null)
             {
-                DrawTextureRect(_emblem, picture.Grow(-9), false, new Color(SpellBookArt.Gold.Lightened(0.2f), Disabled ? 0.45f : 0.9f));
+                DrawTextureRect(_emblem, picture.Grow(-9), false, new Color(SpellBookArt.Gold.Lightened(0.2f), Unavailable ? 0.45f : 0.9f));
             }
         }
 
-        (Disabled ? RimDisabled : Rim).Draw(GetCanvasItem(), frame);
+        (Unavailable ? RimDisabled : Rim).Draw(GetCanvasItem(), frame);
 
         // A highlight on the rim's upper edge, as on a raised gilt frame.
-        DrawLine(frame.Position + new Vector2(9, 1.5f), frame.Position + new Vector2(Frame - 9, 1.5f), new Color(1f, 0.92f, 0.7f, Disabled ? 0.2f : 0.55f), 1.2f);
+        DrawLine(frame.Position + new Vector2(9, 1.5f), frame.Position + new Vector2(Frame - 9, 1.5f), new Color(1f, 0.92f, 0.7f, Unavailable ? 0.2f : 0.55f), 1.2f);
         if (SpellBookArt.Medallion is { } medallion)
         {
             DrawTextureRect(medallion, frame.Grow(MedallionRim), false, tint);
@@ -151,7 +157,15 @@ internal sealed partial class SpellCell : BookButton
 
         if (_entry.Rank > 1)
         {
-            RankBadge(frame.End - new Vector2(7, 7), _entry.Rank);
+            RankBadge(frame.End - new Vector2(7, 7), _entry.Rank, Unavailable);
+        }
+
+        if (Unavailable)
+        {
+            var marker = frame.Position + new Vector2(Frame - 7, 8);
+            DrawCircle(marker, 13, SpellBookArt.InkRed);
+            var font = UiFonts.Heading ?? ThemeDB.FallbackFont;
+            DrawString(font, marker + new Vector2(0, 6), "!", HorizontalAlignment.Center, 20, 17, Colors.White);
         }
     }
 
@@ -171,8 +185,8 @@ internal sealed partial class SpellCell : BookButton
     }
 
     /// <summary>A rank's badge (rank III brighter).</summary>
-    private void RankBadge(Vector2 centre, int rank) =>
-        DrawRankBadge(this, centre, rank, Disabled, rank >= 3 ? SpellBookArt.Gold.Lightened(0.25f) : SpellBookArt.Gold);
+    private void RankBadge(Vector2 centre, int rank, bool disabled) =>
+        DrawRankBadge(this, centre, rank, disabled, rank >= 3 ? SpellBookArt.Gold.Lightened(0.25f) : SpellBookArt.Gold);
 
     /// <summary>The spell book's ranks' badge, also a skill's level (ADR-502): its gilded roundel (a leather middle) with the numeral in <paramref name="gold"/>.</summary>
     internal static void DrawRankBadge(CanvasItem canvas, Vector2 centre, int rank, bool disabled, Color gold, float radius = 17)

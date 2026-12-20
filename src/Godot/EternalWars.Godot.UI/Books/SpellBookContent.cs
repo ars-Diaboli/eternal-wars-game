@@ -5,11 +5,11 @@ using Godot;
 namespace EternalWars.Godot.UI.Books;
 
 /// <summary>
-/// One line on a spell book's page (<see cref="SpellBookView"/>): a spell at its rank, a warcry, or a week-long spell read again. <see cref="Label"/>
-/// is what the scripted input and the status bar name it by ("Bless II (5 mana)"); <see cref="Category"/> the tab it is under
-/// (<see cref="SpellCategories"/>); <see cref="Detail"/> the small line under the name ("Level 1 · 5 mana"). <see cref="Refusal"/>: why it cannot
-/// be used now (greyed, said in red ink), null when it can. <see cref="Picked"/>: what a click does, null to open its information window instead
-/// (a battle spell in the adventure map's book). <see cref="Info"/>: its window on a right click. <see cref="Emblem"/> and <see cref="Glow"/>: its
+/// One line in a spell book's left-page list (<see cref="SpellBookView"/>): a spell at its rank, a warcry, or a week-long spell read again.
+/// <see cref="Label"/> is what scripted input and the status bar name it by ("Bless II (5 mana)"); <see cref="Category"/> the tab it is under
+/// (<see cref="SpellCategories"/>); <see cref="Detail"/> the small line under the name ("Level 1 · 5 mana"). <see cref="Refusal"/> explains why
+/// it is unavailable and is shown on the right page; null when it can be used. <see cref="Picked"/>: what a left click does, null when it is
+/// inspection-only. <see cref="Info"/>: its detailed right-page sheet. <see cref="Emblem"/> and <see cref="Glow"/>: its
 /// school's emblem (shown in its frame while the spell has no picture) and colour (its glow under the pointer); null takes the chapter's.
 /// <see cref="Rank"/>: a spell's rank, II and III shown on a badge at its picture's corner (0 for a warcry).
 /// </summary>

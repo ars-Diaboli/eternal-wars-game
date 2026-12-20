@@ -343,6 +343,113 @@ replay.next-event,Next event
 fort.growth,Weekly growth bonus · {percent} %
 book.all-tiers,All tiers
 book.tier,Tier {tier}
+book.details,Details
+book.details-prompt,Inspect a spell
+book.details-hint,"Hover, focus or right-click a spell to read about it."
+book.unavailable,Unavailable: {reason}
+book.battle-only,Available in battle only
+report.sort,Sort {column} {direction}
+report.sort.ascending,ascending
+report.sort.descending,descending
+report.column.name,Name
+report.column.source,Source
+report.column.detail,Detail
+report.column.unit,Unit
+report.column.category,Category
+report.column.value,Value
+report.column.last-seen,Last seen
+report.resource.gold,Gold
+report.resource.lumber,Lumber
+report.resource.ore,Ore
+report.resource.crystal,Crystal
+report.resource.mercury,Mercury
+report.resource.sulfur,Sulfur
+report.unit.per-day,per day
+report.unit.stored,stored
+report.unit.town,town
+report.unit.towns,towns
+report.unit.buildings,buildings
+report.unit.building,building
+report.unit.creatures,creatures
+report.unit.armies,armies
+report.unit.objects,objects
+report.unit.heroes,heroes
+report.unit.at,"at {x}, {y}"
+report.unit.artifacts,artifacts
+report.unit.stats,stats
+report.unit.machines,war machines
+report.unit.skills,skills
+report.unit.spells,spells
+report.unit.status,status
+report.unit.percent,percent
+report.unit.event,event
+report.unknown,Unknown
+report.none,None
+report.known,Known
+report.hidden,Hidden
+report.sizes-only,sizes only
+report.count,{count}
+report.neutral,neutral
+report.day,"{date}"
+kingdom.title,"Kingdom of {player} · {date}"
+kingdom.total.daily,Daily total
+kingdom.total.stored,Stored at providers
+guild.title.tavern,"Thieves' guild · Taverns: {count}"
+guild.title.den,Den of thieves · full report
+guild.no-tavern,Build a tavern to hear what the thieves know.
+guild.player.you,{player} (you)
+guild.rank,Rank {rank}
+guild.category.towns,Towns
+guild.category.heroes,Heroes
+guild.category.gold,Gold
+guild.category.lumber-ore,Lumber and ore
+guild.category.rare-resources,Rare resources
+guild.category.artifacts,Artifacts
+guild.category.income,Daily income
+guild.category.army-strength,Army strength
+guild.category.best-hero,Best hero
+guild.category.best-creature,Best creature
+guild.unit.towns,towns
+guild.unit.heroes,heroes
+guild.unit.gold,gold
+guild.unit.lumber-ore,lumber + ore
+guild.unit.rare-resources,crystal + mercury + sulfur
+guild.unit.artifacts,artifacts
+guild.unit.gold-per-day,gold per day
+guild.unit.fight-value,fight value
+guild.unit.hero-level,hero level
+guild.unit.creature-value,creature fight value
+intel.title.vision,"Distant Vision · {x}, {y} · radius {radius}"
+intel.title.detect-magic,"Detect Magic · {x}, {y} · radius {radius}"
+intel.title.grave-whisper,"Grave Whisper · {hero}"
+intel.title.ledger,Ledger of Ages
+intel.title.town,"{source} · {town}"
+intel.source.vision,Distant Vision
+intel.source.detect-magic,Detect Magic
+intel.source.grave-whisper,Grave Whisper
+intel.source.ledger,Ledger of Ages
+intel.source.eavesdrop,Eavesdrop
+intel.source.scouting,Scouting
+intel.total.armies,Total armies seen
+intel.total.objects,Total objects found
+intel.total.guards,Total guards seen
+intel.total.heroes,Total heroes seen
+intel.total.towns,Towns reported
+intel.necromancy-bonus,Necromancy bonus
+intel.next-week,Next week
+intel.week.ordinary,Ordinary week
+intel.town.identity,"{type} · {owner}"
+intel.available,Available to recruit
+intel.garrison,Garrison
+intel.buildings,Buildings
+intel.artifacts,Artifacts
+intel.hero-details,Hero details
+intel.hero-stats,"Level {level} · Attack {attack} · Defense {defense} · Spell Power {spellPower} · Knowledge {knowledge}"
+intel.war-machines,War machines
+intel.skills,Skills
+intel.spells,Spells
+intel.veiled,Veil
+intel.army.owner,"{army} · {owner}"
 quests.active,Active
 quests.completed,Completed
 setup.details,Details

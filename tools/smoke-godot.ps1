@@ -226,6 +226,16 @@ $scenarios = @(
     # "Orrin into the garrison", "Lead Orrin out", close the town screen.
     @{ Name = 'game-town-screen'; App = 'EternalWars.Game'; Frames = 170; Map = $townsMap
        Input = '3:key:Enter;12:key:T;24:key:Escape;30:key:T;40:key:Escape;48:key:K;60:key:Escape;66:key:K;76:key:Escape;84:key:H;96:key:Escape;102:key:H;112:key:Escape;120:key:Up;130:press:Orrin into the garrison;145:press:Lead Orrin out;158:key:Escape' },
+    # Kingdom rows keep named resource headers and visible zeroes; clicking a numeric header sorts and reverses it without moving pinned totals.
+    @{ Name = 'game-kingdom-table-min'; App = 'EternalWars.Game'; Frames = 32; Map = $townsMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:key:K;12:expect:Source;12:expect:Gold;12:expect:per day;12:expect:0;12:expect:Daily total;12:expect:Stored at providers;15:click:@Gold;18:expect:Gold ↑;20:click:@Gold ↑;23:expect:Gold ↓;25:click:@Gold ↓;28:expect:Gold ↑;30:key:Escape' },
+    @{ Name = 'game-kingdom-table-1080'; App = 'EternalWars.Game'; Frames = 32; Map = $townsMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:key:K;12:expect:Source;12:expect:Gold;12:expect:per day;12:expect:0;12:expect:Daily total;12:expect:Stored at providers;15:click:@Gold;18:expect:Gold ↑;20:click:@Gold ↑;23:expect:Gold ↓;25:click:@Gold ↓;28:expect:Gold ↑;30:key:Escape' },
+    # The tavern keeps its one-tavern row limit, names both player columns and toggles numeric ranking sort in both layouts.
+    @{ Name = 'game-thieves-table-min'; App = 'EternalWars.Game'; Frames = 54; Map = $townsMap; Resolution = '1280x720'
+       Input = '3:key:Enter;12:key:T;24:key:V;32:click:@Thieves'' guild;36:expect:Category;36:expect:Unit;36:expect:Blue (you);36:expect:Towns;39:click:@Blue (you);42:expect:Blue (you) ↑;44:click:@Blue (you) ↑;47:expect:Blue (you) ↓;50:key:Escape;52:key:Escape' },
+    @{ Name = 'game-thieves-table-1080'; App = 'EternalWars.Game'; Frames = 54; Map = $townsMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;12:key:T;24:key:V;32:click:@Thieves'' guild;36:expect:Category;36:expect:Unit;36:expect:Blue (you);36:expect:Towns;39:click:@Blue (you);42:expect:Blue (you) ↑;44:click:@Blue (you) ↑;47:expect:Blue (you) ↓;50:key:Escape;52:key:Escape' },
     # The town screen's shell (ADR-294, ADR-296): T opens Castlebridge over Haven's key painting; B opens the Hall (building tiles
     # with their states), Escape closes it; R the recruitment window (creature cards), Recruit Footman opens the recruit dialog, Max, Recruit;
     # G the mage guild's window, a click on the dimmed painting closes it; Escape leaves the town.
@@ -769,14 +779,19 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Fortis;12:key:Up;24:key:Escape;28:press:Mechan;32:key:Up;44:key:Escape;48:press:Tavo;52:key:Up;64:key:Escape;68:press:Gart;72:key:Up;84:key:Escape;88:press:Chester;92:key:Up;104:press:Gold;108:press:Delve;112:key:Up;124:press:Leave;128:press:Herald;132:key:Up;144:press:Next;150:press:OK;160:press:Keep' },
     @{ Name = 'game-grail'; App = 'EternalWars.Game'; Frames = 100; Map = $grailMap
        Input = '3:key:Enter;8:press:Obelisa;12:key:Up;24:key:P;34:key:P;38:press:Spade;42:key:G;50:press:Digby;54:key:G;62:press:End turn;66:key:Enter;68:press:End turn;72:key:Enter;76:press:Digby;80:key:Up' },
-    # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus enters the guild town (fixed guild spells), the hero screen with ranks and the Assemble
-    # button, Detect Magic's window; then Bookless buys a spell book in the second town's mage guild window (G).
+    # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus opens the second page to cast Detect Magic, then Bookless buys a spell book in the
+    # second town's mage guild window (G).
     @{ Name = 'game-magic'; App = 'EternalWars.Game'; Frames = 86; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;34:press:Detect Magic (4 mana);44:press:Close;50:press:Close;56:press:Bookless;60:key:Up;68:key:G;74:press:spell book' },
+       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;35:press:Next page;42:press:Detect Magic;45:expect:Source;45:expect:Last seen;45:expect:Detect Magic;50:press:Close book;56:press:Bookless;60:key:Up;68:key:G;74:press:spell book' },
+    # Inspect a battle-only spell without leaving the book or casting it. Check the right-page refusal at the minimum and at 1080p.
+    @{ Name = 'game-spellbook-details-min'; App = 'EternalWars.Game'; Frames = 54; Map = $magicMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;36:rclick:@Bless III (5 mana);40:expect:Available in battle only;40:expect:5 mana;43:click:@Bless III (5 mana);47:expect:Available in battle only;47:expect:5 mana' },
+    @{ Name = 'game-spellbook-details-1080'; App = 'EternalWars.Game'; Frames = 54; Map = $magicMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;36:rclick:@Bless III (5 mana);40:expect:Available in battle only;40:expect:5 mana;43:click:@Bless III (5 mana);47:expect:Available in battle only;47:expect:5 mana' },
     # Battle magic (ADR-122, ADR-123) and surrender (ADR-081): Distant Vision on the computer mage, then Magus attacks it, casts Blind from the spell book (C, ADR-314), defends
     # until the AI has cast its spells, surrenders.
     @{ Name = 'game-battle-magic'; App = 'EternalWars.Game'; Frames = 196; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Blind;114:click:1257,490;128:key:D;138:key:D;148:key:D;180:press:Surrender' },
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;116:press:Blind;122:click:1257,490;132:key:D;142:key:D;152:key:D;180:press:Surrender' },
     # A field zone (ADR-149): the same battle, Darkness cast on the computer mage's stack and drawn over its cells, still there in round 2.
     @{ Name = 'game-battle-zone'; App = 'EternalWars.Game'; Frames = 210; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;108:press:Next page;112:press:Darkness (10 mana);114:click:1257,490;128:key:D;138:key:D;148:key:D;158:key:D;168:key:D;178:key:D;200:press:Surrender' },
@@ -805,7 +820,12 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;64:press:Meteor Shower III (18 mana);67:click:1205,300' },
     # Grave Whisper (its window), Ledger of Ages (next week, the Red heroes' armies), then Eavesdrop on Gloomhold (its buildings and garrison).
     @{ Name = 'game-adventure-intel'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:800,330' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210' },
+    # Scouting reports show their source and game day, keep range/unknown values visible, and sort by a headed column at both target heights.
+    @{ Name = 'game-intel-table-min'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1; Resolution = '1280x720'
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;28:press:Ledger of Ages (10 mana);31:expect:Ledger of Ages;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210;55:expect:Eavesdrop;55:expect:Last seen' },
+    @{ Name = 'game-intel-table-1080'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;28:press:Ledger of Ages (10 mana);31:expect:Ledger of Ages;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:900,315;55:expect:Eavesdrop;55:expect:Last seen' },
     # The computer's battle magic: Medic attacks Warlock and defends; Warlock casts Bless, Slow, Resurrection and Haste (the godot.log's
     # "battle log:" lines); Medic casts Resurrection on the archers in round 3.
     @{ Name = 'game-ai-spells'; App = 'EternalWars.Game'; Frames = 310; Map = $spellsMap; Seed = 1

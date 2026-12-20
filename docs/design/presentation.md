@@ -765,24 +765,42 @@ ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/he
 - The LAN chat hides while a town, hero or exchange screen is open.
 
 ## Spell book
-ADR-493. The adventure map, the hero screen and the battle open the same book; the mage guild keeps its own screen.
-- **The book**: a tooled oxblood leather cover with brass corners, open on two parchment pages, scaled to fit the screen. Six lines a page
-  in two columns: a spell's picture in a gilded frame (its school's emblem on its colour while it has none), its plain name in ink, and a
-  line under it (level, rank II or III, mana), or in red ink why it cannot be cast now. Under the pointer the picture glows in its school's
-  colour; a click casts or arms it (a spell only cast in battle opens its window instead; a warcry outside battle only has its tooltip), a
-  right click opens its window.
+ADR-493, ADR-675. The adventure map, the hero screen and the battle open the same book; the mage guild keeps its own screen.
+- **The book**: a tooled oxblood leather cover with brass corners, open on two parchment pages, scaled to fit the screen. The left page has
+  six spells in two columns: a picture in a gilded frame (its school's emblem on its colour while it has none), its plain name in ink, and a
+  line under it with level, rank II or III and mana cost. An unavailable spell is dimmed and marked in red; its full reason appears on the
+  right page. Hover, focus or right-click a spell to inspect it there; the bounded page scrolls long notes and effect details without covering
+  either page. A left click still casts or arms an available spell; unavailable spells only select their explanation.
 - **Rank**: ranks II and III show as a numeral on a gilded badge at the picture's lower right corner, in its line and in its tooltip,
   never in the name.
-- **Tabs** (top edge): All, World map, Offensive, Buffs, Debuffs, Summoning (the battle's book has no World map). What a spell is for comes
+- **Filters**: category tabs across the top (All, World map, Offensive, Buffs, Debuffs, Summoning; the battle's book has no World map), the
+  eight school and warcry bookmarks on the right, and an independent tier picker at the foot of the book. Each filter resets the visible
+  page and its inspected spell without changing the others.
+- **Categories**: what a spell is for comes
   from its effect: hurting (damage, a slaying, a zone that burns), helping own stacks (buffs, healing, reviving, moving, lifting the
   enemy's spells off them, a sacrifice for mana), hampering the enemy (curses, lifting its spells, a zone that only blocks or darkens) or
   bringing creatures (summons, copies, raising the dead). Rally is a buff, Intimidate and Terror debuffs.
 - **Bookmarks** (right edge): eight silk ribbons, always in the same places: every spell, Light, Nature, Arcana, Death, Chaos, Shadow,
-  Warcries. One with nothing under the open tab is faded. The pages show the open bookmark's lines under the open tab; the book opens at
+  Warcries. One with nothing under the open category is faded. The left page shows the open bookmark's lines under the selected filters; the book opens at
   every spell (a hero of Primal Fury at its warcries). The Ledger of Ages and Eavesdrop read again for the week stand beside their spells.
 - **Turning and closing**: the lifted page corners, the arrow keys, Page Up and Down and the mouse wheel turn the pages, which fade across.
   The mana there is now is on a small brass plaque at the foot, by a crystal (outside battle its tooltip adds the most mana). The wax seal, Escape, C or a click beside the book closes it.
 - **Art**: the painted pieces of [spellbook-prompts.md](../content/prompts/spellbook-prompts.md); each missing one is drawn in code.
+
+## Kingdom and scouting reports
+ADR-678. The kingdom overview, the Thieves' Guild and the adventure intelligence panel use the same scrollable table with visible, clickable
+column headings. Clicking a heading sorts by text or number; clicking it again reverses the order. The kingdom names each income source and
+detail, labels amounts as daily income or provider stock, and shows all six resources with zeroes explicit. Daily and stored totals remain at the
+bottom, outside sorting. A source or total still opens its information sheet on a right click.
+
+The Thieves' Guild names each category and its unit and keeps one player per column. It shows ranks and the existing best-hero or best-creature
+names, not the underlying resource or army balances. A tavern still limits rows by the player's tavern count; the Den shows all rows, and a
+tournament keeps the guild closed.
+
+Intelligence tables name each fact and unit and include its source and report day when supplied. They show only data supplied by the spell or
+Scouting report: hidden stack counts stay as ranges, range totals remain ranges, and fields not shown by Scouting stay Unknown rather than
+becoming zero. A known empty count is shown as zero. Report dates are not historical per-object sighting dates; if a Scouting snapshot has no
+date, show Unknown rather than the current day.
 
 ## Information windows
 ADR-118, ADR-154, ADR-178, ADR-190. A right click opens the window of what is under the pointer: on the map a hero, a stack, a town, an object or the ground;

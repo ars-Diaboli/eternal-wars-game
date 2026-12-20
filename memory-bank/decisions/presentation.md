@@ -291,6 +291,8 @@
 | [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
 | [672](#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
 | [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
+| [675](#adr-675-spell-costs-and-details-stay-within-the-open-book-2026-12-20) | Spell costs and details stay within the open book (2026-12-20) | implemented |
+| [678](#adr-678-sortable-kingdom-guild-and-intelligence-reports-2026-12-20) | Sortable kingdom, guild and intelligence reports (2026-12-20) | implemented; final rendered check pending |
 | [680](#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20) | Game menu preferences, live previews and stable category actions (2026-12-20) | implemented and verified in Godot |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -4795,6 +4797,32 @@ scales the same projection measure: High 1.35×, Medium 1× (the existing thresh
 This changes selected mips, not texture residency; the separate graphics quality setting still
 chooses the model texture set when a game starts or loads. Inspect slow zooms and representative
 hardware before expanding the reviewed geometry pilot.
+
+### ADR-675: Spell costs and details stay within the open book (2026-12-20)
+**Status**: implemented. Extends ADR-493 and preserves its cover, category tabs, school bookmarks and spell actions.
+
+Keep six spell entries on the left page and use the free right page for the selected spell's information. Hover, focus or right-click selects
+details; a left click casts or arms only an available entry. An unavailable entry remains inspectable and marked, and its complete reason
+appears in red. Keep its actual cost visible in the list and details, including discounts, rather than replacing it with the refusal or a base
+cost from the generic information sheet. Bound long notes and effects in a scroll view. Keep the category tabs, school bookmarks and tier picker
+independent; reset the selected detail when a page or filter changes. Battle-only spells outside battle show their restriction without casting.
+
+No rules or saved data change. Verify the 720p and 1080p game book renders, refusal text, and existing adventure and battle spell actions.
+
+### ADR-678: Sortable kingdom, guild and intelligence reports (2026-12-20)
+**Status**: implemented; final rendered check pending.
+
+Use a shared, scrollable report table with visible sortable headings, named rows, units and explicit totals. Kingdom income rows show source and
+detail, daily amounts or provider stock across all six resource columns; show zero as `0` and keep daily and stored totals outside sorting. Guild
+rows name the category and unit and compare players by rank only: do not expose the balances used to calculate those ranks. Preserve tavern row
+limits, the Den's full table and the tournament refusal.
+
+Intelligence rows use only the event's report data, label the source and report day when supplied, and distinguish absent/unknown fields from known
+zeroes. Keep Veil and Scouting count ranges and aggregate them as ranges rather than estimates. The event has no older per-object sighting timestamp;
+do not infer one or persist a report history. If a Scouting snapshot has no day, show Unknown rather than the current day.
+
+No rules, save format or protocol changes. Verify kingdom, guild and intelligence layouts and sorting at 720p and 1080p, including report source
+and day labels and existing tournament/tavern gates.
 
 ### ADR-680: Game menu preferences, live previews and stable category actions (2026-12-20)
 **Status**: implemented and verified in Godot.

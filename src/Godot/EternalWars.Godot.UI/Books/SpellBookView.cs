@@ -6,9 +6,10 @@ using Godot;
 namespace EternalWars.Godot.UI.Books;
 
 /// <summary>
-/// A spell book drawn as an open book (ADR-493), as the adventure map, the hero screen and the battle show it: a tooled leather cover with brass
-/// corners and two parchment pages (<c>shaders/ui_spellbook.gdshader</c>, or the painted pieces of spellbook-prompts.md), six spells a page in
-/// two columns, each its picture in a gilded frame (its rank on a badge at the corner), its name and its level, rank and cost in ink. The
+/// A spell book drawn as an open book (ADR-493, ADR-675), as the adventure map, the hero screen and the battle show it: a tooled leather cover
+/// with brass corners and two parchment pages (<c>shaders/ui_spellbook.gdshader</c>, or the painted pieces of spellbook-prompts.md), six spells
+/// on the left page in two columns, each its picture in a gilded frame (its rank on a badge at the corner), its name and its level, rank and
+/// cost in ink. The right page shows the inspected spell's details and refusal, when any, in a bounded scroll. The
 /// categories (all, world map, offensive, buffs, debuffs, summoning; <see cref="SpellCategories"/>) are leather tabs on the top edge; the
 /// chapters (every spell together, the six schools, the warcries) are silk bookmarks in the schools' colours on the right edge, always all
 /// eight, faded where the open category has nothing. A page shows its chapter's lines under the open tab. The lifted corners at the bottom, the arrow keys, Page Up and Down and the mouse wheel turn the pages; the
@@ -38,7 +39,6 @@ public partial class SpellBookView : Control
     private const float TabWidth = 170;
 
     private const float TabStep = 180;
-    private const int PerSpread = PerPage * 2;
 
     private const string ShaderPath = "res://shared/shaders/ui_spellbook.gdshader";
 
@@ -130,6 +130,7 @@ public partial class SpellBookView : Control
         _tier.ItemSelected += _ =>
         {
             _spread = 0;
+            _message.Text = "";
             BuildBookmarks();
             BuildPages();
         };
@@ -410,7 +411,7 @@ public partial class SpellBookView : Control
     private void Turn(int step)
     {
         var entries = Entries(OpenChapterOf).Count;
-        var last = Math.Max(0, (entries - 1) / PerSpread);
+        var last = Math.Max(0, (entries - 1) / PerPage);
         var spread = Math.Clamp(_spread + step, 0, last);
         if (spread == _spread)
         {
@@ -459,13 +460,20 @@ public partial class SpellBookView : Control
         }
 
         var entries = Entries(chapter);
-        var last = Math.Max(0, (entries.Count - 1) / PerSpread);
+        var last = Math.Max(0, (entries.Count - 1) / PerPage);
         _spread = Math.Clamp(_spread, 0, last);
         var left = new Rect2(Sheet.Position.X + 54, Sheet.Position.Y + 36, (Sheet.Size.X / 2) - 98, Sheet.Size.Y - 72);
         var right = new Rect2(Sheet.Position.X + (Sheet.Size.X / 2) + 44, left.Position.Y, left.Size.X, left.Size.Y);
         var kind = Category is { } category ? SpellCategories.Title(category) : "All kinds";
-        Page(left, chapter.Title, entries.Skip(_spread * PerSpread).Take(PerPage).ToList(), chapter.Colour, chapter.Emblem, (_spread * 2) + 1);
-        Page(right, kind, entries.Skip((_spread * PerSpread) + PerPage).Take(PerPage).ToList(), chapter.Colour, chapter.Emblem, (_spread * 2) + 2);
+        var pageEntries = entries.Skip(_spread * PerPage).Take(PerPage).ToList();
+        var details = new SpellBookDetails(new Vector2(right.Size.X - 24, right.Size.Y - 92))
+        {
+            Position = right.Position + new Vector2(12, 66),
+        };
+        Page(left, chapter.Title, pageEntries, chapter.Colour, chapter.Emblem, (_spread * 2) + 1, details.Show);
+        Page(right, Texts.Line("book.details"), [], chapter.Colour, chapter.Emblem, (_spread * 2) + 2);
+        _pages.AddChild(details);
+        details.Show(pageEntries.FirstOrDefault());
         if (entries.Count == 0)
         {
             var empty = SpellBookArt.Text(Empty(chapter), UiFonts.Body, UiFonts.EmphasisSize, SpellBookArt.InkFaded);
@@ -501,8 +509,9 @@ public partial class SpellBookView : Control
         return _chapter == 0 ? $"No {what} in this book yet." : $"No {what} of {chapter.Title} in this book.";
     }
 
-    /// <summary>A page: its heading over a flourish, its spells in two columns of three, its number at its foot.</summary>
-    private void Page(Rect2 area, string heading, IReadOnlyList<SpellBookEntry> entries, Color colour, Texture2D? emblem, int number)
+    /// <summary>A page: its heading over a flourish, up to six spells in two columns of three, its number at its foot.</summary>
+    private void Page(
+        Rect2 area, string heading, IReadOnlyList<SpellBookEntry> entries, Color colour, Texture2D? emblem, int number, Action<SpellBookEntry>? inspected = null)
     {
         var title = SpellBookArt.Text(heading, UiFonts.Heading, UiFonts.TitleSize, SpellBookArt.Ink);
         title.Position = area.Position;
@@ -517,6 +526,11 @@ public partial class SpellBookView : Control
             {
                 Position = area.Position + new Vector2((i % 2) * (SpellCell.CellSize.X + gap.X), 66 + ((i / 2) * (SpellCell.CellSize.Y + gap.Y))),
             };
+            if (inspected is not null)
+            {
+                cell.Inspected += inspected;
+            }
+
             _pages.AddChild(cell);
         }
 
