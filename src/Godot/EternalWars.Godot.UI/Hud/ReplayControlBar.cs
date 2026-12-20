@@ -141,10 +141,15 @@ public partial class ReplayControlBar : PanelContainer
         _nextTurn.WithIcon(UiIcon.NextTurn, UiIcons.WindowSize);
         _nextDay.WithIcon(UiIcon.NextDay, UiIcons.WindowSize);
         _skip.WithIcon(UiIcon.SkipToResult, UiIcons.WindowSize);
-        _takeOver.WithIcon(UiIcon.TakeOver, UiIcons.WindowSize, keepText: true);
+        _takeOver.WithIcon(UiIcon.PlayFromHere, keepText: true);
         foreach (var control in new Control[] { _previous, _play, _next, _speed, _day, _dayText, _nextTurn, _nextDay, _viewer, _skip })
         {
             control.FocusMode = FocusModeEnum.None; // Space and Enter stay the viewer's keys
+            if (control == _nextTurn || control == _viewer)
+            {
+                _controls.AddChild(new Control { MouseFilter = MouseFilterEnum.Ignore }); // separate calendar jumps from playback and view
+            }
+
             _controls.AddChild(control);
         }
 
@@ -211,6 +216,7 @@ public partial class ReplayControlBar : PanelContainer
         _skip.Visible = state.InBattle;
         _branchNote.Text = !state.InBattle ? Texts.Key("replay.branch.note")
             : state.FromTheStart ? Texts.Key("replay.branch.restart") : Texts.Key("replay.branch.battle");
+        _takeOver.AccessibilityDescription = Tr(_branchNote.Text);
         _takeOver.Disabled = !state.CanTakeOver;
         _takeOver.TooltipText = (state.InBattle, state.CanTakeOver) switch
         {

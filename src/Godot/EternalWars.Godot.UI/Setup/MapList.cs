@@ -8,7 +8,7 @@ namespace EternalWars.Godot.UI.Setup;
 /// <summary>The new-game screen's category filters, in their order.</summary>
 internal enum MapTab
 {
-    Scenarios,
+    Scenarios = 1, // zero is the "All maps" item
     RandomMaps,
     Arenas,
     Tournaments,
@@ -24,7 +24,7 @@ internal sealed record MapEntry(string Name, MapTab Category, ScenarioChoice? Ma
 /// </summary>
 internal sealed class MapList
 {
-    private const int AllCategories = -1;
+    private const int AllCategories = 0; // OptionButton reserves -1 for automatic IDs.
 
     private readonly List<MapEntry> _entries = [];
     private readonly Dictionary<MapTab, MapEntry> _lastSelected = [];

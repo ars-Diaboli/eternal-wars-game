@@ -199,6 +199,21 @@ public enum UiIcon
     GarrisonEnter,
     GarrisonLeave,
     Governor,
+
+    // Distinct commands that use the shared two-tone artwork (ADR-700).
+    Wait,
+    PlayFromHere,
+    Trash,
+    Resume,
+    RecruitAll,
+    TransferSelected,
+    SplitSend,
+    TransferArmy,
+    TransferArtifacts,
+    TransferMachines,
+    SwapArmies,
+    SwapGear,
+    ReverseDirection,
 }
 
 /// <summary>
@@ -223,7 +238,11 @@ public static class UiIcons
             return cached;
         }
 
-        var texture = LoadNamed(FileName(icon), size);
+        var texture = CommandIcons.Get(icon, size);
+        if (texture is null && IconLibrary.Path(FileName(icon)) is { } path)
+        {
+            texture = LoadScaled(path, size, command: !UiTheme.Compact);
+        }
         Cache[(icon, size)] = texture;
         return texture;
     }
@@ -232,7 +251,7 @@ public static class UiIcons
     internal static Texture2D? LoadNamed(string name, int size) => IconLibrary.Path(name) is { } path ? LoadScaled(path, size) : null;
 
     /// <summary>The image at <paramref name="path"/> scaled to <paramref name="size"/> pixels square, or null if the file is missing.</summary>
-    internal static Texture2D? LoadScaled(string path, int size)
+    internal static Texture2D? LoadScaled(string path, int size, bool command = false)
     {
         if (!ResourceLoader.Exists(path) || GD.Load<Texture2D>(path)?.GetImage() is not { } image)
         {
@@ -245,6 +264,11 @@ public static class UiIcons
         }
 
         image.Resize(size, size, Image.Interpolation.Lanczos);
+        if (command && path.Contains("/alu/", StringComparison.Ordinal))
+        {
+            CommandIcons.Finish(image);
+        }
+
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -318,6 +342,7 @@ public static class UiIcons
     private static void Label(Button button, string label)
     {
         button.Text = "";
+        button.AccessibilityName = label;
         button.SetMeta(StatusLabelMeta, label);
         button.SetMeta(Shared.Controls.AutoInput.LabelMeta, label);
         if (!LabelsOnStatusBar && string.IsNullOrEmpty(button.TooltipText))

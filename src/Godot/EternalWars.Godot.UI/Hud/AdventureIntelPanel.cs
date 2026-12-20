@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -15,7 +16,9 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class AdventureIntelPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly SortableReportTable _table = new(UiSizes.Size(1080, 500));
+    private readonly Label _date = new() { Modulate = UiTheme.DimmedText };
+    private readonly Button _columns = new Button { Text = Texts.Key("report.columns"), ToggleMode = true }.WithIcon(UiIcon.Grid);
+    private readonly SortableReportTable _table = new();
     private GameSession _session = null!;
 
     public event Action<MapPosition>? ShowRequested;
@@ -47,9 +50,19 @@ public partial class AdventureIntelPanel : PanelContainer
         AddChild(box);
         var header = new HBoxContainer();
         box.AddChild(header);
+        _title.AddThemeColorOverride("font_color", UiTheme.Accent);
         header.AddChild(_title);
-        header.AddCloseButton(Close);
+        var close = header.AddCloseButton(Close);
+        header.AddChild(_date);
+        header.AddChild(_columns);
+        header.MoveChild(close, -1);
+        _columns.Toggled += detailed =>
+        {
+            _date.Visible = !detailed;
+            _table.ShowColumns(detailed ? null : FactColumns);
+        };
         box.AddChild(_table);
+        _table.FitTo(this);
         Visible = false;
 
         this.SubscribeWhileInTree<ArmiesSighted>(session.Events, e =>

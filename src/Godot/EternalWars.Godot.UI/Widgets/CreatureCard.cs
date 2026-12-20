@@ -83,11 +83,22 @@ public partial class CreatureCard : PanelContainer
             title.AddChild(new Label { Text = $"Tier {N(creature.Tier)}", ThemeTypeVariation = UiTheme.QuietLabel });
         }
 
-        if (_line.UpgradesTo is not null)
+        if (_line.UpgradesTo is { } upgrade)
         {
             var toggle = new HBoxContainer();
-            var basic = new Button { Text = "Base", ToggleMode = true, ButtonPressed = !Upgraded, TooltipText = _line.Name };
-            var upgradedButton = new Button { Text = "Upgraded", ToggleMode = true, ButtonPressed = Upgraded, TooltipText = _state.Creatures.Get(_line.UpgradesTo.Value).Name };
+            var group = new ButtonGroup();
+            var basic = new Button { Text = "Base", ToggleMode = true, ButtonGroup = group, ButtonPressed = !Upgraded, TooltipText = _line.Name };
+            var upgradedButton = new Button { Text = "Upgraded", ToggleMode = true, ButtonGroup = group, ButtonPressed = Upgraded, TooltipText = _state.Creatures.Get(upgrade).Name };
+            var colour = SlotOverlay.SelectionColour(_state, _town?.Owner);
+            basic.AddThemeColorOverride(UiTheme.SelectionColor, colour);
+            upgradedButton.AddThemeColorOverride(UiTheme.SelectionColor, colour);
+            if (CreatureIcons.Get(_line.Id.Value, UiIcons.WindowSize) is { } baseIcon &&
+                CreatureIcons.Get(upgrade.Value, UiIcons.WindowSize) is { } upgradeIcon)
+            {
+                basic.WithIcon(baseIcon, UiIcons.WindowSize);
+                upgradedButton.WithIcon(upgradeIcon, UiIcons.WindowSize);
+            }
+
             basic.Pressed += () => Toggle(false);
             upgradedButton.Pressed += () => Toggle(true);
             toggle.AddChild(basic);
@@ -145,6 +156,11 @@ public partial class CreatureCard : PanelContainer
 
     private void Toggle(bool upgraded)
     {
+        if (Upgraded == upgraded)
+        {
+            return;
+        }
+
         ShowCreature(upgraded);
         UpgradedChanged?.Invoke(Upgraded);
     }

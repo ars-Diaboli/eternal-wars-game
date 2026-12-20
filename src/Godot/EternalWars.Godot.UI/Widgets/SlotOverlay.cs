@@ -1,3 +1,6 @@
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.UI.Widgets;
@@ -8,6 +11,10 @@ namespace EternalWars.Godot.UI.Widgets;
 /// </summary>
 internal static class SlotOverlay
 {
+    /// <summary>Selection and drop targets use the owner's assigned colour, with no inferred seat colour for unowned slots.</summary>
+    public static Color SelectionColour(GameState state, PlayerId? owner) =>
+        !UiTheme.HighContrast && owner is { } id && state.HasPlayer(id) ? Palette.ForPlayer(state, id) : UiTheme.BorderBright;
+
     /// <summary>A clickable badge: <paramref name="text"/> in <paramref name="color"/>, with its tooltip.</summary>
     public static Label Badge(string text, string tooltip, Color color)
     {

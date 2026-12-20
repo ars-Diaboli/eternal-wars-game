@@ -63,6 +63,8 @@ restrictions are grouped separately, and the map's ordinary victory and defeat o
 Hand-made maps, random-map templates, arenas, tournaments and campaign-like maps share one searchable list. The category filter starts at **All maps**;
 the size filter and saved name/size order apply to the same list. A map passed on launch is the preferred opening selection. Reordering the list does not
 reset its player setup; filtering the selection out chooses a visible entry, and an empty result clears the details and disables Start.
+The player table uses the available width and scrolls for additional rows. The form scrolls when necessary,
+keeping Details, validation feedback and Start above the status bar even with advanced rules expanded.
 
 A selected hand-made map shows a cached, top-down colour preview of its surface terrain, its size and player/team summary, and its explicit victory and
 defeat objectives. Browsing a random-map template does not run generation: its preview area says that the map is generated only when Start is pressed.

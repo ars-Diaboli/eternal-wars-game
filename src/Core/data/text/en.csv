@@ -37,6 +37,11 @@ battle.report.level,Choose a skill
 battle.report.results,View results
 battle.report.replay,Continue replay
 battle.quick.tip,Quick combat [Q] finishes the battle immediately. You cannot resume manual control.
+battle.quick.effect,Finishes the battle immediately. You cannot resume manual control.
+battle.retreat.effect,Flee the battle and lose your army. Your hero waits in your taverns.
+battle.surrender.effect,Pay the enemy and keep your army. Your hero waits in your taverns.
+battle.surrender,Surrender
+battle.surrender.price,Surrender ({price} gold)
 battle.settings.title,Battle display on this computer
 battle.settings.grid,Show the battlefield grid
 battle.settings.reach,Highlight cells the active stack can reach
@@ -165,11 +170,12 @@ settings.window.windowed,Windowed
 settings.window.fullscreen,Fullscreen
 settings.window.tip,Alt+Enter switches it too
 settings.icons,Icons
-settings.icons.tip,"The action buttons, hero stats and marks; resources, skills, spells and artifacts are always coloured, plain buttons always aluminium. Screens already open change when they are opened again"
+settings.icons.tip,Aluminium and Beige swap the metal and accent on command icons. Coloured uses painted variants where available. Reopen screens to see the change.
 settings.cursors,Cursors
 settings.cursors.tip,The mouse cursors on the map and in battle
 settings.style.aluminium,Aluminium
 settings.style.coloured,Coloured
+settings.style.beige,Beige
 #
 # The game menu: sound (ADR-486)
 sound.heading,How loud the game plays (kept on this computer)
@@ -416,6 +422,7 @@ book.details-prompt,Inspect a spell
 book.details-hint,"Hover, focus or right-click a spell to read about it."
 book.unavailable,Unavailable: {reason}
 book.battle-only,Available in battle only
+report.columns,Report columns
 report.sort,Sort {column} {direction}
 report.sort.ascending,ascending
 report.sort.descending,descending
@@ -487,6 +494,7 @@ guild.unit.gold-per-day,gold per day
 guild.unit.fight-value,fight value
 guild.unit.hero-level,hero level
 guild.unit.creature-value,creature fight value
+intel.subject,"{fact} · {subject}"
 intel.title.vision,"Distant Vision · {x}, {y} · radius {radius}"
 intel.title.detect-magic,"Detect Magic · {x}, {y} · radius {radius}"
 intel.title.grave-whisper,"Grave Whisper · {hero}"
@@ -567,7 +575,7 @@ card.effects,Consequences
 card.confirm,Confirm
 card.continue,Continue
 card.select,Select an answer
-card.chosen,Selected  ·  {answer}
+card.chosen,Confirm  ·  {answer}
 card.option,{answer}  ·  {effect}
 card.chest,Which treasure do you want?
 card.gold,+{amount} gold for your kingdom
@@ -826,6 +834,7 @@ lan.leave,Leave the LAN game? If you host this ends the game for everyone.
 save.overwrite,Replace “{name}” with the current game?
 save.overwrite-replay,Replace “{name}” with this replay?
 save.reserved,Choose another name. This slot is reserved for autosaves.
+records.details,Details
 records.name,Name
 records.map,Map
 records.player,Player
@@ -839,8 +848,35 @@ records.supported,Supported v{version}
 records.unsupported,Unsupported v{version}
 save.replace,Overwrite
 turn.jump,{hero} · {points} MP
-turn.end,End turn
+stack.split,Split
+stack.one,One
+stack.spread,Spread
+stack.singles,Singles
+stack.gather,Gather
+stack.send,Send
+stack.send-all,Send all
+stack.dismiss,Dismiss stack
+stack.hint-split,Choose how many creatures to move to a free slot (Shift+drag)
+stack.hint-one,Move one creature to a free slot (Ctrl+click)
+stack.hint-spread,Divide evenly among the current and free slots (Alt+click)
+stack.hint-singles,Put one creature in each free slot (Ctrl+Alt+click)
+stack.hint-gather,Combine all stacks of this creature here (Shift+Alt+click)
+stack.hint-dismiss,Review the permanent loss of this stack (Delete or drag here)
+stack.other,the other army
+stack.no-target,No army across to send to.
+stack.no-dismiss,Stacks are not dismissed here.
+stack.unavailable,Not here.
+stack.pick,Pick a stack first.
+stack.loss,The entire stack will be lost for good. Nothing is paid back.
+stack.hint-send,Move this stack to {to} (Shift+click its arrow to choose an amount)
+stack.full,The army has no free slot.
+stack.refused,Refused: {reason}
+stack.amount,{count} {creature}
+hall.level,{building} ({level} of {max})
 resource.income,{resource} · {amount} · {income} per day
+market.stock,{stock} available
+market.give-locked,{stock} available · Already selected to receive
+market.receive-locked,{stock} available · Already selected to give
 market.give,Give
 market.get,Receive
 market.half,Half
@@ -849,11 +885,16 @@ market.send,Send
 guild.locked,Locked · Requires {building}
 game-menu.video,Graphics
 game-menu.combat,Battle
-game-menu.resume,Resume (Esc)
+game-menu.resume,Resume
+game-menu.resume-hint,Resume [Esc]
+game-menu.resume-effect,Return to the current game
 game-menu.reset,Reset category
 game-menu.apply,Apply
 exchange.done,Done
+exchange.title,Exchange
+exchange.transfer,Transfer
 exchange.all,Transfer All
+exchange.scope-all,All
 exchange.from,From {hero}
 exchange.title-town,Exchange in {town}
 exchange.title-heroes,Exchange · {first} and {second}
@@ -899,8 +940,11 @@ exchange.displaced,Equip {item} · Pack {previous}
 exchange.will-wear,Will wear · {items}
 exchange.will-lead,Will lead · {troops}
 exchange.garrison,{hero} · Garrison
-exchange.hint-kind,Send every stack of this creature to {hero} (Alt+drag onto its row)
+exchange.hint-kind,Move all stacks of this creature to {hero} (Alt+drag onto its row)
 town.loading-name,Loading {town}…
+town.bulk-preview,Review {units} · {cost}
+town.bulk-recruit-unavailable,No waiting creatures fit your armies and budget.
+town.bulk-upgrade-unavailable,No eligible upgrades fit your budget.
 market.max,Max
 market.trade,Trade
 market.done,Trade completed.
@@ -929,6 +973,8 @@ hero.machine-ready,Ready
 hero.machine-missing,Missing
 hero.machine-siege,Siege only
 hero.formation,Formation
+hero.formation.loose,Spread stacks along the full height of each column at battle start
+hero.formation.tight,Group stacks in the middle of each column at battle start
 hero.dismiss,Dismiss hero
 hero.dismiss-info,Review what you will lose before dismissing this hero.
 hero.dismiss-losses,You will lose
@@ -945,7 +991,6 @@ hero.loss-pack,Backpack ({count}) · {items}
 hero.loss-governor,Governorship of {town}
 hero.machine-field,Advanced Ballistics unlocks field battles.
 hero.machine-buy,Sold at a blacksmith.
-hero.try-formation,Try {formation}
 hero.type.might,Might
 hero.type.magic,Magic
 hero.level-class,Level {level} · {class}

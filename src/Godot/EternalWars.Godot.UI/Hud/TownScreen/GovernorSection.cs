@@ -7,6 +7,7 @@ using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
@@ -87,6 +88,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
         }
 
         var group = new ButtonGroup();
+        var playerColour = Palette.ForPlayer(state, player);
         foreach (var hero in candidates)
         {
             var choice = new Button
@@ -94,6 +96,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
                 Text = hero.Name, Icon = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, 40),
                 Alignment = HorizontalAlignment.Left, ToggleMode = true, ButtonGroup = group, ButtonPressed = hero == candidates[0],
             };
+            choice.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
             choice.WithInfo(detailed => InfoSheets.Hero(state, hero, player, detailed));
             choice.Pressed += () => Compare(hero);
             list.AddChild(choice);

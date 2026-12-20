@@ -280,7 +280,8 @@ public partial class AutoInput : Node
         pointer.AltPressed |= Input.IsKeyPressed(Key.Alt);
         if (pointer is InputEventMouseMotion motion)
         {
-            // Explicit moves drive hover controls which query the viewport cursor between events.
+            // Keep the synthetic motion local. Warping the desktop cursor here also queues a second,
+            // OS-clamped motion which can change the hovered slot or drag destination before release.
             _lastMove = pointer.Position;
             motion.Relative = window.BasisXform(motion.Relative);
         }
@@ -288,11 +289,7 @@ public partial class AutoInput : Node
         // Preserve the explicit hover sequence through its click. Another motion at the badge
         // can send a mouse exit to the slot that owns it before the press reaches the badge.
         var positioned = _lastMove == pointer.Position;
-        if (positioned)
-        {
-            GetViewport().WarpMouse(pointer.Position);
-        }
-        else
+        if (!positioned)
         {
             _lastMove = null;
         }
@@ -584,7 +581,7 @@ public partial class AutoInput : Node
             var text = control switch
             {
                 global::Godot.Label label => Translated(label.Text),
-                LineEdit line => line.Text,
+                LineEdit line => line.Text.Length == 0 ? Translated(line.PlaceholderText) : line.Text,
                 TextEdit edit => edit.Text,
                 RichTextLabel rich => rich.GetParsedText(),
                 BaseButton button => Label(button),

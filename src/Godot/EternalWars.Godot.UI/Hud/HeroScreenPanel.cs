@@ -541,29 +541,26 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     }
 
     /// <summary>The army, its formation and its action strip.</summary>
-    private HBoxContainer BottomRow()
+    private PanelContainer BottomRow()
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        row.AddChild(Frame(_formation.Row));
+        row.AddThemeConstantOverride("separation", UiSpacing.Section);
+        row.AddChild(_formation.Row);
 
-        var army = new VBoxContainer();
+        var army = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
         header.AddChild(Heading("Army"));
-        _army.Strip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _army.Strip.Alignment = FlowContainer.AlignmentMode.End;
+        _army.Strip.SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkEnd;
         header.AddChild(_army.Strip);
         army.AddChild(header);
         _army.Bar.ShowsHero = false; // the screen's portrait card is the hero's
         _army.Bar.FillWidth = true;
         _army.Bar.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         army.AddChild(_army.Bar);
-        var frame = Frame(army);
-        frame.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        row.AddChild(frame);
-        return row;
+        row.AddChild(army);
+        return Frame(row);
     }
 
     private Hero? Of(HeroId id)

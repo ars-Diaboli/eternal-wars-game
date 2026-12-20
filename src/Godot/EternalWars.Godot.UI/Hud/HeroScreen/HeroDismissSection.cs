@@ -20,14 +20,19 @@ internal sealed class HeroDismissSection : HeroSection
     private static string What => Texts.Line("hero.dismiss-info");
 
     public HeroDismissSection(IHeroSectionHost panel)
-        : base(panel) => Button.Pressed += Ask;
+        : base(panel)
+    {
+        UiFrames.Bevel(Button, BevelKind.Button, padding: UiIcons.IconPadding);
+        Button.Pressed += Ask;
+    }
 
-    public Button Button { get; } = new Button { Text = Texts.Line("hero.dismiss") }.WithIcon(UiIcon.DismissHero, keepText: true);
+    public Button Button { get; } = new Button { Text = Texts.Line("hero.dismiss") }.WithIcon(UiIcon.DismissHero);
 
     protected override Node Anchor => Button;
 
     public override void Show(Hero hero)
     {
+        Button.AddThemeColorOverride(UiTheme.SelectionColor, SlotOverlay.SelectionColour(State, hero.Owner));
         var reason = HeroDismissal.Check(State, State.CurrentPlayer.Id, hero);
         Button.Disabled = reason is not null;
         Button.TooltipText = reason is null ? What : $"{What}\n{reason}";

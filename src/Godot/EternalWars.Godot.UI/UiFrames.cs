@@ -69,12 +69,15 @@ public static partial class UiFrames
         return style;
     }
 
-    /// <summary>A check box's mark: an empty grey square (ADR-310), or one with a tick.</summary>
-    public static Texture2D CheckMark(bool ticked, bool disabled = false) => Mark($"check-{ticked}-{disabled}", 20, image =>
+    /// <summary>A tick in a square for a setting or on its own for the current entry in a menu.</summary>
+    public static Texture2D CheckMark(bool ticked, bool disabled = false, bool box = true) => Mark($"check-{ticked}-{disabled}-{box}", 20, image =>
     {
-        var frame = disabled ? UiTheme.RimDim : UiTheme.Rim;
-        DrawRect(image, 2, 2, 16, 16, frame);
-        DrawRect(image, 3, 3, 14, 14, UiTheme.Face.Darkened(0.4f));
+        if (box)
+        {
+            DrawRect(image, 2, 2, 16, 16, disabled ? UiTheme.RimDim : UiTheme.Rim);
+            DrawRect(image, 3, 3, 14, 14, UiTheme.Face.Darkened(0.4f));
+        }
+
         if (ticked)
         {
             var tick = disabled ? UiTheme.TextDone : UiTheme.RimBright;
@@ -87,17 +90,6 @@ public static partial class UiFrames
             {
                 DrawRect(image, 8 + i, 12 - i, 2, 2, tick); // up stroke
             }
-        }
-    });
-
-    /// <summary>A radio button's mark: an empty grey ring, or one with a dot.</summary>
-    public static Texture2D RadioMark(bool chosen) => Mark($"radio-{chosen}", 20, image =>
-    {
-        DrawDisc(image, 10, 10, 8, UiTheme.Rim);
-        DrawDisc(image, 10, 10, 7, UiTheme.Face.Darkened(0.4f));
-        if (chosen)
-        {
-            DrawDisc(image, 10, 10, 3, UiTheme.RimBright);
         }
     });
 

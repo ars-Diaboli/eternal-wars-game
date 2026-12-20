@@ -209,7 +209,15 @@ public partial class BattleTimeline : PanelContainer
             MouseFilter = MouseFilterEnum.Stop,
             Modulate = waiting ? UiTheme.DimmedInactive : Colors.White,
         };
-        entry.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 2, tint: isActive ? side.Lightened(0.35f) : side));
+        var frame = UiFrames.Bevel(entry, BevelKind.Slot, padding: 2);
+        frame.Tint(side, 0.55f);
+        if (isActive)
+        {
+            // Neutral stacks keep their side colour at rest and use the shared accent while acting.
+            frame.SelectedTint = battle.Participant(look.Side).Owner is null ? UiTheme.BorderBright : side;
+            frame.Selected = true;
+        }
+
         var label = $"{look.Name} ×{look.Count}{(waiting ? " (waiting)" : string.Empty)}";
         entry.SetMeta(UiIcons.StatusLabelMeta, label);
         entry.TooltipText = isActive ? "Acts now" : waiting ? "Waits: acts at the end of the round" : "Acts later this round";

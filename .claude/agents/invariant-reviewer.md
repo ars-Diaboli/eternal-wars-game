@@ -95,6 +95,12 @@ You do not edit files, commit, or rewrite pins. You may run read-only commands, 
   file or a peer never escapes its folder, and a bad file fails with the format's own exception.
 
 ### The UI's rules
+- *Review only.* Apply [Compact controls](../../docs/design/presentation.md#compact-controls) (ADR-691). Check whether a
+  new caption repeats an icon, image or status-bar label. Before recommending permanent text, name the information
+  players must see together. For an ambiguous icon, describe the likely confusion and suggest a clearer image.
+  Check adjacent headings for duplicate titles. On hover or focus, check that the status bar shows the command
+  and shortcut once, with the effect or refusal alongside them (ADR-694). For icon buttons,
+  check the default `WithIcon` behaviour before suggesting `keepText: true` or a separate `Label`.
 - Colours, font sizes, least sizes and spacing come from `UiTheme`, `UiFonts`, `UiSizes`, `UiSpacing` (`ThemeTokenTests`). *Review
   only:* a literal held in a constant, a stylebox or colour override in an editor panel.
 - Text a player reads is a key in the text tables (`Texts.Key`, `Texts.Line`, `Texts.Plural`), whole in one line, no plural made by

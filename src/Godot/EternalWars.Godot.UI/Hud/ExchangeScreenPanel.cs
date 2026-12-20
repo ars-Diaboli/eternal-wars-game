@@ -23,7 +23,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// card with the skills, the paper doll with the war machines and the backpack, and in the row below them its army;</item>
 /// <item>a reversible direction, the selected transfer and separate bulk and swap actions, with both results beside the army names;</item>
 /// <item>between the two armies the army's action strip, which acts on the stack picked on either side;</item>
-/// <item>in the title row the screen's status line and Undo (HXS-5), which puts both heroes back as they were when the exchange opened
+/// <item>in the title row Undo (HXS-5), which puts both heroes back as they were when the exchange opened
 /// (<see cref="RevertExchangeCommand"/>), greyed until something has changed.</item>
 /// </list>
 /// Stacks move as on the town screen (ADR-294): a drag, a click then a slot, the quick arrangements, the hover badge (Shift: how many) and Alt +
@@ -49,15 +49,8 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         (ExchangeKey.GiveAllLeft, Transfer.GiveAll, false),
     ];
 
-    /// <summary>Three action buttons per row between the armies.</summary>
-    private const float StripButtonWidth = 104;
-
     private readonly VBoxContainer _page = new();
-    private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel };
-    private readonly Label _status = new()
-    {
-        ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, SizeFlagsHorizontal = SizeFlags.ExpandFill, ThemeTypeVariation = UiTheme.QuietLabel,
-    };
+    private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel, SizeFlagsHorizontal = SizeFlags.ExpandFill };
 
     private readonly Button _revert = new Button { Text = Texts.Key("exchange.undo") }.WithIcon(UiIcon.Undo, keepText: true);
     private GameSession _session = null!;
@@ -84,7 +77,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     /// <summary>Whether a window covers the screen (the game menu, F10): its keys and focus are left alone.</summary>
     public Func<bool>? IsCovered { get; set; }
 
-    /// <summary>Repeats a refusal or note on the status bar (ADR-204), where the screen's own line may be out of the eye's way; the HUD sets it.</summary>
+    /// <summary>The HUD displays the picking instructions, refusals and move results once on the status bar (ADR-204, ADR-694).</summary>
     public Action<string>? Announce { get; set; }
 
     GameSession IExchangeScreenHost.Session => _session;
@@ -307,7 +300,6 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 
     public void ShowStatus(string text)
     {
-        _status.Text = _status.TooltipText = text;
         if (Visible)
         {
             Announce?.Invoke(text); // a cleared line clears the bar too, so no picking hint or refusal outlives its moment; a hidden screen keeps off it
@@ -450,7 +442,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 
         _title.Text = exchange.Town is { } town && _session.State.FindObject(town) is { } place
             ? Texts.Line("exchange.title-town", ("town", place.Name))
-            : Texts.Line("exchange.title-heroes", ("first", mover.Name), ("second", other.Name));
+            : Texts.Key("exchange.title");
         _left.Show(mover);
         _right.Show(other);
         RefreshTransfers();
@@ -471,7 +463,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     // Layout -----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The title with the two heroes' names, the status line, Undo, then Done, which ends the exchange: one line, so the page keeps
+    /// The title, Undo, then Done, which ends the exchange: one line, so the page keeps
     /// its height for the panels.
     /// </summary>
     private HBoxContainer TitleRow()
@@ -484,9 +476,6 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         }
 
         row.AddChild(_title);
-        _status.VerticalAlignment = VerticalAlignment.Center;
-        _status.HorizontalAlignment = HorizontalAlignment.Right;
-        row.AddChild(_status);
         _details.Toggled += _ => FitPanels();
         row.AddChild(_details);
         _revert.SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -500,13 +489,12 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         return row;
     }
 
-    /// <summary>The two armies with the action strip between them in three columns; it acts on the stack picked on either side.</summary>
+    /// <summary>The shared strip between the armies acts on the stack picked on either side.</summary>
     private HBoxContainer ArmyRow()
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _strip = new ArmyActionStrip(_bars, separateTransfer: true) { SizeFlagsVertical = SizeFlags.ShrinkCenter, Alignment = FlowContainer.AlignmentMode.Center };
-        _strip.InColumns(3, StripButtonWidth);
+        _strip = new ArmyActionStrip(_bars, separateTransfer: true) { SizeFlagsVertical = SizeFlags.ShrinkCenter };
         WatchMove(_strip.SendKind, Transfer.SendKind);
         row.AddChild(_left.ArmyFrame);
         row.AddChild(_strip);

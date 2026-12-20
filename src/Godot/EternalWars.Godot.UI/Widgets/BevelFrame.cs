@@ -29,6 +29,8 @@ public partial class BevelFrame : Node2D
     /// <summary>A button's least opacity, so its icon keeps its ground over the map.</summary>
     public const float ButtonMinOpacity = 0.55f;
 
+    internal const float HighlightWidth = 2.2f;
+
     // The shader's instance uniforms, named once (a string passed for a StringName makes a new one at every call).
     private static readonly StringName SizeName = "size", SeedName = "seed", FillTopName = "fill_top", FillBottomName = "fill_bottom",
         HighlightName = "highlight", RaisedName = "raised", RimTintName = "rim_tint", RimWidthName = "rim_width", GlowColorName = "glow_color",
@@ -313,27 +315,35 @@ public partial class BevelFrame : Node2D
         Send(FillTopName, ref _sentFillTop, Lighter(_fillTop, lift, _ownOpacity ?? (_fillTop.A * opacity)));
         Send(FillBottomName, ref _sentFillBottom, Lighter(_fillBottom, lift, _ownOpacity ?? (_fillBottom.A * opacity)));
         Send(HighlightName, ref _sentHighlight, _highlight * (disabled ? 0.55f : hover ? 1.4f : 1f));
-        Send(RaisedName, ref _sentRaised, Kind == BevelKind.Slot || held ? -1f : 1f);
-        RefreshRim(selected: (on || _selected) && SelectedTint is not null);
+        // A grouped choice stays pressed while hover and focus move between alternatives (ADR-692).
+        var chosen = on && button?.ButtonGroup is not null;
+        Send(RaisedName, ref _sentRaised, Kind == BevelKind.Slot || held || chosen ? -1f : 1f);
+        RefreshRim(on || _selected || _host is ISelectionHighlight { Highlighted: true });
     }
 
-    /// <summary>The rim's tint and width and the glow: the <see cref="SelectedTint"/> when <paramref name="selected"/>, else the focus's, else the frame's own tint.</summary>
+    /// <summary>The selected rim takes priority over keyboard focus and the frame's own tint.</summary>
     private void RefreshRim(bool selected)
     {
         // The focus the keyboard or the controller moved here (not a click's, which Godot hides): a bright rim and a soft glow, so the place is
         // seen on a slot or an artifact tile too, whose own boxes draw no focus (ADR-460).
         var focused = !selected && _host is { } owner && owner.HasFocus(ignoreHiddenFocus: true);
-        var tint = selected ? SelectedTint : focused ? UiTheme.RimBright : _tint;
-        Send(RimTintName, ref _sentRimTint, tint is { } t ? t with { A = selected || focused ? 1f : _tintAmount } : new Color(0, 0, 0, 0));
-        Send(RimWidthName, ref _sentRimWidth, selected || focused ? Math.Max(_rimWidth, 2.2f) : _rimWidth);
-        Send(GlowColorName, ref _sentGlowColor, selected ? SelectedTint!.Value with { A = 0.75f } : focused ? UiTheme.RimBright with { A = 0.6f } : new Color(0, 0, 0, 0));
-        if ((selected || focused) && _glow < 12f)
+        var lit = selected || focused;
+        var tint = lit ? HighlightColour() : _tint;
+        Send(RimTintName, ref _sentRimTint, tint is { } t ? t with { A = lit ? 1f : _tintAmount } : new Color(0, 0, 0, 0));
+        Send(RimWidthName, ref _sentRimWidth, lit ? Math.Max(_rimWidth, HighlightWidth) : _rimWidth);
+        Send(GlowColorName, ref _sentGlowColor, lit && tint is { } glow ? glow with { A = 0.6f } : new Color(0, 0, 0, 0));
+        if (lit && _glow < 12f)
         {
             _glow = 12f;
             SetInstanceShaderParameter(GlowSizeName, _glow);
             UpdateMargin();
         }
     }
+
+    private Color HighlightColour() =>
+        UiTheme.HighContrast ? UiTheme.BorderBright : SelectedTint ??
+            (_host is { } host && host.HasThemeColorOverride(UiTheme.SelectionColor)
+                ? host.GetThemeColor(UiTheme.SelectionColor) : UiTheme.Accent);
 
     /// <summary>A colour as a plain vector: an instance uniform given a <see cref="Color"/> takes it as sRGB and makes it linear.</summary>
     private void Send(StringName name, ref Color? sent, Color value)

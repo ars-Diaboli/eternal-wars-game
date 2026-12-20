@@ -9,20 +9,21 @@ namespace EternalWars.Godot.UI.Widgets;
 /// A building as a tile (ADR-294): its picture, its name, "level n of m", the next level's cost (<see cref="CostLabel"/>, the lack marked) and its
 /// state told twice, by the frame's colour and by a symbol, so it reads without colour: built out ✓, can build ⚒, can't afford ¤, needs
 /// buildings ⛓, built today ⌛, closed for ever ✗ (a dwelling line the 7-of-9 rule shut; a building refused for another reason, the Grail
-/// building without the Grail, shows ✗ with "can't build"). The picture is a greybox
-/// block with the building's initials until the building art of step 4. Pressing a tile raises <see cref="BaseButton.Pressed"/>.
+/// building without the Grail, shows ✗ with "can't build"). The picture shows the building type or the dwelling's creature (ADR-700).
+/// Pressing a tile raises <see cref="BaseButton.Pressed"/>.
 /// </summary>
 public partial class BuildingTile : Button
 {
     /// <summary>A tile's size in the Hall.</summary>
     public static readonly Vector2 TileSize = new(168, 170);
 
-    public BuildingTile(string name, int level, int maxLevel, BuildingStatus status, ResourceSet? cost, ResourceSet treasury, string tooltip)
+    public BuildingTile(string name, Texture2D icon, int level, int maxLevel, BuildingStatus status, ResourceSet? cost, ResourceSet treasury, string tooltip)
     {
         Status = status;
         CustomMinimumSize = TileSize;
         ClipContents = true;
         TooltipText = tooltip;
+        AccessibilityName = name;
         SetMeta(AutoInput.LabelMeta, name);
         var (symbol, colour, caption) = Look(status);
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
@@ -34,31 +35,32 @@ public partial class BuildingTile : Button
             AddThemeStyleboxOverride(state, state == "focus" ? box : UiFrames.Themed(BevelKind.Button, 4, tint: colour, flat: box));
         }
 
+        var content = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         var box2 = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         box2.AddThemeConstantOverride("separation", 2);
-        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
         foreach (var side in new[] { "left", "right", "top", "bottom" })
         {
-            margin.AddThemeConstantOverride($"margin_{side}", 6);
+            content.AddThemeConstantOverride($"margin_{side}", 6);
         }
 
-        margin.AddChild(box2);
-        AddChild(margin);
-        margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        content.AddChild(box2);
+        AddChild(content);
+        content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        // A Button measures its own caption, not its children. Include all five resources on a high-tier
+        // dwelling in the Hall's scrollable width, even when the chosen font has wider figures.
+        void Fit() => CustomMinimumSize = CustomMinimumSize.Max(content.GetCombinedMinimumSize());
+        Ready += Fit;
+        content.MinimumSizeChanged += Fit;
 
         // The picture with the state's symbol in its corner.
-        var picture = new Panel { CustomMinimumSize = UiSizes.Height(60), MouseFilter = MouseFilterEnum.Ignore };
-        picture.AddThemeStyleboxOverride("panel", UiTheme.Box(Greybox(name), UiTheme.BorderDim, 0));
-        var initials = new Label
+        var picture = new TextureRect
         {
-            Text = Initials(name),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            ThemeTypeVariation = UiTheme.HeadingLabel,
+            Texture = icon,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            CustomMinimumSize = UiSizes.Height(48),
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        picture.AddChild(initials);
-        initials.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var mark = new Label { Text = symbol, TooltipText = caption, MouseFilter = MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Right };
         mark.AddThemeColorOverride("font_color", colour.Lightened(0.2f));
         mark.AddThemeColorOverride("font_outline_color", Colors.Black);
@@ -92,7 +94,12 @@ public partial class BuildingTile : Button
         });
         if (cost is { } price && status is not (BuildingStatus.Complete or BuildingStatus.Closed or BuildingStatus.Refused))
         {
-            var row = new CostLabel(price, treasury) { MouseFilter = MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+            var row = new CostLabel(price, treasury, size: UiIcons.ButtonSize)
+            {
+                MouseFilter = MouseFilterEnum.Ignore,
+                Alignment = BoxContainer.AlignmentMode.Center,
+            };
+            row.AddThemeConstantOverride("separation", 2);
             box2.AddChild(row);
         }
     }
@@ -111,14 +118,4 @@ public partial class BuildingTile : Button
         BuildingStatus.Closed => ("✗", new Color(0.55f, 0.2f, 0.2f), "closed for good"),
         _ => ("✗", new Color(0.55f, 0.2f, 0.2f), "can't build"),
     };
-
-    /// <summary>A building's greybox colour: a muted shade of its own, from its name, so tiles tell apart.</summary>
-    private static Color Greybox(string name)
-    {
-        var hash = name.Aggregate(17, (h, c) => (h * 31) + c);
-        return Color.FromHsv((hash & 0xff) / 255f, 0.25f, 0.32f);
-    }
-
-    private static string Initials(string name) =>
-        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetter(w[0])).Take(2).Select(w => char.ToUpperInvariant(w[0])));
 }

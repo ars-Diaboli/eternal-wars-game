@@ -355,6 +355,50 @@ rendering and map UI (ADR-582).
 3. If something disappears, check a greyscale frame for weak contrast or reduce the image to judge
    silhouettes. Record the scene or seed, views checked and any remaining ambiguity.
 
+## Compact controls
+
+Keep the interface compact (ADR-204, ADR-691). Prefer a single recognisable icon or image for a button, control
+or visual label. Show the control name, any shortcut and a short explanation in the status bar on hover or focus.
+Keep the name available to assistive technology and scripted input. The map editor uses tooltips where it has no status bar.
+
+- **Check recognition at play size.** Look at the control alongside its neighbours before hovering. Give each action
+  a distinct silhouette and consistent meaning. If two icons look alike, improve the artwork, contrast, scale or spacing
+  first. Keep click targets easy to hit. An absent caption alone is no reason to add text.
+- **Keep useful information visible.** A creature portrait can carry its stack count and a resource icon its amount.
+  Leave off captions that only name the picture. Detail pages, reports and other views designed for reading or
+  comparison can use persistent names, column headings, units and explanations. Judge each part by its purpose.
+  A report can have labelled columns and a compact toolbar.
+- **Show one choice as pressed** (ADR-692). In the game, use a group of icon buttons for mutually exclusive
+  controls. Keep the active button inset with a distinct rim while the other buttons stay raised. Hover and focus
+  can preview another choice without changing the selection. Do not use radio buttons. Keep independent on/off
+  settings as checkboxes and mark only the selected entry in a dropdown list.
+- **Use a consistent selection highlight** (ADR-697, ADR-700). Use the player's assigned colour when the player is
+  known. Otherwise use the same beige (`#E0B060`, `UiTheme.Accent`) as the titles, headings and small icon details.
+  Keep the high-contrast palette available. Give selections and highlights the same rim thickness
+  and glow intensity at the same UI scale across buttons, slots, lists and panels. Keep the saved choice inset
+  when the pointer or focus moves. Preserve independent warning, ownership and availability cues. Check all
+  player colours, the fallback and high contrast on both light and dark artwork.
+- **Say it once** (ADR-694). Avoid repeating a title in adjacent headings, panels or controls. When a status
+  bar already shows the command name and shortcut, start the neighbouring description with the effect or the
+  reason it is unavailable. For example, pair “Quick combat [Q]” with “Finishes the battle immediately.
+  You cannot resume manual control.” Keep warnings, prices and other consequences intact.
+- **Separate groups with space** (ADR-696). Leave a clear gap between neighbouring edges. Avoid double borders,
+  frames around rows of bevelled buttons and dividers pressed against controls. Reuse the town's two-column
+  grid in narrow panels. Keep the same reading order, button size and status hints as a single row.
+- **Show what the action affects** (ADR-696). A similar verb can have very different consequences. Use
+  distinct silhouettes for the targets. Dismiss stack shows a stack with a removal mark and Dismiss hero
+  shows a portrait with that mark. Before committing, identify the creature type and count or the named hero
+  and affected belongings. Check the two actions side by side at play size, including disabled states.
+- **Share army controls** (ADR-696). Across hero, exchange and town, show Split as a fork, One as a stack
+  sending out a single unit marked “1”, Spread as equal columns, Singles as one unit in each of several slots
+  and Gather as inward arrows. Retain the actual army count. Space the final action (Dismiss stack or Send kind)
+  apart from the shared commands. Check One and Singles at the smallest town size before removing captions.
+- **Check the exception.** Before proposing a permanent label, identify what the player needs to read while acting or
+  comparing and why the status bar cannot serve that need. Keep explicit choices and consequences clear. For example,
+  the End turn hourglass stands alone, while its confirmation names the affected heroes, shows their remaining
+  movement and offers “Cancel” and “End the turn”. Keep spell descriptions, recruitment costs, campaign objectives,
+  setup field labels and report headings visible where players need them (ADR-699).
+
 ## Camera and UI
 - **Loading and screen transitions** (ADR-642). The home menu sits against the shaded side of a Gothic cloister.
   New games show The War Council. Saved games and replays show Necropolis. The bar advances at generation and world-building milestones.
@@ -402,12 +446,14 @@ rendering and map UI (ADR-582).
   route of its or no movement left today. The spell book and dig act on the selected hero and are greyed without one (the spell book also
   when the hero has none); the marketplace without a town marketplace. In the replay viewer Move and the spell book, dig and marketplace
   buttons are greyed. The spell book opens over the map ([Spell book](#spell-book)): the adventure spells cast from its pages, the
-  battle spells and warcries explained.
-- **End turn** (ADR-204, ADR-309, ADR-310): a square hourglass tile as tall as the bottom row, with no label ("End turn [Z]" on the status
-  bar) and no button frame inside the tile's own, ringed near its edge by the week's seven dots (the first at the top, then clockwise):
-  the days gone by in the colour of the player whose HUD it is, today's in it with a soft glow, the days to come grey; the hourglass brightens under the pointer; greyed while it is not this screen's player's turn, left out in the
-  replay viewer. Pressed (or Z) while a hero can still move, it asks first in the middle of the screen: "Mara and Aldric can still move.
-  End the turn?", with End the turn and Cancel; Z or Enter answers it, and a new turn closes it.
+  battle spells and warcries explained. Show an open document with a seal for Quests (ADR-698).
+- **End turn** (ADR-204, ADR-309, ADR-310) uses a 72 px hourglass centred in a square tile as tall as the bottom row.
+  The tile has a single frame and no caption. Hovering shows "End turn [Z]" and the current day on the status bar.
+  Seven dots mark the days of the week near the tile's edge, starting at the top and continuing clockwise.
+  Past days use the player's colour, today adds a soft glow and future days are grey. The hourglass brightens under the pointer,
+  dims during another player's turn and is absent from the replay viewer. If a hero can still move, clicking the hourglass or
+  pressing Z opens a centred question such as "Mara and Aldric can still move. End the turn?" Choose End the turn or Cancel.
+  Z or Enter confirms, and a new turn closes the question.
 - **Top bar** (ADR-309): the six resources (short amounts past 6 digits for gold and 4 for the others, the full one in the tooltip) in the
   top corner away from the minimap, within the status bar's 16:9 width, on a layer over the full-screen panels. The town, hero and exchange
   screens stop short of it, and while one is open it runs across that width.
@@ -423,12 +469,16 @@ rendering and map UI (ADR-582).
   adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
   "Menu [F10]" button stands on the bar's right end, and before a game and in the replay viewer's battles in the bottom right corner. In
   the replay viewer the bar stands above the viewer's bar. What it says in battle is in the [battle screen](#battle-screen).
-- **Icon buttons** (ADR-204): a button with an icon shows the icon alone on a square button, 48 px in bars and panels (End turn; the
-  action buttons and the battle's action grid 36 px on square buttons), 32 px in rows, window headers and the replay viewer's bar (Play/Pause as one button showing what
-  pressing it does, Next turn, Next day, Skip to the result, Play from here; ADR-309) (a window's or screen's
-  close "×" always in its top-right corner, square and as tall as the other buttons of its row, a text button's height beside a title alone, ADR-225); hovering it puts its label and hotkey on the
-  status bar, with no pop-up tooltip. A button whose icon is missing keeps its text. The buttons along a window's bottom (OK, Accept,
-  Start, Back, Close, Save, Load) keep their text after a small icon, as wide as the text, at the right of their row.
+- **Icon buttons** follow [Compact controls](#compact-controls). Use square buttons with 48 px icons in bars and panels,
+  36 px in the adventure and battle action grids and 32 px in rows, window headers and the replay viewer's bar.
+  Replay actions include Play/Pause, Next turn, Next day, Skip to the result and Play from here (ADR-309).
+  Keep playback beside speed. Use a pennant for Next turn, a sunrise for Next day and a branch beside
+  “Play from here” (ADR-698). Make it clear before activation, including by keyboard and controller, that
+  this starts a separate game and preserves the replay.
+  Play/Pause shows the action available on the next press. The square close “×” sits at the top right and matches
+  its row's button height or a text button's height beside a title alone (ADR-225). A button whose icon is missing
+  keeps its text. Window footer actions (OK, Accept, Start, Back, Close, Save, Load) sit at the right of their row
+  and fit a small icon followed by their text.
 - **Turn banner and timer** (ADR-091, ADR-309): "<Player>'s turn" with the player's crest (its first town's faction) on the player's
   colour at the top centre. With one person at the game it shows for 3 s when that person's turn starts, and not in the computer's
   turns; in hot-seat and LAN games it stays while every turn lasts ("Everyone's turn" on a simultaneous day). The replay viewer has none.
@@ -484,7 +534,9 @@ rendering and map UI (ADR-582).
   attacker would stand on are highlighted; an unreachable side gives way to the nearest reachable one. Still images drawn at 64 px, shown at 43 px (the arrow, the hourglass and the
   blocked sign at 32 px); while an image is missing the nearest system cursor stands in (arrow, hand, cross, forbidden, busy). Controls show the arrow.
 - **Adventure cards** (ADR-687) use a shared illustration, subject and labelled consequences. A required choice keeps all offers
-  available for comparison. Select one to enable Confirm and change the selection freely before submitting. Long lists scroll.
+  available for comparison. Make each consequence row selectable, with the choice and effect together (ADR-699).
+  Keep the selected row visibly pressed and use a separate Confirm action. The player can change the selection
+  freely before submitting. Long lists scroll.
   A full army confirms its checked stacks with Keep. Messages and dialogues require acknowledgement with OK after the last line.
   Battles and hero exchanges keep their own controls.
   Pickups, site visits and passive notices show the outcome without dimming the map or requesting a game command.
@@ -503,9 +555,12 @@ rendering and map UI (ADR-582).
 - **Window mode** (ADR-186). The game starts in a 1920 × 1080 window by default. In the game and map editor,
   use Settings or Alt+Enter to switch between Windowed and borderless Fullscreen at the screen's own size.
   The mode applies immediately and is saved in `settings.json` for the next launch.
-- **Icons and Cursors** (ADR-421): Aluminium (the default) or Coloured, in the "Settings" tab, each on its own; kept in `settings.json`.
-  The cursors change at once; screens already built keep their icons until they are built again, so the whole HUD shows the new look
-  after a restart.
+- **Icons and Cursors** (ADR-421, ADR-700). Graphics → Icons offers **Aluminium** (the default, with small
+  beige details), **Beige** (the inverse on command icons and Hall symbols) and **Coloured** (painted variants
+  where available). Keep the same outline, proportions and meaning across finishes. Use the
+  [shared accent](#compact-controls) for the sand, coin, seal or other distinguishing detail.
+  Cursors have independent Aluminium and Coloured choices. Both preferences live in `settings.json`.
+  Cursors change immediately. Icons update as screens reopen, including the full HUD on restart.
 - **Layout** (ADR-118, ADR-156, ADR-309): the "Layout" tab sets the battle's timeline (in the bottom row, the default, or at the top) and the adventure map's HUD:
   the default arrangement or its mirror, left and right swapped. The change shows at once and is kept in `settings.json` with the speeds,
   not in saves. An older saved layout loads as the default or its mirror, whichever side its HUD stood on. The Layout page previews the
@@ -530,16 +585,11 @@ rendering and map UI (ADR-582).
   `settings.json` with the interface settings; a value off the list goes to the nearest (the smaller of two as near). It is the
   opacity of the HUD frames' faces; their rims and shadows stay whole, and a button's face is never under 55 %.
 - **Theme** (ADR-191, ADR-294, ADR-311): the frames above, and the controls the shader does not frame drawn flat to match: a
-  near-black face and a thin grey rim with 6 px corners on tabs, drop-down menus, scroll bars, sliders, progress bars, check boxes and
-  radio buttons; dividers a quiet grey line; a window's title over a divider. Every control the screens use has the look, so no default
-  Godot control shows. High contrast keeps flat boxes in light frames. Icons come in two looks (ADR-421): **aluminium** (ADR-312: pale
-  satin metal with a fine grainy texture and worn edges, light grey to near-white in a thick dark outline, no other colour) and
-  **coloured** (painted realistically in colour). Resources, skills and magic schools, spells, artifacts and the faction crests are always
-  coloured; buttons, the replay bar, the army and artifact buttons, the artifact slots' glyphs, the paper doll's figure and the small view
-  icons always aluminium; the action buttons of the map and the battle, the hero's stats and condition, the battle stack panel's numbers,
-  the difficulty pieces, the map's marks and the faction charges are drawn both ways and shown in the look of the
-  **Icons** setting; the cursors in that of the **Cursors** setting (both aluminium by default, on the "Settings" tab, kept in
-  `settings.json`). The war machines are drawn both ways too, but a machine is shown in colour wherever it appears (the hero and exchange
+  near-black face and a thin grey rim with 6 px corners on tabs, drop-down menus, scroll bars, sliders, progress bars and
+  check boxes. Dividers are quiet grey lines. A window's title sits over a divider. Every control the screens use has the look, so no default
+  Godot control shows. High contrast keeps flat boxes in light frames. The aluminium base is pale satin metal with worn edges and
+  a dark outline (ADR-312). Paired pictures share a silhouette. Fixed resource, skill, school, spell, artifact and faction art keeps
+  its identifying colours. The war machines are shown in colour wherever they appear (the hero and exchange
   screens, the tavern, the blacksmith, the battle); the silver take only draws an empty war machine slot (ADR-553). Both takes of an icon have the same subject and shape; while one is missing, the other shows. Attack is a
   double-headed axe, damage (min–max) crossed swords. The files are in `textures/ui/icons/<common|game|editor>/<colour|alu|both/<look>>/<area>/`
   and `textures/ui/cursors/<look>/`; the map editor shows the default looks. Two faces: headings and titles in a carved
@@ -629,11 +679,15 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   bright rim, the stacks still to act this round, a bronze groove, then the waiting stacks dimmed; as many as fit the panel, from the
   front. The pointer on an entry lights the stack on the field and shows it in the stack panel; a right click opens its information
   window.
-- **Action grid**: bottom right, 4 × 2 square icon buttons: Wait (W), Defend (D), Quick combat (Q), Combat settings; Retreat (R),
-  Surrender, Spell book (C), Menu (F10). Each of a creature caster's own spells with a cast left adds a column while it acts, up to three
-  (its spell's icon, else the cast icon; ADR-514). No labels: the name, key and, when greyed, the reason go to the status bar on hover; Surrender has no key and shows its price
-  there. Quick combat is off between two computers (ADR-195). In a tournament's battle Retreat and Surrender are greyed out, and the first
-  round's prompt says so (ADR-366).
+- **Action grid** (ADR-694). At bottom right, group Wait (W), Defend (D), Quick combat (Q), Combat settings,
+  Spell book (C) and Menu (F10). Wait uses an upright hourglass smaller than End turn, without day markers.
+  Defend keeps its shield. Each of a creature caster's own spells with a cast left adds a column while it acts,
+  up to three (its spell's icon, else the cast icon, ADR-514).
+  - Keep the exits separate. Retreat (R) uses an arrow leaving a doorway. Surrender uses a white flag with a coin.
+    Show the consequences before commitment, including the surrender price or the reason for refusal.
+  - Show the name, any assigned shortcut and the effect or refusal in the status bar on hover or focus.
+    Surrender has no shortcut. Quick combat is off between two computers (ADR-195). Tournament battles disable
+    Retreat and Surrender and explain this in the first round's prompt (ADR-366).
 - **Spell book** (C): the book ([Spell book](#spell-book)) over the battle, with no world map tab: the hero's battle spells and the
   warcries it knows (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
   field is cast at once; any other is armed: the status bar asks for its target ("Teleport: click the stack, then where it goes (Esc
@@ -699,18 +753,23 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   base, fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first) and Recruit all over the
   quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening its dwelling
   window. The date is the status bar's.
+  - **Recruitment and bulk actions** (ADR-695). A single pennant opens Recruitment. Layered pennants with
+    a plus open the Recruit all preview. Give Upgrade all and Recruit all the same button size, icon size and
+    clickable area as the town service grid at every UI scale. Keep the plan and price visible before purchase.
 - **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,
   G, V, M, S, F and C open the Hall, Recruitment, the Mage guild, the Tavern, the Marketplace, the Blacksmith, the Fort and the Caravan; U
   is Upgrade all, H the visiting hero's screen, Space swaps the heroes, X opens their exchange.
   - **Hall**: the buildings in columns by kind (Core, Military, Magic, Dwellings, Unique; the `kind` column of `buildings.csv`) as tiles
-    with their state by frame and symbol, the requirements drawn as lines between them; hovering a tile lights its chain of requirements
+    with distinct building silhouettes and a separate state symbol (ADR-699, ADR-700). Dwellings show the creature.
+    Size each tile to fit its full price. Keep names, levels, costs, state
+    and prerequisites visible. Draw requirements as lines between tiles. Hovering a tile lights its chain of requirements
     and dims the rest. The dwellings stand as the 7-of-9 block, a column per tier. A click selects a tile for the card below: the next
     level, its cost with what is lacking, the requirements as ✓ / ✗ buttons that select them, what it gives, the refusal, Build and
     **Show in town** (the Hall closes and a ghost of that level stands on its plot until Escape or a click); a dwelling that would close
     others draws them crossed through, with the warning on the card.
   - **Recruitment**: three columns. On the left, over the window's whole height with the title beside it, the town's nine creatures in
     five rows by tier, as large as the height lets them be, with how many wait; the unbuilt ones faded but selectable; one picked.
-    Beside them its creature card (Base / Upgraded, no portrait or tier) with **Recruit** for the creature shown (greyed while its
+    Beside them its creature card with pressed Base and Upgraded portraits when both exist, and **Recruit** for the creature shown (greyed while its
     dwelling is not built, and for the upgraded one until it is upgraded) and Recruit all under it. The 512 px portrait on its faction's
     backdrop fits the space above the armies. A dwelling on the strip opens its card, building and upgrade controls.
     **Recruit** lets the player choose the garrison or visiting hero, defaulting to the garrison when both have room. **Recruit all**
@@ -730,8 +789,11 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
     three groups tall that scrolls beyond them; under both its army as the town's army rows show one, only to look at (ADR-505), and under
     that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
     screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
-    place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
-    Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Fort**: the walls, keep, towers, gate and moat of its level,
+    place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire.
+  - **Marketplace** (ADR-697). Each side shows six resource pictures with stock counts. Name the resource and
+    the side in the status bar on hover or focus. Keep the pair, rate, quantity slider, Max, resulting balances
+    and Trade visible in the centre. Show the Resource Silo's income and allow sending to an ally when available.
+  - **Fort**: the walls, keep, towers, gate and moat of its level,
     the next level's gain, the garrison's strength and the siege bonus of the town's buildings.
   - **Caravan** lists owned dwellings and stores in reach, including depleted sources, and the incoming and outgoing caravans.
     Selecting a garrison stack adds destinations for sending all or part of it. Review the destination, estimated arrival day and
@@ -762,23 +824,29 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../pa
   - **Dismiss hero** sits at the foot of the portrait card. The question names the hero and lists the troops,
     machines, spell book, equipped and carried items and governorships that will be lost. It explains whether
     the hero can return at level one and whether the town keeps its garrison. Cancel has initial focus.
-  - **Paper doll** (centre) has miscellaneous slots on the left and three war machines on the right. Each machine
-    shows its name and availability. Ready means the machine can deploy in field battles. Siege only marks an
-    offensive machine below Advanced Ballistics. Missing slots use dim silver icons. Below the figure are Join
+  - **Paper doll** (centre) has miscellaneous slots on the left and three war machines on the right. In hero and
+    exchange views, show machine names and availability in the status bar on hover or focus (ADR-699). Keep
+    “Siege only” visible for an offensive machine below Advanced Ballistics. Use a dashed slot for absent equipment.
+    Keep “Missing” if the empty slot can be mistaken for disabled equipment. Inspection sheets retain machine names.
+    Below the figure are Join
     and Take apart for relics, the spell book (Ctrl + Tab) and Take off all.
   - **Artifact tooltips**: the slot and what it gives; a relic's or set's piece adds its whole: how many pieces are worn, what the whole
     gives and each piece worn, carried or missing (ADR-501; the information window too); a carried one what putting it on would change.
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
     more only as the artifacts need, so its scroll bar shows only when they do not fit.
   - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).
-  - **Army** sits below the gear. Beside its seven square slots, hover or focus **Loose** or **Tight** to preview
-    the starting troop columns. Each number identifies the army slot. Press to set the formation (ADR-462, ADR-481).
+  - **Army** sits below the gear. Beside its seven square slots, hover or focus the **Loose** or **Tight** icon to preview
+    the starting troop columns. The diagram and army share a frame. Start at two visible squares across and widen
+    to fit the deployed stacks. Each number identifies the army slot. The pressed icon shows the chosen formation (ADR-462, ADR-692).
 - **Exchange** opens between two heroes on the map or a visiting hero and a garrison hero in town. Their equipment
   and backpacks face each other. Each army sits below its inventory and the right army in town is the garrison.
   At narrow widths **Hero cards** switches both inventories to portrait cards and back.
   - The centre names the sender, recipient and selection. Picking an item or stack sets the direction. **Reverse
     direction** clears the pick and exchanges the roles. The army headings preview both outcomes for the selected
     transfer, a specific destination or a focused group action. The quantity dialog updates the two counts together.
+  - Group one-way transfers by scope and keep both swaps together in a separate group (ADR-697). Keep the
+    scope of Transfer All explicit. Outline the destination backpack once and highlight the specific slot under
+    the pointer. Keep the full movement instruction in the status bar and the selection and outcome in the panel.
   - **Transfer selected** sends one stack or artifact. **Split and send** chooses the quantity to send across.
     **Split** uses a free slot in the same row. **Send kind** sends all stacks of the selected creature.
   - **Transfer All** gives all eligible troops, machines and artifacts. Each category can also move separately.
@@ -818,6 +886,11 @@ ADR-493, ADR-675. The adventure map, the hero screen and the battle open the sam
 - **Art**: the painted pieces of [spellbook-prompts.md](../content/prompts/spellbook-prompts.md); each missing one is drawn in code.
 
 ## Kingdom and scouting reports
+Fit short reports to their rows, including Kingdom, Caravan and intelligence tables (ADR-699). Cap the height
+at the available space and scroll longer reports. Move a shared date or source to the heading only when it
+applies to every row. Preserve detailed columns, units and sorting. Distinguish similar entries by subject
+only when the player knows that subject.
+
 ADR-678. The kingdom overview, the Thieves' Guild and the adventure intelligence panel use the same scrollable table with visible, clickable
 column headings. Clicking a heading sorts by text or number; clicking it again reverses the order. The kingdom names each income source and
 detail, labels amounts as daily income or provider stock, and shows all six resources with zeroes explicit. Daily and stored totals remain at the

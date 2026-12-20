@@ -272,7 +272,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             {
                 Text = Texts.Key("recruit.all"),
                 Disabled = plan.IsEmpty,
-                TooltipText = plan.IsEmpty ? "Nothing waits that you can pay for and find room for." : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}",
+                TooltipText = RecruitAllHint(plan),
             };
             all.Pressed += () => RecruitAll(town);
             recruit.AddChild(all);
@@ -305,7 +305,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var status = BuildingTree.DwellingStatus(state, town, line);
         var next = TownRules.NextDwellingLevel(state, town, line);
         var refusal = TownRules.CheckDwelling(state, town, line.Id);
-        var tile = new BuildingTile($"{line.Name} dwelling", next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
+        var tile = new BuildingTile($"{line.Name} dwelling", BuildingIcons.Dwelling(line.Id.Value), next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
             next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, HallWindowSection.TileTooltip(status, refusal));
         tile.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, line, detailed));
         side.AddChild(tile);
@@ -350,6 +350,10 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         return button;
     }
 
+    internal string RecruitAllHint(RecruitPlan plan) => plan.IsEmpty
+        ? Texts.Line("town.bulk-recruit-unavailable")
+        : panel.BulkPreview(plan.Orders.Select(o => (o.Creature, o.Count)), plan.Cost);
+
     /// <summary>Recruit all (ADR-296): the plan's lines and total, then <see cref="RecruitManyCommand"/>.</summary>
     internal void RecruitAll(Town town)
     {
@@ -357,7 +361,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var plan = TownPlans.Recruit(state, town);
         if (plan.IsEmpty)
         {
-            panel.ShowStatus("Nothing waits that you can pay for and find room for.");
+            panel.ShowStatus(Texts.Line("town.bulk-recruit-unavailable"));
             return;
         }
 

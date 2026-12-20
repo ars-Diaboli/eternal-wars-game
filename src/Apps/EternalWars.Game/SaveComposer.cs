@@ -116,9 +116,11 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         var lines = SaveSlotText.Lines(entries);
         return lines.Select((line, index) =>
         {
-            var details = SaveSlotText.Details(entries[index]);
+            var entry = entries[index];
+            var details = SaveSlotText.Details(entry);
             return new SaveItem(line.Path, $"{line.Label}   {details.Compatibility}", line.Name, line.Loadable, details.Preview, line.Deletable,
-                details.Title, details.Map, details.Player, details.Day, details.Time, details.Compatibility);
+                details.Title, details.Map, details.Player, details.Day, details.Time, details.Compatibility,
+                InBattle: entry.Info?.InBattle == true, NeedsReview: !line.Loadable || entry.FormatVersion != GameRecordDocument.CurrentFormatVersion);
         }).ToList();
     }
 

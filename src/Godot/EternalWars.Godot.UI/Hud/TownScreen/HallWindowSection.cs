@@ -1,10 +1,12 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -20,7 +22,7 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// </summary>
 internal sealed class HallWindowSection(TownScreenPanel panel)
 {
-    private static readonly Vector2 HallTileSize = new(140, 150);
+    private static readonly Vector2 HallTileSize = new(140, 164);
 
     /// <summary>The selected tile of the Hall: a building's id, or a dwelling's plot id (<see cref="TownOverview.DwellingPlot"/>).</summary>
     private string? _hallSelected;
@@ -41,6 +43,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
     internal void FillHall(Town town, VBoxContainer body, VBoxContainer footer)
     {
         var state = panel.State;
+        var playerColour = Palette.ForPlayer(state, panel.Player);
         var catalog = TownRules.Buildings(state, town);
         var nodes = BuildingTree.For(state, town).ToDictionary(n => n.Building.Value);
         var hall = new HallView(footer, nodes);
@@ -54,7 +57,8 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
         BuildingTile Tile(BuildingNode node)
         {
-            var tile = new BuildingTile(node.Name, node.Next is null ? node.Level : node.Level + 1, node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal))
+            var tile = new BuildingTile(node.Name, BuildingIcons.For(node.Building.Value), node.Next is null ? node.Level : node.Level + 1,
+                node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal))
             {
                 CustomMinimumSize = HallTileSize,
             };
@@ -65,6 +69,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
         BuildingTile Track(BuildingTile tile, string key)
         {
+            tile.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
             tiles[key] = tile;
             hall.Tooltips[key] = tile.TooltipText;
             tile.Pressed += () => SelectHall(key);
@@ -274,7 +279,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
                 var level = town.DwellingLevel(line.Id);
                 var key = TownOverview.DwellingPlot(line.Id);
                 var tooltip = TileTooltip(status, TownRules.CheckDwelling(state, town, line.Id));
-                var tile = new BuildingTile(line.Name, next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
+                var tile = new BuildingTile(line.Name, BuildingIcons.Dwelling(line.Id.Value), next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
                     next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, tooltip) { CustomMinimumSize = HallTileSize };
                 var dwelling = line;
                 tile.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
@@ -328,7 +333,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         var sheet = line is null ? InfoSheets.Building(state, town, node!.Building, false) : InfoSheets.Dwelling(state, town, line, false);
         var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         var title = line is null
-            ? next is null ? $"{node!.Name}: fully built" : $"{next.Name} ({node!.Name.Split(' ')[0]} {next.Level} of {node.MaxLevel})"
+            ? next is null ? $"{node!.Name}: fully built" : Texts.Line("hall.level", ("building", next.Name), ("level", next.Level), ("max", node!.MaxLevel))
             : next is null ? $"{line.Name} dwelling: fully built" : next.Level == 1 ? $"{line.Name} dwelling" : $"{line.Name} dwelling upgrade";
         text.AddChild(new Label { Text = title, ThemeTypeVariation = UiTheme.HeadingLabel });
         if (next is not null)
@@ -386,7 +391,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         {
             // "Show in town" (ADR-304): the Hall closes and a ghost of the next level stands on its plot (not on land that can never take it).
             var level = next.Level;
-            var show = new Button { Text = "Show in town", TooltipText = "Close the Hall and see where it would stand; Escape or a click puts it away" };
+            var show = new Button { Text = "Show in town", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, TooltipText = "Close the Hall and see where it would stand; Escape or a click puts it away" };
             show.Pressed += () =>
             {
                 panel.CloseWindow();
@@ -400,7 +405,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
         if (next is not null)
         {
-            var build = new Button { Text = next.Level > 1 && line is not null ? "Upgrade" : "Build", Disabled = refusal is not null, TooltipText = refusal ?? "" };
+            var build = new Button { Text = next.Level > 1 && line is not null ? "Upgrade" : "Build", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Disabled = refusal is not null, TooltipText = refusal ?? "" };
             var player = panel.Player;
             build.Pressed += () => panel.Run(line is null ? new BuildCommand(player, town.Id, node!.Building) : new BuildDwellingCommand(player, town.Id, line.Id));
             card.AddChild(build);

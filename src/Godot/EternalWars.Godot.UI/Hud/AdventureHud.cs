@@ -379,6 +379,7 @@ public partial class AdventureHud : CanvasLayer
             EndTurnTile.SizeFlagsVertical = Control.SizeFlags.Fill; // the hourglass fills the row's height
             EndTurnTile.Bind(_session, endTurn: true, mine: () => _context.PlaysHere(_session.State.CurrentPlayer.Id), listed: () => _context.ListedPlayer);
             EndTurnTile.EndTurnPressed += RequestEndTurn;
+            EndTurnTile.HoverTextChanged += StatusBar.DescribeControl;
         }
 
         RefreshHero();

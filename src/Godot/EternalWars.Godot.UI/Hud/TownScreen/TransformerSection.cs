@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -66,12 +67,14 @@ internal sealed class TransformerSection(ITownSectionHost panel) : TownSection(p
 
         Row.AddChild(TownScreenPanel.Note(Texts.Key("transform.free")));
         var grid = Table(selectable: true);
+        var playerColour = Palette.ForPlayer(State, Player);
         Row.AddChild(grid);
         foreach (var option in options)
         {
             AddPreview(grid, option);
             var order = option.Order;
             var toggle = new Button { ToggleMode = true, CustomMinimumSize = UiSizes.Size(118, 36) };
+            toggle.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
             var mark = new Label
             {
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore,

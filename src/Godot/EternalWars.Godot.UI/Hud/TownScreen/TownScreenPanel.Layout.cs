@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -120,12 +121,12 @@ public partial class TownScreenPanel
     private const int GridRows = 3;
 
     /// <summary>
-    /// Makes <paramref name="button"/> a square icon button of the town's grids, its icon <paramref name="size"/> pixels, its text the label on
-    /// the status bar and the name scripts press it by; without the icon file it keeps its text.
+    /// Town service and bulk action buttons use the same icon size, padding and hit area (ADR-695).
+    /// The text becomes the status label and the name scripts press it by. It stays visible if the icon is missing.
     /// </summary>
-    internal static T GridButton<T>(T button, UiIcon icon, int size = GridIconSize) where T : Button
+    internal static T GridButton<T>(T button, UiIcon icon) where T : Button
     {
-        button.WithIcon(icon, size);
+        button.WithIcon(icon, GridIconSize);
         UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding); // the theme's wider margins would stretch it
         return button;
     }
@@ -157,16 +158,13 @@ public partial class TownScreenPanel
         row.AddChild(new VSeparator());
         row.AddChild(HeroButtons());
         row.AddChild(_armies.Rows);
-        _actions.AsIcons(2, StripIconSize);
         _actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(_actions);
         row.AddChild(new VSeparator());
-        foreach (var window in QuickWindows)
+        foreach (var (window, service) in TownService.Quick)
         {
-            var key = KeyOf(window);
-            var button = GridButton(new Button { Text = TownScreenKeys.All[key].Label }, IconOf(window));
-            button.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(key));
-            button.TooltipText = TownScreenKeys.Hint(key);
+            var button = GridButton(new Button { Text = TownScreenKeys.All[service.Key].Label }, service.Icon);
+            button.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(service.Key));
             button.Pressed += () => ShowWindow(window);
             _quick[window] = button;
             _windowGrid.AddChild(button);
@@ -177,7 +175,7 @@ public partial class TownScreenPanel
         _windowGrid.AddChild(_governor); // before the buildings, which come and go with the town shown
         row.AddChild(_windowGrid);
         row.AddChild(new VSeparator());
-        GridButton(_upgradeAll, UiIcon.UpgradeAll, size: StripIconSize);
+        GridButton(_upgradeAll, UiIcon.UpgradeAll);
         _upgradeAll.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.UpgradeAll));
         _upgradeAll.Pressed += () =>
         {
@@ -186,7 +184,7 @@ public partial class TownScreenPanel
                 UpgradeAll(town);
             }
         };
-        GridButton(_recruitAll, UiIcon.Recruit, size: StripIconSize);
+        GridButton(_recruitAll, UiIcon.RecruitAll);
         _recruitAll.Pressed += () =>
         {
             if (Current is { } town)
@@ -244,20 +242,6 @@ public partial class TownScreenPanel
         return buttons;
     }
 
-    private static UiIcon IconOf(TownWindow window) => window switch
-    {
-        TownWindow.Hall => UiIcon.TownHall,
-        TownWindow.Recruitment => UiIcon.Recruit,
-        TownWindow.Guild => UiIcon.MageGuild,
-        TownWindow.Tavern => UiIcon.Tavern,
-        TownWindow.Marketplace => UiIcon.Marketplace,
-        TownWindow.Blacksmith => UiIcon.Blacksmith,
-        TownWindow.Fort => UiIcon.TownFort,
-        TownWindow.Caravan => UiIcon.Caravan,
-        TownWindow.Transformer => UiIcon.Transformer,
-        _ => UiIcon.BuildingInfo,
-    };
-
     private void Refresh()
     {
         if (Current is not { } town || State.PendingDecision is not null)
@@ -294,9 +278,7 @@ public partial class TownScreenPanel
         var state = State;
         var plan = TownPlans.Recruit(state, town);
         _recruitAll.Disabled = plan.IsEmpty;
-        _recruitAll.TooltipText = plan.IsEmpty
-            ? "Nothing waits that you can pay for and find room for."
-            : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}";
+        _recruitAll.TooltipText = _recruitmentSection.RecruitAllHint(plan);
         var swap = TownRules.CheckSwapHeroes(state, town);
         _swap.Disabled = swap is not null;
         _swap.TooltipText = swap ?? "The garrison hero and the visiting hero change places, each with its own troops.";
@@ -306,8 +288,18 @@ public partial class TownScreenPanel
         var upgrades = TownPlans.Upgrade(state, town);
         _upgradeAll.Disabled = upgrades.IsEmpty;
         _upgradeAll.TooltipText = upgrades.IsEmpty
-            ? "Nothing here can be upgraded that you can pay for."
-            : $"Upgrade {upgrades.Orders.Count} stack(s) for {ResourceIcons.Describe(upgrades.Cost)}";
+            ? Texts.Line("town.bulk-upgrade-unavailable")
+            : BulkPreview(upgrades.Orders.Select(o => (o.To, o.Count)), upgrades.Cost);
+    }
+
+    /// <summary>A price and the result of the plan before opening its itemised confirmation.</summary>
+    internal string BulkPreview(IEnumerable<(CreatureId Creature, int Count)> orders, ResourceSet cost)
+    {
+        var lines = orders.ToList();
+        var units = lines.Count == 1
+            ? $"{State.Creatures.Get(lines[0].Creature).Name} × {lines[0].Count}"
+            : $"{lines.Sum(o => (long)o.Count)} {Texts.Line("report.unit.creatures")}";
+        return Texts.Line("town.bulk-preview", ("units", units), ("cost", ResourceIcons.Describe(cost)));
     }
 
     /// <summary>
@@ -461,7 +453,7 @@ public partial class TownScreenPanel
         {
             ShowDwelling(line);
         }
-        else if (WindowOf(plot.Building) is { } window)
+        else if (TownService.WindowOf(plot.Building) is { } window)
         {
             ShowWindow(window);
         }
@@ -514,13 +506,13 @@ public partial class TownScreenPanel
         var catalog = TownRules.Buildings(state, town);
         foreach (var building in catalog.TownBuildings.Where(b => town.Level(b) > 0))
         {
-            var window = WindowOf(building);
-            if (window is { } quick && QuickWindows.Contains(quick))
+            var window = TownService.WindowOf(building);
+            if (window is { } quick && TownService.Quick.ContainsKey(quick))
             {
                 continue;
             }
 
-            var button = GridButton(new Button { Text = BuildingName(town, building) }, window is { } own ? IconOf(own) : UiIcon.BuildingInfo);
+            var button = GridButton(new Button { Text = BuildingName(town, building) }, window == TownWindow.Transformer ? UiIcon.Transformer : UiIcon.BuildingInfo);
             var id = building;
             button.WithInfo(detailed => InfoSheets.Building(_session.State, town, id, detailed));
             if (window is { } opens)
@@ -543,27 +535,13 @@ public partial class TownScreenPanel
         _windowGrid.Columns = (_windowGrid.GetChildCount() + GridRows - 1) / GridRows;
     }
 
-    /// <summary>The window a built building opens from the strip, or null for one that shows its information.</summary>
-    private static TownWindow? WindowOf(BuildingId building) => building.Value switch
-    {
-        BuiltInBuildings.TownHall => TownWindow.Hall,
-        BuiltInBuildings.Fort => TownWindow.Fort,
-        BuiltInBuildings.Tavern => TownWindow.Tavern,
-        BuiltInBuildings.Marketplace => TownWindow.Marketplace,
-        BuiltInBuildings.Blacksmith => TownWindow.Blacksmith,
-        BuiltInBuildings.MageGuild or BuiltInBuildings.WarLodge => TownWindow.Guild,
-        BuiltInBuildings.Caravan => TownWindow.Caravan,
-        UndeadTransformer.Building => TownWindow.Transformer,
-        _ => null,
-    };
-
     /// <summary>Upgrade all (U): what it upgrades and the total, then <see cref="UpgradeAllCommand"/> (ADR-296).</summary>
     private void UpgradeAll(Town town)
     {
         var plan = TownPlans.Upgrade(State, town);
         if (plan.IsEmpty)
         {
-            ShowStatus("Nothing here can be upgraded that you can pay for.");
+            ShowStatus(Texts.Line("town.bulk-upgrade-unavailable"));
             return;
         }
 

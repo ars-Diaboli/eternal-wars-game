@@ -5,40 +5,40 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
-using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// The army's formation on the hero screen (ADR-462, ADR-481): Loose and Tight as two radio buttons, the army section's, each with its icon
-/// before the name. A press sends
+/// The army's formation on the hero screen (ADR-462, ADR-692). The pressed icon stays on the saved formation while the diagram previews
+/// the hovered or focused one. A press sends
 /// <see cref="SetFormationCommand"/>; the buttons follow <see cref="HeroFormationChanged"/>.
 /// </summary>
 internal sealed class HeroFormationSection : HeroSection
 {
-    private readonly Dictionary<ArmyFormation, CheckBox> _buttons = [];
+    private readonly Dictionary<ArmyFormation, Button> _buttons = [];
     private readonly FormationDiagram _diagram = new();
-    private readonly Label _caption = new() { ThemeTypeVariation = UiTheme.QuietLabel };
 
     public HeroFormationSection(IHeroSectionHost panel)
         : base(panel)
     {
         Row.AddChild(_diagram);
-        var choices = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        var choices = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, AccessibilityName = Texts.Line("hero.formation") };
         Row.AddChild(choices);
-        choices.AddChild(_caption);
         var group = new ButtonGroup { AllowUnpress = false };
         foreach (var formation in Enum.GetValues<ArmyFormation>())
         {
-            var button = new CheckBox // in a group: drawn as a radio button
+            var name = Formations.Name(formation);
+            var button = new Button
             {
-                Text = Formations.Name(formation),
+                Text = name,
+                AccessibilityName = name,
+                ToggleMode = true,
                 ButtonGroup = group,
-                TooltipText = Formations.Describe(formation),
-            }.WithIcon(Icon(formation), keepText: true);
-            button.SetMeta(AutoInput.LabelMeta, $"{Formations.Name(formation)} formation");
+                TooltipText = Texts.Line(formation == ArmyFormation.Tight ? "hero.formation.tight" : "hero.formation.loose"),
+            }.WithIcon(Icon(formation), UiIcons.BarSize);
             button.Pressed += () => Choose(formation);
             button.MouseEntered += () => Preview(formation);
             button.FocusEntered += () => Preview(formation);
@@ -55,8 +55,10 @@ internal sealed class HeroFormationSection : HeroSection
 
     public override void Show(Hero hero)
     {
+        var playerColour = Palette.ForPlayer(State, hero.Owner);
         foreach (var (formation, button) in _buttons)
         {
+            button.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
             button.SetPressedNoSignal(formation == hero.Formation);
         }
 
@@ -74,7 +76,6 @@ internal sealed class HeroFormationSection : HeroSection
         }
 
         var formation = trial ?? hero.Formation;
-        _caption.Text = formation == hero.Formation ? Texts.Line("hero.formation") : Texts.Line("hero.try-formation", ("formation", Formations.Name(formation)));
         var army = State.GarrisonOf(hero.Id)?.Garrison ?? hero.Army;
         _diagram.SetStacks(army.Stacks.Select(s =>
             new BattleStackSpec(State.Creatures.Get(s.Stack.Creature), s.Stack.Count, s.Slot)), formation);
@@ -98,18 +99,23 @@ internal sealed class HeroFormationSection : HeroSection
 /// <summary>Troop columns seen from the attacker's edge. Numbers correspond to slots in the adjacent army bar.</summary>
 internal sealed partial class FormationDiagram : Control
 {
-    private const int Columns = 10;
+    private const int MinColumns = 4; // Two visible squares, each spanning two battle cells.
+    private const int CellPixels = 7;
+    private int _columns = MinColumns;
     private IReadOnlyList<(BattleStackSpec Stack, CellPosition Position)> _positions = [];
 
     public FormationDiagram()
     {
-        CustomMinimumSize = UiSizes.Size(70, 120);
+        CustomMinimumSize = UiSizes.Size(MinColumns * CellPixels, 120);
         MouseFilter = MouseFilterEnum.Stop;
     }
 
     public void SetStacks(IEnumerable<BattleStackSpec> stacks, ArmyFormation formation)
     {
         _positions = BattleSetup.FormationPositions(stacks, formation).ToList();
+        var depth = _positions.Select(p => p.Position.X + p.Stack.Creature.Size.Cells()).DefaultIfEmpty().Max();
+        _columns = Math.Max(MinColumns, depth + (depth % 2));
+        CustomMinimumSize = UiSizes.Size(_columns * CellPixels, 120);
         TooltipText = string.Join('\n', _positions.Select(p => $"{p.Stack.SourceSlot + 1}  ·  {p.Stack.Count} {p.Stack.Creature.Name}")
             .Prepend(Formations.Describe(formation)));
         QueueRedraw();
@@ -117,8 +123,8 @@ internal sealed partial class FormationDiagram : Control
 
     public override void _Draw()
     {
-        var cell = Math.Min(Size.X / Columns, Size.Y / BattleState.Height);
-        var board = new Rect2(Vector2.Zero, new Vector2(Columns, BattleState.Height) * cell);
+        var cell = Math.Min(Size.X / _columns, Size.Y / BattleState.Height);
+        var board = new Rect2(Vector2.Zero, new Vector2(_columns, BattleState.Height) * cell);
         board.Position = (Size - board.Size) / 2;
         DrawRect(board, UiTheme.Background);
         for (var y = 0; y <= BattleState.Height; y += 2)
@@ -127,7 +133,7 @@ internal sealed partial class FormationDiagram : Control
             DrawLine(start, start + Vector2.Right * board.Size.X, UiTheme.RimDim);
         }
 
-        for (var x = 0; x <= Columns; x += 2)
+        for (var x = 0; x <= _columns; x += 2)
         {
             var start = board.Position + Vector2.Right * (x * cell);
             DrawLine(start, start + Vector2.Down * board.Size.Y, UiTheme.RimDim);
@@ -137,7 +143,7 @@ internal sealed partial class FormationDiagram : Control
         foreach (var (stack, at) in _positions)
         {
             var rect = new Rect2(board.Position + new Vector2(at.X, at.Y) * cell, Vector2.One * (stack.Creature.Size.Cells() * cell));
-            DrawRect(rect, UiTheme.TextCaution);
+            DrawRect(rect, UiTheme.Accent);
             var baseline = rect.Position + Vector2.Down * ((rect.Size.Y + font.GetAscent(UiFonts.CaptionSize) - font.GetDescent(UiFonts.CaptionSize)) / 2);
             DrawString(font, baseline, (stack.SourceSlot + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
                 HorizontalAlignment.Center, rect.Size.X, UiFonts.CaptionSize, UiTheme.Face);

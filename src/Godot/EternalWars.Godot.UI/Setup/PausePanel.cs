@@ -32,7 +32,7 @@ public partial class PausePanel : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var title = new Label { Text = Texts.Line("lan.paused"), HorizontalAlignment = HorizontalAlignment.Center };
-        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
+        title.ThemeTypeVariation = UiTheme.HeadingLabel;
         rows.AddChild(title);
         rows.AddChild(_text);
         rows.AddChild(_waiting);

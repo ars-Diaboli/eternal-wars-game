@@ -16,7 +16,6 @@ public sealed record CampaignChoice(string Source, Campaign Campaign);
 public partial class CampaignScreen : PanelContainer
 {
     private readonly VBoxContainer _list = new() { CustomMinimumSize = UiSizes.Width(260) };
-    private readonly Label _name = new();
     private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(460) };
     private readonly Label _maps = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly DifficultyRow _difficulty = new();
@@ -35,7 +34,7 @@ public partial class CampaignScreen : PanelContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        rows.AddChild(new Label { Text = "Campaign", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = "Campaign", ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
 
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
@@ -44,8 +43,6 @@ public partial class CampaignScreen : PanelContainer
         var details = new VBoxContainer();
         details.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(details);
-        _name.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
-        details.AddChild(_name);
         details.AddChild(_description);
         details.AddChild(_maps);
         var difficulty = new HBoxContainer();
@@ -79,7 +76,7 @@ public partial class CampaignScreen : PanelContainer
 
         if (campaigns.Count == 0)
         {
-            _name.Text = "No campaigns";
+            _list.AddChild(new Label { Text = "No campaigns", ThemeTypeVariation = UiTheme.HeadingLabel });
             _description.Text = "Put campaign files (*.ewcampaign.json) next to their maps in the map editor's maps folder, or in the game's campaigns folder.";
             _back.CallDeferred(Control.MethodName.GrabFocus);
             return;
@@ -93,7 +90,6 @@ public partial class CampaignScreen : PanelContainer
     private void Choose(CampaignChoice choice)
     {
         _chosen = choice;
-        _name.Text = choice.Campaign.Name;
         _description.Text = choice.Campaign.Description;
         _maps.Text = string.Join('\n', choice.Campaign.Maps.Select((m, i) => $"{i + 1}. {m.Title}"));
         _start.Disabled = false;
@@ -117,7 +113,7 @@ public partial class CampaignStoryScreen : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
         var heading = new Label { Text = title, HorizontalAlignment = HorizontalAlignment.Center };
-        heading.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
+        heading.ThemeTypeVariation = UiTheme.TitleLabel;
         rows.AddChild(heading);
         rows.AddChild(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var menu = new Button { Text = "Main menu" };

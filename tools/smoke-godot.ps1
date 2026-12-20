@@ -107,7 +107,7 @@ $resultMap.rules.victory[0].player = 1
 $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
 $scenarios = @(
     @{ Name = 'harness-guard-battle'; App = 'EternalWars.Harness2D'; Frames = 45
-       Input = '5:click:133,263;12:click:133,263;19:expect:Choice required;20:click:@Fight;23:expect:Selected  ·  Fight;24:press:Confirm;28:click:@Quick combat;35:key:Q' },
+       Input = '5:click:133,263;12:click:133,263;19:expect:Choice required;20:click:@Fight;23:expect:Confirm  ·  Fight;24:press:Confirm;28:click:@Quick combat;35:key:Q' },
     # A route and a walk, then a week of turns through "End turn" (two human seats, 14 clicks): the new week's notice and its event next
     # to the date (ADR-084).
     @{ Name = 'game-route-and-move'; App = 'EternalWars.Game'; Frames = 150
@@ -256,6 +256,9 @@ $scenarios = @(
     # G the mage guild's window, a click on the dimmed painting closes it; Escape leaves the town.
     @{ Name = 'game-town-shell'; App = 'EternalWars.Game'; Frames = 90; Map = $townsMap
        Input = '3:key:Enter;12:key:T;20:key:B;32:key:Escape;38:key:R;48:press:Recruit Footman;56:press:Max;60:press:Recruit;68:key:G;74:click:200,300;80:key:Escape' },
+    # Inverse finish on adventure actions, bulk controls and Hall symbols. The cursor setting stays independent.
+    @{ Name = 'game-beige-icons'; App = 'EternalWars.Game'; Frames = 35; Map = $townsMap; Settings = '{ "interface": { "icons": "Beige", "cursors": "Coloured" } }'
+       Input = '3:key:Enter;12:key:T;20:key:B;22:move:680,98;25:expect:Town Hall;30:key:Escape' },
     # The second font pairing (Marcellus SC and Fira Sans, ADR-294) on the same screens, for the owner's pick beside game-town-shell.
     @{ Name = 'game-fonts-b'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap; Args = @('--fonts=b')
        Input = '3:key:Enter;12:key:T;20:key:B;32:key:Escape;38:key:R;48:key:Escape;52:key:Escape;54:key:H' },
@@ -281,7 +284,7 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;48:press:No governor;58:key:Escape;62:key:Escape' },
     # Right clicks on controls without a sheet prime local hover without warping the shared desktop cursor.
     @{ Name = 'game-town-tooltips'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:rclick:1537,725;29:expect:Nothing here can be upgraded;32:rclick:1325,725;41:expect:Before next week;44:rclick:841,727;56:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:rclick:1516,725;29:expect:No eligible upgrades fit your budget;32:rclick:1325,725;41:expect:Before next week;44:rclick:841,727;56:key:Escape' },
     # The town scene's budget (ADR-308): the overlay shown from the start and the 3D rendered 2560 wide, as at 1440p (--budget=2560x1440: its
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
     # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
@@ -468,7 +471,7 @@ $scenarios = @(
     # The other windows (ADR-296) in a town with them all: G the mage guild's shelves, V the tavern, M the marketplace (gold for ore, Trade),
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
     @{ Name = 'game-market-small'; App = 'EternalWars.Game'; Frames = 46; Map = $caravanMap; Resolution = '1280x720'
-       Input = '3:key:Enter;12:key:T;20:key:M;27:press:Max;33:press:Trade;41:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:key:M;24:move:310,227;25:expect:Give · Lumber;25:expect:20 available;27:press:Max;33:press:Trade;41:key:Escape' },
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
        Input = '3:key:Enter;12:key:T;20:key:G;30:key:V;40:key:M;50:press:Trade;58:key:S;68:key:F;78:key:C;88:key:Escape;94:key:Escape' },
     # The hero screen (ADR-407) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
@@ -493,7 +496,7 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:H;16:click:@10 | Footman;20:joy:X;24:joy:DpadDown;26:joy:DpadDown;28:joy:A;32:click:@Cape of Conjuring;36:joy:X;40:joy:DpadDown;42:joy:A;46:click:@Cape of Conjuring;48:joy:Y;54:joy:Y;58:joy:B;60:joy:B' },
     # Preview the actual stack counts and destination of a worn blade. Split across, undo, reverse and finish.
     @{ Name = 'game-exchange-preview-720p'; App = 'EternalWars.Game'; Frames = 99; Map = $exchangeMap; Resolution = '1280x720'
-       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;20:expect:Footman   10 → 1;21:expect:Footman   0 → 9;23:click:@Split and send;27:press:Half;31:expect:Orrin 5   ·   Valeska 5;32:expect:Footman   10 → 5;33:press:Send;37:expect:Troops 5;38:click:@Undo;43:click:@Rusted Blade;47:expect:Worn 1 → 0;48:expect:Backpack 0 → 1;50:click:@Transfer selected;55:expect:Backpack 1/50;56:click:@Undo;61:click:@Reverse direction;65:expect:From Valeska;67:click:@Transfer All;72:expect:Troops 1   ·;74:click:@Undo;78:expect:Both heroes are back;79:click:@Hero cards;83:expect:No secondary skills;86:click:@Hero cards;90:expect:Backpack 1/50;93:click:@Done' },
+       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;20:expect:Footman   10 → 1;21:expect:Footman   0 → 9;23:click:@Split and send;27:press:Half;31:expect:Orrin 5   ·   Valeska 5;32:expect:Footman   10 → 5;33:press:Send;37:expect:Troops 5;38:click:@Undo;43:click:@Rusted Blade;47:expect:Worn 1 → 0;48:expect:Backpack 0 → 1;50:click:@Transfer selected;55:expect:Backpack 1/50;56:click:@Undo;61:click:@Reverse direction;65:expect:Transfer ←;67:click:@Transfer All;72:expect:Troops 1   ·;74:click:@Undo;78:expect:Both heroes are back;79:click:@Hero cards;83:expect:No secondary skills;86:click:@Hero cards;90:expect:Backpack 1/50;93:click:@Done' },
     # The hero card and the army panel remain reachable together at the smallest supported height.
     @{ Name = 'game-hero-formation-720p'; App = 'EternalWars.Game'; Frames = 68; Map = $heroScreenMap; Resolution = '1280x720'; Seed = 405099357
        Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury · Basic;24:joy:DpadRight;28:expect:Prospecting · Not learned;30:click:@Tight;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
@@ -520,12 +523,12 @@ $scenarios = @(
     @{ Name = 'game-meet-by-click'; App = 'EternalWars.Game'; Frames = 30; Map = $exchangeMap
        Input = '3:key:Enter;10:click:840,425;14:click:840,425;26:key:Escape' },
     # The exchange's mouse gestures (ADR-407 step 5), at points as the badges are no buttons (the pointer goes onto each badge a frame before
-    # its click, as a hand does: a click alone warps the pointer and the badge, shown while its slot is hovered, may not be there yet): the badge on Orrin's footmen sends them to
+    # its click so the badge has time to appear while its slot is hovered): the badge on Orrin's footmen sends them to
     # Valeska (one stays: his last stack); Shift + the badge on her archers asks how many, Half sends 4; Alt + drag of her footmen onto his row
     # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
     # it into his backpack; Escape ends the exchange.
     @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1028,812;25:move:1000,792;26:hold:Shift,4;27:click:1000,792;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:1186,812,288,812;48:move:420,205;49:move:410,194;50:click:410,194;54:expect:Backpack 1/50;56:move:1102,205;57:move:1091,194;58:hold:Shift,4;59:click:1091,194;62:expect:Backpack 2/50;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1008,812;25:move:980,792;26:hold:Shift,4;27:click:980,792;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:@9 | Footman>@—#2;48:move:414,206;49:move:401,201;50:click:401,201;54:expect:Backpack 1/50;56:move:1108,206;57:move:1095,201;58:hold:Shift,4;59:click:1095,201;62:expect:Backpack 2/50;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole
@@ -548,7 +551,7 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:Up;20:key:Up;25:expect:+1000 Gold;26:click:@Complete;29:press:Confirm;34:click:@OK;40:key:Q;46:expect:+5000 experience;52:key:Q' },
     # Compare both answers before confirmation, then inspect the new stage and jump to the remembered entrance.
     @{ Name = 'game-quest-card-720p'; App = 'EternalWars.Game'; Frames = 76; Map = $questsMap; Resolution = '1280x720'
-       Input = '3:key:Enter;12:key:Up;20:key:Up;25:expect:Choice required;26:press:Not now;29:expect:+1000 Gold;31:press:Complete;34:expect:Selected  ·  Complete;36:press:Confirm;41:press:OK;47:key:Q;52:expect:Requirements;52:expect:Reward;52:expect:Failed;52:expect:+5000 experience;58:press:Show on map;67:key:Q;72:key:Escape' },
+       Input = '3:key:Enter;12:key:Up;20:key:Up;25:expect:Choice required;26:press:Not now;29:expect:+1000 Gold;31:press:Complete;34:expect:Confirm  ·  Complete;36:press:Confirm;41:press:OK;47:key:Q;52:expect:Requirements;52:expect:Reward;52:expect:Failed;52:expect:+5000 experience;58:press:Show on map;67:key:Q;72:key:Escape' },
     # Blue defers the first stage, Red claims it, then Blue sees its failed offer without the second proposal.
     @{ Name = 'game-quest-rival'; App = 'EternalWars.Game'; Frames = 162; Map = $questsMap
        Input = (@('3:key:Enter','12:key:Up','20:key:Up','26:press:Not now','29:press:Confirm','34:key:Down','39:key:Left','44:press:End turn','48:key:Enter') +
@@ -558,7 +561,7 @@ $scenarios = @(
     @{ Name = 'game-puzzle-720p'; App = 'EternalWars.Game'; Frames = 56; Map = $grailMap; Resolution = '1280x720'
        Input = '3:key:Enter;8:press:Obelisa;12:key:P;16:expect:0 / 2;19:key:P;23:key:Up;32:expect:Site visit;32:expect:1/2;34:press:Continue;40:key:P;46:expect:1 / 2;46:expect:50 / 100;51:key:Escape' },
     @{ Name = 'game-chest-card-hd'; App = 'EternalWars.Game'; Frames = 62; Map = $servicesMap; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:press:Chester;12:key:Up;22:expect:Choice required;24:press:Experience;28:expect:Selected  ·  Experience;30:press:Gold;34:expect:Selected  ·  Gold;34:expect:experience for Chester;38:press:Confirm;42:press:Delve;46:key:Up;54:expect:per day;55:press:Leave;58:press:Confirm' },
+       Input = '3:key:Enter;8:press:Chester;12:key:Up;22:expect:Choice required;24:press:Experience;28:expect:Confirm  ·  Experience;30:press:Gold;34:expect:Confirm  ·  Gold;34:expect:experience for Chester;38:press:Confirm;42:press:Delve;46:key:Up;54:expect:per day;55:press:Leave;58:press:Confirm' },
     # Turn-start messages (EVT-2 f): Blue's player event reveals Grimhollow and says so, the camera moves there; Enter closes it; the town
     # event's message for Castlebridge moves the camera to the town; OK closes each.
     @{ Name = 'game-turn-start-camera'; App = 'EternalWars.Game'; Frames = 40; Map = $turnStartMap
@@ -579,7 +582,10 @@ $scenarios = @(
        Input = '4:press:All maps;6:choose:Random maps;8:click:@Free for all;12:expect:Generation settings;14:expect:Controlled by;16:click:@Details;18:expect:Advanced rules;20:expect:Seed;24:click:@Details' },
     # The combined map browser opens with a cached terrain preview and setup summary; its category filter narrows the same searchable list.
     @{ Name = 'game-new-game-browser'; App = 'EternalWars.Game'; Frames = 24; Resolution = '1920x1080'
-       Input = '4:expect:All maps;6:expect:Demo Valley;8:expect:Victory: defeat every opponent;10:press:All maps;12:choose:Arenas;16:expect:Arena:' },
+       Input = '4:expect:All maps;6:expect:Demo Valley;8:expect:Victory: defeat every opponent;10:press:All maps;12:choose:Arenas;14:expect:Four Banners;16:expect:Day 1 is preparation;17:press:Arenas;19:choose:All maps;22:expect:All maps' },
+    # A real click must reach Start above the status bar with Details expanded at the minimum height.
+    @{ Name = 'game-new-game-start-720p'; App = 'EternalWars.Game'; Frames = 36; Resolution = '1280x720'
+       Input = '4:expect:All maps;6:expect:Controlled by;8:click:@Details;12:expect:Advanced rules;14:click:@Turn timer;18:expect:Seed;21:click:@Start;32:expect:End turn' },
     # Arena setup at 720p and HD: the shared player columns sit beside match length, win condition and allowed choices.
     @{ Name = 'game-arena-setup'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1280x720'
        Input = '4:press:All maps;6:choose:Arenas;8:click:@Four Banners;12:expect:Match length;14:expect:Day 1 is preparation;16:expect:Win condition;18:expect:Allowed choices;20:expect:starting heroes are map-fixed' },
@@ -638,9 +644,9 @@ $scenarios = @(
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
     # Select a replay and a save in turn. Switching tabs must clear the first preview.
     @{ Name = 'game-record-list-720p'; App = 'EternalWars.Game'; Frames = 46; MainMenu = $true; Resolution = '1280x720'; SeedSaveReplay = $replayFile
-       Input = '3:press:Watch a replay;8:click:640,212;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:640,212;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here;26:press:Delete;29:expect:Delete “smoke” permanently?;31:press:Cancel;35:press:Delete;39:press:Delete permanently;43:expect:Deleted.;43:expect:Select an entry' },
+       Input = '3:press:Watch a replay;8:click:640,212;10:click:@Details;12:expect:Map: Demo Valley;12:expect:Player: Blue;12:expect:Day: Month 1, Week 1, Day 5;12:expect:Time:;12:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:640,212;21:press:Details;24:expect:Map: Demo Valley;24:expect:Header compatibility is checked here;26:press:Delete;29:expect:Delete “smoke” permanently?;31:press:Cancel;35:press:Delete;39:press:Delete permanently;43:expect:Deleted.;43:expect:Select an entry' },
     @{ Name = 'game-record-list-hd'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1920x1080'; SeedSaveReplay = $replayFile
-       Input = '3:press:Watch a replay;8:click:960,392;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:960,392;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here' },
+       Input = '3:press:Watch a replay;8:click:960,392;10:click:@Details;12:expect:Map: Demo Valley;12:expect:Player: Blue;12:expect:Day: Month 1, Week 1, Day 5;12:expect:Time:;12:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:960,392;21:press:Details;24:expect:Map: Demo Valley;24:expect:Header compatibility is checked here' },
     # Local victory (ADR-681) from both sides of a hot-seat day. Verify the chart, turn counts, named overwrite, ranking and stored replay.
     @{ Name = 'game-result-victory'; App = 'EternalWars.Game'; Frames = 100; Map = $victoryMap; Resolution = '1280x720'
        Input = '3:key:Enter;10:press:End turn;14:key:Enter;21:key:Enter;26:press:End turn;30:key:Enter;37:expect:Victory;37:expect:Blue;37:expect:points;39:click:@Army strength;43:expect:Red;45:click:@Statistics;49:expect:Turns;51:press:Save replay;55:expect:Replay saved as;57:press:Save replay;60:expect:Replace “Two Towns day 2”;62:press:Cancel;66:press:Enter the ranking;70:expect:Victory on day 2;73:press:Main menu;78:press:Leaderboard;83:expect:Victory on day 2;85:press:Watch;96:expect:Day 2 / 2' },
@@ -692,9 +698,9 @@ $scenarios = @(
        Input = '3:press:Settings;6:click:@Layout;9:click:@100 %;12:choose:150 %;15:expect:Effective UI scale: 150 %;17:click:@Minimap on the right;20:choose:Mirrored: minimap on the left;23:expect:Mirrored layout;26:click:@Reset category;29:expect:Effective UI scale: 100 %;32:click:@Graphics;35:expect:Atmosphere: Off;37:click:@Reset category;40:expect:Atmosphere: On;43:click:@Sound;46:click:@Reset category;49:press:Apply;52:key:Escape' },
     # The F10 footer's Resume action stays in the same place across every preference category at both sizes. Inspect the actual autosave before switching tabs.
     @{ Name = 'game-menu-footer-720p'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1280x720'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,212;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,212;12:click:@Details;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     @{ Name = 'game-menu-footer-hd'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,392;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,392;12:click:@Details;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     # A battle only the computer fights taken over (ADR-233): the same record and steps as game-replay-viewer, then Play from here in Red's battle
     # with the wolves: it starts again from its start with Red commanded by hand; quick combat, Enter on the result: back to the replay, paused.
     @{ Name = 'game-replay-take-over'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
@@ -734,12 +740,12 @@ $scenarios = @(
     # then the tavern window and the
     # town screen.
     @{ Name = 'game-info-screens'; App = 'EternalWars.Game'; Frames = 88; Map = $townsMap
-       Input = '3:key:Enter;10:key:K;16:rclick:468,299;20:key:Escape;22:rclick:457,353;26:key:Escape;28:key:Escape;32:key:T;36:key:V;42:click:@Thieves'' guild;50:key:Escape;56:rclick:@Hire | 2500 gold;62:key:Escape;64:click:595,250;66:rclick:@Hire | 2500 gold;72:key:Escape;76:key:Escape;80:key:Escape' },
+       Input = '3:key:Enter;10:key:K;16:rclick:320,435;18:expect:Pays;20:key:Escape;22:rclick:320,499;24:expect:Kingdom income;26:key:Escape;28:key:Escape;32:key:T;36:key:V;42:click:@Thieves'' guild;50:key:Escape;56:rclick:@Hire | 2500 gold;62:key:Escape;64:click:595,250;66:rclick:@Hire | 2500 gold;72:key:Escape;76:key:Escape;80:key:Escape' },
     # Hot-seat on the quests map (ADR-440): the two people's heroes stand close, so both know the seer's hut and the quest gate alike and a switch
     # keeps their figures and captions (the map view's kept objects; tools/perf-game.ps1 -Map counts them). Blue's turn, End turn: Red's view
-    # with the same two objects and Red's own; End turn twice more: Blue's day 2, then Red's.
+    # with the same two objects and Red's own. On Blue's day 2 the hourglass hover should update before the next click.
     @{ Name = 'game-hot-seat-shared'; App = 'EternalWars.Game'; Frames = 70; Map = $questsMap
-       Input = '3:key:Enter;10:press:End turn;14:key:Enter;30:press:End turn;34:key:Enter;50:press:End turn;54:key:Enter' },
+       Input = '3:key:Enter;10:press:End turn;14:key:Enter;30:press:End turn;34:key:Enter;47:expect:day 2 of the week;50:press:End turn;54:key:Enter' },
     # Saving and loading (ADR-058, ADR-196, ADR-232) on the caravans map (two people): F5 saves quick, a step visits the dwelling (its flag turns
     # blue), F9 loads the quick save back (the hero before the dwelling, its flag grey); F10, the name field, "smoke" and Save; End turn and the
     # hand-over to Red, whose turn's start is autosaved; the menu's Main menu; Continue loads the newest save (the autosave) through the
@@ -849,7 +855,7 @@ $scenarios = @(
     # Magic (ADR-110, ADR-121, ADR-122, ADR-123): Magus opens the second page to cast Detect Magic, then Bookless buys a spell book in the
     # second town's mage guild window (G).
     @{ Name = 'game-magic'; App = 'EternalWars.Game'; Frames = 86; Map = $magicMap
-       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;35:press:Next page;42:press:Detect Magic;45:expect:Source;45:expect:Last seen;45:expect:Detect Magic;50:press:Close book;56:press:Bookless;60:key:Up;68:key:G;74:press:spell book' },
+       Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;35:press:Next page;42:press:Detect Magic;45:expect:Detect Magic;45:click:@Report columns;48:expect:Source;48:expect:Last seen;48:press:Close;51:press:Close book;55:key:Escape;58:press:Bookless;62:key:Up;70:key:G;76:press:Buy a spell book;81:expect:Spell book (owned)' },
     # Inspect a battle-only spell without leaving the book or casting it. Check the right-page refusal at the minimum and at 1080p.
     @{ Name = 'game-spellbook-details-min'; App = 'EternalWars.Game'; Frames = 54; Map = $magicMap; Resolution = '1280x720'
        Input = '3:key:Enter;8:press:Magus;12:key:Up;24:key:Escape;28:key:H;32:click:@Spell book;36:rclick:@Bless III (5 mana);40:expect:Available in battle only;40:expect:5 mana;43:click:@Bless III (5 mana);47:expect:Available in battle only;47:expect:5 mana' },
@@ -887,12 +893,12 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Pyro;12:key:Up;24:key:Escape;28:key:Down;36:key:Down;62:key:C;64:press:Meteor Shower III (18 mana);67:click:1205,300' },
     # Grave Whisper (its window), Ledger of Ages (next week, the Red heroes' armies), then Eavesdrop on Gloomhold (its buildings and garrison).
     @{ Name = 'game-adventure-intel'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);26:press:Close;28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:750,263;55:expect:Last seen;60:click:@town' },
-    # Scouting reports show their source and game day, keep range/unknown values visible, and sort by a headed column at both target heights.
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);26:press:Close;28:press:Ledger of Ages (10 mana);38:press:Close;42:press:Eavesdrop (8 mana);50:click:750,263;55:click:@Report columns;58:expect:Last seen;60:click:@town' },
+    # Sort compact intelligence, expand its source and date columns without losing the order, then check both known Ledger subjects.
     @{ Name = 'game-intel-table-min'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1; Resolution = '1280x720'
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;26:press:Close;28:press:Ledger of Ages (10 mana);31:expect:Next week;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210;55:expect:Eavesdrop;55:expect:Last seen;60:click:@town' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Grave Whisper;21:expect:Month 1, Week 1, Day 1;21:click:@Name ↑;23:expect:Name ↓;24:click:@Report columns;26:expect:Source;26:expect:Last seen;26:expect:Name ↓;26:press:Close;28:press:Ledger of Ages (10 mana);31:expect:Next week;31:expect:Artifacts · Raider;31:expect:Artifacts · Warlock;33:click:@Report columns;35:expect:Last seen;36:click:@Report columns;38:press:Close;42:press:Eavesdrop (8 mana);50:click:600,210;55:expect:Eavesdrop;55:click:@Report columns;58:expect:Last seen;60:click:@town' },
     @{ Name = 'game-intel-table-1080'; App = 'EternalWars.Game'; Frames = 76; Map = $spellsMap; Seed = 1; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Source;21:expect:Last seen;21:expect:Grave Whisper;23:click:@Name ↑;25:expect:Name ↓;26:press:Close;28:press:Ledger of Ages (10 mana);31:expect:Next week;31:expect:Last seen;38:press:Close;42:press:Eavesdrop (8 mana);50:click:900,315;55:expect:Eavesdrop;55:expect:Last seen;60:click:@town' },
+       Input = '3:key:Enter;8:press:Seer;12:key:H;15:click:@Spell book;18:press:Grave Whisper (5 mana);21:expect:Grave Whisper;21:expect:Month 1, Week 1, Day 1;21:click:@Name ↑;23:expect:Name ↓;24:click:@Report columns;26:expect:Source;26:expect:Last seen;26:expect:Name ↓;26:press:Close;28:press:Ledger of Ages (10 mana);31:expect:Next week;31:expect:Artifacts · Raider;31:expect:Artifacts · Warlock;33:click:@Report columns;35:expect:Last seen;36:click:@Report columns;38:press:Close;42:press:Eavesdrop (8 mana);50:click:900,315;55:expect:Eavesdrop;55:click:@Report columns;58:expect:Last seen;60:click:@town' },
     # The computer's battle magic: Medic attacks Warlock and defends; Warlock casts Bless, Slow, Resurrection and Haste (the godot.log's
     # "battle log:" lines); Medic casts Resurrection on the archers in round 3.
     @{ Name = 'game-ai-spells'; App = 'EternalWars.Game'; Frames = 310; Map = $spellsMap; Seed = 1
@@ -1328,8 +1334,7 @@ $results = foreach ($group in $selected | Group-Object { "$($_.Resolution)" }) {
     }
 
     try {
-        # Explicit hover steps warp the shared desktop cursor. They can interrupt another window
-        # between a button press and release (e.g. the editor Tools toggle). Give each its own turn.
+        # Keep timing-sensitive hover scenarios separate from the parallel group.
         $group.Group | Where-Object { $_.Input -notmatch ':move:' } |
             ForEach-Object -ThrottleLimit ([Math]::Max(1, $Jobs)) -Parallel $run
         $group.Group | Where-Object { $_.Input -match ':move:' } |

@@ -49,6 +49,7 @@ internal sealed class HeroGearSection : HeroSection
 
     /// <summary>The artifact the last click picked or dropped, if that click sent no command: the one a double click may then move.</summary>
     private ArtifactInHand? _clicked;
+    private Color _selectionColour;
 
     /// <param name="tile">The side of the doll's and the backpack's tiles: the exchange screen's are smaller.</param>
     /// <param name="scrollingBackpack">Shows the scrolling backpack beside the paper doll.</param>
@@ -119,6 +120,16 @@ internal sealed class HeroGearSection : HeroSection
 
     public override void Show(Hero hero)
     {
+        var selection = SlotOverlay.SelectionColour(State, hero.Owner);
+        if (selection != _selectionColour)
+        {
+            _selectionColour = selection;
+            foreach (var tile in Doll.Tiles.Concat(Backpack.Tiles))
+            {
+                tile.AddThemeColorOverride(UiTheme.SelectionColor, selection);
+            }
+        }
+
         Doll.Show(State, hero, artifact => Details(hero, artifact, carried: false));
         ShowDollBadges(hero);
         Backpack.Show(State, hero, artifact => Details(hero, artifact, carried: true));
@@ -150,6 +161,7 @@ internal sealed class HeroGearSection : HeroSection
         _pick = null;
         ShowMarks(null);
         Partner?.ShowMarks(null);
+        Panel.ShowStatus("");
         return true;
     }
 
@@ -392,8 +404,8 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>
-    /// The places that take <paramref name="item"/> ringed, the rest dimmed, the picked artifact's own place ringed white; null: none. The other
-    /// hero's artifact rings the place it would be worn in and the backpack.
+    /// Highlight the picked artifact and mark the places that take <paramref name="item"/>. One rim covers the entire receiving
+    /// backpack since every cell takes the same drop. In an exchange the sender can still unequip without a second outline.
     /// </summary>
     private void ShowMarks(ArtifactInHand? item)
     {
@@ -408,21 +420,31 @@ internal sealed class HeroGearSection : HeroSection
         if (item.Hero != hero.Id)
         {
             var place = DollTarget(hero, item);
-            var carries = BackpackTakes(item);
             Doll.Mark(p => p == place ? DropMark.Takes : DropMark.Dimmed);
-            Backpack.Mark(_ => carries ? DropMark.Takes : DropMark.Dimmed);
+            MarkBackpack(item, receiving: true);
         }
         else if (item.Worn)
         {
-            var takes = BackpackTakes(item);
             Doll.Mark(place => pick?.Place == place ? DropMark.Picked : DropMark.Dimmed);
-            Backpack.Mark(_ => takes ? DropMark.Takes : DropMark.Dimmed);
+            MarkBackpack(item, receiving: Partner is null);
         }
         else
         {
             var target = DollTarget(hero, item);
             Doll.Mark(place => place == target ? DropMark.Takes : DropMark.Dimmed);
             Backpack.Mark(place => pick is not null && place.Index == pick.Index ? DropMark.Picked : DropMark.Dimmed);
+        }
+    }
+
+    private void MarkBackpack(ArtifactInHand item, bool receiving)
+    {
+        if (BackpackTakes(item))
+        {
+            Backpack.Mark(null, receiving ? _selectionColour : null);
+        }
+        else
+        {
+            Backpack.Mark(_ => DropMark.Dimmed);
         }
     }
 

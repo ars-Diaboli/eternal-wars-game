@@ -6,12 +6,16 @@ using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Turns;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
 public partial class AdventureIntelPanel
 {
+    private const int FactColumns = 3;
+    private sealed record IntelFact(string Name, ReportTableCell Unit, ReportTableCell Value, string? Subject);
+
     private static IReadOnlyList<ReportTableColumn> IntelColumns =>
     [
         new(Texts.Key("report.column.name"), 205),
@@ -24,7 +28,7 @@ public partial class AdventureIntelPanel
     private void ShowArmies(ArmiesSighted report)
     {
         var title = Texts.Line("intel.title.vision", ("x", report.Center.X), ("y", report.Center.Y), ("radius", report.Radius));
-        var rows = new List<ReportTableRow>();
+        var rows = new List<IntelFact>();
         foreach (var army in report.Armies)
         {
             AddArmy(rows, _session.State, army);
@@ -45,7 +49,7 @@ public partial class AdventureIntelPanel
     private void ShowGraves(GravesMarked report)
     {
         var hero = _session.State.GetHero(report.Hero);
-        var rows = new List<ReportTableRow>
+        var rows = new List<IntelFact>
         {
             Fact(Texts.Key("intel.necromancy-bonus"), Texts.Key("report.unit.percent"), $"+{report.Percent} %", report.Percent),
         };
@@ -62,7 +66,7 @@ public partial class AdventureIntelPanel
     {
         var state = _session.State;
         var next = report.NextWeek.Kind == WeekEventKind.None ? Texts.Key("intel.week.ordinary") : report.NextWeek.Describe(state.Creatures);
-        var rows = new List<ReportTableRow> { Fact(Texts.Key("intel.next-week"), Texts.Key("report.unit.event"), next) };
+        var rows = new List<IntelFact> { Fact(Texts.Key("intel.next-week"), Texts.Key("report.unit.event"), next) };
         foreach (var army in report.Heroes)
         {
             AddArmy(rows, state, army);
@@ -76,7 +80,7 @@ public partial class AdventureIntelPanel
         var state = _session.State;
         var owner = town.Owner is { } id ? state.GetPlayer(id).Name : Texts.Key("report.neutral");
         var caption = title ?? Texts.Line("intel.source.eavesdrop");
-        var rows = new List<ReportTableRow>
+        var rows = new List<IntelFact>
         {
             Fact(town.Name, Texts.Key("report.unit.town"), Texts.Line("intel.town.identity", ("type", town.TownType.Value), ("owner", owner)),
                 jump: JumpTo(state.Memory.Get(state.CurrentPlayer.Id, town.Town)?.VisitPosition)),
@@ -100,7 +104,7 @@ public partial class AdventureIntelPanel
             Total("intel.total.towns", "report.unit.towns", 1), lastSeenKnown: title is null);
     }
 
-    private void AddBuildings(List<ReportTableRow> rows, IReadOnlyList<string>? buildings)
+    private void AddBuildings(List<IntelFact> rows, IReadOnlyList<string>? buildings)
     {
         if (buildings is null)
         {
@@ -113,7 +117,7 @@ public partial class AdventureIntelPanel
         rows.AddRange(buildings.Select(building => Fact(building, Texts.Key("report.unit.building"), Texts.Key("report.known"))));
     }
 
-    private void AddStacks(List<ReportTableRow> rows, string group, IReadOnlyList<ShownStack>? stacks)
+    private void AddStacks(List<IntelFact> rows, string group, IReadOnlyList<ShownStack>? stacks)
     {
         if (stacks is null)
         {
@@ -123,10 +127,10 @@ public partial class AdventureIntelPanel
 
         var total = StackTotal(stacks);
         rows.Add(Fact(group, Texts.Key("report.unit.creatures"), total.Text, total.SortNumber));
-        rows.AddRange(stacks.Select(stack => StackFact(stack)));
+        rows.AddRange(stacks.Select(stack => StackFact(stack, Tr(group))));
     }
 
-    private void AddArmy(List<ReportTableRow> rows, GameState state, ShownArmy army)
+    private void AddArmy(List<IntelFact> rows, GameState state, ShownArmy army)
     {
         var name = army.Owner is { } owner
             ? Texts.Line("intel.army.owner", ("army", army.Name), ("owner", state.GetPlayer(owner).Name))
@@ -134,7 +138,7 @@ public partial class AdventureIntelPanel
         var location = Texts.Line("report.unit.at", ("x", army.Position.X), ("y", army.Position.Y));
         var total = StackTotal(army.Stacks);
         rows.Add(Fact(name, location, total.Text, total.SortNumber, jump: JumpTo(army.Position)));
-        rows.AddRange(army.Stacks.Select(StackFact));
+        rows.AddRange(army.Stacks.Select(stack => StackFact(stack, army.Name)));
 
         if (army.Hero is not null)
         {
@@ -143,88 +147,100 @@ public partial class AdventureIntelPanel
                 : army.Artifacts.Count == 0
                     ? Texts.Key("report.none")
                     : string.Join(", ", army.Artifacts.Select(id => state.Artifacts.TryGet(id, out var item) ? item.Name : id.Value));
-            rows.Add(Fact(Texts.Key("intel.artifacts"), Texts.Key("report.unit.artifacts"), artifacts, textSort: artifacts));
+            rows.Add(Fact(Texts.Key("intel.artifacts"), Texts.Key("report.unit.artifacts"), artifacts, textSort: artifacts, subject: army.Name));
         }
 
         if (army.Details is { } details)
         {
             rows.Add(Fact(Texts.Key("intel.hero-details"), Texts.Key("report.unit.stats"),
                 Texts.Line("intel.hero-stats", ("level", details.Level), ("attack", details.Attack), ("defense", details.Defense),
-                    ("spellPower", details.SpellPower), ("knowledge", details.Knowledge)), details.Level));
+                    ("spellPower", details.SpellPower), ("knowledge", details.Knowledge)), details.Level, subject: army.Name));
             if (details.WarMachines is { } machines)
             {
                 rows.Add(Fact(Texts.Key("intel.war-machines"), Texts.Key("report.unit.machines"),
-                    machines.Count == 0 ? Texts.Key("report.none") : string.Join(", ", machines), machines.Count));
+                    machines.Count == 0 ? Texts.Key("report.none") : string.Join(", ", machines), machines.Count, subject: army.Name));
             }
 
             if (details.Skills is { } skills)
             {
                 var listed = skills.Count == 0 ? Texts.Key("report.none") : string.Join(", ", skills.OrderBy(skill => skill.Key)
                     .Select(skill => $"{(BuiltInSkills.Contains(skill.Key) ? BuiltInSkills.Get(skill.Key).Name : skill.Key.Value)} ({skill.Value})"));
-                rows.Add(Fact(Texts.Key("intel.skills"), Texts.Key("report.unit.skills"), listed, skills.Count));
+                rows.Add(Fact(Texts.Key("intel.skills"), Texts.Key("report.unit.skills"), listed, skills.Count, subject: army.Name));
             }
 
             if (details.Spells is { } spells)
             {
                 var listed = spells.Count == 0 ? Texts.Key("report.none") : string.Join(", ", spells.Select(id => state.Spells.TryGet(id, out var spell) ? spell.Name : id.Value));
-                rows.Add(Fact(Texts.Key("intel.spells"), Texts.Key("report.unit.spells"), listed, spells.Count));
+                rows.Add(Fact(Texts.Key("intel.spells"), Texts.Key("report.unit.spells"), listed, spells.Count, subject: army.Name));
             }
         }
 
         if (army.Veiled)
         {
-            rows.Add(Fact(Texts.Key("intel.veiled"), Texts.Key("report.unit.status"), Texts.Key("report.sizes-only")));
+            rows.Add(Fact(Texts.Key("intel.veiled"), Texts.Key("report.unit.status"), Texts.Key("report.sizes-only"), subject: army.Name));
         }
     }
 
-    private ReportTableRow StackFact(ShownStack stack)
+    private IntelFact StackFact(ShownStack stack, string subject)
     {
         var creature = _session.State.Creatures.TryGet(stack.Creature, out var definition) ? definition.Name : stack.Creature.Value;
         var count = stack.Count is { } exact ? exact.ToString("N0", CultureInfo.InvariantCulture) : stack.Amount;
-        return Fact(creature, Texts.Key("report.unit.creatures"), count, stack.Count ?? stack.Min);
+        return Fact(creature, Texts.Key("report.unit.creatures"), count, stack.Count ?? stack.Min, subject: subject);
     }
 
     private void ShowReport(
         string title,
         string sourceKey,
-        IEnumerable<ReportTableRow> reportRows,
-        ReportTableRow total,
+        IReadOnlyList<IntelFact> reportRows,
+        IntelFact total,
         bool lastSeenKnown = true)
     {
         var source = Texts.Key(sourceKey);
         var day = _session.State.Date;
         var lastSeen = lastSeenKnown ? Texts.Line("report.day", ("date", day)) : Texts.Key("report.unknown");
         var absoluteDay = lastSeenKnown ? day.AbsoluteDay : (long?)null;
-        ReportTableRow WithMetadata(ReportTableRow row) => new(
-        [
-            .. row.Cells,
-            new ReportTableCell(source, TextSort: source),
-            new ReportTableCell(lastSeen, Number: absoluteDay, Unknown: !lastSeenKnown),
-        ], row.Pinned);
+        // Qualify repeated facts with the subject in this snapshot. Never look up a hero or a stack in the live world.
+        var repeated = reportRows.GroupBy(row => row.Name).Where(group => group.Select(row => row.Subject).Distinct().Skip(1).Any())
+            .Select(group => group.Key).ToHashSet();
+        ReportTableRow WithMetadata(IntelFact row)
+        {
+            var name = repeated.Contains(row.Name) && !string.IsNullOrEmpty(row.Subject)
+                ? Texts.Line("intel.subject", ("fact", Tr(row.Name)), ("subject", row.Subject)) : row.Name;
+            return new ReportTableRow(
+            [
+                new ReportTableCell(name, TextSort: name),
+                row.Unit,
+                row.Value,
+                new ReportTableCell(source, TextSort: source),
+                new ReportTableCell(lastSeen, Number: absoluteDay, Unknown: !lastSeenKnown),
+            ]);
+        }
 
+        // Every row, including the total, receives the same source and date above. Undated scouting keeps both columns.
+        var compact = lastSeenKnown && Tr(title).Contains(Tr(source), StringComparison.OrdinalIgnoreCase);
         _title.Text = title;
-        _table.Display(IntelColumns, reportRows.Select(WithMetadata).ToList(), [WithMetadata(total with { Pinned = true })]);
+        _date.Text = lastSeen;
+        _date.Visible = _columns.Visible = compact;
+        _columns.AddThemeColorOverride(UiTheme.SelectionColor, Palette.ForPlayer(_session.State, _session.State.CurrentPlayer.Id));
+        _columns.SetPressedNoSignal(false);
+        _table.Display(IntelColumns, reportRows.Select(WithMetadata).ToList(), [WithMetadata(total) with { Pinned = true }],
+            visibleColumns: compact ? FactColumns : null);
         Visible = true;
     }
 
-    private static ReportTableRow Fact(
+    private static IntelFact Fact(
         string name,
         string unit,
         string value,
         long? number = null,
         string? textSort = null,
         bool unknown = false,
-        bool pinned = false,
+        string? subject = null,
         Action? jump = null) =>
-        new(
-        [
-            new ReportTableCell(name, TextSort: name),
-            new ReportTableCell(unit, TextSort: unit, Jump: jump),
-            new ReportTableCell(value, number, textSort, unknown),
-        ], pinned);
+        new(name, new ReportTableCell(unit, TextSort: unit, Jump: jump), new ReportTableCell(value, number, textSort, unknown), subject);
 
-    private static ReportTableRow Total(string nameKey, string unitKey, int count) =>
-        Fact(Texts.Key(nameKey), Texts.Key(unitKey), count.ToString("N0", CultureInfo.InvariantCulture), count, pinned: true);
+    private static IntelFact Total(string nameKey, string unitKey, int count) =>
+        Fact(Texts.Key(nameKey), Texts.Key(unitKey), count.ToString("N0", CultureInfo.InvariantCulture), count);
 
     private static (string Text, long? SortNumber) StackTotal(IReadOnlyList<ShownStack> stacks)
     {

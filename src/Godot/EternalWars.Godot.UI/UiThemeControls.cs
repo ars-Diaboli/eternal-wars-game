@@ -36,8 +36,8 @@ public static partial class UiTheme
         theme.SetTypeVariation(TitleLabel, "Label");
         theme.SetFontSize("font_size", HeadingLabel, UiFonts.HeadingSize);
         theme.SetFontSize("font_size", TitleLabel, UiFonts.TitleSize);
-        theme.SetColor("font_color", HeadingLabel, HighContrast ? Colors.White : new Color(0.93f, 0.86f, 0.7f));
-        theme.SetColor("font_color", TitleLabel, HighContrast ? Colors.White : new Color(0.96f, 0.9f, 0.74f));
+        theme.SetColor("font_color", HeadingLabel, HighContrast ? Colors.White : Accent);
+        theme.SetColor("font_color", TitleLabel, HighContrast ? Colors.White : Accent);
         if (UiFonts.Heading is { } heading)
         {
             theme.SetFont("font", HeadingLabel, heading);
@@ -58,7 +58,7 @@ public static partial class UiTheme
         // Tabs: the chosen tab joins the panel below it.
         foreach (var type in new[] { "TabContainer", "TabBar" })
         {
-            theme.SetStylebox("tab_selected", type, Tab(Face.Lightened(0.06f), Rim));
+            theme.SetStylebox("tab_selected", type, Tab(Face.Lightened(0.06f), BorderBright));
             theme.SetStylebox("tab_unselected", type, Tab(Face, RimDim));
             theme.SetStylebox("tab_hovered", type, Tab(Face.Lightened(0.04f), RimBright));
             theme.SetStylebox("tab_disabled", type, Tab(Face.Darkened(0.4f), RimDim.Darkened(0.4f)));
@@ -67,7 +67,7 @@ public static partial class UiTheme
 
         theme.SetStylebox("panel", "TabContainer", Rounded(Box(Face.Lightened(0.06f), Rim, padding)));
 
-        // Check boxes and radio buttons: a bronze mark, no button face.
+        // Independent on/off settings. For exclusive choices use grouped toggle buttons (ADR-692).
         foreach (var type in new[] { "CheckBox", "CheckButton" })
         {
             foreach (var state in new[] { "normal", "pressed", "hover", "hover_pressed", "disabled" })
@@ -82,8 +82,6 @@ public static partial class UiTheme
         theme.SetIcon("unchecked", "CheckBox", UiFrames.CheckMark(false));
         theme.SetIcon("checked_disabled", "CheckBox", UiFrames.CheckMark(true, disabled: true));
         theme.SetIcon("unchecked_disabled", "CheckBox", UiFrames.CheckMark(false, disabled: true));
-        theme.SetIcon("radio_checked", "CheckBox", UiFrames.RadioMark(true));
-        theme.SetIcon("radio_unchecked", "CheckBox", UiFrames.RadioMark(false));
 
         // Text fields.
         foreach (var type in new[] { "LineEdit", "TextEdit" })
@@ -120,8 +118,8 @@ public static partial class UiTheme
         {
             theme.SetStylebox("panel", type, UiFrames.Themed(BevelKind.Slot, padding, flat: Box(FieldBackground, BorderDim, padding)));
             theme.SetStylebox("focus", type, Focus());
-            theme.SetStylebox("selected", type, Rounded(Box(Face.Lightened(0.1f), Rim, 2)));
-            theme.SetStylebox("selected_focus", type, Rounded(Box(Face.Lightened(0.14f), RimBright, 2)));
+            theme.SetStylebox("selected", type, Rounded(Box(Face.Lightened(0.1f), BorderBright, 2, 2)));
+            theme.SetStylebox("selected_focus", type, Rounded(Box(Face.Lightened(0.14f), BorderBright, 2, 2)));
             theme.SetStylebox("cursor", type, Focus());
             theme.SetStylebox("cursor_unfocused", type, new StyleBoxEmpty());
         }
@@ -129,6 +127,11 @@ public static partial class UiTheme
         theme.SetStylebox("hovered", "ItemList", Rounded(Box(Face.Lightened(0.05f), RimDim, 2)));
         theme.SetStylebox("panel", "PopupMenu", Rounded(Box(Face, Rim, padding)));
         theme.SetStylebox("hover", "PopupMenu", Rounded(Box(Face.Lightened(0.08f), RimBright, 2)));
+        // Godot uses radio marks inside OptionButton lists. Only the current item needs a mark.
+        theme.SetIcon("radio_checked", "PopupMenu", UiFrames.CheckMark(true, box: false));
+        theme.SetIcon("radio_unchecked", "PopupMenu", UiFrames.CheckMark(false, box: false));
+        theme.SetIcon("radio_checked_disabled", "PopupMenu", UiFrames.CheckMark(true, disabled: true, box: false));
+        theme.SetIcon("radio_unchecked_disabled", "PopupMenu", UiFrames.CheckMark(false, box: false));
         theme.SetStylebox("panel", "PopupPanel", UiFrames.Themed(BevelKind.Panel, padding, flat: Box(Background, Border, padding)));
         theme.SetStylebox("panel", "TooltipPanel", HighContrast
             ? Box(FieldBackground, Border, padding)
@@ -195,7 +198,7 @@ public static partial class UiTheme
 
     private static StyleBoxFlat Focus()
     {
-        var focus = new StyleBoxFlat { DrawCenter = false, BorderColor = RimBright };
+        var focus = new StyleBoxFlat { DrawCenter = false, BorderColor = BorderBright };
         focus.SetBorderWidthAll(2);
         return focus;
     }

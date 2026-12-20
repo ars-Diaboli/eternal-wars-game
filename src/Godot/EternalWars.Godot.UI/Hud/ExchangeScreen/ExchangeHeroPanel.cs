@@ -182,6 +182,8 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         Gear.TakeOffAll.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         gear.AddChild(Gear.TakeOffAll);
         Gear.Backpack.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        // Leave space between the sort controls and the receiving backpack's outline.
+        Gear.Backpack.AddThemeConstantOverride("separation", UiSpacing.Gap + UiSpacing.Cell);
         Gear.Backpack.CustomMinimumSize = UiSizes.Height(128);
         gear.AddChild(Gear.Backpack);
         _equipment = HeroScreenPanel.Frame(gear);

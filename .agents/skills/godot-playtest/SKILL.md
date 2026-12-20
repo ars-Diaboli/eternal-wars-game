@@ -7,6 +7,11 @@ description: Run or troubleshoot Eternal Wars Godot playtests, scripted smoke sc
 For adventure map visuals, use the [map readability checks](../../../docs/design/presentation.md#adventure-map-readability)
 to choose views and judge the rendered frames.
 
+For UI reviews, apply [Compact controls](../../../docs/design/presentation.md#compact-controls). Inspect icons and images
+at play size beside their neighbours before hovering, then check the name and any shortcut in the status bar on hover
+or focus. Report what looks ambiguous and how to clarify the icon. Before suggesting a permanent caption, explain
+what the player needs to read together, as in a detail view or comparison table.
+
 Use docs/technical/development.md sections Choosing checks, Running the apps and Godot smoke tests. Build before launch. Verify LFS, shared links and per-app imports when resources fail. Finish builds and imports before concurrent playtests.
 
 1. Choose a reproducible action and expected screen. Look up scenario names and AutoInput in tools/smoke-godot.ps1. Use a fresh -Out path under .shots, -Jobs 1 for isolation, and -NoBuild only on a current build. Check the selected count. For the full suite omit -Only and use parallel workers after a small concurrent run.

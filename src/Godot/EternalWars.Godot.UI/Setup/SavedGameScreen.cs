@@ -72,7 +72,7 @@ public partial class SavedGameScreen : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
 
-        rows.AddChild(new Label { Text = Lan is null ? Texts.Line("lan.load") : Texts.Line("lan.saved"), HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Lan is null ? Texts.Line("lan.load") : Texts.Line("lan.saved"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
         foreach (var save in saves.Where(s => s.Loadable))
         {
             _saves.AddItem(save.Label);

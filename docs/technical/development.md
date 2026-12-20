@@ -147,8 +147,8 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   is its own Godot process with its own settings file and save folder (`--settings=`, `--saves=`) in its `.shots` folder, next to
   its `godot.log`. Under Movie Maker the apps' windows take no focus (`window/size/no_focus.movie` in each `project.godot`): a
   window taking the focus closes the other windows' drop-down lists and loses their clicks.
-  Explicit `move` scenarios run individually after the parallel group at each resolution. They reposition the shared
-  desktop pointer, which can interrupt another window's click. Use `-Jobs 1` when a frame must be exact.
+  Explicit `move` scenarios run individually after the parallel group at each resolution. Scripted mouse events
+  stay local to the game window so the desktop cursor cannot redirect a drag. Use `-Jobs 1` when a frame must be exact.
 - A scenario runs at 10 frames a second; `Fps = <n>` in its entry changes that (the turn timer runs at 2, so its minute is 120 frames).
 - Game smoke tests default to 1600 × 900 for scripted clicks and material review crops. Set `Resolution = ''`
   to use the game's startup size, as in `game-start-settings`.

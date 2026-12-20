@@ -2,9 +2,21 @@
 
 **2026-12-20** · Replace this handoff when work lands. Start with the [project brief](project-brief.md).
 The [roadmap](roadmap.md) tracks progress, the [decision index](decisions/README.md) records why,
-and [open questions](open-questions.md) tracks owner decisions. No design question currently blocks work.
+and [open questions](open-questions.md) tracks owner decisions.
 
 ## Current work
+
+The [compact UI review](../docs/papers/game-ui-review-2026-12-20.md) tracks the implemented screen decisions
+(ADR-694 through ADR-700). The [shared accent and icon finishes](decisions/presentation.md#adr-700-shared-beige-and-command-icon-finishes-2026-12-20)
+apply to the command artwork and Hall placeholders. Compare `game-town-shell` with `game-beige-icons`.
+The [horse for Move](../docs/papers/game-ui-review-2026-12-20.md#move-reference) and alternative map level selector remain studies.
+The [Exchange bug fixes](../docs/papers/game-ui-review-2026-12-20.md#exchange-verification) cover repeated
+instructions, destination highlighting and smoke input that could move off the intended slot.
+
+Use [Compact controls](../docs/design/presentation.md#compact-controls) for UI reviews
+([ADR-691](decisions/presentation.md#adr-691-compact-controls-in-ui-reviews-2026-12-20)). Compare the hourglass
+in `game-bottom-row` with the report columns in `game-intel-table-min` when judging which labels need to stay visible.
+Check the pressed formation and its diagram in `game-hero-formation-720p` ([ADR-692](decisions/presentation.md#adr-692-pressed-icons-for-exclusive-game-choices-2026-12-20)).
 
 Use `game-fps-limit` to check the Graphics frame rate preference before play and `game-graphics` for the same row in F10 (ADR-680).
 
@@ -69,19 +81,10 @@ New mechanics, substantial multi-system features, game or art-direction changes,
 changes now require a durable memory handoff before completion (ADR-671). See the [memory-bank rules](README.md); both agent entry
 points and the invariant reviewer link to them. The editor's representative-hardware performance follow-up remains open below.
 
-The new-game browser now shows all map categories in one searchable list, with category/size filters, saved sorting, a cached surface-terrain preview
-and a player/objective summary (ADR-676). The `MapPreviewTests`, solution build, PowerShell 7 smoke-script parse and 139 guard checks pass. `GODOT` is
-unset, so the new browser scenario and rendered frame review remain open.
-
-Random-map setup now separates generation controls from labeled player rows and collapses fog, difficulty, timer and the debug seed under Details
-(ADR-674). Failed/refused rolls keep the selected values and offer Try again; imperfect maps retain Start anyway until a setting changes. The
-PowerShell 7 smoke script parses, the solution build succeeds with zero warnings and errors, and all 139 guard tests pass. No Godot executable is
-configured, so rendered checks at 720p and 1080p and frame review remain open.
-
-Arena and Tournament setup now use Random Map's player-column order and place match length, deciding-battle win condition and allowed choices beside
-the rows. Tournament restrictions have their own group, and battle modes hide scenario objectives they ignore. The solution build, six UI source-scan
-tests, PowerShell 7 smoke-script parse and 139 guard tests pass. Godot is not configured, so the four setup smoke scenarios at 720p and HD and frame
-inspection remain open.
+The [setup repair](../docs/papers/game-ui-review-2026-12-20.md#setup-fix) covers the initial category,
+player table and fixed footer (ADR-674, ADR-676). Godot checks covered random maps, arenas and tournaments
+at 720p and 1080p. The 720p check starts a game with Details open and the timer enabled.
+The hero formation grid grows with the deployed stacks and shares one frame with the army.
 
 Windowed apps now enforce 720–2560 vertical pixels; 100%, 150% and 200% UI scales become available at 720p, 1080p and 1440p (ADR-672).
 The saved preference survives temporary resize fallback. The solution build, all 5,460 tests and the 139 guard checks passed; Godot 4.8
@@ -134,6 +137,8 @@ trees, the clean screenshot and the restored play view. Check the same flyover w
 
 Check [army slot sizing](decisions/presentation.md#adr-653-square-army-slots-on-the-adventure-map-2026-12-19)
 with `game-bottom-row` and `game-ui-scale`. The two checks target the same horizontal position at different UI scales.
+Check the [End Turn hourglass](../docs/design/presentation.md#camera-and-ui) in `game-bottom-row` and compare
+the day markers, calendar and hover text across a day change in `game-hot-seat-shared`.
 
 The [quality review](../docs/papers/code-review-2026-12-18.md#code-quality-and-maintainability) adds rendered CI. Nightly GPU checks need a configured [Windows runner](../docs/technical/development.md#continuous-integration).
 

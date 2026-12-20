@@ -7,17 +7,16 @@ namespace EternalWars.Godot.UI.Setup;
 
 /// <summary>
 /// "Watch a replay" in the main menu (ADR-101, ADR-164, ADR-679): two tabs, Replays (<c>user://replays</c>) and Saves (the save folder, autosaves too),
-/// newest first. The selected record's map, player, day, time and header compatibility are previewed; Watch (or a double click) asks the app to
+/// newest first. Details shows the selected record's full header. Watch (or a double click) asks the app to
 /// open a compatible file in the replay viewer. Back (or Escape, which the app maps) returns.
 /// </summary>
 public partial class ReplayListScreen : PanelContainer
 {
-    // Reserve three preview lines so selecting a row keeps the list and actions in place.
-    private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(816, 304) };
-    private readonly Label _preview = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Height(76) };
+    private readonly TabContainer _tabs = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
+    private readonly RecordPreview _preview = new();
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Button _watch = new() { Text = Texts.Key("replay.list.watch"), Disabled = true };
-    private readonly Button _delete = new() { Text = Texts.Key("replay.list.delete"), Disabled = true };
+    private readonly Button _delete = new Button { Text = Texts.Key("replay.list.delete"), Disabled = true }.WithIcon(UiIcon.Trash, keepText: true);
     private readonly Button _back = new Button { Text = Texts.Key("replay.list.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
     private readonly List<Page> _pages = [];
 
@@ -37,11 +36,14 @@ public partial class ReplayListScreen : PanelContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        rows.AddChild(new Label { Text = Texts.Key("replay.list.title"), HorizontalAlignment = HorizontalAlignment.Center });
-        rows.AddChild(_tabs);
-        rows.AddChild(_preview);
+        rows.AddChild(new Label { Text = Texts.Key("replay.list.title"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        // The list takes any space the preview leaves free without moving the actions.
+        var browser = new VBoxContainer { CustomMinimumSize = UiSizes.Size(816, 388) };
+        rows.AddChild(browser);
+        browser.AddChild(_tabs);
+        browser.AddChild(_preview);
         rows.AddChild(_message);
-        rows.AddChild(Hud.Screens.ButtonRow(_watch, _delete, _back));
+        rows.AddChild(Hud.Screens.ButtonRow(_preview.Details, _watch, _delete, _back));
         _back.Pressed += () => BackRequested?.Invoke();
         _watch.Pressed += RequestWatch;
         _delete.Pressed += RequestDelete;
@@ -99,7 +101,7 @@ public partial class ReplayListScreen : PanelContainer
         _message.Text = string.Empty;
         _watch.Disabled = selected is null || !selected.Loadable;
         _delete.Disabled = selected is null || !selected.Deletable;
-        _preview.Text = selected?.Selection ?? Texts.Key("save.preview.select");
+        _preview.ShowSelection(_tabs.GetCurrentTabControl() as RecordList);
     }
 
     private void RequestWatch()

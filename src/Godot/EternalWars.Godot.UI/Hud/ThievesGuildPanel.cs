@@ -18,7 +18,7 @@ public partial class ThievesGuildPanel : PanelContainer
 {
     private readonly Label _title = new();
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly SortableReportTable _table = new(UiSizes.Size(1120, 500));
+    private readonly SortableReportTable _table = new();
     private GameSession _session = null!;
 
     public void Bind(GameSession session)
@@ -29,10 +29,12 @@ public partial class ThievesGuildPanel : PanelContainer
         AddChild(box);
         var header = new HBoxContainer();
         box.AddChild(header);
+        _title.AddThemeColorOverride("font_color", UiTheme.Accent);
         header.AddChild(_title);
         header.AddCloseButton(Close);
         box.AddChild(_message);
         box.AddChild(_table);
+        _table.FitTo(this);
         Visible = false;
 
         // Only the human whose hero walked in sees the den's table.

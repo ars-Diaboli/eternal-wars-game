@@ -145,7 +145,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             }
         };
         _transformer = new TransformerSection(this);
-        _actions = new ArmyActionStrip(Armies) { KeysAllowed = () => OpenWindow is null && IsCovered?.Invoke() != true };
+        _actions = new ArmyActionStrip(Armies, iconSize: StripIconSize, columns: 2) { KeysAllowed = () => OpenWindow is null && IsCovered?.Invoke() != true };
     }
 
     public event Action? Closed;
@@ -399,9 +399,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
                 TownWindow.Dwelling => UiSizes.Size(800, 475).Min(room),
                 TownWindow.Blacksmith => UiSizes.Size(650, 460).Min(room),
                 TownWindow.Governor => UiSizes.Size(940, 425).Min(room),
-                TownWindow.Caravan => UiSizes.Size(1060, 520).Min(room),
+                TownWindow.Caravan => Vector2.Zero, // fit the rows after the frame is in the town area
                 TownWindow.Transformer => UiSizes.Size(960, 520).Min(room),
-                TownWindow.Marketplace => UiSizes.Size(1200, 490).Min(_windowHost.Size - UiSizes.Size(16, 8)),
+                TownWindow.Marketplace => UiSizes.Size(1040, 432).Min(room),
                 TownWindow.Guild => UiSizes.Size(1050, 650).Min(room),
                 TownWindow.Fort => UiSizes.Size(800, 450).Min(room),
                 _ => size,
@@ -414,6 +414,11 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _windowScroll.AddChild(_windowBody);
         _window.Content.AddChild(_windowScroll);
         _windowHost.AddChild(_window);
+        if (window == TownWindow.Caravan)
+        {
+            ReportLayout.Fit(frame, _windowScroll, _windowBody, _windowHost);
+        }
+
         _dim.Visible = true;
 
         // The window rebuilds alone on its own kind's events while it is open (its scroll's subscriptions end with it).
@@ -435,7 +440,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     /// <summary>The scene's built plot whose window <paramref name="window"/> is (the dwelling's, for the dwelling window), if any.</summary>
     private PlotInfo? PlotOf(TownWindow window) =>
         _scene?.Plots.FirstOrDefault(p => p.State is PlotState.Built or PlotState.BuiltToday
-                                          && (p.Line is { } line ? window == TownWindow.Dwelling && line == _dwelling : WindowOf(p.Building) == window));
+                                          && (p.Line is { } line ? window == TownWindow.Dwelling && line == _dwelling : TownService.WindowOf(p.Building) == window));
 
     /// <summary>Opens the dwelling window of <paramref name="line"/> (a dwelling of the building strip).</summary>
     public void ShowDwelling(CreatureId line)
@@ -584,11 +589,11 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             return;
         }
 
-        foreach (var window in QuickWindows)
+        foreach (var (window, service) in TownService.Quick)
         {
-            if (TownScreenKeys.Pressed(@event, KeyOf(window)))
+            if (TownScreenKeys.Pressed(@event, service.Key))
             {
-                if (Unbuilt(town, window) is { } refusal)
+                if (Unbuilt(town, service) is { } refusal)
                 {
                     ShowStatus(refusal); // greyed on the strip too (ADR-435)
                 }
@@ -641,26 +646,13 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         }
     }
 
-    /// <summary>The windows with a quick button and a hotkey.</summary>
-    private static readonly TownWindow[] QuickWindows =
-        [TownWindow.Hall, TownWindow.Recruitment, TownWindow.Guild, TownWindow.Tavern, TownWindow.Marketplace, TownWindow.Blacksmith, TownWindow.Fort, TownWindow.Caravan];
-
     /// <summary>
     /// Why a quick window's button is greyed (ADR-435): its building is not built yet (the mage guild or the war lodge, the tavern, the
     /// marketplace, the blacksmith, the fort, the caravan); null while it opens. The Hall and Recruitment always open.
     /// </summary>
-    private string? Unbuilt(Town town, TownWindow window)
+    private string? Unbuilt(Town town, TownService service)
     {
-        BuildingId[] needs = window switch
-        {
-            TownWindow.Guild => [BuiltInBuildings.MageGuild, BuiltInBuildings.WarLodge],
-            TownWindow.Tavern => [BuiltInBuildings.Tavern],
-            TownWindow.Marketplace => [BuiltInBuildings.Marketplace],
-            TownWindow.Blacksmith => [BuiltInBuildings.Blacksmith],
-            TownWindow.Fort => [BuiltInBuildings.Fort],
-            TownWindow.Caravan => [BuiltInBuildings.Caravan],
-            _ => [],
-        };
+        var needs = service.Buildings;
         if (needs.Length == 0 || needs.Any(b => town.Level(b) > 0))
         {
             return null;
@@ -669,7 +661,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var catalog = TownRules.Buildings(State, town);
         var known = needs.Where(b => catalog.Contains(b)).ToList();
         return known.Count == 0
-            ? $"{town.Name} cannot build a {TownScreenKeys.All[KeyOf(window)].Label.ToLowerInvariant()}."
+            ? $"{town.Name} cannot build a {TownScreenKeys.All[service.Key].Label.ToLowerInvariant()}."
             : $"{town.Name} has no {catalog.Get(known[0], 1).Name.ToLowerInvariant()} yet: build it in the Hall.";
     }
 
@@ -678,29 +670,13 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     {
         foreach (var (window, button) in _quick)
         {
-            var refusal = Unbuilt(town, window);
+            var refusal = Unbuilt(town, TownService.Quick[window]);
             button.Disabled = refusal is not null;
-            var hint = TownScreenKeys.Hint(KeyOf(window));
-            if (window == TownWindow.Tavern && refusal is null && TavernRules.Offers(State, Player, town) is [{ } nextHire, ..])
-            {
-                hint += $"\nNext hire: {nextHire.Name}";
-            }
-
-            button.TooltipText = refusal is null ? hint : $"{hint}\n{refusal}";
+            button.TooltipText = window == TownWindow.Tavern && refusal is null && TavernRules.Offers(State, Player, town) is [{ } nextHire, ..]
+                ? $"Next hire: {nextHire.Name}"
+                : refusal ?? "";
         }
     }
-
-    private static TownKey KeyOf(TownWindow window) => window switch
-    {
-        TownWindow.Hall => TownKey.Hall,
-        TownWindow.Recruitment => TownKey.Recruitment,
-        TownWindow.Guild => TownKey.Guild,
-        TownWindow.Tavern => TownKey.Tavern,
-        TownWindow.Marketplace => TownKey.Marketplace,
-        TownWindow.Blacksmith => TownKey.Blacksmith,
-        TownWindow.Fort => TownKey.Fort,
-        _ => TownKey.Caravan,
-    };
 
     private string Title(Town town, TownWindow window) => window switch
     {
@@ -708,7 +684,8 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         TownWindow.Guild when town.Level(BuiltInBuildings.WarLodge) > 0 => BuildingName(town, BuiltInBuildings.WarLodge),
         TownWindow.Governor => "Governor",
         TownWindow.Transformer => BuildingName(town, UndeadTransformer.Building),
-        _ => TownScreenKeys.All[KeyOf(window)].Label,
+        TownWindow.Dwelling => TownScreenKeys.All[TownKey.Recruitment].Label,
+        _ => TownScreenKeys.All[TownService.Quick[window].Key].Label,
     };
 
     internal string BuildingName(Town town, BuildingId building) =>

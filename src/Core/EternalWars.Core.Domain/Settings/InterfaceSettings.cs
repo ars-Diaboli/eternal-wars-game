@@ -12,7 +12,7 @@ namespace EternalWars.Core.Domain.Settings;
 /// opaque the adventure HUD's panels are (ADR-310; 100 % by default), their rims staying whole. <see cref="BattleGrid"/> draws the cell grid
 /// over the battlefield and <see cref="BattleReach"/> lights the cells the active stack can reach (ADR-314; both on by default): the combat
 /// settings, beside the battle's animation speed (<see cref="SpeedSettings.Battle"/>). <see cref="Icons"/> and <see cref="Cursors"/> are the
-/// look of the icons drawn both ways and of the cursors (ADR-421; aluminium by default). <see cref="GroundClutter"/> scatters grass tufts,
+/// independent icon and cursor finishes (ADR-421, ADR-700), both aluminium by default. <see cref="GroundClutter"/> scatters grass tufts,
 /// pebbles, flowers, reeds and bones over the map's open ground (ADR-425; on by default), a graphics setting. <see cref="Hints"/> shows the
 /// map events' hints, the prologue's lessons (ADR-474; on by default); off, the game answers them unseen. <see cref="Atmosphere"/> draws the
 /// adventure map's atmosphere (ADR-488, ADR-489; on by default), a graphics setting: ambient occlusion, the valley mist, cloud shadows, the
@@ -129,6 +129,8 @@ public sealed record InterfaceSettings(
             Transitions = Enum.IsDefined(Transitions) ? Transitions : TransitionMode.Normal,
             Memory = Enum.IsDefined(Memory) ? Memory : MemoryMode.Auto,
             SceneryLod = Enum.IsDefined(SceneryLod) ? SceneryLod : SceneryLodQuality.Medium,
+            Icons = Enum.IsDefined(Icons) ? Icons : IconStyle.Aluminium,
+            Cursors = Cursors is IconStyle.Aluminium or IconStyle.Coloured ? Cursors : IconStyle.Aluminium,
             FpsLimit = FpsLimit is int limit && FpsLimits.Contains(limit) ? limit : null,
         };
     }
@@ -146,8 +148,7 @@ public sealed record InterfaceSettings(
 }
 
 /// <summary>
-/// How the icons drawn both ways, or the cursors, look (ADR-421). Icons that are always coloured (resources, skills, spells, artifacts, …) or
-/// always aluminium (buttons, marks, …) do not change.
+/// The icon finishes in menu order (ADR-421, ADR-700). Cursors offer the first two. Fixed artwork keeps its own colours.
 /// </summary>
 public enum IconStyle
 {
@@ -156,6 +157,9 @@ public enum IconStyle
 
     /// <summary>Painted in colour.</summary>
     Coloured,
+
+    /// <summary>Beige command icons with aluminium details.</summary>
+    Beige,
 }
 
 /// <summary>How much the 3D scenes may cost the graphics card (ADR-530), in the order the settings list them; what each level draws is its <c>GraphicsLevel</c>.</summary>

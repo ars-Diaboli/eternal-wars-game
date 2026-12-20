@@ -16,7 +16,7 @@ public partial class GaugeBar : Control
     public static readonly Color Mana = new(0.35f, 0.55f, 0.95f);
 
     /// <summary>Experience towards the next level.</summary>
-    public static readonly Color Experience = new(0.85f, 0.68f, 0.36f);
+    public static readonly Color Experience = UiTheme.Accent;
 
     private static readonly Color Ground = new(0.05f, 0.05f, 0.06f, 0.9f);
 

@@ -6,7 +6,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>A save or replay, including the complete preview for clipped cells and confirmation prompts (ADR-679).</summary>
 public sealed record SaveItem(
     string Path, string Label, string? Name, bool Loadable, string Preview, bool Deletable,
-    string Title, string Map, string Player, string Day, string Time, string Compatibility)
+    string Title, string Map, string Player, string Day, string Time, string Compatibility, bool InBattle, bool NeedsReview)
 {
     public string Selection => $"{Title}   ·   {Preview}";
 }
@@ -17,6 +17,27 @@ public partial class RecordList : Tree
     private IReadOnlyList<SaveItem> _items = [];
 
     public SaveItem? Selected => GetSelected() is { } row && row.GetIndex() < _items.Count ? _items[row.GetIndex()] : null;
+
+    /// <summary>Repeat only values the player cannot read in the selected row.</summary>
+    public IEnumerable<string> ClippedValues()
+    {
+        if (GetSelected() is not { } row)
+        {
+            yield break;
+        }
+
+        var font = GetThemeFont("font");
+        var size = GetThemeFontSize("font_size");
+        var padding = GetThemeConstant("h_separation");
+        for (var column = 0; column < Columns; column++)
+        {
+            var value = row.GetText(column);
+            if (font.GetStringSize(value, fontSize: size).X + padding > GetColumnWidth(column))
+            {
+                yield return $"{Tr(GetColumnTitle(column))}  {value}";
+            }
+        }
+    }
 
     public RecordList()
     {
@@ -71,5 +92,42 @@ public partial class RecordList : Tree
                 row.SetSelectable(i, false);
             }
         }
+    }
+}
+
+/// <summary>Extra information below either browser. Details expands the full header on demand (ADR-699).</summary>
+public partial class RecordPreview : Label
+{
+    private string _summary = "";
+    private string _selection = "";
+
+    public Button Details { get; } = new Button { Text = Texts.Key("records.details"), ToggleMode = true }
+        .WithIcon(UiIcon.Inspector, UiIcons.StatusBarSize);
+
+    public RecordPreview()
+    {
+        AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        Details.Toggled += ShowDetails;
+    }
+
+    public void ShowSelection(RecordList? list)
+    {
+        var item = list?.Selected;
+        Details.Disabled = item is null;
+        _selection = item?.Selection ?? "";
+        _summary = item is null ? Texts.Key("save.preview.select") : string.Join("   ·   ", list!.ClippedValues());
+        if (item?.InBattle == true)
+        {
+            _summary = string.IsNullOrEmpty(_summary) ? Texts.Line("save.preview.battle") : $"{Texts.Line("save.preview.battle")}   ·   {_summary}";
+        }
+
+        Details.SetPressedNoSignal(item?.NeedsReview == true);
+        ShowDetails(Details.ButtonPressed);
+    }
+
+    private void ShowDetails(bool expanded)
+    {
+        Text = expanded ? _selection : _summary;
+        Visible = Text.Length > 0;
     }
 }

@@ -10,15 +10,23 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class ExchangeScreenPanel
 {
     private readonly CheckBox _details = new() { Text = Texts.Key("exchange.cards") };
-    private readonly Label _from = DirectionLabel();
-    private readonly Label _to = DirectionLabel();
+    private readonly Label _leftName = DirectionLabel();
+    private readonly Label _rightName = DirectionLabel();
+    private readonly Label _transferHeading = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Button _reverse = new() { Text = Texts.Line("exchange.reverse") };
+    private readonly List<(Button Button, Texture2D Right, Texture2D Left)> _directional = [];
+    private readonly Label _allScope = new()
+    {
+        Text = Texts.Key("exchange.scope-all"), HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore,
+    };
     private readonly Label _selected = new()
     {
         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
         AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Height(46),
         MaxLinesVisible = 2, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Stop,
     };
-    private readonly Button _splitAcross = new() { Text = Texts.Key("exchange.split") };
+    private readonly Button _splitAcross = new() { Text = Texts.Line("exchange.split") };
     private readonly Dictionary<Transfer, Button> _buttons = [];
     private bool _rightward = true;
 
@@ -29,57 +37,102 @@ public partial class ExchangeScreenPanel
 
     private static Label DirectionLabel() => new()
     {
-        HorizontalAlignment = HorizontalAlignment.Center, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, MaxLinesVisible = 2, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
         MouseFilter = MouseFilterEnum.Stop, Modulate = UiTheme.TextHeroName,
     };
 
     private void FitPanels()
     {
-        var compact = Size.X < 1550;
+        // Below this width the four transfer buttons, both inventories and both portrait cards no longer fit together.
+        var compact = Size.X < 1580;
         _details.Visible = compact;
         _left.ShowDetails(compact, _details.ButtonPressed);
         _right.ShowDetails(compact, _details.ButtonPressed);
     }
 
+    /// <summary>Names stay on their heroes' sides. The transfer arrow and the actions with a direction turn together (ADR-697).</summary>
     private Control TransferPanel()
     {
-        var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = UiSizes.Width(174) };
-        box.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        _from.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
-        _to.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
-        box.AddChild(_from);
-        box.AddChild(_to);
-        var reverse = new Button { Text = Texts.Key("exchange.reverse") };
-        reverse.Pressed += () =>
+        var box = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        box.AddThemeConstantOverride("separation", UiSpacing.Section);
+        _leftName.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        _rightName.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        _reverse.Pressed += () =>
         {
             _rightward = !_rightward;
             ClearSelection();
             ShowStatus("");
         };
-        box.AddChild(reverse);
-        box.AddChild(new HSeparator());
-        box.AddChild(_selected);
-        AddMove(Transfer.Selected, Texts.Key("exchange.selected"));
+        box.AddChild(Row(_leftName, IconButton(_reverse, UiIcon.ReverseDirection), _rightName));
+
         _splitAcross.Pressed += SplitAcross;
-        box.AddChild(_splitAcross);
-        box.AddChild(new HSeparator());
-        AddMove(Transfer.GiveAll, Texts.Key("exchange.all"));
-        AddMove(Transfer.GiveArmy, Texts.Key("exchange.army"));
-        AddMove(Transfer.GiveArtifacts, Texts.Key("exchange.artifacts"));
-        AddMove(Transfer.GiveMachines, Texts.Key("exchange.machines"));
-        box.AddChild(new HSeparator());
-        AddMove(Transfer.SwapArmies, Texts.Key("exchange.swap-army"));
-        AddMove(Transfer.SwapWorn, Texts.Key("exchange.swap-gear"));
+        AddGroup(_selected, Row(
+            MoveButton(Transfer.Selected, Texts.Line("exchange.selected"), UiIcon.TransferSelected),
+            IconButton(_splitAcross, UiIcon.SplitSend)));
+        AddGroup(_transferHeading, Row(
+            MoveButton(Transfer.GiveArmy, Texts.Line("exchange.army"), UiIcon.TransferArmy),
+            MoveButton(Transfer.GiveArtifacts, Texts.Line("exchange.artifacts"), UiIcon.TransferArtifacts),
+            MoveButton(Transfer.GiveMachines, Texts.Line("exchange.machines"), UiIcon.TransferMachines),
+            MoveButton(Transfer.GiveAll, Texts.Line("exchange.all"))));
+        AddGroup(new Label { Text = Texts.Line("exchange.swap") + " ⇄", HorizontalAlignment = HorizontalAlignment.Center }, Row(
+            MoveButton(Transfer.SwapArmies, Texts.Line("exchange.swap-army"), UiIcon.SwapArmies),
+            MoveButton(Transfer.SwapWorn, Texts.Line("exchange.swap-gear"), UiIcon.SwapGear)));
         return HeroScreenPanel.Frame(box);
 
-        void AddMove(Transfer move, string text)
+        static HBoxContainer Row(params Control[] controls)
+        {
+            var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+            row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+            foreach (var control in controls)
+            {
+                row.AddChild(control);
+            }
+
+            return row;
+        }
+
+        void AddGroup(Label heading, HBoxContainer row)
+        {
+            var group = new VBoxContainer();
+            group.AddThemeConstantOverride("separation", UiSpacing.Gap);
+            group.AddChild(heading);
+            group.AddChild(row);
+            box.AddChild(group);
+        }
+
+        Button MoveButton(Transfer move, string text, UiIcon? icon = null)
         {
             var button = new Button { Text = text };
             button.Pressed += () => Act(move, _rightward);
             WatchMove(button, move);
             _buttons.Add(move, button);
-            box.AddChild(button);
+            if (icon is { } symbol)
+            {
+                return IconButton(button, symbol);
+            }
+
+            // The heading supplies “Transfer”. Keep the full action name for the status bar, accessibility and input.
+            button.WithoutText();
+            button.CustomMinimumSize = UiSizes.Square(UiIcons.WindowSize + 2 * UiIcons.IconPadding);
+            UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding);
+            button.AddChild(_allScope);
+            _allScope.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            return button;
         }
+    }
+
+    private Button IconButton(Button button, UiIcon icon)
+    {
+        button.WithIcon(icon);
+        UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding);
+        if (icon is (UiIcon.ReverseDirection or UiIcon.TransferSelected or UiIcon.SplitSend) && button.Icon is { } right
+            && CommandIcons.Facing(icon, UiIcons.WindowSize, "←") is { } left)
+        {
+            _directional.Add((button, right, left));
+        }
+
+        return button;
     }
 
     private void WatchMove(Button button, Transfer move)
@@ -167,12 +220,23 @@ public partial class ExchangeScreenPanel
 
         var state = _session.State;
         var preview = new ExchangePreview(state, exchange, _rightward);
-        _from.Text = _from.TooltipText = Texts.Line("exchange.from", ("hero", state.GetHero(preview.From.Hero).Name));
-        _to.Text = _to.TooltipText = Texts.Line("exchange.to", ("hero", state.GetHero(preview.To.Hero).Name));
+        var sender = state.GetHero(preview.From.Hero).Name;
+        var receiver = state.GetHero(preview.To.Hero).Name;
+        _leftName.Text = _rightward ? sender : receiver;
+        _rightName.Text = _rightward ? receiver : sender;
+        _leftName.TooltipText = Texts.Line(_rightward ? "exchange.from" : "exchange.to", ("hero", _leftName.Text));
+        _rightName.TooltipText = Texts.Line(_rightward ? "exchange.to" : "exchange.from", ("hero", _rightName.Text));
+        _reverse.TooltipText = $"{Texts.Line("exchange.from", ("hero", receiver))} · {Texts.Line("exchange.to", ("hero", sender))}";
+        _transferHeading.Text = Texts.Line("exchange.transfer") + (_rightward ? " →" : " ←");
+        foreach (var (directional, right, left) in _directional)
+        {
+            directional.Icon = _rightward ? right : left;
+        }
+
         var stack = SelectedSlot is { } picked ? preview.From.Army[picked.Slot] : null;
         _selected.Text = _selected.TooltipText = Item is { } item ? state.Artifacts.Get(item.Id).Name
             : stack is not null ? $"{stack.Count} {state.Creatures.Get(stack.Creature).Name}" : Texts.Key("exchange.pick");
-        _selected.Modulate = Item is null && stack is null ? UiTheme.TextQuiet : UiTheme.TextCaution;
+        _selected.Modulate = Item is null && stack is null ? UiTheme.TextQuiet : UiTheme.Accent;
         foreach (var (move, button) in _buttons)
         {
             var plan = Plan(preview, move);
@@ -188,12 +252,13 @@ public partial class ExchangeScreenPanel
                 Transfer.GiveArmy => Texts.Line("exchange.hint-army"),
                 Transfer.GiveMachines => Texts.Line("exchange.hint-machines"),
                 Transfer.GiveArtifacts => Texts.Line("exchange.hint-artifacts"),
-                _ => Texts.Line("exchange.hint-selected"),
+                _ => _rightward ? $"{_selected.Text} → {receiver}" : $"{receiver} ← {_selected.Text}",
             };
-            button.TooltipText = reason ?? (hint + shortcut + (plan?.Note is { } note ? $"\n{note}" : ""));
-            button.SetMeta(UiIcons.StatusLabelMeta, hint + shortcut);
+            button.TooltipText = reason ?? (hint + (plan?.Note is { } note ? $"\n{note}" : ""));
+            button.SetMeta(UiIcons.StatusLabelMeta, button.AccessibilityName + shortcut);
         }
 
+        _allScope.Modulate = _buttons[Transfer.GiveAll].Disabled ? UiTheme.Dimmed : Colors.White;
         var selected = _buttons[Transfer.Selected];
         _splitAcross.Disabled = selected.Disabled || stack is not { Count: > 1 };
         _splitAcross.TooltipText = _splitAcross.Disabled ? Texts.Line("exchange.split-disabled") : Texts.Line("exchange.hint-split");

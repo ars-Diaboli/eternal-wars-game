@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -18,28 +19,32 @@ internal sealed class MarketplaceView
     public void Fill(VBoxContainer body, GameState state, MapObjectId? map, Action<GameCommand> run, Action refresh)
     {
         var have = state.CurrentPlayer.Resources;
+        var playerColour = Palette.ForPlayer(state, state.CurrentPlayer.Id);
         var columns = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        columns.AddChild(ResourcePicker(Texts.Line("market.give"), true, have, refresh));
+        columns.AddChild(ResourcePicker(Texts.Line("market.give"), true, have, playerColour, refresh));
         var middle = new VBoxContainer { CustomMinimumSize = UiSizes.Width(268), Alignment = BoxContainer.AlignmentMode.Center };
         columns.AddChild(middle);
-        columns.AddChild(ResourcePicker(Texts.Line("market.get"), false, have, refresh));
+        columns.AddChild(ResourcePicker(Texts.Line("market.get"), false, have, playerColour, refresh));
         body.AddChild(columns);
 
         var trade = Trade(state, map);
-        middle.AddChild(new Label { Text = $"{_give}  →  {_get}", ThemeTypeVariation = UiTheme.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        var giveName = ResourceName(_give);
+        var getName = ResourceName(_get);
+        middle.AddChild(new Label { Text = $"{giveName}  →  {getName}", ThemeTypeVariation = UiTheme.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center });
         middle.AddChild(new Label { Text = trade.Rate, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center });
         if (trade.Max > 0)
         {
             _amount = Math.Clamp(_amount, 1, trade.Max);
             var slider = new HSlider { MinValue = 1, MaxValue = trade.Max, Step = 1, Value = _amount, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             var amounts = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-            var balances = new Label { HorizontalAlignment = HorizontalAlignment.Center, Modulate = UiTheme.TextHeroName };
+            var balances = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            balances.AddThemeColorOverride("font_color", UiTheme.Accent);
             void Show()
             {
                 var (paid, received) = trade.Totals(_amount);
-                amounts.Text = $"{paid} {_give}  →  {received} {_get}";
-                balances.Text = $"{_give}   {have[_give]} → {have[_give] - paid}\n{_get}   {have[_get]} → {have[_get] + received}";
+                amounts.Text = $"{paid} {giveName}  →  {received} {getName}";
+                balances.Text = $"{giveName}   {have[_give]} → {have[_give] - paid}\n{getName}   {have[_get]} → {have[_get] + received}";
             }
             slider.ValueChanged += v =>
             {
@@ -75,8 +80,10 @@ internal sealed class MarketplaceView
         }
     }
 
-    /// <summary>Two rows of three resources; the picked one is pressed. Gold may be given or got, never both sides at once.</summary>
-    private Control ResourcePicker(string title, bool give, ResourceSet have, Action refresh)
+    private static string ResourceName(ResourceType resource) => Texts.Line($"report.resource.{resource.ToString().ToLowerInvariant()}");
+
+    /// <summary>Stock stays visible on each tile. The status bar names the side and resource and always gives the full amount (ADR-697).</summary>
+    private Control ResourcePicker(string title, bool give, ResourceSet have, Color playerColour, Action refresh)
     {
         var column = new VBoxContainer();
         column.AddChild(new Label { Text = title, ThemeTypeVariation = UiTheme.HeadingLabel, HorizontalAlignment = HorizontalAlignment.Center });
@@ -88,29 +95,43 @@ internal sealed class MarketplaceView
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
             var picked = give ? _give : _get;
+            var opposite = resource == (give ? _get : _give);
+            var name = ResourceName(resource);
+            var stock = ResourceAmountText.Short(resource, have[resource]);
+            var detail = !opposite ? "market.stock" : give ? "market.give-locked" : "market.receive-locked";
             var button = new Button
             {
-                Text = $"{resource}  {ResourceAmountText.Short(resource, have[resource])}",
-                CustomMinimumSize = UiSizes.Size(136, 166),
-                Icon = ResourceIcons.Get(resource, 128),
+                Text = $"{title} · {name}",
+                CustomMinimumSize = UiSizes.Size(112, 132),
+                Icon = ResourceIcons.Get(resource, 96),
                 IconAlignment = HorizontalAlignment.Center,
                 VerticalIconAlignment = VerticalAlignment.Top,
-                TooltipText = $"{resource}  {have[resource]}",
+                TooltipText = Texts.Line(detail, ("stock", ResourceAmountText.Full(have[resource]))),
                 ToggleMode = true,
                 ButtonGroup = group,
                 ButtonPressed = resource == picked,
-                Alignment = HorizontalAlignment.Center,
-                Disabled = resource == (give ? _get : _give),
-            };
-            button.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
-            if (resource == picked)
+                Disabled = opposite,
+            }.WithoutText();
+            button.AccessibilityDescription = button.TooltipText;
+            button.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
+            var amount = new Label
             {
-                button.AddThemeStyleboxOverride("pressed", UiTheme.SharedBox(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
-                button.AddThemeStyleboxOverride("hover_pressed", UiTheme.SharedBox(UiTheme.ButtonFace, UiTheme.BorderBright, 3, 2));
-            }
+                Text = button.Icon is null ? $"{name}\n{stock}" : stock,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = button.Icon is null ? VerticalAlignment.Center : VerticalAlignment.Bottom,
+            };
+            button.AddChild(amount);
+            amount.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            amount.OffsetBottom = -UiSpacing.Padding;
             var chosen = resource;
             button.Pressed += () =>
             {
+                if (chosen == picked)
+                {
+                    return; // the selected resource and quantity stay put
+                }
+
                 if (give)
                 {
                     _give = chosen;
@@ -140,7 +161,7 @@ internal sealed class MarketplaceView
         if (get == ResourceType.Gold)
         {
             var sale = Rate(give);
-            return (Texts.Line("market.sell", ("give", give), ("price", sale.SellPrice)), max, Texts.Line("market.none", ("give", give)),
+            return (Texts.Line("market.sell", ("give", ResourceName(give)), ("price", sale.SellPrice)), max, Texts.Line("market.none", ("give", ResourceName(give))),
                 n => (n, sale.GoldTotal(TradeDirection.Sell, n)),
                 n => new TradeResourceCommand(player, give, TradeDirection.Sell, n, map));
         }
@@ -148,8 +169,8 @@ internal sealed class MarketplaceView
         var buy = Rate(get);
         var sell = give == ResourceType.Gold ? default : Rate(give);
         long Cost(int n) => give == ResourceType.Gold ? buy.GoldTotal(TradeDirection.Buy, n) : MarketplaceRules.ExchangeCost(sell, buy, n);
-        return (Texts.Line("market.buy", ("get", get), ("price", Cost(1)), ("give", give)), max,
-            Texts.Line("market.short", ("give", give), ("get", get)),
+        return (Texts.Line("market.buy", ("get", ResourceName(get)), ("price", Cost(1)), ("give", ResourceName(give))), max,
+            Texts.Line("market.short", ("give", ResourceName(give)), ("get", ResourceName(get))),
             n => (Cost(n), n),
             n => give == ResourceType.Gold ? new TradeResourceCommand(player, get, TradeDirection.Buy, n, map)
                 : new ExchangeResourcesCommand(player, give, get, n, map));

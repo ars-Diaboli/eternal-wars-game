@@ -361,15 +361,17 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Apply the 26 new approvals from the [second portrait review](../docs/content/art/creature-portrait-review-2026-12-15-round2.csv).
 - [x] Apply the final 58 changes and verify all 173 [approved creature portraits](../docs/content/art/creature-portrait-review-2026-12-15-round3.csv).
 - [x] Main menu priorities and conditional Continue (ADR-577).
-- [x] New game and scenario browser: one searchable list with a cached map preview and setup/objective summary (ADR-676; rendered review open).
-- [x] Random map and player setup: labeled player rows, separate generation settings, seed and advanced rules under Details, and setup preserved for retry (ADR-674; rendered review open).
-- [x] Arena and tournament setup shares the Random Map player-row order; show match length, deciding-battle win condition and allowed choices beside the rows, with Tournament restrictions separate (rendered review open).
+- [x] New game and scenario browser with one searchable list, cached map preview and setup summary (ADR-676).
+- [x] Random map and player setup with separate generation settings, player rows, advanced rules under Details and preserved settings for retry (ADR-674).
+  - [x] Fix the [category, player table and footer](../docs/papers/game-ui-review-2026-12-20.md#setup-fix). Verify the player rows at 720p and 1080p and click Start with Details open at 720p.
+- [x] Arena and tournament setup shares the Random Map player-row order. Show match details beside the rows, with Tournament restrictions separate. Checked at 720p and 1080p.
 - [ ] Campaign, prologue and story choices. Add illustrated chapter headers, summarize objectives, show returning heroes and rewards, distinguish Resume from Restart and keep story lines short enough to read comfortably.
 - [x] Multiplayer browser, LAN lobby, chat and pause. Group connection status, host, seats and readiness; mark the local seat, name waiting players and explain why, preserve chat through joining and keep Leave separate from Ready (ADR-677; rendered review open).
 - [x] Load, save and replay selection. Compact map, player, day, time and compatibility columns, selected previews and named overwrite and delete prompts (ADR-679, ADR-681).
 - [x] Replay controls and takeover. One day-marked scrub bar, speed and event stepping, with separate takeover and branch explanations (ADR-679).
 - [x] Leaderboard, records, victory and defeat. Result, player and score or day above graphs with named markers, turns and statistics. Watch replays, advance or return (ADR-681).
-- [ ] Adventure HUD. Keep the map central. Group hero portrait, movement, mana and army. Group minimap navigation controls. Retain the status bar for labels, short tooltips and the calendar. Place remaining actions and a labeled End Turn beside the date. Remove the permanent shortcut sentences.
+- [ ] Adventure HUD. Keep the map central. Group hero portrait, movement, mana and army. Group minimap navigation controls. Retain the status bar for labels, short tooltips and the calendar. Place remaining actions beside the date. Remove the permanent shortcut sentences.
+  - [x] Square End Turn hourglass and day markers ([ADR-310](decisions/presentation.md#adr-310-the-adventure-huds-frames-drawn-by-a-shader-a-bevelled-dark-panel-with-a-lit-worn-grey-rim-slots-sunk-in-the-panel-opacity-a-setting-adr-191-adr-294-adr-309-owner-2026-11-24)).
 - [ ] Hero and town lists, resource bar, turn timer. Preserve the existing structure of the hero and town lists. Show income on resource focus. Keep the turn timer legible without covering selected units.
 - [ ] Route preview, turn start, handover and end-turn prompt. Show travel days and movement remaining near the destination. Let players jump directly to each hero with unused movement from a list. Hide the map and resource information during handover.
 - [ ] Hero details, equipment, skills and backpack. Group the hero’s name, level, class, attributes and status bars in a clear visual hierarchy. Visually connect equipment slots to the figure. Add an item comparison pane and inventory search. Keep army actions near the selected stack.
@@ -393,7 +395,20 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Battle stack details, spells and combat controls. Only move Retreat and Surrender away from routine combat actions.
 - [x] Auto-combat, battle report and combat settings (ADR-684). Align both armies’ losses in rows and show rewards and the next action. Explain when players can resume manual control. Keep battle speed and animation controls separate from strategic settings.
 - [x] Tooltips, context menus and information windows (ADR-685). Show short tooltips in the status bar. Anchor larger information windows beside the control. Use one consistent inspection gesture and offer a way to keep details open.
-- [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576) as the screen proposals are approved.
+- [x] Apply [compact controls](../docs/design/presentation.md#compact-controls) in agent instructions, playtests and UI reviews (ADR-691).
+- [x] Show exclusive game choices with pressed icon buttons and keep the chosen formation distinct from a preview in a narrow grid (ADR-692).
+- [x] Unify selection and highlight rims in the player's colour, with beige as the fallback. Check thickness and glow across the UI (ADR-697).
+- [x] Apply Marketplace 06 and Exchange 07 to the resource tiles, quote, transfer groups and swaps (ADR-697).
+- [x] Apply Quests 08 and Replay 09 (ADR-698).
+- [ ] Test the [Move study](../docs/papers/game-ui-review-2026-12-20.md#move-reference) and alternative map level selector separately.
+- [x] Fix Exchange's duplicate instruction and outline the receiving backpack once. Check both directions, the hovered slot, split and Undo.
+- [x] Apply both save improvements (10), selectable consequence rows (11) and reports sized to their contents (12). Preserve the [text references](../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements) (ADR-699).
+- [x] Apply the shared beige, both metal finishes and Hall placeholders (13). Keep restrictions visible on compact war machine slots (14) (ADR-699, ADR-700).
+- [x] Remove nearby duplicate titles and shortcuts, starting with Quick combat and Split. Check that the warning or refusal stays visible (ADR-694).
+- [x] Apply [battle control decision 01](../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements) to Retreat, Surrender and Wait. Check Quick combat recognition at play size (ADR-694).
+- [x] Apply [town decision 02](../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements) to the recruitment icons and match both bulk buttons to the town service grid (ADR-695).
+- [x] Apply [army decision 04](../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements) across hero, exchange and town. Check One against Singles and Dismiss stack against Dismiss hero, in a row and in the two-column grid (ADR-696).
+- [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576, ADR-691) as the screen proposals are approved.
 - [x] Zone atmospheres, seeded template choices, painting and live preview (ADR-574)
 - [x] Rolling terrain, meadow colours, blended ground boundaries and wet shorelines (ADR-573)
 - [x] Terrain-specific light and dark patches on adventure land (ADR-589)

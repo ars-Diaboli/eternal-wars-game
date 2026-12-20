@@ -65,8 +65,10 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
 - **Main menu**: Continue (the newest save that loads, naming any newer one that did not; disabled without a save), New game, Load, Multiplayer (LAN games), Campaign, Watch a replay,
   Leaderboard, Quit (unbuilt ones disabled), on a picture ([presentation.md](presentation.md#camera-and-ui)); reached from the end
   screen and the F10 menu.
-- **Replay selection** (ADR-679): "Watch a replay" lists two tabs, **Replays** (`user://replays`) and **Saves** (autosaves too), newest
-  first. Compact rows and a selection preview show map, player, day, saved time and header compatibility. Header compatibility is only an early
+- **Replay selection** (ADR-679, ADR-699). "Watch a replay" lists two tabs, **Replays** (`user://replays`) and **Saves** (autosaves too), newest
+  first. Compact rows show map, player, day, saved time and header compatibility. The selection preview adds clipped
+  values and compatibility warnings on demand. In the save menu use a bin for Delete and a play arrow for Resume.
+  Keep Delete named and require confirmation. Header compatibility is only an early
   filter; loading or watching still validates the entire record and digest. Damaged and newer-format entries remain visible with an explanation,
   but cannot be watched; legacy records remain available. Confirmations name the selected save or replay, and show its preview before deletion;
   overwrite confirmation names the existing save or replay and shows its current preview. The two autosave slots cannot be deleted or overwritten by name.

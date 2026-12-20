@@ -1,6 +1,6 @@
 # Game UI review and proposals · 14 December 2026
 
-Scope covers the player-facing Game screens. The editor, development overlays, cheats and Harness2D are separate. No interface redesign has been applied. The three visual directions and seven shared rules are accepted (ADR-575, ADR-576). The table below tracks individual screen approvals. Rollout order awaits review.
+Scope covers the player-facing Game screens. The editor, development overlays, cheats and Harness2D are separate. The three visual directions and seven shared rules are accepted (ADR-575, ADR-576). The table below tracks individual screen approvals. See the [compact UI review](game-ui-review-2026-12-20.md) for individual control decisions and the [roadmap](../../memory-bank/roadmap.md) for delivery.
 
 ## What to keep
 
@@ -17,12 +17,12 @@ Use Dark Court throughout, manuscript pages for narrative and magic, and compact
 ## Accepted shared rules
 
 - **Window sizes.** Short questions fit their text. Standard services size to content with a maximum width. Two-party transactions use two columns. Reserve full screens for complex work such as equipment and town management. Scroll only the body. Keep title, close and actions visible.
-- **Navigation.** Keep Back or Cancel on the left and one labeled primary action on the right. Escape dismisses one layer. Restore focus, selection and scroll on return. A close icon cannot discard an unconfirmed transaction silently. Use the same controller hints and focus outline across screens.
+- **Navigation.** In dialog footers keep Back or Cancel on the left and one explicit primary action on the right. Escape dismisses one layer. Restore focus, selection and scroll on return. A close icon cannot discard an unconfirmed transaction silently. Use the same controller hints and focus outline across screens.
 - **Readability.** Start at 16 px body text and 14 px secondary text at 1080p, with 22–26 px titles. Test against the current UI scale. Aim for 4.5:1 text contrast and 36–40 px click targets. Use a display serif for titles and a readable face for names, values and explanations. Give text a solid backing over scenery.
-- **Interaction.** Show an icon and verb for key actions. Use one icon per meaning and show shortcuts on hover or focus. Selected, focused, unaffordable, locked and unavailable need distinct shapes or labels as well as color. Explain disabled actions with the exact missing requirement.
+- **Interaction.** Follow [Compact controls](../design/presentation.md#compact-controls). Check icon recognition at play size and verify names and shortcuts in the status bar on hover or focus. Distinguish selected, focused, unaffordable, locked and unavailable states by shape or symbol as well as color. Explain disabled actions with the exact missing requirement.
 - **Economy.** Keep resource order, symbols, alignment and cost colors fixed. Show current → remaining totals before committing. Reuse quantity, Half, Max, increment and confirm controls for recruitment, transfers and trades.
 - **Information.** Standardize hero identity, creature stack, artifact, spell and building cards. Use the same terms, stat order, modifiers and comparison signs in tooltips and detail windows. Keep tooltips clear of the target and usable with keyboard or controller. Never reveal hidden opponents or fogged map details.
-- **Responsive layout.** At narrow widths move secondary details into selectable tabs and collapse text labels only where icons remain unambiguous. Respect mirrored HUDs, left-handed layouts, pseudolocalization and user scaling. Preserve the battlefield or selected destination while panels are open.
+- **Responsive layout.** Keep controls compact at every width. At narrow widths move secondary details into selectable tabs and preserve the information needed for comparisons. Respect mirrored HUDs, left-handed layouts, pseudolocalization and user scaling. Preserve the battlefield or selected destination while panels are open.
 
 ## Screen proposals
 
@@ -39,7 +39,7 @@ R means a representative frame was inspected. S means the recommendation comes f
 | Load, save and replay selection | R | **Accepted** | Replace the tall sparse file list with compact rows showing map, player, day, time and compatibility. Preview the selected entry. Confirm overwrite and deletion by name. |
 | Replay controls and takeover | R | **Accepted** | Use a single scrub bar with day markers, play speed, previous and next event. Separate takeover from transport and explain the new branch. |
 | Leaderboard, records, victory and defeat | R | **Accepted** | Lead with result, player and decisive metric. Put graphs, turns and statistics below. Use distinct line markers and player names. Offer replay, next scenario or return as appropriate. |
-| Adventure HUD | R | **Accepted with revisions** | Keep the map central. Group hero portrait, movement, mana and army. Group minimap navigation controls. Keep the status bar for labels, short tooltips and the calendar. Place remaining actions and a labeled End Turn beside the date. Remove the permanent shortcut sentences. |
+| Adventure HUD | R | **Accepted with revisions** | Keep the map central. Group hero portrait, movement, mana and army. Group minimap navigation controls. Keep the status bar for labels, short tooltips and the calendar. Place remaining actions and the End Turn hourglass beside the date. Remove the permanent shortcut sentences. |
 | Hero and town lists, resource bar, turn timer | R | **Accepted with revisions** | Preserve the existing structure of the hero and town lists. Show income on resource focus. Keep the turn timer legible without covering selected units. |
 | Route preview, turn start, handover and end-turn prompt | R | **Accepted** | Show travel days and movement remaining near the destination. List heroes with unused movement and jump directly to them. Conceal map and resource information during handover. |
 | Hero details, equipment, skills and backpack | R | **Accepted** | Give name, level, class, attributes and current bars one hierarchy. Visually connect slots to the figure. Add an item comparison pane and inventory search. Keep army actions close to the selected stack. |

@@ -10,6 +10,13 @@ pale satin metal in a thick dark outline; or **both**, the player's Icons settin
 
 ## Sheets and groups
 
+The sheets supply base artwork. Follow [Compact controls](../../design/presentation.md#compact-controls) for
+the finished game controls (ADR-700). Keep an aluminium source neutral so the game can select its finish.
+Draw a distinct small detail for the shared beige accent. For layered symbols the game swaps the main
+material and detail while retaining semantic colours such as a white surrender flag. Use the
+[approved silhouettes](../../papers/game-ui-review-2026-12-20.md#accepted-improvements) when replacing
+an older command. Check recognition at the button's display size.
+
 Every sheet is **2 × 2**: four cells of 512 px on a 1024 × 1024 image, the size the image model handles best. There are three kinds:
 
 - **Coloured sheet**: four icons painted in colour (resources, skills, magic schools, crests).
@@ -436,8 +443,8 @@ no labels, no numbers. Transparent background, PNG with alpha. Each column is on
 its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
 from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
 clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
-subjects, left column then right column: 1 an hourglass lying on its side, two round end plates, the sand resting in both bulbs (in
-colour dark wood plates, clear glass, pale sand); 2 a curved war horn seen from the side, its wide mouth to the right, a metal band
+subjects, left column then right column: 1 a compact upright hourglass with two broad horizontal end plates, a narrow waist and a thin
+trickle of sand, no day markers (in colour dark wood plates, clear glass, pale sand); 2 a curved war horn seen from the side, its wide mouth to the right, a metal band
 round the mouth and a carrying strap (in colour pale horn, a brass band, a brown leather strap)
 ```
 
@@ -469,9 +476,9 @@ no labels, no numbers. Transparent background, PNG with alpha. Each column is on
 its aluminium take, the two cells of a column alike in shape, pose, size and position. Detail: each subject one solid shape seen flat
 from the front, filling about 70 % of its cell, with exactly two small details on it (an engraved line, a band, a rivet or boss, a
 clasp, a rune, or one small attached part); no ground, no scenery, no face or figure, no motion or sound lines, no second object. The
-subjects, left column then right column: 1 a tattered flag on a broken spear shaft, leaning to the left, its cloth torn at the end (in
-colour faded red cloth, a dark wood shaft); 2 a sword pointing straight down, a strip of cloth tied round the blade just below the guard
-(in colour a steel blade, a brass guard, white cloth)
+subjects, left column then right column: 1 a broad left-pointing arrow emerging from an open doorway, the doorway's top, right and
+bottom edges visible behind the arrow (in colour a light steel arrow and dark iron doorway); 2 a white flag on an upright pole
+with a clearly visible round coin attached at the lower right (in colour white cloth, dark wood pole and gold coin)
 ```
 
 | # | Cell | File (under `textures/ui/icons/`) |

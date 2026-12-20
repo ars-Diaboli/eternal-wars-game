@@ -60,8 +60,14 @@ public static partial class UiTheme
     /// <summary>A quieter frame: buttons at rest, inner borders.</summary>
     public static Color BorderDim => HighContrast ? new(0.75f, 0.62f, 0.38f) : new(0.36f, 0.3f, 0.2f);
 
+    /// <summary>One beige for titles, icon details and highlights without a player (ADR-700).</summary>
+    public static readonly Color Accent = new("#E0B060");
+
+    /// <summary>The player colour override on a control with a themed frame.</summary>
+    internal static readonly StringName SelectionColor = "ew_selection_color";
+
     /// <summary>The frame of a button under the pointer or with the focus.</summary>
-    public static Color BorderBright => HighContrast ? new(1f, 0.95f, 0.7f) : new(0.85f, 0.68f, 0.36f);
+    public static Color BorderBright => HighContrast ? new(1f, 0.95f, 0.7f) : Accent;
 
     /// <summary>The game's grey rim (ADR-310) on the controls the shader does not frame: tabs, menus, scroll bars, separators, marks.</summary>
     public static Color Rim => HighContrast ? Border : new(0.46f, 0.46f, 0.49f);
@@ -108,7 +114,7 @@ public static partial class UiTheme
     public static readonly Color TextRefusal = new(1f, 0.6f, 0.5f);
 
     /// <summary>A hero's name heading its sheet: the hero screen's and the tavern's (ADR-481).</summary>
-    public static readonly Color TextHeroName = new(1f, 0.9f, 0.6f);
+    public static readonly Color TextHeroName = Accent;
 
     /// <summary>An error in a list of problems (the validator, the template editor).</summary>
     public static Color IssueError => HighContrast ? new(1f, 0.62f, 0.56f) : new(1f, 0.45f, 0.4f);

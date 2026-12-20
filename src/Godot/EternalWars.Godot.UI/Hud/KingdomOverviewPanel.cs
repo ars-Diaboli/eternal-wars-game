@@ -18,7 +18,7 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class KingdomOverviewPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly SortableReportTable _table = new(UiSizes.Size(1120, 500));
+    private readonly SortableReportTable _table = new();
     private GameSession _session = null!;
 
     public void Bind(GameSession session)
@@ -29,9 +29,11 @@ public partial class KingdomOverviewPanel : PanelContainer
         AddChild(box);
         var header = new HBoxContainer();
         box.AddChild(header);
+        _title.AddThemeColorOverride("font_color", UiTheme.Accent);
         header.AddChild(_title);
         header.AddCloseButton(Close);
         box.AddChild(_table);
+        _table.FitTo(this);
         Visible = false;
 
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Close());

@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -103,6 +104,8 @@ public partial class QuestLogPanel : PanelContainer
         _list.ClearChildren(detach: true);
         var state = _session.State;
         var log = QuestObjective.For(state, _player);
+        var choices = new ButtonGroup();
+        var playerColour = Palette.ForPlayer(state, _player);
         _title.Text = Texts.Line("quests.title", ("player", state.GetPlayer(_player).Name));
         foreach (var status in Enum.GetValues<QuestStatus>())
         {
@@ -113,9 +116,10 @@ public partial class QuestLogPanel : PanelContainer
                 var row = new Button
                 {
                     Text = $"{quest.Name}  ·  {Stage(quest)}\n{Preview(quest.Proposal)}", Alignment = HorizontalAlignment.Left,
-                    ToggleMode = true, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                    ToggleMode = true, ButtonGroup = choices, AutowrapMode = TextServer.AutowrapMode.WordSmart,
                     CustomMinimumSize = UiSizes.Height(44),
                 };
+                row.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
                 _rows.Add(row, quest);
                 _list.AddChild(row);
                 row.Pressed += () => Select(quest);

@@ -10,23 +10,26 @@ namespace EternalWars.Godot.UI.Widgets;
 /// group's other army, and Dismiss (Delete, or a stack dragged onto it; asks first). Each greys with the reason the core gives, in its tooltip.
 /// It reads the pick anew whenever the pick changes or a bar of the group shows its army again.
 /// </summary>
-public partial class ArmyActionStrip : HFlowContainer
+public partial class ArmyActionStrip : GridContainer
 {
     private readonly ArmyBarGroup _group;
-    private readonly Button _split = new Button { Text = "Split" }.WithIcon(UiIcon.Split, keepText: true);
-    private readonly Button _one = new Button { Text = "One" }.WithIcon(UiIcon.SplitOne, keepText: true);
-    private readonly Button _spread = new Button { Text = "Spread" }.WithIcon(UiIcon.Spread, keepText: true);
-    private readonly Button _singles = new Button { Text = "Singles" }.WithIcon(UiIcon.Singles, keepText: true);
-    private readonly Button _gather = new Button { Text = "Gather" }.WithIcon(UiIcon.Gather, keepText: true);
-    private readonly Button _send = new Button { Text = "Send" }.WithIcon(UiIcon.Send, keepText: true);
-    private readonly Button _sendKind = new Button { Text = "Send all" }.WithIcon(UiIcon.SendAll, keepText: true);
-    private readonly Button _dismiss = new Button { Text = "Dismiss" }.WithIcon(UiIcon.Dismiss, keepText: true);
+    private readonly Button _split = new() { Text = Texts.Line("stack.split") };
+    private readonly Button _one = new() { Text = Texts.Line("stack.one") };
+    private readonly Button _spread = new() { Text = Texts.Line("stack.spread") };
+    private readonly Button _singles = new() { Text = Texts.Line("stack.singles") };
+    private readonly Button _gather = new() { Text = Texts.Line("stack.gather") };
+    private readonly Button _send = new() { Text = Texts.Line("stack.send") };
+    private readonly Button _sendKind = new() { Text = Texts.Line("stack.send-all") };
+    private readonly Button _dismiss = new() { Text = Texts.Line("stack.dismiss") };
 
     private readonly bool _separateTransfer;
+    private readonly int _iconSize;
+    private Color? _selectionColour;
 
-    public ArmyActionStrip(ArmyBarGroup group, bool separateTransfer = false)
+    public ArmyActionStrip(ArmyBarGroup group, bool separateTransfer = false, int iconSize = UiIcons.WindowSize, int columns = 8)
     {
         _group = group;
+        _iconSize = iconSize;
         _separateTransfer = separateTransfer;
         _split.Pressed += Split;
         _one.Pressed += () => Arrange(ArmyArrangement.SplitOne);
@@ -52,9 +55,25 @@ public partial class ArmyActionStrip : HFlowContainer
                     AskDismiss(from);
                 }
             }));
-        foreach (var button in Buttons)
+        // The same order in a row or a narrow grid (ADR-696). Separate the last action with space, never a second frame.
+        Columns = columns;
+        AddThemeConstantOverride("h_separation", columns == 2 ? UiSpacing.Gap : UiSpacing.Cell);
+        AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        foreach (var (button, icon) in Icons)
         {
-            AddChild(button);
+            button.WithIcon(icon, iconSize);
+            UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding);
+            if (columns > 2 && button == (separateTransfer ? _sendKind : _dismiss))
+            {
+                var apart = new MarginContainer();
+                apart.AddThemeConstantOverride("margin_left", UiSpacing.Section - UiSpacing.Cell);
+                apart.AddChild(button);
+                AddChild(apart);
+            }
+            else
+            {
+                AddChild(button);
+            }
         }
     }
 
@@ -63,40 +82,6 @@ public partial class ArmyActionStrip : HFlowContainer
     /// nothing over it), so a stack picked there is not dismissed from a screen that covers it. Null: always.
     /// </summary>
     public Func<bool>? KeysAllowed { get; set; }
-
-    /// <summary>
-    /// Lays the buttons out <paramref name="columns"/> to a row, each <paramref name="width"/> wide, so the strip stands beside the rows as a
-    /// block instead of under them (the town screen's).
-    /// </summary>
-    public void InColumns(int columns, float width)
-    {
-        foreach (var button in Buttons)
-        {
-            button.CustomMinimumSize = new Vector2(width, button.CustomMinimumSize.Y);
-            button.Alignment = HorizontalAlignment.Left;
-        }
-
-        // Room for the gaps even before the theme's are known (outside the tree): a column more would still not fit.
-        CustomMinimumSize = new Vector2((columns * width) + ((columns - 1) * Math.Max(GetThemeConstant("h_separation"), 12)), 0);
-    }
-
-    /// <summary>
-    /// Makes the buttons squares of their icons alone, <paramref name="columns"/> to a row, as the adventure HUD's action grid (the town
-    /// screen's): each one's name becomes its label on the status bar and the name scripts press it by.
-    /// </summary>
-    public void AsIcons(int columns, int iconSize)
-    {
-        foreach (var (button, icon) in Icons)
-        {
-            button.WithIcon(icon, iconSize);
-            UiFrames.Bevel(button, BevelKind.Button, padding: UiIcons.IconPadding); // the theme's wider margins would stretch it
-        }
-
-        AddThemeConstantOverride("h_separation", UiSpacing.Cell);
-        AddThemeConstantOverride("v_separation", UiSpacing.Cell);
-        var side = iconSize + (2 * UiIcons.IconPadding);
-        CustomMinimumSize = new Vector2((columns * side) + ((columns - 1) * UiSpacing.Cell), 0);
-    }
 
     /// <summary>
     /// The action list of the stack in <paramref name="at"/> (the Menu key, the controller's X; ADR-460): the stack is picked, then each button
@@ -166,11 +151,29 @@ public partial class ArmyActionStrip : HFlowContainer
     {
         var picked = _group.Picked;
         var stack = picked is null ? null : _group.ArmyAt(picked.Army)?[picked.Slot];
+        if (stack is not null && _group.State?.Invoke() is { } state)
+        {
+            var selection = SlotOverlay.SelectionColour(state, state.CurrentPlayer.Id);
+            if (selection != _selectionColour)
+            {
+                _selectionColour = selection;
+                foreach (var button in Buttons)
+                {
+                    button.AddThemeColorOverride(UiTheme.SelectionColor, selection);
+                }
+            }
+        }
+
         var other = picked is null ? null : _group.Other?.Invoke(picked.Army);
         var arrow = other is null ? "" : $" {other.Arrow}"; // the arrow is the picked stack's row's
-        var to = other?.Name ?? "the other army";
-        _send.SetLabel($"Send{arrow}");
-        _sendKind.SetLabel(_separateTransfer ? Texts.Line("exchange.kind") : $"Send all{arrow}");
+        if (_group.Other is not null)
+        {
+            _send.Icon = CommandIcons.Facing(UiIcon.Send, _iconSize, other?.Arrow ?? "");
+            _sendKind.Icon = CommandIcons.Facing(UiIcon.SendAll, _iconSize, other?.Arrow ?? "");
+        }
+        var to = other?.Name ?? Texts.Line("stack.other");
+        _send.SetLabel(Texts.Line("stack.send") + arrow);
+        _sendKind.SetLabel(_separateTransfer ? Texts.Line("exchange.kind") : Texts.Line("stack.send-all") + arrow);
         foreach (var button in new[] { _one, _spread, _singles, _gather })
         {
             button.Visible = _group.Arranges;
@@ -180,25 +183,25 @@ public partial class ArmyActionStrip : HFlowContainer
         _send.Visible = _sendKind.Visible && !_separateTransfer;
         _dismiss.Visible = _group.Dismisses && _group.Arranges;
 
-        Show(_split, "Split: how many go to a free slot of the row (Shift+drag)", picked, stack, at => _group.Arrange(at, ArmyArrangement.SplitOne)?.Refusal);
-        Show(_one, "One: split off one creature into the first free slot (Ctrl+click)", picked, stack, at => Reason(at, ArmyArrangement.SplitOne));
-        Show(_spread, "Spread: share the stack evenly with the free slots (Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Spread));
-        Show(_singles, "Singles: one creature into every free slot (Ctrl+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Singles));
-        Show(_gather, "Gather: every stack of this creature into this one (Shift+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Gather));
-        Show(_send, $"Send: the stack to {to} (the arrow badge on the stack; Shift: how many)", picked, stack,
-            at => other is null ? "No army across to send to." : Reason(at, ArmyArrangement.SendStack));
+        Show(_split, Texts.Line("stack.hint-split"), picked, stack, at => _group.Arrange(at, ArmyArrangement.SplitOne)?.Refusal);
+        Show(_one, Texts.Line("stack.hint-one"), picked, stack, at => Reason(at, ArmyArrangement.SplitOne));
+        Show(_spread, Texts.Line("stack.hint-spread"), picked, stack, at => Reason(at, ArmyArrangement.Spread));
+        Show(_singles, Texts.Line("stack.hint-singles"), picked, stack, at => Reason(at, ArmyArrangement.Singles));
+        Show(_gather, Texts.Line("stack.hint-gather"), picked, stack, at => Reason(at, ArmyArrangement.Gather));
+        Show(_send, Texts.Line("stack.hint-send", ("to", to)), picked, stack,
+            at => other is null ? Texts.Line("stack.no-target") : Reason(at, ArmyArrangement.SendStack));
         Show(_sendKind, Texts.Line("exchange.hint-kind", ("hero", to)), picked, stack,
-            at => other is null ? "No army across to send to." : Reason(at, ArmyArrangement.SendKind));
-        Show(_dismiss, "Dismiss: the stack leaves for good, after a question (Delete; or drag a stack here)", picked, stack,
-            at => _group.Dismiss(at) is { } offer ? offer.Refusal : "Stacks are not dismissed here.");
+            at => other is null ? Texts.Line("stack.no-target") : Reason(at, ArmyArrangement.SendKind));
+        Show(_dismiss, Texts.Line("stack.hint-dismiss"), picked, stack,
+            at => _group.Dismiss(at) is { } offer ? offer.Refusal : Texts.Line("stack.no-dismiss"));
     }
 
     private string? Reason(ArmySlot at, ArmyArrangement arrangement) =>
-        _group.Arrange(at, arrangement) is { } offer ? offer.Refusal : "Not here.";
+        _group.Arrange(at, arrangement) is { } offer ? offer.Refusal : Texts.Line("stack.unavailable");
 
     private static void Show(Button button, string what, ArmySlot? picked, CreatureStack? stack, Func<ArmySlot, string?> refusal)
     {
-        var reason = picked is null || stack is null ? "Pick a stack first." : refusal(picked);
+        var reason = picked is null || stack is null ? Texts.Line("stack.pick") : refusal(picked);
         button.Disabled = reason is not null;
         button.TooltipText = reason is null ? what : $"{what}\n{reason}";
     }
@@ -223,7 +226,7 @@ public partial class ArmyActionStrip : HFlowContainer
         var free = Enumerable.Range(0, Army.SlotCount).FirstOrDefault(s => army[s] is null, -1);
         if (free < 0 || stack.Count < 2)
         {
-            _group.Status?.Invoke($"Refused: {_group.Arrange(picked, ArmyArrangement.SplitOne)?.Refusal ?? "The army has no free slot."}");
+            _group.Status?.Invoke(Texts.Line("stack.refused", ("reason", _group.Arrange(picked, ArmyArrangement.SplitOne)?.Refusal ?? Texts.Line("stack.full"))));
             return;
         }
 
@@ -240,12 +243,13 @@ public partial class ArmyActionStrip : HFlowContainer
 
         if (offer.Refusal is { } refusal)
         {
-            _group.Status?.Invoke($"Refused: {refusal}");
+            _group.Status?.Invoke(Texts.Line("stack.refused", ("reason", refusal)));
             return;
         }
 
         var name = state.Creatures.Get(stack.Creature).Name;
-        ConfirmDialog.Open(this, "Dismiss", ConfirmDialog.Lines($"Dismiss {stack.Count} {name} for good? Nothing is paid back."), "Dismiss",
-            () => _group.Send(offer));
+        ConfirmDialog.Open(this, Texts.Line("stack.amount", ("count", stack.Count), ("creature", name)),
+            ConfirmDialog.Lines(Texts.Line("stack.loss")), Texts.Line("hero.dismiss-confirm"),
+            () => _group.Send(offer), cancelFirst: true);
     }
 }

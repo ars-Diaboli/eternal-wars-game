@@ -59,7 +59,7 @@ public partial class NewGameScreen : PanelContainer
     private readonly Label _previewPlaceholder = new()
     {
         Text = Texts.Key("maps.preview.choose"),
-        CustomMinimumSize = UiSizes.Size(190, 130),
+        CustomMinimumSize = UiSizes.Width(190),
         HorizontalAlignment = HorizontalAlignment.Center,
         VerticalAlignment = VerticalAlignment.Center,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -117,27 +117,53 @@ public partial class NewGameScreen : PanelContainer
         _maps.Bind(choices, templates ?? [], mapList ?? MapListView.Default);
 
         this.UseMenuPanel();
-        var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(Lan is null ? 1240 : 1120) };
+        FitToViewport();
+        GetViewport().SizeChanged += FitToViewport;
+        TreeExiting += () => GetViewport().SizeChanged -= FitToViewport;
+        var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(Lan is null ? box : WithChat(box));
         var heading = new Label { Text = Lan is null ? "New game" : "LAN game: you host", HorizontalAlignment = HorizontalAlignment.Center };
-        heading.AddThemeFontSizeOverride("font_size", UiFonts.TitleSize);
+        heading.ThemeTypeVariation = UiTheme.TitleLabel;
         box.AddChild(HeadingRow(heading));
+
+        // Only the form scrolls. A long map description or expanded rules cannot push Start under the status bar.
+        var scroll = new ScrollContainer { FollowFocus = true, SizeFlagsVertical = SizeFlags.ExpandFill };
+        var form = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill };
+        form.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        scroll.AddChild(form);
+        box.AddChild(scroll);
         if (Lan is not null)
         {
-            AddLanRows(box);
+            AddLanRows(form);
         }
 
-        box.AddChild(MapArea());
-        box.AddChild(new HSeparator());
-        box.AddChild(_options.Build());
+        form.AddChild(MapArea());
+        var advanced = _options.Build();
+        form.AddChild(advanced);
+        _options.Details.Toggled += visible =>
+        {
+            if (visible)
+            {
+                scroll.CallDeferred(ScrollContainer.MethodName.EnsureControlVisible, advanced);
+            }
+        };
         box.AddChild(new HSeparator());
 
         _start.Pressed += Start;
-        box.AddChild(Screens.ButtonRow(_start));
+        var footer = Screens.ButtonRow(_options.Details, _start);
+        _status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _options.Details.AddSibling(_status);
+        box.AddChild(footer);
         _start.CallDeferred(Control.MethodName.GrabFocus); // Enter starts (and the smoke scripts need no coordinates)
-        box.AddChild(_status);
         _maps.Open();
+    }
+
+    private void FitToViewport()
+    {
+        var width = Lan is null ? 1360 : 1320 + UiSpacing.Gap * 2 + UiSizes.LobbyChatSize.X;
+        var preferred = UiSizes.Size(width + 2 * UiSpacing.ScreenPadding, Lan is null ? 840 : 940);
+        CustomMinimumSize = preferred.Min(GetViewportRect().Size - UiSizes.Height(StatusBar.Height));
     }
 
     /// <summary>The heading in the middle, the "×" that closes the screen in the top-right corner (ADR-225).</summary>
@@ -157,15 +183,16 @@ public partial class NewGameScreen : PanelContainer
     /// <summary>The searchable map list on the left; its preview, setup summary and player choices on the right.</summary>
     private HBoxContainer MapArea()
     {
-        var area = new HBoxContainer { CustomMinimumSize = UiSizes.Height(430) };
+        var area = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         area.AddThemeConstantOverride("separation", UiSpacing.Section);
-        var listColumn = new VBoxContainer { CustomMinimumSize = UiSizes.Width(Lan is null ? 300 : 200) }; // the lobby's chat takes the room
+        var listColumn = new VBoxContainer { CustomMinimumSize = UiSizes.Width(Lan is null ? 216 : 200) }; // the lobby's chat takes the room
         listColumn.AddThemeConstantOverride("separation", UiSpacing.Row);
         listColumn.AddChild(_maps.Controls());
         var listScroll = new ScrollContainer
         {
             SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            FollowFocus = true,
         };
         listScroll.AddChild(_maps.List);
         listColumn.AddChild(listScroll);
@@ -176,13 +203,13 @@ public partial class NewGameScreen : PanelContainer
         details.AddThemeConstantOverride("separation", UiSpacing.Row);
         var selection = new HBoxContainer();
         selection.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var preview = new VBoxContainer { CustomMinimumSize = UiSizes.Size(190, 130) };
+        var preview = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         preview.AddChild(_mapPreview);
         preview.AddChild(_previewPlaceholder);
         selection.AddChild(preview);
         var summary = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         summary.AddThemeConstantOverride("separation", UiSpacing.Row);
-        _title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
+        _title.ThemeTypeVariation = UiTheme.HeadingLabel;
         summary.AddChild(_title);
         summary.AddChild(_summary);
         summary.AddChild(_objectives);
@@ -193,8 +220,13 @@ public partial class NewGameScreen : PanelContainer
 
         details.AddChild(_playersRule);
         details.AddChild(_playersHeading);
-        var playersScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
-        _table.Grid.AddThemeConstantOverride("h_separation", Lan is null ? UiSpacing.Section : UiSpacing.Gap);
+        var playersScroll = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            CustomMinimumSize = UiSizes.Size(320, 158),
+            FollowFocus = true,
+        };
+        _table.Grid.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
         _table.Grid.AddThemeConstantOverride("v_separation", UiSpacing.Row);
         var playersList = new VBoxContainer();
         playersList.AddThemeConstantOverride("separation", UiSpacing.Row);
@@ -203,11 +235,12 @@ public partial class NewGameScreen : PanelContainer
         playersScroll.AddChild(playersList);
         var playersAndMatch = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         playersAndMatch.AddThemeConstantOverride("separation", UiSpacing.Section);
-        playersAndMatch.AddChild(playersScroll);
-        playersAndMatch.AddChild(new VSeparator());
+        var playerColumn = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        playerColumn.AddThemeConstantOverride("separation", UiSpacing.Section);
+        playerColumn.AddChild(playersScroll);
+        playersAndMatch.AddChild(playerColumn);
         _matchDetails.CustomMinimumSize = UiSizes.Width(270);
         _matchDetails.AddThemeConstantOverride("separation", UiSpacing.Row);
-        _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match"), ThemeTypeVariation = UiTheme.HeadingLabel });
         _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match.length"), ThemeTypeVariation = UiTheme.HeadingLabel });
         _matchDetails.AddChild(_arenaLength);
         _matchDetails.AddChild(_length.Build());
@@ -216,10 +249,9 @@ public partial class NewGameScreen : PanelContainer
         _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match.allowed-choices"), ThemeTypeVariation = UiTheme.HeadingLabel });
         _matchDetails.AddChild(_allowedChoices);
         _tournamentRestrictions.AddThemeConstantOverride("separation", UiSpacing.Row);
-        _tournamentRestrictions.AddChild(new HSeparator());
         _tournamentRestrictions.AddChild(new Label { Text = Texts.Key("setup.tournament.restrictions"), ThemeTypeVariation = UiTheme.HeadingLabel });
         _tournamentRestrictions.AddChild(new Label { Text = Texts.Key("setup.tournament.restrictions.detail"), AutowrapMode = TextServer.AutowrapMode.WordSmart });
-        _matchDetails.AddChild(_tournamentRestrictions);
+        playerColumn.AddChild(_tournamentRestrictions);
         playersAndMatch.AddChild(_matchDetails);
         details.AddChild(playersAndMatch);
         area.AddChild(details);

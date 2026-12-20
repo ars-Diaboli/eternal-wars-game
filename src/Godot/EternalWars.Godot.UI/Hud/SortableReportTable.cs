@@ -33,44 +33,58 @@ internal sealed partial class SortableReportTable : VBoxContainer
 {
     private readonly ScrollContainer _scroll;
     private readonly GridContainer _grid = new();
-    private readonly Dictionary<Control, Func<bool, InfoSheet?>> _info = [];
     private IReadOnlyList<ReportTableColumn> _columns = [];
     private IReadOnlyList<ReportTableRow> _rows = [];
     private IReadOnlyList<ReportTableRow> _pinnedRows = [];
+    private int _columnCount;
     private int _sortColumn;
     private bool _descending;
 
-    public SortableReportTable(Vector2 minimumSize)
+    public SortableReportTable()
     {
         _scroll = new ScrollContainer
         {
-            CustomMinimumSize = minimumSize,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ExpandFill,
-        }.KeepBarRoom(horizontal: true);
+        };
         _grid.MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_scroll);
         _scroll.AddChild(_grid);
-        _scroll.GuiInput += OpenInfo;
     }
+
+    public void FitTo(PanelContainer window) => ReportLayout.Fit(window, _scroll, _grid);
 
     public void Display(
         IReadOnlyList<ReportTableColumn> columns,
         IReadOnlyList<ReportTableRow> rows,
-        IReadOnlyList<ReportTableRow>? pinnedRows = null)
+        IReadOnlyList<ReportTableRow>? pinnedRows = null,
+        int? visibleColumns = null)
     {
         _columns = columns;
         _rows = rows;
         _pinnedRows = pinnedRows ?? [];
         _sortColumn = 0;
         _descending = false;
+        _scroll.ScrollHorizontal = _scroll.ScrollVertical = 0;
+        ShowColumns(visibleColumns);
+    }
+
+    /// <summary>Hide or restore trailing context columns without losing the order of the remaining columns.</summary>
+    public void ShowColumns(int? count)
+    {
+        _columnCount = count ?? _columns.Count;
+        if (_sortColumn >= _columnCount)
+        {
+            _sortColumn = 0;
+            _descending = false;
+        }
+
         Render();
     }
 
     public void Clear()
     {
-        _info.Clear();
-        _grid.ClearChildren();
+        _grid.ClearChildren(detach: true);
         _columns = [];
         _rows = [];
         _pinnedRows = [];
@@ -81,10 +95,9 @@ internal sealed partial class SortableReportTable : VBoxContainer
 
     private void Render()
     {
-        _info.Clear();
-        _grid.ClearChildren();
-        _grid.Columns = _columns.Count;
-        for (var index = 0; index < _columns.Count; index++)
+        _grid.ClearChildren(detach: true);
+        _grid.Columns = _columnCount;
+        for (var index = 0; index < _columnCount; index++)
         {
             var columnIndex = index;
             var column = _columns[index];
@@ -152,14 +165,14 @@ internal sealed partial class SortableReportTable : VBoxContainer
         {
             ReportTableSortKind.Number => (left.Number ?? long.MinValue).CompareTo(right.Number ?? long.MinValue),
             ReportTableSortKind.Automatic when left.Number is { } a && right.Number is { } b => a.CompareTo(b),
-            _ => StringComparer.OrdinalIgnoreCase.Compare(left.TextSort ?? left.Text, right.TextSort ?? right.Text),
+            _ => StringComparer.OrdinalIgnoreCase.Compare(Tr(left.TextSort ?? left.Text), Tr(right.TextSort ?? right.Text)),
         };
         return _descending ? -comparison : comparison;
     }
 
     private void AddRow(ReportTableRow row)
     {
-        for (var index = 0; index < _columns.Count; index++)
+        for (var index = 0; index < _columnCount; index++)
         {
             var column = _columns[index];
             var cell = row.Cells[index];
@@ -191,30 +204,10 @@ internal sealed partial class SortableReportTable : VBoxContainer
 
             if (cell.Info is { } info)
             {
-                label.WithFocusInfo(info);
-                _info[label] = info;
+                label.WithInfo(info);
             }
 
             _grid.AddChild(label);
-        }
-    }
-
-    private void OpenInfo(InputEvent @event)
-    {
-        if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } || InfoWindow.Current is not { } window)
-        {
-            return;
-        }
-
-        var pointer = _scroll.GetGlobalMousePosition();
-        foreach (var (control, sheet) in _info)
-        {
-            if (control.IsVisibleInTree() && control.GetGlobalRect().HasPoint(pointer) && sheet(window.Detailed) is { } info)
-            {
-                window.OpenBeside(info, control);
-                _scroll.AcceptEvent();
-                return;
-            }
         }
     }
 }

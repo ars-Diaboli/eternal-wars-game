@@ -21,8 +21,9 @@ internal sealed class GameOptionsForm
     private readonly CheckBox _timerOn = new() { Text = Texts.Key("setup.turn-timer"), FocusMode = Control.FocusModeEnum.None };
     private readonly SpinBox _timerMinutes = new() { MinValue = 1, MaxValue = TurnTimer.MaxMinutes, Step = 1, Value = FirstTimerMinutes, Format = Texts.Line("number.minutes", ("value", "%d")), Visible = false };
     private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SeedFieldWidth) };
-    private readonly Button _details = new() { Text = Texts.Key("setup.details"), ToggleMode = true };
     private readonly VBoxContainer _advanced = new() { Visible = false };
+
+    public Button Details { get; } = new() { Text = Texts.Key("setup.details"), ToggleMode = true };
 
     /// <summary>The seed is shown, and may be typed, only in a debug build (ADR-225); a release build draws one for every game.</summary>
     public static bool ShowsSeed => OS.IsDebugBuild();
@@ -40,17 +41,13 @@ internal sealed class GameOptionsForm
     /// <summary>The collapsed advanced rules: fog of war, difficulty, turn timer, and the seed in a debug build.</summary>
     public VBoxContainer Build()
     {
-        var panel = new VBoxContainer();
-        panel.AddThemeConstantOverride("separation", UiSpacing.Row);
-        panel.AddChild(_details);
-        panel.AddChild(_advanced);
-
         var heading = new Label { Text = Texts.Key("setup.advanced-rules"), ThemeTypeVariation = UiTheme.HeadingLabel };
         _advanced.AddChild(heading);
-        var grid = new GridContainer { Columns = 1 };
+        var grid = new GridContainer { Columns = 2 };
+        grid.AddThemeConstantOverride("h_separation", UiSpacing.Section);
         grid.AddThemeConstantOverride("v_separation", UiSpacing.Row);
         _advanced.AddChild(grid);
-        _details.Toggled += visible => _advanced.Visible = visible;
+        Details.Toggled += visible => _advanced.Visible = visible;
 
         _fog.AddItem(Texts.Key("setup.fog.permanent"), (int)FogMode.PermanentReveal);
         _fog.SetItemTooltip(0, Texts.Key("setup.fog.permanent.tip"));
@@ -98,7 +95,7 @@ internal sealed class GameOptionsForm
             seedRow.AddChild(draw);
         }
 
-        return panel;
+        return _advanced;
     }
 
     /// <summary>Preselects a difficulty (a map's own).</summary>

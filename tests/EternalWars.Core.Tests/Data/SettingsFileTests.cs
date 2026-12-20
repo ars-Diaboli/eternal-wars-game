@@ -410,6 +410,26 @@ public class SettingsFileTests
     }
 
     [Fact]
+    public void BeigeCommandIcons_RoundTripIndependentlyOfColouredCursors()
+    {
+        var settings = new InterfaceSettings(Icons: IconStyle.Beige, Cursors: IconStyle.Coloured);
+        var json = SettingsFile.Write(SpeedSettings.Default, settings);
+
+        Assert.Contains("\"icons\": \"Beige\"", json, StringComparison.Ordinal);
+        Assert.Equal(settings, SettingsFile.ReadInterface(json));
+    }
+
+    [Fact]
+    public void UnsupportedCursorAndIconStyles_FallBackToAluminium()
+    {
+        var read = SettingsFile.ReadInterface("""{"interface":{"icons":"Beige","cursors":"Beige","showGrid":true}}""");
+        Assert.Equal(new InterfaceSettings(Icons: IconStyle.Beige, ShowGrid: true), read);
+
+        var unknown = SettingsFile.ReadInterface("""{"interface":{"icons":99,"cursors":99}}""");
+        Assert.Equal((IconStyle.Aluminium, IconStyle.Aluminium), (unknown.Icons, unknown.Cursors));
+    }
+
+    [Fact]
     public void TheCombatSettings_GridAndReach_AreKeptBesideTheOthers_AndOnWhenTheFileHasNone()
     {
         var path = Path.Combine(Path.GetTempPath(), $"ew-settings-{Guid.NewGuid():N}", SettingsFile.FileName);

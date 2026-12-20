@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="188" viewBox="0 0 736 188" role="img" aria-labelledby="title description">
+  <title id="title">Command icons in Aluminium and Beige</title>
+  <desc id="description">Wait, Retreat, Surrender, Quests, RecruitAll, NextTurn, NextDay, PlayFromHere. Aluminium with beige details above, beige with aluminium details below.</desc>
+  <defs>
+    <linearGradient id="metal" x2="0.22" y2="1"><stop stop-color="#fafafa"/><stop offset="0.34" stop-color="#c5c6ca"/><stop offset="0.55" stop-color="#9a9ba0"/><stop offset="0.83" stop-color="#e0e0df"/><stop offset="1" stop-color="#98999e"/></linearGradient>
+    <linearGradient id="face" x2=".24" y2="1"><stop stop-color="#252628"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+    <linearGradient id="rim" x2=".42" y2="1"><stop stop-color="#b8b8b9"/><stop offset=".4" stop-color="#59595b"/><stop offset="1" stop-color="#252528"/></linearGradient>
+    <g id="Wait">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M11 5H53V12H11ZM11 52H53V59H11ZM15 14H49Q48 24 37 32Q48 40 49 50H15Q16 40 27 32Q16 24 15 14ZM21 18Q22 24 32 29Q42 24 43 18ZM21 46H43Q41 40 32 35Q23 40 21 46Z"/>
+        <path fill="currentColor" d="M21 20H43L32 29ZM20 47L32 38L44 47Z"/>
+      </g>
+    </g>
+    <g id="Retreat">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M32 6H57V58H32V51H50V13H32Z"/>
+        <path fill="currentColor" d="M4 32L25 11V25H43V39H25V53Z"/>
+      </g>
+    </g>
+    <g id="Surrender">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M7 11A5 5 0 1 1 13 11V59H7ZM59 46A14 14 0 1 1 31 46A14 14 0 1 1 59 46Z"/>
+        <path fill="currentColor" d="M55 46A10 10 0 1 1 35 46A10 10 0 1 1 55 46ZM45 40L49 46L45 52L41 46Z"/>
+        <path fill="#f4f4f2" d="M13 11Q23 4 35 10T57 9V30Q47 35 35 30T13 32ZM27 10L31 11V27L27 26Z"/>
+      </g>
+    </g>
+    <g id="Quests">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M16 5H51Q60 5 59 17H48V44Q48 57 39 57H10Q2 57 3 45H11V12Q11 5 16 5ZM17 14V18H40V14ZM17 23V27H35V23ZM17 32V36H28V32ZM9 48Q9 54 16 52H32L30 48Z"/>
+        <path fill="currentColor" d="M39 47L34 60L43 57L47 62L51 48ZM57 39A12 12 0 1 1 33 39A12 12 0 1 1 57 39ZM38 39L44 45L53 34L50 32L43 39L40 36Z"/>
+      </g>
+    </g>
+    <g id="RecruitAll">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M5 14H11V54H5ZM12 17H19V36H12ZM20 6H27V57H20ZM28 9H57L49 19L57 29H28Z"/>
+        <path fill="currentColor" d="M40 34H49V43H59V52H49V62H40V52H30V43H40Z"/>
+      </g>
+    </g>
+    <g id="NextTurn">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M8 11A5 5 0 1 1 14 11V58H8ZM16 10Q25 4 35 9T56 8L48 20L56 30Q46 35 35 30T16 31Z"/>
+        <path fill="currentColor" d="M23 42H42V34L61 46L42 59V51H23Z"/>
+      </g>
+    </g>
+    <g id="NextDay">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M5 33H59V38H5ZM6 43H36V36L58 48L36 61V52H6Z"/>
+        <path fill="currentColor" d="M15 31A17 17 0 0 1 49 31ZM29 3H35V12H29ZM11 10L16 6L23 14L18 18ZM2 24L4 18L13 22L11 28ZM53 10L48 6L41 14L46 18ZM62 24L60 18L51 22L53 28Z"/>
+      </g>
+    </g>
+    <g id="PlayFromHere">
+      <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+      <g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round">
+        <path d="M11 17A8 8 0 1 1 19 17V34Q34 34 41 22L48 25Q40 41 19 42V47A8 8 0 1 1 11 47Z"/>
+        <path fill="currentColor" d="M36 4L61 18L36 32Z"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="100%" height="100%" rx="9" fill="#101114"/>
+  <g fill="url(#metal)" color="#E0B060">
+    <use href="#Wait" x="14" y="20"/>
+    <use href="#Retreat" x="106" y="20"/>
+    <use href="#Surrender" x="198" y="20"/>
+    <use href="#Quests" x="290" y="20"/>
+    <use href="#RecruitAll" x="382" y="20"/>
+    <use href="#NextTurn" x="474" y="20"/>
+    <use href="#NextDay" x="566" y="20"/>
+    <use href="#PlayFromHere" x="658" y="20"/>
+  </g>
+<g transform="translate(14 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M11 5H53V12H11ZM11 52H53V59H11ZM15 14H49Q48 24 37 32Q48 40 49 50H15Q16 40 27 32Q16 24 15 14ZM21 18Q22 24 32 29Q42 24 43 18ZM21 46H43Q41 40 32 35Q23 40 21 46Z"/><path fill="url(#metal)" d="M21 20H43L32 29ZM20 47L32 38L44 47Z"/></g></g>
+<g transform="translate(106 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M32 6H57V58H32V51H50V13H32Z"/><path fill="url(#metal)" d="M4 32L25 11V25H43V39H25V53Z"/></g></g>
+<g transform="translate(198 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M7 11A5 5 0 1 1 13 11V59H7ZM59 46A14 14 0 1 1 31 46A14 14 0 1 1 59 46Z"/><path fill="url(#metal)" d="M55 46A10 10 0 1 1 35 46A10 10 0 1 1 55 46ZM45 40L49 46L45 52L41 46Z"/><path fill="#f4f4f2" d="M13 11Q23 4 35 10T57 9V30Q47 35 35 30T13 32ZM27 10L31 11V27L27 26Z"/></g></g>
+<g transform="translate(290 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M16 5H51Q60 5 59 17H48V44Q48 57 39 57H10Q2 57 3 45H11V12Q11 5 16 5ZM17 14V18H40V14ZM17 23V27H35V23ZM17 32V36H28V32ZM9 48Q9 54 16 52H32L30 48Z"/><path fill="url(#metal)" d="M39 47L34 60L43 57L47 62L51 48ZM57 39A12 12 0 1 1 33 39A12 12 0 1 1 57 39ZM38 39L44 45L53 34L50 32L43 39L40 36Z"/></g></g>
+<g transform="translate(382 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M5 14H11V54H5ZM12 17H19V36H12ZM20 6H27V57H20ZM28 9H57L49 19L57 29H28Z"/><path fill="url(#metal)" d="M40 34H49V43H59V52H49V62H40V52H30V43H40Z"/></g></g>
+<g transform="translate(474 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M8 11A5 5 0 1 1 14 11V58H8ZM16 10Q25 4 35 9T56 8L48 20L56 30Q46 35 35 30T16 31Z"/><path fill="url(#metal)" d="M23 42H42V34L61 46L42 59V51H23Z"/></g></g>
+<g transform="translate(566 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M5 33H59V38H5ZM6 43H36V36L58 48L36 61V52H6Z"/><path fill="url(#metal)" d="M15 31A17 17 0 0 1 49 31ZM29 3H35V12H29ZM11 10L16 6L23 14L18 18ZM2 24L4 18L13 22L11 28ZM53 10L48 6L41 14L46 18ZM62 24L60 18L51 22L53 28Z"/></g></g>
+<g transform="translate(658 102)"><rect x="1" y="1" width="62" height="62" rx="6" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/><g transform="translate(6 6) scale(.8125)" stroke="#131316" stroke-width="1.25" fill-rule="evenodd" stroke-linejoin="round"><path fill="#E0B060" d="M11 17A8 8 0 1 1 19 17V34Q34 34 41 22L48 25Q40 41 19 42V47A8 8 0 1 1 11 47Z"/><path fill="url(#metal)" d="M36 4L61 18L36 32Z"/></g></g>
+</svg>

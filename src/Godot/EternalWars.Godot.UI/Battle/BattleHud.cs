@@ -62,7 +62,7 @@ public partial class BattleHud : Control
     private readonly Label _log = new() { VerticalAlignment = VerticalAlignment.Bottom, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
     private BevelFrame _logFrame = null!;
     private bool _logOpen;
-    private readonly Button _wait = ActionButton(UiIcon.Hourglass, Hint(BattleHotkeyAction.Wait));
+    private readonly Button _wait = ActionButton(UiIcon.Wait, Hint(BattleHotkeyAction.Wait));
     private readonly Button _defend = ActionButton(UiIcon.Defend, Hint(BattleHotkeyAction.Defend));
     private readonly Button _quick = ActionButton(UiIcon.QuickCombat, Hint(BattleHotkeyAction.QuickCombat));
     private readonly Button _settings = ActionButton(UiIcon.Settings, "Combat settings");
@@ -70,7 +70,7 @@ public partial class BattleHud : Control
     private readonly Button[] _creature = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => ActionButton(UiIcon.Cast, "The stack's own spell"))];
     private readonly Control[] _creatureSpacer = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => new Control { MouseFilter = MouseFilterEnum.Ignore })];
     private readonly Button _retreat = ActionButton(UiIcon.Retreat, Hint(BattleHotkeyAction.Retreat));
-    private readonly Button _surrender = ActionButton(UiIcon.Surrender, "Surrender");
+    private readonly Button _surrender = ActionButton(UiIcon.Surrender, Texts.Key("battle.surrender"));
     private readonly Button _book = ActionButton(UiIcon.SpellBook, Hint(BattleHotkeyAction.SpellBook));
     private readonly Button _menu = ActionButton(UiIcon.Menu, Hint(BattleHotkeyAction.Menu));
     private readonly Button _start = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Start battle"), Visible = false }.WithIcon(UiIcon.Confirm, keepText: true);
@@ -552,11 +552,11 @@ public partial class BattleHud : Control
         Enable(_wait, commander is null ? "Wait for one of your stacks to act" : null, "The stack acts later this round");
         Enable(_defend, commander is null ? "Wait for one of your stacks to act" : null, "The stack skips its turn and defends until its next");
         var retreatRefusal = commander is null || battle?.ActiveUnit is not { } active ? "Wait for one of your stacks to act" : SurrenderRules.CheckRetreat(battle, active.Side);
-        Enable(_retreat, retreatRefusal, "Flee the battle");
+        Enable(_retreat, retreatRefusal, Texts.Line("battle.retreat.effect"));
         RefreshSurrender(battle, commander);
         Enable(_quick, battle is null || _view.QuickCombatPlayer is null
             ? _view.PlaysHere is not null && _view.Result is null ? "A battle between players on two computers is fought by hand." : "Not now"
-            : null, Texts.Line("battle.quick.tip"));
+            : null, Texts.Line("battle.quick.effect"));
         RefreshCreature(battle, commander);
         RefreshBook(battle);
         var deployer = _view.Deployer;
@@ -655,13 +655,14 @@ public partial class BattleHud : Control
     {
         if (battle?.ActiveUnit is not { } active || commander is null)
         {
+            _surrender.SetLabel(Texts.Key("battle.surrender"));
             Enable(_surrender, "Wait for one of your stacks to act", "");
             return;
         }
 
         var refusal = SurrenderRules.Check(_session.State, battle, active.Side);
-        _surrender.SetLabel($"Surrender ({SurrenderRules.Price(battle, active.Side)} gold)");
-        Enable(_surrender, refusal, "Pay the enemy and leave with your army; the hero waits in your taverns.");
+        _surrender.SetLabel(Texts.Line("battle.surrender.price", ("price", SurrenderRules.Price(battle, active.Side))));
+        Enable(_surrender, refusal, Texts.Line("battle.surrender.effect"));
     }
 
     /// <summary>

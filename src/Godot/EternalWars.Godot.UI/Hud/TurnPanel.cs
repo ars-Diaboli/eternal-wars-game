@@ -5,13 +5,12 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
-using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// End turn (ADR-204, ADR-309, ADR-310): a labeled hourglass (its name and key, "End turn [Z]", on the status bar) and no frame of its
+/// End turn (ADR-204, ADR-309, ADR-310): an hourglass (its name and key, "End turn [Z]", on the status bar) and no frame of its
 /// own (the tile's frame is the button's), a square as tall as the bottom row, ringed by seven dots for the days of the week, the first at the
 /// top and on clockwise: the days gone by in the colour of the player whose HUD it is, today's in it with a soft glow, the days to come grey. The hourglass brightens under the pointer and greys while it is not this screen's player's turn.
 /// The adventure HUD asks first when a hero can still move (<see cref="EndTurnPressed"/>); without a listener it ends the turn at once.
@@ -19,6 +18,8 @@ namespace EternalWars.Godot.UI.Hud;
 /// </summary>
 public partial class TurnPanel : BoxContainer
 {
+    private const int HourglassSize = 72;
+
     private Button? _endTurn;
     private readonly WeekDots _dots = new();
     private GameSession _session = null!;
@@ -31,11 +32,13 @@ public partial class TurnPanel : BoxContainer
     /// <summary>The button was pressed: the HUD asks first when a hero can still move, then calls <see cref="EndTurnNow"/>.</summary>
     public event Action? EndTurnPressed;
 
+    /// <summary>The day or active player changed while the pointer stayed on the hourglass.</summary>
+    internal event Action<Button>? HoverTextChanged;
+
     public TurnPanel()
     {
         Name = "EndTurn";
         Vertical = true;
-        AddThemeConstantOverride("separation", UiSpacing.Cell);
     }
 
     /// <summary>
@@ -49,7 +52,7 @@ public partial class TurnPanel : BoxContainer
         _mine = mine ?? (() => true);
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
         _endTurn = new Button { Text = AdventureHotkeys.Of(AdventureAction.EndTurn).Hint, Visible = endTurn, FocusMode = FocusModeEnum.None }
-            .WithIcon(UiIcon.EndTurn, UiIcons.BarSize);
+            .WithIcon(UiIcon.EndTurn, HourglassSize);
         _endTurn.SizeFlagsHorizontal = SizeFlags.Fill;
         _endTurn.SizeFlagsVertical = SizeFlags.ExpandFill;
         _endTurn.CustomMinimumSize = new Vector2(WeekDots.Side, WeekDots.Side); // room for the ring round the hourglass
@@ -75,15 +78,7 @@ public partial class TurnPanel : BoxContainer
                 EndTurnNow();
             }
         };
-        Vertical = true;
         AddChild(_endTurn);
-        var caption = new Label
-        {
-            Text = Texts.Key("turn.end"), HorizontalAlignment = HorizontalAlignment.Center,
-            Visible = endTurn, MouseFilter = MouseFilterEnum.Ignore,
-        };
-        caption.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
-        AddChild(caption);
         _endTurn.AddChild(_dots); // over the button, round its hourglass
         _dots.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Refresh();
@@ -116,8 +111,12 @@ public partial class TurnPanel : BoxContainer
         if (_endTurn is not null)
         {
             _endTurn.Disabled = !_mine();
-            _endTurn.TooltipText = (_mine() ? "Ends the turn; asks first while a hero can still move" : "Not your turn")
+            _endTurn.TooltipText = (_endTurn.Disabled ? "Not your turn" : "Ends the turn; asks first while a hero can still move")
                 + $" (day {_session.State.Date.Day} of the week)";
+            if (_endTurn.IsHovered())
+            {
+                HoverTextChanged?.Invoke(_endTurn);
+            }
         }
 
         _dots.Today = _session.State.Date.Day;
@@ -129,13 +128,13 @@ public partial class TurnPanel : BoxContainer
     {
         private const float Radius = 3.5f;
 
-        /// <summary>How far in from the button's edge the dots' centres lie: the ring as wide as the tile allows, room left for the glow.</summary>
-        private const float Inset = Radius + 3;
+        /// <summary>The black rim reaches the button's edge. The glow extends into the tile's padding.</summary>
+        private const float RimRadius = Radius + 1;
 
         private static readonly Color Future = new(0.42f, 0.42f, 0.42f);
 
         /// <summary>The button's least side: the hourglass, a gap, and a dot on each side.</summary>
-        public const float Side = UiIcons.BarSize + (4 * Inset);
+        public const float Side = HourglassSize + (4 * RimRadius) + (2 * UiSpacing.Cell);
 
         public WeekDots()
         {
@@ -165,7 +164,7 @@ public partial class TurnPanel : BoxContainer
         public override void _Draw()
         {
             var middle = Size / 2;
-            var ring = (Math.Min(Size.X, Size.Y) / 2) - Inset;
+            var ring = (Math.Min(Size.X, Size.Y) / 2) - RimRadius;
             for (var day = 1; day <= GameDate.DaysPerWeek; day++)
             {
                 var angle = (-Mathf.Pi / 2) + (Mathf.Tau * (day - 1) / GameDate.DaysPerWeek);
@@ -174,11 +173,11 @@ public partial class TurnPanel : BoxContainer
                 {
                     for (var halo = 4; halo >= 1; halo--) // a soft glow: wider rings, fainter outwards
                     {
-                        DrawCircle(centre, Radius + 1 + halo, new Color(Lit, 0.1f));
+                        DrawCircle(centre, RimRadius + halo, new Color(Lit, 0.1f));
                     }
                 }
 
-                DrawCircle(centre, Radius + 1, Colors.Black);
+                DrawCircle(centre, RimRadius, Colors.Black);
                 DrawCircle(centre, Radius, day < Today ? Lit : day == Today ? Lit.Lightened(0.25f) : Future);
             }
         }

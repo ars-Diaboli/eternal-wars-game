@@ -53,7 +53,7 @@ public partial class MainMenuScreen : PanelContainer
         var title = new Label { Text = Texts.Key("menu.title"), HorizontalAlignment = HorizontalAlignment.Center };
         title.AddThemeFontSizeOverride("font_size", UiFonts.MenuTitleSize);
         title.AddThemeFontOverride("font", UiFonts.Heading ?? ThemeDB.FallbackFont);
-        title.AddThemeColorOverride("font_color", new Color("efdbb4"));
+        title.AddThemeColorOverride("font_color", UiTheme.Accent);
         rows.AddChild(title);
         rows.AddChild(UiSpacing.Space(UiSpacing.Gap));
 

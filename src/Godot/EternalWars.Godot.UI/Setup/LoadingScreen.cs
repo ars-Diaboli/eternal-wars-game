@@ -132,7 +132,7 @@ public partial class LoadingScreen : CanvasLayer
 
         var size = GetViewport().GetVisibleRect().Size;
         var canvas = _painting;
-        var gold = new Color("e6c286");
+        var gold = UiTheme.Accent;
         var ivory = new Color("fff3dc");
         void Rect(float x, float y, float w, float h, Color colour) =>
             RenderingServer.CanvasItemAddRect(canvas, new Rect2(x, y, w, h), colour);
@@ -153,7 +153,7 @@ public partial class LoadingScreen : CanvasLayer
         var y = size.Y - (_generating ? 144 : 106);
         var width = Math.Min(570, size.X * 0.68f);
         var left = (size.X - width) / 2;
-        Line(_title, y - 78, _heading, UiFonts.MenuTitleSize, ivory);
+        Line(_title, y - 78, _heading, UiFonts.MenuTitleSize, gold);
         Line(_detail, y - 44, _body, UiFonts.EmphasisSize, gold);
         Rect(left, y, width, 5, new Color("554737"));
         Rect(left, y + 1, width * _progress, 3, gold);

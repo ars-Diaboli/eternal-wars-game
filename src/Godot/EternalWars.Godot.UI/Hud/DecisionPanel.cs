@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud.Decisions;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -13,7 +14,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The question card (ADR-309) for pending decisions: chest reward, guard offers, map event messages, questions and full armies, the battle
 /// width and quick combat. A picture of the kind of question on top (<see cref="QuestionPictures"/>), the question, then one button per
-/// answer; more than <see cref="MaxButtons"/> answers (a town gate's towns) are a scrolling list of rows. Each kind of question has its builder
+/// answer. Choices with individual outcomes and long lists of answers use full-width rows. Each kind of question has its builder
 /// (<see cref="IDecisionBuilder"/>), its words from <see cref="DecisionText"/> (ADR-453). Answers are commands; the card hides itself when the
 /// decision is resolved. A right click on the question opens the information window of what it is about, on a skill, a town or a stack to
 /// choose that one's (ADR-154).
@@ -54,7 +55,8 @@ public partial class DecisionPanel : PanelContainer
         _view.Prompt.WithInfo(detailed => _session.State.PendingDecision is { } decision
             ? InfoSheets.Decision(_session.State, _session.State.CurrentPlayer.Id, decision, detailed)
             : null);
-        _list.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _list.AddThemeConstantOverride("separation", UiSpacing.Row);
+        _list.MinimumSizeChanged += FitList;
         _listScroll.FollowFocus = true;
         _listScroll.AddChild(_list);
         _view.AddChild(_listScroll);
@@ -120,16 +122,25 @@ public partial class DecisionPanel : PanelContainer
         {
             _card.Reset(state.PendingDecision);
             builder.Build(_card, state.PendingDecision!);
-            ListLongAnswers();
+            ArrangeAnswers();
+            if (_card.Footer.Visible)
+            {
+                var choices = FocusOrder.Focusable(_view).OfType<BaseButton>().Where(b => !b.Disabled).ToList();
+                FocusOrder.Chain(choices);
+                if (IsVisibleInTree() && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit))
+                {
+                    choices.FirstOrDefault()?.GrabFocus(hideFocus: true);
+                }
+            }
         }
     }
 
-    /// <summary>More than <see cref="MaxButtons"/> answers: they move into the scrolling list, one row each, the text at the left; the
-    /// answer that declines or confirms (Leave, Stay, Keep) stays a button below it.</summary>
-    private void ListLongAnswers()
+    /// <summary>Outcomes fill the card's width. Other answers that fit share a row. Leave, Stay and Keep stay below a scrolling list.</summary>
+    private void ArrangeAnswers()
     {
         var answers = _buttons.GetChildren().OfType<Control>().ToList();
-        _listScroll.Visible = answers.Count > MaxButtons || _buttons.GetCombinedMinimumSize().X > UiSizes.MessageWidth;
+        _buttons.Visible = answers.Count > 0;
+        _listScroll.Visible = _card.HasOutcomeRows || answers.Count > MaxButtons || _buttons.GetCombinedMinimumSize().X > UiSizes.MessageWidth;
         _view.LimitBody(_listScroll.Visible ? 112 : 218);
         if (!_listScroll.Visible)
         {
@@ -149,9 +160,17 @@ public partial class DecisionPanel : PanelContainer
             _list.AddChild(answer);
         }
 
-        _listScroll.CustomMinimumSize = UiSizes.Height(148);
+        _buttons.Visible = _card.Closer is not null;
+        if (_card.Closer is { } closer && _card.HasOutcomeRows)
+        {
+            closer.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        }
+
+        FitList();
         _listScroll.ScrollVertical = 0;
     }
+
+    private void FitList() => _listScroll.CustomMinimumSize = UiSizes.Height(Math.Min(148, _list.GetCombinedMinimumSize().Y));
 
     /// <summary>
     /// Answers the question shown: the buttons are rebuilt at the end of the frame, so a second press in the frame its question went (a

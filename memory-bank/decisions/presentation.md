@@ -143,7 +143,7 @@
 | [408](#adr-408-a-darker-higher-contrast-black-dragon-owner-2026-11-28) | A darker, higher-contrast black dragon (owner, 2026-11-28) | accepted |
 | [409](#adr-409-a-wingless-four-legged-dragonyte-and-a-dark-purple-faerie-dragon-owner-2026-11-28) | A wingless, four-legged dragonyte and a dark purple faerie dragon (owner, 2026-11-28) | accepted |
 | [415](#adr-415-a-terrain-picture-repeats-every-8-tiles-on-the-adventure-map-owner-adr-212-adr-244-2026-11-29) | A terrain picture repeats every 8 tiles on the adventure map (owner, ADR-212, ADR-244, 2026-11-29) | implemented; prompt scale superseded by ADR-458 |
-| [421](#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted |
+| [421](#adr-421-two-icon-looks-coloured-and-aluminium-chosen-per-icon-with-an-icons-and-a-cursors-setting-the-icon-files-by-scope-look-and-area-owner-adr-312-2026-11-29) | Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29) | accepted; partly superseded |
 | [423](#adr-423-icon-sheets-of-four-an-icon-drawn-both-ways-on-one-paired-sheet-one-detail-rule-per-icon-group-owner-adr-421-2026-11-29) | Icon sheets of four; an icon drawn both ways on one paired sheet; one detail rule per icon group (owner, ADR-421, 2026-11-29) | accepted |
 | [426](#adr-426-road-river-and-environment-prompts-as-one-ready-block-a-strip-a-model-or-a-material-owner-adr-249-2026-11-29) | Road, river and environment prompts as one ready block a strip, a model or a material (owner, ADR-249, 2026-11-29) | accepted |
 | [428](#adr-428-roads-and-rivers-as-textured-strips-along-their-links-with-an-optional-round-joint-over-bends-forks-and-ends-owner-adr-245-adr-426-2026-11-29) | Roads and rivers as textured strips along their links, with an optional round joint over bends, forks and ends (owner, ADR-245, ADR-426, 2026-11-29) | implemented |
@@ -167,7 +167,7 @@
 | [473](#adr-473-the-owners-v2-terrain-textures-on-the-map-and-the-battlefield-1024-px-shown-as-painted-tundra-stone-circles-and-coal-mine-owner-adr-240-adr-458-2026-12-03) | The owner's v2 terrain textures on the map and the battlefield, 1024 px, shown as painted; tundra, stone circles and coal mine (owner, ADR-240, ADR-458, 2026-12-03) | implemented |
 | [479](#adr-479-creature-portraits-on-one-scale-by-size-class-long-weapons-tails-and-wings-may-be-cut-26-sheets-to-regenerate-owner-2026-12-04) | Creature portraits on one scale by size class; long weapons, tails and wings may be cut; 26 sheets to regenerate (owner, 2026-12-04) | accepted |
 | [480](#adr-480-the-pegasus-is-ridden-an-elf-rider-with-a-long-hafted-sabre-glaive-owner-adr-360-adr-479-2026-12-04) | The Pegasus is ridden: an elf rider with a long-hafted sabre glaive (owner, ADR-360, ADR-479, 2026-12-04) | implemented |
-| [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | implemented |
+| [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | partly superseded by ADR-692 |
 | [482](#adr-482-roads-as-smooth-curves-round-turns-a-slight-twist-on-straight-stretches-owner-adr-428-2026-12-05) | Roads as smooth curves: round turns, a slight twist on straight stretches (owner, ADR-428, 2026-12-05) | implemented |
 | [484](#adr-484-resource-piles-turned-3045-off-the-grid-pickups-glow-a-little-a-warm-rim-and-a-round-light-under-them-owner-adr-437-2026-12-05) | Resource piles turned 30–45° off the grid; pickups glow a little: a warm rim and a round light under them (owner, ADR-437, 2026-12-05) | implemented |
 | [485](#adr-485-eased-hero-walking-and-a-gliding-camera-owner-adr-022-adr-095-2026-12-05) | Eased hero walking and a gliding camera (owner, ADR-022, ADR-095, 2026-12-05) | implemented |
@@ -206,7 +206,7 @@
 | [573](#adr-573-rolling-ground-and-shorelines-2026-12-14) | Rolling ground and shorelines (2026-12-14) | implemented |
 | [574](#adr-574-zone-atmospheres-2026-12-14) | Zone atmospheres (2026-12-14) | implemented |
 | [575](#adr-575-game-interface-art-direction-2026-12-14) | Game interface art direction (2026-12-14) | accepted |
-| [576](#adr-576-shared-game-interface-rules-2026-12-14) | Shared game interface rules (2026-12-14) | accepted |
+| [576](#adr-576-shared-game-interface-rules-2026-12-14) | Shared game interface rules (2026-12-14) | partly superseded by ADR-691 |
 | [577](#adr-577-main-menu-priorities-2026-12-14) | Main menu priorities (2026-12-14) | accepted |
 | [578](#adr-578-adventure-guard-models-2026-12-15) | Adventure guard models (2026-12-15) | implemented |
 | [579](#adr-579-shared-scenery-geometry-2026-12-15) | Shared scenery geometry (2026-12-15) | implemented |
@@ -301,6 +301,15 @@
 | [687](#adr-687-quest-history-and-adventure-cards-2026-12-20) | Quest history and adventure cards (2026-12-20) | implemented |
 | [688](#adr-688-town-service-previews-2026-12-20) | Town service previews (2026-12-20) | implemented |
 | [689](#adr-689-hero-and-exchange-previews-2026-12-20) | Hero and exchange previews (2026-12-20) | implemented |
+| [691](#adr-691-compact-controls-in-ui-reviews-2026-12-20) | Compact controls in UI reviews (2026-12-20) | accepted |
+| [692](#adr-692-pressed-icons-for-exclusive-game-choices-2026-12-20) | Pressed icons for exclusive game choices (2026-12-20) | implemented |
+| [694](#adr-694-distinct-battle-actions-and-concise-status-text-2026-12-20) | Distinct battle actions and concise status text (2026-12-20) | implemented |
+| [695](#adr-695-town-recruitment-and-bulk-action-buttons-2026-12-20) | Town recruitment and bulk action buttons (2026-12-20) | implemented |
+| [696](#adr-696-army-controls-and-group-spacing-2026-12-20) | Army controls and group spacing (2026-12-20) | implemented |
+| [697](#adr-697-player-colour-and-selection-feedback-2026-12-20) | Player colour and selection feedback (2026-12-20) | implemented |
+| [698](#adr-698-adventure-and-replay-symbols-2026-12-20) | Adventure and replay symbols (2026-12-20) | implemented |
+| [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
+| [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -2402,7 +2411,7 @@ the gold and teal faerie dragon.
   borders' blend and the battlefield's ground (one repeat over 4 units).
 
 ### ADR-421: Two icon looks, coloured and aluminium, chosen per icon, with an Icons and a Cursors setting; the icon files by scope, look and area (owner, ADR-312, 2026-11-29)
-**Status**: accepted (2026-11-29); supersedes in part ADR-312 (every icon in aluminium); superseded in part by ADR-423 (paired sheets).
+**Status**: accepted (2026-11-29); supersedes in part ADR-312 (every icon in aluminium); superseded in part by ADR-423 (paired sheets) and ADR-700 (icon finishes).
 Built: the settings, the loaders and the files' folders; the coloured and aluminium takes still to draw come from icon-prompts.md, which
 the owner regenerates whole.
 
@@ -2903,7 +2912,7 @@ bent 2.5 times, occlusion squared). Map format v46 (three terrain codes); no oth
   cell came out an opaque pale rectangle), so S9 needs its right cell cut out again or regenerating; its old portrait stays.
 
 ### ADR-481: The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05)
-**Status**: implemented (2026-12-05). Views only: no rule, save or LAN change.
+**Status**: implemented (2026-12-05). ADR-692 supersedes the formation controls only.
 
 - **Tavern window** (owner): the heroes for hire are large portraits (128 px) with only the name under them, two to a row; a click picks
   one, rimmed in the player's colour as in the hero list, and the window keeps the pick while it is built again. Beside them the picked
@@ -3856,7 +3865,7 @@ Individual layouts, shared interaction proposals and rollout order remain under 
 
 ### ADR-576: Shared game interface rules (2026-12-14)
 
-**Status**: accepted
+**Status**: accepted. ADR-691 supersedes the default for control labels.
 
 Adopt the seven [shared rules](../../docs/papers/game-ui-review-2026-12-14.md#accepted-shared-rules)
 for window sizing, navigation, readability, interaction, economy, information and responsive layout.
@@ -4926,3 +4935,88 @@ Use the battle deployment calculation for the formation diagram so large stacks 
 accurate. Give skills a focus caption and distinguish a siege-only machine from one ready in the field.
 Keep dismissal beside the hero's identity and name the losses before confirmation so an inventory change
 cannot be confused with removing a hero.
+
+### ADR-691: Compact controls in UI reviews (2026-12-20)
+**Status**: accepted. Extends ADR-204 and supersedes the control labelling default in ADR-576.
+
+The shared recommendation to pair an icon with a verb encouraged duplicate captions. On the End turn tile,
+the caption took space away from both the hourglass and the day markers. The status bar already carries the verb
+and shortcut. Apply [Compact controls](../../docs/design/presentation.md#compact-controls) in design and in agent reviews.
+
+Reviewers should test recognition at play size and check the status bar before recommending text. A comparison
+table needs headings because the player reads several values at once. That distinction depends on the task,
+so the agent instructions, playtest skill and invariant checklist carry the check.
+
+### ADR-692: Pressed icons for exclusive game choices (2026-12-20)
+**Status**: implemented. Extends ADR-691 and supersedes the formation controls in ADR-481.
+
+The owner asked for the choice itself to show the selection. The radio ring beside each formation took room
+from the diagram and left little space for the difference between the two icons. The shared button frame now
+keeps a grouped selection inset while another button has focus. This also distinguishes the saved deployment
+from a temporary preview. See [Compact controls](../../docs/design/presentation.md#compact-controls).
+
+### ADR-694: Distinct battle actions and concise status text (2026-12-20)
+**Status**: implemented. Extends ADR-691 and the battle HUD in ADR-314.
+
+The owner accepted [finding 01](../../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements).
+In the captured battle the flag meant fleeing, while the downward sword offered a paid surrender.
+The sideways Wait icon also lost its hourglass silhouette at play size. Keep the existing action groups and
+use the [battle symbols](../../docs/design/presentation.md#battle-screen) to distinguish these actions.
+The Quick combat swords need a recognition check before any replacement is chosen.
+
+The owner also asked to avoid repeating titles nearby. In the Quick combat status bar, the command and
+shortcut appeared twice before the warning about losing manual control. The [compact controls rule](../../docs/design/presentation.md#compact-controls)
+applies across the game, including headings and status descriptions. Keep the warning in full.
+
+### ADR-695: Town recruitment and bulk action buttons (2026-12-20)
+**Status**: implemented with the sizing revision. Extends ADR-688.
+
+The owner accepted [finding 02](../../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements).
+Two sizes of the same pennant made browsing and bulk recruitment hard to distinguish. Different silhouettes
+let both bulk actions share the [town service grid's dimensions](../../docs/design/presentation.md#town-screen)
+while preserving the existing purchase preview and confirmation.
+
+### ADR-696: Army controls and group spacing (2026-12-20)
+**Status**: implemented with the spacing revision. Extends ADR-691.
+
+The owner accepted [finding 04](../../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements).
+In the first sketch, the button bevels, enclosing frames and divider crowded one another. The town grid
+already fits a narrow space and can be reused. Dismiss hero and Dismiss stack both resembled a crossed-out
+stack, despite different losses. Use the [shared layout and icon rules](../../docs/design/presentation.md#compact-controls)
+to keep actions recognisable in a row or grid and identify the target before confirmation.
+
+### ADR-697: Player colour and selection feedback (2026-12-20)
+**Status**: implemented. Extends ADR-692 and ADR-689.
+
+The owner accepted [findings 05, 06 and 07](../../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements).
+Inconsistent outlines made different controls look more or less important. Apply the same
+[player colour and highlight treatment](../../docs/design/presentation.md#compact-controls) across the game.
+Marketplace needs stock counts and the trade quote during comparison. Exchange needs a single clear destination
+and predicted results because moving an item and swapping two inventories have different effects.
+
+### ADR-698: Adventure and replay symbols (2026-12-20)
+**Status**: implemented for Quests and replay.
+
+A rolled scroll could read as a telescope. The two replay jumps resembled playback controls and the takeover
+button resembled a second Play button. The owner accepted the [quest and replay proposals](../../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements).
+Move is a separate [recognition study](../../docs/papers/game-ui-review-2026-12-20.md#move-reference).
+
+### ADR-699: Compact actions and readable details (2026-12-20)
+**Status**: implemented. Extends ADR-678, ADR-679, ADR-687, ADR-689 and ADR-691.
+
+The owner accepted [both save proposals, findings 11–14 and the text references](../../docs/papers/game-ui-review-2026-12-20.md#accepted-improvements).
+Distinct symbols help players recognise building types and distinguish deleting a record from resuming play.
+Repeated record fields, selection summaries and oversized report windows make the extra information harder
+to find. Players still need costs, outcomes, restrictions and explicit confirmations at the point of decision.
+See [Compact controls](../../docs/design/presentation.md#compact-controls) and the [save browser](../../docs/design/victory-and-modes.md).
+
+### ADR-700: Shared beige and command icon finishes (2026-12-20)
+**Status**: implemented. Supersedes part of ADR-421. Extends ADR-697 and ADR-699. Resolves ICON-1.
+
+The owner chose `#E0B060` after comparing the heading, title, selection and icon shades together.
+[Compact controls](../../docs/design/presentation.md#compact-controls) share this accent so a change of
+screen does not change the meaning of the highlight. Player colour takes precedence on selection.
+The [two command finishes](../../docs/design/presentation.md#camera-and-ui) reuse one silhouette and
+exchange the materials. Keeping Coloured as a separate option preserves existing preferences and
+recognition of painted artwork. The Hall identifies types by stable building ids and dwellings by their
+creatures, so different languages and upgrades need no new initials or artwork.

@@ -225,7 +225,7 @@ public partial class StatusBar : PanelContainer
         }
     }
 
-    private void DescribeControl(Control control)
+    internal void DescribeControl(Control control)
     {
         if (!IsVisibleInTree())
         {

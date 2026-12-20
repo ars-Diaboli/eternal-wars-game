@@ -19,6 +19,13 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
   `tools/compare-models.py`), what lies outside the repository and notes for agents: `docs/technical/development.md`.
 
 ## Rules
+- Keep [UI controls compact](docs/design/presentation.md#compact-controls). Prefer clear, recognisable icons and
+  images for buttons and controls. Show names and shortcuts in the status bar on hover or focus. During UI reviews,
+  never flag a missing permanent caption alone. Improve unclear icons first. Reserve descriptive labels for detail
+  views and information players need to read or compare together. Use grouped icon buttons for exclusive game
+  choices, with the selected button visibly pressed. Avoid radio buttons. Check adjacent headings and status
+  text for repeated titles, command names and shortcuts. Separate groups with space. Avoid double borders
+  and crowded edges. Check that icons distinguish the target as well as the action before hovering.
 - For adventure map visuals, from art prompts and placement through lighting, effects and UI, follow the
   [map readability guidelines](docs/design/presentation.md#adventure-map-readability). For changes visible in play,
   inspect the affected scene from the game camera and report what you checked.

@@ -51,9 +51,13 @@ internal sealed class RandomMapForm(PlayerTable table)
         {
             _settings.AddThemeConstantOverride("separation", UiSpacing.Row);
             _settings.AddChild(new Label { Text = Texts.Key("setup.generation-settings"), ThemeTypeVariation = UiTheme.HeadingLabel });
-            _settings.AddChild(SizeRow());
-            _settings.AddChild(HeroLimitRow());
-            _settings.AddChild(MonsterRow());
+            var choices = new HFlowContainer();
+            choices.AddThemeConstantOverride("h_separation", UiSpacing.Section);
+            choices.AddThemeConstantOverride("v_separation", UiSpacing.Row);
+            choices.AddChild(SizeRow());
+            choices.AddChild(HeroLimitRow());
+            choices.AddChild(MonsterRow());
+            _settings.AddChild(choices);
             _settingsBuilt = true;
         }
 

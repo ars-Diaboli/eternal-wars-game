@@ -35,6 +35,7 @@ public partial class BackpackGrid : VBoxContainer
     private Hero? _hero;
     private Func<ArtifactDefinition, string>? _details;
     private Func<BackpackPlace, DropMark>? _mark;
+    private Color? _destination;
     private int _pageIndex;
     private readonly ScrollContainer? _scroll;
     private readonly int _columns;
@@ -127,6 +128,7 @@ public partial class BackpackGrid : VBoxContainer
         };
 
         _grid.Columns = columns;
+        _grid.Resized += QueueRedraw;
         _grid.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         _grid.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         if (scrolling)
@@ -153,7 +155,14 @@ public partial class BackpackGrid : VBoxContainer
         _places = new BackpackPlace[_tiles.Length];
         for (var i = 0; i < _tiles.Length; i++)
         {
-            _tiles[i] = new ArtifactTile(tile);
+            var cell = _tiles[i] = new ArtifactTile(tile);
+            cell.Draw += () =>
+            {
+                if (_destination is { } colour && (cell.IsHovered() || cell.HasFocus(ignoreHiddenFocus: true)))
+                {
+                    cell.DrawRect(new Rect2(Vector2.Zero, cell.Size).Grow(-3), colour with { A = 0.32f });
+                }
+            };
             if (!scrolling)
             {
                 _tiles[i].GuiInput += Wheel;
@@ -239,13 +248,33 @@ public partial class BackpackGrid : VBoxContainer
         Refresh();
     }
 
-    /// <summary>Marks each cell while an artifact is moved (null: none marked), again after each page, sort and filter until the next mark.</summary>
-    public void Mark(Func<BackpackPlace, DropMark>? mark)
+    /// <summary>Marks individual places or outlines a receiving backpack as a single target, including after scrolling or filtering.</summary>
+    public void Mark(Func<BackpackPlace, DropMark>? mark, Color? destination = null)
     {
         _mark = mark;
+        if (_destination != destination)
+        {
+            _destination = destination;
+            QueueRedraw();
+            foreach (var tile in _tiles)
+            {
+                tile.QueueRedraw();
+            }
+        }
+
         for (var i = 0; i < _tiles.Length; i++)
         {
             _tiles[i].Mark(mark?.Invoke(_places[i]) ?? DropMark.None);
+        }
+    }
+
+    public override void _Draw()
+    {
+        if (_destination is { } colour)
+        {
+            // The scroller can be wider than the cells and shorter than their full contents.
+            var area = _scroll is null ? _grid.GetRect() : new Rect2(_scroll.Position, _grid.Size.Min(_scroll.Size));
+            DrawRect(area.Grow(UiSpacing.Cell), colour, filled: false, width: BevelFrame.HighlightWidth);
         }
     }
 
@@ -320,7 +349,7 @@ public partial class BackpackGrid : VBoxContainer
             }
         }
 
-        Mark(_mark);
+        Mark(_mark, _destination);
         TilesShown?.Invoke();
     }
 }

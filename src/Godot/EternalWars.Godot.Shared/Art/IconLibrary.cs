@@ -22,7 +22,7 @@ public static class IconLibrary
     /// <summary>Raised when <see cref="Icons"/> or <see cref="Cursors"/> changes.</summary>
     public static event Action? StyleChanged;
 
-    /// <summary>The look of the icons drawn both ways (aluminium by default).</summary>
+    /// <summary>The icon finish, including beige for command icons (aluminium by default).</summary>
     public static IconStyle Icons
     {
         get => _icons;
@@ -53,7 +53,7 @@ public static class IconLibrary
     /// <summary>The <c>res://</c> path of the cursor image named <paramref name="name"/> (<c>cursor_adv_move</c>) in the cursors' look.</summary>
     public static string CursorPath(string name) => Pick(CursorRoot, "{0}", name, _cursors);
 
-    /// <summary>The folder of a look: <c>colour</c> or <c>alu</c>.</summary>
+    /// <summary>Beige commands use the aluminium source art. Fixed artwork retains its own folder.</summary>
     public static string Folder(IconStyle style) => style == IconStyle.Coloured ? "colour" : "alu";
 
     private static string Pick(string root, string place, string name, IconStyle style)

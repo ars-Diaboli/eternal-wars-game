@@ -18,12 +18,12 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class GameMenuPanel : CenterContainer
 {
     private readonly RecordList _list = new() { CustomMinimumSize = UiSizes.Size(560, 150) };
-    private readonly Label _preview = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
+    private readonly RecordPreview _preview = new() { CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly LineEdit _name = new() { PlaceholderText = Texts.Key("game-menu.save-name"), CustomMinimumSize = UiSizes.Width(300) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Button _save = new Button { Text = Texts.Key("game-menu.save") }.WithIcon(UiIcon.Save, keepText: true);
     private readonly Button _load = new Button { Text = Texts.Key("game-menu.load") }.WithIcon(UiIcon.Load, keepText: true);
-    private readonly Button _delete = new Button { Text = Texts.Key("game-menu.delete") }.WithIcon(UiIcon.Close, keepText: true);
+    private readonly Button _delete = new Button { Text = Texts.Key("game-menu.delete") }.WithIcon(UiIcon.Trash, keepText: true);
     private readonly Button _mainMenu = new() { Text = Texts.Key("game-menu.main-menu"), TooltipText = Texts.Key("game-menu.main-menu.tip"), Visible = false };
     private readonly HBoxContainer _autoCombatRow = new() { Visible = false };
     private readonly Label _autoCombatLabel = new();
@@ -64,8 +64,8 @@ public partial class GameMenuPanel : CenterContainer
     private AudioSettings _audio = AudioSettings.Default;
     private readonly OptionButton _window = WithTooltip(Choices(Texts.Key("settings.window.windowed"), Texts.Key("settings.window.fullscreen")), Texts.Key("settings.window.tip"));
 
-    // ADR-421: the looks of the icons drawn both ways (actions, stats, marks, …) and of the cursors, in the order of IconStyle.
-    private readonly OptionButton _icons = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured")),
+    // IconStyle order. The inverse finish applies to commands alone (ADR-700).
+    private readonly OptionButton _icons = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured"), Texts.Key("settings.style.beige")),
         Texts.Key("settings.icons.tip"));
     private readonly OptionButton _cursors = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured")), Texts.Key("settings.cursors.tip"));
     private InterfaceSettings _interface = InterfaceSettings.Default;
@@ -86,7 +86,7 @@ public partial class GameMenuPanel : CenterContainer
     private Func<IReadOnlyList<SaveItem>> _listSaves = null!;
     private Action<string> _deleteSave = null!;
     private bool _canSave;
-    private readonly Button _close = new Button { Text = Texts.Key("game-menu.resume") }.WithIcon(UiIcon.Close, keepText: true);
+    private readonly Button _close = new();
     private int _savesTab;
     private int _settingsTab;
     private int _graphicsTab;
@@ -188,6 +188,7 @@ public partial class GameMenuPanel : CenterContainer
         saveRow.AddChild(_save);
         rows.AddChild(saveRow);
         var saveActions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+        saveActions.AddChild(_preview.Details);
         saveActions.AddChild(_load);
         saveActions.AddChild(_delete);
         rows.AddChild(saveActions);
@@ -195,6 +196,7 @@ public partial class GameMenuPanel : CenterContainer
         // Below the tabs, whichever is shown: the messages and leaving the menu.
         outer.AddChild(_message);
         var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End }; // along the bottom, at the right (ADR-204)
+        SetCloseAction(preferences: false);
         _close.Pressed += Close;
         _mainMenu.Pressed += () => MainMenuRequested?.Invoke();
         actions.AddChild(_mainMenu);
@@ -416,7 +418,7 @@ public partial class GameMenuPanel : CenterContainer
     {
         _returnFromPreferences = back;
         _message.Text = string.Empty;
-        _close.Text = Texts.Key("game-menu.close");
+        SetCloseAction(preferences: true);
         _tabs.CurrentTab = _graphicsTab;
         for (var index = 0; index < _tabs.GetTabCount(); index++)
         {
@@ -470,17 +472,18 @@ public partial class GameMenuPanel : CenterContainer
         _clutter.SetPressedNoSignal(settings.GroundClutter);
         _atmosphere.SetPressedNoSignal(settings.Atmosphere);
         _depthOfField.SetPressedNoSignal(settings.CinematicDepthOfField);
-        _graphics.Selected = (int)settings.Normalized().Graphics;
+        var normalized = settings.Normalized();
+        _graphics.Selected = (int)normalized.Graphics;
         _fpsLimit.Select(_fpsLimit.GetItemIndex(settings.EffectiveFpsLimit(OS.IsDebugBuild())));
-        _sceneryLod.Selected = (int)settings.Normalized().SceneryLod;
-        _transitions.Selected = (int)settings.Normalized().Transitions;
-        _memory.Selected = (int)settings.Normalized().Memory;
+        _sceneryLod.Selected = (int)normalized.SceneryLod;
+        _transitions.Selected = (int)normalized.Transitions;
+        _memory.Selected = (int)normalized.Memory;
         _window.Selected = (int)settings.Window;
-        _icons.Selected = (int)settings.Icons;
-        _cursors.Selected = (int)settings.Cursors;
-        ShowLanguages(settings.Normalized().Language);
+        _icons.Selected = (int)normalized.Icons;
+        _cursors.Selected = (int)normalized.Cursors;
+        ShowLanguages(normalized.Language);
         RefreshUiScales(height, effectiveUiScale);
-        _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(settings.Normalized().PanelOpacityPercent));
+        _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(normalized.PanelOpacityPercent));
         UpdatePreviews();
     }
 
@@ -620,10 +623,18 @@ public partial class GameMenuPanel : CenterContainer
                 }
 
                 _tabs.CurrentTab = 0;
-                _close.Text = Texts.Key("game-menu.resume");
+                SetCloseAction(preferences: false);
                 back();
             }
         }
+    }
+
+    private void SetCloseAction(bool preferences)
+    {
+        _close.Text = preferences ? Texts.Key("game-menu.close") : Texts.Key("game-menu.resume");
+        _close.Icon = UiIcons.Get(preferences ? UiIcon.Close : UiIcon.Resume);
+        _close.SetMeta(UiIcons.StatusLabelMeta, preferences ? _close.Text : Texts.Key("game-menu.resume-hint"));
+        _close.SetMeta(UiIcons.StatusDetailMeta, preferences ? "" : Texts.Key("game-menu.resume-effect"));
     }
 
     /// <summary>The computer heroes' extra choice, after the four speeds: "Don't show".</summary>
@@ -739,6 +750,6 @@ public partial class GameMenuPanel : CenterContainer
         var entry = _list.Selected;
         _load.Disabled = entry is null || !entry.Loadable;
         _delete.Disabled = entry is null || !entry.Deletable;
-        _preview.Text = entry?.Selection ?? Texts.Key("save.preview.select");
+        _preview.ShowSelection(_list);
     }
 }
