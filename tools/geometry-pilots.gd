@@ -187,6 +187,12 @@ func check_quality():
     camera.queue_free()
     await finish(failed or tested != 8)
 
+func pilot_pose(pivot: Vector3, distance: float, yaw: float) -> Transform3D:
+    var tilt := deg_to_rad(30.0 - (distance - 6.0) * 15.0 / 34.0)
+    var offset := Vector3(0, cos(tilt), sin(tilt)).rotated(Vector3.UP, deg_to_rad(yaw))
+    # Repeated look_at calls can retain tiny scale differences after off-screen rotations.
+    return Transform3D(Basis.looking_at(-offset), pivot + distance * offset)
+
 func measure(node: MultiMeshInstance3D):
     var mesh: ArrayMesh = node.multimesh.mesh
     var points := PackedVector3Array()
@@ -207,11 +213,7 @@ func measure(node: MultiMeshInstance3D):
         candidate.get_viewport().size = size
         for yaw in [0, -45, 45]:
             for distance in [6, 16, 40]:
-                var tilt := deg_to_rad(30.0 - (distance - 6.0) * 15.0 / 34.0)
-                var offset := Vector3(0, cos(tilt), sin(tilt)).rotated(Vector3.UP, deg_to_rad(yaw))
-                # Construct one pose. Repeated look_at calls can retain tiny scale differences
-                # after the off-screen rotations and move an edge by a fraction of a pixel.
-                var pose := Transform3D(Basis.looking_at(-offset), pivot + distance * offset)
+                var pose := pilot_pose(pivot, distance, yaw)
                 for sample in [reference, candidate]:
                     sample.get_viewport().get_camera_3d().global_transform = pose
                 # The isolated camera has no game input controller to signal movement.

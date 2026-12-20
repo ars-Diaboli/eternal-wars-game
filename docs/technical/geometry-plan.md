@@ -294,18 +294,24 @@ the instance limit. `pilots/transitions.csv` checks both at the overlap boundari
 material to distinguish the sampled mip from the requested limit. See the
 [rendered results and remaining mask differences](../papers/geometry-followup-2026-12-20.md).
 
-Before expansion, complete these checks.
+Repeat the [mixed batch and residency comparison](../papers/geometry-residency-2026-12-20.md)
+on an idle machine with a fresh output directory. Select another adapter with `-GpuIndex`.
 
-1. Compare native filtering and capped sampling at 6, 16 and 40 m on production assets.
-   Review changed silhouette masks against the frozen comparison before accepting a new
-   reference. Keep albedo, normal and packed masks aligned. Check normal strength, roughness
-   sparkle, alpha coverage, atlas padding, winter variants and shadow cutouts at
-   both switches. Review item and entrance recognition before extending to interactables.
-2. Test shared materials and instanced batches spanning levels. A distant copy must
-   never blur a nearby one. Track additional material variants, draw calls, sampler
-   cost and batching losses. Include hardware compression and actual GPU bytes.
-3. Test rapid zoom reversals, pans, minimap jumps, fog reveals and level switches
-   with cold and warm caches. Record time to sharp detail, upload spikes, peak
-   and settled VRAM, p95 and p99 frame time and eviction churn. Evaluate streaming
-   separately against the resident path. Require a measured benefit and no visible
-   blur, shimmer, delayed detail or new budget failure.
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -CompareResidency -Out .shots/texture-study
+```
+
+In `residency/`, inspect the native and capped pairs at 6, 16 and 40 m alongside
+`sampling.csv`. Review the shared materials in `mixed.png` and `winter.png`. A distant
+copy must never blur a nearby one. Compare the compressed sizes in `textures.csv` with
+the renderer counters in `frames.csv` and `summary.csv`. The two sampling modes keep
+the same textures. The two upload modes compare a resident copy with synchronous
+replacement from cached files. Never infer residency savings from a sampled mip.
+
+Before expansion, repeat the frozen comparisons and check normal strength, roughness
+sparkle, atlas padding, winter variants and moving shadow cutouts at both switches.
+Review item and entrance recognition before extending to interactables.
+Before adopting streaming, test rapid zoom reversals, pans, minimap jumps, fog reveals
+and level switches in play with cold and warm caches. Record time to sharp detail,
+upload spikes, peak and settled VRAM, p95 and p99 frame time and eviction churn.
+Require a measured benefit and no visible blur, shimmer, delayed detail or new budget failure.

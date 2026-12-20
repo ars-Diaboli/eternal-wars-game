@@ -231,7 +231,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Compare combined pilot frames and GPU times](../docs/papers/geometry-rollout-2026-12-19.md) and gate expansion (ADR-649).
 - [ ] Resolve the remaining [pilot checks](../docs/technical/geometry-plan.md) before extending obstacle and scenery coverage.
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
-- [ ] Review foliage coverage against the frozen masks, profile mixed batches and measure VRAM and streaming separately from sampled detail.
+- [x] Review conifer coverage against the frozen masks (ADR-673).
+- [x] [Profile mixed batches and compare resident textures with synchronous streaming](../docs/papers/geometry-residency-2026-12-20.md) on both local GPUs (ADR-673).
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 - [x] Built: spell table, guild draw, spell books, rank I casting (ADR-106, ADR-110); summons, creature casters, adventure spells,
@@ -866,7 +867,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Rendered CI exercises pan, zoom, level switching and deferred terrain painting, then checks undo and terrain shader texels on both levels.
 - [x] [Six local Godot 4.8 editor runs](../docs/papers/geometry-followup-2026-12-20.md) meet opening, paint and deferred-step budgets on the RX 7900 XT (ADR-670).
 - [x] Rendered CI checks opening fog, zoom reveal, and the viewer's live, remembered and rediscovered Imp captions.
-- [ ] Inspect slow zooms and winter scenery in rendered captures, then compare High/Medium/Low on representative hardware before widening the geometry pilot.
+- [x] [Inspect slow zooms and winter scenery](../docs/papers/geometry-residency-2026-12-20.md#foliage-and-movement) across both detail switches.
+- [ ] Compare High/Medium/Low on representative hardware before widening the geometry pilot.
 - [ ] Repeat large-map opening and editing measurements on representative editor hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
       and hulls taller than their art.

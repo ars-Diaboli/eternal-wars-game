@@ -8,6 +8,7 @@ param(
     [string]$OpeningMap,
     [ValidateRange(240, 2000)][int]$OpeningSettleFrame = 600,
     [switch]$CompareImported,
+    [switch]$CompareResidency,
     [switch]$Combined,
     [ValidateRange(0, 31)][int]$GpuIndex,
     [switch]$CompareShadows,
@@ -17,6 +18,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $adapter = if ($PSBoundParameters.ContainsKey('GpuIndex')) { @('--gpu-index', $GpuIndex) } else { @() }
+if ($CompareResidency -and ($CompareOpening -or $Combined -or $CompareShadows -or $CompareRegions -or $CompareImported -or $PSBoundParameters.ContainsKey('Runs'))) {
+    throw 'Run the texture residency comparison separately with its fixed three pairs'
+}
 if ($Combined) {
     if ($CompareRegions -or $CompareShadows -or $Runs -lt 3) { throw 'Combined verification requires at least three runs and no other comparison mode' }
     $CompareImported = $true
@@ -80,7 +84,7 @@ $inputs = foreach ($row in $source) {
     }
 }
 $inputs += $grove, "$smoke/nature.ewmap.json", "$smoke/shores.ewmap.json", "$smoke/scenery-models.ewmap.json",
-    "$game/project.godot", "$editor/project.godot", "$game/shared/shaders/foliage.gdshader",
+    "$game/project.godot", "$editor/project.godot", "$game/shared/shaders/foliage.gdshader", "$game/shared/shaders/scenery_detail.gdshader",
     "$game/shared/shaders/guard_idle.gdshader", "$game/shared/shaders/coin_gold.gdshader", "$game/shared/shaders/chest_jewels.gdshader",
     "$game/shared/shaders/meadow_wind.gdshaderinc", "$game/shared/shaders/regional_finish.gdshaderinc"
 foreach ($tierPath in '','256/') {
@@ -94,6 +98,14 @@ function Get-GeometryHashes {
     Get-FileHash -LiteralPath $inputs -Algorithm SHA256 | Select-Object @{n='path';e={[IO.Path]::GetRelativePath($root, $_.Path).Replace('\','/')}},Hash
 }
 Get-GeometryHashes | Export-Csv "$Out/inputs.csv"
+
+function Measure-TextureResidency {
+    $dir = "$Out/residency"
+    $options = @("--map=$Out/sparse.ewmap.json", "--geometry-dir=$dir", "--settings=$dir/settings.json",
+        "--saves=$dir/saves", '--seed=42','--player=1','--others=off','--reveal')
+    Invoke-GeometryProbe residency $game geometry-residency @('--disable-vsync','--quit-after',5000) $options
+    & "$PSScriptRoot/geometry-residency.ps1" -RunDirectory $dir
+}
 
 function Measure-ImportedLevels {
     $columns = $source[0].PSObject.Properties.Name[0..20]
@@ -366,6 +378,12 @@ function Get-GroveCopies($meta) {
 $oldAppData = $env:APPDATA
 try {
     $env:APPDATA = (New-Item -ItemType Directory "$Out/profile").FullName
+    if ($CompareResidency) {
+        Measure-TextureResidency
+        if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+        Write-Host "Texture comparison complete at $Out/residency"
+        return
+    }
     if ($CompareOpening) {
         $OpeningMap = (Resolve-Path -LiteralPath $OpeningMap).Path
         $openingMapHash = (Get-FileHash -LiteralPath $OpeningMap).Hash

@@ -56,7 +56,9 @@ captures at 1280×720 and 1920×1080 were inspected with no runtime errors. Conf
 
 The [scenery and editor checks](../docs/papers/geometry-followup-2026-12-20.md) cover the saved distance settings, native mesh
 submissions and sampled mips (ADR-673). Investigate changed Pine Gate, Spruce Bowl and Stormfall masks before updating any reference.
-Inspect slow zooms, winter materials and the settings tab, then measure GPU cost and residency on representative hardware.
+The [mixed batch and winter checks](../docs/papers/geometry-residency-2026-12-20.md) support keeping textures resident.
+Sampling limits preserved nearby copies on both local GPUs. Synchronous replacement raised peak memory and upload costs.
+Inspect the settings tab and repeat performance checks on representative hardware before expanding.
 
 Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
 pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels. All six local

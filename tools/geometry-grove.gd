@@ -171,7 +171,7 @@ func opaque(mat: Material) -> bool:
         for token in ["ALPHA", "depth_draw_never", "depth_test_disabled", "hint_screen_texture", "hint_depth_texture"]:
             if code.contains(token):
                 return false
-        return mat.shader.resource_path.get_file() in ["foliage.gdshader", "guard_idle.gdshader", "coin_gold.gdshader", "chest_jewels.gdshader"]
+        return mat.shader.resource_path.get_file() in ["foliage.gdshader", "scenery_detail.gdshader", "guard_idle.gdshader", "coin_gold.gdshader", "chest_jewels.gdshader"]
     return false
 
 func isolate():
