@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -22,10 +23,12 @@ internal sealed class RandomMapForm(PlayerTable table)
     private readonly HBoxContainer _heroLimit = new();
     private readonly OptionButton _monsters = new();
     private readonly HBoxContainer _monsterRow = new();
-    private readonly Button _addPlayer = new Button { Text = "Add a player", FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.Plus);
+    private readonly Button _addPlayer = new Button { Text = Texts.Key("setup.add-player"), FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.Plus);
     private readonly List<RandomPlayerRow> _rows = [];
+    private readonly VBoxContainer _settings = new() { Visible = false };
     private RandomMapChoice? _template;
     private int _count;
+    private bool _settingsBuilt;
 
     /// <summary>The heroes a player of a town can pick.</summary>
     public Func<string, IReadOnlyList<HeroDefinition>> HeroesOf { get; set; } = _ => [];
@@ -41,23 +44,39 @@ internal sealed class RandomMapForm(PlayerTable table)
 
     public int MaxHeroes => (int)_maxHeroes.Value;
 
-    /// <summary>The size row, under the template's description.</summary>
+    /// <summary>The template's generation settings, separate from player seats and general game rules.</summary>
+    public VBoxContainer Settings()
+    {
+        if (!_settingsBuilt)
+        {
+            _settings.AddThemeConstantOverride("separation", UiSpacing.Row);
+            _settings.AddChild(new Label { Text = Texts.Key("setup.generation-settings"), ThemeTypeVariation = UiTheme.HeadingLabel });
+            _settings.AddChild(SizeRow());
+            _settings.AddChild(HeroLimitRow());
+            _settings.AddChild(MonsterRow());
+            _settingsBuilt = true;
+        }
+
+        return _settings;
+    }
+
+    /// <summary>The size row in the generation settings.</summary>
     public HBoxContainer SizeRow()
     {
         _sizeRow.AddThemeConstantOverride("separation", UiSpacing.Section);
-        _sizeRow.AddRow("Size", _size);
+        _sizeRow.AddRow(Texts.Key("setup.size"), _size);
         _size.ItemSelected += _ => Changed?.Invoke();
         return _sizeRow;
     }
 
-    /// <summary>The hero limit, beside the fog of war.</summary>
+    /// <summary>The template's hero limit, when it applies.</summary>
     public HBoxContainer HeroLimitRow()
     {
-        _maxHeroes.TooltipText = "The most heroes a player may have on the map at once; the template sets the default.";
+        _maxHeroes.TooltipText = Texts.Key("setup.hero-limit.tip");
         _maxHeroes.ValueChanged += _ => Changed?.Invoke();
         _maxHeroes.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        _heroLimit.AddRow("Hero limit", _maxHeroes);
-        _heroLimit.GetChild<HBoxContainer>(0).AddChild(new Label { Text = "heroes per player" });
+        _heroLimit.AddRow(Texts.Key("setup.hero-limit"), _maxHeroes);
+        _heroLimit.GetChild<HBoxContainer>(0).AddChild(new Label { Text = Texts.Key("setup.heroes-per-player") });
         return _heroLimit;
     }
 
@@ -67,20 +86,20 @@ internal sealed class RandomMapForm(PlayerTable table)
         _monsters.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         foreach (var strength in Core.Generation.MapMonsters.Choices)
         {
-            _monsters.AddItem(strength.ToString(), (int)strength);
+            _monsters.AddItem(Texts.Key($"setup.monsters.{strength.ToString().ToLowerInvariant()}"), (int)strength);
         }
 
         _monsters.Select(_monsters.GetItemIndex((int)Core.Generation.MapMonsterStrength.Normal));
-        _monsters.TooltipText = "The map's monster strength: weak halves every guard, strong makes it half as strong again.";
+        _monsters.TooltipText = Texts.Key("setup.monster-strength.tip");
         _monsters.ItemSelected += _ => Changed?.Invoke();
-        _monsterRow.AddRow("Monsters", _monsters);
+        _monsterRow.AddRow(Texts.Key("setup.monster-strength"), _monsters);
         return _monsterRow;
     }
 
     /// <summary>"Add a player", under the players.</summary>
     public Button AddPlayerButton()
     {
-        _addPlayer.TooltipText = "Another player, up to the template's most.";
+        _addPlayer.TooltipText = Texts.Key("setup.add-player.tip");
         _addPlayer.Pressed += () => ShowRows(Choices().Take(_count + 1).ToList(), _count + 1);
         return _addPlayer;
     }
@@ -92,7 +111,7 @@ internal sealed class RandomMapForm(PlayerTable table)
     public void Show(RandomMapChoice? template)
     {
         _template = template;
-        _sizeRow.Visible = _heroLimit.Visible = _monsterRow.Visible = template is not null;
+        _settings.Visible = template is not null;
         _heroLimit.Visible = template is { Tournament: false }; // a tournament's is 1 (ADR-366)
         if (template is null)
         {
@@ -154,7 +173,10 @@ internal sealed class RandomMapForm(PlayerTable table)
         _count = Math.Clamp(count ?? _count, template.MinPlayers, template.Slots.Count);
         var removable = _count > template.MinPlayers;
         _addPlayer.Visible = _count < template.Slots.Count;
-        table.Header(["Town", "Hero", "Tier-1 dwelling", template.TeamsLocked ? "Team (locked)" : "Team"], blank: removable);
+        table.Header([
+            Texts.Key("setup.faction-town"), Texts.Key("setup.hero"), Texts.Key("setup.starting-bonus"),
+            template.TeamsLocked ? Texts.Key("setup.team.locked") : Texts.Key("setup.team"),
+        ], blank: removable);
 
         var colours = Enumerable.Range(0, _count).Select(i => i < choices.Count ? choices[i].Colour : -1).ToList();
         for (var i = 0; i < _count; i++)
@@ -197,8 +219,8 @@ internal sealed class RandomMapForm(PlayerTable table)
         table.Grid.AddChild(row.Team);
         if (removable)
         {
-            var remove = new Button { Text = $"Remove {slot.Name}", FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.Minus);
-            remove.TooltipText = "The players after this one move up a place.";
+            var remove = new Button { Text = Texts.Line("setup.remove-player", ("player", slot.Name)), FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.Minus);
+            remove.TooltipText = Texts.Key("setup.remove-player.tip");
             remove.Pressed += () => RemovePlayer(i);
             table.Grid.AddChild(remove);
         }

@@ -20,11 +20,11 @@ namespace EternalWars.Core.Data.Records;
 /// reached the same state. Version 2 adds <see cref="Save"/>, version 3 <see cref="Generated"/>, version 4 <see cref="DigestVersion"/>, version 5
 /// names the options' <c>difficulty</c> HoMM3's way (was <c>complexity</c>, one step lower; ADR-225), version 6 adds <see cref="Campaign"/> and the
 /// options' carried heroes (ADR-241), version 7 the options' play-test rules and the cheat commands (ADR-267), version 8 the generated map's
-/// monster strength (<see cref="GenerationInfo.Monsters"/>, ADR-420); older files still load.
+/// monster strength (<see cref="GenerationInfo.Monsters"/>, ADR-420), and version 9 an optional <see cref="Replay"/> summary (ADR-679); older files still load.
 /// </summary>
 public sealed record GameRecordDocument
 {
-    public const int CurrentFormatVersion = 8;
+    public const int CurrentFormatVersion = 9;
 
     /// <summary>The first version whose options name the difficulty <c>difficulty</c>, Easy … Master (ADR-225).</summary>
     internal const int DifficultyVersion = 5;
@@ -73,6 +73,10 @@ public sealed record GameRecordDocument
     [JsonPropertyOrder(-1)]
     public SaveInfo? Save { get; init; }
 
+    /// <summary>A replay's ending player, date and recorded time, kept apart from the save label; null in ordinary saves.</summary>
+    [JsonPropertyOrder(-1)]
+    public ReplayInfo? Replay { get; init; }
+
     /// <summary>How the map was generated, for a game on a random map (RMG-5); null for a hand-made map.</summary>
     [JsonPropertyOrder(-1)]
     public GenerationInfo? Generated { get; init; }
@@ -114,6 +118,9 @@ public sealed record GenerationInfo(string Template, int Size, ulong Seed, int A
 /// <param name="Map">Name of the map.</param>
 public sealed record SaveInfo(string Name, string SavedAt, string Date, string Player, bool InBattle, string Map);
 
+/// <summary>Lightweight selection details for a replay, so its list need not read or replay the command log.</summary>
+public sealed record ReplayInfo(string RecordedAt, string Date, string Player, string Map);
+
 /// <summary>Records and replays games from their command logs (ADR-036).</summary>
 public static class GameReplay
 {
@@ -127,6 +134,13 @@ public static class GameReplay
         Map = initialMap,
         Generated = generated,
         Campaign = campaign,
+        Replay = saveName is null
+            ? new ReplayInfo(
+                "",
+                session.State.Date.ToString(),
+                session.State.CurrentPlayer.Name,
+                initialMap.Name)
+            : null,
         Options = session.State.Options,
         Commands = session.CommandLog.ToList(),
         FinalDigest = GameStateDigest.Compute(session.State, session.RecordDigestVersion),

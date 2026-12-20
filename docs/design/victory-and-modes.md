@@ -39,7 +39,8 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
   human winner gets a row (hot-seat too): rank, name (asked on the victory screen), faction, map or template and size, difficulty, days,
   score, title, date.
 - **Replays**: each row keeps its game's record; every end screen offers "Save replay" (`user://replays/*.ewreplay.json`); a replay made with
-  other content fails like a save.
+  other content fails like a save. Record format v9 adds an optional replay summary (map, final player and day, recorded time); older records
+  still load and use their file and map data for a partial preview.
 - **End-of-game summary** (ADR-490): every end screen shows, one tab each, graphs of each player's **army strength** (the fight value of
   all its creatures, with its heroes and in its towns' garrisons), **gold** and **territory** (the towns, mines, dwellings and other
   flagged objects it owns), taken at the start, at the start of each week and at the end, every player's line in its colour with a
@@ -60,14 +61,20 @@ ADR-092, ADR-101, built ADR-102 … ADR-104, the viewer ADR-164.
 - **Main menu**: Continue (the newest save that loads, naming any newer one that did not; disabled without a save), New game, Load, Multiplayer (LAN games), Campaign, Watch a replay,
   Leaderboard, Quit (unbuilt ones disabled), on a picture ([presentation.md](presentation.md#camera-and-ui)); reached from the end
   screen and the F10 menu.
-- **Replay viewer** (ADR-164): "Watch a replay" lists two tabs, **Replays** (`user://replays`) and **Saves** (autosaves too), newest
-  first. A record that does not replay to its digest is refused with the reason (other content). The viewer plays the record command by
+- **Replay selection** (ADR-679): "Watch a replay" lists two tabs, **Replays** (`user://replays`) and **Saves** (autosaves too), newest
+  first. Compact rows and a selection preview show map, player, day, saved time and header compatibility. Header compatibility is only an early
+  filter; loading or watching still validates the entire record and digest. Damaged and newer-format entries remain visible with an explanation,
+  but cannot be watched; legacy records remain available. Confirmations name the selected save or replay, and show its preview before deletion;
+  overwrite confirmation names the save and shows its current preview. The two autosave slots cannot be deleted or overwritten by name.
+- **Replay viewer** (ADR-164, ADR-679): a record that does not replay to its digest is refused with the reason (other content). The viewer plays the record command by
   command on the map and in battles, computer turns and battles in full; it issues no command of its own. A bar along the bottom:
-  play / pause (Space), four speeds (heroes and battles alike), next turn, next day, a slider by day with a mark per week and "Day 5 / 34" (a click or a let-go drag goes to that day: forward,
-  the game plays on to it at once; back, it is replayed from the start to that day's first turn), the whole map or a player's eyes, and the main menu. In a battle, **"Skip to the result"** plays its moves at
+  one day scrub bar with calendar markers, play / pause (Space), four speeds (heroes and battles alike), previous and next event, next turn and
+  next day ("Day 5 / 34"; a click or a let-go drag goes to that day: forward, the game plays on to it at once; back, it is replayed from the
+  start to that day's first turn), the whole map or a player's eyes, and the main menu. Takeover and playback are separate: **"Play from here"**
+  starts a distinct game branch and never changes the saved replay. In a battle, **"Skip to the result"** plays its moves at
   once and shows the result, which closes by itself after a moment (Enter at once). On a simultaneous day (ADR-366) it shows one battle at a
   time, to its end; another person's battle fought meanwhile is shown from where it is once that one closes. A save plays to its last
-  command and stops. Nothing is ranked, saved or autosaved.
+  command and stops. Nothing is ranked, saved or autosaved unless the player takes over on the map; that branch continues under normal game rules.
 - **"Play from here"**, in a battle: the battle goes on by hand as a separate game, not ranked, the computer's side played as usual; when
   its result screen is left, the viewer comes back paused where it was, the replay unchanged. A battle a person commands goes on from the
   move shown, one ended by quick combat from just before it. A battle only the computer fights starts again from its start, the viewer
@@ -161,14 +168,19 @@ In priority order:
     fought live on both computers.
   - **In the editor**: the map settings' Tournament switch and Problems' fix for a missing start zone ([tools.md](tools.md)); the
     template inspector's Tournament row ([random-maps.md](random-maps.md)).
-- **LAN multiplayer** *(before 1.0, ADR-088, ADR-098; MP-3, MP-4 ❓; network, view, lobby, live battles, drop-outs, saves, start zones, the simultaneous first week, the turn timer and arena maps built: ADR-192 to ADR-199)*: the **host** runs
+- **LAN multiplayer** *(before 1.0, ADR-088, ADR-098; MP-3, MP-4 ❓; network, view, lobby, live battles, drop-outs, saves, start zones, the simultaneous first week, the turn timer and arena maps built: ADR-192 to ADR-199; lobby readiness and pause detail: ADR-677)*: the **host** runs
   the game and computer players; clients send commands and get only what they may see. **Lobby**: Multiplayer lists the games found on the
   network (or an address is typed); the host sets the game up on the new-game screen, each colour played here, by a LAN player or by the
   computer; a joined player takes an open colour; the host's choices, never the seed, are shown to all; a colour nobody has joined at the
-  start waits for a player during the game; the chat stays over the map and the battle. **Battles** open only on the computers of their
+  start waits for a player during the game; the chat stays over the map and the battle. The multiplayer browser groups hosting apart from game
+  discovery. The lobby shows connection status, host, seats and readiness, marks the local seat and names players waiting because no colour is
+  open. **Ready** is a separate, advisory action from **Leave**: it applies only to the lobby setup revision the client saw, and setup or seat
+  changes clear it; the host still confirms when starting with unclaimed colours. The joined chat's bounded history and unsent draft carry into the
+  game, and chat input stays disabled until the host accepts the connection. **Battles** open only on the computers of their
   sides; between players on two computers each commands its own side live and there is no quick combat. **A player who drops out** pauses
   the game for everyone, and so does a colour nobody has joined when its turn or its battle comes: every command waits until a player joins
-  that colour or the host lets the computer play it from then on (mid-battle too). Idle connections send a heartbeat every five seconds.
+  that colour or the host lets the computer play it from then on (mid-battle too). The pause identifies each waiting colour and why it waits;
+  joining or a host handover resumes the game automatically. Idle connections send a heartbeat every five seconds.
   Twenty seconds of silence releases the seat. Reconnecting from the same running game client to the same address can replace a stale connection.
   **Saves**. The host can always save. Client saves include the entire map and all commands, so clients can request them only after the game
   ends unless the host enables live client saves on the Multiplayer screen. Any save goes on in a LAN game ("Host a saved game":

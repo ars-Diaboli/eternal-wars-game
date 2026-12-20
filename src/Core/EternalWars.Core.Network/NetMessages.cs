@@ -87,7 +87,11 @@ public enum SeatKind
 /// <param name="Kind">How it is played.</param>
 /// <param name="Player">Who plays it; null while open, and for the computer.</param>
 /// <param name="Details">The town, hero and team chosen for it, in words.</param>
-public sealed record LobbySeat(PlayerId Id, string Colour, SeatKind Kind, string? Player, string Details);
+public sealed record LobbySeat(PlayerId Id, string Colour, SeatKind Kind, string? Player, string Details)
+{
+    /// <summary>Whether the joined player of this remote colour is ready for the current lobby revision.</summary>
+    public bool Ready { get; init; }
+}
 
 /// <summary>
 /// The game a LAN host is setting up (ADR-194), as every computer in its lobby sees it: the map, its settings in words (the clients need no copy
@@ -104,11 +108,17 @@ public sealed record LobbyState(string Host, string Game, IReadOnlyList<string> 
     public IEnumerable<LobbySeat> Open => Seats.Where(LanListing.CanTake);
 }
 
-/// <summary>The lobby as it stands now, and the client's colour in it (null while it has none).</summary>
-public sealed record LobbyUpdate(LobbyState Lobby, PlayerId? Seat) : NetMessage;
+/// <summary>The lobby as it stands now, the client's colour in it (null while it has none) and the revision readiness applies to.</summary>
+/// <param name="Lobby">The host's current lobby snapshot.</param>
+/// <param name="Seat">The client's colour, or null while it waits for one.</param>
+/// <param name="Revision">Increases when the setup or a seat assignment changes.</param>
+public sealed record LobbyUpdate(LobbyState Lobby, PlayerId? Seat, long Revision = 0) : NetMessage;
 
 /// <summary>A client in the lobby asks for an open colour (in place of the one it has).</summary>
 public sealed record TakeSeat(PlayerId Seat) : NetMessage;
+
+/// <summary>A seated client marks itself ready for the lobby setup revision it has seen; a stale revision is ignored.</summary>
+public sealed record LobbyReady(long Revision, bool Ready) : NetMessage;
 
 /// <summary>A player writes in the chat; the host passes it to everyone (<see cref="ChatLine"/>).</summary>
 public sealed record ChatSay(string Text) : NetMessage;
@@ -126,7 +136,17 @@ public sealed record CommandRefused(int Sequence, string Error) : NetMessage;
 /// The game is paused for everyone while a colour played on another computer has nobody to play it (ADR-195): why, in words; null when the game
 /// goes on again.
 /// </summary>
-public sealed record GamePaused(string? Reason) : NetMessage;
+public sealed record GamePaused(string? Reason) : NetMessage
+{
+    /// <summary>The colour or colours holding up the game and why each waits for a player.</summary>
+    public IReadOnlyList<PausedPlayer> Waiting { get; init; } = [];
+}
+
+/// <summary>A remote colour holding up the game, and why it waits for a player.</summary>
+/// <param name="Seat">The colour.</param>
+/// <param name="Player">The in-game player name of that colour.</param>
+/// <param name="Reason">Why the colour waits for a player.</param>
+public sealed record PausedPlayer(PlayerId Seat, string Player, string Reason);
 
 /// <summary>
 /// A client asks for the game's whole record (ADR-196), to save it on its computer: labelled <paramref name="SaveName"/> for a save, without a
@@ -144,7 +164,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 10;
+    public const int ProtocolVersion = 11;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different
@@ -166,6 +186,7 @@ public static class NetSerializer
         (typeof(JoinRequest), "join"),
         (typeof(SendCommand), "command"),
         (typeof(TakeSeat), "takeSeat"),
+        (typeof(LobbyReady), "lobbyReady"),
         (typeof(ChatSay), "say"),
         (typeof(RecordRequest), "askRecord"),
     ];

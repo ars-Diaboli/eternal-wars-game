@@ -82,6 +82,8 @@
 | [631](#adr-631-built-in-landscape-stamps-2026-12-18) | Built-in landscape stamps (2026-12-18) | implemented |
 | [637](#adr-637-geography-aware-generation-2026-12-18) | Geography-aware generation (2026-12-18) | implemented |
 | [670](#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; performance follow-up open |
+| [674](#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
+| [676](#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2111,3 +2113,26 @@ Amends ADR-533's editor startup policy.
 - **Not taken**: synchronously draining all distant chunks and objects on a camera or level change; increasing the per-frame budget; changing the mesh or texture preset path.
 - **Verification**: Godot 4.8 .NET, Windows, Eight Kingdoms (generator 40, seed 1). Normal 256² and dense 192² runs opened in 1.57/2.50 s, painted at 66.8/64.0 FPS, and built deferred work with 110/103 ms worst steps; level switches averaged 95/75 ms. Immediate-input runs drew the first map frame in 934/795 ms, pan/zoom in 94/89 ms and underground in 221/226 ms. Deferred underground paint, undo, and ground shader texels passed on both maps. The dense capture had 130 visible instances at frame 24 and a stable 1,102 at frames 560/600 with the same camera pose; inspect the saved opening and settled images.
 - **Timing limits**: the 6 ms scheduling slice does not bound an indivisible build step; the worst measured steps remain above a frame at 60 FPS. Repeat on representative editor hardware before closing the follow-up.
+
+### ADR-674: Labeled random-map setup and retry without losing settings (2026-12-20)
+**Status**: implemented; rendered review open.
+
+Keep player identity and choices in one labeled table, with template generation controls visibly separate from player seats. Put fog, difficulty,
+turn timer and the debug-only seed under collapsed **Details** so advanced rules remain available without competing with the map and players.
+During a failed or refused roll, preserve the current setup and keep Start available as **Try again**; if a generated map has problems, keep the best
+result available as **Start anyway**. Any actual setup edit continues to invalidate that cached result, preventing a stale map from starting.
+
+This changes presentation only: player limits, locked teams, tournament constraints, seed policy, and generation rules remain unchanged. Smoke coverage
+checks the generation and player headings at 720p and opens Details; inspect the rendered screen at the normal game size and 720p before closing the review.
+
+### ADR-676: One searchable new-game map browser with cached preview (2026-12-20)
+**Status**: implemented; rendered review open.
+
+Present hand-made maps and random-map templates in one searchable list, initially showing every category. Keep category and size filters and the saved
+name/size sort. Preserve player choices when sorting leaves the selected map visible; when a filter removes it, select a visible map or clear stale setup
+details and disable Start when nothing matches. Keep a launch-provided map as the preferred opening selection.
+
+For hand-made maps, cache a copy of the surface terrain and scenario objectives with the existing preview metadata. Show the thumbnail, player/team
+summary and objectives beside each other. Do not generate template maps while browsing; show that they are generated only on Start. If preview loading
+fails, clear old map details and prevent starting the invalid selection. This is presentation-only and does not change scenario or generation rules.
+Smoke coverage exercises the all-category opening, selected summary and a category filter; inspect the rendered screen before closing the review.

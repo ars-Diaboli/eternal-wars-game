@@ -1,23 +1,32 @@
 using EternalWars.Godot.UI.Hud;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
 
 /// <summary>
-/// "Watch a replay" in the main menu (ADR-101, ADR-164): two tabs, Replays (<c>user://replays</c>) and Saves (the save folder, autosaves too),
-/// newest first. Watch (or a double click) asks the app to open the selected file in the replay viewer; a save plays to its last command.
-/// Back (or Escape, which the app maps) returns. The app lists the files and shows why one cannot be watched with <see cref="SetMessage"/>.
+/// "Watch a replay" in the main menu (ADR-101, ADR-164, ADR-679): two tabs, Replays (<c>user://replays</c>) and Saves (the save folder, autosaves too),
+/// newest first. The selected record's map, player, day, time and header compatibility are previewed; Watch (or a double click) asks the app to
+/// open a compatible file in the replay viewer. Back (or Escape, which the app maps) returns.
 /// </summary>
 public partial class ReplayListScreen : PanelContainer
 {
     private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(720, 360) };
+    private readonly Label _preview = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(720) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(720) };
-    private readonly Button _watch = new() { Text = "Watch", Disabled = true };
-    private readonly Button _back = new Button { Text = "Back (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
-    private readonly List<(ItemList List, IReadOnlyList<SaveItem> Items)> _pages = [];
+    private readonly Button _watch = new() { Text = Texts.Key("replay.list.watch"), Disabled = true };
+    private readonly Button _delete = new() { Text = Texts.Key("replay.list.delete"), Disabled = true };
+    private readonly Button _back = new Button { Text = Texts.Key("replay.list.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+    private readonly List<Page> _pages = [];
+
+    private sealed record Page(ItemList List, List<SaveItem> Items, string Empty);
 
     /// <summary>The player asked to watch this file.</summary>
     public event Action<string>? WatchRequested;
+
+    /// <summary>The player confirmed deleting this saved replay or game.</summary>
+    public event Action<SaveItem>? DeleteRequested;
 
     public event Action? BackRequested;
 
@@ -27,68 +36,118 @@ public partial class ReplayListScreen : PanelContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        rows.AddChild(new Label { Text = "Watch a replay", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("replay.list.title"), HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(_tabs);
+        rows.AddChild(_preview);
         rows.AddChild(_message);
-        rows.AddChild(Hud.Screens.ButtonRow(_watch, _back));
+        rows.AddChild(Hud.Screens.ButtonRow(_watch, _delete, _back));
         _back.Pressed += () => BackRequested?.Invoke();
         _watch.Pressed += RequestWatch;
-        _tabs.TabChanged += _ => UpdateButton();
+        _delete.Pressed += RequestDelete;
+        _tabs.TabChanged += _ => UpdateSelection();
         _back.CallDeferred(Control.MethodName.GrabFocus);
     }
 
     /// <summary>Fills the two tabs; an empty one says so.</summary>
     public void Bind(IReadOnlyList<SaveItem> replays, IReadOnlyList<SaveItem> saves)
     {
-        AddPage("Replays", replays, "No replays yet: an end screen's \"Save replay\" keeps one.");
-        AddPage("Saves", saves, "No saves yet.");
-        UpdateButton();
+        AddPage("replay.list.tab.replays", replays, "replay.list.empty.replays");
+        AddPage("replay.list.tab.saves", saves, "replay.list.empty.saves");
+        UpdateSelection();
     }
 
     public void SetMessage(string text) => _message.Text = text;
 
-    private void AddPage(string title, IReadOnlyList<SaveItem> items, string empty)
+    /// <summary>Removes a successfully deleted row and keeps the remaining selection on that tab.</summary>
+    public void RemoveDeleted(string path)
     {
-        var list = new ItemList { Name = title, SizeFlagsVertical = SizeFlags.ExpandFill };
-        foreach (var item in items)
+        foreach (var page in _pages)
         {
-            list.AddItem(item.Label);
-            list.SetItemDisabled(list.ItemCount - 1, !item.Loadable);
+            var selectedIndex = page.List.GetSelectedItems().FirstOrDefault(-1);
+            var selectedPath = selectedIndex >= 0 && selectedIndex < page.Items.Count ? page.Items[selectedIndex].Path : null;
+            if (page.Items.RemoveAll(item => item.Path == path) == 0)
+            {
+                continue;
+            }
+
+            Fill(page);
+            var restore = selectedPath == path
+                ? Math.Min(selectedIndex, page.Items.Count - 1)
+                : page.Items.Select((item, index) => (item, index)).Where(value => value.item.Path == selectedPath).Select(value => value.index).FirstOrDefault(-1);
+            if (restore >= 0)
+            {
+                page.List.Select(restore);
+            }
         }
 
-        if (items.Count == 0)
-        {
-            list.AddItem(empty);
-            list.SetItemDisabled(0, true);
-        }
-
-        list.ItemSelected += _ => UpdateButton();
-        list.ItemActivated += _ => RequestWatch();
-        _tabs.AddChild(list);
-        _tabs.SetTabTitle(_tabs.GetTabCount() - 1, title);
-        _pages.Add((list, items));
+        UpdateSelection();
     }
 
-    private SaveItem? Selected()
+    private void AddPage(string titleKey, IReadOnlyList<SaveItem> items, string emptyKey)
+    {
+        var title = Texts.Key(titleKey);
+        var page = new Page(new ItemList { Name = title, SizeFlagsVertical = SizeFlags.ExpandFill }, [.. items], Texts.Key(emptyKey));
+        Fill(page);
+        page.List.ItemSelected += _ => UpdateSelection();
+        page.List.ItemActivated += _ => RequestWatch();
+        _tabs.AddChild(page.List);
+        _tabs.SetTabTitle(_tabs.GetTabCount() - 1, title);
+        _pages.Add(page);
+    }
+
+    private static void Fill(Page page)
+    {
+        page.List.Clear();
+        foreach (var item in page.Items)
+        {
+            page.List.AddItem(item.Label);
+        }
+
+        if (page.Items.Count == 0)
+        {
+            page.List.AddItem(page.Empty);
+            page.List.SetItemDisabled(0, true);
+        }
+    }
+
+    private (Page Page, SaveItem? Item)? CurrentSelection()
     {
         if (_tabs.CurrentTab < 0 || _tabs.CurrentTab >= _pages.Count)
         {
             return null;
         }
 
-        var (list, items) = _pages[_tabs.CurrentTab];
-        var selected = list.GetSelectedItems();
-        return selected.Length > 0 && selected[0] < items.Count && items[selected[0]].Loadable ? items[selected[0]] : null;
+        var page = _pages[_tabs.CurrentTab];
+        var selected = page.List.GetSelectedItems();
+        return (page, selected.Length > 0 && selected[0] < page.Items.Count ? page.Items[selected[0]] : null);
     }
 
-    private void UpdateButton() => _watch.Disabled = Selected() is null;
+    private void UpdateSelection()
+    {
+        var selected = CurrentSelection()?.Item;
+        _watch.Disabled = selected is null || !selected.Loadable;
+        _delete.Disabled = selected is null || !selected.Deletable;
+        _preview.Text = selected?.Preview ?? Texts.Key("save.preview.select");
+    }
 
     private void RequestWatch()
     {
-        if (Selected() is { } item)
+        if (CurrentSelection()?.Item is { Loadable: true } item)
         {
-            SetMessage("Checking the record…");
+            SetMessage(Texts.Key("replay.list.checking"));
             WatchRequested?.Invoke(item.Path);
         }
+    }
+
+    private void RequestDelete()
+    {
+        if (CurrentSelection()?.Item is not { Deletable: true } item)
+        {
+            return;
+        }
+
+        ConfirmDialog.Open(_delete, Texts.Key("replay.list.delete"),
+            ConfirmDialog.Lines(Texts.Line("save.delete", ("name", item.Name ?? item.Label)), item.Preview),
+            Texts.Key("replay.list.delete-confirm"), () => DeleteRequested?.Invoke(item), cancelFirst: true);
     }
 }

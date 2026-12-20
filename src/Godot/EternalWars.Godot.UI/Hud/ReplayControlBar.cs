@@ -22,12 +22,12 @@ public sealed record ReplayBarState(bool Playing, string Status, int Day, int La
 /// The replay viewer's controls along the bottom of the screen (ADR-101, ADR-164, ADR-309): the one Play/Pause toggle (Space), the four speeds,
 /// next turn, next day, a slider by day with a mark per week ("Day 5 / 34"), whose eyes the map is seen through (the whole map or a player's), "Skip to the result" in a battle, "Play from here" (a battle
 /// on by hand, or the game on from the map), and leaving for the main menu. While a battle is played on from the replay (<see cref="TakingOver"/>) only "Back to the replay" is shown. The bar
-/// only shows and asks: the app runs the replay.
+/// takeover is separate from playback and starts a distinct game without changing the saved replay (ADR-679); the app runs the replay.
 /// </summary>
 public partial class ReplayControlBar : PanelContainer
 {
     /// <summary>The height the bar takes at the bottom of the screen, edge included; the HUDs keep it free.</summary>
-    public const float ReservedHeight = 84;
+    public const float ReservedHeight = 116;
 
     private readonly Button _play = new() { Text = "Play (Space)" };
     private readonly OptionButton _speed = new() { TooltipText = "How fast heroes walk and battles play" };
@@ -48,6 +48,13 @@ public partial class ReplayControlBar : PanelContainer
     private readonly Button _leave = new() { Text = "Main menu" };
     private readonly Button _back = new() { Text = "Back to the replay", Visible = false };
     private readonly Label _status = new() { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly Label _branchNote = new()
+    {
+        Text = Texts.Key("replay.branch.note"),
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        SizeFlagsHorizontal = SizeFlags.ExpandFill,
+    };
+    private readonly HBoxContainer _branch = new();
     private readonly HBoxContainer _controls = new();
     private bool _takingOver;
 
@@ -82,6 +89,7 @@ public partial class ReplayControlBar : PanelContainer
         {
             _takingOver = value;
             _controls.Visible = !value;
+            _branch.Visible = !value;
             _back.Visible = value;
         }
     }
@@ -106,6 +114,10 @@ public partial class ReplayControlBar : PanelContainer
         rows.AddChild(line);
         line.AddChild(_controls);
         line.AddChild(_back);
+        _branch.AddChild(_branchNote);
+        _branch.AddChild(_takeOver);
+        _branch.AddChild(_leave);
+        rows.AddChild(_branch);
         rows.AddChild(_status);
 
         foreach (var label in new[] { "Slow", "Normal", "Fast", "Instant" })
@@ -128,7 +140,7 @@ public partial class ReplayControlBar : PanelContainer
         _nextDay.WithIcon(UiIcon.NextDay, UiIcons.WindowSize);
         _skip.WithIcon(UiIcon.SkipToResult, UiIcons.WindowSize);
         _takeOver.WithIcon(UiIcon.TakeOver, UiIcons.WindowSize);
-        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _previous, _next, _viewer, _skip, new VSeparator(), _takeOver, _leave })
+        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _previous, _next, _viewer, _skip, _branchNote, _takeOver, _leave })
         {
             control.FocusMode = FocusModeEnum.None; // Space and Enter stay the viewer's keys
             _controls.AddChild(control);

@@ -13,6 +13,8 @@ internal sealed class PausePolicy(SeatManager seats)
     /// <summary>The pause as the clients were last told it.</summary>
     private string? _sent;
 
+    private IReadOnlyList<PausedPlayer> _sentWaiting = [];
+
     /// <summary>The game was paused or goes on again.</summary>
     public event Action? Changed;
 
@@ -49,7 +51,9 @@ internal sealed class PausePolicy(SeatManager seats)
     }
 
     /// <summary>Why the game is paused, in words, as the players see it; null while it goes on.</summary>
-    public string? Reason(GameState state) => Waiting(state) is { Count: > 0 } waiting
+    public string? Reason(GameState state) => Reason(Waiting(state), state);
+
+    private static string? Reason(IReadOnlyList<(PlayerId Seat, string Reason)> waiting, GameState state) => waiting is { Count: > 0 }
         ? $"{string.Join(" ", waiting.Select(w => w.Reason))} The game waits for a player to join "
           + $"{string.Join(", ", waiting.Select(w => state.GetPlayer(w.Seat).Name))}, or for the host to let the computer play it."
         : null;
@@ -78,23 +82,25 @@ internal sealed class PausePolicy(SeatManager seats)
     {
         if (_sent is { } paused)
         {
-            peer.Connection.Send(new GamePaused(paused));
+            peer.Connection.Send(new GamePaused(paused) { Waiting = _sentWaiting });
         }
     }
 
     /// <summary>Tells the seated clients, and the host's screen, when the game is paused or goes on again since they were last told.</summary>
     public void Send(GameState state)
     {
-        var reason = Reason(state);
-        if (reason == _sent)
+        var waiting = Waiting(state);
+        var reason = Reason(waiting, state);
+        var details = waiting.Select(w => new PausedPlayer(w.Seat, state.GetPlayer(w.Seat).Name, w.Reason)).ToArray();
+        if (reason == _sent && details.SequenceEqual(_sentWaiting))
         {
             return;
         }
 
-        _sent = reason;
+        (_sent, _sentWaiting) = (reason, details);
         foreach (var peer in seats.Seated)
         {
-            peer.Connection.Send(new GamePaused(reason));
+            peer.Connection.Send(new GamePaused(reason) { Waiting = details });
         }
 
         Changed?.Invoke();

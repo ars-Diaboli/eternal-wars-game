@@ -18,8 +18,8 @@ public enum AutosaveSlot
     Previous,
 }
 
-/// <summary>One file of the save folder: its label, or why it could not be read.</summary>
-public sealed record SaveEntry(string Path, SaveInfo? Info, string? Error);
+/// <summary>One file of the save folder: its label, header version and replay summary, or why its header could not be read.</summary>
+public sealed record SaveEntry(string Path, SaveInfo? Info, string? Error, int? FormatVersion = null, ReplayInfo? Replay = null);
 
 /// <summary>A save replayed to where it was saved (<see cref="GameSaves.Load"/>), and its file.</summary>
 public sealed record LoadedSave(string Path, GameSession Session, GameRecordDocument Record);
@@ -134,7 +134,18 @@ public static class GameSaves
         var path = Path.Combine(folder, Sanitize(name) + GameRecordSerializer.FileExtension);
         Directory.CreateDirectory(folder);
         var temp = path + ".tmp";
-        GameRecordSerializer.Save(record with { Save = null }, temp);
+        var replay = record.Replay ?? (record.Save is { } save
+            ? new ReplayInfo("", save.Date, save.Player, save.Map)
+            : null);
+        if (replay is not null && string.IsNullOrEmpty(replay.RecordedAt))
+        {
+            replay = replay with
+            {
+                RecordedAt = DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+            };
+        }
+
+        GameRecordSerializer.Save(record with { Save = null, Replay = replay }, temp);
         File.Move(temp, path, overwrite: true);
         return path;
     }
@@ -205,7 +216,7 @@ public static class GameSaves
 
     /// <summary>
     /// The replays in a folder (<c>*.ewreplay.json</c>, ADR-101), newest first, for the replay viewer's Replays tab: the label's name is the file
-    /// name, its date the day the game reached; unreadable files are listed with their error. A missing folder is empty.
+    /// name, its date and player come from the lightweight summary when present (ADR-679); unreadable files are listed with their error. A missing folder is empty.
     /// </summary>
     public static IReadOnlyList<SaveEntry> ListReplays(string folder) => ListFiles(folder, GameRecordSerializer.FileExtension);
 
@@ -224,9 +235,23 @@ public static class GameSaves
             {
                 var label = GameRecordLabel.Read(file);
                 var name = Path.GetFileName(file)[..^extension.Length];
-                var info = label.Save ?? new SaveInfo(name, written.ToString("O", System.Globalization.CultureInfo.InvariantCulture), "", "", false,
-                    label.MapName ?? throw new FormatException("The record's map has no name."));
-                entries.Add((new SaveEntry(file, info, null), written));
+                var version = label.FormatVersion ?? 1;
+                if (version > GameRecordDocument.CurrentFormatVersion && label.Save is null && label.Replay is null && label.MapName is null)
+                {
+                    entries.Add((new SaveEntry(file, null, $"Game record version {version} requires a newer game.", version), written));
+                    continue;
+                }
+
+                var info = label.Save ?? new SaveInfo(
+                    name,
+                    string.IsNullOrEmpty(label.Replay?.RecordedAt)
+                        ? written.ToString("O", System.Globalization.CultureInfo.InvariantCulture)
+                        : label.Replay.RecordedAt,
+                    label.Replay?.Date ?? "",
+                    label.Replay?.Player ?? "",
+                    false,
+                    label.Replay?.Map ?? label.MapName ?? throw new FormatException("The record's map has no name."));
+                entries.Add((new SaveEntry(file, info, null, version, label.Replay), written));
             }
             catch (Exception e) when (e is System.Text.Json.JsonException or FormatException or IOException or UnauthorizedAccessException or NotSupportedException)
             {
@@ -237,5 +262,13 @@ public static class GameSaves
         return entries.OrderByDescending(e => e.Written).Select(e => e.Entry).ToList();
     }
 
-    public static void Delete(string path) => File.Delete(path);
+    public static void Delete(string path)
+    {
+        if (SlotOf(path) is not null)
+        {
+            throw new ArgumentException("Autosave slots cannot be deleted.", nameof(path));
+        }
+
+        File.Delete(path);
+    }
 }

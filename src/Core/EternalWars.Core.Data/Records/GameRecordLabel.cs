@@ -4,20 +4,22 @@ using System.Text.Json;
 namespace EternalWars.Core.Data.Records;
 
 /// <summary>
-/// What the save menu and the replay list need of a record file (ADR-224): its save label, and the name of its map for a file without one (a
-/// replay, a save from before labels).
+/// What the save menu and the replay list need of a record file (ADR-224): its save or replay summary and the name of its map for a file without
+/// either label (an older replay or a save from before labels).
 /// </summary>
 /// <param name="Save">The record's <see cref="GameRecordDocument.Save"/>; null when it has none.</param>
-/// <param name="MapName">The map's name when it came before the label in the file (it does in every file the game writes); null otherwise.</param>
-public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
+/// <param name="MapName">The map's name when it came before the label in the file; null otherwise.</param>
+/// <param name="FormatVersion">The record's header version; version 1 when older files do not name one.</param>
+/// <param name="Replay">The replay's compact summary, if present.</param>
+public sealed record GameRecordLabel(SaveInfo? Save, string? MapName, int? FormatVersion = null, ReplayInfo? Replay = null)
 {
     private const int FirstBufferSize = 16 * 1024;
 
     /// <summary>
     /// Reads the label of a record file without reading the record: a forward-only <see cref="Utf8JsonReader"/> pass over the bytes, a buffer at
-    /// a time, that takes the map's name on the way, steps over the map and the commands without building them, and stops once it has the
-    /// <c>save</c> object. A file that is not JSON up to there throws <see cref="JsonException"/>, one that is not a record object
-    /// <see cref="FormatException"/>; what comes after the label is not read at all.
+    /// a time, that reads the header version and the optional <c>save</c> or <c>replay</c> summary before stepping over the map and commands.
+    /// Older replays without a summary are read through the map name. A file that is not JSON up to its label throws <see cref="JsonException"/>,
+    /// one that is not a record object <see cref="FormatException"/>; a supported header does not prove that the full record is valid.
     /// </summary>
     public static GameRecordLabel Read(string path)
     {
@@ -61,7 +63,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                 var reader = new Utf8JsonReader(buffer.AsSpan(start, length - start), final, state);
                 if (scan.Run(ref reader))
                 {
-                    return new GameRecordLabel(scan.Save, scan.MapName ?? scan.Save?.Map);
+                    return new GameRecordLabel(scan.Save, scan.MapName ?? scan.Save?.Map ?? scan.Replay?.Map, scan.FormatVersion ?? 1, scan.Replay);
                 }
 
                 if (final)
@@ -99,6 +101,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
         Root,
         Version,
         SaveValue,
+        ReplayValue,
         MapValue,
         MapProperties,
         MapName,
@@ -115,6 +118,10 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
 
         private bool _versionRead;
         public SaveInfo? Save { get; private set; }
+
+        public int? FormatVersion { get; private set; }
+
+        public ReplayInfo? Replay { get; private set; }
 
         public string? MapName { get; private set; }
 
@@ -147,6 +154,7 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                         {
                             var name when Is(name, "formatVersion") => Phase.Version,
                             var name when Is(name, "save") => Phase.SaveValue,
+                            var name when Is(name, "replay") => Phase.ReplayValue,
                             var name when Is(name, "map") => Phase.MapValue,
                             _ => SkipThen(Phase.Root),
                         };
@@ -157,9 +165,9 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                             throw new FormatException("Invalid game record version.");
                         }
 
-                        GameRecordSerializer.CheckVersion(version);
+                        FormatVersion = version;
                         _versionRead = true;
-                        if (Save is not null)
+                        if (StopAfterVersion())
                         {
                             return true;
                         }
@@ -178,6 +186,25 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
                         }
 
                         Save = JsonSerializer.Deserialize<SaveInfo>(ref reader, GameRecordSerializer.ReadOptions);
+                        if (_versionRead)
+                        {
+                            return true;
+                        }
+
+                        _phase = Phase.Root;
+                        break;
+                    case Phase.ReplayValue when reader.TokenType == JsonTokenType.Null:
+                        _phase = Phase.Root;
+                        break;
+                    case Phase.ReplayValue:
+                        var replayProbe = reader;
+                        if (!replayProbe.TrySkip())
+                        {
+                            reader = checkpoint;
+                            return false;
+                        }
+
+                        Replay = JsonSerializer.Deserialize<ReplayInfo>(ref reader, GameRecordSerializer.ReadOptions);
                         if (_versionRead)
                         {
                             return true;
@@ -220,6 +247,8 @@ public sealed record GameRecordLabel(SaveInfo? Save, string? MapName)
             _afterSkip = then;
             return Phase.SkipValue;
         }
+
+        private bool StopAfterVersion() => FormatVersion > GameRecordDocument.CurrentFormatVersion || Save is not null || Replay is not null;
 
         /// <summary>After a value's first token: an object or array is stepped over to its end before going on with <paramref name="then"/>.</summary>
         private Phase AfterValue(ref Utf8JsonReader reader, Phase then)

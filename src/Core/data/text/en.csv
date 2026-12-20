@@ -39,6 +39,13 @@ game-menu.tab.saves,Save and load
 game-menu.tab.settings,Settings
 game-menu.tab.sound,Sound
 game-menu.tab.layout,Layout
+game-menu.preview.heading,Illustrative live preview
+game-menu.preview.layout,"Effective UI scale: {scale} % · {layout}"
+game-menu.preview.graphics,"Atmosphere: {atmosphere}"
+game-menu.preview.normal,Standard layout
+game-menu.preview.mirrored,Mirrored layout
+game-menu.preview.on,On
+game-menu.preview.off,Off
 game-menu.save-name,Name of the save
 game-menu.save,Save
 game-menu.load,Load
@@ -236,6 +243,13 @@ generate.cancel,Cancel
 generate.cancel.tip,"Stop waiting for this map: its settings can be changed, or another started"
 generate.cancelled,The map was not made: Cancel was pressed or a setting changed.
 generate.failed,The map could not be generated: {reason}
+generate.retry,Try again
+generate.start-anyway,Start anyway
+generate.refused.retry,"{reason} Your settings are unchanged; correct them or try again."
+generate.failed.retry,"The map could not be generated: {reason}. Your settings are unchanged; correct them or try again."
+generate.problems,"Every try of this seed left problems. The best map has: {problems}{advisory} Your setup is unchanged. Start it anyway, or {change}."
+generate.change-seed,change the seed
+generate.change-settings,change a setting for another map
 generate.advisory,"Advisory notes, which this template keeps maps with: {notes}"
 fairness.loose,Fairness: {rules}.
 fairness.mines.advisory,mines advisory
@@ -332,8 +346,102 @@ book.tier,Tier {tier}
 quests.active,Active
 quests.completed,Completed
 setup.details,Details
+setup.advanced-rules,Advanced rules
+setup.generation-settings,Generation settings
+setup.players,Players
+setup.match,Match
+setup.match.length,Match length
+setup.arena.length,Day 1 is preparation; the deciding battle starts on day 2.
+setup.match.win-condition,Win condition
+setup.match.win-condition.detail,"One deciding battle determines the winner; map victory and defeat conditions do not apply."
+setup.match.allowed-choices,Allowed choices
+setup.match.choices.scenario,"Choose controllers and colours. Change teams or open factions only where the map permits; starting heroes are map-fixed."
+setup.match.choices.template,"Choose controllers, colours, factions, heroes, starting bonuses and teams where offered."
+setup.tournament.restrictions,Tournament restrictions
+setup.tournament.restrictions.detail,"Exactly two opposing players, one hero each, separate start zones, no trading, and no retreat or surrender in the final battle."
+setup.tournament.shorter,Shorter
+setup.tournament.shorter.tip,A day shorter; a week shorter from 3 weeks on.
+setup.tournament.longer,Longer
+setup.tournament.longer.tip,"A day longer up to 14 days, then a week longer, up to 12 weeks."
+setup.tournament.length.tip,The battle starts the day after the last building day.
+setup.player,Player
+setup.colour-player,Colour / player
+setup.controlled-by,Controlled by
+setup.joined,Joined
+setup.open,open
+setup.size,Map size
+setup.hero-limit,Hero limit
+setup.hero-limit.tip,The most heroes a player may have on the map at once; the template sets the default.
+setup.heroes-per-player,heroes per player
+setup.monster-strength,Monster strength
+setup.monster-strength.tip,"The map's monster strength: weak halves every guard, strong makes it half as strong again."
+setup.monsters.weak,Weak
+setup.monsters.normal,Normal
+setup.monsters.strong,Strong
+setup.add-player,Add a player
+setup.add-player.tip,Add another player up to the template's maximum.
+setup.remove-player,Remove {player}
+setup.remove-player.tip,Players after this one move up a place.
+setup.team,Team
+setup.team.locked,Team (locked)
+setup.team.locked-map,Team (locked by map)
+setup.town,Town
+setup.faction-town,Faction / town
+setup.no-town,no town
+setup.hero,Hero
+setup.tier-one-dwelling,Tier-1 dwelling
+setup.starting-bonus,Starting bonus
+setup.fog-of-war,Fog of war
+setup.difficulty,Difficulty
+setup.turn-timer,Turn timer
+setup.turn-timer.tip,A human player's turn lasts the minutes set beside it; then it ends.
+setup.turn-timer.minutes-tip,Minutes a turn lasts, 1 to {maximum}.
+setup.seed,Seed
+setup.new-seed,New seed
+setup.new-seed.tip,Draw another seed.
+setup.fog.permanent,Permanent reveal
+setup.fog.permanent.tip,HoMM3's fog: once explored, the land and everything on it stays in view.
+setup.fog.refog,Refog
+setup.fog.refog.tip,Explored land stays in view, but other players' heroes are seen only while one of yours is near.
+setup.fog.tip,"Permanent reveal: once explored, everything stays in view. Refog: other players' heroes only while yours are near."
 maps.search,Search maps
-maps.no-match,No matching maps. Change the search or size filter.
+maps.no-match,No matching maps. Change the search or filters.
+maps.no-size-match,"No maps are {size}×{size}. Choose another size, or All sizes."
+maps.cannot-load,"Cannot load {name}: {reason}"
+maps.category,Category
+maps.category.all,All maps
+maps.category.scenarios,Scenarios
+maps.category.random,Random maps
+maps.category.arenas,Arenas
+maps.category.tournaments,Tournaments
+maps.category.campaign,Campaign
+maps.size,Size
+maps.size.all,All sizes
+maps.size.tip,"Show maps of one size: a map counts as the smallest size that holds its longer side; a random-map template appears under every size it supports."
+maps.sort,Sort
+maps.sort.name,Name
+maps.sort.name-ascending,Name A–Z
+maps.sort.name-descending,Name Z–A
+maps.sort.name.tip,"Sort by name, A–Z."
+maps.sort.name.active-tip,Sorted by name; press again to reverse.
+maps.sort.size,Size
+maps.sort.size-ascending,Small first
+maps.sort.size-descending,Large first
+maps.sort.size.tip,"Sort by size, small first, then by name."
+maps.sort.size.active-tip,Sorted by size; press again to reverse.
+maps.empty.all,No maps or templates are available.
+maps.empty.scenarios,"No hand-made maps are available. Maps saved by the map editor appear here."
+maps.empty.random,No random-map templates are available.
+maps.empty.arenas,"No arena maps are available. Make one in the map editor under Conditions, Arena."
+maps.empty.tournaments,No tournament maps or templates are available.
+maps.empty.campaign,"No campaign-like maps are available. A map appears here when it has story events or campaign variables."
+maps.preview.choose,Select a map to see its preview.
+maps.preview.generated,A map will be generated from this template when you start.
+maps.preview.unavailable,Preview unavailable.
+maps.objective.victory,Victory: {objective}
+maps.objective.defeat,Avoid defeat: {objective}
+maps.objective.standard,Victory: defeat every opponent.
+maps.objective.none,No victory condition is set.
 route.arrival,Travel days {days} · {points} MP left
 inventory.search,Search items
 transform.title,Undead transformation
@@ -341,6 +449,26 @@ transform.warning,This conversion is permanent. The original stacks will be lost
 transform.confirm,Convert
 save.delete,Delete “{name}” permanently?
 game-menu.delete-confirm,Delete save
+save.preview.select,Select an entry to preview it.
+save.preview.unknown,Unknown
+save.preview.detail,"Map: {map} · Player: {player} · Day: {day} · Time: {time} · Compatibility: {compatibility}"
+save.preview.header-only,"Header compatibility is checked here; the full record is checked when loaded or watched."
+save.preview.unreadable,"Record preview unavailable: {error}"
+save.compatibility.current,Supported header v{version}
+save.compatibility.legacy,Older supported header v{version}
+save.compatibility.newer,Header v{version} needs a newer game
+save.compatibility.unknown,Header not verified
+replay.list.title,Watch a replay
+replay.list.tab.replays,Replays
+replay.list.tab.saves,Saves
+replay.list.empty.replays,"No replays yet: an end screen's “Save replay” keeps one."
+replay.list.empty.saves,No saves yet.
+replay.list.watch,Watch
+replay.list.delete,Delete
+replay.list.back,Back (Esc)
+replay.list.delete-confirm,Delete permanently
+replay.list.checking,Checking the record…
+replay.branch.note,"Take over from here as a separate game; the saved replay stays unchanged."
 editor.refused,Edit refused — {reason}
 lan.live-saves,Allow client saves during play (reveals the full map)
 lan.quick-load,Load quick save
@@ -472,13 +600,27 @@ lan.player,"Player"
 lan.search,"Looking for games…"
 lan.enter.address,"Type the address of the computer that hosts the game."
 lan.game,"LAN game"
+lan.connection,Connection
+lan.connected-host,"Connected to {host}."
+lan.seats,Seats and readiness
 lan.leave.lobby,"Leave (Esc)"
 lan.map,"Map: {map}"
 lan.you,"{player} (you)"
+lan.you.host,"You ({player}, host)"
 lan.take,"Take"
 lan.waiting,"Waiting for a colour: {players}"
+lan.waiting.no-seat,"No open colour is available. Waiting for: {players}"
+lan.ready,Ready
+lan.ready.tip,"Tell the host you are prepared. The host may still start before every player is ready."
+lan.not-ready,Not ready
+lan.joined.ready,"{player} — Ready"
+lan.joined.not-ready,"{player} — Not ready"
+lan.host.seat,Local host
+lan.computer.seat,Computer
 lan.write,"Write to the other players (Enter sends)"
 lan.paused,"Game paused"
+lan.pause.waiting,"{colour} is waiting: {reason}"
+lan.pause.auto-resume,"The game resumes when a player joins the seat, or the host hands it to the computer."
 lan.ai,"Computer plays {colour}"
 lan.start,"Start"
 lan.load,"Load a game"
@@ -530,6 +672,8 @@ lan.none,"no open colour"
 lan.single,"1 open colour"
 lan.several,"{count} open colours"
 lan.listing,"{host}: {game}, {state}, {open} ({address})"
+lan.host.group,Host
+lan.discover.group,Find a game
 lan.host.player,"{player} (host)"
 lan.bot,"computer"
 save.turn,"{date}, {player}'s turn"

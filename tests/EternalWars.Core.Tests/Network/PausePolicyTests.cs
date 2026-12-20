@@ -68,16 +68,26 @@ public class PausePolicyTests
         Assert.Equal(1, changes);
         var paused = Assert.IsType<GamePaused>(Assert.Single(Received(bobEnd)));
         Assert.Equal(pause.Reason(state), paused.Reason);
+        var waiting = Assert.Single(paused.Waiting);
+        Assert.Equal(Blue, waiting.Seat);
+        Assert.Equal(state.GetPlayer(Blue).Name, waiting.Player);
+        Assert.Equal("Nobody plays Blue yet.", waiting.Reason);
 
         // A client that gets the game while paused is told so; the next Send tells everyone that its join ends the pause.
         var ann = Seat(seats, state, Blue, "Ann", out var annEnd);
         pause.TellJoined(ann);
-        Assert.Equal([new GamePaused(paused.Reason)], Received(annEnd));
+        var told = Assert.IsType<GamePaused>(Assert.Single(Received(annEnd)));
+        Assert.Equal(paused.Reason, told.Reason);
+        Assert.Equal(paused.Waiting, told.Waiting);
 
         pause.Send(state);
         Assert.Equal(2, changes);
-        Assert.Equal([new GamePaused(null)], Received(bobEnd));
-        Assert.Equal([new GamePaused(null)], Received(annEnd));
+        foreach (var clientEnd in new[] { bobEnd, annEnd })
+        {
+            var message = Assert.IsType<GamePaused>(Assert.Single(Received(clientEnd)));
+            Assert.Null(message.Reason);
+            Assert.Empty(message.Waiting);
+        }
 
         pause.TellJoined(bob);
         Assert.Empty(Received(bobEnd));

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -14,6 +15,7 @@ internal sealed class PlayerTable
 {
     private readonly List<Seat> _seats = [];
     private Func<PlayerId, string?> _playerAt = _ => null;
+    private Func<PlayerId, bool> _readyAt = _ => false;
 
     public GridContainer Grid { get; } = new() { Columns = 3 };
 
@@ -33,10 +35,10 @@ internal sealed class PlayerTable
         _seats.Clear();
     }
 
-    /// <summary>The headings: Player, Controlled by, Joined (a LAN host's lobby), then <paramref name="columns"/> and an empty one when asked.</summary>
+    /// <summary>The headings: player, controller, joined (a LAN host's lobby), then <paramref name="columns"/> and an empty one when asked.</summary>
     public void Header(IReadOnlyList<string> columns, bool blank = false)
     {
-        List<string> headings = ["Player", "Controlled by", .. Lan is null ? Array.Empty<string>() : new[] { "Joined" }, .. columns];
+        List<string> headings = [Texts.Key("setup.colour-player"), Texts.Key("setup.controlled-by"), .. Lan is null ? Array.Empty<string>() : new[] { Texts.Key("setup.joined") }, .. columns];
         Grid.Columns = headings.Count + (blank ? 1 : 0);
         foreach (var heading in headings)
         {
@@ -98,9 +100,10 @@ internal sealed class PlayerTable
     }
 
     /// <summary>Shows who has joined each colour played on another computer, as <paramref name="playerAt"/> says (the last one given when null).</summary>
-    public void ShowJoined(Func<PlayerId, string?>? playerAt = null)
+    public void ShowJoined(Func<PlayerId, string?>? playerAt = null, Func<PlayerId, bool>? readyAt = null)
     {
         _playerAt = playerAt ?? _playerAt;
+        _readyAt = readyAt ?? _readyAt;
         foreach (var seat in _seats)
         {
             if (seat.Joined is { } label)
@@ -118,10 +121,14 @@ internal sealed class PlayerTable
     /// <summary>The host's name on a colour played here, the joined player's (or "open") on a LAN player's colour.</summary>
     private string JoinedText(Seat seat) => seat.Controller is not { } controller ? "" : SeatControllers.KindOf(controller) switch
     {
-        LanSeatKind.Here => Lan!.HostName,
-        LanSeatKind.Remote => _playerAt(seat.Id) ?? "open",
+        LanSeatKind.Here => Texts.Line("lan.you.host", ("player", Lan!.HostName)),
+        LanSeatKind.Remote => JoinedRemote(seat.Id),
         _ => "",
     };
+
+    private string JoinedRemote(PlayerId seat) => _playerAt(seat) is { } player
+        ? Texts.Line(_readyAt(seat) ? "lan.joined.ready" : "lan.joined.not-ready", ("player", player))
+        : Texts.Key("setup.open");
 
     /// <summary>Gives <paramref name="seat"/> the colour <paramref name="colour"/>; the player that had it takes <paramref name="seat"/>'s.</summary>
     private void SwapColour(Seat seat, int colour)

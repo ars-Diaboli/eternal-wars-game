@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
@@ -52,19 +53,22 @@ internal sealed class ScenarioForm(PlayerTable table)
         Arena = preview.Arena;
         Tournament = preview.Tournament;
         var everyone = preview.Arena || preview.Tournament;
-        table.Header([preview.TeamsLocked ? "Team (locked by the map)" : "Team", "Town", "Hero"]);
+        table.Header([
+            Texts.Key("setup.faction-town"), Texts.Key("setup.hero"),
+            preview.TeamsLocked ? Texts.Key("setup.team.locked-map") : Texts.Key("setup.team"),
+        ]);
         var firstHuman = preview.Players.FirstOrDefault(p => p.IsHuman)?.Id;
         foreach (var player in preview.Players)
         {
             table.AddPlayer(player.Id, player.Name, player.Colour, Controller(player, player.Id == firstHuman, everyone));
-            var team = new SpinBox { MinValue = 0, MaxValue = GameState.MaxPlayers - 1, Value = player.Team.Value, Editable = !preview.TeamsLocked };
-            team.ValueChanged += _ => SeatChanged?.Invoke();
-            table.Grid.AddChild(team);
-            _teams[player.Id] = team;
             var town = TownChoice(player);
             table.Grid.AddChild(town);
             _towns[player.Id] = town;
             table.Grid.AddChild(player.Hero is { } hero ? HeroPicker.Fixed(hero) : new Label { Text = "—" });
+            var team = new SpinBox { MinValue = 0, MaxValue = GameState.MaxPlayers - 1, Value = player.Team.Value, Editable = !preview.TeamsLocked };
+            team.ValueChanged += _ => SeatChanged?.Invoke();
+            table.Grid.AddChild(team);
+            _teams[player.Id] = team;
         }
     }
 
@@ -75,7 +79,7 @@ internal sealed class ScenarioForm(PlayerTable table)
         {
             CrestPicker choice => $"{(choice.Town is { } chosen ? CrestPicker.NameOf(chosen) : Random)} town",
             Label { Text: not "—" } label => $"{label.Text} town",
-            _ => "no town",
+            _ => Texts.Key("setup.no-town"),
         };
         return town + (_teams.TryGetValue(id, out var spin) ? $", team {(int)spin.Value}" : "");
     }

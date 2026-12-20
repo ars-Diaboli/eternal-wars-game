@@ -6,10 +6,12 @@ namespace EternalWars.Core.Data.Records;
 /// <param name="Path">The file.</param>
 /// <param name="Label">What the list shows.</param>
 /// <param name="Name">The save's name, to save over it; null for an autosave slot or an unreadable file.</param>
-/// <param name="Loadable">The file could be read.</param>
-public sealed record SaveSlotLine(string Path, string Label, string? Name, bool Loadable);
+/// <param name="Loadable">The header version is supported and the label could be read; full compatibility is checked when opened.</param>
+/// <param name="FormatVersion">The record header version, when read.</param>
+/// <param name="Deletable">Whether this is not one of the protected autosave slots.</param>
+public sealed record SaveSlotLine(string Path, string Label, string? Name, bool Loadable, int? FormatVersion = null, bool Deletable = true);
 
-/// <summary>Saved games and replays in words (ADR-058, ADR-101): the save menu's and the replay list's lines, the main menu's "Continue".</summary>
+/// <summary>Saved games and replays in words (ADR-058, ADR-101, ADR-679): the save menu's and the replay list's lines, the main menu's "Continue".</summary>
 public static class SaveSlotText
 {
     /// <summary>
@@ -21,8 +23,11 @@ public static class SaveSlotText
             ? new SaveSlotLine(e.Path, info.Date.Length == 0
                 ? $"{info.Name}   {info.Map}   ({LocalTime(info.SavedAt, zone)})" // a replay: no save label
                 : $"{Title(e.Path, info)}   {info.Map}, {info.Date}, {info.Player}'s turn{(info.InBattle ? ", in battle" : string.Empty)}   ({LocalTime(info.SavedAt, zone)})",
-                GameSaves.SlotOf(e.Path) is null ? info.Name : null, true)
-            : new SaveSlotLine(e.Path, $"{Path.GetFileName(e.Path)}   unreadable: {e.Error}", null, false))
+                GameSaves.SlotOf(e.Path) is null ? info.Name : null,
+                e.FormatVersion is null or >= 1 and <= GameRecordDocument.CurrentFormatVersion,
+                e.FormatVersion,
+                GameSaves.SlotOf(e.Path) is null)
+            : new SaveSlotLine(e.Path, $"{Path.GetFileName(e.Path)}   unreadable: {e.Error}", null, false, e.FormatVersion, GameSaves.SlotOf(e.Path) is null))
         .ToList();
 
     /// <summary>The main menu's "Continue" line for the latest readable save; null when there is none.</summary>

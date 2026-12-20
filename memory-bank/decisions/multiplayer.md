@@ -25,6 +25,7 @@
 | [447](#adr-447-code-health-phase-3-messages-read-by-direction-waiting-links-capped-the-clients-shape-errors-discovery-kept-to-private-networks-adr-203-adr-228-adr-432-2026-11-30) | Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30) | implemented |
 | [525](#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented |
 | [638](#adr-638-lan-reconnection-and-client-saves-2026-12-18) | LAN reconnection and client saves (2026-12-18) | implemented |
+| [677](#adr-677-lan-readiness-waiting-and-chat-continuity-2026-12-20) | LAN readiness, waiting and chat continuity (2026-12-20) | implemented; rendered review open |
 
 
 ### ADR-098: LAN multiplayer: a host that hides the fog, saves, a simultaneous first week (MP-1, MP-2, 2026-10-29)
@@ -506,3 +507,17 @@ so a new connection can replace the old one immediately. A dropped colour still 
 
 The host controls disclosure at the record request. Live saves default to off. Completed games remain exportable by clients.
 F9 asks before leaving a LAN session. The protocol still assumes trusted LAN participants and does not authenticate identities.
+
+### ADR-677: LAN readiness, waiting and chat continuity (2026-12-20)
+**Status**: implemented; rendered review open. Extends ADR-194 and ADR-195. Protocol 11 adds revision-scoped lobby readiness and structured pause waiters.
+
+- **The lobby**: the multiplayer browser separates hosting from discovery. Both host and client views group connection status, host, seats and
+  readiness; the local colour is marked, and players without an open colour are named with the reason. A client has separate Ready and Leave
+  controls. Readiness is advisory, accepted only from a seated client for the current host setup revision, and cleared whenever the setup or seat
+  assignment changes. It never replaces the host's confirmation before starting with an unclaimed colour.
+- **Chat**: a client cannot submit a line before the host accepts its lobby or game join. The bounded lobby transcript and unsent draft carry into
+  the game overlay; beginning a new session clears them so one game's private chat does not appear in another.
+- **Pause**: each connected player sees the waiting colour, its player name and why it is waiting. The pause explains that it resumes when a player
+  joins or the host hands the colour to the computer; chat remains available.
+- **Checked**: `LobbyTests` covers readiness, cancellation, stale setup revisions, seat reassignment and existing join/start/chat behavior;
+  `LivePlayTests` verifies structured waiting details reach clients. Rendered review remains open until Godot smoke frames are available.

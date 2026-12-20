@@ -154,13 +154,35 @@ public class CorrectnessReviewTests
     }
 
     [Fact]
-    public void NewerRecordsCannotBeListedOrLoaded()
+    public void NewerRecordsRemainVisibleButCannotBeLoaded()
     {
         const string json = """{"formatVersion":999,"save":{}}""";
         Assert.Throws<FormatException>(() => GameRecordSerializer.Deserialize(json));
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
-        Assert.Throws<FormatException>(() => GameRecordLabel.Read(stream));
+        Assert.Equal(999, GameRecordLabel.Read(stream).FormatVersion);
         using var reordered = new MemoryStream("""{"save":{"name":"x","savedAt":"","date":"","player":"","inBattle":false,"map":""},"formatVersion":999}"""u8.ToArray());
-        Assert.Throws<FormatException>(() => GameRecordLabel.Read(reordered));
+        var reorderedLabel = GameRecordLabel.Read(reordered);
+        Assert.Equal(999, reorderedLabel.FormatVersion);
+        Assert.Equal("x", reorderedLabel.Save!.Name);
+
+        var folder = Path.Combine(Path.GetTempPath(), "ew-newer-record-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, "future" + GameRecordSerializer.SaveExtension);
+        File.WriteAllText(path, json);
+        try
+        {
+            var entry = Assert.Single(GameSaves.List(folder));
+            var line = Assert.Single(SaveSlotText.Lines([entry]));
+            Assert.Null(entry.Info);
+            Assert.Equal(999, entry.FormatVersion);
+            Assert.Contains("newer", entry.Error, StringComparison.OrdinalIgnoreCase);
+            Assert.False(line.Loadable);
+            Assert.Equal(999, line.FormatVersion);
+            Assert.Throws<FormatException>(() => GameRecordSerializer.Load(path));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 }

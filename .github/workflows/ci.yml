@@ -121,7 +121,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           xvfb-run -a -s "-screen 0 2560x1440x24" pwsh -File tools/smoke-godot.ps1 -NoBuild -Jobs 1 -TimeoutSeconds 600 \
-            -Only game-map-budget,game-battle-budget,editor-inspector-objects,harness-guard-battle,game-mills,game-fog-grove,game-fog-reveal,game-fog-memory
+            -Only game-map-budget,game-battle-budget,editor-inspector-objects,harness-guard-battle,game-mills,game-fog-grove,game-fog-reveal,game-fog-memory,game-arena-setup,game-arena-setup-hd,game-tournament-setup-720p,game-tournament-setup-hd,game-multiplayer-browser,game-multiplayer-host-lobby,game-record-list-720p,game-record-list-hd,game-replay-controls-720p,game-replay-controls-hd,game-preferences-720p,game-preferences-hd,game-menu-footer-hd
 
       - name: Exercise editor input during deferred opening
         env:

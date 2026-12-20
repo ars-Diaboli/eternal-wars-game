@@ -1,11 +1,11 @@
 using EternalWars.Core.Domain.Game;
-using EternalWars.Godot.Shared.Controls;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
 
-/// <summary>The new-game screen's tabs, in their order: the hand-made maps by <see cref="MapKind"/>, and the random map templates.</summary>
+/// <summary>The new-game screen's category filters, in their order.</summary>
 internal enum MapTab
 {
     Scenarios,
@@ -15,96 +15,72 @@ internal enum MapTab
     Campaign,
 }
 
-/// <summary>
-/// A map on a tab's list: a hand-made map or a random map template, with its size classes (<see cref="MapSizeClass"/>: a map's one, a
-/// template's every supported size, none when unknown).
-/// </summary>
-internal sealed record MapEntry(string Name, ScenarioChoice? Map, RandomMapChoice? Template, IReadOnlyList<int> Sizes);
+/// <summary>A hand-made map or random map template, with its category and size classes (<see cref="MapSizeClass"/>).</summary>
+internal sealed record MapEntry(string Name, MapTab Category, ScenarioChoice? Map, RandomMapChoice? Template, IReadOnlyList<int> Sizes);
 
 /// <summary>
-/// The new-game screen's map lists (ADR-201, ADR-204): a toggle button a tab with its map count (an empty tab is still shown: it says how to get
-/// its maps), the sort buttons and the size filter, and the tab's maps that pass the filter in the chosen order, one chosen.
+/// The new-game screen's map browser (ADR-201, ADR-204): one searchable list across categories, with sort, size and category filters. Selection is
+/// kept when its map remains visible, so sorting does not reset setup.
 /// </summary>
 internal sealed class MapList
 {
-    private readonly Dictionary<MapTab, List<MapEntry>> _entries = Enum.GetValues<MapTab>().ToDictionary(t => t, _ => new List<MapEntry>());
-    private readonly Dictionary<MapTab, Button> _tabButtons = [];
+    private const int AllCategories = -1;
+
+    private readonly List<MapEntry> _entries = [];
     private readonly Dictionary<MapTab, MapEntry> _lastSelected = [];
     private readonly Button _sortByName = new() { ToggleMode = true, FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
     private readonly Button _sortBySize = new() { ToggleMode = true, FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
     private readonly OptionButton _sizeFilter = new() { FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+    private readonly OptionButton _categoryFilter = new() { FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
     private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("maps.search"), ClearButtonEnabled = true };
     private MapListView _view = MapListView.Default;
-    private MapTab _tab;
+    private int _category = AllCategories;
+    private MapEntry? _preferred;
 
-    /// <summary>The tab's maps, a toggle button each.</summary>
+    /// <summary>Every map that passes the current filters, as one selectable list.</summary>
     public VBoxContainer List { get; } = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 
-    /// <summary>The map chosen; null when the tab shows none.</summary>
+    /// <summary>The map chosen; null when the filters show none.</summary>
     public MapEntry? Selected { get; private set; }
 
-    /// <summary>The player chose a map, or a tab or the filter chose another.</summary>
+    /// <summary>The player chose a map, or a filter chose another.</summary>
     public event Action<MapEntry>? Chosen;
 
-    /// <summary>The tab shows no map: its name and why it is empty.</summary>
+    /// <summary>The list shows no map: its category and why it is empty.</summary>
     public event Action<string, string>? NoneShown;
 
-    /// <summary>The player sorted or filtered the lists (ADR-204).</summary>
+    /// <summary>The player sorted or filtered the list (ADR-204).</summary>
     public event Action<MapListView>? ViewChanged;
 
     /// <summary>
-    /// Lists the maps and templates on their tabs, sorted and filtered as <paramref name="view"/> says. The first map's tab opens (a map given with
-    /// --map comes first, and is chosen if the filter shows it), else the first tab that has maps.
+    /// Lists the maps and templates together, sorted and filtered as <paramref name="view"/> says. The first choice is preferred when the browser
+    /// opens (a map given with --map comes first).
     /// </summary>
     public void Bind(IReadOnlyList<ScenarioChoice> choices, IReadOnlyList<RandomMapChoice> templates, MapListView view)
     {
         _view = view;
+        _entries.Clear();
+        _lastSelected.Clear();
+        Selected = null;
+        _preferred = null;
+        _category = AllCategories;
         foreach (var choice in choices)
         {
             var size = MapSizeClass.Of(choice.Width, choice.Height);
-            _entries[TabOf(choice.Kind)].Add(new MapEntry(choice.Name, choice, null, size is { } s ? [s] : []));
+            var entry = new MapEntry(choice.Name, TabOf(choice.Kind), choice, null, size is { } s ? [s] : []);
+            _entries.Add(entry);
+            _preferred ??= entry;
         }
 
         foreach (var template in templates)
         {
-            var tab = template.Tournament ? MapTab.Tournaments : MapTab.RandomMaps;
-            _entries[tab].Add(new MapEntry(template.Name, null, template, MapSizeClass.OfTemplate(template.Sizes)));
+            var category = template.Tournament ? MapTab.Tournaments : MapTab.RandomMaps;
+            _entries.Add(new MapEntry(template.Name, category, null, template, MapSizeClass.OfTemplate(template.Sizes)));
         }
-
-        _tab = choices.Count > 0 ? TabOf(choices[0].Kind) : Enum.GetValues<MapTab>().FirstOrDefault(t => _entries[t].Count > 0);
-        if (choices.Count > 0)
-        {
-            _lastSelected[_tab] = _entries[_tab][0];
-        }
-    }
-
-    /// <summary>One toggle button a tab, with its map count.</summary>
-    public HBoxContainer Tabs()
-    {
-        var row = new HBoxContainer();
-        var group = new ButtonGroup();
-        foreach (var tab in Enum.GetValues<MapTab>())
-        {
-            var button = new Button
-            {
-                ToggleMode = true,
-                ButtonGroup = group,
-                SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                FocusMode = Control.FocusModeEnum.None,
-                TooltipText = TabTip(tab),
-            };
-            button.Pressed += () => ShowTab(tab);
-            row.AddChild(button);
-            _tabButtons[tab] = button;
-        }
-
-        ShowTabCounts();
-        return row;
     }
 
     /// <summary>
-    /// The sort buttons and the size filter above the list (ADR-204): pressing the active sort again reverses it. The same for every tab; the app
-    /// keeps them.
+    /// The sort buttons and filters above the list (ADR-204): pressing the active sort again reverses it. The app keeps the sort and size filter.
     /// </summary>
     public VBoxContainer Controls()
     {
@@ -112,39 +88,51 @@ internal sealed class MapList
         box.AddThemeConstantOverride("separation", UiSpacing.Row);
         var sort = new HBoxContainer();
         sort.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        sort.AddChild(new Label { Text = "Sort" });
+        sort.AddChild(new Label { Text = Texts.Key("maps.sort") });
         sort.AddChild(_sortByName);
         sort.AddChild(_sortBySize);
         _sortByName.Pressed += () => ChangeView(_view.Pressed(MapSort.Name));
         _sortBySize.Pressed += () => ChangeView(_view.Pressed(MapSort.Size));
         box.AddChild(sort);
 
-        _sizeFilter.AddItem("All sizes", MapListView.AllSizes);
+        _sizeFilter.AddItem(Texts.Key("maps.size.all"), MapListView.AllSizes);
         foreach (var size in Core.Domain.Map.MapSizes.Standard)
         {
             _sizeFilter.AddItem($"{size}×{size}", size);
         }
 
-        _sizeFilter.TooltipText = "Show the maps of one size: a map counts as the smallest size that holds its larger side; a random map template "
-                                  + "is listed under every size it supports.";
+        _sizeFilter.TooltipText = Texts.Key("maps.size.tip");
         _sizeFilter.ItemSelected += index => ChangeView(_view.Filtered(_sizeFilter.GetItemId((int)index)));
         var filter = new HBoxContainer();
         filter.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        filter.AddChild(new Label { Text = "Size" });
+        filter.AddChild(new Label { Text = Texts.Key("maps.size") });
         filter.AddChild(_sizeFilter);
         box.AddChild(filter);
+
+        var categories = new HBoxContainer();
+        categories.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        categories.AddChild(new Label { Text = Texts.Key("maps.category") });
+        _categoryFilter.AddItem(CategoryLabel(null), AllCategories);
+        foreach (var category in Enum.GetValues<MapTab>())
+        {
+            _categoryFilter.AddItem(CategoryLabel(category), (int)category);
+        }
+
+        _categoryFilter.ItemSelected += index => ChangeCategory(_categoryFilter.GetItemId((int)index));
+        categories.AddChild(_categoryFilter);
+        box.AddChild(categories);
+
         box.AddChild(_search);
         _search.TextChanged += _ =>
         {
-            ShowTabCounts();
-            ShowTab(_tab);
+            ShowList();
         };
         ShowListControls();
         return box;
     }
 
-    /// <summary>Shows the tab <see cref="Bind"/> chose.</summary>
-    public void Open() => ShowTab(_tab);
+    /// <summary>Shows the preferred opening choice, or the first map in the combined list.</summary>
+    public void Open() => ShowList();
 
     private static MapTab TabOf(MapKind kind) => kind switch
     {
@@ -154,40 +142,30 @@ internal sealed class MapList
         _ => MapTab.Scenarios,
     };
 
-    private static string TabName(MapTab tab) => tab == MapTab.RandomMaps ? "Random maps" : tab.ToString();
-
-    private static string TabTip(MapTab tab) => tab switch
+    private static string CategoryLabel(MapTab? category) => Texts.Key(category switch
     {
-        MapTab.Scenarios => "Hand-made maps played to win: the shipped ones and those saved in the map editor.",
-        MapTab.RandomMaps => "A map generated from a template for the players you set up.",
-        MapTab.Arenas => "A day to prepare, then one battle decides the game. Not ranked.",
-        MapTab.Tournaments => "Two players build up apart, each in a zone of their own, for the length you set; then one battle decides the game. Not ranked.",
-        _ => "Story maps: a person starts without a town, a map event favours people, or the map carries campaign variables. Not ranked.",
-    };
+        null => "maps.category.all",
+        MapTab.Scenarios => "maps.category.scenarios",
+        MapTab.RandomMaps => "maps.category.random",
+        MapTab.Arenas => "maps.category.arenas",
+        MapTab.Tournaments => "maps.category.tournaments",
+        _ => "maps.category.campaign",
+    });
 
-    /// <summary>What an empty tab says in place of a map.</summary>
-    private static string EmptyTab(MapTab tab) => tab switch
+    /// <summary>What an empty category says in place of a map.</summary>
+    private static string EmptyCategory(MapTab? category) => Texts.Key(category switch
     {
-        MapTab.Campaign =>
-            "No campaign-like maps yet. A map saved in the map editor is listed here when a person starts without a town, a map event "
-            + "gives something only to people, or the map keeps or takes campaign variables.",
-        MapTab.Arenas => "No arena maps. Make one in the map editor (Conditions, Arena).",
-        MapTab.Tournaments => "No tournament maps or templates.",
-        MapTab.RandomMaps => "No random map templates.",
-        _ => "No maps. Maps saved in the map editor are listed here.",
-    };
+        null => "maps.empty.all",
+        MapTab.Campaign => "maps.empty.campaign",
+        MapTab.Arenas => "maps.empty.arenas",
+        MapTab.Tournaments => "maps.empty.tournaments",
+        MapTab.RandomMaps => "maps.empty.random",
+        _ => "maps.empty.scenarios",
+    });
 
-    /// <summary>Each tab's label with the number of its maps the size filter shows.</summary>
-    private void ShowTabCounts()
-    {
-        foreach (var (tab, button) in _tabButtons)
-        {
-            button.Text = $"{TabName(tab)} ({Shown(tab).Count})";
-        }
-    }
-
-    /// <summary>A tab's maps that pass the size filter, in the chosen order (ADR-204).</summary>
-    private IReadOnlyList<MapEntry> Shown(MapTab tab) => _view.Arrange(_entries[tab], e => e.Name, e => e.Sizes)
+    /// <summary>Maps that pass category, size and search filters, in the chosen order (ADR-204).</summary>
+    private IReadOnlyList<MapEntry> Shown() => _view.Arrange(_entries, e => e.Name, e => e.Sizes)
+        .Where(e => _category == AllCategories || (int)e.Category == _category)
         .Where(e => e.Name.Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
 
     /// <summary>The sort buttons and the size filter as the view is: the active sort pressed, with its direction.</summary>
@@ -196,35 +174,44 @@ internal sealed class MapList
         var byName = _view.Sort == MapSort.Name;
         _sortByName.SetPressedNoSignal(byName);
         _sortBySize.SetPressedNoSignal(!byName);
-        _sortByName.Text = !byName ? "Name" : _view.Reversed ? "Name Z–A" : "Name A–Z";
-        _sortBySize.Text = byName ? "Size" : _view.Reversed ? "Large first" : "Small first";
-        _sortByName.TooltipText = byName ? "Sorted by name; press again to reverse." : "Sort by name, A–Z.";
-        _sortBySize.TooltipText = !byName ? "Sorted by size, then by name; press again to reverse." : "Sort by size, small first, then by name.";
+        _sortByName.Text = !byName ? Texts.Key("maps.sort.name") : Texts.Key(_view.Reversed ? "maps.sort.name-descending" : "maps.sort.name-ascending");
+        _sortBySize.Text = byName ? Texts.Key("maps.sort.size") : Texts.Key(_view.Reversed ? "maps.sort.size-descending" : "maps.sort.size-ascending");
+        _sortByName.TooltipText = Texts.Key(byName ? "maps.sort.name.active-tip" : "maps.sort.name.tip");
+        _sortBySize.TooltipText = Texts.Key(!byName ? "maps.sort.size.active-tip" : "maps.sort.size.tip");
         _sizeFilter.Select(_sizeFilter.GetItemIndex(_view.Size));
+        _categoryFilter.Select(_categoryFilter.GetItemIndex(_category));
     }
 
-    /// <summary>The player sorted or filtered: every tab's list follows (a chosen map the filter hides gives way to the first listed), the app keeps it.</summary>
+    /// <summary>The player changed a saved sort or size filter.</summary>
     private void ChangeView(MapListView view)
     {
         _view = view;
         ShowListControls();
-        ShowTabCounts();
-        ShowTab(_tab);
+        ShowList();
         ViewChanged?.Invoke(view);
     }
 
-    /// <summary>
-    /// Shows a tab: its maps that pass the size filter as a list in the chosen order, the one last chosen on it (else, or when the filter hides it,
-    /// the first listed) chosen again. The map already shown is kept as set up (a new order or filter does not reset its players).
-    /// </summary>
-    private void ShowTab(MapTab tab)
+    private void ChangeCategory(int category)
     {
-        _tab = tab;
-        _tabButtons[tab].SetPressedNoSignal(true);
+        _category = category;
+        ShowListControls();
+        ShowList();
+    }
+
+    /// <summary>
+    /// Shows the single list. Keep the current selection when it remains visible; otherwise reopen that category's last map, then the preferred map,
+    /// then the first listed. Sorting never replaces a still-visible setup.
+    /// </summary>
+    private void ShowList()
+    {
         List.ClearChildren(detach: true);
         var group = new ButtonGroup();
-        var entries = Shown(tab);
-        var chosen = _lastSelected.GetValueOrDefault(tab) is { } last && entries.Contains(last) ? last : (entries is [var first, ..] ? first : null);
+        var entries = Shown();
+        var category = _category == AllCategories ? (MapTab?)null : (MapTab)_category;
+        var chosen = Selected is not null && entries.Contains(Selected) ? Selected
+            : category is { } tab && _lastSelected.TryGetValue(tab, out var last) && entries.Contains(last) ? last
+            : _category == AllCategories && _preferred is not null && entries.Contains(_preferred) ? _preferred
+            : entries.Count > 0 ? entries[0] : null;
         foreach (var entry in entries)
         {
             var button = new Button
@@ -254,15 +241,17 @@ internal sealed class MapList
         }
 
         Selected = null;
-        NoneShown?.Invoke(
-            TabName(tab),
-            _entries[tab].Count == 0 ? EmptyTab(tab) : !string.IsNullOrWhiteSpace(_search.Text) ? Texts.Line("maps.no-match") : $"No map on this tab is {_view.Size}×{_view.Size}. Choose another size, or All sizes.");
+        var inCategory = category is { } selectedCategory ? _entries.Where(e => e.Category == selectedCategory).ToList() : _entries;
+        var why = inCategory.Count == 0 ? EmptyCategory(category)
+            : !string.IsNullOrWhiteSpace(_search.Text) ? Texts.Key("maps.no-match")
+            : Texts.Line("maps.no-size-match", ("size", _view.Size));
+        NoneShown?.Invoke(category is null ? CategoryLabel(null) : CategoryLabel(category), why);
     }
 
     private void Select(MapEntry entry)
     {
         Selected = entry;
-        _lastSelected[_tab] = entry;
+        _lastSelected[entry.Category] = entry;
         Chosen?.Invoke(entry);
     }
 }

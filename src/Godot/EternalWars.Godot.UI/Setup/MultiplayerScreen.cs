@@ -18,6 +18,7 @@ public partial class MultiplayerScreen : PanelContainer
 {
     private readonly LineEdit _name = new() { CustomMinimumSize = UiSizes.Width(UiSizes.NameFieldWidth), MaxLength = 24 };
     private readonly VBoxContainer _games = new();
+    private readonly ScrollContainer _gamesScroll = new() { CustomMinimumSize = UiSizes.Size(440, 240) };
     private readonly LineEdit _address = new() { PlaceholderText = "192.168.1.20", CustomMinimumSize = UiSizes.Width(UiSizes.NameFieldWidth) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
 
@@ -45,26 +46,38 @@ public partial class MultiplayerScreen : PanelContainer
         _name.Text = playerName;
         rows.AddRow(Texts.Line("lan.name"), _name, 140);
 
+        var groups = new HBoxContainer();
+        groups.AddThemeConstantOverride("separation", UiSpacing.Section);
+        rows.AddChild(groups);
+
+        var hostGroup = new VBoxContainer { CustomMinimumSize = UiSizes.Width(300) };
+        hostGroup.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        groups.AddChild(hostGroup);
+        hostGroup.AddChild(new Label { Text = Texts.Key("lan.host.group"), ThemeTypeVariation = UiTheme.HeadingLabel });
         var host = new Button { Text = Texts.Line("lan.host"), TooltipText = Texts.Line("lan.host.tip") }.WithIcon(UiIcon.Confirm, keepText: true);
         host.Pressed += () => HostRequested?.Invoke(PlayerName);
-        rows.AddChild(host);
+        hostGroup.AddChild(host);
         var saved = new Button { Text = Texts.Line("lan.host.save"), TooltipText = Texts.Line("lan.host.save.tip") };
         saved.Pressed += () => HostSavedRequested?.Invoke(PlayerName);
-        rows.AddChild(saved);
+        hostGroup.AddChild(saved);
         var saves = new CheckBox { Text = Texts.Key("lan.live-saves") };
         saves.Toggled += enabled => AllowLiveClientSaves = enabled;
-        rows.AddChild(saves);
+        hostGroup.AddChild(saves);
 
-        rows.AddChild(new Label { Text = Texts.Line("lan.games") });
-        rows.AddChild(_games);
+        var discoverGroup = new VBoxContainer();
+        discoverGroup.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        groups.AddChild(discoverGroup);
+        discoverGroup.AddChild(new Label { Text = Texts.Key("lan.discover.group"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        _gamesScroll.AddChild(_games);
+        discoverGroup.AddChild(_gamesScroll);
         ShowGames([]);
 
         var join = new Button { Text = Texts.Line("lan.join") };
         join.Pressed += JoinTyped;
         _address.TextSubmitted += _ => JoinTyped();
-        var addressRow = rows.AddRow(Texts.Line("lan.address"), _address, 140);
+        var addressRow = discoverGroup.AddRow(Texts.Line("lan.address"), _address, 140);
         addressRow.AddChild(join);
-        rows.AddChild(_message);
+        discoverGroup.AddChild(_message);
 
         var back = new Button { Text = Texts.Line("lan.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         back.Pressed += () => BackRequested?.Invoke();

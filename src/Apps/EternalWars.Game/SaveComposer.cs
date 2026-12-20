@@ -18,7 +18,7 @@ namespace EternalWars.Game;
 /// <summary>
 /// The game app's files (ADR-452): the F10 menu's save and load (ADR-058) with F5 quick save and F9 quick load, the autosave slots, the main menu's
 /// Continue (ADR-232), and the ranking and replay of a finished game (ADR-101). A save with several people's colours asks who plays them from now
-/// on; a LAN client saves the host's record of the game (ADR-196).
+/// on; a LAN client saves the host's record of the game (ADR-196). Selection rows preview header metadata and protect autosave slots (ADR-679).
 /// </summary>
 internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkComposer network)
 {
@@ -66,10 +66,16 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
         });
         parts.Menu.SaveRequested += name =>
         {
-            if (File.Exists(GameSaves.PathFor(parts.SaveFolder, name)))
+            var path = GameSaves.PathFor(parts.SaveFolder, name);
+            if (File.Exists(path))
             {
+                var existing = SaveItems(GameSaves.List(parts.SettledSaveFolder()))
+                    .FirstOrDefault(item => Path.GetFileName(item.Path).Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase));
                 ConfirmDialog.Open(parts.Menu, Texts.Key("game-menu.save"),
-                    ConfirmDialog.Lines(Texts.Line("save.overwrite", ("name", name))), Texts.Key("save.replace"), () =>
+                    existing is null
+                        ? ConfirmDialog.Lines(Texts.Line("save.overwrite", ("name", name)))
+                        : ConfirmDialog.Lines(Texts.Line("save.overwrite", ("name", name)), existing.Preview),
+                    Texts.Key("save.replace"), () =>
                     {
                         Save(name);
                         parts.Menu.SavesChanged();
@@ -96,8 +102,32 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     }
 
     /// <summary>The save menu's and the replay list's lines for a folder's files.</summary>
-    public static List<SaveItem> SaveItems(IReadOnlyList<SaveEntry> entries) =>
-        SaveSlotText.Lines(entries).Select(l => new SaveItem(l.Path, l.Label, l.Name, l.Loadable)).ToList();
+    public static List<SaveItem> SaveItems(IReadOnlyList<SaveEntry> entries)
+    {
+        var lines = SaveSlotText.Lines(entries);
+        return lines.Select((line, index) =>
+        {
+            var entry = entries[index];
+            var compatibility = Compatibility(line.FormatVersion);
+            var preview = entry.Info is { } info
+                ? Texts.Line("save.preview.detail",
+                    ("map", info.Map),
+                    ("player", string.IsNullOrWhiteSpace(info.Player) ? Texts.Key("save.preview.unknown") : info.Player),
+                    ("day", string.IsNullOrWhiteSpace(info.Date) ? Texts.Key("save.preview.unknown") : info.Date),
+                    ("time", SaveSlotText.LocalTime(info.SavedAt)),
+                    ("compatibility", compatibility)) + "\n" + Texts.Key("save.preview.header-only")
+                : Texts.Line("save.preview.unreadable", ("error", entry.Error ?? Texts.Key("save.preview.unknown")));
+            return new SaveItem(line.Path, $"{line.Label}   {compatibility}", line.Name, line.Loadable, preview, line.Deletable);
+        }).ToList();
+    }
+
+    private static string Compatibility(int? version) => version switch
+    {
+        null => Texts.Key("save.compatibility.unknown"),
+        > GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.newer", ("version", version.Value)),
+        < GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.legacy", ("version", version.Value)),
+        _ => Texts.Line("save.compatibility.current", ("version", version.Value)),
+    };
 
     /// <summary>
     /// Whose auto combat setting the menu shows (ADR-090): the human in the battle against the computer, else the current player if human; null

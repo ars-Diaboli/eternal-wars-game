@@ -30,12 +30,14 @@ public partial class SavedGameScreen : PanelContainer
     private readonly Label _lines = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly GridContainer _seats = new() { Columns = 4 };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
+    private readonly Label _waiting = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Button _start = new Button { Text = Texts.Line("lan.start") }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Dictionary<PlayerId, OptionButton> _controllers = [];
     private readonly Dictionary<PlayerId, Label> _joined = [];
     private readonly List<string> _paths = [];
     private SavedGameView? _game;
     private Func<PlayerId, string?> _playerAt = _ => null;
+    private Func<PlayerId, bool> _readyAt = _ => false;
     private bool _openConfirmed;
     private ChatPanel? _chat;
 
@@ -86,6 +88,7 @@ public partial class SavedGameScreen : PanelContainer
         rows.AddChild(_seats);
         if (Lan is not null)
         {
+            rows.AddChild(_waiting);
             rows.AddChild(new Label
             {
                 Text = Texts.Line("lan.host.address", ("address", Lan.Addresses)),
@@ -168,11 +171,17 @@ public partial class SavedGameScreen : PanelContainer
     public void ShowMessage(string text) => _message.Text = text;
 
     /// <summary>Shows who has joined each colour played by a LAN player.</summary>
-    public void ShowLanPlayers(Func<PlayerId, string?> playerAt)
+    public void ShowLanPlayers(Func<PlayerId, string?> playerAt, Func<PlayerId, bool>? readyAt = null)
     {
         _playerAt = playerAt;
+        _readyAt = readyAt ?? _readyAt;
         ShowJoined();
     }
+
+    /// <summary>Shows players waiting because every LAN colour is taken.</summary>
+    public void ShowLanWaiting(IReadOnlyList<string> players) => _waiting.Text = players.Count == 0
+        ? ""
+        : Texts.Line("lan.waiting.no-seat", ("players", string.Join(", ", players)));
 
     /// <summary>The game as set up now: how each colour is played, for the joined players.</summary>
     public LanSetup Describe() => new(
@@ -231,8 +240,10 @@ public partial class SavedGameScreen : PanelContainer
         {
             label.Text = Lan is null ? "" : KindOf(id) switch
             {
-                LanSeatKind.Here => Lan.HostName,
-                LanSeatKind.Remote => _playerAt(id) ?? Texts.Line("lan.open"),
+                LanSeatKind.Here => Texts.Line("lan.you.host", ("player", Lan.HostName)),
+                LanSeatKind.Remote => _playerAt(id) is { } player
+                    ? Texts.Line(_readyAt(id) ? "lan.joined.ready" : "lan.joined.not-ready", ("player", player))
+                    : Texts.Line("lan.open"),
                 _ => "",
             };
         }

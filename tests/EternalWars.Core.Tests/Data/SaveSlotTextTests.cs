@@ -40,9 +40,10 @@ public sealed class SaveSlotTextTests : IDisposable
             Utc);
 
         Assert.Equal(
-            new SaveSlotLine(autosave, "Autosave: start of the latest turn   Demo Valley, Month 1, week 1, day 2, Blue's turn   (2026-10-29 12:30)", null, true),
+            new SaveSlotLine(autosave, "Autosave: start of the latest turn   Demo Valley, Month 1, week 1, day 2, Blue's turn   (2026-10-29 12:30)", null, true, null, false),
             lines[0]);
         Assert.StartsWith("Autosave: start of the turn before", lines[1].Label);
+        Assert.False(lines[1].Deletable);
         Assert.Equal(
             new SaveSlotLine(mine, "mine   Demo Valley, Month 1, week 1, day 2, Blue's turn, in battle   (2026-10-29 12:30)", "mine", true), lines[2]);
         Assert.Equal(new SaveSlotLine(broken, $"{Path.GetFileName(broken)}   unreadable: bad json", null, false), lines[3]);

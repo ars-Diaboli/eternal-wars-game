@@ -29,6 +29,9 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     private bool _allowLiveClientSaves;
     private string? _reportedFault;
     private readonly Dictionary<string, string?> _tokens = [];
+    private readonly List<ChatEntry> _chatHistory = [];
+    private ChatPanel? _lobbyChat;
+    private string _chatDraft = "";
 
     /// <summary>Answers the computers looking for games while this computer hosts.</summary>
     private LanAnnouncer? _announcer;
@@ -40,6 +43,8 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     private LanBrowser? _browser;
     private double _probeClock;
     private MultiplayerScreen? _multiplayer;
+
+    private sealed record ChatEntry(string From, string Text);
 
     /// <summary>The joined player's lobby screen; null once the game is shown or the player went back.</summary>
     private LobbyScreen? _joining;
@@ -121,10 +126,14 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             flow.ShowSavedGame(hosting, loaded: null, screen =>
             {
                 screen.LanChanged += setup => SetLobbyGame(lobby, setup);
-                lobby.Changed += () => screen.ShowLanPlayers(lobby.PlayerAt);
-                lobby.ChatReceived += screen.Chat.Add;
+                lobby.Changed += () =>
+                {
+                    screen.ShowLanPlayers(lobby.PlayerAt, lobby.IsReadyAt);
+                    screen.ShowLanWaiting(lobby.Lobby.Waiting);
+                };
+                BeginChatSession(screen.Chat, Texts.Line("lan.hosting.saved"));
+                lobby.ChatReceived += AddChat;
                 screen.Chat.Said += lobby.Say;
-                screen.Chat.Add("", Texts.Line("lan.hosting.saved"));
             });
             return;
         }
@@ -134,10 +143,14 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         flow.BindNewGame(setup);
         setup.BackRequested += ShowMultiplayer;
         setup.LanChanged += lan => SetLobbyGame(lobby, lan);
-        lobby.Changed += () => setup.ShowLanPlayers(lobby.PlayerAt);
-        lobby.ChatReceived += setup.Chat.Add;
+        lobby.Changed += () =>
+        {
+            setup.ShowLanPlayers(lobby.PlayerAt, lobby.IsReadyAt);
+            setup.ShowLanWaiting(lobby.Lobby.Waiting);
+        };
+        BeginChatSession(setup.Chat, Texts.Line("lan.hosting"));
+        lobby.ChatReceived += AddChat;
         setup.Chat.Said += lobby.Say;
-        setup.Chat.Add("", Texts.Line("lan.hosting"));
     }
 
     /// <summary>The game as the host has set it up, for the joined players.</summary>
@@ -175,7 +188,8 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         var host = parts.Host = lobby.StartGame(session);
         host.AllowLiveClientSaves = _allowLiveClientSaves;
         host.RecordOf = name => GameReplay.Record(parts.InitialMap, parts.Session, name, parts.Generated); // a client's save or replay (ADR-196)
-        host.ChatReceived += (from, text) => parts.Chat?.Add(from, text);
+        _chatDraft = _lobbyChat?.Draft ?? _chatDraft;
+        host.ChatReceived += AddChat;
         host.PauseChanged += ShowPause;
         host.SessionReplaced += session => flow.BeginGame(session, parts.InitialMap, resume: true); // a simultaneous day played again (ADR-197)
     }
@@ -188,6 +202,8 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     {
         StopNetwork(keep: null);
         var screen = new LobbyScreen();
+        BeginChatSession(screen.Chat, initialLine: null);
+        screen.Chat.SetInputEnabled(false);
         _joining = screen;
         parts.Screens.ShowSetup(screen, back: ShowMultiplayer);
         screen.BackRequested += ShowMultiplayer;
@@ -230,16 +246,20 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         var client = new GameClient(connection, GameContent.All);
         parts.Client = client;
         screen.SeatRequested += client.TakeSeat;
+        screen.ReadyRequested += client.SetLobbyReady;
         screen.Chat.Said += client.Say;
         client.LobbyChanged += () =>
         {
+            screen.Chat.SetInputEnabled(true);
             screen.ShowMessage(Texts.Line("lan.lobby", ("player", client.Lobby!.Host), ("host", hostName), ("port", port)));
-            screen.Show(ViewOf(client.Lobby, client.LobbySeat));
+            screen.Show(ViewOf(client.Lobby, client.LobbySeat, client.LobbyRevision));
         };
-        client.ChatReceived += (from, text) => (_joining?.Chat ?? parts.Chat)?.Add(from, text);
+        client.ChatReceived += AddChat;
         client.Joined += () =>
         {
             _tokens[$"{hostName}:{port}"] = client.RejoinToken;
+            screen.Chat.SetInputEnabled(true);
+            _chatDraft = screen.Chat.Draft;
             parts.Screens.CloseSetup();
             _joining = null;
             parts.Generated = null;
@@ -256,7 +276,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             else
             {
                 parts.Tell(Texts.Line("lan.lost", ("reason", why)));
-                parts.Chat?.Add("", Texts.Line("lan.lost", ("reason", why)));
+                AddChat("", Texts.Line("lan.lost", ("reason", why)));
             }
         };
         client.CommandRefused += parts.Tell;
@@ -265,8 +285,9 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         screen.ShowMessage(Texts.Line("lan.joining", ("host", hostName), ("port", port)));
     }
 
-    /// <summary>The lobby as the joined player sees it: who plays each colour, which it may take.</summary>
-    private static LobbyView ViewOf(LobbyState lobby, PlayerId? mine) => new(
+    /// <summary>The lobby as the joined player sees it: connection, host, seats, readiness and any players waiting for a colour.</summary>
+    private static LobbyView ViewOf(LobbyState lobby, PlayerId? mine, long revision) => new(
+        lobby.Host,
         lobby.Game,
         lobby.Settings,
         [
@@ -275,10 +296,20 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
                 s.Colour,
                 LanListing.WhoPlays(s),
                 s.Details,
+                s.Kind switch
+                {
+                    SeatKind.Remote when s.Player is not null => Texts.Key(s.Ready ? "lan.ready" : "lan.not-ready"),
+                    SeatKind.Remote => Texts.Key("lan.open"),
+                    SeatKind.Host => Texts.Key("lan.host.seat"),
+                    _ => Texts.Key("lan.computer.seat"),
+                },
                 CanTake: LanListing.CanTake(s),
                 IsYours: s.Id == mine)),
         ],
-        lobby.Waiting);
+        lobby.Waiting,
+        mine,
+        revision,
+        lobby.Seats.FirstOrDefault(s => s.Id == mine)?.Ready == true);
 
     /// <summary>
     /// The chat in a LAN game, placed by the HUD's layout by the town list (Enter starts writing), and the pause card in the middle, over the battle too.
@@ -308,6 +339,14 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
         var layer = new CanvasLayer { Name = "Chat", Layer = 1 };
         parts.Game!.AddChild(layer);
         var chat = parts.Chat = new ChatPanel();
+        foreach (var line in _chatHistory)
+        {
+            chat.Add(line.From, line.Text);
+        }
+
+        chat.Draft = _chatDraft;
+        _chatDraft = "";
+        _lobbyChat = null;
         layer.AddChild(chat);
         chat.OverTheMap();
         chat.Said += text =>
@@ -323,18 +362,49 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     {
         if (parts.Host is { } host)
         {
+            var waiting = host.Waiting.Select(w => new PausedColour(w.Seat, host.Session.State.GetPlayer(w.Seat).Name, w.Reason)).ToArray();
             parts.Pause?.ShowPause(
                 host.PauseReason,
-                [.. host.Waiting.Select(w => new PausedColour(w.Seat, host.Session.State.GetPlayer(w.Seat).Name))]);
+                waiting,
+                waiting);
         }
         else if (parts.Client is not null)
         {
-            parts.Pause?.ShowPause(parts.Client.Paused, []);
+            parts.Pause?.ShowPause(
+                parts.Client.Paused,
+                parts.Client.PausedWaiting.Select(w => new PausedColour(w.Seat, w.Player, w.Reason)).ToArray(),
+                []);
         }
 
         if (GodotObject.IsInstanceValid(parts.Hud))
         {
             parts.Hud.Paused = parts.Pause?.Visible == true;
+        }
+    }
+
+    private void BeginChatSession(ChatPanel panel, string? initialLine)
+    {
+        _chatHistory.Clear();
+        _chatDraft = "";
+        _lobbyChat = panel;
+        if (initialLine is not null)
+        {
+            AddChat("", initialLine);
+        }
+    }
+
+    private void AddChat(string from, string text)
+    {
+        if (_chatHistory.Count >= ChatPanel.MaxLines)
+        {
+            _chatHistory.RemoveAt(0);
+        }
+
+        _chatHistory.Add(new ChatEntry(from, text));
+        var panel = _lobbyChat ?? parts.Chat;
+        if (panel is not null && GodotObject.IsInstanceValid(panel))
+        {
+            panel.Add(from, text);
         }
     }
 

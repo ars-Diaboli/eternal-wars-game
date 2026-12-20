@@ -46,6 +46,8 @@ public partial class NewGameScreen
     /// <summary>What the switch does with this map and these colours (a LAN host's lobby only).</summary>
     private Label? _simultaneousNote;
 
+    private Label? _waitingPlayers;
+
     private ChatPanel? _chat;
 
     /// <summary>The days are played at once: always in a tournament (ADR-366, which has no switch for it), else when the host ticks the switch.</summary>
@@ -95,7 +97,12 @@ public partial class NewGameScreen
     }
 
     /// <summary>Shows who has joined each colour played on another computer.</summary>
-    public void ShowLanPlayers(Func<PlayerId, string?> playerAt) => _table.ShowJoined(playerAt);
+    public void ShowLanPlayers(Func<PlayerId, string?> playerAt, Func<PlayerId, bool>? readyAt = null) => _table.ShowJoined(playerAt, readyAt);
+
+    /// <summary>Shows players waiting because every LAN colour is taken.</summary>
+    public void ShowLanWaiting(IReadOnlyList<string> players) => _waitingPlayers!.Text = players.Count == 0
+        ? ""
+        : Texts.Line("lan.waiting.no-seat", ("players", string.Join(", ", players)));
 
     /// <summary>A colour's town, hero and team in words: the template's row, or the map's player.</summary>
     private string SeatDetails(PlayerId id, int index) => (SelectedTemplate is not null ? _random.Details(index) : null) ?? _scenario.Details(id);
@@ -184,6 +191,8 @@ public partial class NewGameScreen
     /// <summary>Where the players join, and the simultaneous first week with what it does here.</summary>
     private void AddLanRows(VBoxContainer box)
     {
+        _waitingPlayers = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
+        box.AddChild(_waitingPlayers);
         box.AddChild(new Label
         {
             Text = Texts.Line("lan.host.address", ("address", Lan!.Addresses)),

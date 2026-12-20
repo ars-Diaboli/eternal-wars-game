@@ -19,10 +19,11 @@ public sealed class LobbyHost(string hostName) : IDisposable
     private string _game = "";
     private IReadOnlyList<string> _settings = [];
     private IReadOnlyList<LobbySeat> _seats = [];
+    private long _revision;
     private bool _done;
     private bool _resend;
 
-    /// <summary>Someone joined, left or changed colour.</summary>
+    /// <summary>A player joined or left, the setup or seats changed, or a joined player changed readiness.</summary>
     public event Action? Changed;
 
     /// <summary>A line of the chat (who wrote it, empty for the lobby's own lines; the text), the host's own included.</summary>
@@ -36,11 +37,14 @@ public sealed class LobbyHost(string hostName) : IDisposable
         HostName,
         _game,
         _settings,
-        [.. _seats.Select(s => s.Kind == SeatKind.Remote ? s with { Player = PlayerAt(s.Id) } : s)],
+        [.. _seats.Select(s => s.Kind == SeatKind.Remote ? s with { Player = PlayerAt(s.Id), Ready = IsReadyAt(s.Id) } : s)],
         [.. Joined.Where(p => p.Seat is null).Select(p => p.Name!)]);
 
     /// <summary>The name of the client in <paramref name="seat"/>; null while nobody has taken it.</summary>
     public string? PlayerAt(PlayerId seat) => Joined.FirstOrDefault(p => p.Seat == seat)?.Name;
+
+    /// <summary>Whether the joined player of <paramref name="seat"/> is ready for the current setup.</summary>
+    public bool IsReadyAt(PlayerId seat) => Joined.FirstOrDefault(p => p.Seat == seat)?.Ready == true;
 
     /// <summary>The colours of the game played on other computers that nobody has taken yet.</summary>
     public int OpenColours => Lobby.Open.Count();
@@ -69,8 +73,10 @@ public sealed class LobbyHost(string hostName) : IDisposable
     /// </summary>
     public void SetGame(string game, IReadOnlyList<string> settings, IReadOnlyList<LobbySeat> seats)
     {
-        (_game, _settings, _seats) = (game, settings, seats);
-        var changed = false;
+        var nextSettings = settings.ToArray();
+        var nextSeats = seats.ToArray();
+        var changed = _game != game || !_settings.SequenceEqual(nextSettings) || !_seats.SequenceEqual(nextSeats);
+        (_game, _settings, _seats) = (game, nextSettings, nextSeats);
         foreach (var peer in Joined.Where(p => p.Seat is { } seat && !IsOpenOrTheirs(seat, p)))
         {
             peer.Seat = null;
@@ -78,6 +84,11 @@ public sealed class LobbyHost(string hostName) : IDisposable
         }
 
         changed |= SeatWaiting();
+        if (changed)
+        {
+            AdvanceRevision();
+        }
+
         Send();
         if (changed)
         {
@@ -116,13 +127,23 @@ public sealed class LobbyHost(string hostName) : IDisposable
                 _peers.Remove(peer);
                 if (peer.Name is not null)
                 {
+                    var hadSeat = peer.Seat is not null;
                     Tell("", ChatText.Clean($"{peer.Name} left: {ChatText.Clean(peer.Connection.CloseReason) ?? "the connection closed."}")!);
+                    if (hadSeat)
+                    {
+                        AdvanceRevision();
+                    }
+
                     changed = true;
                 }
             }
         }
 
-        changed |= SeatWaiting();
+        if (SeatWaiting())
+        {
+            AdvanceRevision();
+            changed = true;
+        }
         if (changed || _resend)
         {
             Send();
@@ -182,11 +203,20 @@ public sealed class LobbyHost(string hostName) : IDisposable
                 if (IsOpenOrTheirs(take.Seat, peer) && peer.Seat != take.Seat)
                 {
                     peer.Seat = take.Seat;
+                    AdvanceRevision();
                     return true;
                 }
 
                 _resend = true;
                 peer.Sent = null; // the lobby again, as it is
+                return false;
+            case LobbyReady ready when peer.Name is not null && peer.Seat is not null:
+                if (ready.Revision == _revision && peer.Ready != ready.Ready)
+                {
+                    peer.Ready = ready.Ready;
+                    return true;
+                }
+
                 return false;
             case ChatSay say when peer.Name is not null:
                 if (ChatText.Clean(say.Text) is { } line && peer.Chat.Take(Time.GetUtcNow(), peer.Connection))
@@ -217,9 +247,15 @@ public sealed class LobbyHost(string hostName) : IDisposable
         }
 
         peer.Name = ChatText.Clean(request.Name) ?? "Player";
+        var previousSeat = peer.Seat;
         if (request.Seat is { } wanted && IsOpenOrTheirs(wanted, peer))
         {
             peer.Seat = wanted;
+        }
+
+        if (peer.Seat != previousSeat)
+        {
+            AdvanceRevision();
         }
 
         Tell("", $"{peer.Name} joined.");
@@ -248,6 +284,15 @@ public sealed class LobbyHost(string hostName) : IDisposable
         return changed;
     }
 
+    private void AdvanceRevision()
+    {
+        _revision = checked(_revision + 1);
+        foreach (var peer in Joined)
+        {
+            peer.Ready = false;
+        }
+    }
+
     /// <summary>Sends each player the lobby, when it differs from what that player last got.</summary>
     private void Send()
     {
@@ -255,7 +300,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
         var lobby = Lobby;
         foreach (var peer in Joined)
         {
-            var update = new LobbyUpdate(lobby, peer.Seat);
+            var update = new LobbyUpdate(lobby, peer.Seat, _revision);
             var text = System.Text.Encoding.UTF8.GetString(NetSerializer.Serialize(update));
             if (text != peer.Sent)
             {
@@ -283,6 +328,8 @@ public sealed class LobbyHost(string hostName) : IDisposable
         public string? Name { get; set; }
 
         public PlayerId? Seat { get; set; }
+
+        public bool Ready { get; set; }
 
         /// <summary>The lobby as last sent to this player.</summary>
         public string? Sent { get; set; }

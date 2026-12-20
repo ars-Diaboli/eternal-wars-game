@@ -164,6 +164,23 @@ public sealed class SaveFileStreamTests : IDisposable
     }
 
     [Fact]
+    public void ReadLabel_AReplaySummaryProvidesItsPreviewBeforeTheCommandLog()
+    {
+        var (session, initial) = NewGame();
+        var record = GameReplay.Record(initial, session) with
+        {
+            Commands = [.. Enumerable.Range(0, 100_000).Select(i => new EndTurnCommand(new PlayerId(i % 2)))],
+        };
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(GameRecordSerializer.Serialize(record)));
+
+        var label = GameRecordLabel.Read(stream, 17);
+
+        Assert.Equal(record.Replay, label.Replay);
+        Assert.Equal(record.Replay!.Map, label.MapName);
+        Assert.True(stream.Position < stream.Length / 2);
+    }
+
+    [Fact]
     public void List_ASaveWhoseCommandsAreDamaged_StillListsFromItsLabel()
     {
         var path = GameSaves.SaveRecord(_folder, "damaged", SavedRecord("damaged"));
@@ -226,10 +243,85 @@ public sealed class SaveFileStreamTests : IDisposable
         var (session, initial) = NewGame();
         GameSaves.SaveReplay(_folder, "final", initial, session);
 
-        var info = Assert.Single(GameSaves.ListReplays(_folder)).Info!;
+        var entry = Assert.Single(GameSaves.ListReplays(_folder));
+        var info = entry.Info!;
 
         Assert.Equal("final", info.Name);
         Assert.Equal(initial.Name, info.Map);
-        Assert.Equal("", info.Date);
+        Assert.Equal(session.State.Date.ToString(), info.Date);
+        Assert.Equal(session.State.CurrentPlayer.Name, info.Player);
+        Assert.NotEmpty(info.SavedAt);
+        Assert.Equal(GameRecordDocument.CurrentFormatVersion, entry.FormatVersion);
+        Assert.Null(GameRecordSerializer.Load(entry.Path).Save); // a replay still has no save label
+    }
+
+    [Fact]
+    public void ListReplays_AnOlderRecordWithoutASummaryUsesItsMapAndFileTime()
+    {
+        var (session, initial) = NewGame();
+        var path = Path.Combine(_folder, "old" + GameRecordSerializer.FileExtension);
+        GameRecordSerializer.Save(GameReplay.Record(initial, session) with { FormatVersion = 8, Replay = null }, path);
+
+        var entry = Assert.Single(GameSaves.ListReplays(_folder));
+
+        Assert.Equal("old", entry.Info!.Name);
+        Assert.Equal(initial.Name, entry.Info.Map);
+        Assert.Empty(entry.Info.Date);
+        Assert.Empty(entry.Info.Player);
+        Assert.NotEmpty(entry.Info.SavedAt);
+        Assert.Equal(8, entry.FormatVersion);
+        Assert.True(SaveSlotText.Lines([entry]).Single().Loadable);
+    }
+
+    [Fact]
+    public void SaveReplayRecord_UsesTheNewReplayTimeInsteadOfTheSourceSaveTime()
+    {
+        var record = SavedRecord();
+        var oldSave = record.Save! with { SavedAt = "2001-01-01T00:00:00.0000000+00:00" };
+        GameSaves.SaveReplayRecord(_folder, "from-old-save", record with { Save = oldSave, Replay = null });
+
+        var info = Assert.Single(GameSaves.ListReplays(_folder)).Info!;
+
+        Assert.NotEqual(oldSave.SavedAt, info.SavedAt);
+        Assert.Equal(oldSave.Date, info.Date);
+        Assert.Equal(oldSave.Player, info.Player);
+        Assert.Equal(oldSave.Map, info.Map);
+    }
+
+    [Fact]
+    public void List_ARecordWithANewerHeaderVersion_RemainsVisibleButCannotBeLoaded()
+    {
+        var record = SavedRecord("future");
+        var text = GameRecordSerializer.Serialize(record).Replace(
+            $"\"formatVersion\": {GameRecordDocument.CurrentFormatVersion}", "\"formatVersion\": 99", StringComparison.Ordinal);
+        File.WriteAllText(GameSaves.PathFor(_folder, "future"), text);
+
+        var entry = Assert.Single(GameSaves.List(_folder));
+        var line = Assert.Single(SaveSlotText.Lines([entry]));
+
+        Assert.Null(entry.Info);
+        Assert.Contains("newer", entry.Error, StringComparison.OrdinalIgnoreCase);
+        Assert.False(line.Loadable);
+        Assert.Equal(99, line.FormatVersion);
+    }
+
+    [Fact]
+    public void Delete_RefusesToRemoveEitherAutosaveSlot()
+    {
+        var paths = new[]
+        {
+            GameSaves.PathFor(_folder, GameSaves.AutosaveCurrentName),
+            GameSaves.PathFor(_folder, GameSaves.AutosavePreviousName),
+        };
+        foreach (var path in paths)
+        {
+            GameRecordSerializer.Save(SavedRecord(), path);
+        }
+
+        foreach (var path in paths)
+        {
+            Assert.Throws<ArgumentException>(() => GameSaves.Delete(path));
+            Assert.True(File.Exists(path));
+        }
     }
 }

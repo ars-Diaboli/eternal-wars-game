@@ -774,7 +774,7 @@ object ZoneAtmosphere
   variation: Int32
   wind: Int32
 
-# Saves and replays (*.ewsave.json, *.ewreplay.json), format v8
+# Saves and replays (*.ewsave.json, *.ewreplay.json), format v9
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -1326,6 +1326,7 @@ object GameRecordDocument
   generated: GenerationInfo
   map: MapDocument (required)
   options: GameOptions (required)
+  replay: ReplayInfo
   save: SaveInfo
 object GarrisonDocument
   definition: String (required)
@@ -1794,6 +1795,11 @@ object RenameTownCommand
 object RepeatAction
   actions: IReadOnlyList<EventAction>
   times: EventExpr
+object ReplayInfo
+  date: String
+  map: String
+  player: String
+  recordedAt: String
 object ResolveTreasureChestCommand
   player: PlayerId
   reward: TreasureChestReward

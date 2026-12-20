@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-674**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-681**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -17,10 +17,10 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
-| [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 27 |
-| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 74 |
+| [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 28 |
+| [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 76 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 19 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 284 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 285 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -700,3 +700,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [671](architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20) | architecture | Durable memory for significant changes (2026-12-20) | implemented |
 | [672](presentation.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | presentation | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
 | [673](presentation.md#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | presentation | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
+| [674](random-maps-and-editor.md#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | random-maps-and-editor | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
+| [676](random-maps-and-editor.md#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | random-maps-and-editor | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
+| [677](multiplayer.md#adr-677-lan-readiness-waiting-and-chat-continuity-2026-12-20) | multiplayer | LAN readiness, waiting and chat continuity (2026-12-20) | implemented; rendered review open |
+| [679](game-modes.md#adr-679-replay-and-save-selection-metadata-protected-deletion-and-explicit-takeover-branches-2026-12-20) | game-modes | Replay and save selection metadata, protected deletion and explicit takeover branches (2026-12-20) | implemented; rendered review open |
+| [680](presentation.md#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20) | presentation | Game menu preferences, live previews and stable category actions (2026-12-20) | implemented; rendered review open |

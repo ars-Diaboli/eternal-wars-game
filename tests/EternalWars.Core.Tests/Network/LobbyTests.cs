@@ -52,6 +52,77 @@ public class LobbyTests
     }
 
     [Fact]
+    public void ASeatedPlayer_CanMarkReadyAndCancelReadiness()
+    {
+        using var lobby = Lobby(Here(Blue), Open(Red));
+        var bob = Join(lobby, "Bob");
+        var revision = bob.LobbyRevision;
+
+        Assert.False(bob.Lobby!.Seats.Single(s => s.Id == Red).Ready);
+        bob.SetLobbyReady(revision, true);
+        Pump(lobby, bob);
+        Assert.True(lobby.IsReadyAt(Red));
+        Assert.True(bob.Lobby!.Seats.Single(s => s.Id == Red).Ready);
+
+        bob.SetLobbyReady(revision, false);
+        Pump(lobby, bob);
+        Assert.False(lobby.IsReadyAt(Red));
+        Assert.False(bob.Lobby!.Seats.Single(s => s.Id == Red).Ready);
+    }
+
+    [Fact]
+    public void ASetupOrSeatChange_ClearsReadiness_AndIgnoresAStaleReadyRequest()
+    {
+        using var lobby = Lobby(Here(Blue), Open(Red), Open(Green));
+        var bob = Join(lobby, "Bob");
+        var revision = bob.LobbyRevision;
+        bob.SetLobbyReady(revision, true);
+        Pump(lobby, bob);
+        Assert.True(lobby.IsReadyAt(Red));
+
+        lobby.SetGame("Changed Towns", ["Fog: refog"], [Here(Blue), Open(Red), Open(Green)]);
+        Pump(lobby, bob);
+        Assert.NotEqual(revision, bob.LobbyRevision);
+        Assert.False(lobby.IsReadyAt(Red));
+        Assert.False(bob.Lobby!.Seats.Single(s => s.Id == Red).Ready);
+
+        bob.SetLobbyReady(revision, true);
+        Pump(lobby, bob);
+        Assert.False(lobby.IsReadyAt(Red));
+
+        lobby.SetGame("Changed Towns", ["Fog: refog"], [Here(Blue), Computer(Red), Open(Green)]);
+        Pump(lobby, bob);
+        Assert.Equal(Green, bob.LobbySeat);
+        Assert.False(lobby.IsReadyAt(Green));
+    }
+
+    [Fact]
+    public void ReadinessAndPauseDetails_RoundTripInTheirAllowedDirections()
+    {
+        var ready = new LobbyReady(7, true);
+        var readReady = Assert.IsType<LobbyReady>(NetSerializer.Deserialize(NetSerializer.Serialize(ready), fromClient: true));
+        Assert.Equal(ready, readReady);
+        Assert.Throws<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(NetSerializer.Serialize(ready), fromClient: false));
+
+        var update = new LobbyUpdate(
+            new LobbyState("Ann", "Two Towns", ["Fog: refog"], [new LobbySeat(Red, "Red", SeatKind.Remote, "Bob", "Town") { Ready = true }], []),
+            Red,
+            7);
+        var readUpdate = Assert.IsType<LobbyUpdate>(NetSerializer.Deserialize(NetSerializer.Serialize(update), fromClient: false));
+        Assert.Equal(7, readUpdate.Revision);
+        Assert.True(Assert.Single(readUpdate.Lobby.Seats).Ready);
+
+        var paused = new GamePaused("Nobody plays Red yet.")
+        {
+            Waiting = [new PausedPlayer(Red, "Red", "Bob left.")],
+        };
+        var readPause = Assert.IsType<GamePaused>(NetSerializer.Deserialize(NetSerializer.Serialize(paused), fromClient: false));
+        Assert.Equal(paused.Reason, readPause.Reason);
+        Assert.Equal(paused.Waiting[0], Assert.Single(readPause.Waiting));
+        Assert.Throws<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(NetSerializer.Serialize(paused), fromClient: true));
+    }
+
+    [Fact]
     public void AColourTheHostTakesBack_LeavesItsPlayerWaiting_UntilAnotherOpens()
     {
         using var lobby = Lobby(Here(Blue), Open(Red), Open(Green));
@@ -186,13 +257,12 @@ public class LobbyTests
         Until(() => browser.Poll() && browser.Games[0].Info.OpenColours == 0);
 
         announcer.Dispose();
-        for (var i = 0; i < 3; i++)
+        Until(() =>
         {
             browser.Probe();
             browser.Poll();
-        }
-
-        Assert.Empty(browser.Games);
+            return browser.Games.Count == 0;
+        });
     }
 
     private static LobbySeat Here(PlayerId id) => new(id, Name(id), SeatKind.Host, "Ann", "");

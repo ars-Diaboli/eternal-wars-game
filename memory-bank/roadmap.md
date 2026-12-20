@@ -21,8 +21,11 @@ See [active context](active-context.md) for the current focus and next steps.
 
 ## Interface
 - [x] Bound windowed height to 720–2560 pixels and offer 100/150/200 % UI scales at 720p/1080p/1440p ([ADR-672](decisions/presentation.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20)).
+- [x] Organize game preferences into scrollable categories with aligned rows, pre-game Layout access, live previews and a shared Apply/Reset/Resume footer ([ADR-680](decisions/presentation.md#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20)).
 
 ## Open checks in Godot
+- [ ] Inspect settings previews and the shared category footer at 720p and 1080p (ADR-680).
+- [ ] Inspect save/replay previews and the two-row replay controls at 720p and 1080p (ADR-679).
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):
       - Spells and magic: rank display in the HUD and hero screen (ADR-122); ADR-123 control / resurrection spells and the AI's buffs,
         curses, dispels and revives; the info adventure spells' screens (Distant Vision, Detect Magic, …); guild spells fixed by the map
@@ -161,6 +164,10 @@ Content draft: [artifacts.md](../docs/content/artifacts.md).
 - [x] Replay viewer: a battle where only the computer fights taken over by the viewer, from its start (ADR-233)
 - [x] Save/load: replay times measured (5 s for eight players to month 5); the viewer's forward jumps play on instead of replaying, no state
       snapshot until loading itself is too slow (ADR-234)
+- [x] Load/save/replay selection: compact map, player, day, time and compatibility rows; selected-entry previews; named overwrite/delete confirmations;
+      damaged and newer records stay visible, and autosaves are protected (ADR-679)
+- [x] Replay playback controls: one day scrub bar with day marks, speeds and previous/next event; takeover is separate and explains its new branch
+      (ADR-679)
 
 ### Arena mode (ADR-097, ADR-100; before 1.0, after the Phase 3 exit)
 - [x] Core: the arena switch in the map (no victory or loss conditions), combat places; day 1 with unlimited movement and building (the
@@ -348,11 +355,11 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Apply the 26 new approvals from the [second portrait review](../docs/content/art/creature-portrait-review-2026-12-15-round2.csv).
 - [x] Apply the final 58 changes and verify all 173 [approved creature portraits](../docs/content/art/creature-portrait-review-2026-12-15-round3.csv).
 - [x] Main menu priorities and conditional Continue (ADR-577).
-- [ ] New game and scenario browser with one searchable list, map preview and setup summary.
-- [ ] Random map and player setup with labeled player rows, separate generation settings, seed and advanced rules under Details, and settings preserved after a failed roll.
-- [ ] Arena and tournament setup shares the player rows from Random Map. Show match length, win condition and allowed choices beside them. Group tournament-only restrictions separately.
+- [x] New game and scenario browser: one searchable list with a cached map preview and setup/objective summary (ADR-676; rendered review open).
+- [x] Random map and player setup: labeled player rows, separate generation settings, seed and advanced rules under Details, and setup preserved for retry (ADR-674; rendered review open).
+- [x] Arena and tournament setup shares the Random Map player-row order; show match length, deciding-battle win condition and allowed choices beside the rows, with Tournament restrictions separate (rendered review open).
 - [ ] Campaign, prologue and story choices. Add illustrated chapter headers, summarize objectives, show returning heroes and rewards, distinguish Resume from Restart and keep story lines short enough to read comfortably.
-- [ ] Multiplayer browser, LAN lobby, chat and pause. Group connection status, host, seats and readiness. Keep the local seat marked, show who is waiting and why, preserve chat while joining and separate Leave from Ready.
+- [x] Multiplayer browser, LAN lobby, chat and pause. Group connection status, host, seats and readiness; mark the local seat, name waiting players and explain why, preserve chat through joining and keep Leave separate from Ready (ADR-677; rendered review open).
 - [ ] Load, save and replay selection. Show map, player, day, time and compatibility in compact rows. Preview the selected entry and name it when asking for confirmation before overwriting or deleting it.
 - [ ] Replay controls and takeover. Use one scrub bar with day markers, playback speed and previous and next event controls. Separate takeover from playback and explain how it creates a new branch.
 - [ ] Leaderboard, records, victory and defeat. Lead with the result, player and decisive metric. Place graphs, turns and statistics below, with distinct line markers and player names. Offer replay, next scenario or return as appropriate.

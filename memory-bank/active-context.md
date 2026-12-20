@@ -6,9 +6,32 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+Game preferences now use scrollable categories with aligned rows, pre-game Layout access and a shared Apply/Reset/Resume footer. Layout and Graphics
+show an illustrative map/HUD preview that follows effective UI scale, mirroring and atmosphere (ADR-680). The Release build passed with zero warnings
+or errors, all 139 guard tests passed, the smoke script parsed cleanly and scoped whitespace checks passed. CI covers pre-game resets at 720p/1080p
+and the in-game footer; Godot is unavailable locally, so rendered runs and frame inspection remain open.
+
+LAN multiplayer groups hosting and discovery, shows connection and seat readiness, marks the local seat, names unseated players and separates
+Ready from Leave. Readiness is advisory and tied to a setup revision; setup and seat changes clear it. Lobby chat history and drafts carry into play,
+and pause messages identify each waiting colour and reason (ADR-677, protocol 11). Godot rendered browser and host-lobby review remains open.
+
 New mechanics, substantial multi-system features, game or art-direction changes, and project-wide architecture/build/agent-workflow
 changes now require a durable memory handoff before completion (ADR-671). See the [memory-bank rules](README.md); both agent entry
 points and the invariant reviewer link to them. The editor's representative-hardware performance follow-up remains open below.
+
+The new-game browser now shows all map categories in one searchable list, with category/size filters, saved sorting, a cached surface-terrain preview
+and a player/objective summary (ADR-676). The `MapPreviewTests`, solution build, PowerShell 7 smoke-script parse and 139 guard checks pass. `GODOT` is
+unset, so the new browser scenario and rendered frame review remain open.
+
+Random-map setup now separates generation controls from labeled player rows and collapses fog, difficulty, timer and the debug seed under Details
+(ADR-674). Failed/refused rolls keep the selected values and offer Try again; imperfect maps retain Start anyway until a setting changes. The
+PowerShell 7 smoke script parses, the solution build succeeds with zero warnings and errors, and all 139 guard tests pass. No Godot executable is
+configured, so rendered checks at 720p and 1080p and frame review remain open.
+
+Arena and Tournament setup now use Random Map's player-column order and place match length, deciding-battle win condition and allowed choices beside
+the rows. Tournament restrictions have their own group, and battle modes hide scenario objectives they ignore. The solution build, six UI source-scan
+tests, PowerShell 7 smoke-script parse and 139 guard tests pass. Godot is not configured, so the four setup smoke scenarios at 720p and HD and frame
+inspection remain open.
 
 Windowed apps now enforce 720–2560 vertical pixels; 100%, 150% and 200% UI scales become available at 720p, 1080p and 1440p (ADR-672).
 The saved preference survives temporary resize fallback. The solution build, all 5,460 tests and the 139 guard checks passed; Godot 4.8
@@ -93,7 +116,7 @@ Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-en
 with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera
 and zoom out. Listen for a smooth change of direction and a quieter mill at overview zoom.
 
-The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18). LAN hosts and clients both need protocol 10.
+The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18). LAN hosts and clients both need protocol 11 (ADR-677).
 
 Check [site lighting and motion](decisions/presentation.md#adr-639-site-lighting-and-motion-2026-12-18)
 with `SiteLightingTests`, `game-fog-sites`, `game-regional-landmarks` and `editor-landmarks`.

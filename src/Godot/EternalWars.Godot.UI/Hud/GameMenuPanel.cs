@@ -6,8 +6,8 @@ using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
-/// <summary>One line of the save list. <see cref="Name"/> fills the name field; unreadable files cannot be loaded.</summary>
-public sealed record SaveItem(string Path, string Label, string? Name, bool Loadable);
+/// <summary>One line of the save list and its selection preview; unreadable or newer records cannot be loaded.</summary>
+public sealed record SaveItem(string Path, string Label, string? Name, bool Loadable, string Preview = "", bool Deletable = true);
 
 /// <summary>
 /// The game menu, in category tabs. "Save and load" (ADR-058): the saves in a folder, newest first, a name field and Save / Load / Delete. Works on
@@ -20,6 +20,7 @@ public sealed record SaveItem(string Path, string Label, string? Name, bool Load
 public partial class GameMenuPanel : CenterContainer
 {
     private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 220) };
+    private readonly Label _preview = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly LineEdit _name = new() { PlaceholderText = Texts.Key("game-menu.save-name"), CustomMinimumSize = UiSizes.Width(300) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Button _save = new Button { Text = Texts.Key("game-menu.save") }.WithIcon(UiIcon.Save, keepText: true);
@@ -77,6 +78,10 @@ public partial class GameMenuPanel : CenterContainer
     private readonly OptionButton _uiScale = WithTooltip(new OptionButton(), Texts.Key("layout.ui-scale.tip"));
     private readonly OptionButton _panelOpacity = WithTooltip(
         Choices([.. InterfaceSettings.PanelOpacities.Select(o => $"{o} %")]), Texts.Key("layout.panel-opacity.tip"));
+    private readonly SettingsPreview _layoutPreview = new();
+    private readonly SettingsPreview _graphicsPreview = new();
+    private readonly Label _layoutPreviewDetails = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Label _graphicsPreviewDetails = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly OptionButton _language = new() { CustomMinimumSize = UiSizes.Width(200), TooltipText = Texts.Key("language.tip") };
     private IReadOnlyList<(string Language, string Name)> _languages = [];
     private IReadOnlyList<SaveItem> _entries = [];
@@ -84,8 +89,13 @@ public partial class GameMenuPanel : CenterContainer
     private Action<string> _deleteSave = null!;
     private bool _canSave;
     private readonly Button _close = new Button { Text = Texts.Key("game-menu.resume") }.WithIcon(UiIcon.Close, keepText: true);
+    private int _savesTab;
+    private int _settingsTab;
     private int _graphicsTab;
     private int _soundTab;
+    private int _layoutTab;
+    private int _battleTab;
+    private float _effectiveUiScale = 1f;
     private Action? _returnFromPreferences;
 
     /// <summary>The player asked to save under this name.</summary>
@@ -159,17 +169,22 @@ public partial class GameMenuPanel : CenterContainer
         panel.AddChild(outer);
         outer.AddChild(_tabs);
         var rows = Tab(Texts.Key("game-menu.tab.saves"));
-        _tabs.WithTabIcon(rows.GetIndex(), UiIcon.Save);
+        _savesTab = _tabs.GetTabCount() - 1;
+        _tabs.WithTabIcon(_savesTab, UiIcon.Save);
         var settings = Tab(Texts.Key("game-menu.tab.settings"));
-        _tabs.WithTabIcon(settings.GetIndex(), UiIcon.Settings);
+        _settingsTab = _tabs.GetTabCount() - 1;
+        _tabs.WithTabIcon(_settingsTab, UiIcon.Settings);
         var sound = Tab(Texts.Key("game-menu.tab.sound"));
+        _soundTab = _tabs.GetTabCount() - 1;
         var layout = Tab(Texts.Key("game-menu.tab.layout"));
+        _layoutTab = _tabs.GetTabCount() - 1;
         var video = Tab(Texts.Key("game-menu.video"));
-        _graphicsTab = video.GetIndex();
-        _soundTab = sound.GetIndex();
+        _graphicsTab = _tabs.GetTabCount() - 1;
         var battle = Tab(Texts.Key("game-menu.combat"));
+        _battleTab = _tabs.GetTabCount() - 1;
         _list.SizeFlagsVertical = SizeFlags.ExpandFill;
         rows.AddChild(_list);
+        rows.AddChild(_preview);
 
         var saveRow = new HBoxContainer();
         saveRow.AddChild(_name);
@@ -189,11 +204,11 @@ public partial class GameMenuPanel : CenterContainer
         actions.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         var reset = new Button { Text = Texts.Key("game-menu.reset"), Disabled = true };
         var apply = new Button { Text = Texts.Key("game-menu.apply"), Disabled = true };
-        _tabs.TabChanged += index => reset.Disabled = index == 0;
+        _tabs.TabChanged += index => reset.Disabled = index == _savesTab;
         reset.Pressed += () =>
         {
             var defaults = InterfaceSettings.Default;
-            if (_tabs.GetCurrentTabControl() == settings)
+            if (_tabs.CurrentTab == _settingsTab)
             {
                 ChangeSpeeds(SpeedSettings.Default with { Battle = _speeds.Battle });
                 ChangeInterface(_interface with
@@ -202,7 +217,7 @@ public partial class GameMenuPanel : CenterContainer
                     Fog = defaults.Fog, MapEdge = defaults.MapEdge, ShowGrid = defaults.ShowGrid, ShowObjectLabels = defaults.ShowObjectLabels, Language = defaults.Language,
                 });
             }
-            else if (_tabs.GetCurrentTabControl() == video)
+            else if (_tabs.CurrentTab == _graphicsTab)
             {
                 ChangeInterface(_interface with
                 {
@@ -211,16 +226,16 @@ public partial class GameMenuPanel : CenterContainer
                     Icons = defaults.Icons, Cursors = defaults.Cursors,
                 });
             }
-            else if (_tabs.GetCurrentTabControl() == battle)
+            else if (_tabs.CurrentTab == _battleTab)
             {
                 ChangeSpeeds(_speeds with { Battle = SpeedSettings.Default.Battle });
             }
-            else if (_tabs.GetCurrentTabControl() == sound)
+            else if (_tabs.CurrentTab == _soundTab)
             {
                 ShowAudio(AudioSettings.Default);
                 ChangeAudio(_audio);
             }
-            else if (_tabs.GetCurrentTabControl() == layout)
+            else if (_tabs.CurrentTab == _layoutTab)
             {
                 ShowLayout(LayoutSettings.Default);
                 ChangeLayout(_layout);
@@ -265,6 +280,10 @@ public partial class GameMenuPanel : CenterContainer
         _grid.Toggled += on => ChangeInterface(_interface with { ShowGrid = on });
         settings.AddChild(_labels);
         _labels.Toggled += on => ChangeInterface(_interface with { ShowObjectLabels = on });
+        video.AddChild(new HSeparator());
+        video.AddChild(new Label { Text = Texts.Key("game-menu.preview.heading") });
+        video.AddChild(_graphicsPreview);
+        video.AddChild(_graphicsPreviewDetails);
         video.AddChild(_clutter); // a graphics setting (ADR-425)
         _clutter.Toggled += on => ChangeInterface(_interface with { GroundClutter = on });
         video.AddChild(_atmosphere); // a graphics setting (ADR-488)
@@ -305,6 +324,10 @@ public partial class GameMenuPanel : CenterContainer
 
         // Layout (ADR-118, UI-3; ADR-156; ADR-309): where the screens put their parts, kept on this computer; applied at once.
         layout.AddChild(new Label { Text = Texts.Key("layout.heading") });
+        layout.AddChild(new HSeparator());
+        layout.AddChild(new Label { Text = Texts.Key("game-menu.preview.heading") });
+        layout.AddChild(_layoutPreview);
+        layout.AddChild(_layoutPreviewDetails);
         layout.AddRow(Texts.Key("layout.initiative-bar"), _initiativeBar, 248);
         layout.AddRow(Texts.Key("layout.adventure-map"), _mirrored, 248);
         _initiativeBar.ItemSelected += index => ChangeLayout(_layout with { InitiativeBar = (ScreenEdge)index });
@@ -345,7 +368,7 @@ public partial class GameMenuPanel : CenterContainer
             {
                 var entry = _entries[index];
                 ConfirmDialog.Open(_delete, Texts.Key("game-menu.delete"),
-                    ConfirmDialog.Lines(Texts.Line("save.delete", ("name", entry.Name ?? entry.Label))),
+                    ConfirmDialog.Lines(Texts.Line("save.delete", ("name", entry.Name ?? entry.Label)), entry.Preview),
                     Texts.Key("game-menu.delete-confirm"), () => Delete(entry), cancelFirst: true);
             }
         };
@@ -359,7 +382,7 @@ public partial class GameMenuPanel : CenterContainer
             _deleteSave(entry.Path);
             SetMessage(Texts.Line("game-menu.deleted"));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
             SetMessage(Texts.Line("game-menu.delete-failed", ("reason", e.Message)));
         }
@@ -379,7 +402,7 @@ public partial class GameMenuPanel : CenterContainer
         }
     }
 
-    /// <summary>Before a game, expose only Graphics and Sound and skip save discovery and player settings.</summary>
+    /// <summary>Before a game, expose Graphics, Sound and Layout without save discovery or player settings.</summary>
     public void OpenPreferences(Action back)
     {
         _returnFromPreferences = back;
@@ -388,7 +411,7 @@ public partial class GameMenuPanel : CenterContainer
         _tabs.CurrentTab = _graphicsTab;
         for (var index = 0; index < _tabs.GetTabCount(); index++)
         {
-            _tabs.SetTabHidden(index, index != _graphicsTab && index != _soundTab);
+            _tabs.SetTabHidden(index, index != _graphicsTab && index != _soundTab && index != _layoutTab);
         }
 
         Show();
@@ -425,7 +448,7 @@ public partial class GameMenuPanel : CenterContainer
     }
 
     /// <summary>Shows the interface settings read from the settings file.</summary>
-    public void ShowInterface(InterfaceSettings settings, int height)
+    public void ShowInterface(InterfaceSettings settings, int height, float effectiveUiScale)
     {
         _interface = settings;
         _detailed.SetPressedNoSignal(settings.DetailedTooltips);
@@ -445,12 +468,13 @@ public partial class GameMenuPanel : CenterContainer
         _icons.Selected = (int)settings.Icons;
         _cursors.Selected = (int)settings.Cursors;
         ShowLanguages(settings.Normalized().Language);
-        RefreshUiScales(height);
+        RefreshUiScales(height, effectiveUiScale);
         _panelOpacity.Selected = Math.Max(0, InterfaceSettings.PanelOpacities.ToList().IndexOf(settings.Normalized().PanelOpacityPercent));
+        UpdatePreviews();
     }
 
     /// <summary>Refreshes the available scales without changing the saved preference on a resize.</summary>
-    public void RefreshUiScales(int height)
+    public void RefreshUiScales(int height, float effectiveUiScale)
     {
         var scales = InterfaceSettings.UiScalesForHeight(height);
         _uiScale.Clear();
@@ -461,6 +485,8 @@ public partial class GameMenuPanel : CenterContainer
 
         var effective = InterfaceSettings.EffectiveUiScale(_interface.UiScalePercent, height);
         _uiScale.Select(_uiScale.GetItemIndex(effective));
+        _effectiveUiScale = effectiveUiScale;
+        UpdatePreviews();
     }
 
     /// <summary>The language picker (ADR-496): every language with a table, by its own name, the one in use picked.</summary>
@@ -533,6 +559,7 @@ public partial class GameMenuPanel : CenterContainer
     private void ChangeInterface(InterfaceSettings settings)
     {
         _interface = settings;
+        UpdatePreviews();
         PreferencesPending?.Invoke(true);
                 InterfaceChanged?.Invoke(settings);
     }
@@ -543,6 +570,18 @@ public partial class GameMenuPanel : CenterContainer
         _layout = layout;
         _initiativeBar.Selected = (int)layout.InitiativeBar;
         _mirrored.Selected = layout.Mirrored ? 1 : 0;
+        UpdatePreviews();
+    }
+
+    private void UpdatePreviews()
+    {
+        var scalePercent = (int)Math.Round(_effectiveUiScale * 100);
+        _layoutPreview.Configure(_effectiveUiScale, _layout.Mirrored, _interface.Atmosphere);
+        _graphicsPreview.Configure(_effectiveUiScale, _layout.Mirrored, _interface.Atmosphere);
+        _layoutPreviewDetails.Text = Texts.Line("game-menu.preview.layout",
+            ("scale", scalePercent), ("layout", Texts.Key(_layout.Mirrored ? "game-menu.preview.mirrored" : "game-menu.preview.normal")));
+        _graphicsPreviewDetails.Text = Texts.Line("game-menu.preview.graphics",
+            ("atmosphere", Texts.Key(_interface.Atmosphere ? "game-menu.preview.on" : "game-menu.preview.off")));
     }
 
     private event Action<bool>? PreferencesPending;
@@ -616,9 +655,21 @@ public partial class GameMenuPanel : CenterContainer
     /// <summary>A tab page: its rows, titled <paramref name="title"/>.</summary>
     private VBoxContainer Tab(string title)
     {
-        var page = new VBoxContainer { Name = title.Replace('.', '_') };
+        var scroll = new ScrollContainer
+        {
+            Name = title.Replace('.', '_'),
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
+        var page = new VBoxContainer
+        {
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+        };
         page.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
-        _tabs.AddChild(page);
+        scroll.AddChild(page);
+        _tabs.AddChild(scroll);
         _tabs.SetTabTitle(_tabs.GetTabCount() - 1, title);
         return page;
     }
@@ -633,6 +684,7 @@ public partial class GameMenuPanel : CenterContainer
     private void ChangeLayout(LayoutSettings layout)
     {
         _layout = layout;
+        UpdatePreviews();
         PreferencesPending?.Invoke(true);
         LayoutChanged?.Invoke(layout);
     }
@@ -667,11 +719,25 @@ public partial class GameMenuPanel : CenterContainer
 
     private void Refresh()
     {
+        var selectedIndex = _list.GetSelectedItems().FirstOrDefault(-1);
+        var selectedPath = selectedIndex >= 0 && selectedIndex < _entries.Count ? _entries[selectedIndex].Path : null;
         _entries = _listSaves();
         _list.Clear();
         foreach (var entry in _entries)
         {
             _list.AddItem(entry.Label);
+        }
+
+        if (selectedPath is not null)
+        {
+            var restoredIndex = _entries.Select((entry, index) => (entry, index))
+                .Where(item => item.entry.Path == selectedPath)
+                .Select(item => item.index)
+                .FirstOrDefault(-1);
+            if (restoredIndex >= 0)
+            {
+                _list.Select(restoredIndex);
+            }
         }
 
         UpdateButtons();
@@ -680,7 +746,9 @@ public partial class GameMenuPanel : CenterContainer
     private void UpdateButtons()
     {
         var selected = _list.GetSelectedItems().Length > 0 ? _list.GetSelectedItems()[0] : -1;
-        _load.Disabled = selected < 0 || !_entries[selected].Loadable;
-        _delete.Disabled = selected < 0;
+        var entry = selected >= 0 && selected < _entries.Count ? _entries[selected] : null;
+        _load.Disabled = entry is null || !entry.Loadable;
+        _delete.Disabled = entry is null || !entry.Deletable;
+        _preview.Text = entry?.Preview ?? Texts.Key("save.preview.select");
     }
 }

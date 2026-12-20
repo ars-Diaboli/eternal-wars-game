@@ -43,6 +43,31 @@ The four newest (ADR-424; treasure zones normal obstacles, start zones sparse):
 - **Deterministic** from (template, size, players, seed, monster strength, generator version), so a seed shares a map; each stage has its own seed stream
   (`SeedStreams`). Output is a scenario `GameState` (ADR-064), saved as an ordinary map by `MapConverter.ToDocument`.
 
+## New-game random-map setup
+
+Player rows label colour and player, controller, faction/town, hero, team, and the applicable starting bonus; a LAN lobby adds its joined-player
+column, and templates with fixed teams say so. Template generation settings (map size, hero limit, monster strength) stay separate from the player
+rows. General and advanced game rules are collapsed under **Details** by default; that section holds fog of war, difficulty, turn timer, and the
+seed in debug builds. Tournament templates keep their fixed one-hero limit and do not show the random-map hero-limit control.
+
+Generating a map covers the setup while it runs. If generation is refused or fails, keep every selected setup value and offer **Try again**; do
+not replace the user's choices with defaults. When all attempts produce a map with problems, retain the best result and offer **Start anyway**.
+Changing a setting discards that result so a subsequent start makes a map from the updated setup (ADR-674).
+
+Arena and Tournament setups use the same player-row order as random maps: colour/controller, faction or town, hero, then team; template-only starting
+bonuses remain in the template rows. A match panel beside the rows shows its length, deciding-battle win condition and available choices. Tournament
+restrictions are grouped separately, and the map's ordinary victory and defeat objectives are not shown because the deciding battle overrides them.
+
+## New-game scenario browser
+
+Hand-made maps, random-map templates, arenas, tournaments and campaign-like maps share one searchable list. The category filter starts at **All maps**;
+the size filter and saved name/size order apply to the same list. A map passed on launch is the preferred opening selection. Reordering the list does not
+reset its player setup; filtering the selection out chooses a visible entry, and an empty result clears the details and disables Start.
+
+A selected hand-made map shows a cached, top-down colour preview of its surface terrain, its size and player/team summary, and its explicit victory and
+defeat objectives. Browsing a random-map template does not run generation: its preview area says that the map is generated only when Start is pressed.
+Unreadable map data clears stale summary and preview details and cannot be started.
+
 ## The template (`MapTemplate`, format v14)
 
 Each zone offers an optional **Atmosphere** section (ADR-574). Pick a look or enable **Seeded biome choice**.

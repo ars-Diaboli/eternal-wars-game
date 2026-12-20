@@ -291,6 +291,7 @@
 | [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
 | [672](#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
 | [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
+| [680](#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20) | Game menu preferences, live previews and stable category actions (2026-12-20) | implemented; rendered review open |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4794,3 +4795,15 @@ scales the same projection measure: High 1.35×, Medium 1× (the existing thresh
 This changes selected mips, not texture residency; the separate graphics quality setting still
 chooses the model texture set when a game starts or loads. Inspect slow zooms and representative
 hardware before expanding the reviewed geometry pilot.
+
+### ADR-680: Game menu preferences, live previews and stable category actions (2026-12-20)
+**Status**: implemented; rendered review open.
+
+Keep preferences in distinct general, Sound, Layout, Graphics and Combat categories, separate from Save/load. Long category pages scroll inside a
+bounded viewport while the action footer remains in the same position. Reset category changes only that category; Apply persists the live changes,
+and Resume (or Close before a game) leaves the panel and saves them. Before a game, expose Graphics, Sound and Layout without requiring a map.
+
+Show a lightweight illustrative map/HUD in Layout and Graphics. It reflects the actual effective UI scale and mirrored side arrangement; Graphics
+also indicates Atmosphere on or off. This preview communicates settings but is not an in-world scene or a performance simulation. Smoke checks cover
+pre-game changes and category resets at 1280×720 and 1920×1080, and the F10 footer across categories. Inspect rendered previews and action placement
+at both sizes before closing review.

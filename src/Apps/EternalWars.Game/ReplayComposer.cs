@@ -29,6 +29,21 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
             SaveComposer.SaveItems(GameSaves.ListReplays(ProjectSettings.GlobalizePath(ReplaysFolder))), SaveComposer.SaveItems(GameSaves.List(parts.SettledSaveFolder())));
         screen.BackRequested += flow.ShowMainMenu;
         screen.WatchRequested += path => Watch(path, screen);
+        screen.DeleteRequested += item => DeleteReplay(screen, item);
+    }
+
+    private static void DeleteReplay(ReplayListScreen screen, SaveItem item)
+    {
+        try
+        {
+            GameSaves.Delete(item.Path);
+            screen.RemoveDeleted(item.Path);
+            screen.SetMessage(Texts.Key("game-menu.deleted"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            screen.SetMessage(Texts.Line("game-menu.delete-failed", ("reason", e.Message)));
+        }
     }
 
     /// <summary>Opens a replay or a save in the viewer, playing from day 1; a record that does not replay stays on the list with the reason.</summary>

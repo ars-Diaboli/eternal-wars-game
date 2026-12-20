@@ -95,14 +95,15 @@ public partial class NewGameScreen
     {
         if (outcome.Failure is { } failure)
         {
+            _start.SetLabel(Texts.Key("generate.retry"));
             if (failure is ArgumentException or InvalidOperationException)
             {
-                _status.Text = failure.Message; // a setup the generator refuses (too many humans, a hero picked twice, ...)
+                _status.Text = Texts.Line("generate.refused.retry", ("reason", failure.Message)); // a setup the generator refuses (too many humans, a hero picked twice, ...)
             }
             else
             {
                 GD.PushError($"Generating the map failed: {failure}");
-                _status.Text = Texts.Line("generate.failed", ("reason", failure.Message));
+                _status.Text = Texts.Line("generate.failed.retry", ("reason", failure.Message));
             }
 
             return;
@@ -111,7 +112,8 @@ public partial class NewGameScreen
         var result = outcome.Result!;
         if (TournamentRules.WhyNot(result.State) is { } notATournament)
         {
-            _status.Text = notATournament;
+            _start.SetLabel(Texts.Key("generate.retry"));
+            _status.Text = Texts.Line("generate.refused.retry", ("reason", notATournament));
             return;
         }
 
@@ -122,9 +124,12 @@ public partial class NewGameScreen
         }
 
         _generated = result;
-        _start.SetLabel("Start anyway");
+        _start.SetLabel(Texts.Key("generate.start-anyway"));
         var advisory = result.Advisories.Count == 0 ? "" : " " + Texts.Line("generate.advisory", ("notes", string.Join(" ", result.Advisories)));
-        _status.Text = $"Every try of this seed left problems; the best map has: {string.Join(" ", result.Problems)}{advisory} Start it anyway, or {(GameOptionsForm.ShowsSeed ? "change the seed" : "change a setting for another map")}.";
+        _status.Text = Texts.Line("generate.problems", (
+            "problems", string.Join(" ", result.Problems)),
+            ("advisory", advisory),
+            ("change", Texts.Key(GameOptionsForm.ShowsSeed ? "generate.change-seed" : "generate.change-settings")));
     }
 
     /// <summary>Gives up the map being made, if one is: its result is dropped when it comes.</summary>

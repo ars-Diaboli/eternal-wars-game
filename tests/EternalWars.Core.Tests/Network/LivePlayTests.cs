@@ -79,6 +79,10 @@ public class LivePlayTests
         Assert.Equal(Red, seat);
         Assert.StartsWith("Bob (Red) left the game", reason);
         Assert.Equal(host.PauseReason, cid.Paused);
+        var waiting = Assert.Single(cid.PausedWaiting);
+        Assert.Equal(Red, waiting.Seat);
+        Assert.Equal(session.State.GetPlayer(Red).Name, waiting.Player);
+        Assert.Equal(reason, waiting.Reason);
         Assert.StartsWith("The game is paused", session.Execute(new StepHeroCommand(Blue, A, Direction.East)).Error);
         Assert.StartsWith("The game is paused", cid.Session!.Execute(new SetAutoCombatCommand(Green, AutoCombatMode.Always)).Error);
 

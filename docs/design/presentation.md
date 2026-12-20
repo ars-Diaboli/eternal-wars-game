@@ -503,7 +503,8 @@ rendering and map UI (ADR-582).
   after a restart.
 - **Layout** (ADR-118, ADR-156, ADR-309): the "Layout" tab sets the battle's timeline (in the bottom row, the default, or at the top) and the adventure map's HUD:
   the default arrangement or its mirror, left and right swapped. The change shows at once and is kept in `settings.json` with the speeds,
-  not in saves. An older saved layout loads as the default or its mirror, whichever side its HUD stood on.
+  not in saves. An older saved layout loads as the default or its mirror, whichever side its HUD stood on. The Layout page previews the
+  effective UI scale and mirrored HUD arrangement in an illustrative map; the Graphics page shows the same sample with atmosphere on or off.
 - **Window size and UI scale** (ADR-672): windowed apps are limited to 720–2560 pixels high; fullscreen keeps the monitor's native size.
   The game and editor offer 100 % from 720 pixels, 150 % from 1080 and 200 % from 1440, shared by the game's Layout tab and editor
   Preferences. The selected scale is saved, but resizing below its threshold temporarily uses the largest available scale no greater than
@@ -570,9 +571,13 @@ rendering and map UI (ADR-582).
   4 px between slots and the cells of a grid (army slots, paper doll, backpack), 6 between rows, 8 between controls side by side, 16
   above a section's heading (Army, Worn artifacts, Buildings, ...), 8 inside a panel, 16 inside a screen or window over the map, 8 from
   the window's edge to the HUD parts and between them.
+- **Preferences panel** (ADR-680): the same category pages are available before and during play. Before a game, Settings in the main menu opens
+  Graphics, Sound and Layout without loading a map. In F10, general settings, Sound, Layout, Graphics and Combat are separate from Save/load.
+  Pages scroll within a bounded viewport; the footer stays in one place across categories with Reset category, Apply and Resume (Close before a
+  game). Reset affects only the selected category; changes apply immediately and Apply or leaving with Resume/Close saves them. The Layout and
+  Graphics previews are illustrative, not a loaded or performance-representative map scene.
 - **Before a game** (ADR-163): the main menu, the new-game screen and the leaderboard stand on a full-window picture (cropped to fit, never
-  stretched, a little darkened), in dark panels that let some of it through. The main menu is a column on its left.
-  Settings between Leaderboard and Quit opens graphics and sound without requiring a map. The game's "Menu [F10]"
+  stretched, a little darkened), in dark panels that let some of it through. The main menu is a column on its left. The game's "Menu [F10]"
   button shows only in a game (F10 still opens the menu). The F10 menu and the result screen are opaque, so the map does not show through.
 - **Audio** (ADR-486) *(placeholder sounds)*: driven by the game's events, never polled. **Effects**: a step, gold and pickups, chests,
   artifacts, flagging, building, recruiting, a level up, learning, digging, teleports, adventure spells, visits, hiring, the day, week and

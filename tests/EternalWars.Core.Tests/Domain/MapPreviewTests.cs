@@ -1,4 +1,6 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Core.Domain.Towns;
@@ -87,5 +89,25 @@ public class MapPreviewTests
         var arena = ArenaScenarios.All[0].Create(ContentCatalogs.Default);
 
         Assert.True(MapPreview.Of(arena).Arena);
+    }
+
+    [Fact]
+    public void APreview_CachesSurfaceTerrainAndVictoryAndDefeatObjectives()
+    {
+        var state = Create("A..B");
+        state.Map.SetTerrain(new MapPosition(1, 0), TerrainType.Snow);
+        state.Setup.SetRules(new([ScenarioCondition.SurviveUntilDay(7)], [ScenarioCondition.TimeLimit(20)]));
+
+        var preview = MapPreview.Of(state);
+
+        Assert.Equal(state.Map.Width * state.Map.Height, preview.SurfaceTerrain.Count);
+        Assert.Equal(TerrainType.Snow, preview.SurfaceTerrain[1]);
+        Assert.True(preview.StandardVictory);
+        Assert.Equal(
+            [new MapPreviewObjective("Survive until day 7", Victory: true), new MapPreviewObjective("Fail to win by day 20", Victory: false)],
+            preview.Objectives);
+
+        state.Map.SetTerrain(new MapPosition(1, 0), TerrainType.Grass);
+        Assert.Equal(TerrainType.Snow, preview.SurfaceTerrain[1]);
     }
 }

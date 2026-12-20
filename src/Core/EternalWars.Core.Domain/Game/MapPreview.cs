@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Game;
@@ -19,6 +20,9 @@ public sealed record MapPreviewPlayer(
 /// </summary>
 public sealed record MapPreviewHero(string Name, Common.HeroTypeId? Portrait, bool Placeholder);
 
+/// <summary>A displayed scenario objective, with whether meeting it wins or avoids defeat.</summary>
+public sealed record MapPreviewObjective(string Text, bool Victory);
+
 /// <summary>
 /// What the new-game screen shows of a hand-made map before the game is set up (ADR-201): its size, description, players and the rules that change
 /// the setup. Taken once from the map as loaded and kept (P27), so choosing the map again does not load it again.
@@ -37,6 +41,15 @@ public sealed record MapPreview(
     bool Tournament,
     IReadOnlyList<PlayerId> StartZoneOwners)
 {
+    /// <summary>The copied surface terrain, row by row, for the new-game map thumbnail.</summary>
+    public IReadOnlyList<TerrainType> SurfaceTerrain { get; init; } = [];
+
+    /// <summary>The map's special victory and defeat conditions, described before the game starts.</summary>
+    public IReadOnlyList<MapPreviewObjective> Objectives { get; init; } = [];
+
+    /// <summary>Whether defeating every opposing team is also a victory condition.</summary>
+    public bool StandardVictory { get; init; }
+
     /// <summary>The preview of a map loaded and not started.</summary>
     public static MapPreview Of(GameState state)
     {
@@ -53,7 +66,16 @@ public sealed record MapPreview(
             state.Rules.Difficulty,
             state.Rules.Arena,
             state.Rules.Tournament,
-            [.. state.Map.StartZoneOwners]);
+            [.. state.Map.StartZoneOwners])
+        {
+            SurfaceTerrain = state.Map.Terrains(0).ToArray(),
+            Objectives =
+            [
+                .. state.Rules.Victory.Select(condition => new MapPreviewObjective(ScenarioRules.Describe(state, condition), Victory: true)),
+                .. state.Rules.Defeat.Select(condition => new MapPreviewObjective(ScenarioRules.Describe(state, condition), Victory: false)),
+            ],
+            StandardVictory = state.Rules.StandardVictory,
+        };
     }
 
     private static MapPreviewPlayer PlayerOf(GameState state, PlayerId id)

@@ -67,7 +67,8 @@ internal sealed class SetupComposer(
         setup.MapListChanged += view =>
         {
             parts.Interface = parts.Interface.WithMapList(view);
-            parts.Menu.ShowInterface(parts.Interface, parts.Root.GetWindow().Size.Y); // the menu changes its copy of the interface settings, so it must hold this one
+            var window = parts.Root.GetWindow();
+            parts.Menu.ShowInterface(parts.Interface, window.Size.Y, window.ContentScaleFactor); // the menu changes its copy of the interface settings, so it must hold this one
             settings.KeepSettings();
         };
         setup.Started += state =>

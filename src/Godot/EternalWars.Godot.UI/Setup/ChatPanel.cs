@@ -49,6 +49,16 @@ public partial class ChatPanel : VBoxContainer
     /// <summary>Whether the player is writing.</summary>
     public bool IsWriting => _line.HasFocus();
 
+    /// <summary>The unsent line, kept when the lobby chat moves into the game.</summary>
+    public string Draft
+    {
+        get => _line.Text;
+        set => _line.Text = value;
+    }
+
+    /// <summary>Turns off input while a connection is still being made, so a draft cannot be silently discarded.</summary>
+    public void SetInputEnabled(bool enabled) => _line.Editable = enabled;
+
     /// <summary>Adds a line from <paramref name="from"/>; an empty name is the game's own line.</summary>
     public void Add(string from, string text)
     {

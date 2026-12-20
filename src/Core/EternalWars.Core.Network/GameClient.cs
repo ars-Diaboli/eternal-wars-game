@@ -24,6 +24,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     private int _sequence;
     private int _recordRequests;
     private int _updates;
+    private long _lobbyRevision;
     private ViewMirror? _mirror;
     private GameSession? _session;
 
@@ -64,6 +65,12 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     /// <summary>The client's colour in the lobby; null while it has none.</summary>
     public PlayerId? LobbySeat { get; private set; }
 
+    /// <summary>The setup revision last received from the host; readiness requests are only valid for this revision.</summary>
+    public long LobbyRevision => _lobbyRevision;
+
+    /// <summary>The remote colours holding up the game and why each waits for a player.</summary>
+    public IReadOnlyList<PausedPlayer> PausedWaiting { get; private set; } = [];
+
     /// <summary>Why the game is paused (a colour has nobody to play it, ADR-195); null while it goes on.</summary>
     public string? Paused { get; private set; }
 
@@ -79,6 +86,15 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
         if (Failure is null && _session is null)
         {
             connection.Send(new TakeSeat(seat));
+        }
+    }
+
+    /// <summary>Asks to mark this lobby seat ready for <paramref name="revision"/>; the host ignores stale or unseated requests.</summary>
+    public void SetLobbyReady(long revision, bool ready)
+    {
+        if (Failure is null && _session is null && LobbySeat is not null)
+        {
+            connection.Send(new LobbyReady(revision, ready));
         }
     }
 
@@ -190,7 +206,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 Fail("The host sent a lobby without its colours or settings.");
                 break;
             case LobbyUpdate lobby when _session is null:
-                (Lobby, LobbySeat) = (lobby.Lobby, lobby.Seat);
+                (Lobby, LobbySeat, _lobbyRevision) = (lobby.Lobby, lobby.Seat, lobby.Revision);
                 LobbyChanged?.Invoke();
                 break;
             case ChatLine line:
@@ -203,7 +219,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 Clock = clock.Clock;
                 break;
             case GamePaused paused when _session is not null:
-                Paused = paused.Reason;
+                (Paused, PausedWaiting) = (paused.Reason, paused.Waiting ?? []);
                 PauseChanged?.Invoke();
                 break;
             default:

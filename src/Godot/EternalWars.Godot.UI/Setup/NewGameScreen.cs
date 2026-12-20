@@ -1,20 +1,23 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
-using EternalWars.Godot.UI.Hud;
-using Godot;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Hud;
+using EternalWars.Godot.Shared.Map;
+using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
 
 /// <summary>
-/// New-game setup (ADR-201: five tabs, Scenarios, Random maps, Arenas, Tournaments and Campaign, each a list of its maps on the left, sorted and filtered by
-/// size as the player chose (ADR-204), and the chosen one's details and players on the right, the game options under them (ADR-225): fog of war
+/// New-game setup (ADR-201): one searchable list across scenarios, random maps, arenas, tournaments and campaign maps, with category and size filters
+/// and saved sorting (ADR-204); the chosen map's terrain preview, objectives, setup summary and players appear on the right. The game options under
+/// them (ADR-225) include fog of war
 /// (Permanent reveal or Refog) with the hero limit beside it, the difficulty as five chess-piece buttons, the turn timer as a checkbox with its
 /// minutes, and the seed in debug builds only (a release build draws one for every game). Each player has a colour (a swatch: picking another
 /// player's colour swaps the two). For a map: its players, with teams unless the map locks them (ADR-032), the town as a crest where the map
-/// leaves it open; on an arena map a line on the mode and, per player, Human or Computer (ADR-159); the map's own difficulty is preselected. The
-/// Tournaments tab (ADR-366) lists the tournament maps and templates, each with its mode line, the length as a stepper (a day a step up to 14
+/// leaves it open; on an arena map each player may be Human or Computer (ADR-159); the map's own difficulty is preselected. An arena or tournament
+/// map shows its match length, win condition and allowed choices beside the player rows; Tournament also lists its restrictions (ADR-366). A
+/// tournament map (ADR-366) has the length as a stepper (a day a step up to 14
 /// days, then a week a step up to 12 weeks) and the two players, Human or Computer (Here, LAN player or Computer in the lobby). For a
 /// template (ADR-086): the size, the hero limit (the template's by default, ADR-068) and the players, "+" adding one and each row's "−" removing it
 /// within the template's range, each human or computer, town (a crest), hero (a portrait, ADR-433), the start town's tier-1 dwelling (a human player with a picked
@@ -38,14 +41,34 @@ public partial class NewGameScreen : PanelContainer
     private readonly GameOptionsForm _options = new();
     private readonly Label _title = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _summary = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = UiTheme.DimmedText };
+    private readonly Label _objectives = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false, Modulate = UiTheme.DimmedText };
     private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly Label _playersHeading = new() { Text = "Players" };
+    private readonly VBoxContainer _matchDetails = new() { Visible = false };
+    private readonly Label _arenaLength = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
+    private readonly Label _winCondition = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly Label _allowedChoices = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+    private readonly VBoxContainer _tournamentRestrictions = new() { Visible = false };
+    private readonly TextureRect _mapPreview = new()
+    {
+        CustomMinimumSize = UiSizes.Size(190, 130),
+        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+        TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        Visible = false,
+    };
+    private readonly Label _previewPlaceholder = new()
+    {
+        Text = Texts.Key("maps.preview.choose"),
+        CustomMinimumSize = UiSizes.Size(190, 130),
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        Visible = false,
+    };
+    private readonly Label _playersHeading = new() { Text = Texts.Key("setup.players") };
     private readonly HSeparator _playersRule = new();
     private readonly Button _start = new Button { Text = "Start" }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-
-    /// <summary>The line on an arena's or a tournament's mode, under the map's name.</summary>
-    private readonly Label _modeLine = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, Visible = false };
 
     private RandomMapResult? _generated;
 
@@ -105,10 +128,9 @@ public partial class NewGameScreen : PanelContainer
             AddLanRows(box);
         }
 
-        box.AddChild(_maps.Tabs());
         box.AddChild(MapArea());
         box.AddChild(new HSeparator());
-        box.AddChild(_options.Build(_random.HeroLimitRow(), _random.MonsterRow()));
+        box.AddChild(_options.Build());
         box.AddChild(new HSeparator());
 
         _start.Pressed += Start;
@@ -132,7 +154,7 @@ public partial class NewGameScreen : PanelContainer
         return row;
     }
 
-    /// <summary>The tab's maps on the left; the chosen map's name, size, description, random map settings and players on the right.</summary>
+    /// <summary>The searchable map list on the left; its preview, setup summary and player choices on the right.</summary>
     private HBoxContainer MapArea()
     {
         var area = new HBoxContainer { CustomMinimumSize = UiSizes.Height(430) };
@@ -152,13 +174,22 @@ public partial class NewGameScreen : PanelContainer
 
         var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         details.AddThemeConstantOverride("separation", UiSpacing.Row);
+        var selection = new HBoxContainer();
+        selection.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        var preview = new VBoxContainer { CustomMinimumSize = UiSizes.Size(190, 130) };
+        preview.AddChild(_mapPreview);
+        preview.AddChild(_previewPlaceholder);
+        selection.AddChild(preview);
+        var summary = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        summary.AddThemeConstantOverride("separation", UiSpacing.Row);
         _title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
-        details.AddChild(_title);
-        details.AddChild(_summary);
-        details.AddChild(_modeLine);
-        details.AddChild(_description);
-        details.AddChild(_random.SizeRow());
-        details.AddChild(_length.Build());
+        summary.AddChild(_title);
+        summary.AddChild(_summary);
+        summary.AddChild(_objectives);
+        summary.AddChild(_description);
+        selection.AddChild(summary);
+        details.AddChild(selection);
+        details.AddChild(_random.Settings());
 
         details.AddChild(_playersRule);
         details.AddChild(_playersHeading);
@@ -170,19 +201,42 @@ public partial class NewGameScreen : PanelContainer
         playersList.AddChild(_table.Grid);
         playersList.AddChild(_random.AddPlayerButton());
         playersScroll.AddChild(playersList);
-        details.AddChild(playersScroll);
+        var playersAndMatch = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
+        playersAndMatch.AddThemeConstantOverride("separation", UiSpacing.Section);
+        playersAndMatch.AddChild(playersScroll);
+        playersAndMatch.AddChild(new VSeparator());
+        _matchDetails.CustomMinimumSize = UiSizes.Width(270);
+        _matchDetails.AddThemeConstantOverride("separation", UiSpacing.Row);
+        _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match.length"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        _matchDetails.AddChild(_arenaLength);
+        _matchDetails.AddChild(_length.Build());
+        _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match.win-condition"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        _matchDetails.AddChild(_winCondition);
+        _matchDetails.AddChild(new Label { Text = Texts.Key("setup.match.allowed-choices"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        _matchDetails.AddChild(_allowedChoices);
+        _tournamentRestrictions.AddThemeConstantOverride("separation", UiSpacing.Row);
+        _tournamentRestrictions.AddChild(new HSeparator());
+        _tournamentRestrictions.AddChild(new Label { Text = Texts.Key("setup.tournament.restrictions"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        _tournamentRestrictions.AddChild(new Label { Text = Texts.Key("setup.tournament.restrictions.detail"), AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        _matchDetails.AddChild(_tournamentRestrictions);
+        playersAndMatch.AddChild(_matchDetails);
+        details.AddChild(playersAndMatch);
         area.AddChild(details);
         return area;
     }
 
-    /// <summary>The tab shows no map: its name and why, and nothing to start.</summary>
+    /// <summary>The filters show no map: the category and reason, with nothing to start.</summary>
     private void ShowNone(string title, string why)
     {
         _title.Text = title;
         _summary.Text = "";
+        _objectives.Text = "";
+        _objectives.Visible = false;
         _description.Text = why;
         _description.Visible = true;
-        _modeLine.Visible = false;
+        ShowMapPreview(null);
+        _matchDetails.Visible = false;
         _length.Row.Visible = false;
         _playersHeading.Visible = _playersRule.Visible = _summary.Visible = false;
         _start.Disabled = true;
@@ -199,16 +253,6 @@ public partial class NewGameScreen : PanelContainer
         _start.Disabled = false;
         ShowPlayers();
     }
-
-    /// <summary>What an arena map is, under the map's name (ADR-097).</summary>
-    public const string ArenaLine =
-        "Arena: day 1 is preparation (heroes move nearly without limit, towns build as much as they can pay). At the start of day 2 each side's "
-        + "strongest hero meets at the combat place, and the winner of that one battle wins the game. Not ranked.";
-
-    /// <summary>What a tournament is, under the map's name (ADR-366).</summary>
-    public const string TournamentLine =
-        "Tournament: each player builds up with one hero in a zone of their own, cut off from the other's, for the length set below. The day after "
-        + "the last, the two heroes meet in one battle with no retreat and no surrender, and its winner wins the game. Not ranked.";
 
     private ScenarioChoice? SelectedMap => _maps.Selected?.Map;
 
@@ -227,9 +271,16 @@ public partial class NewGameScreen : PanelContainer
     private void ShowPlayers()
     {
         _status.Text = "";
-        _modeLine.Visible = _length.Row.Visible = false;
+        _summary.Text = "";
+        _description.Text = "";
+        _description.Visible = false;
+        _objectives.Text = "";
+        _objectives.Visible = false;
+        _matchDetails.Visible = false;
+        _arenaLength.Visible = _length.Row.Visible = false;
         if (SelectedTemplate is { } template)
         {
+            ShowMapPreview(null, generatedOnStart: true);
             // The fairness measures the template does not enforce (ADR-550) follow its description.
             _description.Text = string.Join(" ", new[] { template.Description, template.Fairness }.Where(t => t.Length > 0));
             _description.Visible = _description.Text.Length > 0;
@@ -239,7 +290,7 @@ public partial class NewGameScreen : PanelContainer
             _options.ShowDifficulty(Difficulty.Normal);
             _scenario.Clear();
             _random.Show(template);
-            ShowMode(arena: false, template.Tournament);
+            ShowMode(arena: false, template.Tournament, randomTemplate: true);
             return;
         }
 
@@ -256,29 +307,82 @@ public partial class NewGameScreen : PanelContainer
         {
             preview = map.PreviewMap();
         }
-        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
-            _status.Text = $"Cannot load {map.Name}: {e.Message}";
+            _status.Text = Texts.Line("maps.cannot-load", ("name", map.Name), ("reason", e.Message));
+            _summary.Visible = false;
+            _playersHeading.Visible = _playersRule.Visible = false;
+            _start.Disabled = true;
+            ShowMapPreview(null);
             return;
         }
 
+        _summary.Visible = true;
+        ShowMapPreview(preview);
         var levels = preview.Levels > 1 ? $", {preview.Levels} levels" : "";
         var people = preview.Players.Count(p => p.IsHuman);
         _summary.Text = $"{preview.Width}×{preview.Height}{levels} · {preview.Players.Count} players, {people} played by people"
                         + TeamCounts(preview.MinTeams, preview.MaxTeams);
+        if (!preview.Arena && !preview.Tournament)
+        {
+            var objectives = preview.Objectives.Select(objective => Texts.Line(
+                objective.Victory ? "maps.objective.victory" : "maps.objective.defeat", ("objective", objective.Text))).ToList();
+            if (objectives.Count == 0)
+            {
+                objectives.Add(Texts.Key(preview.StandardVictory ? "maps.objective.standard" : "maps.objective.none"));
+            }
+
+            _objectives.Text = string.Join("\n", objectives);
+            _objectives.Visible = true;
+        }
+
         _description.Text = preview.Description;
         _description.Visible = preview.Description.Length > 0;
         _options.ShowDifficulty(preview.Difficulty ?? Difficulty.Normal); // the map's own difficulty, preselected
         _scenario.Show(preview);
-        ShowMode(preview.Arena, preview.Tournament);
+        ShowMode(preview.Arena, preview.Tournament, randomTemplate: false);
     }
 
-    /// <summary>The mode line of an arena or a tournament (ADR-097, ADR-366), and a tournament's length row.</summary>
-    private void ShowMode(bool arena, bool tournament)
+    private void ShowMapPreview(MapPreview? preview, bool generatedOnStart = false)
     {
-        _modeLine.Visible = arena || tournament;
-        _modeLine.Text = tournament ? TournamentLine : ArenaLine;
+        _mapPreview.Texture = null;
+        if (preview is null)
+        {
+            _mapPreview.Visible = false;
+            _previewPlaceholder.Visible = generatedOnStart;
+            _previewPlaceholder.Text = Texts.Key(generatedOnStart ? "maps.preview.generated" : "maps.preview.choose");
+            return;
+        }
+
+        if (preview.SurfaceTerrain.Count != preview.Width * preview.Height || preview.Width < 1 || preview.Height < 1)
+        {
+            _mapPreview.Visible = false;
+            _previewPlaceholder.Visible = true;
+            _previewPlaceholder.Text = Texts.Key("maps.preview.unavailable");
+            return;
+        }
+
+        var image = Image.CreateEmpty(preview.Width, preview.Height, false, Image.Format.Rgba8);
+        for (var index = 0; index < preview.SurfaceTerrain.Count; index++)
+        {
+            image.SetPixel(index % preview.Width, index / preview.Width, Palette.ForTerrain(preview.SurfaceTerrain[index]));
+        }
+
+        _mapPreview.Texture = ImageTexture.CreateFromImage(image);
+        _mapPreview.Visible = true;
+        _previewPlaceholder.Visible = false;
+    }
+
+    /// <summary>The match details for an arena or a tournament (ADR-097, ADR-366).</summary>
+    private void ShowMode(bool arena, bool tournament, bool randomTemplate)
+    {
+        _matchDetails.Visible = arena || tournament;
+        _arenaLength.Text = Texts.Key("setup.arena.length");
+        _arenaLength.Visible = arena;
         _length.Row.Visible = tournament;
+        _winCondition.Text = Texts.Key("setup.match.win-condition.detail");
+        _allowedChoices.Text = Texts.Key(randomTemplate ? "setup.match.choices.template" : "setup.match.choices.scenario");
+        _tournamentRestrictions.Visible = tournament;
     }
 
     /// <summary>The team counts a map or template allows (ADR-117), for the summary line: " · 2 teams", " · 2 to 4 teams"; empty without a limit.</summary>
@@ -361,7 +465,7 @@ public partial class NewGameScreen : PanelContainer
 
             Started?.Invoke(state);
         }
-        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
             Loading?.Clear();
             _status.Text = e.Message;

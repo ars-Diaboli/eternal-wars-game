@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
@@ -10,8 +11,8 @@ namespace EternalWars.Godot.UI.Setup;
 internal sealed class TournamentLengthRow
 {
     private readonly Label _length = new() { HorizontalAlignment = HorizontalAlignment.Center, CustomMinimumSize = UiSizes.Width(170) };
-    private readonly Button _shorter = new Button { Text = "Shorter", FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.ArrowLeft);
-    private readonly Button _longer = new Button { Text = "Longer", FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.ArrowRight);
+    private readonly Button _shorter = new Button { Text = Texts.Key("setup.tournament.shorter"), FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.ArrowLeft);
+    private readonly Button _longer = new Button { Text = Texts.Key("setup.tournament.longer"), FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.ArrowRight);
 
     public HBoxContainer Row { get; } = new() { Visible = false };
 
@@ -24,12 +25,11 @@ internal sealed class TournamentLengthRow
     public HBoxContainer Build()
     {
         Row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        Row.AddChild(new Label { Text = "Length", CustomMinimumSize = new Vector2(NewGameScreen.LabelWidth, 0) });
-        _shorter.TooltipText = "A day shorter; a week shorter from 3 weeks on.";
-        _longer.TooltipText = "A day longer up to 14 days, then a week longer, up to 12 weeks.";
+        _shorter.TooltipText = Texts.Key("setup.tournament.shorter.tip");
+        _longer.TooltipText = Texts.Key("setup.tournament.longer.tip");
         _shorter.Pressed += () => Set(TournamentRules.Step(Days, -1));
         _longer.Pressed += () => Set(TournamentRules.Step(Days, 1));
-        _length.TooltipText = "The building days; the battle is on the day after the last.";
+        _length.TooltipText = Texts.Key("setup.tournament.length.tip");
         Row.AddChild(_shorter);
         Row.AddChild(_length);
         Row.AddChild(_longer);

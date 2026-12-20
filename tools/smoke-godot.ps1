@@ -512,40 +512,56 @@ $scenarios = @(
     # crest panel opens and Dungeon is picked; the game starts with Castlebridge a Dungeon town, Blue's hero a Dungeon hero and the random monsters drawn.
     @{ Name = 'game-placeholders'; App = 'EternalWars.Game'; Frames = 30; Map = $placeholdersMap
        Input = '5:click:@?;9:click:@Dungeon;13:click:@Start' },
-    # A random map (ADR-086, ADR-201): the Random maps tab, Duel, Necropolis, its first hero and the Skeleton tier-1 dwelling for Blue,
+    # A random map (ADR-086, ADR-201): filter the combined browser to Random maps, Duel, Necropolis, its first hero and the Skeleton tier-1 dwelling for Blue,
     # Start (Red is a computer player), K, end the turn so the computer plays its turn.
     @{ Name = 'game-random-map'; App = 'EternalWars.Game'; Frames = 145
-       Input = '4:press:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;40:click:@Start;42:wait:Generating the map;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
+       Input = '4:press:All maps;6:choose:Random maps;8:click:@Duel;12:click:@?;16:click:@Necropolis;20:click:@Random;24:click:@Morthal;28:click:@Random;32:choose:Skeleton;40:click:@Start;42:wait:Generating the map;58:key:K;68:key:Escape;74:press:End turn;78:key:Enter' },
     # The random-map setup at 720p: generation settings sit apart from labeled seats; Details reveals advanced rules and the debug seed.
     @{ Name = 'game-random-map-setup'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1280x720'
-       Input = '4:press:Random maps;8:click:@Free for all;12:expect:Generation settings;14:expect:Controlled by;16:click:@Details;18:expect:Advanced rules;20:expect:Seed;24:click:@Details' },
+       Input = '4:press:All maps;6:choose:Random maps;8:click:@Free for all;12:expect:Generation settings;14:expect:Controlled by;16:click:@Details;18:expect:Advanced rules;20:expect:Seed;24:click:@Details' },
+    # The same setup at the normal HD size; the groups keep their labels and stay within the new-game screen.
+    @{ Name = 'game-random-map-setup-hd'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1920x1080'
+       Input = '4:press:All maps;6:choose:Random maps;8:click:@Free for all;12:expect:Generation settings;14:expect:Controlled by;16:click:@Details;18:expect:Advanced rules;20:expect:Seed;24:click:@Details' },
+    # The combined map browser opens with a cached terrain preview and setup summary; its category filter narrows the same searchable list.
+    @{ Name = 'game-new-game-browser'; App = 'EternalWars.Game'; Frames = 24; Resolution = '1920x1080'
+       Input = '4:expect:All maps;6:expect:Demo Valley;8:expect:Victory: defeat every opponent;10:press:All maps;12:choose:Arenas;16:expect:Arena:' },
+    # Arena setup at 720p and HD: the shared player columns sit beside match length, win condition and allowed choices.
+    @{ Name = 'game-arena-setup'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1280x720'
+       Input = '4:press:All maps;6:choose:Arenas;8:click:@Four Banners;12:expect:Match length;14:expect:Day 1 is preparation;16:expect:Win condition;18:expect:Allowed choices;20:expect:starting heroes are map-fixed' },
+    @{ Name = 'game-arena-setup-hd'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1920x1080'
+       Input = '4:press:All maps;6:choose:Arenas;8:click:@Four Banners;12:expect:Match length;14:expect:Day 1 is preparation;16:expect:Win condition;18:expect:Allowed choices;20:expect:starting heroes are map-fixed' },
     # A random map made off the main thread (ADR-540): Eight kingdoms, Start; the box over the screen says the map is being made, with the
     # seconds so far and Cancel; Cancel gives it up (said under Start); Start again, the script waits for the map, and the game starts.
     @{ Name = 'game-random-map-wait'; App = 'EternalWars.Game'; Frames = 400
-       Input = '4:press:Random maps;8:click:@Eight kingdoms;12:click:@Start;16:expect:Generating the map;20:click:@Cancel;24:expect:The map was not made;28:click:@Start;30:wait:Generating the map;36:expect:End turn' },
+       Input = '4:press:All maps;6:choose:Random maps;8:click:@Eight kingdoms;12:click:@Start;16:expect:Generating the map;20:click:@Cancel;24:expect:The map was not made;28:click:@Start;30:wait:Generating the map;36:expect:End turn' },
     # The players of a random map (ADR-225): Free for all's four, Red removed with its "−" (Yellow and Green move up a place with their colours),
     # Blue's swatch swapped with Green's, "+" adds a fourth player in the first free colour (Red); Hard pressed, then Start: the first player plays
     # in green and is called Green.
     @{ Name = 'game-new-game-players'; App = 'EternalWars.Game'; Frames = 120
-       Input = '4:press:Random maps;8:click:@Free for all;12:press:Remove Red;16:click:@Colour Blue;20:click:@Green;24:press:Add a player;26:click:@Details;28:click:@Hard;32:click:@Start;34:wait:Generating the map' },
-    # A tournament (ADR-366): the Tournaments tab, Twin Vales Small, the length a week longer (21 days, 3 weeks), then a step shorter at a
+       Input = '4:press:All maps;6:choose:Random maps;8:click:@Free for all;12:press:Remove Red;16:click:@Colour Blue;20:click:@Green;24:press:Add a player;26:click:@Details;28:click:@Hard;32:click:@Start;34:wait:Generating the map' },
+    # Tournament setup at 720p and HD: generated-template choices appear beside the shared match summary, with restrictions in their own group.
+    @{ Name = 'game-tournament-setup-720p'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1280x720'; Seed = 1
+       Input = '4:press:All maps;6:choose:Tournaments;8:click:@Twin Vales Small;12:expect:Match length;14:expect:Win condition;16:expect:Allowed choices;18:expect:Tournament restrictions;20:expect:one hero each;22:expect:starting bonuses' },
+    @{ Name = 'game-tournament-setup-hd'; App = 'EternalWars.Game'; Frames = 30; Resolution = '1920x1080'; Seed = 1
+       Input = '4:press:All maps;6:choose:Tournaments;8:click:@Twin Vales Small;12:expect:Match length;14:expect:Win condition;16:expect:Allowed choices;18:expect:Tournament restrictions;20:expect:one hero each;22:expect:starting bonuses' },
+    # A tournament (ADR-366): filter the combined browser to Tournaments, Twin Vales Small, the length a week longer (21 days, 3 weeks), then a step shorter at a
     # time down to 1 day, Start: the last day's notice, "Last day before the battle" by the date and "Hero 1/1" on the hero card.
     @{ Name = 'game-tournament-setup'; App = 'EternalWars.Game'; Frames = 130; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small', '14:press:Longer') + (0..13 | ForEach-Object { "$(18 + 2 * $_):press:Shorter" }) + @('50:click:@Start', '52:wait:Generating the map')) -join ';') },
+       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small', '14:press:Longer') + (0..13 | ForEach-Object { "$(18 + 2 * $_):press:Shorter" }) + @('50:click:@Start', '52:wait:Generating the map')) -join ';') },
     # A one-day tournament against the computer (ADR-366) played to the end: Blue ends its only building day, the battle opens by itself on
     # day 2 (retreat and surrender greyed out, the first prompt saying why), quick combat, the battle's result, the result screen (the
     # tournament's length, not ranked), then "Play again".
     @{ Name = 'game-tournament'; App = 'EternalWars.Game'; Frames = 270; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..12 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('44:click:@Start', '46:wait:Generating the map', '100:press:End turn', '104:key:Enter', '150:key:Q', '185:key:Enter', '215:press:Play again')) -join ';') },
+       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small') + (0..12 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('44:click:@Start', '46:wait:Generating the map', '100:press:End turn', '104:key:Enter', '150:key:Q', '185:key:Enter', '215:press:Play again')) -join ';') },
     # A hot-seat tournament (ADR-366): Red made Human, two days. Each turn opens behind the hand-over screen (Blue's taken by its button, the
     # rest by Enter), then shows only its player's zone and the countdown; each person's last day opens with the notice, the battle on day 3 is
     # the two people's (its deployment step, then quick combat), and the result screen.
     @{ Name = 'game-tournament-hot-seat'; App = 'EternalWars.Game'; Frames = 380; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small', '14:click:@Computer', '18:choose:Human') + (0..11 | ForEach-Object { "$(22 + 2 * $_):press:Shorter" }) + @('48:click:@Start', '50:wait:Generating the map', '70:press:Start Blue''s turn', '80:press:End turn', '84:key:Enter', '100:key:Enter', '110:press:End turn', '114:key:Enter', '130:key:Enter', '140:press:Continue', '144:press:End turn', '148:key:Enter', '165:key:Enter', '175:press:Continue', '179:press:End turn', '183:key:Enter', '245:key:Q', '285:key:Enter')) -join ';') },
+       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small', '14:click:@Computer', '18:choose:Human') + (0..11 | ForEach-Object { "$(22 + 2 * $_):press:Shorter" }) + @('48:click:@Start', '50:wait:Generating the map', '70:press:Start Blue''s turn', '80:press:End turn', '84:key:Enter', '100:key:Enter', '110:press:End turn', '114:key:Enter', '130:key:Enter', '140:press:Continue', '144:press:End turn', '148:key:Enter', '165:key:Enter', '175:press:Continue', '179:press:End turn', '183:key:Enter', '245:key:Q', '285:key:Enter')) -join ';') },
     # A week's tournament against the computer (ADR-366): Blue ends seven days while the computer builds up; the computer's fights in its zone
     # are shown on no screen; on day 8 the battle with the computer's grown army, greyed retreat and surrender, the result screen.
     @{ Name = 'game-tournament-week'; App = 'EternalWars.Game'; Frames = 440; Seed = 1
-       Input = ((@('6:press:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
+       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
     # Startup settings persist across Escape and reopening. Load still opens the saves tab.
     @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true; Resolution = ''
        Input = '8:click:@Settings;14:click:@Sound;19:click:@Mute all sound;24:press:Apply;29:key:Escape;35:click:@Settings;40:click:@Sound;47:press:Close (Esc);53:press:Load' },
@@ -555,11 +571,21 @@ $scenarios = @(
     # Live LAN saves start disabled. Inspect the host's disclosure option before and after the click (ADR-638).
     @{ Name = 'game-lan-save-option'; App = 'EternalWars.Game'; Frames = 32; MainMenu = $true
        Input = '5:press:Multiplayer;15:expect:Allow client saves;20:click:@Allow client saves during play (reveals the full map)' },
+    # Multiplayer groups hosting separately from discovery at 720p; the host lobby marks its local seat and keeps chat beside setup.
+    @{ Name = 'game-multiplayer-browser'; App = 'EternalWars.Game'; Frames = 24; MainMenu = $true; Resolution = '1280x720'
+       Input = '5:press:Multiplayer;10:expect:Host a game;12:expect:Find a game;14:expect:Address;16:expect:Looking for games' },
+    @{ Name = 'game-multiplayer-host-lobby'; App = 'EternalWars.Game'; Frames = 32; MainMenu = $true; Resolution = '1280x720'
+       Input = '5:press:Multiplayer;10:press:Host a game;20:expect:host);22:expect:You host.;24:expect:Players;26:expect:Write to the other players' },
     # The main menu (ADR-101, ADR-163) over its picture: Leaderboard opens, Escape returns; "Watch a replay" (ADR-164) opens the Replays and
     # Saves tabs, Saves, Escape back to the main menu; New game, Enter on Start. Pressed by name: Continue has the focus when there is a
     # save, New game when not.
     @{ Name = 'game-main-menu'; App = 'EternalWars.Game'; Frames = 69; MainMenu = $true
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
+    # Load/save/replay selection: use the deterministic replay fixture as a saved-game row; selecting it shows the compact metadata preview.
+    @{ Name = 'game-record-list-720p'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1280x720'; SeedSaveReplay = $replayFile
+       Input = '3:press:Watch a replay;9:click:@Saves;13:click:640,170;15:expect:Map:;17:expect:Player:;19:expect:Day:;21:expect:Compatibility:' },
+    @{ Name = 'game-record-list-hd'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1920x1080'; SeedSaveReplay = $replayFile
+       Input = '3:press:Watch a replay;9:click:@Saves;13:click:960,350;15:expect:Map:;17:expect:Player:;19:expect:Day:;21:expect:Compatibility:' },
     # The person's records (ADR-491) under Leaderboard: the achievements (none earned in a fresh run: its records are its own, beside its
     # saves), then the lifetime statistics.
     @{ Name = 'game-records'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true
@@ -584,6 +610,21 @@ $scenarios = @(
     # by itself, then the replay plays to its end.
     @{ Name = 'game-replay-viewer'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
        Input = '3:key:Space;6:click:@Normal;9:choose:Fast;12:press:Next day;16:press:Next day;20:press:Next day;24:press:Next turn;28:click:@Fast;31:choose:Normal;34:key:Space;90:press:Skip to the result' },
+    # The same day/event playback and separate takeover branch fit both the windowed minimum and the normal HD window.
+    @{ Name = 'game-replay-controls-720p'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1280x720'
+       Input = '5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 4;12:expect:Take over from here as a separate game;15:expect:Play from here' },
+    @{ Name = 'game-replay-controls-hd'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1920x1080'
+       Input = '5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 4;12:expect:Take over from here as a separate game;15:expect:Play from here' },
+    # Preferences can be configured before a game: Layout and Graphics show responsive illustrations, while each Reset only affects its category.
+    @{ Name = 'game-preferences-720p'; App = 'EternalWars.Game'; Frames = 55; MainMenu = $true; Resolution = '1280x720'
+       Settings = '{"interface":{"atmosphere":false}}'
+       Input = '3:press:Settings;6:expect:Sound;6:expect:Layout;6:expect:Graphics;6:expect:Illustrative live preview;9:click:@Layout;12:expect:Effective UI scale: 100 %;12:expect:Standard layout;14:click:@Minimap on the right;17:choose:Mirrored: minimap on the left;20:expect:Mirrored layout;23:click:@Reset category;26:expect:Standard layout;29:click:@Graphics;32:expect:Atmosphere: Off;34:click:@Reset category;37:expect:Atmosphere: On;40:click:@Sound;43:expect:How loud the game plays;46:click:@Reset category;49:press:Apply;52:key:Escape' },
+    @{ Name = 'game-preferences-hd'; App = 'EternalWars.Game'; Frames = 55; MainMenu = $true; Resolution = '1920x1080'
+       Settings = '{"interface":{"atmosphere":false}}'
+       Input = '3:press:Settings;6:click:@Layout;9:click:@100 %;12:choose:150 %;15:expect:Effective UI scale: 150 %;17:click:@Minimap on the right;20:choose:Mirrored: minimap on the left;23:expect:Mirrored layout;26:click:@Reset category;29:expect:Effective UI scale: 100 %;32:click:@Graphics;35:expect:Atmosphere: Off;37:click:@Reset category;40:expect:Atmosphere: On;43:click:@Sound;46:click:@Reset category;49:press:Apply;52:key:Escape' },
+    # The F10 footer's Resume action stays in the same place across every preference category at HD.
+    @{ Name = 'game-menu-footer-hd'; App = 'EternalWars.Game'; Frames = 44; Map = $townsMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;12:click:@Settings;15:expect:Resume;16:click:@Sound;19:expect:Resume;20:click:@Layout;23:expect:Resume;24:click:@Graphics;27:expect:Resume;28:click:@Combat;31:expect:Resume;34:click:@Reset category;38:press:Apply;42:key:Escape' },
     # A battle only the computer fights taken over (ADR-233): the same record and steps as game-replay-viewer, then Play from here in Red's battle
     # with the wolves: it starts again from its start with Red commanded by hand; quick combat, Enter on the result: back to the replay, paused.
     @{ Name = 'game-replay-take-over'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
@@ -1069,6 +1110,10 @@ $run = {
     }
     $saves = Join-Path $dir 'saves'
     Remove-Item $saves -Recurse -ErrorAction SilentlyContinue
+    if ($scenario.SeedSaveReplay) {
+        New-Item -ItemType Directory -Force $saves | Out-Null
+        Copy-Item -LiteralPath $scenario.SeedSaveReplay -Destination (Join-Path $saves 'smoke.ewsave.json')
+    }
     $userArgs = @("--autoinput=$($scenario.Input)", "--settings=$settings", "--saves=$saves")
     if ($scenario.Map) { $userArgs += "--map=$($scenario.Map)" }
     $userArgs += "--seed=$($scenario.Seed)"
