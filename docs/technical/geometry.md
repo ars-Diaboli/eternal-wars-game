@@ -207,8 +207,11 @@ The editor sees through fog. It groups guards, static sites and pickups separate
 8 × 8 tile regions with conservative motion bounds. Machinery, flames and flags keep
 their own bounds. Editor start-zone plates use 32 × 32 tile groups. In the default
 Forward+ editor view, opaque dock interiors write depth to avoid shading the hidden map.
-The map camera, screen positions and picking remain unchanged. Atmosphere previews
-skip this mask so they can sample the surrounding scene (ADR-682).
+The editor also skips fitted scenery copies outside the screen or fully inside one opaque
+interior, allowing for wind. Camera and layout changes refresh the submitted copies.
+The full group still sets the mesh and texture detail. The camera, screen positions and
+picking remain unchanged. Atmosphere previews and whole-map picture exports disable both
+optimizations (ADR-682, ADR-693).
 
 The [comparison runner](geometry-plan.md#step-3--spatial-instancing--critical) selects smaller scenery regions
 only for the listed meshes in a debug build. It checks editor paint, undo, redo, erase, layer visibility

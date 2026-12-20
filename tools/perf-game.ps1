@@ -8,6 +8,7 @@
 #
 #   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
+#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1             # check game-run1/godot.log for the adapter
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)
 #   ./tools/perf-game.ps1 -Godot "..." -Memory KeepMore -Switches 16  # the town layouts kept (ADR-558): a second round of switches finds them built
 #
@@ -50,10 +51,13 @@ param(
     # More arguments for the game (--pipelines logs the render pipelines each frame compiled).
     [string[]]$GameArguments = @(),
     # Play the game's sound. Without it the run is silent (Godot's Dummy audio driver).
-    [switch]$Sound
+    [switch]$Sound,
+    [ValidateRange(0, 31)][int]$GpuIndex
 )
 
 $ErrorActionPreference = 'Stop'
+$adapter = @()
+if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
 if ($Seconds) { $GameArguments += "--perf-seconds=$Seconds" }
 if ($Restarts -gt 1) { $GameArguments += "--perf-restarts=$Restarts" }
 if ($Reveal) { $GameArguments += '--perf-reveal' }
@@ -109,7 +113,7 @@ for ($run = 1; $run -le $Runs; $run++) {
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
     $start = [Diagnostics.ProcessStartInfo]::new($Godot)
     $audio = if ($Sound) { @() } else { @('--audio-driver', 'Dummy') }
-    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.Game'), '--disable-vsync') + $audio + @('--',
+    foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.Game'), '--disable-vsync') + $audio + $adapter + @('--',
             "--settings=$(Join-Path $dir 'settings.json')", "--saves=$(Join-Path $dir 'saves')", "--map=$Map", "--seed=$Seed", "--perf=$report", "--perf-switches=$Switches") + $GameArguments) {
         $start.ArgumentList.Add($argument)
     }

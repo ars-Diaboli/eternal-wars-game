@@ -145,14 +145,14 @@ internal sealed partial class PathStrips
     /// Only relay strips near the changed ground. Allow two extra tiles beyond the normal
     /// samples for banks, bridge ends and joint decorations. A changed course uses RefreshChunks.
     /// </summary>
-    public void Reground(IReadOnlyList<(int X, int Y)> chunks, CornerArea reach)
+    public void PrepareReground(IReadOnlyList<(int X, int Y)> chunks, CornerArea reach, List<StripChunk> work)
     {
         var area = reach.Grow(2);
         bool Nearby(int x, int y) => area.Touches(new MapPosition(x, y, _level));
         bool Affected((int X, int Y) chunk) => HasStrips(chunk) &&
             ((_nodes.TryGetValue(chunk, out var nodes) && nodes.Exists(n => Nearby(n.X, n.Y))) ||
              (_curves.TryGetValue(chunk, out var curves) && curves.Exists(p => Nearby(p.X, p.Y))));
-        Build([.. chunks.Where(Affected)]);
+        Prepare(chunks.Where(Affected), work);
     }
 
     /// <summary>Whether a square holds any piece of strip: one without has no mesh or an empty one, and keeps it while the paths stay.</summary>
@@ -233,6 +233,14 @@ internal sealed partial class PathStrips
     private void Build(IReadOnlyList<(int X, int Y)> chunks)
     {
         if (chunks.Count == 0) return;
+        var work = new List<StripChunk>(chunks.Count);
+        Prepare(chunks, work);
+        Parallel.ForEach(work, chunk => chunk.Compute());
+        foreach (var chunk in work) chunk.Apply();
+    }
+
+    private void Prepare(IEnumerable<(int X, int Y)> chunks, List<StripChunk> work)
+    {
         LookOf(0);
         foreach (var chunk in chunks)
         {
@@ -244,15 +252,30 @@ internal sealed partial class PathStrips
             {
                 LookOf(KindAt(new MapPosition(piece.X, piece.Y, _level)));
             }
+
+            work.Add(new StripChunk(this, chunk.X, chunk.Y));
+        }
+    }
+
+    // Workers read a stable layout and write private buffers. Only the main thread touches meshes.
+    internal sealed class StripChunk(PathStrips owner, int x, int y)
+    {
+        private SortedDictionary<(int Kind, bool Joint), Surface> _surfaces = null!;
+        private PathScenery? _scenery;
+
+        public void Compute()
+        {
+            _surfaces = owner.Surfaces(x, y);
+            if (owner._curves.ContainsKey((x, y)) || owner._nodes.ContainsKey((x, y)))
+            {
+                _scenery = owner.Scenery(x, y);
+            }
         }
 
-        var built = new SortedDictionary<(int Kind, bool Joint), Surface>[chunks.Count];
-        Parallel.For(0, chunks.Count, i => built[i] = Surfaces(chunks[i].X, chunks[i].Y));
-        for (var i = 0; i < chunks.Count; i++)
+        public void Apply()
         {
-            _signatures[chunks[i]] = Signature(chunks[i].X, chunks[i].Y);
-
-            Finish(chunks[i].X, chunks[i].Y, built[i]);
+            owner._signatures[(x, y)] = owner.Signature(x, y);
+            owner.Finish(x, y, _surfaces, _scenery);
         }
     }
 
@@ -356,7 +379,7 @@ internal sealed partial class PathStrips
         surface.Vertices.Add(new Vector3(at.X, y, at.Y));
     }
 
-    private void Finish(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces)
+    private void Finish(int cx, int cy, SortedDictionary<(int Kind, bool Joint), Surface> surfaces, PathScenery? scenery)
     {
         if (_chunks[cx, cy].Mesh is null && surfaces.Values.All(s => s.Indices.Count == 0))
         {
@@ -385,6 +408,12 @@ internal sealed partial class PathStrips
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, joint ? look!.Joint! : look?.Strip ?? Flat(kind));
         }
 
+        scenery?.Append(mesh, _scenery);
+        AdventureMapView.Replace(_chunks[cx, cy], mesh);
+    }
+
+    private PathScenery Scenery(int cx, int cy)
+    {
         var scenery = new PathScenery(_map, _level, _bed, _roadBed, _homes);
         foreach (var piece in _curves.GetValueOrDefault((cx, cy)) ?? [])
         {
@@ -406,8 +435,7 @@ internal sealed partial class PathStrips
             }
         }
 
-        scenery.Append(mesh, _scenery);
-        AdventureMapView.Replace(_chunks[cx, cy], mesh);
+        return scenery;
     }
 
     private static Surface Get(SortedDictionary<(int, bool), Surface> surfaces, (int, bool) key)

@@ -9,6 +9,7 @@ param(
     [ValidateRange(240, 2000)][int]$OpeningSettleFrame = 600,
     [switch]$CompareImported,
     [switch]$CompareResidency,
+    [switch]$ComparePresets,
     [switch]$Combined,
     [ValidateRange(0, 31)][int]$GpuIndex,
     [switch]$CompareShadows,
@@ -18,6 +19,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $adapter = if ($PSBoundParameters.ContainsKey('GpuIndex')) { @('--gpu-index', $GpuIndex) } else { @() }
+if ($ComparePresets -and ($CompareOpening -or $Combined -or $CompareShadows -or $CompareRegions -or $CompareImported -or $CompareResidency -or $Runs -lt 3)) {
+    throw 'Compare graphics presets separately with at least three runs per preset'
+}
 if ($CompareResidency -and ($CompareOpening -or $Combined -or $CompareShadows -or $CompareRegions -or $CompareImported -or $PSBoundParameters.ContainsKey('Runs'))) {
     throw 'Run the texture residency comparison separately with its fixed three pairs'
 }
@@ -378,6 +382,33 @@ function Get-GroveCopies($meta) {
 $oldAppData = $env:APPDATA
 try {
     $env:APPDATA = (New-Item -ItemType Directory "$Out/profile").FullName
+    if ($ComparePresets) {
+        # All three use the crowded fixture at the same output size. Warm each profile with
+        # an untimed capture, then rotate the first tier to spread cache and thermal effects.
+        $views = 'crowded','medium','low'
+        foreach ($view in $views) {
+            Measure-Grove $view a $false
+            Get-GeometrySummary $view | Export-Csv "$Out/families.csv" -Append
+        }
+        $high = Get-Content "$Out/crowded-a/view.json" -Raw | ConvertFrom-Json
+        $copies = @(Get-GroveCopies $high)
+        foreach ($run in 1..$Runs) {
+            for ($offset = 0; $offset -lt $views.Count; $offset++) {
+                $view = $views[($run - 1 + $offset) % $views.Count]
+                $row = Measure-Grove $view $run $true
+                $meta = Get-Content "$Out/$view-$run/view.json" -Raw | ConvertFrom-Json
+                if ($meta.gpu -ne $high.gpu -or $meta.cpu -ne $high.cpu -or $meta.engine -ne $high.engine -or
+                    $meta.size -ne $high.size -or (Compare-Object $copies @(Get-GroveCopies $meta))) {
+                    throw "Mismatched hardware, output or transforms in $view-$run"
+                }
+                $row | Select-Object @{n='tier';e={$meta.tier}},@{n='render';e={$meta.render}},* |
+                    Export-Csv "$Out/timings.csv" -Append
+            }
+        }
+        if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }
+        Write-Host "Preset comparison complete at $Out"
+        return
+    }
     if ($CompareResidency) {
         Measure-TextureResidency
         if (Compare-Object (Import-Csv "$Out/inputs.csv") (Get-GeometryHashes) -Property path,Hash) { throw 'Inputs changed during the run' }

@@ -157,6 +157,9 @@ public partial class EditorWorkspace : Control
     /// <summary>A new camera environment may sample the hidden scene for post-processing.</summary>
     public void CameraEnvironmentChanged() => _dockDepth?.Refresh();
 
+    /// <summary>The export camera shares the map world and must see behind every panel.</summary>
+    public void SetExportingPicture(bool exporting) => _dockDepth?.SetExporting(exporting);
+
     /// <summary>Each region at its kept size, or at its share of the room when that is less (<see cref="MostOfRoom"/>).</summary>
     private void FitRegions()
     {

@@ -12,6 +12,9 @@ public sealed record FrameStats(int Frames, double MeanMs, double P95Ms, double 
 {
     public static FrameStats None { get; } = new(0, 0, 0, 0);
 
+    /// <summary>Nearest-rank median, matching the geometry probe's p50 convention.</summary>
+    public double P50Ms { get; private init; }
+
     /// <summary>The frames per second the mean frame time gives (0 when nothing was timed).</summary>
     public double MeanFps => MeanMs > 0 ? 1000 / MeanMs : 0;
 
@@ -24,8 +27,14 @@ public sealed record FrameStats(int Frames, double MeanMs, double P95Ms, double 
 
         var sorted = milliseconds.Order().ToArray();
         var p95 = sorted[Math.Min(sorted.Length - 1, (int)Math.Ceiling(sorted.Length * 0.95) - 1)];
-        return new FrameStats(sorted.Length, sorted.Average(), p95, sorted[^1]);
+        return new FrameStats(sorted.Length, sorted.Average(), p95, sorted[^1]) { P50Ms = sorted[(sorted.Length - 1) / 2] };
     }
+
+    internal string Text(string name) => FormattableString.Invariant(
+        $"{name,-12}{MeanFps,8:0.0} fps   mean {MeanMs,6:0.0} ms   p95 {P95Ms,6:0.0} ms   worst {WorstMs,6:0.0} ms   ({Frames} frames)   p50 {P50Ms,6:0.0} ms");
+
+    internal static string RenderText(string name, FrameStats gpu, FrameStats cpu) => FormattableString.Invariant(
+        $"{name,-11} GPU mean {gpu.MeanMs,6:0.0} ms   p95 {gpu.P95Ms,6:0.0} ms;   CPU mean {cpu.MeanMs,6:0.0} ms   p95 {cpu.P95Ms,6:0.0} ms   p50 GPU {gpu.P50Ms:0.0} ms CPU {cpu.P50Ms:0.0} ms");
 }
 
 /// <summary>
@@ -121,16 +130,13 @@ public sealed record EditorTimings(
     /// <summary>The report: one <c>name value</c> line a number, then the misses (or that every budget is met).</summary>
     public string Text()
     {
-        static string Frames(string name, FrameStats f) =>
-            Invariant($"{name,-12}{f.MeanFps,8:0.0} fps   mean {f.MeanMs,6:0.0} ms   p95 {f.P95Ms,6:0.0} ms   worst {f.WorstMs,6:0.0} ms   ({f.Frames} frames)");
-
         var lines = new List<string>
         {
             $"map         {Map}",
             Invariant($"open        {OpenMs,8:0} ms (reading {ReadMs:0} ms; budget {OpenBudgetMs:0} ms)"),
-            Frames("idle", Idle),
-            Frames("painting", Painting),
-            Frames("validating", Validating),
+            Idle.Text("idle"),
+            Painting.Text("painting"),
+            Validating.Text("validating"),
             Invariant($"validation  {SnapshotMs,8:0.0} ms copying on the main thread, {ValidateMs:0} ms checking on a task (stall budget {StallMs:0} ms)"),
         };
         if (BuiltLater.Frames > 0)
@@ -155,7 +161,7 @@ public sealed record EditorTimings(
         {
             if (render is var (gpu, cpu))
             {
-                lines.Add(Invariant($"{name,-13}GPU mean {gpu.MeanMs,6:0.0} ms   p95 {gpu.P95Ms,6:0.0} ms;   CPU mean {cpu.MeanMs,6:0.0} ms   p95 {cpu.P95Ms,6:0.0} ms"));
+                lines.Add(FrameStats.RenderText(name, gpu, cpu));
             }
         }
 

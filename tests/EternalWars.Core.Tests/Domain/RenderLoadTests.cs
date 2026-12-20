@@ -58,6 +58,26 @@ public class RenderLoadTests
     }
 
     [Fact]
+    public void MedianUsesTheSameRankAsTheGeometryProbe()
+    {
+        Assert.Equal(0, FrameStats.None.P50Ms);
+        Assert.Equal(2, FrameStats.Of([4, 1, 2, 3]).P50Ms);
+        Assert.Equal(3, FrameStats.Of([4, 1, 2, 3, 5]).P50Ms);
+    }
+
+    [Fact]
+    public void MotionReportsItsOwnRenderDistribution()
+    {
+        var gpu = FrameStats.Of([14, 16, 20]);
+        var cpu = FrameStats.Of([1, 3, 5]);
+        var text = (Game() with { IdleRender = (Smooth, Smooth), PanRender = (gpu, cpu) }).Text();
+        var pan = Assert.Single(text.Split('\n'), line => line.StartsWith("pan render", StringComparison.Ordinal));
+        Assert.Contains("p50 GPU 16.0 ms CPU 3.0 ms", pan, StringComparison.Ordinal);
+        Assert.Contains("p95   20.0 ms", pan, StringComparison.Ordinal);
+        Assert.DoesNotContain("pan render", Game().Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ABudget_NamesEachNumberOverIt()
     {
         var budget = new RenderBudget(DrawCalls: 1000, Primitives: 50_000, VideoMemoryBytes: 256 * Megabyte);

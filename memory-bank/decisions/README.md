@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-691**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-694**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -717,3 +717,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [688](presentation.md#adr-688-town-service-previews-2026-12-20) | presentation | Town service previews (2026-12-20) | implemented |
 | [689](presentation.md#adr-689-hero-and-exchange-previews-2026-12-20) | presentation | Hero and exchange previews (2026-12-20) | implemented |
 | [690](multiplayer.md#adr-690-lan-sight-deltas-and-private-site-visits-2026-12-20) | multiplayer | LAN sight deltas and private site visits (2026-12-20) | implemented |
+| [693](random-maps-and-editor.md#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | random-maps-and-editor | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |

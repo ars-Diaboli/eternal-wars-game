@@ -206,7 +206,7 @@ log also gives mean elapsed milliseconds per frame over 60 draws after warm-up, 
 readback. Fixed simulation time makes this an unsuitable test of sustained frame rate.
 
 ## Editor timing
-`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-Sound]`
+`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-GpuIndex N] [-ImportedGeometry] [-Sound]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
 192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`; named by the generator
 version, so a new generator makes a new map; one saved with problems is timed with a warning), then runs the editor in a real window with
@@ -227,6 +227,11 @@ ADR-533: a GPU time near the frame time says the picture holds the frame up, not
 the level not shown and the dearest of them (`built later`), and two switches of the level shown, to the other level and back
 (`level switch`), so building that level later is seen not to slow the switch. `-ModelTextures 256` times the editor with the models'
 light texture set (its preference written into the run's folder, ADR-552).
+Use `-GpuIndex N` in either timing script and verify the selected adapter in each `godot.log`.
+Both reports give nearest-rank p50 and p95 for frame intervals and renderer CPU and GPU samples.
+For a same-build control with imported levels and full ground cover, pass `-ImportedGeometry` to the editor
+or `-GameArguments '--geometry-imported-lods','--geometry-full-cover'` to the game in a debug build.
+See the [geometry checks](geometry-plan.md#step-10--verify-and-roll-out-by-family) for paired runs.
 
 ## Adventure terrain arrays
 
@@ -423,7 +428,7 @@ the split ash GLB with this file, reimport both apps sequentially and repeat the
 out of the shipping folders. See the [pilot comparison](../papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood).
 
 ## Game timing
-`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
+`./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-GpuIndex N] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a
 real window with vsync off and `--map=<file> --perf=<report>`: `PerfComposer` starts the map with every colour played by a person here, and
 `GamePerfProbe` times the start (to the first frame that shows the map), idle frames once the town layouts asked for are built, a slow pan
@@ -437,7 +442,7 @@ player's map revealed by the play-test rules. Inspect the run's Godot log for re
 what the views' handlers took of it, the eight dearest by view class and what each heard (`HandlerTimes`, ADR-521): a slow switch names
 its handlers. The budgets: start within 7 s, idle and panning frames at a mean of 60 fps, no switch over 400 ms. The report also has the
 renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the pan and at the end, the shadow passes' share of the
-draw calls and primitives last (`shadows N / M`), and what drawing the idle frames took on the GPU and on the CPU (`idle render`,
+draw calls and primitives last (`shadows N / M`), and what drawing idle and moving frames took on the GPU and CPU (`idle render`, `pan render`,
 ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass. The idle frame and the pan's are
 held to `GameTimings.FrameBudget` (counts, a tenth over what the benchmark map cost, its draw calls and primitives since set by the owner,
 ADR-563); the end's is not (after eight switches

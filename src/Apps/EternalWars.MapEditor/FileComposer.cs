@@ -132,8 +132,10 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
     private void ExportPicture() => parts.Files.PickExport("Export the map picture", "", ".png", "PNG pictures", path =>
     {
         var level = parts.Context.Level;
+        parts.Workspace.SetExportingPicture(true);
         MapPicture.Take(parts.Root, parts.Editor.Scenario.Map, level, parts.World!, [parts.SelectionView], image =>
         {
+            parts.Workspace.SetExportingPicture(false);
             if (image is null)
             {
                 parts.Say("Could not export the map picture: nothing was drawn.");

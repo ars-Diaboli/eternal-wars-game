@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Godot.Shared.Art;
+using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 using Orientation = EternalWars.Core.Domain.Objects.Orientation;
@@ -150,6 +151,11 @@ public partial class MapObjectsView : Node3D
 
     private void Follow(MapViewContext context)
     {
+        if (!context.CastsShadows && GetViewport().GetCamera3D() is EditorCamera camera)
+        {
+            _regions.Follow(camera);
+        }
+
         Sites.FollowMotion(this, context, Rebuild);
         if (context.Viewer.HasValue)
         {
@@ -479,7 +485,7 @@ public partial class MapObjectsView : Node3D
                 look = (look, glow);
             }
 
-            var batch = Batch(look, () => mesh, place.Origin, glow, finish, fitTiles, model.WinterBatch);
+            var batch = _regions.Batch(look, () => mesh, place.Origin, glow, finish, fitTiles, model.WinterBatch, scenery: isScenery);
             if (!isScenery && fitTiles.HasValue)
             {
                 batch.Node.ExtraCullMargin = 0.25f * MapSpace.TileSize; // pickup hover and liquid motion
@@ -664,7 +670,7 @@ public partial class MapObjectsView : Node3D
             var transform = place * part;
             var mesh = _scenery.ForInstance(source, transform);
             var look = RegionBatches.MeshLook(mesh, art.Material, art);
-            cells.Add(Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles, winter: art.WinterBatch).Add(transform, tint));
+            cells.Add(_regions.Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles, winter: art.WinterBatch, scenery: true).Add(transform, tint));
         }
     }
 

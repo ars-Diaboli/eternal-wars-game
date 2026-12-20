@@ -417,9 +417,9 @@ $scenarios = @(
     @{ Name = 'game-dusk'; App = 'EternalWars.Game'; Frames = 40; Map = $townsMap; Args = @('--light-day=7'); Input = '3:key:Enter;20:wheel:up,2,800,420' },
     # The graphics level (ADR-530) on the same map at dusk: the whole look (High) first; the Settings tab sets Medium (no ambient occlusion, the
     # mist as height fog, half the fireflies), then Low (no bloom, fireflies or nebula, hard shadows, the 3D at three quarters of the window),
-    # the map shown after each, the camera where it was.
-    @{ Name = 'game-graphics'; App = 'EternalWars.Game'; Frames = 72; Map = $townsMap; Args = @('--light-day=7')
-       Input = '3:key:Enter;8:wheel:up,2,800,420;22:key:F10;24:click:@Graphics;27:click:@High;30:choose:Medium;33:key:Escape;46:key:F10;48:click:@Graphics;51:click:@Medium;54:choose:Low;57:key:Escape' },
+    # Scroll past the preview. The graphics row precedes the independent scenery distance, also Medium.
+    @{ Name = 'game-graphics'; App = 'EternalWars.Game'; Frames = 84; Map = $townsMap; Args = @('--light-day=7')
+       Input = '3:key:Enter;8:wheel:up,2,800,420;22:key:F10;24:click:@Graphics;27:wheel:down,5,850,520;30:click:@High;33:choose:Medium;36:press:Apply;40:key:Escape;53:key:F10;55:click:@Graphics;58:wheel:up,18,850,520;61:wheel:down,5,850,520;64:click:@Medium#1;67:choose:Low;70:expect:Low;71:press:Apply;75:key:Escape' },
     # The town's 3D scene (ADR-297): T opens Castlebridge (Haven's layout behind the bars, the map put away); a click on the tavern opens the
     # Tavern window, one on the keep the Hall; a right click on the Footman's dwelling (a greybox block) its information; Escape leaves, and
     # the map is back.

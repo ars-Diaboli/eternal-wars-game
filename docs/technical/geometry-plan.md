@@ -1,7 +1,8 @@
 # Geometry optimization plan
 
-**Status — [the pilot meets the triangle checkpoint](../papers/geometry-outlines-2026-12-20.md).
-Wider rollout remains on hold.** The three fixed views total 805,317 visible triangles, a
+**[The pilot meets the triangle checkpoint](../papers/geometry-outlines-2026-12-20.md).
+The [performance review](../papers/geometry-performance-2026-12-20.md) blocks expansion.**
+The three fixed views total 805,317 visible triangles, a
 30.11% reduction. [Decorative cover](../papers/geometry-cover-2026-12-19.md) is scored separately.
 Require passing performance checks on representative hardware before expansion. Keep the
 [authoring targets](geometry.md#authoring-limits), [priority order](geometry.md#optimization-priorities)
@@ -228,6 +229,23 @@ Use `-ExpectedRuns` on the report if changing the default three timing pairs per
 Changing the reviewed mask measurements, losing a timing pair or changing control costs
 invalidates the comparison. Investigate higher per-family costs and non-overlapping
 slower timing ranges. A pass permits manual review only. The tool never enables assets.
+
+For a matched graphics comparison use `-ComparePresets` on each adapter. This keeps the crowded
+grove, camera and 2560 × 1440 output fixed. The native High and Medium renders and the 1920 × 1080
+Low render each get an untimed capture followed by three 240-frame samples in rotating order.
+Check actual sizes in `timings.csv` and compare the tier captures with `families.csv`. Keep the
+Low observations separate from the High geometry score. Verify the adapter in each log.
+
+```powershell
+./tools/geometry-baseline.ps1 -Godot $env:GODOT -GpuIndex 0 -ComparePresets -Out .shots/geometry-presets
+```
+
+For the [large maps](development.md#editor-timing), use the same seed 1 `ffa-8` files for both
+apps and both adapters. Run the normal map and `-Dense` separately. Use fresh `-Out` directories,
+one warm-up if caches are cold, then `-Runs 3` or more. Retain every report including budget misses.
+Repeat with the [imported geometry control](development.md#editor-timing) before attributing a
+difference to the pilot. Use the real-time probes for frame rates and the recorded smoke scenarios
+for images and resource counts.
 
 1. **Image.** Compare identical cameras at 6, 16 and 40 m and yaw −45°, 0° and +45°. Freeze motion
    for silhouette masks, then inspect animation in motion. Compare opaque contour displacement in

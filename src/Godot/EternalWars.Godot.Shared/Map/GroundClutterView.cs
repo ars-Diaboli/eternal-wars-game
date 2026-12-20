@@ -436,8 +436,8 @@ public partial class GroundClutterView : Node3D
             }
         }
 
+        Surface.Upload(_dirty);
         _dirty.Clear();
-        Surface.Upload();
         BuildMs += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 

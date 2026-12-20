@@ -22,6 +22,18 @@ public partial class EditorCamera : MapCamera
 
     public EditorCamera() => (MinDistance, MaxDistance) = (3f, 400f);
 
+    internal Rect2[] OpaqueDocks { get; private set; } = [];
+    internal event Action? DocksChanged;
+
+    /// <summary>The conservative, opaque interiors used for the editor depth mask, in viewport coordinates.</summary>
+    public void SetOpaqueDocks(Rect2[] docks)
+    {
+        ArgumentNullException.ThrowIfNull(docks);
+        if (OpaqueDocks.AsSpan().SequenceEqual(docks)) return;
+        OpaqueDocks = docks;
+        DocksChanged?.Invoke();
+    }
+
     /// <summary>
     /// How strongly one notch of the wheel zooms: at the camera's own 1.5 a notch divides or multiplies its distance by 1.15, so a notch
     /// feels the same close up and over a whole large map.

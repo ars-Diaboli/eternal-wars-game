@@ -46,6 +46,9 @@ public partial class FogView : Node3D
     /// <summary>This level's fading hidden and out-of-sight channels, including the hidden border.</summary>
     internal Texture2D Mask => _texture;
 
+    /// <summary>Conservative neighbourhoods of the same fading mask (ADR-530).</summary>
+    internal Texture2D Reach => _reachTexture;
+
     internal void ReleaseResources()
     {
         _screen.MaterialOverride = null;

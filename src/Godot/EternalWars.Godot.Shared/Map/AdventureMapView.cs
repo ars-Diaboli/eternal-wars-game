@@ -79,8 +79,9 @@ public partial class AdventureMapView : Node3D
 
     private readonly MeshInstance3D _apron = new() { Name = "Apron", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     private readonly WaterView _water = new() { Name = "Water" };
-    internal void SetWaterMask(Texture2D mask)
+    internal void SetFog(Texture2D mask, Texture2D reach)
     {
+        _material.SetShaderParameter("fog_reach", reach);
         _water.Surface.SetShaderParameter("fog_mask", mask);
         _water.Surface.SetShaderParameter("reflect_banks", true);
     }
@@ -452,24 +453,11 @@ public partial class AdventureMapView : Node3D
             }
         }
 
-        RebuildChunks(chunks, (left, top, right, bottom));
+        RebuildChunks(chunks, (left, top, right, bottom), reach);
 
         if (reach.Left <= 0 || reach.Top <= 0 || reach.Right >= map.Width || reach.Bottom >= map.Height)
         {
             RebuildApron();
-        }
-
-        // The ground chunks already include every tile touching the change and its neighbours.
-        _roads!.Reground(chunks, reach);
-        // Only a node or its neighbours can change the choice of outlet. A new
-        // outlet can reverse the current in chunks well outside the edited area.
-        if (_bed.Layout.Nodes.Any(p => reach.Contains(p.X, p.Y)) && _bed.Redirect(map, _level))
-        {
-            _rivers!.RefreshChunks([.. chunks]);
-        }
-        else
-        {
-            _rivers!.Reground(chunks, reach);
         }
     }
 
@@ -488,14 +476,33 @@ public partial class AdventureMapView : Node3D
     /// Chunks of the ground (<see cref="Surface"/>): their surfaces worked out side by side on the thread pool, the meshes made on the main
     /// thread (ADR-278: a large map opens, and a reshape across chunks redraws, in a fraction of the time one after another takes).
     /// </summary>
-    private void RebuildChunks(IReadOnlyList<(int X, int Y)> chunks, (int Left, int Top, int Right, int Bottom)? moved = null)
+    private void RebuildChunks(IReadOnlyList<(int X, int Y)> chunks, (int Left, int Top, int Right, int Bottom)? moved = null,
+        CornerArea? reshape = null)
     {
         _roads?.BuildMissing(chunks);
         _rivers?.BuildMissing(chunks);
         var map = _map!;
-        var surfaces = new (GroundSurface Shown, GroundSurface? Caster)[chunks.Count];
-        Parallel.For(0, chunks.Count, i =>
+        List<PathStrips.StripChunk> strips = [];
+        var redirected = false;
+        if (reshape is { } reach)
         {
+            _roads!.PrepareReground(chunks, reach, strips);
+            // A new outlet can reverse the current well outside the edited area.
+            redirected = _bed.Layout.Nodes.Any(p => reach.Contains(p.X, p.Y)) && _bed.Redirect(map, _level);
+            if (!redirected) _rivers!.PrepareReground(chunks, reach, strips);
+        }
+
+        var surfaces = new (GroundSurface Shown, GroundSurface? Caster)[chunks.Count];
+        // Local edits usually reach just a few chunks. Compute strips beside the ground
+        // in one fork/join, with all material lookup and mesh replacement on the main thread.
+        Parallel.For(0, chunks.Count + strips.Count, i =>
+        {
+            if (i >= chunks.Count)
+            {
+                strips[i - chunks.Count].Compute();
+                return;
+            }
+
             var (x0, y0) = (chunks[i].X * _chunkTiles, chunks[i].Y * _chunkTiles);
             (int, int, int, int)[] rectangle = [(x0, y0, Math.Min(_chunkTiles, map.Width - x0), Math.Min(_chunkTiles, map.Height - y0))];
             var shown = CliffLedges(Surface(rectangle, Heights(chunks[i].X, chunks[i].Y, moved)), MapSpace.WaterY(_level));
@@ -506,6 +513,9 @@ public partial class AdventureMapView : Node3D
             Replace(_chunks[chunks[i].X, chunks[i].Y], surfaces[i]);
             _unbuilt.Remove(chunks[i]);
         }
+
+        foreach (var strip in strips) strip.Apply();
+        if (redirected) _rivers!.RefreshChunks([.. chunks]);
     }
 
     /// <summary>

@@ -84,6 +84,7 @@
 | [670](#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; performance follow-up open |
 | [674](#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
 | [676](#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
+| [693](#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -1652,7 +1653,7 @@ No generator version change: the generated maps are the same.
   milliseconds, each reported), the Generation tests and the generated-map pins.
 
 ### ADR-533: The editor's stroke costs what it touches, and the editor opens the shown level first (ADR-478, ADR-483, ADR-521, 2026-12-12)
-**Status**: superseded by ADR-670 (2026-12-19). Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+**Status**: superseded by ADR-670 for opening and ADR-693 for terrain chunk size. Phase 2 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
 Painting at 60 fps is not reached (39–42 fps).
 
 - **Why**: on the 256² benchmark map (16,252 objects, two levels) the editor painted at 4.4 fps (72–81 fps on 3 December) and
@@ -2136,3 +2137,17 @@ For hand-made maps, cache a copy of the surface terrain and scenario objectives 
 summary and objectives beside each other. Do not generate template maps while browsing; show that they are generated only on Start. If preview loading
 fails, clear old map details and prevent starting the invalid selection. This is presentation-only and does not change scenario or generation rules.
 Smoke coverage exercises the all-category opening, selected summary and a category filter; inspect the rendered screen before closing the review.
+
+### ADR-693: Smaller editor terrain chunks and dock culling (2026-12-20)
+**Status**: implemented, rollout on hold. Amends ADR-533 and extends ADR-682.
+
+Ground and path work dominated editor strokes. Use eight tiles per side for the editor's ground
+and path meshes. The smaller rebuild area is worth the extra nodes on the two large maps.
+Keep the game, object regions, cover chunks, relief samples and opening schedule unchanged.
+
+The depth mask still paid for hidden vertices. Omit fitted scenery copies entirely outside
+the editor view or wholly behind one opaque dock. Use the same inset as the depth mask and
+include wind travel. Keep original bounds for mesh selection and stable slots for undo.
+Restore the complete set for atmosphere previews and the shared-world export camera.
+The [performance review](../../docs/papers/geometry-performance-2026-12-20.md) records
+the remaining integrated GPU limit. Keep the existing budgets and pilot scope.

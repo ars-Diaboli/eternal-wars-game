@@ -52,6 +52,9 @@ public sealed record GameTimings(
     /// </summary>
     public (FrameStats Gpu, FrameStats Cpu)? IdleRender { get; init; }
 
+    /// <summary>Renderer samples during camera movement, separate from steady idle frames.</summary>
+    public (FrameStats Gpu, FrameStats Cpu)? PanRender { get; init; }
+
     /// <summary>The budgets missed, in words; empty when every one is met.</summary>
     public IReadOnlyList<string> Misses()
     {
@@ -109,18 +112,15 @@ public sealed record GameTimings(
     /// <summary>The report: one <c>name value</c> line a number, then the misses (or that every budget is met).</summary>
     public string Text()
     {
-        static string Frames(string name, FrameStats f) =>
-            Invariant($"{name,-12}{f.MeanFps,8:0.0} fps   mean {f.MeanMs,6:0.0} ms   p95 {f.P95Ms,6:0.0} ms   worst {f.WorstMs,6:0.0} ms   ({f.Frames} frames)");
-
         var lines = new List<string>
         {
             $"map         {Map}",
             Invariant($"start       {StartMs,8:0} ms (budget {StartBudgetMs:0} ms)"),
-            Frames("idle", Idle),
-            Frames("panning", Panning),
+            Idle.Text("idle"),
+            Panning.Text("panning"),
             Invariant(
                 $"switches    {Switches.Frames,8}      mean {Switches.MeanMs,6:0.0} ms   p95 {Switches.P95Ms,6:0.0} ms   worst {Switches.WorstMs,6:0.0} ms   (budget {SwitchBudgetMs:0} ms)"),
-            Frames("after", AfterSwitch),
+            AfterSwitch.Text("after"),
             Invariant($"objects     {Kept,8} kept, {Redrawn} drawn again over the switches"),
         };
         foreach (var (name, load) in new[] { ("idle frame", IdleLoad), ("pan peak", PanningPeak), ("at the end", EndLoad) })
@@ -131,9 +131,12 @@ public sealed record GameTimings(
             }
         }
 
-        if (IdleRender is var (gpu, cpu))
+        foreach (var (name, render) in new[] { ("idle render", IdleRender), ("pan render", PanRender) })
         {
-            lines.Add(Invariant($"idle render GPU mean {gpu.MeanMs,6:0.0} ms   p95 {gpu.P95Ms,6:0.0} ms;   CPU mean {cpu.MeanMs,6:0.0} ms   p95 {cpu.P95Ms,6:0.0} ms"));
+            if (render is var (gpu, cpu))
+            {
+                lines.Add(FrameStats.RenderText(name, gpu, cpu));
+            }
         }
 
         if (IdleLoad is not null)

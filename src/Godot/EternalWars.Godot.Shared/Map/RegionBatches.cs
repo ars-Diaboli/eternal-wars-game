@@ -1,3 +1,5 @@
+using EternalWars.Godot.Shared.Cameras;
+using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -11,6 +13,10 @@ internal sealed class RegionBatches
     private readonly HashSet<CellBatch> _changedBatches = [];
     private readonly Callable _upload;
     private bool _uploadPending;
+    private EditorCamera? _camera;
+    private EditorOcclusion? _occlusion;
+    private bool _viewChanged;
+    private readonly List<CellBatch> _editorScenery = [];
     private readonly Dictionary<(object Look, int X, int Y, int FitTiles), CellBatch> _batches = [];
 
     public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
@@ -20,6 +26,28 @@ internal sealed class RegionBatches
     }
 
     public int Count => _batches.Count;
+
+    public void Follow(EditorCamera camera)
+    {
+        _owner.WhileInTree(() =>
+        {
+            _camera = camera;
+            camera.Moved += ViewChanged;
+            camera.DocksChanged += ViewChanged;
+            ViewChanged();
+        }, () =>
+        {
+            camera.Moved -= ViewChanged;
+            camera.DocksChanged -= ViewChanged;
+            _camera = null;
+        });
+    }
+
+    private void ViewChanged()
+    {
+        _viewChanged = true;
+        QueueUpload();
+    }
 
     // Batches with a different material or instance uniform must use separate nodes.
     private readonly record struct DetailLook(Mesh Mesh, Material? Finish, bool Winter);
@@ -32,7 +60,7 @@ internal sealed class RegionBatches
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false, bool guard = false)
+    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false, bool guard = false, bool scenery = false)
     {
         if (look is DetailLook) fitTiles = 8;
         var side = (fitTiles ?? MapObjectsView.RegionTiles) * MapSpace.TileSize;
@@ -47,6 +75,11 @@ internal sealed class RegionBatches
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
             batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed, finish, guard);
+            if (scenery && fitTiles.HasValue && _camera is not null)
+            {
+                _editorScenery.Add(batch);
+                batch.ViewChanged(_occlusion);
+            }
             batch.Node.MaterialOverlay = overlay;
             if (look is DetailLook)
             {
@@ -92,6 +125,7 @@ internal sealed class RegionBatches
         }
 
         _batches.Clear();
+        _editorScenery.Clear();
         _changedBatches.Clear();
     }
 
@@ -104,6 +138,25 @@ internal sealed class RegionBatches
 
         _prepare();
         _uploadPending = false;
+        if (_viewChanged)
+        {
+            _viewChanged = false;
+            if (_camera is { Environment: null, OpaqueDocks.Length: > 0 } camera)
+            {
+                _occlusion ??= new EditorOcclusion();
+                _occlusion.Update(camera);
+            }
+            else
+            {
+                _occlusion = null;
+            }
+
+            foreach (var batch in _editorScenery)
+            {
+                batch.ViewChanged(_occlusion);
+            }
+        }
+
         foreach (var batch in _changedBatches)
         {
             batch.Upload();

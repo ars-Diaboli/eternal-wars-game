@@ -37,11 +37,9 @@ internal sealed partial class SceneryModels
             // Keep the bark, cutout and wind shader on separate surfaces.
             var boundsY = mesh.GetAabb();
             mesh = Foliage.Swaying(mesh, boundsY.Position.Y, boundsY.Size.Y, 0.05f, tree: true);
-            var light = Folder + "256/" + art.Texture;
-            var path = Textures == ModelTextureSets.Light && ResourceLoader.Exists(light) ? light : Folder + art.Texture;
             if (mesh.SurfaceGetMaterial(1) is ShaderMaterial needles)
             {
-                needles.SetShaderParameter("albedo_texture", GD.Load<Texture2D>(path));
+                needles.SetShaderParameter("albedo_texture", (Texture2D)TakeResource(SceneryTexture(art.Texture)));
             }
 
             material = null;

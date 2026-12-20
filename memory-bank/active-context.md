@@ -92,13 +92,13 @@ submissions and sampled mips (ADR-673). The [outline pilot](../docs/papers/geome
 the original conifer coverage and meets the triangle checkpoint with seven revised resources (ADR-682).
 The [mixed batch and winter checks](../docs/papers/geometry-residency-2026-12-20.md) support keeping textures resident.
 Sampling limits preserved nearby copies on both local GPUs. Synchronous replacement raised peak memory and upload costs.
-Inspect the settings tab and repeat performance checks on representative hardware before expanding.
+The [performance review](../docs/papers/geometry-performance-2026-12-20.md) blocks wider use on both families (ADR-649).
 
 Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
-pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels. All six local
-RX 7900 XT runs met the editor budgets after the terrain and path changes. Painting still has long frames on both maps. The dense
-capture has 130 visible instances at frame 24 and a stable 1,102 at frames 560/600 with the same camera pose; the opening view is intentionally partial.
-The interaction probe passed on both maps; representative-hardware timing remains open (ADR-670).
+pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels.
+Road and river geometry now rebuilds alongside edited ground. Soil updates include neighbouring texture borders.
+The interaction probe passed on both maps. Dense painting still varies on the discrete GPU. Profile the winter
+scenery and terrain passes separately on the integrated GPU before widening coverage.
 
 Software-rendered CI runs `game-fog-grove`, `game-fog-reveal` and `game-fog-memory`, checking opening fog,
 zoom reveal, and the live, remembered and rediscovered Imp captions. Inspect the captures to confirm plants
@@ -155,9 +155,10 @@ The [boulder pilot](../docs/papers/geometry-rock-2026-12-19.md) uses the reduced
 keeps ordinary shadow casting (ADR-664). The [cover and canopy pilots](../docs/papers/geometry-cover-2026-12-19.md)
 thin small decorative plants and retain the original Spruce Bowl (ADR-665). The
 [index order pilot](../docs/papers/geometry-order-2026-12-19.md) covers four obstacles
-and the boulder (ADR-668). [Combined verification](../docs/papers/geometry-rollout-2026-12-19.md)
-holds wider rollout. Prioritize integrated GPU editor performance and repeat the
-[performance checks](../docs/technical/geometry-plan.md) before expanding the pilot.
+and the boulder (ADR-668). The [painting and handover checks](../docs/papers/geometry-performance-2026-12-20.md#painting-and-handover-follow-up)
+cover the smaller editor chunks, dock culling and staged textures (ADR-628, ADR-693).
+Hold both families until the integrated GPU meets the [rollout checks](../docs/technical/geometry-plan.md)
+on idle hardware. Terrain shading alone can exhaust the frame budget.
 Automated intake still follows ADR-643 and ADR-644.
 
 Check [loading and screen transitions](decisions/presentation.md#adr-642-loading-and-screen-transitions-2026-12-18) in

@@ -231,7 +231,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Measure packed meshes and optimize opaque LOD index order](../docs/papers/geometry-order-2026-12-19.md) for the pilot (ADR-668).
 - [x] [Compare combined pilot frames and GPU times](../docs/papers/geometry-rollout-2026-12-19.md) and gate expansion (ADR-649).
 - [x] [Protect projected outlines](../docs/papers/geometry-outlines-2026-12-20.md) and clear the 30% triangle target in the fixed views (ADR-682).
-- [ ] Resolve the remaining [performance checks](../docs/technical/geometry-plan.md) before extending obstacle and scenery coverage.
+- [x] [Evaluate the remaining performance checks](../docs/papers/geometry-performance-2026-12-20.md) on both local GPUs. Hold obstacle and scenery expansion (ADR-649).
+- [ ] Resolve the dense painting, hot-seat handover and integrated GPU frame misses and pass the [rollout checks](../docs/technical/geometry-plan.md#step-10--verify-and-roll-out-by-family) on idle hardware before expanding.
+  - [Follow-up](../docs/papers/geometry-performance-2026-12-20.md#painting-and-handover-follow-up) covers smaller terrain chunks, dock culling and staged textures. Integrated frame times still block rollout (ADR-628, ADR-693).
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
 - [x] Restore exact conifer coverage against the original masks before reviewing new opaque LODs (ADR-682).
 - [x] [Profile mixed batches and compare resident textures with synchronous streaming](../docs/papers/geometry-residency-2026-12-20.md) on both local GPUs (ADR-673).
@@ -870,7 +872,7 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] [Six local Godot 4.8 editor runs](../docs/papers/geometry-followup-2026-12-20.md) meet opening, paint and deferred-step budgets on the RX 7900 XT (ADR-670).
 - [x] Rendered CI checks opening fog, zoom reveal, and the viewer's live, remembered and rediscovered Imp captions.
 - [x] [Inspect slow zooms and winter scenery](../docs/papers/geometry-residency-2026-12-20.md#foliage-and-movement) across both detail switches.
-- [ ] Compare High/Medium/Low on representative hardware before widening the geometry pilot.
+- [x] [Compare High, Medium and Low](../docs/papers/geometry-performance-2026-12-20.md#graphics-presets) on the discrete and integrated GPUs before widening the geometry pilot (ADR-649).
 - [x] Cull editor-only object batches, start-zone plates and fragments behind opaque docks (ADR-682).
 - [ ] Meet the editor budgets on lower-end hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha

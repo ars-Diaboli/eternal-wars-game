@@ -38,7 +38,9 @@ param(
     [int]$ModelTextures = 1024,
     # Play the editor's sound. Without it the run is silent (Godot's Dummy audio driver).
     [switch]$Sound,
-    [ValidateRange(0, 31)][int]$GpuIndex
+    [ValidateRange(0, 31)][int]$GpuIndex,
+    # Same-build geometry control, as in geometry-baseline.ps1 -Combined.
+    [switch]$ImportedGeometry
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,6 +99,10 @@ for ($run = 1; $run -le $Runs; $run++) {
     foreach ($argument in @('--path', (Join-Path $root 'src/Apps/EternalWars.MapEditor'), '--disable-vsync') + $audio + $adapter + @('--',
             "--settings=$(Join-Path $dir 'settings.json')", "--map=$Map", "--perf=$report")) { $start.ArgumentList.Add($argument) }
     if ($OpeningInput) { $start.ArgumentList.Add('--opening-input') }
+    if ($ImportedGeometry) {
+        $start.ArgumentList.Add('--geometry-imported-lods')
+        $start.ArgumentList.Add('--geometry-full-cover')
+    }
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
     $process = [Diagnostics.Process]::Start($start)

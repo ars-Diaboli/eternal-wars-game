@@ -72,6 +72,7 @@ The game design document, split by mechanic. Start at the overview.
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |
 | [material-range.md](papers/material-range.md) | Scenery variation, culling and camera trials |
 | [material-closeout.md](papers/material-closeout.md) | Production deadwood, visual checks, exported resources and benchmark results |
+| [geometry-performance-2026-12-20.md](papers/geometry-performance-2026-12-20.md) | Pilot rollout decision, paired timings, game and editor budgets and renderer costs on two GPUs |
 | [geometry-outlines-2026-12-20.md](papers/geometry-outlines-2026-12-20.md) | Protected silhouettes, the 30% geometry checkpoint and editor measurements on two GPUs |
 | [geometry-residency-2026-12-20.md](papers/geometry-residency-2026-12-20.md) | Foliage coverage, mixed detail levels, texture memory and upload costs on two GPUs |
 | [geometry-order-2026-12-19.md](papers/geometry-order-2026-12-19.md) | Packed mesh audit, LOD index order, frame comparisons and vertex cache estimates |

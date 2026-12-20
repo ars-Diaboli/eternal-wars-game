@@ -24,6 +24,9 @@ internal sealed class CellBatch
     private float[] _buffer = new float[Stride];
     private int _count;
     private bool _dirty;
+    private Aabb _bounds;
+    private bool _filtered;
+    private EditorOcclusion? _occlusion;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
     public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish = null, bool guard = false)
@@ -50,6 +53,18 @@ internal sealed class CellBatch
     }
 
     public MultiMeshInstance3D Node { get; }
+
+    public void ViewChanged(EditorOcclusion? occlusion)
+    {
+        _occlusion = occlusion;
+        // The renderer already rejects a whole off-screen region. Recheck its prefix when
+        // it re-enters the view, or restore it unconditionally for the full-map camera.
+        if (!_dirty && _free.Count != _count && _part is { } part &&
+            (occlusion is null ? _filtered : !occlusion.Outside(_bounds)))
+        {
+            UploadFitted(part, refit: false);
+        }
+    }
 
     // guard_idle.gdshader turns and tilts each figure around the local origin. Enclose its
     // full sweep, including the 0.15 * x turn and the wing, breathing and tail offsets.
@@ -125,7 +140,7 @@ internal sealed class CellBatch
     }
 
     // Keep logical slot handles stable for removal and undo. Only the submitted prefix must be dense.
-    private void UploadFitted(Aabb part)
+    private void UploadFitted(Aabb part, bool refit = true)
     {
         if (_free.Count == _count)
         {
@@ -134,10 +149,20 @@ internal sealed class CellBatch
             return;
         }
 
-        var packed = _free.Count == 0 ? null : ArrayPool<float>.Shared.Rent(_buffer.Length);
+        var packed = _free.Count == 0 && _occlusion is null ? null : ArrayPool<float>.Shared.Rent(_buffer.Length);
         try
         {
-            _multi.CustomAabb = Bounds(part, packed, out var count);
+            var count = Pack(part, packed, refit);
+            var filtered = count < _count - _free.Count;
+            if (!refit && !filtered && !_filtered) return;
+            _filtered = filtered;
+            if (count == 0)
+            {
+                Node.Visible = false;
+                _multi.VisibleInstanceCount = 0;
+                return;
+            }
+
             var upload = (packed ?? _buffer).AsSpan(0, _buffer.Length);
             if (packed is not null)
             {
@@ -158,11 +183,11 @@ internal sealed class CellBatch
     }
 
     // Fit only on a dirty upload. A hidden slot at (0,0,0) must never extend the whole batch to the map origin.
-    private Aabb Bounds(Aabb part, float[]? packed, out int count)
+    private int Pack(Aabb part, float[]? packed, bool refit)
     {
         Aabb? bounds = null;
         var scaleSquared = 0f;
-        count = 0;
+        var count = 0;
         for (var slot = 0; slot < _count; slot++)
         {
             var at = _buffer.AsSpan(slot * Stride, Stride);
@@ -172,14 +197,8 @@ internal sealed class CellBatch
                 continue;
             }
 
-            if (packed is not null)
-            {
-                at.CopyTo(packed.AsSpan(count * Stride, Stride));
-            }
-
-            count++;
             var box = new Transform3D(basis, new(at[3], at[7], at[11])) * part;
-            if (_lodBias > 0)
+            if (refit && _lodBias > 0)
             {
                 scaleSquared = Math.Max(scaleSquared, Math.Max(basis.X.LengthSquared(), Math.Max(basis.Y.LengthSquared(), basis.Z.LengthSquared())));
             }
@@ -189,15 +208,27 @@ internal sealed class CellBatch
                 box = new Aabb(box.Position - margin, box.Size + margin * 2);
             }
 
-            bounds = bounds?.Merge(box) ?? box;
+            // Fit and select native LOD on the original group, even when docks hide some copies.
+            if (refit) bounds = bounds?.Merge(box) ?? box;
+            if (_occlusion?.Hidden(box) == true) continue;
+            if (packed is not null)
+            {
+                at.CopyTo(packed.AsSpan(count * Stride, Stride));
+            }
+
+            count++;
         }
 
-        if (Node is SceneryBatch scenery && bounds is { } fitted)
+        if (refit)
         {
-            scenery.Bind(fitted, _lodBias * Mathf.Sqrt(scaleSquared));
+            _multi.CustomAabb = _bounds = bounds ?? default;
+            if (Node is SceneryBatch scenery && bounds is { } fitted)
+            {
+                scenery.Bind(fitted, _lodBias * Mathf.Sqrt(scaleSquared));
+            }
         }
 
-        return bounds ?? default;
+        return count;
     }
 
     private void Change()

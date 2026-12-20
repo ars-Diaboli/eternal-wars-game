@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -13,7 +14,7 @@ internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
     private readonly int _height = map.Height * Samples;
     // Match cover_soil.gdshaderinc. The outer texel on each side duplicates a neighbour
     // so hardware bilinear filtering is continuous across the 32-tile boundaries.
-    private const int Chunk = 32 * Samples;
+    private const int Chunk = CoverLayers.LayerTiles * Samples;
     private const int Edge = Chunk + 2;
     private readonly Texture2DArray _texture = new();
     private readonly List<byte[]> _uploaded = [];
@@ -25,9 +26,21 @@ internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
 
     public void Allocate() => _pixels = new byte[_width * _height * Channels];
 
-    public void Upload()
+    public void Upload(HashSet<(int X, int Y)> rebuilt)
     {
         var first = _uploaded.Count == 0;
+        var columns = (_width + Chunk - 1) / Chunk;
+        var rows = (_height + Chunk - 1) / Chunk;
+        Span<bool> dirty = stackalloc bool[columns * rows];
+        dirty.Clear();
+        if (!first)
+        {
+            foreach (var (cx, cy) in rebuilt)
+            {
+                CoverLayers.Mark(dirty, columns, rows, cx, cy, GroundClutterView.ChunkTiles);
+            }
+        }
+
         var layer = 0;
         for (var y = 0; y < _height; y += Chunk)
         {
@@ -36,6 +49,10 @@ internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
                 if (first)
                 {
                     _uploaded.Add(new byte[Edge * Edge * Channels]);
+                }
+                else if (!dirty[layer])
+                {
+                    continue;
                 }
 
                 if (CopyChanges(_uploaded[layer], x, y) && !first)

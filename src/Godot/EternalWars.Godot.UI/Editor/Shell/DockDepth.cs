@@ -19,6 +19,7 @@ internal sealed class DockDepth
     private readonly ImmediateMesh _mesh = new();
     private readonly ShaderMaterial _material = new() { Shader = GD.Load<Shader>(ShaderPath) };
     private bool _queued;
+    private bool _exporting;
 
     public DockDepth(EditorWorkspace workspace, PanelContainer[] panels)
     {
@@ -41,6 +42,12 @@ internal sealed class DockDepth
         Refresh();
     }
 
+    public void SetExporting(bool exporting)
+    {
+        _exporting = exporting;
+        Refresh();
+    }
+
     public void Refresh()
     {
         if (_queued || !_workspace.IsInsideTree() || !_mask.IsInsideTree()) return;
@@ -48,13 +55,15 @@ internal sealed class DockDepth
         _mask.Visible = false;
         _queued = true;
         Callable.From(Rebuild).CallDeferred();
+        // Queue the new rectangles before the camera schedules its deferred uploads.
+        if (_workspace.GetViewport().GetCamera3D() is EditorCamera camera) camera.SetOpaqueDocks([]);
     }
 
     private void Rebuild()
     {
         _queued = false;
-        if (!GodotObject.IsInstanceValid(_workspace) || !_workspace.IsInsideTree() ||
-            !_workspace.MapView.IsVisibleInTree() || _workspace.GetViewport().GetCamera3D() is not EditorCamera { Environment: null })
+        if (_exporting || !GodotObject.IsInstanceValid(_workspace) || !_workspace.IsInsideTree() ||
+            !_workspace.MapView.IsVisibleInTree() || _workspace.GetViewport().GetCamera3D() is not EditorCamera { Environment: null } camera)
         {
             return;
         }
@@ -66,7 +75,7 @@ internal sealed class DockDepth
         // is -1 on both axes here. Inverting Y would cover the map above the dock.
         if (RenderingServer.GetCurrentRenderingMethod() != "forward_plus") return;
         var scale = new Vector2(2 / size.X, 2 / size.Y);
-        var any = false;
+        var interiors = new List<Rect2>();
         foreach (var panel in _panels)
         {
             if (!panel.IsVisibleInTree() || panel.SelfModulate.A < 1 ||
@@ -83,8 +92,8 @@ internal sealed class DockDepth
             var interior = new Rect2(Vector2.Zero, panel.Size).Grow(-inset);
             if (!interior.HasArea()) continue;
             var rect = transform * interior;
-            if (!any) _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles, _material);
-            any = true;
+            if (interiors.Count == 0) _mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles, _material);
+            interiors.Add(rect);
             var a = rect.Position * scale - Vector2.One;
             var b = rect.End * scale - Vector2.One;
             _mesh.SurfaceAddVertex(new Vector3(a.X, a.Y, 0));
@@ -95,8 +104,10 @@ internal sealed class DockDepth
             _mesh.SurfaceAddVertex(new Vector3(a.X, a.Y, 0));
         }
 
-        if (any) _mesh.SurfaceEnd();
-        _mask.Visible = any;
+        if (interiors.Count == 0) return;
+        _mesh.SurfaceEnd();
+        _mask.Visible = true;
+        camera.SetOpaqueDocks([.. interiors]);
     }
 
     private static bool OpaqueAncestors(CanvasItem panel)

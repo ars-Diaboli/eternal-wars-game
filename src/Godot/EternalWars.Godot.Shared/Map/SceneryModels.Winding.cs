@@ -44,7 +44,8 @@ internal sealed partial class SceneryModels
             }
         }
 
-        var copy = new ArrayMesh();
+        // Keep mirrored instances attributable to their source in geometry captures.
+        var copy = new ArrayMesh { ResourceName = source.ResourceName };
         copy.Set("_surfaces", surfaces);
         SceneryLod.CopyBias(source, copy);
         if (source.ShadowMesh is { } shadow)

@@ -11,14 +11,18 @@ internal sealed partial class SceneryModels
     private static string VariantMesh(string name) =>
         WallArt.For(name) is not null ? WallArt.Segment : TerrainArt.For(name)?.Mesh ?? RockMeshName(name);
 
+    private string SceneryTexture(string texture)
+    {
+        var light = Folder + "256/" + texture;
+        return Textures == ModelTextureSets.Light && ResourceLoader.Exists(light) ? light : Folder + texture;
+    }
+
     private BaseMaterial3D Finish(Mesh mesh, string texture)
     {
         if (!_finishes.TryGetValue((mesh, texture), out var finish))
         {
             finish = (BaseMaterial3D)mesh.SurfaceGetMaterial(0).Duplicate();
-            var light = Folder + "256/" + texture;
-            var path = Textures == ModelTextureSets.Light && ResourceLoader.Exists(light) ? light : Folder + texture;
-            finish.AlbedoTexture = GD.Load<Texture2D>(path);
+            finish.AlbedoTexture = (Texture2D)TakeResource(SceneryTexture(texture));
             finish.VertexColorUseAsAlbedo = true;
             if (texture == "textures/rift_fire.png")
             {

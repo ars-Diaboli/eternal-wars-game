@@ -34,6 +34,7 @@ const int MAX_TERRAINS = 32;
 
 // R = the tile's terrain number / 255. One texel a tile.
 uniform sampler2D terrain_map : filter_nearest, repeat_disable;
+uniform sampler2D fog_reach : hint_default_white, filter_nearest, repeat_disable;
 uniform bool has_air = false;
 #include "precipitation.gdshaderinc"
 uniform sampler2D air_map : filter_linear_mipmap, repeat_disable;
@@ -442,13 +443,28 @@ float shore_proximity(vec2 at) {
 	return 1.0 - smoothstep(0.81, 2.25, nearest_sq);
 }
 
-void fragment() {
+void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, out vec3 emitted,
+		out float specular, out float roughness, out float occlusion) {
 	vec3 p = local_position * uv_scale;
 	vec3 dx = dFdx(p);
 	vec3 dy = dFdy(p);
+	vec2 at = local_position.xz / tile_size;
+	vec2 pixel = fwidth(at + 0.5);
+
+	// Keep depth for the fog pass. Only the wholly hidden neighbourhood in the fading
+	// mask is opaque in every fog style (ADR-530). Mixed and remembered land still shade.
+	vec2 reach_uv = (clamp(at, vec2(0.0), map_size - 1.0) + 1.5) / (map_size + 2.0);
+	if (int(round(textureLod(fog_reach, reach_uv, 0.0).r * 3.0)) == 1) {
+		bent = local_normal;
+		albedo = vec3(0.0);
+		emitted = vec3(0.0);
+		specular = 0.0;
+		roughness = 1.0;
+		occlusion = 1.0;
+		return;
+	}
 
 	// Tiles are centred on whole numbers. The terrain is read at a place pushed about by noise: broad bends plus a little fine wobble.
-	vec2 at = local_position.xz / tile_size;
 	vec2 bend = vec2(soft_noise(at * 0.8), soft_noise(at * 0.8 + vec2(37.2, 17.9))) - 0.5;
 	vec2 wobble = noise_pair(at * 3.3 + 5.5) - 0.5;
 	vec2 flecks = noise_pair(at * 10.0) - 0.5;
@@ -491,11 +507,11 @@ void fragment() {
 	// UV carries the water share and the height of the dry lip. Follow that
 	// continuous contour across the coarse triangles of a cliff coast (ADR-622).
 	// A negative lip marks the separate stone shelves projecting from the wall.
-	bool shelf = UV.y < -0.5;
-	float coast = smoothstep(0.10, 0.38, UV.y) * smoothstep(0.11, 0.25, UV.x);
+	bool shelf = coast_uv.y < -0.5;
+	float coast = smoothstep(0.10, 0.38, coast_uv.y) * smoothstep(0.11, 0.25, coast_uv.x);
 	float erosion = bend.y * 0.067 + wobble.y * 0.051 + flecks.x * 0.032;
-	float drop = 1.0 - clamp((local_position.y - sea_y) / max(UV.y, 0.13), 0.0, 1.0);
-	float rim = smoothstep(0.22, 0.45, 0.92 * UV.x + drop * 0.08 + erosion);
+	float drop = 1.0 - clamp((local_position.y - sea_y) / max(coast_uv.y, 0.13), 0.0, 1.0);
+	float rim = smoothstep(0.22, 0.45, 0.92 * coast_uv.x + drop * 0.08 + erosion);
 	if (coast > 0.0) {
 		vec3 wall = normalize(vec3(up_normal.x, 0.13, up_normal.z));
 		vec3 bank = mix(vec3(0.0, 1.0, 0.0), wall, smoothstep(0.14, 0.95, rim));
@@ -617,7 +633,7 @@ void fragment() {
 		float fault = value_noise(fault_at) - 0.51;
 		float crack = 1.0 - smoothstep(0.012, 0.092, abs(fault));
 		float split = smoothstep(-0.035, 0.045, fault) - 0.5;
-		float stone = shelf ? 0.69 + 0.64 * UV.x : 1.0;
+		float stone = shelf ? 0.69 + 0.64 * coast_uv.x : 1.0;
 		float wet_foot = 1.0 - smoothstep(0.03, 0.30, (local_position.y - sea_y) / tile_size + erosion);
 		rock.rgb *= stone * (1.0 - cliff_shade * steep) * (1.0 - 0.43 * wet_foot);
 		rock.rgb *= 1.0 + close * (strata + 0.28 * split - 0.47 * crack + 0.20 * wobble.x);
@@ -760,7 +776,6 @@ void fragment() {
 
 	if (grid > 0.0) {
 		vec2 distance_to = abs(fract(edge + 0.5) - 0.5);
-		vec2 pixel = fwidth(edge);
 		vec2 lines = 1.0 - smoothstep(pixel * 0.5, pixel * 1.5, distance_to);
 		// Zoomed far out the lines would fill the tiles: they fade away instead.
 		float grid_line = max(lines.x, lines.y) * (1.0 - smoothstep(0.12, 0.35, max(pixel.x, pixel.y)));
@@ -771,7 +786,7 @@ void fragment() {
 	// through first, with snow and soil lingering in the gaps. Match the top
 	// projection and fissures of the wall at the crest.
 	float exposed = 0.0;
-	if (UV2.y > 0.0 && UV2.x < 1.0) {
+	if (cap_uv.y > 0.0 && cap_uv.x < 1.0) {
 		vec3 gx = dx / uv_scale;
 		vec3 gy = dy / uv_scale;
 		vec4 stone = textureGrad(albedo_layers, vec3(local_position.xz * 0.19, float(cliff_layer - 1)), gx.xz * 0.19, gy.xz * 0.19);
@@ -780,41 +795,46 @@ void fragment() {
 			gx.xz * 0.58 + gx.y * 0.032, gy.xz * 0.58 + gy.y * 0.032).r;
 		float grain = smoothstep(0.038, 0.35, stone.r);
 		float wear = 0.34 * bend.x + 0.24 * wobble.y + 0.16 * flecks.x + 0.34 * (stone.a - ground_height);
-		float inland = UV2.x;
+		float inland = cap_uv.x;
 		exposed = 1.0 - smoothstep(0.0, 0.94, inland - 4.0 * inland * (1.0 - inland) * wear);
-		color = mix(color, cliff_basalt(grain, fissure, UV2.y, 0.0, 0.0, 1.0), exposed);
+		color = mix(color, cliff_basalt(grain, fissure, cap_uv.y, 0.0, 0.0, 1.0), exposed);
 		light_bend = mix(light_bend, vec3(0.35 * (grain - 0.5), 0.68 * (fissure - 0.2), 0.0), exposed);
 		glow *= 1.0 - exposed;
 	}
 
 	// The normal maps' bend added to the mesh's normal.
-	vec3 bent = normalize(up_normal + light_bend);
-	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
+	bent = normalize(up_normal + light_bend);
 
 	if (cloud_shadow > 0.0) {
 		color *= 1.0 - cloud_shadow * clouds_at(local_position.xz);
 	}
 
-	ALBEDO = color;
-	EMISSION = glow * glow_energy;
+	albedo = color;
+	emitted = glow * glow_energy;
 	// Matte ground blends into the original ice and cliff finishes along their actual contours.
-	SPECULAR = mix(0.5 * (1.0 - soil), 0.16, exposed);
-	ROUGHNESS = mix(mix(detail.z, max(detail.z, 0.84), soil), 0.89, exposed);
+	specular = mix(0.5 * (1.0 - soil), 0.16, exposed);
+	roughness = mix(mix(detail.z, max(detail.z, 0.84), soil), 0.89, exposed);
 	if (has_air && on_map > 0.0) {
 		vec2 weather = weather_at(at);
 		float band = front(at, TIME);
 		float wet = weather.r * max(band, 0.74 * front(at, TIME - 4.0));
-		ALBEDO *= 1.0 - 0.067 * wet;
-		ROUGHNESS = mix(ROUGHNESS, 0.39, 0.57 * wet);
-		SPECULAR = mix(SPECULAR, 0.37, wet * 0.5);
+		albedo *= 1.0 - 0.067 * wet;
+		roughness = mix(roughness, 0.39, 0.57 * wet);
+		specular = mix(specular, 0.37, wet * 0.5);
 		if (weather.g > 0.01) {
 			vec3 windward = textureLod(object_ground, (edge - vec2(0.39, 0.13) + wobble * 0.15) / map_size, 0.0).rgb;
 			float lee = max(max(windward.r, windward.g), windward.b);
 			float powder = smoothstep(0.15, 0.74, lee + flecks.x * 0.28 + 0.15 * band);
-			ALBEDO = mix(ALBEDO, vec3(0.76, 0.83, 0.89), 0.29 * powder * weather.g * (1.0 - track));
+			albedo = mix(albedo, vec3(0.76, 0.83, 0.89), 0.29 * powder * weather.g * (1.0 - track));
 		}
 	}
 	// The map is lit mostly by the sun, so the occlusion darkens direct light as well, not only the (faint) ambient light.
-	AO = mix(pow(detail.w, occlusion_power), 1.0, exposed);
+	occlusion = mix(pow(detail.w, occlusion_power), 1.0, exposed);
+}
+
+void fragment() {
+	vec3 bent;
+	ground_surface(UV, UV2, bent, ALBEDO, EMISSION, SPECULAR, ROUGHNESS, AO);
+	NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(bent, 0.0))).xyz);
 	AO_LIGHT_AFFECT = occlusion_light_affect;
 }
