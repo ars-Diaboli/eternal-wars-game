@@ -270,11 +270,11 @@ comparison, not a frame-time, triangle-submission or texture-residency measureme
 
 ## Step 11 · Texture resolution by mesh LOD
 
-**Proposal only; not implemented or measured.** Current model textures use a full or light
-set per graphics preset or editor preference (ADR-552), with independent mip filtering. The
-opening population capture above does not measure native texture sampling or residency; do not
-change shipping assets or the existing preset/light path until those measurements exist.
-Target the longest edge of each model texture as follows when the selected mesh LOD changes.
+**Implemented for the eight adaptive scenery meshes (ADR-673). Expansion is on hold.**
+The [batch selector](geometry.md#map-pilot-levels) sets the native mesh bias and each batch's
+texture limit from the same projected size and hysteresis state. The saved scenery distance
+setting is independent of the graphics preset. The static pilot and interactables keep their
+existing paths.
 
 | Mesh level | Maximum texture side | First eligible mip of a 1024 px source |
 | --- | ---: | ---: |
@@ -282,20 +282,30 @@ Target the longest edge of each model texture as follows when the selected mesh 
 | LOD1 | 512 px | 1 |
 | LOD2 | 256 px | 2 |
 
-1. Follow the actual mesh level and its hysteresis. Keep the smaller of source size,
-   preset limit and level limit. Never upscale. Medium, Low and the editor's light
-   setting stay at most 256 px. Allow automatic filtering to select coarser mips.
-2. Measure the mips already sampled at 6, 16 and 40 m before adding a limit. Compare
-   native filtering with a mip floor, then test residency separately. A sampler limit
-   alone leaves the larger levels resident. Avoid three always-loaded texture copies.
-3. Keep albedo, normal and packed masks aligned. Check normal strength, roughness
+The full or light model set still bounds the source (ADR-552). For each albedo, normal
+and roughness map, use the first eligible mip only if native filtering would fetch finer
+detail. Smaller sources and coarser native samples retain their own resolution. All levels
+remain resident. No extra texture copies are required.
+
+The pilot pass in `geometry-baseline.ps1` checks the saved High, Medium and Low distances
+on the game viewport (`distance-*/quality.csv`), comparing actual submitted triangles and
+the instance limit. `pilots/transitions.csv` checks both at the overlap boundaries.
+`pilots/mips.csv` uses colour-coded mip chains on three simultaneous instances sharing one
+material to distinguish the sampled mip from the requested limit. See the
+[rendered results and remaining mask differences](../papers/geometry-followup-2026-12-20.md).
+
+Before expansion, complete these checks.
+
+1. Compare native filtering and capped sampling at 6, 16 and 40 m on production assets.
+   Review changed silhouette masks against the frozen comparison before accepting a new
+   reference. Keep albedo, normal and packed masks aligned. Check normal strength, roughness
    sparkle, alpha coverage, atlas padding, winter variants and shadow cutouts at
    both switches. Review item and entrance recognition before extending to interactables.
-4. Test shared materials and instanced batches spanning levels. A distant copy must
+2. Test shared materials and instanced batches spanning levels. A distant copy must
    never blur a nearby one. Track additional material variants, draw calls, sampler
    cost and batching losses. Include hardware compression and actual GPU bytes.
-5. Test rapid zoom reversals, pans, minimap jumps, fog reveals and level switches
+3. Test rapid zoom reversals, pans, minimap jumps, fog reveals and level switches
    with cold and warm caches. Record time to sharp detail, upload spikes, peak
-   and settled VRAM, p95 and p99 frame time and eviction churn. Keep the current
-   path available for comparison and rollback. Adopt only with a measured benefit
-   and no visible blur, shimmer, delayed detail or new budget failure.
+   and settled VRAM, p95 and p99 frame time and eviction churn. Evaluate streaming
+   separately against the resident path. Require a measured benefit and no visible
+   blur, shimmer, delayed detail or new budget failure.

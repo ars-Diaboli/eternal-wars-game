@@ -112,6 +112,12 @@ internal sealed partial class PathStrips
     public void Refresh(IEnumerable<MapPosition> positions)
     {
         var chunks = new HashSet<(int, int)>();
+        AddSquaresOf(positions, chunks);
+        RefreshChunks(chunks);
+    }
+
+    public void RefreshChunks(HashSet<(int, int)> chunks)
+    {
         Lay();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
@@ -124,19 +130,21 @@ internal sealed partial class PathStrips
             }
         }
 
-        AddSquaresOf(positions, chunks);
         Build([.. chunks]);
     }
 
     /// <summary>
-    /// The ground moved under <paramref name="positions"/> (their roads and rivers stay as they are): the squares holding them or a neighbour of
-    /// one are laid on it again, the curves kept (ADR-533).
+    /// Only relay strips near the changed ground. Allow two extra tiles beyond the normal
+    /// samples for banks, bridge ends and joint decorations. A changed course uses RefreshChunks.
     /// </summary>
-    public void Reground(IEnumerable<MapPosition> positions)
+    public void Reground(IReadOnlyList<(int X, int Y)> chunks, CornerArea reach)
     {
-        var chunks = new HashSet<(int, int)>();
-        AddSquaresOf(positions, chunks);
-        Build([.. chunks.Where(HasStrips)]);
+        var area = reach.Grow(2);
+        bool Nearby(int x, int y) => area.Touches(new MapPosition(x, y, _level));
+        bool Affected((int X, int Y) chunk) => HasStrips(chunk) &&
+            ((_nodes.TryGetValue(chunk, out var nodes) && nodes.Exists(n => Nearby(n.X, n.Y))) ||
+             (_curves.TryGetValue(chunk, out var curves) && curves.Exists(p => Nearby(p.X, p.Y))));
+        Build([.. chunks.Where(Affected)]);
     }
 
     /// <summary>Whether a square holds any piece of strip: one without has no mesh or an empty one, and keeps it while the paths stay.</summary>
@@ -216,16 +224,17 @@ internal sealed partial class PathStrips
     /// </summary>
     private void Build(IReadOnlyList<(int X, int Y)> chunks)
     {
-        var size = _size;
+        if (chunks.Count == 0) return;
         LookOf(0);
-        foreach (var (cx, cy) in chunks)
+        foreach (var chunk in chunks)
         {
-            for (var y = cy * size; y < Math.Min((cy + 1) * size, _map.Height); y++)
+            foreach (var (x, y) in _nodes.GetValueOrDefault(chunk) ?? [])
             {
-                for (var x = cx * size; x < Math.Min((cx + 1) * size, _map.Width); x++)
-                {
-                    LookOf(KindAt(new MapPosition(x, y, _level)));
-                }
+                LookOf(KindAt(new MapPosition(x, y, _level)));
+            }
+            foreach (var piece in _curves.GetValueOrDefault(chunk) ?? [])
+            {
+                LookOf(KindAt(new MapPosition(piece.X, piece.Y, _level)));
             }
         }
 

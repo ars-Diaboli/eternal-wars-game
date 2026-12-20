@@ -257,7 +257,25 @@ public static class ReliefShaper
     public static bool IsLevelled(MapObject mapObject) => mapObject.Definition.Footprint is { HasVisit: true, OccupiedCells.Count: > 1 };
 
     /// <summary>The corners a levelled object flattens and the ring it feathers (<see cref="Level(AdventureMap, IEnumerable{MapObject})"/>).</summary>
-    public static CornerArea Reach(MapObject mapObject) => CornerArea.Of(Footprint(mapObject).Append(mapObject.VisitPosition)).Grow(1);
+    public static CornerArea Reach(MapObject mapObject)
+    {
+        // The editor checks this for every levelled object on each brush stroke.
+        // Scan the fitted cells directly, excluding free margins on rotated footprints.
+        var cells = mapObject.Footprint.OccupiedCells;
+        var (left, top) = mapObject.Footprint.VisitOffset;
+        var (right, bottom) = (left, top);
+        for (var i = 0; i < cells.Count; i++)
+        {
+            var (dx, dy, _) = cells[i];
+            left = Math.Min(left, dx);
+            right = Math.Max(right, dx);
+            top = Math.Min(top, dy);
+            bottom = Math.Max(bottom, dy);
+        }
+
+        var p = mapObject.Position;
+        return new CornerArea(p.X + left, p.Y + top, p.X + right + 1, p.Y + bottom + 1).Grow(1);
+    }
 
     private static IEnumerable<MapPosition> Footprint(MapObject mapObject) => mapObject.OccupiedCells().Select(c => c.Position);
 

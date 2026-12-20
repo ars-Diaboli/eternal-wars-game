@@ -87,7 +87,7 @@ public partial class AdventureMapView : Node3D
     private MeshInstance3D[,] _chunks = new MeshInstance3D[0, 0];
 
     /// <summary>Each chunk's surface heights as last worked out (<see cref="Heights"/>).</summary>
-    private float[,][,] _heights = new float[0, 0][,];
+    private float[,][] _heights = new float[0, 0][];
     private AdventureMap? _map;
 
     /// <summary>Whether the ground builds its shadow casters: the scene's sun casts shadows (<see cref="MapViewContext.CastsShadows"/>).</summary>
@@ -137,7 +137,7 @@ public partial class AdventureMapView : Node3D
         var air = new AtmosphereField { Name = "AtmosphereField" };
         AddChild(air);
         _chunks = new MeshInstance3D[(map.Width + _chunkTiles - 1) / _chunkTiles, (map.Height + _chunkTiles - 1) / _chunkTiles];
-        _heights = new float[_chunks.GetLength(0), _chunks.GetLength(1)][,];
+        _heights = new float[_chunks.GetLength(0), _chunks.GetLength(1)][];
         var all = new List<(int X, int Y)>();
         for (var cy = 0; cy < _chunks.GetLength(1); cy++)
         {
@@ -459,26 +459,17 @@ public partial class AdventureMapView : Node3D
             RebuildApron();
         }
 
-        // Roads and rivers lie on the ground of their tile, which its own corners set.
-        var tiles = new List<MapPosition>();
-        for (var y = Math.Max(changed.Top - 1, 0); y <= Math.Min(changed.Bottom, map.Height - 1); y++)
-        {
-            for (var x = Math.Max(changed.Left - 1, 0); x <= Math.Min(changed.Right, map.Width - 1); x++)
-            {
-                tiles.Add(new MapPosition(x, y, _level));
-            }
-        }
-
-        _roads!.Reground(tiles);
+        // The ground chunks already include every tile touching the change and its neighbours.
+        _roads!.Reground(chunks, reach);
         // Only a node or its neighbours can change the choice of outlet. A new
         // outlet can reverse the current in chunks well outside the edited area.
         if (_bed.Layout.Nodes.Any(p => reach.Contains(p.X, p.Y)) && _bed.Redirect(map, _level))
         {
-            _rivers!.Refresh(tiles);
+            _rivers!.RefreshChunks([.. chunks]);
         }
         else
         {
-            _rivers!.Reground(tiles);
+            _rivers!.Reground(chunks, reach);
         }
     }
 
@@ -522,18 +513,20 @@ public partial class AdventureMapView : Node3D
     /// time, then only over the tiles whose shown ground <paramref name="moved"/> (from left, top to right, bottom), two tiles more on every
     /// side; each sample is worked out exactly as the whole grid works it out (ADR-533).
     /// </summary>
-    private float[,] Heights(int cx, int cy, (int Left, int Top, int Right, int Bottom)? moved)
+    private float[] Heights(int cx, int cy, (int Left, int Top, int Right, int Bottom)? moved)
     {
         const int steps = Subdivisions * 2;
         const float step = MapSpace.TileSize / steps;
         var map = _map!;
         var (x0, y0) = (cx * _chunkTiles, cy * _chunkTiles);
         var (columns, rows) = ((Math.Min(_chunkTiles, map.Width - x0) * steps) + 3, (Math.Min(_chunkTiles, map.Height - y0) * steps) + 3);
-        var (left, top) = ((((x0 - 0.5f) * MapSpace.TileSize) - step) / MapSpace.TileSize, (((y0 - 0.5f) * MapSpace.TileSize) - step) / MapSpace.TileSize);
+        var (firstX, firstZ) = (((x0 - 0.5f) * MapSpace.TileSize) - step, ((y0 - 0.5f) * MapSpace.TileSize) - step);
         var kept = _heights[cx, cy];
-        if (kept is null || moved is not { } tiles || kept.GetLength(0) != columns || kept.GetLength(1) != rows)
+        if (kept is null || moved is not { } tiles)
         {
-            return _heights[cx, cy] = LandscapeSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, columns, rows);
+            kept = _heights[cx, cy] = new float[columns * rows];
+            Sample(kept, columns, firstX, firstZ, 0, 0, columns, rows);
+            return kept;
         }
 
         // Sample i lies at x0 - 1/2 - 1/6 + i/6 tiles: tile t's samples are 6 (t - x0) + 1 to 6 (t - x0 + 1) + 1, one more each way here.
@@ -544,16 +537,28 @@ public partial class AdventureMapView : Node3D
             return kept;
         }
 
-        var part = LandscapeSurface.Grid(map, _level, left, top, step / MapSpace.TileSize, i0, j0, i1 - i0 + 1, j1 - j0 + 1);
-        for (var i = i0; i <= i1; i++)
+        Sample(kept, columns, firstX, firstZ, i0, j0, i1 - i0 + 1, j1 - j0 + 1);
+        return kept;
+    }
+
+    // Keep the finished world heights, including the beds. Path edits expand the dirty area by
+    // four tiles and toggling a path layer refreshes the whole map. Use the original grid origin
+    // even for a partial update so shared vertices and their normals round identically.
+    private void Sample(float[] ys, int stride, float firstX, float firstZ, int i0, int j0, int width, int height)
+    {
+        const float step = MapSpace.TileSize / (Subdivisions * 2);
+        var floor = MapSpace.ToWorld(new MapPosition(0, 0, _level)).Y;
+        var part = LandscapeSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize,
+            step / MapSpace.TileSize, i0, j0, width, height);
+        for (var j = j0; j < j0 + height; j++)
         {
-            for (var j = j0; j <= j1; j++)
+            for (var i = i0; i < i0 + width; i++)
             {
-                kept[i, j] = part[i - i0, j - j0];
+                var at = new Vector2(firstX + (i * step), firstZ + (j * step)) / MapSpace.TileSize;
+                var cut = Math.Max(_bed.Cut(at), _roadBed.Cut(at));
+                ys[(j * stride) + i] = floor + ((part[i - i0, j - j0] - cut) * MapSpace.TileSize);
             }
         }
-
-        return kept;
     }
 
     /// <summary>How many tiles past those whose shown ground moved a chunk's heights are worked out again.</summary>
@@ -602,7 +607,7 @@ public partial class AdventureMapView : Node3D
     /// come from the surface's heights half a square either way, so light runs smoothly over the slopes and a vertex on a chunk's edge is
     /// worked out the same in both chunks: they meet without a seam.
     /// </summary>
-    private GroundSurface Surface((int Left, int Top, int Width, int Height)[] rectangles, float[,]? given = null)
+    private GroundSurface Surface((int Left, int Top, int Width, int Height)[] rectangles, float[]? given = null)
     {
         const int steps = Subdivisions * 2; // samples per tile: the squares' corners and centres
         const float step = MapSpace.TileSize / steps;
@@ -621,22 +626,15 @@ public partial class AdventureMapView : Node3D
         var coast = ShownRelief.Coast(_map!, _level);
         var profile = coast is null ? null : ArrayPool<Vector2>.Shared.Rent(vertices.Length);
         var (used, next) = (0, 0);
-        var floor = MapSpace.ToWorld(new MapPosition(0, 0, _level)).Y;
         foreach (var (left, top, width, height) in rectangles)
         {
             // The surface on a grid of samples, one more on every side for the normals.
             var (columns, rows) = ((width * steps) + 3, (height * steps) + 3);
             var (firstX, firstZ) = (((left - 0.5f) * MapSpace.TileSize) - step, ((top - 0.5f) * MapSpace.TileSize) - step);
-            var heights = given ?? LandscapeSurface.Grid(_map!, _level, firstX / MapSpace.TileSize, firstZ / MapSpace.TileSize, step / MapSpace.TileSize, columns, rows);
-            var ys = new float[columns * rows]; // each sample's world height worked out once, not once for every vertex that reads it
-            for (var j = 0; j < rows; j++)
+            var ys = given ?? new float[columns * rows];
+            if (given is null)
             {
-                for (var i = 0; i < columns; i++)
-                {
-                    var at = new Vector2(firstX + (i * step), firstZ + (j * step)) / MapSpace.TileSize;
-                    var cut = Math.Max(_bed.Cut(at), _roadBed.Cut(at));
-                    ys[(j * columns) + i] = floor + ((heights[i, j] - cut) * MapSpace.TileSize);
-                }
+                Sample(ys, columns, firstX, firstZ, 0, 0, columns, rows);
             }
 
             float Y(int i, int j) => ys[(j * columns) + i];

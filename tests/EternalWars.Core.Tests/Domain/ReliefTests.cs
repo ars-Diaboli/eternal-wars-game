@@ -310,6 +310,18 @@ public class ReliefTests
     }
 
     [Fact]
+    public void BrushReach_CoversTheOccupiedCornersAndFeatherRingOnly()
+    {
+        var state = EmberMarchScenario.Create();
+        Assert.Contains(state.Objects, ReliefShaper.IsLevelled);
+        foreach (var obj in state.Objects)
+        {
+            var tiles = obj.OccupiedCells().Select(c => c.Position).Append(obj.VisitPosition);
+            Assert.Equal(CornerArea.Of(tiles).Grow(1), ReliefShaper.Reach(obj));
+        }
+    }
+
+    [Fact]
     public void OneTileObjects_AreNotLevelled()
     {
         var state = BlankScenario.Create(6, 4);

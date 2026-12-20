@@ -50,13 +50,13 @@ Windowed apps now enforce 720–2560 vertical pixels; 100%, 150% and 200% UI sca
 The saved preference survives temporary resize fallback. The solution build, all 5,460 tests and the 139 guard checks passed; Godot 4.8
 captures at 1280×720 and 1920×1080 were inspected with no runtime errors. Confirming Preferences at 720p kept the stored 200 % choice.
 
-Scenery texture sampling follows the reviewed geometry LOD: 1024/512/256 px caps and a saved High/Medium/Low distance preference (ADR-673).
-Medium preserves existing switch distances. Build and focused settings/selector tests pass; inspect slow zooms, winter materials and the settings
-tab in the game camera, then compare the three preferences on representative hardware. The cap changes sampled mips, not resident texture memory.
+The [scenery and editor checks](../docs/papers/geometry-followup-2026-12-20.md) cover the saved distance settings, native mesh
+submissions and sampled mips (ADR-673). Investigate changed Pine Gate, Spruce Bowl and Stormfall masks before updating any reference.
+Inspect slow zooms, winter materials and the settings tab, then measure GPU cost and residency on representative hardware.
 
 Large-map editor opening now prioritizes the shown camera area and resumes per-level work (ADR-670). Software-rendered CI exercises immediate
-pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels. On Windows with Godot 4.8,
-normal 256² and dense 192² runs opened in 1.57 s and 2.50 s, painted at 66.8 and 64.0 FPS, and had 110/103 ms worst deferred steps. The dense
+pan, zoom, level switching and painting during deferred work, then verifies undo and terrain shader texels on both levels. All six local
+RX 7900 XT runs met the editor budgets after the terrain and path changes. Painting still has long frames on both maps. The dense
 capture has 130 visible instances at frame 24 and a stable 1,102 at frames 560/600 with the same camera pose; the opening view is intentionally partial.
 The interaction probe passed on both maps; representative-hardware timing remains open (ADR-670).
 
@@ -116,7 +116,7 @@ keeps ordinary shadow casting (ADR-664). The [cover and canopy pilots](../docs/p
 thin small decorative plants and retain the original Spruce Bowl (ADR-665). The
 [index order pilot](../docs/papers/geometry-order-2026-12-19.md) covers four obstacles
 and the boulder (ADR-668). [Combined verification](../docs/papers/geometry-rollout-2026-12-19.md)
-holds wider rollout. Next investigate obstacle costs and large-map editor budgets,
+holds wider rollout. Next investigate obstacle costs, foliage masks and integrated GPU editor performance,
 then repeat the [checks](../docs/technical/geometry-plan.md) on lower-end hardware.
 Automated intake still follows ADR-643 and ADR-644.
 

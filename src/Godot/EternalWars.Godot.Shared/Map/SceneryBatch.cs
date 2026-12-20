@@ -83,7 +83,10 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         // Match Forward+ on the map's identity batches. The per-copy scale is already in the bias.
         var distance = orthographic ? 1f : eye.DistanceTo(eye.Clamp(_bounds.Position, _bounds.End));
         var pixels = distance == 0 ? float.PositiveInfinity : _bias * 150f * projection / distance;
-        var lodPixels = SceneryDetailBands.ScalePixels(pixels, quality);
+        // The native renderer still chooses the index buffer. Scale its bias by the same
+        // preference as the hysteresis input or the texture can switch without the mesh.
+        var distanceScale = SceneryDetailBands.ScalePixels(1f, quality);
+        var lodPixels = pixels * distanceScale;
         var detail = SceneryDetailBands.Select(lodPixels, _detail);
         // Keep a useful bias for shadow casters outside the view. Start fresh on re-entry.
         _detail = InView(planes) ? detail : null;
@@ -99,7 +102,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         // 140 / 40 for full and lower medium, 180 / 51.4 for low and upper medium.
         // Crossing 100 changes bias within medium without changing the submitted indices.
         var finer = detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && lodPixels <= 100f);
-        var bias = _bias * scale * (150f / (finer ? 140f : 180f));
+        var bias = _bias * scale * distanceScale * (150f / (finer ? 140f : 180f));
         if (bias != _applied)
         {
             LodBias = _applied = bias;

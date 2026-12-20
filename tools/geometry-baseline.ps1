@@ -116,6 +116,19 @@ function Measure-SceneryPilots {
     Invoke-GeometryProbe pilots $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',2000) $options
     $steps = Import-Csv "$dir/transitions.csv"
     if ($steps.Count -ne 1152 -or ($steps | Where-Object { $_.expected -ne $_.submitted })) { throw 'Incomplete or incorrect LOD sweep' }
+    if ((Import-Csv "$dir/mips.csv").Count -ne 18) { throw 'Incomplete texture sampling check' }
+    foreach ($quality in 'High','Medium','Low') {
+        $check = "$Out/distance-$quality"
+        $settings = "$Out/distance-$quality.json"
+        @{interface=@{graphics='High';sceneryLod=$quality}} | ConvertTo-Json | Set-Content $settings
+        $argsForQuality = @("--map=$Out/sparse.ewmap.json", "--geometry-dir=$check", "--geometry-quality=$quality",
+            "--settings=$settings", "--saves=$check/saves", '--seed=42','--player=1','--others=off','--reveal')
+        Invoke-GeometryProbe "distance-$quality" $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',300) $argsForQuality
+        $checks = Import-Csv "$check/quality.csv"
+        if ($checks.Count -ne 80 -or ($checks | Where-Object { $_.expected -ne $_.submitted -or [int]$_.texture_side -ne (1024 -shr [int]$_.level) })) {
+            throw "Geometry and texture LOD diverge at $quality"
+        }
+    }
     if ((Import-Csv "$dir/switches.csv").Count -ne 32) { throw 'Missing LOD transition comparisons' }
     $results = Import-Csv "$dir/pilots.csv"
     if ($results.Count -ne 162) { throw 'Incomplete pilot comparison' }

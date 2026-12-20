@@ -9,11 +9,14 @@ var candidate: MultiMeshInstance3D
 var trial: SubViewport
 var transitions: FileAccess
 var switches: FileAccess
+var quality := ""
 
 func _initialize():
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--geometry-dir="):
             folder = arg.get_slice("=", 1)
+        if arg.begins_with("--geometry-quality="):
+            quality = arg.get_slice("=", 1)
     if not DirAccess.dir_exists_absolute(folder) or DisplayServer.get_name() == "headless":
         push_error("Use geometry-baseline.ps1 with a renderer")
         quit(1)
@@ -43,10 +46,13 @@ func run():
         quit(1)
         return
     paused = true
+    if quality != "":
+        await check_quality()
+        return
     output = FileAccess.open(folder.path_join("pilots.csv"), FileAccess.WRITE)
     output.store_csv_line(["mesh", "height", "yaw", "distance", "side_px", "full", "submitted", "covered", "changed", "outside_1px"])
     transitions = FileAccess.open(folder.path_join("transitions.csv"), FileAccess.WRITE)
-    transitions.store_csv_line(["mesh", "mode", "height", "scale", "yaw", "pixels", "fresh", "level", "expected", "submitted"])
+    transitions.store_csv_line(["mesh", "mode", "height", "scale", "yaw", "pixels", "fresh", "level", "expected", "submitted", "texture_side"])
     switches = FileAccess.open(folder.path_join("switches.csv"), FileAccess.WRITE)
     switches.store_csv_line(["mesh", "pixels", "from", "to", "covered", "changed", "outside_1px", "outside_2px"])
     reference = MultiMeshInstance3D.new()
@@ -76,12 +82,110 @@ func run():
     output.close()
     transitions.close()
     switches.close()
+    await check_mips()
     if failed or pilots != 9:
         push_error("Check the nine pilot comparisons")
+    await finish(failed or pilots != 9)
+
+func finish(rejected: bool):
+    paused = false
+    await process_frame
+    if rejected:
         quit(1)
     else:
-        paused = false
         root.close_requested.emit()
+
+# Give each expected mip a distinct colour. Three simultaneous draws share one material.
+# Reading the shader parameter alone cannot distinguish a real floor from a mip bias.
+func check_mips():
+    const COLOURS := {0: Color.RED, 1: Color.GREEN, 2: Color.BLUE, 4: Color.YELLOW}
+    var view := make_view()
+    view.size = Vector2i(384, 128)
+    var camera := view.get_camera_3d()
+    camera.set_orthogonal(1, 0.05, 10)
+    camera.position.z = 2
+    var material := ShaderMaterial.new()
+    material.shader = load("res://shared/shaders/scenery_detail.gdshader")
+    var quad := QuadMesh.new()
+    quad.material = material
+    for level in 3:
+        var plane := MeshInstance3D.new()
+        plane.mesh = quad
+        view.add_child(plane)
+        plane.position.x = level - 1
+        plane.set_instance_shader_parameter("scenery_texture_side", float(1024 >> level))
+    var report := FileAccess.open(folder.path_join("mips.csv"), FileAccess.WRITE)
+    report.store_csv_line(["source", "cap", "native_mip", "expected", "rgb"])
+    for source_level in 3:
+        var side := 1024 >> source_level
+        var data := PackedByteArray()
+        for mip in 11 - source_level:
+            var tile := Image.create_empty(side >> mip, side >> mip, false, Image.FORMAT_RGBA8)
+            tile.fill(COLOURS.get(mip, Color.WHITE))
+            data.append_array(tile.get_data())
+        var texture := ImageTexture.create_from_image(Image.create_from_data(side, side, true, Image.FORMAT_RGBA8, data))
+        material.set_shader_parameter("albedo_texture", texture)
+        # Magnify the source, then minify far enough that native filtering wins.
+        for native in [-2, 4]:
+            material.set_shader_parameter("uv_scale", Vector3.ONE * (128.0 * pow(2, native) / side))
+            await RenderingServer.frame_post_draw
+            var rendered := view.get_texture().get_image()
+            for level in 3:
+                var colour := rendered.get_pixel(64 + level * 128, 64)
+                var expected := maxi(maxi(0, level - source_level), native)
+                report.store_csv_line([str(side), str(1024 >> level), str(native), str(expected), colour.to_html(false)])
+                # Ignore lighting strength and the small specular term.
+                var channels := Color(float(colour.r > 0.3), float(colour.g > 0.3), float(colour.b > 0.3))
+                if channels != COLOURS[expected]:
+                    push_error("Wrong sampled mip for %s px source at LOD%s: %s" % [side, level, colour])
+                    failed = true
+    report.close()
+    view.queue_free()
+
+# Isolate one real batch on the game camera. A new SubViewport would have default
+# settings and miss mismatches between the saved preference and native mesh LOD.
+func check_quality():
+    const LAYER := 1 << 18
+    var camera := Camera3D.new()
+    camera.cull_mask = LAYER
+    root.add_child(camera)
+    camera.make_current()
+    var factor: float = {"High": 1.35, "Medium": 1.0, "Low": 0.75}[quality]
+    var focal := root.get_texture().get_height() * root.scaling_3d_scale / (2 * tan(deg_to_rad(camera.fov) / 2))
+    var direction := Vector3(0, 2, 1).normalized()
+    var report := FileAccess.open(folder.path_join("quality.csv"), FileAccess.WRITE)
+    report.store_csv_line(["mesh", "quality", "effective_pixels", "level", "expected", "submitted", "texture_side"])
+    var tested := 0
+    for node in root.get_node("Main/Game/World/Level0/Objects").find_children("*", "MultiMeshInstance3D", true, false):
+        if not node.is_visible_in_tree() or not node.multimesh or not node.multimesh.mesh or not node.multimesh.mesh.has_meta("scenery_lod_bias"):
+            continue
+        var mesh: ArrayMesh = node.multimesh.mesh
+        var counts := triangle_counts(mesh)
+        var bounds: AABB = node.multimesh.custom_aabb
+        var focus := bounds.get_center()
+        var nearest := focus + bounds.size * direction.sign() * 0.5
+        var scale: Vector3 = node.multimesh.get_instance_transform(0).basis.get_scale().abs()
+        var side: float = mesh.get_meta("scenery_lod_bias") * 150.0 * scale[scale.max_axis_index()]
+        var layers: int = node.layers
+        node.layers = LAYER
+        for sample in [[170, 0], [151, 0], [149, 1], [159, 1], [161, 0], [100, 1], [46, 1], [44, 2], [49, 2], [51, 1]]:
+            var pixels: int = sample[0]
+            var level: int = sample[1]
+            camera.look_at_from_position(nearest + direction * side * focal * factor / pixels, focus)
+            root.size_changed.emit()
+            await RenderingServer.frame_post_draw
+            var actual := submitted(node)
+            var cap := int(node.get_instance_shader_parameter("scenery_texture_side"))
+            report.store_csv_line([mesh.resource_name, quality, str(pixels), str(level), str(counts[level]), str(actual), str(cap)])
+            if actual != counts[level] or cap != 1024 >> level:
+                failed = true
+        node.layers = layers
+        tested += 1
+    report.close()
+    if failed or tested != 8:
+        push_error("Check the eight adaptive meshes at " + quality + " in quality.csv")
+    camera.queue_free()
+    await finish(failed or tested != 8)
 
 func measure(node: MultiMeshInstance3D):
     var mesh: ArrayMesh = node.multimesh.mesh
@@ -202,14 +306,16 @@ func sweep():
                 if capture:
                     # Freeze the preceding bias to show the two levels side by side at the same pose and wind phase.
                     reference.lod_bias = candidate.lod_bias
+                    reference.set_instance_shader_parameter("scenery_texture_side", candidate.get_instance_shader_parameter("scenery_texture_side"))
                     before.get_camera_3d().global_transform = camera.global_transform
                     before.render_target_update_mode = SubViewport.UPDATE_ONCE
                 trial.size_changed.emit()
                 await RenderingServer.frame_post_draw
                 var actual := submitted(candidate)
+                var cap := int(candidate.get_instance_shader_parameter("scenery_texture_side"))
                 transitions.store_csv_line([mesh.resource_name, str(mode), str(trial.size.y), str(trial.scaling_3d_scale), str(yaw),
-                    str(pixels), str(fresh), str(level), str(counts[level]), str(actual)])
-                if actual != counts[level]:
+                    str(pixels), str(fresh), str(level), str(counts[level]), str(actual), str(cap)])
+                if actual != counts[level] or cap != 1024 >> level:
                     push_error("%s mode %s at %s px: expected LOD%s (%s), saw %s" % [mesh.resource_name, mode, pixels, level, counts[level], actual])
                     failed = true
                 if capture:
@@ -220,6 +326,7 @@ func sweep():
                 previous = level
                 index += 1
     var lens := before.get_camera_3d()
+    reference.set_instance_shader_parameter("scenery_texture_side", 1024.0)
     camera.set_perspective(lens.fov, lens.near, lens.far)
     before.mesh_lod_threshold = 0.0
     before.render_target_update_mode = SubViewport.UPDATE_ALWAYS

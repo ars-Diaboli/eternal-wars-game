@@ -230,7 +230,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Measure packed meshes and optimize opaque LOD index order](../docs/papers/geometry-order-2026-12-19.md) for the pilot (ADR-668).
 - [x] [Compare combined pilot frames and GPU times](../docs/papers/geometry-rollout-2026-12-19.md) and gate expansion (ADR-649).
 - [ ] Resolve the remaining [pilot checks](../docs/technical/geometry-plan.md) before extending obstacle and scenery coverage.
-- [ ] [Match texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px. Check streaming, VRAM, mixed batches and foliage coverage.
+- [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).
+- [ ] Review foliage coverage against the frozen masks, profile mixed batches and measure VRAM and streaming separately from sampled detail.
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 - [x] Built: spell table, guild draw, spell books, rank I casting (ADR-106, ADR-110); summons, creature casters, adventure spells,
@@ -863,9 +864,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Check shutdown for object and resource leaks in the game and editor material probe.
 - [x] Large editor maps prioritize the visible area and resume per-level construction (ADR-670).
 - [x] Rendered CI exercises pan, zoom, level switching and deferred terrain painting, then checks undo and terrain shader texels on both levels.
-- [x] Local Godot 4.8 normal 256² and dense 192² editor runs meet opening, paint and deferred-step budgets (ADR-670).
+- [x] [Six local Godot 4.8 editor runs](../docs/papers/geometry-followup-2026-12-20.md) meet opening, paint and deferred-step budgets on the RX 7900 XT (ADR-670).
 - [x] Rendered CI checks opening fog, zoom reveal, and the viewer's live, remembered and rediscovered Imp captions.
-- [x] Reviewed scenery LOD caps sampled albedo, normal and roughness mips at 1024/512/256 px with a saved distance preference (ADR-673).
 - [ ] Inspect slow zooms and winter scenery in rendered captures, then compare High/Medium/Low on representative hardware before widening the geometry pilot.
 - [ ] Repeat large-map opening and editing measurements on representative editor hardware independently of the game's minimum specifications.
 - [ ] Remaining [environment gaps](../docs/content/environment-gaps.md) include thin-ground plants, palm leaf alpha
