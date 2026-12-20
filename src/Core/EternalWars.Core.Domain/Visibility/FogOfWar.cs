@@ -293,6 +293,14 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
         _seenFrom.Remove(player);
     }
 
+    /// <summary>A following client has no observers of its own. Only the host's changed cells need touching.</summary>
+    internal void ChangeSight(PlayerId player, IReadOnlyList<MapPosition> entered, IReadOnlyList<MapPosition> left)
+    {
+        var sight = _inSight[player];
+        sight.ExceptWith(left);
+        sight.UnionWith(entered);
+    }
+
     private bool[][] ExploredLayer(PlayerId player)
     {
         if (!_explored.TryGetValue(player, out var levels))

@@ -32,6 +32,7 @@ public partial class AdventureWorldView : Node3D
     private AdventureMapView?[] _grounds = [];
     private GroundClutterView?[] _clutter = [];
     private MapObjectsView?[] _objects = [];
+    private readonly List<FogView> _fog = [];
     private MapViewContext _context = null!;
     private SceneryModels _scenery = null!;
 
@@ -151,14 +152,29 @@ public partial class AdventureWorldView : Node3D
     public override void _ExitTree() => _scenery?.CollectBatch();
 
     /// <summary>Called only for a retiring game. A temporarily detached world must keep its batches.</summary>
-    public void ReleaseModels()
+    public void ReleaseResources()
     {
+        Visible = false;
         foreach (var objects in _objects.OfType<MapObjectsView>())
         {
             objects.ReleaseModels();
         }
 
         _scenery?.ReleaseModels();
+        foreach (var clutter in _clutter.OfType<GroundClutterView>())
+        {
+            clutter.ReleaseResources();
+        }
+
+        foreach (var ground in _grounds.OfType<AdventureMapView>())
+        {
+            ground.ReleaseResources();
+        }
+
+        foreach (var fog in _fog)
+        {
+            fog.ReleaseResources();
+        }
     }
 
     /// <summary>The context's clock runs on the frame time, like the hero views' tweens; the levels left for later are built on.</summary>
@@ -332,6 +348,7 @@ public partial class AdventureWorldView : Node3D
         var fog = new FogView { Name = "Fog" };
         root.AddChild(fog);
         fog.Bind(_context, level);
+        _fog.Add(fog);
         map.SetWaterMask(fog.Mask);
         var objects = new MapObjectsView { Name = "Objects", Ground = map.ObjectGround, FogMask = fog.Mask };
         root.AddChild(objects);

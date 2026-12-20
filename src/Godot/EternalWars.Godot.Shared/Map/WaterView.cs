@@ -49,6 +49,16 @@ public partial class WaterView : Node3D
     /// <summary>The side, in tiles, of the blocks the bed is worked out in at first.</summary>
     private const int BedBlock = 8;
 
+    internal void ReleaseResources()
+    {
+        AdventureMapView.Replace(_surface, null);
+        AdventureMapView.Replace(_apron, null);
+        _material.Dispose();
+        _bedTexture.Dispose();
+        _bedImage.Dispose();
+        _styles?.Dispose();
+    }
+
     /// <summary>Builds the surface for <paramref name="level"/> of <paramref name="map"/>; <see cref="Refresh"/> after its terrain or heights change.</summary>
     public void Bind(MapViewContext context, int level)
     {

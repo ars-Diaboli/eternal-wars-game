@@ -8,6 +8,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 Use `game-fps-limit` to check the Graphics frame rate preference before play and `game-graphics` for the same row in F10 (ADR-680).
 
+The [fifth review](../docs/papers/code-review-2026-12-18.md) items C1, M1, A2 and C2 are complete.
+See [routes](../docs/technical/architecture.md), [map resource lifetime](decisions/architecture.md#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19)
+and [LAN views](../docs/technical/architecture.md#lan-views). Use matching protocol 12 builds for LAN tests (ADR-690).
+
 The [quest log and adventure cards](decisions/presentation.md#adr-687-quest-history-and-adventure-cards-2026-12-20)
 are implemented. Use `game-quest-card-720p` and `game-quest-rival` for stage changes, map focus and failed offers,
 `game-puzzle-720p` for a partially opened puzzle and `game-intel-table-min` for the spell report jump.
@@ -54,7 +58,7 @@ The solution build, 139 guard tests and 35 focused save tests passed.
 
 LAN multiplayer groups hosting and discovery, shows connection and seat readiness, marks the local seat, names unseated players and separates
 Ready from Leave. Readiness is advisory and tied to a setup revision; setup and seat changes clear it. Lobby chat history and drafts carry into play,
-and pause messages identify each waiting colour and reason (ADR-677, protocol 11). Godot rendered browser and host-lobby review remains open.
+and pause messages identify each waiting colour and reason (ADR-677). Godot rendered browser and host-lobby review remains open.
 
 Spellbooks keep six cost-labelled entries on the left page and show the selected spell's details and refusal on the free right page (ADR-675).
 Unavailable spells remain inspectable but cannot be cast; category, school and tier filters stay separate and clear stale details. Build passed with
@@ -165,7 +169,7 @@ Check [spatial environmental audio](decisions/presentation.md#adr-641-spatial-en
 with `MapSoundscapeTests`, `game-map-camera` and `game-fog-sites`. Pan past a river and mill, turn the camera
 and zoom out. Listen for a smooth change of direction and a quieter mill at overview zoom.
 
-The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18). LAN hosts and clients both need protocol 11 (ADR-677).
+The [December review](../docs/papers/code-review-2026-12-18.md#architecture-and-solid) covers A1–A10 in [ADR-640](decisions/architecture.md#adr-640-review-boundaries-for-rules-and-views-2026-12-18).
 
 Check [site lighting and motion](decisions/presentation.md#adr-639-site-lighting-and-motion-2026-12-18)
 with `SiteLightingTests`, `game-fog-sites`, `game-regional-landmarks` and `editor-landmarks`.
@@ -305,7 +309,7 @@ use individual models from `tools/artifact-models.py` and the inventory rarity c
   Its [quest checks](../docs/papers/code-health-plan-2026-12-11.md#quest-routes-under-fog) cover LAN joins,
   hidden stage changes and rediscovery (ADR-686). Use matching LAN builds for the updated view schema.
   The [rendering decision](../docs/papers/code-health-plan-2026-12-11.md#remaining-work) remains open. Map format 50 tracks removed hero ids.
-- The [fifth review](../docs/papers/code-review-2026-12-18.md#bugs-and-correctness-risks) covers the correctness fixes and [LAN policy](decisions/multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18). Next check gated path search and map resource lifetime. Use protocol 8 on both ends for LAN tests.
+- See the [roadmap](roadmap.md#code-health-fifth-review-report) for the remaining fifth review work on rendering, the editor, CI and structure.
 - Balance needs measurements for tier 5 and ability upgrades (ADR-507, `sim worth`). On prologue seed 1 the
   main armies can stall at 1.2 to 1. Border Watch's story is provisional.
 - Human checks remain for a full Ember March game, the prologue lessons and balance (ADR-474), and the

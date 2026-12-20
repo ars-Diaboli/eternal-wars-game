@@ -173,7 +173,9 @@ In priority order:
   - **In the editor**: the map settings' Tournament switch and Problems' fix for a missing start zone ([tools.md](tools.md)); the
     template inspector's Tournament row ([random-maps.md](random-maps.md)).
 - **LAN multiplayer** *(before 1.0, ADR-088, ADR-098; MP-3, MP-4 ❓; network, view, lobby, live battles, drop-outs, saves, start zones, the simultaneous first week, the turn timer and arena maps built: ADR-192 to ADR-199; lobby readiness and pause detail: ADR-677)*: the **host** runs
-  the game and computer players; clients send commands and get only what they may see. **Lobby**: Multiplayer lists the games found on the
+  the game and computer players. Clients send commands and get only what they may see. Each player sees their own site
+  visits and whether shared rewards are still available. Only the player facing a sphinx receives the question and
+  choices. The host checks the answer (ADR-690). **Lobby**: Multiplayer lists the games found on the
   network (or an address is typed); the host sets the game up on the new-game screen, each colour played here, by a LAN player or by the
   computer; a joined player takes an open colour; the host's choices, never the seed, are shown to all; a colour nobody has joined at the
   start waits for a player during the game; the chat stays over the map and the battle. The multiplayer browser groups hosting apart from game

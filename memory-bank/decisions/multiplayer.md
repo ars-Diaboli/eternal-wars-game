@@ -26,6 +26,7 @@
 | [525](#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented |
 | [638](#adr-638-lan-reconnection-and-client-saves-2026-12-18) | LAN reconnection and client saves (2026-12-18) | implemented |
 | [677](#adr-677-lan-readiness-waiting-and-chat-continuity-2026-12-20) | LAN readiness, waiting and chat continuity (2026-12-20) | implemented; rendered review open |
+| [690](#adr-690-lan-sight-deltas-and-private-site-visits-2026-12-20) | LAN sight deltas and private site visits (2026-12-20) | implemented |
 
 
 ### ADR-098: LAN multiplayer: a host that hides the fog, saves, a simultaneous first week (MP-1, MP-2, 2026-10-29)
@@ -521,3 +522,16 @@ F9 asks before leaving a LAN session. The protocol still assumes trusted LAN par
   joins or the host hands the colour to the computer; chat remains available.
 - **Checked**: `LobbyTests` covers readiness, cancellation, stale setup revisions, seat reassignment and existing join/start/chat behavior;
   `LivePlayTests` verifies structured waiting details reach clients. Rendered review remains open until Godot smoke frames are available.
+
+### ADR-690: LAN sight deltas and private site visits (2026-12-20)
+**Status**: implemented. Extends ADR-193, ADR-655 and ADR-666.
+
+The host was comparing the whole area in sight after movement even though each viewer already received the changes.
+With refog, protocol 12 sends a snapshot on joining or rejoining. The mirror then applies that player's ordered
+`SightChanged` events before publishing the batch. A tile may enter and leave sight between polls. The feed also
+rechecks objects on those tiles, including last-seen dates, without invalidating unrelated heroes and towns.
+Earlier clients would miss these updates, so both peers must use the same protocol.
+
+An object in sight can still contain private information. Project site histories for the viewer, preserve the
+availability of shared rewards, and keep the sphinx's answer key on the host. The wire contract excludes the key
+from both the pending decision and the event that announces it. See [LAN views](../../docs/technical/architecture.md#lan-views).

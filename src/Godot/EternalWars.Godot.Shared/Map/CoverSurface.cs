@@ -21,6 +21,8 @@ internal sealed class CoverSurface(AdventureMap map, ShaderMaterial material)
 
     public void Visible(bool shown) => material.SetShaderParameter("has_cover", shown);
 
+    public void Release() => _texture.Dispose();
+
     public void Allocate() => _pixels = new byte[_width * _height * Channels];
 
     public void Upload()

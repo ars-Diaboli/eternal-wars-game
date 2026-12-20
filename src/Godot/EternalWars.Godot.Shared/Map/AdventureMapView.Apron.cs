@@ -4,6 +4,16 @@ namespace EternalWars.Godot.Shared.Map;
 
 public partial class AdventureMapView
 {
+    private void ReleasePiece(MeshInstance3D piece)
+    {
+        if (_casts)
+        {
+            Replace(piece.GetChild<MeshInstance3D>(0), null);
+        }
+
+        Replace(piece, null);
+    }
+
     /// <summary>
     /// The ground past the map's edge: <see cref="ApronTiles"/> rings of tiles around it, as four strips (top and bottom the full width, the
     /// sides between them). The surface takes the nearest edge corners' heights there, and the shader the nearest edge tile's terrain.

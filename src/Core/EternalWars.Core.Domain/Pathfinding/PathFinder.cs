@@ -87,7 +87,12 @@ public sealed partial class PathFinder(GameState state)
     {
         var gates = search.Entrances;
         var legacy = state.LegacyTravel && state.HasTeleporters;
-        var lastLeg = legacy ? int.MaxValue : GateBound(known, hero, target, gates);
+        var (lastLeg, connected) = legacy ? (0, true) : GateBound(known, hero, origin, target, gates);
+        if (!connected)
+        {
+            Count(0, found: false, started);
+            return null;
+        }
         var terrainCosts = search.TerrainCosts;
         var open = search.Open;
         var start = Node(origin, teleported: false);
@@ -177,9 +182,12 @@ public sealed partial class PathFinder(GameState state)
 
     // Even a chain of free jumps must walk to a first entrance and from a last exit.
     // Allow any entrance to lead to any exit. This relaxation is consistent across zero-cost edges.
-    private int GateBound(RouteMap known, Hero hero, MapPosition target, List<MapPosition> gates)
+    // On a two-level map a path to the other level must include a jump in that direction.
+    // A cost map needs only this test, once, when first asked about the other level.
+    private (int LastLeg, bool Connected) GateBound(RouteMap known, Hero hero, MapPosition origin, MapPosition target, List<MapPosition>? gates)
     {
-        gates.Clear();
+        gates?.Clear();
+        var connected = origin.Level == target.Level;
         var lastLeg = int.MaxValue;
         foreach (var gate in state.ObjectsOf<TwoWayGate>())
         {
@@ -191,13 +199,14 @@ public sealed partial class PathFinder(GameState state)
             Include(gate);
         }
 
-        return lastLeg;
+        return (lastLeg, connected);
 
         void Include(MapObject gate)
         {
             if (known.CellAt(gate.VisitPosition)?.Id == gate.Id && RouteRules.TeleportExit(known, hero, gate.Id) is { } exit)
             {
-                gates.Add(gate.VisitPosition);
+                connected |= gate.VisitPosition.Level == origin.Level && exit.Level == target.Level;
+                gates?.Add(gate.VisitPosition);
                 lastLeg = Math.Min(lastLeg, Heuristic(exit, target));
             }
         }

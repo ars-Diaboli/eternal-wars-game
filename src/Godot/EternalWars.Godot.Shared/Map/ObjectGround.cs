@@ -37,6 +37,13 @@ internal sealed class ObjectGround
 
     public void Mark(MapPosition tile) => _dirty.Add(tile);
 
+    public void Release()
+    {
+        Tracks.Release();
+        _texture.Dispose();
+        _image.Dispose();
+    }
+
     public SiteTracks Tracks { get; }
     public PathStrips? Roads { get; set; }
 

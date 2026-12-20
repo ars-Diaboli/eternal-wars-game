@@ -251,11 +251,13 @@ internal sealed class SessionComposer(
     private void Retire(Node game)
     {
         var tree = game.GetTree();
-        parts.World.ReleaseModels();
+        game.ProcessMode = Node.ProcessModeEnum.Disabled;
+        parts.World.ReleaseResources();
+        // An input handler can queue deletion before this frame's ProcessFrame signal.
+        // Start collecting only after the retired views have actually left the tree.
+        game.TreeExited += () => tree.ProcessFrame += Collect;
         game.QueueFree();
-        // QueueFree runs at frame end. Wait until the tree has released the views before
-        // collecting their C# mesh, texture and material wrappers (as for town layouts).
-        tree.ProcessFrame += Collect;
+
         void Collect()
         {
             tree.ProcessFrame -= Collect;

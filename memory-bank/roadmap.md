@@ -796,8 +796,8 @@ battle with no retreat or surrender, and its winner wins. Lengths: 1–14 days, 
 - [x] Command log, refusal checks, decision ordering and digest compatibility (B4–B6, B16, B17)
 - [x] Battle casting and threat reach, artifact validation, arithmetic, ranking and record versions (B8, B9, B11, B13–B15, B18)
 - [x] Editor gestures and the fourteen smaller correctness gaps (B12)
-- [ ] Path search on gated maps and hover from a cost map (C1), map video memory on leaving a game (M1)
-- [ ] Per-viewer projections and incremental view updates (A2, C2)
+- [x] Path search on gated maps and hover from a cost map (C1, ADR-655), map video memory on leaving a game (M1, ADR-660)
+- [x] Per-viewer projections and incremental view updates (A2, C2, ADR-666, ADR-690)
 - [ ] Rendering (R1–R3), editor performance (M5, R4), Godot in CI (Q1, Q2), structure (A1, A3, A4)
 
 ## The owner's answers and notes of 2026-12-12

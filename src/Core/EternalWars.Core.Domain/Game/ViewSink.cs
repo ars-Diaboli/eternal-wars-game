@@ -56,6 +56,9 @@ public interface IViewSink
 
     /// <summary><paramref name="player"/> sees <paramref name="positions"/> now, and nothing else.</summary>
     void SetSight(PlayerId player, IEnumerable<MapPosition> positions);
+
+    /// <summary>Apply one change to the joining snapshot, in event order.</summary>
+    void ChangeSight(PlayerId player, IReadOnlyList<MapPosition> entered, IReadOnlyList<MapPosition> left);
 }
 
 /// <summary>The sink of a session that follows the host: it writes straight into its state.</summary>
@@ -171,6 +174,12 @@ internal sealed class ViewSink(GameState state) : IViewSink
     {
         Writes++;
         state.Fog.SetSight(player, positions);
+    }
+
+    public void ChangeSight(PlayerId player, IReadOnlyList<MapPosition> entered, IReadOnlyList<MapPosition> left)
+    {
+        Writes++;
+        state.Fog.ChangeSight(player, entered, left);
     }
 }
 

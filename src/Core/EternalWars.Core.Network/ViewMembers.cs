@@ -1,6 +1,6 @@
 namespace EternalWars.Core.Network;
 
-// Protocol 10. Only these Domain types and declared members are carried in a view.
+// Only these Domain types and declared members are carried in a view.
 // Base types contribute their own entries. Empty records still need an explicit entry.
 // Use wireName:member to keep a key stable when renaming storage.
 internal static class ViewMembers
@@ -146,7 +146,7 @@ internal static class ViewMembers
         ["Decisions.MapEventDecision"] = "Event Text Lines Answers Place Dialogue Hint",
         ["Decisions.PandorasBoxDecision"] = "Box",
         ["Decisions.PendingDecision"] = "Hero",
-        ["Decisions.SphinxDecision"] = "Sphinx Question Options Correct",
+        ["Decisions.SphinxDecision"] = "Sphinx Question Options",
         ["Decisions.TownGateDecision"] = "Gate Towns",
         ["Decisions.TrainingDecision"] = "Site Options CanDecline",
         ["Decisions.TreasureChestDecision"] = "Chest Gold Experience",
@@ -460,14 +460,13 @@ internal static class ViewMembers
         ["Objects.RefugeeCamp"] = "Creature Available",
         ["Objects.ResourcePile"] = "Amount",
         ["Objects.ResourceProvider"] = "Owner Stored WasClaimed",
-        ["Objects.Riddle"] = "Question Answer Wrong1 Wrong2",
         ["Objects.SacrificialAltar"] = "",
         ["Objects.Sanctuary"] = "",
         ["Objects.Scenery"] = "Orientation",
         ["Objects.Shrine"] = "Spell",
         ["Objects.SignPost"] = "Message",
         ["Objects.SkillSchool"] = "_lessons",
-        ["Objects.Sphinx"] = "Riddle",
+        ["Objects.Sphinx"] = "",
         ["Objects.TownGate"] = "",
         ["Objects.TownGateOption"] = "Town Name Available",
         ["Objects.TrainingSite"] = "",

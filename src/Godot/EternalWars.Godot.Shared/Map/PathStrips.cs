@@ -96,6 +96,14 @@ internal sealed partial class PathStrips
         Build(all);
     }
 
+    public void ReleaseMeshes()
+    {
+        foreach (var chunk in _chunks)
+        {
+            AdventureMapView.Replace(chunk, null);
+        }
+    }
+
     // Edits can reach a deferred terrain chunk before its regular build step.
     public void BuildMissing(IReadOnlyList<(int X, int Y)> chunks)
     {

@@ -45,17 +45,25 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         var arrived = new List<Hero>();
         var departed = new List<HeroId>();
         var remembered = new List<MapObjectId>();
+        var events = ReadEvents(update);
         try
         {
             Put(update, arrived, departed, remembered);
+            // A poll can cover a whole walk, with the same tile entering and leaving sight.
+            // Settle all changes before even the first HeroPlaced or memory notification.
+            foreach (var e in events)
+            {
+                if (e is SightChanged change)
+                {
+                    sink.ChangeSight(viewer, change.Entered, change.Left);
+                }
+            }
         }
         catch (Exception e) when (e is not InvalidDataException && StateCodec.IsShapeMismatch(e))
         {
             throw new InvalidDataException($"The host's update does not fit this computer's view: {e.Message}", e);
         }
 
-        // Read before any is published: an event that does not read stops the update before the views hear any of it.
-        var events = update.Events.Select(_codec.Read<IEvent>).ToList();
         foreach (var hero in arrived)
         {
             bus.Publish(new HeroPlaced(hero.Id, hero.Owner, hero.Position));
@@ -68,7 +76,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
 
         foreach (var e in events)
         {
-            if (e is not null && Holds(e))
+            if (Holds(e))
             {
                 bus.Publish(e);
             }
@@ -77,6 +85,56 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         foreach (var hero in departed)
         {
             bus.Publish(new HeroRemoved(hero));
+        }
+    }
+
+    // Validate the whole batch before changing the view. Fog renderers index their masks with these cells.
+    private List<IEvent> ReadEvents(ViewUpdate update)
+    {
+        CheckCells(update.Explored);
+        if (update.Sight is { } snapshot)
+        {
+            CheckCells(snapshot);
+        }
+
+        var events = new List<IEvent>(update.Events.Count);
+        foreach (var node in update.Events)
+        {
+            var e = _codec.Read<IEvent>(node) ?? throw new InvalidDataException("The host sent an empty event.");
+            if (e is SightChanged change)
+            {
+                if (change.Player != viewer || update.Sight is not null || state.Fog.Mode != FogMode.ShroudWithRefog)
+                {
+                    throw new InvalidDataException("Invalid sight change for this view.");
+                }
+
+                CheckCells(change.Entered);
+                CheckCells(change.Left);
+            }
+            else if (e is TilesRevealed revealed)
+            {
+                CheckCells(revealed.Positions);
+            }
+
+            events.Add(e);
+        }
+
+        return events;
+    }
+
+    private void CheckCells(IReadOnlyList<MapPosition> cells)
+    {
+        if (cells is null)
+        {
+            throw new InvalidDataException("The host sent a fog change without its cells.");
+        }
+
+        for (var i = 0; i < cells.Count; i++)
+        {
+            if (!state.Map.Contains(cells[i]))
+            {
+                throw new InvalidDataException("The host sent a fog cell outside the map.");
+            }
         }
     }
 
@@ -127,7 +185,10 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
             }
         }
 
-        sink.MarkExplored(viewer, update.Explored);
+        if (update.Explored.Count > 0)
+        {
+            sink.MarkExplored(viewer, update.Explored);
+        }
         if (update.Sight is { } sight)
         {
             sink.SetSight(viewer, sight);

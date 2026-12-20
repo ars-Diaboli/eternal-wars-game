@@ -568,11 +568,32 @@ public partial class AdventureMapView : Node3D
     /// Puts <paramref name="mesh"/> on <paramref name="node"/> and disposes the mesh it had (only that node held it): left to the garbage
     /// collector, every height or road stroke's old meshes would wait in video memory for a collection (as ADR-308 found for the town scene).
     /// </summary>
-    internal static void Replace(MeshInstance3D node, Mesh mesh)
+    internal static void Replace(MeshInstance3D node, Mesh? mesh)
     {
         var old = node.Mesh;
         node.Mesh = mesh;
         old?.Dispose();
+    }
+
+    // Drop generated geometry before a replacement map starts building. The splat arrays
+    // and caster material are shared across levels and games.
+    internal void ReleaseResources()
+    {
+        foreach (var chunk in _chunks)
+        {
+            ReleasePiece(chunk);
+        }
+
+        ReleasePiece(_apron);
+        Replace(_cliffs, null);
+        _roads?.ReleaseMeshes();
+        _rivers?.ReleaseMeshes();
+        _water.ReleaseResources();
+        _material.Dispose();
+        _terrainTexture.Dispose();
+        _terrainImage.Dispose();
+        CoverSurface.Release();
+        ObjectGround.Release();
     }
 
     /// <summary>A piece of the ground and its shadow caster (<see cref="CasterSlopeCos"/>) made again from their surfaces.</summary>

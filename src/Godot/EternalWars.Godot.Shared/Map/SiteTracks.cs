@@ -19,6 +19,12 @@ internal sealed class SiteTracks(AdventureMap map, ShaderMaterial terrain)
     private byte[]? _pixels;
     private bool _changed;
 
+    public void Release()
+    {
+        _surfaces.Clear();
+        _texture?.Dispose();
+    }
+
     // Each level has its own materials. A viewer change updates all three surfaces with one upload.
     public void Bind(ShaderMaterial material)
     {

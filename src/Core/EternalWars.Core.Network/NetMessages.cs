@@ -50,7 +50,7 @@ public sealed record PlayerSeat(PlayerId Id, string Name, bool IsHuman, TeamId T
 /// <param name="Sequence">The update's number; the client follows them one by one.</param>
 /// <param name="Changes">Pieces of the view put in place or taken away, in order.</param>
 /// <param name="Explored">Tiles newly explored.</param>
-/// <param name="Sight">Every tile in sight now under refog, when that changed; null when it did not (or the fog never comes back).</param>
+/// <param name="Sight">Initial sight under refog. Later updates use the viewer's ordered SightChanged events.</param>
 /// <param name="Events">The events (<see cref="StateCodec"/>, each with its type), to publish once the changes are in place.</param>
 public sealed record ViewUpdate(
     int Sequence, IReadOnlyList<ViewChange> Changes, IReadOnlyList<MapPosition> Explored, IReadOnlyList<MapPosition>? Sight,
@@ -164,7 +164,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 11;
+    public const int ProtocolVersion = 12;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different

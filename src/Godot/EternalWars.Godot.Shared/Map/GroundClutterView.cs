@@ -62,6 +62,24 @@ public partial class GroundClutterView : Node3D
 
     public override void _ExitTree() => SceneryBatch.Untrack(this);
 
+    internal void ReleaseResources()
+    {
+        _density.Clear();
+        foreach (var chunk in _chunks)
+        {
+            if (chunk is not null)
+            {
+                // The batch belongs to this level. Its model mesh belongs to the shared pack.
+                var batch = chunk.Multimesh;
+                chunk.Multimesh = null;
+                chunk.MaterialOverride = null;
+                batch?.Dispose();
+            }
+        }
+
+        _grass?.Dispose();
+    }
+
     /// <summary>Pieces built on the level before density and range culling (for the editor's timing).</summary>
     public int PieceCount { get; private set; }
 

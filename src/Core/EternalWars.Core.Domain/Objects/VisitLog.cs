@@ -42,15 +42,27 @@ public sealed class VisitLog
     /// <summary>Whether anyone collected here.</summary>
     public bool IsSpent => CollectedWeek is not null;
 
-    internal VisitLog ForViewer(Game.GameState state, Common.PlayerId viewer)
+    internal VisitLog ForViewer(Game.GameState state, PlayerId viewer, VisitScope scope)
     {
-        var visits = new VisitLog { CollectedWeek = CollectedWeek };
+        // Only a shared reward reveals whether someone else has already taken it.
+        var visits = new VisitLog();
+        if (!IsSpent)
+        {
+            return visits;
+        }
+
         foreach (var hero in state.AllHeroesOf(viewer))
         {
             if (_lastDay.TryGetValue(hero.Id.Value, out var day))
             {
                 visits._lastDay[hero.Id.Value] = day;
+                visits.CollectedWeek = Math.Max(visits.CollectedWeek ?? 0, new GameDate(day).AbsoluteWeek);
             }
+        }
+
+        if (scope is VisitScope.Weekly or VisitScope.FirstVisitor)
+        {
+            visits.CollectedWeek = CollectedWeek;
         }
 
         return visits;

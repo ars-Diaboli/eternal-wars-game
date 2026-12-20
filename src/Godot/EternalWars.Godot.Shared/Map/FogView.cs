@@ -46,6 +46,17 @@ public partial class FogView : Node3D
     /// <summary>This level's fading hidden and out-of-sight channels, including the hidden border.</summary>
     internal Texture2D Mask => _texture;
 
+    internal void ReleaseResources()
+    {
+        _screen.MaterialOverride = null;
+        AdventureMapView.Replace(_screen, null);
+        _material.Dispose();
+        _texture.Dispose();
+        _image.Dispose();
+        _reachTexture.Dispose();
+        _reachImage.Dispose();
+    }
+
     private ShaderMaterial _material = null!;
     private MeshInstance3D _screen = null!;
 

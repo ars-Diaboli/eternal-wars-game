@@ -12,7 +12,6 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
-using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
 
@@ -89,17 +88,13 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     private readonly HashSet<HeroId> _namedHeroes = [];
 
     private readonly HashSet<MapObjectId> _namedObjects = [];
-    private HashSet<MapPosition> _sight = [];
     private readonly HashSet<MapObjectId> _changedMemory = [];
     private readonly HashSet<MapObjectId> _visible = [];
     private readonly HashSet<int> _shownHeroes = [];
-    private bool _sightChanged;
+    private bool _pending;
 
     /// <summary>The next update looks at every piece: the first, and any after an event not <see cref="Localised"/>.</summary>
     private bool _everything = true;
-
-    /// <summary><see cref="GameState.HeroMoveCount"/> at the last update.</summary>
-    private long _heroMoves = -1;
 
     private int _sequence;
 
@@ -125,24 +120,33 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     /// <summary>Notes an event the host's game just published, if the player may see it; <paramref name="battleSides"/> fight the current battle.</summary>
     public void Capture(IEvent e, IReadOnlyCollection<PlayerId> battleSides)
     {
-        if (e is KnownObjectsChanged known && known.Player == viewer)
+        if ((BattleOnly(e) && !battleSides.Contains(viewer))
+            || e is SightChanged s && s.Player != viewer
+            || e is KnownObjectsChanged k && k.Player != viewer
+            || e is TilesRevealed r && r.Player != viewer)
+        {
+            return;
+        }
+
+        _pending = true;
+        if (e is KnownObjectsChanged known)
         {
             _changedMemory.UnionWith(known.Objects);
         }
 
-        if (e is SightChanged sight && sight.Player == viewer)
+        if (e is SightChanged sight)
         {
-            _sightChanged = true;
             // LastSeenDay changes on leaving sight, even without a KnownObjectsChanged event.
-            state.Memory.VisitBodies(viewer, sight.Left, id => _changedMemory.Add(id));
+            state.Memory.VisitBodies(viewer, sight.Left, id =>
+            {
+                _changedMemory.Add(id);
+                _namedObjects.Add(id);
+            });
             state.Memory.VisitBodies(viewer, sight.Entered, id => _namedObjects.Add(id));
         }
 
-        if (battleSides.Contains(viewer) || !BattleOnly(e))
-        {
-            Note(e);
-        }
-        if (e is TilesRevealed revealed && revealed.Player == viewer)
+        Note(e);
+        if (e is TilesRevealed revealed)
         {
             _explored.AddRange(revealed.Positions);
         }
@@ -173,9 +177,12 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         var everything = _everything || LooksAtEverything;
         PartialUpdates += everything ? 0 : 1;
 
-        // Recheck visibility after movement. The shared movement counter itself stays off the wire.
-        var heroesMoved = _heroMoves != state.HeroMoveCount;
-        _heroMoves = state.HeroMoveCount;
+        if (!everything && !_pending)
+        {
+            return null;
+        }
+
+        _pending = false;
         var changes = new List<ViewChange>();
         Put(changes, new Piece(PieceKind.Game, 0), GameView.Of(state, viewer));
         foreach (var player in state.Players)
@@ -186,34 +193,27 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         // The memory is compared before the objects (and sent after them): an object the player remembers anew or otherwise is looked at again.
         var memory = new List<ViewChange>();
         var scan = _sequence == 0 || LooksAtEverything;
-        var remembered = PutMemory(memory, scan);
-        var now = (scan || _sightChanged) && state.Fog.Mode != FogMode.PermanentReveal ? state.Fog.SightOf(viewer) : null;
-        var sightNow = now is null ? null : new HashSet<MapPosition>(now);
-        var looked = LookedAt(remembered, sightNow, heroesMoved);
+        PutMemory(memory, scan);
         if (everything)
         {
             if (scan)
             {
-                looked.UnionWith(_memory.Keys);
+                _namedObjects.UnionWith(_memory.Keys);
             }
-            looked.UnionWith(state.Flaggables.OfType<MapObject>().Where(Owns).Select(o => o.Id));
-            looked.UnionWith(_visible);
+            _namedObjects.UnionWith(state.Flaggables.OfType<MapObject>().Where(Owns).Select(o => o.Id));
+            _namedObjects.UnionWith(_visible);
         }
 
-        PutObjects(changes, looked);
+        PutObjects(changes, _namedObjects);
         _changedMemory.Clear();
-        _sightChanged = false;
         changes.AddRange(memory);
-        PutHeroes(changes, everything || heroesMoved);
+        PutHeroes(changes, everything);
         Put(changes, new Piece(PieceKind.Retired, 0), state.RetiredHeroesOf(viewer).ToList());
         Put(changes, new Piece(PieceKind.Caravans, 0), state.Caravans.Where(c => c.Owner == viewer).ToList());
 
-        IReadOnlyList<MapPosition>? sight = null;
-        if (sightNow is not null && !_sight.SetEquals(sightNow))
-        {
-            _sight = sightNow;
-            sight = [.. now!];
-        }
+        // The first update has no events. Later updates already carry the ordered sight deltas.
+        IReadOnlyList<MapPosition>? sight = _sequence == 0 && state.Fog.Mode == FogMode.ShroudWithRefog
+            ? [.. state.Fog.SightOf(viewer)] : null;
 
         _everything = false;
         _namedHeroes.Clear();
@@ -380,55 +380,6 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         }
     }
 
-    /// <summary>
-    /// The objects an update after only <see cref="Localised"/> events looks at (besides those not sent yet): the named ones, those whose memory
-    /// changed, those on tiles that came into sight or went out of it (under a permanent reveal, where what is explored is in sight, the tiles
-    /// revealed since), and the towns with a garrison hero once a hero moved.
-    /// </summary>
-    private HashSet<MapObjectId> LookedAt(IEnumerable<MapObjectId> remembered, HashSet<MapPosition>? sightNow, bool heroesMoved)
-    {
-        var looked = new HashSet<MapObjectId>(_namedObjects);
-        looked.UnionWith(remembered);
-        if (heroesMoved)
-        {
-            looked.UnionWith(state.ObjectsOf<Town>().Where(t => t.GarrisonHero is not null).Select(t => t.Id));
-        }
-
-        if (sightNow is not null && !_sight.SetEquals(sightNow))
-        {
-            foreach (var position in sightNow)
-            {
-                if (!_sight.Contains(position))
-                {
-                    LookAt(position);
-                }
-            }
-
-            foreach (var position in _sight)
-            {
-                if (!sightNow.Contains(position))
-                {
-                    LookAt(position);
-                }
-            }
-        }
-
-        foreach (var position in _explored)
-        {
-            LookAt(position);
-        }
-
-        return looked;
-
-        void LookAt(MapPosition position)
-        {
-            if (state.ObjectCellAt(position) is { Object: var mapObject })
-            {
-                looked.Add(mapObject.Id);
-            }
-        }
-    }
-
     private Hero? FindHero(HeroId id) => state.FindHero(id);
 
     /// <summary>
@@ -538,10 +489,9 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         }
     }
 
-    /// <summary>Sends what the player's memory changed; returns the objects whose memory did.</summary>
-    private List<MapObjectId> PutMemory(List<ViewChange> changes, bool everything)
+    /// <summary>Sends changed memories and rechecks the corresponding live pieces.</summary>
+    private void PutMemory(List<ViewChange> changes, bool everything)
     {
-        var changed = new List<MapObjectId>();
         if (everything)
         {
             _changedMemory.UnionWith(_memory.Keys);
@@ -554,17 +504,15 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             if (known is null && _memory.Remove(id))
             {
                 changes.Add(new ViewChange("memory", id.Value, null));
-                changed.Add(id);
+                _namedObjects.Add(id);
             }
             else if (known is not null && _memory.GetValueOrDefault(id) != known)
             {
                 _memory[id] = known;
                 changes.Add(new ViewChange("memory", id.Value, _codec.Write(known)));
-                changed.Add(id);
+                _namedObjects.Add(id);
             }
         }
-
-        return changed;
     }
 
     /// <summary>Adds the piece when it differs from what was last sent of it.</summary>

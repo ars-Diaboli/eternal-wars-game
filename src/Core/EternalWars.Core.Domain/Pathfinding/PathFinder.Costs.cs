@@ -276,6 +276,8 @@ public sealed partial class PathFinder
         private int _start;
         private MapPosition _origin;
         private bool _passThrough;
+        private bool? _canChangeLevel;
+        private int? _daily;
         private Dictionary<int, Arrival>? _arrivals;
 
         private readonly record struct Arrival(int Turns, int Left);
@@ -284,6 +286,7 @@ public sealed partial class PathFinder
         internal void BeginHover(PathFinder finder, Hero hero)
         {
             Begin(finder, hero, hero.Position, respectFog: true);
+            _daily = null;
             _arrivals ??= [];
             _arrivals.Clear();
             _arrivals[_start] = new Arrival(1, hero.MovementPoints);
@@ -316,7 +319,7 @@ public sealed partial class PathFinder
             if (step > 0 && !HeroMovementService.CanAffordStep(left))
             {
                 turns++;
-                left = MovementAllowance.Daily(State, Hero);
+                left = _daily ??= MovementAllowance.Daily(State, Hero);
             }
 
             _arrivals[to] = new Arrival(turns, Math.Max(0, left - step));
@@ -327,6 +330,7 @@ public sealed partial class PathFinder
             Begin(finder, hero, respectFog);
             Touched = touched;
             _origin = origin;
+            _canChangeLevel = null;
             _passThrough = passThrough;
             _start = finder.Node(origin, teleported: false);
             Relax(_start, 0);
@@ -377,6 +381,11 @@ public sealed partial class PathFinder
         public int? CostTo(MapPosition target)
         {
             if (target == _origin || RouteRules.TargetKind(Known, Hero, target) is not { } kind)
+            {
+                return null;
+            }
+
+            if (target.Level != _origin.Level && !(_canChangeLevel ??= Finder.GateBound(Known, Hero, _origin, target, null).Connected))
             {
                 return null;
             }

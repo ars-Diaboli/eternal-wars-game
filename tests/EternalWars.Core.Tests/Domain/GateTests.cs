@@ -47,6 +47,47 @@ public class GateTests
     }
 
     [Fact]
+    public void AOneWayLinkDoesNotFloodTheWrongLevelForRoutesOrHover()
+    {
+        var state = CreateLevels(Field, ["..........", "..........", ".........."]);
+        var entrance = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 2, 0, 1);
+        entrance.Exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 8, 0).Id;
+        // Even a usable link on the destination level cannot get the hero there.
+        var local = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 4, 0, 1);
+        local.Exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 8, 0, 1).Id;
+        var session = Start(state);
+        var before = PathFinder.Counters;
+        Assert.Null(session.Queries.FindPath(A, entrance.VisitPosition));
+        Assert.Null(session.Queries.HoverTurns(A, entrance.VisitPosition));
+        Assert.Null(session.Queries.HoverTurns(A, local.VisitPosition));
+        Assert.Equal(0, (PathFinder.Counters - before).Expanded);
+        Assert.Equal(1, session.Queries.HoverTurns(A, new MapPosition(1, 0)));
+        Assert.Equal(1, (PathFinder.Counters - before).Floods);
+        Assert.Equal(1, (PathFinder.Counters - before).Searches);
+    }
+
+    [Fact]
+    public void HoverCountsAFreeCrossingWithTheLastStepOfTheDay()
+    {
+        const string row = "....................";
+        var state = CreateLevels([row, "A..................."], [row, row]);
+        var gate = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 15, 0);
+        var exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 1, 0, 1);
+        gate.Exit = exit.Id;
+        var session = Start(state);
+        var next = exit.VisitPosition.Step(Direction.East);
+        var before = PathFinder.Counters;
+        Assert.Equal(2, session.Queries.HoverTurns(A, next));
+        Assert.Equal(1, session.Queries.HoverTurns(A, exit.VisitPosition));
+        Assert.Equal(1, session.Queries.HoverTurns(A, gate.VisitPosition));
+        Assert.Equal(1, (PathFinder.Counters - before).Floods);
+        Assert.Equal(0, (PathFinder.Counters - before).Searches);
+        var route = session.Queries.FindPath(A, next)!;
+        Assert.Equal(2, route.Turns);
+        Assert.Equal(0, Assert.Single(route.Steps, s => s.Kind == PathStepKind.Teleport).Day);
+    }
+
+    [Fact]
     public void TwoFreeJumpsCanBeatBothTheDirectWalkAndASingleGate()
     {
         var state = Create("A.............................", "..............................", "..............................");

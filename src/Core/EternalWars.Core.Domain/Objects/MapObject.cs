@@ -100,13 +100,14 @@ public abstract class MapObject
     /// <summary>Visible object data for a remote player. Never mutate the live object while projecting it.</summary>
     public MapObject ForViewer(GameState state, PlayerId viewer)
     {
-        if (this is not (Towns.Town or PandorasBox or MonsterGuard or CreatureBank or Mine { Guard: not null } or CreatureDwelling { Guard: not null }) && !Visits.IsSpent)
+        if (this is not (Towns.Town or PandorasBox or MonsterGuard or CreatureBank or Mine { Guard: not null } or CreatureDwelling { Guard: not null }
+            or Obelisk or Cartographer or Sphinx) && !Visits.IsSpent)
         {
             return this;
         }
 
-        var copy = (MapObject)MemberwiseClone();
-        copy.Visits = Visits.ForViewer(state, viewer);
+        var copy = CopyForViewer(viewer);
+        copy.Visits = Visits.ForViewer(state, viewer, Definition.VisitScope);
         if (copy is Towns.Town town && town.Owner != viewer)
         {
             town.GarrisonHero = town.GarrisonHero?.ForViewer(viewer);
@@ -146,6 +147,35 @@ public abstract class MapObject
         }
 
         return copy;
+    }
+
+    // These sites have private data outside the ordinary visit log. A shallow clone would
+    // share their player sets with the host. A sphinx's options travel only in its question.
+    private MapObject CopyForViewer(PlayerId viewer)
+    {
+        switch (this)
+        {
+            case Obelisk obelisk:
+                var puzzle = new Obelisk(Id, Definition, Position);
+                if (obelisk.WasVisitedBy(viewer))
+                {
+                    puzzle.Visit(viewer);
+                }
+
+                return puzzle.WithName(GivenName);
+            case Cartographer cartographer:
+                var shop = new Cartographer(Id, Definition, Position);
+                if (cartographer.Buyers.Contains(viewer))
+                {
+                    shop.Sell(viewer);
+                }
+
+                return shop.WithName(GivenName);
+            case Sphinx:
+                return new Sphinx(Id, Definition, Position).WithName(GivenName);
+            default:
+                return (MapObject)MemberwiseClone();
+        }
     }
 
     /// <summary>Whether <paramref name="hero"/> may collect the reward now (the visit itself always happens).</summary>
