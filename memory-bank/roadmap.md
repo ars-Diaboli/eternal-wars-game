@@ -23,9 +23,9 @@ See [active context](active-context.md) for the current focus and next steps.
 - [x] Bound windowed height to 720–2560 pixels and offer 100/150/200 % UI scales at 720p/1080p/1440p ([ADR-672](decisions/presentation.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20)).
 - [x] Organize game preferences into scrollable categories with aligned rows, pre-game Layout access, live previews and a shared Apply/Reset/Resume footer ([ADR-680](decisions/presentation.md#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20)).
 
-## Open checks in Godot
-- [ ] Inspect settings previews and the shared category footer at 720p and 1080p (ADR-680).
-- [ ] Inspect save/replay previews and the two-row replay controls at 720p and 1080p (ADR-679).
+## Checks in Godot
+- [x] Inspect settings previews and the shared category footer at 720p and 1080p (ADR-680).
+- [x] Inspect save/replay previews and the two-row replay controls at 720p and 1080p (ADR-679).
 - [x] Godot run of (built and tested in core, the Godot part not run yet), seen with 13 new smoke scenarios (ADR-148):
       - Spells and magic: rank display in the HUD and hero screen (ADR-122); ADR-123 control / resurrection spells and the AI's buffs,
         curses, dispels and revives; the info adventure spells' screens (Distant Vision, Detect Magic, …); guild spells fixed by the map

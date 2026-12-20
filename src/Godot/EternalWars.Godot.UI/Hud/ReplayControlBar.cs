@@ -27,7 +27,7 @@ public sealed record ReplayBarState(bool Playing, string Status, int Day, int La
 public partial class ReplayControlBar : PanelContainer
 {
     /// <summary>The height the bar takes at the bottom of the screen, edge included; the HUDs keep it free.</summary>
-    public const float ReservedHeight = 116;
+    public const float ReservedHeight = 156; // two button rows, status line and screen margins
 
     private readonly Button _play = new() { Text = "Play (Space)" };
     private readonly OptionButton _speed = new() { TooltipText = "How fast heroes walk and battles play" };
@@ -114,6 +114,7 @@ public partial class ReplayControlBar : PanelContainer
         rows.AddChild(line);
         line.AddChild(_controls);
         line.AddChild(_back);
+        _takeOver.FocusMode = _leave.FocusMode = FocusModeEnum.None;
         _branch.AddChild(_branchNote);
         _branch.AddChild(_takeOver);
         _branch.AddChild(_leave);
@@ -140,7 +141,7 @@ public partial class ReplayControlBar : PanelContainer
         _nextDay.WithIcon(UiIcon.NextDay, UiIcons.WindowSize);
         _skip.WithIcon(UiIcon.SkipToResult, UiIcons.WindowSize);
         _takeOver.WithIcon(UiIcon.TakeOver, UiIcons.WindowSize);
-        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _previous, _next, _viewer, _skip, _branchNote, _takeOver, _leave })
+        foreach (var control in new Control[] { _play, _speed, _nextTurn, _nextDay, _day, _dayText, _previous, _next, _viewer, _skip })
         {
             control.FocusMode = FocusModeEnum.None; // Space and Enter stay the viewer's keys
             _controls.AddChild(control);

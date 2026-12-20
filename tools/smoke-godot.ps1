@@ -581,11 +581,11 @@ $scenarios = @(
     # save, New game when not.
     @{ Name = 'game-main-menu'; App = 'EternalWars.Game'; Frames = 69; MainMenu = $true
        Input = '3:press:Leaderboard;12:key:Escape;18:press:Watch a replay;25:click:@Saves;31:key:Escape;37:press:New game;47:key:Enter' },
-    # Load/save/replay selection: use the deterministic replay fixture as a saved-game row; selecting it shows the compact metadata preview.
+    # Select a replay and a save in turn. Switching tabs must clear the first preview.
     @{ Name = 'game-record-list-720p'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1280x720'; SeedSaveReplay = $replayFile
-       Input = '3:press:Watch a replay;9:click:@Saves;13:click:640,170;15:expect:Map:;17:expect:Player:;19:expect:Day:;21:expect:Compatibility:' },
+       Input = '3:press:Watch a replay;8:click:640,182;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:640,182;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here' },
     @{ Name = 'game-record-list-hd'; App = 'EternalWars.Game'; Frames = 28; MainMenu = $true; Resolution = '1920x1080'; SeedSaveReplay = $replayFile
-       Input = '3:press:Watch a replay;9:click:@Saves;13:click:960,350;15:expect:Map:;17:expect:Player:;19:expect:Day:;21:expect:Compatibility:' },
+       Input = '3:press:Watch a replay;8:click:960,362;11:expect:Map: Demo Valley;11:expect:Player: Blue;11:expect:Day: Month 1, Week 1, Day 5;11:expect:Time:;11:expect:Compatibility: Supported header;14:click:@Saves;17:expect:Select an entry;19:click:960,362;23:expect:Map: Demo Valley;23:expect:Header compatibility is checked here' },
     # The person's records (ADR-491) under Leaderboard: the achievements (none earned in a fresh run: its records are its own, beside its
     # saves), then the lifetime statistics.
     @{ Name = 'game-records'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true
@@ -612,19 +612,21 @@ $scenarios = @(
        Input = '3:key:Space;6:click:@Normal;9:choose:Fast;12:press:Next day;16:press:Next day;20:press:Next day;24:press:Next turn;28:click:@Fast;31:choose:Normal;34:key:Space;90:press:Skip to the result' },
     # The same day/event playback and separate takeover branch fit both the windowed minimum and the normal HD window.
     @{ Name = 'game-replay-controls-720p'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1280x720'
-       Input = '5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 4;12:expect:Take over from here as a separate game;15:expect:Play from here' },
+       Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
     @{ Name = 'game-replay-controls-hd'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1920x1080'
-       Input = '5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 4;12:expect:Take over from here as a separate game;15:expect:Play from here' },
+       Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
     # Preferences can be configured before a game: Layout and Graphics show responsive illustrations, while each Reset only affects its category.
     @{ Name = 'game-preferences-720p'; App = 'EternalWars.Game'; Frames = 55; MainMenu = $true; Resolution = '1280x720'
        Settings = '{"interface":{"atmosphere":false}}'
-       Input = '3:press:Settings;6:expect:Sound;6:expect:Layout;6:expect:Graphics;6:expect:Illustrative live preview;9:click:@Layout;12:expect:Effective UI scale: 100 %;12:expect:Standard layout;14:click:@Minimap on the right;17:choose:Mirrored: minimap on the left;20:expect:Mirrored layout;23:click:@Reset category;26:expect:Standard layout;29:click:@Graphics;32:expect:Atmosphere: Off;34:click:@Reset category;37:expect:Atmosphere: On;40:click:@Sound;43:expect:How loud the game plays;46:click:@Reset category;49:press:Apply;52:key:Escape' },
+       Input = '3:press:Settings;6:expect:Illustrative live preview;9:click:@Layout;12:expect:Effective UI scale: 100 %;12:expect:Standard layout;14:click:@Minimap on the right;17:choose:Mirrored: minimap on the left;20:expect:Mirrored layout;23:click:@Reset category;26:expect:Standard layout;29:click:@Graphics;32:expect:Atmosphere: Off;34:click:@Reset category;37:expect:Atmosphere: On;40:click:@Sound;43:expect:How loud the game plays;46:click:@Reset category;49:press:Apply;52:key:Escape' },
     @{ Name = 'game-preferences-hd'; App = 'EternalWars.Game'; Frames = 55; MainMenu = $true; Resolution = '1920x1080'
        Settings = '{"interface":{"atmosphere":false}}'
        Input = '3:press:Settings;6:click:@Layout;9:click:@100 %;12:choose:150 %;15:expect:Effective UI scale: 150 %;17:click:@Minimap on the right;20:choose:Mirrored: minimap on the left;23:expect:Mirrored layout;26:click:@Reset category;29:expect:Effective UI scale: 100 %;32:click:@Graphics;35:expect:Atmosphere: Off;37:click:@Reset category;40:expect:Atmosphere: On;43:click:@Sound;46:click:@Reset category;49:press:Apply;52:key:Escape' },
-    # The F10 footer's Resume action stays in the same place across every preference category at HD.
-    @{ Name = 'game-menu-footer-hd'; App = 'EternalWars.Game'; Frames = 44; Map = $townsMap; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:key:F10;11:expect:Resume;12:click:@Settings;15:expect:Resume;16:click:@Sound;19:expect:Resume;20:click:@Layout;23:expect:Resume;24:click:@Graphics;27:expect:Resume;28:click:@Combat;31:expect:Resume;34:click:@Reset category;38:press:Apply;42:key:Escape' },
+    # The F10 footer's Resume action stays in the same place across every preference category at both sizes. Inspect the actual autosave before switching tabs.
+    @{ Name = 'game-menu-footer-720p'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1280x720'
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:640,182;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
+    @{ Name = 'game-menu-footer-hd'; App = 'EternalWars.Game'; Frames = 48; Map = $townsMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;8:key:F10;11:expect:Resume;11:click:960,362;14:expect:Map: Two Towns;16:click:@Settings;19:expect:Resume;20:click:@Sound;23:expect:Resume;24:click:@Layout;27:expect:Resume;28:click:@Graphics;31:expect:Resume;32:click:@Battle;35:expect:Resume;38:click:@Reset category;42:press:Apply;46:key:Escape' },
     # A battle only the computer fights taken over (ADR-233): the same record and steps as game-replay-viewer, then Play from here in Red's battle
     # with the wolves: it starts again from its start with Red commanded by hand; quick combat, Enter on the result: back to the replay, paused.
     @{ Name = 'game-replay-take-over'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
@@ -1127,6 +1129,12 @@ $run = {
     # Give each child a private data root without changing the environment of the other runspaces or the desktop.
     $data = Join-Path $dir 'engine-data'
     New-Item -ItemType Directory -Force $data | Out-Null
+    if ($scenario.SeedSaveReplay -and ($IsWindows -or $IsLinux)) {
+        $appData = $IsWindows ? 'Godot/app_userdata' : 'godot/app_userdata'
+        $replays = Join-Path $data "$appData/Eternal Wars/replays"
+        New-Item -ItemType Directory -Force $replays | Out-Null
+        Copy-Item -LiteralPath $scenario.SeedSaveReplay -Destination (Join-Path $replays 'smoke.ewreplay.json')
+    }
     $movie = Join-Path $dir ($using:Png ? 'frame.png' : 'frame.avi')
     # With many Godot processes starting at once, one now and then dies at start without a word (seen about once in 400 starts): that
     # one is started again, once, and its line says so. A run that reports an error is never repeated.

@@ -19,7 +19,7 @@ public sealed record SaveItem(string Path, string Label, string? Name, bool Load
 /// </summary>
 public partial class GameMenuPanel : CenterContainer
 {
-    private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 220) };
+    private readonly ItemList _list = new() { CustomMinimumSize = UiSizes.Size(560, 150) };
     private readonly Label _preview = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly LineEdit _name = new() { PlaceholderText = Texts.Key("game-menu.save-name"), CustomMinimumSize = UiSizes.Width(300) };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
@@ -70,7 +70,7 @@ public partial class GameMenuPanel : CenterContainer
         Texts.Key("settings.icons.tip"));
     private readonly OptionButton _cursors = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured")), Texts.Key("settings.cursors.tip"));
     private InterfaceSettings _interface = InterfaceSettings.Default;
-    private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(710, 390), UseHiddenTabsForMinSize = false }; // the same size on every tab
+    private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(816, 390), UseHiddenTabsForMinSize = false }; // the same size on every tab
     private readonly OptionButton _initiativeBar = Choices(Texts.Key("layout.initiative-bar.top"), Texts.Key("layout.initiative-bar.bottom"));
     private readonly OptionButton _mirrored = WithTooltip(
         Choices(Texts.Key("layout.adventure-map.normal"), Texts.Key("layout.adventure-map.mirrored")), Texts.Key("layout.adventure-map.tip"));
@@ -323,17 +323,18 @@ public partial class GameMenuPanel : CenterContainer
         ShowAudio(_audio);
 
         // Layout (ADR-118, UI-3; ADR-156; ADR-309): where the screens put their parts, kept on this computer; applied at once.
+        // Keep both controls that change the illustration in view alongside it.
+        layout.AddThemeConstantOverride("separation", UiSpacing.Gap);
         layout.AddChild(new Label { Text = Texts.Key("layout.heading") });
-        layout.AddChild(new HSeparator());
         layout.AddChild(new Label { Text = Texts.Key("game-menu.preview.heading") });
         layout.AddChild(_layoutPreview);
         layout.AddChild(_layoutPreviewDetails);
-        layout.AddRow(Texts.Key("layout.initiative-bar"), _initiativeBar, 248);
         layout.AddRow(Texts.Key("layout.adventure-map"), _mirrored, 248);
-        _initiativeBar.ItemSelected += index => ChangeLayout(_layout with { InitiativeBar = (ScreenEdge)index });
         _mirrored.ItemSelected += index => ChangeLayout(_layout with { Mirrored = index == 1 });
         layout.AddRow(Texts.Key("layout.ui-scale"), _uiScale, 248);
         _uiScale.ItemSelected += _ => ChangeInterface(_interface with { UiScalePercent = _uiScale.GetSelectedId() });
+        layout.AddRow(Texts.Key("layout.initiative-bar"), _initiativeBar, 248);
+        _initiativeBar.ItemSelected += index => ChangeLayout(_layout with { InitiativeBar = (ScreenEdge)index });
         layout.AddRow(Texts.Key("layout.panel-opacity"), _panelOpacity, 248);
         _panelOpacity.ItemSelected += index =>
             ChangeInterface(_interface with { PanelOpacityPercent = InterfaceSettings.PanelOpacities[(int)index] });
@@ -579,9 +580,9 @@ public partial class GameMenuPanel : CenterContainer
         _layoutPreview.Configure(_effectiveUiScale, _layout.Mirrored, _interface.Atmosphere);
         _graphicsPreview.Configure(_effectiveUiScale, _layout.Mirrored, _interface.Atmosphere);
         _layoutPreviewDetails.Text = Texts.Line("game-menu.preview.layout",
-            ("scale", scalePercent), ("layout", Texts.Key(_layout.Mirrored ? "game-menu.preview.mirrored" : "game-menu.preview.normal")));
+            ("scale", scalePercent), ("layout", Texts.Line(_layout.Mirrored ? "game-menu.preview.mirrored" : "game-menu.preview.normal")));
         _graphicsPreviewDetails.Text = Texts.Line("game-menu.preview.graphics",
-            ("atmosphere", Texts.Key(_interface.Atmosphere ? "game-menu.preview.on" : "game-menu.preview.off")));
+            ("atmosphere", Texts.Line(_interface.Atmosphere ? "game-menu.preview.on" : "game-menu.preview.off")));
     }
 
     private event Action<bool>? PreferencesPending;

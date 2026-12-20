@@ -6,10 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
-Game preferences now use scrollable categories with aligned rows, pre-game Layout access and a shared Apply/Reset/Resume footer. Layout and Graphics
-show an illustrative map/HUD preview that follows effective UI scale, mirroring and atmosphere (ADR-680). The Release build passed with zero warnings
-or errors, all 139 guard tests passed, the smoke script parsed cleanly and scoped whitespace checks passed. CI covers pre-game resets at 720p/1080p
-and the in-game footer; Godot is unavailable locally, so rendered runs and frame inspection remain open.
+Godot 4.8 review is complete for save/replay selection and controls (ADR-679) and game preferences (ADR-680). All eight focused scenarios passed
+at 1280×720 and 1920×1080 with clean logs. Frame inspection covered the selected replay, save and in-game autosave, the two replay rows clear
+of the HUD, mirrored and standard layouts, atmosphere changes and the shared F10 footer. The HD run also exercised 150% UI scale and reset.
+The solution build, 139 guard tests and 35 focused save tests passed.
 
 LAN multiplayer groups hosting and discovery, shows connection and seat readiness, marks the local seat, names unseated players and separates
 Ready from Leave. Readiness is advisory and tied to a setup revision; setup and seat changes clear it. Lobby chat history and drafts carry into play,

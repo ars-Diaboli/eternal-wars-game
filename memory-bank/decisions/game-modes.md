@@ -33,7 +33,7 @@
 | [474](#adr-474-the-prologue-border-watchs-first-map-and-the-tutorial-its-lessons-as-map-event-hints-a-setting-turns-off-map-format-v47-camp-1-adr-118-adr-241-adr-242-2026-12-04) | The prologue: Border Watch's first map and the tutorial, its lessons as map event hints a setting turns off, map format v47 (CAMP-1, ADR-118, ADR-241, ADR-242, 2026-12-04) | implemented |
 | [490](#adr-490-the-end-of-game-summary-weekly-army-gold-and-territory-graphs-and-a-statistics-table-from-the-games-chronicle-owner-adr-057-2026-12-05) | The end-of-game summary: weekly army, gold and territory graphs and a statistics table from the game's chronicle (owner, ADR-057, 2026-12-05) | implemented |
 | [491](#adr-491-achievements-and-lifetime-statistics-per-computer-in-recordsjson-under-leaderboard-owner-adr-101-2026-12-05) | Achievements and lifetime statistics, per computer in records.json, under Leaderboard (owner, ADR-101, 2026-12-05) | implemented |
-| [679](#adr-679-replay-and-save-selection-metadata-protected-deletion-and-explicit-takeover-branches-2026-12-20) | Replay and save selection metadata, protected deletion and explicit takeover branches (2026-12-20) | implemented; rendered review open |
+| [679](#adr-679-replay-and-save-selection-metadata-protected-deletion-and-explicit-takeover-branches-2026-12-20) | Replay and save selection metadata, protected deletion and explicit takeover branches (2026-12-20) | implemented and verified in Godot |
 
 
 ### ADR-057: Victory and defeat
@@ -805,7 +805,7 @@ are, no upgrade step). Points marked *(choice)* are the agent's and stand unless
 - **Not done**: achievements for campaigns and multiplayer, an in-game notice when one is earned mid-game, per-person profiles.
 
 ### ADR-679: Replay and save selection metadata, protected deletion and explicit takeover branches (2026-12-20)
-**Status**: implemented; rendered review open. Record format v9 adds only an optional replay summary; saves and replay commands keep their existing meaning.
+**Status**: implemented and verified in Godot. Record format v9 adds only an optional replay summary; saves and replay commands keep their existing meaning.
 
 - **Record lists**: save and replay rows show the map, player, day, saved time and header compatibility. Selecting an entry previews the same details.
   The header check is only an early compatibility signal: loading or watching still validates the full record and replay digest. Damaged records and
@@ -819,4 +819,5 @@ are, no upgrade step). Points marked *(choice)* are the agent's and stand unless
   explanation that it starts a distinct game branch and leaves the saved replay unchanged; battle takeover returns to the paused replay, while map
   takeover leaves the viewer and continues as an ordinary game (ADR-164, ADR-185, ADR-233).
 - **Tests**: `SaveFileStreamTests` cover replay summaries, header-only label reads, future-format visibility and autosave deletion protection;
-  `SaveSlotTextTests` cover the protected slots. Godot rendered review at 720p and 1080p remains open.
+  `SaveSlotTextTests` cover the protected slots. At 720p and 1080p, Godot captures showed the selected save and replay metadata and the
+  separate playback and takeover rows below the HUD. Stepping forward and back returned the replay to the same command.

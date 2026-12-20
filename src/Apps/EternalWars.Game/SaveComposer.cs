@@ -112,18 +112,18 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
             var preview = entry.Info is { } info
                 ? Texts.Line("save.preview.detail",
                     ("map", info.Map),
-                    ("player", string.IsNullOrWhiteSpace(info.Player) ? Texts.Key("save.preview.unknown") : info.Player),
-                    ("day", string.IsNullOrWhiteSpace(info.Date) ? Texts.Key("save.preview.unknown") : info.Date),
+                    ("player", string.IsNullOrWhiteSpace(info.Player) ? Texts.Line("save.preview.unknown") : info.Player),
+                    ("day", string.IsNullOrWhiteSpace(info.Date) ? Texts.Line("save.preview.unknown") : info.Date),
                     ("time", SaveSlotText.LocalTime(info.SavedAt)),
-                    ("compatibility", compatibility)) + "\n" + Texts.Key("save.preview.header-only")
-                : Texts.Line("save.preview.unreadable", ("error", entry.Error ?? Texts.Key("save.preview.unknown")));
+                    ("compatibility", compatibility)) + "\n" + Texts.Line("save.preview.header-only")
+                : Texts.Line("save.preview.unreadable", ("error", entry.Error ?? Texts.Line("save.preview.unknown")));
             return new SaveItem(line.Path, $"{line.Label}   {compatibility}", line.Name, line.Loadable, preview, line.Deletable);
         }).ToList();
     }
 
     private static string Compatibility(int? version) => version switch
     {
-        null => Texts.Key("save.compatibility.unknown"),
+        null => Texts.Line("save.compatibility.unknown"),
         > GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.newer", ("version", version.Value)),
         < GameRecordDocument.CurrentFormatVersion => Texts.Line("save.compatibility.legacy", ("version", version.Value)),
         _ => Texts.Line("save.compatibility.current", ("version", version.Value)),
