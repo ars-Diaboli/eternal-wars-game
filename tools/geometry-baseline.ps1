@@ -98,6 +98,10 @@ foreach ($tierPath in '','256/') {
 if (Select-String -Quiet -LiteralPath "$game/shared/shaders/foliage.gdshader" -SimpleMatch 'foliage_surface.gdshaderinc') {
     $inputs += "$game/shared/shaders/foliage_surface.gdshaderinc"
 }
+foreach ($shader in 'foliage_cutout.gdshaderinc','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc') {
+    $path = "$game/shared/shaders/$shader"
+    if (Test-Path -LiteralPath $path) { $inputs += $path }
+}
 function Get-GeometryHashes {
     Get-FileHash -LiteralPath $inputs -Algorithm SHA256 | Select-Object @{n='path';e={[IO.Path]::GetRelativePath($root, $_.Path).Replace('\','/')}},Hash
 }

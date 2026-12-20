@@ -236,8 +236,8 @@ when terrain clearance lifts the normal game camera. Compare captures at the sam
 ### Tree shadows
 
 During play, two-surface nature trees can use a separate mesh for the sun (ADR-706, ADR-711).
-Only shadow indices change. Both passes use the same positions, colours, wind, winter
-settings and alpha textures. The visible mesh keeps its usual detail.
+The shadow pass shares the source vertex streams, wind and leaf alpha texture.
+The visible mesh keeps its usual detail and seasonal finish.
 Each retained tree casts once per applicable cascade. Each level shares the generated meshes across regions
 and reuses the shadow instance buffer when only the detail changes.
 
@@ -259,17 +259,54 @@ Use `--geometry-full-leaf-shadows` to [compare leaf detail](../papers/geometry-s
 with the same wood and batches. For ordinary tree casting use `--geometry-full-tree-shadows`
 with the same map, camera and sun. This keeps per-copy culling and the close tree groups active.
 Check trunk contact, canopy shadows and transitions in both zoom directions.
-Include the shadow-only instances when
-counting shadow triangles and exclude them when counting visible copies.
+Include the shadow-only instances when counting shadow triangles and exclude them when
+counting visible copies.
 
-On High and Medium, a shadow batch that crosses the last cascade boundary can split into
-two draws (ADR-709). Only do this when sunlight travels away from the camera in depth.
-In slot order, grow a separate group of at least eight distant trees whose combined
-wind-expanded box clears the boundary by 10 cm. Allow existing members to stay until
-the clearance drops to 2 cm and merge below six. Keep every other eligible tree in the
-first shadow draw. The split never removes a tree or changes the visible draw.
-Use `--geometry-unsplit-tree-shadows` to [compare](../papers/geometry-shadow-culling-2026-12-20.md#adaptive-tree-shadow-batches)
-with the same wood detail and camera culling.
+Fit shadow-only bounds to the occupied cells of a 4 × 4 × 4 grid over each tree model
+(ADR-715). Include all wood and leaf vertices. Expand each transformed cell along world X
+and Z for its greatest height-dependent sway, including a peak gust and rider impulse
+together. Cache the cells per model and refit only when uploading changed instances.
+Keep the original bounds for visibility, native detail selection in the visible pass,
+close groups and cinematic views.
+
+On High and Medium, split a tree shadow batch only when sunlight travels away from the
+camera in depth and the batch crosses the last cascade boundary (ADR-709, ADR-715).
+In slot order, grow a distant group whose combined wind-expanded box clears that boundary
+by 10 cm. Existing members can stay until the clearance drops to 2 cm. Keep every other
+eligible tree in the first group. A split never removes a tree or changes the visible draw.
+
+Estimate the triangles saved in one cascade from the unsplit shadow mesh's wood and
+leaf index counts times the distant copy count. Native detail selection may reduce the
+actual savings. Require 8,000 triangles per extra draw to split and 6,000 to stay split.
+Each extra group adds two draws in the last cascade, one for wood and one for leaves.
+Use `--geometry-unsplit-tree-shadows` to disable splitting. For [matched measurements](../papers/geometry-shadow-culling-2026-12-20.md#tree-shadow-cost-and-wind-bounds),
+`--geometry-fixed-tree-batches` uses eight copies to enter and six to stay, and
+`--geometry-wide-tree-bounds` uses the original boxes.
+
+### Shadow shaders and clouds
+
+Only the separate tree shadow draws use depth materials (ADR-716). Both surfaces share
+the visible mesh's gust and rider calculation. Two-sided opaque wood needs no texture
+sample. Leaves keep UV transforms, colour alpha, face tests, texture filtering, mip
+limits and the original alpha threshold. Keep the original material for wood with face
+tests. Use `--geometry-full-shadow-materials` for the matched control.
+
+Ground and water share one 256 × 256 RG16F cloud texture (256 KiB). Red stores the
+noise lattice. Green marks points where rounding could push the hash across an integer.
+If a marked point contributes to a layer, the shader evaluates that layer procedurally.
+The three layers keep their independent scales, cubic interpolation and continuous drift.
+Atmosphere still sets the strength. Use `--geometry-procedural-clouds` for comparison.
+
+At travel and overview zoom, an off-screen caster can be omitted if its shadow first
+enters the view entirely below opaque ground and stays buried. Check the lowest terrain
+across the whole remaining sweep with room for smoothing, surface displacement, cuts and
+soft edges. Use only the viewer's explored dry tiles. Unknown or wet ground in the
+footprint, map edges, an uncertain camera height and views without a player keep the
+full sweep. Use `--geometry-full-shadow-reach` to skip this test.
+
+The [static cache probe](../../tools/static-shadow-cache.gd) runs separately from
+gameplay. Compare its two-layer depth result with a full redraw using the
+[shadow measurements](../papers/geometry-shadow-culling-2026-12-20.md#static-shadow-cache-prototype).
 
 ### Decorative density
 

@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Cameras;
@@ -14,25 +15,46 @@ internal sealed class SceneryVisibility
     private DirectionalLight3D? _light;
     private Vector3 _rotation;
     private bool _fourCascades;
+    private ShadowReceivers? _receivers;
 
     public event Action? Changed;
 
     public void Bind(AtmosphereView owner, StrategyCamera camera, MapViewContext context)
     {
         var viewport = camera.GetViewport();
+        void SetViewer()
+        {
+            if (context.Viewer is { } viewer && !LaunchArguments.FullShadowReach)
+            {
+                _receivers ??= new ShadowReceivers(context.State.Map, MapSpace.TileSize, MapSpace.LevelSpacing);
+                _receivers.SetViewer(context.State.Fog, viewer);
+            }
+            else _receivers = null;
+            Refresh();
+        }
+
         owner.WhileInTree(() =>
         {
             _camera = camera;
             camera.Moved += Refresh;
             viewport.SizeChanged += Refresh;
             context.LevelChanged += Refresh;
-            Refresh();
+            context.ViewerChanged += SetViewer;
+            SetViewer();
         }, () =>
         {
             camera.Moved -= Refresh;
             viewport.SizeChanged -= Refresh;
             context.LevelChanged -= Refresh;
+            context.ViewerChanged -= SetViewer;
             _camera = null;
+            _receivers = null;
+        });
+        owner.SubscribeWhileInTree<TilesRevealed>(context.Events, e =>
+        {
+            // A reveal can only shorten an existing sweep. Use it at the next
+            // scheduled visibility update without forcing another full upload.
+            if (context.Viewer == e.Player) _receivers?.Reveal(e.Positions);
         });
     }
 
@@ -89,6 +111,8 @@ internal sealed class SceneryVisibility
             leaves = new(new(eye.X, eye.Y, eye.Z), new(axis.X, axis.Y, axis.Z), light, size.X, size.Y, focal);
         }
 
-        view.Set(planes, light, floor, distance, _fourCascades, lastSplit, leaves);
+        var origin = pose.Origin;
+        view.Set(planes, light, floor, distance, _fourCascades, lastSplit, leaves,
+            _receivers, level, new(origin.X, origin.Y, origin.Z));
     }
 }

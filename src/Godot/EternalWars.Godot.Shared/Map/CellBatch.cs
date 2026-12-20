@@ -222,7 +222,8 @@ internal sealed class CellBatch
                 continue;
             }
 
-            var box = new Transform3D(basis, new(at[3], at[7], at[11])) * part;
+            var place = new Transform3D(basis, new(at[3], at[7], at[11]));
+            var box = place * part;
             if (refit && _lodBias > 0)
             {
                 scaleSquared = Math.Max(scaleSquared, Math.Max(basis.X.LengthSquared(), Math.Max(basis.Y.LengthSquared(), basis.Z.LengthSquared())));
@@ -235,7 +236,7 @@ internal sealed class CellBatch
 
             // Fit and select native LOD on the original group before filtering either view.
             if (refit) bounds = bounds?.Merge(box) ?? box;
-            _casters?.Add(slot, box, basis);
+            _casters?.Add(slot, box, place);
             if (_occlusion?.Hidden(box) == true) continue;
             if (packed is not null)
             {

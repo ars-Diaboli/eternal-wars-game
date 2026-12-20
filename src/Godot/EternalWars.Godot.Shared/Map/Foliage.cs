@@ -17,6 +17,7 @@ internal static class Foliage
     /// <summary>The global the foliage shader reads for the wind's strength (0: still).</summary>
     public static readonly StringName Wind = "wind_strength";
     internal const float RiderStrength = 1.65f;
+    internal const float PeakGust = 200f * 100f / 5000f * 1.35f;
 
     private static Shader? _shader;
     private static Shader? _millShader;
@@ -100,8 +101,7 @@ internal static class Foliage
     // at a squared distance of 1.18 (radius < 1.09) and foliage.gdshader scales it by 1.8.
     public static float WindReach(Mesh mesh, Material? finish, out bool bounded)
     {
-        const float gust = 200f * 100f / 5000f * 1.35f;
-        const float peak = gust + RiderStrength * 1.09f * 1.8f;
+        const float peak = PeakGust + RiderStrength * 1.09f * 1.8f;
         var reach = 0f;
         bounded = true;
         for (var i = 0; i < mesh.GetSurfaceCount(); i++)

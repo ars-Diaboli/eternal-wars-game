@@ -93,6 +93,12 @@ public static class LaunchArguments
 
     internal static bool FullLeafShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-leaf-shadows");
 
+    internal static bool FixedTreeBatches { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-fixed-tree-batches");
+    internal static bool WideTreeBounds { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-wide-tree-bounds");
+    internal static bool FullShadowMaterials { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-shadow-materials");
+    internal static bool ProceduralClouds { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-procedural-clouds");
+    internal static bool FullShadowReach { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-shadow-reach");
+
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
 

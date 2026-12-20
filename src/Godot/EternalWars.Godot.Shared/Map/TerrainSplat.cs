@@ -98,6 +98,7 @@ internal static class TerrainSplat
     {
         var layers = _layers ??= BuildLayers();
         var material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath) };
+        CloudShadows.Bind(material);
         material.SetShaderParameter("terrain_map", terrainMap);
         material.SetShaderParameter("noise_field", _noise ??= Noise());
         material.SetShaderParameter("map_size", new Vector2(width, height));

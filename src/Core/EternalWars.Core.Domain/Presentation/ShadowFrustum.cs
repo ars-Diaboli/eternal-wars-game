@@ -12,16 +12,22 @@ public sealed class ShadowFrustum
     private float _spread;
     private bool _ready;
     private Plane _lastSplit;
+    private ShadowReceivers? _receivers;
+    private Vector3 _sweep;
+    private int _level;
 
     /// <summary>Outward facing, normalized camera planes and the direction light travels.</summary>
     public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity,
-        bool fourCascades = true, Plane lastSplit = default, LeafProjection leaves = default)
+        bool fourCascades = true, Plane lastSplit = default, LeafProjection leaves = default,
+        ShadowReceivers? receivers = null, int level = 0, Vector3 eye = default)
     {
         _ready = planes.Length == _sides.Length && light.Y < -0.001f;
         // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
         Close = _ready && fourCascades && distance < 12f;
         TreeLod = _ready ? SelectTreeLod(distance) : 0;
         Leaves = TreeLod > 0 ? leaves : default;
+        _receivers = TreeLod > 0 && receivers?.Covers(level, eye) == true ? receivers : null;
+        _level = level;
         // A caster beyond this plane may still reach an earlier cascade when the sun
         // shines towards the camera. This estimate only guides grouping, never visibility.
         _lastSplit = fourCascades && TreeLod > 0 && Vector3.Dot(lastSplit.Normal, light) > 0 ? lastSplit : default;
@@ -29,6 +35,7 @@ public sealed class ShadowFrustum
 
         _floor = floor;
         var perMetreDown = light / -light.Y;
+        _sweep = perMetreDown;
         // A 1.45° half-disc adds at most 0.028 / sin(elevation)² to the horizontal
         // reach per metre down (minimum elevation 24°). Keep extra filtering room at noon.
         _spread = Math.Max(0.07f, 0.028f * perMetreDown.LengthSquared());
@@ -87,6 +94,10 @@ public sealed class ShadowFrustum
             if (enter > leave) return false;
         }
 
-        return true;
+        // Never trim a visible box. Only the portion of the swept box that can enter
+        // the view needs a receiver, including soft edges on either side of the ray.
+        if (enter <= 0 || _receivers is null) return true;
+        return !_receivers.BelowGround(_level, centre + (_sweep * enter), centre + (_sweep * leave),
+            halfSize + new Vector3(margin, 0, margin));
     }
 }

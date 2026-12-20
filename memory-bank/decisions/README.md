@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-715**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-717**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -20,7 +20,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
 | [random-maps-and-editor.md](random-maps-and-editor.md) | Templates and the generator, scenery density, relief, the standalone editor and the template editor. | 76 |
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 21 |
-| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 316 |
+| [presentation.md](presentation.md) | Art direction, the camera, terrain and fog drawing, the HUD, layout and theme, information windows, icons, cursors and heraldry, atmosphere, effects and audio. | 318 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 
 ## All decisions
@@ -732,10 +732,12 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [703](presentation.md#adr-703-adventure-map-shadow-culling-2026-12-20) | presentation | Adventure map shadow culling (2026-12-20) | implemented |
 | [704](presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20) | presentation | Artifact slots over the four paper dolls (2026-12-20) | implemented |
 | [706](presentation.md#adr-706-tree-trunk-shadow-detail-2026-12-20) | presentation | Tree trunk shadow detail (2026-12-20) | implemented |
-| [709](presentation.md#adr-709-adaptive-tree-shadow-batches-2026-12-20) | presentation | Adaptive tree shadow batches (2026-12-20) | implemented |
+| [709](presentation.md#adr-709-adaptive-tree-shadow-batches-2026-12-20) | presentation | Adaptive tree shadow batches (2026-12-20) | implemented, threshold superseded by ADR-715 |
 | [707](presentation.md#adr-707-paper-doll-stance-and-empty-slots-2026-12-20) | presentation | Paper doll stance and empty slots (2026-12-20) | implemented |
 | [708](presentation.md#adr-708-paper-doll-proportions-and-tailoring-2026-12-20) | presentation | Paper doll proportions and tailoring (2026-12-20) | implemented |
 | [711](presentation.md#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | presentation | Screen-space leaf shadow detail (2026-12-20) | implemented |
 | [710](presentation.md#adr-710-war-machines-above-miscellaneous-artifacts-2026-12-20) | presentation | War machines above miscellaneous artifacts (2026-12-20) | implemented |
 | [712](presentation.md#adr-712-shared-equipment-column-2026-12-20) | presentation | Shared equipment column (2026-12-20) | implemented |
 | [714](presentation.md#adr-714-equipment-actions-beside-the-boots-2026-12-20) | presentation | Equipment actions beside the boots (2026-12-20) | implemented |
+| [715](presentation.md#adr-715-tree-shadow-cost-and-wind-bounds-2026-12-20) | presentation | Tree shadow cost and wind bounds (2026-12-20) | implemented |
+| [716](presentation.md#adr-716-map-shadow-shaders-receivers-and-static-cache-2026-12-20) | presentation | Map shadow shaders, receivers and static cache (2026-12-20) | implemented, cache prototype |

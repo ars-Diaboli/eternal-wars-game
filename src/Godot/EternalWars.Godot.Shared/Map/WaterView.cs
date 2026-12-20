@@ -66,6 +66,7 @@ public partial class WaterView : Node3D
         _map = map;
         _level = level;
         _material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath), RenderPriority = Priority };
+        CloudShadows.Bind(_material);
         if (ResourceLoader.Exists(PicturePath))
         {
             _material.SetShaderParameter("surface_picture", GD.Load<Texture2D>(PicturePath));

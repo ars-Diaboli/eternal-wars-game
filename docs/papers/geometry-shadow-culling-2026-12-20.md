@@ -6,6 +6,10 @@ but several dozen trees can still follow one crown into a near cascade. The
 while the camera is close. It retains the same meshes, materials, shadow range, resolution
 and filtering. Forcing the lowest mesh level for shadows visibly lightened the canopy.
 
+For comparisons through **Tree shadow cost and wind bounds**, add
+`--geometry-full-shadow-reach --geometry-full-shadow-materials --geometry-procedural-clouds`
+to both runs to hold the later receiver, material and cloud changes constant.
+
 ## Close view at 2560 × 1440 High
 
 Each pair starts with the debug control `--geometry-full-batches` and ends with normal play.
@@ -33,6 +37,9 @@ optimized run recorded 113.9 and 30.7 ms. All five later samples were at or belo
 9.4 ms in both runs.
 
 ## Trunk and branch shadows at 2560 × 1440 High
+
+For the wood, adaptive batching and leaf comparisons below, keep
+`--geometry-wide-tree-bounds --geometry-fixed-tree-batches` on both sides.
 
 These pairs isolate [wood detail](../technical/geometry.md#tree-shadows) with the same
 scenery culling in both runs. The first count uses `--geometry-full-tree-shadows`.
@@ -101,6 +108,94 @@ again. Median viewport GPU times at 15 m were 4.94 and 5.21 ms for the controls 
 controls and 6.66 and 6.96 ms with reductions. There was no consistent speedup.
 With the extra mesh variants cached, Godot reported about 2.8 MB more video memory
 at 15 m and 7.8 MB more after zooming to 28 m.
+
+## Tree shadow cost and wind bounds
+
+Compare `--geometry-wide-tree-bounds --geometry-fixed-tree-batches` with the
+[cost and wind rules](../technical/geometry.md#tree-shadows) at 2560 × 1440 High.
+The control requires eight distant trees. The cost rule asks for 16,000 estimated
+triangles saved across two added draws, roughly four trees at 4,000 triangles each.
+
+| Scene | Zoom | Shadow triangles | Saved | Shadow draws |
+|---|---:|---:|---:|---:|
+| Dense forest | 15 m | 4,787,722 → 4,610,226 | 3.71% | 158 → 166 |
+| Dense forest | 28 m | 4,399,108 → 4,259,334 | 3.18% | 154 → 164 |
+| Willow Ford | 15 m | 4,076,820 → 3,920,108 | 3.84% | 199 → 211 |
+| Willow Ford | 28 m | 3,721,240 → 3,721,240 | 0% | 185 → 185 |
+| The Blue Seam | 15 m | 3,174,941 → 3,108,749 | 2.08% | 196 → 194 |
+| The Blue Seam | 28 m | 2,363,114 → 2,363,114 | 0% | 162 → 162 |
+
+With just the cost rule, the forest submitted 4,705,190 and 4,308,078 shadow triangles
+at 15 m and 28 m. With just the tighter bounds it submitted 4,688,242 and 4,309,916.
+The two effects overlap because a smaller box changes which trees clear a cascade.
+
+Visible triangles and draws matched at all nine poses. All shadow counts matched at 7 m.
+During zooms, pans and turns, the shadow groups contained the same transforms and colours
+as the visible trees. We checked the transformed vertices of 546 forest and 112 winter
+trees against the shadow boxes with maximum gust and rider movement combined. Close and
+cinematic views returned to ordinary casting. No missing canopy or trunk shadows were
+apparent in the matched frames.
+
+In the forest on the RX 7900 XT, the control ran first and last with two optimized runs
+between them. At 15 m, median viewport GPU times were 7.60 and 7.84 ms for the controls
+and 7.66 and 7.44 ms with both changes. At 28 m the corresponding medians were 9.75 and
+9.81 ms versus 9.67 and 9.47 ms. These small differences under varying background load
+do not establish a reliable frame time gain.
+
+## Receiver-aware culling
+
+The small landscape maps fit almost entirely in view at overview zoom. To exercise
+off-screen casters, use an 84 × 84 grass map with the camera centred on (42, 42).
+Place 3,485 small scenery trees on alternating tiles with equal X and Y parity,
+leaving a 7 × 7 clearing at the centre and the last 6 × 6 corner empty. Compare
+`--geometry-full-shadow-reach` against the known-ground test with both runs using
+the same tree materials and batches.
+
+| Distance | Shadow triangles | Shadow draws |
+|---|---:|---:|
+| 7 m | 8,765,924 → 8,765,924 | 731 → 731 |
+| 15 m | 9,506,529 → 8,508,037 | 400 → 391 |
+| 28 m | 16,004,830 → 15,396,830 | 599 → 559 |
+
+These are results for a dense, completely explored stress map. Removing off-screen
+copies from the shared batch can also lower its submitted visible-pass count.
+
+## Tree depth materials and cloud sampling
+
+With all five runtime changes enabled, dense forest shadow triangles fell from
+4,787,722 to 4,586,730 at 15 m (4.20%) and from 4,399,108 to 4,259,334 at 28 m
+(3.18%). Shadow draws rose from 158 to 166 and from 154 to 164 respectively.
+The 7 m counts held steady. Matched forest, coast and pass views showed no
+missing tree shadows.
+
+To isolate the last three changes, keep the cost and wind rules enabled and run
+the three control flags above first and last, with two normal runs in between.
+On the RX 7900 XT at 2560 × 1440 High, median viewport GPU times at 15 m were
+7.265 and 7.295 ms for the controls and 7.246 and 7.251 ms in normal play.
+At 28 m they were 9.248 and 9.295 ms versus 9.266 and 9.298 ms. Under varying
+background load these differences show no consistent speedup.
+
+The shared texture marks 1,070 of 65,536 lattice points for procedural evaluation
+to avoid large hash differences near integers. Across 65,536 GPU samples at each
+of 5, 300, 1,800 and 3,599 seconds, the mean absolute difference from procedural
+clouds stayed below 0.00090 at each time. The largest difference was 0.01714
+on the 0–1 cloud factor.
+
+## Static shadow cache prototype
+
+Run [the isolated probe](../../tools/static-shadow-cache.gd) in the imported game
+project with Forward+, `--audio-driver Dummy --fixed-fps 30` and an existing
+output directory passed after `--` as `--geometry-dir=<path>`. It writes a CSV and
+eight frames. A 1024² orthographic depth layer holds an opaque house, chapel and rock.
+A second layer draws a moving iron golem. Merge the nearer depth at each of the nine
+filter taps. A third, full redraw provides the independent control.
+
+At 1280 × 720 and 2560 × 1415, all eight poses at each resolution matched the control
+pixel for pixel. Moving just the golem reused the static layer twice per run, avoiding
+43,798 of 49,422 depth triangles on each hit. The first frame, moving the house, hiding
+and showing it, rotating the sun and panning the camera rebuilt the cache.
+The probe also checks that each layer contributes to the ground shadow. It excludes
+animated foliage, cutouts, native game cascades and the cost of production integration.
 
 ## Measurement
 

@@ -167,9 +167,9 @@ public class ShadowFrustumTests
         group.Add(11, new(10, 2, 0), new(0.25f)); // Outside the camera and its shadow reach.
         view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: new(-Vector3.UnitY, 5));
         Assert.True(group.Update(view, new(5, 4, 0), new(6)));
-        Assert.True(group.UpdateShadowSplit(view));
+        Assert.True(group.UpdateShadowSplit(view, trianglesPerTree: 2_000));
         Assert.True(group.SeparateFar);
-        Assert.False(group.UpdateShadowSplit(view));
+        Assert.False(group.UpdateShadowSplit(view, trianglesPerTree: 2_000));
         Assert.Equal(1, group.Parts);
         var slots = new int[12];
         Assert.Equal(10, group.Gather(0, slots, out _, out _));
@@ -184,7 +184,7 @@ public class ShadowFrustumTests
         // A sun or projection change can merge shadows without changing visible slots.
         view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: new(Vector3.UnitY, -5));
         Assert.False(group.Update(view, new(5, 4, 0), new(6)));
-        Assert.True(group.UpdateShadowSplit(view));
+        Assert.True(group.UpdateShadowSplit(view, trianglesPerTree: 2_000));
         Assert.False(group.SeparateFar);
         Assert.Equal(10, group.Gather(0, slots, out _, out _, shadow: true));
     }
@@ -200,7 +200,7 @@ public class ShadowFrustumTests
         {
             view.Set(View, -Vector3.UnitY, 0, 15, four, new(-Vector3.UnitY, boundary));
             group.Update(view, new(0, 5, 0), new(6));
-            group.UpdateShadowSplit(view);
+            group.UpdateShadowSplit(view, trianglesPerTree: 2_000);
             return group.SeparateFar;
         }
 
@@ -216,8 +216,57 @@ public class ShadowFrustumTests
         group.Reset(10);
         group.Add(7, new(0, 2, 0), Vector3.One);
         group.Update(view, new(0, 2, 0), Vector3.One);
-        group.UpdateShadowSplit(view);
+        group.UpdateShadowSplit(view, trianglesPerTree: 2_000);
         Assert.False(group.SeparateFar);
+    }
+
+    [Fact]
+    public void CostOfTheSelectedMeshDeterminesWhenAnExtraPairOfDrawsPaysOff()
+    {
+        var view = new ShadowFrustum();
+        view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: new(-Vector3.UnitY, 5));
+        var group = new ShadowGroup(true);
+        group.Reset(5);
+        group.Add(0, new(0, 6, 0), new(0.1f));
+        for (var i = 1; i < 5; i++) group.Add(i, new(0, 2, 0), new(0.1f));
+        group.Update(view, new(0, 4, 0), new(3));
+
+        Assert.False(group.UpdateShadowSplit(view, 3_999));
+        Assert.True(group.UpdateShadowSplit(view, 4_000));
+        Assert.True(group.SeparateFar);
+        Assert.False(group.UpdateShadowSplit(view, 3_000));
+        Assert.True(group.SeparateFar);
+        Assert.True(group.UpdateShadowSplit(view, 2_999));
+        Assert.False(group.SeparateFar);
+        Assert.True(group.UpdateShadowSplit(view, int.MaxValue));
+        Assert.True(group.UpdateShadowSplit(view, 0));
+        Assert.False(group.SeparateFar);
+    }
+
+    [Fact]
+    public void TightBoxesAffectOnlyShadowDrawsAndRemainTightAfterMerging()
+    {
+        var view = new ShadowFrustum();
+        var group = new ShadowGroup(true);
+        group.Reset(5);
+        group.AddTree(0, new(0, 6, 0), Vector3.One, 1, new(0, 6, 0), new(0.4f));
+        for (var i = 1; i < 5; i++)
+            group.AddTree(i, new(0, 4.5f, 0), Vector3.One, 1, new(0, 4.5f, 0), new(0.2f));
+        view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: new(-Vector3.UnitY, 5));
+        group.Update(view, new(0, 5, 0), new(3));
+        Assert.True(group.UpdateShadowSplit(view, 4_100));
+        var slots = new int[5];
+        Assert.Equal(5, group.Gather(0, slots, out var low, out var high));
+        Assert.Equal(3.5f, low.Y);
+        Assert.Equal(7, high.Y);
+        Assert.Equal(4, group.Gather(1, slots, out low, out high, shadow: true));
+        Assert.Equal(4.3f, low.Y);
+        Assert.Equal(4.7f, high.Y);
+        Assert.True(group.UpdateShadowSplit(view, 2_000));
+        Assert.Equal(5, group.Gather(0, slots, out low, out high, shadow: true));
+        Assert.Equal(4.3f, low.Y);
+        Assert.Equal(6.4f, high.Y);
+        Assert.Equal([0, 1, 2, 3, 4], slots);
     }
 
     [Fact]
@@ -236,7 +285,7 @@ public class ShadowFrustumTests
         {
             view.Set(planes, -Vector3.UnitY, 0, 15, lastSplit: new(-Vector3.UnitY, boundary));
             group.Update(view, new(1, 4, 0), new(3));
-            group.UpdateShadowSplit(view);
+            group.UpdateShadowSplit(view, trianglesPerTree: 2_000);
             Assert.True(group.SeparateFar);
             return group.Gather(1, stackalloc int[10], out _, out _, shadow: true);
         }
@@ -257,7 +306,7 @@ public class ShadowFrustumTests
         var view = new ShadowFrustum();
         view.Set(View, -Vector3.UnitY, 0, 15, lastSplit: Plane.Normalize(new(new Vector3(1, -1, 0), 5)));
         group.Update(view, new(0, 4, 0), new(3));
-        Assert.False(group.UpdateShadowSplit(view));
+        Assert.False(group.UpdateShadowSplit(view, trianglesPerTree: 2_000));
         Assert.False(group.SeparateFar);
     }
 

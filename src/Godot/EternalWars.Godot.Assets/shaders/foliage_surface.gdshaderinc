@@ -1,15 +1,8 @@
-#ifndef MODEL_FILTER
-#define MODEL_FILTER filter_linear_mipmap_anisotropic
-#endif
-uniform vec4 albedo : source_color = vec4(1.0);
-uniform sampler2D albedo_texture : source_color, MODEL_FILTER, repeat_enable, hint_default_white;
-instance uniform float scenery_texture_side = 1024.0;
-uniform bool use_vertex_colour = false;
+#include "foliage_cutout.gdshaderinc"
+#include "foliage_motion.gdshaderinc"
+
 uniform float roughness = 0.9;
 uniform float metallic = 0.0;
-uniform float alpha_scissor = 0.0; // 0: opaque
-uniform vec3 uv_scale = vec3(1.0, 1.0, 1.0);
-uniform vec3 uv_offset = vec3(0.0);
 // The plain material's normal map and roughness map, when it has them (the nature models', ADR-554); a leaf lets some light through.
 uniform bool use_normal_map = false;
 uniform sampler2D normal_texture : hint_normal, MODEL_FILTER, repeat_enable;
@@ -18,36 +11,12 @@ uniform bool use_roughness_texture = false;
 uniform sampler2D roughness_texture : hint_default_white, MODEL_FILTER, repeat_enable;
 uniform vec4 roughness_channel = vec4(0.0, 1.0, 0.0, 0.0);
 uniform float backlight = 0.0;
-uniform bool cull_backfaces = false;
-uniform bool cull_frontfaces = false;
-
-// The height in the mesh where the sway starts and how tall the piece is, in the mesh's own units; how far its top moves, in its heights.
-uniform float sway_base = 0.0;
-uniform float sway_height = 1.0;
-uniform float sway = 0.05;
 
 uniform bool snow_covered = false;
 #include "regional_finish.gdshaderinc"
 instance uniform bool winter_batch = false;
 varying vec3 snow_position;
 varying float exposure;
-
-vec4 sample_scenery_texture(sampler2D source, vec2 uv) {
-	ivec2 size = textureSize(source, 0);
-	float source_side = float(max(size.x, size.y));
-	if (source_side <= scenery_texture_side) {
-		return texture(source, uv);
-	}
-	// A floor, not a bias: keep the native footprint on distant surfaces, and
-	// stop even a magnified texel from fetching a finer level than this batch.
-	float first = ceil(log2(source_side / max(scenery_texture_side, 1.0)));
-	vec2 dx = dFdx(uv);
-	vec2 dy = dFdy(uv);
-	if (textureQueryLod(source, uv).x < first) {
-		return textureLod(source, uv, first);
-	}
-	return textureGrad(source, uv, dx, dy);
-}
 
 #ifdef TREE_SIGHT
 global uniform vec4 hero_sight;

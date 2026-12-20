@@ -52,7 +52,7 @@ public class LeafShadowLodTests
         {
             view.Set(planes, -Vector3.UnitY, 0, distance, true, new(-Vector3.UnitY, 5), screen);
             group.Update(view, new(0, 10, 0), new(110));
-            group.UpdateShadowSplit(view);
+            group.UpdateShadowSplit(view, trianglesPerTree: 2_000);
             return group.LeafBudgets(view);
         }
 

@@ -25,10 +25,18 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
     public void Reset(int capacity) => _group.Reset(capacity);
 
-    public void Add(int slot, Aabb box, Basis basis)
+    public void Add(int slot, Aabb box, Transform3D place)
     {
-        var scale = tree is null ? 1f : UpperScale(basis);
-        _group.Add(slot, Point(box.GetCenter()), Point(box.Size) * 0.5f, scale);
+        var centre = Point(box.GetCenter());
+        var half = Point(box.Size) * 0.5f;
+        if (tree is null || LaunchArguments.FullTreeShadows)
+        {
+            _group.Add(slot, centre, half);
+            return;
+        }
+
+        var shadow = LaunchArguments.WideTreeBounds ? box : tree.ShadowBounds(box, place);
+        _group.AddTree(slot, centre, half, UpperScale(place.Basis), Point(shadow.GetCenter()), Point(shadow.Size) * 0.5f);
     }
 
     // The largest squared stretch is bounded by the largest absolute row sum
@@ -56,12 +64,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         {
             if (view.TreeLod != 0)
             {
-                refill = _group.UpdateShadowSplit(view);
-                var (near, far) = _group.LeafBudgets(view);
-                var mesh = tree.For(view.TreeLod, near, ref _nearLeaves);
-                var distant = _group.SeparateFar ? tree.For(view.TreeLod, far, ref _farLeaves) : null;
-                refill |= SelectShadow(mesh, distant);
-                if (!_group.SeparateFar) _farLeaves = 0;
+                refill = UpdateShadows(tree);
             }
             else if (_nearMesh is not null)
             {
@@ -81,13 +84,14 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
                 var draws = 0;
                 for (var part = 0; part < _group.Parts; part++)
                 {
-                    var count = _group.Gather(part, slots, out var low, out var high);
+                    var mirror = _group.SeparateFar ? null : shadow?.Multimesh;
+                    var count = _group.Gather(part, slots, out var low, out var high, shadow: mirror is not null);
                     if (count == 0) continue;
                     if (draws == _draws.Count) _draws.Add(AddDraw(owner.Multimesh.Mesh, GeometryInstance3D.ShadowCastingSetting.On));
                     var draw = _draws[draws++];
                     var fit = _group.Parts == 1 ? bounds : Fit(low, high);
-                    var mirror = _group.SeparateFar ? null : shadow?.Multimesh;
-                    Upload(draw.Multimesh, fit, buffer, slots, packed, count, mirror);
+                    var mirrorFit = mirror is null || LaunchArguments.WideTreeBounds ? bounds : Fit(low, high);
+                    Upload(draw.Multimesh, fit, buffer, slots, packed, count, mirror, mirrorFit);
                     draw.Visible = true;
                 }
 
@@ -109,8 +113,8 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
             else if (!changed)
             {
                 // A merge or return from close zoom can leave the visible draw untouched.
-                var count = _group.Gather(0, slots, out _, out _);
-                Upload(shadow.Multimesh, bounds, buffer, slots, packed, count);
+                var count = _group.Gather(0, slots, out var low, out var high, shadow: true);
+                Upload(shadow.Multimesh, LaunchArguments.WideTreeBounds ? bounds : Fit(low, high), buffer, slots, packed, count);
             }
         }
         finally
@@ -120,13 +124,37 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         }
     }
 
+    private bool UpdateShadows(TreeShadowLevels levels)
+    {
+        var budget = _group.LeafBudgets(view, together: true).Near;
+        var mergedLeaves = _nearLeaves;
+        var (mesh, triangles) = levels.For(view.TreeLod, budget, ref mergedLeaves);
+        // A fixed 2,000 triangles per tree reproduces the eight/six-copy control.
+        var refill = _group.UpdateShadowSplit(view, LaunchArguments.FixedTreeBatches && mesh is not null ? 2_000 : triangles);
+        ArrayMesh? distant = null;
+        if (_group.SeparateFar)
+        {
+            var (near, far) = _group.LeafBudgets(view);
+            mesh = levels.For(view.TreeLod, near, ref _nearLeaves).Mesh;
+            distant = levels.For(view.TreeLod, far, ref _farLeaves).Mesh;
+        }
+        else
+        {
+            _nearLeaves = mergedLeaves;
+            _farLeaves = 0;
+        }
+
+        return SelectShadow(mesh, distant) || refill;
+    }
+
     private static Aabb Fit(Point3 low, Point3 high)
     {
         var size = high - low;
         return new Aabb(new(low.X, low.Y, low.Z), new(size.X, size.Y, size.Z));
     }
 
-    private static void Upload(MultiMesh multi, Aabb fit, float[] buffer, int[] slots, float[] packed, int count, MultiMesh? mirror = null)
+    private static void Upload(MultiMesh multi, Aabb fit, float[] buffer, int[] slots, float[] packed, int count,
+        MultiMesh? mirror = null, Aabb mirrorFit = default)
     {
         if (multi.InstanceCount < count) multi.InstanceCount = (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)count);
         var output = packed.AsSpan(0, multi.InstanceCount * Stride);
@@ -139,7 +167,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
         SubmitBuffer(multi, fit, output, count);
         if (mirror is null) return;
         if (mirror.InstanceCount != multi.InstanceCount) mirror.InstanceCount = multi.InstanceCount;
-        SubmitBuffer(mirror, fit, output, count);
+        SubmitBuffer(mirror, mirrorFit, output, count);
     }
 
     private static void SubmitBuffer(MultiMesh multi, Aabb fit, Span<float> output, int count)
@@ -184,7 +212,8 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
             MaterialOverlay = owner.MaterialOverlay,
             Layers = owner.Layers,
         };
-        if (winter) draw.SetInstanceShaderParameter("winter_batch", true);
+        if (winter && (casting != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly || LaunchArguments.FullShadowMaterials))
+            draw.SetInstanceShaderParameter("winter_batch", true);
         owner.AddChild(draw);
         return draw;
     }

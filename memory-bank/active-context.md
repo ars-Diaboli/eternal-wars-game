@@ -175,7 +175,11 @@ At travel and overview zoom the [tree shadow pass](../docs/technical/geometry.md
 uses simpler wood geometry while retaining the original leaf cards (ADR-706).
 Crowded batches can draw distant tree shadows separately across the last cascade
 boundary (ADR-709). Only subpixel leaf bends can simplify in those shadow meshes
-(ADR-711). Check both triangle counts and draw calls in the landscape fixtures.
+(ADR-711). Tree shadow batches weigh saved geometry against extra draws and fit
+the moving crown separately (ADR-715). Check shadow draws and GPU time together.
+The [map shadow checks](../docs/technical/geometry.md#shadow-shaders-and-clouds) cover tree
+depth materials, cloud sampling and terrain receivers (ADR-716). The static cache runs
+in a standalone fixture. Native cascades still update normally.
 Hold both families until the integrated GPU meets the [rollout checks](../docs/technical/geometry-plan.md)
 on idle hardware. Terrain shading alone can exhaust the frame budget.
 Automated intake still follows ADR-643 and ADR-644.

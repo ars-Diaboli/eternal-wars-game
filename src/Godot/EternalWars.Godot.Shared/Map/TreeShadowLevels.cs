@@ -6,15 +6,19 @@ namespace EternalWars.Godot.Shared.Map;
 /// <summary>Shadow meshes shared by every batch of one tree model on a level (ADR-706, ADR-711).</summary>
 internal sealed class TreeShadowLevels(ArrayMesh source)
 {
-    private readonly Dictionary<(int Wood, int Leaves), ArrayMesh> _levels = [];
+    private readonly Dictionary<(int Wood, int Leaves), (ArrayMesh Mesh, int Triangles)> _levels = [];
     private LeafShadowLod? _cards;
+    private TreeWindBounds? _bounds;
+    private ShaderMaterial? _woodDepth;
+    private ShaderMaterial? _leafDepth;
+    private bool _fitted;
     private bool _measured;
     private int _available = 2;
 
-    public ArrayMesh? For(int level, float budget, ref int leafLevel)
+    public (ArrayMesh? Mesh, int Triangles) For(int level, float budget, ref int leafLevel)
     {
         level = Math.Min(level, _available);
-        if (level == 0) return null;
+        if (level == 0) return default;
         if (!_measured && budget > 0)
         {
             _measured = true;
@@ -23,21 +27,20 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
         leafLevel = _cards?.Select(budget, leafLevel) ?? 0;
         if (_levels.TryGetValue((level, leafLevel), out var cached)) return cached;
 
-        // Only replace indices on a private surface description. The visible mesh,
-        // alpha texture, vertex streams and wind shader remain shared.
+        // Keep all vertex streams and change only the private shadow mesh.
         using var surfaces = source.Get("_surfaces").AsGodotArray();
         using var wood = surfaces[0].AsGodotDictionary();
         if (!wood.TryGetValue("lods", out var cuts) || !wood.TryGetValue("index_data", out var indices)
             || !wood.TryGetValue("index_count", out var count) || count.AsInt32() <= 0)
         {
             _available = 0;
-            return null;
+            return default;
         }
 
         using var lods = cuts.AsGodotArray();
         _available = Math.Min(2, lods.Count / 2);
         level = Math.Min(level, _available);
-        if (level == 0) return null;
+        if (level == 0) return default;
         var stride = indices.AsByteArray().Length / count.AsInt32();
         var replacement = lods[(level * 2) - 1];
         var bytes = replacement.AsByteArray().Length;
@@ -67,7 +70,91 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
 
         var mesh = new ArrayMesh { ResourceName = source.ResourceName };
         mesh.Set("_surfaces", surfaces);
-        return _levels[(level, leafLevel)] = mesh;
+        if (!LaunchArguments.FullShadowMaterials) BindDepthMaterials(mesh);
+        // Cache the estimate with the variant. Godot can still select a cheaper native LOD.
+        var triangles = (mesh.SurfaceGetArrayIndexLen(0) + mesh.SurfaceGetArrayIndexLen(1)) / 3;
+        return _levels[(level, leafLevel)] = (mesh, triangles);
+    }
+
+    // One pair per model across all batches and mesh variants (ADR-716).
+    private void BindDepthMaterials(ArrayMesh mesh)
+    {
+        var wood = (ShaderMaterial)source.SurfaceGetMaterial(0);
+        var leaves = (ShaderMaterial)source.SurfaceGetMaterial(1);
+        // Opaque wood can skip fragment tests only when both sides cast.
+        if (!wood.GetShaderParameter("cull_backfaces").AsBool() && !wood.GetShaderParameter("cull_frontfaces").AsBool())
+        {
+            _woodDepth ??= DepthMaterial(wood, cutout: false);
+            mesh.SurfaceSetMaterial(0, _woodDepth);
+        }
+
+        _leafDepth ??= DepthMaterial(leaves, cutout: true);
+        mesh.SurfaceSetMaterial(1, _leafDepth);
+    }
+
+    private static ShaderMaterial DepthMaterial(ShaderMaterial original, bool cutout)
+    {
+        var shader = GD.Load<Shader>(cutout ? "res://shared/shaders/tree_leaf_shadow.gdshader" : "res://shared/shaders/tree_wood_shadow.gdshader");
+        var depth = new ShaderMaterial { Shader = shader };
+        Copy("sway_base");
+        Copy("sway_height");
+        Copy("sway");
+        if (cutout)
+        {
+            Copy("albedo");
+            Copy("albedo_texture");
+            Copy("alpha_scissor");
+            Copy("use_vertex_colour");
+            Copy("uv_scale");
+            Copy("uv_offset");
+            Copy("cull_backfaces");
+            Copy("cull_frontfaces");
+        }
+
+        return depth;
+
+        void Copy(StringName parameter) => depth.SetShaderParameter(parameter, original.GetShaderParameter(parameter));
+    }
+
+    // Fit only on a dirty instance upload. A camera move reuses this box (ADR-715).
+    public Aabb ShadowBounds(Aabb box, Transform3D place)
+    {
+        if (!_fitted)
+        {
+            _fitted = true;
+            _bounds = MeasureWind();
+        }
+
+        if (_bounds is null) return box;
+        var basis = place.Basis;
+        var (low, high) = _bounds.Fit(Point(basis.X), Point(basis.Y), Point(basis.Z));
+        // Keep a millimetre for rounding at the model and map origins.
+        var min = place.Origin + new Vector3(low.X, low.Y, low.Z) - (Vector3.One * 0.001f);
+        var max = place.Origin + new Vector3(high.X, high.Y, high.Z) + (Vector3.One * 0.001f);
+        return new Aabb(min, max - min);
+    }
+
+    private static System.Numerics.Vector3 Point(Vector3 v) => new(v.X, v.Y, v.Z);
+
+    private TreeWindBounds? MeasureWind()
+    {
+        var box = source.GetAabb();
+        var bounds = new TreeWindBounds(Point(box.Position), Point(box.Size), Foliage.PeakGust, Foliage.RiderStrength);
+        for (var i = 0; i < source.GetSurfaceCount(); i++)
+        {
+            using var arrays = source.SurfaceGetArrays(i);
+            var vertices = arrays[(int)Mesh.ArrayType.Vertex];
+            if (vertices.VariantType != Variant.Type.PackedVector3Array) return null;
+            var positions = vertices.AsVector3Array();
+            if (positions.Length == 0) return null;
+            var material = (ShaderMaterial)source.SurfaceGetMaterial(i);
+            var baseY = material.GetShaderParameter("sway_base").AsSingle();
+            var height = material.GetShaderParameter("sway_height").AsSingle();
+            var sway = material.GetShaderParameter("sway").AsSingle();
+            foreach (var vertex in positions) bounds.Include(Point(vertex), baseY, height, sway);
+        }
+
+        return bounds;
     }
 
     private LeafShadowLod? MeasureCards()
@@ -91,6 +178,8 @@ internal sealed class TreeShadowLevels(ArrayMesh source)
 
     public void Release()
     {
-        foreach (var mesh in _levels.Values) mesh.Dispose();
+        foreach (var level in _levels.Values) level.Mesh.Dispose();
+        _leafDepth?.Dispose();
+        _woodDepth?.Dispose();
     }
 }

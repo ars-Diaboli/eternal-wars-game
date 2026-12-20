@@ -72,16 +72,7 @@ float value_noise(vec2 p) {
 	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
 }
 
-// Cloud shadows (ADR-488): a slow drifting noise of soft patches darkening the ground; `cloud_shadow` (a global the atmosphere sets, 0 with
-// the atmosphere off) is how dark the darkest patch is.
-global uniform float cloud_shadow;
-
-// 0 in the sun, 1 under the thickest cloud, at a point of the ground (in tiles).
-float clouds_at(vec2 xz) {
-	vec2 p = xz * 0.045 + TIME * vec2(0.011, 0.004);
-	float n = value_noise(p) * 0.55 + value_noise(p * 2.1 + 3.7) * 0.3 + value_noise(p * 4.3 + 9.1) * 0.15;
-	return smoothstep(0.48, 0.72, n);
-}
+#include "cloud_shadows.gdshaderinc"
 
 // The bed's height in cells at a world point: texel (i, j) is at world ((i / density - 0.5), (j / density - 0.5)) tiles, its centre at i + 0.5.
 float bed_at(vec2 xz) {

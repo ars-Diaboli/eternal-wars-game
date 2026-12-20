@@ -236,6 +236,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Simplify trunk and branch shadows](../docs/technical/geometry.md#tree-shadows) at travel and overview zoom while retaining leaf detail (ADR-706).
 - [x] [Split tree shadows at the last cascade boundary](../docs/technical/geometry.md#tree-shadows) when enough trees can skip the nearer cascade (ADR-709).
 - [x] [Simplify subpixel leaf bends in tree shadows](../docs/technical/geometry.md#tree-shadows) while keeping full detail at close zoom and in cinematic views (ADR-711).
+- [x] [Choose tree shadow batches by triangle cost and fit tighter wind bounds](../docs/technical/geometry.md#tree-shadows) (ADR-715).
+- [x] [Use tree depth shaders, share cloud shadows and cull against known ground](../docs/technical/geometry.md#shadow-shaders-and-clouds). Verify a separate static depth cache prototype (ADR-716).
 - [ ] Resolve the dense painting, hot-seat handover and integrated GPU frame misses and pass the [rollout checks](../docs/technical/geometry-plan.md#step-10--verify-and-roll-out-by-family) on idle hardware before expanding.
   - [Follow-up](../docs/papers/geometry-performance-2026-12-20.md#painting-and-handover-follow-up) covers smaller terrain chunks, dock culling and staged textures. Integrated frame times still block rollout (ADR-628, ADR-693).
 - [x] [Match scenery texture resolution to LOD0/1/2](../docs/technical/geometry-plan.md#step-11--texture-resolution-by-mesh-lod) at 1024/512/256 px and verify the saved distance settings against native mesh submissions (ADR-673).

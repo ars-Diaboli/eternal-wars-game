@@ -1,0 +1,24 @@
+// The height in the mesh where the sway starts and how tall the piece is, in the mesh's own units; how far its top moves, in its heights.
+uniform float sway_base = 0.0;
+uniform float sway_height = 1.0;
+uniform float sway = 0.05;
+
+#ifdef TREE_WIND
+#include "meadow_wind.gdshaderinc"
+
+// Both depth and colour passes must move each vertex by exactly the same amount.
+vec3 bend_tree(vec3 vertex, mat4 model, float h) {
+	vec3 place = model[3].xyz;
+	float phase = place.x * 0.73 + place.z * 0.91;
+	if (sway != 0.0) {
+		float gust = 0.24 + 0.76 * gust_at(place.xz, TIME);
+		float bend = (sin(TIME * 1.7 + phase) * 0.7 + sin(TIME * 2.9 + phase * 1.31) * 0.3) * gust;
+		vec3 world_offset = vec3(BREEZE.x, 0.0, BREEZE.y) * bend * sway * h * h * wind_strength;
+		world_offset.xz += brush_past(place) * sway * h * h * 1.8;
+		mat3 basis = mat3(model);
+		float scale = max(length(basis[1]), 0.0001);
+		vertex += inverse(basis) * (world_offset * sway_height * scale);
+	}
+	return vertex;
+}
+#endif

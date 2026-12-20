@@ -315,7 +315,7 @@
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
 | [704](#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20) | Artifact slots over the four paper dolls (2026-12-20) | implemented |
 | [706](#adr-706-tree-trunk-shadow-detail-2026-12-20) | Tree trunk shadow detail (2026-12-20) | implemented |
-| [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented |
+| [709](#adr-709-adaptive-tree-shadow-batches-2026-12-20) | Adaptive tree shadow batches (2026-12-20) | implemented, threshold superseded by ADR-715 |
 | [707](#adr-707-paper-doll-stance-and-empty-slots-2026-12-20) | Paper doll stance and empty slots (2026-12-20) | implemented |
 | [708](#adr-708-paper-doll-proportions-and-tailoring-2026-12-20) | Paper doll proportions and tailoring (2026-12-20) | implemented |
 | [711](#adr-711-screen-space-leaf-shadow-detail-2026-12-20) | Screen-space leaf shadow detail (2026-12-20) | implemented |
@@ -323,6 +323,8 @@
 
 | [712](#adr-712-shared-equipment-column-2026-12-20) | Shared equipment column (2026-12-20) | implemented |
 | [714](#adr-714-equipment-actions-beside-the-boots-2026-12-20) | Equipment actions beside the boots (2026-12-20) | implemented |
+| [715](#adr-715-tree-shadow-cost-and-wind-bounds-2026-12-20) | Tree shadow cost and wind bounds (2026-12-20) | implemented |
+| [716](#adr-716-map-shadow-shaders-receivers-and-static-cache-2026-12-20) | Map shadow shaders, receivers and static cache (2026-12-20) | implemented, cache prototype |
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
 We keep HoMM3's loop and structure but take deliberate departures, logged in [departures.md](../../docs/design/departures.md).
@@ -5084,7 +5086,7 @@ surface and the camera-facing tree intact. The [tree shadow rules](../../docs/te
 cover the zoom thresholds, fallback and comparison control.
 
 ### ADR-709: Adaptive tree shadow batches (2026-12-20)
-**Status**: implemented. Extends ADR-703 and ADR-706.
+**Status**: implemented. Extends ADR-703 and ADR-706. Split threshold superseded by ADR-715.
 
 The owner chose adaptive shadow batching to preserve canopy detail. One nearby tree can
 pull a grove into two sun cascades. Individual draws avoid that overlap at a steep cost
@@ -5136,3 +5138,20 @@ edge aligned with the actions. See the [equipment layout](../../docs/design/pres
 The owner asked for the same controls on both screens. Flanking the boots leaves more height for
 the figure. In exchange the book supports inspection while a transfer is pending, so spells cannot
 interrupt that decision. See the [equipment actions](../../docs/design/presentation.md#hero-and-exchange-screens).
+
+### ADR-715: Tree shadow cost and wind bounds (2026-12-20)
+**Status**: implemented. Supersedes the split threshold in ADR-709 and extends ADR-711.
+
+Trees vary in cost across species and zoom levels. The owner chose to weigh the triangles
+that can skip a cascade against the extra draws. Use tighter bounds for the shadow draws
+that still include the full gust and rider motion. Keep the original bounds for visible
+trees, close zoom and cinematics. See the [tree shadow rules](../../docs/technical/geometry.md#tree-shadows).
+
+### ADR-716: Map shadow shaders, receivers and static cache (2026-12-20)
+**Status**: implemented, cache prototype. Extends ADR-488, ADR-703 and ADR-715.
+
+The owner asked to reduce repeated shading and shadow work. Use dedicated materials on
+the shadow-only tree meshes, share a cloud field over terrain and water and reject
+off-screen casters only when known terrain rules out every receiver. Separate static
+and moving depth in an isolated prototype so invalidation and overlap can be tested
+before changing the game's sun cascades. See the [map shadow rules](../../docs/technical/geometry.md#shadow-shaders-and-clouds).

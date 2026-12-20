@@ -6,8 +6,10 @@ namespace EternalWars.Core.Domain.Presentation;
 public sealed class ShadowGroup(bool trees)
 {
     private readonly record struct Copy(int Slot, Vector3 Centre, Vector3 HalfSize, float Scale);
+    private readonly record struct ShadowBox(Vector3 Centre, Vector3 HalfSize);
 
     private Copy[] _copies = [];
+    private ShadowBox[] _shadows = [];
     private int _count;
     private bool[] _included = [];
     private bool _dirty;
@@ -32,23 +34,36 @@ public sealed class ShadowGroup(bool trees)
         SeparateFar = false;
     }
 
-    public void Add(int slot, Vector3 centre, Vector3 halfSize, float scale = 1) => _copies[_count++] = new(slot, centre, halfSize, scale);
+    public void Add(int slot, Vector3 centre, Vector3 halfSize, float scale = 1)
+    {
+        if (trees) AddTree(slot, centre, halfSize, scale, centre, halfSize);
+        else _copies[_count++] = new(slot, centre, halfSize, scale);
+    }
+
+    // The tight box must never alter visibility, the native mesh LOD or the close groups.
+    public void AddTree(int slot, Vector3 centre, Vector3 halfSize, float scale, Vector3 shadowCentre, Vector3 shadowHalfSize)
+    {
+        if (_shadows.Length < _copies.Length) _shadows = new ShadowBox[_copies.Length];
+        _shadows[_count] = new(shadowCentre, shadowHalfSize);
+        _copies[_count++] = new(slot, centre, halfSize, scale);
+    }
 
     /// <summary>Each shadow draw must keep enough detail for its most demanding tree.</summary>
-    public (float Near, float Far) LeafBudgets(ShadowFrustum view)
+    public (float Near, float Far) LeafBudgets(ShadowFrustum view, bool together = false)
     {
+        if (!trees || view.TreeLod == 0) return default;
         var near = float.PositiveInfinity;
         var far = float.PositiveInfinity;
         for (var i = 0; i < _count; i++)
         {
             if (!_included[i]) continue;
-            ref readonly var copy = ref _copies[i];
-            var budget = view.Leaves.Budget(copy.Centre, copy.HalfSize, copy.Scale);
-            if (SeparateFar && _far[i]) far = Math.Min(far, budget);
+            ref readonly var box = ref _shadows[i];
+            var budget = view.Leaves.Budget(box.Centre, box.HalfSize, _copies[i].Scale);
+            if (!together && SeparateFar && _far[i]) far = Math.Min(far, budget);
             else near = Math.Min(near, budget);
         }
 
-        return (near, SeparateFar ? far : 0);
+        return (near, !together && SeparateFar ? far : 0);
     }
 
     /// <summary>Return true only when the renderer needs a fresh submission.</summary>
@@ -99,15 +114,17 @@ public sealed class ShadowGroup(bool trees)
         return true;
     }
 
-    /// <summary>Split only the shadow draw when enough copies can skip an entire cascade (ADR-709).</summary>
-    public bool UpdateShadowSplit(ShadowFrustum view)
+    /// <summary>Split only when the triangles saved in one cascade justify both extra surface draws (ADR-715).</summary>
+    public bool UpdateShadowSplit(ShadowFrustum view, int trianglesPerTree)
     {
         var wasSplit = SeparateFar;
         SeparateFar = false;
-        // A second draw must save at least eight tree submissions. Keep an existing
-        // split through small changes in count and distance to the boundary.
-        var minimum = wasSplit ? 6 : 8;
-        if (!trees || _split || Visible <= minimum || !view.CanSplitShadows) return wasSplit;
+        // A separate batch draws wood and leaves once more in the last cascade.
+        // Keep a quarter of headroom on return to avoid oscillating at the threshold.
+        const int extraDraws = 2;
+        var minimum = extraDraws * (wasSplit ? 6_000 : 8_000);
+        if (!trees || _split || !view.CanSplitShadows || trianglesPerTree <= 0 ||
+            (long)(Visible - 1) * trianglesPerTree < minimum) return wasSplit;
         if (_far.Length < _count) _far = new bool[_copies.Length];
 
         var changed = false;
@@ -123,7 +140,7 @@ public sealed class ShadowGroup(bool trees)
                 continue;
             }
 
-            ref readonly var copy = ref _copies[i];
+            ref readonly var copy = ref _shadows[i];
             crosses |= view.BeyondSplit(copy.Centre, copy.HalfSize) <= 0;
             // Godot tests the enclosing box. In stable slot order, grow it only
             // while its nearest corner still clears the split, including wind.
@@ -139,7 +156,7 @@ public sealed class ShadowGroup(bool trees)
             high = nextHigh;
         }
 
-        SeparateFar = crosses && farCount >= minimum;
+        SeparateFar = crosses && (long)farCount * trianglesPerTree >= minimum;
         return wasSplit != SeparateFar || (SeparateFar && changed);
     }
 
@@ -157,8 +174,9 @@ public sealed class ShadowGroup(bool trees)
             var p = copy.Centre;
             if (_split && (p.X < _middle.X ? 0 : 1) + (p.Z < _middle.Z ? 0 : 2) != part) continue;
             slots[count++] = copy.Slot;
-            low = Vector3.Min(low, p - copy.HalfSize);
-            high = Vector3.Max(high, p + copy.HalfSize);
+            var box = shadow && trees ? _shadows[i] : new ShadowBox(p, copy.HalfSize);
+            low = Vector3.Min(low, box.Centre - box.HalfSize);
+            high = Vector3.Max(high, box.Centre + box.HalfSize);
         }
 
         return count;
