@@ -61,6 +61,7 @@ $townLayoutsMap = Join-Path $PSScriptRoot 'smoke/town-layouts.ewmap.json'
 $townStatesMap = Join-Path $PSScriptRoot 'smoke/town-states.ewmap.json'
 $siegeMap = Join-Path $PSScriptRoot 'smoke/siege.ewmap.json'
 $caravanMap = Join-Path $PSScriptRoot 'smoke/caravan.ewmap.json'
+$townServicesMap = Join-Path $PSScriptRoot 'smoke/town-services.ewmap.json'
 $questsMap = Join-Path $PSScriptRoot 'smoke/quests.ewmap.json'
 $turnStartMap = Join-Path $PSScriptRoot 'smoke/turn-start.ewmap.json'
 $placeholdersMap = Join-Path $PSScriptRoot 'smoke/placeholders.ewmap.json'
@@ -702,8 +703,14 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:955,280;90:key:D;100:key:D;125:key:Q;140:key:Enter' },
     # Dwellings and caravans (ADR-054, ADR-073): visit a map dwelling and recruit the week, close; T, C opens the caravan window, hire
     # from the owned dwelling, Escape twice, end two turns (hot-seat) and look again: the footmen are in the garrison.
-    @{ Name = 'game-dwelling-caravan'; App = 'EternalWars.Game'; Frames = 115; Map = $caravanMap
-       Input = '3:key:Enter;10:key:Up;22:click:@Recruit week (16) | 960 gold;28:click:@Close;34:key:T;42:key:C;50:click:@Hire 9 | 55 gold each;56:key:Escape;60:key:Escape;64:press:End turn;68:key:Enter;74:key:Enter;80:press:End turn;84:key:Enter;90:key:Enter;96:key:T;104:key:C' },
+    @{ Name = 'game-dwelling-caravan'; App = 'EternalWars.Game'; Frames = 135; Map = $caravanMap; Resolution = '1280x720'
+       Input = '3:key:Enter;10:key:Up;22:press:Recruit Pikeman;27:expect:Destination · Orrin;28:press:Week (16);33:press:Recruit;38:expect:0 available;40:click:@Close;46:key:T;54:key:C;62:press:Hire Footman;68:expect:Expected arrival · Day 2;69:press:Half;73:expect:4 of 9;74:press:Dispatch;79:expect:5 available;81:key:Escape;84:key:Escape;88:press:End turn;92:key:Enter;98:key:Enter;104:press:End turn;108:key:Enter;114:key:Enter;120:key:T;128:key:C' },
+    # At minimum size a town recruit can join the visitor. Check the governor comparison and the blacksmith here too.
+    @{ Name = 'game-town-services-720p'; App = 'EternalWars.Game'; Frames = 92; Map = $townServicesMap; Resolution = '1280x720'
+       Input = '3:key:Enter;12:key:T;21:key:R;28:press:Base;34:press:Recruit Footman;40:press:Orrin;45:press:Half;49:expect:9 of 18;50:press:Recruit;56:expect:9 available;57:key:Escape;60:press:Governor: Orrin;67:expect:Appoint Ilya;70:key:S;77:expect:Owned by Orrin;81:key:Escape;86:key:Escape' },
+    # Compare two serving governors, buy a missing machine, send a partial stack and fetch the water wheel's stock.
+    @{ Name = 'game-town-services'; App = 'EternalWars.Game'; Frames = 113; Map = $townServicesMap; Resolution = '1920x1080'
+       Input = '3:key:Enter;12:key:T;22:press:Governor: Orrin;28:expect:Expert;30:expect:Eastgate;32:press:Appoint Ilya;38:expect:Appoint Orrin;40:key:S;46:expect:Owned by Orrin;47:press:Buy Healing Tent;55:key:C;61:expect:+3 next Monday;62:click:@12 | Pikeman;69:press:Send Pikeman;75:expect:Eastgate garrison;76:press:Half;81:press:Dispatch;86:expect:Sent 6 Pikeman;88:press:Fetch supplies;94:expect:Treasury;95:press:Dispatch;102:expect:Incoming;105:key:Escape;109:key:Escape' },
     # The generated connections map in the editor (no fog): pan to the portal, the blue border guard, the blue keymaster, the garrison,
     # the red border gate and the red keymaster (frames 16, 49, 86, 109, 153, 172).
     @{ Name = 'editor-generated-connections'; App = 'EternalWars.MapEditor'; Frames = 175; Map = $connectionsMap
@@ -806,8 +813,11 @@ $scenarios = @(
     # Unique buildings (ADR-138, ADR-143): Orrin enters the Necropolis town, ticks a garrison and a hero stack for the Undead Transformer and
     # transforms them; Ilya enters the Sylvan town (Elder Grove: a notice and a level-up). Stables and the Marketplace screen (ADR-067):
     # Gareth enters the Haven town (Stables: a notice), then the HUD's Marketplace button.
-    @{ Name = 'game-unique-buildings'; App = 'EternalWars.Game'; Frames = 100; Map = $uniqueMap
-       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:Garrison: 12 Pikeman;24:press:Hero: 20 Footman;30:press:Transform;32:key:Right;33:key:Enter;35:key:Escape;37:key:Escape;40:press:Ilya;44:key:Up;56:press:→ Basic;60:press:Confirm;64:key:Escape;68:key:Escape;74:press:Gareth;78:key:Up;90:key:Escape;92:key:Escape;94:press:Marketplace' },
+    @{ Name = 'game-unique-buildings'; App = 'EternalWars.Game'; Frames = 106; Map = $uniqueMap
+       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:12 Pikeman;24:press:20 Footman;28:expect:Selected stacks · 2;30:press:Transform;34:expect:This conversion is permanent;35:key:Right;36:key:Enter;39:expect:Selected stacks · 0;40:key:Escape;42:key:Escape;45:press:Ilya;49:key:Up;61:press:→ Basic;65:press:Confirm;69:key:Escape;73:key:Escape;79:press:Gareth;83:key:Up;95:key:Escape;97:key:Escape;99:press:Marketplace' },
+    # Cancel first, retain the two named armies and their selections, then explicitly convert.
+    @{ Name = 'game-transform-720p'; App = 'EternalWars.Game'; Frames = 76; Map = $uniqueMap; Resolution = '1280x720'
+       Input = '3:key:Enter;10:key:Up;20:press:Undead Transformer;25:press:12 Pikeman;29:press:20 Footman;34:press:Transform;41:expect:Hero · Orrin;42:key:Enter;47:expect:Selected stacks · 2;49:press:Transform;55:expect:This conversion is permanent;56:press:Convert;63:expect:Selected stacks · 0;68:key:Escape;72:key:Escape' },
     # Map sites (ADR-079, ADR-080, ADR-082, ADR-105, ADR-139): each hero steps north onto its site: the University's lessons, the War
     # Academy's, the Arena's choice, Pandora's Box, the Witch Hut, the Sphinx (the map's riddle, answered wrong: a right answer's 5000 experience would bring level-ups), the Sacrificial Altar, the Artifact Merchant.
     # At the Witch Hut, information windows on a decision prompt (ADR-178), in the middle of the screen (ADR-186): right-click the prompt

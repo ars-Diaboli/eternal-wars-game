@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
@@ -55,6 +56,39 @@ public class TownScreenRulesTests
     }
 
     private static CreatureDefinition Line(GameState state, string id) => state.Creatures.Get(id);
+
+    [Fact]
+    public void TownOffer_UsesTheBaseLinesStockAndGrowth_ButTheShownCreaturesPrice()
+    {
+        var (state, town) = Haven();
+        town.SetLevel(BuiltInBuildings.Fort, 3);
+        town.SetDwelling(BuiltInCreatures.Footman, 2);
+        town.SetAvailable(BuiltInCreatures.Footman, 9);
+        var line = state.Creatures.Get(BuiltInCreatures.Footman);
+        var upgraded = state.Creatures.Get(line.UpgradesTo!.Value);
+        var offer = RecruitmentOffer.InTown(state, town, upgraded);
+        Assert.Equal((9, TownRules.NextWeekGrowth(state, town, line)), (offer.Available, offer.NextGrowth));
+        Assert.Equal(TownRules.RecruitCost(state, town, upgraded, 7), offer.Each * 7);
+        Assert.Equal(0, RecruitmentOffer.InTown(state, town, state.Creatures.Get(BuiltInCreatures.Pikeman)).NextGrowth);
+    }
+
+    [Fact]
+    public void TheBlacksmith_DistinguishesTheActualMachine_AndKeepsItsPriceAfterPurchase()
+    {
+        var (state, town) = Haven();
+        town.SetLevel(BuiltInBuildings.Blacksmith, 1);
+        var session = Started(state, Rich);
+        var hero = state.GetHero(A);
+        Assert.True(TownRules.OwnsMachine(state, hero, WarMachineSlot.Offensive, WarMachineKind.Ballista));
+        Assert.False(TownRules.OwnsMachine(state, hero, WarMachineSlot.Offensive, WarMachineKind.Cannon));
+        Assert.False(TownRules.OwnsMachine(state, hero, WarMachineSlot.Tent, WarMachineKind.HealingTent));
+
+        session.Execute(new BuyWarMachineCommand(Blue, town.Id, WarMachineSlot.Tent)).ThrowIfRejected();
+
+        Assert.True(TownRules.OwnsMachine(state, hero, WarMachineSlot.Tent, WarMachineKind.HealingTent));
+        Assert.Equal(Rich - WarMachines.Cost(WarMachineSlot.Tent), state.CurrentPlayer.Resources);
+        Assert.NotNull(TownRules.CheckBuyWarMachine(state, town, WarMachineSlot.Tent));
+    }
 
     // The overview -----------------------------------------------------------------------------------------
 

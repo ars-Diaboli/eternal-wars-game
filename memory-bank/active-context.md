@@ -12,6 +12,11 @@ are implemented. Use `game-quest-card-720p` and `game-quest-rival` for stage cha
 Compare `game-chest-card-hd`, `game-map-sites` and `game-pickup-arrival` for selection, confirmation and passive outcomes.
 Use matching builds on LAN for the new per-player reports.
 
+[Town service previews](decisions/presentation.md#adr-688-town-service-previews-2026-12-20) are implemented.
+Use `game-town-recruit` and `game-dwelling-caravan` for direct hires, growth and dispatch. Compare `game-town-services`
+and `game-town-services-720p` for appointment, ownership and delivery. Check Cancel followed by Convert in
+`game-transform-720p` and keyboard confirmation in `game-unique-buildings`.
+
 The [battle report](decisions/presentation.md#adr-684-battle-forecasts-reports-and-controls-2026-12-20) and
 [inspection windows](decisions/presentation.md#adr-685-anchored-and-pinned-inspection-2026-12-20) are implemented.
 Use `game-auto-combat`, `game-battle-report-720p` and `game-necromancy` to check both preview choices and rewards.

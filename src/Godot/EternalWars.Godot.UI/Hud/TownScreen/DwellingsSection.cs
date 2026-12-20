@@ -65,7 +65,7 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
                 var recruit = new Button
                 {
                     Text = creature is null ? "—" : $"Recruit {count} {creature.Name}",
-                    Disabled = count == 0,
+                    Disabled = count == 0 || !town.Garrison.CanAccept(creature!.Id) && TownRules.VisitingHero(state, town)?.Army.CanAccept(creature.Id) != true,
                 };
                 if (creature is not null)
                 {
@@ -75,7 +75,7 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
                 if (creature is not null)
                 {
                     var id = creature.Id;
-                    recruit.Pressed += () => Recruit(town, creature, available);
+                    recruit.Pressed += () => RecruitControls.InTown(Grid, Panel, town, creature);
                     recruit.WithInfo(detailed => InfoSheets.Creature(Session.State, id, detailed));
                 }
 
@@ -92,23 +92,6 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
             .On<TownCreaturesGrew>(events)
             .On<ResourcesChanged>(events)
             .On<ObjectOwnerChanged>(events, e => e.Kind == MapObjectKind.Dwelling);
-
-    /// <summary>
-    /// Asks how many to recruit (<see cref="SliderDialog"/>, ADR-294: the cost of one, the total and the treasury after paying), then recruits them
-    /// into the garrison, or into the visiting hero when the garrison has no room for them.
-    /// </summary>
-    private void Recruit(Town town, Core.Domain.Creatures.CreatureDefinition creature, int available)
-    {
-        var cost = TownRules.CreatureCost(State, town, creature);
-        var treasury = State.CurrentPlayer.Resources;
-        var request = new SliderRequest(
-            $"Recruit {creature.Name}", 1, available, TownRules.MaxAffordable(treasury, cost, available), "Recruit", cost, treasury, n => $"{n} of {available}");
-        SliderDialog.Open(Grid, request, count =>
-        {
-            var hero = town.Garrison.CanAccept(creature.Id) ? null : TownRules.VisitingHero(State, town)?.Id;
-            Run(new RecruitCommand(Player, town.Id, creature.Id, count, hero));
-        });
-    }
 
     private static string Tooltip(GameState state, Town town, BuildingLevel? next, string? refusal, DwellingChoice? choice)
     {

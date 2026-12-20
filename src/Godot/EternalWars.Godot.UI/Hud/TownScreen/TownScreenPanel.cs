@@ -66,7 +66,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly HBoxContainer _income = new();
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
     private Books.SpellBookView? _tavernBook; // a tavern hero's book over the screen (ADR-508), made when first opened: a node never in the tree is never freed
-    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(300) };
+    private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
     /// <summary>The quick recruitment row: a slot per line with how many wait (<see cref="RecruitmentWindowSection.ShowQuickRecruit"/>).</summary>
     private readonly HBoxContainer _quickRecruit = new();
@@ -137,6 +137,13 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         Armies.OpenHero = hero => HeroRequested?.Invoke(hero); // a click on the visitor's portrait, as H
         _armies = new TownArmiesSection(this);
         _caravan = new CaravanSection(this);
+        Armies.PickChanged += () =>
+        {
+            if (OpenWindow == TownWindow.Caravan)
+            {
+                _caravan.Refresh();
+            }
+        };
         _transformer = new TransformerSection(this);
         _actions = new ArmyActionStrip(Armies) { KeysAllowed = () => OpenWindow is null && IsCovered?.Invoke() != true };
     }
@@ -299,7 +306,6 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     {
         if (_town != town)
         {
-            _transformer.Reset();
             _shopsSection.LearnedHere.Clear();
             _hallSection.Select(null);
         }
@@ -389,8 +395,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             CustomMinimumSize = window switch
             {
                 TownWindow.Tavern => new Vector2(0, size.Y + UiSpacing.ScreenEdge * 2), // a little taller, for the sheet
-                TownWindow.Recruitment => new Vector2(0, size.Y),
-                TownWindow.Blacksmith => UiSizes.Size(530, 430),
+                TownWindow.Recruitment => new Vector2(0, room.Y),
+                TownWindow.Dwelling => UiSizes.Size(800, 475).Min(room),
+                TownWindow.Blacksmith => UiSizes.Size(650, 460).Min(room),
+                TownWindow.Governor => UiSizes.Size(940, 425).Min(room),
+                TownWindow.Caravan => UiSizes.Size(1060, 520).Min(room),
+                TownWindow.Transformer => UiSizes.Size(960, 520).Min(room),
                 TownWindow.Marketplace => UiSizes.Size(1200, 490).Min(_windowHost.Size - UiSizes.Size(16, 8)),
                 TownWindow.Guild => UiSizes.Size(1050, 650).Min(room),
                 TownWindow.Fort => UiSizes.Size(800, 450).Min(room),
@@ -436,6 +446,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     public void CloseWindow()
     {
+        _transformer.Reset();
         OpenWindow = null;
         _tavernBook?.Close();
         _scene?.Unfocus(); // the camera eases back from the building

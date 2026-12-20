@@ -709,10 +709,14 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   - **Recruitment**: three columns. On the left, over the window's whole height with the title beside it, the town's nine creatures in
     five rows by tier, as large as the height lets them be, with how many wait; the unbuilt ones faded but selectable; one picked.
     Beside them its creature card (Base / Upgraded, no portrait or tier) with **Recruit** for the creature shown (greyed while its
-    dwelling is not built, and for the upgraded one until it is upgraded) and Recruit all under it; on the right the shown creature's portrait at 512 px on its faction's backdrop. Recruit opens the
-    count dialog with **Garrison** or the visiting hero (preselected to where the creature fits); Recruit all shows its summary. The window
-    is as wide as its columns. A dwelling of the strip opens its own window: the card, its building, recruiting base or upgraded, and
-    building or upgrading the dwelling.
+    dwelling is not built, and for the upgraded one until it is upgraded) and Recruit all under it. The 512 px portrait on its faction's
+    backdrop fits the space above the armies. A dwelling on the strip opens its card, building and upgrade controls.
+    **Recruit** lets the player choose the garrison or visiting hero, defaulting to the garrison when both have room. **Recruit all**
+    lists each stack, stock, expected growth and destination above the combined price. Both deliver immediately.
+  - **Map dwellings** and town recruitment share stack portraits and the quantity dialog with caravan hiring (ADR-688).
+    Show stock, expected growth next Monday before the week event, destination, arrival, unit price, total and remaining funds.
+    The slider, typed number, single steps, Half, a week's growth when available and affordable Max all update the same order.
+    Direct hires join the visiting hero at that hero's price. Caravan hires use the destination governor's discount.
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.
@@ -725,11 +729,18 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
     that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
     screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
     place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire. **Marketplace**: what you give and what you get as two columns of the six resources, the rate between them, a slider with
-    Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Blacksmith**: a card per machine with its
-    stats, price and Buy, greyed with the reason without a visiting hero. **Fort**: the walls, keep, towers, gate and moat of its level,
-    the next level's gain, the garrison's strength and the siege bonus of the town's buildings. **Caravan**: the dwellings in reach, the
-    resource stores and the queue. The town's crest opens the **governor list** (each hero with Stewardship and its discounts), the Undead
-    Transformer's strip button its window.
+    Max and Trade; the Resource Silo's income; sending to an ally when the player has one. **Fort**: the walls, keep, towers, gate and moat of its level,
+    the next level's gain, the garrison's strength and the siege bonus of the town's buildings.
+  - **Caravan** lists owned dwellings and stores in reach, including depleted sources, and the incoming and outgoing caravans.
+    Selecting a garrison stack adds destinations for sending all or part of it. Review the destination, estimated arrival day and
+    total charge before dispatch. Estimates use the owner's remembered map and visible heroes, assuming unexplored ground
+    is passable. Dispatch checks the actual route. A resource pickup takes all stored goods and shows the provider's next yield.
+  - **Blacksmith** cards keep machine stats, the visiting hero's ownership and price aligned, including on unavailable purchases.
+    The **governor** window compares the current governor and the selected candidate on Stewardship, both discounts, incoming
+    caravan capacity and the town's marketplace contribution. It names any other post the candidate would leave.
+  - The **Undead Transformer** pairs each input with its output and names the garrison or visiting hero in both the list and the
+    final review. Choose at most one result per stack. Cancel has initial focus and keeps the selections. Convert commits the
+    reviewed stacks together after a permanent loss warning.
 - The 2D harness keeps the earlier one-screen town panel as a tool (TOWN-16).
 
 <a id="hero-screen"></a>

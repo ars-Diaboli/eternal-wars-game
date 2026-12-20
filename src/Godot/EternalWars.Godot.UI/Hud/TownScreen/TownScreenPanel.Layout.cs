@@ -148,6 +148,11 @@ public partial class TownScreenPanel
         // portraits; the army rows; then grids of icon buttons, as the adventure HUD's action grid: what the picked stack can do, two wide and
         // four high (ADR-407); the town's windows, the governor's and the buildings'; Upgrade all.
         _portrait.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _portrait.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
+        _portrait.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
+        void FitEmblem() => _portrait.CustomMinimumSize = UiSizes.Square(Size.X < 1440 ? 64 : EmblemSize);
+        Resized += FitEmblem;
+        FitEmblem();
         row.AddChild(_portrait);
         row.AddChild(new VSeparator());
         row.AddChild(HeroButtons());
@@ -191,12 +196,11 @@ public partial class TownScreenPanel
         };
         // On the right: the income, the growth, Upgrade all and Recruit all over the status line, and the quick recruitment row filling the rest.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var info = new HBoxContainer();
-        info.AddThemeConstantOverride("separation", UiSpacing.Gap * 4);
+        var info = new HFlowContainer();
+        info.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
         info.AddChild(_income);
         info.AddChild(_growth);
-        info.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        var all = new HBoxContainer();
+        var all = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         all.AddThemeConstantOverride("separation", UiSpacing.Cell);
         all.AddChild(_upgradeAll);
         all.AddChild(_recruitAll);

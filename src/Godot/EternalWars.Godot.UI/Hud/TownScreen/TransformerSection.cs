@@ -1,117 +1,204 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
-using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
 
-/// <summary>
-/// The Undead Transformer (ADR-137): a toggle per stack it can take (two, one per line, for a creature without a class), then "Transform" turns
-/// the chosen ones at once.
-/// </summary>
+/// <summary>One conversion per army slot, with the same owner and stack previews on selection and confirmation.</summary>
 internal sealed class TransformerSection(ITownSectionHost panel) : TownSection(panel)
 {
-    private readonly Dictionary<(TownArmy Army, int Slot), CreatureCategory> _chosen = [];
+    private sealed record Conversion(TransformOrder Order, HeroId? Visitor, string Owner, UndeadTransform Stacks);
 
-    public HFlowContainer Row { get; } = new();
+    private readonly Dictionary<(TownArmy Army, int Slot), Conversion> _chosen = [];
+
+    public VBoxContainer Row { get; } = new();
 
     protected override Node Anchor => Row;
 
-    /// <summary>Forgets the chosen stacks (another town, or the screen opened again).</summary>
     public void Reset() => _chosen.Clear();
 
-    public override void Show(Town town)
+    public override void Show(Town town) => Show(town, Row);
+
+    internal void Show(Town town, VBoxContainer footer)
     {
-        var state = State;
-        Row.ClearChildren();
+        Row.ClearChildren(detach: true);
         if (UndeadTransformer.CheckTown(town) is not null)
         {
             return;
         }
 
-        Row.AddChild(new Label { Text = "Undead Transformer (free):" });
-        var armies = new List<(TownArmy Army, Army Slots)> { (TownArmy.Garrison, town.Garrison) };
-        if (TownRules.VisitingHero(state, town) is { } hero)
-        {
-            armies.Add((TownArmy.VisitingHero, hero.Army));
-        }
-
-        foreach (var key in _chosen.Keys.Where(k => !armies.Any(a => a.Army == k.Army && a.Slots[k.Slot] is not null)).ToList())
+        var options = Options(town).ToList();
+        foreach (var key in _chosen.Keys.Where(key => !options.Contains(_chosen[key])).ToList())
         {
             _chosen.Remove(key);
         }
 
-        var preview = new List<string>();
-        foreach (var (army, slots) in armies)
+        if (options.Count == 0)
+        {
+            Row.AddChild(TownScreenPanel.Note(Texts.Key("transform.empty")));
+            return;
+        }
+
+        var run = new Button { Text = Texts.Key("transform.review"), CustomMinimumSize = UiSizes.Width(150) };
+        var selection = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var buttons = new List<(Conversion Choice, Button Toggle, Label Mark)>();
+        void Update()
+        {
+            foreach (var (choice, toggle, mark) in buttons)
+            {
+                var selected = _chosen.GetValueOrDefault((choice.Order.Army, choice.Order.Slot)) == choice;
+                toggle.SetPressedNoSignal(selected);
+                mark.Text = selected ? Texts.Key("transform.selected") : Texts.Key("transform.select");
+            }
+
+            run.Disabled = _chosen.Count == 0;
+            selection.Text = Texts.Line("transform.selection", ("count", _chosen.Count));
+        }
+
+        Row.AddChild(TownScreenPanel.Note(Texts.Key("transform.free")));
+        var grid = Table(selectable: true);
+        Row.AddChild(grid);
+        foreach (var option in options)
+        {
+            AddPreview(grid, option);
+            var order = option.Order;
+            var toggle = new Button { ToggleMode = true, CustomMinimumSize = UiSizes.Size(118, 36) };
+            var mark = new Label
+            {
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore,
+            };
+            toggle.AddChild(mark);
+            mark.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            var stacks = option.Stacks;
+            toggle.SetMeta(AutoInput.LabelMeta, $"{option.Owner} · {stacks.Count} {State.Creatures.Get(stacks.From).Name} → {stacks.Result} {State.Creatures.Get(stacks.To).Name}");
+            toggle.Toggled += on =>
+            {
+                if (on)
+                {
+                    _chosen[(order.Army, order.Slot)] = option;
+                }
+                else
+                {
+                    _chosen.Remove((order.Army, order.Slot));
+                }
+
+                Update();
+            };
+            buttons.Add((option, toggle, mark));
+            grid.AddChild(toggle);
+        }
+
+        var actions = new HBoxContainer();
+        actions.AddChild(selection);
+        actions.AddChild(run);
+        footer.AddChild(actions);
+        run.Pressed += () => Review(town, run);
+        Update();
+    }
+
+    private IEnumerable<Conversion> Options(Town town)
+    {
+        var armies = new List<(TownArmy Key, Army Slots, HeroId? Visitor, string Owner)>
+        {
+            (TownArmy.Garrison, town.Garrison, null, RecruitControls.Garrison(town)),
+        };
+        if (TownRules.VisitingHero(State, town) is { } hero)
+        {
+            armies.Add((TownArmy.VisitingHero, hero.Army, hero.Id, Texts.Line("transform.visitor", ("name", hero.Name))));
+        }
+
+        foreach (var (key, slots, visitor, owner) in armies)
         {
             foreach (var (slot, stack) in slots.Stacks)
             {
-                var lines = UndeadTransformer.NeedsLine(state, stack.Creature) ? new[] { CreatureCategory.A, CreatureCategory.B } : [CreatureCategory.None];
+                var lines = UndeadTransformer.NeedsLine(State, stack.Creature) ? new[] { CreatureCategory.A, CreatureCategory.B } : [CreatureCategory.None];
                 foreach (var line in lines)
                 {
-                    if (UndeadTransformer.Of(state, town, stack.Creature, stack.Count, line).Transform is not { } transform)
+                    if (UndeadTransformer.Of(State, town, stack.Creature, stack.Count, line).Transform is { } transform)
                     {
-                        continue;
+                        yield return new Conversion(new TransformOrder(key, slot, line), visitor, owner, transform);
                     }
-
-                    var key = (army, slot);
-                    var toggle = new Button
-                    {
-                        Text = $"{(army == TownArmy.Garrison ? "Garrison" : "Hero")}: {stack.Count} {state.Creatures.Get(stack.Creature).Name}"
-                               + $"\n→ {transform.Result} {state.Creatures.Get(transform.To).Name}",
-                        ToggleMode = true,
-                        ButtonPressed = _chosen.TryGetValue(key, out var chosen) && chosen == line,
-                    };
-                    if (toggle.ButtonPressed)
-                    {
-                        preview.Add(toggle.Text);
-                    }
-
-                    toggle.Toggled += on =>
-                    {
-                        if (on)
-                        {
-                            _chosen[key] = line;
-                        }
-                        else if (_chosen.TryGetValue(key, out var was) && was == line)
-                        {
-                            _chosen.Remove(key);
-                        }
-
-                        Refresh();
-                    };
-                    Row.AddChild(toggle);
                 }
             }
         }
-
-        var run = new Button { Text = "Transform", Disabled = _chosen.Count == 0 };
-        run.Pressed += () =>
-        {
-            var orders = _chosen.Select(o => new TransformOrder(o.Key.Army, o.Key.Slot, o.Value)).ToList();
-            ConfirmDialog.Open(run, Texts.Key("transform.title"),
-                ConfirmDialog.Lines([.. preview, Texts.Line("transform.warning")]), Texts.Key("transform.confirm"), () =>
-                {
-                    _chosen.Clear();
-                    Run(new TransformCreaturesCommand(state.CurrentPlayer.Id, town.Id, orders));
-                }, cancelFirst: true);
-        };
-        Row.AddChild(run);
     }
 
-    /// <summary>The stacks of the garrison and the visiting hero.</summary>
+    private static GridContainer Table(bool selectable)
+    {
+        var grid = new GridContainer { Columns = selectable ? 5 : 4 };
+        grid.AddThemeConstantOverride("h_separation", UiSpacing.Section);
+        grid.AddChild(new Label { Text = Texts.Key("transform.owner"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        grid.AddChild(new Label { Text = Texts.Key("transform.input"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        grid.AddChild(new Control());
+        grid.AddChild(new Label { Text = Texts.Key("transform.output"), ThemeTypeVariation = UiTheme.HeadingLabel });
+        if (selectable)
+        {
+            grid.AddChild(new Control());
+        }
+
+        return grid;
+    }
+
+    private void AddPreview(GridContainer grid, Conversion option)
+    {
+        var stacks = option.Stacks;
+        grid.AddChild(new Label
+        {
+            Text = option.Owner, CustomMinimumSize = UiSizes.Width(188), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            SizeFlagsHorizontal = Control.SizeFlags.Fill,
+        });
+        grid.AddChild(RecruitControls.Stack(State.Creatures.Get(stacks.From), stacks.Count));
+        grid.AddChild(new Label { Text = "→" });
+        grid.AddChild(RecruitControls.Stack(State.Creatures.Get(stacks.To), stacks.Result));
+    }
+
+    private void Review(Town town, Button run)
+    {
+        var selected = _chosen.Values.OrderBy(c => c.Order.Army).ThenBy(c => c.Order.Slot).ToList();
+        var body = new VBoxContainer();
+        var grid = Table(selectable: false);
+        foreach (var option in selected)
+        {
+            AddPreview(grid, option);
+        }
+
+        if (selected.Count > Army.SlotCount)
+        {
+            var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Size(780, 380), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+            scroll.AddChild(grid);
+            body.AddChild(scroll);
+        }
+        else
+        {
+            body.AddChild(grid);
+        }
+
+        body.AddChild(new HSeparator());
+        body.AddChild(new Label { Text = Texts.Key("transform.warning"), Modulate = UiTheme.TextCaution });
+        var player = Player;
+        ConfirmDialog.Open(run, Texts.Key("transform.title"), body, Texts.Key("transform.confirm"), () =>
+        {
+            // A network update can replace a stack, its owner or its upgraded output while the question is open.
+            if (Shown is not { } current || current.Id != town.Id || Player != player || selected.Except(Options(current)).Any())
+            {
+                Panel.ShowStatus(Texts.Line("transform.changed"));
+                return;
+            }
+
+            _chosen.Clear();
+            Run(new TransformCreaturesCommand(player, town.Id, selected.Select(c => c.Order).ToList()));
+        }, cancelFirst: true);
+    }
+
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>
-        OnHeroPresence(refresh, events)
-            .On<GarrisonChanged>(events)
-            .On<ArmyChanged>(events)
-            .On<CreaturesRecruited>(events)
-            .On<StackUpgraded>(events)
-            .On<CreaturesTransformed>(events);
+        OnHeroPresence(refresh, events).OnArmies(events, Panel);
 }

@@ -183,10 +183,7 @@ public partial class ObjectServicePanel : PanelContainer
                 Text = ObjectShopText.Machine(TownRules.WarMachineName(state, hero, slot), owned),
                 Disabled = ObjectShopRules.CheckBuyMachine(state, hero, slot) is not null,
             }.WithMachineIcon(state, hero, slot);
-            if (!owned)
-            {
-                button.WithCost(WarMachines.Cost(slot));
-            }
+            button.WithCost(WarMachines.Cost(slot), treasury: owned ? null : player.Resources);
 
             var which = slot;
             button.Pressed += () => Run(new BuyWarMachineAtFactoryCommand(player.Id, factory.Id, which));

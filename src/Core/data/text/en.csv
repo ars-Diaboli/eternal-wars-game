@@ -711,6 +711,83 @@ inventory.search,Search items
 transform.title,Undead transformation
 transform.warning,This conversion is permanent. The original stacks will be lost.
 transform.confirm,Convert
+transform.free,Choose stacks to convert for free. Each stays with its army.
+transform.empty,There are no eligible stacks in the garrison or visiting army.
+transform.owner,Army
+transform.input,Input
+transform.output,Output
+transform.select,Select
+transform.selected,Selected
+transform.selection,Selected stacks · {count}
+transform.review,Transform
+transform.visitor,Hero · {name}
+transform.changed,The stacks have changed. Review the conversion again.
+recruit.stack,{number} {name}
+recruit.title,Recruit {name}
+recruit.hire,Recruit
+recruit.all,Recruit all
+recruit.stock,{stock} available · +{growth} next Monday
+recruit.available,{stock} available
+recruit.forecast,Expected growth before next week's event
+recruit.week,Week ({growth})
+recruit.half,Half the available stack
+recruit.now,Arrival · Immediate
+recruit.destination,Destination
+recruit.into,Destination · {destination}
+recruit.garrison,{town} garrison
+recruit.visitor,Visiting hero
+recruit.absent,No hero is visiting.
+recruit.garrison.full,The garrison has no room for this stack.
+recruit.hero.full,{hero} has no room for this stack.
+recruit.full,Neither army has room for this stack.
+recruit.empty,No recruits available.
+recruit.refused,Order refused · {reason}
+recruit.each,Unit price
+recruit.total,Total
+dwelling.title,{name} dwelling
+dwelling.owned,Your towns can also hire here by caravan.
+dwelling.neutral,You do not own this dwelling.
+caravan.summary,{town} · {count} of {limit} incoming caravans · Reach {reach} · {speed} movement points per day
+caravan.hire,Hire {name}
+caravan.send,Send {name}
+caravan.fetch,Fetch supplies
+caravan.dispatch,Dispatch
+caravan.source,"{name} · {x}, {y}"
+caravan.blocked,No open route
+caravan.arrival,Expected arrival · Day {day}
+caravan.treasury,{town} · Treasury
+caravan.stored,In store · {goods}
+caravan.production,Next Monday · {goods}
+caravan.pick,Select a garrison stack below to send troops to another town.
+caravan.queue,Incoming
+caravan.outgoing,Outgoing
+caravan.incoming,{goods} from {place} · {arrival}
+caravan.sent,Sent {goods} to {place} · {arrival}
+caravan.waiting,Waiting for room in the garrison
+smith.visitor,War machines for {hero}
+smith.absent,Visit this town with a hero to buy a war machine.
+smith.owned,Owned by {hero}
+smith.missing,Not owned
+smith.no.hero,No visiting hero
+smith.price,Price
+smith.buy,Buy {name}
+smith.stats,Attack {attack} · Defense {defense}
+smith.health,Damage {min}–{max} · Health {health}
+governor.current,Current governor
+governor.candidate,Candidate
+governor.candidates,Candidates
+governor.empty,No governor
+governor.none,No other hero has Stewardship.
+governor.required,A hero needs Stewardship to govern this town.
+governor.stewardship,Stewardship
+governor.building,Building discount
+governor.creature,Recruit discount
+governor.limit,Incoming caravans
+governor.market,Marketplace value
+governor.market.tip,This town's contribution to your marketplace count for trade rates.
+governor.transfer,{name} will leave the governor's post at {town}.
+governor.appoint,Appoint {name}
+governor.dismiss,Dismiss governor
 save.delete,Delete “{name}” permanently?
 game-menu.delete-confirm,Delete save
 save.preview.select,Select an entry to preview it.

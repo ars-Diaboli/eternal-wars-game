@@ -118,8 +118,6 @@ public class ArchitectureTests
         ["Godot/EternalWars.Godot.UI/Hud/MarketplacePanel.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Hud/TownListPanel.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Hud/TownPanel.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/CaravanSection.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/DefencesWindowSection.cs"] = 2,
         ["Godot/EternalWars.Godot.UI/Hud/TownScreen/DwellingsSection.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Hud/TownScreen/ShopsWindowSection.cs"] = 1,
     };

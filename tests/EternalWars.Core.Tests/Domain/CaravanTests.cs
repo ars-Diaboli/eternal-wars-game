@@ -160,6 +160,31 @@ public class CaravanTests
     }
 
     [Fact]
+    public void TheSameDwelling_QuotesTheVisitorOrTheDestinationGovernor_AndNextMondaysGrowth()
+    {
+        var state = Create(Grass(25));
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        town.SetLevel(BuiltInBuildings.Caravan, 1);
+        town.SetLevel(BuiltInBuildings.Fort, 3);
+        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 12, 3);
+        dwelling.Creature = BuiltInCreatures.Lancer;
+        dwelling.Owner = Blue;
+        var hero = state.GetHero(A);
+        hero.Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Expert);
+        var session = Start(state);
+        var visitor = RecruitmentOffer.AtDwelling(state, dwelling, hero);
+        var caravan = RecruitmentOffer.ByCaravan(state, dwelling, town);
+        Assert.Equal((2, 3), (visitor.Available, visitor.NextGrowth));
+        Assert.Equal((2, 3), (caravan.Available, caravan.NextGrowth));
+        Assert.True(visitor.Each.Gold < caravan.Each.Gold);
+
+        session.Execute(new AppointGovernorCommand(Blue, town.Id, A)).ThrowIfRejected();
+
+        Assert.Equal(visitor, RecruitmentOffer.ByCaravan(state, dwelling, town));
+        Assert.Equal(TownRules.RecruitCost(state, town, visitor.Creature, 2), visitor.Each * 2);
+    }
+
+    [Fact]
     public void ACaravan_NeedsTheBuilding_AnOwnedDwelling_RoomAndMoney()
     {
         var (session, town, dwelling) = Setup();
@@ -265,6 +290,39 @@ public class CaravanTests
         Assert.Equal(2, queue.Count);
         Assert.Equal(first.Id, queue[0].Id); // still on its way
         Assert.Equal((second.Id, 0), (queue[1].Id, queue[1].DaysLeft)); // waiting at the gates
+    }
+
+    [Theory]
+    [InlineData(false, FogMode.ShroudWithRefog)]
+    [InlineData(true, FogMode.ShroudWithRefog)]
+    [InlineData(true, FogMode.PermanentReveal)]
+    public void ThePreviewOnlyShowsVisibleBlockersButDispatchChecksTheActualPass(bool blocked, FogMode fog)
+    {
+        // The entire map is explored. The pass is well beyond the sight of both endpoints.
+        var state = Create(new GameOptions(fog), Grass(80, (x, y) => (x, y) switch
+        {
+            (23, 5) when blocked => 'B',
+            (79, 11) when blocked => '.',
+            (23, not 5) => '#',
+            _ => null,
+        }));
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        town.SetLevel(BuiltInBuildings.Caravan, 1);
+        var dwelling = Add<CreatureDwelling>(state, BuiltInMapObjects.Dwelling, 43, 3);
+        dwelling.Creature = Footman;
+        dwelling.Owner = Blue;
+        var session = Start(state);
+        var visible = fog == FogMode.PermanentReveal;
+        Assert.Equal(visible, state.CanSee(Blue, state.GetHero(B)));
+        var preview = CaravanRules.PreviewOrder(state, town, dwelling);
+        Assert.Equal(visible && blocked ? (int?)null : 2, preview.Route?.Days);
+        Assert.Equal(visible && blocked, preview.Refusal is not null);
+        var order = session.Execute(new OrderCaravanCommand(Blue, town.Id, dwelling.Id, 1));
+        Assert.Equal(!blocked, order.IsAccepted);
+        if (blocked)
+        {
+            Assert.Contains("No open route", order.Error);
+        }
     }
 
     [Fact]

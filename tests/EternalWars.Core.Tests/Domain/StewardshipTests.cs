@@ -147,6 +147,29 @@ public class StewardshipTests
         Assert.Equal(logged, session.CommandLog.Count);
     }
 
+    [Fact]
+    public void GovernorPreview_MatchesTheTownBeforeAndAfterAppointment()
+    {
+        var state = Create(Rows);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        var hero = state.GetHero(A);
+        hero.Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Advanced);
+        Assert.Equal(0, GovernorBenefits.For(town, hero).MarketHalves);
+        town.SetLevel(BuiltInBuildings.Marketplace, 1);
+        var session = Start(state);
+
+        var vacant = GovernorBenefits.For(town, null);
+        var preview = GovernorBenefits.For(town, hero);
+        Assert.Null(town.Governor);
+        Assert.Equal((0, 0, CaravanRules.MaxCaravans, 2),
+            (vacant.BuildingDiscount, vacant.CreatureDiscount, vacant.CaravanLimit, vacant.MarketHalves));
+
+        session.Execute(new AppointGovernorCommand(Blue, town.Id, A)).ThrowIfRejected();
+
+        Assert.Equal((10, 15, CaravanRules.Limit(state, town), MarketplaceRules.MarketplaceHalves(state, Blue)),
+            (preview.BuildingDiscount, preview.CreatureDiscount, preview.CaravanLimit, preview.MarketHalves));
+    }
+
     private static (GameSession Session, Town Town) Setup(SkillLevel stewardship)
     {
         var state = Create(Rows);

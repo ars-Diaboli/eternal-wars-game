@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
@@ -74,24 +75,9 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         {
             var shown = town.DwellingLevel(line.Id) >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
             var waiting = town.AvailableOf(line.Id);
-            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, ClipText = true };
-            slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling"); // the name scripts press it by
+            var slot = RecruitControls.Slot(shown, waiting, QuickPortraitSize);
+            slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling");
             slot.TooltipText = $"{waiting} {shown.Name} waiting (click: recruit them)";
-            if (CreatureIcons.Get(shown.Id.Value, QuickPortraitSize) is { } portrait)
-            {
-                slot.Icon = portrait;
-                slot.IconAlignment = HorizontalAlignment.Center;
-                slot.ExpandIcon = true;
-            }
-
-            var count = new Label { Text = waiting.ToString(System.Globalization.CultureInfo.InvariantCulture), HorizontalAlignment = HorizontalAlignment.Right };
-            if (UiFonts.BodyBold is { } bold)
-            {
-                count.AddThemeFontOverride("font", bold);
-            }
-
-            SlotOverlay.Outline(count);
-            slot.AddChild(SlotOverlay.Place(count, Control.LayoutPreset.BottomRight));
             var dwelling = line;
             slot.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
             slot.Pressed += () => panel.ShowDwelling(dwelling.Id);
@@ -142,9 +128,11 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var details = new VBoxContainer { CustomMinimumSize = UiSizes.Width(CreatureCard.Width + 40) };
         details.AddThemeConstantOverride("separation", UiSpacing.Gap);
         row.AddChild(details);
+        // Keep the entire painting and both buttons above the armies at minimum window height.
+        var pictureSize = Mathf.Clamp((int)panel.Window!.CustomMinimumSize.Y - 88, 256, RecruitPictureSize);
         var picture = new TextureRect
         {
-            CustomMinimumSize = UiSizes.Square(RecruitPictureSize),
+            CustomMinimumSize = UiSizes.Square(pictureSize),
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             SizeFlagsVertical = Control.SizeFlags.ShrinkBegin,
@@ -220,35 +208,14 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var level = town.DwellingLevel(line.Id);
         var face = level >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
         var waiting = town.AvailableOf(line.Id);
-        var slot = new Button
-        {
-            ThemeTypeVariation = UiTheme.SlotButton,
-            ToggleMode = true,
-            ButtonGroup = group,
-            TooltipText = level == 0 ? $"{face.Name}: not built (build the dwelling in the Hall)" : $"{face.Name}: {waiting} waiting",
-        };
-        slot.SetMeta(AutoInput.LabelMeta, line.Name); // the name scripts press it by
-        if (CreatureIcons.Get(face.Id.Value, RecruitIconSize) is { } icon)
-        {
-            slot.Icon = icon;
-            slot.IconAlignment = HorizontalAlignment.Center;
-            slot.ExpandIcon = true;
-        }
-
+        var slot = RecruitControls.Slot(face, level > 0 ? waiting : null, RecruitIconSize);
+        slot.ToggleMode = true;
+        slot.ButtonGroup = group;
+        slot.TooltipText = level == 0 ? $"{face.Name}: not built (build the dwelling in the Hall)" : $"{face.Name}: {waiting} waiting";
+        slot.SetMeta(AutoInput.LabelMeta, line.Name);
         if (level == 0)
         {
-            slot.Modulate = UiTheme.DimmedInactive; // faded, but it can be picked to read its card
-        }
-        else
-        {
-            var count = new Label { Text = waiting.ToString(System.Globalization.CultureInfo.InvariantCulture), HorizontalAlignment = HorizontalAlignment.Right };
-            if (UiFonts.BodyBold is { } bold)
-            {
-                count.AddThemeFontOverride("font", bold);
-            }
-
-            SlotOverlay.Outline(count);
-            slot.AddChild(SlotOverlay.Place(count, Control.LayoutPreset.BottomRight));
+            slot.Modulate = UiTheme.DimmedInactive;
         }
 
         UiFrames.Bevel(slot, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, panel.Player); // the picked line's rim, in the player's colour
@@ -287,7 +254,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
                 child.QueueFree();
             }
 
-            var button = RecruitButton(town, line, () => creature, $"Recruit {creature.Name}");
+            var button = RecruitButton(town, line, creature);
             if (level == 0)
             {
                 button.Disabled = true;
@@ -303,7 +270,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             var plan = TownPlans.Recruit(state, town);
             var all = new Button
             {
-                Text = "Recruit all",
+                Text = Texts.Key("recruit.all"),
                 Disabled = plan.IsEmpty,
                 TooltipText = plan.IsEmpty ? "Nothing waits that you can pay for and find room for." : $"The most of every line, top tier first: {ResourceIcons.Describe(plan.Cost)}",
             };
@@ -344,11 +311,10 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         side.AddChild(tile);
         if (level > 0)
         {
-            side.AddChild(RecruitButton(town, line, () => line, $"Recruit {line.Name}"));
+            side.AddChild(RecruitButton(town, line, line));
             if (level >= 2 && line.UpgradesTo is { } up)
             {
-                var upgraded = state.Creatures.Get(up);
-                side.AddChild(RecruitButton(town, line, () => upgraded, $"Recruit {upgraded.Name}"));
+                side.AddChild(RecruitButton(town, line, state.Creatures.Get(up)));
             }
         }
 
@@ -368,52 +334,20 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         body.AddChild(row);
     }
 
-    /// <summary>A line's Recruit button: greyed while nothing waits; it opens the recruit dialog for the creature <paramref name="creature"/> gives.</summary>
-    private Button RecruitButton(Town town, CreatureDefinition line, Func<CreatureDefinition> creature, string text)
+    /// <summary>Open the shared picker for the chosen creature while its line has stock and an army has room.</summary>
+    private Button RecruitButton(Town town, CreatureDefinition line, CreatureDefinition creature)
     {
         var waiting = town.AvailableOf(line.Id);
         var hero = TownRules.VisitingHero(panel.State, town);
-        var room = town.Garrison.CanAccept(creature().Id) || hero?.Army.CanAccept(creature().Id) == true;
+        var room = town.Garrison.CanAccept(creature.Id) || hero?.Army.CanAccept(creature.Id) == true;
         var button = new Button
         {
-            Text = text,
+            Text = Texts.Line("recruit.title", ("name", creature.Name)),
             Disabled = waiting == 0 || !room,
             TooltipText = waiting == 0 ? "Nobody waits: more come on Monday." : !room ? "Neither the garrison nor a visiting hero has room for them." : $"{waiting} waiting",
         };
-        button.Pressed += () => Recruit(town, line, creature());
+        button.Pressed += () => RecruitControls.InTown(button, panel, town, creature);
         return button;
-    }
-
-    /// <summary>
-    /// The recruit dialog (<see cref="SliderDialog"/>): how many, and into the garrison or the visiting hero, preselected to where the creature
-    /// fits (the garrison first).
-    /// </summary>
-    private void Recruit(Town town, CreatureDefinition line, CreatureDefinition creature)
-    {
-        var state = panel.State;
-        var available = town.AvailableOf(line.Id);
-        if (available == 0)
-        {
-            return;
-        }
-
-        var cost = TownRules.CreatureCost(state, town, creature);
-        var hero = TownRules.VisitingHero(state, town);
-        var garrisonFits = town.Garrison.CanAccept(creature.Id);
-        var heroFits = hero?.Army.CanAccept(creature.Id) == true;
-        var request = new SliderRequest(
-            $"Recruit {creature.Name}", 1, available, Math.Max(1, TownRules.MaxAffordable(panel.Treasury, cost, available)), "Recruit", cost, panel.Treasury, n => $"{n} of {available}")
-        {
-            ChoiceCaption = "Into",
-            Choices =
-            [
-                new SliderChoice("Garrison", garrisonFits, garrisonFits ? "" : "The garrison has no room for them."),
-                new SliderChoice(hero is null ? "Visiting hero" : hero.Name, heroFits, hero is null ? "No hero is visiting." : heroFits ? "" : $"{hero.Name} has no room for them."),
-            ],
-            Choice = garrisonFits || !heroFits ? 0 : 1,
-        };
-        SliderDialog.Open(panel, request, (count, into) =>
-            panel.Run(new RecruitCommand(panel.Player, town.Id, creature.Id, count, into == 1 ? hero?.Id : null)));
     }
 
     /// <summary>Recruit all (ADR-296): the plan's lines and total, then <see cref="RecruitManyCommand"/>.</summary>
@@ -423,22 +357,31 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var plan = TownPlans.Recruit(state, town);
         if (plan.IsEmpty)
         {
-            panel.Status.Text = "Nothing waits that you can pay for and find room for.";
+            panel.ShowStatus("Nothing waits that you can pay for and find room for.");
             return;
         }
 
         var hero = TownRules.VisitingHero(state, town);
         var body = new VBoxContainer();
+        body.AddChild(new Label { Text = Texts.Key("recruit.now") });
+        var rows = new GridContainer { Columns = 3 };
+        rows.AddThemeConstantOverride("h_separation", UiSpacing.Section);
+        body.AddChild(rows);
         foreach (var order in plan.Orders)
         {
-            var into = order.Hero is null ? "the garrison" : hero?.Name ?? "the visiting hero";
-            body.AddChild(new Label { Text = $"{order.Count} {state.Creatures.Get(order.Creature).Name} into {into}" });
+            var offer = RecruitmentOffer.InTown(state, town, state.Creatures.Get(order.Creature));
+            var into = order.Hero is null ? RecruitControls.Garrison(town) : hero!.Name;
+            rows.AddChild(RecruitControls.Stack(offer.Creature, order.Count));
+            rows.AddChild(new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Line("recruit.forecast") });
+            rows.AddChild(new Label { Text = Texts.Line("recruit.into", ("destination", into)) });
         }
 
+        body.AddChild(new HSeparator());
         var total = new HBoxContainer();
-        total.AddChild(new Label { Text = "Total", ThemeTypeVariation = UiTheme.QuietLabel });
+        total.AddChild(new Label { Text = Texts.Key("recruit.total"), ThemeTypeVariation = UiTheme.QuietLabel });
         total.AddChild(new CostLabel(plan.Cost, panel.Treasury));
         body.AddChild(total);
-        ConfirmDialog.Open(panel, "Recruit all", body, "Recruit", () => panel.Run(new RecruitManyCommand(panel.Player, town.Id, plan.Orders)));
+        ConfirmDialog.Open(panel, Texts.Key("recruit.all"), body, Texts.Key("recruit.hire"),
+            () => panel.Run(new RecruitManyCommand(panel.Player, town.Id, plan.Orders)));
     }
 }

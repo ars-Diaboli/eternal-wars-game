@@ -1,9 +1,6 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
-using EternalWars.Core.Domain.Heroes;
-using EternalWars.Core.Domain.Info;
-using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -31,21 +28,11 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
     /// and what the owner can pay.
     /// </summary>
     internal void CaravanEvents(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.On<CaravanDispatched>(events)
-            .On<CaravanArrived>(events)
-            .On<CaravanReturned>(events)
-            .On<CaravanLost>(events)
-            .On<DwellingCreaturesGrew>(events)
-            .On<ObjectOwnerChanged>(events, e => e.Kind is MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
-            .On<ProviderStockChanged>(events)
-            .On<GarrisonChanged>(events, e => panel.IsShown(e.Town))
-            .OnTreasury(events, panel);
+        panel.Caravan.WatchCaravans(refresh, events);
 
     /// <summary>The governor list's events beside every window's: who governs which town, and the owner's heroes hired or dismissed.</summary>
     internal void GovernorEvents(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.On<GovernorChanged>(events)
-            .On<HeroHired>(events)
-            .On<HeroDismissed>(events, e => panel.IsOwner(e.Owner));
+        GovernorSection.WatchCandidates(refresh, events);
 
     /// <summary>The transformer's events beside every window's: the stacks of the garrison and the visiting hero.</summary>
     internal void TransformerEvents(RefreshScheduler refresh, IEventSubscriber events) =>
@@ -155,56 +142,11 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
             return;
         }
 
-        body.AddChild(TownScreenPanel.Note("Pick a garrison stack in the bottom bar to send it to another town."));
         panel.Caravan.Show(town);
         TownScreenPanel.Adopt(panel.Caravan.Rows, body);
     }
 
-    /// <summary>The governor list (ADR-063): the governor with Dismiss, then every own hero with Stewardship and the discounts it would give.</summary>
-    internal void FillGovernor(Town town, VBoxContainer body)
-    {
-        var state = panel.State;
-        var governor = StewardshipRules.GovernorOf(state, town);
-        body.AddChild(new Label
-        {
-            Text = governor is null
-                ? "No governor: Stewardship does not apply here."
-                : $"{governor.Name} governs: buildings −{StewardshipRules.BuildingDiscountPercent(StewardshipRules.LevelIn(state, town))} %, creatures −{StewardshipRules.CreatureDiscountPercent(StewardshipRules.LevelIn(state, town))} %",
-        });
-        if (governor is not null)
-        {
-            var dismiss = new Button { Text = "Dismiss governor", SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
-            dismiss.Pressed += () => panel.Run(new DismissGovernorCommand(panel.Player, town.Id));
-            body.AddChild(dismiss);
-        }
-
-        body.AddChild(new HSeparator());
-        var candidates = state.AllHeroesOf(panel.Player).Where(h => h.SkillLevelOf(BuiltInSkills.Stewardship) > SkillLevel.None && h != governor).OrderBy(h => h.Name, StringComparer.Ordinal).ToList();
-        if (candidates.Count == 0)
-        {
-            body.AddChild(TownScreenPanel.Note("None of your heroes has Stewardship."));
-        }
-
-        foreach (var hero in candidates)
-        {
-            var level = hero.SkillLevelOf(BuiltInSkills.Stewardship);
-            var elsewhere = StewardshipRules.TownGovernedBy(state, hero);
-            var row = new HBoxContainer();
-            row.AddChild(new Label
-            {
-                Text = $"{hero.Name}: {level} Stewardship, buildings −{StewardshipRules.BuildingDiscountPercent(level)} %, creatures −{StewardshipRules.CreatureDiscountPercent(level)} %"
-                       + (elsewhere is null ? "" : $" (governs {elsewhere.Name})"),
-                CustomMinimumSize = UiSizes.Width(640),
-            });
-            var refusal = StewardshipRules.CheckAppoint(state, town, hero);
-            var appoint = new Button { Text = $"Appoint {hero.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" };
-            var id = hero.Id;
-            appoint.Pressed += () => panel.Run(new AppointGovernorCommand(panel.Player, town.Id, id));
-            row.AddChild(appoint);
-            row.WithInfo(detailed => InfoSheets.Hero(panel.Session.State, hero, panel.Session.State.CurrentPlayer.Id, detailed));
-            body.AddChild(row);
-        }
-    }
+    internal void FillGovernor(Town town, VBoxContainer body) => GovernorSection.Fill(panel, town, body);
 
     internal void FillTransformer(Town town, VBoxContainer body)
     {
@@ -214,7 +156,7 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
             return;
         }
 
-        panel.Transformer.Show(town);
+        panel.Transformer.Show(town, panel.Window!.Content);
         TownScreenPanel.Adopt(panel.Transformer.Row, body);
     }
 }

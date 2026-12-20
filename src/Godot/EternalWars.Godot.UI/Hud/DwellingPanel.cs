@@ -1,9 +1,10 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
-using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
-using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.UI.Widgets;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
@@ -13,16 +14,14 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// A map dwelling (ADR-054) visited by an own hero: the creatures waiting and what they cost this hero (its Stewardship counts),
-/// with buttons to recruit one, a week's worth, or all it can pay into the hero's army. Closes with Escape or "Close", and when
+/// A map dwelling (ADR-054): inspect stock, then use the town quantity controls to recruit directly into the
+/// visiting hero's army at that hero's price. Closes with Escape or Close, and when
 /// the hero leaves.
 /// </summary>
 public partial class DwellingPanel : PanelContainer
 {
     private readonly Label _title = new();
-    private readonly Label _info = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly HBoxContainer _price = new();
-    private readonly HBoxContainer _buttons = new();
+    private readonly VBoxContainer _offer = new();
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
     private GameSession _session = null!;
     private MapObjectId? _dwelling;
@@ -41,9 +40,7 @@ public partial class DwellingPanel : PanelContainer
         box.AddChild(header);
         header.AddChild(_title);
         header.AddCloseButton(Close);
-        box.AddChild(_info);
-        box.AddChild(_price);
-        box.AddChild(_buttons);
+        box.AddChild(_offer);
         box.AddChild(_status);
         Visible = false;
 
@@ -79,7 +76,7 @@ public partial class DwellingPanel : PanelContainer
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (Visible && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })
+        if (Visible && !ConfirmDialog.AnyOpen && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })
         {
             Close();
             GetViewport().SetInputAsHandled();
@@ -101,35 +98,54 @@ public partial class DwellingPanel : PanelContainer
         }
 
         Visible = true;
-        var creature = state.Creatures.Get(dwelling.Creature);
-        var available = dwelling.Available ?? 0;
-        var each = StewardshipRules.DiscountCreatures(creature.Cost, hero.SkillLevelOf(BuiltInSkills.Stewardship));
-        _title.Text = $"{creature.Name} dwelling";
-        _info.Text = $"{available} waiting, {creature.GrowthText} more every week. "
-                     + (dwelling.Owner == hero.Owner ? "Yours: towns with a caravan can hire from it." : "Not yours yet.");
-        _price.ClearChildren();
-
-        _price.AddChild(ResourceIcons.CostLine($"Each for {hero.Name}:", each));
-
-        _buttons.ClearChildren();
-
-        var affordable = TownRules.MaxAffordable(state.CurrentPlayer.Resources, each, available);
-        foreach (var (label, count) in new[] { ("1", 1), ($"week ({creature.GrowthIn(state.Date)})", creature.GrowthIn(state.Date)), ($"max ({affordable})", affordable) }
-                     .Select(o => (o.Item1, Math.Min(o.Item2, available))).DistinctBy(o => o.Item2))
+        var offer = RecruitmentOffer.AtDwelling(state, dwelling, hero);
+        var creature = offer.Creature;
+        var player = hero.Owner;
+        _title.Text = Texts.Line("dwelling.title", ("name", creature.Name));
+        _title.ThemeTypeVariation = UiTheme.TitleLabel;
+        _offer.ClearChildren(detach: true);
+        var row = new HBoxContainer();
+        var face = RecruitControls.Slot(creature, offer.Available, 96);
+        face.CustomMinimumSize = UiSizes.Square(96);
+        face.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        face.WithInfo(detailed => InfoSheets.Creature(state, creature.Id, detailed));
+        row.AddChild(face);
+        var details = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        details.AddChild(new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Line("recruit.forecast") });
+        details.AddChild(new Label { Text = Texts.Line("recruit.into", ("destination", hero.Name)) });
+        details.AddChild(new Label { Text = Texts.Key("recruit.now") });
+        var price = new HBoxContainer();
+        price.AddChild(new Label { Text = Texts.Key("recruit.each"), ThemeTypeVariation = UiTheme.QuietLabel });
+        price.AddChild(new CostLabel(offer.Each, state.CurrentPlayer.Resources));
+        details.AddChild(price);
+        row.AddChild(details);
+        _offer.AddChild(row);
+        _offer.AddChild(new Label
         {
-            var button = new Button { Text = $"Recruit {label}", Disabled = count < 1 || count > affordable || !hero.Army.CanAccept(creature.Id) };
-            if (count > 0)
-            {
-                button.WithCost(each * count);
-            }
+            Text = dwelling.Owner == player ? Texts.Key("dwelling.owned") : Texts.Key("dwelling.neutral"),
+            ThemeTypeVariation = UiTheme.QuietLabel,
+        });
 
-            var number = count;
-            button.Pressed += () =>
+        var refusal = offer.Available == 0 ? Texts.Line("recruit.empty")
+            : !hero.Army.CanAccept(creature.Id) ? Texts.Line("recruit.hero.full", ("hero", hero.Name)) : null;
+        var recruit = new Button { Text = Texts.Line("recruit.title", ("name", creature.Name)), Disabled = refusal is not null };
+        face.Disabled = recruit.Disabled;
+        void Choose()
+        {
+            var request = RecruitControls.Quantity(state, offer, recruit.Text, Texts.Key("recruit.hire"), hero.Name, Texts.Line("recruit.now"));
+            SliderDialog.Open(this, request, count =>
             {
-                var result = _session.Execute(new RecruitAtDwellingCommand(state.CurrentPlayer.Id, id, number));
-                _status.Text = result.IsAccepted ? "" : $"Refused: {result.Error}";
-            };
-            _buttons.AddChild(button);
+                var result = _session.Execute(new RecruitAtDwellingCommand(player, id, count));
+                _status.Text = result.IsAccepted ? "" : Texts.Line("recruit.refused", ("reason", result.Error));
+                _status.Visible = !result.IsAccepted;
+            });
         }
+
+        recruit.Pressed += Choose;
+        face.Pressed += Choose;
+        _offer.AddChild(recruit);
+        _status.Text = refusal ?? "";
+        _status.Visible = refusal is not null;
+        _status.AddThemeColorOverride("font_color", UiTheme.TextRefusal);
     }
 }

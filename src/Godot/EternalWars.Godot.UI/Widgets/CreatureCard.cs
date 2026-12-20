@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -125,14 +126,15 @@ public partial class CreatureCard : PanelContainer
 
         if (_town is { } town)
         {
+            var offer = RecruitmentOffer.InTown(_state, town, creature);
             _body.AddChild(new HSeparator());
             _body.AddChild(new Label
             {
-                Text = $"{N(town.AvailableOf(_line.Id))} waiting · +{N(TownRules.NextWeekGrowth(_state, town, _line))} a week",
+                Text = RecruitControls.Stock(offer), TooltipText = Texts.Line("recruit.forecast"),
             });
             var cost = new HBoxContainer();
             cost.AddChild(new Label { Text = "Each", ThemeTypeVariation = UiTheme.QuietLabel });
-            cost.AddChild(new CostLabel(TownRules.CreatureCost(_state, town, creature), _treasury));
+            cost.AddChild(new CostLabel(offer.Each, _treasury));
             _body.AddChild(cost);
         }
         else

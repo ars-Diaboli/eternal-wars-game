@@ -299,6 +299,7 @@
 | [684](#adr-684-battle-forecasts-reports-and-controls-2026-12-20) | Battle forecasts, reports and controls (2026-12-20) | implemented |
 | [685](#adr-685-anchored-and-pinned-inspection-2026-12-20) | Anchored and pinned inspection (2026-12-20) | implemented |
 | [687](#adr-687-quest-history-and-adventure-cards-2026-12-20) | Quest history and adventure cards (2026-12-20) | implemented |
+| [688](#adr-688-town-service-previews-2026-12-20) | Town service previews (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4900,3 +4901,13 @@ and the puzzle origin private. The view schema requires matching builds.
 Use one [illustrated card](../../docs/design/presentation.md#camera-and-ui) for requests and reports. Selecting an answer
 leaves the consequences available for comparison until confirmation. Queue passive results separately for each player
 so movement and a follow-up question cannot discard a reward or obscure a required choice.
+
+### ADR-688: Town service previews (2026-12-20)
+**Status**: implemented. Extends ADR-296, ADR-516 and ADR-576.
+
+Use the [town service previews](../../docs/design/presentation.md#town-screen) approved in the game UI review.
+Keep the recruitment illustration and share the stack and quantity controls. A dwelling's next growth can differ
+from this week's, and the same recruits can cost a different amount when sent to a governor. Quote the actual
+source, buyer and route before sending the existing commands. Show prices even for owned machines and compare
+the governor's benefits with the candidate's in the same units. Keep the army and both stacks together through
+the final, Cancel-first transformer question so the player can check every irreversible loss.

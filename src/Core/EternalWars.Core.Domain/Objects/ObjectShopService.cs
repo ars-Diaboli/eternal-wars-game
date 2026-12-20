@@ -40,7 +40,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
             throw new CommandRefusedException($"{hero.Name} has no free slot for {creature.Name}.");
         }
 
-        var price = StewardshipRules.DiscountCreatures(creature.Cost, hero.SkillLevelOf(BuiltInSkills.Stewardship)) * count;
+        var price = RecruitmentOffer.AtDwelling(State, dwelling, hero).Each * count;
         context.Economy.Spend(player, price);
 
         dwelling.Available = available - count;

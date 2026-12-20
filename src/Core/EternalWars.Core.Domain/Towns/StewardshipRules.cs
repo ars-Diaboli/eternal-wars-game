@@ -73,3 +73,15 @@ public static class StewardshipRules
         return result;
     }
 }
+
+/// <summary>The benefits this town would have under a given governor, or with the post vacant.</summary>
+public readonly record struct GovernorBenefits(SkillLevel Level, int BuildingDiscount, int CreatureDiscount, int CaravanLimit, int MarketHalves)
+{
+    public static GovernorBenefits For(Town town, Hero? governor)
+    {
+        var level = governor?.SkillLevelOf(BuiltInSkills.Stewardship) ?? SkillLevel.None;
+        var governed = level != SkillLevel.None;
+        return new(level, StewardshipRules.BuildingDiscountPercent(level), StewardshipRules.CreatureDiscountPercent(level),
+            CaravanRules.LimitForGovernor(governed), MarketplaceRules.TownHalves(town, governed));
+    }
+}

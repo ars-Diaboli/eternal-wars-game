@@ -15,6 +15,9 @@ namespace EternalWars.Godot.UI.Widgets;
 public sealed record SliderRequest(
     string Title, int Min, int Max, int Value, string Confirm, ResourceSet? CostOfOne = null, ResourceSet? Treasury = null, Func<int, string>? Describe = null)
 {
+    /// <summary>Optional context above the count, such as a stack and its arrival details.</summary>
+    public Control? Preview { get; init; }
+
     /// <summary>A choice beside the count (label, whether it may be picked, its tooltip), or null for none.</summary>
     public IReadOnlyList<SliderChoice>? Choices { get; init; }
 
@@ -58,6 +61,7 @@ public partial class SliderDialog : CanvasLayer
     private CostLabel? _total;
     private HBoxContainer? _after;
     private Button? _confirm;
+    private Button? _cancel;
     private bool _done;
 
     private SliderDialog(SliderRequest request, Action<int, int> confirmed)
@@ -99,6 +103,12 @@ public partial class SliderDialog : CanvasLayer
         middle.AddChild(frame);
         ScreenMotion.Enter(middle, 0.12, expand: true);
         ScreenMotion.Enter(backdrop, 0.12);
+
+        if (_request.Preview is { } preview)
+        {
+            frame.Content.AddChild(preview);
+            frame.Content.AddChild(new HSeparator());
+        }
 
         var minus = new Button { Text = "−", TooltipText = "One fewer" }.WithIcon(UiIcon.Minus);
         var plus = new Button { Text = "+", TooltipText = "One more" }.WithIcon(UiIcon.Plus);
@@ -201,12 +211,17 @@ public partial class SliderDialog : CanvasLayer
         {
             _total = new CostLabel();
             _after = new HBoxContainer();
-            frame.Content.AddChild(Line("Cost of one", new CostLabel(one, null)));
+            if (!one.IsEmpty)
+            {
+                frame.Content.AddChild(Line("Cost of one", new CostLabel(one, null)));
+            }
             frame.Content.AddChild(Line("Total", _total));
-            frame.Content.AddChild(Line("After paying", _after));
+            var balance = Line("After paying", _after);
+            balance.Visible = !one.IsEmpty;
+            frame.Content.AddChild(balance);
         }
 
-        var cancel = new Button { Text = "Cancel" };
+        var cancel = _cancel = new Button { Text = "Cancel" };
         cancel.Pressed += Cancel;
         var confirm = _confirm = new Button { Text = _request.Confirm };
         confirm.Pressed += Confirm;
@@ -235,8 +250,15 @@ public partial class SliderDialog : CanvasLayer
             case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 Cancel();
                 break;
-            case InputEventKey { Pressed: true, Keycode: Key.Enter or Key.KpEnter }:
-                Confirm();
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter }:
+                if (_cancel?.HasFocus() == true)
+                {
+                    Cancel();
+                }
+                else
+                {
+                    Confirm();
+                }
                 break;
         }
 
@@ -284,7 +306,7 @@ public partial class SliderDialog : CanvasLayer
         {
             _after.AddChild(ResourceIcons.Badge(resource));
             var left = have[resource] - total[resource];
-            var amount = new Label { Text = left.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+            var amount = new Label { Text = FormattableString.Invariant($"{have[resource]} → {left}") };
             if (left < 0)
             {
                 amount.AddThemeColorOverride("font_color", UiTheme.TextRefusal);

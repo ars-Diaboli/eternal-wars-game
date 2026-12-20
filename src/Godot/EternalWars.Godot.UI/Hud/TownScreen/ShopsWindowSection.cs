@@ -9,7 +9,6 @@ using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
-using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -338,51 +337,12 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
 
     internal void FillBlacksmith(Town town, VBoxContainer body)
     {
-        var state = panel.State;
         if (town.Level(BuiltInBuildings.Blacksmith) < 1)
         {
             body.AddChild(panel.NotBuilt(town, BuiltInBuildings.Blacksmith));
             return;
         }
 
-        var hero = TownRules.VisitingHero(state, town);
-        body.AddChild(TownScreenPanel.Note(hero is null ? "No hero is visiting: the machines are sold to a hero at the entrance." : $"Machines for {hero.Name}."));
-        var cards = new HBoxContainer();
-        cards.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
-        foreach (var slot in TownRules.BlacksmithStock(town.TownType))
-        {
-            var kind = WarMachines.KindOf(slot, town.TownType);
-            var machine = WarMachines.Definition(kind);
-            var card = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, CustomMinimumSize = UiSizes.Width(240) };
-            var box = new VBoxContainer();
-            card.AddChild(box);
-            if (HeroIcons.Machine(kind, 144, IconStyle.Coloured) is { } icon)
-            {
-                box.AddChild(new TextureRect { Texture = icon, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
-            }
-
-            box.AddChild(new Label { Text = machine.Name, ThemeTypeVariation = UiTheme.HeadingLabel });
-            box.AddChild(TownScreenPanel.Note($"Attack {machine.Attack}, Defense {machine.Defense}, damage {machine.MinDamage}–{machine.MaxDamage}, health {machine.Health}"));
-            var owned = hero is not null && hero.WarMachines.Contains(slot) && WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)) == kind;
-            if (owned)
-            {
-                box.AddChild(TownScreenPanel.Note($"{hero!.Name} has one.", UiTheme.TextComplete));
-            }
-
-            var refusal = TownRules.CheckBuyWarMachine(state, town, slot);
-            var buy = new Button { Text = $"Buy {machine.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" }
-                .WithCost(WarMachines.Cost(slot), treasury: panel.Treasury);
-            buy.Pressed += () => panel.Run(new BuyWarMachineCommand(panel.Player, town.Id, slot));
-            box.AddChild(buy);
-            if (hero is not null && refusal is not null && !owned)
-            {
-                box.AddChild(TownScreenPanel.Note(refusal, UiTheme.TextRefusal));
-            }
-
-            card.WithInfo(detailed => InfoSheets.Creature(panel.Session.State, machine.Id, detailed));
-            cards.AddChild(card);
-        }
-
-        body.AddChild(cards);
+        body.AddChild(BlacksmithSection.Machines(panel, town));
     }
 }

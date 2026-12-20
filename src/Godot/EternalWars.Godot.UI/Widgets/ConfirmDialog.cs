@@ -17,6 +17,8 @@ public partial class ConfirmDialog : CanvasLayer
     private readonly string _confirmText;
     private readonly Action _confirmed;
     private readonly bool _cancelFirst;
+    private Button _cancel = null!;
+    private Button _confirm = null!;
     private bool _done;
 
     private ConfirmDialog(string title, Control body, string confirm, Action confirmed, bool cancelFirst)
@@ -69,14 +71,14 @@ public partial class ConfirmDialog : CanvasLayer
         ScreenMotion.Enter(middle, 0.12, expand: true);
         ScreenMotion.Enter(backdrop, 0.12);
         frame.Content.AddChild(_body);
-        var cancel = new Button { Text = "Cancel" };
-        cancel.Pressed += Cancel;
-        var confirm = new Button { Text = _confirmText };
-        confirm.Pressed += Confirm;
+        _cancel = new Button { Text = "Cancel" };
+        _cancel.Pressed += Cancel;
+        _confirm = new Button { Text = _confirmText };
+        _confirm.Pressed += Confirm;
         frame.Content.AddChild(UiSpacing.Space(UiSpacing.Row));
-        frame.Content.AddChild(Screens.ButtonRow(cancel, confirm));
-        FocusOrder.Chain(cancel, confirm);
-        (_cancelFirst ? cancel : confirm).CallDeferred(Control.MethodName.GrabFocus);
+        frame.Content.AddChild(Screens.ButtonRow(_cancel, _confirm));
+        FocusOrder.Chain(_cancel, _confirm);
+        (_cancelFirst ? _cancel : _confirm).CallDeferred(Control.MethodName.GrabFocus);
     }
 
     public override void _ExitTree()
@@ -104,8 +106,16 @@ public partial class ConfirmDialog : CanvasLayer
             case InputEventKey { Pressed: true, Keycode: Key.Escape }:
                 Cancel();
                 break;
-            case InputEventKey { Pressed: true, Keycode: Key.Enter or Key.KpEnter }:
-                Confirm();
+            case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter }:
+                // Enter is not always mapped to ui_accept. Honour the focused button even on that path.
+                if (_confirm.HasFocus() || (!_cancelFirst && !_cancel.HasFocus()))
+                {
+                    Confirm();
+                }
+                else
+                {
+                    Cancel();
+                }
                 break;
         }
 

@@ -423,6 +423,10 @@ public static class TownRules
         return army.Stacks.All(s => merged.TryAdd(s.Stack)) ? merged : null;
     }
 
+    /// <summary>Owning a different faction's offensive machine does not mean owning this blacksmith's model.</summary>
+    public static bool OwnsMachine(GameState state, Hero hero, WarMachineSlot slot, WarMachineKind kind) =>
+        hero.WarMachines.Contains(slot) && WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero)) == kind;
+
     /// <summary>The machine a hero gets for a slot: its own town's offensive machine, wherever it is bought.</summary>
     public static string WarMachineName(GameState state, Hero hero, Battles.WarMachineSlot slot) =>
         Battles.WarMachines.Definition(Battles.WarMachines.KindOf(slot, ProgressionService.TownOf(state, hero))).Name;

@@ -49,15 +49,19 @@ public static class MarketplaceRules
 
     public static bool IsTradable(ResourceType resource) => resource != ResourceType.Gold;
 
+    /// <summary>One town's contribution to the owner's trade rate, in half marketplaces.</summary>
+    internal static int TownHalves(Town town, bool governed) =>
+        town.Level(BuiltInBuildings.Marketplace) == 0 ? 0 : governed ? 3 : 2;
+
     /// <summary>Marketplace towns in halves: 2 for a town, 3 for a governed town.</summary>
     public static int MarketplaceHalves(GameState state, PlayerId player)
     {
         var halves = 0;
         foreach (var town in state.ObjectsOf<Town>())
         {
-            if (town.Owner == player && town.Buildings.GetValueOrDefault(BuiltInBuildings.Marketplace) > 0)
+            if (town.Owner == player && town.Level(BuiltInBuildings.Marketplace) > 0)
             {
-                halves += StewardshipRules.GovernorOf(state, town) is null ? 2 : 3;
+                halves += TownHalves(town, StewardshipRules.GovernorOf(state, town) is not null);
             }
         }
 
