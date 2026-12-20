@@ -745,35 +745,45 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
 
 <a id="hero-screen"></a>
 ## Hero and exchange screens
-ADR-407, ADR-460, ADR-461, ADR-463; the plan: [hero-screen-plan.md](../papers/hero-screen-plan.md).
+ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../papers/hero-screen-plan.md).
 - **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it; its
   close button stands at the very end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
-  top and bottom. Under 1,600 px of window width its tiles (56 px, else 72) and the portrait card are smaller.
+  top and bottom. Under 1,600 px of UI width the portrait card is narrower and gear tiles measure 50 px instead of 72.
   - **Portrait card** (left): the portrait framed in the player's colour and, under it and together as wide, the preferred creature's portrait (its tooltip
     names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest and, beside it, the name in
     gold (a click: the hero's information, with the map's biography when detailed) above the level and class, Attack, Defense, Spell power and Knowledge as icons
     with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
     icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
     Under them the secondary skills: each group the hero has as a whole row of its three skills, large icons (80 px), each learned one's level as I … IV on the spell book's rank badge at its corner (ADR-502), packed close
-    without names, a skill not learned yet half visible; the name and the group's points in the tooltip.
-  - **Paper doll** (centre): the figure with its places, the misc column on its left and the three war machine slots in a column on
-    its right (an owned machine in colour, an empty slot its silver picture, dim), each column as far from the figure; under it a relic it can Join (every piece worn) or Take apart, then the spell book (a window over the screen; Ctrl +
-    Tab), Take off all and **Dismiss hero** (it asks first, naming what is lost; greyed with the reason when refused).
+    together. Hover or focus a skill to see its name and effective level above the grid. Unlearned skills are dim.
+    The tooltip includes group points. A click or controller Y opens the information window.
+  - **Dismiss hero** sits at the foot of the portrait card. The question names the hero and lists the troops,
+    machines, spell book, equipped and carried items and governorships that will be lost. It explains whether
+    the hero can return at level one and whether the town keeps its garrison. Cancel has initial focus.
+  - **Paper doll** (centre) has miscellaneous slots on the left and three war machines on the right. Each machine
+    shows its name and availability. Ready means the machine can deploy in field battles. Siege only marks an
+    offensive machine below Advanced Ballistics. Missing slots use dim silver icons. Below the figure are Join
+    and Take apart for relics, the spell book (Ctrl + Tab) and Take off all.
   - **Artifact tooltips**: the slot and what it gives; a relic's or set's piece adds its whole: how many pieces are worn, what the whole
     gives and each piece worn, carried or missing (ADR-501; the information window too); a carried one what putting it on would change.
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
     more only as the artifacts need, so its scroll bar shows only when they do not fit.
   - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).
-  - **Army** (under the doll): the formation, **Loose** or **Tight** as radio buttons with their icons (ADR-462, ADR-481), on the right of its header just
-    before the action strip; the seven slots fill
-    the width, square.
-- **Exchange screen** (two own heroes meet, or the town's Exchange): two sides laid out as the hero screen (ADR-503), the hero who moved
-  on the left and the other mirrored, so the dolls face each other: the portrait card (crest, name, level and class; a smaller portrait,
-  the stats, preferred creature, specialty and bars; the skills by whole groups), the equipment (the doll with the war machines upright
-  on the spine's side, Join / Take apart and Take off all under it, the backpack); between them the spine's give and swap buttons
-  (Everything, Army, Machines, Artifacts); under them one row of the two armies (without the heroes' portraits) with the action strip
-  between them (ADR-505), and in the one-line title row the status line and Revert (Ctrl + Z). Under about
-  1,600 × 900 the page scrolls.
+  - **Army** sits below the gear. Beside its seven square slots, hover or focus **Loose** or **Tight** to preview
+    the starting troop columns. Each number identifies the army slot. Press to set the formation (ADR-462, ADR-481).
+- **Exchange** opens between two heroes on the map or a visiting hero and a garrison hero in town. Their equipment
+  and backpacks face each other. Each army sits below its inventory and the right army in town is the garrison.
+  At narrow widths **Hero cards** switches both inventories to portrait cards and back.
+  - The centre names the sender, recipient and selection. Picking an item or stack sets the direction. **Reverse
+    direction** clears the pick and exchanges the roles. The army headings preview both outcomes for the selected
+    transfer, a specific destination or a focused group action. The quantity dialog updates the two counts together.
+  - **Transfer selected** sends one stack or artifact. **Split and send** chooses the quantity to send across.
+    **Split** uses a free slot in the same row. **Send kind** sends all stacks of the selected creature.
+  - **Transfer All** gives all eligible troops, machines and artifacts. Each category can also move separately.
+    Swapping armies and swapping worn gear are separate actions. **Undo** (Ctrl + Z) restores both sides to when
+    the exchange opened. **Done** ends the exchange.
+  - Dragging, hover badges and click-to-place share the army and artifact shortcuts. Alt, Shift and Ctrl with
+    Left or Right give the army, artifacts or everything respectively. Space swaps armies and Ctrl + Space swaps worn gear.
 - **Refusals** go to the status bar; a button the rules refuse is greyed with the reason in its tooltip.
 - **Mirror**: the map's mirror runs the hero screen's columns the other way; the exchange keeps the mover on the left.
 - **Controller and keyboard**: Tab and the arrows (the d-pad) move the focus, which a bright rim marks; Enter (A) acts on the focused

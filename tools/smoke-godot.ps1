@@ -115,7 +115,7 @@ $scenarios = @(
     # Two own heroes meet (ADR-153, ADR-407): Orrin's blade picked and clicked onto Valeska's axe (hers goes to her backpack), his Iron Band
     # dragged into her backpack, her griffins picked and clicked onto an empty slot; Escape ends the exchange, then the gate.
     @{ Name = 'game-exchange-and-gate'; App = 'EternalWars.Game'; Frames = 72; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:click:@Rusted Blade;19:click:@Centaur''s Axe;22:drag:@Iron Band>937,517;28:click:@2 | Griffin;31:click:@—;36:key:Escape;42:click:960,557;48:click:960,557' },
+       Input = '3:key:Enter;10:key:Right;16:click:@Rusted Blade;19:click:@Centaur''s Axe;22:drag:@Iron Band>978,474;28:click:@2 | Griffin;31:click:@—;36:key:Escape;42:click:960,557;48:click:960,557' },
     # Artifact drag and drop (ADR-162, ADR-407): in the exchange Orrin's blade onto Valeska's axe (hers goes to her backpack), his Iron Band from
     # his backpack onto his ring place, her axe onto his empty weapon place; on his hero screen the band back into the backpack and the axe too.
     @{ Name = 'game-artifact-drag'; App = 'EternalWars.Game'; Frames = 62; Map = $exchangeMap
@@ -491,13 +491,22 @@ $scenarios = @(
     # drops the pick and closes the screen.
     @{ Name = 'game-hero-screen-controller'; App = 'EternalWars.Game'; Frames = 64; Map = $heroScreenMap; Seed = 405099357
        Input = '3:key:Enter;10:key:H;16:click:@10 | Footman;20:joy:X;24:joy:DpadDown;26:joy:DpadDown;28:joy:A;32:click:@Cape of Conjuring;36:joy:X;40:joy:DpadDown;42:joy:A;46:click:@Cape of Conjuring;48:joy:Y;54:joy:Y;58:joy:B;60:joy:B' },
+    # Preview the actual stack counts and destination of a worn blade. Split across, undo, reverse and finish.
+    @{ Name = 'game-exchange-preview-720p'; App = 'EternalWars.Game'; Frames = 99; Map = $exchangeMap; Resolution = '1280x720'
+       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;20:expect:Footman   10 → 1;21:expect:Footman   0 → 9;23:click:@Split and send;27:press:Half;31:expect:Orrin 5   ·   Valeska 5;32:expect:Footman   10 → 5;33:press:Send;37:expect:Troops 5;38:click:@Undo;43:click:@Rusted Blade;47:expect:Worn 1 → 0;48:expect:Backpack 0 → 1;50:click:@Transfer selected;55:expect:Backpack 1/50;56:click:@Undo;61:click:@Reverse direction;65:expect:From Valeska;67:click:@Transfer All;72:expect:Troops 1   ·;74:click:@Undo;78:expect:Both heroes are back;79:click:@Hero cards;83:expect:No secondary skills;86:click:@Hero cards;90:expect:Backpack 1/50;93:click:@Done' },
+    # The hero card and the army panel remain reachable together at the smallest supported height.
+    @{ Name = 'game-hero-formation-720p'; App = 'EternalWars.Game'; Frames = 68; Map = $heroScreenMap; Resolution = '1280x720'; Seed = 405099357
+       Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury · Basic;24:joy:DpadRight;28:expect:Prospecting · Not learned;30:click:@Tight;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
+    # An explicit target swaps different creatures or puts the displaced axe in the receiver's backpack.
+    @{ Name = 'game-exchange-targets'; App = 'EternalWars.Game'; Frames = 84; Map = $exchangeMap
+       Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:1024,812;20:move:1028,814;21:move:1030,816;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1098,203;41:move:1100,205;42:move:1104,207;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
     # The exchange screen (ADR-407): Orrin steps onto Valeska. The footmen's hover badge; Alt + → gives his whole army
-    # (one footman stays), Space swaps the armies, Alt + ← is refused (her one footman stays); the spine's "give every artifact right", Ctrl +
+    # (one footman stays), Space swaps the armies, Alt + ← is refused (her one footman stays); give every artifact right, Ctrl +
     # Space swaps the worn sets, the hover badge on his axe; her Iron Band dragged onto his ring, Shift + ← gives hers back, Ctrl + → gives
-    # everything right (the machines, which both have, stay out); Ctrl + Z reverts all of it (HXS-5), so Revert is greyed and its click does
+    # everything right (the machines, which both have, stay out); Ctrl + Z reverts all of it (HXS-5), so Undo is greyed and its click does
     # nothing; Escape ends the exchange.
     @{ Name = 'game-exchange'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:144,812;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Give every artifact right;36:key:Ctrl+Space;40:move:468,231;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Revert;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:144,812;20:key:Alt+Right;24:key:Space;28:key:Alt+Left;32:click:@Transfer artifacts;36:key:Ctrl+Space;40:move:420,205;44:drag:@Iron Band>@Ring: —;48:key:Shift+Left;52:key:Ctrl+Right;56:key:Ctrl+Z;60:click:@Undo;64:key:Escape' },
     # A hero hired in Brightwall's tavern (T, then V) stands at the town's entrance with its model on the map once the town screen closes
     # (ADR-465).
     @{ Name = 'game-hire-hero'; App = 'EternalWars.Game'; Frames = 44; Map = $heroScreenMap; Seed = 405099357
@@ -516,13 +525,13 @@ $scenarios = @(
     # sends every footman back; the badge on his blade gives it to her (carried: her weapon slot is taken); Shift + the badge on her axe puts
     # it into his backpack; Escape ends the exchange.
     @{ Name = 'game-exchange-gestures'; App = 'EternalWars.Game'; Frames = 70; Map = $exchangeMap
-       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1034,812;25:move:1006,794;26:hold:Shift,4;27:click:1006,794;32:press:Half;35:press:Send;40:hold:Alt,6;41:drag:1186,812,288,812;48:move:468,231;49:move:454,219;50:click:454,219;56:move:1041,231;57:move:1027,219;58:hold:Shift,4;59:click:1027,219;64:key:Escape' },
+       Input = '3:key:Enter;10:key:Right;16:move:60,812;17:move:32,794;18:click:32,794;24:move:1028,812;25:move:1000,792;26:hold:Shift,4;27:click:1000,792;32:press:Half;35:press:Send;39:expect:Troops 5   ·;40:hold:Alt,6;41:drag:1186,812,288,812;48:move:420,205;49:move:410,194;50:click:410,194;54:expect:Backpack 1/50;56:move:1102,205;57:move:1091,194;58:hold:Shift,4;59:click:1091,194;62:expect:Backpack 2/50;64:key:Escape' },
     # The exchange in a town (HXS-6): Orrin walks into Castlebridge and into the garrison; Escape, Valeska is picked in the hero list and walks
     # in; the bottom bar's Exchange (X) opens the exchange screen, Valeska on the left and Orrin, whose army is the garrison, on the right.
     # Alt + → gives her army to the garrison (one creature stays), Shift + → her axe; Ctrl + Z reverts both; Ctrl + ← gives her the whole
     # garrison and Orrin's blade and band; Escape ends the exchange and the town screen shows again, Escape leaves it.
     @{ Name = 'game-town-exchange'; App = 'EternalWars.Game'; Frames = 104; Map = $townExchangeMap
-       Input = '3:key:Enter;12:key:Up;26:press:Orrin into the garrison;32:key:Escape;36:press:Valeska;40:key:Left;46:key:Up;62:key:X;68:key:Alt+Right;72:key:Shift+Right;76:key:Ctrl+Z;82:key:Ctrl+Left;90:key:Escape;98:key:Escape' },
+       Input = '3:key:Enter;12:key:Up;26:press:Orrin into the garrison;32:key:Escape;36:press:Valeska;40:key:Left;46:key:Up;62:key:X;66:click:@8 | Archer;69:expect:Archer   10 → 18;70:expect:Archer   8 → 0;71:key:Alt+Right;75:key:Shift+Right;79:key:Ctrl+Z;83:key:Ctrl+Left;87:expect:Troops 0;90:key:Escape;98:key:Escape' },
     # The hero screen's army bar (ADR-294): Tab selects Orrin, H opens his screen; the pikemen dragged to an empty slot; Ctrl + drag moves one
     # archer; Alt + click spreads the archers; a right click on a stack opens its information.
     @{ Name = 'game-hero-armies'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap

@@ -55,6 +55,24 @@ public class FormationTests
     }
 
     [Fact]
+    public void FormationPreview_PreservesSlotOrderAndFootprintsAcrossColumns()
+    {
+        var catalog = Create("A.B").Creatures;
+        var creature = catalog.Get(BuiltInCreatures.Footman);
+        var stacks = Enumerable.Range(0, 7).Select(i => new BattleStackSpec(creature, 10, i)).ToList();
+        stacks.Insert(0, BattleStackSpec.Of(WarMachineKind.AmmoCart));
+        var first = BattleSetup.FormationPositions(stacks, ArmyFormation.Loose).ToList();
+        Assert.Equal(Enumerable.Range(0, 7), first.Select(p => p.Stack.SourceSlot));
+        Assert.All(first, p => Assert.Equal(0, p.Position.X));
+        Assert.Empty(BattleSetup.FormationPositions([], ArmyFormation.Tight));
+
+        var large = catalog.All.First(c => c.Size.Cells() == 4);
+        var second = BattleSetup.FormationPositions(stacks.Select(s => s with { Creature = large }), ArmyFormation.Tight).ToList();
+        Assert.Equal([0, 0, 0, 0, 0, 5, 5], second.Select(p => p.Position.X));
+        Assert.Equal([0, 5, 10, 15, 20, 7, 12], second.Select(p => p.Position.Y));
+    }
+
+    [Fact]
     public void TheFormation_IsTheAttackingHeros_TheDefendingHeroKeepsItsOwn()
     {
         var state = Create("AB");

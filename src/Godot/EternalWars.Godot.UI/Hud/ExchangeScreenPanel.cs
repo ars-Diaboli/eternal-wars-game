@@ -1,7 +1,5 @@
 using EternalWars.Core.Domain.Armies;
-using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
-using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -9,7 +7,6 @@ using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
-using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud.ExchangeScreen;
 using EternalWars.Godot.UI.Hud.HeroScreen;
@@ -24,12 +21,9 @@ namespace EternalWars.Godot.UI.Hud;
 /// <list type="bullet">
 /// <item>two mirrored hero sides (<see cref="ExchangeHeroPanel"/>), the mover on the left, each laid out as the hero screen (ADR-503): the portrait
 /// card with the skills, the paper doll with the war machines and the backpack, and in the row below them its army;</item>
-/// <item>the spine between them, a column of buttons in bands, each giving from one hero to the other in one command or swapping: everything,
-/// the whole army (one creature of the weakest stack stays, HXS-3), the war machines, every artifact (HXS-4), the armies swapped, the worn sets
-/// swapped. A button the rules would refuse now is greyed (<see cref="ArmyArrangementPreview"/>, <see cref="ExchangeTransferPreview"/>), and its
-/// name, key and reason show on the status bar;</item>
+/// <item>a reversible direction, the selected transfer and separate bulk and swap actions, with both results beside the army names;</item>
 /// <item>between the two armies the army's action strip, which acts on the stack picked on either side;</item>
-/// <item>in the title row the screen's status line and Revert (HXS-5), which puts both heroes back as they were when the exchange opened
+/// <item>in the title row the screen's status line and Undo (HXS-5), which puts both heroes back as they were when the exchange opened
 /// (<see cref="RevertExchangeCommand"/>), greyed until something has changed.</item>
 /// </list>
 /// Stacks move as on the town screen (ADR-294): a drag, a click then a slot, the quick arrangements, the hover badge (Shift: how many) and Alt +
@@ -42,31 +36,30 @@ namespace EternalWars.Godot.UI.Hud;
 /// </summary>
 public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 {
-    /// <summary>Each spine key, what it does and its way (right: from the left-hand hero to the right-hand one).</summary>
-    private static readonly (ExchangeKey Key, SpineMove Move, bool Right)[] Keys =
+    /// <summary>Each transfer key, what it does and its way (right: from the left-hand hero to the right-hand one).</summary>
+    private static readonly (ExchangeKey Key, Transfer Move, bool Right)[] Keys =
     [
-        (ExchangeKey.SwapArmies, SpineMove.SwapArmies, true),
-        (ExchangeKey.SwapWorn, SpineMove.SwapWorn, true),
-        (ExchangeKey.GiveArmyRight, SpineMove.GiveArmy, true),
-        (ExchangeKey.GiveArmyLeft, SpineMove.GiveArmy, false),
-        (ExchangeKey.GiveArtifactsRight, SpineMove.GiveArtifacts, true),
-        (ExchangeKey.GiveArtifactsLeft, SpineMove.GiveArtifacts, false),
-        (ExchangeKey.GiveAllRight, SpineMove.GiveAll, true),
-        (ExchangeKey.GiveAllLeft, SpineMove.GiveAll, false),
+        (ExchangeKey.SwapArmies, Transfer.SwapArmies, true),
+        (ExchangeKey.SwapWorn, Transfer.SwapWorn, true),
+        (ExchangeKey.GiveArmyRight, Transfer.GiveArmy, true),
+        (ExchangeKey.GiveArmyLeft, Transfer.GiveArmy, false),
+        (ExchangeKey.GiveArtifactsRight, Transfer.GiveArtifacts, true),
+        (ExchangeKey.GiveArtifactsLeft, Transfer.GiveArtifacts, false),
+        (ExchangeKey.GiveAllRight, Transfer.GiveAll, true),
+        (ExchangeKey.GiveAllLeft, Transfer.GiveAll, false),
     ];
 
-    /// <summary>The width of an action strip button ("Send all →" with its icon), three to a row between the armies.</summary>
-    private const float StripButtonWidth = 108;
+    /// <summary>Three action buttons per row between the armies.</summary>
+    private const float StripButtonWidth = 104;
 
     private readonly VBoxContainer _page = new();
     private readonly Label _title = new() { ThemeTypeVariation = UiTheme.TitleLabel };
     private readonly Label _status = new()
     {
-        AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill, ThemeTypeVariation = UiTheme.QuietLabel,
+        ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, SizeFlagsHorizontal = SizeFlags.ExpandFill, ThemeTypeVariation = UiTheme.QuietLabel,
     };
 
-    private readonly List<(Button Button, Label Caption, SpineMove Move, bool Right)> _spine = [];
-    private readonly Button _revert = new Button { Text = "Revert" }.WithIcon(UiIcon.Undo, keepText: true);
+    private readonly Button _revert = new Button { Text = Texts.Key("exchange.undo") }.WithIcon(UiIcon.Undo, keepText: true);
     private GameSession _session = null!;
     private ArmyBarGroup _bars = null!;
     private ExchangeHeroPanel _left = null!;
@@ -75,9 +68,11 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     private HeroExchangeDecision? _exchange;
     private object? _shownDecision; // the question the screen was last refreshed with
 
-    /// <summary>What a spine button does, from the left-hand hero to the right-hand one or back (swaps have one button).</summary>
-    private enum SpineMove
+    /// <summary>What a transfer button does, from the left-hand hero to the right-hand one or back (swaps have one button).</summary>
+    private enum Transfer
     {
+        Selected,
+        SendKind,
         GiveAll,
         GiveArmy,
         SwapArmies,
@@ -113,19 +108,29 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
             Dismisses = false, // the exchange's question refuses it, and a revert would bring the stack back
             NoDismissal = "No stack is dismissed during an exchange: end it first.",
             Status = ShowStatus,
+            SplitPreview = PreviewSplit,
+            SplitClosed = RefreshTransfers,
         };
+        var width = IsInsideTree() ? GetViewportRect().Size.X : 1280;
+        _left = new ExchangeHeroPanel(this, left: true, _bars, width);
+        _right = new ExchangeHeroPanel(this, left: false, _bars, width);
         _bars.PickChanged += () =>
         {
             if (_bars.Picked is not null)
             {
+                _rightward = Equals(_bars.Picked.Army, _left.Key);
                 _left.Gear.Unpick(); // a stack picked drops the artifact picked
                 _right.Gear.Unpick();
             }
+
+            RefreshTransfers();
         };
-        _left = new ExchangeHeroPanel(this, left: true, _bars);
-        _right = new ExchangeHeroPanel(this, left: false, _bars);
+        _left.Gear.PickChanged += SelectionChanged;
+        _right.Gear.PickChanged += SelectionChanged;
         _left.Pair(_right);
         _right.Pair(_left);
+        WatchTargets(_left);
+        WatchTargets(_right);
 
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         OffsetBottom = -StatusBar.Height; // the status bar stays in sight below (ADR-204)
@@ -137,10 +142,12 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         var columns = new HBoxContainer { SizeFlagsVertical = SizeFlags.ExpandFill };
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(_left.Top); // each side its own panels, as the hero screen's (ADR-503)
-        columns.AddChild(Spine());
+        columns.AddChild(TransferPanel());
         columns.AddChild(_right.Top);
         _page.AddChild(columns);
         _page.AddChild(ArmyRow());
+        Resized += FitPanels;
+        FitPanels();
         Visible = false;
 
         _left.Watch(session.Events);
@@ -155,7 +162,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
                 Refresh();
             }
         });
-        // The armies and the spine's greyed buttons follow every move.
+        // The armies and the available transfers follow every move.
         new RefreshScheduler(this, RefreshMoves)
             .On<ArmyChanged>(session.Events)
             .On<GarrisonChanged>(session.Events) // a garrison hero's army in a town's exchange (HXS-6)
@@ -169,7 +176,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     }
 
     /// <summary>
-    /// The spine's keys and the focus keys, ahead of the GUI: an arrow with a modifier would move the focus and Space would press the focused
+    /// The transfer keys and the focus keys, ahead of the GUI: an arrow with a modifier would move the focus and Space would press the focused
     /// button. A focus outside the screen comes to its first control.
     /// </summary>
     public override void _Input(InputEvent @event)
@@ -253,14 +260,32 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         // While an artifact is dragged the places of both heroes that take it are marked (the drag data is set before the notification).
         if (what == NotificationDragBegin && Visible)
         {
-            var dragged = ArtifactDrag.Dragged(GetViewport());
-            _left.Gear.DragChanged(dragged);
-            _right.Gear.DragChanged(dragged);
+            var viewport = GetViewport();
+            _draggedItem = ArtifactDrag.Dragged(viewport);
+            _draggedStack = viewport.GuiGetDragData().Obj is StackDragPayload stack && stack.Group == _bars ? stack.From : null;
+            _left.Gear.DragChanged(_draggedItem);
+            _right.Gear.DragChanged(_draggedItem);
+            if (_draggedItem is not null || _draggedStack is not null)
+            {
+                _rightward = _draggedItem is { } item ? item.Hero == _left.Shown?.Id : Equals(_draggedStack?.Army, _left.Key);
+                RefreshTransfers();
+            }
         }
-        else if (what == NotificationDragEnd)
+        else if (what == NotificationDragEnd && (_draggedItem is not null || _draggedStack is not null))
         {
+            _draggedItem = null;
+            _draggedStack = null;
             _left.Gear.DragChanged(null);
             _right.Gear.DragChanged(null);
+            if (_bars.Picked is not null || Item is not null)
+            {
+                _rightward = Item is { } item ? item.Hero == _left.Shown?.Id : Equals(_bars.Picked?.Army, _left.Key);
+            }
+
+            if (SliderDialog.Current is null) // Shift + drop already opened a split preview. SplitClosed restores the headings.
+            {
+                RefreshTransfers();
+            }
         }
     }
 
@@ -282,7 +307,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 
     public void ShowStatus(string text)
     {
-        _status.Text = text;
+        _status.Text = _status.TooltipText = text;
         if (Visible)
         {
             Announce?.Invoke(text); // a cleared line clears the bar too, so no picking hint or refusal outlives its moment; a hidden screen keeps off it
@@ -294,7 +319,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         Visible && !ConfirmDialog.AnyOpen && IsCovered?.Invoke() != true && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit);
 
     /// <summary>
-    /// The focus order: the controls that take the focus in tree order, the title row (Revert, close), then the left-hand panels, the spine and
+    /// The focus order: the controls that take the focus in tree order, the title row (Undo, Done), then the left-hand panels, the transfer controls and
     /// the right-hand panels, whose mirrored parts are added right to left so the order runs as the eye does, then the left army, the action strip
     /// and the right army.
     /// </summary>
@@ -334,19 +359,17 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
             return;
         }
 
-        _left.Gear.Unpick();
-        _right.Gear.Unpick();
-        _bars.Picked = null;
+        ClearSelection();
         if (RunAll([new RevertExchangeCommand(_session.State.CurrentPlayer.Id)]))
         {
-            ShowStatus("Both heroes are back as they were.");
+            ShowStatus(Texts.Line("exchange.restored"));
         }
     }
 
     /// <summary>Why Revert would be refused now (the service's rule: something has changed since the exchange opened), or null.</summary>
     private string? RevertRefusal() =>
-        ((IExchangeScreenHost)this).Exchange is not { } exchange ? "No hero exchange is open."
-        : exchange.Opened.Count == 0 || !exchange.HasChanged(_session.State) ? "Nothing has changed since the exchange opened."
+        ((IExchangeScreenHost)this).Exchange is not { } exchange ? Texts.Line("exchange.closed")
+        : exchange.Opened.Count == 0 || !exchange.HasChanged(_session.State) ? Texts.Line("exchange.unchanged")
         : null;
 
     /// <summary>The hero of a side's key ("left": the mover, "right": the other).</summary>
@@ -404,6 +427,9 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
 
         if (!exchange.Equals(_exchange))
         {
+            _rightward = true;
+            _details.SetPressedNoSignal(false);
+            FitPanels();
             // A new exchange: nothing picked, the backpacks unfiltered, and a focus left on the map behind the screen dropped.
             _bars.Picked = null;
             _left.Gear.Reset();
@@ -423,213 +449,46 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         }
 
         _title.Text = exchange.Town is { } town && _session.State.FindObject(town) is { } place
-            ? $"Exchange in {place.Name}: {mover.Name} and {other.Name}"
-            : $"Exchange: {mover.Name} and {other.Name}";
+            ? Texts.Line("exchange.title-town", ("town", place.Name))
+            : Texts.Line("exchange.title-heroes", ("first", mover.Name), ("second", other.Name));
         _left.Show(mover);
         _right.Show(other);
-        RefreshSpine();
+        RefreshTransfers();
         ChainFocus();
     }
 
-    /// <summary>After a move: the two army rows (a town's exchange moves the garrison) and the spine.</summary>
+    /// <summary>After a move: the two army rows (a town's exchange moves the garrison) and the transfers.</summary>
     private void RefreshMoves()
     {
         if (_left.Shown is { } mover && _right.Shown is { } other)
         {
             _left.ShowArmy(mover);
             _right.ShowArmy(other);
-            RefreshSpine();
-        }
-    }
-
-    // The spine --------------------------------------------------------------------------------------------------
-
-    /// <summary>The bands: everything, the army, the war machines, the artifacts; → gives right, ← left, ⇄ swaps.</summary>
-    private VBoxContainer Spine()
-    {
-        var spine = new VBoxContainer { CustomMinimumSize = UiSizes.Width(76), Alignment = BoxContainer.AlignmentMode.Center };
-        spine.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        Band(spine, Texts.Key("exchange.all"), (SpineMove.GiveAll, true), (SpineMove.GiveAll, false));
-        Band(spine, Texts.Key("exchange.army"), (SpineMove.GiveArmy, true), (SpineMove.SwapArmies, true), (SpineMove.GiveArmy, false));
-        Band(spine, Texts.Key("exchange.machines"), (SpineMove.GiveMachines, true), (SpineMove.GiveMachines, false));
-        Band(spine, Texts.Key("exchange.artifacts"), (SpineMove.GiveArtifacts, true), (SpineMove.SwapWorn, true), (SpineMove.GiveArtifacts, false));
-        return spine;
-    }
-
-    private void Band(VBoxContainer spine, string name, params (SpineMove Move, bool Right)[] moves)
-    {
-        if (spine.GetChildCount() > 0)
-        {
-            spine.AddChild(UiSpacing.Space(UiSpacing.Section));
-        }
-
-        spine.AddChild(new Label { Text = name, ThemeTypeVariation = UiTheme.QuietLabel, HorizontalAlignment = HorizontalAlignment.Center });
-        foreach (var (move, right) in moves.OrderBy(m => m.Right))
-        {
-            var button = new Button
-            {
-                CustomMinimumSize = UiSizes.Size(0, 38),
-                SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            };
-            var caption = new Label
-            {
-                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                MouseFilter = MouseFilterEnum.Ignore, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-            };
-            caption.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
-            button.AddChild(caption);
-            caption.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-            var label = Label(move, right);
-            button.SetMeta(UiIcons.StatusLabelMeta, KeyOf(move, right) is { } key ? $"{label} ({ExchangeScreenKeys.KeyName(key)})" : label);
-            button.SetMeta(AutoInput.LabelMeta, label);
-            button.Pressed += () => Act(move, right);
-            void Preview()
-            {
-                if (Plan(move, right) is { } preview)
-                {
-                    ShowStatus(preview.Refusal ?? $"{preview.What} {preview.Note}".TrimEnd());
-                }
-            }
-
-            button.MouseEntered += Preview;
-            button.FocusEntered += Preview;
-            _spine.Add((button, caption, move, right));
-            spine.AddChild(button);
-        }
-    }
-
-    private static ExchangeKey? KeyOf(SpineMove move, bool right)
-    {
-        foreach (var (key, keyMove, keyRight) in Keys)
-        {
-            if (keyMove == move && keyRight == right)
-            {
-                return key;
-            }
-        }
-
-        return null;
-    }
-
-    private static string Label(SpineMove move, bool right) => move switch
-    {
-        SpineMove.SwapArmies => "Swap the armies",
-        SpineMove.SwapWorn => "Swap the worn artifacts",
-        SpineMove.GiveAll => $"Give everything {(right ? "right" : "left")}",
-        SpineMove.GiveArmy => $"Give the whole army {(right ? "right" : "left")}",
-        SpineMove.GiveMachines => $"Give the war machines {(right ? "right" : "left")}",
-        _ => $"Give every artifact {(right ? "right" : "left")}",
-    };
-
-    /// <summary>Each spine button greyed with the rules' refusal, else saying what it does.</summary>
-    private void RefreshSpine()
-    {
-        foreach (var (button, caption, move, right) in _spine)
-        {
-            var plan = Plan(move, right);
-            button.Disabled = plan is not { Refusal: null };
-            var target = right ? _right.Shown : _left.Shown;
-            caption.Modulate = button.Disabled ? UiTheme.DimmedDisabled : Colors.White;
-            caption.Text = move is SpineMove.SwapArmies or SpineMove.SwapWorn
-                ? Texts.Key("exchange.swap")
-                : Texts.Line("exchange.to", ("hero", target?.Name));
-            button.TooltipText = plan?.Refusal ?? plan?.What ?? "";
-        }
-
-        var revert = RevertRefusal();
-        _revert.Disabled = revert is not null;
-        _revert.TooltipText = revert ?? "Put both heroes back as they were when the exchange opened: armies, war machines and artifacts.";
-    }
-
-    /// <summary>A spine button or key: what it does, or its refusal on the status line.</summary>
-    private void Act(SpineMove move, bool right)
-    {
-        if (Plan(move, right) is not { } plan)
-        {
-            return;
-        }
-
-        if (plan.Refusal is { } refusal)
-        {
-            ShowStatus(refusal);
-            return;
-        }
-
-        _left.Gear.Unpick();
-        _right.Gear.Unpick();
-        _bars.Picked = null;
-        if (RunAll(plan.Commands) && plan.Note is { } note)
-        {
-            ShowStatus(note);
-        }
-    }
-
-    /// <summary>
-    /// What a spine move would send now, from the left-hand hero to the right-hand one (<paramref name="right"/>) or back: the commands, what they
-    /// do, or why the rules would refuse them, and the note of the stacks that stay for want of room. Null while no exchange shows.
-    /// </summary>
-    private SpinePlan? Plan(SpineMove move, bool right)
-    {
-        if (_left.Shown is not { } leftHero || _right.Shown is not { } rightHero || ArmyOf(leftHero) is not { } leftArmy
-            || ArmyOf(rightHero) is not { } rightArmy)
-        {
-            return null;
-        }
-
-        var state = _session.State;
-        var player = state.CurrentPlayer.Id;
-        var (from, to, fromArmy, toArmy) = right ? (leftHero, rightHero, leftArmy, rightArmy) : (rightHero, leftHero, rightArmy, leftArmy);
-        switch (move)
-        {
-            case SpineMove.GiveArmy:
-                var given = ArmyArrangementPreview.Of(state, player, fromArmy, 0, ArmyArrangement.GiveAll, toArmy);
-                return new SpinePlan([new ArrangeArmyCommand(player, fromArmy, 0, ArmyArrangement.GiveAll, toArmy)],
-                    $"{from.Name} gives {to.Name} the whole army"
-                    + (fromArmy is { Town: not null, Which: TownArmy.Garrison } ? "." : "; one creature of the weakest stack stays (HXS-3)."),
-                    given.Refusal, given.StayedNote);
-            case SpineMove.SwapArmies:
-                var swapped = ArmyArrangementPreview.Of(state, player, leftArmy, 0, ArmyArrangement.Swap, rightArmy);
-                return new SpinePlan([new ArrangeArmyCommand(player, leftArmy, 0, ArmyArrangement.Swap, rightArmy)],
-                    $"{leftHero.Name} and {rightHero.Name} trade armies, slot for slot.", swapped.Refusal, null);
-            case SpineMove.GiveMachines:
-                return new SpinePlan([new GiveWarMachinesCommand(player, from.Id, to.Id)], $"{from.Name} gives {to.Name} every war machine it lacks.",
-                    ExchangeTransferPreview.Machines(state, player, from.Id, to.Id), null);
-            case SpineMove.GiveArtifacts:
-                return new SpinePlan([new TransferArtifactsCommand(player, from.Id, to.Id, ArtifactTransfer.All)],
-                    $"{from.Name} gives {to.Name} every artifact: worn where the slot is free, the rest carried.",
-                    ExchangeTransferPreview.Artifacts(state, player, from.Id, to.Id, ArtifactTransfer.All), null);
-            case SpineMove.SwapWorn:
-                return new SpinePlan([new TransferArtifactsCommand(player, leftHero.Id, rightHero.Id, ArtifactTransfer.SwapWorn)],
-                    $"{leftHero.Name} and {rightHero.Name} trade what they wear; the backpacks stay.",
-                    ExchangeTransferPreview.Artifacts(state, player, leftHero.Id, rightHero.Id, ArtifactTransfer.SwapWorn), null);
-            default:
-                // Everything: each part the rules would take, in one go; refused only when no part would be. The note says what stayed: the
-                // stacks without room, and each part left out with its reason.
-                var parts = new[] { Plan(SpineMove.GiveArmy, right), Plan(SpineMove.GiveMachines, right), Plan(SpineMove.GiveArtifacts, right) }
-                    .OfType<SpinePlan>().ToList();
-                var taken = parts.Where(p => p.Refusal is null).ToList();
-                var stayed = taken.Select(p => p.Note).Concat(parts.Select(p => p.Refusal)).OfType<string>().ToList();
-                return new SpinePlan([.. taken.SelectMany(p => p.Commands)],
-                    $"{from.Name} gives {to.Name} the army, the war machines and every artifact, as far as each can go.",
-                    taken.Count == 0 ? string.Join('\n', parts.Select(p => p.Refusal)) : null,
-                    stayed.Count == 0 ? null : string.Join(' ', stayed));
+            RefreshTransfers();
         }
     }
 
     // Layout -----------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// The title with the two heroes' names, the status line, Revert, then the close button, which ends the exchange: one line, so the page keeps
+    /// The title with the two heroes' names, the status line, Undo, then Done, which ends the exchange: one line, so the page keeps
     /// its height for the panels.
     /// </summary>
     private HBoxContainer TitleRow()
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
+        if (OS.IsDebugBuild())
+        {
+            row.AddChild(new Control { CustomMinimumSize = UiSizes.Width(64) }); // leave the live frame rate clear
+        }
+
         row.AddChild(_title);
         _status.VerticalAlignment = VerticalAlignment.Center;
         _status.HorizontalAlignment = HorizontalAlignment.Right;
         row.AddChild(_status);
+        _details.Toggled += _ => FitPanels();
+        row.AddChild(_details);
         _revert.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _revert.SetMeta(UiIcons.StatusLabelMeta, ExchangeScreenKeys.Hint(ExchangeKey.Revert));
         _revert.Pressed += Revert;
@@ -646,14 +505,12 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _strip = new ArmyActionStrip(_bars) { SizeFlagsVertical = SizeFlags.ShrinkCenter, Alignment = FlowContainer.AlignmentMode.Center };
+        _strip = new ArmyActionStrip(_bars, separateTransfer: true) { SizeFlagsVertical = SizeFlags.ShrinkCenter, Alignment = FlowContainer.AlignmentMode.Center };
         _strip.InColumns(3, StripButtonWidth);
+        WatchMove(_strip.SendKind, Transfer.SendKind);
         row.AddChild(_left.ArmyFrame);
         row.AddChild(_strip);
         row.AddChild(_right.ArmyFrame);
         return row;
     }
-
-    /// <summary>A spine move's commands, what it does, why it would be refused (null: it would not), and the note of the stacks that stay.</summary>
-    private sealed record SpinePlan(IReadOnlyList<GameCommand> Commands, string What, string? Refusal, string? Note);
 }

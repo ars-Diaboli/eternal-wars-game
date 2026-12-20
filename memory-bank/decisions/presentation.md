@@ -300,6 +300,7 @@
 | [685](#adr-685-anchored-and-pinned-inspection-2026-12-20) | Anchored and pinned inspection (2026-12-20) | implemented |
 | [687](#adr-687-quest-history-and-adventure-cards-2026-12-20) | Quest history and adventure cards (2026-12-20) | implemented |
 | [688](#adr-688-town-service-previews-2026-12-20) | Town service previews (2026-12-20) | implemented |
+| [689](#adr-689-hero-and-exchange-previews-2026-12-20) | Hero and exchange previews (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -2772,7 +2773,7 @@ terrain textures only; no code, rule or format change. The prompts are in
   exchange screen's compact card takes the same bars.
 
 ### ADR-463: The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03)
-**Status**: implemented (2026-12-03). The owner reworked the hero screen (the skills onto the portrait card, the spell book as a window, the
+**Status**: implemented (2026-12-03), partly superseded by ADR-689 (dismissal and formation layout). The owner reworked the hero screen (the skills onto the portrait card, the spell book as a window, the
 backpack scrolling beside the doll, the heroes in a column on the right, the army under the doll) and left these notes.
 
 - **Artifacts**: the doll's, the backpack's and the war machines' tiles are 72 px (56 on a window under 1,600 px wide), so the doll and the
@@ -3185,7 +3186,7 @@ spell's rank.
   (`HeroSkillIconsSection.Tile`). The tiles lose the pips' row, so the skill table is shorter.
 
 ### ADR-503: The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06)
-**Status**: implemented (2026-12-06). Changes ADR-407's exchange layout (the compact card, the skills as small icons, the machines in a
+**Status**: implemented (2026-12-06), partly superseded by ADR-689 (transfer controls and narrow layout). Changes ADR-407's exchange layout (the compact card, the skills as small icons, the machines in a
 column of their own). The owner's note: bring the hero exchange screen much closer to the hero screen in layout and structure.
 
 - **A side** (the mover's on the left, the other mirrored on the right so the dolls face each other by the spine) is the hero screen's
@@ -4911,3 +4912,17 @@ from this week's, and the same recruits can cost a different amount when sent to
 source, buyer and route before sending the existing commands. Show prices even for owned machines and compare
 the governor's benefits with the candidate's in the same units. Keep the army and both stacks together through
 the final, Cancel-first transformer question so the player can check every irreversible loss.
+
+### ADR-689: Hero and exchange previews (2026-12-20)
+**Status**: implemented. Extends ADR-407, ADR-462 and ADR-505. Supersedes parts of the layouts in ADR-463 and ADR-503.
+
+Apply the [approved hero and exchange designs](../../docs/design/presentation.md#hero-and-exchange-screens).
+A visitor must keep a creature while a garrison may empty. A weapon can replace another on a direct drop
+or go into a backpack on a quick transfer. Show the planned result for each side before sending the existing
+commands. Preserve the exchange opening as the single Undo point. On narrow screens give both inventories
+priority and let the player bring both portrait cards forward together.
+
+Use the battle deployment calculation for the formation diagram so large stacks and additional columns stay
+accurate. Give skills a focus caption and distinguish a siege-only machine from one ready in the field.
+Keep dismissal beside the hero's identity and name the losses before confirmation so an inventory change
+cannot be confused with removing a hero.

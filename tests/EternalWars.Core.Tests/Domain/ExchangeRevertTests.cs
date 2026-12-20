@@ -46,6 +46,120 @@ public class ExchangeRevertTests
     private static string Picture(Hero hero) =>
         $"{string.Join(",", hero.Army.Slots)}|{string.Join(",", hero.WarMachines.Order())}|{hero.Artifacts}|{hero.TotalSpellPower}|{hero.TotalAttack}";
 
+    [Theory]
+    [InlineData("stack")]
+    [InlineData("swap")]
+    [InlineData("merge")]
+    [InlineData("split")]
+    [InlineData("item")]
+    [InlineData("pack")]
+    [InlineData("worn")]
+    [InlineData("armies")]
+    [InlineData("all")]
+    [InlineData("reverse")]
+    public void TransferPreview_LeavesTheGameAloneAndMatchesBothResults(string move)
+    {
+        var (session, _, _) = Meeting();
+        var state = session.State;
+        var decision = Assert.IsType<HeroExchangeDecision>(state.PendingDecision);
+        var preview = new ExchangePreview(state, decision, right: move != "reverse");
+        var plan = move switch
+        {
+            "stack" => preview.Troops(ArmyArrangement.SendStack, 1),
+            "swap" => preview.Drop(0, 0),
+            "merge" => preview.Drop(1, 0, 1),
+            "split" => preview.Troops(ArmyArrangement.SendStack, 1, 2),
+            "item" => preview.Item("centaurs-ax", worn: true),
+            "pack" => preview.Item("iron-band", worn: false),
+            "worn" => preview.Artifacts(swapWorn: true),
+            "armies" => preview.Troops(ArmyArrangement.Swap),
+            _ => preview.All(),
+        };
+        Assert.False(decision.HasChanged(state));
+        CheckPlan(session, plan);
+    }
+
+    [Fact]
+    public void TransferPreview_RejectsAStaleSelectionAndMergesAllButTheLastCreature()
+    {
+        var (session, _, _) = Meeting();
+        var state = session.State;
+        var exchange = Assert.IsType<HeroExchangeDecision>(state.PendingDecision);
+        session.Execute(new GiveWarMachineCommand(Blue, C, WarMachineSlot.Tent, A)).ThrowIfRejected();
+        var preview = new ExchangePreview(state, exchange, right: true);
+        var missing = preview.Item("iron-band", worn: true);
+        Assert.NotNull(missing.Refusal);
+        Assert.Empty(missing.Commands);
+        Assert.True(missing.From.Matches(state));
+        Assert.True(missing.To.Matches(state));
+        CheckPlan(session, preview.Machines());
+        var reverse = new ExchangePreview(state, exchange, right: false);
+        var plan = reverse.Troops(ArmyArrangement.SendStack, 0);
+        Assert.Equal(1, plan.From.Army[0]!.Count);
+        Assert.Equal(8, plan.To.Army[1]!.Count);
+        Assert.Equal(8, plan.To.TroopCount(Archer));
+        Assert.Equal(18, plan.To.TroopCount());
+        CheckPlan(session, plan);
+    }
+
+    [Fact]
+    public void TransferPreview_PacksAnItemWhenTheSlotIsTakenAndLeavesDuplicateMachines()
+    {
+        var state = Create("AC.B");
+        var a = state.GetHero(A);
+        var c = state.GetHero(C);
+        a.Artifacts.ReplaceWith(["rusted-blade"], [], state.Artifacts);
+        c.Artifacts.ReplaceWith(["centaurs-ax"], [], state.Artifacts);
+        a.SetWarMachines([WarMachineSlot.Tent, WarMachineSlot.Cart]);
+        c.SetWarMachines([WarMachineSlot.Tent]);
+        var session = Start(state);
+        session.Step(A, Direction.East);
+        var decision = Assert.IsType<HeroExchangeDecision>(state.PendingDecision);
+        var preview = new ExchangePreview(state, decision, right: true);
+        var blade = preview.Item("rusted-blade", worn: true);
+        Assert.Equal(["rusted-blade"], blade.To.Backpack);
+        Assert.Equal(["centaurs-ax"], blade.To.Worn);
+        var replace = preview.Item("rusted-blade", worn: true, ontoDoll: true);
+        Assert.Equal(["centaurs-ax"], replace.To.Backpack);
+        Assert.Equal(["rusted-blade"], replace.To.Worn);
+        CheckPlan(session, replace);
+        session.Execute(new RevertExchangeCommand(Blue)).ThrowIfRejected();
+        CheckPlan(session, blade);
+        var machines = new ExchangePreview(state, decision, right: true).Machines();
+        Assert.Equal([WarMachineSlot.Tent], machines.From.Machines);
+        Assert.Equal([WarMachineSlot.Tent, WarMachineSlot.Cart], machines.To.Machines);
+        CheckPlan(session, machines);
+    }
+
+    [Fact]
+    public void TransferPreview_CanEmptyAGarrisonButKeepsTheVisitorsLastCreature()
+    {
+        var (session, town, _, _) = TownWithTwoHeroes();
+        session.Execute(new OpenTownExchangeCommand(Blue, town.Id)).ThrowIfRejected();
+        var exchange = Assert.IsType<HeroExchangeDecision>(session.State.PendingDecision);
+        var visit = new ExchangePreview(session.State, exchange, right: true).All();
+        Assert.Equal(1, visit.From.Army[0]!.Count);
+        CheckPlan(session, visit);
+        var garrison = new ExchangePreview(session.State, exchange, right: false).All();
+        Assert.Equal(town.Id, garrison.From.Garrison);
+        Assert.All(garrison.From.Army, Assert.Null);
+        CheckPlan(session, garrison);
+        Assert.True(town.Garrison.IsEmpty);
+    }
+
+    private static void CheckPlan(GameSession session, ExchangePlan plan)
+    {
+        Assert.Null(plan.Refusal);
+        Assert.NotEmpty(plan.Commands);
+        foreach (var command in plan.Commands)
+        {
+            session.Execute(command).ThrowIfRejected();
+        }
+
+        Assert.True(plan.From.Matches(session.State));
+        Assert.True(plan.To.Matches(session.State));
+    }
+
     [Fact]
     public void Revert_AfterMixedMoves_PutsBothHeroesBackAsTheyStoodWhenTheExchangeOpened()
     {

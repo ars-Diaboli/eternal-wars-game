@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.ExchangeScreen;
@@ -22,7 +23,7 @@ public enum ExchangeKey
 /// → and ← give from one hero to the other, the whole army with Alt, every artifact with Shift and everything (army, war machines, artifacts) with
 /// Ctrl; Ctrl + Z reverts the exchange (HXS-5). Delete dismisses nothing here (the exchange's open question refuses it, and the status line says so), and Tab, the plain arrows and Enter are the focus order's. The controller has
 /// B for Escape and the shoulder buttons to give everything left and right. They are input actions the game app adds to its input map
-/// (<see cref="AddToInputMap"/>), so they can be rebound later; each spine button shows its key on the status bar (<see cref="Hint"/>, ADR-204). A
+/// (<see cref="AddToInputMap"/>), so they can be rebound later; each transfer button shows its key on the status bar (<see cref="Hint"/>, ADR-204). A
 /// screen in an app without the actions falls back to the default keys.
 /// </summary>
 public static class ExchangeScreenKeys
@@ -40,7 +41,7 @@ public static class ExchangeScreenKeys
             [ExchangeKey.GiveArtifactsLeft] = ("exchange_artifacts_left", Key.Left, KeyModifierMask.MaskShift, "Give every artifact left"),
             [ExchangeKey.GiveAllRight] = ("exchange_all_right", Key.Right, KeyModifierMask.MaskCtrl, "Give everything right"),
             [ExchangeKey.GiveAllLeft] = ("exchange_all_left", Key.Left, KeyModifierMask.MaskCtrl, "Give everything left"),
-            [ExchangeKey.Revert] = ("exchange_revert", Key.Z, KeyModifierMask.MaskCtrl, "Revert"),
+            [ExchangeKey.Revert] = ("exchange_revert", Key.Z, KeyModifierMask.MaskCtrl, Texts.Line("exchange.undo-all")),
         };
 
     /// <summary>The controller's button for a key, where it has one (ADR-304).</summary>

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
@@ -10,18 +11,18 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
 
 /// <summary>
-/// Dismiss hero (HXS-10, ADR-407), set apart in the title row: it asks first and says what is lost (<see cref="HeroDismissal.Question"/>);
+/// Dismiss hero (HXS-10, ADR-407), set apart on the portrait card: it asks first and says what is lost (<see cref="HeroDismissal.Question"/>);
 /// when dismissing is refused it is greyed with the reason in its tooltip (<see cref="HeroDismissal.Check"/>). It has no key, on purpose, and
 /// the question has Cancel focused, so Enter alone loses nothing. The hero gone, the screen closes (it follows <see cref="HeroDismissed"/>).
 /// </summary>
 internal sealed class HeroDismissSection : HeroSection
 {
-    private const string What = "Dismiss hero: the hero leaves for good with its army, war machines and artifacts, after a question (no key)";
+    private static string What => Texts.Line("hero.dismiss-info");
 
     public HeroDismissSection(IHeroSectionHost panel)
         : base(panel) => Button.Pressed += Ask;
 
-    public Button Button { get; } = new Button { Text = "Dismiss hero" }.WithIcon(UiIcon.DismissHero, keepText: true);
+    public Button Button { get; } = new Button { Text = Texts.Line("hero.dismiss") }.WithIcon(UiIcon.DismissHero, keepText: true);
 
     protected override Node Anchor => Button;
 
@@ -59,7 +60,22 @@ internal sealed class HeroDismissSection : HeroSection
         }
 
         var id = hero.Id;
-        ConfirmDialog.Open(Button, "Dismiss hero", ConfirmDialog.Lines(HeroDismissal.Question(State, hero)), "Dismiss",
+        var question = HeroDismissal.Question(State, hero);
+        var body = new VBoxContainer();
+        if (question.Losses.Count > 0)
+        {
+            body.AddChild(new Label { Text = Texts.Line("hero.dismiss-losses"), Modulate = UiTheme.TextCaution });
+            var lines = ConfirmDialog.Lines([.. question.Losses]);
+            var scroll = HeroScreenPanel.Scrolled("LostPossessions", lines);
+            scroll.CustomMinimumSize = UiSizes.Size(UiSizes.MessageWidth, 1);
+            lines.MinimumSizeChanged += () => scroll.CustomMinimumSize =
+                UiSizes.Size(UiSizes.MessageWidth, Math.Min(320, lines.GetCombinedMinimumSize().Y));
+            body.AddChild(scroll);
+            body.AddChild(new HSeparator());
+        }
+
+        body.AddChild(ConfirmDialog.Lines(question.Outcome));
+        ConfirmDialog.Open(Button, question.Title, body, Texts.Line("hero.dismiss-confirm"),
             () => Run(new DismissHeroCommand(player, id)), cancelFirst: true);
     }
 }

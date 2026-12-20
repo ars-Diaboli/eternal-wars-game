@@ -153,7 +153,6 @@ public static class BattleSetup
         // War machines stand in the outermost column (ADR-073): tent at the top, offensive machine in the middle, cart at the
         // bottom (ADR-056). The army deploys from the next column.
         var machines = all.Where(s => s.Machine is not null).ToList();
-        var stacks = all.Where(s => s.Machine is null).ToList();
         var depth = 0;
         if (machines.Count > 0)
         {
@@ -173,9 +172,28 @@ public static class BattleSetup
             depth = 1;
         }
 
+        var start = depth;
+        foreach (var (stack, position) in FormationPositions(all, battle.Participant(side).Formation))
+        {
+            var size = stack.Creature.Size.Cells();
+            var x = start + position.X;
+            depth = Math.Max(depth, x + size + 1);
+            var at = new CellPosition(side == BattleSide.Attacker ? x : battle.Width - x - size, position.Y);
+            battle.MutableUnits.Add(new BattleUnit(id++, side, stack.Creature, stack.Count, stack.SourceSlot, at));
+        }
+
+        return depth;
+    }
+
+    /// <summary>Initial army positions measured from the first troop column, before mirroring or reserving the machine column.</summary>
+    public static IEnumerable<(BattleStackSpec Stack, CellPosition Position)> FormationPositions(
+        IEnumerable<BattleStackSpec> stacks, ArmyFormation formation)
+    {
+        ArgumentNullException.ThrowIfNull(stacks);
+        var depth = 0;
         var columns = new List<List<BattleStackSpec>>();
         var current = new List<BattleStackSpec>();
-        foreach (var stack in stacks)
+        foreach (var stack in stacks.Where(s => s.Machine is null))
         {
             var height = current.Sum(s => s.Creature.Size.Cells() + 1) + stack.Creature.Size.Cells();
             if (current.Count > 0 && height > BattleState.Height)
@@ -196,21 +214,18 @@ public static class BattleSetup
         {
             var columnWidth = column.Max(s => s.Creature.Size.Cells());
             var used = column.Sum(s => s.Creature.Size.Cells());
-            var tight = battle.Participant(side).Formation == ArmyFormation.Tight;
+            var tight = formation == ArmyFormation.Tight;
             var gap = tight ? 1 : (BattleState.Height - used) / (column.Count + 1);
             var y = tight ? (BattleState.Height - used - (column.Count - 1)) / 2 : gap;
             foreach (var stack in column)
             {
                 var size = stack.Creature.Size.Cells();
-                var x = side == BattleSide.Attacker ? depth : battle.Width - depth - size;
-                battle.MutableUnits.Add(new BattleUnit(id++, side, stack.Creature, stack.Count, stack.SourceSlot, new CellPosition(x, y)));
+                yield return (stack, new CellPosition(depth, y));
                 y += size + gap;
             }
 
             depth += columnWidth + 1;
         }
-
-        return depth;
     }
 
     private static int MachineRow(WarMachineKind kind) => kind switch

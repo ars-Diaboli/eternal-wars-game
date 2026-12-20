@@ -12,6 +12,11 @@ are implemented. Use `game-quest-card-720p` and `game-quest-rival` for stage cha
 Compare `game-chest-card-hd`, `game-map-sites` and `game-pickup-arrival` for selection, confirmation and passive outcomes.
 Use matching builds on LAN for the new per-player reports.
 
+The [hero and exchange screens](decisions/presentation.md#adr-689-hero-and-exchange-previews-2026-12-20) have transfer and deployment previews.
+Use `game-exchange-preview-720p`, `game-exchange-targets`, `game-exchange-gestures` and `game-town-exchange` for both
+directions, a specific destination, split counts and the garrison. Compare `game-hero-formation-720p` and
+`game-hero-screen` for skill focus, deployment and cancelling or completing dismissal.
+
 [Town service previews](decisions/presentation.md#adr-688-town-service-previews-2026-12-20) are implemented.
 Use `game-town-recruit` and `game-dwelling-caravan` for direct hires, growth and dispatch. Compare `game-town-services`
 and `game-town-services-720p` for appointment, ownership and delivery. Check Cancel followed by Convert in

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -30,18 +31,22 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
 
     public override void Show(Hero hero)
     {
-        Row.ClearChildren();
+        Row.ClearChildren(detach: true);
         var state = State;
         var across = Across?.Invoke();
         foreach (var slot in Enum.GetValues<WarMachineSlot>())
         {
             var name = TownRules.WarMachineName(state, hero, slot);
             var owned = hero.WarMachines.Contains(slot);
+            var siegeOnly = owned && slot == WarMachineSlot.Offensive && !WarMachines.FieldsOffensive(hero.SkillLevelOf(BuiltInSkills.Ballistics));
+            var availability = !owned ? Texts.Line("hero.machine-missing") : siegeOnly ? Texts.Line("hero.machine-siege") : Texts.Line("hero.machine-ready");
+            var hint = siegeOnly ? Texts.Line("hero.machine-field") : !owned ? Texts.Line("hero.machine-buy") : "";
             var frame = new PanelContainer
             {
                 CustomMinimumSize = UiSizes.Square(slotSize),
+                SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
                 MouseFilter = Control.MouseFilterEnum.Stop,
-                TooltipText = owned ? name : $"{name}: none" + (slot == WarMachineSlot.Offensive ? "" : " (a blacksmith sells one)"),
+                TooltipText = $"{name} · {availability}" + (hint.Length > 0 ? $" · {hint}" : ""),
                 Modulate = owned ? Colors.White : UiTheme.DimmedMissing,
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? name : $"{name}: —");
@@ -66,13 +71,33 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
                 Badge(frame, hero, slot, other.Other, other.Arrow);
             }
 
-            Row.AddChild(frame);
+            var machine = new VBoxContainer();
+            machine.AddThemeConstantOverride("separation", 0);
+            machine.AddChild(frame);
+            if (across is null)
+            {
+                machine.AddChild(new Label { Text = name, HorizontalAlignment = HorizontalAlignment.Center });
+            }
+
+            var status = new Label
+            {
+                Text = availability, HorizontalAlignment = HorizontalAlignment.Center,
+                Modulate = !owned ? UiTheme.TextQuiet : siegeOnly ? UiTheme.TextCaution : UiTheme.TextComplete,
+            };
+            if (across is not null)
+            {
+                status.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+            }
+
+            machine.AddChild(status);
+            Row.AddChild(machine);
         }
     }
 
     /// <summary>Bought at a blacksmith, given in an exchange, lost in battle.</summary>
     protected override void Subscribe(RefreshScheduler refresh, IEventSubscriber events) =>
-        refresh.On<WarMachineBought>(events)
+        OnArtifacts(refresh, events).On<HeroLeveledUp>(events).On<PandorasBoxOpened>(events)
+            .On<WarMachineBought>(events)
             .On<WarMachineGiven>(events)
             .On<WarMachineLost>(events);
 
@@ -80,7 +105,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
     private void Badge(PanelContainer frame, Hero hero, WarMachineSlot slot, Hero other, string arrow)
     {
         var (from, to) = (hero.Id, other.Id);
-        var badge = SlotOverlay.Badge(arrow, $"Give it to {other.Name}", UiTheme.TextComplete);
+        var badge = SlotOverlay.Badge(arrow, Texts.Line("exchange.give-machine", ("hero", other.Name)), UiTheme.TextComplete);
         badge.GuiInput += e =>
         {
             if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })

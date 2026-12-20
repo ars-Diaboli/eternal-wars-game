@@ -24,6 +24,10 @@ public sealed record ExchangeSide(
         [.. hero.Artifacts.AllWorn.Select(w => w.Id)],
         [.. hero.Artifacts.Backpack]);
 
+    /// <summary>The whole army or every stack of the selected creature, including split stacks.</summary>
+    public long TroopCount(CreatureId? creature = null) =>
+        Army.Sum(stack => stack is not null && (creature is null || stack.Creature == creature) ? (long)stack.Count : 0);
+
     /// <summary>Whether the hero still stands as it did: the same stacks in the same slots, machines, worn artifacts and backpack, in order.</summary>
     public bool Matches(GameState state)
     {

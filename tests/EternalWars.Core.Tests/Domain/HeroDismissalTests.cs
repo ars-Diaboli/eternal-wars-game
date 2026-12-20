@@ -101,6 +101,11 @@ public class HeroDismissalTests
         session.Events.Subscribe<GovernorChanged>(events.Add);
         session.Events.Subscribe<HeroDismissed>(events.Add);
 
+        var question = HeroDismissal.Question(state, a);
+        Assert.DoesNotContain(question.Losses, loss => loss.StartsWith("Army", StringComparison.Ordinal));
+        Assert.Contains($"Governorship of {town.Name}", question.Losses);
+        Assert.Contains($"garrison stays in {town.Name}", question.Outcome);
+
         session.Execute(new DismissHeroCommand(Blue, A)).ThrowIfRejected();
 
         Assert.Null(town.GarrisonHero);
@@ -108,7 +113,6 @@ public class HeroDismissalTests
         Assert.Equal(new CreatureStack(Footman, 8), town.Garrison[0]);
         Assert.Null(town.Governor);
         Assert.Equal<IEvent>([new GovernorChanged(town.Id, A, null), new HeroDismissed(A, Blue, town.Id)], events);
-        Assert.DoesNotContain("army", HeroDismissal.Question(state, a), StringComparison.Ordinal); // the troops stayed
     }
 
     [Fact]
@@ -118,29 +122,40 @@ public class HeroDismissalTests
         var a = state.GetHero(A);
         a.Name = "Orrin";
         a.Definition = state.HeroRoster.Standard.First().Id;
-        a.Army.Set(0, new CreatureStack(Footman, 20));
+        a.Army.Set(0, new CreatureStack(Footman, 19));
+        a.Army.Set(3, new CreatureStack(Footman, 1));
         a.SetWarMachines([WarMachineSlot.Offensive, WarMachineSlot.Tent]);
         a.Artifacts.ReplaceWith(["centaurs-ax", "ring-of-conjuring"], ["iron-band"], state.Artifacts);
 
-        Assert.Equal("Dismiss Orrin? The army, the war machines and 3 artifacts are lost; Orrin returns to the tavern at level 1.", HeroDismissal.Question(state, a));
+        a.HasSpellBook = true;
+        var question = HeroDismissal.Question(state, a);
+        Assert.Equal("Dismiss Orrin?", question.Title);
+        Assert.Equal("Orrin returns to the tavern at level 1.", question.Outcome);
+        Assert.Contains("Army · 20 Footman", question.Losses);
+        Assert.Contains($"War machines · {TownRules.WarMachineName(state, a, WarMachineSlot.Offensive)}, Healing Tent", question.Losses);
+        Assert.Contains("Spell book", question.Losses);
+        Assert.Contains("Worn (2) · Centaur's Axe, Ring of Conjuring", question.Losses);
+        Assert.Contains("Backpack (1) · Iron Band", question.Losses);
 
         a.Army.Set(0, null);
+        a.Army.Set(3, null);
         a.SetWarMachines([]);
         a.Artifacts.ReplaceWith(["centaurs-ax"], [], state.Artifacts);
         a.HasSpellBook = false;
         a.Definition = null;
-        Assert.Equal("Dismiss Orrin? 1 artifact is lost; Orrin is gone for good.", HeroDismissal.Question(state, a));
+        Assert.Equal("Worn (1) · Centaur's Axe", Assert.Single(HeroDismissal.Question(state, a).Losses));
 
         a.Artifacts.ReplaceWith([], [], state.Artifacts);
-        Assert.Equal("Dismiss Orrin? Orrin is gone for good.", HeroDismissal.Question(state, a));
+        Assert.Empty(HeroDismissal.Question(state, a).Losses);
+        Assert.Equal("Orrin is gone for good.", HeroDismissal.Question(state, a).Outcome);
 
         a.Definition = state.HeroRoster.All.First(h => h.Campaign).Id; // no tavern offers a campaign's hero
-        Assert.EndsWith("gone for good.", HeroDismissal.Question(state, a), StringComparison.Ordinal);
+        Assert.EndsWith("gone for good.", HeroDismissal.Question(state, a).Outcome, StringComparison.Ordinal);
         var standard = state.HeroRoster.Standard.First().Id;
         a.Definition = standard;
-        Assert.EndsWith("at level 1.", HeroDismissal.Question(state, a), StringComparison.Ordinal);
+        Assert.EndsWith("at level 1.", HeroDismissal.Question(state, a).Outcome, StringComparison.Ordinal);
         state.Setup.SetRules(state.Rules with { Bans = MapBans.None.With(MapBanKind.Hero, standard.Value, banned: true) });
-        Assert.EndsWith("gone for good.", HeroDismissal.Question(state, a), StringComparison.Ordinal); // nor one the map bans
+        Assert.EndsWith("gone for good.", HeroDismissal.Question(state, a).Outcome, StringComparison.Ordinal); // nor one the map bans
     }
 
     [Fact]

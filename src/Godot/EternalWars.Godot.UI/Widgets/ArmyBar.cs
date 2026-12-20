@@ -59,6 +59,10 @@ public sealed class ArmyBarGroup
     /// <summary>Writes a line on the screen's status line: a refusal the bars found before sending, or what an arrangement left behind.</summary>
     public Action<string>? Status { get; init; }
 
+    /// <summary>Both armies after a split across rows. A null destination means the automatic receiving slot.</summary>
+    public Func<ArmySlot, ArmySlot?, int, string>? SplitPreview { get; init; }
+    public Action? SplitClosed { get; init; }
+
     /// <summary>A stack the town can upgrade: the command and the badge's tooltip with the price; null for none.</summary>
     public Func<ArmySlot, (GameCommand Command, string Tooltip)?>? Upgrade { get; init; }
 
@@ -211,7 +215,9 @@ public sealed class ArmyBarGroup
             });
         }
 
-        SliderDialog.Open(anchor, new SliderRequest($"Split {count} {name}", 1, count - 1, count / 2, "Split", Describe: n => $"{count - n} · {n}")
+        string Describe(int n) => !Equals(from.Army, to.Army) && SplitPreview is { } preview
+            ? preview(from, to, n) : $"{count - n} · {n}";
+        var dialog = SliderDialog.Open(anchor, new SliderRequest($"Split {count} {name}", 1, count - 1, count / 2, "Split", Describe: Describe)
         {
             Quick = quick,
         }, n =>
@@ -222,6 +228,10 @@ public sealed class ArmyBarGroup
                 Run([command]);
             }
         });
+        if (SplitClosed is { } closed)
+        {
+            dialog.TreeExiting += closed;
+        }
     }
 
     /// <summary>How many of the stack at <paramref name="at"/> go across (Shift + the hover badge), then <see cref="ArmyArrangement.SendStack"/>.</summary>
@@ -242,7 +252,8 @@ public sealed class ArmyBarGroup
         }
 
         var half = Math.Max(1, count / 2);
-        SliderDialog.Open(anchor, new SliderRequest($"Send {name} to {to}", 1, most, most, "Send", Describe: n => $"{count - n} · {n}")
+        var dialog = SliderDialog.Open(anchor, new SliderRequest($"Send {name} to {to}", 1, most, most, "Send",
+            Describe: n => SplitPreview?.Invoke(at, null, n) ?? $"{count - n} · {n}")
         {
             Quick =
             [
@@ -251,6 +262,10 @@ public sealed class ArmyBarGroup
                 new SliderQuick("All but one", "Keep one creature", Value: Math.Max(1, count - 1)),
             ],
         }, n => Send(Arrange(at, ArmyArrangement.SendStack, n)));
+        if (SplitClosed is { } closed)
+        {
+            dialog.TreeExiting += closed;
+        }
     }
 }
 

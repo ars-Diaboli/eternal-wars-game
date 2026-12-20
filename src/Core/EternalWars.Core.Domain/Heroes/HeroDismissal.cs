@@ -1,7 +1,7 @@
-using System.Globalization;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -60,46 +60,57 @@ public static class HeroDismissal
         return GrailRules.Carries(state, hero) ? $"{hero.Name} carries the Grail." : null;
     }
 
-    /// <summary>
-    /// The question asked before: "Dismiss Orrin? The army, the war machines and 9 artifacts are lost; Orrin returns to the tavern at level 1."
-    /// It names only what the hero has (a garrison hero's army stays in its town), and says a hero no tavern offers is gone for good.
-    /// </summary>
-    public static string Question(GameState state, Hero hero)
+    /// <summary>The confirmation names only possessions that leave with this hero. Town troops stay in their garrison.</summary>
+    public static DismissalSummary Question(GameState state, Hero hero)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
-        var lost = new List<(string Text, bool Plural)>();
-        if (state.GarrisonOf(hero.Id) is null && !hero.Army.IsEmpty)
+        var losses = new List<string>();
+        var garrison = state.GarrisonOf(hero.Id);
+        if (garrison is null && !hero.Army.IsEmpty)
         {
-            lost.Add(("the army", false));
+            var troops = hero.Army.Stacks.GroupBy(s => s.Stack.Creature)
+                .Select(group => $"{group.Sum(s => (long)s.Stack.Count)} {state.Creatures.Get(group.Key).Name}");
+            losses.Add(Texts.Line("hero.loss-army", ("troops", string.Join(", ", troops))));
         }
 
         if (hero.WarMachines.Count > 0)
         {
-            lost.Add(hero.WarMachines.Count == 1 ? ("the war machine", false) : ("the war machines", true));
+            var machines = hero.WarMachines.Order().Select(slot => TownRules.WarMachineName(state, hero, slot));
+            losses.Add(Texts.Line("hero.loss-machines", ("machines", string.Join(", ", machines))));
         }
 
         if (hero.HasSpellBook)
         {
-            lost.Add(("the spell book", false));
+            losses.Add(Texts.Line("hero.loss-book"));
         }
 
-        var artifacts = hero.Artifacts.AllWorn.Count() + hero.Artifacts.Backpack.Count;
-        if (artifacts > 0)
+        AddArtifacts(Texts.Key("hero.loss-worn"), hero.Artifacts.AllWorn.Select(w => w.Id));
+        AddArtifacts(Texts.Key("hero.loss-pack"), hero.Artifacts.Backpack);
+        foreach (var town in state.ObjectsOf<Town>().Where(t => t.Governor == hero.Id))
         {
-            lost.Add(artifacts == 1 ? ("1 artifact", false) : (artifacts.ToString(CultureInfo.InvariantCulture) + " artifacts", true));
+            losses.Add(Texts.Line("hero.loss-governor", ("town", town.Name)));
         }
 
-        var returns = hero.Definition is { } roster && TavernRules.OffersAgain(state, roster)
-            ? $"{hero.Name} returns to the tavern at level 1."
-            : $"{hero.Name} is gone for good.";
-        if (lost.Count == 0)
+        var outcome = hero.Definition is { } roster && TavernRules.OffersAgain(state, roster)
+            ? Texts.Line("hero.dismiss-returns", ("hero", hero.Name))
+            : Texts.Line("hero.dismiss-gone", ("hero", hero.Name));
+        if (garrison is not null)
         {
-            return $"Dismiss {hero.Name}? {returns}";
+            outcome += " " + Texts.Line("hero.dismiss-garrison", ("town", garrison.Name));
         }
 
-        var listed = lost.Count == 1 ? lost[0].Text : string.Join(", ", lost.SkipLast(1).Select(l => l.Text)) + " and " + lost[^1].Text;
-        var verb = lost.Count > 1 || lost[0].Plural ? "are" : "is";
-        return $"Dismiss {hero.Name}? {char.ToUpperInvariant(listed[0])}{listed[1..]} {verb} lost; {returns}";
+        return new DismissalSummary(Texts.Line("hero.dismiss-title", ("hero", hero.Name)), losses, outcome);
+
+        void AddArtifacts(string key, IEnumerable<ArtifactId> items)
+        {
+            var names = items.Select(id => state.Artifacts.Get(id).Name).ToList();
+            if (names.Count > 0)
+            {
+                losses.Add(Texts.Line(key, ("count", names.Count), ("items", string.Join(", ", names))));
+            }
+        }
     }
 }
+
+public sealed record DismissalSummary(string Title, IReadOnlyList<string> Losses, string Outcome);

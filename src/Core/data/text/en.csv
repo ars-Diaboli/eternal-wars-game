@@ -849,12 +849,53 @@ game-menu.resume,Resume (Esc)
 game-menu.reset,Reset category
 game-menu.apply,Apply
 exchange.done,Done
-exchange.all,Transfer all
-exchange.army,Army
-exchange.machines,Machines
-exchange.artifacts,Artifacts
+exchange.all,Transfer All
+exchange.from,From {hero}
+exchange.title-town,Exchange in {town}
+exchange.title-heroes,Exchange · {first} and {second}
+exchange.item-moved,The selected artifact has moved.
+exchange.restored,Both heroes are back as they were.
+exchange.closed,No hero exchange is open.
+exchange.unchanged,Nothing has changed since the exchange opened.
+exchange.reverse,Reverse direction
+exchange.pick,Select an item or stack
+exchange.selected,Transfer selected
+exchange.split,Split and send
+exchange.swap-army,Swap armies
+exchange.swap-gear,Swap worn gear
+exchange.undo,Undo
+exchange.cards,Hero cards
+exchange.army,Transfer army
+exchange.machines,Transfer machines
+exchange.artifacts,Transfer artifacts
 exchange.swap,Swap
 exchange.to,To {hero}
+exchange.hint-swap-army,Trade armies slot for slot
+exchange.hint-swap-gear,Trade equipped items and keep both backpacks
+exchange.hint-all,"Give all troops, machines and artifacts that can move"
+exchange.hint-army,Transfer troops that fit. A traveling hero keeps at least one creature.
+exchange.hint-machines,Give the machines the other hero lacks
+exchange.hint-artifacts,Give all artifacts. Equip worn items where slots are free.
+exchange.hint-selected,Transfer the selected item or stack
+exchange.split-disabled,Select a transferable stack with at least two creatures.
+exchange.hint-split,Choose how many creatures to send.
+exchange.hint-undo,Undo every change since this exchange opened (Ctrl+Z).
+exchange.no-change,No change
+exchange.nothing,Nothing
+exchange.no-troops,No troops
+exchange.troops,Troops
+exchange.worn,Worn
+exchange.pack,Backpack
+exchange.machine-count,Machines
+exchange.undo-all,Undo all changes
+exchange.kind,Send kind
+exchange.give-machine,Give it to {hero}
+exchange.summary,Troops {troops}   ·   Worn {worn}   ·   Backpack {pack}   ·   Machines {machines}
+exchange.displaced,Equip {item} · Pack {previous}
+exchange.will-wear,Will wear · {items}
+exchange.will-lead,Will lead · {troops}
+exchange.garrison,{hero} · Garrison
+exchange.hint-kind,Send every stack of this creature to {hero} (Alt+drag onto its row)
 town.loading-name,Loading {town}…
 market.max,Max
 market.trade,Trade
@@ -877,6 +918,30 @@ document.autosaved,Autosaved {time}
 document.autosave-failed,Autosave failed: {error}
 
 hero.info,The hero's information (or a right click)
+hero.skills,Secondary skills
+hero.no-skills,No secondary skills
+hero.not-learned,Not learned
+hero.machine-ready,Ready
+hero.machine-missing,Missing
+hero.machine-siege,Siege only
+hero.formation,Formation
+hero.dismiss,Dismiss hero
+hero.dismiss-info,Review what you will lose before dismissing this hero.
+hero.dismiss-losses,You will lose
+hero.dismiss-confirm,Dismiss
+hero.dismiss-title,Dismiss {hero}?
+hero.dismiss-returns,{hero} returns to the tavern at level 1.
+hero.dismiss-gone,{hero} is gone for good.
+hero.dismiss-garrison,The garrison stays in {town}.
+hero.loss-army,Army · {troops}
+hero.loss-machines,War machines · {machines}
+hero.loss-book,Spell book
+hero.loss-worn,Worn ({count}) · {items}
+hero.loss-pack,Backpack ({count}) · {items}
+hero.loss-governor,Governorship of {town}
+hero.machine-field,Advanced Ballistics unlocks field battles.
+hero.machine-buy,Sold at a blacksmith.
+hero.try-formation,Try {formation}
 hero.type.might,Might
 hero.type.magic,Magic
 hero.level-class,Level {level} · {class}

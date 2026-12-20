@@ -20,7 +20,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <item>three columns: the portrait card (<see cref="HeroPortraitCard"/>: the name, level and class, the preferred creature and the specialty
 /// under the portrait, the stats, morale, luck and scouting, the bars, waiting level-ups, the secondary skills by whole groups, ADR-463); the
 /// paper doll with its misc column on the left and the war machines upright on its right (in colour), the relics and sets under it, the spell
-/// book's, Take off all's and Dismiss hero's buttons, and the backpack beside it, its scroll bar only while the artifacts do not fit; the
+/// book and Take off all, and the backpack beside it, its scroll bar only while the artifacts do not fit; the
 /// player's heroes in a column on the right, from the top;</item>
 /// <item>under the doll the army with its formation (loose or tight, ADR-462) and its action strip.</item>
 /// </list>
@@ -38,7 +38,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     /// <summary>The doll's, the backpack's and the war machines' tiles on a wide window: larger than the exchange screen's (ADR-461).</summary>
     private const int GearTile = 72;
 
-    /// <summary>Under this many pixels of UI width the gear takes the default tiles and the backpack 8 × 2, so the page fits 1280 × 720.</summary>
+    /// <summary>Under this UI width the gear and portrait card shrink so the army stays in view at 1280 × 720.</summary>
     private const int NarrowWidth = 1600;
 
     private readonly HeroHeaderSection _header;
@@ -60,7 +60,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     private readonly HBoxContainer _equipmentRow = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
     private bool _mirrored;
     private bool _narrow; // a window under NarrowWidth: smaller tiles and narrower side columns
-    private int GearTileSize => _narrow ? ArtifactTile.DefaultSize : GearTile;
+    private int GearTileSize => _narrow ? 50 : GearTile;
     private GameSession _session = null!;
     private HeroId? _hero;
 
@@ -470,11 +470,12 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
         _card.Card.Header!.AddChild(_header.Build());
 
-        var skills = Scrolled("SecondarySkills", _skills.Rows);
-        skills.CustomMinimumSize = UiSizes.Height(_skills.TableHeight);
-        _card.Card.AddChild(skills);
+        _skills.AddTo(_card.Card, _narrow ? 2 : 3);
+        _card.Card.AddChild(new HSeparator());
+        _dismiss.Button.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        _card.Card.AddChild(_dismiss.Button);
         var card = Frame(_card.Card);
-        card.CustomMinimumSize = UiSizes.Width((_narrow ? 330 : 380) + 2 * UiSpacing.PanelSide);
+        card.CustomMinimumSize = UiSizes.Width((_narrow ? 320 : 380) + 2 * UiSpacing.PanelSide);
         columns.AddChild(card);
 
         // The figure with its misc column, and the war machines upright on its right (ADR-461).
@@ -500,7 +501,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         _bookButton.Pressed += OpenBook;
         actions.AddChild(_bookButton);
         actions.AddChild(_gear.TakeOffAll);
-        actions.AddChild(_dismiss.Button);
         doll.AddChild(actions);
         var inventory = new HBoxContainer();
         inventory.AddThemeConstantOverride("separation", UiSpacing.Section);
@@ -534,7 +534,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
 
     internal static ScrollContainer Scrolled(string name, Control content)
     {
-        var scroll = new ScrollContainer { Name = name, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { Name = name, FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(content);
         return scroll;
@@ -545,6 +545,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        row.AddChild(Frame(_formation.Row));
 
         var army = new VBoxContainer();
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
@@ -553,8 +554,6 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         header.AddChild(Heading("Army"));
         _army.Strip.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _army.Strip.Alignment = FlowContainer.AlignmentMode.End;
-        _army.Strip.AddChild(_formation.Row); // loose or tight in battle (ADR-462), on the right just before the stack's buttons
-        _army.Strip.MoveChild(_formation.Row, 0);
         header.AddChild(_army.Strip);
         army.AddChild(header);
         _army.Bar.ShowsHero = false; // the screen's portrait card is the hero's

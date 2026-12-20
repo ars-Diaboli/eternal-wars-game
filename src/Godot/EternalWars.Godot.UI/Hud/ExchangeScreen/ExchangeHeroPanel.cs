@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using EternalWars.Godot.UI.Hud.HeroScreen;
 using EternalWars.Godot.UI.Widgets;
@@ -14,20 +15,12 @@ namespace EternalWars.Godot.UI.Hud.ExchangeScreen;
 /// One hero's side of the exchange screen (ADR-407), the mover's on the left, laid out as the hero screen (ADR-503) in its panels: the portrait
 /// card (the crest beside the name, level and class; the portrait, stats, preferred creature, specialty and bars; the skills by whole groups), the
 /// equipment (the paper doll with the war machines upright beside it, the relics to Join or Take apart and Take off all under it, then the
-/// backpack) beside the spine, and the army in the row below, beside the action strip. Its parts are the hero screen's sections (ADR-223) at
-/// smaller sizes, each rebuilt alone on its own events, over this side's hero; the right-hand side is the left one mirrored, so the two dolls face each other by the spine.
+/// backpack) beside the transfer controls, and the army in the row below, beside the action strip. Its parts are the hero screen's sections (ADR-223) at
+/// smaller sizes, each rebuilt alone on its own events. The right side mirrors the left (ADR-689).
 /// </summary>
 internal sealed class ExchangeHeroPanel : IHeroSectionHost
 {
-    private const int GearTile = 48;
-
-    /// <summary>The portrait card's portrait and its skills' icons, smaller than the hero screen's so two sides fit.</summary>
-    private const int Portrait = 112;
-
     private const int SkillIcon = 40;
-
-    /// <summary>The card panel's width, inside its margins.</summary>
-    private const int CardWidth = 300;
 
     /// <summary>The backpack's cells in a row, as wide as the doll with its machines.</summary>
     private const int BackpackColumns = 7;
@@ -36,20 +29,38 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
     private readonly bool _left;
     private readonly HeroSection[] _sections;
     private readonly ArmyBarGroup _bars;
+    private readonly Label _armyName = new();
+    private readonly Label _outcome = new()
+    {
+        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, HorizontalAlignment = HorizontalAlignment.Right,
+        TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, ClipText = true, MouseFilter = Control.MouseFilterEnum.Stop,
+    };
+    private Control _card = null!;
+    private Control _equipment = null!;
 
-    public ExchangeHeroPanel(IExchangeScreenHost screen, bool left, ArmyBarGroup bars)
+    public ExchangeHeroPanel(IExchangeScreenHost screen, bool left, ArmyBarGroup bars, float width)
     {
         _screen = screen;
         _left = left;
         _bars = bars;
         Header = new HeroHeaderSection(this);
-        Card = new HeroCardSection(this, Portrait);
+        var wide = width >= 1760;
+        var tile = wide ? 48 : 40;
+        Card = new HeroCardSection(this, wide ? 112 : 88);
         Skills = new HeroSkillIconsSection(this, SkillIcon);
-        Gear = new HeroGearSection(this, GearTile, scrollingBackpack: true, backpackColumns: BackpackColumns) { Arrow = left ? "→" : "←" };
-        Machines = new WarMachineSlotsSection(this, vertical: true, GearTile);
+        Gear = new HeroGearSection(this, tile, scrollingBackpack: true, backpackColumns: BackpackColumns) { Arrow = left ? "→" : "←" };
+        Machines = new WarMachineSlotsSection(this, vertical: true, tile);
         _sections = [Header, Card, Skills, Gear, Machines];
         Army = new ArmyBar(bars, Key);
-        Top = Layout();
+        if (width < 1500)
+        {
+            foreach (var slot in Army.Slots)
+            {
+                slot.CustomMinimumSize = UiSizes.Square(56);
+            }
+        }
+
+        Top = Layout(wide);
         ArmyFrame = ArmyLayout();
     }
 
@@ -68,7 +79,7 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
 
     public ArmyBar Army { get; }
 
-    /// <summary>The side's card and equipment panels, beside the spine.</summary>
+    /// <summary>The side's card and equipment panels, beside the transfer controls.</summary>
     public Control Top { get; }
 
     /// <summary>The side's army panel, in the screen's lower row beside the action strip.</summary>
@@ -106,7 +117,25 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         ShowArmy(hero);
     }
 
-    public void ShowArmy(Hero hero) => Army.Show(_screen.Session.State, _bars.ArmyAt(Key) ?? hero.Army, hero);
+    public void ShowArmy(Hero hero)
+    {
+        var state = _screen.Session.State;
+        _armyName.Text = state.GarrisonOf(hero.Id) is null ? hero.Name : Texts.Line("exchange.garrison", ("hero", hero.Name));
+        Army.Show(state, _bars.ArmyAt(Key) ?? hero.Army, hero);
+    }
+
+    public void ShowOutcome(string text, bool preview)
+    {
+        _outcome.Text = _outcome.TooltipText = text;
+        _outcome.Modulate = preview ? UiTheme.TextCaution : UiTheme.TextQuiet;
+    }
+
+    public void ShowDetails(bool compact, bool details)
+    {
+        _card.SizeFlagsHorizontal = compact ? Control.SizeFlags.ExpandFill : Control.SizeFlags.Fill;
+        _card.Visible = !compact || details;
+        _equipment.Visible = !compact || !details;
+    }
 
     void IHeroSectionHost.Run(GameCommand command) => _screen.RunAll([command]);
 
@@ -127,24 +156,19 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
     {
     }
 
-    private static Label Heading(string text) => new() { Text = text, ThemeTypeVariation = UiTheme.QuietLabel };
-
     /// <summary>[card | equipment], as the hero screen's panels; the right-hand side mirrored.</summary>
-    private HBoxContainer Layout()
+    private HBoxContainer Layout(bool wide)
     {
         var top = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         top.AddThemeConstantOverride("separation", UiSpacing.Gap);
 
         // The portrait card: the crest beside the name and, under it, the level and class (ADR-481), then the skills' table under the bars.
         Card.Card.Header!.AddChild(Header.Build());
-        var skills = HeroScreenPanel.Scrolled("SecondarySkills", Skills.Rows);
-        skills.CustomMinimumSize = UiSizes.Height(Skills.TableHeight);
-        skills.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        Card.Card.AddChild(skills);
-        var card = HeroScreenPanel.Frame(Card.Card);
-        card.CustomMinimumSize = UiSizes.Width(CardWidth + (2 * UiSpacing.PanelSide));
+        Skills.AddTo(Card.Card, 2); // let the list grow into spare space without pushing the armies below a 720p window
+        _card = HeroScreenPanel.Frame(Card.Card);
+        _card.CustomMinimumSize = UiSizes.Width((wide ? 300 : 260) + (2 * UiSpacing.PanelSide));
 
-        // The figure with its machines upright on the spine's side, the relics and Take off all under it, then the backpack.
+        // The figure with its machines beside the transfers, the relics and Take off all under it, then the backpack.
         var figure = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         figure.AddThemeConstantOverride("separation", Gear.Doll.ColumnGap); // the machines as far from the figure as the misc column
         Machines.Row.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
@@ -158,10 +182,11 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
         Gear.TakeOffAll.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         gear.AddChild(Gear.TakeOffAll);
         Gear.Backpack.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        Gear.Backpack.CustomMinimumSize = UiSizes.Height(128);
         gear.AddChild(Gear.Backpack);
-        var equipment = HeroScreenPanel.Frame(gear);
-        equipment.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        Ordered(top, card, equipment);
+        _equipment = HeroScreenPanel.Frame(gear);
+        _equipment.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        Ordered(top, _card, _equipment);
         return top;
     }
 
@@ -170,7 +195,11 @@ internal sealed class ExchangeHeroPanel : IHeroSectionHost
     {
         var army = new VBoxContainer();
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        army.AddChild(Heading("Army"));
+        var heading = new HBoxContainer();
+        _armyName.Modulate = UiTheme.TextHeroName;
+        heading.AddChild(_armyName);
+        heading.AddChild(_outcome);
+        army.AddChild(heading);
         Army.ShowsHero = false;
         Army.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         army.AddChild(Army);

@@ -30,7 +30,22 @@ internal sealed class HeroGearSection : HeroSection
 {
     private const string WaitingText = "A question waits: answer it first (a level-up: Open on the card).";
 
-    private Pick? _pick;
+    private Pick? _pick
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                PickChanged?.Invoke();
+            }
+        }
+    }
+
+    public event Action? PickChanged;
+
+    public ArtifactInHand? Selection => _pick?.Item;
 
     /// <summary>The artifact the last click picked or dropped, if that click sent no command: the one a double click may then move.</summary>
     private ArtifactInHand? _clicked;
@@ -226,7 +241,7 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>An artifact onto the place it goes to.</summary>
-    private bool DollTakes(ArtifactInHand item, DollPlace place) => Shown is { } hero && DollTarget(hero, item) == place;
+    internal bool DollTakes(ArtifactInHand item, DollPlace place) => Shown is { } hero && DollTarget(hero, item) == place;
 
     /// <summary>A worn artifact of the shown hero, or any of the exchange's other hero, into the backpack when it has room.</summary>
     private bool BackpackTakes(ArtifactInHand item) =>

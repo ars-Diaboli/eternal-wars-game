@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Widgets;
@@ -21,9 +22,12 @@ public partial class ArmyActionStrip : HFlowContainer
     private readonly Button _sendKind = new Button { Text = "Send all" }.WithIcon(UiIcon.SendAll, keepText: true);
     private readonly Button _dismiss = new Button { Text = "Dismiss" }.WithIcon(UiIcon.Dismiss, keepText: true);
 
-    public ArmyActionStrip(ArmyBarGroup group)
+    private readonly bool _separateTransfer;
+
+    public ArmyActionStrip(ArmyBarGroup group, bool separateTransfer = false)
     {
         _group = group;
+        _separateTransfer = separateTransfer;
         _split.Pressed += Split;
         _one.Pressed += () => Arrange(ArmyArrangement.SplitOne);
         _spread.Pressed += () => Arrange(ArmyArrangement.Spread);
@@ -107,7 +111,7 @@ public partial class ArmyActionStrip : HFlowContainer
 
         _group.Picked = at; // the strip greys its buttons for it
         Refresh();
-        var actions = Buttons.Where(b => b.Visible)
+        var actions = Buttons.Where(b => b.Visible || (_separateTransfer && b == _send))
             .Select(b => new MenuAction(b.Text.Length > 0 ? b.Text : UiIcons.StatusParts(b).Label, b.Disabled ? b.TooltipText : null, () => b.EmitSignal(BaseButton.SignalName.Pressed)))
             .ToList();
         return actions;
@@ -115,6 +119,8 @@ public partial class ArmyActionStrip : HFlowContainer
 
     /// <summary>The strip's buttons, for a window's focus order.</summary>
     public IReadOnlyList<Button> Buttons => [_split, _one, _spread, _singles, _gather, _send, _sendKind, _dismiss];
+
+    internal Button SendKind => _sendKind;
 
     private IEnumerable<(Button Button, UiIcon Icon)> Icons =>
     [
@@ -164,13 +170,14 @@ public partial class ArmyActionStrip : HFlowContainer
         var arrow = other is null ? "" : $" {other.Arrow}"; // the arrow is the picked stack's row's
         var to = other?.Name ?? "the other army";
         _send.SetLabel($"Send{arrow}");
-        _sendKind.SetLabel($"Send all{arrow}");
+        _sendKind.SetLabel(_separateTransfer ? Texts.Line("exchange.kind") : $"Send all{arrow}");
         foreach (var button in new[] { _one, _spread, _singles, _gather })
         {
             button.Visible = _group.Arranges;
         }
 
-        _send.Visible = _sendKind.Visible = _group.Arranges && _group.Other is not null;
+        _sendKind.Visible = _group.Arranges && _group.Other is not null;
+        _send.Visible = _sendKind.Visible && !_separateTransfer;
         _dismiss.Visible = _group.Dismisses && _group.Arranges;
 
         Show(_split, "Split: how many go to a free slot of the row (Shift+drag)", picked, stack, at => _group.Arrange(at, ArmyArrangement.SplitOne)?.Refusal);
@@ -180,7 +187,7 @@ public partial class ArmyActionStrip : HFlowContainer
         Show(_gather, "Gather: every stack of this creature into this one (Shift+Alt+click)", picked, stack, at => Reason(at, ArmyArrangement.Gather));
         Show(_send, $"Send: the stack to {to} (the arrow badge on the stack; Shift: how many)", picked, stack,
             at => other is null ? "No army across to send to." : Reason(at, ArmyArrangement.SendStack));
-        Show(_sendKind, $"Send all: every stack of this creature to {to} (Alt+drag onto its row)", picked, stack,
+        Show(_sendKind, Texts.Line("exchange.hint-kind", ("hero", to)), picked, stack,
             at => other is null ? "No army across to send to." : Reason(at, ArmyArrangement.SendKind));
         Show(_dismiss, "Dismiss: the stack leaves for good, after a question (Delete; or drag a stack here)", picked, stack,
             at => _group.Dismiss(at) is { } offer ? offer.Refusal : "Stacks are not dismissed here.");
