@@ -6,6 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions. No design questi
 
 ## Current work
 
+[Adventure flags](decisions/presentation.md#adr-683-faction-charges-on-adventure-flags-2026-12-20) now carry faction charges (ADR-683).
+Compare the sawmill with the windmill before capture and the dwelling afterwards in `game-flags`.
+Check the garden's dark stitching in `game-flags-low`, the neutral mine in `editor-flags` and the remembered site in `game-fog-sites`.
+
 Kingdom income, the Thieves' Guild and adventure intelligence now use sortable tables with named columns, units, explicit zeroes and pinned totals
 (ADR-678). Captures at 1280×720 and 1920×1080 show the Kingdom and guild tables and intelligence source/day fields; Grave Whisper and Eavesdrop
 reports passed their visible-text checks. `TownIntel` carries no observation day, so the Scouting overload displays Unknown instead of inventing one.

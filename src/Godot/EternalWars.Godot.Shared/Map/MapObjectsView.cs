@@ -36,21 +36,16 @@ public partial class MapObjectsView : Node3D
     /// <summary>The glow's place among transparent things: over the roads' strips, under the fog.</summary>
     private const int GlowPriority = -1;
 
-    /// <summary>The key of the banners' batches.</summary>
-    private static readonly object BannerLook = new();
-
     /// <summary>The key of the pickups' sparkle batches.</summary>
     private static readonly object SparkleLook = new();
 
     /// <summary>Where a town's chimneys smoke, from the middle of its footprint.</summary>
     private static readonly Vector3[] Chimneys = [new(-0.55f, 1.25f, -0.35f), new(0.6f, 1.05f, 0.1f)];
 
-    private const string BannerShaderPath = "res://shared/shaders/banner.gdshader";
-
     /// <summary>The colour of a banner's pole.</summary>
     private static readonly Color PoleColour = new(0.36f, 0.3f, 0.24f);
 
-    private Mesh? _banner;
+    private MapBanners _banners = null!;
     private Mesh? _sparkles;
     private SiteEffects? _siteEffects;
     private MineTransitions? _mines;
@@ -124,6 +119,10 @@ public partial class MapObjectsView : Node3D
         _context = context;
         _scenery = scenery;
         _architecture = new(context.State.Map, context.State.Creatures);
+        _banners = new MapBanners(this, context, id =>
+        {
+            if (_drawn.ContainsKey(id)) Rebuild(id);
+        });
         _level = level;
         _hiddenObjects = context.Hidden & MapLayers.ObjectLayers;
         Follow(context);
@@ -513,21 +512,10 @@ public partial class MapObjectsView : Node3D
 
     private void AddBanner(KnownObject known, SceneryModel? model, Vector3 origin, List<(CellBatch Batch, int Slot)> cells)
     {
-        var top = origin + new Vector3((known.Footprint.Width - 1) / 2f, 0.9f, 0);
-        var length = 0.55f;
-        if (model is not null)
-        {
-            // Keep the flag above the roof and the mast planted even in an open shaft yard.
-            (top, length) = model.Banner(_context.State.Map, known, top);
-        }
-
-        // The owner's banner on its pole (ADR-489), flapping. The cloth runs from the pole along +X.
-        var colour = known.Owner is { } owner ? Palette.ForPlayer(_context.State, owner) : Palette.Neutral;
-        var pole = top + new Vector3(-0.16f, 0.155f - (length / 2), 0);
+        var (pole, length, cloth) = _banners.Fit(known, model, origin);
         cells.Add(Piece(ModelShape.Box, new Vector3(0.03f, length, 0.03f), Basis.Identity, pole, PoleColour));
-        var scale = known.Definition.Town.HasValue ? 1.65f : 1f;
-        var cloth = new Transform3D(Basis.FromScale(Vector3.One * scale), top + new Vector3(0.16f * (scale - 1), 0.04f, 0));
-        var flag = Batch(BannerLook, Banner, top).Add(cloth, colour);
+        // The thin folds would cast speckled shadows across their own charge.
+        var flag = MeshEffect(_banners.Mesh, pole).Add(cloth, _banners.Colour(known));
         cells.Add(flag);
         if (MapReactions.IsResourceSite(known.Definition))
         {
@@ -636,7 +624,7 @@ public partial class MapObjectsView : Node3D
             cells.Add(Piece(part.Shape, part.Size, PlaceholderModel.BasisOf(part), ground + part.Position, part.Color, region: region));
         }
 
-        if (known.Definition.Kind is MapObjectKind.Mine or MapObjectKind.Town or MapObjectKind.Dwelling or MapObjectKind.ResourceProvider)
+        if (MapHeraldry.HasFlag(known.Definition.Kind))
         {
             AddBanner(known, model, origin, cells);
         }
@@ -766,18 +754,6 @@ public partial class MapObjectsView : Node3D
     /// </summary>
     public static bool IsCollectable(MapObjectKind kind) =>
         kind is MapObjectKind.ResourcePile or MapObjectKind.TreasureChest or MapObjectKind.Artifact or MapObjectKind.Loot or MapObjectKind.PandorasBox;
-
-    /// <summary>A banner's cloth: a strip from the pole along +X, finely cut along its length so it can ripple; made once.</summary>
-    private Mesh Banner()
-    {
-        if (_banner is null)
-        {
-            var material = new ShaderMaterial { Shader = GD.Load<Shader>(BannerShaderPath) };
-            _banner = new QuadMesh { Size = new Vector2(0.32f, 0.2f), SubdivideWidth = 8, CenterOffset = new Vector3(0, 0, 0), Material = material };
-        }
-
-        return _banner;
-    }
 
     private ShaderMaterial Glow(Color accent)
     {

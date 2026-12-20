@@ -328,7 +328,7 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
       each of them)
 - [x] Faction crests beside the faction's name across the UI (ADR-211)
 - [x] The faction's charge on the town screen's banners in the player's colour, the garrison hero's banner too (ADR-211, ADR-301)
-- [ ] The charges on the adventure map's flags (towns, mines, dwellings, providers), plain boxes in the owner's colour today (ADR-211)
+- [x] Faction charges on adventure flags for towns, mines, dwellings and resource providers (ADR-211, ADR-683)
 - [x] Icon-only buttons (48 px in bars and panels, 32 px in windows), their label and hotkey on the status bar (ADR-204)
 - [x] A status bar on the battle, town and hero screens and the screens before a game (ADR-204)
 - [x] Map lists on the new-game screen sorted by name or size and filtered by size, kept in the settings (ADR-204)

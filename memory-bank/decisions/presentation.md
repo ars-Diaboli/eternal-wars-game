@@ -294,6 +294,7 @@
 | [675](#adr-675-spell-costs-and-details-stay-within-the-open-book-2026-12-20) | Spell costs and details stay within the open book (2026-12-20) | implemented |
 | [678](#adr-678-sortable-kingdom-guild-and-intelligence-reports-2026-12-20) | Sortable kingdom, guild and intelligence reports (2026-12-20) | implemented; final rendered check pending |
 | [680](#adr-680-game-menu-preferences-live-previews-and-stable-category-actions-2026-12-20) | Game menu preferences, live previews and stable category actions (2026-12-20) | implemented and verified in Godot |
+| [683](#adr-683-faction-charges-on-adventure-flags-2026-12-20) | Faction charges on adventure flags (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -4835,3 +4836,16 @@ Show a lightweight illustrative map/HUD in Layout and Graphics. It reflects the 
 also indicates Atmosphere on or off. This preview communicates settings but is not an in-world scene or a performance simulation. Smoke checks cover
 pre-game changes and category resets at 1280×720 and 1920×1080. Rendered frames at both sizes confirmed the preview changes and stable F10
 footer across all five preference categories, with 150% scale and reset also checked at 1080p.
+
+### ADR-683: Faction charges on adventure flags (2026-12-20)
+**Status**: implemented. Extends ADR-211, ADR-301 and ADR-489.
+
+Keep the town screen's convention on the map. A town's figure identifies its faction and the cloth identifies
+its owner. Mines, dwellings and providers can change hands independently of the buildings around them. Use
+the remembered owner's public starting faction for these flags. Looking up current towns could disclose a
+capture through fog or give two sightings of the same owner different arms. Leave the cloth plain when
+there is no faction to show. The editor can preview a fixed starting town before a game exists.
+
+Sample the existing charge art on the moving cloth so it follows the folds and the mine's change of flag.
+Mipmapped layers let every faction share one regional cloth batch. Tilt the fabric beyond its hoist so
+the figure is legible from the [adventure camera](../../docs/design/presentation.md#adventure-map-readability).

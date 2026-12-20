@@ -106,7 +106,7 @@ public class ArchitectureTests
         ["Core/EternalWars.Core.Generation/MapFairness.cs"] = 2,
         ["Core/EternalWars.Core.Generation/WaterBodies.cs"] = 1,
         ["Core/EternalWars.Core.Generation/ZonePaths.cs"] = 3,
-        ["Godot/EternalWars.Godot.Shared/Map/MapObjectsView.cs"] = 12,
+        ["Godot/EternalWars.Godot.Shared/Map/MapObjectsView.cs"] = 8,
         ["Godot/EternalWars.Godot.Shared/Map/Palette.cs"] = 3,
         ["Godot/EternalWars.Godot.Shared/Map/PlaceholderLooks.cs"] = 3,
         ["Godot/EternalWars.Godot.Shared/Map/PlaceholderModel.cs"] = 5,

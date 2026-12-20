@@ -269,6 +269,25 @@ public class SmokeMapTests
     }
 
     [Fact]
+    public void FlagsMap_OneStepNorthChangesTheSawmillFromTheWindmillsArmsToTheDwellings()
+    {
+        var session = Started("flags.ewmap.json");
+        var state = session.State;
+        var arms = new Core.Domain.Presentation.MapHeraldry(state);
+        var player = state.CurrentPlayer.Id;
+        var sawmill = new MapObjectId(3);
+        var red = state.Memory.Get(player, sawmill)!;
+        Assert.Equal(TownIds.Inferno, arms.Charge(red)?.Value);
+        Assert.Equal(arms.Charge(red), arms.Charge(state.Memory.Get(player, new(5))!));
+
+        session.Step(new HeroId(1), Direction.North);
+
+        var blue = state.Memory.Get(player, sawmill)!;
+        Assert.Equal(TownIds.Haven, arms.Charge(blue)?.Value);
+        Assert.Equal(arms.Charge(blue), arms.Charge(state.Memory.Get(player, new(4))!));
+    }
+
+    [Fact]
     public void FogMemoryMap_UnderRefog_AMonsterRedBeatsOutOfBluesSight_StillStandsOnBluesMap()
     {
         // The game-fog-memory scenario (ADR-541): Orrin five steps east and back, Sandro eight west into the imps, quick combat, Blue's turn.

@@ -1,0 +1,32 @@
+{
+  "formatVersion": 52,
+  "name": "The disputed sawmill",
+  "description": "The sawmill changes from Inferno to Haven. A neutral mine and a yellow Academy garden flank the approach.",
+  "width": 24,
+  "height": 18,
+  "terrain": [
+    [
+      "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn",
+      "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn",
+      "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn",
+      "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn",
+      "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn",
+      "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn", "ggggggggggggggnnnnnnnnnn"
+    ]
+  ],
+  "players": [ { "name": "Blue", "isHuman": true }, { "name": "Red", "isHuman": true }, { "name": "Yellow", "isHuman": true } ],
+  "heroes": [
+    { "id": 1, "name": "Orrin", "owner": 0, "x": 11, "y": 11, "army": [ { "slot": 0, "creature": "haven.footman", "count": 10 } ] },
+    { "id": 2, "name": "Sandro", "owner": 1, "x": 21, "y": 15, "army": [ { "slot": 0, "creature": "inferno.imp", "count": 10 } ] }
+  ],
+  "objects": [
+    { "kind": "town", "id": 1, "definition": "town.haven", "name": "Castlebridge", "owner": 0, "x": 3, "y": 3 },
+    { "kind": "town", "id": 2, "definition": "town.inferno", "name": "Ashfall", "owner": 1, "x": 14, "y": 3 },
+    { "kind": "mine", "id": 3, "definition": "mine.lumber", "owner": 1, "x": 10, "y": 8 },
+    { "kind": "dwelling", "id": 4, "definition": "dwelling", "creature": "haven.footman", "owner": 0, "x": 7, "y": 10 },
+    { "kind": "provider", "id": 5, "definition": "provider.windmill", "owner": 1, "x": 13, "y": 10 },
+    { "kind": "mine", "id": 6, "definition": "mine.ore", "x": 11, "y": 4 },
+    { "kind": "town", "id": 7, "definition": "town.academy", "name": "Goldcrest", "owner": 2, "x": 0, "y": 11 },
+    { "kind": "provider", "id": 8, "definition": "provider.mystical-garden", "owner": 2, "x": 8, "y": 13 }
+  ]
+}

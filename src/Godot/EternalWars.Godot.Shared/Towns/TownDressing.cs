@@ -56,10 +56,6 @@ internal sealed class TownDressing
         _heroMarker = layout.FindChild("HeroBanner", recursive: true, owned: false) as Marker3D;
     }
 
-    /// <summary>The faction figure of <paramref name="townType"/>, or null.</summary>
-    public static Texture2D? Charge(string? townType) =>
-        townType is not null && IconLibrary.Path($"charge_{townType}") is { } path && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
-
     /// <summary>
     /// Shows the town's <paramref name="scenery"/> with banners of <paramref name="colour"/>; <paramref name="keep"/> is the town hall's plot, whose
     /// top carries the garrison hero's banner when the layout has no <c>HeroBanner</c> marker. The walls are rebuilt only when they changed.
@@ -69,7 +65,7 @@ internal sealed class TownDressing
         var recolour = _shown?.Colour != colour;
         var rebuild = recolour || _shown is not { } shown || !SameWalls(shown.Scenery, scenery);
         _shown = (scenery, colour);
-        var charge = Charge(_townType);
+        var charge = IconLibrary.Charge(_townType);
         foreach (var (step, group) in _streets)
         {
             group.Visible = scenery.Settlement >= step;
@@ -240,7 +236,7 @@ internal sealed class TownDressing
             return;
         }
 
-        var charge = Charge(scenery.GarrisonHeroTown?.Value ?? _townType);
+        var charge = IconLibrary.Charge(scenery.GarrisonHeroTown?.Value ?? _townType);
         _heroBanner = SceneryKit.Banner("GarrisonHeroBanner", Vector3.Zero, colour, charge, 1.8f);
         if (_heroMarker is not null)
         {

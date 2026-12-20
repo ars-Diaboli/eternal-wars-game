@@ -224,8 +224,12 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **A living world** (ADR-489): trees, shrubs and ground plants sway in the wind (a vertex shader; stiff pieces such as pebbles, bones,
   leaf litter and logs not, and the nature models keep their normal and roughness maps and let light through their leaves);
   water laps on the beaches (bands of foam running up the shore and back); a few birds circle near the camera, on the surface;
-  an owned mine, dwelling, town or provider flies its owner's banner on a pole, flapping; towns' chimneys smoke (a thin grey column
-  drifting with the wind, drawn by a shader, as the pickups' sparkles are, ADR-529).
+  flags ripple on their poles and a thin column of grey smoke drifts from each town's chimneys (ADR-529).
+- **Adventure flags** (ADR-211, ADR-683). Cloth shows the last known owner's colour, grey for neutral sites.
+  A town bears its own faction's figure, even after capture. Mines, dwellings and resource providers bear the
+  starting faction of the owner the viewer last saw. Their flags stay plain when neutral or when the owner
+  started without a town. The editor previews the first owned town by id and leaves a random faction unresolved.
+  Light or dark stitching contrasts with the cloth and fades at overview distance so the colour remains clear.
 - **Adventure map reactions** (ADR-645). At 4, 8 and 13 permanent building and dwelling levels, a town gains
   details inside its courtyard. Only the last observed stage appears in fog. Weekly recruitment stock leaves
   dwellings unchanged. During a witnessed mine capture the old flag lowers, the yard changes hands and the
@@ -432,7 +436,7 @@ rendering and map UI (ADR-582).
   in a red ribbon under the pill.
 - **Minimap** (ADR-309, ADR-633). Shaded terrain, wooded areas, rock ridges and shorelines show the shape of the level.
   Roads and rivers join across tiles, with the road drawn as a bridge at crossings. Unexplored ground is dark and textured.
-  With refog, terrain and sites outside sight fade to muted colours. A site's flag shows its last known owner. Enemy heroes
+  With refog, terrain and sites outside sight fade to muted colours. Enemy heroes
   disappear when the player loses sight of them.
   - Castles and pennants use player colours. Gold rings mark selected heroes. A mine shows its resource inside its owner's
     rim, ivory for neutral. Crossed swords mark guards, including a small badge on guarded mines. Violet spirals mark portals

@@ -151,7 +151,7 @@ $scenarios = @(
            (0..9 | ForEach-Object { "$(202 + 5 * $_):key:Right" }) + @('254:expect-no3d:Imp')) -join ';' },
     # Leave the sawmill behind, then hover the remembered site.
     @{ Name = 'game-fog-sites'; App = 'EternalWars.Game'; Frames = 72; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
-       Input = (@('3:click:@Permanent reveal', '6:choose:Refog', '9:move:1384,744', '10:press:Start', '16:expect:End turn') +
+       Input = (@('2:click:@Details', '5:click:@Permanent reveal', '8:choose:Refog', '11:move:1384,744', '12:press:Start', '18:expect:End turn') +
            (0..5 | ForEach-Object { "$(20 + 5 * $_):key:Down" }) + @('58:move:682,327')) -join ';' },
     # Fog memory in the editor, which has no viewer: the imps' figure and their caption with the count, "Imp ×9" (ADR-541).
     @{ Name = 'editor-fog-memory'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $fogMemoryMap; Input = '10:wheel:up,2,960,450' },
@@ -353,6 +353,15 @@ $scenarios = @(
        Input = '8:press:Atmosphere;17:press:Fill;22:click:550,320;27:key:Ctrl+Z' },
     @{ Name = 'game-atmosphere'; App = 'EternalWars.Game'; Frames = 78; Map = (Join-Path $PSScriptRoot 'smoke/atmosphere.ewmap.json')
        Input = '3:key:Enter;10:wheel:up,5,800,400;12:move:40,60;16:hold:D,9;46:hold:A,12' },
+    # Compare the sawmill's Inferno charge with the windmill, then its new Haven charge with the dwelling.
+    @{ Name = 'game-flags'; App = 'EternalWars.Game'; Frames = 64; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json')
+       Input = '3:key:Enter;12:expect:End turn;15:wheel:up,7,800,400;29:key:Up;42:hold:E,7;52:wheel:down,24,800,400' },
+    # Preview the route into the sawmill with coloured icons, then check the dark charge on the yellow garden.
+    @{ Name = 'game-flags-low'; App = 'EternalWars.Game'; Frames = 35; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json'); Resolution = '1920x1080'
+       Settings = '{"interface":{"graphics":"Low","icons":"Coloured","atmosphere":false}}'
+       Args = @('--light-day=4'); Input = '3:key:Enter;12:expect:End turn;14:click:960,500;21:wheel:up,5,960,550' },
+    @{ Name = 'editor-flags'; App = 'EternalWars.MapEditor'; Frames = 26; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json')
+       Input = '6:wheel:up,4,700,400;15:hold:Q,7' },
     @{ Name = 'editor-landmarks'; App = 'EternalWars.MapEditor'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
        Input = '5:wheel:down,5,700,400;18:wheel:up,7,700,400' },
     @{ Name = 'game-landmarks'; App = 'EternalWars.Game'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')

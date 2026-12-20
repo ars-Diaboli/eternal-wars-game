@@ -39,6 +39,10 @@ public static class IconLibrary
     /// <summary>The <c>res://</c> path of the icon named <paramref name="name"/> (its file name without <c>.png</c>), or null if no icon has it.</summary>
     public static string? Path(string name) => Path(name, _icons);
 
+    /// <summary>The unshielded figure used on town and adventure banners (ADR-211).</summary>
+    public static Texture2D? Charge(string? townType) =>
+        townType is not null && Path($"charge_{townType}") is { } path && ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+
     /// <summary>
     /// The <c>res://</c> path of the icon named <paramref name="name"/> in <paramref name="style"/>, whatever the setting (the hero screen's war machines
     /// in colour, ADR-461), or in the other look while that one is missing; null if no icon has the name.

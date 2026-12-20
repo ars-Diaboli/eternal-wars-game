@@ -669,12 +669,12 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
                 _ => new Vector3(0, 0, -0.505f),
             };
             var anchor = place * mast;
-            top.X = anchor.X + 0.16f;
+            top.X = anchor.X;
             top.Z = anchor.Z;
         }
 
         top.Y = Math.Max(top.Y, bounds.End.Y + (known.Definition.Town.HasValue ? 0.28f : 0.16f));
-        return (top, top.Y - bounds.Position.Y + 0.155f);
+        return (top, top.Y - bounds.Position.Y);
     }
 
     /// <summary>
