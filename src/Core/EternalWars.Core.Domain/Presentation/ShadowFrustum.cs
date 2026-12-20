@@ -1,0 +1,69 @@
+using System.Numerics;
+
+namespace EternalWars.Core.Domain.Presentation;
+
+/// <summary>Can a wind-expanded box, or its shadow on this map level, reach the camera?</summary>
+public sealed class ShadowFrustum
+{
+    private readonly record struct Side(Plane Plane, Vector3 AbsoluteNormal, float Speed);
+
+    private readonly Side[] _sides = new Side[6];
+    private float _floor;
+    private float _spread;
+    private bool _ready;
+
+    /// <summary>Outward facing, normalized camera planes and the direction light travels.</summary>
+    public void Set(ReadOnlySpan<Plane> planes, Vector3 light, float floor, float distance = float.PositiveInfinity)
+    {
+        _ready = planes.Length == _sides.Length && light.Y < -0.001f;
+        // The four-cascade sun reaches its 24 m minimum range at 12 m from the focus.
+        Close = _ready && distance < 12f;
+        if (!_ready) return;
+
+        _floor = floor;
+        var perMetreDown = light / -light.Y;
+        // A 1.45° half-disc adds at most 0.028 / sin(elevation)² to the horizontal
+        // reach per metre down (minimum elevation 24°). Keep extra filtering room at noon.
+        _spread = Math.Max(0.07f, 0.028f * perMetreDown.LengthSquared());
+        for (var i = 0; i < planes.Length; i++)
+        {
+            var plane = planes[i];
+            _sides[i] = new(plane, Vector3.Abs(plane.Normal), Vector3.Dot(plane.Normal, perMetreDown));
+        }
+    }
+
+    internal bool Close { get; private set; }
+
+    /// <summary>
+    /// Clip the box's travel down to the lowest receiver against all six half-spaces.
+    /// A shared interval is necessary, not sufficient. Ambiguous corners stay in the draw.
+    /// </summary>
+    public bool CanReach(Vector3 centre, Vector3 halfSize)
+    {
+        if (!_ready) return true;
+
+        var enter = 0f;
+        var leave = Math.Max(0f, centre.Y + halfSize.Y - _floor);
+        var margin = 0.3f + (_spread * leave);
+        foreach (ref readonly var side in _sides.AsSpan())
+        {
+            var gap = Plane.DotCoordinate(side.Plane, centre) - Vector3.Dot(side.AbsoluteNormal, halfSize) - margin;
+            if (side.Speed < 0f)
+            {
+                if (gap > 0f) enter = Math.Max(enter, -gap / side.Speed);
+            }
+            else if (side.Speed > 0f)
+            {
+                leave = Math.Min(leave, -gap / side.Speed);
+            }
+            else if (gap > 0f)
+            {
+                return false;
+            }
+
+            if (enter > leave) return false;
+        }
+
+        return true;
+    }
+}

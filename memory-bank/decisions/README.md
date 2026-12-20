@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-701**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-704**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -727,3 +727,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [698](presentation.md#adr-698-adventure-and-replay-symbols-2026-12-20) | presentation | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](presentation.md#adr-699-compact-actions-and-readable-details-2026-12-20) | presentation | Compact actions and readable details (2026-12-20) | implemented |
 | [700](presentation.md#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | presentation | Shared beige and command icon finishes (2026-12-20) | implemented |
+| [703](presentation.md#adr-703-adventure-map-shadow-culling-2026-12-20) | presentation | Adventure map shadow culling (2026-12-20) | implemented |

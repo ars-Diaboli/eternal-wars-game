@@ -161,7 +161,7 @@ function Measure-ReferenceViews($pass, $name, $project, $map, $frames, $inputEve
     $dir = "$Out/$name-$pass"
     $options = @("--map=$smoke/$map.ewmap.json", "--geometry-size=$reference", "--geometry-dir=$dir",
         "--geometry-frames=$($frames -join ',')", "--settings=$dir/settings.json", "--saves=$dir/saves", '--seed=42', "--autoinput=$inputEvents")
-    if ($project -eq $game) { $options += '--new-game' }
+    if ($project -eq $game) { $options += '--new-game','--geometry-reference-camera' }
     Invoke-GeometryProbe "$name-$pass" $project geometry-frame @('--fixed-fps',10,'--quit-after',($frames[-1] + 4)) $options
     foreach ($frame in $frames) {
         $scene = Import-Csv "$dir/$frame.csv"
@@ -187,7 +187,7 @@ function Measure-Grove($view, $run, $timed, $imported = $false, $split = $false,
     $map = if ($view -eq 'sparse') { "$Out/sparse.ewmap.json" } else { $grove }
     $settings = "$Out/$tier.json"
     if (!(Test-Path $settings)) { @{interface=@{graphics=$tier}} | ConvertTo-Json | Set-Content $settings }
-    $options = @("--map=$map", "--geometry-size=$size", "--geometry-dir=$dir", "--geometry-tier=$tier",
+    $options = @('--geometry-reference-camera', "--map=$map", "--geometry-size=$size", "--geometry-dir=$dir", "--geometry-tier=$tier",
         "--settings=$settings", "--saves=$dir/saves", '--seed=42','--player=1','--others=off')
     if ($view -ne 'fog') { $options += '--reveal' }
     if ($CompareShadows) {
@@ -314,7 +314,8 @@ function Test-RegionEdits {
             "--geometry-frames=$($case.frames -join ',')", "--settings=$dir/settings.json", "--saves=$dir/saves", '--seed=42',
             "--autoinput=$($case.events)")
         if ($CompareRegions) { $argsForApp += "--geometry-tiles=$CompareRegions","--geometry-meshes=$($SplitMeshes -join ',')" }
-        if ($case.project -eq $game) { $argsForApp += '--player=1','--others=off' }
+        # Inspect every remembered slot, including copies outside the camera and its shadow reach.
+        if ($case.project -eq $game) { $argsForApp += '--player=1','--others=off','--geometry-reference-camera','--geometry-full-batches' }
         Invoke-GeometryProbe $case.name $case.project geometry-frame @('--fixed-fps',10,'--quit-after',($case.frames[-1]+4)) $argsForApp
         for ($i = 0; $i -lt $case.frames.Count; $i++) {
             $frame = $case.frames[$i]

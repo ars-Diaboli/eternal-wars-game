@@ -9,14 +9,14 @@ namespace EternalWars.Godot.Shared.Cameras;
 public readonly record struct AdventureView(Vector3 Focus, float Distance, float Yaw, float Lift, bool Cinematic);
 
 /// <summary>
-/// Strategy camera (ADR-022): tilted 15–30° from vertical, rotatable ±45° around the vertical axis, zoomable from 6 to 40 m. Zooming in tilts
+/// Strategy camera (ADR-022): tilted 15–30° from vertical, rotatable ±45° around the vertical axis, zoomable from 7 to 28 m. Zooming in tilts
 /// towards 30° for a more cinematic view; zooming out looks more top-down. WASD pans relative to the current rotation, Q/E rotate, a notch of
 /// the mouse wheel moves it <see cref="ZoomStep"/> closer or farther (<see cref="MapCamera"/>).
 /// </summary>
 public partial class StrategyCamera : MapCamera
 {
     private MapViewContext? _context;
-    private float _zoomTarget = DefaultDistance;
+    private float _zoomTarget;
     private float _zoomSpeed;
     private float _panX, _panY;
     private float _lift, _targetLift;
@@ -33,7 +33,11 @@ public partial class StrategyCamera : MapCamera
     };
     private (AdventureView From, float Time)? _flyover;
 
-    public StrategyCamera() => (MinDistance, MaxDistance) = (6f, 40f);
+    public StrategyCamera() : base(LaunchArguments.GeometryReferenceCamera ? 16f : 15f)
+    {
+        (MinDistance, MaxDistance) = LaunchArguments.GeometryReferenceCamera ? (6f, 40f) : (7f, 28f);
+        _zoomTarget = Distance;
+    }
 
     public bool Cinematic { get; private set; }
 
@@ -163,7 +167,8 @@ public partial class StrategyCamera : MapCamera
 
     private float HeightForView()
     {
-        if (_context is not { } context) return 0f;
+        // The recorded geometry poses predate terrain clearance (ADR-654).
+        if (LaunchArguments.GeometryReferenceCamera || _context is not { } context) return 0f;
         var tile = MapSpace.ToMap(Focus, context.Level);
         var map = context.State.Map;
         var relief = map.Contains(tile) && context.IsExplored(tile)

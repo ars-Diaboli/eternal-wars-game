@@ -65,7 +65,7 @@ function Measure-Canopy($name, $size, $tier, $mode = '', $run = 0) {
     Write-Host "Measuring $name"
     $dir = (New-Item -ItemType Directory -Path "$Out/$name").FullName
     @{interface=@{graphics=$tier}} | ConvertTo-Json | Set-Content -LiteralPath "$dir/settings.json"
-    $options = @("--map=$PSScriptRoot/smoke/geometry-grove.ewmap.json", '--seed=42', '--player=1', '--others=off', '--reveal',
+    $options = @('--geometry-reference-camera', "--map=$PSScriptRoot/smoke/geometry-grove.ewmap.json", '--seed=42', '--player=1', '--others=off', '--reveal',
         "--settings=$dir/settings.json", "--saves=$dir/saves", "--geometry-dir=$dir", "--geometry-size=$size",
         "--geometry-tier=$tier", "--canopy-mesh=$mesh")
     $flags = @('--disable-vsync', '--script', $probe)

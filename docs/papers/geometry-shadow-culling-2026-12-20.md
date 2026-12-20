@@ -1,0 +1,55 @@
+# Close adventure shadows · 20 December 2026
+
+At 7 m a tree group can span all four sun cascades. Filtering individual copies helps,
+but several dozen trees can still follow one crown into a near cascade. The
+[game renderer](../technical/geometry.md#spatial-groups) partitions those crowded draws
+while the camera is close. It retains the same meshes, materials, shadow range, resolution
+and filtering. Forcing the lowest mesh level for shadows visibly lightened the canopy.
+
+## Close view at 2560 × 1440 High
+
+Each pair starts with the debug control `--geometry-full-batches` and ends with normal play.
+The times are median GPU milliseconds for the whole viewport on the RX 7900 XT.
+
+| Scene | Shadow triangles | Saved | Shadow draws | GPU ms |
+|---|---:|---:|---:|---:|
+| Willow Ford | 8,364,948 → 5,096,660 | 39.1% | 269 → 365 | 4.96 → 4.51 |
+| Dense forest | 13,171,233 → 7,122,181 | 45.9% | 230 → 352 | 6.68 → 5.78 |
+| The Blue Seam | 5,572,736 → 4,161,080 | 25.3% | 264 → 334 | 4.49 → 4.15 |
+
+At 15 m, the forest saved 45,250 of 6,877,358 shadow triangles. The other two scenes
+had identical counts. At 28 m all three matched. Shadow draws stayed unchanged at both
+distances. The extra draws at 7 m increase the raw engine counter even as fewer triangles
+go to the GPU.
+
+On the integrated Radeon, the same 7 m forest view fell from 306.46 to 259.42 ms
+median GPU time and from 315.99 to 269.63 ms at p95. This remains well above 16.7 ms.
+The [wider rollout checks](../technical/geometry-plan.md#step-10--verify-and-roll-out-by-family)
+remain open.
+
+The separate Ember March map-budget smoke check exceeded 16.7 ms on the CPU in its
+first two samples with both paths. The control recorded 131.6 and 39.8 ms, and the
+optimized run recorded 113.9 and 30.7 ms. All five later samples were at or below
+9.4 ms in both runs.
+
+## Measurement
+
+Use the [landscape fixtures](../../tools/check-landscapes.ps1) `mill`, `forest` and `pass`
+with day 4, seed 42, player 1 and full reveal. Start at the hero facing the default
+direction. Sample 15 m, zoom to the near stop and then to the far stop. Use the play
+camera throughout. Godot 4.8 Forward+ rendered at native scale and a fixed simulation
+step of 1/24 s.
+
+For geometry, pause at each pose. Group repeated MultiMeshes with imported levels by
+submitted copy count. Measure both passes with those groups hidden, then restore one
+count at a time. Multiply each difference by its copy count and add the background
+once, following the [grove counter check](geometry-grove-2026-12-19.md). The unscaled
+differences added back to the original counters and restoring everything reproduced
+both passes at every pose.
+
+For timing, leave the scene running with vsync disabled. Allow 80 warm-up frames per
+pose and sample 150 more without readbacks. Other applications were open. These paired
+samples show the scale of the tradeoff and do not establish an idle-hardware rollout
+pass. Camera checks included turns in both directions, panning, zooming out and back,
+morning at the ford, dusk in the forest and daylight in the pass. Moving particles
+varied between runs. No missing cast shadow was apparent in the matched views.

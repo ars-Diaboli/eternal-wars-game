@@ -20,7 +20,7 @@ public partial class EditorCamera : MapCamera
     private bool _topDown;
     private Vector3? _grabbed;
 
-    public EditorCamera() => (MinDistance, MaxDistance) = (3f, 400f);
+    public EditorCamera() : base(16f) => (MinDistance, MaxDistance) = (3f, 400f);
 
     internal Rect2[] OpaqueDocks { get; private set; } = [];
     internal event Action? DocksChanged;

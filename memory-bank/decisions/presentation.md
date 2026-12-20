@@ -310,6 +310,7 @@
 | [698](#adr-698-adventure-and-replay-symbols-2026-12-20) | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
+| [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5020,3 +5021,14 @@ The [two command finishes](../../docs/design/presentation.md#camera-and-ui) reus
 exchange the materials. Keeping Coloured as a separate option preserves existing preferences and
 recognition of painted artwork. The Hall identifies types by stable building ids and dwellings by their
 creatures, so different languages and upgrades need no new initials or artwork.
+
+### ADR-703: Adventure map shadow culling (2026-12-20)
+
+**Status**: implemented. Extends ADR-022, ADR-588 and ADR-656.
+
+The owner chose a 7–28 m play camera starting at 15 m. Close to the ground, one tree can
+keep a whole grove in several shadow cascades. Keep the logical regions and draw only copies
+whose wind-expanded bounds or cast shadows can reach the view. Partition crowded tree draws
+at close range. The extra draws buy little at travel zoom. Coarse shadow meshes lightened the
+canopy in a matched view, so keep the original meshes and sun settings. See the
+[spatial groups](../../docs/technical/geometry.md#spatial-groups) for the rendering rules.

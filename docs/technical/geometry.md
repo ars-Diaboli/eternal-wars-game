@@ -8,8 +8,11 @@ to prioritize nature obstacles and scenery.
 ## Authoring limits
 
 Use **2560 × 1440 (1440p) for all adventure models** in future briefs and visual comparisons.
-At normal travel zoom (16 m, 75° vertical field of view, High, native 3D resolution), a world
-unit across screen centre spans about 59 px.
+At the adventure camera's default 15 m (75° vertical field of view, High, native 3D resolution),
+a world unit across screen centre spans about 63 px. Players can zoom from 7 to 28 m.
+The geometry audit and fixed comparison views retain their 16 m reference (about 59 px).
+The reference scenes, grove, canopy, density and ordering probes use `--geometry-reference-camera` in debug builds
+to reproduce the reference tilt and 6–40 m zoom range without the terrain clearance lift.
 
 For [map readability](../design/presentation.md#adventure-map-readability), aim for **50–100% more
 geometry and visible detail** on interactables than on scenery of similar projected size at the
@@ -203,6 +206,18 @@ copies. A dirty batch with holes uploads a packed prefix of live transforms and 
 slots stay stable for undo and later changes. Empty batches remain available for reuse with rendering
 disabled. Ground cover continues to use its own 16 × 16 chunks.
 
+During play, test repeated scenery copies against the camera and sweep their bounds along
+the sun rays down to the lowest possible receiver on the current level. Include wind, soft
+edges and off-screen casters. Skip the test for unbounded motion. Refresh on camera, viewport,
+level, light or membership changes. Use only the viewer's known copies and keep their logical
+slots. The authored LOD pilot retains its full fitted bounds.
+
+Below 12 m on High and Medium, a tree batch with at least six retained copies can draw up to four groups
+around their midpoint. Each has its own bounds so a nearby tree need not carry the rest
+through every shadow cascade. Reuse those draws and merge at wider zooms. The shadow maps,
+mesh assets and sun settings stay the same (ADR-703). For a matched debug control use
+`--geometry-full-batches` to submit the unsplit groups without camera filtering.
+
 The editor sees through fog. It groups guards, static sites and pickups separately in
 8 × 8 tile regions with conservative motion bounds. Machinery, flames and flags keep
 their own bounds. Editor start-zone plates use 32 × 32 tile groups. In the default
@@ -334,7 +349,7 @@ scenery survey. The probe checks the pixel dimensions and 3D scale even on a sma
 
 ```powershell
 $out = (New-Item -ItemType Directory ".shots/geometry-$(Get-Date -Format yyyyMMdd-HHmmss)").FullName
-& $env:GODOT --path src/Apps/EternalWars.Game --script "$PWD/tools/geometry-frame.gd" --fixed-fps 10 --audio-driver Dummy --log-file "$out/godot.log" -- "--map=$PWD/tools/smoke/nature.ewmap.json" --geometry-size=2560x1440 "--geometry-dir=$out" "--geometry-frames=28,42,60" "--settings=$out/settings.json" "--saves=$out/saves" --seed=42 "--autoinput=3:key:Enter;32:wheel:up,7,1280,640;47:wheel:down,24,1280,640" --new-game
+& $env:GODOT --path src/Apps/EternalWars.Game --script "$PWD/tools/geometry-frame.gd" --fixed-fps 10 --audio-driver Dummy --log-file "$out/godot.log" -- "--map=$PWD/tools/smoke/nature.ewmap.json" --geometry-size=2560x1440 "--geometry-dir=$out" "--geometry-frames=28,42,60" "--settings=$out/settings.json" "--saves=$out/saves" --seed=42 "--autoinput=3:key:Enter;32:wheel:up,7,1280,640;47:wheel:down,24,1280,640" --new-game --geometry-reference-camera
 ```
 
 The log reports renderer totals. Node rows locate hot geometry using full-detail MeshInstance3D

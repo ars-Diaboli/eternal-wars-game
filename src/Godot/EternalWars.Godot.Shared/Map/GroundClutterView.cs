@@ -28,7 +28,7 @@ public partial class GroundClutterView : Node3D
     /// <summary>The side of a square of clutter, in tiles.</summary>
     public const int ChunkTiles = 16;
 
-    /// <summary>How far from the camera a square's clutter is drawn (world units; the camera is 6 to 40 from what it looks at).</summary>
+    /// <summary>How far from the camera a square's clutter is drawn, in world units.</summary>
     public const float RangeEnd = 34f;
     public const float FadeMargin = 3.5f;
     // ground_cover flattens at 25. Start fading only once the nearest corner has flattened.

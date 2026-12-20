@@ -80,6 +80,12 @@ public static class LaunchArguments
     /// </summary>
     public static string? PerfReport => Value("--perf=");
 
+    /// <summary>Reproduce the fixed 16 m pose and tilt curve used for geometry comparisons.</summary>
+    internal static bool GeometryReferenceCamera { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-reference-camera");
+
+    /// <summary>Compare the same game camera with every scenery copy submitted.</summary>
+    internal static bool FullSceneryBatches { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-batches");
+
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
 

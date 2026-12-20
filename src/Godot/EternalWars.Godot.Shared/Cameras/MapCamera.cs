@@ -13,7 +13,9 @@ namespace EternalWars.Godot.Shared.Cameras;
 public abstract partial class MapCamera : Camera3D, IMapCamera
 {
     /// <summary>The distance the camera starts at: 100 % zoom.</summary>
-    protected const float DefaultDistance = 16f;
+    private readonly float _defaultDistance;
+
+    protected MapCamera(float defaultDistance) => (_defaultDistance, Distance) = (defaultDistance, defaultDistance);
 
     private static readonly string[] CameraKeys = [CameraActions.LeftTurn, CameraActions.RightTurn, CameraActions.Forward, CameraActions.Left, CameraActions.Back, CameraActions.Right];
 
@@ -40,7 +42,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     public float MaxYawDegrees { get; set; } = 45f;
 
     /// <summary>The zoom in percent of the distance the camera starts at: closer is more.</summary>
-    public int ZoomPercent => Mathf.RoundToInt(DefaultDistance / Distance * 100f);
+    public int ZoomPercent => Mathf.RoundToInt(_defaultDistance / Distance * 100f);
 
     /// <summary>
     /// Asked every frame: true while the app shows something over the map that takes the keyboard (a dialog, another page), so the camera
@@ -58,7 +60,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
     protected Vector3 Focus { get; set; }
 
     /// <summary>How far the camera is from <see cref="Focus"/>.</summary>
-    protected float Distance { get; set; } = DefaultDistance;
+    protected float Distance { get; set; }
 
     /// <summary>How far the camera is turned round the vertical, in degrees.</summary>
     protected float YawDegrees { get; set; }
@@ -163,7 +165,7 @@ public abstract partial class MapCamera : Camera3D, IMapCamera
         {
             var forward = Vector3.Forward.Rotated(Vector3.Up, Mathf.DegToRad(YawDegrees));
             var right = forward.Cross(Vector3.Up);
-            var step = travel * PanSpeed * (Distance / DefaultDistance);
+            var step = travel * PanSpeed * (Distance / _defaultDistance);
             _glide = null; // the player takes the camera
             Focus += (forward * step.Y) + (right * step.X);
             changed = true;

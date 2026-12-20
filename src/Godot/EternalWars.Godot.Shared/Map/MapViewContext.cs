@@ -105,6 +105,8 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// </summary>
     public bool CastsShadows { get; init; } = true;
 
+    internal SceneryVisibility SceneryVisibility { get; } = new();
+
     /// <summary>
     /// The side of a ground chunk, in tiles: a reshape rebuilds the chunks it reaches whole, so the editor, whose brushes reshape the ground
     /// while it is shown, cuts it finer than the game's <see cref="AdventureMapView.ChunkTiles"/> (ADR-533). Set before the views are made.

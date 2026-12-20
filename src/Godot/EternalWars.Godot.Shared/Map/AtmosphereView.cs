@@ -120,6 +120,7 @@ public partial class AtmosphereView : Node3D
         {
             _strategy = strategy;
             this.WhileInTree(() => strategy.Zoomed += ApplySun, () => strategy.Zoomed -= ApplySun);
+            context.SceneryVisibility.Bind(this, strategy, context);
         }
 
         _focus = focus;
@@ -400,7 +401,9 @@ public partial class AtmosphereView : Node3D
         var gust = 1f + (0.35f * air.Variation * breeze);
         RenderingServer.GlobalShaderParameterSet(Foliage.Wind, _enabled ? air.Wind * gust : 0f);
         RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, _enabled && _context.Level == 0 ? air.Clouds * gust : 0f);
-        _sun.RotationDegrees = new Vector3(-light.SunElevation, light.SunAzimuth, 0);
+        var rotation = new Vector3(-light.SunElevation, light.SunAzimuth, 0);
+        _sun.RotationDegrees = rotation;
+        if (_strategy is not null) _context.SceneryVisibility.SetSun(_sun, rotation, _level.ShadowSplits == 4);
         _sun.LightColor = new Color(lighting.Sun.R, lighting.Sun.G, lighting.Sun.B);
         _sun.LightEnergy = lighting.SunEnergy;
         _sun.LightAngularDistance = !_editor && _level.SoftShadows ? lighting.SunDiameter : 0f;

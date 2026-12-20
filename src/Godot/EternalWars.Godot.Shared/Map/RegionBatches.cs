@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -13,10 +14,13 @@ internal sealed class RegionBatches
     private readonly HashSet<CellBatch> _changedBatches = [];
     private readonly Callable _upload;
     private bool _uploadPending;
+    private bool _preparePending;
     private EditorCamera? _camera;
     private EditorOcclusion? _occlusion;
+    private SceneryVisibility? _visibility;
+    private ShadowFrustum? _shadows;
     private bool _viewChanged;
-    private readonly List<CellBatch> _editorScenery = [];
+    private readonly List<CellBatch> _scenery = [];
     private readonly Dictionary<(object Look, int X, int Y, int FitTiles), CellBatch> _batches = [];
 
     public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
@@ -26,6 +30,22 @@ internal sealed class RegionBatches
     }
 
     public int Count => _batches.Count;
+
+    public void Follow(MapViewContext context)
+    {
+        _visibility = context.SceneryVisibility;
+        _shadows = new ShadowFrustum();
+        void RefreshShownLevel()
+        {
+            if (context.Level == _level()) ViewChanged();
+        }
+
+        _owner.WhileInTree(() =>
+        {
+            context.SceneryVisibility.Changed += RefreshShownLevel;
+            RefreshShownLevel();
+        }, () => context.SceneryVisibility.Changed -= RefreshShownLevel);
+    }
 
     public void Follow(EditorCamera camera)
     {
@@ -46,7 +66,7 @@ internal sealed class RegionBatches
     private void ViewChanged()
     {
         _viewChanged = true;
-        QueueUpload();
+        ScheduleUpload();
     }
 
     // Batches with a different material or instance uniform must use separate nodes.
@@ -74,11 +94,16 @@ internal sealed class RegionBatches
             var corner = new Vector3((key.X * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Y * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
-            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed, finish, guard);
+            var shadows = scenery && fitTiles.HasValue && look is not DetailLook ? _shadows : null;
+            batch = new CellBatch(mesh is null ? (Mesh)look : mesh(), fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter);
             if (scenery && fitTiles.HasValue && _camera is not null)
             {
-                _editorScenery.Add(batch);
+                _scenery.Add(batch);
                 batch.ViewChanged(_occlusion);
+            }
+            else if (shadows is not null)
+            {
+                _scenery.Add(batch);
             }
             batch.Node.MaterialOverlay = overlay;
             if (look is DetailLook)
@@ -110,6 +135,12 @@ internal sealed class RegionBatches
 
     public void QueueUpload()
     {
+        _preparePending = true;
+        ScheduleUpload();
+    }
+
+    private void ScheduleUpload()
+    {
         if (!_uploadPending)
         {
             _uploadPending = true;
@@ -125,7 +156,7 @@ internal sealed class RegionBatches
         }
 
         _batches.Clear();
-        _editorScenery.Clear();
+        _scenery.Clear();
         _changedBatches.Clear();
     }
 
@@ -136,24 +167,33 @@ internal sealed class RegionBatches
             return;
         }
 
-        _prepare();
+        if (_preparePending)
+        {
+            _prepare();
+            _preparePending = false;
+        }
         _uploadPending = false;
         if (_viewChanged)
         {
             _viewChanged = false;
-            if (_camera is { Environment: null, OpaqueDocks.Length: > 0 } camera)
+            if (_shadows is not null)
             {
-                _occlusion ??= new EditorOcclusion();
-                _occlusion.Update(camera);
+                _visibility!.Project(_shadows, _level());
+                foreach (var batch in _scenery) batch.ShadowsChanged();
             }
             else
             {
-                _occlusion = null;
-            }
+                if (_camera is { Environment: null, OpaqueDocks.Length: > 0 } camera)
+                {
+                    _occlusion ??= new EditorOcclusion();
+                    _occlusion.Update(camera);
+                }
+                else
+                {
+                    _occlusion = null;
+                }
 
-            foreach (var batch in _editorScenery)
-            {
-                batch.ViewChanged(_occlusion);
+                foreach (var batch in _scenery) batch.ViewChanged(_occlusion);
             }
         }
 

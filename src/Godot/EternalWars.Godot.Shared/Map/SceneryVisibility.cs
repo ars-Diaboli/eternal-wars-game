@@ -1,0 +1,71 @@
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Godot.Shared.Cameras;
+using EternalWars.Godot.Shared.Events;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Map;
+
+/// <summary>One source of camera and sun changes for the game's scenery batches.</summary>
+internal sealed class SceneryVisibility
+{
+    private StrategyCamera? _camera;
+    private Vector3 _sun;
+    private Vector3 _rotation;
+    private bool _fourCascades;
+
+    public event Action? Changed;
+
+    public void Bind(AtmosphereView owner, StrategyCamera camera, MapViewContext context)
+    {
+        var viewport = camera.GetViewport();
+        owner.WhileInTree(() =>
+        {
+            _camera = camera;
+            camera.Moved += Refresh;
+            viewport.SizeChanged += Refresh;
+            context.LevelChanged += Refresh;
+            Refresh();
+        }, () =>
+        {
+            camera.Moved -= Refresh;
+            viewport.SizeChanged -= Refresh;
+            context.LevelChanged -= Refresh;
+            _camera = null;
+        });
+    }
+
+    private void Refresh() => Changed?.Invoke();
+
+    public void SetSun(DirectionalLight3D sun, Vector3 rotation, bool fourCascades)
+    {
+        if (_rotation == rotation && _fourCascades == fourCascades) return;
+        _rotation = rotation;
+        _fourCascades = fourCascades;
+        _sun = -sun.GlobalBasis.Z;
+        Refresh();
+    }
+
+    public void Project(ShadowFrustum view, int level)
+    {
+        if (!GodotObject.IsInstanceValid(_camera) || _camera is not { Current: true } camera)
+        {
+            view.Set([], default, 0);
+            return;
+        }
+
+        var pose = camera.GetCameraTransform();
+        var lens = camera.GetCameraProjection();
+        Span<System.Numerics.Plane> planes = stackalloc System.Numerics.Plane[6];
+        for (var i = 0; i < planes.Length; i++)
+        {
+            var side = pose * lens.GetProjectionPlane((Projection.Planes)i);
+            var normal = side.Normal;
+            planes[i] = new(normal.X, normal.Y, normal.Z, -side.D);
+        }
+
+        // A map-wide lower bound also covers water beds without reading unexplored terrain.
+        var floor = ((float)ReliefLimits.StoredMin / ReliefLimits.StepsPerCell * MapSpace.TileSize) - (level * MapSpace.LevelSpacing);
+        view.Set(planes, new(_sun.X, _sun.Y, _sun.Z), floor, _fourCascades ? camera.FocusDistance : float.PositiveInfinity);
+    }
+}

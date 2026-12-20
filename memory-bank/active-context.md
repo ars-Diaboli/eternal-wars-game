@@ -162,6 +162,9 @@ thin small decorative plants and retain the original Spruce Bowl (ADR-665). The
 [index order pilot](../docs/papers/geometry-order-2026-12-19.md) covers four obstacles
 and the boulder (ADR-668). The [painting and handover checks](../docs/papers/geometry-performance-2026-12-20.md#painting-and-handover-follow-up)
 cover the smaller editor chunks, dock culling and staged textures (ADR-628, ADR-693).
+The game [culls scenery by its shadow reach](../docs/technical/geometry.md#spatial-groups)
+and splits crowded tree draws during close zooms. The [landscape checks](../docs/papers/geometry-shadow-culling-2026-12-20.md)
+measure both the saved triangles and extra draws (ADR-703).
 Hold both families until the integrated GPU meets the [rollout checks](../docs/technical/geometry-plan.md)
 on idle hardware. Terrain shading alone can exhaust the frame budget.
 Automated intake still follows ADR-643 and ADR-644.

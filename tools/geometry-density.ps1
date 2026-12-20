@@ -36,7 +36,7 @@ function Invoke-DensityProbe($mode, $view, $run = 0) {
     $size = if ($view -eq 'default') { '1920x1080' } else { '2560x1440' }
     $tier = if ($view -eq 'low') { 'Low' } else { 'High' }
     @{interface=@{graphics=$tier}} | ConvertTo-Json | Set-Content "$dir/settings.json"
-    $options = @("--map=$Out/density.ewmap.json", "--geometry-dir=$dir", "--geometry-size=$size", "--geometry-tier=$tier",
+    $options = @('--geometry-reference-camera', "--map=$Out/density.ewmap.json", "--geometry-dir=$dir", "--geometry-size=$size", "--geometry-tier=$tier",
         "--settings=$dir/settings.json", "--saves=$dir/saves", '--seed=42','--player=1','--others=off','--reveal')
     if ($mode -eq 'full') { $options += '--geometry-full-cover' }
     if ($run) {

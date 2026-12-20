@@ -1,5 +1,6 @@
 using System.Buffers;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using Godot;
 
@@ -13,7 +14,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// </summary>
 internal sealed class CellBatch
 {
-    private const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
+    internal const int Stride = 16; // a Transform3D's 12 floats, row by row with the origin last in each, then the colour's 4
 
     private readonly MultiMesh _multi;
     private readonly Action<CellBatch> _changed;
@@ -27,10 +28,14 @@ internal sealed class CellBatch
     private Aabb _bounds;
     private bool _filtered;
     private EditorOcclusion? _occlusion;
+    private readonly ShadowFrustum? _shadows;
+    private readonly bool _winter;
+    private SceneryCasters? _casters;
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
-    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish = null, bool guard = false)
+    public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter)
     {
+        _winter = winter;
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
         if (lodBias > 0f)
         {
@@ -42,7 +47,8 @@ internal sealed class CellBatch
         if (bounds is null)
         {
             _part = guard ? GuardBounds(mesh.GetAabb()) : mesh.GetAabb();
-            _wind = Foliage.WindReach(mesh, finish);
+            _wind = Foliage.WindReach(mesh, finish, out var bounded);
+            _shadows = bounded ? shadows : null;
             _lodBias = lodBias;
         }
 
@@ -53,6 +59,14 @@ internal sealed class CellBatch
     }
 
     public MultiMeshInstance3D Node { get; }
+
+    public void ShadowsChanged()
+    {
+        if (!_dirty && _free.Count != _count)
+        {
+            _casters?.Submit(_bounds, _buffer);
+        }
+    }
 
     public void ViewChanged(EditorOcclusion? occlusion)
     {
@@ -77,6 +91,7 @@ internal sealed class CellBatch
     // Only the MultiMesh belongs to this batch. The model mesh and materials may still be shared.
     public void Release()
     {
+        _casters?.Release();
         Node.Multimesh = null;
         Node.MaterialOverride = null;
         Node.MaterialOverlay = null;
@@ -149,6 +164,15 @@ internal sealed class CellBatch
             return;
         }
 
+        if (_shadows is not null && (_casters is not null || _count - _free.Count >= 2))
+        {
+            _casters ??= new SceneryCasters(Node, _shadows, _winter);
+            _casters.Reset(_buffer.Length / Stride);
+            Pack(part, null, refit: true);
+            _casters.Submit(_bounds, _buffer);
+            return;
+        }
+
         var packed = _free.Count == 0 && _occlusion is null ? null : ArrayPool<float>.Shared.Rent(_buffer.Length);
         try
         {
@@ -208,8 +232,9 @@ internal sealed class CellBatch
                 box = new Aabb(box.Position - margin, box.Size + margin * 2);
             }
 
-            // Fit and select native LOD on the original group, even when docks hide some copies.
+            // Fit and select native LOD on the original group before filtering either view.
             if (refit) bounds = bounds?.Merge(box) ?? box;
+            _casters?.Add(slot, box);
             if (_occlusion?.Hidden(box) == true) continue;
             if (packed is not null)
             {

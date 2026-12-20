@@ -25,7 +25,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// </remarks>
 public partial class MapObjectsView : Node3D
 {
-    /// <summary>How far from the camera captions show (world units; the camera is 6 to 40 from what it looks at, 16 at first).</summary>
+    /// <summary>How far from the camera captions show, in world units.</summary>
     public const float CaptionRange = 20f;
 
     /// <summary>The side of the square of tiles whose pieces of one shape share a <see cref="MultiMesh"/>.</summary>
@@ -154,6 +154,10 @@ public partial class MapObjectsView : Node3D
         if (!context.CastsShadows && GetViewport().GetCamera3D() is EditorCamera camera)
         {
             _regions.Follow(camera);
+        }
+        else if (context.CastsShadows && !LaunchArguments.FullSceneryBatches)
+        {
+            _regions.Follow(context);
         }
 
         Sites.FollowMotion(this, context, Rebuild);

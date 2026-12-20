@@ -90,17 +90,25 @@ internal static class Foliage
 
     // Bound a gust and a passing rider in the same direction. brush_past fades to zero
     // at a squared distance of 1.18 (radius < 1.09) and foliage.gdshader scales it by 1.8.
-    public static float WindReach(Mesh mesh, Material? finish)
+    public static float WindReach(Mesh mesh, Material? finish, out bool bounded)
     {
         const float gust = 200f * 100f / 5000f * 1.35f;
         const float peak = gust + RiderStrength * 1.09f * 1.8f;
         var reach = 0f;
-        for (var i = 0; _shader is not null && i < mesh.GetSurfaceCount(); i++)
+        bounded = true;
+        for (var i = 0; i < mesh.GetSurfaceCount(); i++)
         {
-            if ((finish ?? mesh.SurfaceGetMaterial(i)) is ShaderMaterial material && material.Shader == _shader)
+            if ((finish ?? mesh.SurfaceGetMaterial(i)) is not ShaderMaterial material) continue;
+            var shader = material.Shader;
+            if (shader is not null && shader == _shader)
             {
                 reach = Math.Max(reach, material.GetShaderParameter("sway_height").AsSingle()
                     * Math.Abs(material.GetShaderParameter("sway").AsSingle()) * peak);
+            }
+            else if (shader != _sceneryShader)
+            {
+                // A mill's moving blades and unfamiliar vertex shaders can leave the rest box.
+                bounded = false;
             }
         }
 
