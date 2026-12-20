@@ -54,7 +54,8 @@ public partial class MapObjectsView
                 cells.Add(owner.Contact(known.Position, 0.98f));
             }
 
-            if (dressed.Count > 0 && HamletYard.Supports(known.Definition.Id))
+            var hamlet = dressed.Count > 0 && HamletYard.Supports(known.Definition.Id);
+            if (hamlet)
             {
                 owner.Ground?.Tracks.Register(known, dressed[0].Place);
                 var mill = dressed.Count == 1 && known.Definition.Id is HamletYard.Wind or HamletYard.Brook;
@@ -65,15 +66,13 @@ public partial class MapObjectsView
                     Mill = mill ? (dressed[0].Model, dressed[0].Brightness) : null,
                 };
                 MarkYard(at);
-                if (mill)
-                {
-                    return;
-                }
+                if (mill) return;
             }
-
             foreach (var (art, place, brightness) in dressed)
             {
-                owner.AddArt(art, SceneryFit.Seat(owner._context.State.Map, known, art, place), new Color(brightness, brightness, brightness), cells);
+                var seated = SceneryFit.Seat(owner._context.State.Map, known, art, place);
+                if (hamlet) owner._regions.Buildings?.Add(known.Id, known.Position, art, seated);
+                owner.AddArt(art, seated, new Color(brightness, brightness, brightness), cells);
             }
         }
 

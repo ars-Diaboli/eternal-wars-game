@@ -17,6 +17,8 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
     private ArrayMesh? _farMesh;
     private int _nearLeaves;
     private int _farLeaves;
+    private readonly StaticShadowCache? _cache = tree is null && LaunchArguments.StaticShadows
+        ? StaticShadowCache.For(owner) : null;
 
     private static bool IsTree(string name) => name.StartsWith("tree_", StringComparison.Ordinal)
         || name.StartsWith("obstacle_weeping_willow_", StringComparison.Ordinal);
@@ -24,6 +26,8 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
     private static Point3 Point(Vector3 v) => new(v.X, v.Y, v.Z);
 
     public void Reset(int capacity) => _group.Reset(capacity);
+
+    public void ClearStaticShadow() => _cache?.Clear();
 
     public void Add(int slot, Aabb box, Transform3D place)
     {
@@ -53,6 +57,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
     public void Submit(Aabb bounds, float[] buffer)
     {
         var changed = _group.Update(view, Point(bounds.GetCenter()), Point(bounds.Size) * 0.5f);
+        _cache?.Update(view.StaticLight, changed, _group, buffer, bounds);
         if (_group.Visible == 0)
         {
             if (changed) owner.Visible = false;
@@ -223,6 +228,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
 
     public void Release()
     {
+        _cache?.Clear();
         if (_shadow is not null) ReleaseDraw(_shadow);
         if (_farShadow is not null) ReleaseDraw(_farShadow);
         for (var i = 1; i < _draws.Count; i++) ReleaseDraw(_draws[i]);

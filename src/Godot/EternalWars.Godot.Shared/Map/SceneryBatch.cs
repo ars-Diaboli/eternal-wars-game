@@ -16,6 +16,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     private float _appliedTextureSide;
     private bool _shown;
     private SceneryDetail? _detail;
+    internal MeshInstance3D? CachedShadow { get; set; }
     internal float FittedBias => _bias;
 
     public override void _EnterTree()
@@ -108,6 +109,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         if (bias != _applied)
         {
             LodBias = _applied = bias;
+            if (CachedShadow is not null) CachedShadow.LodBias = bias;
         }
     }
 

@@ -313,9 +313,61 @@ soft edges. Use only the viewer's explored dry tiles. Unknown or wet ground in t
 footprint, map edges, an uncertain camera height and views without a player keep the
 full sweep. Use `--geometry-full-shadow-reach` to skip this test.
 
-The [static cache probe](../../tools/static-shadow-cache.gd) runs separately from
-gameplay. Compare its two-layer depth result with a full redraw using the
-[shadow measurements](../papers/geometry-shadow-culling-2026-12-20.md#static-shadow-cache-prototype).
+### Map lighting and occlusion
+
+On High with atmosphere enabled, the adventure camera uses ground-truth ambient
+occlusion (GTAO) and short screen-space sun contact shadows (ADR-719). Forward+
+integrates two perpendicular horizon slices within 0.8 m at half resolution and
+upsamples by depth before the colour grade and fog of war. Native SSAO takes over
+if the camera cannot run the compute passes. Use `--native-ssao` or
+`--no-contact-shadows` to isolate the two effects.
+
+Reproject one frame of occluded light into the current view. An accepted sample
+supplies one slice, so only the other slice needs new horizon samples. The pair
+is perpendicular at rest. During a pan the previous pixel's sampling angle can
+differ because each pixel has its own rotation.
+Check depth, normal and brightness before reuse. Recompute both slices for newly
+exposed surfaces, cuts, changes of lens, size, player, level or day. Never carry
+scene colour across frames. Use `--no-light-history` to evaluate both slices every
+frame or `--show-light-history` in a debug build to darken reused samples.
+
+The map uses Godot's volumetric fog history with weight 0.9 at rest, 0.65 in
+motion and zero after a cut or viewer change. Cap the grid size at 56 and retain
+all depth slices. Restore the project grid outside the map, in cinematic views
+or with `--full-mist-grid`.
+
+Godot's hierarchical depth buffer rejects hidden draws while the viewport has
+visible map occluders. Use steep terrain faces on explored tiles and opaque,
+two-sided, stationary building faces shared by every model detail level. Batch
+buildings by 32 × 32 tile region and update changed regions on upload. Keep
+gaps open and remove occluders with their displayed objects. This test is
+independent of shadow caster selection. Use `--geometry-no-map-occlusion` for
+the [rendered comparison](../papers/geometry-shadow-culling-2026-12-20.md#map-lighting-and-occlusion).
+
+### Static shadow cache
+
+Pass `--static-shadows` after the game's `--` separator to try cached scenery
+shadows in Forward+ (ADR-718). Native casting remains the default. Use the
+[in-game comparison](../../tools/static-shadow-game.gd) for performance and
+[the isolated probe](../../tools/static-shadow-cache.gd) for two-layer depth tests.
+
+At travel and overview zoom with four sun cascades, cache only repeated, opaque,
+two-sided scenery with one stationary surface. Each instance has one R16F depth
+tile per native mesh level. A worker rasterizes each tile from the sun, at 256²
+up to 2 m projected extent and 512² up to 8 m. Skip larger objects and batches
+outside 2–32 copies or the 64 MiB texture budget. The game keeps drawing the
+original casters during preparation. A shadow-only quad per copy then writes
+the cached depth to the native cascades. Keep bounds, LOD bias and switch distances
+in sync with the original batch. The depth test combines static and moving
+casters before soft filtering, including where their shadows overlap.
+
+Reuse tiles across camera moves while membership, transforms and sun direction
+hold. On a change, discard stale work and restore native casts immediately.
+Wait for the day transition to finish before baking. Retry a batch that exceeded
+the texture budget only when enough space is available for its tiles.
+Close and cinematic cameras, moving foliage, cutouts, heroes and terrain use
+native casting. The [in-game measurements](../papers/geometry-shadow-culling-2026-12-20.md#static-depth-replay-in-game)
+include the sampling differences at roof edges.
 
 ### Decorative density
 

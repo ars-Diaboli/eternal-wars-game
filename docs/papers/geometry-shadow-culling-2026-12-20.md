@@ -197,6 +197,102 @@ and showing it, rotating the sun and panning the camera rebuilt the cache.
 The probe also checks that each layer contributes to the ground shadow. It excludes
 animated foliage, cutouts, native game cascades and the cost of production integration.
 
+## Static depth replay in game
+
+Run the [game comparison](../../tools/static-shadow-game.gd) in the imported game
+project with `--disable-vsync --fixed-fps 24 --audio-driver Dummy`. Pass
+`--static-shadows --geometry-dir=<existing directory>` after `--` with the map,
+a separate settings file (High graphics, labels off), saves directory and
+`--light-day=4 --player=1 --reveal --others=ai --seed=42 --autoinput=7:key:Enter`.
+Use the forest and settlement from `check-landscapes.ps1`. The play camera starts
+at 15 m, then goes to 28 m. Both paths use the same scene and keep the cache
+resident. Switching restores the original batch or draws its cached depths.
+This isolates the cost of replay after preparation. It excludes the first bake,
+uploads and rebuilds after a change of sun or of the selected scenery.
+
+At native 2560 × 1440 High on the RX 7900 XT, warm up for 360 frames at 15 m
+and 150 at 28 m. Take 150 frames per sample after another 40 settling frames.
+Measure full, cached, cached, full and repeat in reverse order with `--cache-first`.
+Each number below averages four sample medians. Frame time includes CPU work.
+Other applications were open.
+
+| Map | Zoom | Cached copies | Tiles (MiB) | GPU ms, full → cached | Frame ms, full → cached |
+|---|---:|---:|---:|---:|---:|
+| Forest | 15 m | 53 | 19.875 | 7.239 → 7.201 | 7.778 → 7.747 |
+| Forest | 28 m | 56 | 21 | 9.319 → 9.272 | 9.997 → 9.923 |
+| Settlement | 15 m | 42 | 49 | 4.033 → 3.803 | 4.409 → 4.254 |
+| Settlement | 28 m | 42 | 49 | 5.814 → 5.707 | 6.491 → 6.295 |
+
+Settlement GPU time fell by 5.7% at travel and 1.8% at overview. The forest's
+0.5% differences are within run variation. Animated trees still cast every frame.
+Shadow draw counts held at 166 and 164 in the forest and 26 and 18 in the
+settlement. Godot counts some repeated meshes once in the raw shadow counter.
+The CSV records it for diagnosis only.
+
+On the integrated Radeon use `--gpu-index 1` on this machine and add
+`--short-samples` after the separator. Warm up 80 and 45 frames respectively,
+then settle for 15 before each 60-frame sample. One full, cached, cached, full
+sequence gave the following mean of two medians per path.
+
+| Map | Zoom | GPU ms, full → cached | Frame ms, full → cached |
+|---|---:|---:|---:|
+| Forest | 15 m | 294.17 → 295.95 | 295.21 → 297.08 |
+| Forest | 28 m | 352.40 → 351.42 | 353.42 → 352.65 |
+| Settlement | 15 m | 212.13 → 205.85 | 213.29 → 206.82 |
+| Settlement | 28 m | 292.96 → 290.05 | 293.95 → 291.41 |
+
+Settlement GPU time fell by 3.0% and 1.0%. The smaller forest differences
+changed sign. Both maps remained well over a 16.67 ms frame on this adapter.
+
+Inspect the paired images with the simulation frozen. Full redraw and replay
+showed the same shadow shapes at play size. Fine roof details differ at native
+scale. Excluding the top 100 rows with the live frame rate, 3,063 settlement pixels
+at 15 m and 1,196 at 28 m changed by more than 16 of 255 in any RGB channel on
+the RX. In the forest the counts were one and zero. The test also checks that
+close zoom drops the cached casters, moving back to 28 m restores them and
+cinematic framing returns to native casting. Leave replay opt-in given the
+edge differences, memory cost and scene-dependent gains.
+
+## Map lighting and occlusion
+
+[Map lighting](../../tools/map-lighting.gd) runs the High game camera at
+2560 × 1440 on the RX 7900 XT with VSync off, day 4, seed 42, full reveal and
+a fixed simulation step of 1/24 s. Give the script an existing `--geometry-dir`
+and use `--autoinput=7:key:Enter`. The control uses `--native-ssao`,
+`--no-contact-shadows`, `--full-mist-grid` and `--geometry-no-map-occlusion`.
+Both runs use the shared cloud texture. Each pose has 80 warm-up frames and
+150 measured frames. Times are medians, from control to enabled, in a single
+pair of runs on the same build. Draws include the shadow pass.
+
+| Scene | Distance | GPU ms | Frame ms | Draws |
+|---|---:|---:|---:|---:|
+| Pass | 15 m | 4.86 → 4.95 | 5.41 → 5.44 | 381 → 381 |
+| Pass | 28 m | 6.60 → 6.60 | 7.17 → 7.15 | 372 → 372 |
+| Settlement | 15 m | 3.98 → 4.13 | 4.44 → 4.62 | 160 → 160 |
+| Settlement | 28 m | 5.94 → 5.92 | 6.50 → 6.49 | 136 → 136 |
+| Forest | 15 m | 7.15 → 7.26 | 7.69 → 7.80 | 469 → 469 |
+| Forest | 28 m | 9.13 → 9.16 | 9.69 → 9.85 | 473 → 473 |
+
+High spent another 0.09–0.15 ms of GPU time at travel zoom. At overview zoom
+the largest absolute difference was 0.03 ms. These poses show no consistent
+frame-time saving. The smaller mist grid reduces the nominal cell count by
+23% at the same depth resolution. That is a workload estimate for the volume
+alone. The cinematic view retains the full grid.
+
+The [occlusion probe](../../tools/map-occlusion.gd) places 96 temporary boxes
+behind real faces at travel zoom. Hi-Z removed 34 draws in the pass and 87 in
+the settlement. Bypassing the test restored the boxes. Shadow draws stayed
+constant. The regular camera poses above had no whole draws to reject.
+
+Use `--show-light-history` on the pass to check reuse at rest and during a pan
+against a changing lens. This diagnostic darkens accepted samples. The regular
+run checks the moving and settled fog weights and switches atmosphere off and
+back on before cinematic framing. The [cloud probe](../../tools/cloud-shadows.gd)
+found the same texture on terrain and water at High and Low on the coast.
+Across its two samples the mean absolute cloud factor error against procedural
+noise was below 0.00092 with a peak of 0.01514. Mean change over 24 frames was
+0.00933, confirming drift.
+
 ## Measurement
 
 Use the [landscape fixtures](../../tools/check-landscapes.ps1) `mill`, `forest` and `pass`

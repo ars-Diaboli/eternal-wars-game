@@ -15,6 +15,7 @@ internal sealed class SceneryVisibility
     private DirectionalLight3D? _light;
     private Vector3 _rotation;
     private bool _fourCascades;
+    private bool _sunSettled;
     private ShadowReceivers? _receivers;
 
     public event Action? Changed;
@@ -60,10 +61,11 @@ internal sealed class SceneryVisibility
 
     private void Refresh() => Changed?.Invoke();
 
-    public void SetSun(DirectionalLight3D sun, Vector3 rotation, bool fourCascades)
+    public void SetSun(DirectionalLight3D sun, Vector3 rotation, bool fourCascades, bool settled)
     {
         _light = sun;
-        if (_rotation == rotation && _fourCascades == fourCascades) return;
+        if (_rotation == rotation && _fourCascades == fourCascades && _sunSettled == settled) return;
+        _sunSettled = settled;
         _rotation = rotation;
         _fourCascades = fourCascades;
         _sun = -sun.GlobalBasis.Z;
@@ -113,6 +115,6 @@ internal sealed class SceneryVisibility
 
         var origin = pose.Origin;
         view.Set(planes, light, floor, distance, _fourCascades, lastSplit, leaves,
-            _receivers, level, new(origin.X, origin.Y, origin.Z));
+            _receivers, level, new(origin.X, origin.Y, origin.Z), _sunSettled);
     }
 }

@@ -93,6 +93,7 @@ public partial class AdventureMapView : Node3D
 
     /// <summary>Whether the ground builds its shadow casters: the scene's sun casts shadows (<see cref="MapViewContext.CastsShadows"/>).</summary>
     private bool _casts = true;
+    private HillOccluders? _hills;
     private int _level;
     private byte[] _terrainBytes = [];
     private Image _terrainImage = null!;
@@ -149,6 +150,12 @@ public partial class AdventureMapView : Node3D
                 AddChild(_chunks[cx, cy] = Piece($"Ground{cx}_{cy}"));
                 all.Add((cx, cy));
             }
+        }
+
+        if (MapOccluder.Enabled(context))
+        {
+            _hills = new HillOccluders(context, level, _chunks);
+            _hills.Follow(this);
         }
 
         Task<(GroundSurface Shown, GroundSurface? Caster)>? apron = chunksLater && context.Viewer is null
@@ -535,6 +542,7 @@ public partial class AdventureMapView : Node3D
     // and caster material are shared across levels and games.
     internal void ReleaseResources()
     {
+        _hills?.Release();
         foreach (var chunk in _chunks)
         {
             ReleasePiece(chunk);
@@ -557,6 +565,8 @@ public partial class AdventureMapView : Node3D
     {
         if (surfaces.Caster is { } caster)
         {
+            if (piece != _apron)
+                _hills?.Replace(piece, caster.Vertices.AsSpan(0, caster.VertexCount), caster.Indices.AsSpan(0, caster.IndexCount));
             Replace(piece.GetChild<MeshInstance3D>(0), ToMesh(caster, CasterMaterial));
         }
 

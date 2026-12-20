@@ -31,6 +31,9 @@ internal sealed class RegionBatches
     }
 
     public int Count => _batches.Count;
+    public BuildingOccluders? Buildings { get; private set; }
+
+    public void EnableBuildingOcclusion() => Buildings = new(_owner);
 
     public void Follow(MapViewContext context)
     {
@@ -160,6 +163,7 @@ internal sealed class RegionBatches
 
     public void Release()
     {
+        Buildings?.Release();
         foreach (var batch in _batches.Values)
         {
             batch.Release();
@@ -182,6 +186,7 @@ internal sealed class RegionBatches
         if (_preparePending)
         {
             _prepare();
+            Buildings?.Upload();
             _preparePending = false;
         }
         _uploadPending = false;

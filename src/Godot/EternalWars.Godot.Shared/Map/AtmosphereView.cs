@@ -50,6 +50,9 @@ public partial class AtmosphereView : Node3D
     private MapViewContext _context = null!;
     private DirectionalLight3D _sun = null!;
     private StrategyCamera? _strategy;
+    private MapMistHistory? _history;
+    private MapAmbientLight? _ambientLight;
+    private bool _nativeOcclusion;
     private Func<Vector3> _focus = () => Vector3.Zero;
     private FogVolume _mist = null!;
     private FogMaterial _mistMaterial = null!;
@@ -113,12 +116,27 @@ public partial class AtmosphereView : Node3D
     public void Bind(MapViewContext context, DirectionalLight3D sun, Camera3D camera, Func<Vector3> focus, bool enabled, GraphicsLevel level, bool editor = false)
     {
         _editor = editor;
+        _shown?._history?.Enable(false);
         _shown = this;
         _context = context;
         _sun = sun;
         if (!editor && camera is StrategyCamera strategy)
         {
             _strategy = strategy;
+            if (RenderingServer.GetCurrentRenderingMethod() == "forward_plus")
+            {
+                var history = _history = new MapMistHistory(_environment, strategy);
+                var viewport = strategy.GetViewport();
+                this.WhileInTree(() =>
+                {
+                    strategy.Moved += history.CameraMoved;
+                    viewport.SizeChanged += history.Invalidate;
+                }, () =>
+                {
+                    strategy.Moved -= history.CameraMoved;
+                    viewport.SizeChanged -= history.Invalidate;
+                });
+            }
             this.WhileInTree(() => strategy.Zoomed += ApplySun, () => strategy.Zoomed -= ApplySun);
             context.SceneryVisibility.Bind(this, strategy, context);
         }
@@ -160,6 +178,8 @@ public partial class AtmosphereView : Node3D
 
     public override void _ExitTree()
     {
+        _ambientLight?.Detach(_strategy!);
+        _ambientLight = null;
         foreach (var slice in _slices)
         {
             slice.Dispose();
@@ -171,6 +191,7 @@ public partial class AtmosphereView : Node3D
             return;
         }
 
+        _history?.Enable(false);
         _shown = null;
         RenderingServer.GlobalShaderParameterSet("map_grading", false);
         RenderingServer.GlobalShaderParameterSet("map_lut", default);
@@ -183,7 +204,9 @@ public partial class AtmosphereView : Node3D
     {
         if (what == NotificationVisibilityChanged)
         {
+            _ambientLight?.Invalidate();
             SetProcess(IsVisibleInTree());
+            RefreshScreenEffects();
         }
     }
 
@@ -194,6 +217,7 @@ public partial class AtmosphereView : Node3D
             return;
         }
 
+        _history?.Advance();
         var dt = (float)delta;
         if (_change < 1f)
         {
@@ -312,11 +336,12 @@ public partial class AtmosphereView : Node3D
         }
 
         var surface = _context.Level == 0;
-        Occlusion(_environment, _enabled && _level.Occlusion);
+        ApplyOcclusion();
         _environment.GlowEnabled = _level.Bloom;
         var volume = _enabled && _level.VolumetricMist;
         _environment.VolumetricFogEnabled = volume;
         _mist.Visible = volume;
+        RefreshScreenEffects();
         _gradePass.Visible = _enabled;
         RenderingServer.GlobalShaderParameterSet("map_grading", _enabled);
         _context.LowGround = _level == GraphicsLevel.Low;
@@ -334,8 +359,40 @@ public partial class AtmosphereView : Node3D
 
     private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance);
 
+    private void ApplyOcclusion()
+    {
+        var on = _enabled && _level.Occlusion;
+        if (on && !_nativeOcclusion && _strategy is { } camera && _history is not null)
+        {
+            _ambientLight ??= MapAmbientLight.Attach(camera, () =>
+            {
+                if (!IsInstanceValid(this) || !IsInsideTree()) return;
+                _nativeOcclusion = true;
+                ApplyOcclusion();
+            });
+        }
+        else if (_ambientLight is not null)
+        {
+            _ambientLight.Detach(_strategy!);
+            _ambientLight = null;
+        }
+        Occlusion(_environment, on && _ambientLight is null);
+    }
+
+    // The battle borrows the map sun. Keep screen-space contacts on the adventure map (ADR-719).
+    private void RefreshScreenEffects()
+    {
+        if (_shown != this || _strategy is null) return;
+        var active = _enabled && IsVisibleInTree();
+        _sun.ShadowContactShadowsAllow = active && _history is not null && _level.Occlusion && !LaunchArguments.NoContactShadows;
+        _sun.ShadowContactShadowsBlur = 0.35f;
+        _history?.Enable(active && _level.VolumetricMist);
+    }
+
     private void ViewerChanged()
     {
+        _ambientLight?.Invalidate();
+        _history?.Invalidate();
         _air = _target = SampleAir(_focus());
         _gradeTarget = _gradeShown = _grade = GradeNow();
         _gradeTimer = 0f;
@@ -356,6 +413,7 @@ public partial class AtmosphereView : Node3D
 
     private void ChangeLight()
     {
+        _ambientLight?.Invalidate();
         _from = _light;
         _to = LightNow();
         _change = 0f;
@@ -402,7 +460,8 @@ public partial class AtmosphereView : Node3D
         RenderingServer.GlobalShaderParameterSet(CloudShadowParameter, _enabled && _context.Level == 0 ? air.Clouds * gust : 0f);
         var rotation = new Vector3(-light.SunElevation, light.SunAzimuth, 0);
         _sun.RotationDegrees = rotation;
-        if (_strategy is not null) _context.SceneryVisibility.SetSun(_sun, rotation, _level.ShadowSplits == 4);
+        var sunSettled = _change >= 1f || (_from.SunAzimuth == _to.SunAzimuth && _from.SunElevation == _to.SunElevation);
+        if (_strategy is not null) _context.SceneryVisibility.SetSun(_sun, rotation, _level.ShadowSplits == 4, sunSettled);
         _sun.LightColor = new Color(lighting.Sun.R, lighting.Sun.G, lighting.Sun.B);
         _sun.LightEnergy = lighting.SunEnergy;
         _sun.LightAngularDistance = !_editor && _level.SoftShadows ? lighting.SunDiameter : 0f;

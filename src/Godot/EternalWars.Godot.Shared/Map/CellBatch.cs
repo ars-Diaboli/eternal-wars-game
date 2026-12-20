@@ -167,6 +167,7 @@ internal sealed class CellBatch
     {
         if (_free.Count == _count)
         {
+            _casters?.ClearStaticShadow();
             Node.Visible = false;
             _multi.VisibleInstanceCount = 0;
             return;

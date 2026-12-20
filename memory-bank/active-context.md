@@ -183,8 +183,11 @@ boundary (ADR-709). Only subpixel leaf bends can simplify in those shadow meshes
 (ADR-711). Tree shadow batches weigh saved geometry against extra draws and fit
 the moving crown separately (ADR-715). Check shadow draws and GPU time together.
 The [map shadow checks](../docs/technical/geometry.md#shadow-shaders-and-clouds) cover tree
-depth materials, cloud sampling and terrain receivers (ADR-716). The static cache runs
-in a standalone fixture. Native cascades still update normally.
+depth materials, cloud sampling and terrain receivers (ADR-716). Compare opt-in
+[static depth replay](../docs/technical/geometry.md#static-shadow-cache) with native
+casting in the forest and settlement. Check roof edges and cache warm-up (ADR-718).
+Use the [map lighting probes](../docs/technical/geometry.md#map-lighting-and-occlusion) to
+check contact shadows, GTAO history on pans, mist after cuts, cloud drift and hidden draws (ADR-719).
 The [game profiles](../docs/technical/development.md#game-timing) pass at normal sight on both maps.
 Low uses fewer ground samples on the integrated Radeon. Fully revealed maps remain a separate stress case.
 Automated intake still follows ADR-643 and ADR-644.

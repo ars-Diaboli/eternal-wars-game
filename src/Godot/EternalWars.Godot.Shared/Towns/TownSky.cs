@@ -23,6 +23,12 @@ internal static class TownSky
         {
             layout.AddChild(new DirectionalLight3D { Name = "Sun", RotationDegrees = new Vector3(-50, -35, 0), ShadowEnabled = true, LightEnergy = 1.3f });
         }
+
+        // Contact shadows default to allowed on every light when the project enables them (ADR-719).
+        foreach (var light in layout.FindChildren("*", nameof(Light3D), owned: false).OfType<Light3D>())
+        {
+            light.ShadowContactShadowsAllow = false;
+        }
     }
 
     /// <summary>

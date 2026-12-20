@@ -327,6 +327,8 @@
 | [715](#adr-715-tree-shadow-cost-and-wind-bounds-2026-12-20) | Tree shadow cost and wind bounds (2026-12-20) | implemented |
 | [716](#adr-716-map-shadow-shaders-receivers-and-static-cache-2026-12-20) | Map shadow shaders, receivers and static cache (2026-12-20) | implemented, cache prototype |
 | [717](#adr-717-living-ground-cover-and-regional-plants-2026-12-20) | Living ground cover and regional plants (2026-12-20) | implemented |
+| [718](#adr-718-static-depth-replay-in-map-cascades-2026-12-20) | Static depth replay in map cascades (2026-12-20) | opt-in |
+| [719](#adr-719-map-lighting-history-and-occlusion-2026-12-20) | Map lighting history and occlusion (2026-12-20) | implemented |
 | [720](#adr-720-adaptive-vegetation-and-pickups-2026-12-20) | Adaptive vegetation and pickups (2026-12-20) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
@@ -5204,6 +5206,25 @@ Keep motion in the renderer so camera, visibility and quality changes leave the 
 and saved maps alone. Batch the rare airborne details by clutter chunk and filter them by
 current sight. See [ground cover](../../docs/design/ground-cover-plan.md#6-environmental-motion)
 and [regional coverage](../../docs/content/environment-gaps.md).
+
+### ADR-718: Static depth replay in map cascades (2026-12-20)
+**Status**: opt-in. Extends ADR-716.
+
+The owner asked to measure static shadow caching in the game at travel and overview
+zoom while preserving visual quality. Replay static scenery depth in the sun's existing
+cascades so dynamic shadows, receivers and soft filtering still use the same depth test.
+Keep native casting as the default while replay has measurable edge differences.
+See the [static shadow cache](../../docs/technical/geometry.md#static-shadow-cache).
+
+### ADR-719: Map lighting history and occlusion (2026-12-20)
+**Status**: implemented. Extends ADR-488, ADR-530, ADR-621 and ADR-716.
+
+The owner asked to ground scenery and small objects, avoid drawing hidden geometry
+and reuse lighting during camera movement. Use GTAO and sun contact shadows on the
+High adventure map. Reproject one lighting sample and accumulate low mist separately,
+discarding history across players and camera cuts. Preserve the shared cloud field.
+Use Godot's hierarchical depth test with explored hill faces and opaque building
+faces that survive every detail level. See the [map lighting rules](../../docs/technical/geometry.md#map-lighting-and-occlusion).
 
 ### ADR-720: Adaptive vegetation and pickups (2026-12-20)
 **Status**: implemented. Extends ADR-673, ADR-706 and ADR-713.

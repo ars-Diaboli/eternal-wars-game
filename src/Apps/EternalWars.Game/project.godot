@@ -26,6 +26,8 @@ project/assembly_name="EternalWars.Game"
 
 [rendering]
 
+lights_and_shadows/contact_shadow/enabled=true
+lights_and_shadows/contact_shadow/shadow_length=0.15
 limits/global_shader_variables/buffer_size=262144
 
 [shader_globals]

@@ -78,7 +78,6 @@ public partial class MapObjectsView : Node3D
     private MapLayer _hiddenObjects;
 
     private readonly RegionBatches _regions;
-
     internal void ReleaseModels()
     {
         _reground.Clear();
@@ -124,6 +123,7 @@ public partial class MapObjectsView : Node3D
             if (_drawn.ContainsKey(id)) Rebuild(id);
         });
         _level = level;
+        if (MapOccluder.Enabled(context)) _regions.EnableBuildingOcclusion();
         _hiddenObjects = context.Hidden & MapLayers.ObjectLayers;
         Follow(context);
         if (slice is { } count)
@@ -374,6 +374,7 @@ public partial class MapObjectsView : Node3D
 
     private void Remove(MapObjectId id)
     {
+        _regions.Buildings?.Remove(id);
         Sites.ForgetMotion(id);
         _mines?.Forget(id);
         _drawn.Remove(id, out var previous);
@@ -445,6 +446,7 @@ public partial class MapObjectsView : Node3D
         }
         else
         {
+            if (BuildingLayout.Applies(known.Definition)) _regions.Buildings?.Add(known.Id, known.Position, model, place);
             if (!idle)
             {
                 Sites.AddLights(known.Definition.Id, style, place, cells);

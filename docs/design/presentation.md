@@ -177,6 +177,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Surface lighting** (ADR-621). With Atmosphere on, cool skylight fills the shade under roofs and trees.
   Shadows stay sharp at contact and soften with distance on High and Medium. Cloudy weather diffuses the sun.
   A faint haze starts beyond the camera focus, strongest in low places at dawn and dusk. It fades in deep shadows.
+  On High, ground-truth ambient occlusion (GTAO) darkens crevices and the bases of trees and buildings.
+  Short screen-space contact shadows anchor feet, grass, fences and props. Keep the rider and route
+  easy to distinguish from dark ground during pans and after a handover (ADR-719).
 - **Atmosphere** (ADR-488): the map is drawn with screen-space ambient occlusion, a thin mist lying in the low ground (a volume of fog
   thickest at the bottom, thicker at dawn and dusk), cloud shadows drifting over the ground and the water, and a colour grade by the
   ground the camera looks at, eased as it moves (warmer over sand and lava, cooler over snow, drained over cursed lands, a little
@@ -205,8 +208,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   and open water keep their own light response. Low graphics omits
   weather particles. These settings never change movement, encounters or battle rules.
 - **Graphics level** (ADR-530, ADR-552): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
-  **High** (default) draws the whole look; **Medium** leaves out the ambient occlusion (with the depth pass it needs, about a quarter of
-  the map's frame), draws the mist as height fog (still thickest in the low ground) and half the fireflies, and draws the scenery and
+  **High** (default) draws the whole look; **Medium** leaves out ambient occlusion and screen-space contact shadows,
+  draws the mist as height fog (still thickest in the low ground) and half the fireflies, and draws the scenery and
   object models from their light textures (256 px a side against the full set's 1024, a sixteenth of the video memory; softer only at the
   closest zoom, from the next game begun or loaded, ADR-552); **Low**, for integrated
   graphics, also leaves out the bloom, the fireflies and the void's nebula (its stars stay), draws smaller hard shadows nearer the

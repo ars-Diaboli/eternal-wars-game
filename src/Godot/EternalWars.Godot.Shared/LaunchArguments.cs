@@ -95,9 +95,19 @@ public static class LaunchArguments
 
     internal static bool FixedTreeBatches { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-fixed-tree-batches");
     internal static bool WideTreeBounds { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-wide-tree-bounds");
+
     internal static bool FullShadowMaterials { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-shadow-materials");
     internal static bool ProceduralClouds { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-procedural-clouds");
     internal static bool FullShadowReach { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-shadow-reach");
+    internal static bool StaticShadows { get; } = OS.GetCmdlineUserArgs().Contains("--static-shadows");
+
+    // Independent controls for matched adventure rendering checks (ADR-719).
+    internal static bool NoContactShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-contact-shadows");
+    internal static bool FullMistGrid { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--full-mist-grid");
+    internal static bool NoMapOcclusion { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-no-map-occlusion");
+    internal static bool NativeSsao { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--native-ssao");
+    internal static bool NoLightHistory { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-light-history");
+    internal static bool ShowLightHistory { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--show-light-history");
 
     /// <summary>Use the importer's original scenery levels for matched geometry measurements (ADR-651).</summary>
     internal static bool ImportedSceneryLods { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-imported-lods");
