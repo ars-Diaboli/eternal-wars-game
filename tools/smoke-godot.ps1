@@ -156,6 +156,10 @@ $scenarios = @(
     @{ Name = 'game-battle-grid-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
        Settings = '{"interface":{"battleGrid":true,"battleReach":false}}'
        Input = '3:key:Enter;10:key:Right' },
+    # Move from speed to grid, toggle it, then cancel. Wait must reach the field again.
+    @{ Name = 'game-battle-pad'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap; Seed = 42
+       ExpectedLog = 'Footman waits.'
+       Input = '3:key:Enter;10:key:Right;27:click:@Combat settings;31:expect:Battle animations;34:joy:DpadDown;38:joy:A;44:joy:B;50:key:W' },
     @{ Name = 'game-battle-reach-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
        Settings = '{"interface":{"battleGrid":false,"battleReach":true}}'
        Input = '3:key:Enter;10:key:Right' },
@@ -1520,6 +1524,12 @@ $run = {
         $guards = @([regex]::Matches($log, '(?m)^Battle actor: (\S+) guard\r?$') | ForEach-Object { $_.Groups[1].Value })
         if (Compare-Object $scenario.Roster $guards -CaseSensitive) {
             $errors += "Expected guard meshes: $($scenario.Roster). Found: $guards"
+        }
+    }
+    if ($scenario.Name -eq 'game-battle-pad') {
+        $saved = if (Test-Path $settings) { Get-Content -Raw -LiteralPath $settings | ConvertFrom-Json }
+        if ($saved.interface.battleGrid -ne $false -or $saved.interface.battleReach -ne $true) {
+            $errors += 'The controller should switch off only the battlefield grid.'
         }
     }
     if ($scenario.Name -eq 'editor-ui-scale-min') {

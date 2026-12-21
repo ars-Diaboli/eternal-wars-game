@@ -420,7 +420,7 @@ $actors = 'game-actor-*,game-engine-*,game-cast-*,game-battle-magic,game-battle-
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $actors -Out "$out-actors"
 $encounters = 'game-roster-*,game-deploy-*,game-bank-churchyard,game-siege-crowded,game-siege-reinforcements,game-siege-walls,game-siege-reload,game-replay-viewer,game-replay-take-over,game-replay-computer-battle'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $encounters -Out "$out-encounters"
-$layout = 'battle-hud-*,game-battle-grid-only,game-battle-reach-only,game-battle-missing-art'
+$layout = 'battle-hud-*,game-battle-grid-only,game-battle-reach-only,game-battle-missing-art,game-battle-pad,game-tournament-hot-seat'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $layout -Out "$out-layout"
 ```
 
@@ -448,6 +448,8 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-siege-reinforcements` | 117 | Check the summoned Pegasus stack between the Footman and the cart after Call the Herd. |
 | `game-siege-walls` | 48, 155 | Compare the first wall with the pair in round two. Check that the gap between them stays open. |
 | `game-battle-missing-art`, `game-battle-grid-only`, `game-battle-reach-only` | 24 | Check the fallback figures and each overlay separately against the grass. |
+| `game-battle-pad` | 41, 53 | From Combat settings use D-pad down and A to toggle the grid. B dismisses the window. Wait passes play to the Archer with reach still lit. |
+| `game-tournament-hot-seat` | 230 | Inspect Malphor's deployment strip and Grimwald's army after the handovers. |
 | `game-deploy-28`, `game-deploy-34`, `game-bank-churchyard` | 54, 54, 34 | Compare the six-column deployment strips with the bank's immediate 30-column fight despite Expert Tactics. |
 | `game-siege-reload` | 59, 102, 181 | Compare the intact gate with both breached views and the active unit after loading. |
 
@@ -459,7 +461,8 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [x] Build the solution, run the full tests and guard, and repeat field and siege profiling on both adapters. Inspect the map and editor with shared assets.
 - [x] Exercise missing guard art, target the keep and both towers beyond the grid, trace cold entry, and verify two concurrent Fire Walls in a full siege.
 - [ ] Measure a sustained late battle with several simultaneous zones, including first impact. Investigate entry stalls and repeat the Low zoom checks on a quiet machine.
-- [ ] Finish the full `battle-hud-*` matrix, overlay combinations, controller and pointer selection, modal cancel, instant play and camera return checks. Review the remaining wing overlaps and attack poses by family.
+- [x] Capture the 30 battle HUD layouts at the requested sizes, exercise grid and reach separately, check Instant combat and camera return, and inspect the hot-seat tournament deployment.
+- [ ] Review the remaining wing overlaps and attack poses by family. Check controller focus and cancellation with a physical pad as well as scripted button input.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.
-- [ ] Verify hot-seat handover and spectator cameras in play, including hidden battle scenery allocations.
+- [ ] Verify live spectator cameras and hidden battle scenery allocations.
 - [ ] Inspect resources in an exported build. Collect final approval of the matched frames, zoom and breach sequences, family review and timings before closing delivery E. Record any new decisions in the owning docs, ADRs and roadmap.

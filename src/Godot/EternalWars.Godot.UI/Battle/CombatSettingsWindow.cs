@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
+using EternalWars.Godot.UI.Widgets;
 using Godot;
 
 namespace EternalWars.Godot.UI.Battle;
@@ -64,6 +65,34 @@ public partial class CombatSettingsWindow : PanelContainer
     }
 
     public bool IsOpen => Visible;
-    public void Open() => Visible = true;
+
+    public void Open()
+    {
+        Visible = true;
+        var choices = FocusOrder.Focusable(Options).ToList();
+        FocusOrder.Chain(choices);
+        choices[0].GrabFocus();
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is not InputEventJoypadButton { Pressed: true } button || !IsVisibleInTree()
+            || GetViewport().GuiGetFocusOwner() is not { } focus || !IsAncestorOf(focus)) return;
+
+        switch (button.ButtonIndex)
+        {
+            case JoyButton.A when focus is CheckBox option:
+                option.ButtonPressed = !option.ButtonPressed;
+                break;
+            case JoyButton.B:
+                Close();
+                break;
+            default:
+                return;
+        }
+
+        GetViewport().SetInputAsHandled();
+    }
+
     public void Close() => Visible = false;
 }
