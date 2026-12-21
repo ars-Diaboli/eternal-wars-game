@@ -93,6 +93,31 @@ public class RegionalArchitectureTests
     }
 
     [Theory]
+    [InlineData("mine.ore", "mine.abandoned.ore")]
+    [InlineData("mine.lumber", "mine.abandoned.lumber")]
+    public void ReopeningADistrictMineKeepsTheLocalStyleAndRespectsEachViewersMemory(string open, string closed)
+    {
+        var map = Plain();
+        var region = new RegionalArchitecture(map, CreatureCatalog.Default);
+        var abandoned = Site(1, closed, 7);
+        var working = Site(1, open, 7) with { Owner = TestWorld.Red };
+        var town = Town(2, TownIds.Inferno, 8);
+        Assert.Equal(abandoned.VisitPosition, working.VisitPosition);
+        map.SetTerrain(working.VisitPosition, TerrainType.Ice);
+        Assert.Equal(TownIds.Academy, region.Record(abandoned));
+        Assert.True(region.Observe(town.Id, town));
+        Assert.Equal(abandoned.Id, Assert.Single(region.AffectedSites()));
+        Assert.Equal(TownIds.Inferno, region.Record(abandoned));
+        Assert.Equal(TownIds.Inferno, region.Record(working));
+        region.Reset([working]);
+        Assert.True(region.Changed(working));
+        Assert.Equal(TownIds.Academy, region.Record(working));
+        Assert.Equal(RegionalArchitecture.Styles(BuiltInMapObjects.Marketplace), RegionalArchitecture.Styles(open));
+        Assert.Equal(RegionalArchitecture.Styles(open), RegionalArchitecture.Styles(closed));
+        Assert.Null(region.Variant(Site(3, "mine.gold", 12)));
+    }
+
+    [Theory]
     [InlineData("academy.gremlin", TownIds.Academy)]
     [InlineData("conflux.wisp", TownIds.Conflux)]
     [InlineData("dragon-utopia.haspid", TownIds.DragonUtopia)]

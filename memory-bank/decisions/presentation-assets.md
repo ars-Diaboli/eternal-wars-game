@@ -56,6 +56,7 @@
 | [742](#adr-742-shared-foliage-and-lava-textures-2026-12-21) | Shared foliage and lava textures (2026-12-21) | implemented |
 | [743](#adr-743-shared-workshop-finishes-2026-12-21) | Shared workshop finishes (2026-12-21) | implemented |
 | [744](#adr-744-one-portrait-source-for-guard-paint-2026-12-21) | One portrait source for guard paint (2026-12-21) | implemented |
+| [751](#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | Industrial buildings follow known town gates (2026-12-22) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -929,3 +930,13 @@ catalog creature’s UI portrait. A paint edit can then refresh both tiers indep
 and geometry work. Keep generated world images in the repository so builds and imports work
 without the art tools. The three Godot imports have distinct compression and mip requirements.
 Preserve their paths and UIDs when refreshing paint.
+
+### ADR-751: Industrial buildings follow known town gates (2026-12-22)
+
+**Status**: implemented. Extends ADR-635 and ADR-743.
+
+Carry the [regional building style](../../docs/design/presentation/art-direction.md) into ore
+galleries and sawmills. A working site and its abandoned counterpart share the district roofline
+to keep reopening and capture legible. Reuse the gate lookup for the current viewer so that art
+cannot disclose a town under fog. Keep neutral models as fallbacks. Assemble the same canopy
+over a smaller workbench for authored scenery, without an approach or ownership marker.

@@ -119,6 +119,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
   and [cultivated land and regional hamlets](../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
   to vary settlements and their surroundings.
   Frame open routes with [forest carvings, castle ruins and local landforms](../docs/papers/asset-reuse-production.md#forest-idols-fallen-castles-and-landforms).
+  Dress industrial yards and biome transitions with [workshops and terrain edges](../docs/papers/asset-reuse-production.md#industrial-districts-and-terrain-edges).
   Check [map readability](../docs/design/presentation.md#adventure-map-readability) at travel zoom and verify
   that routes, entrances and starting positions remain playable and balanced.
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).

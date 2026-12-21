@@ -38,8 +38,10 @@ creatures and buildings, heraldic player colours, iconic map objects).
   [faction paintings](../../content/faction-art.md). Look for Haven's slate keep and sun belfry, Sylvan's
   branching Elder Grove, Academy's bronze orrery, Necropolis's cyan-tipped obelisk, Inferno's stepped
   furnace, Dungeon's violet crystal, Stronghold's horned lodge and the Bestiary's coiled stone totem.
-  Taverns and marketplaces follow the nearest known town gate within 12 tiles on the same level
-  (ADR-635). Farther away, the terrain at the entrance sets the style. A capture changes the flag.
+  Taverns, marketplaces, ore mines and sawmills follow the nearest known town gate within 12 tiles
+  on the same level (ADR-635, ADR-751). Farther away, the terrain at the entrance sets the style.
+  A capture changes the flag. Boarded entrances and broken roofs identify abandoned works.
+  Decorative workshops have a bench in place of the approach and carry no flag.
   Look for the hanging inn sign, paired striped market awnings and shield between the dwelling towers.
   Dwellings take their style from the recruits, including Conflux and Dragon Utopia. Independent
   creatures share the neutral dwelling.

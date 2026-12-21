@@ -12,11 +12,13 @@ import numpy as np
 
 import faction_villages
 import farm_scenery
+import industrial_parts
 import object_finishes
 import rural_vehicles
 import scenery_parts
 import site_architecture
 import stone_scenery
+import terrain_edges
 import terrain_formations
 
 TOOLS = Path(__file__).resolve().parent
@@ -80,6 +82,32 @@ class ModelPartsTests(unittest.TestCase):
             mines["assemble_mines"](Path(folder))
             self.compare_models(Path(folder), "objects", 18)
 
+    def test_district_mines(self):
+        # A local roof must leave the saw, cart and air effects in their original positions.
+        def tracks(path):
+            doc, data = scenery_parts.glb["read_glb"](path.read_bytes())
+            result = {}
+            for part in doc["meshes"][0]["primitives"]:
+                name = doc["materials"][part["material"]]["name"]
+                if name not in ("MillSaw", "MineMotion", "MineAir", "MineHeat"):
+                    continue
+                for key in ("POSITION", "TEXCOORD_1"):
+                    if key not in part["attributes"]:
+                        continue
+                    accessor = doc["accessors"][part["attributes"][key]]
+                    view = doc["bufferViews"][accessor["bufferView"]]
+                    start = view["byteOffset"]
+                    result[name, key] = data[start:start+view["byteLength"]]
+            return result
+
+        mines = runpy.run_path(str(TOOLS / "mine-models.py"))
+        with TemporaryDirectory() as folder:
+            mines["assemble_districts"](Path(folder))
+            self.compare_models(Path(folder), "objects", 32)
+            for path in Path(folder).glob("*.glb"):
+                base = path.stem.rsplit("_", 1)[0]
+                self.assertTrue(tracks(path) == tracks(MODELS / "objects" / (base+".glb")), path.name)
+
     def test_faction_buildings(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
         with TemporaryDirectory() as folder:
@@ -134,6 +162,9 @@ class ModelPartsTests(unittest.TestCase):
     def test_carvings_masonry_and_landforms(self):
         self.check_assemblies([stone_scenery, terrain_formations], 47)
 
+    def test_workshops_and_terrain_edges(self):
+        self.check_assemblies([industrial_parts, terrain_edges], 48)
+
     def check_assemblies(self, recipes, expected):
         data = TOOLS.parent / "src/Core/data"
         with (data / "scenery.csv").open(encoding="utf-8-sig") as source:
@@ -156,7 +187,7 @@ class ModelPartsTests(unittest.TestCase):
                     start = doc["bufferViews"][pos["bufferView"]]["byteOffset"]
                     vertices = np.frombuffer(binary, "<f4", pos["count"] * 3, start).reshape(-1, 3)
                     # Check the swept footprint at the largest placement scale, including intermediate turns.
-                    turn = np.deg2rad(15 if path.stem.startswith("village_") else 7.2)
+                    turn = np.deg2rad(90 if shape == ["B"] else 15 if row["row"].startswith("scenery.hamlet.") else 7.2)
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())

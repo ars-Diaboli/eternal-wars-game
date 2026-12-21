@@ -663,7 +663,10 @@ python tools/farm_scenery.py .shots/fields
 python tools/faction_villages.py .shots/villages
 python tools/stone_scenery.py .shots/remnants
 python tools/terrain_formations.py .shots/formations
+python tools/terrain_edges.py .shots/edges
+python tools/industrial_parts.py .shots/workshops
 python tools/mine-models.py .shots/mines
+python tools/mine-models.py .shots/districts --districts
 python tools/site-models.py .shots/sites --group towns --group inns --group markets --group lodges
 python tools/site-models.py .shots/haven --faction haven
 ```
@@ -678,6 +681,11 @@ use the obstacle passes for both staging folders. Keep the mountain front fixed
 to the placement orientation. The assembly test checks that the slope stays clear
 of the open corner at the largest size, including intermediate turns.
 
+
+For [industrial districts and terrain edges](../papers/asset-reuse-production.md#industrial-districts-and-terrain-edges),
+use the obstacle pass for edges and workshops and the mine pass for districts.
+Keep the matching neutral mine's structural material bindings. Check the original
+motion channels and reimport all three apps before verifying the level resources.
 The [vehicle recipes](../papers/asset-reuse-production.md#modular-vehicles) accept logs,
 ale or canvas. A swap uses the chassis filename. Keep alternate exports separate, review
 the fit and rebuild the LOD pairs before adoption. Refresh the affected landscape stamp

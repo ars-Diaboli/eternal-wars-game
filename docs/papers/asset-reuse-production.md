@@ -425,6 +425,61 @@ the `.authored-` marker stay outside the version 40 random map pool. The
 [assembly tools](../technical/geometry.md#reusable-assemblies) reuse four existing
 sets of stone maps across 47 models. Check all three headings at both LOD switches.
 
+## Industrial districts and terrain edges
+
+### Generation brief
+
+Use the [2 px² threshold and intake limits](../technical/geometry.md#authoring-limits)
+at 2560 × 1440 and normal 15 m travel zoom. Take the smaller of the audit cap and
+the cap below. Keep the entrance row empty for working and abandoned sites. Match
+the regional roofline while preserving the original cart, saw, resource stock and
+lantern positions. A decorative workshop has no banner or entrance.
+
+| Family | Footprint | Approximate fit in pixels | First travel LOD target | Full mesh cap |
+|---|---|---:|---:|---:|
+| Ore galleries, working and abandoned | 3 × 2 plus approach | 169 × 148 | 6,400 | 10,000 |
+| Sawmills, working and abandoned | 3 × 2 plus approach | 184 × 151 | 10,000 | 10,000 |
+| Faction workshops | 2 × 2 | 93 × 94 | 3,200 | 6,000 |
+| Ice, shore and volcanic fragments | 1 × 1 | 43 × 39 | 720 | 1,500 |
+| Banks, weirs and drifts | 2 × 1 | 93 × 48 | 1,600 | 3,000 |
+| Seasonal work sites, islets and collapses | 2 × 2 | 92 × 89 | 3,200 | 6,000 |
+| Ruined towers and larger works | 3 × 2 | 145 × 98 | 6,400 | 10,000 |
+
+### Placing the pieces
+
+1. Place an ore mine or sawmill as usual. The [regional style](../design/presentation/art-direction.md)
+   follows each viewer's known gates and entrance terrain. Reopening retains the local roofline.
+   The sixteen working and sixteen abandoned versions share the neutral models' quarry textures,
+   animated components and footprint. Other resource sites keep their existing art.
+2. Leave the approach clear. Pick a matching workshop by name for the yard beside it.
+   Each of the eight workshops occupies four blocked cells and has no interaction.
+3. Break ice sheets with rafted slabs and pressure ridges. Use snow fences on slopes,
+   the stranded sledge along a winter road and the cutters' yard beside a crossing.
+4. Put the wicker weir, broken pier and reed ferry at the waterline. Use lotus and
+   arrowhead in the shallows and the peat stage, rice beds and smoking house beside them.
+5. Frame volcanic roads with clinker, vent chimneys and obsidian. Ash picks out the
+   upper edges under red light. Group brick racks and casting channels near the foundry.
+
+The 48 decorative rows are available for explicit placement and editor scatter. They stay
+out of seeded map generation. Existing maps acquire the regional industrial variants
+without recording a new faction, changing an object ID or moving an entrance.
+
+### Geometry checks
+
+| Models | Count | Full triangles | First reduction | Second reduction |
+|---|---:|---:|---:|---:|
+| Ore mines and sawmills | 32 | 255,488 | 229,523 | 154,147 |
+| Workshops | 8 | 12,954 | 12,376 | 11,382 |
+| Ice and snow | 12 | 11,454 | 8,944 | 6,999 |
+| Shores and wetlands | 16 | 17,964 | 16,474 | 13,777 |
+| Volcanic ground | 12 | 15,521 | 13,155 | 10,019 |
+| Total | 80 | 313,381 | 280,472 | 196,324 |
+
+These are sums over one copy of each mesh, independent of placement frequency. Check both
+switches from three angles per model. The [assembly tests](../../tools/test_model_parts.py)
+compare the saw, cart and air effects with the neutral models and sweep the scenery through
+its permitted rotations at maximum scale. The models use existing texture sets.
+
 ## Proving Grounds
 
 The [35 × 18 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/ProvingGroundsScenario.cs)

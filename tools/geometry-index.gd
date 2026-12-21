@@ -66,7 +66,12 @@ func catalog(family: String) -> PackedStringArray:
         var row := table.get_csv_line()
         if row.size() >= 2 and row[1] == family and row[0].get_basename() not in PILOTS:
             names.append("cover/" + row[0].get_slice("#", 1) if family == "cover" else row[0].get_basename())
-    # Keep the dated survey immutable. Include subsequent authored obstacle sets.
+    # Keep the dated survey immutable. Include regional workshops and authored scenery.
+    if family == "mine":
+        for file in DirAccess.get_files_at("res://shared/models/objects"):
+            if file.ends_with(".glb") and (file.begins_with("object_mine_ore_") or file.begins_with("object_mine_lumber_") or
+                    file.begins_with("object_mine_abandoned_ore_") or file.begins_with("object_mine_abandoned_lumber_")):
+                names.append("objects/" + file.get_basename())
     if family == "obstacle":
         var catalog_path: String = get_script().resource_path.get_base_dir().path_join("../src/Core/data/scenery-models.csv")
         var art := FileAccess.open(catalog_path, FileAccess.READ)

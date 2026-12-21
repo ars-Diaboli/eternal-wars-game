@@ -2,6 +2,9 @@
 
 ## Phase 5: Content and polish
 
+- [x] [Regional mines, sawmills, workshops and winter, wetland and volcanic scenery](../../docs/papers/asset-reuse-production.md#industrial-districts-and-terrain-edges)
+  for all eight playable factions and authored landscapes (ADR-751, ADR-561).
+
 - [x] [Forest idols, fallen castles and terrain pairs](../../docs/papers/asset-reuse-production.md#forest-idols-fallen-castles-and-landforms)
   for authored maps and [cliff profiles](../../docs/design/presentation/art-direction.md) (ADR-554, ADR-561, ADR-622).
 

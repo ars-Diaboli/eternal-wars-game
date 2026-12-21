@@ -36,6 +36,9 @@ Each of the 117 rows in `src/Core/data/artifacts.csv` has an `object_artifact_<i
 
 ## Resource sites and obelisk
 
+The 32 regional ore mine and sawmill variants share the original canopy designs in
+`tools/industrial_parts.py` and the neutral workshops' textures (ADR-751).
+
 The six working mines, six abandoned mines, six deposits and obelisk are original models from
 `tools/mine-models.py`. The workshops use the owner's architectural reference (ADR-603). All four shared
 256 px `object_quarry_*` textures come from the mine and pickup generators. Timber uses the pickup grain.

@@ -558,9 +558,14 @@ def log_ramp(ruin):
                 box(.566+s*.14, .448-.45*b, b+.085, .064, .139, .051, iron)
 
 
-def saw_shed(ruin):
+def saw_shed(ruin, faction=None):
     # Keep the timber bunk in daylight outside the final roof truss.
+    first = len(faces)
     trestle(.104, -.353, 1.216, .969, .924, .447, roof_oak, ruin)
+    if faction:
+        # Consume exactly the plain roof's wear draws. Keep every moving part identical.
+        del faces[first:]
+        district_roof(faction, ruin, False)
     for i in range(11):
         box(-.464+i*.111, .049, -.229, .108, .067, 1.124, post)
     for i in range(5):
@@ -1083,7 +1088,19 @@ WORKS = {
 }
 
 
-def mine(kind, stage):
+def district_roof(faction, ruined, gallery):
+    import industrial_parts
+    part = industrial_parts.canopy(faction, ruined, gallery)
+    offset = np.array([0., 0., 0.]) if gallery else np.array([.104, 0., -.353])
+    for triangle in part.faces:
+        corners = [part.vertices[i] for i in triangle]
+        points = np.array([v[0] for v in corners])+offset
+        tint = np.mean([v[3] for v in corners], axis=0)
+        finish = timber if tint[0] > tint[2]*2 else rock
+        faces.append((points, tint, finish))
+
+
+def mine(kind, stage, faction=None):
     if stage not in ("active", "abandoned", "deposit"):
         raise ValueError(f"Unknown mine state: {stage}")
     rng.seed(kind)
@@ -1093,7 +1110,12 @@ def mine(kind, stage):
         deposit(kind)
     else:
         for part in WORKS[kind]:
-            part(ruined)
+            if faction and part is saw_shed:
+                saw_shed(ruined, faction)
+            else:
+                part(ruined)
+            if faction and part is ore_portal:
+                district_roof(faction, ruined, True)
         if ruined:
             wreck()
             if kind != "lumber":
@@ -1171,7 +1193,7 @@ def occlusion(p, normals):
     return (1.21-.091*shaded).reshape(-1, 3, 1)
 
 
-def export(folder, name):
+def export(folder, name, faction=None):
     # Split the corners where the normal or the planar UV projection changes.
     triangles, colors, finishes, tags = [], [], [], []
     for index, (poly, tint, finish) in enumerate(faces):
@@ -1230,7 +1252,8 @@ def export(folder, name):
             uv[wood_mask] = np.stack([(points * direction[:, None, :]).sum(2) for direction in (u, v)], axis=2)
             colors[wood_mask] *= 1.28
             colors[finishes == "timber"] *= 1.52
-    doc = dict(asset={"version": "2.0", "generator": "Eternal Wars mine-models"}, nodes=[dict(mesh=0, name=name)],
+    stem = name+"_"+faction if faction else name
+    doc = dict(asset={"version": "2.0", "generator": "Eternal Wars mine-models"}, nodes=[dict(mesh=0, name=stem)],
                scenes=[dict(nodes=[0])], scene=0, accessors=[], bufferViews=[], materials=[], meshes=[dict(primitives=[])],
                textures=[dict(source=i) for i in range(len(pictures))],
                images=[dict(uri=f"textures/object_quarry_{s}.png") for s in pictures])
@@ -1310,10 +1333,20 @@ def export(folder, name):
     js = json.dumps(doc, separators=(",", ":")).encode()
     js += b" "*(-len(js) % 4)
     content = struct.pack("<I4s", len(js), b"JSON")+js+struct.pack("<I4s", len(data), b"BIN\0")+data
-    (folder/(name+".glb")).write_bytes(struct.pack("<4sII", b"glTF", 2, 12+len(content))+content)
-    print(name, len(p), span.round(2))
+    (folder/(stem+".glb")).write_bytes(struct.pack("<4sII", b"glTF", 2, 12+len(content))+content)
+    print(stem, len(p), span.round(2))
     faces.clear()
     motion.clear()
+
+
+def assemble_districts(folder):
+    import industrial_parts
+    folder.mkdir(exist_ok=True, parents=True)
+    for faction in industrial_parts.FACTIONS:
+        for kind in ("ore", "lumber"):
+            for stage, prefix in (("active", "mine"), ("abandoned", "mine_abandoned")):
+                mine(kind, stage, faction)
+                export(folder, f"object_{prefix}_{kind}", faction)
 
 
 def assemble_mines(folder):
@@ -1326,7 +1359,12 @@ def assemble_mines(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    folder = parser.parse_args().folder
+    parser.add_argument("--districts", action="store_true", help="Build just the regional ore and sawmill sets")
+    args = parser.parse_args()
+    folder = args.folder
+    if args.districts:
+        assemble_districts(folder)
+        raise SystemExit(0)
     textures(folder/"textures")
     grain = "object_quarry_grain.png"
     shared = Path(__file__).resolve().parents[1] / "src/Godot/EternalWars.Godot.Assets/models/objects/textures"

@@ -1,5 +1,9 @@
 # Nature models
 
+The eight workshops and forty winter, wetland and volcanic pieces are original assemblies
+from [industrial_parts.py](../../../../../tools/industrial_parts.py) and
+[terrain_edges.py](../../../../../tools/terrain_edges.py). They reuse the farm and stone textures.
+
 The forest idols, castle fragments and landforms use original procedural meshes from
 [`stone_scenery.py`](../../../../../tools/stone_scenery.py) and
 [`terrain_formations.py`](../../../../../tools/terrain_formations.py). They share the

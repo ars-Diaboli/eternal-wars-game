@@ -20,12 +20,11 @@ public sealed class RegionalArchitecture(AdventureMap map, CreatureCatalog creat
     private readonly Dictionary<MapObjectId, (KnownObject Site, string? Style)> _shown = [];
 
     /// <summary>Suffixes with authored models. No custom content id is used directly as a file name.</summary>
-    public static IReadOnlyList<string> Styles(string id) => id switch
-    {
-        BuiltInMapObjects.MapTavern or BuiltInMapObjects.Marketplace => CivicStyles,
-        BuiltInMapObjects.Dwelling => LodgeStyles,
-        _ => [],
-    };
+    public static IReadOnlyList<string> Styles(string id) =>
+        id == BuiltInMapObjects.Dwelling ? LodgeStyles : IsRegional(id) ? CivicStyles : [];
+
+    private static bool IsRegional(string id) => id is BuiltInMapObjects.MapTavern or BuiltInMapObjects.Marketplace
+        or "mine.ore" or "mine.abandoned.ore" or "mine.lumber" or "mine.abandoned.lumber";
 
     /// <summary>Index a new viewer's gates before comparing any retained models, independent of drawing order.</summary>
     public void Reset(IEnumerable<KnownObject> visible)
@@ -60,7 +59,7 @@ public sealed class RegionalArchitecture(AdventureMap map, CreatureCatalog creat
                 && creature.Town is { } origin && LodgeStyles.Contains(origin.Value) ? origin.Value : null;
         }
 
-        if (id is not (BuiltInMapObjects.MapTavern or BuiltInMapObjects.Marketplace)) return null;
+        if (!IsRegional(id)) return null;
         var door = known.VisitPosition;
         string? style = null;
         var best = (Distance: (Radius * Radius) + 1, Y: 0, X: 0, Id: 0);
@@ -78,11 +77,11 @@ public sealed class RegionalArchitecture(AdventureMap map, CreatureCatalog creat
         return style ?? LocalStyle(map.GetTerrain(door));
     }
 
-    // Only civic sites can change while their own remembered state stays identical.
+    // Only regional sites can change while their own remembered state stays identical.
     public string? Record(KnownObject known)
     {
         var style = Variant(known);
-        if (known.Definition.Id is BuiltInMapObjects.MapTavern or BuiltInMapObjects.Marketplace)
+        if (IsRegional(known.Definition.Id))
         {
             _shown[known.Id] = (known, style);
         }
