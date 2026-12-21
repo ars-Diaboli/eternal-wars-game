@@ -15,6 +15,7 @@
 | [739](#adr-739-battle-actors-and-spell-effects-2026-12-21) | Battle actors and spell effects (2026-12-21) | implemented |
 | [741](#adr-741-battle-camera-detail-and-timing-2026-12-21) | Battle camera detail and timing (2026-12-21) | implemented |
 | [747](#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | Controller focus and cancellation in battle (2026-12-21) | implemented |
+| [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -129,3 +130,16 @@ The front window owns activation and cancellation. Returning from the menu can r
 a covered option. Closing a window leaves an underlying spell aim intact until separately
 cancelled. Clear a cancelled deployment selection before the mouse release can place it.
 Check both the [focus owner and the next action](../../docs/papers/battle-scene-plan.md#battle-input-and-compatibility).
+
+### ADR-749: Articulated battle creatures (2026-12-22)
+
+**Status**: implemented. Extends ADR-739.
+
+The painted guard cannot uncover the reverse of a wing or move a rider independently
+of a horse. Opt individual creature IDs into a [battle model](../../docs/design/presentation/battle.md#battle-screen)
+only after checking its silhouette and motion from the game camera. Share its indexed mesh,
+skin binds and material. Each stack owns its skeleton, side colour and hit flash.
+Sample joint rotations from the existing travel, strike, impact and fall cues. Restore
+the rest pose when playback clears. Keep the adventure guard, rules, occupied cells
+and saved state independent of the model. Compare [matching frames](../../docs/papers/battle-scene-plan.md#articulated-creatures)
+before expanding a family.

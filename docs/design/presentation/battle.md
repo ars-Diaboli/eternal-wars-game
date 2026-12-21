@@ -31,9 +31,15 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   the last rank and the ground two metres beyond it before fading, within the preset's range.
   Return to the strategy camera's shadow distance on exit.
 - **Cover and stacks**. Fit each obstacle to its blocked cells. A cliff with an odd number of rows
-  ends in a half-length section so both gaps stay open. Stacks use the map guard art where available,
-  with mirrored poses, side plates, health bars and counts. Keep simple figures as fallbacks.
+  ends in a half-length section so both gaps stay open. Use jointed bodies for the
+  [selected creatures](../../papers/battle-scene-plan.md#articulated-creatures) and map guard art
+  for the rest. Mirror both with the side plate, health bar and count. Keep simple figures as fallbacks.
   Only combat footprints affect picking, movement or sight.
+- **Jointed bodies** (ADR-749). A dragon folds its wings at the shoulder and wrist, draws
+  back with its jaw open and bites at contact. Mounted troops settle into the saddle and
+  lower their weapon as the horse extends its neck. The Hydra's centre head leads the
+  outer heads. Match contact to the target flash and return every joint to rest on recovery
+  or cancelled playback. Keep counts clear of folded wings and raised weapons.
 - **Actors** (ADR-739). The enamel band on a stack's base shows its side. A white rim marks the
   active unit. The body turns and the count changes sides with a controlled flyer. A turn, stride,
   wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body

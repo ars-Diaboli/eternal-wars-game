@@ -1,0 +1,77 @@
+using EternalWars.Core.Domain.Presentation;
+using Godot;
+
+namespace EternalWars.Godot.Shared.Battle;
+
+/// <summary>One skeleton per stack. Bind data, mesh and paint are immutable and shared across battles.</summary>
+internal sealed class BattleCreature
+{
+    private static readonly Dictionary<string, CreatureMesh.Model> Models = [];
+    private static ShaderMaterial? _paint;
+    private readonly Skeleton3D _skeleton = new() { Name = "Skeleton" };
+    private readonly MeshInstance3D _skin = new() { Name = "Skin", ExtraCullMargin = 2 };
+    private readonly CreatureMesh.Joint[] _bones;
+    private CreaturePose _pose;
+
+    public BattleCreature(Node3D body, string id, CreatureRig rig, float extent, RankSpacing spacing, Color side)
+    {
+        if (!Models.TryGetValue(id, out var model))
+        {
+            _paint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_creature.gdshader") };
+            Models[id] = model = new CreatureMesh().Build(id, rig, _paint);
+        }
+        _bones = model.Bones;
+        for (var i = 0; i < _bones.Length; i++)
+        {
+            var j = _bones[i];
+            _skeleton.AddBone(j.Name);
+            var position = j.Pivot;
+            if (j.Parent >= 0)
+            {
+                _skeleton.SetBoneParent(i, j.Parent);
+                position -= _bones[j.Parent].Pivot;
+            }
+            _skeleton.SetBoneRest(i, new Transform3D(Basis.Identity, position));
+        }
+        _skeleton.ResetBonePoses();
+        var scale = extent * (spacing switch
+        {
+            RankSpacing.Packed => 0.53f,
+            RankSpacing.Close => 0.63f,
+            _ => rig == CreatureRig.Dragon ? 0.84f : 0.97f,
+        });
+        var hover = rig == CreatureRig.Dragon ? extent * (spacing == RankSpacing.Open ? 0.11f : 0.035f) : 0;
+        _skeleton.Position = Vector3.Up * (0.049f + hover);
+        _skeleton.Scale = Vector3.One * scale;
+        Height = 0.049f + hover + scale * (rig == CreatureRig.Steed ? 1.37f : 1.25f);
+        _skin.Mesh = model.Mesh;
+        _skin.Skin = model.Skin;
+        _skin.Skeleton = new NodePath("..");
+        SetSide(side);
+        _skeleton.AddChild(_skin);
+        body.AddChild(_skeleton);
+        if (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
+            GD.Print($"Battle rig: {id} {_bones.Length} bones {model.Triangles} triangles");
+    }
+
+    public float Height { get; }
+
+    public void SetSide(Color colour)
+    {
+        var c = colour.SrgbToLinear();
+        _skin.SetInstanceShaderParameter("heraldry", new Vector3(c.R, c.G, c.B));
+    }
+
+    public void Flash(float amount) => _skin.SetInstanceShaderParameter("battle_flash", amount);
+
+    public void Pose(CreaturePose pose)
+    {
+        if (pose == _pose) return;
+        _pose = pose;
+        for (var i = 0; i < _bones.Length; i++)
+        {
+            var a = pose.Rotation(_bones[i].Motion, _bones[i].Side);
+            _skeleton.SetBonePoseRotation(i, Quaternion.FromEuler(new Vector3(a.Roll, a.Yaw, a.Pitch)));
+        }
+    }
+}

@@ -1,6 +1,8 @@
 # Combat delivery history
 
 ## Phase 2: Armies and combat ✅
+- [x] [Articulated dragons, cavalry and Hydras](../../docs/papers/battle-scene-plan.md#articulated-creatures)
+      with per-stack skeletons driven by combat cues (ADR-749).
 - [x] Built: command pipeline and replays (ADR-036), `sim` tool, chest tiers (ADR-039), creature data and stacks (ADR-037), tactical
       battle (ADR-035, ADR-038), battle AI and quick combat, neutral guards and dispositions (ADR-040, ADR-065), all eight rosters and
       `creatures.csv` (ADR-044, ADR-049), terrain model (ADR-045), creature capabilities (ADR-042); 2D battle board and 3D battle

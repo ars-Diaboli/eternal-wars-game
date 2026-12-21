@@ -1,6 +1,6 @@
 # Active context
 
-**21 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
+**22 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
 [Detailed reproduction notes](completed/handoff-2026-12-21.md) preserve previous checks and investigations.
 
 ## Current work
@@ -14,10 +14,11 @@
   Follow the [shipped map plan](../docs/papers/asset-reuse-plan.md#step-6-use-the-parts-to-improve-shipped-maps).
   Keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)
-  with a physical controller. Cell targeting still uses the mouse. Compare future jointed models
-  against the [creature captures](../docs/papers/battle-scene-plan.md#reproduction).
+  with a physical controller. Cell targeting still uses the mouse.
+- **Creature motion** (ADR-749). Compare the Griffin and Phoenix with the
+  [articulated families](../docs/papers/battle-scene-plan.md#articulated-creatures) before adding feathered wings.
 - **Battle rendering**. Investigate [entry stalls](../docs/papers/battle-scene-plan.md#isolated-entry-and-zoom-repeats)
-  and review articulated attack poses. Check [battle landscapes](../docs/design/presentation/battle.md#battle-screen)
+  and check [battle landscapes](../docs/design/presentation/battle.md#battle-screen)
   at both zoom limits. Repeat the [siege checks](../docs/papers/battle-scene-plan.md#siege-camera-checks)
   after changes to the street, gate or keep.
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).

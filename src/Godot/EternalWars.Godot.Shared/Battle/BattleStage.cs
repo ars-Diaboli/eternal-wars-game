@@ -110,7 +110,7 @@ public sealed class BattleStage(
             if (e.Siege?.Structures.FirstOrDefault(s => s.Kind == SiegeStructureKind.Gate) is { } gate)
                 GD.Print($"Battle gate: {(_structures[gate.Structure].Node.IsBreach ? "breached" : "standing")}");
             foreach (var unit in _units.Values.Where(u => u.Machine is null))
-                GD.Print($"Battle actor: {unit.Creature.Id.Value} {(unit.HasGuard ? "guard" : "fallback")}");
+                GD.Print($"Battle actor: {unit.Creature.Id.Value} {unit.ModelKind}");
         }
     }
 
@@ -124,7 +124,7 @@ public sealed class BattleStage(
         scenery.SetGraphics(graphics);
         foreach (var unit in _units.Values)
         {
-            if (unit.Machine is null && scenery.Guard(unit.Creature.Id.Value) is { } model)
+            if (unit.Machine is null && unit.Rig == CreatureRig.None && scenery.Guard(unit.Creature.Id.Value) is { } model)
             {
                 unit.ChangeGuard(model);
             }
@@ -164,7 +164,7 @@ public sealed class BattleStage(
     {
         foreach (var unit in _units.Values)
         {
-            if (!unit.CloseRanks || !unit.HasGuard || !unit.Visible) continue;
+            if (!unit.CloseRanks || !unit.HasModel || !unit.Visible) continue;
             var strip = BattleMotion.ReadoutStrip(_planned[unit.Unit], unit.Side);
             unit.KeepReadoutOnPlate(Occupied(strip));
         }
@@ -516,11 +516,13 @@ public sealed class BattleStage(
     private BattleUnitView CreateUnit(BattleUnitInfo info, Core.Domain.Creatures.CreatureDefinition creature, BattleSide owner, bool arrival = false)
     {
         var timer = arrival && LaunchArguments.PerfBattle is not null ? System.Diagnostics.Stopwatch.StartNew() : null;
-        var guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null;
+        var rig = info.Machine is null ? CreaturePose.RigFor(info.Creature.Value) : CreatureRig.None;
+        var guard = info.Machine is null && rig == CreatureRig.None ? _builder.Scenery?.Guard(info.Creature.Value) : null;
         var lookup = timer?.Elapsed.TotalMilliseconds ?? 0;
         var view = new BattleUnitView
         {
             Guard = guard,
+            Rig = rig,
             Spacing = _spacing[owner],
         };
         view.Bind(info.Unit, info.Side, creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);

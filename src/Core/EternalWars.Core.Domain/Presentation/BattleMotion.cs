@@ -5,8 +5,9 @@ namespace EternalWars.Core.Domain.Presentation;
 
 public enum RankSpacing { Open, Close, Packed }
 
-/// <summary>Offsets in world units, angles in radians. The plate never moves during a strike.</summary>
-public readonly record struct StrikePose(float Reach, float Lift, float Turn, float Stroke);
+/// <summary>Offsets in world units, angles in radians. Drive runs from −1 at wind-up to +1 at
+/// contact. Aim holds the target bearing through the swing. The plate stays put.</summary>
+public readonly record struct StrikePose(float Reach, float Lift, float Turn, float Stroke, float Drive, float Aim);
 
 /// <summary>Sample the wind-up and drive separately from recovery so contact can coincide with the hit.</summary>
 public readonly record struct BattleStrike(float Draw, float Reach, float Lift, float Turn, float Stroke, float Windup)
@@ -15,17 +16,20 @@ public readonly record struct BattleStrike(float Draw, float Reach, float Lift, 
     {
         var pull = Math.Clamp(progress / Windup, 0, 1);
         var drive = Math.Clamp((progress - Windup) / (1 - Windup), 0, 1);
-        var weight = drive * drive * (3 - (2 * drive));
-        var back = pull * pull * (3 - (2 * pull)) * (1 - weight);
+        var weight = Ease(drive);
+        var back = Ease(pull) * (1 - weight);
         return new StrikePose((Reach * weight) - (Draw * back), Lift * BattleMotion.Arc(progress),
-            Turn * (weight - (0.65f * back)), Stroke * (back - weight));
+            Turn * (weight - (0.65f * back)), Stroke * (back - weight), weight - back,
+            Ease(Math.Clamp(progress * 2, 0, 1)));
     }
 
     public StrikePose Recover(float progress)
     {
         var remaining = (1 - progress) * (1 - progress);
-        return new StrikePose(Reach * remaining, 0, Turn * remaining, -Stroke * remaining);
+        return new StrikePose(Reach * remaining, 0, Turn * remaining, -Stroke * remaining, remaining, Ease(1 - progress));
     }
+
+    private static float Ease(float t) => t * t * (3 - (2 * t));
 }
 
 /// <summary>Battle poses, close ranks and flight paths (ADR-739).</summary>

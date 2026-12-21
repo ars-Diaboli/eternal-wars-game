@@ -28,9 +28,10 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         {
             var progress = u * u * (3 - (2 * u));
             view.Position = start.Lerp(end, progress);
-            var rhythm = Mathf.Sin(u * Mathf.Tau * cycles);
+            var rhythm = u == 1 ? 0 : Mathf.Sin(u * Mathf.Tau * cycles);
             var lift = flying ? BattleMotion.Flight(distance, u) : 0.058f * Math.Abs(rhythm);
             var lean = BattleMotion.Arc(u) * 0.11f;
+            view.FaceTravel(delta, Mathf.SmoothStep(0, 0.30f, Math.Min(u, 1 - u)));
             view.Pose((Vector3.Up * lift) + (delta.Normalized() * lean),
                 (rhythm * 0.14f) + (delta.Normalized().Z * lean), flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0);
         }), 0f, 1f, seconds);
@@ -54,7 +55,7 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
     }
 
     private static void Strike(BattleUnitView attacker, Vector3 direction, StrikePose pose) =>
-        attacker.PoseAlong(direction, pose.Reach, pose.Turn, pose.Lift, pose.Stroke);
+        attacker.PoseAlong(direction, pose.Reach, pose.Turn, pose.Lift, pose.Stroke, pose.Drive, aim: pose.Aim);
 
     public void Shot(Tween t, Vector3 from, Vector3 to, float duration, BattleUnitView? shooter = null) =>
         BattleMissile.Shoot(t, field.Effects!, from, to, duration, shooter);
@@ -78,7 +79,7 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         t.Parallel().TweenMethod(Callable.From<float>(u =>
         {
             var force = BattleMotion.Arc(u);
-            target.PoseAlong(push, force * 0.095f, force * 0.43f);
+            target.PoseAlong(push, force * 0.095f, force * 0.43f, flinch: force);
         }), 0f, 1f, 0.24f);
         t.Parallel().TweenProperty(text, TweenPaths.Position, text.Position + (Vector3.Up * 0.6f), 0.45f);
         t.Parallel().TweenProperty(text, TweenPaths.ModulateAlpha, 0f, 0.45f);

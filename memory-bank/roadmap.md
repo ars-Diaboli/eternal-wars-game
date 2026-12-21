@@ -47,8 +47,10 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       and [ground the battlefield perimeter](../docs/papers/battle-scene-plan.md#6-dress-the-perimeter-in-layers).
 - [x] Dress the [siege street](../docs/design/combat.md#sieges) across all eight playable towns
       and show damage, breaches and keep protection (ADR-736, ADR-737).
-- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with articulated models where
-      needed, entry latency and export checks. Battle music remains separate.
+- [x] Compare [articulated dragons, cavalry and Hydras](../docs/papers/battle-scene-plan.md#articulated-creatures)
+      against the painted guards in combat (ADR-749).
+- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with the remaining flyers,
+      entry latency and export checks. Battle music remains separate.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 

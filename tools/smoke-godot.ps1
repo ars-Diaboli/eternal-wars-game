@@ -1307,7 +1307,8 @@ $scenarios += @{ Name = 'game-actor-rebirth'; App = 'EternalWars.Game'; Frames =
 # at 20 fps, one representative per family. The original rebirth case covers infantry.
 foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','necropolis.bone-dragon',
         'inferno.pit-fiend','dungeon.manticore','stronghold.roc','swamp-bestiary.hydra',
-        'conflux.fire-elemental','dragon-utopia.green-dragon','neutral.wolf') {
+        'conflux.fire-elemental','dragon-utopia.green-dragon','neutral.wolf',
+        'necropolis.death-knight','swamp-bestiary.chaos-hydra') {
     $scenarios += @{ Name = "game-actor-counter-$($counter.Split('.')[1])"; App = 'EternalWars.Game'
         Frames = 76; Fps = 20; Map = $battleMap; GroundCode = 'g'; Phoenix = $true; Counter = $counter; Seed = 42
         Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'strikes back at Phoenix' }
@@ -1605,9 +1606,15 @@ $run = {
         if (($gates -join ',') -ne 'standing,breached') { $errors += "Expected intact then reloaded broken gate. Found: $gates" }
     }
     if ($scenario.Roster) {
-        $guards = @([regex]::Matches($log, '(?m)^Battle actor: (\S+) guard\r?$') | ForEach-Object { $_.Groups[1].Value })
-        if (Compare-Object $scenario.Roster $guards -CaseSensitive) {
-            $errors += "Expected guard meshes: $($scenario.Roster). Found: $guards"
+        $actors = @([regex]::Matches($log, '(?m)^Battle actor: (\S+) (?:guard|rig)\r?$') | ForEach-Object { $_.Groups[1].Value })
+        if (Compare-Object $scenario.Roster $actors -CaseSensitive) {
+            $errors += "Expected battle models: $($scenario.Roster). Found: $actors"
+        }
+        foreach ($id in $scenario.Roster) {
+            if ($id -match '^(haven\.(champion|lancer)|necropolis\.(dark-knight|death-knight|bone-dragon|ghost-dragon)|swamp-bestiary\.(chaos-)?hydra|dragon-utopia\.(red|green|azure|gold|black)-dragon)$' -and
+                    !$log.Contains("Battle actor: $id rig")) {
+                $errors += "Missing articulated model for $id"
+            }
         }
     }
     if ($scenario.Name -in 'game-battle-pad','game-battle-pad-720p') {

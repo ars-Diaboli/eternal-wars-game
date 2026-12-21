@@ -58,6 +58,10 @@ public class BattleMotionTests
         var strike = BattleMotion.Strike(creature);
         Assert.Equal(default, strike.Approach(0));
         Assert.True(strike.Approach(strike.Windup).Reach < 0);
+        Assert.Equal(-1f, strike.Approach(strike.Windup).Drive);
+        Assert.Equal(1f, strike.Approach(1).Drive);
+        Assert.Equal(1f, strike.Approach(0.5f).Aim);
+        Assert.Equal(1f, strike.Approach(1).Aim);
         Assert.Equal(strike.Approach(1), strike.Recover(0));
         Assert.InRange(strike.Approach(1).Reach, 0.1f, creature.Size.Cells() * BattleLandscape.CellSize / 2);
         Assert.Equal(creature.IsFlying, strike.Approach(1).Stroke != 0);
@@ -74,6 +78,52 @@ public class BattleMotionTests
         Assert.Equal(0f, BattleMotion.Flight(distance, 1));
         Assert.Equal(BattleMotion.Flight(distance, 0.25f), BattleMotion.Flight(distance, 0.75f));
         Assert.InRange(BattleMotion.Flight(distance, 0.5f), 0.35f, 1.65f);
+    }
+
+    [Fact]
+    public void OnlyAuthoredSilhouettesUseJointedModels()
+    {
+        var rigs = CreatureCatalog.Default.All.Select(c => CreaturePose.RigFor(c.Id.Value)).ToArray();
+        Assert.Equal(7, rigs.Count(r => r == CreatureRig.Dragon));
+        Assert.Equal(4, rigs.Count(r => r == CreatureRig.Steed));
+        Assert.Equal(2, rigs.Count(r => r == CreatureRig.Hydra));
+        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("sylvan.pegasus"));
+        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("dragon-utopia.faerie-dragon"));
+    }
+
+    [Fact]
+    public void TheWingStrokeMirrorsAndTheJawClosesAtContact()
+    {
+        var flap = new CreaturePose(Beat: 1);
+        var wing = flap.Rotation(CreatureJoint.Shoulder, 1).Roll;
+        Assert.True(wing < 0);
+        Assert.Equal(-wing, flap.Rotation(CreatureJoint.Shoulder, -1).Roll);
+        Assert.True(flap.Rotation(CreatureJoint.Wrist, 1).Roll > 0);
+        Assert.True(new CreaturePose(Strike: -1).Rotation(CreatureJoint.Jaw, 0).Pitch < 0);
+        Assert.True(new CreaturePose(Strike: 1).Rotation(CreatureJoint.Jaw, 0).Pitch > 0);
+    }
+
+    [Fact]
+    public void RiderCouchesTheLanceWhileTheHorseStepsOnOppositeDiagonals()
+    {
+        var charge = new CreaturePose(Stride: 1, Strike: 1);
+        Assert.True(charge.Rotation(CreatureJoint.Rider, 0).Pitch < 0);
+        Assert.True(charge.Rotation(CreatureJoint.Arm, 0).Pitch > 0);
+        Assert.True(charge.Rotation(CreatureJoint.Lance, 0).Pitch < 0);
+        Assert.True(charge.Rotation(CreatureJoint.Shin, 1).Pitch < 0);
+        Assert.Equal(default, charge.Rotation(CreatureJoint.Shin, -1));
+    }
+
+    [Fact]
+    public void HydraCentreHeadLeadsTheFanAndAllJointsCanReset()
+    {
+        var pose = new CreaturePose(Strike: 0.5f);
+        var heads = new[] { -1f, -0.5f, 0f, 0.5f, 1f }.Select(f => pose.Rotation(CreatureJoint.Neck, f)).ToArray();
+        Assert.Equal(5, heads.Distinct().Count());
+        Assert.True(heads[2].Pitch < heads[1].Pitch && heads[1].Pitch < heads[0].Pitch);
+        Assert.Equal(-heads[0].Yaw, heads[4].Yaw);
+        foreach (var joint in Enum.GetValues<CreatureJoint>())
+            Assert.Equal(default, default(CreaturePose).Rotation(joint, 1));
     }
 
     [Fact]

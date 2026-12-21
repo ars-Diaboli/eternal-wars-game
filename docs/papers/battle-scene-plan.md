@@ -4,7 +4,7 @@
 
 **Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) · [ADR-739](../../memory-bank/decisions/presentation.md#adr-739-battle-actors-and-spell-effects-2026-12-21)
 
-The camera evidence below records the starting point. Shared framing, grid, posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and a [street with regional buildings](#siege-camera-checks). Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. The [perimeter](#6-dress-the-perimeter-in-layers) rises beyond the level apron. Bespoke skyline art, articulated motion, entry latency, controller and export checks remain open.
+The camera evidence below records the starting point. Shared framing, grid, [articulated creatures](#articulated-creatures), posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and a [street with regional buildings](#siege-camera-checks). Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. The [perimeter](#6-dress-the-perimeter-in-layers) rises beyond the level apron. Bespoke skyline art, feathered wings, entry latency, controller and export checks remain open.
 
 Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
@@ -311,7 +311,7 @@ The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws,
 
 #### Actor and effect checks
 
-The battle camera uses the 189 painted guard meshes. The shader poses each instance independently. The Griffin, Bone Dragon and Phoenix show the limits of this approach best. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
+The battle camera uses [jointed models](#articulated-creatures) for 13 creatures and the painted guards for the other 176. The guard shader poses each instance independently. The Griffin and Phoenix show the limits of this approach best. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
 
 The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
 
@@ -472,11 +472,11 @@ The [smoke suite](../../tools/smoke-godot.ps1) reads [creatures.csv](../../src/C
 in catalog order. Each page puts up to seven stacks on each side of an unfortified Stonewatch.
 Basic Tactics holds the view at deployment. Counts start at 100 on each page and increase in
 catalog order. The log checks the width, fort level, requested texture tier and every mounted
-guard against the page, including duplicates. A missing guard fails the check even if a
+model against the page, including duplicates. A missing rig or guard fails the check even if a
 procedural replacement looks plausible. The asset tests check the source paint files.
 
-All 189 IDs mounted on both High and Low across 14 pages per tier. Compare deployment
-at frame 24 with the eleven `game-actor-counter-*` encounters at 1600 × 900. Each uses
+The painted baseline covers all 189 IDs on High and Low across 14 pages per tier.
+The observations in the table compare deployment at frame 24 with the original eleven `game-actor-counter-*` encounters at 1600 × 900. Each uses
 one Phoenix attacking a large stack on grass. Seed 42 and 20 fps keep the approach and
 counterattack comparable. Look at frames 26–27 for first contact, 34 for rest, 37 for
 wind-up, 40–41 for the counter and 44 for recovery. The log must show the counterattack.
@@ -498,10 +498,55 @@ weighted surfaces and shared geometry. They have no independent joints.
 | Dragon Utopia | 9 | 12 | The outer column keeps the green and purple wings apart. The Green Dragon's snout holds its length through the backswing. |
 | Neutral | 22 | 12–14 | The Timber Wolf springs under the Phoenix wing. The Efreet's floating body and its low count leave the base visible. |
 
-Prioritise a dragon neck and shoulder rig, then separate a rider from its mount and give
-the Hydra independent necks. Compare these with the same frames before extending a rig
-to other creatures. At close zoom a painted relief still cannot expose the back of a wing
-or move a weapon independently of its hand.
+#### Articulated creatures
+
+[ADR-749](../../memory-bank/decisions/presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22)
+covers 13 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
+selects the exact IDs and samples local joint angles. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
+builds one opaque surface per creature. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
+shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.
+A melee swing aims during wind-up and holds that bearing until recovery. The existing hit,
+movement and death cues drive the joints. The shader adds breathing and colours the surface
+in bind space so markings follow the bones. The adventure guards remain available for all IDs.
+
+| Models | Roster page | Bones | Triangles per body | Camera check |
+|---|---|---:|---:|---|
+| Bone Dragon, Ghost Dragon | 06 | 17 | 2,124–2,154 | Check the open ribs and separate wing fingers. Watch the Bone Dragon turn back over the wall in `game-siege-threshold` at 118, 128 and 158. |
+| Red, Green, Azure, Gold and Black Dragons | 12 | 17 | 1,986 | Compare the membrane with the bare wing. Keep the four-digit count below the downstroke. |
+| Lancer, Champion, Dark Knight and Death Knight | 01, 05 | 14 | 1,751–1,801 | Check the weapon clears the adjacent body at rest, lowers into contact and rises again. The bridle and the seat move separately. |
+| Hydra, Chaos Hydra | 11 | 19, 25 | 1,934, 2,746 | Follow the centre head, then the outer pair or pairs. Compare the three and five distinct necks at rest and during recovery. |
+
+Use the [capture commands](#reproduction) on both tiers. Filter the counters to
+`bone-dragon`, `green-dragon`, `champion`, `death-knight`, `hydra` and `chaos-hydra`.
+The matching painted and jointed frames for the Bone Dragon, Green Dragon, Champion and
+Hydra use the same camera and seed. Compare frames 34, 37, 40 and 44. The thin wing tips
+now sweep independently of the ribs. The Champion’s weapon stays above the horse’s nose
+until the rider leans forward. The Hydra’s outer heads remain back as the centre head
+reaches the Phoenix. The small heads sit closer together on the Chaos Hydra at deployment.
+
+At 2560 × 1440, budget a packed dragon around 94 × 78 px and a medium body around
+68 × 57 px. Keep the [geometry limits](../technical/geometry.md#authoring-limits) of
+10,000 and 6,000 triangles respectively. Check the actual runtime counts in the
+`Battle rig` log. The imported asset audit cannot count an in-memory mesh.
+Preserve the painted models for other silhouettes until matching frames show that a
+new body reads at both zoom limits. Feathered wings on the Griffin and Phoenix need
+a different fold from a dragon. Check their feather groups, then the Pegasus rider.
+
+The 22 rendered checks cover the six counters, flight, control, mirroring, missing art,
+gate crossing, crowded deployment and five roster pages on both tiers. The flight click
+missed its target in a 1920 × 1080 recording. At the specified 1600 × 900 the log confirms
+the Bone Dragon countered the Imp. Check the actual recording size before judging an input failure.
+
+In the 2560 × 1440 High deployment with one Bone Dragon, the settled frame fell from
+762,678 to 701,712 triangles with 298 draws in both captures. These figures include
+the whole field. Use Movie Maker to compare geometry and the live probe for timing.
+
+The Vulkan RX 7900 XT High probe at 1920 × 1080 (`-Battle Spells -Restarts 2 -Seconds 5`,
+seed 42) recorded 1.35 and 1.50 ms p95 with three zones active. Both cycles returned to
+584 menu nodes and zero orphans. Entry took 688.78 and 195.84 ms. These measurements
+include scene creation and loading. They do not isolate the cost of the skeleton.
+
+#### Crowded deployment
 
 At 1440p High the crowded Castle fixture uses 14 stacks and three machines. With touching
 ranks fitted for height it peaked at 1,012,282 triangles, 297 draws including 93 shadow draws
@@ -760,6 +805,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [ ] Reduce entry and summoned guard loading costs, then recheck the High frame outliers and repeat 1440p High timing without competing renders.
 - [x] Capture the 30 battle HUD layouts at the requested sizes, exercise grid and reach separately, check Instant combat and camera return, and inspect the hot-seat tournament deployment.
 - [x] Review standing silhouettes on both texture tiers, packed wings and one counterattack per family. Identify candidates for articulated models.
+- [x] Compare jointed dragons, mounted troops and Hydras at rest, wind-up, contact and recovery.
 - [x] Check scripted controller focus, activation, return, layered cancellation, deployment, spell targeting and read-only replay.
 - [ ] Repeat the hardware pass with a physical controller. Godot detected no connected pad during the scripted checks.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.

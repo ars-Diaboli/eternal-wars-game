@@ -59,6 +59,7 @@
 | [733](#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
 | [734](#adr-734-live-terrain-materials-2026-12-21) | Live terrain materials (2026-12-21) | implemented |
 | [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | implemented |
+| [748](#adr-748-preset-memory-and-dense-forest-performance-targets-2026-12-22) | Preset memory and dense forest performance targets (2026-12-22) | proposed |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -778,3 +779,9 @@ The [rendered checks](../../docs/papers/geometry-pairs-2026-12-21.md) caught sma
 disconnected features that passed the offline masks. Store their projected positions
 with the reduction settings so rebuilds protect the same regions. Keep native vertex
 streams, texture caps, shadow correspondence and switching thresholds.
+
+### ADR-748: Preset memory and dense forest performance targets (2026-12-22)
+
+**Status**: proposed
+
+Reserve this decision for the graphics preset budgets and the dense forest benchmark.

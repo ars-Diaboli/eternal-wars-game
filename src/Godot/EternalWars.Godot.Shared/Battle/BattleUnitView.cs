@@ -9,7 +9,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Battle;
 
 /// <summary>
-/// A stack has a plate in its side’s colour and a guard model where available. The fallback uses the creature’s
+/// A stack has a plate in its side’s colour and a jointed creature or painted guard where available. The fallback uses the creature’s
 /// <see cref="PlaceholderFigure"/> (its kind and weapons, its colour from the creature id, its shield in the side's colour; flyers hover) facing
 /// the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. A machine's footprint is one
 /// column (1 × 3 or 1 × 2, ADR-073); its model is sized by the footprint's length and overhangs the grid's edge.
@@ -27,7 +27,10 @@ public partial class BattleUnitView : Node3D
     private MeshInstance3D? _figure;
 
     internal SceneryModel? Guard { private get; set; }
-    internal bool HasGuard => _guards.Count > 0;
+    internal CreatureRig Rig { get; init; }
+    private BattleCreature? _rig;
+    internal bool HasModel => _rig is not null || _guards.Count > 0;
+    internal string ModelKind => _rig is not null ? "rig" : HasModel ? "guard" : "fallback";
     internal RankSpacing Spacing { get; init; }
     internal bool CloseRanks => Spacing != RankSpacing.Open;
     private bool _overPlate;
@@ -113,7 +116,14 @@ public partial class BattleUnitView : Node3D
         // Attackers face +X, defenders −X.
         var facing = side == BattleSide.Attacker ? 1 : -1;
         float bodyHeight;
-        if (Guard is { } guard)
+        if (Rig != CreatureRig.None)
+        {
+            BaseColor = Colors.White;
+            _rig = new BattleCreature(Body, creature.Id.Value, Rig, extent, Spacing, sideColor);
+            FaceGuard(facing);
+            bodyHeight = _rig.Height / 2;
+        }
+        else if (Guard is { } guard)
         {
             // The painted relief faces +Z. Mirror it across the field so both sides retain a full silhouette.
             BaseColor = Colors.White;
@@ -156,8 +166,8 @@ public partial class BattleUnitView : Node3D
         _standing = Body.Basis;
         // The camera looks down from +Z. Seat tall wings nearer the front of their own plate
         // so their projected tips clear the feet of the previous rank. Keep the plate centred.
-        var front = CloseRanks && Guard is not null ? extent * (creature.IsFlying ? 0.23f : 0.10f) : 0;
-        if (Spacing == RankSpacing.Packed && Guard is not null && !creature.IsFlying) front = extent * 0.17f;
+        var front = CloseRanks && HasModel ? extent * (creature.IsFlying ? 0.23f : 0.10f) : 0;
+        if (Spacing == RankSpacing.Packed && HasModel && !creature.IsFlying) front = extent * 0.17f;
         _rest = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, front);
         ResetPose();
         AddChild(_labels);
@@ -201,7 +211,7 @@ public partial class BattleUnitView : Node3D
     private void PositionLabels(int facing)
     {
         var size = Height * BattleSpace.CellSize;
-        if (CloseRanks && Guard is not null)
+        if (CloseRanks && HasModel)
         {
             // The outside edge belongs to the machines. Keep each count beside its own rank.
             _labels.Position = _overPlate ? -BattleView3D.ScreenUp * (size * 0.24f)
@@ -211,9 +221,15 @@ public partial class BattleUnitView : Node3D
 
         // A spread wing can reach past the edge of a loose formation's plate. Keep
         // the bar beside the feet, clear of the sweep even with a four-digit count.
-        _labels.Position = Guard is not null && Creature.IsFlying
+        if (Rig == CreatureRig.Dragon)
+        {
+            _labels.Position = _rest + BattleView3D.ScreenUp * (size * 0.12f)
+                + Vector3.Left * (facing * (size * 0.62f + BarWidth / 2));
+            return;
+        }
+        _labels.Position = HasModel && Creature.IsFlying
             ? _rest + (BattleView3D.ScreenUp * (size * 0.29f)) + (Vector3.Left * (facing * ((size * 0.56f) + (BarWidth / 2))))
-            : _rest + (BattleView3D.ScreenUp * ((2 * BodyHeight) + (Guard is null ? 0.14f : 0.25f)));
+            : _rest + (BattleView3D.ScreenUp * ((2 * BodyHeight) + (HasModel ? 0.25f : 0.14f)));
     }
 
     internal void KeepReadoutOnPlate(bool blocked)
@@ -233,18 +249,29 @@ public partial class BattleUnitView : Node3D
         ? CenterOffset + (Vector3.Up * BodyHeight * 0.28f) + (direction * Width * 0.16f)
         : _rest + (Body.Basis * _engine.Muzzle);
 
+    // The articulated body can turn through a full half-circle. Its rest basis mirrors local X.
+    internal void FaceTravel(Vector3 direction, float amount)
+    {
+        if (_rig is null) return;
+        var bearing = Mathf.Atan2(-direction.Z, direction.X * _standing.X.X);
+        Body.Basis = _standing * new Basis(Vector3.Up, bearing * amount);
+    }
+
     // The guard's local X is mirrored for defenders. Turn toward the actual opponent,
     // including blows from behind and shots along the depth of the field.
-    internal void PoseAlong(Vector3 direction, float reach, float turn, float lift = 0, float beat = 0)
+    internal void PoseAlong(Vector3 direction, float reach, float turn, float lift = 0, float beat = 0,
+        float strike = 0, float flinch = 0, float aim = 0)
     {
         var facing = Side == BattleSide.Attacker ? 1 : -1;
         var twist = turn * ((direction.X * facing) - (direction.Z * 0.65f));
-        Pose((direction * reach) + (Vector3.Up * lift), twist, beat: beat);
+        FaceTravel(direction, aim);
+        Pose((direction * reach) + (Vector3.Up * lift), twist, beat: beat, strike: strike, flinch: flinch);
     }
 
-    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0)
+    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0, float strike = 0, float flinch = 0)
     {
         Body.Position = _rest + offset;
+        _rig?.Pose(new CreaturePose(turn, stride, beat, strike, Flinch: flinch));
         foreach (var mesh in _guards)
         {
             mesh.SetInstanceShaderParameter("battle_pose", new Vector4(turn, stride, beat, 1));
@@ -257,6 +284,7 @@ public partial class BattleUnitView : Node3D
     {
         var sign = Side == BattleSide.Attacker ? 1 : -1;
         Body.Basis = new Basis(Vector3.Back, sign * progress * 1.24f) * _standing;
+        _rig?.Pose(new CreaturePose(Fall: progress));
         Scale = Vector3.One * (1f - (0.69f * progress * progress));
     }
 
@@ -287,8 +315,9 @@ public partial class BattleUnitView : Node3D
         PaintPlate(sideColor);
         var facing = side == BattleSide.Attacker ? 1 : -1;
         PositionLabels(facing);
-        if (Guard is not null)
+        if (HasModel)
         {
+            _rig?.SetSide(sideColor);
             FaceGuard(facing);
             _standing = Body.Basis;
             return;
@@ -362,7 +391,11 @@ public partial class BattleUnitView : Node3D
     /// <summary>Flash the body paint alone, leaving team colours and equipment intact.</summary>
     public void TintBody(Color colour)
     {
-        if (Guard is not null)
+        if (_rig is not null)
+        {
+            _rig.Flash(1f - colour.G);
+        }
+        else if (Guard is not null)
         {
             foreach (var part in _guards)
             {

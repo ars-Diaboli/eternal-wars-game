@@ -9,7 +9,8 @@ the repeated texture and the compressed depth of overlapping parts. Cropped deta
 UV is the portrait coordinate. UV2 contains wing influence plus the flight flag, then tail or cloth influence.
 The adventure shader partially compensates for the high camera angle and animates the mesh from world position
 and time. A GLB viewer shows an unpainted rest pose. The view selects [world paint](../../docs/technical/development.md#guard-paint)
-separately. A dedicated rig would be needed for articulated battle animation.
+separately. [Articulated combat models](../../docs/papers/battle-scene-plan.md#articulated-creatures)
+are built independently. Keep the adventure guard for every creature.
 
 ## Regenerate
 
