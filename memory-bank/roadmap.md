@@ -101,9 +101,13 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/content.md)
 
-- [ ] Rework every adventure map currently shipped with the game, one map at a time. Give each map a distinct
+- [ ] Rework the remaining shipped maps one at a time, starting with Ember March, then Two Towns,
+  Frostfang Pass and Four Banners. Give each map a distinct
   landscape through varied landforms, waterways, vegetation and landmarks. Enrich roadsides, settlements and
   wilderness with more scenery, local environmental details and a wider mix of visitable sites and pickups.
+  Use the [shared buildings, rural props and geological scenery](../docs/papers/asset-reuse-production.md#buildings-scenery-and-clutter)
+  and [vehicle, mine and faction parts](../docs/papers/asset-reuse-production.md#modular-vehicles)
+  to vary settlements and their surroundings.
   Check [map readability](../docs/design/presentation.md#adventure-map-readability) at travel zoom and verify
   that routes, entrances and starting positions remain playable and balanced.
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).

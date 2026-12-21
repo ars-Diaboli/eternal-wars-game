@@ -654,6 +654,22 @@ before changing the parts. Reimport the assembled meshes, rebuild both levels wi
 Recompute any silhouette constraints when the outline changes. Inspect both shore stamps
 in play and refresh their editor thumbnails.
 
+Use a separate staging directory for each family. Run the following from the repository root.
+
+```powershell
+python tools/rural_vehicles.py .shots/vehicles
+python tools/rural_vehicles.py .shots/alternate --vehicle timber_wagon --load canvas
+python tools/mine-models.py .shots/mines
+python tools/site-models.py .shots/sites --group towns --group inns --group markets --group lodges
+python tools/site-models.py .shots/haven --faction haven
+```
+
+The [vehicle recipes](../papers/asset-reuse-production.md#modular-vehicles) accept logs,
+ale or canvas. A swap uses the chassis filename. Keep alternate exports separate, review
+the fit and rebuild the LOD pairs before adoption. Refresh the affected landscape stamp
+previews from the game camera. For mine and faction parts, compare complete outputs
+including baked shading, material slots and animation data with the reproduction tests.
+
 ### Boulder bake
 
 The [large boulder](../papers/geometry-rock-2026-12-19.md) shares its geometry across six
@@ -674,9 +690,10 @@ if ($LASTEXITCODE) { throw 'Bake failed' }
 The stage includes an `originals/scenery/` backup. The [comparison](../../tools/geometry-rock.gd)
 renders strips in original, reduced and rebaked order. Inspect the edges, ground contact and
 shading at both texture sizes. The numeric checks cover triangle reductions, silhouette distance
-and mean lighting error. Only after review, copy the GLB and `textures/scenery_rock_large_baked_normal.png`
-from each staged tier into the matching scenery folder and the packed `indices/*.res` into
-`models/lods/`. Preserve existing import UIDs. Reimport game and editor sequentially, then run
+and mean lighting error. The comparison uses two GLBs to inspect the textures independently.
+After review, install only the full GLB in `models/scenery/`. Copy `textures/scenery_rock_large_baked_normal.png`
+from each staged tier into its matching scenery folder and the packed `indices/*.res` into
+`models/lods/`. Keep the live tier import script and existing UIDs. Reimport game and editor sequentially, then run
 the [intake checks](#check-generation) and the [pilot plan](geometry-plan.md).
 
 ## Measure imported levels

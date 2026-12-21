@@ -9,7 +9,7 @@ The full set is the models where they are, `models/<folder>/<name>.glb`, their p
 scaled down in place, a smaller one is kept. The light set is `models/<folder>/256/<name>.glb`, its pictures at most 256 px a side:
 
 - guards keep one mesh with a Paint slot. The UI portrait supplies both world sets with their own import settings;
-- nature scenes with the tier import script keep their original GLB and both sets of external images;
+- nature, scenery and clutter scenes with the tier import script keep their original GLB and both sets of external images;
 - a model referencing pictures beside it (`textures/<picture>.png`, as the scenery's and the objects' do) is copied byte for byte, so its
   pictures are found in `256/textures/` (git keeps one copy of the same file), and each picture is written there scaled down;
 - a model with its pictures inside the file is written again with them scaled down, everything else (meshes, materials, nodes) as it was;
@@ -276,7 +276,7 @@ class Run:
             if path.parent.name != "nature" or path.stem not in self.catalog.meshes:
                 raise ValueError(f"Undeclared converted mesh {path}")
         images = document.get("images", [])
-        shared = path.parent.name == "nature" and self.shares_geometry(path)
+        shared = self.shares_geometry(path)
         if shared and (not images or any("uri" not in image for image in images)):
             raise ValueError(f"{path.name}: shared nature geometry requires external textures")
         if not images:
@@ -329,7 +329,7 @@ class Run:
         for source in external.values():
             target = light.parent / source.relative_to(path.parent)
             data_light = light_pictures.get(source) or source.read_bytes()
-            if shared:
+            if shared and path.parent.name == "nature":
                 if source.name != nature_foliage.full_name(source.name):
                     raise ValueError(f"{path.name}: retired full map {source.name}")
                 target = target.with_name(nature_foliage.light_name(path.stem, source.name))

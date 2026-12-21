@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 
@@ -29,8 +30,8 @@ public static class ProvingGroundsScenario
         "ggggggggggggggg",
         "ggggggggggggggg",
         "ggggggggggggggg",
-        "ggggggggggggggg",
-        "ggggggdddgggggg",
+        "ddggggggggggggg",
+        "dgggggdddgggggg",
         "gggggddddgggggg",
         "ggggggdddgggg~~",
         "gggggggggggg~~~",
@@ -58,7 +59,37 @@ public static class ProvingGroundsScenario
         Side(players[0].Id, "Westmarch", 1);
         sketch.Mirror = MirrorAxis.X;
         Side(players[1].Id, "Eastmarch", 2);
+
+        // Append scenery after both rosters so the existing visit and guard IDs stay stable.
+        TrainingGround();
+        sketch.Mirror = MirrorAxis.None;
+        TrainingGround();
         return sketch.BuildArena(players, heroes);
+
+        void TrainingGround()
+        {
+            // Shelter the supply yard against the town flank. Leave the gate and the lane to the ring open.
+            sketch.Place("scenery.tree.grove", 0, 0);
+            sketch.Place("scenery.tree.pine-3", 0, 2);
+            sketch.Place("scenery.thicket.nurse-log", 0, 3);
+            sketch.Place("scenery.farmyard.timber-wagon", 0, 8);
+            sketch.Place("scenery.relic.timber-stack", 0, 9);
+            sketch.Place("scenery.relic.chopping-block", 7, 9);
+            sketch.Place("scenery.farmyard.hay-hurdle", 0, 11);
+            sketch.Place("scenery.tree.pair", 4, 17);
+            sketch.Place("scenery.thicket.ivy-boulder", 3, 17);
+
+            // The ridge breaks into scree behind the northern cache and a willow bank below the ring.
+            sketch.Place("scenery.outcrop.granite-erratic", 14, 0);
+            sketch.Place("scenery.outcrop.fern-ledge", 14, 2);
+            sketch.Place("scenery.marsh.weeping-willow", 14, 13);
+
+            // Each shallow shelf replaces one impassable pond tile with one occupied tile.
+            sketch.Map.SetTerrain(sketch.At(12, 12), TerrainType.ShallowWater);
+            sketch.Place("scenery.relic.willow-creels", 12, 12);
+            sketch.Map.SetTerrain(sketch.At(14, 11), TerrainType.ShallowWater);
+            sketch.Place("scenery.marsh.yellow-flag", 14, 11);
+        }
 
         void Side(PlayerId owner, string town, int hero)
         {

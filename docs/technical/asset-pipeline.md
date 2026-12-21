@@ -154,14 +154,17 @@ always draws the light set (ADR-562).
 
 ### Nature texture tiers
 
-For a single-mesh nature model with external maps, set `import_script/path` in the full
+For a single-mesh model with external maps in `nature/`, `scenery/` or `clutter/`, set `import_script/path` in the full
 `.glb.import` to `res://shared/models/nature_tiers.gd` (ADR-740). Keep the original material
 and PNG references in the GLB. The [importer](../../src/Godot/EternalWars.Godot.Assets/models/nature_tiers.gd)
 records each surface's texture slots in order as `nature_maps` on the root and clears the imported
 texture references. Keep unpainted Stillwater and Ghostfire surfaces in the same order.
 The [map loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryModels.Nature.cs) reads these
 names during prefetch, binds the selected textures on private materials and then applies wind and
-other effects. Preserve both PNG sets, including small images shared by both resolutions.
+other effects. Resolve each slot relative to its GLB's folder, under `textures/` or
+`256/textures/`. Preserve both PNG sets, including small images shared by both resolutions.
+Keep vertex tint on nature and clutter. Geological scenery keeps its fitted finishes.
+Keep the UV2 axle coordinates on both mills and the separate baked ground-cover pack.
 
 The [foliage table](../../src/Godot/EternalWars.Godot.Assets/models/nature_foliage.json)
 maps each original obstacle filename to its full and light filenames, in that order (ADR-742).
@@ -173,8 +176,10 @@ Check the source paths with `tools/model-textures.py --check` and regenerate lea
 with `tools/leaf-mips.gd`. Compare the [texture audit](../papers/asset-reuse-production.md#shared-texture-imports)
 before removing any original.
 
-Leave the catalog finishes and the reviewed Cotton Hummock, Roped Lava and Sea Cobbles pairs
-on their own bindings. Before retiring a duplicate, compare the two GLBs and all imported
+Leave catalog finishes on their own bindings. Keep the paired GLBs for the
+[reviewed originals](../../tests/EternalWars.Core.Tests/Domain/SceneryArtTests.cs) Cotton Hummock,
+Roped Lava, Sea Cobbles, Clay Scales, Frost Rosette, Halite Crust, Rubble Heath and Split Shale.
+Before retiring a duplicate, compare the two GLBs and all imported
 material slots, reimport each app and verify both texture sets and every packed LOD.
 See the [package and residency checks](../papers/asset-reuse-production.md#nature-geometry).
 

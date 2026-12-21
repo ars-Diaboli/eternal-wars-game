@@ -3,9 +3,11 @@ extends EditorScenePostImport
 
 # Keep Godot's imported surfaces, sampler settings, wind data and tangent generation.
 # Only the image references depend on the viewer. Store filenames, never Texture2Ds.
-const FOLDER := "res://shared/models/nature/textures/"
-
 func _post_import(scene: Node) -> Object:
+    var folder := get_source_file().get_base_dir()
+    if folder not in ["res://shared/models/nature", "res://shared/models/scenery", "res://shared/models/clutter"]:
+        push_error("Unsupported tier folder: " + folder)
+        return null
     var parts := scene.find_children("*", "MeshInstance3D", true, false)
     if scene is MeshInstance3D:
         parts.append(scene)
@@ -31,7 +33,7 @@ func _post_import(scene: Node) -> Object:
             if not texture:
                 continue
             var file := texture.resource_path.get_file()
-            if texture.resource_path != FOLDER + file or not file.ends_with(".png"):
+            if texture.resource_path != folder + "/textures/" + file or not file.ends_with(".png"):
                 push_error("Expected an external nature map in " + get_source_file())
                 return null
             # Only divergent tiers need a pair. Keep the original string for all other slots.

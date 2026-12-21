@@ -94,7 +94,7 @@ def read_model(path, data, bind):
             raise ValueError(f"Extract embedded image before audit: {path}")
         images.append((path.parent / unquote(image["uri"])).resolve().relative_to(ROOT.resolve()).as_posix())
     model = path.relative_to(ROOT).as_posix()
-    tiered = model.startswith("nature/") and "nature_tiers.gd" in path.with_suffix(".glb.import").read_text(encoding="utf-8")
+    tiered = path.parent.name in ("nature", "clutter", "scenery") and "nature_tiers.gd" in path.with_suffix(".glb.import").read_text(encoding="utf-8")
     for i, mesh in enumerate(doc["meshes"]):
         for j, p in enumerate(mesh["primitives"]):
             key = f"{model}#{i}.{j}"
@@ -134,8 +134,10 @@ def read_model(path, data, bind):
                 maps[role] = image
                 bind(image, key, role)
                 if tiered:
-                    light = nature_foliage.light_name(path.stem, Path(image).name)
-                    bind("nature/256/textures/" + light, key, role)
+                    light = Path(image).name
+                    if path.parent.name == "nature":
+                        light = nature_foliage.light_name(path.stem, light)
+                    bind(f"{path.parent.name}/256/textures/{light}", key, role)
                 uv = "TEXCOORD_" + str(ref.get("texCoord", 0))
                 if uv not in attrs:
                     issues.append("missing-uv")

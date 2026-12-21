@@ -4,7 +4,7 @@
 
 ## Nature geometry
 
-The [tier importer](../technical/development.md#nature-texture-tiers) lets one scene serve both
+The [tier importer](../technical/asset-pipeline.md#nature-texture-tiers) lets one scene serve both
 sets of textures. The opaque pilot used Perched Granite, Rockfall Chute and Limestone Flutes.
 The second group covers 50 more obstacles, 51 trees, eight dead trees and ten shrubs. The three
 reviewed pairs Cotton Hummock, Roped Lava and Sea Cobbles keep their separate files. The
@@ -33,6 +33,42 @@ runtime performance and excludes unrelated differences in the exports.
 4. Review the nature, fog reveal, Ember March, mills and landscape stamp smoke views. All 96
    editor frames matched the control before the new shore artwork. Review the updated previews
    and `game-map-sites` after assembling the props.
+
+## Buildings, scenery and clutter
+
+The same importer serves **160 additional models**. Compare the selected imported scene
+entries in two Windows Desktop packs as above. The saving is **40,000,730 bytes (38.15 MiB)**.
+These numbers measure packaged scenes. They do not measure frame rate or video memory.
+
+| Family | Scenes before → after | Before, bytes | After, bytes |
+|---|---:|---:|---:|
+| Static buildings | 44 → 22 | 21,951,628 | 10,978,044 |
+| Brook mill and post windmill | 4 → 2 | 1,848,766 | 925,143 |
+| Rural props | 24 → 12 | 8,675,179 | 4,336,756 |
+| Geological scenery | 44 → 22 | 20,113,727 | 10,061,641 |
+| Ground clutter sources | 204 → 102 | 27,424,967 | 13,711,953 |
+
+1. Compare both GLBs byte for byte. In Game, MapEditor and Harness2D, compare the imported
+   main and shadow arrays, material properties and resolved slots at both resolutions.
+   All 320 combinations matched the original Game scenes in each app. Keep the
+   [eight protected pairs](../technical/asset-pipeline.md#nature-texture-tiers) separate.
+2. Verify the obstacle, scenery, fossil and cover groups with `tools/geometry-index.gd`.
+   The 190 baked ground-cover meshes remain independent of the source GLBs. For the large
+   rock pilot, compare both signatures and the oriented triangles at each cut. The
+   [shadow index order](geometry-order-2026-12-19.md) differs from the visible order.
+   Both passes retained 3,402 and 1,600 triangles at the two cuts.
+3. Check live cache paths in fresh Low and High games. Mills, village, scenery models and
+   nature loaded 6, 6, 3 and 9 distinct maps from the converted set respectively at each
+   preset. None of their opposite-tier maps were cached. Check clutter bindings at import
+   because normal ground cover draws from the bake.
+4. Compare the editor landscape stamps, mills, nature, both scenery model views and both
+   material quarry views. The largest frame mean absolute RGB differences on a 0–255
+   scale were 0.62 for 96 editor frames and 1.10 for 230 game frames. Refresh stale
+   object imports if the editor or quarry logs report invalid quarry texture UIDs.
+5. Compare the texture entries separately. All 3,750 packaged PNG import records in the
+   three folders matched. Six of 5,465 compressed textures differed after Godot reimported
+   the full small and medium rock maps. The source PNGs and compressed sizes were unchanged.
+   Mean absolute RGB differences on the decoded top mip ranged from 0.59 to 2.86 out of 255.
 
 ## Shared texture imports
 
@@ -134,14 +170,15 @@ weathering. The bindings exclude the saw, effects, mineral stock, glass and pick
 
 The authoring scripts assemble parts before the final shading pass. Each map object keeps its
 original placement, visibility, animation and removal behavior. The [reproduction tests](../../tools/test_model_parts.py)
-compare all 25 outputs byte for byte with their shipped GLBs. This change saves authoring work.
+compare all 75 outputs byte for byte with their shipped GLBs. This change saves authoring work.
 It makes no reduction in the number of runtime site meshes.
 
 | Generator | Variants | Reusable parts |
 |---|---:|---|
 | [Wayposts](../../tools/site_wayposts.py) | 18 | Four eyes and four windows share the fitted inlay. Eight border posts and two quest posts use badges, gate jambs or pikes. |
 | [Sacred sites](../../tools/site_sacred.py) | 5 | Three monoliths share a frame with distinct marks. Two fountains share basins with separate crowns and jets. |
-| [Mines](../../tools/mine-models.py) | 2 | The mercury hall, workbench and kiln each assemble in active and ruined states. |
+| [Mining workshops](../../tools/mine-models.py) | 18 | Six yards share equipment across operating and abandoned states. Each resource has a separate deposit. |
+| [Faction architecture](../../tools/site_architecture.py) | 34 | Eight towns, eight taverns, eight markets and ten dwellings use shared building parts and regional finishes. |
 
 Keep the coloured shape cues and directional marks. A runtime split of the eyes would need
 a separate mixed-colour benchmark and a check of the baked shading at each socket.
@@ -213,4 +250,81 @@ one switching boundary and lower submitted geometry at distance. The repeated gr
 intentional stress case. A single fishing settlement should have little measurable effect.
 
 See [regeneration and checks](../technical/geometry.md#reusable-assemblies) and the
-[remaining reuse work](asset-reuse-plan.md#step-3-consolidate-only-compatible-texture-uses).
+[shipped map plan](asset-reuse-plan.md#step-6-use-the-parts-to-improve-shipped-maps).
+
+## Vehicle and building assembly brief
+
+Use the existing two-cell rural footprints, axes, pivots, full and light farm maps and
+vertex colours. At 2560 × 1440, 15 m travel zoom, 0.3776 scale and a broadside view,
+budget the complete joined mesh including its load. Keep the 2 px² review threshold.
+
+| Scenery | Approximate fit in pixels | Travel target | Hard near cap |
+|---|---:|---:|---:|
+| Timber wagon | 139 × 78 | 3,200 | 10,000 |
+| Hoop wagon | 127 × 78 | 3,200 | 10,000 |
+| Wrecked ale cart | 102 × 89 | 1,600 | 6,000 |
+
+Keep the timber ropes, striped cloth, sprung wheel and spilled keg readable. Preserve
+the shafts pointing along +X. Swap cargo during authoring and export one opaque surface.
+For mines and regional buildings retain the [existing fit and caps](geometry-2026-12-19.csv)
+and require byte-identical output. Keep entrances, animation channels and faction silhouettes.
+
+### Modular vehicles
+
+The [vehicle workshop](../../tools/rural_vehicles.py) fits a wheel, axle, bed and shafts to
+each chassis. A load supplies its fittings, such as ropes and stakes for logs or hoops for
+cloth. The wreck tips the assembled body, then places the loose wheel and debris on the
+ground. The [scenery exporter](../../tools/scenery_parts.py) fits every load relative to the
+default vehicle so the wheels and pivot stay fixed. All nine combinations are authoring
+options. The three shipped recipes keep their catalogue entries and one surface each.
+
+| Model | Original near | Joined near | Travel | Far |
+|---|---:|---:|---:|---:|
+| Timber wagon | 9,186 | 3,208 | 2,658 | 2,218 |
+| Hoop wagon | 11,464 | 3,708 | 2,994 | 2,840 |
+| Wrecked ale cart | 6,240 | 1,580 | 1,502 | 1,146 |
+
+The [switch probe](../../tools/geometry-pairs.gd) checks three angles per vehicle at
+160 and 50 px. All 18 comparisons stayed within one pixel of the reference silhouette.
+At 7, 15 and 28 m check the load shapes, the detached wheel and the drawbars against the
+ground. The quarry, expedition and battlefield stamps use these vehicles.
+
+### Mining and faction buildings
+
+Each resource has an ordered recipe in `WORKS`. Preserve its order for seeded wear and
+shading. The ore track selects cart travel and wheel rotation independently of what the
+crate holds. A parked cart and the abandoned yard carry no rolling animation. The rock
+faces share a ledge builder, with separate mineral palettes and profiles. Check the
+whole model including UV2 when changing any moving part.
+
+Build a regional set from the same fabric, hall shells, hipped roofs, towers, canopies,
+walls, bridges and ornaments. Keep the entrance, landmarks and layout in each site's
+recipe. Haven's sunburst, Sylvan bridges and swamp shells can recur at different sites.
+Conflux and Dragon Utopia supply dwellings only. [Rebuild the assembled models](../technical/geometry.md#reusable-assemblies)
+before replacing any shipped mesh.
+
+## Proving Grounds
+
+The [35 × 18 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/ProvingGroundsScenario.cs)
+has 14 scenery placements per side, bringing the map to 55 objects. Append the scenery
+after both sets of objectives to preserve the 27 original IDs. Both towns have timber
+wagons, stacked logs and hay racks along the outer flank. Groves shelter the northern
+edge and frame the southern guard. On each pond, creels and yellow irises occupy two
+shallow cells that were deep water. The remaining five water cells stay open to view.
+
+The west wagon occupies (0–1, 8) on the surface. Its earlier position at (7–8, 11)
+increased the eastern hero's seed 1 route cost to the arena from 884 to 946. Moving both
+wagons out of that lane restored the original costs. The [arena tests](../../tests/EternalWars.Core.Tests/Scenarios/ArenaMapsTests.cs)
+check the reflected footprints, opening routes, sight, map round-trip and day-two battle.
+
+| Seed 1, normal fog | Start | Town gate cost | Temple cost | Training arena cost |
+|---|---|---:|---:|---:|
+| West | (4, 8) | 125 | 890 | 1,291 |
+| East | (30, 8) | 118 | 638 | 884 |
+
+Compare each hero with the same seat and faction in the original map. For seeds 1, 7
+and 23, the initial path costs, turns and sight at every visit tile matched. The
+[simulator](../technical/simulator.md#headless-simulator) runs with `game --map <file> --days 3 --seed <seed> --targets <trace>`
+produced identical target traces before and after the edit. All three reached the day-two
+battle with 57 commands and zero refusals. Red won seeds 1 and 7, Blue won seed 23.
+Review both starts at 15 m under fog, the ponds at 10 m and the sealed glade at 28 m.

@@ -24,56 +24,53 @@ public class ModelTextureFilesTests
     [InlineData("building_brook_mill", 2.046f, -0.191f)]
     public void MillTrianglesHaveOneAxleOrAreEntirelyFixed(string model, float x, float y)
     {
-        foreach (var tier in new[] { "nature", "nature/256" })
+        var path = Path.Combine(SourceTree.Root, Models, "nature", model + ".glb");
+        using var json = Json(path);
+        Assert.NotNull(json);
+
+        var bytes = File.ReadAllBytes(path);
+        var start = 28 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12));
+        var glb = json.RootElement;
+        var surface = Assert.Single(glb.GetProperty("meshes")[0].GetProperty("primitives").EnumerateArray());
+        var accessors = glb.GetProperty("accessors");
+        var uv = accessors[surface.GetProperty("attributes").GetProperty("TEXCOORD_1").GetInt32()];
+        Assert.Equal(5126, uv.GetProperty("componentType").GetInt32());
+        Assert.Equal("VEC2", uv.GetProperty("type").GetString());
+        int Offset(JsonElement a) => start + glb.GetProperty("bufferViews")[a.GetProperty("bufferView").GetInt32()].GetProperty("byteOffset").GetInt32()
+            + (a.TryGetProperty("byteOffset", out var extra) ? extra.GetInt32() : 0);
+
+        var first = Offset(uv);
+        var moving = new bool[uv.GetProperty("count").GetInt32()];
+        for (var i = 0; i < moving.Length; i++)
         {
-            var path = Path.Combine(SourceTree.Root, Models, tier, model + ".glb");
-            using var json = Json(path);
-            Assert.NotNull(json);
-
-            var bytes = File.ReadAllBytes(path);
-            var start = 28 + BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(12));
-            var glb = json.RootElement;
-            var surface = Assert.Single(glb.GetProperty("meshes")[0].GetProperty("primitives").EnumerateArray());
-            var accessors = glb.GetProperty("accessors");
-            var uv = accessors[surface.GetProperty("attributes").GetProperty("TEXCOORD_1").GetInt32()];
-            Assert.Equal(5126, uv.GetProperty("componentType").GetInt32());
-            Assert.Equal("VEC2", uv.GetProperty("type").GetString());
-            int Offset(JsonElement a) => start + glb.GetProperty("bufferViews")[a.GetProperty("bufferView").GetInt32()].GetProperty("byteOffset").GetInt32()
-                + (a.TryGetProperty("byteOffset", out var extra) ? extra.GetInt32() : 0);
-
-            var first = Offset(uv);
-            var moving = new bool[uv.GetProperty("count").GetInt32()];
-            for (var i = 0; i < moving.Length; i++)
+            var at = first + (8 * i);
+            var hub = new Vector2(BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at)), BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at + 4)));
+            moving[i] = hub != Vector2.Zero;
+            if (moving[i])
             {
-                var at = first + (8 * i);
-                var hub = new Vector2(BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at)), BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at + 4)));
-                moving[i] = hub != Vector2.Zero;
-                if (moving[i])
-                {
-                    Assert.Equal(new Vector2(x, y), hub);
-                }
+                Assert.Equal(new Vector2(x, y), hub);
             }
-
-            var indices = accessors[surface.GetProperty("indices").GetInt32()];
-            var offset = Offset(indices);
-            var count = indices.GetProperty("count").GetInt32();
-            var wide = indices.GetProperty("componentType").GetInt32() == 5125;
-            bool Moves(int i) => moving[wide ? BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset + (4 * i)))
-                : BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + (2 * i)))];
-            var rotating = 0;
-            for (var i = 0; i < count; i += 3)
-            {
-                var turns = Moves(i);
-                Assert.Equal(turns, Moves(i + 1));
-                Assert.Equal(turns, Moves(i + 2));
-                if (turns)
-                {
-                    rotating++;
-                }
-            }
-
-            Assert.InRange(rotating, 1, (count / 3) - 1);
         }
+
+        var indices = accessors[surface.GetProperty("indices").GetInt32()];
+        var offset = Offset(indices);
+        var count = indices.GetProperty("count").GetInt32();
+        var wide = indices.GetProperty("componentType").GetInt32() == 5125;
+        bool Moves(int i) => moving[wide ? BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(offset + (4 * i)))
+            : BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(offset + (2 * i)))];
+        var rotating = 0;
+        for (var i = 0; i < count; i += 3)
+        {
+            var turns = Moves(i);
+            Assert.Equal(turns, Moves(i + 1));
+            Assert.Equal(turns, Moves(i + 2));
+            if (turns)
+            {
+                rotating++;
+            }
+        }
+
+        Assert.InRange(rotating, 1, (count / 3) - 1);
     }
 
     [Fact]
@@ -547,15 +544,16 @@ public class ModelTextureFilesTests
         foreach (var (path, pictures) in FullModels())
         {
             var light = Path.Combine(Path.GetDirectoryName(path)!, $"{ModelTextureSets.Light}", Path.GetFileName(path));
-            var nature = Path.GetFileName(Path.GetDirectoryName(path)) == "nature";
-            var shared = nature &&
+            var tiered = Path.GetFileName(Path.GetDirectoryName(path)) is "nature" or "scenery" or "clutter";
+            var shared = tiered &&
                 File.ReadAllLines(path + ".import").Contains("import_script/path=\"res://shared/models/nature_tiers.gd\"");
             var wanted = pictures.Any(p => Longest(p) > ModelTextureSets.Light);
             var stem = Path.GetFileNameWithoutExtension(path);
-            if (nature && wanted && stem.Split('_')[0] is "tree" or "deadtree" or "shrub" or "obstacle" &&
-                stem is not ("obstacle_cotton_hummock" or "obstacle_roped_lava" or "obstacle_sea_cobbles"))
+            if (tiered && wanted)
             {
-                Assert.True(shared, Relative(path));
+                var protectedOriginal = stem is "obstacle_cotton_hummock" or "obstacle_roped_lava" or "obstacle_sea_cobbles"
+                    or "clutter_frost_rosette" or "clutter_rubble_heath" or "clutter_clay_scales" or "clutter_halite_crust" or "clutter_split_shale";
+                Assert.True(shared != protectedOriginal, Relative(path));
             }
             if (shared)
             {

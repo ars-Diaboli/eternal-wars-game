@@ -9,12 +9,12 @@ internal sealed partial class SceneryModels
     private const string NatureMaps = "nature_maps";
     private readonly HashSet<string> _queuedMaps = new(StringComparer.Ordinal);
 
-    private string NatureTexture(Variant slot)
+    private string NatureTexture(string folder, Variant slot)
     {
         var light = Textures == ModelTextureSets.Light;
         var file = slot.VariantType == Variant.Type.PackedStringArray
             ? slot.AsStringArray()[light ? 1 : 0] : slot.AsString();
-        return NatureFolder + (light ? "256/textures/" : "textures/") + file;
+        return folder + (light ? "256/textures/" : "textures/") + file;
     }
 
     // Discover the selected images without instantiating the scene. The next viewer's
@@ -22,7 +22,9 @@ internal sealed partial class SceneryModels
     private void Remember(string path, Resource resource, bool background)
     {
         _prefetched.Add(path, resource);
-        if (resource is not PackedScene scene || !path.StartsWith(NatureFolder, StringComparison.Ordinal)) return;
+        if (resource is not PackedScene scene) return;
+        var folder = path.GetBaseDir() + "/";
+        if (folder is not (NatureFolder or ClutterFolder or Folder)) return;
 
         using var state = scene.GetState();
         for (var i = 0; i < state.GetNodePropertyCount(0); i++)
@@ -34,7 +36,7 @@ internal sealed partial class SceneryModels
                 using var slots = surface.AsGodotDictionary();
                 foreach (var file in slots.Values)
                 {
-                    var image = NatureTexture(file);
+                    var image = NatureTexture(folder, file);
                     if (_prefetched.ContainsKey(image)) continue;
                     if (background)
                     {
@@ -51,7 +53,7 @@ internal sealed partial class SceneryModels
         }
     }
 
-    private Mesh PaintNature(Mesh mesh, Mesh imported, Node root)
+    private Mesh PaintNature(string folder, Mesh mesh, Mesh imported, Node root)
     {
         using var maps = root.GetMeta(NatureMaps).AsGodotArray();
         if (maps.Count != mesh.GetSurfaceCount()) throw new InvalidDataException($"Missing maps on {mesh.ResourceName}");
@@ -62,7 +64,7 @@ internal sealed partial class SceneryModels
             using var slots = maps[i].AsGodotDictionary();
             foreach (var (channel, file) in slots)
             {
-                var image = NatureTexture(file);
+                var image = NatureTexture(folder, file);
                 var texture = TakeResource(image) as Texture2D ?? throw new InvalidDataException($"Missing nature map {image}");
                 material.SetTexture((BaseMaterial3D.TextureParam)channel.AsInt32(), texture);
             }
@@ -70,7 +72,7 @@ internal sealed partial class SceneryModels
             mesh.SurfaceSetMaterial(i, material);
         }
 
-        TintByVertices(mesh);
+        if (folder is NatureFolder or ClutterFolder) TintByVertices(mesh);
         return mesh;
     }
 }

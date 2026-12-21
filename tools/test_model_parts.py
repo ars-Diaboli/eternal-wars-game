@@ -8,6 +8,9 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import object_finishes
+import rural_vehicles
+import scenery_parts
+import site_architecture
 
 TOOLS = Path(__file__).resolve().parent
 MODELS = TOOLS.parent / "src/Godot/EternalWars.Godot.Assets/models"
@@ -62,11 +65,61 @@ class ModelPartsTests(unittest.TestCase):
                         sites["art"].reset(key)
                         draw()
                         sites["export"](out, "object_" + key.replace(".", "_"), False)
-            mines = runpy.run_path(str(TOOLS / "mine-models.py"))
-            for stage, name in (("active", "mine"), ("abandoned", "mine_abandoned")):
-                mines["mine"]("mercury", stage)
-                mines["export"](out, "object_" + name + "_mercury")
-            self.compare_models(out, "objects", 25)
+            self.compare_models(out, "objects", 23)
+
+    def test_mine_workshops(self):
+        mines = runpy.run_path(str(TOOLS / "mine-models.py"))
+        with TemporaryDirectory() as folder:
+            mines["assemble_mines"](Path(folder))
+            self.compare_models(Path(folder), "objects", 18)
+
+    def test_faction_buildings(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        with TemporaryDirectory() as folder:
+            for faction in site_architecture.STYLES:
+                with self.subTest(faction=faction):
+                    keys = sites["assemble"](Path(folder), faction=faction)
+                    roles = ["dwelling"]
+                    if faction not in ("conflux", "dragon-utopia"):
+                        roles.extend(("town", "tavern", "marketplace"))
+                    self.assertCountEqual(keys, [role + "." + faction for role in roles])
+            self.compare_models(Path(folder), "objects", 34)
+
+    def test_rural_vehicles(self):
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            rural_vehicles.assemble(out)
+            self.compare_models(out, "nature", 3)
+            with self.assertRaisesRegex(ValueError, "chassis"):
+                rural_vehicles.assemble(out, load="logs")
+
+    def test_interchangeable_loads_keep_running_gear(self):
+        def gear(blob, count):
+            doc, data = scenery_parts.glb["read_glb"](blob)
+            self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
+            attrs = doc["meshes"][0]["primitives"][0]["attributes"]
+            values = []
+            for name, width in (("POSITION", 3), ("NORMAL", 3), ("TEXCOORD_0", 2), ("COLOR_0", 3)):
+                view = doc["accessors"][attrs[name]]["bufferView"]
+                start = doc["bufferViews"][view]["byteOffset"]
+                values.append(data[start:start+count*width*4])
+            return values
+
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for name, spec in rural_vehicles.VEHICLES.items():
+                chassis = scenery_parts.Part()
+                rural_vehicles.running_gear(chassis, spec)
+                filename = "rural_" + name + ".glb"
+                default = (MODELS / "nature" / filename).read_bytes()
+                for load in rural_vehicles.LOADS:
+                    if load == spec.cargo:
+                        continue
+                    with self.subTest(vehicle=name, load=load):
+                        rural_vehicles.assemble(out, name, load)
+                        alternate = (out / filename).read_bytes()
+                        self.assertTrue(default != alternate)
+                        self.assertTrue(gear(default, len(chassis.vertices)) == gear(alternate, len(chassis.vertices)))
 
     def test_fishing_equipment(self):
         kit = runpy.run_path(str(TOOLS / "fishing-equipment.py"))

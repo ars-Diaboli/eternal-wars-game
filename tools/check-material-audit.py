@@ -36,8 +36,9 @@ def check(folder, usage):
         owned = {im for im in images if set(json.loads(files[im]["consumers"])) <= consumers}
         assert sum(int(files[im]["bytes"]) for im in owned) == int(model["exclusive_bytes"])
         assert int(model["redundant_bytes"]) <= int(model["exclusive_bytes"])
-    pilot = {(x, y, name) for scene, x, y, level, name in csv.reader(
-        usage.read_text(encoding="utf-8-sig").splitlines(), delimiter="\t") if scene == "materials.ewmap.json"}
+    # Binding records include an emission column. Only placement rows have five fields.
+    records = csv.reader(usage.read_text(encoding="utf-8-sig").splitlines(), delimiter="\t")
+    pilot = {(row[1], row[2], row[4]) for row in records if row and row[0] == "materials.ewmap.json"}
     for x, y, name in [(10, 12, "charred_oak"), (10, 13, "shattered_chestnut"), (11, 14, "split_ash"),
                        (12, 11, "gnarled_oak"), (12, 7, "split_ash")]:
         assert (str(x), str(y), "deadtree_" + name) in pilot, name

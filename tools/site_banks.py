@@ -2,7 +2,7 @@
 from math import cos, sin, tau
 
 from site_art import finish, m
-from site_towns import bone, drum, horn, lancet, lantern, shadow, taper
+from site_architecture import bone, drum, horn, lancet, lantern, shadow, taper
 
 
 slate = ("384355", "536276", "4b5062", "424c61")

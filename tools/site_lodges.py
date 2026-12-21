@@ -6,12 +6,9 @@ The central half-tile in front of the threshold stays clear for the rider.
 """
 from math import cos, sin, tau
 
-import site_towns as town
+import site_architecture as town
+from site_architecture import conflux, utopia
 from site_art import finish, m
-
-
-conflux = town.Fabric("b5ab8d", "e1d6ae", "807969", "697c64", "d2a4ff", "dome")
-utopia = town.Fabric("817e75", "b6a58b", "514c46", "51545a", "ffc46a", "slate")
 
 
 def threshold(style, wood=False):

@@ -5,8 +5,10 @@
 
 ## Current work
 
-- **Asset reuse**. Finish building and rural geometry tiers and placement on shipped maps.
-  Preserve the three protected nature pairs. See [production checks](../docs/papers/asset-reuse-production.md).
+- **Asset reuse**. Next, contrast the Ember March mine yards on either side of the ridge.
+  Use the [vehicle, mine and faction workshops](../docs/technical/geometry.md#reusable-assemblies) for new variants.
+  Follow the [shipped map plan](../docs/papers/asset-reuse-plan.md#step-6-use-the-parts-to-improve-shipped-maps).
+  Keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
 - **Battle rendering**. Review attack poses, prolonged spells, hot-seat and spectator cameras.
   Recheck crowded ranks, gate damage, save restoration and cleanup with the
   [battle fixtures](../docs/papers/battle-scene-plan.md#reproduction).

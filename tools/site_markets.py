@@ -3,7 +3,7 @@
 The booths face south (+Z) across the same three-by-two footprint as the
 neutral market. Keep the hanging scales high and the centre aisle open.
 """
-import site_towns as town
+import site_architecture as town
 import site_village as village
 from site_art import (
     bark, barrel, beam, box, brass, coal, face, finish, iron, oak, post, rand,

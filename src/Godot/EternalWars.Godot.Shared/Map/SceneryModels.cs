@@ -17,7 +17,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// Each model is loaded once, as its meshes; the map draws them as instances (<see cref="MapObjectsView"/>). The other objects' models
 /// (ADR-437) are <c>models/objects/object_&lt;id&gt;.glb</c>, the definition's id with its dots as underscores (<c>object_pile_gold.glb</c>),
 /// one for every ground; an object without one keeps its boxes. Each is read from the texture set asked for (<see cref="ModelTextureSets"/>,
-/// ADR-552): the light set's copy in the folder's <c>256/</c> where there is one, else the full file.
+/// ADR-552). Shared scenes select images at load time. Bound scenes use a <c>256/</c> copy where present.
 /// </summary>
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
 internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full)
@@ -601,7 +601,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
                     if (root.HasMeta(NatureMaps))
                     {
-                        mesh = PaintNature(mesh, instance.Mesh, root);
+                        mesh = PaintNature(path.GetBaseDir() + "/", mesh, instance.Mesh, root);
                     }
                     else if (guardPaint is not null)
                     {

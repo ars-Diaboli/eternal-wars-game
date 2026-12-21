@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Scenarios;
@@ -75,6 +76,42 @@ public class ArenaMapsTests
             Assert.All(state.ObjectsOf<Town>(), t => Assert.True(t.IsRandom));
             Assert.All(state.Heroes, h => Assert.True(h.IsPlaceholder));
             Assert.All(state.Players, p => Assert.Single(state.ObjectsOf<Town>(), t => t.Owner == p.Id));
+        }
+    }
+
+    [Fact]
+    public void ProvingGrounds_MirrorsSceneryAndKeepsOpeningRoutesClear()
+    {
+        var state = Started(ProvingGroundsScenario.Name, 1);
+        var cells = state.ObjectsOf<Scenery>().SelectMany(o => o.OccupiedCells()
+            .Select(c => (c.Position, o.Definition.Id))).ToHashSet();
+        Assert.NotEmpty(cells);
+        foreach (var (position, id) in cells)
+        {
+            var opposite = new MapPosition(state.Map.Width - 1 - position.X, position.Y);
+            Assert.Contains((opposite, id), cells);
+            Assert.Equal(state.Map.GetTerrain(position), state.Map.GetTerrain(opposite));
+        }
+
+        // Compare each side with its own open field. A shallow shelf stays blocked like the original pond.
+        var open = Started(ProvingGroundsScenario.Name, 1);
+        foreach (var piece in open.ObjectsOf<Scenery>().Where(o => open.Map.GetTerrain(o.Position) != TerrainType.ShallowWater).ToList())
+        {
+            open.RemoveObject(piece);
+        }
+
+        new GameSession(open).Start();
+        new GameSession(state).Start();
+        var original = new PathFinder(open);
+        var dressed = new PathFinder(state);
+        foreach (var hero in state.Heroes)
+        foreach (var site in state.Objects.Where(o => o.Footprint.HasVisit))
+        {
+            var tile = site.VisitPosition;
+            var before = original.FindPath(hero.Id, tile, respectFog: false);
+            var after = dressed.FindPath(hero.Id, tile, respectFog: false);
+            Assert.Equal(before?.TotalCost, after?.TotalCost);
+            Assert.Equal(open.Fog.IsInSight(hero.Owner, tile), state.Fog.IsInSight(hero.Owner, tile));
         }
     }
 

@@ -5,10 +5,10 @@ and a pair of cups on a roadside table identify the tavern from above.
 """
 from math import cos, sin, tau
 
-import site_towns as town
+import site_architecture as town
 import site_village as village
 from site_art import finish, m
-from site_towns import canopy, drum, lancet, lantern, taper
+from site_architecture import canopy, drum, lancet, lantern, taper
 
 
 def beer_garden(style):
@@ -85,10 +85,7 @@ def haven():
     village.flue(-.69, -.564, 1.707, m.brick[1])
     m.rod((0, .954, -.202), (0, .954, -.094), .164, town.haven.roof, 12)
     m.rod((0, .954, -.102), (0, .954, -.06), .097, m.brass)
-    for i in range(8):
-        t = i*tau/8
-        taper((.081*cos(t), .954+.081*sin(t), -.08),
-              (.188*cos(t), .954+.188*sin(t), -.08), .036, .005, m.brass, 4)
+    town.sunburst(0, .954, -.08, .081, .188, .036, .005, 4)
     threshold(town.haven)
 
 

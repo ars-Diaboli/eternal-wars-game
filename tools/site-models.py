@@ -7,6 +7,7 @@ import struct
 
 import numpy as np
 import object_finishes
+import site_architecture
 import site_art as art
 
 groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts",
@@ -91,14 +92,29 @@ def export(folder, name, town):
     print(name, len(p), span.round(2), *np.unique(slots))
 
 
+def assemble(folder, selected=None, faction=None):
+    """Build complete sites from the same workshop parts, optionally for one style."""
+    folder.mkdir(parents=True, exist_ok=True)
+    built = []
+    for group in selected or groups:
+        if faction and group not in ("towns", "lodges", "markets", "inns"):
+            continue
+        for key, draw in importlib.import_module("site_"+group).MODELS.items():
+            if faction and key.partition(".")[2] != faction:
+                continue
+            art.reset(key)
+            draw()
+            export(folder, "object_"+key.replace(".", "_"), group == "towns")
+            built.append(key)
+    return built
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--group", choices=groups, action="append")
+    parser.add_argument("--faction", choices=site_architecture.STYLES,
+                        help="Build one architectural family. Conflux and Dragon Utopia have dwellings only.")
     args = parser.parse_args()
-    args.folder.mkdir(parents=True, exist_ok=True)
-    for group in args.group or groups:
-        for key, draw in importlib.import_module("site_"+group).MODELS.items():
-            art.reset(key)
-            draw()
-            export(args.folder, "object_"+key.replace(".", "_"), group == "towns")
+    if not assemble(args.folder, args.group, args.faction):
+        parser.error("No buildings of this faction in the selected groups")

@@ -367,7 +367,7 @@ def load(x, y, z, w, d, material, count, size=.055):
         rubble(x+a*(w*.5-size*.6), y, z+b*(d*.5-size*.6), size*rand(.68, 1.21), h, pick(material))
 
 
-def crate(x, z, w, d, kind, y=.05, ruin=False):
+def crate_frame(x, y, z, w, d, ruin):
     box(x, y, z, w, .068, d, char)
     for sign in (-1, 1):
         for j in range(2 if not ruin else 1):
@@ -375,6 +375,11 @@ def crate(x, z, w, d, kind, y=.05, ruin=False):
             box(x+sign*w/2, y+.05+.089*j, z, .029, .082, d, timber)
         for t in (-1, 1):
             box(x+sign*w*.47, y, z+t*d*.52, .032, .244, .035, post)
+
+
+def crate(x, z, w, d, kind, y=.05, ruin=False):
+    """Same timber frame for stocks, the hanging quarry basket and both cart bodies."""
+    crate_frame(x, y, z, w, d, ruin)
     if not ruin:
         box(x, y+.075, z, w-.04, .114, d-.035, shale)
         load(x, y+.175, z, w-.035, d-.031, limestone if kind == "gold" else minerals[kind], 14, .076 if kind == "gold" else .09)
@@ -553,16 +558,16 @@ def log_ramp(ruin):
                 box(.566+s*.14, .448-.45*b, b+.085, .064, .139, .051, iron)
 
 
-def sawmill(ruin):
+def saw_shed(ruin):
     # Keep the timber bunk in daylight outside the final roof truss.
     trestle(.104, -.353, 1.216, .969, .924, .447, roof_oak, ruin)
     for i in range(11):
         box(-.464+i*.111, .049, -.229, .108, .067, 1.124, post)
     for i in range(5):
         box(.109, .142+i*.115, -.767, 1.156, .106, .048, timber)
-    saw_bench(ruin)
-    timber_rack(ruin)
-    log_ramp(ruin)
+
+
+def timber_stock(ruin):
     if ruin:
         log_pile(1.121, .304, 4, 1.131, .088, rotten=True, tiers=2)
     else:
@@ -606,23 +611,36 @@ def cliff(x0, x1, rear, front, base, height, palette, count, mineral=None, phase
             rubble(rand(a+r, b-r), base+h*.90, rand(back+r, z-r), rand(.043, .092), rand(.057, .123), pick(palette))
 
 
-def wagon(x, z, kind, ruin):
-    rolling = kind == "ore" and not ruin
+def cart_axle(x, y, z, rolling):
+    rod((x-.3, y, z), (x+.3, y, z), .035, iron, 6)
+    for sign in (-1, 1):
+        with moving("wheel" if rolling else None):
+            wheel_rim(x+.242*sign, y+.001, z, .143, True, .091, 7)
+        box(x+sign*.169, y-.017, z, .044, .043, .573, char)
+
+
+def wagon(x, z, cargo, ruin, *, on_rails=False):
+    # Motion belongs to the track, not the cargo. Wheel tags take priority over the body.
+    rolling = on_rails and not ruin
     lift = .104 if rolling else 0
     with moving("cart" if rolling else None):
-        rod((x-.3, .174+lift, z), (x+.3, .174+lift, z), .035, iron, 6)
-        for sign in (-1, 1):
-            with moving("wheel" if rolling else None):
-                wheel_rim(x+.242*sign, .175+lift, z, .143, True, .091, 7)
-            box(x+sign*.169, .157+lift, z, .044, .043, .573, char)
-        crate(x, z, .398, .496, kind, y=.19+lift, ruin=ruin)
+        cart_axle(x, .174+lift, z, rolling)
+        crate(x, z, .398, .496, cargo, y=.19+lift, ruin=ruin)
 
 
-def iron_mine(ruin):
+def rock_face(kind, ledges):
+    """Each ledge uses its own profile, with a continuous mineral palette across the cut."""
+    for x0, x1, rear, front, base, height, palette, count, phase in ledges:
+        cliff(x0, x1, rear, front, base, height, palette, count, minerals[kind], phase)
+
+
+def ore_portal(ruin):
     # A recessed black portal, with successive sets of pit props visible inside.
-    cliff(-1.391, -.41, -.914, -.25, 0, .865, granite, 4, rust)
-    cliff(.41, 1.40, -.908, -.071, 0, .851, granite, 4, rust)
-    cliff(-.872, .984, -.91, -.32, .783, .386, granite, 6, rust)
+    rock_face("ore", (
+        (-1.391, -.41, -.914, -.25, 0, .865, granite, 4, 0),
+        (.41, 1.40, -.908, -.071, 0, .851, granite, 4, 0),
+        (-.872, .984, -.91, -.32, .783, .386, granite, 6, 0),
+    ))
     for i in range(24):
         x = rand(-1.28, 1.28)
         rubble(x, .65, rand(-.795, -.556), rand(.131, .235), .36+.29*(1-abs(x)), pick(granite))
@@ -636,6 +654,9 @@ def iron_mine(ruin):
             beam((s*(width-.061), top-.253, z), (s*(width-.276), top-.035, z), .058, timber)
             rod((s*(width-.061), top, z+.063), (s*(width-.061), top, z+.089), .025, iron, 6)
         box(0, top-.058, z, width*2+.154, .115, .146, plank if not j else post)
+
+
+def ore_track(ruin):
     for j in range(12):
         box(0, .057, -.667+.141*j, .573, .039, .074, post)
     for side in (-1, 1):
@@ -648,7 +669,7 @@ def iron_mine(ruin):
             beam((-.405, .156+i*.105, -.068), (.437, .23+i*.11, -.033), .067, post)
         wagon(.747, .516, "ore", True)
     else:
-        wagon(0, .535, "ore", False)
+        wagon(0, .535, "ore", False, on_rails=True)
         cords((-.32, .785, -.058), (-.32, .658, -.058))
         for h in (.511, .642):
             box(-.32, h, -.058, .123, .024, .128, iron)
@@ -657,6 +678,9 @@ def iron_mine(ruin):
         air("lantern", -.32, .61, .027)
         for s in (-1, 1):
             air("dust", .242*s, .159, .584, 4, .11*s)
+
+
+def ore_workshop(ruin):
     wall(1.304, -.064, .911, 4, True, ruin=ruin)
     wall(-1.324, -.083, .931, 2, True, ruin=ruin)
     for i in (-1, 1):
@@ -669,6 +693,9 @@ def iron_mine(ruin):
     box(-.744, .319, .384, .112, .039, .048, iron)
     roof(-.923, .082, .857, .776, .539, .213, slate, ruin, lean=True)
     barrel(-.809, .694)
+
+
+def ore_stock(ruin):
     load(1.016, .144, .018, .525, .379, rust, 15, .115)
     load(1.024, .152, .74, .419, .354, rust, 12, .102)
     load(-.243, 1.15, -.514, .789, .433, rust, 17, .096)
@@ -676,9 +703,12 @@ def iron_mine(ruin):
         load(.717, .294, .499, .344, .452, rust, 10, .053)
 
 
-def gold_mine(ruin):
+HEADFRAME = (-.692, -.239)
+
+
+def headframe(ruin):
     # Four splayed legs, diagonal bracing, a crowned sheave and a cable to the winding house.
-    x, z = -.692, -.239
+    x, z = HEADFRAME
     box(x, .031, z, 1.05, .067, 1.035, "201b19")
     for s in (-1, 1):
         for t in (-1, 1):
@@ -694,6 +724,10 @@ def gold_mine(ruin):
         wall(x-.512, z+s*.49, 1.023, 2, ruin=ruin)
         wall(x+s*.521, z-.476, .961, 2, True, ruin=ruin)
     roof(x, z, .974, .81, 1.251, .282, slate, ruin)
+
+
+def hoist(ruin):
+    x, z = HEADFRAME
     if not ruin:
         with moving("pulley"):
             wheel_rim(x, .989, z+.457, .244, False, .121, 8)
@@ -714,6 +748,9 @@ def gold_mine(ruin):
     else:
         with moving("loose", .986):
             cords((x, .986, .04), (x+.076, .397, .07), .018)
+
+
+def winding_house(ruin):
     trestle(.813, -.437, .883, .624, .737, .246, roof_oak, ruin)
     for s in (-1, 1):
         box(.813+s*.31, .035, .028, .083, .45, .123, post)
@@ -730,6 +767,9 @@ def gold_mine(ruin):
                 angle = tau*j/3
                 rod((.564, .421+.17*cos(angle), .028+.17*sin(angle)),
                     (1.038, .421+.17*cos(angle), .028+.17*sin(angle)), .019, brass, 6)
+
+
+def gold_stock(ruin):
     table(-.226, .651, .807, .465)
     if not ruin:
         for a in (-.406, -.055):
@@ -761,13 +801,18 @@ def shards(x, y, z, size, dead=False):
               [(0, .208*size), (.72, .259*size), (1, .023*size)], 5, a)
 
 
-def quarry(ruin):
-    cliff(-1.392, 1.36, -.913, -.305, .411, .488, limestone, 10, ruby, 1)
-    cliff(-1.385, .657, -.903, .176, .022, .50, granite, 7, ruby, 2)
-    cliff(-1.38, -.612, .026, .66, 0, .283, limestone, 3, ruby)
+def crystal_face(ruin):
+    rock_face("crystal", (
+        (-1.392, 1.36, -.913, -.305, .411, .488, limestone, 10, 1),
+        (-1.385, .657, -.903, .176, .022, .50, granite, 7, 2),
+        (-1.38, -.612, .026, .66, 0, .283, limestone, 3, 0),
+    ))
     for x, y, z in [(-.947, .491, -.149), (-.36, .511, -.212), (.254, .049, .253),
                     (-.424, .058, .297), (-1.145, .286, .473)]:
         shards(x, y, z, rand(.176, .267) if ruin else rand(.227, .344), ruin)
+
+
+def derrick(ruin):
     # The derrick stands on its own masonry pad. A suspended stone basket sits between the benches.
     x, z = 1.032, .036
     box(x, .02, z, .705, .276, .691, rock, .034)
@@ -794,6 +839,9 @@ def quarry(ruin):
         beam((x, .706, z), (.637, .791, .248), .067, post)
         with moving("loose", .79):
             cords((.637, .79, .248), (.609, .221, .253), .017)
+
+
+def crystal_stock(ruin):
     table(-.852, .761, .729, .335)
     if not ruin:
         for i in range(3):
@@ -932,15 +980,23 @@ def kiln(x, z, ruin):
             load(x, .054, z+.449, .248, .165, ("ff8027", "fc4b17", "c23312"), 11, .041)
 
 
-def sulfur(ruin):
-    cliff(-1.41, 1.344, -.916, -.608, .436, .466, limestone, 9, ochre, 2)
-    cliff(-1.413, .312, -.89, -.118, .152, .376, limestone, 6, ochre)
-    cliff(-1.402, -.393, -.421, .228, 0, .264, granite, 4, ochre, 1)
+def sulfur_face(ruin):
+    rock_face("sulfur", (
+        (-1.41, 1.344, -.916, -.608, .436, .466, limestone, 9, 2),
+        (-1.413, .312, -.89, -.118, .152, .376, limestone, 6, 0),
+        (-1.402, -.393, -.421, .228, 0, .264, granite, 4, 1),
+    ))
     for j in range(25):
         x = rand(-1.257, .158)
         rubble(x, .514, rand(-.521, -.186), rand(.097, .169), rand(.143, .223), pick(ochre))
     load(-.526, .291, .088, .711, .291, ochre, 10, .094)
+
+
+def sulfur_kiln(ruin):
     kiln(.803, -.177, ruin)
+
+
+def sulfur_stock(ruin):
     wagon(-.776, .604, "sulfur", ruin)
     for i in range(2):
         x, z = .336+i*.374, .738-.153*i
@@ -1015,23 +1071,29 @@ def wreck():
             tint[:] = .48*tint+.19*tint.mean()
 
 
-def mercury(ruin):
-    # Compose before baking occlusion and UV2 so the entire site keeps a single origin.
-    mercury_hall(ruin)
-    mercury_workbench(ruin)
-    mercury_kiln(ruin)
+# Parts share one origin, one seeded stream and one final occlusion bake. Keep construction
+# order stable: the same recipe builds a working yard and its damaged counterpart.
+WORKS = {
+    "lumber": (saw_shed, saw_bench, timber_rack, log_ramp, timber_stock),
+    "ore": (ore_portal, ore_track, ore_workshop, ore_stock),
+    "gold": (headframe, hoist, winding_house, gold_stock),
+    "crystal": (crystal_face, derrick, crystal_stock),
+    "mercury": (mercury_hall, mercury_workbench, mercury_kiln),
+    "sulfur": (sulfur_face, sulfur_kiln, sulfur_stock),
+}
 
 
 def mine(kind, stage):
+    if stage not in ("active", "abandoned", "deposit"):
+        raise ValueError(f"Unknown mine state: {stage}")
     rng.seed(kind)
     ruined = stage == "abandoned"
     yard(kind, ruined)
     if stage == "deposit":
         deposit(kind)
     else:
-        build = {"lumber": sawmill, "ore": iron_mine, "gold": gold_mine, "crystal": quarry,
-                 "mercury": mercury, "sulfur": sulfur}
-        build[kind](ruined)
+        for part in WORKS[kind]:
+            part(ruined)
         if ruined:
             wreck()
             if kind != "lumber":
@@ -1254,6 +1316,13 @@ def export(folder, name):
     motion.clear()
 
 
+def assemble_mines(folder):
+    for kind in ore:
+        for stage, prefix in (("active", "mine"), ("abandoned", "mine_abandoned"), ("deposit", "deposit")):
+            mine(kind, stage)
+            export(folder, f"object_{prefix}_{kind}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
@@ -1263,9 +1332,6 @@ if __name__ == "__main__":
     shared = Path(__file__).resolve().parents[1] / "src/Godot/EternalWars.Godot.Assets/models/objects/textures"
     if (shared/grain).resolve() != (folder/"textures"/grain).resolve():
         shutil.copyfile(shared/grain, folder/"textures"/grain)
-    for kind in ore:
-        for stage, prefix in [("active", "mine"), ("abandoned", "mine_abandoned"), ("deposit", "deposit")]:
-            mine(kind, stage)
-            export(folder, f"object_{prefix}_{kind}")
+    assemble_mines(folder)
     obelisk()
     export(folder, "object_obelisk")

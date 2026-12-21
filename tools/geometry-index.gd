@@ -92,8 +92,8 @@ func load_mesh(model: String) -> ArrayMesh:
 # Offline silhouette comparisons need the real cutout maps. Check the two tiers
 # before painting a private copy so a missing light import cannot silently pass.
 func painted_nature(source: ArrayMesh, maps: Array, model: String) -> ArrayMesh:
-    const BASE := "res://shared/models/nature/"
-    if maps.size() != source.get_surface_count() or ResourceLoader.exists(BASE + "256/" + model.get_file() + ".glb"):
+    var folder := "res://shared/models/" + model.get_base_dir() + "/"
+    if maps.size() != source.get_surface_count() or ResourceLoader.exists(folder + "256/" + model.get_file() + ".glb"):
         return null
     var copy := source.duplicate() as ArrayMesh
     for i in maps.size():
@@ -107,8 +107,8 @@ func painted_nature(source: ArrayMesh, maps: Array, model: String) -> ArrayMesh:
             var slot = maps[i][channel]
             var full_file: String = slot[0] if slot is PackedStringArray else slot
             var light_file: String = slot[1] if slot is PackedStringArray else slot
-            var full := load(BASE + "textures/" + full_file) as Texture2D
-            var light := load(BASE + "256/textures/" + light_file) as Texture2D
+            var full := load(folder + "textures/" + full_file) as Texture2D
+            var light := load(folder + "256/textures/" + light_file) as Texture2D
             if not full or not light or maxi(light.get_width(), light.get_height()) > 256:
                 return null
             material.set_texture(channel, full)

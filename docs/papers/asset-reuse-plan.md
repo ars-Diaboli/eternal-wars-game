@@ -99,7 +99,7 @@ Several existing designs are worth extending.
 2. Resolve paint from a catalogued guard ID and the selected texture set. Update prefetch, [guard loading](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryModels.Guards.cs), [texture generation](../../tools/model-textures.py) and [file tests](../../tests/EternalWars.Core.Tests/Data/ModelTextureFilesTests.cs) together. Bind the shader explicitly when removing the imported texture.
 3. Exercise light → full → light in the editor and a fresh Low game. Log the actual resource paths. Preserve the 512 and 256 px guard sources and the existing [1024 / 512 / 256 px sampling caps](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDetail.cs). A mip cap alone still permits a larger texture to load.
 4. Verify movement, facing, shadows and both zoom transitions. Test guards in battle and on the adventure map. Compare the clean exported payloads, startup and peak texture residency.
-5. If the pilot passes, convert remaining guards in batches. Next try one opaque nature mesh and one tree with independent bark and cutout foliage. Retain the [protected originals and finish criteria](master-material-library-plan.md#acceptance-and-reporting). Measure each family separately.
+5. Compare the [nature results](asset-reuse-production.md#nature-geometry) and the [building, scenery and clutter results](asset-reuse-production.md#buildings-scenery-and-clutter) by family. Retain the [protected originals and finish criteria](master-material-library-plan.md#acceptance-and-reporting) for future additions.
 
 **Stop** if Low requests the full paint, motion or LOD signatures change unexpectedly, or the export remains the same size without another measured benefit.
 
@@ -137,6 +137,9 @@ The [geometry comparison](asset-reuse-2026-12-21/geometry-overlap.csv) measures 
 4. **Then evaluate mine states.** Reuse the rock shelf, timber supports, tracks and ore props in the workshop. Replace damaged and active parts as complete groups. Preserve UV2 animation, fog and the [existing airborne-surface split](../../src/Godot/EternalWars.Godot.Shared/Map/LastingEffects.cs). Verify that a remembered mine never reveals its current state.
 5. **Leave distinctive buildings intact.** The [site exporter](../../tools/site-models.py) bakes occlusion into colours using surrounding geometry. Recompute the shading on each assembled variant or prove the shared part still sits convincingly. Keep faction rooflines, entrances and insignia distinct. Share barrels, steps, stalls and roof construction where useful.
 
+The [mining and faction workshops](asset-reuse-production.md#mining-and-faction-buildings)
+reproduce the 18 mine and deposit variants and 34 regional buildings as whole objects.
+
 ## Step 5. Replace one complex cluster with a measured composition
 
 **Pilot the fishing shore.** The [original geometry counts](geometry-pairs-2026-12-21/levels.csv)
@@ -155,7 +158,7 @@ below are the control for the [equipment comparison](asset-reuse-production.md#r
 - [x] Compare two shell instances and a separate coil with the joined version at 7, 15 and 28 m.
 - [x] Check both switch bands on the selected assemblies, including the willow traps and log jam.
 - [ ] If testing cutout weave, measure fragment cost, shimmer and cutout shadows against the open geometry.
-- [ ] Try a shared wheel and axle with interchangeable loads on the timber wagon.
+- [x] Use [shared wheels and axles with interchangeable loads](asset-reuse-production.md#modular-vehicles) on the timber wagon, covered wagon and wrecked cart.
 
 Before generating replacement geometry, set the fitted size and cap from the [authoring limits](../technical/geometry.md#authoring-limits) at normal travel zoom, 2560 × 1440. Retain the 2 px² threshold and the extra detail allowance for interactables. Use the existing counts above only as comparison values.
 
@@ -180,7 +183,7 @@ The [five shipped maps](asset-reuse-2026-12-21/shipped-maps.csv) contain 226 pla
 
 | Order | Map | Scenery / total | Composite | First use of existing art |
 |---|---|---:|---:|---|
-| 1 | Proving Grounds | 0 / 27 | 0 | Dress the edges of the two training areas with timber, worn earth and gear. Keep the approach to combat open |
+| 1 | [Proving Grounds](asset-reuse-production.md#proving-grounds) | 0 / 27 | 0 | Dress the edges of the two training areas with timber, worn earth and gear. Keep the approach to combat open |
 | 2 | Ember March | 34 / 67 | 13 | Contrast working mine yards on the two sides of the ridge. Keep the guarded pass visible |
 | 3 | Two Towns | 9 / 19 | 6 | Give the three town approaches distinct road edges, gardens and material palettes |
 | 4 | Frostfang Pass | 12 / 53 | 4 | Vary the eight dwelling surroundings with sheltered snow, broken rock and deadwood |

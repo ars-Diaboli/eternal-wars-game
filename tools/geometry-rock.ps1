@@ -39,6 +39,11 @@ function Copy-RockShader($file) {
 function Copy-RockAsset($source, $target, $template) {
     Copy-Item -LiteralPath $source -Destination $target
     $import = Get-Content -LiteralPath "$template.import"
+    # The scratch renderer compares directly bound materials on two independent
+    # GLBs. Only the live game uses the tier script to detach their textures.
+    if ($template.EndsWith('.glb')) {
+        $import = $import -replace '^import_script/path=.*$', 'import_script/path=""'
+    }
     $params = [array]::IndexOf($import, '[params]')
     $remap = @($import -match '^(importer|importer_version|type)=')
     if ($params -lt 0 -or $remap.Count -lt 2) { throw "Incomplete import settings for $template" }
@@ -52,8 +57,8 @@ foreach ($tier in '', '256/') {
     $original = "$project/original/$tier"
     $model = 'scenery_rock_large_rock.glb'
     New-Item -ItemType Directory -Path "$($candidate)textures", "$($original)textures" | Out-Null
-    Copy-RockAsset "$Stage/$tier$model" "$candidate$model" "$scenery/$tier$model"
-    Copy-RockAsset "$Stage/originals/scenery/$tier$model" "$original$model" "$scenery/$tier$model"
+    Copy-RockAsset "$Stage/$tier$model" "$candidate$model" "$scenery/$model"
+    Copy-RockAsset "$Stage/originals/scenery/$tier$model" "$original$model" "$scenery/$model"
     $textures = "$scenery/$($tier)textures"
     foreach ($name in 'rock_albedo', 'rock_orm', 'baked_normal') {
         $file = "scenery_rock_large_$name.png"
