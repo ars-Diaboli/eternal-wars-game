@@ -378,12 +378,18 @@ public partial class AtmosphereView : Node3D
     }
 
     private float? _battleDepth;
+    private float _mapShadowBlur = 1f;
 
     public void SetBattleDepth(float? depth)
     {
         _battleDepth = depth;
+        UpdateShadowBlur();
         ApplySun();
     }
+
+    // Angular soft shadows leave diagonal pinholes at our sample count. Vary the
+    // fixed filter width with the sky and keep the default width in battle.
+    private void UpdateShadowBlur() => _sun.ShadowBlur = _battleDepth.HasValue ? 1f : _mapShadowBlur;
 
     private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance, _battleDepth);
 
@@ -499,7 +505,8 @@ public partial class AtmosphereView : Node3D
         if (_strategy is not null) _context.SceneryVisibility.SetSun(_sun, rotation, _level.ShadowSplits == 4, sunSettled);
         _sun.LightColor = new Color(lighting.Sun.R, lighting.Sun.G, lighting.Sun.B);
         _sun.LightEnergy = lighting.SunEnergy;
-        _sun.LightAngularDistance = !_editor && _level.SoftShadows ? lighting.SunDiameter : 0f;
+        _mapShadowBlur = !_editor && _level.SoftShadows ? 1f + 0.15f * lighting.SunDiameter : 1f;
+        UpdateShadowBlur();
         Ambient(_environment, lighting.Sky, lighting.SkyEnergy);
     }
 

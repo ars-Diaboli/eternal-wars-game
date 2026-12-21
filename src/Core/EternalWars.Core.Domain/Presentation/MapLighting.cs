@@ -1,7 +1,7 @@
 namespace EternalWars.Core.Domain.Presentation;
 
 /// <summary>Light reaching the surface after the week and the explored air have blended (ADR-621).
-/// The sun's apparent diameter in degrees controls how quickly shadows soften away from their source.</summary>
+/// The sun's apparent diameter in degrees controls the softness of map shadows.</summary>
 public readonly record struct MapLighting(
     Rgb Sun, float SunEnergy, Rgb Sky, float SkyEnergy, float SunDiameter, Rgb Haze, float HazeStrength)
 {
