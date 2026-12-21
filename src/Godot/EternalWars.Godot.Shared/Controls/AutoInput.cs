@@ -18,7 +18,8 @@ namespace EternalWars.Godot.Shared.Controls;
 /// <c>rclick:@Head: —#2</c> (the second button labelled so, enabled or not, in tree order), <c>drag:@Rusted Blade&gt;@Head: —#2</c> or
 /// <c>drag:@Axe&gt;1048,456</c> (a button onto a point); a label is the one <c>dump</c> prints, line breaks as " | ", or a tab's title
 /// (<c>click:@Settings</c>). <c>choose:Slow</c> picks an item of the open drop-down list by its text. <c>expect:some words</c> is a check: an error (so a failed
-/// scenario) unless a visible label, text field or button holds those words at that frame. <c>expect3d:caption</c> and <c>expect-no3d:caption</c> require
+/// scenario) unless a visible label, text field or button holds those words at that frame. <c>expect-focus:label</c> checks the focused button.
+/// <c>expect3d:caption</c> and <c>expect-no3d:caption</c> require
 /// an exact, on-screen 3D label to be present or absent. <c>wait:some words</c> holds the script from that
 /// frame on while a visible label, text field or button holds those words (work off the main thread, such as a random map being made, ADR-540):
 /// its frames do not count, so the entries after it keep their places after the work, however long it takes (an error after
@@ -150,7 +151,7 @@ public partial class AutoInput : Node
                     }
 
                     break;
-                case "press" or "dump" or "choose" or "expect" or "expect3d" or "expect-no3d" or "wait":
+                case "press" or "dump" or "choose" or "expect" or "expect-focus" or "expect3d" or "expect-no3d" or "wait":
                     _lookups.Add((frame, parts[1], parts.Length > 2 ? parts[2] : ""));
                     break;
                 default:
@@ -193,6 +194,8 @@ public partial class AutoInput : Node
                 GD.PushError($"autoinput: no visible text holds '{argument}' at frame {_frame}");
             }
         }
+
+        CheckFocus();
 
         CheckCaptions();
 
@@ -620,6 +623,20 @@ public partial class AutoInput : Node
             foreach (var childCaption in OnScreenCaptions(child))
             {
                 yield return childCaption;
+            }
+        }
+    }
+
+    private void CheckFocus()
+    {
+        foreach (var (_, _, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind == "expect-focus"))
+        {
+            var owner = GetViewport().GuiGetFocusOwner();
+            var actual = owner is BaseButton button ? Shown(button) : owner?.Name.ToString() ?? "(none)";
+            if (owner is not BaseButton { Disabled: false } focused || !focused.IsVisibleInTree() || !InView(focused)
+                || !actual.Contains(argument, StringComparison.Ordinal))
+            {
+                GD.PushError($"autoinput: expected focus on '{argument}', got '{actual}' at frame {_frame}");
             }
         }
     }

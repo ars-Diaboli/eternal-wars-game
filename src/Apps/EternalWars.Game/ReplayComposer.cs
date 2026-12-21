@@ -184,6 +184,8 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Space }:
                 parts.Replay?.Toggle();
                 break;
+            case InputEventJoypadButton { Pressed: true } button when battle.IsOpen && parts.BattleInput!.HandlePad(button.ButtonIndex):
+                break;
             case InputEventKey { Pressed: true, Keycode: Key.Escape } when battle.IsOpen && battleHud.WindowOpen:
                 battleHud.CloseWindow(); // the combat settings over the replayed battle (ADR-314)
                 break;

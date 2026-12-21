@@ -220,6 +220,7 @@ public partial class BattleHud : Control
         }
 
         _parts.Set(BattleHudPart.Actions, actionsFrame);
+        _actionButtons = [_wait, _defend, _quick, _settings, .. _creature, _book, _menu, _retreat, _surrender];
         UiFrames.Bevel(_start, BevelKind.Button);
         _parts.Set(BattleHudPart.Start, _start);
 
@@ -321,6 +322,7 @@ public partial class BattleHud : Control
         }).CallDeferred();
         view.Closed += () =>
         {
+            ReleaseActions();
             _view.Light(null);
             Visible = false;
         };
@@ -399,7 +401,12 @@ public partial class BattleHud : Control
         CombatSettings.Close();
         if (_session.State.Battle is { } battle && BookSide(battle) is { } side && BattleSpellBook.Of(battle, side) is { } book)
         {
+            var fromGrid = ReleaseActions();
             _spellBook.Open(book, _view.SideName(side), BookNotNow(battle, side));
+            if (fromGrid)
+            {
+                _spellBook.FocusFirstSpell();
+            }
         }
         else if (_bookRefusal is { } why)
         {
@@ -417,6 +424,7 @@ public partial class BattleHud : Control
         }
         else
         {
+            ReleaseActions();
             CombatSettings.Open();
         }
     }
@@ -580,6 +588,10 @@ public partial class BattleHud : Control
         _wait.Visible = _defend.Visible = _retreat.Visible = _surrender.Visible = !deploying && !_view.Watching;
         _book.Visible = !deploying;
         _quick.Visible = !_view.Watching; // the replay viewer keeps Combat settings and Menu (ADR-164, ADR-314)
+        if (_settings.FocusMode != FocusModeEnum.None)
+        {
+            UpdateActionFocus();
+        }
 
         if (battle is null || _view.IsBusy)
         {
@@ -730,6 +742,7 @@ public partial class BattleHud : Control
 
     private void ShowResult(BattleEnded ended)
     {
+        ReleaseActions();
         Refresh();
         _spellBook.Close();
         CombatSettings.Close();

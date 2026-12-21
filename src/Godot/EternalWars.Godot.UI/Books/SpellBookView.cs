@@ -216,6 +216,12 @@ public partial class SpellBookView : Control
     /// <summary>Turns a spread back (−1) or forward (1), as the arrow keys do; for a host that takes the arrows first (the hero screen's focus).</summary>
     public void TurnPage(int step) => Turn(step);
 
+    internal void FocusFirstSpell()
+    {
+        Button? first = _pages.GetChildren().OfType<SpellCell>().FirstOrDefault();
+        (first ?? _tier).GrabFocus();
+    }
+
     public override void _UnhandledKeyInput(InputEvent @event)
     {
         if (!Visible || @event is not InputEventKey { Pressed: true } key)
@@ -451,6 +457,7 @@ public partial class SpellBookView : Control
 
     private void BuildPages()
     {
+        var refocus = IsVisibleInTree() && GetViewport().GuiGetFocusOwner() is SpellCell cell && _pages.IsAncestorOf(cell);
         _pages.RemoveChild(_message); // kept across the pages
         _pages.ClearChildren(detach: true);
         _pages.AddChild(_message);
@@ -489,6 +496,10 @@ public partial class SpellBookView : Control
         _message.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _back.Visible = _spread > 0;
         _forward.Visible = _spread < last;
+        if (refocus)
+        {
+            FocusFirstSpell();
+        }
     }
 
     /// <summary>What an empty page says: "No buffs of Light in this book.", "No warcries among the summoning."</summary>

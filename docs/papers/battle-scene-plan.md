@@ -409,37 +409,46 @@ catalog order. The log checks the width, fort level, requested texture tier and 
 guard against the page, including duplicates. A missing guard fails the check even if a
 procedural replacement looks plausible. The asset tests check the source paint files.
 
-All 189 IDs mounted on both High and Low across 14 pages per tier. The following notes are
-from the High deployment camera at frame 24. All families reuse guard geometry. This review
-covers standing silhouettes. Check joint motion and attacks separately before approving new rigs.
+All 189 IDs mounted on both High and Low across 14 pages per tier. Compare deployment
+at frame 24 with the eleven `game-actor-counter-*` encounters at 1600 × 900. Each uses
+one Phoenix attacking a large stack on grass. Seed 42 and 20 fps keep the approach and
+counterattack comparable. Look at frames 26–27 for first contact, 34 for rest, 37 for
+wind-up, 40–41 for the counter and 44 for recovery. The log must show the counterattack.
+The motion review samples one representative per family. The rest of the roster was
+reviewed standing. The [painted guard meshes](../../tools/guards/README.md) have
+weighted surfaces and shared geometry. They have no independent joints.
 
-| Family | IDs | Pages | Readability follow-up |
+| Family | IDs | Pages | Camera observations and next art work |
 |---|---:|---|---|
-| Haven | 18 | 01–02 | Keep Griffin wings clear of the second rank. Check the two mounted upgrades together. |
-| Sylvan | 18 | 02–03 | Review the paired Pegasus wings in motion. Fire Bird and Phoenix have a strong colour cue. |
-| Academy | 18 | 03–04 | Check the pale caster pair on snow. The Djinn tails leave a visible gap to the base. |
-| Necropolis | 18 | 04–06 | Compare the dark riders and the two skeletal dragon wings at close zoom. |
-| Inferno | 18 | 06–07 | The crowded red front rank needs separate weapon silhouettes in attack poses. |
-| Dungeon | 18 | 07–08 | Keep the floating eye and its plate together in the second column. |
-| Stronghold | 18 | 08–09 | Compare the two large birds against the neighbouring Centaur. |
-| Swamp Bestiary | 18 | 10–11 | Compare the two Hydras by head spread and the Wyverns by wing outline. |
-| Conflux | 14 | 11–12 | Test the brightest spirits against ice and lava. |
-| Dragon Utopia | 9 | 12 | Review the wing overlap between dragons in the outer column. |
-| Neutral | 22 | 12–14 | Review the Mummy behind the Lich Dragon and check the Efreet hover gap. |
+| Haven | 18 | 01–02 | The Griffin pair and both mounts have clearer gaps. The Champion charges low but rider and horse move together. |
+| Sylvan | 18 | 02–03 | The Pegasus lifts into the counter. Its four-digit count clears the moving wing. The paired wings still bend as one surface. |
+| Academy | 18 | 03–04 | The Iron Golem holds its brace longer. Blue plates separate the Snow Maiden and Enchantress from snow. |
+| Necropolis | 18 | 04–06 | The Bone Dragon keeps its jaw in profile during wind-up. The thin wing struts need an articulated shoulder for a full fold. |
+| Inferno | 18 | 06–07 | Packed Pit Fiends and Juggernauts have separate silhouettes. The Pit Fiend turns into the hit with its weapon fixed to its body. |
+| Dungeon | 18 | 07–08 | The Manticore rises clear of its plate. Its face briefly meets the Phoenix wing at contact. |
+| Stronghold | 18 | 08–09 | The Roc lifts both wing tips on approach. Its base and count stay visible through the dive. |
+| Swamp Bestiary | 18 | 10–11 | Both Hydras retain their head spread. A Hydra springs forward with all heads together. Separate necks would make multi-head attacks clearer. |
+| Conflux | 14 | 11–12 | The two fire spirits stand out on ice and lava. The Fire Elemental and Phoenix have similar highlights at contact. Watch the bases. |
+| Dragon Utopia | 9 | 12 | The outer column keeps the green and purple wings apart. The Green Dragon's snout holds its length through the backswing. |
+| Neutral | 22 | 12–14 | The Timber Wolf springs under the Phoenix wing. The Efreet's floating body and its low count leave the base visible. |
 
-At 1440p High the crowded Castle fixture uses 14 stacks and three machines. The close formation
-fit reduced peak triangles from 1,221,672 to 1,057,392 and peak draws from 302 to 298, including
-94 shadow draws after fitting. Peak video memory was 487 MiB in both captures. The first two
-samples still exceeded 16.7 ms. The Archer and Monk counts read beside the flyers. Wings can
-still cross part of a smaller neighbour. The fixture measures deployment, before spells or losses.
+Prioritise a dragon neck and shoulder rig, then separate a rider from its mount and give
+the Hydra independent necks. Compare these with the same frames before extending a rig
+to other creatures. At close zoom a painted relief still cannot expose the back of a wing
+or move a weapon independently of its hand.
+
+At 1440p High the crowded Castle fixture uses 14 stacks and three machines. With touching
+ranks fitted for height it peaked at 1,012,282 triangles, 297 draws including 93 shadow draws
+and 486 MiB. The first Movie Maker sample exceeded 16.7 ms. These are deployment counts,
+before spells or losses. The Archer and Monk counts read beside the flyers. The tighter
+fit costs some detail on tall figures but keeps more of each neighbouring body visible.
 
 The reinforcement variant plays through the opening attacks. Call the Herd adds two Pegasus
 in one stack beside the cart. At frame 117 the new count, the Footman above it and the
 active Bone Dragon ring are all visible. The Phoenix has moved into the open field.
 
-The packed flyer check uses roster page 12. On both texture tiers the green dragon now
-clears the purple dragon's body and the next two pairs have distinct silhouettes. The new
-1440p deployment capture peaked at 1,039,536 triangles and 298 draws. In `game-siege-walls`
+The packed flyer check uses roster page 12. On both texture tiers the green dragon
+clears the purple dragon's body and the next two pairs have distinct silhouettes. In `game-siege-walls`
 the same armies defend through round one at Instant speed. A second Fire Wall stands two
 columns from the first through frame 164. The debug log counts the mounted zones. The
 engine test also covers two coincident walls expiring a round apart.
@@ -588,6 +597,26 @@ every cell action, opening events, retreat and surviving army. Green sees the de
 leave but receives no battle snapshot, pending decision or combat events. A remote player
 has no general spectator seat (ADR-195). This does not test two physical displays.
 
+#### Battle input and compatibility
+
+Use the [battle controls](../design/presentation/battle.md) with the five `game-battle-pad*`
+scenarios below. Check focus after each change of window, then check the next command in
+the log or its effect on the field. A visible button alone cannot establish focus.
+The deployment and spell tests still use the pointer to select cells.
+
+On the RX 7900 XT, the five scripted routes and 20 compatibility scenarios passed
+under Vulkan. The sample includes both timeline positions at 720p, 1080p,
+2560 × 1080 and 1440p, hot-seat deployment, a restored breach and replay takeover.
+The two settings routes and the 720p report also passed under Direct3D 12.
+
+For the hardware pass, connect a mapped controller and record its model, connection,
+OS and display scale. Repeat the 720p route with the mouse stationary. Hold and release
+the D-pad at the first and last setting, then tap A once and check that only the grid
+changes. Close with B and issue Wait once. Cover Combat settings with F10 and check
+that B returns to the same option. Repeat the deployment and Teleport cancellations
+with the physical B button. Check that release sends no placement or spell command.
+In a paused replay, confirm that only viewing controls are available.
+
 #### Display checks
 
 The original RX 7900 XT logs contain 64 Vulkan surface capability failures in
@@ -613,7 +642,7 @@ $actors = 'game-actor-*,game-engine-*,game-cast-*,game-battle-magic,game-battle-
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $actors -Out "$out-actors"
 $encounters = 'game-roster-*,game-deploy-*,game-bank-churchyard,game-siege-crowded,game-siege-reinforcements,game-siege-walls,game-siege-reload,game-replay-viewer,game-replay-take-over,game-replay-computer-battle'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $encounters -Out "$out-encounters"
-$layout = 'battle-hud-*,game-battle-grid-only,game-battle-reach-only,game-battle-missing-art,game-battle-pad,game-tournament-hot-seat'
+$layout = 'battle-hud-*,game-battle-grid-only,game-battle-reach-only,game-battle-missing-art,game-battle-pad*,game-tournament-hot-seat'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $layout -Out "$out-layout"
 ```
 
@@ -633,6 +662,8 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-battle-inferno-budget` | 59, 98 | Inspect the lava channel, breached gate and full frame counters on High at 1440p. |
 | `game-battle-marsh-low`, `game-battle-ice-medium` | 59 | Check Bestiary at 720p without atmosphere and Dungeon on foreign ice with both overlays off. |
 | `game-actor-flight`, `game-actor-rebirth` | 29, 31 | Check the Bone Dragon's lift and ground marker, then the Phoenix returning to its base after retaliation. |
+| `game-actor-counter-*` | 26, 34, 37, 40–44 | Compare first contact, wind-up and retaliation. The target starts to flash before the attacker finishes recovering. |
+| `game-roster-contrast-*` | 24 | Compare Academy casters on snow and elemental silhouettes on ice and lava with their grass pages. |
 | `game-actor-return-fire` | 15–45 | Follow the Hunter's shot and the Monk's return shot. Check the hit flash and stack count at each end. |
 | `game-engine-glaive`, `game-engine-catapult`, `game-engine-cannon` | 64, 111, 119 | Follow the spinning miss, high stone and cannon shot. Inspect the cart and the tent healing the Archer. |
 | `game-cast-*`, `game-meteor-rubble*` | 73–85 | Compare the three wall silhouettes and Consecrate against their cells. Check lightning, revival, the summoned stack and meteor impacts. Compare the same rubble at Normal, Fast and Instant speed. |
@@ -641,7 +672,11 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-siege-reinforcements` | 117 | Check the summoned Pegasus stack between the Footman and the cart after Call the Herd. |
 | `game-siege-walls` | 48, 155 | Compare the first wall with the pair in round two. Check that the gap between them stays open. |
 | `game-battle-missing-art`, `game-battle-grid-only`, `game-battle-reach-only` | 24 | Check the fallback figures and each overlay separately against the grass. |
-| `game-battle-pad` | 41, 53 | From Combat settings use D-pad down and A to toggle the grid. B dismisses the window. Wait passes play to the Archer with reach still lit. |
+| `game-battle-pad` | 36, 43, 47, 50, 55 | Open settings by mouse. After F10, return to the grid option, then its opener. W passes play to the Archer with reach still lit. |
+| `game-battle-pad-720p` | 28, 39, 58, 73, 89, 95, 115, 124 | Enter with the D-pad, wrap the settings rows and issue Wait with A. Check that F10 protects the Archer’s turn, then finish with Quick combat and B. |
+| `game-battle-pad-deploy` | 61, 71, 86, 95 | Cancel a drag with B and a selection with Escape. Check the original 60 Skeletons after empty clicks and their new position after a fresh drag. |
+| `game-battle-pad-spell` | 134, 139, 157, 171, 188 | Close settings over Teleport’s second aim. Disarm, reopen the book, turn both ways with the shoulders and select Teleport again. Check the single transfer. |
+| `game-battle-pad-replay` | 87, 92, 97, 115, 123 | Open and dismiss settings on Sandro’s paused battle. Continue the report with A and verify the replay bar remains. |
 | `game-tournament-hot-seat` | 230 | Inspect Malphor's deployment strip and Grimwald's army after the handovers. |
 | `game-deploy-28`, `game-deploy-34`, `game-bank-churchyard` | 54, 54, 34 | Compare the six-column deployment strips with the bank's immediate 30-column fight despite Expert Tactics. |
 | `game-deploy-leave` | 25 | Leave the width prompt unanswered. Check that the log collects the pending art without opening a field. |
@@ -658,7 +693,9 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [x] Profile first-cast command spikes and cold entry separately from playback. Repeat both Low zoom sweeps without competing Godot jobs.
 - [ ] Reduce entry and summoned guard loading costs, then recheck the High frame outliers and repeat 1440p High timing without competing renders.
 - [x] Capture the 30 battle HUD layouts at the requested sizes, exercise grid and reach separately, check Instant combat and camera return, and inspect the hot-seat tournament deployment.
-- [ ] Review the remaining wing overlaps and attack poses by family. Check controller focus and cancellation with a physical pad as well as scripted button input.
+- [x] Review standing silhouettes on both texture tiers, packed wings and one counterattack per family. Identify candidates for articulated models.
+- [x] Check scripted controller focus, activation, return, layered cancellation, deployment, spell targeting and read-only replay.
+- [ ] Repeat the hardware pass with a physical controller. Godot detected no connected pad during the scripted checks.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.
 - [x] Verify the local read-only camera on live commands, zero hidden field attachments and the permitted TCP witness view.
 - [ ] Inspect resources in an exported build. Collect final approval of the matched frames, zoom and breach sequences, family review and timings before closing delivery E. Record any new decisions in the owning docs, ADRs and roadmap.

@@ -10,7 +10,7 @@ using Godot;
 namespace EternalWars.Godot.UI.Battle;
 
 /// <summary>
-/// The mouse and keys over an open <see cref="BattleView3D"/> with its <see cref="BattleHud"/>: point at a cell to preview, click to move, attack
+/// Mouse, keyboard and controller over an open <see cref="BattleView3D"/> with its <see cref="BattleHud"/>: point at a cell to preview, click to move, attack
 /// (from the side the pointer is on), shoot or cast the armed spell; right click opens a stack's information window. The keys are
 /// <see cref="BattleHotkeys"/>' (ADR-314): W wait, D defend, R retreat for the active unit's commander, Q quick combat for either human side
 /// (not between two computers, ADR-195), C the spell book; Enter or Escape leave the result screen, Escape closes the HUD's window over the
@@ -80,10 +80,13 @@ public sealed class BattleInputController
                 _hud.CloseWindow(); // a click beside the window closes it and does nothing on the field
                 break;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click:
+                _hud.ReleaseActions();
                 Click(click.Position);
                 break;
-            case InputEventKey { Pressed: true } key:
-                return HandleKey(key.Keycode);
+            case InputEventKey { Pressed: true, Echo: false } key:
+                return HandleAction(BattleHotkeys.ActionOf(key.Keycode.ToString()));
+            case InputEventJoypadButton { Pressed: true } button:
+                return HandlePad(button.ButtonIndex);
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } rightClick
                 when _session.State.Battle is { } shown && _battle.PickPoint(rightClick.Position) is { } point && shown.UnitAt(BattleSpace.ToCell(point)) is { } unit:
                 _info.Open(InfoSheets.BattleStack(shown, unit, _info.Detailed), rightClick.Position);
@@ -150,16 +153,51 @@ public sealed class BattleInputController
         GameCursors.Show(_battle.Result is not null ? GameCursor.Pointer : BattleCursors.Choice(battle, acting, _hud.ArmedSpellIsArea, action));
     }
 
-    /// <summary>A pressed key, by the battle's hotkey table; true when the battle used it.</summary>
-    private bool HandleKey(Key keycode)
+    /// <summary>After GUI input. The replay viewer shares window navigation and report dismissal only.</summary>
+    public bool HandlePad(JoyButton button)
     {
-        switch (BattleHotkeys.ActionOf(keycode.ToString()))
+        if (button == JoyButton.B)
         {
-            case BattleHotkeyAction.Cancel when _deployment.IsDragging:
-                _deployment.Cancel();
+            if (_hud.WindowOpen)
+            {
+                var book = !_hud.CombatSettings.IsOpen;
+                _hud.CloseWindow();
+                _hud.FocusActions(book);
                 return true;
+            }
+
+            var released = _hud.ReleaseActions();
+            return HandleAction(BattleHotkeyAction.Cancel) || released;
+        }
+
+        if (_hud.WindowOpen || _deployment.IsPressed)
+        {
+            return false;
+        }
+
+        if (_battle.Result is not null)
+        {
+            return button == JoyButton.A && HandleAction(BattleHotkeyAction.Confirm);
+        }
+
+        if (button is JoyButton.DpadUp or JoyButton.DpadDown or JoyButton.DpadLeft or JoyButton.DpadRight)
+        {
+            _hud.FocusActions();
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool HandleAction(BattleHotkeyAction? hotkey)
+    {
+        switch (hotkey)
+        {
             case BattleHotkeyAction.Cancel when _hud.WindowOpen:
                 _hud.CloseWindow();
+                return true;
+            case BattleHotkeyAction.Cancel when _deployment.IsPressed || (_battle.Deployer is not null && _battle.Picked is not null):
+                _deployment.Cancel();
                 return true;
             case BattleHotkeyAction.SpellBook when _battle.IsOpen && _battle.Result is null:
                 _hud.ToggleSpellBook();
@@ -169,6 +207,10 @@ public sealed class BattleInputController
                 return true;
             case BattleHotkeyAction.Cancel when _hud.ArmedSpell is not null:
                 _hud.Disarm();
+                if (_pointed && !OverHud)
+                {
+                    Hover(_hud.GetViewport().GetMousePosition());
+                }
                 return true;
             case BattleHotkeyAction.Confirm when _battle.Deployer is { } deployer && !_hud.WindowOpen:
                 _hud.Report(_session.Execute(new BattleStartCommand(deployer)));

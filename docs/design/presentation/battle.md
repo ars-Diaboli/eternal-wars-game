@@ -34,10 +34,16 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   rises on an arc while its base follows the ground. Teleport briefly marks both ends. A fallen stack
   leaves the field until revived. Rebirth brings the Phoenix back above its original footprint.
   When ranks in an army's opening formation have at most one clear row between them, fit its
-  guards more tightly and lower hovering bodies. Set tall flyers toward the front of their
-  own plates to clear the rank behind them. Keep this scale through movement, control
-  changes and loading. Put the count and health bar toward the field, over the stack's own
-  plate when another stack occupies that space. The legal footprint stays the same.
+  guards more tightly and lower hovering bodies. Touching ranks also limit body height.
+  Keep the original proportions and seat tall figures toward the front of their own plates.
+  Keep this scale through movement, control changes and loading. In close ranks, put the count
+  and health bar toward the field, over the stack's own plate when another stack occupies
+  that space. In open formations keep flyer counts beside the feet, clear of the wings.
+  The legal footprint stays the same.
+- **Attacks** (ADR-739). A foot soldier turns into a blow. Mounts charge low, beasts spring,
+  giants and constructs brace longer, flyers dive and dragons reach farther. The target
+  recoils along the blow as the attacker recovers. Archers release their draw while the
+  missile is in flight. Bases and readouts stay in place through the exchange.
 - **Machines and missiles** (ADR-739). A machine's rectangular base marks its single legal column.
   The carriage extends away from the field. The Ballista launches a bolt, the Cannon fires a ball,
   the Catapult swings its arm and lobs a stone, and the Glaivethrower launches a spinning blade.
@@ -100,8 +106,13 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   kills the whole stack before it could answer). Morale, luck, a second blow and the return blow's own damage are left out.
 - **Windows over the field**: while one is open the field takes no command and shows no preview; a click beside it or Escape closes
   it.
-- **Keys**: the action grid's keys above; Enter starts the battle; Enter or Escape leaves the battle report; Escape
-  also cancels a deployment drag.
+- **Keys**. Enter starts the battle. Enter or Escape leaves the battle report. Escape cancels a deployment
+  drag or selection, so releasing the mouse or clicking an empty cell afterwards cannot place that stack.
+- **Controller**. From the field, a D-pad direction focuses Combat settings. Move between enabled actions
+  with the D-pad and use A to activate the focused button. In the spell book, the shoulders turn pages.
+  Point at battlefield cells with the mouse to move, attack, deploy or aim a spell. B closes the top window
+  first and returns focus to the settings or book button. Another B cancels an armed spell, a deployment
+  selection or action focus. A or B continues from the report. Replay keeps its read-only actions.
 - **Deployment**: the deploying player's columns tinted in their colour; no timeline; a wide Start battle in the middle of the bottom row,
   and the grid shows only Quick combat, Combat settings and Menu. A stack is placed by dragging it, or by a click on it and then on a
   cell; while carried its place shows under the pointer, over the HUD too.

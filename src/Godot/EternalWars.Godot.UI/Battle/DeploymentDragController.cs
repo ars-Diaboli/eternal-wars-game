@@ -81,11 +81,13 @@ public sealed class DeploymentDragController(GameSession session, BattleView3D b
         }
     }
 
-    /// <summary>Escape during a drag: the stack goes back.</summary>
+    /// <summary>Return the model and forget the selection so neither release nor a later click places it.</summary>
     public void Cancel()
     {
         _drag = null;
         battle.Carry(null);
+        battle.Pick(null);
+        battle.ShowPlacement(null, false);
     }
 
     /// <summary>Puts the picked stack where <paramref name="point"/> places it; whether that was accepted.</summary>

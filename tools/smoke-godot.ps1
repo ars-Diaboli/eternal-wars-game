@@ -176,7 +176,11 @@ $scenarios = @(
     # Move from speed to grid, toggle it, then cancel. Wait must reach the field again.
     @{ Name = 'game-battle-pad'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap; Seed = 42
        ExpectedLog = 'Footman waits.'
-       Input = '3:key:Enter;10:key:Right;27:click:@Combat settings;31:expect:Battle animations;34:joy:DpadDown;38:joy:A;44:joy:B;50:key:W' },
+       Input = '3:key:Enter;10:key:Right;27:click:@Combat settings;31:expect:Battle animations;34:joy:DpadDown;36:expect-focus:Show the battlefield grid;38:joy:A;40:key:F10;43:expect:Main menu;44:joy:B;47:expect-focus:Show the battlefield grid;48:joy:B;50:expect-focus:Combat settings;51:key:W' },
+    # Wrap at both ends of settings, return to its opener, then wait. F10 shields the next unit from A.
+    @{ Name = 'game-battle-pad-720p'; App = 'EternalWars.Game'; Frames = 128; Resolution = '1280x720'; Map = $battleMap; Seed = 42
+       ExpectedLog = 'Footman waits.'
+       Input = '3:key:Enter;10:key:Right;25:joy:DpadDown;28:expect-focus:Combat settings;30:joy:A;34:expect-focus:Normal;36:joy:DpadUp;39:expect-focus:Highlight cells;41:joy:DpadDown;44:expect-focus:Normal;46:joy:DpadDown;49:expect-focus:Show the battlefield grid;51:joy:A;55:joy:B;58:expect-focus:Combat settings;60:joy:DpadLeft;63:expect-focus:Quick combat;65:joy:DpadLeft;68:expect-focus:Defend;70:joy:DpadLeft;73:expect-focus:Wait;75:joy:A;81:expect:Archer to act;83:key:F10;87:expect:Main menu;89:joy:A;92:joy:B;95:expect:Archer to act;97:joy:DpadUp;100:expect-focus:Combat settings;102:joy:DpadLeft;105:expect-focus:Quick combat;107:joy:A;115:expect:Losses;117:joy:B;124:expect:End turn' },
     @{ Name = 'game-battle-reach-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
        Settings = '{"interface":{"battleGrid":false,"battleReach":true}}'
        Input = '3:key:Enter;10:key:Right' },
@@ -728,6 +732,9 @@ $scenarios = @(
     # by itself, then the replay plays to its end.
     @{ Name = 'game-replay-viewer'; App = 'EternalWars.Game'; Frames = 130; Replay = $replayFile
        Input = '3:key:Space;6:click:@Normal;9:choose:Fast;12:press:Next day;16:press:Next day;20:press:Next day;24:press:Next turn;28:click:@Fast;31:choose:Normal;34:key:Space;90:press:Skip to the result' },
+    # Pause on Sandro's battle. The viewer can change presentation and continue the report, never give orders.
+    @{ Name = 'game-battle-pad-replay'; App = 'EternalWars.Game'; Frames = 151; Replay = $replayFile
+       Input = '3:key:Space;6:click:@Normal;9:choose:Fast;12:press:Next day;16:press:Next day;20:press:Next day;24:press:Next turn;28:click:@Fast;31:choose:Normal;34:key:Space;80:key:Space;84:joy:DpadUp;87:expect-focus:Combat settings;89:joy:A;92:expect-focus:Normal;94:joy:B;97:expect-focus:Combat settings;99:joy:B;102:key:Space;106:press:Skip to the result;115:expect:Continue replay;116:joy:A;123:expect:Play from here' },
     # The same day/event playback and separate takeover branch fit both the windowed minimum and the normal HD window.
     @{ Name = 'game-replay-controls-720p'; App = 'EternalWars.Game'; Frames = 28; Replay = $replayFile; Resolution = '1280x720'
        Input = '3:key:Space;5:expect:Previous event;7:expect:Next event;9:expect:Day 1 / 5;12:expect:Take over from here as a separate game;15:expect:Play from here;15:expect:command 1 of;16:press:Next event;20:expect:command 2 of;21:press:Previous event;26:expect:command 1 of' },
@@ -931,6 +938,10 @@ $scenarios = @(
     @{ Name = 'game-battle-teleport'; App = 'EternalWars.Game'; Frames = 150; Map = $magicMap
        ExpectedLog = 'Teleport takes Footman across the field'
        Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;115:press:Teleport;121:click:442,192;126:click:663,216;132:key:D' },
+    # Each B backs out one layer. The same Griffin must still be able to cast Teleport from the first aim.
+    @{ Name = 'game-battle-pad-spell'; App = 'EternalWars.Game'; Frames = 198; Map = $magicMap
+       ExpectedLog = 'Teleport takes Footman across the field'
+       Input = '3:key:Enter;8:press:Magus;12:key:H;16:click:@Spell book;18:press:Distant Vision (5 mana);24:click:800,500;36:press:Close;40:key:Up;50:press:Close;56:key:Down;72:click:800,552;78:click:800,552;106:key:C;109:press:Next page;115:press:Teleport;121:click:442,192;124:expect:click where Footman goes;126:click:@Combat settings;129:expect:Battle animations;131:joy:B;134:expect-focus:Combat settings;134:expect:click where Footman goes;136:joy:B;139:expect:Griffin to act;141:key:C;144:joy:B;147:expect-focus:Spell book;149:joy:A;152:expect-focus:Slow;153:joy:LeftShoulder;157:expect-focus:Bless;158:joy:RightShoulder;163:expect-focus:Slow;165:joy:DpadRight;168:joy:DpadDown;171:expect-focus:Teleport;173:joy:A;176:expect:click the stack;178:click:442,192;181:expect:click where Footman goes;183:click:663,216;191:key:D' },
     # A copy (ADR-152): the same battle, Mirror Image cast on Magus' footmen; the copy stands next to them; the Footman then defends.
     # Then the victory screen (ADR-103): quick combat beats the last enemy hero; the screen shows the score (nothing is pressed, so the
     # ranking and the replays folder stay as they are), the achievements the win earned (ADR-491; the run's records are its own), then the
@@ -943,6 +954,10 @@ $scenarios = @(
     # its place at 68). Start, quick combat, then check Necromancy in the result.
     @{ Name = 'game-necromancy'; App = 'EternalWars.Game'; Frames = 128; Map = $necromancyMap
        Input = '3:key:Enter;10:key:Right;40:press:32;60:drag:412,240,345,530;66:drag:355,410,897,410;76:key:Enter;90:key:Q;115:expect:Undead raised;118:key:Enter' },
+    # Cancel between motion and release. A subsequent empty click must not place the cancelled stack.
+    @{ Name = 'game-battle-pad-deploy'; App = 'EternalWars.Game'; Frames = 116; Map = $necromancyMap
+       ExpectedLog = 'The battle begins.'
+       Input = '3:key:Enter;10:key:Right;40:press:32;54:move:412,240;57:expect:Skeleton ×60;60:drag:412,240,345,530;61:joy:B;65:click:345,530;68:move:412,240;71:expect:Skeleton ×60;74:click:412,240;77:key:Escape;80:click:345,530;83:move:412,240;86:expect:Skeleton ×60;89:drag:412,240,345,530;93:move:345,530;96:expect:Skeleton ×60;100:key:Enter' },
     # What ADR-148 had not seen, on the spells map (ADR-235), each with a fixed seed so its battle is the same every run.
     # Meteor Shower III's rubble: Pyro visits Emberkeep (the guild raises the spell to rank III), walks into the wolves and casts it on the
     # second wolf stack; stones lie on the free cells it hit.
@@ -1277,6 +1292,15 @@ $scenarios += @{ Name = 'game-actor-flight'; App = 'EternalWars.Game'; Frames = 
 $scenarios += @{ Name = 'game-actor-rebirth'; App = 'EternalWars.Game'; Frames = 64; Map = $battleMap
     GroundCode = 'g'; Phoenix = $true; Seed = 42
     Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'rise from the ashes' }
+# A Phoenix flies across the board first. Compare the same contact and counterattack
+# at 20 fps, one representative per family. The original rebirth case covers infantry.
+foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','necropolis.bone-dragon',
+        'inferno.pit-fiend','dungeon.manticore','stronghold.roc','swamp-bestiary.hydra',
+        'conflux.fire-elemental','dragon-utopia.green-dragon','neutral.wolf') {
+    $scenarios += @{ Name = "game-actor-counter-$($counter.Split('.')[1])"; App = 'EternalWars.Game'
+        Frames = 76; Fps = 20; Map = $battleMap; GroundCode = 'g'; Phoenix = $true; Counter = $counter; Seed = 42
+        Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'strikes back at Phoenix' }
+}
 $scenarios += @{ Name = 'game-actor-return-fire'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap
     GroundCode = 'g'; ReturnFire = $true; Seed = 42
     Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Monk shoots back at Hunter' }
@@ -1320,6 +1344,15 @@ for ($first = 0; $first -lt $roster.Count; $first += 14) {
             Input = '3:key:Enter;10:key:Up'; ExpectedField = "30x24 fort=0 textures=$textures"
             ExpectedLog = 'Orrin against Stonewatch garrison.' }
     }
+}
+# Check the pale Academy casters and bright spirits on terrain with similar colours.
+foreach ($surface in 'snow','ice','lava') {
+    $actor = if ($surface -eq 'snow') { 'academy.snow-maiden' } else { 'conflux.fire-elemental' }
+    $page = $scenarios | Where-Object { $_.Name -like 'game-roster-high-*' -and $_.Roster -contains $actor }
+    $contrast = $page.Clone()
+    $contrast.Name = "game-roster-contrast-$surface"
+    $contrast.GroundCode = $grounds[$surface]
+    $scenarios += $contrast
 }
 foreach ($columns in 28,34) {
     $scenarios += @{ Name = "game-deploy-$columns"; App = 'EternalWars.Game'; Frames = 56
@@ -1385,6 +1418,7 @@ foreach ($scenario in $selected) {
     }
     if ($scenario.Phoenix) {
         $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
+        if ($scenario.Counter) { $fixture.heroes[0].army[0].creature = $scenario.Counter }
         $fixture.heroes[0].army[0].count = 1200
         $fixture.objects[0].creature = 'sylvan.phoenix'
         $fixture.objects[0].count = 1
@@ -1554,7 +1588,7 @@ $run = {
             $errors += "Expected guard meshes: $($scenario.Roster). Found: $guards"
         }
     }
-    if ($scenario.Name -eq 'game-battle-pad') {
+    if ($scenario.Name -in 'game-battle-pad','game-battle-pad-720p') {
         $saved = if (Test-Path $settings) { Get-Content -Raw -LiteralPath $settings | ConvertFrom-Json }
         if ($saved.interface.battleGrid -ne $false -or $saved.interface.battleReach -ne $true) {
             $errors += 'The controller should switch off only the battlefield grid.'

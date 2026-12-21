@@ -25,13 +25,14 @@ internal static class BattleMissile
         var missile = Create(shape);
         effects.AddChild(missile);
         var delta = end - start;
+        var aim = (delta with { Y = 0 }).Normalized();
         var rise = BattleMotion.ShotRise(kind, delta.Length());
         var delay = seconds * 0.18f;
         tween.TweenMethod(Callable.From<float>(u =>
         {
             if (shooter is null) return;
             if (kind == WarMachineKind.Catapult) shooter.Recoil(u);
-            else if (kind is null) shooter.Pose(-delta.Normalized() * (0.055f * u), -0.35f * u);
+            else if (kind is null) shooter.PoseAlong(aim, -0.055f * u, -0.35f * u);
         }), 0f, 1f, delay);
         tween.TweenCallback(Callable.From(() =>
         {
@@ -51,7 +52,12 @@ internal static class BattleMissile
             if (shape == Shape.Bolt) basis = basis.Scaled(Vector3.One * 1.52f);
             missile.Transform = new Transform3D(basis, start + (delta * u) + (Vector3.Up * rise * BattleMotion.Arc(u)));
             if (shooter is null) return;
-            if (kind is null) shooter.Pose(-delta.Normalized() * (0.055f * (1 - u)), -0.35f * (1 - u));
+            if (kind is null)
+            {
+                var release = Math.Min(1, u * 2.4f);
+                var brace = BattleMotion.Arc(release) * 0.6f - (1 - release);
+                shooter.PoseAlong(aim, 0.055f * brace, 0.35f * brace);
+            }
             else shooter.Recoil(kind == WarMachineKind.Catapult ? 1 - u : BattleMotion.Arc(Math.Min(1, u * 1.8f)));
         }), 0f, 1f, seconds - delay);
         tween.TweenCallback(Callable.From(() =>

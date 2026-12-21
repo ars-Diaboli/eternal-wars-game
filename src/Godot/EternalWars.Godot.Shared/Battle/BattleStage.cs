@@ -35,7 +35,7 @@ public sealed class BattleStage(
     private readonly Dictionary<int, Node3D> _zones = [];
 
     private readonly BattleFieldBuilder _builder = new(field);
-    private readonly HashSet<BattleSide> _closeRanks = [];
+    private readonly Dictionary<BattleSide, RankSpacing> _spacing = [];
     private BattleAnimations? _animations;
 
     /// <summary>The stacks' models by unit id; those destroyed stay, hidden.</summary>
@@ -86,10 +86,10 @@ public sealed class BattleStage(
         }
 
         var structures = timer?.Elapsed.TotalMilliseconds ?? 0;
-        _closeRanks.Clear();
+        _spacing.Clear();
         foreach (var side in new[] { BattleSide.Attacker, BattleSide.Defender })
         {
-            if (BattleMotion.CloseRanks(battle, side)) _closeRanks.Add(side);
+            _spacing[side] = BattleMotion.Spacing(battle, side);
         }
 
         foreach (var info in e.Units)
@@ -161,7 +161,6 @@ public sealed class BattleStage(
     // Only consult planned cells after the queue has caught up with them.
     internal void FitReadouts()
     {
-        if (_closeRanks.Count == 0) return;
         foreach (var unit in _units.Values)
         {
             if (!unit.CloseRanks || !unit.HasGuard || !unit.Visible) continue;
@@ -342,17 +341,16 @@ public sealed class BattleStage(
         Step(
             t =>
             {
-                if (e.Kind is BattleAttackKind.Melee or BattleAttackKind.Retaliation)
+                var direction = (to - from).Normalized();
+                if (e.Kind is BattleAttackKind.Ranged or BattleAttackKind.RangedRetaliation)
                 {
-                    BattleAnimations.Lunge(t, attacker, from, to);
-                }
-                else if (e.Kind is BattleAttackKind.Ranged or BattleAttackKind.RangedRetaliation)
-                {
-                    var launch = from + attacker.Launch((to - from).Normalized());
+                    var launch = from + attacker.Launch(direction);
                     Animations.Shot(t, launch, to + target.CenterOffset, Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.15f, 0.45f), attacker);
                 }
 
-                Animations.Hit(t, target, e.Luck switch { HitLuck.Lucky => $"-{e.Killed} lucky!", HitLuck.Unlucky => $"-{e.Killed} unlucky", _ => $"-{e.Killed}" }, to);
+                var striker = e.Kind is BattleAttackKind.Melee or BattleAttackKind.Retaliation ? attacker : null;
+                var caption = e.Luck switch { HitLuck.Lucky => $"-{e.Killed} lucky!", HitLuck.Unlucky => $"-{e.Killed} unlucky", _ => $"-{e.Killed}" };
+                Animations.Hit(t, target, caption, to, direction, striker);
             },
             () =>
             {
@@ -517,7 +515,7 @@ public sealed class BattleStage(
         var view = new BattleUnitView
         {
             Guard = guard,
-            CloseRanks = _closeRanks.Contains(owner),
+            Spacing = _spacing[owner],
         };
         view.Bind(info.Unit, info.Side, creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);
         view.Position = BattleSpace.Center(info.Rect);

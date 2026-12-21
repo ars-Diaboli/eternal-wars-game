@@ -53,33 +53,32 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.15f);
     }
 
-    public static void Lunge(Tween t, BattleUnitView attacker, Vector3 from, Vector3 to)
-    {
-        var direction = ((to - from) with { Y = 0 }).Normalized();
-        // Wind up, strike, recover. Keep the base centred on the legal footprint.
-        t.TweenMethod(Callable.From<float>(u =>
-        {
-            var reach = u < 0.22f ? -0.10f * (u / 0.22f)
-                : u < 0.60f ? Mathf.Lerp(-0.10f, 0.37f, (u - 0.22f) / 0.38f) : 0.37f * ((1 - u) / 0.40f);
-            attacker.Pose((direction * reach) + (Vector3.Up * Math.Abs(reach * 0.26f)), reach * 1.4f, 0, reach);
-        }), 0f, 1f, 0.24f);
-        t.TweenCallback(Callable.From(attacker.ResetPose));
-    }
+    private static void Strike(BattleUnitView attacker, Vector3 direction, StrikePose pose) =>
+        attacker.PoseAlong(direction, pose.Reach, pose.Turn, pose.Lift, pose.Stroke);
 
     public void Shot(Tween t, Vector3 from, Vector3 to, float duration, BattleUnitView? shooter = null) =>
         BattleMissile.Shoot(t, field.Effects!, from, to, duration, shooter);
 
     /// <summary>The stack standing at <paramref name="to"/> flashes red while <paramref name="caption"/> (its losses) floats up and fades over it.</summary>
-    public void Hit(Tween t, BattleUnitView target, string caption, Vector3 to)
+    public void Hit(Tween t, BattleUnitView target, string caption, Vector3 to,
+        Vector3? direction = null, BattleUnitView? striker = null)
     {
+        var facing = target.Side == Core.Domain.Battles.BattleSide.Attacker ? 1 : -1;
+        var push = direction ?? (Vector3.Left * facing);
+        var strike = striker is null ? default : BattleMotion.Strike(striker.Creature);
+        if (striker is not null)
+            t.TweenMethod(Callable.From<float>(u => Strike(striker, push, strike.Approach(u))), 0f, 1f, 0.24f);
+
+        // Contact starts the flash, recoil and recovery together. The original queue duration is unchanged.
         var text = field.FloatingText(caption, to + target.CenterOffset + (BattleView3D.ScreenUp * (target.BodyHeight + 0.56f)));
         t.TweenCallback(Callable.From(() => text.Visible = true));
         t.TweenMethod(Callable.From<Color>(target.TintBody), target.BaseColor, HitColor, 0.08f);
-        var push = target.Side == Core.Domain.Battles.BattleSide.Attacker ? Vector3.Left : Vector3.Right;
+        if (striker is not null)
+            t.Parallel().TweenMethod(Callable.From<float>(u => Strike(striker, push, strike.Recover(u))), 0f, 1f, 0.21f);
         t.Parallel().TweenMethod(Callable.From<float>(u =>
         {
             var force = BattleMotion.Arc(u);
-            target.Pose(push * (force * 0.095f), -force * 0.43f);
+            target.PoseAlong(push, force * 0.095f, force * 0.43f);
         }), 0f, 1f, 0.24f);
         t.Parallel().TweenProperty(text, TweenPaths.Position, text.Position + (Vector3.Up * 0.6f), 0.45f);
         t.Parallel().TweenProperty(text, TweenPaths.ModulateAlpha, 0f, 0.45f);

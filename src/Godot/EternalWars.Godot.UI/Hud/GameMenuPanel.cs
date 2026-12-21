@@ -728,6 +728,15 @@ public partial class GameMenuPanel : CenterContainer
         }
     }
 
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (Visible && @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B })
+        {
+            Close();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
     public override void _UnhandledKeyInput(InputEvent @event)
     {
         if (Visible && @event is InputEventKey { Pressed: true, Keycode: Key.Escape })

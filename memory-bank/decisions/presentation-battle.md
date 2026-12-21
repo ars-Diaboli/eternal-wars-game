@@ -14,6 +14,7 @@
 | [737](#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | Battlefield terrain and town identity (2026-12-21) | implemented |
 | [739](#adr-739-battle-actors-and-spell-effects-2026-12-21) | Battle actors and spell effects (2026-12-21) | implemented |
 | [741](#adr-741-battle-camera-detail-and-timing-2026-12-21) | Battle camera detail and timing (2026-12-21) | implemented |
+| [747](#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | Controller focus and cancellation in battle (2026-12-21) | implemented |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -114,3 +115,17 @@ change battle shadows after a map zoom. Fit the cascades to the board while comb
 restore the map range on close. A rebuild can reuse the open field's loaded art. Release it on exit.
 Use the [live fixtures](../../docs/technical/development.md#battle-timing) for costs and the
 scripted camera frames for readability. Capture encoding changes the timing of the game.
+
+### ADR-747: Controller focus and cancellation in battle (2026-12-21)
+
+**Status**: implemented. Extends ADR-314 and ADR-164.
+
+Giving focus to a combat order on entry could spend a turn on the next button press.
+Start [controller navigation](../../docs/design/presentation/battle.md#battle-screen) on
+Combat settings. Activate the existing enabled buttons so the command checks and replay
+restrictions stay the same for every device. Keep cell selection on the pointer.
+
+The front window owns activation and cancellation. Returning from the menu can restore
+a covered option. Closing a window leaves an underlying spell aim intact until separately
+cancelled. Clear a cancelled deployment selection before the mouse release can place it.
+Check both the [focus owner and the next action](../../docs/papers/battle-scene-plan.md#battle-input-and-compatibility).

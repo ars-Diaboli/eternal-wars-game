@@ -71,27 +71,14 @@ public partial class CombatSettingsWindow : PanelContainer
         Visible = true;
         var choices = FocusOrder.Focusable(Options).ToList();
         FocusOrder.Chain(choices);
-        choices[0].GrabFocus();
-    }
-
-    public override void _Input(InputEvent @event)
-    {
-        if (@event is not InputEventJoypadButton { Pressed: true } button || !IsVisibleInTree()
-            || GetViewport().GuiGetFocusOwner() is not { } focus || !IsAncestorOf(focus)) return;
-
-        switch (button.ButtonIndex)
+        // Keep directional focus inside the window, including at the first and last row.
+        foreach (var choice in choices)
         {
-            case JoyButton.A when focus is CheckBox option:
-                option.ButtonPressed = !option.ButtonPressed;
-                break;
-            case JoyButton.B:
-                Close();
-                break;
-            default:
-                return;
+            choice.FocusNeighborTop = choice.FocusPrevious;
+            choice.FocusNeighborBottom = choice.FocusNext;
+            choice.FocusNeighborLeft = choice.FocusNeighborRight = choice.GetPathTo(choice);
         }
-
-        GetViewport().SetInputAsHandled();
+        choices[0].GrabFocus();
     }
 
     public void Close() => Visible = false;

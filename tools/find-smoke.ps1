@@ -19,7 +19,7 @@ foreach ($s in (& "$PSScriptRoot/smoke-godot.ps1" -List -Only $Only)) {
     [pscustomobject]@{
         Name=$s.Name; App=$s.App; Fixture=$map; Resolution=$size; Seed=$s.Seed
         Frames=$s.Frames; Input=$s.Input; ActionFrames=$inspect
-        Expectations=@($s.ExpectedLog; $s.ExpectedField; $steps -match '^\d+:expect:') | Where-Object { $_ }
+        Expectations=@($s.ExpectedLog; $s.ExpectedField; $steps -match '^\d+:expect(?:-focus|3d|-no3d)?:') | Where-Object { $_ }
         Variant=@($s.GroundCode; $s.TownStyle; $s.CastSpell; $s.Roster) | Where-Object { $_ }
         RecordedTiming=$timing
     }

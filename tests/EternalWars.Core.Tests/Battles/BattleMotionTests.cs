@@ -19,18 +19,49 @@ public class BattleMotionTests
     }
 
     [Theory]
-    [InlineData(5, ArmyFormation.Loose, false)]
-    [InlineData(7, ArmyFormation.Loose, true)]
-    [InlineData(2, ArmyFormation.Tight, true)]
-    [InlineData(1, ArmyFormation.Tight, false)]
-    public void FitUsesOpeningTroopsAndIgnoresMachines(int count, ArmyFormation formation, bool close)
+    [InlineData("haven.footman", 5, ArmyFormation.Loose, RankSpacing.Open)]
+    [InlineData("haven.footman", 7, ArmyFormation.Loose, RankSpacing.Close)]
+    [InlineData("haven.footman", 2, ArmyFormation.Tight, RankSpacing.Close)]
+    [InlineData("haven.footman", 1, ArmyFormation.Tight, RankSpacing.Open)]
+    [InlineData("haven.griffin", 7, ArmyFormation.Loose, RankSpacing.Packed)]
+    public void FitUsesOpeningTroopsAndIgnoresMachines(string id, int count, ArmyFormation formation, RankSpacing spacing)
     {
         var battle = TestBattle.Create().State;
         battle.Attacker = battle.Attacker with { Formation = formation };
-        var troop = new BattleStackSpec(CreatureCatalog.Default.Get("haven.footman"), 100, 0);
+        var troop = new BattleStackSpec(CreatureCatalog.Default.Get(id), 100, 0);
         battle.PendingStacks = ([.. Enumerable.Repeat(troop, count), BattleStackSpec.Of(WarMachineKind.Ballista)], [troop]);
-        Assert.Equal(close, BattleMotion.CloseRanks(battle, BattleSide.Attacker));
-        Assert.False(BattleMotion.CloseRanks(battle, BattleSide.Defender));
+        Assert.Equal(spacing, BattleMotion.Spacing(battle, BattleSide.Attacker));
+        Assert.Equal(RankSpacing.Open, BattleMotion.Spacing(battle, BattleSide.Defender));
+    }
+
+    [Fact]
+    public void TouchingRanksLimitHeightWithoutEnlargingWideBodies()
+    {
+        var flyer = BattleMotion.GuardScale(RankSpacing.Packed, true, 1.5f, 0.6f, 1f);
+        var walker = BattleMotion.GuardScale(RankSpacing.Packed, false, 1.5f, 0.6f, 1f);
+        Assert.True(flyer < walker);
+        Assert.True(walker < BattleMotion.GuardScale(RankSpacing.Close, true, 1.5f, 0.6f, 1f));
+        Assert.Equal(BattleMotion.GuardScale(RankSpacing.Close, false, 1.5f, 1.2f, 0.6f),
+            BattleMotion.GuardScale(RankSpacing.Packed, false, 1.5f, 1.2f, 0.6f));
+    }
+
+    [Theory]
+    [InlineData("haven.footman")]
+    [InlineData("haven.champion")]
+    [InlineData("sylvan.pegasus")]
+    [InlineData("academy.iron-golem")]
+    [InlineData("necropolis.bone-dragon")]
+    [InlineData("neutral.wolf")]
+    public void StrikeMeetsRecoveryAtContactAndReturnsToRest(string id)
+    {
+        var creature = CreatureCatalog.Default.Get(id);
+        var strike = BattleMotion.Strike(creature);
+        Assert.Equal(default, strike.Approach(0));
+        Assert.True(strike.Approach(strike.Windup).Reach < 0);
+        Assert.Equal(strike.Approach(1), strike.Recover(0));
+        Assert.InRange(strike.Approach(1).Reach, 0.1f, creature.Size.Cells() * BattleLandscape.CellSize / 2);
+        Assert.Equal(creature.IsFlying, strike.Approach(1).Stroke != 0);
+        Assert.Equal(default, strike.Recover(1));
     }
 
     [Theory]

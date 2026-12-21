@@ -39,6 +39,18 @@ public partial class BattleSpellBookWindow : Control
     /// <summary>The book is open.</summary>
     public bool IsOpen => Visible;
 
+    internal void FocusFirstSpell() => _book.FocusFirstSpell();
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (IsVisibleInTree() && @event is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.LeftShoulder or JoyButton.RightShoulder } button
+            && GetViewport().GuiGetFocusOwner() is { } focused && IsAncestorOf(focused))
+        {
+            _book.TurnPage(button.ButtonIndex == JoyButton.LeftShoulder ? -1 : 1);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
     /// <summary>
     /// Opens (or redraws) the book of the hero named <paramref name="hero"/>; <paramref name="notNow"/> greys every line with its reason (not the
     /// side's turn, the replay viewer).

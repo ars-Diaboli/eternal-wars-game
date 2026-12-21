@@ -190,6 +190,7 @@ public partial class InfoWindow : CanvasLayer
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Middle } click
                 when !_pin.ButtonPressed && !_panel.GetGlobalRect().HasPoint(click.Position):
             case InputEventKey { Pressed: true, Keycode: Key.Escape }:
+            case InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.B }:
                 Close();
                 GetViewport().SetInputAsHandled();
                 break;

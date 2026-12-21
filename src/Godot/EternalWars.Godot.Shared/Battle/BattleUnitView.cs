@@ -28,7 +28,8 @@ public partial class BattleUnitView : Node3D
 
     internal SceneryModel? Guard { private get; set; }
     internal bool HasGuard => _guards.Count > 0;
-    internal bool CloseRanks { get; init; }
+    internal RankSpacing Spacing { get; init; }
+    internal bool CloseRanks => Spacing != RankSpacing.Open;
     private bool _overPlate;
     private readonly List<MeshInstance3D> _guards = [];
     private SceneryDetail? _detail;
@@ -117,8 +118,7 @@ public partial class BattleUnitView : Node3D
             // The painted relief faces +Z. Mirror it across the field so both sides retain a full silhouette.
             BaseColor = Colors.White;
             var bounds = guard.Bounds;
-            var fit = extent * (CloseRanks ? 0.78f : 1.12f) / Math.Max(bounds.Size.X, bounds.Size.Y * 0.94f);
-            if (CloseRanks && creature.IsFlying) fit = Math.Min(fit, extent * 0.68f / bounds.Size.Y);
+            var fit = BattleMotion.GuardScale(Spacing, creature.IsFlying, extent, bounds.Size.X, bounds.Size.Y);
             var hover = creature.IsFlying ? (CloseRanks ? 0.07f : Hover) * scale : 0;
             var foot = bounds.GetCenter() with { Y = bounds.Position.Y };
             var place = new Transform3D(Basis.FromScale(Vector3.One * fit), (Vector3.Up * (hover + 0.049f)) - (foot * fit));
@@ -126,6 +126,7 @@ public partial class BattleUnitView : Node3D
             {
                 var node = new MeshInstance3D { Mesh = mesh, Transform = place * part };
                 node.ExtraCullMargin = extent;
+                if (creature.HasTag(CreatureTags.Dragon)) node.SetInstanceShaderParameter("battle_dragon", true);
                 _guards.Add(node);
                 Body.AddChild(node);
             }
@@ -156,6 +157,7 @@ public partial class BattleUnitView : Node3D
         // The camera looks down from +Z. Seat tall wings nearer the front of their own plate
         // so their projected tips clear the feet of the previous rank. Keep the plate centred.
         var front = CloseRanks && Guard is not null ? extent * (creature.IsFlying ? 0.23f : 0.10f) : 0;
+        if (Spacing == RankSpacing.Packed && Guard is not null && !creature.IsFlying) front = extent * 0.17f;
         _rest = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, front);
         ResetPose();
         AddChild(_labels);
@@ -205,11 +207,11 @@ public partial class BattleUnitView : Node3D
             return;
         }
 
-        var flying = Guard is not null && Creature.IsFlying;
-        var top = (2 * BodyHeight) + 0.14f;
-        if (flying) top = Math.Min(top, size * 0.81f);
-        _labels.Position = _rest + (BattleView3D.ScreenUp * top)
-            + (flying ? Vector3.Left * (facing * size * 0.55f) : Vector3.Zero);
+        // A spread wing can reach past the edge of a loose formation's plate. Keep
+        // the bar beside the feet, clear of the sweep even with a four-digit count.
+        _labels.Position = Guard is not null && Creature.IsFlying
+            ? _rest + (BattleView3D.ScreenUp * (size * 0.29f)) + (Vector3.Left * (facing * ((size * 0.56f) + (BarWidth / 2))))
+            : _rest + (BattleView3D.ScreenUp * ((2 * BodyHeight) + (Guard is null ? 0.14f : 0.25f)));
     }
 
     internal void KeepReadoutOnPlate(bool blocked)
@@ -228,6 +230,15 @@ public partial class BattleUnitView : Node3D
     internal Vector3 Launch(Vector3 direction) => _engine is null
         ? CenterOffset + (Vector3.Up * BodyHeight * 0.28f) + (direction * Width * 0.16f)
         : _rest + (Body.Basis * _engine.Muzzle);
+
+    // The guard's local X is mirrored for defenders. Turn toward the actual opponent,
+    // including blows from behind and shots along the depth of the field.
+    internal void PoseAlong(Vector3 direction, float reach, float turn, float lift = 0, float beat = 0)
+    {
+        var facing = Side == BattleSide.Attacker ? 1 : -1;
+        var twist = turn * ((direction.X * facing) - (direction.Z * 0.65f));
+        Pose((direction * reach) + (Vector3.Up * lift), twist, beat: beat);
+    }
 
     internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0)
     {

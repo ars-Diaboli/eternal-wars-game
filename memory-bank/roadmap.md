@@ -40,6 +40,9 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/combat.md)
 
+- [x] Fit packed ranks and time creature attacks to contact (ADR-739). Verify scripted
+      [battle controls](../docs/design/presentation/battle.md#battle-screen) across live play and replay (ADR-747).
+- [ ] Repeat the [controller checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility) on hardware.
 - [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with articulated models where
       needed, entry latency, sustained spell-heavy battles, multiplayer cameras and export checks. Battle music remains separate.
 

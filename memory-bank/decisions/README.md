@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-747**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-748**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 21 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 50 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 8 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 9 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 42 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
@@ -780,3 +780,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [744](presentation-assets.md#adr-744-one-portrait-source-for-guard-paint-2026-12-21) | presentation-assets | One portrait source for guard paint (2026-12-21) | implemented |
 | [745](architecture.md#adr-745-project-skills-and-invariant-review-2026-12-21) | architecture | Project skills and invariant review (2026-12-21) | implemented |
 | [746](architecture.md#adr-746-focused-project-context-and-verification-2026-12-21) | architecture | Focused project context and verification (2026-12-21) | implemented |
+| [747](presentation-battle.md#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | presentation-battle | Controller focus and cancellation in battle (2026-12-21) | implemented |
