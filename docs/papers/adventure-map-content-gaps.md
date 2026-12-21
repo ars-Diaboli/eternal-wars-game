@@ -7,9 +7,10 @@
 Of the five shipped maps, only seven of the nineteen walkable terrain types appear. Grass alone covers **2,316 of 3,716 walkable-terrain cells**. The quickest visible gain on those maps is to give existing roads, work sites and cliffs a more convincing setting. Spending the entire art budget on the rarest biomes would miss every shipped scenario.
 
 For current map authoring, see [farm plots and eight faction hamlets](asset-reuse-production.md#cultivated-land-and-regional-hamlets),
-[forest idols, castle ruins and paired landforms](asset-reuse-production.md#forest-idols-fallen-castles-and-landforms)
-and [industrial districts and terrain edges](asset-reuse-production.md#industrial-districts-and-terrain-edges).
-The dated counts below exclude these 114 scenery pieces and 32 industrial variants.
+[forest idols, castle ruins and paired landforms](asset-reuse-production.md#forest-idols-fallen-castles-and-landforms),
+[industrial districts and terrain edges](asset-reuse-production.md#industrial-districts-and-terrain-edges)
+and [roads, working caves and forest edges](asset-reuse-production.md#roads-working-caves-and-forest-edges).
+The dated counts below exclude these 166 scenery pieces and 32 industrial variants.
 
 ## Ranked work
 

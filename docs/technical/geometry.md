@@ -93,6 +93,14 @@ overlap, choose the more detailed level. After that, keep the current level with
 - Zooming out, switch from LOD0 to LOD1 at 150 px and from LOD1 to LOD2 below 45 px.
 - Zooming in, switch from LOD2 to LOD1 at 50 px and from LOD1 to LOD0 above 160 px.
 
+These are selection bands. Static models can share geometry between bands (ADR-752).
+For the static catalog retry pass, count triangles across the model, including protected surfaces.
+Keep a screened step if it saves at least 5% or 64 triangles against the last retained level.
+If the middle step is skipped, compare the far cut with full geometry and keep its original
+switch distance. Preserve an intermediate cut when the direct switch would lose silhouette
+coverage. Keep the same indices for colour and depth after vertex remapping. Motion and canopy
+profiles retain their own checks.
+
 Cull only purely decorative objects below 3 px. Keep blockers, interactables and navigation cues
 visible at every zoom. Use the travel targets in the authoring table to guide the starting mesh
 budget while respecting the hard LOD0 caps.
@@ -548,7 +556,8 @@ For the [paired static models](../papers/geometry-pairs-2026-12-21.md), the
 [recipe](../../tools/geometry-pairs.json) names every participating mesh (ADR-735).
 An empty list requests independent middle and far reductions. Each nonempty entry
 also records the projected size, yaw and pixel centres to protect relative to the
-mesh bounds. Keep the two total triangle counts strictly below their predecessors.
+mesh bounds. Triangle counts must never increase at a switch. Follow the
+[retention thresholds](#lod-targets-for-future-models) when adjacent bands share a mesh.
 Leave cutouts, moving parts and light markers intact. Where multiple disconnected
 parts share a mesh, a middle cut can restore a whole part of a passing far mesh.
 
@@ -649,8 +658,10 @@ to compare the assembled outputs with the shipped variants. Use
 `python tools/fishing-equipment.py <staging-directory>` to regenerate the two creel clusters and
 the jam. Their source GLBs supply the original material tables and local bounds. Check
 [the travel sizes and limits](../papers/asset-reuse-production.md#fishing-equipment-brief)
-before changing the parts. Reimport the assembled meshes, rebuild both levels with
-`geometry-catalog.py --complete-pairs` and check the new indices with `geometry-pairs.gd`.
+before changing the parts. Reimport the assembled meshes, try both reductions with
+`geometry-catalog.py --complete-pairs` and check the [retained levels](#lod-targets-for-future-models)
+with `geometry-pairs.gd`. Include `full`, `medium` and `low` alongside `family,model` in the
+review CSV to check exact triangle counts in addition to silhouette coverage.
 Recompute any silhouette constraints when the outline changes. Inspect both shore stamps
 in play and refresh their editor thumbnails.
 
@@ -664,6 +675,7 @@ python tools/faction_villages.py .shots/villages
 python tools/stone_scenery.py .shots/remnants
 python tools/terrain_formations.py .shots/formations
 python tools/terrain_edges.py .shots/edges
+python tools/landscape_details.py .shots/landscape
 python tools/industrial_parts.py .shots/workshops
 python tools/mine-models.py .shots/mines
 python tools/mine-models.py .shots/districts --districts
@@ -681,11 +693,16 @@ use the obstacle passes for both staging folders. Keep the mountain front fixed
 to the placement orientation. The assembly test checks that the slope stays clear
 of the open corner at the largest size, including intermediate turns.
 
+For [road margins, mining scenery and woodland](../papers/asset-reuse-production.md#roads-working-caves-and-forest-edges),
+use the obstacle pass. Add `--family verge`, `--family delve` or `--family woodlot` to
+the landscape assembly command to build a single group. Check the footprint sweep and
+retained levels before import into the other apps.
 
 For [industrial districts and terrain edges](../papers/asset-reuse-production.md#industrial-districts-and-terrain-edges),
 use the obstacle pass for edges and workshops and the mine pass for districts.
 Keep the matching neutral mine's structural material bindings. Check the original
 motion channels and reimport all three apps before verifying the level resources.
+
 The [vehicle recipes](../papers/asset-reuse-production.md#modular-vehicles) accept logs,
 ale or canvas. A swap uses the chassis filename. Keep alternate exports separate, review
 the fit and rebuild the LOD pairs before adoption. Refresh the affected landscape stamp

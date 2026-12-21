@@ -8,6 +8,8 @@
 - **Asset reuse**. Next, contrast the Ember March mine yards on either side of the ridge.
   Use the [district workshops and terrain edges](../docs/papers/asset-reuse-production.md#industrial-districts-and-terrain-edges)
   beside the regional ore mines and sawmills (ADR-751).
+  Draw on the [road margins, mine equipment and forest details](../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges)
+  to connect the yards to the landscape.
   Use the [assembly tools](../docs/technical/geometry.md#reusable-assemblies) for new variants.
   Place [farms and faction hamlets](../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
   along settled roads where the approach stays clear.

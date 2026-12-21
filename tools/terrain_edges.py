@@ -409,11 +409,7 @@ def assemble(folder):
                 p = Formation("arete" if kind == "mushrooms" else bed, False)
                 p.rng.seed(name)
                 build(p, kind)
-                # Allow 10% growth at placement and a 7.2 degree turn either way.
-                # Small props can turn a full circle.
-                x, _, z = np.abs([v[0] for v in p.vertices]).T
-                scale = .444/np.hypot(x, z).max() if w == 1 else min(
-                    .444*w/(x+.126*z).max(), .444*h/(z+.126*x).max())
+                scale = p.footprint_scale(w, h)
                 for i, (point, normal, uv, tint) in enumerate(p.vertices):
                     point = point*scale
                     if not p.tidal:

@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
+from geometry_levels import select_cuts
 
 builder = importlib.import_module("geometry-simplify")
 DESERT = {
@@ -402,8 +403,7 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
                 return [middle, last], failures
     if original and surface["material"].lower() == "ground cover":
         return split_islands(surface, side, original[-1]) or original, failures
-    # A secondary material may only support one switch. Keep that saving
-    # on unflagged models. Require two reductions across the whole model.
+    # A secondary material may only support one switch.
     if not original and pins is None and (mid or far):
         return ([mid] if mid else [source, far]), failures
     return original, failures
@@ -468,8 +468,9 @@ def build(job):
         sizes = [len(surface["indices"])] + [len(level) for level in levels]
         for i in range(3):
             totals[i] += sizes[min(i, len(sizes) - 1)] // 3
-    if complete and not totals[0] > totals[1] > totals[2]:
-        raise ValueError(f"{path.stem}: no safe pair found, got {totals}")
+    # The direct full-to-far transition loses a tip at 50 px, yaw 0 (ADR-752).
+    if complete and path.stem != "clutter_juniper_mat":
+        cuts, totals = select_cuts(surfaces, cuts, totals)
     output = {"signature": data["signature"], "side": side, "surfaces": cuts}
     path.with_suffix(".lod.json").write_text(json.dumps(output, separators=(",", ":")), encoding="utf-8")
     return [path.stem, side, *totals, cuts.count([]), rejected]

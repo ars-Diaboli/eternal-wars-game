@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-752**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-753**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 42 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 55 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 56 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 63 |
 
@@ -768,7 +768,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [732](presentation-rendering.md#adr-732-desert-plants-and-heavy-guards-2026-12-21) | presentation-rendering | Desert plants and heavy guards (2026-12-21) | implemented |
 | [733](presentation-rendering.md#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | presentation-rendering | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
 | [734](presentation-rendering.md#adr-734-live-terrain-materials-2026-12-21) | presentation-rendering | Live terrain materials (2026-12-21) | implemented |
-| [735](presentation-rendering.md#adr-735-paired-geometry-for-static-models-2026-12-21) | presentation-rendering | Paired geometry for static models (2026-12-21) | implemented |
+| [735](presentation-rendering.md#adr-735-paired-geometry-for-static-models-2026-12-21) | presentation-rendering | Paired geometry for static models (2026-12-21) | reduction requirement superseded by ADR-752 |
 | [736](presentation-battle.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | presentation-battle | Grass battles and the Haven siege (2026-12-21) | implemented |
 | [737](presentation-battle.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | presentation-battle | Battlefield terrain and town identity (2026-12-21) | implemented |
 | [738](presentation-assets.md#adr-738-shared-guard-geometry-and-fishing-settlements-2026-12-21) | presentation-assets | Shared guard geometry and fishing settlements (2026-12-21) | implemented |
@@ -785,3 +785,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [749](presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22) | presentation-battle | Articulated battle creatures (2026-12-22) | implemented |
 | [750](presentation-rendering.md#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | presentation-rendering | Native map sampling and shadows with preset scene budgets (2026-12-22) | proposed |
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
+| [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | optional reductions implemented, integrated resolution proposed. Supersedes the mandatory reductions in ADR-735. |
