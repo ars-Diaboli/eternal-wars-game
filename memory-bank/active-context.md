@@ -17,9 +17,11 @@ and playable siege factions (ADR-736, ADR-737). Check `game-field-*` at frame 24
 together. Check the [battle actors and effects](../docs/design/presentation.md#battle-screen)
 with `game-actor-*`, `game-engine-*` and `game-cast-*` (ADR-739). Compare `game-battle-inferno-budget`
 with `game-battle-budget` at 1440p. Use the [live fixtures](../docs/technical/development.md#battle-timing)
-for zoom, gate damage, restore and exit (ADR-741). Trace the [entry hitch and rising texture
-memory across siege restarts](../docs/papers/battle-scene-plan.md#live-rendering-checks).
-Full-roster silhouettes, crowded encounters, replay and LAN remain open.
+for zoom, gate damage, restore and exit (ADR-741). Review [close ranks and save restoration](../docs/papers/battle-scene-plan.md#roster-and-encounter-checks)
+with `game-roster-*`, `game-siege-walls` and `game-siege-reload`. Compare warmed menu rows for
+`-BattleExit Entry` and `Return`. Check [entry timings](../docs/papers/battle-scene-plan.md#live-rendering-checks)
+alongside the opening batch and actor times in the log. Review attack poses, prolonged spell
+effects and hot-seat and spectator cameras. LAN target parity is covered over local TCP.
 
 Check the [artifact slots over the four paper dolls](decisions/presentation.md#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20)
 with `game-hero-figures`. Check the stance, blank slots, robe folds and knee heights (ADR-707, ADR-708). Watch Aldric's weapon

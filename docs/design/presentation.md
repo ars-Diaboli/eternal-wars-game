@@ -713,6 +713,11 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body
   rises on an arc while its base follows the ground. Teleport briefly marks both ends. A fallen stack
   leaves the field until revived. Rebirth brings the Phoenix back above its original footprint.
+  When ranks in an army's opening formation have at most one clear row between them, fit its
+  guards more tightly and lower hovering bodies. Set tall flyers toward the front of their
+  own plates to clear the rank behind them. Keep this scale through movement, control
+  changes and loading. Put the count and health bar toward the field, over the stack's own
+  plate when another stack occupies that space. The legal footprint stays the same.
 - **Machines and missiles** (ADR-739). A machine's rectangular base marks its single legal column.
   The carriage extends away from the field. The Ballista launches a bolt, the Cannon fires a ball,
   the Catapult swings its arm and lobs a stone, and the Glaivethrower launches a spinning blade.

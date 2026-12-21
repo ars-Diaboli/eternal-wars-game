@@ -81,6 +81,7 @@ public static class LaunchArguments
     public static string? PerfReport => Value("--perf=");
 
     public static string? PerfBattle => Value("--perf-battle=");
+    public static string PerfBattleExit => Value("--perf-battle-exit=")?.ToLowerInvariant() ?? "return";
 
     /// <summary>Reproduce the fixed 16 m pose and tilt curve used for geometry comparisons.</summary>
     internal static bool GeometryReferenceCamera { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-reference-camera");

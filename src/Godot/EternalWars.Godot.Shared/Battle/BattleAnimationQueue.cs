@@ -88,8 +88,7 @@ public sealed class BattleAnimationQueue(Node owner, Action busy, Action idle)
             return;
         }
 
-        _queue?.Kill();
-        _queue = null;
+        StopTween();
         foreach (var step in _playing.Concat(_waiting).ToList())
         {
             step.Done = true;
@@ -102,26 +101,39 @@ public sealed class BattleAnimationQueue(Node owner, Action busy, Action idle)
     /// <summary>Stops the animations and drops every queued step.</summary>
     public void Reset()
     {
-        _queue?.Kill();
-        _queue = null;
+        StopTween();
         _playing.Clear();
         _waiting.Clear();
         _pending = 0;
     }
 
+    private void StopTween()
+    {
+        if (_queue is not { } tween) return;
+        _queue = null;
+        tween.Finished -= Completed;
+        tween.Kill();
+    }
+
+    // A native tween retains its signal delegate. Never capture the tween itself there:
+    // a reference cycle would keep the retired battle and its texture wrappers alive.
+    private void Completed()
+    {
+        if (_queue is not { } tween) return;
+        tween.Finished -= Completed;
+        _queue = null;
+        if (_waiting.Count == 0) return;
+        var next = _waiting.ToList();
+        _waiting.Clear();
+        Start(next);
+    }
+
     private void Start(IEnumerable<QueuedStep> steps)
     {
+        StopTween();
         var queue = owner.CreateTween();
         queue.SetSpeedScale((float)SpeedSettings.Scale(_speed == AnimationSpeed.Instant ? AnimationSpeed.Normal : _speed));
-        queue.Finished += () =>
-        {
-            if (_queue == queue && _waiting.Count > 0)
-            {
-                var next = _waiting.ToList();
-                _waiting.Clear();
-                Start(next);
-            }
-        };
+        queue.Finished += Completed;
         _queue = queue;
         _queueFrame = Engine.GetProcessFrames();
         foreach (var step in steps)

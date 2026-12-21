@@ -84,36 +84,47 @@ public partial class BattlePerfProbe : Node
             start();
             for (var i = 0; i < 60 || loading(); i++) yield return "";
             var (session, view) = game();
-            var player = session.State.CurrentPlayer.Id;
-            void Execute(GameCommand command) => session.Execute(command).ThrowIfRejected();
-            _description = $"profile     {LaunchArguments.PerfProfile}, {fixture}, {GetViewport().GetVisibleRect().Size}, seed {LaunchArguments.Seed}";
-            for (var i = 0; i < 60; i++) yield return "map";
-            Execute(new StepHeroCommand(player, new HeroId(1), siege ? Direction.North : Direction.East));
-            yield return "entry";
-            if (!view.IsOpen || session.State.Battle is not { } battle || siege != (battle.Siege is not null))
-                throw new InvalidOperationException("The scripted step did not open the expected battle.");
-            while (view.IsBusy) yield return "opening";
-            for (var i = 0; i < 60; i++) yield return "settle";
-            for (var i = 0; i < 180; i++) yield return "idle";
-
-            foreach (var phase in Fight(battle, view, player, Execute)) yield return phase;
-
-            // Exercise the same reconstruction used on loading an ongoing battle.
-            view.Restore();
-            yield return "restore";
-            if (!view.IsOpen || view.IsBusy || view.Commander != player) throw new InvalidOperationException("Restore lost command.");
-            for (var i = 0; i < 60; i++) yield return "restored";
-            Execute(new AutoResolveBattleCommand(player));
-            do { yield return "resolve"; } while (view.IsBusy);
-            if (view.Result is null) throw new InvalidOperationException("Missing combat result.");
-            view.Close();
-            yield return "return";
-            if (!GetViewport().GetCamera3D().Current || view.Camera.Current) throw new InvalidOperationException("Battle camera still active.");
-            for (var i = 0; i < 90; i++) yield return "after";
+            foreach (var phase in Cycle(fixture, siege, session, view)) yield return phase;
             leave();
             for (var i = 0; i < 60; i++) yield return "";
             yield return "menu";
         }
+    }
+
+    private IEnumerable<string> Cycle(string fixture, bool siege, GameSession session, BattleView3D view)
+    {
+        var exit = LaunchArguments.PerfBattleExit;
+        var player = session.State.CurrentPlayer.Id;
+        void Execute(GameCommand command) => session.Execute(command).ThrowIfRejected();
+        _description = $"profile     {LaunchArguments.PerfProfile}, {fixture}, {GetViewport().GetVisibleRect().Size}, seed {LaunchArguments.Seed}, exit {exit}";
+        for (var i = 0; i < 60; i++) yield return "map";
+        if (exit == "map") yield break;
+        Execute(new StepHeroCommand(player, new HeroId(1), siege ? Direction.North : Direction.East));
+        yield return "entry";
+        if (!view.IsOpen || session.State.Battle is not { } battle || siege != (battle.Siege is not null))
+            throw new InvalidOperationException("The scripted step did not open the expected battle.");
+        while (view.IsBusy) yield return "opening";
+        for (var i = 0; i < 60; i++) yield return "settle";
+        for (var i = 0; i < 180; i++) yield return "idle";
+        if (exit == "entry") yield break;
+
+        foreach (var phase in Fight(battle, view, player, Execute)) yield return phase;
+        if (exit == "shot") yield break;
+
+        // Exercise the same reconstruction used on loading an ongoing battle.
+        view.Restore();
+        yield return "restore";
+        if (!view.IsOpen || view.IsBusy || view.Commander != player) throw new InvalidOperationException("Restore lost command.");
+        for (var i = 0; i < 60; i++) yield return "restored";
+        if (exit == "restore") yield break;
+        Execute(new AutoResolveBattleCommand(player));
+        do { yield return "resolve"; } while (view.IsBusy);
+        if (view.Result is null) throw new InvalidOperationException("Missing combat result.");
+        if (exit == "result") yield break;
+        view.Close();
+        yield return "return";
+        if (!GetViewport().GetCamera3D().Current || view.Camera.Current) throw new InvalidOperationException("Battle camera still active.");
+        for (var i = 0; i < 90; i++) yield return "after";
     }
 
     private static IEnumerable<string> Fight(BattleState battle, BattleView3D view, PlayerId player, Action<GameCommand> execute)

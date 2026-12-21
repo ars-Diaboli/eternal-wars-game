@@ -4,7 +4,7 @@
 
 **Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) · [ADR-739](../../memory-bank/decisions/presentation.md#adr-739-battle-actors-and-spell-effects-2026-12-21)
 
-The camera evidence below records the starting point. Shared framing, grid, posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and regional buildings. Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. Relief beyond the field, bespoke skyline art, a creature-by-creature review and the longer performance and replay checks remain open.
+The camera evidence below records the starting point. Shared framing, grid, posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and regional buildings. Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. Relief beyond the field, bespoke skyline art, articulated motion, entry latency and the remaining multiplayer and export checks remain open.
 
 Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
@@ -301,21 +301,109 @@ exclude the first cycle. Auto was used at 1440p and Keep less at the other sizes
 | RX 7900 XT, 1080p High | 1.85–2.00 | 1.97–2.13 | 1.56–1.60 | 1.78–1.88 |
 | RX 7900 XT, 1440p High | 2.02–2.10 | 2.43–2.48 | 1.89–2.01 | 2.35–2.47 |
 
-At 1080p the first entry frames took 447 ms in the field and 506 ms in the siege. The
+In the initial 1080p timing run the first entry frames took 447 ms in the field and 506 ms in the siege. The
 median over cycles 2–10 was 157 ms and 167 ms respectively. The siege then plays about
 2.26 seconds of opening attacks before the player acts. Warm rebuilds took 5.6 ms and
 6.8 ms at the median. Returning from the result took 5.9 ms and 9.4 ms. Entry remains a
 visible hitch, especially on the integrated adapter where the first entry exceeded a second.
 Profile model loading and shader setup before moving any work into map startup.
 
-**Exit check still open.** Each of the 20 High cycles returned to 584 menu nodes and no
-orphan nodes. Menu video memory rose from 281.3 to 282.7 MiB for the field and from 286.6
-to 297.9 MiB for the siege. Sharing the fixed machine and fortification meshes retained the
-same geometry counts. A four-cycle siege check with separate counters showed textures growing
-from 198.95 to 202.62 MiB while buffers changed by 0.01 MiB between cycles two and four.
-The map timing control on the same siege map levelled off at 244.8 MiB after the second exit.
-Its turn handover and shorter later visits differ from the battle script. Isolate entry,
-rebuilding, the result and town capture before attributing the difference to a specific texture.
+**Repeated exits.** The [exit checkpoints](../technical/development.md#battle-timing) separate
+the map, opening attacks, shot, rebuild, result and return. Four-cycle High runs at 1080p
+showed two different retention paths. Leaving the session while the battle was open added
+about 6.9 MiB of buffers per cycle. Retiring the field with the session held buffers at
+55.31 MiB after the opening. Another 1.22 MiB of textures accumulated per animated siege,
+even when the opening shots were replaced with waits. The instant-speed control was flat
+after warm-up. Disconnecting the animation queue's completion handler on finish and cancellation
+broke the reference cycle. The paired measurements below are menu samples, with Keep less.
+
+| RX 7900 XT High | Earlier cycle 10 video MiB | Cycles 2–10 video MiB | Textures MiB | Buffers MiB | Nodes / orphans |
+|---|---:|---:|---:|---:|---:|
+| Field | 282.7 | 281.7 | 193.57 | 55.76 | 584 / 0 |
+| Siege | 297.9 | 288.0 | 200.07 | 55.32 | 584 / 0 |
+
+All nine warm exits per scene matched at the precision shown. The first entry took 502 ms
+in the field and 505 ms in the siege. Warm medians were 157 and 169 ms. The two zoom sweeps
+stayed under 2.2 ms p95 each cycle. Profile the command frame separately from steady drawing.
+
+On the integrated Radeon at 720p Low, all six exits also returned to 584 nodes and zero
+orphans. Cycles two and three held at 200.2 MiB in the field and 207.0 MiB in the siege.
+Cold entry took 337 and 409 ms in this run. Warm entry took 114–117 and 133–143 ms.
+Siege zoom reached 29.98 ms p95. Field zoom reached 33.59 ms p95, just over the 30 fps
+target. Repeat that sweep before increasing the Low detail budget.
+
+**Entry breakdown.** The 1080p High field spent 333 ms building ground on the first
+traced entry, including 219 ms on dressing. Structures took 6 ms and actors 47 ms.
+The siege spent 314 ms on ground, 26 ms on structures and 62 ms on actors. The three
+large trees dominated prop loading. Only independent ground images and self-contained
+scenes now load together, up to 12 requests. The wear layer uses only colour and relief.
+The three-cycle follow-up includes the full shot, restore and return path.
+
+| Output and scene | First entry ms | Warm entries ms | Zoom p95 range ms |
+|---|---:|---:|---:|
+| 720p Low field | 314 | 75, 78 | 30.42–30.98 |
+| 720p Low siege | 355 | 119, 99 | 28.45–29.21 |
+| 1080p High field | 447 | 393, 185 | 2.13–2.30 |
+| 1080p High siege | 570 | 169, 204 | 1.99–8.04 |
+
+The Low zoom outlier did not recur. Warm Low entries improved on both fixtures. The High
+sample overlapped other checks and varied widely. The second field entry spent 174 ms
+building the view within a 393 ms frame. Repeat in isolation before attributing the
+remaining stall to the renderer. All twelve exits reported 584 menu nodes and no orphans.
+
+#### Roster and encounter checks
+
+The [smoke suite](../../tools/smoke-godot.ps1) reads [creatures.csv](../../src/Core/data/creatures.csv)
+in catalog order. Each page puts up to seven stacks on each side of an unfortified Stonewatch.
+Basic Tactics holds the view at deployment. Counts start at 100 on each page and increase in
+catalog order. The log checks the width, fort level, requested texture tier and every mounted
+guard against the page, including duplicates. A missing guard fails the check even if a
+procedural replacement looks plausible. The asset tests check the source paint files.
+
+All 189 IDs mounted on both High and Low across 14 pages per tier. The following notes are
+from the High deployment camera at frame 24. All families reuse guard geometry. This review
+covers standing silhouettes. Check joint motion and attacks separately before approving new rigs.
+
+| Family | IDs | Pages | Readability follow-up |
+|---|---:|---|---|
+| Haven | 18 | 01–02 | Keep Griffin wings clear of the second rank. Check the two mounted upgrades together. |
+| Sylvan | 18 | 02–03 | Review the paired Pegasus wings in motion. Fire Bird and Phoenix have a strong colour cue. |
+| Academy | 18 | 03–04 | Check the pale caster pair on snow. The Djinn tails leave a visible gap to the base. |
+| Necropolis | 18 | 04–06 | Compare the dark riders and the two skeletal dragon wings at close zoom. |
+| Inferno | 18 | 06–07 | The crowded red front rank needs separate weapon silhouettes in attack poses. |
+| Dungeon | 18 | 07–08 | Keep the floating eye and its plate together in the second column. |
+| Stronghold | 18 | 08–09 | Compare the two large birds against the neighbouring Centaur. |
+| Swamp Bestiary | 18 | 10–11 | Compare the two Hydras by head spread and the Wyverns by wing outline. |
+| Conflux | 14 | 11–12 | Test the brightest spirits against ice and lava. |
+| Dragon Utopia | 9 | 12 | Review the wing overlap between dragons in the outer column. |
+| Neutral | 22 | 12–14 | Review the Mummy behind the Lich Dragon and check the Efreet hover gap. |
+
+At 1440p High the crowded Castle fixture uses 14 stacks and three machines. The close formation
+fit reduced peak triangles from 1,221,672 to 1,057,392 and peak draws from 302 to 298, including
+94 shadow draws after fitting. Peak video memory was 487 MiB in both captures. The first two
+samples still exceeded 16.7 ms. The Archer and Monk counts read beside the flyers. Wings can
+still cross part of a smaller neighbour. The fixture measures deployment, before spells or losses.
+
+The reinforcement variant plays through the opening attacks. Call the Herd adds two Pegasus
+in one stack beside the cart. At frame 117 the new count, the Footman above it and the
+active Bone Dragon ring are all visible. The Phoenix has moved into the open field.
+
+The packed flyer check uses roster page 12. On both texture tiers the green dragon now
+clears the purple dragon's body and the next two pairs have distinct silhouettes. The new
+1440p deployment capture peaked at 1,039,536 triangles and 298 draws. In `game-siege-walls`
+the same armies defend through round one at Instant speed. A second Fire Wall stands two
+columns from the first through frame 164. The debug log counts the mounted zones. The
+engine test also covers two coincident walls expiring a round apart.
+
+The gate save check plays the normal Ballista shot, quicksaves in combat, resolves the siege,
+returns to the map and quickloads. The rebuilt gate must show a breach. At frames 102 and 181
+the same Pikeman was active with the same reach, stacks, moat, bridge and flanking walls.
+
+The TCP test runs the host and a client on one machine. It compares all cell actions,
+opening round and turn events, the retreat result and the surviving army. Separate tests
+check an uninvolved third player and replay of simultaneous fights. A rejected restore
+must stop before mounting zones, highlighting a unit or recomputing reach. These tests
+do not establish camera parity between two physical computers.
 
 #### Reproduction
 
@@ -330,6 +418,10 @@ $coverage = 'game-field-*,game-fortress-*,game-battle-inferno-budget,game-battle
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $coverage -Out "$out-coverage"
 $actors = 'game-actor-*,game-engine-*,game-cast-*,game-battle-magic,game-battle-control,game-battle-mirror,game-battle-teleport,game-meteor-rubble,game-shot-factor,game-battle-report-720p'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $actors -Out "$out-actors"
+$encounters = 'game-roster-*,game-deploy-*,game-bank-churchyard,game-siege-crowded,game-siege-reinforcements,game-siege-walls,game-siege-reload,game-replay-viewer,game-replay-take-over,game-replay-computer-battle'
+./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $encounters -Out "$out-encounters"
+$layout = 'battle-hud-*,game-battle-grid-only,game-battle-reach-only,game-battle-missing-art'
+./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $layout -Out "$out-layout"
 ```
 
 Inspect the following frames in the captures. Keep the fixture seeds for outcome checks. A `-Seed` override deliberately skips the text assertions because hit rolls and targets can change.
@@ -352,12 +444,22 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-engine-glaive`, `game-engine-catapult`, `game-engine-cannon` | 64, 111, 119 | Follow the spinning miss, high stone and cannon shot. Inspect the cart and the tent healing the Archer. |
 | `game-cast-*`, `game-meteor-rubble` | 73–85 | Compare the three wall silhouettes and Consecrate against their cells. Check lightning, revival, the summoned stack and meteor impacts. |
 | `game-battle-control`, `game-battle-teleport`, `game-battle-mirror` | 120–140 | Check facing and ownership, both ends of a transfer and independent appearance of the copy. |
+| `game-roster-*`, `game-siege-crowded` | 24, 56 respectively | Check labels on adjacent ranks, second columns, hovering bodies and the outer machine column. |
+| `game-siege-reinforcements` | 117 | Check the summoned Pegasus stack between the Footman and the cart after Call the Herd. |
+| `game-siege-walls` | 48, 155 | Compare the first wall with the pair in round two. Check that the gap between them stays open. |
+| `game-battle-missing-art`, `game-battle-grid-only`, `game-battle-reach-only` | 24 | Check the fallback figures and each overlay separately against the grass. |
+| `game-deploy-28`, `game-deploy-34`, `game-bank-churchyard` | 54, 54, 34 | Compare the six-column deployment strips with the bank's immediate 30-column fight despite Expert Tactics. |
+| `game-siege-reload` | 59, 102, 181 | Compare the intact gate with both breached views and the active unit after loading. |
 
 #### Completion checklist for implementation
 
-- [ ] Add engine-free tests for stable placement, all terrain mappings, missing art, dimensions, reserved rectangles, off-grid structures, breach state and overlapping zone expiry. Extend `BattleGridTests`, `SiegeTests` and `SiegeGateAndKeepTests` where relevant. Use `TestWorld` for map scenarios and `session.Execute(command)` for game changes. Check model bindings and both texture tiers.
-- [ ] Exercise `game-shot-factor`, `game-battle-report-720p`, `game-layout`, `battle-hud-*`, `game-siege`, `game-siege-earthquake`, `game-meteor-rubble`, battle magic, control, mirror and teleport. Verify scripted selections against the current book. Add fixtures for widths 28 and 34, unfortified town, creature bank, a dense late battle and mid-damage restore.
-- [ ] Compare 720p, 1080p and 1440p with supported UI scales, both timeline edges, ultrawide and replay controls. Check grid and reach combinations, controller and pointer selection, a deployment drag, a modal cancel, instant play, manual takeover, quick combat and return to the same map view.
-- [ ] Compare save/load, replay, hot-seat handover, spectator and LAN participants. Verify identical legal targets, event order, outcomes and simulation records. A hidden battle should allocate no scenery for an uninvolved viewer.
-- [ ] After implementation run `dotnet build EternalWars.sln`, `dotnet test --solution EternalWars.sln` and `sh tools/guard.sh`. Confirm nonzero selections. Review shared assets on the map and in the editor, rerun both hardware profiles and check exported resources.
-- [ ] Deliver before/after play frames, a short zoom and breach sequence, a per-family asset list with remaining fallbacks, paired timing results and a signed-off readability review. Record accepted changes in the owning design docs, ADRs and roadmap. Keep this proposal separate from the current rules.
+- [x] Check deterministic placement, terrain mappings, reserved space, siege layout, close ranks and independent expiry of overlapping walls in the engine-free suite. Verify all mounted guard IDs at both texture tiers.
+- [x] Exercise widths 28 and 34, an unfortified town, a bank, a full siege with reinforcements, deployment drag and a save taken after gate destruction. Compare the rebuilt view, replay, takeover, computer battle and quick combat.
+- [x] Sample both timeline edges and replay controls. The battle HUD samples cover 720p at 200%, 1080p at 150%, ultrawide and 1440p at 100%. Check the shot factor, report, layout, Earthquake, control, mirror and teleport scenarios.
+- [x] Build the solution, run the full tests and guard, and repeat field and siege profiling on both adapters. Inspect the map and editor with shared assets.
+- [x] Exercise missing guard art, target the keep and both towers beyond the grid, trace cold entry, and verify two concurrent Fire Walls in a full siege.
+- [ ] Measure a sustained late battle with several simultaneous zones, including first impact. Investigate entry stalls and repeat the Low zoom checks on a quiet machine.
+- [ ] Finish the full `battle-hud-*` matrix, overlay combinations, controller and pointer selection, modal cancel, instant play and camera return checks. Review the remaining wing overlaps and attack poses by family.
+- [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.
+- [ ] Verify hot-seat handover and spectator cameras in play, including hidden battle scenery allocations.
+- [ ] Inspect resources in an exported build. Collect final approval of the matched frames, zoom and breach sequences, family review and timings before closing delivery E. Record any new decisions in the owning docs, ADRs and roadmap.

@@ -222,6 +222,31 @@ public class SiegeTests
     }
 
     [Fact]
+    public void CastleLayoutPicksEveryOffGridShooterAndNoNeighbouringEmptyCell()
+    {
+        var battle = TestBattle.Create(siege: Castle, attackerBonuses: HeroBattleBonuses.None with { Ballistics = SkillLevel.Expert });
+        var engine = AddMachine(battle, WarMachineKind.Ballista, 0, 10);
+        battle.Add(Attacker, TestBattle.Fixed("attacker", 1, health: 1000), 1, 2, 2);
+        battle.Add(Defender, TestBattle.Fixed("defender", 1), 1, 30, 2);
+        battle.StartWith(engine);
+
+        var field = new CellRect(0, 0, battle.State.Width, BattleState.Height);
+        var targets = SiegeLayout.Of(battle.State.Siege!).Structures.Where(s => !s.Rect.Intersects(field)).ToList();
+        Assert.Equal(3, targets.Count);
+        foreach (var target in targets)
+        {
+            Assert.True(target.Kind is SiegeStructureKind.Keep or SiegeStructureKind.Tower);
+            var rect = target.Rect;
+            for (var y = rect.Y; y < rect.Bottom; y++)
+            {
+                for (var x = rect.X; x < rect.Right; x++)
+                    Assert.Equal(new ShootStructureAction(target.Structure), BattleTargeting.ActionAt(battle.State, new CellPosition(x, y)));
+                Assert.Null(BattleTargeting.ActionAt(battle.State, new CellPosition(rect.Right, y)));
+            }
+        }
+    }
+
+    [Fact]
     public void FromAdvancedBallistics_ADestroyedStructure_IsFollowedByASecondShot()
     {
         var battle = TestBattle.Create(siege: Fort, attackerBonuses: HeroBattleBonuses.None with { Ballistics = SkillLevel.Expert });

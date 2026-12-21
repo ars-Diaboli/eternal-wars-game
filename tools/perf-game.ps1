@@ -28,6 +28,8 @@ param(
     # Time this map instead of the generated one.
     [string]$Map,
     [ValidateSet('Field', 'Siege')][string]$Battle,
+    # Leave from the selected phase to isolate retained resources across restarts.
+    [ValidateSet('Map', 'Entry', 'Shot', 'Restore', 'Result', 'Return')][string]$BattleExit,
     # How many times the game is timed (the first run also pays for Godot's shader cache).
     [int]$Runs = 1,
     [int]$Size = 256,
@@ -62,12 +64,14 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $adapter = @()
+if ($BattleExit -and !$Battle) { throw '-BattleExit requires -Battle.' }
 if ($Battle) {
     if ($Map -or $Zoom -or $Dense -or $Reveal) { throw 'Battle timing uses its own fixed map, camera and sight.' }
     $fixture = if ($Battle -eq 'Field') { 'battle' } else { 'siege-magic' }
     $Map = Join-Path $PSScriptRoot "smoke/$fixture.ewmap.json"
     if (!$PSBoundParameters.ContainsKey('Seed')) { $Seed = 42 }
     $GameArguments += "--perf-battle=$Battle"
+    if ($BattleExit) { $GameArguments += "--perf-battle-exit=$BattleExit" }
 }
 if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
 if ($Profile -ne 'Standard') {

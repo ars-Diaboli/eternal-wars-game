@@ -36,6 +36,7 @@ public sealed class BattleStage(
     private readonly Dictionary<int, Node3D> _zones = [];
 
     private readonly BattleFieldBuilder _builder = new(field);
+    private readonly HashSet<BattleSide> _closeRanks = [];
     private BattleAnimations? _animations;
 
     /// <summary>The stacks' models by unit id; those destroyed stay, hidden.</summary>
@@ -63,10 +64,12 @@ public sealed class BattleStage(
     /// <summary>Builds the field of <paramref name="e"/>: ground, grid, obstacles, a siege's fortifications and the stacks as they start.</summary>
     internal void Build(BattleStarted e, BattleState battle, GraphicsLevel graphics, SceneryModels? reuse)
     {
+        var timer = LaunchArguments.PerfBattle is null ? null : System.Diagnostics.Stopwatch.StartNew();
         var land = new BattleLandscape(battle.Terrain, battle.Location, e.Width, e.IsAmbush, e.Siege);
         _builder.Begin();
         _builder.Scenery = new BattleScenery(field, land, graphics, reuse);
         _builder.Scenery.Build(e.Width, e.Height);
+        var ground = timer?.Elapsed.TotalMilliseconds ?? 0;
         Grid = new BattleGridSurface(field, e.Width, e.Height, land.BrightColumns);
         foreach (var obstacle in e.Obstacles)
         {
@@ -81,12 +84,31 @@ public sealed class BattleStage(
             }
         }
 
+        var structures = timer?.Elapsed.TotalMilliseconds ?? 0;
+        _closeRanks.Clear();
+        foreach (var side in new[] { BattleSide.Attacker, BattleSide.Defender })
+        {
+            if (BattleMotion.CloseRanks(battle, side)) _closeRanks.Add(side);
+        }
+
         foreach (var info in e.Units)
         {
             var unit = battle.GetUnit(info.Unit);
-            var view = CreateUnit(info, unit.Creature);
+            var view = CreateUnit(info, unit.Creature, unit.Owner);
             view.Visible = info.Count > 0;
             view.SetHealth(unit.TopHealth);
+        }
+
+        if (timer is not null)
+            GD.Print($"Battle build ms: ground={ground:F2} structures={structures - ground:F2} actors={timer.Elapsed.TotalMilliseconds - structures:F2}");
+
+        if (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
+        {
+            GD.Print($"Battle field: {e.Width}x{e.Height} fort={land.Fort} textures={graphics.ModelTextures}");
+            if (e.Siege?.Structures.FirstOrDefault(s => s.Kind == SiegeStructureKind.Gate) is { } gate)
+                GD.Print($"Battle gate: {(_structures[gate.Structure].Node.IsBreach ? "breached" : "standing")}");
+            foreach (var unit in _units.Values.Where(u => u.Machine is null))
+                GD.Print($"Battle actor: {unit.Creature.Id.Value} {(unit.HasGuard ? "guard" : "fallback")}");
         }
     }
 
@@ -135,6 +157,28 @@ public sealed class BattleStage(
         foreach (var structure in _structures.Values) structure.Node.Scale = Vector3.One;
     }
 
+    // Only consult planned cells after the queue has caught up with them.
+    internal void FitReadouts()
+    {
+        if (_closeRanks.Count == 0) return;
+        foreach (var unit in _units.Values)
+        {
+            if (!unit.CloseRanks || !unit.HasGuard || !unit.Visible) continue;
+            var strip = BattleMotion.ReadoutStrip(_planned[unit.Unit], unit.Side);
+            unit.KeepReadoutOnPlate(Occupied(strip));
+        }
+
+        bool Occupied(CellRect strip)
+        {
+            foreach (var (id, rect) in _planned)
+            {
+                if (strip.Intersects(rect) && _units[id].Visible) return true;
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Rings the active stack (or none).</summary>
     public void SetActive(int? unit)
     {
@@ -145,7 +189,12 @@ public sealed class BattleStage(
     }
 
     /// <summary>A field zone (ADR-149) on the field, kept by id until it expires.</summary>
-    public void AddZone(int id, string spell, CellRect rect) => _zones[id] = BattleZoneView.Build(field, id, spell, rect);
+    public void AddZone(int id, string spell, CellRect rect)
+    {
+        _zones[id] = BattleZoneView.Build(field, id, spell, rect);
+        if (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
+            GD.Print($"Battle zones: {_zones.Count} after {spell}");
+    }
 
     /// <summary>A summon's creatures appear at their placement, or an own summoned stack grows (ADR-120).</summary>
     public void OnSummoned(BattleUnitSummoned e) => Arrival(e, e.Unit);
@@ -159,7 +208,7 @@ public sealed class BattleStage(
     {
         if (!_units.TryGetValue(info.Unit, out var view))
         {
-            view = CreateUnit(info, state().Creatures.Get(info.Creature));
+            view = CreateUnit(info, state().Creatures.Get(info.Creature), info.Side);
             view.Visible = false;
         }
 
@@ -450,9 +499,13 @@ public sealed class BattleStage(
         Step(t => Animations.Caption(t, caption, at, 0.5f, 0.2f), () => Narrate(line));
     }
 
-    private BattleUnitView CreateUnit(BattleUnitInfo info, Core.Domain.Creatures.CreatureDefinition creature)
+    private BattleUnitView CreateUnit(BattleUnitInfo info, Core.Domain.Creatures.CreatureDefinition creature, BattleSide owner)
     {
-        var view = new BattleUnitView { Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null };
+        var view = new BattleUnitView
+        {
+            Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null,
+            CloseRanks = _closeRanks.Contains(owner),
+        };
         view.Bind(info.Unit, info.Side, creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);
         view.Position = BattleSpace.Center(info.Rect);
         field.AddChild(view);

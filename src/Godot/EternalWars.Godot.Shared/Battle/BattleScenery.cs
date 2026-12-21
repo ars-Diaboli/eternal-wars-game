@@ -20,7 +20,11 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
     private int _columns;
     private readonly Dictionary<string, SceneryModel?> _art = [];
 
-    public SceneryModel? Guard(string id) => Models.FindGuard(id);
+    // Test missing guard art through the ordinary lookup without moving shared files.
+    private readonly bool _omitGuards = OS.IsDebugBuild() && LaunchArguments.AutoInput is not null &&
+        OS.GetCmdlineUserArgs().Contains("--battle-missing-guards");
+
+    public SceneryModel? Guard(string id) => _omitGuards ? null : Models.FindGuard(id);
 
     // Change the imported art without interrupting the animation queue or resetting the fort.
     public void SetGraphics(GraphicsLevel level)
@@ -39,21 +43,34 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
     public void Build(int width, int height)
     {
+        var timer = LaunchArguments.PerfBattle is null ? null : System.Diagnostics.Stopwatch.StartNew();
         _columns = width;
         field.AddChild(_dressing);
-        Dress();
+        // Only independent resources share a worker batch (ADR-628). The normal loader
+        // still handles cached art, dependencies, unavailable files and the remaining props.
+        var props = land.Surround(graphics == GraphicsLevel.Low).ToList();
+        var pending = GroundImages().Concat(Models.BattleSources(props.Select(p => p.Model))).Distinct(StringComparer.Ordinal)
+            .Where(p => ResourceLoader.Exists(p) && !ResourceLoader.HasCached(p))
+            .Take(12)
+            .Where(p => ResourceLoader.LoadThreadedRequest(p) == Error.Ok).ToArray();
+        var resources = pending.Select(p => ResourceLoader.LoadThreadedGet(p)).ToArray();
+        var loaded = timer?.Elapsed.TotalMilliseconds ?? 0;
+        Dress(props);
+        if (timer is not null) GD.Print($"Battle dressing ms: batch={loaded:F2} assembly={timer.Elapsed.TotalMilliseconds - loaded:F2} requests={pending.Length}");
         var size = new Vector2(width, height) * BattleSpace.CellSize;
         var mat = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_ground.gdshader") };
         using var surface = AdventureMapView.TerrainMaterial(land.Terrain, 4f);
-        using var wear = AdventureMapView.TerrainMaterial(land.Art.Wear, 4f);
+        var wear = AdventureMapView.TexturePath(land.Art.Wear);
+        var relief = TerrainSplat.Suffixed(wear, "normal");
         mat.SetShaderParameter("ground", surface.AlbedoTexture);
         mat.SetShaderParameter("ground_colour", surface.AlbedoTexture is null ? surface.AlbedoColor : AdventureMapView.Tint(land.Terrain));
         mat.SetShaderParameter("ground_relief", surface.NormalTexture);
         mat.SetShaderParameter("occlusion", surface.AOTexture);
         mat.SetShaderParameter("roughness_map", surface.RoughnessTexture);
         mat.SetShaderParameter("lava_light", surface.EmissionTexture);
-        mat.SetShaderParameter("soil", wear.AlbedoTexture);
-        mat.SetShaderParameter("soil_relief", wear.NormalTexture);
+        if (ResourceLoader.Exists(wear)) mat.SetShaderParameter("soil", GD.Load<Texture2D>(wear));
+        if (ResourceLoader.Exists(relief)) mat.SetShaderParameter("soil_relief", GD.Load<Texture2D>(relief));
+        GC.KeepAlive(resources); // Keep the resource cache populated through the last texture lookup.
         if (land.Fort > 0)
         {
             var road = land.Town?.Value switch
@@ -88,7 +105,18 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         });
     }
 
-    private void Dress()
+    private IEnumerable<string> GroundImages()
+    {
+        var ground = AdventureMapView.TexturePath(land.Terrain);
+        yield return ground;
+        foreach (var channel in new[] { "normal", "ao", "roughness", "emissive" })
+            yield return TerrainSplat.Suffixed(ground, channel);
+        var wear = AdventureMapView.TexturePath(land.Art.Wear);
+        yield return wear;
+        yield return TerrainSplat.Suffixed(wear, "normal");
+    }
+
+    private void Dress(IEnumerable<BattleLandscape.Prop>? props = null)
     {
         if (land.Fort > 0)
         {
@@ -97,7 +125,8 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
         var border = new Node3D { Name = "Surround" };
         _dressing.AddChild(border);
-        foreach (var group in land.Surround(graphics == GraphicsLevel.Low).GroupBy(p => (p.Model, p.Casts, p.Fine)))
+        props ??= land.Surround(graphics == GraphicsLevel.Low);
+        foreach (var group in props.GroupBy(p => (p.Model, p.Casts, p.Fine)))
         {
             if (Find(group.Key.Model) is not { } model)
             {

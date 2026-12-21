@@ -498,6 +498,17 @@ the ensuing responses. Restore rebuilds the open view from the current battle af
 does not round-trip a save file. Resolve finishes by quick combat. Return measures the first frame
 after closing the report. Compare settled map and menu counts across cycles for retained objects.
 
+Use `-BattleExit` with `-Battle` and several restarts to leave at a particular point. `Map` stops
+before the encounter. `Entry` includes the automatic opening and idle sample. `Shot` includes
+the responses. `Restore` includes the rebuilt field. `Result` leaves the report up. `Return`
+(default) closes it and waits on the map. Compare the menu rows from the second cycle onward.
+For a real save and load after breaking the gate, run the `game-siege-reload` smoke scenario.
+The Godot log splits field preparation into the opening batch, dressing assembly, ground
+including that dressing, structures and actors. Compare the total command frame in the report
+separately. The batch shares the twelve-request cap (ADR-628). Only ground images and
+standalone scenery imports without dependencies can join it. A debug run with scripted
+input can use `--battle-missing-guards` to exercise the placeholder figures without asset edits.
+
 CPU and GPU columns give recent viewport render times in milliseconds and can lag by several
 frames. Use whole-frame times for transitions. Counts and memory are independent phase maxima.
 The probe checks commands, restoration, the gate breach and camera return. Review the

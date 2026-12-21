@@ -252,6 +252,7 @@ internal sealed class SessionComposer(
     {
         var tree = game.GetTree();
         game.ProcessMode = Node.ProcessModeEnum.Disabled;
+        parts.Battle.ReleaseResources();
         parts.World.ReleaseResources();
         // An input handler can queue deletion before this frame's ProcessFrame signal.
         // Start collecting only after the retired views have actually left the tree.

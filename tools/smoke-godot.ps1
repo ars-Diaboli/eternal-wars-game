@@ -150,6 +150,15 @@ $scenarios = @(
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:944,477;58:key:Q;68:key:Enter' },
+    @{ Name = 'game-battle-missing-art'; App = 'EternalWars.Game'; Frames = 48; Map = $battleMap; Seed = 42
+       Args = @('--battle-missing-guards'); ExpectedLog = 'Battle actor: haven.footman fallback'
+       Input = '3:key:Enter;10:key:Right;30:key:D' },
+    @{ Name = 'game-battle-grid-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
+       Settings = '{"interface":{"battleGrid":true,"battleReach":false}}'
+       Input = '3:key:Enter;10:key:Right' },
+    @{ Name = 'game-battle-reach-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
+       Settings = '{"interface":{"battleGrid":false,"battleReach":true}}'
+       Input = '3:key:Enter;10:key:Right' },
     # A shot's penalty beside the cursor (ADR-553), the cursor drawn into the frames (--show-cursor): the step into the imps opens the battle,
     # the footmen wait; the pointer over each imp stack in turn while the archers act shows the bow with the share of its damage the shot
     # keeps on the cursor's badge (5/8 past the boulders, 3/8 and 1/2 with the broken arrow behind the rock).
@@ -950,6 +959,10 @@ $scenarios = @(
     @{ Name = 'game-siege-gate'; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
        ExpectedLog = 'The Ballista destroys the gate'
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:972,327' },
+    # F9 is available on the adventure map. Finish the first battle before loading the open siege.
+    @{ Name = 'game-siege-reload'; App = 'EternalWars.Game'; Frames = 184; Map = $siegeMagicMap; Seed = 42
+       ExpectedLog = 'The Ballista destroys the gate'; ExpectedField = '36x24 fort=3'; ReloadGate = $true
+       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:972,327;105:key:F5;115:key:Q;135:key:Enter;151:key:F9' },
     @{ Name = 'game-siege-earthquake'; App = 'EternalWars.Game'; Frames = 150; Map = $siegeMagicMap
        Input = '3:key:Enter;10:key:Up;62:key:C;64:press:Earthquake;100:key:D;110:key:D;120:key:D;135:key:D' },
     # The editor's Grail tool, the map settings window's difficulty and hero limit rows (ADR-083, ADR-103) and the town inspector's faction
@@ -1261,6 +1274,49 @@ foreach ($spell in $battleSpells) {
         ExpectedLog = "Orrin casts $($spell[2])" }
 }
 
+# Hold at deployment so the AI cannot move or kill a stack before its silhouette is checked.
+# Two seven-slot armies per page. Leave both sides occupied on the last page.
+$roster = @(Import-Csv (Join-Path $root 'src/Core/data/creatures.csv') | ForEach-Object id)
+if (!$roster.Count -or ($roster | Sort-Object -Unique).Count -ne $roster.Count) { throw 'Expected a unique creature roster.' }
+for ($first = 0; $first -lt $roster.Count; $first += 14) {
+    $page = $first / 14 + 1
+    $actors = @($roster[$first..([Math]::Min($first + 13, $roster.Count - 1))])
+    if ($actors.Count -eq 1) { $actors += $roster[0] }
+    foreach ($preset in 'High','Low') {
+        $textures = if ($preset -eq 'High') { 1024 } else { 256 }
+        $scenarios += @{ Name = 'game-roster-{0}-{1:D2}' -f $preset.ToLower(),[int]$page
+            App = 'EternalWars.Game'; Frames = 26; Map = $siegeMagicMap; GroundCode = 'g'; Seed = 42
+            Roster = $actors; NoFort = $true; Settings = "{ `"interface`": { `"graphics`": `"$preset`" } }"
+            Input = '3:key:Enter;10:key:Up'; ExpectedField = "30x24 fort=0 textures=$textures"
+            ExpectedLog = 'Orrin against Stonewatch garrison.' }
+    }
+}
+foreach ($columns in 28,34) {
+    $scenarios += @{ Name = "game-deploy-$columns"; App = 'EternalWars.Game'; Frames = 56
+        Map = $necromancyMap; GroundCode = 'g'; Columns = $columns; Seed = 42
+        Input = "3:key:Enter;10:key:Right;40:press:$columns"; ExpectedField = "${columns}x24 fort=0" }
+}
+$scenarios += @{ Name = 'game-bank-churchyard'; App = 'EternalWars.Game'; Frames = 40
+    Map = $siegeMagicMap; GroundCode = 'g'; Bank = $true; Seed = 42
+    Input = '3:key:Enter;10:key:Up'; ExpectedLog = 'against Churchyard guard.'; ExpectedField = '30x24 fort=0' }
+$crowdedRoster = @('haven.archer','haven.pikeman','haven.griffin','haven.monk','sylvan.phoenix','necropolis.bone-dragon','haven.footman',
+    'haven.monk','haven.archer','haven.griffin','haven.pikeman','haven.footman','haven.guardian','haven.crusader')
+$scenarios += @{ Name = 'game-siege-crowded'; App = 'EternalWars.Game'; Frames = 66
+    Map = $siegeMagicMap; GroundCode = 'g'; Seed = 42; Resolution = '2560x1440'; Args = @('--budget=2560x1440')
+    Roster = $crowdedRoster
+    Input = '3:key:Enter;10:key:Up'; ExpectedField = '36x24 fort=3'; ExpectedLog = 'against Stonewatch garrison.' }
+$scenarios += @{ Name = 'game-siege-reinforcements'; App = 'EternalWars.Game'; Frames = 120
+    Map = $siegeMagicMap; GroundCode = 'g'; Seed = 42; Roster = $crowdedRoster
+    CastSpell = 'nature.summon-pack'; School = 'sylvan'; ExpectedField = '36x24 fort=3'
+    Input = '3:key:Enter;10:key:Up;26:key:Enter;84:key:C;88:press:Call the Herd;95:click:674,402'
+    ExpectedLog = 'Call the Herd calls' }
+$scenarios += @{ Name = 'game-siege-walls'; App = 'EternalWars.Game'; Frames = 165
+    Map = $siegeMagicMap; GroundCode = 'g'; Seed = 42; Roster = $crowdedRoster
+    CastSpell = 'chaos.fire-wall'; School = 'inferno'; ExpectedField = '36x24 fort=3'
+    Settings = '{"speed":{"battle":"Instant"}}'
+    Input = '3:key:Enter;10:key:Up;26:key:Enter;34:key:C;38:press:Fire Wall;44:click:674,402;50:key:D;55:key:D;60:key:D;65:key:D;70:key:D;75:key:D;80:key:D;85:key:D;100:key:C;105:press:Fire Wall;112:click:725,402'
+    ExpectedLog = 'Battle zones: 2 after chaos.fire-wall' }
+
 # Every scenario has a seed of its own, so its games and battles are the same on every run (ADR-239): the entry's Seed, else one made from
 # its name (32-bit FNV-1a); -Seed overrides both. Scenarios without a new game (the main menu, a replay, the editor) pass it unused.
 foreach ($scenario in $scenarios) {
@@ -1308,6 +1364,23 @@ foreach ($scenario in $selected) {
     if ($scenario.CastSpell) {
         $fixture.heroes[0].spells = @($scenario.CastSpell)
         $fixture.heroes[0].skills["magic.$($scenario.School).spells"] = 'Master'
+    }
+    if ($scenario.Columns) { $fixture.heroes[0].skills['tactics.tactics'] = 'Expert' }
+    if ($scenario.Bank) {
+        # Churchyard entrance (8,8), immediately north of Orrin.
+        $fixture.objects = @(@{ kind = 'bank'; definition = 'bank.churchyard'; id = 1; x = 7; y = 7 })
+        $fixture.heroes[0].skills['tactics.tactics'] = 'Expert'
+    }
+    if ($scenario.Roster) {
+        $cut = [int][Math]::Ceiling($scenario.Roster.Count / 2)
+        $stacks = @(for ($i = 0; $i -lt $scenario.Roster.Count; $i++) {
+            @{ slot = $i % $cut; creature = $scenario.Roster[$i]; count = 100 + $i }
+        })
+        $fixture.heroes[0].army = @($stacks[0..($cut - 1)])
+        $fixture.objects[0].garrison = @($stacks[$cut..($stacks.Count - 1)])
+        $fixture.heroes[0].skills['tactics.tactics'] = 'Basic'
+        if ($scenario.NoFort) { $null = $fixture.objects[0].buildings.Remove('fort') }
+        else { $fixture.heroes[0].warMachines = @('Offensive','Tent','Cart') }
     }
     $scenario.Map = Join-Path $Out "$($scenario.Name).ewmap.json"
     $fixture | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $scenario.Map
@@ -1435,6 +1508,19 @@ $run = {
     # A click missing its square can otherwise pass without firing a shot or casting a spell.
     if ($null -eq $using:Seed -and $scenario.ExpectedLog -and !$log.Contains($scenario.ExpectedLog)) {
         $errors += "Missing battle outcome: $($scenario.ExpectedLog)"
+    }
+    if ($scenario.ExpectedField -and !$log.Contains("Battle field: $($scenario.ExpectedField)")) {
+        $errors += "Missing battlefield: $($scenario.ExpectedField)"
+    }
+    if ($null -eq $using:Seed -and $scenario.ReloadGate) {
+        $gates = @([regex]::Matches($log, '(?m)^Battle gate: (\w+)') | ForEach-Object { $_.Groups[1].Value })
+        if (($gates -join ',') -ne 'standing,breached') { $errors += "Expected intact then reloaded broken gate. Found: $gates" }
+    }
+    if ($scenario.Roster) {
+        $guards = @([regex]::Matches($log, '(?m)^Battle actor: (\S+) guard\r?$') | ForEach-Object { $_.Groups[1].Value })
+        if (Compare-Object $scenario.Roster $guards -CaseSensitive) {
+            $errors += "Expected guard meshes: $($scenario.Roster). Found: $guards"
+        }
     }
     if ($scenario.Name -eq 'editor-ui-scale-min') {
         $preferencesPath = Join-Path $dir 'editor-settings.cfg'

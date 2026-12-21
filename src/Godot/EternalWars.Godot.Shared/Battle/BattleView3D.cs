@@ -366,9 +366,12 @@ public partial class BattleView3D : Node3D
         var units = battle.Units
             .Select(u => new BattleUnitInfo(u.Id, u.Side, u.Creature.Id, u.Count, u.Position, u.Width, u.Height, u.Machine))
             .ToList();
-        Open(new BattleStarted(
+        if (!Open(new BattleStarted(
             battle.Attacker.Hero, battle.Defender.Hero, battle.Defender.Guard, battle.Width, BattleState.Height, battle.IsAmbush,
-            units, battle.Obstacles.ToList(), battle.Siege is { } siege ? SiegeLayout.Of(siege) : null), _stage.Models);
+            units, battle.Obstacles.ToList(), battle.Siege is { } siege ? SiegeLayout.Of(siege) : null), _stage.Models))
+        {
+            return; // Hidden fights must not install zones or replace the active stack on another field.
+        }
         foreach (var zone in battle.Zones)
         {
             _stage.AddZone(zone.Id, zone.Spell.Value, zone.Rect);
@@ -381,12 +384,21 @@ public partial class BattleView3D : Node3D
     /// <summary>Hides the scene after the result has been seen.</summary>
     public void Close()
     {
+        ReleaseResources();
+        ShadowDepthChanged?.Invoke(null);
+        Closed?.Invoke();
+    }
+
+    /// <summary>A session can leave during battle. Retire its batches without reopening the map
+    /// or advancing the result flow. A restore instead keeps the scene's model cache.</summary>
+    public void ReleaseResources()
+    {
+        if (!IsOpen) return;
         _queue.Reset();
         IsOpen = false;
         Visible = false;
+        _stage.Models?.ReleaseModels();
         Clear();
-        ShadowDepthChanged?.Invoke(null);
-        Closed?.Invoke();
     }
 
     /// <summary>The ground point under the screen position, in cell units (fractions kept), or null off the field and a siege's structures.</summary>
@@ -453,18 +465,18 @@ public partial class BattleView3D : Node3D
         }
     }
 
-    private void Open(BattleStarted e, SceneryModels? reuse = null)
+    private bool Open(BattleStarted e, SceneryModels? reuse = null)
     {
         var state = _session.State;
         var battle = state.Battle!;
         if (!Seats.Shows(battle))
         {
-            return; // another computer's battle (ADR-195), or the computer's in a tournament (ADR-366): only its result shows on the map
+            return false; // another computer's battle (ADR-195), or the computer's in a tournament (ADR-366)
         }
 
         if (IsOpen && state.SlotPlayer != _slot)
         {
-            return; // another turn's battle while this one is shown (a simultaneous day, ADR-366): the replay shows it once this one is closed
+            return false; // another turn's battle while this one is shown (a simultaneous day, ADR-366)
         }
 
         _slot = state.SlotPlayer;
@@ -497,6 +509,7 @@ public partial class BattleView3D : Node3D
         }
 
         OnIdle();
+        return true;
     }
 
     /// <summary>
@@ -580,6 +593,7 @@ public partial class BattleView3D : Node3D
 
     private void OnIdle()
     {
+        if (!_instant) _stage.FitReadouts();
         RefreshReach();
         Idle?.Invoke();
     }

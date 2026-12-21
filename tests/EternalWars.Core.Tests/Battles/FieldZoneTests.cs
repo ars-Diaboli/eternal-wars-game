@@ -68,6 +68,30 @@ public class FieldZoneTests
         Assert.Contains(battle.Events, e => e is BattleZoneExpired { Spell.Value: "chaos.fire-wall" });
     }
 
+    [Fact]
+    public void OverlappingWallsExpireByIdEvenWhenTheirCellsAndSpellMatch()
+    {
+        var battle = Battle(("chaos.fire-wall", 1));
+        var own = battle.Add(Attacker, Sturdy("own"), 1, 0, 20);
+        battle.Add(Defender, Sturdy("enemy"), 1, 29, 20);
+        battle.StartWith(own);
+        var cell = new CellPosition(10, 10);
+
+        Assert.Null(battle.Engine.Cast(Attacker, "chaos.fire-wall", null, cell));
+        var first = Assert.Single(battle.State.Zones);
+        EndRound(battle);
+        Assert.Null(battle.Engine.Cast(Attacker, "chaos.fire-wall", null, cell));
+        var second = Assert.Single(battle.State.Zones, z => z.Id != first.Id);
+        Assert.Equal(first.Rect, second.Rect);
+
+        for (var round = 0; round < 3; round++) EndRound(battle);
+        Assert.Equal(first.Id, Assert.Single(battle.Events.OfType<BattleZoneExpired>()).Zone);
+        Assert.Equal(second, Assert.Single(battle.State.Zones));
+        EndRound(battle);
+        Assert.Empty(battle.State.Zones);
+        Assert.Equal(new[] { first.Id, second.Id }, battle.Events.OfType<BattleZoneExpired>().Select(e => e.Zone));
+    }
+
     // Fire Wall --------------------------------------------------------------------------------
 
     [Fact]

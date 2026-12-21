@@ -27,6 +27,9 @@ public partial class BattleUnitView : Node3D
     private MeshInstance3D? _figure;
 
     internal SceneryModel? Guard { private get; set; }
+    internal bool HasGuard => _guards.Count > 0;
+    internal bool CloseRanks { get; init; }
+    private bool _overPlate;
     private readonly List<MeshInstance3D> _guards = [];
     private SceneryDetail? _detail;
 
@@ -114,8 +117,9 @@ public partial class BattleUnitView : Node3D
             // The painted relief faces +Z. Mirror it across the field so both sides retain a full silhouette.
             BaseColor = Colors.White;
             var bounds = guard.Bounds;
-            var fit = extent * 1.12f / Math.Max(bounds.Size.X, bounds.Size.Y * 0.94f);
-            var hover = creature.IsFlying ? Hover * scale : 0;
+            var fit = extent * (CloseRanks ? 0.78f : 1.12f) / Math.Max(bounds.Size.X, bounds.Size.Y * 0.94f);
+            if (CloseRanks && creature.IsFlying) fit = Math.Min(fit, extent * 0.68f / bounds.Size.Y);
+            var hover = creature.IsFlying ? (CloseRanks ? 0.07f : Hover) * scale : 0;
             var foot = bounds.GetCenter() with { Y = bounds.Position.Y };
             var place = new Transform3D(Basis.FromScale(Vector3.One * fit), (Vector3.Up * (hover + 0.049f)) - (foot * fit));
             foreach (var (mesh, part) in guard.Parts)
@@ -149,7 +153,10 @@ public partial class BattleUnitView : Node3D
 
         BodyHeight = bodyHeight;
         _standing = Body.Basis;
-        _rest = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, 0);
+        // The camera looks down from +Z. Seat tall wings nearer the front of their own plate
+        // so their projected tips clear the feet of the previous rank. Keep the plate centred.
+        var front = CloseRanks && Guard is not null ? extent * (creature.IsFlying ? 0.23f : 0.10f) : 0;
+        _rest = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, front);
         ResetPose();
         AddChild(_labels);
         PositionLabels(facing);
@@ -190,11 +197,26 @@ public partial class BattleUnitView : Node3D
     private void PositionLabels(int facing)
     {
         var size = Height * BattleSpace.CellSize;
+        if (CloseRanks && Guard is not null)
+        {
+            // The outside edge belongs to the machines. Keep each count beside its own rank.
+            _labels.Position = _overPlate ? -BattleView3D.ScreenUp * (size * 0.24f)
+                : (BattleView3D.ScreenUp * (size * 0.26f)) + (Vector3.Right * (facing * size * 0.56f));
+            return;
+        }
+
         var flying = Guard is not null && Creature.IsFlying;
         var top = (2 * BodyHeight) + 0.14f;
         if (flying) top = Math.Min(top, size * 0.81f);
         _labels.Position = _rest + (BattleView3D.ScreenUp * top)
             + (flying ? Vector3.Left * (facing * size * 0.55f) : Vector3.Zero);
+    }
+
+    internal void KeepReadoutOnPlate(bool blocked)
+    {
+        if (_overPlate == blocked) return;
+        _overPlate = blocked;
+        PositionLabels(Side == BattleSide.Attacker ? 1 : -1);
     }
 
     private void FaceGuard(int facing)

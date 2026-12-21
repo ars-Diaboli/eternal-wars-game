@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Armies;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
@@ -495,6 +496,67 @@ public partial class LanGameTests
 
         Assert.Contains("this computer has 1", client.Failure);
         Assert.False(client.Session!.Execute(new EndTurnCommand(Red)).IsAccepted);
+    }
+
+    [Fact]
+    public void OverTcp_BothBattleViewsAgreeOnTargetsEventOrderAndResult()
+    {
+        var (session, host) = HostGame(Create("A.B"), remote: [Red]);
+        using var listener = new TcpGameListener(port: 0, loopbackOnly: true);
+        using var client = new GameClient(TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5)));
+        client.Join("Bob", Red);
+        Until(() =>
+        {
+            while (listener.TryAccept(out var accepted)) host.Accept(accepted);
+            Pump(host, client);
+            return client.Session is not null;
+        });
+
+        var remote = client.Session!;
+        var localEvents = Observe(session);
+        var remoteEvents = Observe(remote);
+        session.Execute(new MoveHeroCommand(Blue, A, new MapPosition(2, 0))).ThrowIfRejected();
+        Until(() =>
+        {
+            Pump(host, client);
+            return remote.State.Battle is not null;
+        });
+        var battle = session.State.Battle!;
+        var view = remote.State.Battle!;
+        Assert.Equal(battle.ActiveUnit?.Id, view.ActiveUnit?.Id);
+        Assert.Equal(battle.Width, view.Width);
+        var actions = Targets(battle).ToList();
+        Assert.Contains(actions, a => a is not null);
+        Assert.Equal(actions, Targets(view));
+        remote.Execute(new BattleRetreatCommand(Red)).ThrowIfRejected();
+        Until(() =>
+        {
+            Pump(host, client);
+            return remote.State.Battle is null;
+        });
+        Assert.Null(session.State.Battle);
+        Assert.Equal(localEvents, remoteEvents);
+        Assert.Equal("start", remoteEvents[0]);
+        Assert.Contains(remoteEvents, e => e.StartsWith("turn", StringComparison.Ordinal));
+        Assert.StartsWith("end", remoteEvents[^1]);
+        Assert.Equal(session.State.GetHero(A).Army.ToString(), remote.State.GetHero(A).Army.ToString());
+
+        static IEnumerable<BattleAction?> Targets(BattleState state)
+        {
+            for (var y = 0; y < BattleState.Height; y++)
+                for (var x = 0; x < state.Width; x++)
+                    yield return BattleTargeting.ActionAt(state, new CellPosition(x, y));
+        }
+
+        static List<string> Observe(GameSession game)
+        {
+            var order = new List<string>();
+            game.Events.Subscribe<BattleStarted>(_ => order.Add("start"));
+            game.Events.Subscribe<BattleRoundStarted>(e => order.Add($"round {e.Round}"));
+            game.Events.Subscribe<BattleTurnStarted>(e => order.Add($"turn {e.Unit} {e.Round}"));
+            game.Events.Subscribe<BattleEnded>(e => order.Add($"end {e.Winner} {e.Reason} {e.Experience}"));
+            return order;
+        }
     }
 
     [Fact]

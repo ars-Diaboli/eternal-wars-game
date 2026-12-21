@@ -50,6 +50,7 @@ internal partial class BattleFortification : Node3D
     private Material _material = null!;
     private int _level;
     private int _state = -1;
+    internal bool IsBreach => _state == 0;
 
     public void Bind(SiegeStructureInfo info, SiegeLayout layout, Material material)
     {

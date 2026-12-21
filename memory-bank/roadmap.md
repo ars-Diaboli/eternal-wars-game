@@ -130,8 +130,11 @@ minimap, editor UI, 2D harness.
       poses, all six machines, missile and flyer arcs, impacts and the five lasting zones (ADR-739).
 - [x] [Battle camera detail and timing](../docs/technical/development.md#battle-timing) with fitted
       scenery, guard detail, battle shadow range and repeated field and siege runs (ADR-741).
-- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with full-roster silhouette
-      review, articulated models where needed, entry latency, crowded battles and replay checks. Battle music remains separate.
+- [x] [Battle roster and encounter checks](../docs/papers/battle-scene-plan.md#roster-and-encounter-checks)
+      for both paint tiers, close ranks, siege reload, concurrent zones, TCP targeting and
+      repeated session exits (ADR-739, ADR-741). Bound independent entry loads (ADR-628).
+- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with articulated models where
+      needed, entry latency, sustained spell-heavy battles, multiplayer cameras and export checks. Battle music remains separate.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 
