@@ -78,6 +78,9 @@ public static class BattleMotion
         if (creature.HasTag(CreatureTags.Dragon)) return new(0.14f, 0.53f, 0.18f, 0.34f, 0.68f, 0.42f);
         if (creature.IsFlying) return new(0.08f, 0.40f, 0.24f, 0.29f, 0.88f, 0.28f);
         if (creature.HasTag(CreatureTags.Mounted)) return new(0.10f, 0.49f, 0.07f, 0.18f, 0, 0.23f);
+        // Bare fists have a shorter reach than the animated armour's blade.
+        if (creature.Id.Value is "academy.iron-golem" or "neutral.golden-golem")
+            return new(0.15f, 0.53f, 0.025f, 0.43f, 0, 0.52f);
         if (creature.HasTag(CreatureTags.Giant) || creature.HasTag(CreatureTags.Construct))
             return new(0.15f, 0.30f, 0.025f, 0.43f, 0, 0.52f);
         if (creature.HasTag(CreatureTags.Beast) || creature.HasTag(CreatureTags.Reptile))

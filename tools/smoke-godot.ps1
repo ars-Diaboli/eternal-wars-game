@@ -168,7 +168,7 @@ $scenarios = @(
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:944,477;58:key:Q;68:key:Enter' },
     @{ Name = 'game-battle-missing-art'; App = 'EternalWars.Game'; Frames = 48; Map = $battleMap; Seed = 42
-       Args = @('--battle-missing-guards'); ExpectedLog = 'Battle actor: haven.footman fallback'
+       Args = @('--battle-missing-guards'); ExpectedLog = 'Battle actor: inferno.imp fallback'
        Input = '3:key:Enter;10:key:Right;30:key:D' },
     @{ Name = 'game-battle-grid-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
        Settings = '{"interface":{"battleGrid":true,"battleReach":false}}'
@@ -1309,7 +1309,8 @@ foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','nec
         'inferno.pit-fiend','dungeon.manticore','stronghold.roc','swamp-bestiary.hydra',
         'conflux.fire-elemental','dragon-utopia.green-dragon','neutral.wolf',
         'necropolis.death-knight','swamp-bestiary.chaos-hydra','haven.griffin','haven.royal-griffin',
-        'sylvan.fire-bird','sylvan.silver-pegasus','stronghold.thunderbird') {
+        'sylvan.fire-bird','sylvan.silver-pegasus','stronghold.thunderbird',
+        'haven.footman','haven.guardian','haven.inquisitor','academy.animated-armor','inferno.pit-lord','sylvan.hunter') {
     $scenarios += @{ Name = "game-actor-counter-$($counter.Split('.')[1])"; App = 'EternalWars.Game'
         Frames = 76; Fps = 20; Map = $battleMap; GroundCode = 'g'; Phoenix = $true; Counter = $counter; Seed = 42
         Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'strikes back at Phoenix' }
@@ -1317,6 +1318,9 @@ foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','nec
 $scenarios += @{ Name = 'game-actor-return-fire'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap
     GroundCode = 'g'; ReturnFire = $true; Seed = 42
     Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Monk shoots back at Hunter' }
+
+$scenarios += @{ Name = 'game-actor-crossbow'; App = 'EternalWars.Game'; Frames = 68; Fps = 30; Map = $battleMap
+    GroundCode = 'g'; Seed = 42; Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Marksman shoots Iron Golem' }
 
 # The same occupied square must receive rubble at every speed, including skipped playback.
 $meteor = $scenarios | Where-Object Name -eq 'game-meteor-rubble'
@@ -1441,6 +1445,11 @@ foreach ($scenario in $selected) {
         $fixture.heroes[0].army[0].count = 1200
         $fixture.objects[0].creature = 'sylvan.phoenix'
         $fixture.objects[0].count = 1
+    }
+    if ($scenario.Name -eq 'game-actor-crossbow') {
+        $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
+        $fixture.heroes[0].army[0].creature = 'academy.iron-golem'
+        $fixture.objects[0].creature = 'haven.marksman'
     }
     if ($scenario.ReturnFire) {
         $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
@@ -1613,7 +1622,10 @@ $run = {
             'swamp-bestiary.hydra','swamp-bestiary.chaos-hydra','stronghold.roc','stronghold.thunderbird',
             'sylvan.pegasus','sylvan.silver-pegasus','sylvan.fire-bird','sylvan.phoenix',
             'dragon-utopia.red-dragon','dragon-utopia.green-dragon','dragon-utopia.azure-dragon',
-            'dragon-utopia.gold-dragon','dragon-utopia.black-dragon'
+            'dragon-utopia.gold-dragon','dragon-utopia.black-dragon',
+            'haven.footman','haven.crusader','haven.pikeman','haven.guardian','haven.zealot','haven.inquisitor',
+            'academy.iron-golem','academy.animated-armor','neutral.golden-golem','inferno.pit-fiend','inferno.pit-lord',
+            'haven.archer','haven.marksman','sylvan.hunter','sylvan.arcane-archer'
         )
         $rosterIds = if ($scenario.Phoenix) { @('sylvan.phoenix', ($scenario.Counter ?? 'haven.footman')) }
             else { $scenario.Roster }

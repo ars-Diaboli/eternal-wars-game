@@ -91,8 +91,55 @@ public class BattleMotionTests
         Assert.Equal(4, rigs.Count(r => r == CreatureRig.Steed));
         Assert.Equal(2, rigs.Count(r => r == CreatureRig.Hydra));
         Assert.Equal(8, rigs.Count(CreaturePose.Feathered));
+        Assert.Equal(36, rigs.Count(r => r != CreatureRig.None));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("swamp-bestiary.wyvern"));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("dragon-utopia.faerie-dragon"));
+    }
+
+    [Theory]
+    [InlineData("haven.footman", "haven.crusader", CreatureRig.Swordsman, CreatureJoint.Sword)]
+    [InlineData("haven.pikeman", "haven.guardian", CreatureRig.Pikeman, CreatureJoint.Pike)]
+    [InlineData("haven.zealot", "haven.inquisitor", CreatureRig.Hammer, CreatureJoint.Sword)]
+    [InlineData("academy.iron-golem", "neutral.golden-golem", CreatureRig.Construct, CreatureJoint.Fist)]
+    [InlineData("academy.animated-armor", null, CreatureRig.Construct, CreatureJoint.Sword)]
+    [InlineData("inferno.pit-fiend", "inferno.pit-lord", CreatureRig.Fiend, CreatureJoint.Cleaver)]
+    public void WeaponFollowsTheStackStrikeAndRecovers(string basic, string? upgrade, CreatureRig rig, CreatureJoint weapon)
+    {
+        foreach (var id in new[] { basic, upgrade }.OfType<string>())
+        {
+            Assert.Equal(rig, CreaturePose.RigFor(id));
+            var strike = BattleMotion.Strike(CreatureCatalog.Default.Get(id));
+            var raised = new CreaturePose(Strike: strike.Approach(strike.Windup).Drive).Rotation(weapon, 1);
+            var hit = new CreaturePose(Strike: strike.Approach(1).Drive).Rotation(weapon, 1);
+            Assert.True(weapon == CreatureJoint.Fist ? hit.Pitch > raised.Pitch : hit.Pitch < raised.Pitch);
+            Assert.Equal(hit, new CreaturePose(Strike: strike.Recover(0).Drive).Rotation(weapon, 1));
+            Assert.Equal(default, new CreaturePose(Strike: strike.Recover(1).Drive).Rotation(weapon, 1));
+        }
+    }
+
+    [Theory]
+    [InlineData("haven.archer", CreatureRig.Bow)]
+    [InlineData("sylvan.hunter", CreatureRig.Bow)]
+    [InlineData("sylvan.arcane-archer", CreatureRig.Bow)]
+    [InlineData("haven.marksman", CreatureRig.Crossbow)]
+    public void RangedWeaponsLevelBeforeRelease(string id, CreatureRig rig)
+    {
+        Assert.Equal(rig, CreaturePose.RigFor(id));
+        var pose = CreaturePose.Shot(1, releasing: false);
+        Assert.Equal(pose, CreaturePose.Shot(1, releasing: true));
+        Assert.Equal(default, CreaturePose.Shot(0, releasing: true));
+        var weapon = rig == CreatureRig.Crossbow ? CreatureJoint.Stock : CreatureJoint.Bow;
+        Assert.True(pose.Rotation(weapon, 0).Pitch > 0);
+        var loose = CreaturePose.Shot(0.75f, releasing: true);
+        Assert.True(loose.Rotation(weapon, 0).Pitch > 0);
+        Assert.Equal(0, loose.Pull);
+        if (rig == CreatureRig.Bow)
+        {
+            Assert.True(pose.Rotation(CreatureJoint.DrawArm, 0).Pitch < 0);
+            Assert.Equal(default, loose.Rotation(CreatureJoint.DrawArm, 0));
+        }
+        Assert.Equal(default, pose.Rotation(CreatureJoint.Thigh, 1));
+        Assert.Equal(default, pose.Rotation(CreatureJoint.Elbow, 1));
     }
 
     [Theory]

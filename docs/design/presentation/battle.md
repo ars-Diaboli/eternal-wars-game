@@ -45,6 +45,12 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   at contact and settle above the plate. Keep the rider visible between the Pegasus wings.
   The Phoenix spreads its wings as it rises from the ashes. Its count returns after the rise.
   Preserve the distinct colours of the Fire Bird, Phoenix and Thunderbird at both texture tiers.
+- **Weapons on foot** (ADR-749). Keep the sword or hammer in the striking hand through the
+  backswing and hit. The shield braces separately. Both hands follow the pike as it levels
+  for a thrust, including a Guardian's first strike. A golem leads with its fist. Keep the
+  Pit Fiend's blade clear of its wings. For a shot, turn the bow or crossbow towards the target.
+  Draw the bowstring with the rear hand and release it before the bow arm lowers. Start the
+  missile at the raised weapon, including in close ranks and after a side change.
 - **Actors** (ADR-739). The enamel band on a stack's base shows its side. A white rim marks the
   active unit. The body turns and the count changes sides with a controlled flyer. A turn, stride,
   wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body

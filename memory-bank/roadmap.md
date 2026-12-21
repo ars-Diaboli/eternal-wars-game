@@ -51,6 +51,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       against the painted guards in combat (ADR-749).
 - [x] Articulate the [four feathered pairs](../docs/papers/battle-scene-plan.md#feathered-flyers),
       including Phoenix rebirth and mounted flight (ADR-749).
+- [x] Articulate [weapons on foot](../docs/papers/battle-scene-plan.md#weapons-on-foot)
+      for Haven troops, constructs, Pit Fiends, Pit Lords and Sylvan archers (ADR-749).
 - [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with other creature families,
       entry latency and export checks. Battle music remains separate.
 

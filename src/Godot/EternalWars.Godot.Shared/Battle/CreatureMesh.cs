@@ -36,6 +36,15 @@ internal sealed partial class CreatureMesh
             case CreatureRig.Raptor:
                 Bird(id, rig);
                 break;
+            case CreatureRig.Swordsman:
+            case CreatureRig.Pikeman:
+            case CreatureRig.Hammer:
+            case CreatureRig.Construct:
+            case CreatureRig.Fiend:
+            case CreatureRig.Bow:
+            case CreatureRig.Crossbow:
+                Infantry(id, rig);
+                break;
             default: throw new ArgumentOutOfRangeException(nameof(rig));
         }
 

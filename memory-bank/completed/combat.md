@@ -1,6 +1,8 @@
 # Combat delivery history
 
 ## Phase 2: Armies and combat ✅
+- [x] [Weapons on foot](../../docs/papers/battle-scene-plan.md#weapons-on-foot) with separate grips,
+      shields, gauntlets, pike thrusts and aimed bow and crossbow shots (ADR-749).
 - [x] [Feathered flyers](../../docs/papers/battle-scene-plan.md#feathered-flyers) with folding wings,
       talon strikes, mounted flight and Phoenix rebirth (ADR-749).
 - [x] [Articulated dragons, cavalry and Hydras](../../docs/papers/battle-scene-plan.md#articulated-creatures)

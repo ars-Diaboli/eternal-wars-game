@@ -57,6 +57,11 @@ internal sealed class BattleCreature
 
     public float Height { get; }
 
+    // Full draw is level with the shoulder. Include the rearward shift at the release frame.
+    public Vector3 Muzzle(Vector3 direction, CreatureRig rig) =>
+        _skeleton.Position + Vector3.Up * (0.88f * _skeleton.Scale.Y)
+        + direction * ((rig == CreatureRig.Crossbow ? 0.61f : 0.54f) * _skeleton.Scale.X - 0.055f);
+
     public void SetSide(Color colour)
     {
         var c = colour.SrgbToLinear();
@@ -72,6 +77,11 @@ internal sealed class BattleCreature
         for (var i = 0; i < _bones.Length; i++)
         {
             var a = pose.Rotation(_bones[i].Motion, _bones[i].Side);
+            if (_bones[i].Motion == CreatureJoint.Nock)
+            {
+                var rest = _skeleton.GetBoneRest(i).Origin;
+                _skeleton.SetBonePosePosition(i, rest - CreatureMesh.BowAxis * (0.25f * pose.Pull));
+            }
             _skeleton.SetBonePoseRotation(i, Quaternion.FromEuler(new Vector3(a.Roll, a.Yaw, a.Pitch)));
         }
     }

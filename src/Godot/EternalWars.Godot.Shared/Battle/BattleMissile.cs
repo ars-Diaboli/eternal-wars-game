@@ -32,7 +32,7 @@ internal static class BattleMissile
         {
             if (shooter is null) return;
             if (kind == WarMachineKind.Catapult) shooter.Recoil(u);
-            else if (kind is null) shooter.PoseAlong(aim, -0.055f * u, -0.35f * u);
+            else if (kind is null) shooter.AimShot(aim, -u, u, releasing: false);
         }), 0f, 1f, delay);
         tween.TweenCallback(Callable.From(() =>
         {
@@ -56,7 +56,7 @@ internal static class BattleMissile
             {
                 var release = Math.Min(1, u * 2.4f);
                 var brace = BattleMotion.Arc(release) * 0.6f - (1 - release);
-                shooter.PoseAlong(aim, 0.055f * brace, 0.35f * brace);
+                shooter.AimShot(aim, brace, 1 - release, releasing: true);
             }
             else shooter.Recoil(kind == WarMachineKind.Catapult ? 1 - u : BattleMotion.Arc(Math.Min(1, u * 1.8f)));
         }), 0f, 1f, seconds - delay);

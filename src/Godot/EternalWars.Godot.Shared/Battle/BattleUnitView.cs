@@ -245,9 +245,25 @@ public partial class BattleUnitView : Node3D
     }
 
     internal Vector3 CenterOffset => _rest + (Vector3.Up * BodyHeight);
-    internal Vector3 Launch(Vector3 direction) => _engine is null
-        ? CenterOffset + (Vector3.Up * BodyHeight * 0.28f) + (direction * Width * 0.16f)
-        : _rest + (Body.Basis * _engine.Muzzle);
+    internal Vector3 Launch(Vector3 direction)
+    {
+        if (_engine is not null) return _rest + (Body.Basis * _engine.Muzzle);
+        if (_rig is not null && Rig is CreatureRig.Bow or CreatureRig.Crossbow)
+            return _rest + _rig.Muzzle(direction, Rig);
+        return CenterOffset + (Vector3.Up * BodyHeight * 0.28f) + (direction * Width * 0.16f);
+    }
+
+    internal void AimShot(Vector3 direction, float brace, float draw, bool releasing)
+    {
+        if (_rig is not null && Rig is CreatureRig.Bow or CreatureRig.Crossbow or CreatureRig.Fiend)
+        {
+            FaceTravel(direction, draw);
+            Body.Position = _rest + direction * (0.055f * brace);
+            _rig.Pose(CreaturePose.Shot(draw, releasing));
+        }
+        else
+            PoseAlong(direction, 0.055f * brace, 0.35f * brace);
+    }
 
     // The articulated body can turn through a full half-circle. Its rest basis mirrors local X.
     internal void FaceTravel(Vector3 direction, float amount)

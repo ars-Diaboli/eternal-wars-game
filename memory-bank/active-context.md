@@ -18,7 +18,8 @@
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)
   with a physical controller. Cell targeting still uses the mouse.
 - **Creature motion** (ADR-749). Use the [feathered flyer checks](../docs/papers/battle-scene-plan.md#feathered-flyers)
-  when changing flight, rebirth or rider poses. Check the packed wing tips against the next rank.
+  when changing flight, rebirth or rider poses. Compare [weapons on foot](../docs/papers/battle-scene-plan.md#weapons-on-foot)
+  at first strike, contact and shot release. Check both wings and weapons against the next rank.
 - **Battle rendering**. Investigate [entry stalls](../docs/papers/battle-scene-plan.md#isolated-entry-and-zoom-repeats)
   and check [battle landscapes](../docs/design/presentation/battle.md#battle-screen)
   at both zoom limits. Repeat the [siege checks](../docs/papers/battle-scene-plan.md#siege-camera-checks)

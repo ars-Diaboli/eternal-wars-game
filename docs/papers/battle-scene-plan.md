@@ -311,7 +311,7 @@ The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws,
 
 #### Actor and effect checks
 
-The battle camera uses [jointed models](#articulated-creatures) for 21 creatures and the painted guards for the other 168. The guard shader poses each instance independently. Compare the [feathered flyers](#feathered-flyers) with the remaining guards. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
+The battle camera uses [jointed models](#articulated-creatures) for 36 creatures and the painted guards for the other 153. The guard shader poses each instance independently. Compare the [feathered flyers](#feathered-flyers) with the remaining guards. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
 
 The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
 
@@ -501,7 +501,7 @@ weighted surfaces and shared geometry. They have no independent joints.
 #### Articulated creatures
 
 [ADR-749](../../memory-bank/decisions/presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22)
-covers 21 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
+covers 36 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
 selects the exact IDs and samples local joint angles. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
 builds one opaque surface per creature. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
 shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.
@@ -574,6 +574,33 @@ At 2560 × 1440 High, the settled crowded Castle view with two Griffins, a Phoen
 a Bone Dragon used 639,774 triangles and 298 draws. The matching view with the three
 feathered guards used 701,712 triangles and 298 draws. Both include the whole field.
 Use these counts to check geometry. Movie capture includes encoding time.
+
+#### Weapons on foot
+
+The [infantry builder](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.Infantry.cs)
+shares the leg joints and varies the torso, armour and head. The [weapon builder](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.Weapons.cs)
+anchors the blade to the wrist. The pike owns both grips and the forearms follow them.
+An archer pulls a single joint shared by the string and rear hand. The string returns
+during the first quarter of the arm's recovery. The Marksman raises a rigid stock.
+Both launch from the fitted weapon at full aim. Keep the existing projectile duration.
+
+| Models | Roster page | Bones | Triangles per body | Camera check |
+|---|---|---:|---:|---|
+| Footman, Crusader | 01 | 10 | 588, 768 | Compare the round and kite shields. Watch the separate sword arm clear the shield. |
+| Pikeman, Guardian | 01 | 7 | 543, 613 | The pike turns from upright to level. The Guardian hits first at frame 26. |
+| Zealot, Inquisitor | 01 | 10 | 532, 714 | Keep the mace and square hammer visible on the backswing. |
+| Archer, Hunter, Arcane Archer | 01, 02 | 9 | 552–586 | Compare the quivers, green hoods and illuminated tips. Follow the Hunter's string hand. |
+| Marksman | 01 | 7 | 536 | Check the horizontal limbs and follow the second shot at frames 36–42. |
+| Iron Golem, Golden Golem | 04, 14 | 8 | 1,092 | The forward fist clears the plate at contact. Check the visor and stepped chest plates. |
+| Animated Armor | 04 | 10 | 1,040 | The grip turns the sword into the strike after the long brace. |
+| Pit Fiend, Pit Lord | 07 | 17 | 1,424, 1,440 | Watch the serrated blade rise past the folded wings and the bright edge on the Pit Lord. |
+
+Compare the [counter scenes](#reproduction) at frames 34, 37, 40 and 44. For the Guardian
+use 21, 23, 26 and 30 because of first strike. Compare roster pages on High and Low.
+At 2560 × 1440 High the settled crowded Castle view with eight replacements used
+522,743 triangles and 300 draws including 94 shadows. The matched painted infantry
+baseline used 639,774 triangles and 298 draws including 92 shadows. The difference
+covers the whole scene. Use the logged mesh counts above for individual bodies.
 
 #### Crowded deployment
 
@@ -804,7 +831,8 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-actor-flight`, `game-actor-rebirth` | 29, 31 | Check the Bone Dragon's lift and ground marker, then the Phoenix returning to its base after retaliation. |
 | `game-actor-counter-*` | 26, 34, 37, 40–44 | Compare first contact, wind-up and retaliation. The target starts to flash before the attacker finishes recovering. |
 | `game-roster-contrast-*` | 24 | Compare Academy casters on snow and elemental silhouettes on ice and lava with their grass pages. |
-| `game-actor-return-fire` | 15–45 | Follow the Hunter's shot and the Monk's return shot. Check the hit flash and stack count at each end. |
+| `game-actor-crossbow` | 36–42 | Watch the Marksman level the stock, fire a second time and recover. Check both hits against the Iron Golem in the log. |
+| `game-actor-return-fire` | 11–45 | Follow the Hunter's shot and the Monk's return shot. Check the hit flash and stack count at each end. |
 | `game-engine-glaive`, `game-engine-catapult`, `game-engine-cannon` | 64, 111, 119 | Follow the spinning miss, high stone and cannon shot. Inspect the cart and the tent healing the Archer. |
 | `game-cast-*`, `game-meteor-rubble*` | 73–85 | Compare the three wall silhouettes and Consecrate against their cells. Check lightning, revival, the summoned stack and meteor impacts. Compare the same rubble at Normal, Fast and Instant speed. |
 | `game-battle-control`, `game-battle-teleport`, `game-battle-mirror` | 120–140 | Check facing and ownership, both ends of a transfer and independent appearance of the copy. |
@@ -836,6 +864,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [x] Review standing silhouettes on both texture tiers, packed wings and one counterattack per family. Identify candidates for articulated models.
 - [x] Compare jointed dragons, mounted troops and Hydras at rest, wind-up, contact and recovery.
 - [x] Review the four feathered pairs, their counterattacks, Phoenix rebirth and Pegasus summoning.
+- [x] Check [weapons on foot](#weapons-on-foot) during first strike, retaliation, aimed release and crowded deployment.
 - [x] Check scripted controller focus, activation, return, layered cancellation, deployment, spell targeting and read-only replay.
 - [ ] Repeat the hardware pass with a physical controller. Godot detected no connected pad during the scripted checks.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.
