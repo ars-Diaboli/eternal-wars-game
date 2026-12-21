@@ -221,7 +221,7 @@ public partial class BattleUnitView : Node3D
 
         // A spread wing can reach past the edge of a loose formation's plate. Keep
         // the bar beside the feet, clear of the sweep even with a four-digit count.
-        if (Rig == CreatureRig.Dragon)
+        if (_rig is not null && Creature.IsFlying)
         {
             _labels.Position = _rest + BattleView3D.ScreenUp * (size * 0.12f)
                 + Vector3.Left * (facing * (size * 0.62f + BarWidth / 2));
@@ -268,10 +268,11 @@ public partial class BattleUnitView : Node3D
         Pose((direction * reach) + (Vector3.Up * lift), twist, beat: beat, strike: strike, flinch: flinch);
     }
 
-    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0, float strike = 0, float flinch = 0)
+    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0, float strike = 0, float flinch = 0,
+        float glide = 0)
     {
         Body.Position = _rest + offset;
-        _rig?.Pose(new CreaturePose(turn, stride, beat, strike, Flinch: flinch));
+        _rig?.Pose(new CreaturePose(turn, stride, beat, strike, Flinch: flinch, Glide: glide));
         foreach (var mesh in _guards)
         {
             mesh.SetInstanceShaderParameter("battle_pose", new Vector4(turn, stride, beat, 1));

@@ -41,6 +41,7 @@ void fragment() {
     ROUGHNESS = metal ? 0.36 : 0.76;
     METALLIC = metal ? 0.55 : 0.0;
     SPECULAR = metal ? 0.58 : 0.23;
-    EMISSION = base * (light ? 2.45 : 0.34) + vec3(0.13,0.12,0.10) * rim
+    // Vertex alpha masks luminous feather tips on the opaque surface.
+    EMISSION = base * (light ? 2.45 : 0.34 + 1.75 * (1.0 - COLOR.a)) + vec3(0.13,0.12,0.10) * rim
         + vec3(1.0,0.06,0.02) * battle_flash;
 }

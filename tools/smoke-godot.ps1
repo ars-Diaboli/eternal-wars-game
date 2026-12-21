@@ -1308,7 +1308,8 @@ $scenarios += @{ Name = 'game-actor-rebirth'; App = 'EternalWars.Game'; Frames =
 foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','necropolis.bone-dragon',
         'inferno.pit-fiend','dungeon.manticore','stronghold.roc','swamp-bestiary.hydra',
         'conflux.fire-elemental','dragon-utopia.green-dragon','neutral.wolf',
-        'necropolis.death-knight','swamp-bestiary.chaos-hydra') {
+        'necropolis.death-knight','swamp-bestiary.chaos-hydra','haven.griffin','haven.royal-griffin',
+        'sylvan.fire-bird','sylvan.silver-pegasus','stronghold.thunderbird') {
     $scenarios += @{ Name = "game-actor-counter-$($counter.Split('.')[1])"; App = 'EternalWars.Game'
         Frames = 76; Fps = 20; Map = $battleMap; GroundCode = 'g'; Phoenix = $true; Counter = $counter; Seed = 42
         Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'strikes back at Phoenix' }
@@ -1605,16 +1606,21 @@ $run = {
         $gates = @([regex]::Matches($log, '(?m)^Battle gate: (\w+)') | ForEach-Object { $_.Groups[1].Value })
         if (($gates -join ',') -ne 'standing,breached') { $errors += "Expected intact then reloaded broken gate. Found: $gates" }
     }
-    if ($scenario.Roster) {
-        $actors = @([regex]::Matches($log, '(?m)^Battle actor: (\S+) (?:guard|rig)\r?$') | ForEach-Object { $_.Groups[1].Value })
-        if (Compare-Object $scenario.Roster $actors -CaseSensitive) {
-            $errors += "Expected battle models: $($scenario.Roster). Found: $actors"
-        }
-        foreach ($id in $scenario.Roster) {
-            if ($id -match '^(haven\.(champion|lancer)|necropolis\.(dark-knight|death-knight|bone-dragon|ghost-dragon)|swamp-bestiary\.(chaos-)?hydra|dragon-utopia\.(red|green|azure|gold|black)-dragon)$' -and
-                    !$log.Contains("Battle actor: $id rig")) {
-                $errors += "Missing articulated model for $id"
-            }
+    if ($scenario.Roster -or $scenario.Phoenix) {
+        $rigs = @(
+            'haven.champion','haven.lancer','haven.griffin','haven.royal-griffin',
+            'necropolis.dark-knight','necropolis.death-knight','necropolis.bone-dragon','necropolis.ghost-dragon',
+            'swamp-bestiary.hydra','swamp-bestiary.chaos-hydra','stronghold.roc','stronghold.thunderbird',
+            'sylvan.pegasus','sylvan.silver-pegasus','sylvan.fire-bird','sylvan.phoenix',
+            'dragon-utopia.red-dragon','dragon-utopia.green-dragon','dragon-utopia.azure-dragon',
+            'dragon-utopia.gold-dragon','dragon-utopia.black-dragon'
+        )
+        $rosterIds = if ($scenario.Phoenix) { @('sylvan.phoenix', ($scenario.Counter ?? 'haven.footman')) }
+            else { $scenario.Roster }
+        $expected = @(foreach ($id in $rosterIds) { if ($id -cin $rigs) { "$id rig" } else { "$id guard" } })
+        $actors = @([regex]::Matches($log, '(?m)^Battle actor: (\S+ (?:guard|rig|fallback))\r?$') | ForEach-Object { $_.Groups[1].Value })
+        if (Compare-Object $expected $actors -CaseSensitive) {
+            $errors += "Expected battle models: $expected. Found: $actors"
         }
     }
     if ($scenario.Name -in 'game-battle-pad','game-battle-pad-720p') {

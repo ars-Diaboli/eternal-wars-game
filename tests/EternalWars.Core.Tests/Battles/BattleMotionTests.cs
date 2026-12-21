@@ -49,6 +49,9 @@ public class BattleMotionTests
     [InlineData("haven.footman")]
     [InlineData("haven.champion")]
     [InlineData("sylvan.pegasus")]
+    [InlineData("haven.royal-griffin")]
+    [InlineData("stronghold.thunderbird")]
+    [InlineData("sylvan.phoenix")]
     [InlineData("academy.iron-golem")]
     [InlineData("necropolis.bone-dragon")]
     [InlineData("neutral.wolf")]
@@ -87,8 +90,56 @@ public class BattleMotionTests
         Assert.Equal(7, rigs.Count(r => r == CreatureRig.Dragon));
         Assert.Equal(4, rigs.Count(r => r == CreatureRig.Steed));
         Assert.Equal(2, rigs.Count(r => r == CreatureRig.Hydra));
-        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("sylvan.pegasus"));
+        Assert.Equal(8, rigs.Count(CreaturePose.Feathered));
+        Assert.Equal(CreatureRig.None, CreaturePose.RigFor("swamp-bestiary.wyvern"));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("dragon-utopia.faerie-dragon"));
+    }
+
+    [Theory]
+    [InlineData("haven.griffin", "haven.royal-griffin", CreatureRig.Griffin)]
+    [InlineData("sylvan.fire-bird", "sylvan.phoenix", CreatureRig.Firebird)]
+    [InlineData("stronghold.roc", "stronghold.thunderbird", CreatureRig.Raptor)]
+    [InlineData("sylvan.pegasus", "sylvan.silver-pegasus", CreatureRig.Pegasus)]
+    public void FeatheredPairsShareTheFlightAndAttackCues(string basic, string upgrade, CreatureRig rig)
+    {
+        foreach (var id in new[] { basic, upgrade })
+        {
+            Assert.Equal(rig, CreaturePose.RigFor(id));
+            var creature = CreatureCatalog.Default.Get(id);
+            Assert.True(creature.IsFlying);
+            var strike = BattleMotion.Strike(creature);
+            var windup = strike.Approach(strike.Windup);
+            var hit = strike.Approach(1);
+            var draw = new CreaturePose(Beat: windup.Stroke, Strike: windup.Drive);
+            var contact = new CreaturePose(Beat: hit.Stroke, Strike: hit.Drive);
+            Assert.True(draw.Rotation(CreatureJoint.Talon, 0).Pitch < 0);
+            Assert.True(contact.Rotation(CreatureJoint.Talon, 0).Pitch > 0);
+            Assert.True(draw.Rotation(CreatureJoint.Fan, 1).Pitch > 0);
+            Assert.True(contact.Rotation(CreatureJoint.Fan, 1).Pitch < 0);
+        }
+    }
+
+    [Theory]
+    [InlineData(0.15f, 0.25f)]
+    [InlineData(0.30f, 0.25f)]
+    [InlineData(0.60f, 0.125f)]
+    public void FlightAndRebirthMoveBothWingsAndSettleAtRest(float seconds, float peak)
+    {
+        Assert.Equal(0f, CreaturePose.Wingbeat(0, seconds));
+        Assert.Equal(0f, CreaturePose.Wingbeat(1, seconds));
+        var up = new CreaturePose(Beat: CreaturePose.Wingbeat(peak, seconds), Glide: BattleMotion.Arc(peak));
+        var down = new CreaturePose(Beat: CreaturePose.Wingbeat(peak * 3, seconds), Glide: BattleMotion.Arc(peak * 3));
+        Assert.True(up.Rotation(CreatureJoint.Wing, 1).Roll < 0);
+        Assert.True(down.Rotation(CreatureJoint.Wing, 1).Roll > 0);
+        foreach (var joint in new[] { CreatureJoint.Wing, CreatureJoint.Forewing, CreatureJoint.Fan })
+            Assert.Equal(-down.Rotation(joint, 1).Roll, down.Rotation(joint, -1).Roll);
+        Assert.True(up.Rotation(CreatureJoint.Talon, 0).Pitch < 0);
+        Assert.True(up.Rotation(CreatureJoint.HindLeg, 0).Pitch < 0);
+        Assert.True(up.Rotation(CreatureJoint.Train, 1).Yaw > 0);
+        Assert.True(up.Rotation(CreatureJoint.Primary, 1).Pitch > 0);
+        Assert.True(down.Rotation(CreatureJoint.Primary, 1).Pitch < 0);
+        Assert.Equal(-down.Rotation(CreatureJoint.Primary, -1).Pitch, down.Rotation(CreatureJoint.Primary, 1).Pitch);
+        Assert.NotEqual(up.Rotation(CreatureJoint.Forewing, 1), up.Rotation(CreatureJoint.Fan, 1));
     }
 
     [Fact]

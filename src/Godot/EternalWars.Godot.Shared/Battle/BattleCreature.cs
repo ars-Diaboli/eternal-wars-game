@@ -34,13 +34,14 @@ internal sealed class BattleCreature
             _skeleton.SetBoneRest(i, new Transform3D(Basis.Identity, position));
         }
         _skeleton.ResetBonePoses();
+        var flying = rig == CreatureRig.Dragon || CreaturePose.Feathered(rig);
         var scale = extent * (spacing switch
         {
             RankSpacing.Packed => 0.53f,
             RankSpacing.Close => 0.63f,
-            _ => rig == CreatureRig.Dragon ? 0.84f : 0.97f,
+            _ => flying ? 0.84f : 0.97f,
         });
-        var hover = rig == CreatureRig.Dragon ? extent * (spacing == RankSpacing.Open ? 0.11f : 0.035f) : 0;
+        var hover = flying ? extent * (spacing == RankSpacing.Open ? 0.11f : 0.035f) : 0;
         _skeleton.Position = Vector3.Up * (0.049f + hover);
         _skeleton.Scale = Vector3.One * scale;
         Height = 0.049f + hover + scale * (rig == CreatureRig.Steed ? 1.37f : 1.25f);

@@ -40,6 +40,11 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   lower their weapon as the horse extends its neck. The Hydra's centre head leads the
   outer heads. Match contact to the target flash and return every joint to rest on recovery
   or cancelled playback. Keep counts clear of folded wings and raised weapons.
+- **Feathered flight** (ADR-749). The Griffin, Fire Bird, Roc and Pegasus pairs fold at the
+  elbow and trail the outer feathers at the wrist. Pull the legs in on takeoff, reach forward
+  at contact and settle above the plate. Keep the rider visible between the Pegasus wings.
+  The Phoenix spreads its wings as it rises from the ashes. Its count returns after the rise.
+  Preserve the distinct colours of the Fire Bird, Phoenix and Thunderbird at both texture tiers.
 - **Actors** (ADR-739). The enamel band on a stack's base shows its side. A white rim marks the
   active unit. The body turns and the count changes sides with a controlled flyer. A turn, stride,
   wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body

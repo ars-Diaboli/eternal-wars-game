@@ -27,6 +27,15 @@ internal sealed partial class CreatureMesh
             case CreatureRig.Dragon: Dragon(id); break;
             case CreatureRig.Hydra: Hydra(id); break;
             case CreatureRig.Steed: Cavalry(id); break;
+            case CreatureRig.Pegasus:
+                Cavalry(id, winged: true);
+                FeatherWings(rig, Plumage.For(id), false);
+                break;
+            case CreatureRig.Griffin:
+            case CreatureRig.Firebird:
+            case CreatureRig.Raptor:
+                Bird(id, rig);
+                break;
             default: throw new ArgumentOutOfRangeException(nameof(rig));
         }
 

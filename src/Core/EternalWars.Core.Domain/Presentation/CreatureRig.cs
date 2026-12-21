@@ -1,18 +1,19 @@
 namespace EternalWars.Core.Domain.Presentation;
 
 /// <summary>Only silhouettes with authored geometry opt out of the painted battle guard (ADR-749).</summary>
-public enum CreatureRig { None, Dragon, Steed, Hydra }
+public enum CreatureRig { None, Dragon, Steed, Hydra, Griffin, Firebird, Raptor, Pegasus }
 
 public enum CreatureJoint
 {
     Body, Tail, Thigh, Shin, Shoulder, Wrist, Neck, Skull, Jaw, Rider, Arm, Lance, Rein,
+    Wing, Forewing, Fan, Primary, Talon, Toe, Train, HindLeg,
 }
 
 /// <summary>Angles in local radians. A positive pitch lifts the +X muzzle. The two sides share a rest pose.</summary>
 public readonly record struct JointAngles(float Roll = 0, float Yaw = 0, float Pitch = 0);
 
 public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, float Beat = 0,
-    float Strike = 0, float Fall = 0, float Flinch = 0)
+    float Strike = 0, float Fall = 0, float Flinch = 0, float Glide = 0)
 {
     public static CreatureRig RigFor(string id) => id switch
     {
@@ -21,8 +22,23 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
             or "dragon-utopia.black-dragon" => CreatureRig.Dragon,
         "haven.lancer" or "haven.champion" or "necropolis.dark-knight" or "necropolis.death-knight" => CreatureRig.Steed,
         "swamp-bestiary.hydra" or "swamp-bestiary.chaos-hydra" => CreatureRig.Hydra,
+        "haven.griffin" or "haven.royal-griffin" => CreatureRig.Griffin,
+        "sylvan.fire-bird" or "sylvan.phoenix" => CreatureRig.Firebird,
+        "stronghold.roc" or "stronghold.thunderbird" => CreatureRig.Raptor,
+        "sylvan.pegasus" or "sylvan.silver-pegasus" => CreatureRig.Pegasus,
         _ => CreatureRig.None,
     };
+
+    public static bool Feathered(CreatureRig rig) =>
+        rig is CreatureRig.Griffin or CreatureRig.Firebird or CreatureRig.Raptor or CreatureRig.Pegasus;
+
+    // Keep the large wing stroke legible even on a long move lasting just 0.6 seconds.
+    public static float Wingbeat(float progress, float seconds)
+    {
+        if (progress is <= 0 or >= 1) return 0;
+        var cycles = seconds > 0.42f ? 2 : 1;
+        return MathF.Sin(MathF.Tau * cycles * progress);
+    }
 
     // Signed side for wings, diagonal gait for hooves, fan position for the Hydra's heads.
     public JointAngles Rotation(CreatureJoint joint, float side)
@@ -31,6 +47,7 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
         var drive = Math.Max(0, Strike);
         var step = Stride * side;
         var recoil = Flinch + Fall;
+        var sweep = Math.Max(0, -Beat);
         return joint switch
         {
             CreatureJoint.Body => new(Yaw: Turn * 0.39f, Pitch: 0.08f * (draw - drive) + 0.12f * Flinch),
@@ -39,6 +56,20 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
             CreatureJoint.Shin => new(Pitch: -0.75f * Math.Max(0, step) + 0.51f * Fall),
             CreatureJoint.Shoulder => new(-side * (Beat * 0.59f + draw * 0.14f - Fall * 0.54f), side * 0.27f * drive),
             CreatureJoint.Wrist => new(side * (0.50f * Beat + 0.72f * Fall), -side * (draw * 0.24f + Flinch * 0.38f)),
+            // Fold on the upstroke. Open the elbow on the power stroke and trail the tips.
+            CreatureJoint.Wing => new(side * (-0.32f * Beat + 0.44f * sweep + 0.31f * Glide + 0.76f * Fall),
+                side * (0.40f * drive - 0.23f * draw), 0.32f * Flinch),
+            CreatureJoint.Forewing => new(side * (0.30f * Glide + 0.18f * sweep),
+                side * (0.29f * Beat - 0.34f * Glide), 0.31f * draw - 0.25f * drive + 0.79f * Fall),
+            CreatureJoint.Fan => new(side * (0.34f * Beat + 0.45f * Fall), -side * 0.23f * Turn,
+                0.43f * Beat + 0.47f * Flinch + 0.54f * Fall),
+            // Here side runs from the inner to the outer group on either hand.
+            CreatureJoint.Primary => new(Pitch: side * (0.17f * Beat - 0.09f * Glide + 0.31f * Fall)),
+            CreatureJoint.Talon => new(Pitch: 1.03f * drive - 0.40f * draw - 0.77f * Glide + 0.42f * recoil),
+            CreatureJoint.Toe => new(Pitch: -0.43f * drive + 0.63f * Glide - 0.49f * Fall),
+            CreatureJoint.HindLeg => new(Pitch: -0.72f * Glide - 0.30f * drive + 0.42f * Fall),
+            CreatureJoint.Train => new(Yaw: -Turn + side * (0.36f * draw + 0.24f * Glide),
+                Pitch: 0.27f * Beat - 0.38f * Glide + 0.38f * drive),
             CreatureJoint.Neck => Neck(side),
             CreatureJoint.Skull => new(Yaw: -0.14f * Turn, Pitch: 0.28f * drive - 0.22f * draw - 0.25f * recoil),
             CreatureJoint.Jaw => new(Pitch: -0.52f * draw - 0.27f * Flinch + 0.10f * drive),

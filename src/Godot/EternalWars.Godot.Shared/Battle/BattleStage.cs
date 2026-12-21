@@ -573,7 +573,8 @@ public sealed class BattleStage(
                 }));
                 t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.3f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
                 t.Parallel().TweenMethod(Callable.From<float>(u =>
-                    view.Pose(Vector3.Up * (0.32f * BattleMotion.Arc(u)), 0, 0, Mathf.Sin(Mathf.Tau * u))), 0f, 1f, 0.30f);
+                    view.Pose(Vector3.Up * (0.32f * BattleMotion.Arc(u)), 0, beat: CreaturePose.Wingbeat(u, 0.30f),
+                        glide: CreaturePose.Feathered(view.Rig) ? BattleMotion.Arc(u) : 0)), 0f, 1f, 0.30f);
             },
             Then(e, () =>
             {

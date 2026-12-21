@@ -1,6 +1,8 @@
 # Combat delivery history
 
 ## Phase 2: Armies and combat ✅
+- [x] [Feathered flyers](../../docs/papers/battle-scene-plan.md#feathered-flyers) with folding wings,
+      talon strikes, mounted flight and Phoenix rebirth (ADR-749).
 - [x] [Articulated dragons, cavalry and Hydras](../../docs/papers/battle-scene-plan.md#articulated-creatures)
       with per-stack skeletons driven by combat cues (ADR-749).
 - [x] Built: command pipeline and replays (ADR-036), `sim` tool, chest tiers (ADR-039), creature data and stacks (ADR-037), tactical

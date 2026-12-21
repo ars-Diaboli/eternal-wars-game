@@ -49,7 +49,9 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       and show damage, breaches and keep protection (ADR-736, ADR-737).
 - [x] Compare [articulated dragons, cavalry and Hydras](../docs/papers/battle-scene-plan.md#articulated-creatures)
       against the painted guards in combat (ADR-749).
-- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with the remaining flyers,
+- [x] Articulate the [four feathered pairs](../docs/papers/battle-scene-plan.md#feathered-flyers),
+      including Phoenix rebirth and mounted flight (ADR-749).
+- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with other creature families,
       entry latency and export checks. Battle music remains separate.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)

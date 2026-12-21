@@ -5,7 +5,7 @@ namespace EternalWars.Godot.Shared.Battle;
 
 internal sealed partial class CreatureMesh
 {
-    private void Cavalry(string id)
+    private void Cavalry(string id, bool winged = false)
     {
         var champion = id == "haven.champion";
         var death = id == "necropolis.death-knight";
@@ -15,7 +15,15 @@ internal sealed partial class CreatureMesh
         var coat = new Color(dark ? "332e3b" : champion ? "bc946e" : "886957");
         var cloth = new Color(dark ? death ? "992c41" : "3c354a" : champion ? "334478" : "786659");
         var leather = new Color(dark ? "241e32" : "643821");
-        var mane = dark ? new Color("201a29") : leather;
+        if (winged)
+        {
+            var silver = id == "sylvan.silver-pegasus";
+            plate = new Color(silver ? "d6dbe0" : "776443");
+            trim = new Color(silver ? "fcdf88" : "c8ad65");
+            coat = new Color(silver ? "dfe5e8" : "d4c8b3");
+            cloth = new Color(silver ? "1d5951" : "475c2b");
+        }
+        var mane = winged ? new Color("fff0d6") : dark ? new Color("201a29") : leather;
         var rump = new Vector3(-0.26f, 0.41f, 0);
         Oval(0, coat, new(0, 0.41f, 0), new(0.39f, 0.175f, 0.15f), 10);
         Oval(0, coat, rump, new(0.174f, 0.172f, 0.156f));
@@ -23,7 +31,7 @@ internal sealed partial class CreatureMesh
         var tail = Bone("Tail", 0, rump, CreatureJoint.Tail);
         Link(tail, mane, new(-0.36f, 0.48f, 0), new(-0.49f, 0.36f, 0), 0.046f, 0.065f);
         Link(tail, mane, new(-0.49f, 0.38f, 0), new(-0.57f, 0.092f, 0), 0.066f, 0.014f);
-        HorseLegs(coat, leather, cloth, trim);
+        HorseLegs(coat, leather, cloth, trim, winged);
         var neck = Bone("Bridle", 0, new(0.21f, 0.45f, 0), CreatureJoint.Rein);
         Link(neck, coat, new(0.22f, 0.44f, 0), new(0.34f, 0.73f, 0), 0.145f, 0.085f, 9);
         Link(neck, mane, new(0.14f, 0.53f, 0), new(0.30f, 0.82f, 0), 0.097f, 0.056f);
@@ -42,7 +50,7 @@ internal sealed partial class CreatureMesh
         Rider(neck, plate, trim, leather, cloth, champion, dark, death);
     }
 
-    private void HorseLegs(Color coat, Color leather, Color cloth, Color trim)
+    private void HorseLegs(Color coat, Color leather, Color cloth, Color trim, bool winged)
     {
         foreach (var side in new[] { -1, 1 })
         foreach (var row in new[] { -1, 1 })
@@ -50,7 +58,8 @@ internal sealed partial class CreatureMesh
             var hip = new Vector3(row * 0.24f, 0.41f, side * 0.098f);
             var knee = new Vector3(hip.X + row * 0.03f, 0.22f, hip.Z);
             var hoof = new Vector3(knee.X + row * side * 0.06f, 0.036f, hip.Z);
-            var thigh = Bone($"Thigh{row}_{side}", 0, hip, CreatureJoint.Thigh, side * row);
+            var motion = winged ? (row == 1 ? CreatureJoint.Talon : CreatureJoint.HindLeg) : CreatureJoint.Thigh;
+            var thigh = Bone($"Thigh{row}_{side}", 0, hip, motion, side * row);
             var shin = Bone($"Shin{row}_{side}", thigh, knee, CreatureJoint.Shin, side * row);
             Link(thigh, coat, hip, knee, 0.066f, 0.038f);
             Link(shin, coat, knee, hoof, 0.036f, 0.022f);
