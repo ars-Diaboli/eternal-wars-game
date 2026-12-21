@@ -15,6 +15,15 @@ Omit Frames for first, middle and last common frames. Use `-Crop 100,100,400,240
 Open the labeled sheets, full-resolution absolute RGB differences and summary.csv under the new output
 directory. Check seeds, resolution and action timing before interpreting differences. JPEG compression can
 change pixels. Movie Maker measurements help diagnose captures. Use live probes for performance decisions.
+
+For a Vulkan surface error, keep the failing `godot.log` and repeat the same seed at `-Jobs 1`.
+Both `smoke-godot.ps1` and `perf-game.ps1` accept `-RenderingDriver vulkan -GpuIndex 0`.
+Check the device name in the log. On a second pass select another Vulkan adapter, or try
+`-RenderingDriver d3d12` on Windows. Device numbering can differ between drivers. The runners
+fail if Godot falls back from an explicit selection. A recorded movie can still contain all
+frames when swap-chain resize fails. Preserve that failure and check the active display session
+before comparing another driver. The game and both runners keep Godot's defaults without flags.
+
 `./tools/smoke-godot.ps1 -Godot <Godot .NET console exe> [-Only 'game-*,editor-minimap'] [-Jobs 8] [-TimeoutSeconds 300] [-NoBuild] [-Png] [-Seed <n>] [-Sound]` runs the scenarios listed in
 the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` takes one wildcard or several separated by commas). **Check the frames even on a pass.**
 - Each launch has its own timeout. A timeout stops that process tree, records the seed in `godot.log` and fails the scenario.

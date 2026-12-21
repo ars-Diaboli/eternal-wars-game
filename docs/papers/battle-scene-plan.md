@@ -351,6 +351,30 @@ sample overlapped other checks and varied widely. The second field entry spent 1
 building the view within a 393 ms frame. Repeat in isolation before attributing the
 remaining stall to the renderer. All twelve exits reported 584 menu nodes and no orphans.
 
+#### Cold entry with Tactics
+
+The [deployment probe](../technical/performance.md) alternated prefetch off and on for
+six fresh Godot 4.8 .NET debug launches. Each used seed 42, normal sight, Keep less,
+1080p High and Vulkan on the RX 7900 XT. The hero chose 34 columns after half a second.
+Each cell gives the median and range of three runs in milliseconds.
+
+| Frame | Prefetch off | One request per frame |
+|---|---:|---:|
+| Width prompt | 26.5 (25.4–30.5) | 32.2 (27.6–39.3) |
+| Worst frame while choosing | 4.1 (4.1–4.3) | 38.5 (28.3–40.9) |
+| Enter deployment | 319.9 (278.6–363.5) | 209.0 (204.2–240.0) |
+
+Keep the paced requests for Tactics. Starting all twelve at once took up to 122 ms on
+the prompt frame. Both 28- and 34-column captures kept the six-column deployment strip,
+cover and stacks in place. Leaving at the prompt collected outstanding requests without
+mounting a field. One 720p Low pair on the integrated Radeon took 390 and 197 ms to enter.
+That single pair cannot establish a typical Low saving. The worst frame during the choice
+and entry itself still exceed the High frame budget.
+
+Immediate fields and sieges have no width prompt. Overlapping their actor and fort
+construction with loading reduced the final wait but gave inconsistent command times.
+Keep the original ordering there. The entry hitch remains open for both fixtures.
+
 #### Roster and encounter checks
 
 The [smoke suite](../../tools/smoke-godot.ps1) reads [creatures.csv](../../src/Core/data/creatures.csv)
@@ -399,11 +423,31 @@ The gate save check plays the normal Ballista shot, quicksaves in combat, resolv
 returns to the map and quickloads. The rebuilt gate must show a breach. At frames 102 and 181
 the same Pikeman was active with the same reach, stacks, moat, bridge and flanking walls.
 
-The TCP test runs the host and a client on one machine. It compares all cell actions,
-opening round and turn events, the retreat result and the surviving army. Separate tests
-check an uninvolved third player and replay of simultaneous fights. A rejected restore
-must stop before mounting zones, highlighting a unit or recomputing reach. These tests
-do not establish camera parity between two physical computers.
+#### Live camera and LAN privacy
+
+The local [battle view check](../technical/performance.md) runs live commands with the
+read-only viewer and an uninvolved host view. At 1080p High, seed 42, the field and Haven
+siege kept the battle camera through the opening, shot, restore and result. The restored
+siege kept the breach. Neither view offered commands. The hidden field attached zero
+children, including during restore. Both runs returned to the original adventure camera.
+This checks scene construction, not every managed allocation.
+
+The TCP test runs Blue on the host and Red on a loopback client. Green joins on a second
+connection during the fight. All three use the same build, protocol 12 and view schema
+`D671778D29041F65` on `A.B..C` with seed 1 and permanent reveal. Blue and Red agree on
+every cell action, opening events, retreat and surviving army. Green sees the defeated hero
+leave but receives no battle snapshot, pending decision or combat events. A remote player
+has no general spectator seat (ADR-195). This does not test two physical displays.
+
+#### Display checks
+
+The original RX 7900 XT logs contain 64 Vulkan surface capability failures in
+`game-battle-pad` and 106 in `game-battle-report-720p`. The failures occurred in
+`swap_chain_resize` with VkResult −13 even though Movie Maker produced frames.
+Both scenarios passed independently on the same adapter with Vulkan and Direct3D 12.
+The previously failing Windows export also passed its 60-frame Vulkan launch check on
+retest. This intermittent failure has no confirmed root cause. Keep the driver default
+and use the [device checks](../technical/godot-playtesting.md) on any recurrence.
 
 #### Reproduction
 
@@ -451,6 +495,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-battle-pad` | 41, 53 | From Combat settings use D-pad down and A to toggle the grid. B dismisses the window. Wait passes play to the Archer with reach still lit. |
 | `game-tournament-hot-seat` | 230 | Inspect Malphor's deployment strip and Grimwald's army after the handovers. |
 | `game-deploy-28`, `game-deploy-34`, `game-bank-churchyard` | 54, 54, 34 | Compare the six-column deployment strips with the bank's immediate 30-column fight despite Expert Tactics. |
+| `game-deploy-leave` | 25 | Leave the width prompt unanswered. Check that the log collects the pending art without opening a field. |
 | `game-siege-reload` | 59, 102, 181 | Compare the intact gate with both breached views and the active unit after loading. |
 
 #### Completion checklist for implementation
@@ -464,5 +509,5 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [x] Capture the 30 battle HUD layouts at the requested sizes, exercise grid and reach separately, check Instant combat and camera return, and inspect the hot-seat tournament deployment.
 - [ ] Review the remaining wing overlaps and attack poses by family. Check controller focus and cancellation with a physical pad as well as scripted button input.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.
-- [ ] Verify live spectator cameras and hidden battle scenery allocations.
+- [x] Verify the local read-only camera on live commands, zero hidden field attachments and the permitted TCP witness view.
 - [ ] Inspect resources in an exported build. Collect final approval of the matched frames, zoom and breach sequences, family review and timings before closing delivery E. Record any new decisions in the owning docs, ADRs and roadmap.

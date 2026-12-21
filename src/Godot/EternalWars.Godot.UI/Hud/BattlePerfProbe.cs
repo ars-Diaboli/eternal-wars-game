@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Battle;
@@ -19,16 +20,18 @@ public partial class BattlePerfProbe : Node
     private readonly List<Sample> _samples = new(8192);
     private IEnumerator<string> _steps = null!;
     private Action<string> _writeReport = null!;
+    private Action<string, byte[]> _writeCapture = null!;
     private string _description = "";
     private Action<int> _quit = null!;
     private ulong _last;
     private int _cycle;
 
-    public void Bind(Action<string> writeReport, string fixture, Action start, Func<bool> loading,
+    public void Bind(Action<string> writeReport, Action<string, byte[]> writeCapture, string fixture, Action start, Func<bool> loading,
         Func<(GameSession Session, BattleView3D View)> game, Action leave, Action<int> quit)
     {
         _quit = quit;
         _writeReport = writeReport;
+        _writeCapture = writeCapture;
         _steps = Run(fixture, start, loading, game, leave).GetEnumerator();
         Engine.MaxFps = 0;
         ProcessPriority = int.MinValue;
@@ -97,37 +100,64 @@ public partial class BattlePerfProbe : Node
         var player = session.State.CurrentPlayer.Id;
         void Execute(GameCommand command) => session.Execute(command).ThrowIfRejected();
         _description = $"profile     {LaunchArguments.PerfProfile}, {fixture}, {GetViewport().GetVisibleRect().Size}, seed {LaunchArguments.Seed}, exit {exit}";
+        var mapCamera = GetViewport().GetCamera3D();
+        // In the verification run only the local script plays, independently of the observer.
+        var views = view.Watching ? new BattleViews(view, session, _writeCapture) : null;
+        if (views is not null) _description += ", read-only camera verification (includes frame capture)";
         for (var i = 0; i < 60; i++) yield return "map";
         if (exit == "map") yield break;
         Execute(new StepHeroCommand(player, new HeroId(1), siege ? Direction.North : Direction.East));
+        if (fixture.Equals("Deployment", StringComparison.OrdinalIgnoreCase))
+        {
+            _description += OS.GetCmdlineUserArgs().Contains("--no-battle-prefetch") ? ", prefetch off" : ", prefetch on";
+            yield return "prompt";
+            if (view.IsOpen || view.Seats.WidthChooser != player) throw new InvalidOperationException("Missing Tactics choice.");
+            var until = Time.GetTicksMsec() + 500;
+            do { yield return "choice"; } while (Time.GetTicksMsec() < until);
+            Execute(new ChooseBattleWidthCommand(player, 34));
+        }
         yield return "entry";
         if (!view.IsOpen || session.State.Battle is not { } battle || siege != (battle.Siege is not null))
             throw new InvalidOperationException("The scripted step did not open the expected battle.");
         while (view.IsBusy) yield return "opening";
         for (var i = 0; i < 60; i++) yield return "settle";
         for (var i = 0; i < 180; i++) yield return "idle";
+        views?.Check(view, _cycle, "opening");
         if (exit == "entry") yield break;
 
-        foreach (var phase in Fight(battle, view, player, Execute)) yield return phase;
+        foreach (var phase in Fight(battle, view, views?.Script, player, Execute)) yield return phase;
+        views?.Check(view, _cycle, "hit");
         if (exit == "shot") yield break;
 
+        foreach (var phase in Finish(view, views, player, Execute, mapCamera)) yield return phase;
+    }
+
+    private IEnumerable<string> Finish(BattleView3D view, BattleViews? views, PlayerId player,
+        Action<GameCommand> execute, Camera3D mapCamera)
+    {
+        var exit = LaunchArguments.PerfBattleExit;
         // Exercise the same reconstruction used on loading an ongoing battle.
         view.Restore();
+        views?.Restore();
         yield return "restore";
-        if (!view.IsOpen || view.IsBusy || view.Commander != player) throw new InvalidOperationException("Restore lost command.");
+        if (!view.IsOpen || view.IsBusy || (views?.Script.Commander ?? view.Commander) != player) throw new InvalidOperationException("Restore lost command.");
         for (var i = 0; i < 60; i++) yield return "restored";
+        views?.Check(view, _cycle, "restore");
         if (exit == "restore") yield break;
-        Execute(new AutoResolveBattleCommand(player));
+        execute(new AutoResolveBattleCommand(player));
+        if (view.Watching) view.FinishAnimations();
         do { yield return "resolve"; } while (view.IsBusy);
         if (view.Result is null) throw new InvalidOperationException("Missing combat result.");
+        views?.Check(view, _cycle, "result");
         if (exit == "result") yield break;
         view.Close();
         yield return "return";
-        if (!GetViewport().GetCamera3D().Current || view.Camera.Current) throw new InvalidOperationException("Battle camera still active.");
+        if (GetViewport().GetCamera3D() != mapCamera || view.Camera.Current) throw new InvalidOperationException("Map camera not restored.");
         for (var i = 0; i < 90; i++) yield return "after";
+        views?.Check(view, _cycle, "return");
     }
 
-    private static IEnumerable<string> Fight(BattleState battle, BattleView3D view, PlayerId player, Action<GameCommand> execute)
+    private static IEnumerable<string> Fight(BattleState battle, BattleView3D view, BattleSeats? script, PlayerId player, Action<GameCommand> execute)
     {
         // Use the ordinary zoom input. Start and finish at the default distance.
         foreach (var direction in new[] { -4, 10, -6 })
@@ -145,7 +175,7 @@ public partial class BattlePerfProbe : Node
 
         for (var turn = 0; ; turn++)
         {
-            if (turn >= 8 || battle.ActiveUnit is not { } active || view.Commander != player)
+            if (turn >= 8 || battle.ActiveUnit is not { } active || (script?.Commander ?? view.Commander) != player)
                 throw new InvalidOperationException("No controllable shot in fixture.");
             var shot = false;
             if (battle.Siege is { } fort && active.Machine == WarMachineKind.Ballista)
@@ -165,6 +195,52 @@ public partial class BattlePerfProbe : Node
 
         if (battle.Siege?.Gate.IsStanding == true) throw new InvalidOperationException("Expected a gate breach.");
         for (var i = 0; i < 45; i++) yield return "after-hit";
+    }
+
+    private sealed class BattleViews
+    {
+        private readonly BattleView3D _hidden = new() { PlaysHere = _ => false };
+        private readonly Action<string, byte[]> _save;
+        private int _attached;
+        private bool _sawShot;
+        public BattleSeats Script { get; }
+
+        public BattleViews(BattleView3D view, GameSession session, Action<string, byte[]> save)
+        {
+            _save = save;
+            // A second view on the same live event stream represents a host where
+            // neither combatant has a seat. Catch even transient construction.
+            Script = session.Queries.Seats();
+            view.GetParent().AddChild(_hidden);
+            _hidden.Bind(session);
+            _hidden.GetNode<Node3D>("Field").ChildEnteredTree += _ => _attached++;
+            view.Played += e =>
+            {
+                if (session.State.Battle?.Siege is null ? e is BattleUnitAttacked { Kind: BattleAttackKind.Ranged } : e is SiegeStructureShot)
+                    _sawShot = view.Camera.Current && view.Visible;
+            };
+        }
+
+        public void Restore() => _hidden.Restore();
+
+        public void Check(BattleView3D view, int cycle, string phase)
+        {
+            if (_attached != 0 || _hidden.IsOpen || _hidden.Visible || _hidden.Camera.Current || _hidden.Result is not null)
+                throw new InvalidOperationException($"Hidden battle at {phase}: {_attached} field nodes attached.");
+            if (phase == "opening") _sawShot = false;
+            if (phase == "hit" && !_sawShot)
+                throw new InvalidOperationException("The spectator camera missed the live shot. Use animated combat.");
+            if (view.Seats.Commander is not null || view.Seats.Deployer is not null || view.Seats.WidthChooser is not null ||
+                view.Seats.QuickCombatPlayer is not null || view.PlayedHere.Count != 0)
+                throw new InvalidOperationException($"Spectator received control at {phase}.");
+            if (phase != "return" && (!view.IsOpen || !view.Visible || !view.Camera.Current))
+                throw new InvalidOperationException($"Spectator lost the battle camera at {phase}.");
+            using var image = view.GetViewport().GetTexture().GetImage();
+            var png = image.SavePngToBuffer();
+            if (png.Length == 0) throw new IOException($"Could not encode the {phase} frame.");
+            _save($"view-{cycle}-{phase}.png", png);
+            GD.Print($"Battle views: {phase}, hidden attachments={_attached}, camera={view.GetViewport().GetCamera3D().Name}");
+        }
     }
 
     private IEnumerable<string> Lines()

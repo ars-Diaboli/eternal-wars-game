@@ -43,16 +43,14 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
     public void Build(int width, int height)
     {
-        var timer = LaunchArguments.PerfBattle is null ? null : System.Diagnostics.Stopwatch.StartNew();
+        var timer = LaunchArguments.PerfBattle is not null || (OS.IsDebugBuild() && LaunchArguments.AutoInput is not null)
+            ? System.Diagnostics.Stopwatch.StartNew() : null;
         _columns = width;
         field.AddChild(_dressing);
         // Only independent resources share a worker batch (ADR-628). The normal loader
         // still handles cached art, dependencies, unavailable files and the remaining props.
         var props = land.Surround(graphics == GraphicsLevel.Low).ToList();
-        var pending = GroundImages().Concat(Models.BattleSources(props.Select(p => p.Model))).Distinct(StringComparer.Ordinal)
-            .Where(p => ResourceLoader.Exists(p) && !ResourceLoader.HasCached(p))
-            .Take(12)
-            .Where(p => ResourceLoader.LoadThreadedRequest(p) == Error.Ok).ToArray();
+        var pending = Request(GroundImages(land.Terrain).Concat(Models.BattleSources(props.Select(p => p.Model)))).ToArray();
         var resources = pending.Select(p => ResourceLoader.LoadThreadedGet(p)).ToArray();
         var loaded = timer?.Elapsed.TotalMilliseconds ?? 0;
         Dress(props);
@@ -105,13 +103,29 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         });
     }
 
-    private IEnumerable<string> GroundImages()
+    // While Tactics is waiting for input, use the default width to identify likely
+    // art. Placement and any missing sources still come from the selected width.
+    internal static IEnumerable<string> WidthRequests(BattleState battle, GraphicsLevel level)
     {
-        var ground = AdventureMapView.TexturePath(land.Terrain);
+        var preview = new BattleLandscape(battle.Terrain, battle.Location, battle.Width, battle.IsAmbush, null);
+        var models = new SceneryModels(level.ModelTextures);
+        var names = preview.Surround(level == GraphicsLevel.Low).Select(p => p.Model);
+        return Request(GroundImages(preview.Terrain).Concat(models.BattleSources(names)));
+    }
+
+    private static IEnumerable<string> Request(IEnumerable<string> paths) =>
+        paths.Distinct(StringComparer.Ordinal)
+            .Where(p => ResourceLoader.Exists(p) && !ResourceLoader.HasCached(p))
+            .Take(12)
+            .Where(p => ResourceLoader.LoadThreadedRequest(p) == Error.Ok);
+
+    private static IEnumerable<string> GroundImages(TerrainType terrain)
+    {
+        var ground = AdventureMapView.TexturePath(terrain);
         yield return ground;
         foreach (var channel in new[] { "normal", "ao", "roughness", "emissive" })
             yield return TerrainSplat.Suffixed(ground, channel);
-        var wear = AdventureMapView.TexturePath(land.Art.Wear);
+        var wear = AdventureMapView.TexturePath(BattleBiome.Of(terrain).Wear);
         yield return wear;
         yield return TerrainSplat.Suffixed(wear, "normal");
     }

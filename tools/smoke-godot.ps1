@@ -27,11 +27,17 @@ param(
     [Nullable[ulong]]$Seed,
     # Play the apps' sound. Without it every scenario runs silent (Godot's Dummy audio driver), so several side by side make no noise.
     [switch]$Sound,
+    # Pin a driver or adapter when reproducing display and swap-chain errors.
+    [ValidateRange(0, 31)][int]$GpuIndex,
+    [ValidateSet('vulkan','d3d12')][string]$RenderingDriver,
     # Return scenario definitions without building, writing fixtures or starting Godot.
     [switch]$List
 )
 
 $ErrorActionPreference = 'Stop'
+$adapter = @()
+if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter += @('--gpu-index', "$GpuIndex") }
+if ($RenderingDriver) { $adapter += @('--rendering-driver', $RenderingDriver.ToLowerInvariant()) }
 $root = Split-Path -Parent $PSScriptRoot
 if (!$List) {
     if (-not $Godot -or -not (Test-Path $Godot)) {
@@ -1311,6 +1317,9 @@ foreach ($columns in 28,34) {
         Map = $necromancyMap; GroundCode = 'g'; Columns = $columns; Seed = 42
         Input = "3:key:Enter;10:key:Right;40:press:$columns"; ExpectedField = "${columns}x24 fort=0" }
 }
+$scenarios += @{ Name = 'game-deploy-leave'; App = 'EternalWars.Game'; Frames = 30
+    Map = $necromancyMap; GroundCode = 'g'; Columns = 34; Seed = 42
+    Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Battle width choice: collected' }
 $scenarios += @{ Name = 'game-bank-churchyard'; App = 'EternalWars.Game'; Frames = 40
     Map = $siegeMagicMap; GroundCode = 'g'; Bank = $true; Seed = 42
     Input = '3:key:Enter;10:key:Up'; ExpectedLog = 'against Churchyard guard.'; ExpectedField = '30x24 fort=0' }
@@ -1473,7 +1482,7 @@ $run = {
         elseif ($IsLinux) { $start.Environment['XDG_DATA_HOME'] = $data }
         $start.RedirectStandardOutput = $true
         $start.RedirectStandardError = $true
-        foreach ($arg in @('--path', (Join-Path $using:root "src/Apps/$($scenario.App)")) + $audio +
+        foreach ($arg in @('--path', (Join-Path $using:root "src/Apps/$($scenario.App)")) + $audio + $using:adapter +
                 @('--write-movie', $movie, '--fixed-fps', $fps, '--quit-after', $scenario.Frames) + $scene + @('--') + $userArgs) {
             $start.ArgumentList.Add($arg)
         }
@@ -1521,12 +1530,16 @@ $run = {
 
     # By case: a warning's backtrace has frames such as godot_variant_call_error, which are not errors.
     $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|Unhandled exception|Exception:|WARNING: .* (?:was|were) leaked\b' })
+    $errors += @(& "$using:root/tools/check-render-device.ps1" -Log $log -Adapter $using:adapter)
     # A click missing its square can otherwise pass without firing a shot or casting a spell.
     if ($null -eq $using:Seed -and $scenario.ExpectedLog -and !$log.Contains($scenario.ExpectedLog)) {
         $errors += "Missing battle outcome: $($scenario.ExpectedLog)"
     }
     if ($scenario.ExpectedField -and !$log.Contains("Battle field: $($scenario.ExpectedField)")) {
         $errors += "Missing battlefield: $($scenario.ExpectedField)"
+    }
+    if ($scenario.Name -eq 'game-deploy-leave' -and $log.Contains('Battle field:')) {
+        $errors += 'Leaving at the width prompt should drain pending art without mounting a field.'
     }
     if ($null -eq $using:Seed -and $scenario.ReloadGate) {
         $gates = @([regex]::Matches($log, '(?m)^Battle gate: (\w+)') | ForEach-Object { $_.Groups[1].Value })

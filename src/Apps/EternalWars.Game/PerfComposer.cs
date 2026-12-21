@@ -21,9 +21,12 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
     {
         if (LaunchArguments.PerfBattle is { } fixture)
         {
+            parts.ProbeBattleViews = OS.GetCmdlineUserArgs().Contains("--perf-battle-views");
             var combat = new BattlePerfProbe { Name = "BattlePerfProbe" };
             parts.Root.AddChild(combat);
-            combat.Bind(text => Core.Data.AtomicFile.WriteAllText(Path.GetFullPath(report), text),
+            var reportPath = Path.GetFullPath(report);
+            combat.Bind(text => Core.Data.AtomicFile.WriteAllText(reportPath, text),
+                (name, png) => Core.Data.AtomicFile.Write(Path.Combine(Path.GetDirectoryName(reportPath)!, name), stream => stream.Write(png)),
                 fixture, () => Start(Path.GetFullPath(map)),
                 () => parts.Screens.Loading.Visible || parts.World.PreparingViewers,
                 () => (parts.Session, parts.Battle), flow.LeaveGame, parts.Audio.Quit);

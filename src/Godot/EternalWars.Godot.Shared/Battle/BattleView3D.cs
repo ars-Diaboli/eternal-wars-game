@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Presentation;
@@ -50,6 +51,9 @@ public partial class BattleView3D : Node3D
     private readonly BattleAnimationQueue _queue;
     private readonly BattleNarrator _narrator;
     private readonly BattleStage _stage;
+    private readonly List<string> _widthArt = [];
+    private IEnumerator<string>? _widthRequests;
+    private ulong _promptFrame;
     private GameSession _session = null!;
     private bool _instant;
     private bool _skipping;
@@ -270,6 +274,7 @@ public partial class BattleView3D : Node3D
 
     public void Bind(GameSession session)
     {
+        SetProcess(false);
         _session = session;
         Seats = session.Queries.Seats(PlaysHere, Watching);
         Name = "Battle";
@@ -281,7 +286,15 @@ public partial class BattleView3D : Node3D
         AddChild(_lit);
 
         var events = session.Events;
-        this.SubscribeWhileInTree<BattleStarted>(events, e => Open(e));
+        this.SubscribeWhileInTree<DecisionRequested>(events, e =>
+        {
+            if (e.Decision is BattleDecision) PrepareWidthChoice();
+        });
+        TreeExiting += () => CollectWidthArt();
+        this.SubscribeWhileInTree<BattleStarted>(events, e =>
+        {
+            if (session.State.Battle is { } battle && CanOpen(battle)) Open(e);
+        });
         Tell<BattleRoundStarted>(events);
         On<BattleTurnStarted>(events, e => Step(null, () => SetActive(e.Unit)));
         On<BattleUnitMoved>(events, _stage.OnMoved);
@@ -357,7 +370,8 @@ public partial class BattleView3D : Node3D
     /// </summary>
     public void Restore()
     {
-        if (_session.State.Battle is not { Phase: BattlePhase.Fighting or BattlePhase.Deploying } battle)
+        PrepareWidthChoice();
+        if (_session.State.Battle is not { Phase: BattlePhase.Fighting or BattlePhase.Deploying } battle || !CanOpen(battle))
         {
             return;
         }
@@ -366,12 +380,9 @@ public partial class BattleView3D : Node3D
         var units = battle.Units
             .Select(u => new BattleUnitInfo(u.Id, u.Side, u.Creature.Id, u.Count, u.Position, u.Width, u.Height, u.Machine))
             .ToList();
-        if (!Open(new BattleStarted(
+        Open(new BattleStarted(
             battle.Attacker.Hero, battle.Defender.Hero, battle.Defender.Guard, battle.Width, BattleState.Height, battle.IsAmbush,
-            units, battle.Obstacles.ToList(), battle.Siege is { } siege ? SiegeLayout.Of(siege) : null), _stage.Models))
-        {
-            return; // Hidden fights must not install zones or replace the active stack on another field.
-        }
+            units, battle.Obstacles.ToList(), battle.Siege is { } siege ? SiegeLayout.Of(siege) : null), _stage.Models);
         foreach (var zone in battle.Zones)
         {
             _stage.AddZone(zone.Id, zone.Spell.Value, zone.Rect);
@@ -393,6 +404,7 @@ public partial class BattleView3D : Node3D
     /// or advancing the result flow. A restore instead keeps the scene's model cache.</summary>
     public void ReleaseResources()
     {
+        CollectWidthArt();
         if (!IsOpen) return;
         _queue.Reset();
         IsOpen = false;
@@ -465,20 +477,58 @@ public partial class BattleView3D : Node3D
         }
     }
 
-    private bool Open(BattleStarted e, SceneryModels? reuse = null)
+    private void PrepareWidthChoice()
+    {
+        if (IsOpen || _widthRequests is not null || _widthArt.Count != 0 || Seats.WidthChooser is null ||
+            _session.State.Battle is not { } battle || !CanOpen(battle)) return;
+        if (LaunchArguments.PerfBattle is not null && OS.GetCmdlineUserArgs().Contains("--no-battle-prefetch")) return;
+
+        _widthRequests = BattleScenery.WidthRequests(battle, Graphics).GetEnumerator();
+        _promptFrame = Engine.GetProcessFrames();
+        SetProcess(true);
+    }
+
+    // Only while answering Tactics. Submit at most one independent source per
+    // frame after the prompt draws, so the first frame does not pay for all uploads.
+    public override void _Process(double delta)
+    {
+        if (Engine.GetProcessFrames() == _promptFrame) return;
+        if (_widthRequests is not null && _widthRequests.MoveNext())
+        {
+            _widthArt.Add(_widthRequests.Current);
+            return;
+        }
+
+        StopRequests();
+    }
+
+    private void StopRequests()
+    {
+        SetProcess(false);
+        _widthRequests?.Dispose();
+        _widthRequests = null;
+    }
+
+    private Resource[] CollectWidthArt()
+    {
+        if (_widthRequests is not null) StopRequests();
+        if (_widthArt.Count == 0) return [];
+        var timer = OS.IsDebugBuild() && LaunchArguments.AutoInput is not null ? System.Diagnostics.Stopwatch.StartNew() : null;
+        var resources = _widthArt.Select(p => ResourceLoader.LoadThreadedGet(p)).ToArray();
+        if (timer is not null)
+            GD.Print($"Battle width choice: collected {resources.Length} sources in {timer.Elapsed.TotalMilliseconds:F2} ms");
+        _widthArt.Clear();
+        return resources;
+    }
+
+    // Reject a hidden restore before reconstructing even the actor and siege snapshots.
+    private bool CanOpen(BattleState battle) =>
+        Seats.Shows(battle) && (!IsOpen || _session.State.SlotPlayer == _slot);
+
+    private void Open(BattleStarted e, SceneryModels? reuse = null)
     {
         var state = _session.State;
         var battle = state.Battle!;
-        if (!Seats.Shows(battle))
-        {
-            return false; // another computer's battle (ADR-195), or the computer's in a tournament (ADR-366)
-        }
-
-        if (IsOpen && state.SlotPlayer != _slot)
-        {
-            return false; // another turn's battle while this one is shown (a simultaneous day, ADR-366)
-        }
-
         _slot = state.SlotPlayer;
 
         _queue.Reset();
@@ -495,7 +545,9 @@ public partial class BattleView3D : Node3D
             _sideColors[side] = battle.Participant(side).Owner is { } owner ? Palette.ForPlayer(state, owner) : Palette.Neutral;
         }
 
+        var art = CollectWidthArt();
         _stage.Build(e, battle, Graphics, reuse);
+        GC.KeepAlive(art);
         ApplyGrid();
         _zoom = 1f;
         Visible = true;
@@ -509,7 +561,6 @@ public partial class BattleView3D : Node3D
         }
 
         OnIdle();
-        return true;
     }
 
     /// <summary>

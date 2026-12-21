@@ -53,10 +53,19 @@ foreach ($scene in 'Field','Siege') {
 }
 ```
 
-`-Battle` selects the field or Stonewatch smoke map and defaults to seed 42. The siege requires
+`-Battle` selects the field, deployment or Stonewatch fixture and defaults to seed 42. The siege requires
 a successful gate shot. Standard uses 2560 × 1440 and accepts a settings file. Named profiles
 fix output, adapter and preset as below. Use `-Restarts 10` to repeat the complete sequence in
 one process and `-Runs` for fresh processes. Keep the memory policy fixed within a comparison.
+
+`-Battle Deployment` gives the field hero Expert Tactics. It measures the step to the
+width prompt (`prompt`), a half-second pause (`choice`), and the command choosing 34 columns
+(`entry`). It exits after the idle sample. Compare fresh processes with and without
+`-GameArguments '--no-battle-prefetch'`. Check the prompt and the worst frame during
+the choice as well as entry. While the local player chooses, the view requests at most one
+eligible source per frame after the prompt, up to 12 in total. Choosing immediately cancels
+unsent work. The view collects submitted requests on entry or exit and always uses the
+selected width to place scenery.
 
 Each row covers one phase of one cycle. Frame time runs from one process frame to the next,
 including the triggering command. Entry covers the first battle frame. Add opening time for the
@@ -70,6 +79,15 @@ before the encounter. `Entry` includes the automatic opening and idle sample. `S
 the responses. `Restore` includes the rebuilt field. `Result` leaves the report up. `Return`
 (default) closes it and waits on the map. Compare the menu rows from the second cycle onward.
 For a real save and load after breaking the gate, run the `game-siege-reload` smoke scenario.
+
+For a separate camera check add `-BattleViews` to a full field or siege run with animated combat.
+The local script supplies the commands. The visible view uses the replay viewer's read-only seats
+on the live session. Another view has neither side at this computer. The probe checks the shot,
+control permissions, hidden field attachments (including during restore) and return to the original
+map camera. Inspect `view-<cycle>-<phase>.png` beside each report. Frame readback and PNG encoding
+distort timings. Keep these reports out of performance comparisons. LAN clients still receive
+only their own battles (ADR-195).
+
 The Godot log splits field preparation into the opening batch, dressing assembly, ground
 including that dressing, structures and actors. Compare the total command frame in the report
 separately. The batch shares the twelve-request cap (ADR-628). Only ground images and

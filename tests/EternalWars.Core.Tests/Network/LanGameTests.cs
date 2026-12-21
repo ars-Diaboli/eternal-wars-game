@@ -225,16 +225,21 @@ public partial class LanGameTests
         Assert.Equal(2, view.State.Date.AbsoluteDay);
     }
 
+    private static GameState ThreePlayersInSight(PlayerId green)
+    {
+        var two = Create("A.B..C");
+        var heroes = two.Heroes.ToList();
+        return new GameState(two.Map,
+            [new Player(Blue, "Blue", true), new Player(Red, "Red", true), new Player(green, "Green", true)],
+            [heroes[0], heroes[1], new Hero(C, "Charlie", green, heroes[2].Position, DefaultArmy())]);
+    }
+
     [Fact]
     public void BothSidesOfABattle_SeeAllOfIt_AndAThirdPlayerOnlyItsResult()
     {
         var green = new PlayerId(2);
-        var two = Create("A.B..C");
-        var heroes = two.Heroes.ToList();
-        two.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
-        var state = new GameState(two.Map,
-            [new Player(Blue, "Blue", true), new Player(Red, "Red", true), new Player(green, "Green", true)],
-            [heroes[0], heroes[1], new Hero(C, "Charlie", green, heroes[2].Position, DefaultArmy())]);
+        var state = ThreePlayersInSight(green);
+        state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
         var (session, host) = HostGame(state, remote: [Blue, Red, green]);
         var blue = Join(host, "Ann", Blue);
         var red = Join(host, "Bob", Red);
@@ -501,7 +506,8 @@ public partial class LanGameTests
     [Fact]
     public void OverTcp_BothBattleViewsAgreeOnTargetsEventOrderAndResult()
     {
-        var (session, host) = HostGame(Create("A.B"), remote: [Red]);
+        var green = new PlayerId(2);
+        var (session, host) = HostGame(ThreePlayersInSight(green), remote: [Red, green]);
         using var listener = new TcpGameListener(port: 0, loopbackOnly: true);
         using var client = new GameClient(TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5)));
         client.Join("Bob", Red);
@@ -528,12 +534,33 @@ public partial class LanGameTests
         var actions = Targets(battle).ToList();
         Assert.Contains(actions, a => a is not null);
         Assert.Equal(actions, Targets(view));
+
+        // Join during the fight. Even a witness in sight of both heroes gets no battle
+        // snapshot, decision or animation events, but must see the ensuing defeat.
+        using var third = new GameClient(TcpConnection.Connect("127.0.0.1", listener.Port, TimeSpan.FromSeconds(5)));
+        third.Join("Cid", green);
+        Until(() =>
+        {
+            while (listener.TryAccept(out var accepted)) host.Accept(accepted);
+            Pump(host, client, third);
+            return third.Session is not null;
+        });
+        var witness = third.Session!;
+        Assert.Contains(witness.State.Heroes, h => h.Id == B);
+        Assert.Null(witness.State.Battle);
+        Assert.Null(witness.State.PendingDecision);
+        var hiddenEvents = Observe(witness);
+        var defeats = Record<HeroDefeated>(witness);
         remote.Execute(new BattleRetreatCommand(Red)).ThrowIfRejected();
         Until(() =>
         {
-            Pump(host, client);
-            return remote.State.Battle is null;
+            Pump(host, client, third);
+            return remote.State.Battle is null && defeats.Count > 0;
         });
+        Assert.Equal(B, Assert.Single(defeats).Hero);
+        Assert.Empty(hiddenEvents);
+        Assert.Null(witness.State.Battle);
+        Assert.DoesNotContain(witness.State.Heroes, h => h.Id == B);
         Assert.Null(session.State.Battle);
         Assert.Equal(localEvents, remoteEvents);
         Assert.Equal("start", remoteEvents[0]);

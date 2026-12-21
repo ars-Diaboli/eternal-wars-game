@@ -27,7 +27,10 @@ param(
     [switch]$NoBuild,
     # Time this map instead of the generated one.
     [string]$Map,
-    [ValidateSet('Field', 'Siege')][string]$Battle,
+    [ValidateSet('Field', 'Siege', 'Deployment')][string]$Battle,
+    # Local verification only. The probe plays the commands while a read-only camera follows.
+    # Frame readback makes these runs unsuitable for timing comparisons.
+    [switch]$BattleViews,
     # Leave from the selected phase to isolate retained resources across restarts.
     [ValidateSet('Map', 'Entry', 'Shot', 'Restore', 'Result', 'Return')][string]$BattleExit,
     # How many times the game is timed (the first run also pays for Godot's shader cache).
@@ -58,6 +61,7 @@ param(
     # Play the game's sound. Without it the run is silent (Godot's Dummy audio driver).
     [switch]$Sound,
     [ValidateRange(0, 31)][int]$GpuIndex,
+    [ValidateSet('vulkan','d3d12')][string]$RenderingDriver,
     [ValidateSet(7, 15, 28)][int]$Zoom,
     [ValidateSet('Standard', 'Zen4Low', 'Rx7900XtHigh')][string]$Profile = 'Standard'
 )
@@ -65,15 +69,24 @@ param(
 $ErrorActionPreference = 'Stop'
 $adapter = @()
 if ($BattleExit -and !$Battle) { throw '-BattleExit requires -Battle.' }
+if ($Battle -eq 'Deployment') {
+    if ($BattleExit -and $BattleExit -ne 'Entry') { throw 'Deployment measures entry through the width prompt.' }
+    $BattleExit = 'Entry'
+}
+if ($BattleViews) {
+    if (!$Battle -or ($BattleExit -and $BattleExit -ne 'Return')) { throw '-BattleViews needs a full -Battle run.' }
+    $GameArguments += '--perf-battle-views'
+}
 if ($Battle) {
     if ($Map -or $Zoom -or $Dense -or $Reveal) { throw 'Battle timing uses its own fixed map, camera and sight.' }
-    $fixture = if ($Battle -eq 'Field') { 'battle' } else { 'siege-magic' }
+    $fixture = if ($Battle -eq 'Siege') { 'siege-magic' } else { 'battle' }
     $Map = Join-Path $PSScriptRoot "smoke/$fixture.ewmap.json"
     if (!$PSBoundParameters.ContainsKey('Seed')) { $Seed = 42 }
     $GameArguments += "--perf-battle=$Battle"
     if ($BattleExit) { $GameArguments += "--perf-battle-exit=$BattleExit" }
 }
 if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
+if ($RenderingDriver) { $adapter += @('--rendering-driver', $RenderingDriver.ToLowerInvariant()) }
 if ($Profile -ne 'Standard') {
     if ($Settings) { throw 'Use the standard probe for custom settings. Named profiles supply their own graphics preset.' }
     if ($Profile -eq 'Zen4Low') {
@@ -111,6 +124,12 @@ $Out = (Resolve-Path $Out).Path
 if ($Settings) { $Settings = (Resolve-Path $Settings).Path }
 if ($Map) {
     $Map = (Resolve-Path $Map).Path # Godot runs in the app's folder: a path relative to here would not be found there
+    if ($Battle -eq 'Deployment') {
+        $field = Get-Content -Raw -LiteralPath $Map | ConvertFrom-Json -AsHashtable
+        $field.heroes[0].skills = @{ 'tactics.tactics' = 'Expert' }
+        $Map = Join-Path $Out 'deployment.ewmap.json'
+        $field | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $Map
+    }
 }
 else {
     # Named as perf-editor.ps1 names them, by the generator version too, so both time the same file and an older generator's map is not reused.
@@ -185,6 +204,10 @@ for ($run = 1; $run -le $Runs; $run++) {
     $log -split "`n" | Where-Object { $_ -match "^switch \d+:|^  views' handlers|^pipelines:|^Memory \(|^Town layout " } | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
     # Case matters: a warning's backtrace has frames named ..._error.
     $errors = @($log -split "`n" | Where-Object { $_ -cmatch 'ERROR|SCRIPT ERROR|Unhandled exception|Exception:' })
+    $errors += @(& "$PSScriptRoot/check-render-device.ps1" -Log $log -Adapter $adapter)
+    if ($BattleViews -and !(Select-String -Quiet -Path $report -SimpleMatch 'read-only camera verification')) {
+        $errors += 'The game did not run the battle view checks.'
+    }
     $errors | ForEach-Object { Write-Host "  $_" }
     if ($exit -ne 0 -or $errors) { $failed++ }
 }

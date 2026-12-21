@@ -100,6 +100,8 @@ internal sealed class GameParts
 
     public BattleView3D Battle { get; set; } = null!;
 
+    public bool ProbeBattleViews { get; set; }
+
     public BattleHud BattleHud { get; set; } = null!;
 
     public BattleInputController? BattleInput { get; set; }

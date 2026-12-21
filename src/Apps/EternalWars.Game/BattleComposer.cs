@@ -22,7 +22,8 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
         var battle = parts.Battle = new BattleView3D
         {
             Graphics = GraphicsLevel.Of(parts.Interface.Graphics),
-            Watching = parts.Watching, PlaysHere = parts.Host is null && parts.Client is null ? null : p => !director.PlaysElsewhere(p),
+            Watching = parts.Watching || (parts.ProbeBattleViews && parts.Host is null && parts.Client is null),
+            PlaysHere = parts.Host is null && parts.Client is null ? null : p => !director.PlaysElsewhere(p),
             ShowGrid = parts.Interface.BattleGrid, ShowReach = parts.Interface.BattleReach, // the combat settings (ADR-314)
         };
         game.AddChild(battle);
