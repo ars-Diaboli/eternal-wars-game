@@ -1,15 +1,48 @@
 """Rebuild modular objects in isolation and compare the actual shipped GLBs (requires Git LFS and NumPy)."""
 import importlib
+import json
 from pathlib import Path
 import runpy
+import struct
 from tempfile import TemporaryDirectory
 import unittest
+
+import object_finishes
 
 TOOLS = Path(__file__).resolve().parent
 MODELS = TOOLS.parent / "src/Godot/EternalWars.Godot.Assets/models"
 
 
 class ModelPartsTests(unittest.TestCase):
+    def test_shared_structure_only(self):
+        def read(name):
+            with (MODELS / "objects" / (name + ".glb")).open("rb") as model:
+                size = struct.unpack_from("<I", model.read(20), 12)[0]
+                return json.loads(model.read(size))
+
+        ore = read("object_mine_ore")
+        active = object_finishes.bindings(ore)
+        self.assertEqual(set(active), {"Weathered", "Alloy", "Timber"})
+        self.assertEqual(active, object_finishes.bindings(read("object_mine_abandoned_ore")))
+        town = object_finishes.bindings(read("object_town_haven"))
+        self.assertNotEqual(town["Weathered"], active["Weathered"])
+        self.assertEqual(object_finishes.bindings(read("object_pile_ore")), {})
+        self.assertNotIn("MillSaw", object_finishes.bindings(read("object_mine_lumber")))
+
+        ore["textures"][1]["sampler"] = 0
+        with self.assertRaisesRegex(ValueError, "sampler"):
+            object_finishes.bindings(ore)
+        del ore["textures"][1]["sampler"]
+        stone = next(m for m in ore["materials"] if m["name"] == "Weathered")
+        stone["normalTexture"]["scale"] = .48
+        with self.assertRaisesRegex(ValueError, "recipe"):
+            object_finishes.bindings(ore)
+
+    def test_preserve_unrelated_import_settings(self):
+        sidecar = '_subresources={"nodes": {}}\ngltf/naming_version=2'
+        with self.assertRaisesRegex(ValueError, "Custom subresources"):
+            object_finishes.sidecar(sidecar, {})
+
     def compare_models(self, output, family, expected):
         files = sorted(output.glob("*.glb"))
         self.assertEqual(len(files), expected)

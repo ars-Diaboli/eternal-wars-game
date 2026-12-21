@@ -1,0 +1,22 @@
+map,terrain,tiles,scenery_cells,scenery_objects,distinct_scenery_ids,other_objects,distinct_other_ids
+Ember March,Grass,372,51,15,13,11,11
+Two Towns,Grass,678,29,9,9,10,9
+Proving Grounds,Grass,474,0,0,0,27,12
+Four Banners,Grass,792,36,16,8,37,14
+Ember March,Dirt,235,9,8,6,8,7
+Two Towns,Dirt,26,0,0,0,0,0
+Proving Grounds,Dirt,20,0,0,0,0,0
+Four Banners,Dirt,56,0,0,0,3,2
+Ember March,Rough,15,0,0,0,1,1
+Proving Grounds,Rough,18,0,0,0,0,0
+Four Banners,Rough,16,6,4,2,0,0
+Ember March,Highlands,18,1,0,0,1,1
+Ember March,Wasteland,18,0,0,0,0,0
+Frostfang Pass,Wasteland,302,10,6,6,20,13
+Frostfang Pass,Snow,304,10,6,6,21,14
+Ember March,Lava,372,24,11,10,12,12
+Proving Grounds,Water,14,0,0,0,0,0
+Ember March,Rock,50,0,0,0,0,0
+Proving Grounds,Rock,104,0,0,0,0,0
+Frostfang Pass,Rock,138,0,0,0,0,0
+Four Banners,Rock,120,0,0,0,0,0

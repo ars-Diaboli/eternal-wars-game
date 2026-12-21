@@ -6,7 +6,7 @@ namespace EternalWars.Godot.Shared.Map;
 internal sealed partial class SceneryModels
 {
     private readonly Dictionary<string, SceneryModel> _variants = [];
-    private readonly Dictionary<(Mesh, string), BaseMaterial3D> _finishes = [];
+    private readonly Dictionary<(Mesh, string, string?), BaseMaterial3D> _finishes = [];
 
     private static string VariantMesh(string name) =>
         WallArt.For(name) is not null ? WallArt.Segment : TerrainArt.For(name)?.Mesh ?? RockMeshName(name);
@@ -17,21 +17,21 @@ internal sealed partial class SceneryModels
         return Textures == ModelTextureSets.Light && ResourceLoader.Exists(light) ? light : Folder + texture;
     }
 
-    private BaseMaterial3D Finish(Mesh mesh, string texture)
+    private BaseMaterial3D Finish(Mesh mesh, string texture, string? emission = null)
     {
-        if (!_finishes.TryGetValue((mesh, texture), out var finish))
+        if (!_finishes.TryGetValue((mesh, texture, emission), out var finish))
         {
             finish = (BaseMaterial3D)mesh.SurfaceGetMaterial(0).Duplicate();
             finish.AlbedoTexture = (Texture2D)TakeResource(SceneryTexture(texture));
             finish.VertexColorUseAsAlbedo = true;
-            if (texture == "textures/rift_fire.png")
+            if (emission is not null)
             {
                 finish.EmissionEnabled = true;
                 finish.Emission = Colors.White;
                 finish.EmissionOperator = BaseMaterial3D.EmissionOperatorEnum.Multiply;
-                finish.EmissionTexture = GD.Load<Texture2D>(Folder + "textures/rift_emission.png");
+                finish.EmissionTexture = (Texture2D)TakeResource(Folder + emission);
             }
-            _finishes[(mesh, texture)] = finish;
+            _finishes[(mesh, texture, emission)] = finish;
         }
 
         return finish;
@@ -59,7 +59,7 @@ internal sealed partial class SceneryModels
             var basis = new Basis(Vector3.Up, Mathf.DegToRad(art.Degrees));
             var pose = new Transform3D(art.Mirror ? basis.Scaled(new Vector3(-1, 1, 1)) : basis, Vector3.Zero);
             var placed = source.Parts.Select(p => (p.Mesh, pose * p.Place)).ToList();
-            return _variants[variant] = new SceneryModel(placed, Finish(source.Parts[0].Mesh, art.Texture));
+            return _variants[variant] = new SceneryModel(placed, Finish(source.Parts[0].Mesh, art.Texture, art.EmissionTexture));
         }
 
         if (WallArt.For(variant) is not { } wall)

@@ -351,6 +351,9 @@
 | [739](#adr-739-battle-actors-and-spell-effects-2026-12-21) | Battle actors and spell effects (2026-12-21) | implemented |
 | [740](#adr-740-shared-nature-geometry-and-model-parts-2026-12-21) | Shared nature geometry and model parts (2026-12-21) | implemented |
 | [741](#adr-741-battle-camera-detail-and-timing-2026-12-21) | Battle camera detail and timing (2026-12-21) | implemented |
+| [742](#adr-742-shared-foliage-and-lava-textures-2026-12-21) | Shared foliage and lava textures (2026-12-21) | implemented |
+| [743](#adr-743-shared-workshop-finishes-2026-12-21) | Shared workshop finishes (2026-12-21) | implemented |
+| [744](#adr-744-one-portrait-source-for-guard-paint-2026-12-21) | One portrait source for guard paint (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5465,3 +5468,30 @@ change battle shadows after a map zoom. Fit the cascades to the board while comb
 restore the map range on close. A rebuild can reuse the open field's loaded art. Release it on exit.
 Use the [live fixtures](../../docs/technical/development.md#battle-timing) for costs and the
 scripted camera frames for readability. Capture encoding changes the timing of the game.
+
+### ADR-742: Shared foliage and lava textures (2026-12-21)
+**Status**: implemented. Extends ADR-740.
+
+Compare source pixels, import settings and the reduced image independently for each
+[texture tier](../../docs/technical/development.md#nature-texture-tiers). Two leaf materials
+can share full colour but need different light cutouts. Two normal maps can match only after
+reduction. Record those choices explicitly during import. A shared albedo also cannot determine
+emission. Select the crack mask per variant and include it in the runtime finish cache key.
+
+### ADR-743: Shared workshop finishes (2026-12-21)
+**Status**: implemented. Extends ADR-740.
+
+The site and mine workshops use the same quarry images but different normal strengths. Keep
+each projection and its shading in the mesh. Generate [structural materials and import bindings](../../docs/technical/development.md#shared-object-finishes)
+from the workshop recipes so compatible surfaces share a Godot resource without splitting
+objects or changing their runtime shader selection. Keep the two relief strengths separate,
+along with animated parts, products and effects. Verify the bindings on imported meshes.
+
+### ADR-744: One portrait source for guard paint (2026-12-21)
+**Status**: implemented. Extends ADR-738.
+
+Generate [both world paint tiers](../../docs/technical/development.md#guard-paint) from the
+catalog creature’s UI portrait. A paint edit can then refresh both tiers independently of depth
+and geometry work. Keep generated world images in the repository so builds and imports work
+without the art tools. The three Godot imports have distinct compression and mip requirements.
+Preserve their paths and UIDs when refreshing paint.

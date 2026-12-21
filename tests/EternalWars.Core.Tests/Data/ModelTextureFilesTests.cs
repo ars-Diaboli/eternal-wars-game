@@ -233,6 +233,38 @@ public class ModelTextureFilesTests
     }
 
     [Fact]
+    public void GuardPortraitAndWorldPaintShareSourceButKeepDistinctImports()
+    {
+        var assets = Path.GetFullPath(Path.Combine(Root(), Models, ".."));
+        var ids = new HashSet<string>();
+        foreach (var creature in CreatureCatalog.Default.All)
+        {
+            var id = creature.Id.Value;
+            var folder = Path.Combine(assets, "models", "creatures") + "/";
+            var portrait = Path.Combine(assets, "textures", "ui", "creatures", $"icon_creature_{id}.png");
+            var full = ModelTextureSets.Guard(folder, id, ModelTextureSets.Full)!.Value.Paint;
+            var light = ModelTextureSets.Guard(folder, id, ModelTextureSets.Light)!.Value.Paint;
+            Assert.True(File.ReadAllBytes(portrait).AsSpan().SequenceEqual(File.ReadAllBytes(full)),
+                $"{id} paint differs from its portrait. Run python tools/model-textures.py --guards-only");
+            Check(portrait, compressed: false, mipmaps: false);
+            Check(full, compressed: true, mipmaps: true);
+            Check(light, compressed: false, mipmaps: true);
+        }
+
+        void Check(string path, bool compressed, bool mipmaps)
+        {
+            var lines = File.ReadAllLines(path + ".import");
+            var file = Path.GetRelativePath(assets, path).Replace('\\', '/');
+            Assert.Contains($"source_file=\"res://shared/{file}\"", lines);
+            var uid = Assert.Single(lines, line => line.StartsWith("uid=", StringComparison.Ordinal));
+            Assert.True(ids.Add(uid), $"Reused texture UID on {file}");
+            Assert.Contains(compressed ? "compress/mode=2" : "compress/mode=0", lines);
+            Assert.Contains(compressed ? "compress/high_quality=true" : "compress/high_quality=false", lines);
+            Assert.Contains(mipmaps ? "mipmaps/generate=true" : "mipmaps/generate=false", lines);
+        }
+    }
+
+    [Fact]
     public void GuardTiersShareUnpaintedGeometryAndSelectOnlyTheirWorldPaint()
     {
         var folder = Path.Combine(Root(), Models, "creatures") + "/";
@@ -248,7 +280,6 @@ public class ModelTextureFilesTests
             Assert.False(File.Exists(duplicate) || File.Exists(duplicate + ".import"), id);
             foreach (var (paint, pixels) in new[] { (full.Paint, 512), (light.Paint, 256) })
             {
-                Assert.Contains("mipmaps/generate=true", File.ReadAllLines(paint + ".import"));
                 if (Longest(paint) is > 0 and var side) Assert.Equal(pixels, side);
             }
 
@@ -478,9 +509,41 @@ public class ModelTextureFilesTests
     }
 
     [Fact]
+    public void FoliageSharesIdenticalMapsAndKeepsSeparateLightCutouts()
+    {
+        var root = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models");
+        var pairs = JsonSerializer.Deserialize<Dictionary<string, string[]>>(
+            File.ReadAllText(Path.Combine(root, "nature_foliage.json")))!;
+        Assert.NotEmpty(pairs);
+        foreach (var (original, pair) in pairs)
+        {
+            Assert.Equal(2, pair.Length);
+            foreach (var (tier, name) in new[] { ("", pair[0]), ("256", pair[1]) })
+            {
+                var folder = Path.Combine(root, "nature", tier, "textures");
+                Assert.True(File.Exists(Path.Combine(folder, name)), name);
+                var retired = Path.Combine(folder, original);
+                if (original != name) Assert.False(File.Exists(retired) || File.Exists(retired + ".import"), retired);
+            }
+
+            if (!original.EndsWith("_albedo.png", StringComparison.Ordinal)) continue;
+            Assert.Equal(original, pair[1]);
+            Assert.NotEqual(pair[0], pair[1]);
+            var light = Path.Combine(root, "nature/256/textures");
+            Assert.True(File.Exists(Path.Combine(light, pair[0])));
+            Assert.False(LeafMipCoverage.Scales("textures/" + pair[0], 0.39f).IsEmpty);
+            Assert.True(LeafMipCoverage.Scales("textures/" + pair[0], 0.38f).IsEmpty);
+        }
+    }
+
+    [Fact]
     public void ModelsWithLargePicturesHaveLightTexturesAndOnlyBoundScenesHaveLightGeometry()
     {
         var wrong = new List<string>();
+        var assets = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models");
+        var aliases = JsonSerializer.Deserialize<Dictionary<string, string[]>>(
+            File.ReadAllText(Path.Combine(assets, "nature_foliage.json")))!;
+        var lightNames = aliases.Values.ToDictionary(pair => pair[0], pair => pair[1], StringComparer.Ordinal);
         foreach (var (path, pictures) in FullModels())
         {
             var light = Path.Combine(Path.GetDirectoryName(path)!, $"{ModelTextureSets.Light}", Path.GetFileName(path));
@@ -518,6 +581,9 @@ public class ModelTextureFilesTests
             foreach (var picture in pictures)
             {
                 var small = Path.Combine(Path.GetDirectoryName(light)!, Path.GetRelativePath(Path.GetDirectoryName(path)!, picture));
+                if (shared && stem.StartsWith("obstacle_", StringComparison.Ordinal) &&
+                    lightNames.TryGetValue(Path.GetFileName(picture), out var lightName))
+                    small = Path.Combine(Path.GetDirectoryName(small)!, lightName);
                 if (!File.Exists(small) || !File.Exists(small + ".import") || Longest(small) > ModelTextureSets.Light)
                 {
                     wrong.Add($"{Relative(small)} is missing or over {ModelTextureSets.Light} px");

@@ -33,6 +33,7 @@ import sys
 from pathlib import Path
 
 import material_library as library
+import nature_foliage
 
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
 PACK_DATA = Path(__file__).resolve().parent / "model-packs"
@@ -346,6 +347,11 @@ class Run:
             part, use = uses.get(index, ("mat", "albedo"))
             digest = hashlib.sha1(data).hexdigest()
             canonical = f"{name}_{part}_{use}.png"
+            if name.startswith("obstacle_") and canonical in nature_foliage.ALIASES:
+                canonical = nature_foliage.full_name(canonical)
+                existing = folder / "textures" / canonical
+                if existing.exists() and existing.read_bytes() != data:
+                    raise ValueError(f"{source.name}: review shared foliage before changing {canonical}")
             converted = name in self.catalog.meshes
             # Pack traversal order must not change the normalized hash or a declared finish path.
             picture = None if converted else self.by_hash.get(digest)

@@ -14,6 +14,15 @@ func _post_import(scene: Node) -> Object:
         return null
     var mesh: ArrayMesh = parts[0].mesh
     var maps: Array[Dictionary] = []
+    var light_files := {}
+    if get_source_file().get_file().begins_with("obstacle_"):
+        var aliases = JSON.parse_string(FileAccess.get_file_as_string("res://shared/models/nature_foliage.json"))
+        if not aliases is Dictionary:
+            push_error("Missing foliage texture aliases")
+            return null
+        for pair in aliases.values():
+            if pair[0] != pair[1]:
+                light_files[pair[0]] = pair[1]
     for surface in mesh.get_surface_count():
         var material := mesh.surface_get_material(surface) as BaseMaterial3D
         var slots := {}
@@ -25,7 +34,8 @@ func _post_import(scene: Node) -> Object:
             if texture.resource_path != FOLDER + file or not file.ends_with(".png"):
                 push_error("Expected an external nature map in " + get_source_file())
                 return null
-            slots[channel] = file
+            # Only divergent tiers need a pair. Keep the original string for all other slots.
+            slots[channel] = PackedStringArray([file, light_files[file]]) if light_files.has(file) else file
             material.set_texture(channel, null)
         # Stillwater and Ghostfire are untextured effect surfaces.
         if not slots.has(BaseMaterial3D.TEXTURE_ALBEDO) and material.resource_name not in ["Stillwater", "Ghostfire"]:

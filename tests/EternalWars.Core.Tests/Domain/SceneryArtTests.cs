@@ -135,6 +135,27 @@ public class SceneryArtTests
     }
 
     [Fact]
+    public void LavaStoneSharesColourButOnlyRiftsAndTheBrokenCalderaGlow()
+    {
+        var mountain = TerrainArt.For("scenery_mountain_large_fire")!;
+        Assert.Equal("textures/wall_fire.png", mountain.Texture);
+        Assert.Null(mountain.EmissionTexture);
+        foreach (var size in new[] { "short", "long", "down" })
+        {
+            var fissure = TerrainArt.For($"scenery_fissure_{size}_fire")!;
+            Assert.Equal(mountain.Texture, fissure.Texture);
+            Assert.Equal(TerrainArt.RiftEmission, fissure.EmissionTexture);
+        }
+
+        var caldera = ScreeArt.For("scenery_landmark_broken_caldera")!;
+        Assert.Equal(mountain.Texture, caldera.Texture);
+        Assert.Equal(TerrainArt.RiftEmission, caldera.EmissionTexture);
+        var root = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");
+        Assert.True(File.Exists(Path.Combine(root, TerrainArt.RiftEmission)));
+        Assert.False(File.Exists(Path.Combine(root, "textures/rift_fire.png")));
+    }
+
+    [Fact]
     public void SharedLandmarks_KeepTheirFootprintsAndUseTerrainFinishes()
     {
         var folder = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");

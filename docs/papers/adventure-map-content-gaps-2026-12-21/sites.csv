@@ -1,0 +1,12 @@
+map,active_mines,abandoned_mines,hamlets,marketplaces,taverns,dwellings,towns,other_scenery,other_objects
+Ember March,10,0,0,0,0,2,2,34,19
+Two Towns,4,0,0,0,0,0,3,9,3
+Proving Grounds,0,0,0,0,0,0,2,0,25
+Frostfang Pass,0,0,0,0,0,8,0,12,33
+Four Banners,0,0,0,0,0,0,4,20,36
+standard-256-seed1,52,13,33,10,1,70,15,14641,4555
+dense-192-seed1,52,3,48,10,1,57,10,17381,2587
+dense-192-seed2,52,7,32,6,0,44,10,19338,2585
+dense-192-seed3,52,8,38,6,0,52,10,16861,2605
+standard-256-seed2,52,12,36,10,0,68,15,13983,4461
+standard-256-seed3,52,17,35,10,1,75,15,13920,4541

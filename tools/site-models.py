@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 
 import numpy as np
+import object_finishes
 import site_art as art
 
 groups = ("providers", "sacred", "village", "towns", "banks", "schools", "relics", "wayposts",
@@ -80,11 +81,7 @@ def export(folder, name, town):
                      TEXCOORD_0=attr(v[:, 6:8], "VEC2"), COLOR_0=attr(v[:, 8:12], "VEC4", 5121))
         prim = dict(attributes=attrs, indices=attr(ind.ravel(), "SCALAR", 5123), material=len(doc["materials"]))
         doc["meshes"][0]["primitives"].append(prim)
-        metallic = slot == "Alloy"
-        pbr = dict(baseColorTexture=dict(index=3 if slot == "Timber" else 0), metallicRoughnessTexture=dict(index=2),
-                   metallicFactor=.57 if metallic else .01, roughnessFactor=.48 if metallic else .94)
-        doc["materials"].append(dict(name=slot, pbrMetallicRoughness=pbr,
-                                     normalTexture=dict(index=1, scale=.48), occlusionTexture=dict(index=2)))
+        doc["materials"].append(object_finishes.material("site", slot))
     data.extend(bytes(-len(data) % 4))
     doc["buffers"] = [dict(byteLength=len(data))]
     js = json.dumps(doc, separators=(",", ":")).encode()

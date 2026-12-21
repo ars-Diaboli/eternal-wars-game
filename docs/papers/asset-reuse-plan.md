@@ -107,10 +107,10 @@ Several existing designs are worth extending.
 
 The [texture comparison](asset-reuse-2026-12-21/texture-pairs.csv) found **16 pairs** with matching PNG bytes, dimensions, decoded RGBA and import parameters inside the model tree. Removing one imported copy of each would account for at most **2.92 MiB** in this cache. Prioritize a correct reusable workflow over bulk removal.
 
-- [ ] Start with Pine Scour and Bristlecone Pine. The full albedo, normal and ORM maps match, as do the light normal and ORM maps. These five pairs account for 1,005,252 imported bytes. Preserve separate light albedos. Check alpha coverage through the mip chain and in wind.
-- [ ] Redirect all consumers to canonical paths, including generation tools and runtime overrides. Rebuild from clean inputs. Retire a legacy path only after the reference audit, reimport and export prove it is unused. Check fire-wall and rift emission separately.
-- [ ] Extend shared stone, timber and metal finishes where UV scale, normal orientation, roughness and ageing agree. Retain characteristic grain, inscriptions and alpha edges. Compare one close and one travel view before migrating a family.
-- [ ] Keep distinct import treatments where needed. All 189 full guard paint PNGs match the corresponding UI portraits byte for byte. Their import settings differ. The Imp example uses GPU compression and mipmaps in the world and a lossless, unmipped UI import. One canonical source can generate both outputs.
+- [x] [Compare Pine Scour and Bristlecone Pine](asset-reuse-production.md#shared-texture-imports) through the mip chain and in wind. Share their full albedo, normal and ORM maps and their light normal and ORM maps. Preserve separate light albedos.
+- [x] Redirect the remaining matching foliage imports and share the lava stone colour. Keep emission on the three rift variants and the broken caldera. Verify the consumer audit and the exported images.
+- [x] [Share stone, timber and metal finishes](asset-reuse-production.md#shared-object-finishes) across 154 site and mine models. Preserve local grain, surface relief, product colours and special effects.
+- [x] [Generate both guard paint tiers from the UI portrait](asset-reuse-production.md#guard-portraits-and-world-paint). Keep independent import settings and paths for all three uses.
 
 The [ground-cover bake](../../tools/ground-cover.py) puts 190 meshes in one GLB. Some original clutter models also supply scenery dressing and scree. Trace those paths before experimenting with export exclusions. The [Game preset](../../src/Apps/EternalWars.Game/export_presets.cfg) includes all resources. Source art can stay available to the build even where a particular export no longer needs it.
 

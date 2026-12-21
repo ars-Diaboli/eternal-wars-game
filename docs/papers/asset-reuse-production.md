@@ -34,6 +34,102 @@ runtime performance and excludes unrelated differences in the exports.
    editor frames matched the control before the new shore artwork. Review the updated previews
    and `game-map-sites` after assembling the props.
 
+## Shared texture imports
+
+The [source comparison](asset-reuse-2026-12-21/texture-pairs.csv) identifies 16 pairs with
+matching image bytes and import settings. The [tier table](../technical/development.md#nature-texture-tiers)
+retains a different light path where the two reductions diverge. The packs use 0.38 for
+obstacle cutouts and 0.39 for tree leaves.
+
+| Materials | Shared imports | Kept separate |
+|---|---:|---|
+| Pine Scour and Bristlecone Pine | 5 | Light colour |
+| Curtain Willow and Mountain Birch | 4 | Light colour and full normal |
+| Moss Matriarch and Alpine Larch | 4 | Both colours |
+| Larch Hollow and Alpine Larch | 1 | Light colour |
+| Spruce Bowl and Mountain Hemlock | 1 | Light colour |
+| Wall stone and lava fissures | 1 | Rift emission mask |
+
+1. Follow existing references first. Old Root, Pine Gate and Stormfall also consume the pine
+   images. Across all five foliage groups, 20 obstacles use maps from eight trees. Only image
+   URIs changed in the GLBs. Compare the binary mesh chunks and the imported slots independently.
+   All 754 model and tier combinations matched the original material settings and image bytes.
+2. Rebuild the light textures with the [texture tool](../../tools/model-textures.py). The light
+   willow and birch normals must still agree. Check the [leaf coverage generator](../../tools/leaf-mips.gd)
+   against the imported resources. Its 127 images and 800 mip samples reproduced the existing
+   table exactly.
+3. Generate fresh bindings with `dotnet run --file tools/material-usage.cs` and pass the TSV
+   to [the audit](../../tools/material-audit.py). All 16 original paths had zero remaining
+   consumers. The reduced library passed the dependency check across 1,141 models. All three
+   fissures and the broken caldera keep the crack mask. Walls and mountains use the same
+   stone colour without that mask.
+4. Inspect the pine obstacles beside lava fissures and a mountain at 7, 15 and 28 m. Compare a
+   second wind phase at 7 m. The four Low images matched pixel for pixel. On High, the largest
+   mean absolute difference was below 0.025 on a 0–255 channel scale. Repeating the new
+   High capture without changing any assets produced a difference of up to 0.027. The
+   silhouettes and glowing fissures remained readable. The live resource log showed a
+   single pine albedo on High and both distinct light albedos on Low.
+5. Compare model PNG remaps and compressed texture checksums in the Windows Desktop packs.
+   Model PNG imports fell from 4,195 to 4,179 and compressed textures from 5,481 to 5,465.
+   The retired payloads totalled **3,061,008 bytes (2.92 MiB)**, including 1,005,252 bytes for
+   the pine group. Every retained model image matched its original payload. The control pack
+   lacked the app-local C# solution and served only as a texture index. The final export used
+   the release workflow's temporary solution and completed without warnings.
+
+## Guard portraits and world paint
+
+The [paint command](../technical/development.md#guard-paint) uses one editable portrait per
+catalog creature. A clean rebuild from 189 portraits reproduced all **378 world PNGs**
+byte for byte, including the 256 px alpha edges. The 11 additional UI images outside the
+creature roster produce no guard paint. A second run requested no edits. A fresh Godot project
+using the same `res://shared/` layout reproduced all 567 import parameter sets and all 567
+imported texture payloads byte for byte against the Game cache.
+
+The [regeneration tests](../../tools/test_guard_paint.py) exercise a missing output tree, a changed
+portrait and an incorrect UI import on world paint. The [file checks](../../tests/EternalWars.Core.Tests/Data/ModelTextureFilesTests.cs)
+compare full paint with portrait bytes and check the source paths, distinct UIDs, compression
+and mip policy. The three apps verified the imported mip settings and LODs for the entire roster.
+Both paint previews covered 189 guards. Review recruitment portraits, the Imp under fog and
+the guard battle alongside the previews.
+
+The deliverable is a single editing and regeneration path. The two 512 px files already share
+their payload in Git LFS. Godot retains three different imports per creature, so this change
+does not reduce the exported texture count.
+
+## Shared object finishes
+
+The [workshop recipes](../technical/development.md#shared-object-finishes) cover **394 structural
+surfaces on 154 models**. Loading all of them together in Godot now gives six distinct structural
+material resources, down from 394. The source GLBs and four quarry images are unchanged.
+
+| Workshop | Models | Weathered stone | Timber | Alloy | Normal scale |
+|---|---:|---:|---:|---:|---:|
+| Sites, including towns and the Eyes of the Magi | 135 | 135 | 85 | 129 | 0.48 |
+| Mines, deposits and obelisk | 19 | 19 | 13 | 13 | 0.51 |
+
+The site workshop keeps its planar projection. Mine beams retain the grain along their edges.
+The same texture can serve both meshes because the layout travels with the vertices. Alloy keeps
+its own metallic and roughness factors. Cut stone, timber and metal retain baked shading and
+weathering. The bindings exclude the saw, effects, mineral stock, glass and pickup materials.
+
+1. **Control.** Capture Ember March on High and Low at 2560 × 1440, with revealed ground, day 4
+   lighting and seed 42. Inspect the ore cart, timber frame and stone cut at 7 m near (10, 11).
+   Inspect the road, roofs and mine yards from (8, 9) at 15 and 28 m. Check the single ore mine
+   before applying the same bindings to the remaining sites.
+2. **Appearance.** The three Low comparisons matched pixel for pixel. On High, the greatest
+   mean absolute difference per colour channel was below 0.013 on a 0–255 scale. The entrance,
+   rails, roof edges and nearby resource colours remained distinct. Review `editor-towns`,
+   `game-map-sites`, `game-object-services`, `game-placeholders`, `game-mills`, `game-fog-reveal`
+   and `game-fog-memory` together.
+3. **Imports.** Compare surface arrays and stored material values in filename and surface order,
+   resolving texture resources by path. The original Game digest matched Game, MapEditor and
+   Harness2D after conversion. All three passed the main and shadow LOD checks. A separate clean
+   project imported the 154 objects and six resources without changing quarry texture settings.
+4. **Cost.** Game's 154 imported scene files totalled 30,205,138 bytes before and 30,151,420
+   after. The six external source resources add 5,086 bytes. This is a local cache comparison.
+   The gain is maintaining six finishes and reusing their material instances. No export size,
+   draw count, video memory or frame rate improvement is inferred.
+
 ## Interactable parts
 
 The authoring scripts assemble parts before the final shading pass. Each map object keeps its

@@ -5,6 +5,7 @@ public sealed record ScreeArt(string Texture, int Degrees, float Width, float He
 {
     public const string Shared = "obstacle_obsidian_scree";
     public string Mesh { get; init; } = Shared;
+    public string? EmissionTexture { get; init; }
 
     public static ScreeArt? For(string name) => name switch
     {
@@ -12,7 +13,7 @@ public sealed record ScreeArt(string Texture, int Degrees, float Width, float He
         "obstacle_salt_ridge" => new("obstacle_salt_ridge_badlands", 180, 3.84f, 0.9709f, 2.3335f) { Mesh = "scenery_talus" },
         "obstacle_river_shingle" => new("obstacle_river_shingle_rock", 90, 1.28f, 0.42f, 1.2486f),
         "scenery_landmark_sulphur_throat" => new("textures/fire_sinkhole.png", 45, 2f, 0.6698f, 1.9591f),
-        "scenery_landmark_broken_caldera" => new("textures/rift_fire.png", 135, 3f, 0.8513f, 2.9387f),
+        "scenery_landmark_broken_caldera" => new("textures/wall_fire.png", 135, 3f, 0.8513f, 2.9387f) { EmissionTexture = TerrainArt.RiftEmission },
         "scenery_landmark_ochre_erratic_field" => new("textures/wall_dry.png", 225, 2f, 0.7148f, 1.9591f),
         "scenery_landmark_slack_mountain" => new("textures/adit_coal.png", 180, 3f, 1.0201f, 2.9509f) { Mesh = "scenery_erratics" },
         "scenery_landmark_frozen_rootball" => new("textures/frozen_rootball_albedo.png", 0, 1.9998f, 0.71f, 1.9998f) { Mesh = "scenery_knolls" },

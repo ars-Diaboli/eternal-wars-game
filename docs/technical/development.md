@@ -280,6 +280,28 @@ beside the mine pack's shared textures. Import all three apps and check `game-ma
 `game-object-services`, `game-placeholders` and `editor-towns`. The guard checks the fitted approach
 and material slots for each variant. `RegionalArchitectureTests` checks style selection and viewer changes.
 
+### Shared object finishes
+
+The site and mine workshops use [one recipe source](../../tools/object_finishes.py) for Weathered
+stone, Timber and Alloy (ADR-743). The GLBs retain their original material descriptions. Godot
+binds each structural slot to a shared `models/objects/finishes/*.tres` through the GLB import
+settings. Keep site and mine normal strength separate. Preserve vertex colour, the original UVs,
+the packed occlusion, roughness and metallic channels and each effect or product slot.
+
+1. After adding a workshop GLB, import it once for the sidecar. From the repository root run
+   `python tools/object_finishes.py --write`, inspect the changed bindings, then import all three apps.
+   The command checks the source recipes and refuses unrelated material overrides. Keep custom
+   finishes in their own named slots.
+2. Run `python tools/object_finishes.py` to check the generated resources and bindings without writing.
+   Run `python tools/test_model_parts.py` for assembly and rejection tests. Both need LFS content,
+   and the second needs NumPy.
+3. Use [geometry verification](geometry.md) for `site`, `town`, `mine` and `pickup`. The last group
+   includes the Eyes of the Magi. The check compares the actual imported material with the shared
+   resource. Check the [camera comparisons](../papers/asset-reuse-production.md#shared-object-finishes)
+   before expanding the set.
+
+### Landscape and landmark models
+
 Copy the landscape and landmark GLBs and their shared textures into `models/scenery/`. Concatenate
 `terrain.csv` followed by the headerless `landmarks.csv` to make `src/Core/data/scenery-variants.csv`.
 Keep variant keys even when several rows use the same GLB. `WallArt` places one wall segment on each
@@ -365,8 +387,8 @@ Guards, catalog finishes and [tiered nature imports](#nature-texture-tiers) sele
 Other models with at least one large image still need a second GLB in `256/`. It has the same bytes
 for external pictures, or embeds the reduced images for a self-contained model.
 Normal maps are scaled as vectors and made unit length again, colour with alpha
-premultiplied, and a picture a material cuts out by alpha keeps its share of texels over the cut-off. A new light file gets its full
-file's `.import` settings; a light file no model asks for is removed; running it again changes nothing. Run it after adding or changing a
+premultiplied, and a picture a material cuts out by alpha keeps its share of texels over the cut-off. A new light file usually gets its full
+file's `.import` settings. [Guard paint](#guard-paint) has separate settings for each use. The full run removes unused light files. Run it after adding or changing a
 model, then import the apps; `--check` writes nothing and exits 1 when a set is out of date, and the guard test `ModelTextureFilesTests`
 fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference); the ground clutter
 always draws the light set (ADR-562).
@@ -382,6 +404,16 @@ The [map loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryModels.Natu
 names during prefetch, binds the selected textures on private materials and then applies wind and
 other effects. Preserve both PNG sets, including small images shared by both resolutions.
 
+The [foliage table](../../src/Godot/EternalWars.Godot.Assets/models/nature_foliage.json)
+maps each original obstacle filename to its full and light filenames, in that order (ADR-742).
+Keep the full URI in the GLB. The importer stores a pair only when the two filenames differ.
+Trees use their own names. Keep distinct 256 px albedos for the 0.38 obstacle and 0.39 tree
+cutoffs. The full willow normal stays separate from the birch normal. If their reduced maps
+diverge, split that entry before regenerating. Reimport affected GLBs after a table change.
+Check the source paths with `tools/model-textures.py --check` and regenerate leaf coverage
+with `tools/leaf-mips.gd`. Compare the [texture audit](../papers/asset-reuse-production.md#shared-texture-imports)
+before removing any original.
+
 Leave the catalog finishes and the reviewed Cotton Hummock, Roped Lava and Sea Cobbles pairs
 on their own bindings. Before retiring a duplicate, compare the two GLBs and all imported
 material slots, reimport each app and verify both texture sets and every packed LOD.
@@ -391,18 +423,27 @@ See the [package and residency checks](../papers/asset-reuse-production.md#natur
 
 [Guard generation](../../tools/guards/generate.py) writes one geometry-only `models/creatures/guard_<id>.glb`
 per creature, replacing dots with underscores in the mesh name. Keep the single `Paint` slot, the original
-UVs and the UV2 motion weights. The generator copies the portrait to the world texture folder, where it
-gets a separate mipmapped import. [ModelTextureSets.Guard](../../src/Core/EternalWars.Core.Domain/Presentation/ModelTextureSets.cs)
-uses the original dotted catalog ID for the two world files under `models/creatures/`.
+UVs and the UV2 motion weights. Edit only the 512 × 512 RGBA portrait under `textures/ui/creatures/`
+(ADR-744). [ModelTextureSets.Guard](../../src/Core/EternalWars.Core.Domain/Presentation/ModelTextureSets.cs)
+uses the original dotted catalog ID for both world files. Each path keeps its own Godot UID.
 
-| Model texture setting | Paint for the Imp |
-|---|---|
-| Full | `textures/icon_creature_inferno.imp.png` (512 px) |
-| Light | `256/textures/icon_creature_inferno.imp.png` (256 px) |
+| Imp texture under the shared asset root | Pixels | Compression | Mipmaps |
+|---|---:|---|---|
+| `textures/ui/creatures/icon_creature_inferno.imp.png` | 512 | Lossless | Off |
+| `models/creatures/textures/icon_creature_inferno.imp.png` | 512 | High quality VRAM | On |
+| `models/creatures/256/textures/icon_creature_inferno.imp.png` | 256 | Lossless | On |
 
-Run `python tools/model-textures.py --check` and import all three apps. With each app as the Godot project,
+For paint-only edits run `python tools/model-textures.py --guards-only` from the repository root.
+The [texture tool](../../tools/model-textures.py) reads the creature catalog, copies the source
+bytes to Full and downsamples the portrait with premultiplied alpha for Light. It seeds missing
+world import files and preserves existing ones. Keep both generated PNGs and their sidecars in
+version control so a fresh clone can import without Python. If the outline or pose changes,
+follow the [depth and geometry workflow](../../tools/guards/README.md#regenerate) as well.
+
+Run `python tools/model-textures.py --guards-only --check` for a read-only comparison and
+`python tools/test_guard_paint.py` for regeneration tests. Import all three apps. With each app as the Godot project,
 run [geometry-index.gd](../../tools/geometry-index.gd) with `-- verify <absolute models/lods directory> guard`.
-This checks both paints and the shared visible and shadow indices. Run [preview.gd](../../tools/guards/preview.gd)
+This checks the portrait, both paints and the shared visible and shadow indices. Run [preview.gd](../../tools/guards/preview.gd)
 twice with the Game project and `-- <output directory> idle full` or `idle light`. Use separate output folders.
 Check the exported pack for both sets of PNG imports and a single imported scene per creature.
 

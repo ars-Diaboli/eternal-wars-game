@@ -157,7 +157,7 @@ def textures(out, *, walls=False):
             if biome in ('fire', 'deep'):
                 png(out/f'{biome}_sinkhole.png', face*.68 + (light-dark)*vein[...,None]*1.3)
             if biome == 'fire':
-                png(out/'rift_fire.png', mineral)
+                # Fissures use wall_fire for their colour and this separate crack mask.
                 emission = np.zeros_like(face)
                 emission[:24] = [255, 115, 18]
                 png(out/'rift_emission.png', emission)

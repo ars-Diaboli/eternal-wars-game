@@ -106,6 +106,7 @@ jobs:
 
       - name: Build and verify the full and light mill meshes
         run: |
+          python3 tools/object_finishes.py
           dotnet restore EternalWars.sln --locked-mode
           dotnet build EternalWars.sln --no-restore
           dotnet tests/EternalWars.Core.Tests/bin/Debug/net10.0/EternalWars.Core.Tests.dll -class EternalWars.Core.Tests.Data.ModelTextureFilesTests

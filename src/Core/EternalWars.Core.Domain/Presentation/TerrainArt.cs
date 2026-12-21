@@ -3,9 +3,12 @@ namespace EternalWars.Core.Domain.Presentation;
 /// <summary>Terrain finishes of one model, keeping the editor variant and its collision mask.</summary>
 public sealed record TerrainArt(string Mesh, string Texture, int Degrees = 0, bool Mirror = false)
 {
+    public const string RiftEmission = "textures/rift_emission.png";
+    public string? EmissionTexture { get; init; }
+
     public static TerrainArt? For(string name) => name switch
     {
-        "scenery_fissure_down_fire" => new("scenery_fissure_down_fire", "textures/rift_fire.png", 0),
+        "scenery_fissure_down_fire" => new("scenery_fissure_down_fire", "textures/wall_fire.png") { EmissionTexture = RiftEmission },
         "scenery_fissure_down_cold" => new("scenery_fissure_down_fire", "textures/rift_cold.png", 180),
         "scenery_fissure_down_dry" => new("scenery_fissure_down_fire", "textures/rift_dry.png", 0),
         "scenery_fissure_down_green" => new("scenery_fissure_down_fire", "textures/rift_green.png", 180),
@@ -81,7 +84,7 @@ public sealed record TerrainArt(string Mesh, string Texture, int Degrees = 0, bo
         "scenery_ruins_large_dry_tower" => new("scenery_ruins_large_dry_tower", "textures/wall_dry.png", 0),
         "scenery_ruins_large_moor_tower" => new("scenery_ruins_large_dry_tower", "textures/wall_moor.png", 90),
         "scenery_ruins_large_fire_tower" => new("scenery_ruins_large_dry_tower", "textures/wall_fire.png", 270),
-        "scenery_fissure_short_fire" => new("scenery_fissure_short_fire", "textures/rift_fire.png", 0),
+        "scenery_fissure_short_fire" => new("scenery_fissure_short_fire", "textures/wall_fire.png") { EmissionTexture = RiftEmission },
         "scenery_fissure_short_wet" => new("scenery_fissure_short_fire", "textures/rift_wet.png", 180),
         "scenery_fissure_short_dry" => new("scenery_fissure_short_fire", "textures/rift_dry.png", 0, true),
         "scenery_landmark_scoria_fins" => new("scenery_pressure_ridge", "textures/outcrop_fire.png", 0),
@@ -148,7 +151,7 @@ public sealed record TerrainArt(string Mesh, string Texture, int Degrees = 0, bo
         "scenery_ruins_medium_cold" => new("scenery_ruins_medium_fire", "textures/outcrop_cold.png", 180),
         "scenery_fissure_long_dead" => new("scenery_fissure_long_fire", "textures/rift_dead.png", 0),
         "scenery_fissure_long_moor" => new("scenery_fissure_long_fire", "textures/rift_moor.png", 180),
-        "scenery_fissure_long_fire" => new("scenery_fissure_long_fire", "textures/rift_fire.png", 0),
+        "scenery_fissure_long_fire" => new("scenery_fissure_long_fire", "textures/wall_fire.png") { EmissionTexture = RiftEmission },
         "scenery_fissure_long_green" => new("scenery_fissure_long_fire", "textures/rift_green.png", 180),
         "scenery_fissure_long_deep" => new("scenery_fissure_long_fire", "textures/rift_deep.png", 0),
         "scenery_fissure_long_dry" => new("scenery_fissure_long_fire", "textures/rift_dry.png", 180),

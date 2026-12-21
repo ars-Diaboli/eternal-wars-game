@@ -1,9 +1,9 @@
 """Solid, painted map miniatures from alpha contours and monocular depth."""
 import csv
-import shutil
+import subprocess
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from itertools import repeat
-import runpy
 
 import numpy as np
 from PIL import Image
@@ -47,8 +47,6 @@ def triangulate(mask,dist,step):
 
 def surface(key):
     path=ART/f'icon_creature_{key}.png'
-    # World paint has its own mipmapped import, separate from the UI portrait.
-    shutil.copyfile(path,OUT/'textures'/path.name)
     rgba=np.asarray(Image.open(path).convert('RGBA'))
     depth=np.load(cached(path))
     mask=rgba[:,:,3]>68
@@ -128,13 +126,10 @@ def main():
     with (ROOT/'src/Core/data/creatures.csv').open(encoding='utf-8-sig') as source:
         rows=list(csv.DictReader(source))
     assert sorted(traits)==sorted(row['id'] for row in rows)
-    (OUT/'textures').mkdir(exist_ok=True,parents=True)
+    OUT.mkdir(exist_ok=True,parents=True)
     with ProcessPoolExecutor(max_workers=5) as pool:
         counts=list(pool.map(sculpt,rows,repeat(traits)))
-    pipeline=runpy.run_path(str(ROOT/'tools/model-textures.py'))
-    run=pipeline['Run'](False)
-    for path in sorted(OUT.glob('guard_*.glb')):
-        run.model(path)
+    subprocess.run([sys.executable, ROOT/'tools/model-textures.py', '--guards-only'],check=True)
     print(len(counts),'guards. Triangles min, median, max:',min(counts),np.median(counts),max(counts))
 
 

@@ -12,6 +12,7 @@ from urllib.parse import unquote
 
 from PIL import Image
 import material_library as library
+import nature_foliage
 
 CATALOG = library.Catalog()
 
@@ -51,25 +52,25 @@ def read_usage(file):
     bindings, use = {}, defaultdict(Counter)
     for line in file.read_text(encoding="utf-8-sig").splitlines():
         if line.startswith("binding\t"):
-            _, name, mesh, texture, count = line.split("\t")
-            bindings[name] = (mesh, texture, int(count))
+            _, name, mesh, texture, count, emission = line.split("\t")
+            bindings[name] = (mesh, texture, int(count), emission)
         elif ".ewmap.json\t" in line:
             scene, x, y, level, name = line.split("\t")
-            mesh, _, count = bindings[name]
+            mesh, _, count, _ = bindings[name]
             use[mesh][scene] += count
     if not bindings:
         raise ValueError("Missing material-usage.cs output")
     return bindings, use
 
 
-def overrides(name, mesh, texture):
+def overrides(name, mesh, texture, emission):
     # SceneryModels.Walls and SceneryModels.Rocks, including the three cypress layers.
     if not texture or name == mesh and not texture.startswith("textures/"):
         return
     if texture.startswith("textures/"):
         yield texture[9:], CHANNELS["baseColorTexture"]
-        if texture == "textures/rift_fire.png":
-            yield "rift_emission.png", CHANNELS["emissiveTexture"]
+        if emission:
+            yield emission.removeprefix("textures/"), CHANNELS["emissiveTexture"]
     elif mesh == "obstacle_bald_cypress":
         for layer in ("backwater", "bark", "foliage"):
             yield f"{name}_{layer}_albedo.png", CHANNELS["baseColorTexture"]
@@ -93,6 +94,7 @@ def read_model(path, data, bind):
             raise ValueError(f"Extract embedded image before audit: {path}")
         images.append((path.parent / unquote(image["uri"])).resolve().relative_to(ROOT.resolve()).as_posix())
     model = path.relative_to(ROOT).as_posix()
+    tiered = model.startswith("nature/") and "nature_tiers.gd" in path.with_suffix(".glb.import").read_text(encoding="utf-8")
     for i, mesh in enumerate(doc["meshes"]):
         for j, p in enumerate(mesh["primitives"]):
             key = f"{model}#{i}.{j}"
@@ -131,6 +133,9 @@ def read_model(path, data, bind):
                 image = images[doc["textures"][ref["index"]]["source"]]
                 maps[role] = image
                 bind(image, key, role)
+                if tiered:
+                    light = nature_foliage.light_name(path.stem, Path(image).name)
+                    bind("nature/256/textures/" + light, key, role)
                 uv = "TEXCOORD_" + str(ref.get("texCoord", 0))
                 if uv not in attrs:
                     issues.append("missing-uv")
@@ -225,8 +230,8 @@ def audit(usage, out, working=False):
             row["dimensions"], row["rgba"], row["alpha_range"] = image_hash(path)
 
     overrides_used = []
-    for name, (mesh, texture, count) in bindings.items():
-        for filename, role in overrides(name, mesh, texture):
+    for name, (mesh, texture, count, emission) in bindings.items():
+        for filename, role in overrides(name, mesh, texture, emission):
             folder = "scenery" if texture.startswith("textures/") or name.startswith("scenery_") else (
                 "clutter" if name.startswith("clutter_") else "nature")
             full = f"{folder}/textures/{filename}"

@@ -13,6 +13,10 @@ separately. A dedicated rig would be needed for articulated battle animation.
 
 ## Regenerate
 
+For a paint edit with unchanged pose and outline, update the UI portrait, run
+`python tools/model-textures.py --guards-only` and follow the [import checks](../../docs/technical/development.md#guard-paint).
+This needs Pillow only. The full geometry workflow below also runs that same paint step.
+
 Run from the repository root in an isolated Python environment. Install NumPy, Pillow, SciPy and ONNX Runtime.
 The generation run used Python 3.13, NumPy 2.3.4, Pillow 13.0.0, SciPy 1.18.1 and ONNX Runtime 1.32.0.
 Download the [pinned ONNX file](https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/4472b7362082ad9968fee890ca0f1e5aca36b93d/onnx/model.onnx) to `.shots/depth.onnx`.
@@ -23,7 +27,7 @@ python tools/guards/depth.py
 python tools/guards/generate.py
 ```
 
-The two stages use parallel workers. The generator calls the repository texture pipeline for the light set.
+The two stages use parallel workers. The generator calls the repository texture pipeline for both world sets.
 Import Game, MapEditor and Harness2D after regeneration. For a rendered check, set $godot to the Godot console
 executable and run the following in PowerShell.
 

@@ -3,11 +3,12 @@
 
     python tools/model-textures.py            # writes what is missing or out of date, and says what it wrote
     python tools/model-textures.py --check    # writes nothing; exits 1 when a set is out of date (a model added or changed)
+    python tools/model-textures.py --guards-only  # refresh both world paints directly from the UI portraits
 
 The full set is the models where they are, `models/<folder>/<name>.glb`, their pictures at most 1024 px a side: a larger picture is
 scaled down in place, a smaller one is kept. The light set is `models/<folder>/256/<name>.glb`, its pictures at most 256 px a side:
 
-- guards keep one mesh with a Paint slot. Only their external world paint is scaled into `256/textures/`;
+- guards keep one mesh with a Paint slot. The UI portrait supplies both world sets with their own import settings;
 - nature scenes with the tier import script keep their original GLB and both sets of external images;
 - a model referencing pictures beside it (`textures/<picture>.png`, as the scenery's and the objects' do) is copied byte for byte, so its
   pictures are found in `256/textures/` (git keeps one copy of the same file), and each picture is written there scaled down;
@@ -16,21 +17,24 @@ scaled down in place, a smaller one is kept. The light set is `models/<folder>/2
 
 Pictures keep their format and channels. Normal maps are scaled as vectors and made unit length again; a colour picture with alpha is
 scaled premultiplied, and one cut out by alpha (glTF `MASK`) keeps the share of its texels over the cut-off, so leaves do not thin out.
-A new light file gets a `.import` with its full file's import settings (Godot adds its id and paths on the next import). Running it again
-changes nothing. Needs Python 3.10+ and Pillow.
+New light files inherit full import settings except for guard paint, which has its own settings per tier.
+Godot assigns new IDs and paths on import. Running the tool again changes nothing. Needs Python 3.10+ and Pillow.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import io
 import json
 import math
+import re
 import struct
 import sys
 from pathlib import Path
 
 from PIL import Image
+import nature_foliage
 
 FULL = 1024
 LIGHT = 256
@@ -186,6 +190,7 @@ class Run:
         self.catalog = None
         self.changes: dict[str, None] = {}  # in order, each once (a shared picture is asked for by several models)
         self.wanted_light: set[Path] = set()
+        self.shared_light: dict[Path, bytes] = {}
         self.pictures: dict[tuple[Path, int, frozenset[str], float], bytes | None] = {}
 
     def resized_picture(self, picture: Path, limit: int, role: set[str], cut: float) -> bytes | None:
@@ -220,13 +225,42 @@ class Run:
         if not self.check:
             own.write_text("\n".join(["[remap]", "", *head, "", *params]) + "\n", encoding="utf-8", newline="\n")
 
-    def guard_paint(self, path: Path) -> None:
-        """One untextured mesh and two external, mipmapped paint imports per creature."""
-        creature = path.stem.removeprefix("guard_").replace("_", ".")
-        source = path.parent / "textures" / f"icon_creature_{creature}.png"
-        target = path.parent / LIGHT_FOLDER / "textures" / source.name
-        self.put(target, self.resized_picture(source, LIGHT, {"colour"}, 0.5) or source.read_bytes())
-        self.import_file(source, target)
+    def guard_import(self, paint: Path, full: bool) -> None:
+        """Only seed missing world sidecars. Keep Godot's UIDs, paths and other settings."""
+        sidecar = paint.with_suffix(".png.import")
+        settings = ["compress/mode=2" if full else "compress/mode=0",
+                    "compress/high_quality=true" if full else "compress/high_quality=false",
+                    "mipmaps/generate=true"]
+        if sidecar.exists():
+            lines = sidecar.read_text(encoding="utf-8").splitlines()
+            if not all(setting in lines for setting in settings):
+                raise ValueError(f"{sidecar}: expected {', '.join(settings)}")
+            self.wanted_light.add(sidecar)
+            return
+        lines = ["[remap]", "", 'importer="texture"', 'type="CompressedTexture2D"', "", "[params]", *settings]
+        self.put(sidecar, ("\n".join(lines) + "\n").encode())
+
+    def guard_paint(self, creature: str) -> None:
+        """Derive both outputs from one painting, even when checking stale or absent full paint."""
+        if not re.fullmatch(r"[a-z0-9.-]+", creature):
+            raise ValueError(f"Invalid creature ID {creature!r}")
+        directory = self.root / "creatures"
+        portrait = self.root.parent / "textures/ui/creatures" / f"icon_creature_{creature}.png"
+        data = portrait.read_bytes()
+        with Image.open(io.BytesIO(data)) as image:
+            if image.format != "PNG" or image.mode != "RGBA" or image.size != (512, 512):
+                raise ValueError(f"{portrait}: expected a 512 × 512 RGBA portrait")
+            light = encoded(scaled(image, (LIGHT, LIGHT), {"colour"}, 0.5), "PNG")
+        for folder, pixels in ((directory, data), (directory / LIGHT_FOLDER, light)):
+            paint = folder / "textures" / portrait.name
+            self.guard_import(paint, folder == directory)
+            self.put(paint, pixels)
+
+    def guard_paints(self) -> None:
+        # The UI also contains portraits without a corresponding creature.
+        with (self.root.parents[2] / "Core/data/creatures.csv").open(encoding="utf-8-sig", newline="") as source:
+            for row in csv.DictReader(source):
+                self.guard_paint(row["id"])
 
     def model(self, path: Path) -> None:
         data = path.read_bytes()
@@ -234,7 +268,6 @@ class Run:
         if path.parent.name == "creatures" and path.stem.startswith("guard_"):
             if document.get("images") or document.get("textures"):
                 raise ValueError(f"{path.name}: guard paint must be bound by the view")
-            self.guard_paint(path)
             return
         if any(m.get("name", "").startswith("ew_") for m in document.get("materials", [])):
             import material_library as library
@@ -293,15 +326,19 @@ class Run:
                     embedded_light[index] = smaller
         if not shared and not light_pictures and not embedded_light:
             return
-        for source, smaller in light_pictures.items():
+        for source in external.values():
             target = light.parent / source.relative_to(path.parent)
-            self.put(target, smaller)
+            data_light = light_pictures.get(source) or source.read_bytes()
+            if shared:
+                if source.name != nature_foliage.full_name(source.name):
+                    raise ValueError(f"{path.name}: retired full map {source.name}")
+                target = target.with_name(nature_foliage.light_name(path.stem, source.name))
+                # Willow and birch normals differ at source resolution. Refuse a future
+                # change that would write two different downscales to their shared path.
+                if target.name in nature_foliage.LIGHT.values() and self.shared_light.setdefault(target, data_light) != data_light:
+                    raise ValueError(f"{path.name}: incompatible light maps for {target.name}")
+            self.put(target, data_light)
             self.import_file(source, target)
-        for index, source in external.items():  # a picture already small enough is copied as it is, so every one is found
-            target = light.parent / source.relative_to(path.parent)
-            if source not in light_pictures:
-                self.put(target, source.read_bytes())
-                self.import_file(source, target)
         if shared:
             return
         if embedded_light:
@@ -434,9 +471,11 @@ def replaced_images(document: dict, binary: bytes, pictures: dict[int, bytes]) -
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="write nothing; exit 1 when a set is out of date")
+    parser.add_argument("--guards-only", action="store_true", help="only process creature portraits and world paint")
     arguments = parser.parse_args()
     run = Run(arguments.check)
-    folders = sorted({p.parent for p in ROOT.rglob("*.glb") if p.parent.name != LIGHT_FOLDER})
+    run.guard_paints()
+    folders = [] if arguments.guards_only else sorted({p.parent for p in ROOT.rglob("*.glb") if p.parent.name != LIGHT_FOLDER})
     for folder in folders:
         for model in sorted(folder.glob("*.glb")):
             run.model(model)

@@ -46,7 +46,7 @@ internal sealed partial class SceneryModels
         }
         else if (art.Texture.StartsWith("textures/", StringComparison.Ordinal))
         {
-            material = Finish(mesh, art.Texture);
+            material = Finish(mesh, art.Texture, art.EmissionTexture);
         }
         else if (art.Mesh == "obstacle_bald_cypress")
         {

@@ -102,6 +102,6 @@ foreach (var name in names.Order())
     var r = RockArt.For(name);
     var mesh = s?.Mesh ?? t?.Mesh ?? (w != null ? WallArt.Segment : r?.Mesh ?? name);
     var texture = s?.Texture ?? t?.Texture ?? w?.Texture ?? r?.Texture;
-    Console.WriteLine($"binding\t{name}\t{mesh}\t{texture}\t{w?.Cells.Count ?? 1}");
+    Console.WriteLine($"binding\t{name}\t{mesh}\t{texture}\t{w?.Cells.Count ?? 1}\t{s?.EmissionTexture ?? t?.EmissionTexture}");
 }
 foreach (var record in records) Console.WriteLine(record);

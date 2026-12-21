@@ -9,8 +9,13 @@ internal sealed partial class SceneryModels
     private const string NatureMaps = "nature_maps";
     private readonly HashSet<string> _queuedMaps = new(StringComparer.Ordinal);
 
-    private string NatureTexture(string file) =>
-        NatureFolder + (Textures == ModelTextureSets.Light ? "256/textures/" : "textures/") + file;
+    private string NatureTexture(Variant slot)
+    {
+        var light = Textures == ModelTextureSets.Light;
+        var file = slot.VariantType == Variant.Type.PackedStringArray
+            ? slot.AsStringArray()[light ? 1 : 0] : slot.AsString();
+        return NatureFolder + (light ? "256/textures/" : "textures/") + file;
+    }
 
     // Discover the selected images without instantiating the scene. The next viewer's
     // worker must never block on a second load while collecting a batch (ADR-628).
@@ -29,7 +34,7 @@ internal sealed partial class SceneryModels
                 using var slots = surface.AsGodotDictionary();
                 foreach (var file in slots.Values)
                 {
-                    var image = NatureTexture(file.AsString());
+                    var image = NatureTexture(file);
                     if (_prefetched.ContainsKey(image)) continue;
                     if (background)
                     {
@@ -57,7 +62,7 @@ internal sealed partial class SceneryModels
             using var slots = maps[i].AsGodotDictionary();
             foreach (var (channel, file) in slots)
             {
-                var image = NatureTexture(file.AsString());
+                var image = NatureTexture(file);
                 var texture = TakeResource(image) as Texture2D ?? throw new InvalidDataException($"Missing nature map {image}");
                 material.SetTexture((BaseMaterial3D.TextureParam)channel.AsInt32(), texture);
             }

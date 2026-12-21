@@ -9,7 +9,10 @@ and [open questions](open-questions.md) tracks owner decisions.
 The [asset reuse plan](../docs/papers/asset-reuse-plan.md#first-results) covers guard paint tiers
 and fishing stamps (ADR-738). See the [nature and assembly results](../docs/papers/asset-reuse-production.md)
 for the paired imports, site generators and fishing equipment (ADR-740). Keep the three protected
-nature pairs. Building and rural imports, shared finishes and placement on shipped maps remain open.
+nature pairs. The [texture checks](../docs/papers/asset-reuse-production.md#shared-texture-imports)
+cover shared foliage and lava stone (ADR-742). Verify [workshop finishes](../docs/technical/development.md#shared-object-finishes)
+with the site, town, mine and pickup LOD checks (ADR-743). Use the [guard paint command](../docs/technical/development.md#guard-paint)
+after portrait edits (ADR-744). Building and rural geometry tiers and placement on shipped maps remain open.
 
 The [battle scenes](../docs/papers/battle-scene-plan.md#reproduction) cover all walkable terrains
 and playable siege factions (ADR-736, ADR-737). Check `game-field-*` at frame 24 and compare

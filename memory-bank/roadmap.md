@@ -259,6 +259,9 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] [Share each guard mesh across paint tiers](../docs/papers/asset-reuse-plan.md#first-results) in the game and editor (ADR-738).
 - [x] [Share nature geometry](../docs/papers/asset-reuse-production.md#nature-geometry) across texture tiers for opaque obstacles, trees, dead trees, shrubs and foliage. Preserve the reviewed originals (ADR-740).
 - [x] [Build interactables and fishing equipment from reusable parts](../docs/papers/asset-reuse-production.md#interactable-parts) and keep each assembled variant together in play (ADR-740).
+- [x] [Consolidate matching foliage and lava textures](../docs/papers/asset-reuse-production.md#shared-texture-imports) with independent cutout and emission checks (ADR-742).
+- [x] [Share structural stone, timber and alloy finishes](../docs/papers/asset-reuse-production.md#shared-object-finishes) across sites and mines while preserving the original relief and grain (ADR-743).
+- [x] [Generate both guard paint tiers from one portrait](../docs/papers/asset-reuse-production.md#guard-portraits-and-world-paint) with independent UI and world imports (ADR-744).
 - [x] Precompute terrain neighbourhoods, merge water by chunk and reuse bank projections (ADR-731). See [measurements](../docs/papers/map-surfaces-2026-12-20.md).
 - [x] Apply [GTAO, contact shadows, hierarchical depth culling and temporal lighting and mist](../docs/technical/geometry.md#map-lighting-and-occlusion). Check the shared cloud field over land and water (ADR-719).
 - [x] Stabilize [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), leaf cutouts, reflections and GTAO. Compare 7, 15 and 28 m (ADR-723).

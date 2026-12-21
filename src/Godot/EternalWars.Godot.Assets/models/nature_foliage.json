@@ -1,0 +1,12 @@
+{
+  "obstacle_pine_scour_foliage_albedo.png": ["tree_bristlecone_pine_leaves_albedo.png", "obstacle_pine_scour_foliage_albedo.png"],
+  "obstacle_pine_scour_foliage_normal.png": ["tree_bristlecone_pine_leaves_normal.png", "tree_bristlecone_pine_leaves_normal.png"],
+  "obstacle_pine_scour_foliage_orm.png": ["tree_bristlecone_pine_leaves_orm.png", "tree_bristlecone_pine_leaves_orm.png"],
+  "obstacle_curtain_willow_foliage_albedo.png": ["tree_mountain_birch_leaves_albedo.png", "obstacle_curtain_willow_foliage_albedo.png"],
+  "obstacle_curtain_willow_foliage_normal.png": ["obstacle_curtain_willow_foliage_normal.png", "tree_mountain_birch_leaves_normal.png"],
+  "obstacle_curtain_willow_foliage_orm.png": ["tree_mountain_birch_leaves_orm.png", "tree_mountain_birch_leaves_orm.png"],
+  "obstacle_moss_matriarch_foliage_normal.png": ["tree_alpine_larch_leaves_normal.png", "tree_alpine_larch_leaves_normal.png"],
+  "obstacle_moss_matriarch_foliage_orm.png": ["tree_alpine_larch_leaves_orm.png", "tree_alpine_larch_leaves_orm.png"],
+  "obstacle_larch_hollow_foliage_albedo.png": ["tree_alpine_larch_leaves_albedo.png", "obstacle_larch_hollow_foliage_albedo.png"],
+  "obstacle_spruce_bowl_foliage_albedo.png": ["tree_mountain_hemlock_leaves_albedo.png", "obstacle_spruce_bowl_foliage_albedo.png"]
+}

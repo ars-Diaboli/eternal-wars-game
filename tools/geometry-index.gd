@@ -104,9 +104,11 @@ func painted_nature(source: ArrayMesh, maps: Array, model: String) -> ArrayMesh:
         if maps[i].is_empty() and material.resource_name not in ["Stillwater", "Ghostfire"]:
             return null
         for channel in maps[i]:
-            var file: String = maps[i][channel]
-            var full := load(BASE + "textures/" + file) as Texture2D
-            var light := load(BASE + "256/textures/" + file) as Texture2D
+            var slot = maps[i][channel]
+            var full_file: String = slot[0] if slot is PackedStringArray else slot
+            var light_file: String = slot[1] if slot is PackedStringArray else slot
+            var full := load(BASE + "textures/" + full_file) as Texture2D
+            var light := load(BASE + "256/textures/" + light_file) as Texture2D
             if not full or not light or maxi(light.get_width(), light.get_height()) > 256:
                 return null
             material.set_texture(channel, full)
@@ -119,11 +121,16 @@ func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
     var light := load_mesh(light_name) if ResourceLoader.exists("res://shared/models/" + light_name + ".glb") else mesh
     if not levels or not light or not light.shadow_mesh:
         return false
+    if model.begins_with("objects/") and not check_object_finishes(model, mesh):
+        return false
     if model.begins_with("creatures/"):
         if mesh.surface_get_material(0).albedo_texture or light != mesh:
             return false
         var id := model.get_file().trim_prefix("guard_").replace("_", ".")
         var paint := "textures/icon_creature_" + id + ".png"
+        var portrait := load("res://shared/textures/ui/creatures/icon_creature_" + id + ".png") as Texture2D
+        if not check_paint(portrait, 512, false):
+            return false
         if not check_paint(load("res://shared/models/creatures/" + paint), 512) or not check_paint(load("res://shared/models/creatures/256/" + paint), 256):
             return false
     var paint_name := mesh.surface_get_material(0).resource_name
@@ -164,11 +171,29 @@ func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
                     return false
     return true
 
-func check_paint(paint: Texture2D, side: int) -> bool:
+# Check what the importer actually bound. A stale scene can still have valid LOD buffers.
+func check_object_finishes(model: String, mesh: ArrayMesh) -> bool:
+    var config := ConfigFile.new()
+    if config.load("res://shared/models/" + model + ".glb.import") != OK:
+        return false
+    var options: Dictionary = config.get_value("params", "_subresources", {})
+    var slots: Dictionary = options.get("materials", {})
+    for i in mesh.get_surface_count():
+        var material := mesh.surface_get_material(i)
+        if material.resource_name not in ["Alloy", "Timber", "Weathered"]:
+            continue
+        var binding: Dictionary = slots.get(material.resource_name, {})
+        var path: String = binding.get("use_external/path", "")
+        if not path.begins_with("res://shared/models/objects/finishes/") or material != load(path):
+            return false
+        slots.erase(material.resource_name)
+    return slots.is_empty()
+
+func check_paint(paint: Texture2D, side: int, mipmaps := true) -> bool:
     if not paint or maxi(paint.get_width(), paint.get_height()) != side:
         return false
     var image := paint.get_image()
-    return image != null and image.has_mipmaps()
+    return image != null and image.has_mipmaps() == mipmaps
 
 func export_mesh(mesh: ArrayMesh, stem: String):
     var surfaces := []

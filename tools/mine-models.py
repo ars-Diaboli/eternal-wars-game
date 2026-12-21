@@ -14,6 +14,7 @@ from math import cos, sin, tau
 from pathlib import Path
 
 import numpy as np
+import object_finishes
 
 
 def png(path, pixels):
@@ -1212,7 +1213,6 @@ def export(folder, name):
 
     for slot in ("Weathered", "Alloy", "Timber", "MillSaw", "metal", "matte", "timber", "glass", "b70e31",
                  "MineMotion", "MineAir", "MineHeat"):
-        metallic = slot == "Alloy"
         mask = finishes == slot
         if not mask.any():
             continue
@@ -1241,10 +1241,7 @@ def export(folder, name):
         if slot not in ("Weathered", "Alloy", "Timber"):
             doc["materials"].append(pickup_material("object_pile_"+name.split("_")[-1], slot))
             continue
-        pbr = dict(baseColorTexture=dict(index=3 if slot == "Timber" else 0), metallicRoughnessTexture=dict(index=2),
-                   metallicFactor=.57 if metallic else .01, roughnessFactor=.48 if metallic else .94)
-        doc["materials"].append(dict(name=slot, pbrMetallicRoughness=pbr,
-                                     normalTexture=dict(index=1, scale=.51), occlusionTexture=dict(index=2)))
+        doc["materials"].append(object_finishes.material("mine", slot))
     while len(data) % 4:
         data.append(0)
     doc["buffers"] = [dict(byteLength=len(data))]
