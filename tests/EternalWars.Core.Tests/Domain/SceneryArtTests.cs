@@ -285,6 +285,36 @@ public class SceneryArtTests
     }
 
     [Fact]
+    public void EveryWalkableGroundHasAnOutcropAndAnOrientedMountain()
+    {
+        var formations = Art.Models.Where(m => m.Row?.Contains(".authored-", StringComparison.Ordinal) == true).ToArray();
+        foreach (var ground in Enum.GetValues<TerrainType>().Where(t => TerrainCatalog.Default.IsPassable(t)))
+        {
+            var choices = formations.Where(m => m.Suits(ground)).ToArray();
+            Assert.Contains(choices, m => m.Model.StartsWith("tor_", StringComparison.Ordinal));
+            Assert.Contains(choices, m => m.Model.StartsWith("peak_", StringComparison.Ordinal));
+        }
+
+        foreach (var model in formations)
+        {
+            var def = Row(model.Row!);
+            Assert.False(model.Sways);
+            Assert.Equal(model.Suits(TerrainType.ShallowWater) ? ScenerySeat.Waterline : ScenerySeat.Ground, model.Seat);
+            if (!model.Model.StartsWith("peak_", StringComparison.Ordinal)) continue;
+            Assert.Equal(["BBB", "BBB", "BB."], def.Footprint.Rows);
+            var map = new AdventureMap(9, 9, fill: model.Terrains[0]);
+            for (var turn = 0; turn < 4; turn++)
+            {
+                var placed = Assert.Single(Dress(map, def.Id, 3, 3, new Orientation(turn, mirrored: true)));
+                Assert.True(placed.Mirrored);
+                Assert.Equal(model, placed.Model);
+                var delta = placed.Turn - turn * .25f;
+                Assert.InRange(Math.Abs(delta - MathF.Round(delta)), 0f, SceneryDressing.LyingJitter + .0001f);
+            }
+        }
+    }
+
+    [Fact]
     public void OnlyFreeStandingPlantsSwayInFarmyards()
     {
         var crops = Art.Models.Where(m => m.Model.StartsWith("farm_", StringComparison.Ordinal)).ToList();

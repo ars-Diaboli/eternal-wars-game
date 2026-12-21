@@ -150,7 +150,8 @@ creatures and buildings, heraldic player colours, iconic map objects).
   or muddy channels grow fuller. Fallen trunks lie along the slope and large boulders sit partly buried.
   Mountain and mesa shelves step down toward exposed sides, with the lowest fragments facing downhill.
   Sheltered mountain margins carry occasional local shrubs. These details belong to the blocked scenery.
-- **Cliff faces** (ADR-622). Rock shelves project from steep slopes, with broken seams across the beds.
+- **Cliff faces** (ADR-622). Broad capstones, broken shelves and tapering spires project from steep
+  slopes. Offshore stacks widen below the waterline. The profiles use the same vertex budget.
   At a cliff coast the ground cover follows the curve of the lip and exposed stone darkens at the waterline.
 - **Water by shoreline** (ADR-580). Water tiles touching at an edge or corner share one surface per level. Each distinct bank tile
   except impassable rock casts two votes. Lava favours molten crust, wasteland favours acid, cursed lands favour maroon water,

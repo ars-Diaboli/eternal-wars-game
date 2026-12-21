@@ -18,6 +18,8 @@ public class ObstacleFillerTests
         var pieces = new SceneryPieces([.. catalog.OfKind(MapObjectKind.Scenery)]);
         Assert.DoesNotContain(catalog.Get("scenery.farmyard.harvest-wheat"), pieces.Definitions);
         Assert.DoesNotContain(catalog.Get("scenery.hamlet.faction-haven"), pieces.Definitions);
+        Assert.DoesNotContain(catalog.Get("scenery.mountain.authored-arete"), pieces.Definitions);
+        Assert.DoesNotContain(catalog.Get("scenery.relic.authored-stag"), pieces.Definitions);
         Assert.Contains(catalog.Get("scenery.farmyard.hay-hurdle"), pieces.Definitions);
         Assert.Contains(catalog.Get("scenery.hamlet.hearth-cottage"), pieces.Definitions);
         Assert.Contains(catalog.Get("scenery.hamlet.village-oven"), pieces.Definitions);

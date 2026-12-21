@@ -16,6 +16,8 @@ import object_finishes
 import rural_vehicles
 import scenery_parts
 import site_architecture
+import stone_scenery
+import terrain_formations
 
 TOOLS = Path(__file__).resolve().parent
 MODELS = TOOLS.parent / "src/Godot/EternalWars.Godot.Assets/models"
@@ -127,6 +129,12 @@ class ModelPartsTests(unittest.TestCase):
                         self.assertTrue(gear(default, len(chassis.vertices)) == gear(alternate, len(chassis.vertices)))
 
     def test_fields_and_villages(self):
+        self.check_assemblies([farm_scenery, faction_villages], 19)
+
+    def test_carvings_masonry_and_landforms(self):
+        self.check_assemblies([stone_scenery, terrain_formations], 47)
+
+    def check_assemblies(self, recipes, expected):
         data = TOOLS.parent / "src/Core/data"
         with (data / "scenery.csv").open(encoding="utf-8-sig") as source:
             shapes = {r["id"]: r["footprint"].split("/") for r in csv.DictReader(source)}
@@ -134,9 +142,9 @@ class ModelPartsTests(unittest.TestCase):
             rows = {r["model"]: r for r in csv.DictReader(source)}
         with TemporaryDirectory() as folder:
             out = Path(folder)
-            farm_scenery.assemble(out)
-            faction_villages.assemble(out)
-            self.compare_models(out, "nature", 19)
+            for recipe in recipes:
+                recipe.assemble(out)
+            self.compare_models(out, "nature", expected)
             for path in out.glob("*.glb"):
                 with self.subTest(model=path.stem):
                     row = rows[path.stem]
@@ -151,6 +159,16 @@ class ModelPartsTests(unittest.TestCase):
                     turn = np.deg2rad(15 if path.stem.startswith("village_") else 7.2)
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
+                    self.assertTrue(np.isfinite(vertices).all())
+                    if path.stem.startswith("peak_"):
+                        self.assertEqual(shape, ["BBB", "BBB", "BB."])
+                        self.assertEqual(row["facing"], "front")
+                        # The diagonal x + z = 1 separates the mesh from the walkable corner.
+                        # Maximise the projection for every vertex over the continuous turn range.
+                        total = vertices[:, 0] + vertices[:, 2]
+                        diff = np.abs(vertices[:, 0] - vertices[:, 2])
+                        angle = np.minimum(turn, np.arctan2(diff, total))
+                        self.assertLessEqual(size * np.max(total*np.cos(angle) + diff*np.sin(angle)), 1)
                     for a, b, span in ((x, z, len(shape[0])), (z, x, len(shape))):
                         angle = np.minimum(turn, np.arctan2(b, a))
                         extent = np.max(a * np.cos(angle) + b * np.sin(angle))

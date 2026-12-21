@@ -115,15 +115,24 @@ public partial class AdventureMapView
         Return(ground);
         foreach (var ledge in ledges)
         {
-            // A tilted crown and chipped shoulder, narrowing back into the parent rock below.
+            // Same six-sided mesh for broken shelves, flat capstones and tapered stacks.
+            // Keep each foot rooted in its parent cliff or below the waterline.
             var outward = ledge.Outward;
             var across = new Vector3(outward.Z, 0f, -outward.X);
             var grain = (ledge.Seed >> 24) / 255f;
-            var span = (0.22f + (0.31f * grain)) * ledge.Scale;
+            var submerged = ledge.Foot < sea;
+            var (width, rimScale, shoulder, slope) = ((ledge.Seed >> 12) & 3) switch
+            {
+                0 => (1.13f, 0.9f, 1f, 0.29f), // broad, flat bed
+                1 => (0.8f, 0.24f, submerged ? 0.54f : 0.68f, 0.83f), // spire
+                2 when submerged => (0.93f, 0.82f, 0.89f, 0.35f), // sea stack
+                _ => (1f, 0.71f, 1f, 1f),
+            };
+            var span = (0.22f + (0.31f * grain)) * ledge.Scale * width;
             var depth = (0.16f + (0.19f * ((ledge.Seed >> 16) & 255) / 255f)) * ledge.Scale;
             var lean = ((ledge.Seed & 255) / 255f) - 0.6f;
             var crown = (ledge.Point with { Y = ledge.Top }) + (across * (lean * 0.28f * ledge.Scale));
-            var up = (Vector3.Up + (outward * (0.18f + (0.40f * grain))) + (across * lean)).Normalized();
+            var up = (Vector3.Up + (((outward * (0.18f + (0.40f * grain))) + (across * lean)) * slope)).Normalized();
             var cap = used;
             Add(crown, up);
             for (var i = 0; i < sides; i++)
@@ -133,10 +142,11 @@ public partial class AdventureMapView
                 var chip = 0.72f + (0.51f * ((ledge.Seed >> (5 * i)) & 31) / 31f);
                 var rim = ((across * (span * MathF.Cos(angle))) + (outward * (depth * MathF.Sin(angle)))) * chip;
                 var tilt = Vector3.Down * rim.Dot(up);
-                Add(crown + ((rim + tilt) * 0.71f), (up + (radial * 0.35f)).Normalized());
-                Add(crown + rim + (tilt * 0.65f) + (Vector3.Down * (0.08f * ledge.Scale)), (radial + (Vector3.Up * 0.29f)).Normalized());
+                Add(crown + ((rim + tilt) * rimScale), (up + (radial * 0.35f)).Normalized());
+                var drop = Math.Min(0.08f * ledge.Scale / shoulder, (ledge.Top - ledge.Foot) * 0.55f);
+                Add(crown + (rim * shoulder) + (tilt * 0.65f * shoulder) + (Vector3.Down * drop), (radial + (Vector3.Up * 0.29f)).Normalized());
                 var baseCentre = ledge.Point with { Y = ledge.Foot };
-                var foot = ledge.Foot < sea ? (rim * 1.14f) + (outward * (0.065f * ledge.Scale)) : (rim * 0.62f) - (outward * 0.15f);
+                var foot = submerged ? (rim * 1.14f) + (outward * (0.065f * ledge.Scale)) : (rim * 0.62f) - (outward * 0.15f);
                 Add(baseCentre + foot, radial);
                 var a = cap + 1 + (3 * i);
                 var b = cap + 1 + (3 * ((i + 1) % sides));

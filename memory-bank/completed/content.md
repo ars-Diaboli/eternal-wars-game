@@ -2,6 +2,9 @@
 
 ## Phase 5: Content and polish
 
+- [x] [Forest idols, fallen castles and terrain pairs](../../docs/papers/asset-reuse-production.md#forest-idols-fallen-castles-and-landforms)
+  for authored maps and [cliff profiles](../../docs/design/presentation/art-direction.md) (ADR-554, ADR-561, ADR-622).
+
 - [x] [Eleven farm pieces and eight faction hamlets](../../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
   for authored maps (ADR-554, ADR-555, ADR-560).
 

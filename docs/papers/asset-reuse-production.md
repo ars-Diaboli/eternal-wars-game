@@ -360,6 +360,71 @@ The first reduced wheat field uses 6,102 triangles, down from 6,636. The apple t
 keeps most of its branches and leaves at both switches (2,784 → 2,780 → 2,764).
 Check both switches from three headings per model with `geometry-pairs.gd`.
 
+## Forest idols, fallen castles and landforms
+
+### Generation brief
+
+All are decorative obstacles. At normal travel zoom (15 m at 2560 × 1440)
+fit the whole silhouette inside the blocked area through the size and turn range.
+Use the 2 px² threshold, the tighter of these caps and the
+[intake audit](../technical/geometry.md#authoring-limits), one opaque surface and
+the existing neutral rock maps. Keep the brow and antlers legible from above.
+Break the masonry in steps, bury detached stones in the blocked area and fill
+arches with rubble so a player can see that the route is closed.
+
+| Family | Cells | Approximate fit in pixels | First travel LOD target | Full mesh cap |
+|---|---|---:|---:|---:|
+| Forest idols | 2 × 2 | 91 × 86 | 3,200 | 6,000 |
+| Fallen keep, gate and hall | 3 × 3 | 148 × 147 | 6,400 | 10,000 |
+| Broken curtain and leaning wall | 3 × 1 | 154 × 55 | 3,200 | 6,000 |
+| Corner bastion | 2 × 2 | 92 × 98 | 3,200 | 6,000 |
+| Outcrops | 2 × 2 | 87 × 78 | 3,200 | 6,000 |
+| Peaks and ridges | 3 × 3 with one corner free | 147 × 139 | 6,400 | 10,000 |
+
+### Placing the pieces
+
+Search the editor for **Antlered forest idol**, **Owl of the old wood** or
+**Grove of carved ancestors**. Face the carvings towards a clearing. A split round
+keep, buried castle gate and roofless castle hall form three different centres for
+a ruined castle. Extend them with the breached curtain wall, leaning rampart or
+crumbling wall corner. The corner sits under Ruins because it occupies a square.
+The barred gate blocks all nine cells. Give the road a visible route around it.
+
+Each terrain below has a small and a large formation. The
+[scenery table](../../src/Core/data/scenery.csv) lists additional compatible grounds.
+Use the larger piece to frame an approach. Its unturned footprint is `BBB/BBB/BB.`.
+Turning or mirroring it moves the free corner with the slope. The fen, chalk and
+reef pieces have submerged bases for shallow water. Impassable Rock and deep Water
+use [cliff faces and sea stacks](../design/presentation/art-direction.md) instead of
+placed objects.
+
+| Primary terrain | Outcrop | Mountain |
+|---|---|---|
+| Grass | Lichen-covered pasture boulders | Green limestone knoll |
+| Dirt | Gully clay shelves | Rain-cut ochre butte |
+| Rough | Tilted sandstone fins | Folded hogback ridge |
+| Highlands | Jointed granite blocks | Twin granite horns |
+| Forest Floor | Root-bound forest rocks | Mossy split crag |
+| Wasteland | Balanced capstones | Wind-cut chimney rocks |
+| Snow | Snow-capped erratics | Snow cornice arête |
+| Lava | Fractured lava pillows | Breached cinder cone |
+| Subterranean | Flowstone fans | Dripstone cathedral |
+| Sand | Wind-faceted desert stones | Layered desert mesa |
+| Swamp | Peat-covered skerries | Fen limestone towers |
+| Beach | Wave-cut chalk ledges | Sea arch and stacks |
+| Ice | Rafted ice slabs | Glacial seracs |
+| Shallow Water | Tidepool rim | Drowned basalt pinnacles |
+| Cursed Lands | Bone-white rock spurs | Splintered black crown |
+| Rocky Ground | Shattered scree apron | Shattered ridge and talus |
+| Tundra | Moraine boulder train | Rust-streaked nunatak |
+| Stone Circles | Frost-sorted boulder rings | Frost-shattered tor |
+| Coal Mine | Exposed coal seams | Banded shale escarpment |
+
+These are blocking decorations for hand placement and editor scatter. Rows with
+the `.authored-` marker stay outside the version 40 random map pool. The
+[assembly tools](../technical/geometry.md#reusable-assemblies) reuse four existing
+sets of stone maps across 47 models. Check all three headings at both LOD switches.
+
 ## Proving Grounds
 
 The [35 × 18 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/ProvingGroundsScenario.cs)

@@ -1,5 +1,10 @@
 # Nature models
 
+The forest idols, castle fragments and landforms use original procedural meshes from
+[`stone_scenery.py`](../../../../../tools/stone_scenery.py) and
+[`terrain_formations.py`](../../../../../tools/terrain_formations.py). They share the
+tilted slate, basalt pipes, chalk scree and ochre hoodoos texture sets.
+
 The cultivated scenery and regional villages use original procedural meshes from
 [`farm_scenery.py`](../../../../../tools/farm_scenery.py) and
 [`faction_villages.py`](../../../../../tools/faction_villages.py). They share the
