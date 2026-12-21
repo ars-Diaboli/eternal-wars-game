@@ -1,0 +1,141 @@
+# Content authoring
+
+[Guide index](development.md)
+
+## Content tables
+Every table in `src/Core/data` (ADR-071) is a CSV with columns matched by header name (Excel's semicolon CSV works;
+extra columns such as `notes` are ignored). Ids are referenced by maps, saves and code: rename with care. Apps,
+tests and the default catalog use the copy embedded at build time; to try an edit without rebuilding, pass the
+matching `--creatures=`-style flag (apps) or `--creatures path.csv` (sim). `DataTableSchemaTests` checks every table's
+columns, ids and references; other tests check balance rules (e.g. nine upgradeable lines per town, tiers getting
+stronger, no copy-pasted stat lines).
+
+### Text tables
+The lines the screens show (ADR-496) are in `src/Core/data/text/<language>.csv`, one table per language, embedded at build time:
+columns `key` and `other`, plus `zero`, `one`, `two`, `few`, `many` where the language's plural needs them; `#` rows are comments. A key
+is lower-case words joined by dots (`menu.new-game`), and a line's arguments are written `{name}` (`{{` for a brace); every language keeps
+English's arguments. Code names a key through `Texts.Key("…")` (a control's text, which Godot's translation shows and redraws) or
+`Texts.Line("…", ("name", value))` / `Texts.Plural("…", count, …)` (a finished line). A key a table lacks falls back to English. A new
+language is a new CSV with `language.name` in its own words; it appears in the game menu's Language setting. `LocalisationTests` checks
+that every key the code names is in `en.csv` and that every table's arguments match; `--language=pseudo` (or the `game-pseudo` smoke
+scenario) shows which lines are keyed. To try an edit without rebuilding, pass `--texts=<folder>`.
+
+### Editing creature stats
+`creatures.csv` (ADR-044), one row per creature.
+
+| Column | Meaning |
+|---|---|
+| `id` | `town.kebab-name` |
+| `name`, `town`, `tier` | display name; town id (empty for neutrals); tier 1–5 |
+| `size` | `Small` (2×2 cells), `Medium` (3×3), `Large` (4×4) |
+| `upgrade` | id of the upgraded form (same town and tier) |
+| `attack`, `defense`, `min_damage`, `max_damage`, `health` | per creature |
+| `speed`, `map_speed`, `initiative` | battle cells per turn; HoMM3-scale adventure speed; turn order |
+| `shots` | ammunition; empty or 0 = melee |
+| `morale`, `luck` | −5…+5, empty = 0; the hero's are added in battle |
+| `fight_value` | how dangerous one creature is (ADR-187), read by the battle AI and wherever army strength is weighed; empty = derived from the stats (`DerivedFightValue`) |
+| `growth`, `gold`, `resources` | weekly growth, a whole number or one and a half (`2.5`: one more in the even weeks, ADR-509); gold cost; other costs like `mercury 1` |
+| `tags` | words separated by `;` (`human; holy`) |
+| `capabilities` | up to five, `;`-separated: `Flying`, `PackHunter 20`, `SpellImmunity mind`, `Caster chaos.fireball 1` (a spell table id, or `rebirth`), … (`CapabilityKind`) |
+
+### Creature worth
+`sim worth` measures what ADR-507's rules ([towns-and-economy.md](../design/towns-and-economy.md#creature-worth)) are about: for each line
+of the playable towns, how many of the base and of the upgrade win half their fights against one creature of each yardstick (Radiant
+Spirit, Behemoth, Colossus by default), fought to the end by `StackDuel` (Core.Domain/Battles: bare sides, no retreat, the battle AI on
+grass, a seed per fight, each side attacking in half), as the geometric mean over the yardsticks. A smaller count is a stronger creature;
+"/grow" divides it by the weekly growth (equal for lines of equal weekly worth), "×base" is the upgrade's worth over its base, and the
+summary gives each tier's median line (shooters left out) and its worth over the tier below (the mark is 2.5, tier 4 the anchor). With
+`--creatures` it measures an edited table. To retune a creature, scale its health and damage together (worth goes with √(health ×
+damage)), measure again, and move its `fight_value` by the same worth ratio; an upgrade never goes below its base's stats. Tier 5 is the
+yardstick, so its row says nothing. The four tiers take about a minute.
+
+### Editing artifacts
+`artifacts.csv` (ADR-061) and `artifact_sets.csv` (`id, name, effects, notes`; a set needs two or more pieces).
+
+| Column | Meaning |
+|---|---|
+| `id`, `name` | kebab-case id, display name |
+| `slot` | `Head`, `Neck`, `Cloak`, `Body`, `Weapon`, `Shield`, `Ring` (two fit), `Boots`, `Misc` (three fit) |
+| `tier` | `Minor`, `Major`, `Relic`: what a map pickup of that tier can roll |
+| `set` | id in `artifact_sets.csv`, or empty |
+| `effects` | `;`-separated, e.g. `attack 2`, `income gold 100`, `skill machines.ballistics 1`, `spells 1-2`; the words and units are `ArtifactEffect`'s table and `ArtifactEffectKind`'s doc comments (`Artifacts/ArtifactTypes.cs`); negatives work |
+| `notes` | effects the game cannot apply yet are marked "Not yet" |
+| `pieces` | for an **assembled relic** (ADR-121): `;`-separated ordinary artifacts (two or more, each in one relic only); the relic's `slot` is its first piece's and blocks the others' slots; relics never drop, only pieces |
+
+Pickups `artifact.minor` / `.major` / `.relic` roll at game start; the editor can fix one (`SetArtifactPickup`).
+
+### Editing town buildings
+`buildings.csv` (ADR-046, ADR-050), one row per building level.
+
+| Column | Meaning |
+|---|---|
+| `id`, `level`, `name` | building id (`town-hall`, `fort`, …); level 1, 2, … without gaps; display name |
+| `town` | empty: shared by every town. A town type: that town's rows replace all shared levels of the building, or add a town-only building (ADR-074); level `0` removes the shared building from that town (ADR-112) |
+| `gold`, `resources` | cost (`lumber 5; ore 5`) |
+| `requires` | `blacksmith 1; fort 2`; `dwelling-3 1` is met by any tier-3 dwelling |
+| `income` | daily while this is the highest level built: `gold 500` |
+| `growth` | flat weekly bonus for every dwelling of a tier: `dwelling-1 5` (ADR-112) |
+| `kind` | the town screen Hall's column: `core`, `military`, `magic`, `dwelling` or `unique` (empty: unique); the first level's counts (ADR-296) |
+
+`dwelling-1` … `dwelling-5` price the dwellings of a tier (level 1 builds, 2 upgrades) for every line of that tier; the
+lines come from the creature table. The 7-of-9 rule (ADR-030) is in code.
+
+`rumours.csv` (ADR-296) holds the taverns' rumours for maps without their own: `id, text, notes`, one line each. A text may name
+`{strongest}`, `{richest}`, `{mosttowns}` with `{towns}`, and `{treasure}` with `{where}`; the game fills them, and does not tell a line
+naming something it has not got.
+
+### Town layouts
+The town screen's 3D scene (ADR-297) reads one Godot scene per town type: `scenes/towns/<town>.tscn` in `EternalWars.Godot.Assets`
+(`res://shared/scenes/towns/`), its root a `Node3D`. It holds the diorama (ground, water, trees, mountains) and a `Marker3D` plot for every
+building and dwelling line of the town type, anywhere under the root, named `plot_` and the plot's id with dots as underscores
+(`TownOverview.PlotNode`): `plot_town-hall`, `plot_mage-guild`, `plot_dwelling-haven_footman`. A plot may have these children:
+
+| Child | Meaning |
+|---|---|
+| `Model` (`Node3D`) | the layout's own greybox of the building, shown while it is built |
+| `Hover` (`Area3D`) | its `CollisionShape3D`s are what the pointer picks (as boxes around each shape); without it, a box around what the plot shows |
+| `Focus` (`Marker3D`) | where the camera looks at the building; without it, 3 m above the plot |
+
+A built plot shows `models/towns/<town>/<plot id>_<level>.glb` (or the nearest lower level's) when there is one, else its `Model`, else a
+block sized by the building's kind with a roof and a sign. The root's `Camera` is the scene's hero shot, and its `WorldEnvironment` and
+`DirectionalLight3D` its light; a layout without them gets defaults. Moving a plot moves the building: no code changes.
+`TownLayoutTests` fails when a layout lacks a plot for a building or line of its town type, or has one for something the town has not;
+in the game, `TownScene3D` reports an error when it loads a layout without a plot for one of the town's buildings or lines (smoke
+`game-town-layouts`, which opens a fully built town of each type). Every playable town type has a layout (ADR-300); a town type without
+one shows the key painting.
+
+The town type's painting `textures/ui/backgrounds/towns/bg_town_<town>.jpg`, once it exists, is the sky of a layout whose
+`WorldEnvironment` has a sky (`shaders/town_sky.gdshader`): its middle where the hero shot looks and its horizon on the horizon. The root's
+metadata `sky_span` (the painting's width in radians, 2.1) and `sky_horizon` (its horizon's height from the bottom, 0.35) adjust the fit.
+Without the painting the layout's own sky shows.
+
+Besides the plots a layout holds the town's scenery (ADR-301), shown as the town has it (`TownScenery`); every piece is a marker that
+`TownDressing` builds in the town's siege look, unless the marker has children of its own (the layout's art):
+
+| Node | Meaning |
+|---|---|
+| `Walls` with `Post0`, `Post1`, … and `Gate` (`Marker3D`s) | the wall's line in order and its gate: sections, gatehouse, moat outside (away from the plots) and towers, as the siege has them |
+| `Streets/Village`, `Streets/Town`, `Streets/City` | shown from that settlement on (the town hall's level 1, 2, 3) |
+| `Street*` in a street group | a strip of paving; metadata `size` (`Vector2`, width × length along the marker's Z) |
+| `House*` in a street group | a house; metadata `size` (`Vector3`) |
+| `Banner*` in a street group | a banner in the owner's colour with the faction's charge |
+| `HeroBanner` | where the garrison hero's banner flies; without it, on top of the town hall's plot |
+| a plot's `Land` | shown while the plot is not built or its line is closed |
+| a plot's `Homes` | the citizens' homes on a closed line once the town has the Capitol; without it, a few greybox houses |
+
+`TownLayoutTests` fails on a layout without a `Walls` line (two posts and a gate) or without houses for each settlement.
+
+### Editing heroes
+`heroes.csv` (ADR-048).
+
+| Column | Meaning |
+|---|---|
+| `id`, `name`, `town` | `town.name`; display name; town id |
+| `class` | `Warrior` or `Mage` |
+| `figure` | `Male` or `Female` costume cut for this portrait (ADR-701). Set it for every shipped hero. Older tables and heroes without a roster portrait use the male cut for their class. |
+| `preferred` | base id of a tier 1–4 line of the same town (a campaign hero's may be tier 5); each tier 1–4 line has one standard mage and one standard warrior |
+| `specialty` | `skill <id>`, `spell <id>` or `resource <resource> <amount a day>` |
+| `skills` | `offense.melee Basic; tactics.tactics Advanced` (ids in `BuiltInSkills`) |
+| `spell` | the spell a mage with a spell book starts with when its specialty is not a spell (ADR-511): a level-1 spell of its school; empty otherwise |
+| `attack`, `defense`, `spell_power`, `knowledge` | starting primary stats (empty = 0) |
+| `campaign` | `yes` for a campaign hero (ADR-298): never drawn at random, in play only where a map places it; empty otherwise |

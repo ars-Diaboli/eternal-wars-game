@@ -1,0 +1,87 @@
+# Towns
+
+[Guide index](../presentation.md)
+
+## Town screen
+<a id="town-screen"></a>
+ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504; the plan and its 3D scene: [town-screen-plan.md](../../papers/town-screen-plan.md).
+- **Main screen**: under the resource bar, whose small close button leaves the town; the player's towns float in the main area's
+  top-right corner as the adventure map's town list (a click opens one; [ and ] step through them). The main area is the town's 3D scene where its town type
+  has a layout (every playable town type has one), else the faction's key painting; a layout the memory setting did not keep (ADR-558) is
+  built when its town opens. During a switch the former town remains dimmed until the next town dissolves into view. The waiting panel names the destination after 0.3 seconds of rendered waiting. In the scene each built building stands on its plot (a greybox block with
+  a roof and its name on a sign until it has a model), in scaffolding on the day it goes up, and unbuilt plots are bare land; once the
+  town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
+  hall's level (village, town, city); walls rise with the fort as the siege has them (the wall and gate, then the moat, then towers);
+  banners fly in the owner's colour, and the garrison hero's banner on the keep. The pointer over a building outlines it in bronze and
+  shows the hand, its name and state on the status bar (built or not, and what its next level waits for); a click opens its window (or
+  its information, for one without a window) and a right click its information. Bare land the town can still build on picks too: it shows
+  a ghost of its building, and a click opens the Hall with that building selected. ← and → (the controller's d-pad) walk the plots as a
+  ring round the town, Enter (A) opens the one reached. The scene opens at the town's hero shot: Q and E turn it up to 25° either way,
+  the wheel or + and − zoom in two steps; a building's window opens at once while the camera eases toward the building behind it, and
+  back when the window closes. A new building closes the window and plays its construction scene (at instant speed neither): the camera eases to it and it rises
+  through its scaffolding in dust (with the Capitol, the citizens' homes too), 1.5 s at normal speed, by the speed setting for the
+  player's own heroes (none at instant); a click ends it. From the map the screen fades through black into the hero shot (0.5 s, by the
+  same setting, none at instant), and the town's scene is loaded ahead, so it opens at once. The
+  adventure map and its side panels are put away while the scene shows. The bottom bar, as tall as two [army rows](camera-and-ui.md#camera-and-ui)
+  (ADR-433), holds square icon buttons in grids as the adventure map's action grid, left to right: the faction's emblem; Swap, Exchange
+  (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's button (into the garrison or lead out)
+  in a column; the garrison over the visiting hero (a click on the visitor's portrait opens the hero screen); the action strip two wide
+  and four high (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack; Dismiss asks first); the windows'
+  quick buttons (greyed while their building is not built: the Hall and Recruitment always open, ADR-435), the governor's and the built
+  buildings without a window of their own, three high; then the daily income, next Monday's growth (each line's parts in its tooltip:
+  base, fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first) and Recruit all over the
+  quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening its dwelling
+  window. The date is the status bar's.
+  - **Recruitment and bulk actions** (ADR-695). A single pennant opens Recruitment. Layered pennants with
+    a plus open the Recruit all preview. Give Upgrade all and Recruit all the same button size, icon size and
+    clickable area as the town service grid at every UI scale. Keep the plan and price visible before purchase.
+- **Windows**: one at a time over the dimmed main area, as large as it; Escape closes it, a second Escape leaves the town. B, R,
+  G, V, M, S, F and C open the Hall, Recruitment, the Mage guild, the Tavern, the Marketplace, the Blacksmith, the Fort and the Caravan; U
+  is Upgrade all, H the visiting hero's screen, Space swaps the heroes, X opens their exchange.
+  - **Hall**: the buildings in columns by kind (Core, Military, Magic, Dwellings, Unique; the `kind` column of `buildings.csv`) as tiles
+    with distinct building silhouettes and a separate state symbol (ADR-699, ADR-700). Dwellings show the creature.
+    Size each tile to fit its full price. Keep names, levels, costs, state
+    and prerequisites visible. Draw requirements as lines between tiles. Hovering a tile lights its chain of requirements
+    and dims the rest. The dwellings stand as the 7-of-9 block, a column per tier. A click selects a tile for the card below: the next
+    level, its cost with what is lacking, the requirements as ✓ / ✗ buttons that select them, what it gives, the refusal, Build and
+    **Show in town** (the Hall closes and a ghost of that level stands on its plot until Escape or a click); a dwelling that would close
+    others draws them crossed through, with the warning on the card.
+  - **Recruitment**: three columns. On the left, over the window's whole height with the title beside it, the town's nine creatures in
+    five rows by tier, as large as the height lets them be, with how many wait; the unbuilt ones faded but selectable; one picked.
+    Beside them its creature card with pressed Base and Upgraded portraits when both exist, and **Recruit** for the creature shown (greyed while its
+    dwelling is not built, and for the upgraded one until it is upgraded) and Recruit all under it. The 512 px portrait on its faction's
+    backdrop fits the space above the armies. A dwelling on the strip opens its card, building and upgrade controls.
+    **Recruit** lets the player choose the garrison or visiting hero, defaulting to the garrison when both have room. **Recruit all**
+    lists each stack, stock, expected growth and destination above the combined price. Both deliver immediately.
+  - **Map dwellings** and town recruitment share stack portraits and the quantity dialog with caravan hiring (ADR-688).
+    Show stock, expected growth next Monday before the week event, destination, arrival, unit price, total and remaining funds.
+    The slider, typed number, single steps, Half, a week's growth when available and affordable Max all update the same order.
+    Direct hires join the visiting hero at that hero's price. Caravan hires use the destination governor's discount.
+  - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
+    the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
+    spell book is bought here. The war lodge shows the warcries by level.
+  - **Tavern** (ADR-481): the Thieves' Guild and the week's rumour on one line; under them the heroes for hire as large portraits with
+    their names, two to a row, the picked one rimmed in the player's colour, and Hire for it under them; beside them the picked hero's
+    sheet (ADR-500), the hero as Hire brings it: the hero screen's card without the portrait, narrow (ADR-508; the crest, naming the
+    faction, beside the name in gold, level and class; the four stats, under them experience, mana and movement as icons over their
+    numbers, then the preferred creature, specialty and starting spell tiles); beside it its skills as the hero screen's tiles in a box
+    three groups tall that scrolls beyond them; under both its army as the town's army rows show one, only to look at (ADR-505), and under
+    that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
+    screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
+    place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire.
+  - **Marketplace** (ADR-697). Each side shows six resource pictures with stock counts. Name the resource and
+    the side in the status bar on hover or focus. Keep the pair, rate, quantity slider, Max, resulting balances
+    and Trade visible in the centre. Show the Resource Silo's income and allow sending to an ally when available.
+  - **Fort**: the walls, keep, towers, gate and moat of its level,
+    the next level's gain, the garrison's strength and the siege bonus of the town's buildings.
+  - **Caravan** lists owned dwellings and stores in reach, including depleted sources, and the incoming and outgoing caravans.
+    Selecting a garrison stack adds destinations for sending all or part of it. Review the destination, estimated arrival day and
+    total charge before dispatch. Estimates use the owner's remembered map and visible heroes, assuming unexplored ground
+    is passable. Dispatch checks the actual route. A resource pickup takes all stored goods and shows the provider's next yield.
+  - **Blacksmith** cards keep machine stats, the visiting hero's ownership and price aligned, including on unavailable purchases.
+    The **governor** window compares the current governor and the selected candidate on Stewardship, both discounts, incoming
+    caravan capacity and the town's marketplace contribution. It names any other post the candidate would leave.
+  - The **Undead Transformer** pairs each input with its output and names the garrison or visiting hero in both the list and the
+    final review. Choose at most one result per stack. Cancel has initial focus and keeps the selections. Convert commits the
+    reviewed stacks together after a permanent loss warning.
+- The 2D harness keeps the earlier one-screen town panel as a tool (TOWN-16).

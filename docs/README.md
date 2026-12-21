@@ -66,6 +66,8 @@ The game design document, split by mechanic. Start at the overview.
 
 ## Papers: plans and reports (`papers/`)
 
+Check the [research directory](papers/README.md) for status, area and related decisions before applying a recommendation.
+
 | Document | What it covers |
 |---|---|
 | [battle-scene-plan.md](papers/battle-scene-plan.md) | Twelve steps to bring battlefields and sieges up to adventure-map quality, with camera findings, a scaled layout, asset choices and performance checks |

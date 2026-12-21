@@ -1,0 +1,75 @@
+# Agent workflows
+
+[Guide index](development.md)
+
+## Working with agents
+
+Choose a [project skill](../../.agents/skills/) by the question the change needs to answer (ADR-745).
+
+| Task | Skill |
+|---|---|
+| Verify rules, replay AI decisions or compare seeded experiments | `gameplay-balance` |
+| Trace a new catalog row through rules, localization and art | `game-content-authoring` |
+| Assess starts, routes, pacing and map readability | `map-design-review` |
+| Check LAN projections, commands, visibility and restoration | `multiplayer-verification` |
+| Reuse, generate, fit and inspect assets | `game-asset-pipeline` |
+| Script and inspect a rendered interaction | `godot-playtest` |
+| Judge screen layout, controls and navigation | `game-ui-review` |
+| Diagnose a slow phase or benchmark a rendering change | `rendering-performance` |
+| Reconcile decisions, current rules and the handoff | `project-memory` |
+| Export and verify a Windows package | `release-build` |
+
+Use the [task map](../../memory-bank/context-map.md) and [targeted lookup](../../memory-bank/README.md#targeted-lookup).
+After decision edits run `./tools/adr.ps1 check` with Python 3.10 or later. It checks generated tables,
+local Markdown links and fragments, question anchors, skill references and the research directory.
+The original `python .agents/skills/project-memory/scripts/check_memory.py` entry runs the same checks.
+Review the decision, its rationale and compatibility with current code manually.
+
+Give the [Codex reviewer](../../.codex/agents/invariant-reviewer.toml) the intended diff and current check results.
+It follows the [shared checklist](../../.claude/agents/invariant-reviewer.md) in read-only mode.
+The parent runs checks requiring writes and resolves outstanding findings before committing.
+
+## Parallel work and handoffs
+
+When parallel work is authorized, designate one integrator. Agree on file ownership, shared interfaces,
+baseline revision, check responsibilities and separate scratch directories. Record pre-existing edits.
+Workers own domain changes and send decision drafts to the integrator. Use descriptive references
+until the integrator allocates numbers in the integration checkout. A local ADR lock cannot coordinate
+separate worktrees. If a number is needed in advance, the integrator creates its proposed entry first.
+
+Use this short handoff in the task conversation or an ignored scratch file.
+
+| Field | Include |
+|---|---|
+| Outcome | Delivered behavior and remaining scope |
+| Files | Owned paths, base revision, overlapping edits |
+| Decisions | Existing ADRs or proposed rationale and constraints |
+| Verification | Commands, revision tested, results and skipped checks |
+| Evidence | Seed, fixture, frame or report paths |
+| Risks | Reproduction steps and unresolved questions |
+| Integration | Dependencies, merge order and follow-up checks |
+
+Integrate only scoped changes. Review conflicts with both authors' intent in view. Merge durable
+procedures into their guides, move completed checkboxes to the matching [history](../../memory-bank/completed/README.md)
+and update the live handoff once. Keep referenced anchors stable. Reindex and validate on the combined tree.
+Run the combined verification plan and supply its evidence to the invariant reviewer before committing.
+
+## Claude Code notes
+- **Fan-out agents** (an audit, parallel reviewers) run with `model: opus`: larger models use up the session's limit before the
+  agents finish. Keep the count and the briefs tight.
+- **Agents' worktrees** leave their changes uncommitted; bring each in as a patch: in the worktree `git add -A` and
+  `git diff --cached HEAD --binary > agent.patch`; in the main tree `git add -A`, then `git apply --3way --whitespace=nowarn agent.patch`
+  (unmerged files: `git diff --name-only --diff-filter=U`; `git reset -q` after if nothing is to be committed). Give each agent its ADR
+  number in advance; use `git -C <worktree>` rather than `cd` into one; give each agent a scratch folder of its own. Under the parallel
+  load three or four network timing tests (`LobbyTests`, `NetLimitsTests`, `LanGameTests`) can fail; they pass alone.
+- **Long runs**: the whole smoke suite takes about 40 minutes at `-Jobs 8`, prints nothing until the end and wants no Godot build while
+  it runs (count the new `.shots/*/godot.log` for progress); about 25 scenarios take 5–6 minutes. Scripts run Godot silent
+  ([Godot smoke tests](godot-playtesting.md#godot-smoke-tests)).
+- **A LAN check in Godot** is two Movie Maker processes (`-- --host=<port>` and `-- --join=127.0.0.1:<port>`, each its own
+  `--settings=`, `--saves=`, `--autoinput=`, the same `--seed=`). Movie Maker runs about twice real time and ignores `--max-fps`, so the
+  two drift: start the client about 300 ms after the host and press the host's Start late (about frame 300); repeat each step a few
+  times 40 frames apart; the client trails by about 65 frames, more after battles. Never send a bare Enter on a LAN map (it focuses the
+  chat line): answer End turn's question with `press:End the turn`. Q (quick combat) works only against the computer; a guard offering
+  to join wants `press:Fight`. A "forcibly closed" on the client is usually the host having quit.
+- **Flat bright grass** in shots is the painted grass texture (ADR-473: `textures/terrain/grass.png` is nearly one green), not a
+  rendering fault; compare with shots made after it.

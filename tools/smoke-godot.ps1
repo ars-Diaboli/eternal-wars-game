@@ -26,21 +26,24 @@ param(
     # Every scenario plays with this seed instead of its own (to look for a failure under other battles).
     [Nullable[ulong]]$Seed,
     # Play the apps' sound. Without it every scenario runs silent (Godot's Dummy audio driver), so several side by side make no noise.
-    [switch]$Sound
+    [switch]$Sound,
+    # Return scenario definitions without building, writing fixtures or starting Godot.
+    [switch]$List
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $Godot -or -not (Test-Path $Godot)) {
-    throw 'Pass -Godot <path to the Godot .NET console executable> or set $env:GODOT.'
-}
+if (!$List) {
+    if (-not $Godot -or -not (Test-Path $Godot)) {
+        throw 'Pass -Godot <path to the Godot .NET console executable> or set $env:GODOT.'
+    }
 
-& (Join-Path $PSScriptRoot 'link-shared-assets.ps1') | Out-Null
-if (-not $NoBuild) {
-    dotnet build (Join-Path $root 'EternalWars.sln') --nologo -v quiet
-    if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+    & (Join-Path $PSScriptRoot 'link-shared-assets.ps1') | Out-Null
+    if (-not $NoBuild) {
+        dotnet build (Join-Path $root 'EternalWars.sln') --nologo -v quiet
+        if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+    }
 }
-
 $exchangeMap = Join-Path $PSScriptRoot 'smoke/exchange.ewmap.json'
 $heroScreenMap = Join-Path $PSScriptRoot 'smoke/hero-screen.ewmap.json'
 $battleMap = Join-Path $PSScriptRoot 'smoke/battle.ewmap.json'
@@ -78,43 +81,51 @@ $arenaMap = Join-Path $PSScriptRoot 'smoke/arena.ewmap.json'
 # Made by the simulator, side by side: a map generated from the v7 connection options (ADR-112: garrison, border guard and gate with
 # keymasters, portal, optional connection); the shipped two-player map (ADR-114) as a file, for the game and the editor; a short computer
 # game with a battle (the sim's demo record), for the replay viewer (ADR-164).
-New-Item -ItemType Directory -Force $Out | Out-Null
-$Out = (Resolve-Path $Out).Path
+if (!$List) {
+    New-Item -ItemType Directory -Force $Out | Out-Null
+    $Out = (Resolve-Path $Out).Path
+}
 $connectionsMap = Join-Path $Out 'connections.ewmap.json'
 $emberMap = Join-Path $Out 'ember.ewmap.json'
 $replayFile = Join-Path $Out 'smoke.ewreplay.json'
 $computerReplayFile = Join-Path $Out 'smoke-computer.ewreplay.json'
 $sim = Join-Path $PSScriptRoot 'EternalWars.Tools.Sim'
-$simFailed = @(
-    @{ What = 'Generating the connections map'; Args = @('generate', (Join-Path $PSScriptRoot 'smoke/connections.ewtemplate.json'), '--out', $connectionsMap, '--seed', '1') },
-    @{ What = 'Exporting Ember March'; Args = @('export', 'ember', '--out', $emberMap) },
-    @{ What = 'Recording the replay'; Args = @('record', $replayFile, '--days', '4') },
-    @{ What = 'Recording the replay with a computer player'; Args = @('record', $computerReplayFile, '--days', '4', '--computer') }
-) | ForEach-Object -Parallel {
-    $simArgs = $_.Args
-    dotnet run --project $using:sim --no-build -- @simArgs | Out-Null
-    if ($LASTEXITCODE -ne 0) { $_.What }
+if (!$List) {
+    $simFailed = @(
+        @{ What = 'Generating the connections map'; Args = @('generate', (Join-Path $PSScriptRoot 'smoke/connections.ewtemplate.json'), '--out', $connectionsMap, '--seed', '1') },
+        @{ What = 'Exporting Ember March'; Args = @('export', 'ember', '--out', $emberMap) },
+        @{ What = 'Recording the replay'; Args = @('record', $replayFile, '--days', '4') },
+        @{ What = 'Recording the replay with a computer player'; Args = @('record', $computerReplayFile, '--days', '4', '--computer') }
+    ) | ForEach-Object -Parallel {
+        $simArgs = $_.Args
+        dotnet run --project $using:sim --no-build -- @simArgs | Out-Null
+        if ($LASTEXITCODE -ne 0) { $_.What }
+    }
+    if ($simFailed) { throw "$($simFailed -join ', ') failed." }
 }
-if ($simFailed) { throw "$($simFailed -join ', ') failed." }
 # Two Towns with an early objective for the results and replay actions. Keep the fixture and all records in this run.
 $victoryMap = Join-Path $Out 'victory.ewmap.json'
 $defeatMap = Join-Path $Out 'defeat.ewmap.json'
-$resultMap = Get-Content -Raw -LiteralPath $townsMap | ConvertFrom-Json -AsHashtable
-$resultMap.rules = @{ victory = @(@{ kind = 'SurviveUntilDay'; player = 0; day = 2 }) }
-$resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $victoryMap
-$resultMap.players[1].isHuman = $false
-$resultMap.rules.victory[0].player = 1
-$resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
+if (!$List) {
+    $resultMap = Get-Content -Raw -LiteralPath $townsMap | ConvertFrom-Json -AsHashtable
+    $resultMap.rules = @{ victory = @(@{ kind = 'SurviveUntilDay'; player = 0; day = 2 }) }
+    $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $victoryMap
+    $resultMap.players[1].isHuman = $false
+    $resultMap.rules.victory[0].player = 1
+    $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
+}
 
 # Exercise the same gate at each fort level without maintaining copies of Stonewatch.
 $fortMap = Join-Path $Out 'fort.ewmap.json'
 $citadelMap = Join-Path $Out 'citadel.ewmap.json'
-$stonewatch = Get-Content -Raw -LiteralPath $siegeMap | ConvertFrom-Json -AsHashtable
-$town = $stonewatch.objects | Where-Object { $_.definition -eq 'town.haven' }
-$town.buildings.fort = 1
-$stonewatch | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fortMap
-$town.buildings.fort = 2
-$stonewatch | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $citadelMap
+if (!$List) {
+    $stonewatch = Get-Content -Raw -LiteralPath $siegeMap | ConvertFrom-Json -AsHashtable
+    $town = $stonewatch.objects | Where-Object { $_.definition -eq 'town.haven' }
+    $town.buildings.fort = 1
+    $stonewatch | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fortMap
+    $town.buildings.fort = 2
+    $stonewatch | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $citadelMap
+}
 
 $scenarios = @(
     @{ Name = 'harness-guard-battle'; App = 'EternalWars.Harness2D'; Frames = 45
@@ -1336,6 +1347,7 @@ foreach ($scenario in $scenarios) {
 }
 $patterns = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $selected = @($scenarios | Where-Object { $name = $_.Name; @($patterns | Where-Object { $name -like $_ }).Count -gt 0 } | Sort-Object { -$_.Frames }) # the longest first, so they do not end the run alone
+if ($List) { return $selected }
 foreach ($scenario in $selected) {
     if (!$scenario.GroundCode) { continue }
     $fixture = Get-Content -Raw -LiteralPath $scenario.Map | ConvertFrom-Json -AsHashtable

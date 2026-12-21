@@ -4,22 +4,26 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
 `docs/technical/event-system.md` before changing structure or events.
 
 ## Commands
-- Project skills in `.agents/skills/` cover gameplay and AI experiments (`gameplay-balance`), rendered checks
-  and profiling (`godot-playtest`), art intake (`game-asset-pipeline`) and packaging (`release-build`).
+- Start with the [task map](memory-bank/context-map.md). Use `./tools/doctor.ps1` for prerequisites,
+  `./tools/verify-change.ps1 -Plan` for checks and `./tools/adr.ps1 check` for documentation.
+  Follow [parallel integration](docs/technical/agent-workflows.md#parallel-work-and-handoffs) for shared changes.
+- Choose a [project skill](docs/technical/agent-workflows.md#working-with-agents) from `.agents/skills/` for gameplay,
+  content, maps, LAN, art, UI, rendered checks, profiling, project memory or releases.
 - Build: `dotnet build EternalWars.sln`
 - Test: `dotnet test --solution EternalWars.sln` (xUnit v3 on Microsoft.Testing.Platform)
 - Link shared assets into apps (once per clone): `./tools/link-shared-assets.ps1`
 - Godot is needed only to run the apps. Import assets per app before the first run and after asset changes.
 - After source or build edits run `sh tools/guard.sh` manually. The hook in `.claude/settings.json` is Claude-specific.
-  Before a commit, run the `invariant-reviewer` agent using the checklist in `.claude/agents/invariant-reviewer.md`.
-- See [Choosing checks](docs/technical/development.md#choosing-checks) for Windows commands, focused tests,
+  Before a commit, run the `invariant-reviewer` agent (`.codex/agents/invariant-reviewer.toml`) using the shared
+  checklist in `.claude/agents/invariant-reviewer.md`. Supply results of checks that require writes.
+- See [Choosing checks](docs/technical/testing.md#choosing-checks) for Windows commands, focused tests,
   simulator runs and a rendered smoke check of all three apps. Inspect frames even when the script passes.
 - Release build (tests, Windows export, launch check, zip): `./tools/build-release.ps1 -Godot <console exe>` (skill `release-build`)
 - Model packs, catalog rows and simplified-model checks (`tools/nature-models.py`, `tools/scenery-rows.py`, `tools/simplify-models.py`,
   `tools/compare-models.py`), what lies outside the repository and notes for agents: `docs/technical/development.md`.
 
 ## Rules
-- Keep [UI controls compact](docs/design/presentation.md#compact-controls). Prefer clear, recognisable icons and
+- Keep [UI controls compact](docs/design/presentation/controls-and-navigation.md#compact-controls). Prefer clear, recognisable icons and
   images for buttons and controls. Show names and shortcuts in the status bar on hover or focus. During UI reviews,
   never flag a missing permanent caption alone. Improve unclear icons first. Reserve descriptive labels for detail
   views and information players need to read or compare together. Use grouped icon buttons for exclusive game
@@ -27,7 +31,7 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
   text for repeated titles, command names and shortcuts. Separate groups with space. Avoid double borders
   and crowded edges. Check that icons distinguish the target as well as the action before hovering.
 - For adventure map visuals, from art prompts and placement through lighting, effects and UI, follow the
-  [map readability guidelines](docs/design/presentation.md#adventure-map-readability). For changes visible in play,
+  [map readability guidelines](docs/design/presentation/adventure-map.md#adventure-map-readability). For changes visible in play,
   inspect the affected scene from the game camera and report what you checked.
 - Before generating a 3D model, set its [triangle budget](docs/technical/geometry.md#authoring-limits) at normal
   travel zoom at 2560 × 1440. Aim for 50–100% more geometry and visible detail on interactables than on

@@ -81,6 +81,8 @@
 | [660](#adr-660-map-resource-lifetime-and-buffer-ownership-2026-12-19) | Map resource lifetime and buffer ownership (2026-12-19) | implemented |
 | [666](#adr-666-explicit-lan-views-and-hot-seat-resource-lifetime-2026-12-19) | Explicit LAN views and hot-seat resource lifetime (2026-12-19) | implemented |
 | [671](#adr-671-durable-memory-for-significant-changes-2026-12-20) | Durable memory for significant changes (2026-12-20) | implemented |
+| [745](#adr-745-project-skills-and-invariant-review-2026-12-21) | Project skills and invariant review (2026-12-21) | implemented |
+| [746](#adr-746-focused-project-context-and-verification-2026-12-21) | Focused project context and verification (2026-12-21) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1683,3 +1685,34 @@ implementation details that change no rule or direction do not need an ADR.
 
 `AGENTS.md` and `CLAUDE.md` carry the same completion rule, and the invariant reviewer checks memory
 coverage. This is a review guardrail, not an automatically enforced source check.
+
+### ADR-745: Project skills and invariant review (2026-12-21)
+
+**Status**: implemented
+
+The same smoke fixtures, simulation experiments and asset probes serve several different questions.
+Use project skills to select checks and interpret evidence for each task. Keep budgets, rules and
+command definitions in their owning documents and tools so that changes have one source of truth.
+The [development guide](../../docs/technical/development.md#working-with-agents) lists the workflows.
+
+Use the existing invariant checklist for both Claude and the project-scoped Codex reviewer.
+Separate read-only review from checks that write build outputs. A local memory checker catches
+index and reference drift while the reviewer still judges decision coverage under ADR-671.
+
+### ADR-746: Focused project context and verification (2026-12-21)
+
+**Status**: implemented
+
+The handoff had accumulated hundreds of lines of scenario instructions and the roadmap mostly
+described delivered work. Keep the handoff short, route tasks by subject and separate open work
+from delivery history. Retain the detailed handoff as dated evidence. Preserve decision numbers,
+text and inbound links through stable directories when splitting presentation and technical guides.
+
+Use the category tables for concise status labels and derive the indexes from decision headings
+and those labels. One integrator allocates IDs and reconciles shared memory. Local tools check
+links and coverage while the reviewer judges the substance of the change (ADR-671, ADR-745).
+Research status belongs in a directory so historical reports remain intact.
+
+Discover smoke scenarios from the runner itself to avoid a second roster. Use a read-only environment
+report, path-based verification suggestions and paired captures to make checks reproducible.
+Path matches and pixel differences still require interpretation. See the [workflow](../../docs/technical/agent-workflows.md).

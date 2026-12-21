@@ -1,0 +1,114 @@
+# Battle
+
+[Guide index](../presentation.md)
+
+## Battle screen
+<a id="battle-screen"></a>
+ADR-314, in the adventure HUD's look and frames (ADR-309, ADR-310, ADR-311); the report of its making:
+[battle-hud-plan.md](../../papers/battle-hud-plan.md). The field is the 3D [battlefield](../combat.md#battlefield); the HUD stands over it, the status bar along the bottom as on the map. Each side's portrait rim, timeline rims, stack bases and stack panel
+rim take its player's colour, neutrals bone grey. No mirror: the attacker stays on the left. A siege adds nothing to the HUD.
+- **Field framing** (ADR-736). At normal zoom the field fits between the upper plates or timeline
+  and the lower controls with room for the collapsed log. Expanding the log leaves the camera still.
+  The outer edge remains visible with cell lines off. Reach covers every square of every legal landing
+  with a stronger contour along its boundary. Deployment keeps the side's colour with reach off.
+- **Battle landscapes** (ADR-736, ADR-737). All 19 walkable terrains continue past the last rank.
+  The ground, patches of wear, horizon, plants and cover follow the encounter terrain. Grass has
+  clover and ivy boulders, snow has frosted firs, ice has blue ridges and coal has a worn haul track.
+  Shallow water shows the bed through the ripples. Lava glows most strongly outside the grid.
+  Snow, ice, sand, beach, rough, wasteland and shallows use dark grid lines and a deeper blue reach.
+  Keep tall scenery outside machine positions and the tower and street approaches. Ground variation
+  and planting stay in place across damage and reload. Low keeps a subset of the same planting.
+- **Detail distance** (ADR-741). The battle camera uses the map's scenery setting, render scale
+  and overlapping detail bands. Group the smallest litter separately from the verge. Give creatures
+  35% more projected size for detail selection. Use the resting footprint so a wing beat cannot
+  change the paint. Keep counts, team rings and the grid independent of model detail. Shadows cover
+  the last rank and the ground two metres beyond it before fading, within the preset's range.
+  Return to the strategy camera's shadow distance on exit.
+- **Cover and stacks**. Fit each obstacle to its blocked cells. A cliff with an odd number of rows
+  ends in a half-length section so both gaps stay open. Stacks use the map guard art where available,
+  with mirrored poses, side plates, health bars and counts. Keep simple figures as fallbacks.
+  Only combat footprints affect picking, movement or sight.
+- **Actors** (ADR-739). The enamel band on a stack's base shows its side. A white rim marks the
+  active unit. The body turns and the count changes sides with a controlled flyer. A turn, stride,
+  wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body
+  rises on an arc while its base follows the ground. Teleport briefly marks both ends. A fallen stack
+  leaves the field until revived. Rebirth brings the Phoenix back above its original footprint.
+  When ranks in an army's opening formation have at most one clear row between them, fit its
+  guards more tightly and lower hovering bodies. Set tall flyers toward the front of their
+  own plates to clear the rank behind them. Keep this scale through movement, control
+  changes and loading. Put the count and health bar toward the field, over the stack's own
+  plate when another stack occupies that space. The legal footprint stays the same.
+- **Machines and missiles** (ADR-739). A machine's rectangular base marks its single legal column.
+  The carriage extends away from the field. The Ballista launches a bolt, the Cannon fires a ball,
+  the Catapult swings its arm and lobs a stone, and the Glaivethrower launches a spinning blade.
+  A miss travels beyond the wall. The striped canvas tent bears a cross in the owner's colour.
+  The supply cart carries three bundles of arrows.
+- **Spell effects** (ADR-739). A brief seal marks a cast. Damage breaks the seal into rays,
+  healing adds rising green light and summoning opens a violet ring. Lightning branches above
+  the target and Meteor Shower drops embers. Persistent zones outline their exact cells.
+  Consecrate has a sun disc, Darkness has rolling violet mist and Fire Wall has rising flames.
+  Thornwall has crossed briars and Bone Wall has paired rows of ivory spikes. Each zone expires
+  independently. Skipping animations clears transient effects and preserves the surviving zones.
+- **Side plates**: top left the attacker, top right the defender, mirrored: the hero's portrait rimmed in the side's colour (a side
+  without a hero shows its strongest stack) and the side's name; a side with a caster adds its mana as the mana icon, a thin blue bar and
+  "14 / 24". A click on the portrait opens the hero's information window: one's own hero in full, the opponent's as the Scouting of the
+  viewer's hero in the battle shows it (ADR-125). The spell book's button stands beside the plate of the side the book is for.
+- **Round plate**: top centre, "Round 3", or "Deployment" during the deployment step, as tall as the map's turn banner; a timed game's
+  pill stands under it.
+- **Bottom row**: above the status bar, three framed panels of one height in the adventure HUD's sizes, edges in line: the stack panel,
+  the timeline and the action grid.
+- **Stack panel**: bottom left, as wide as the hero card; the stack under the pointer (on the field or the timeline), else the active one.
+  Its portrait as tall as the panel; the name and count, with defending, native terrain and the spells on the stack as small marks at the
+  line's right (each named on the status bar); then icons with numbers in two rows of matching columns: damage, Attack, speed, morale and,
+  for a shooter, shots; health, Defence, initiative, luck and, for a creature caster, its casts left. The numbers are the effective ones;
+  a creature without morale shows "–" there, a war machine only the numbers it has. A missing icon leaves the number's short name.
+- **Timeline** (ADR-314, ADR-657). It sits in the middle of the bottom row or under the round plate when set to Top.
+  Slots are square when the full turn order and waiting divider fit. Otherwise they narrow to 2:3 at the same height.
+  The stack's portrait fills the slot (the defender's mirrored to face
+  its enemy, its name while it has no portrait), the count in the corner, rimmed in its side's colour. The active stack first with a
+  bright rim, the stacks still to act this round, a bronze groove, then the waiting stacks dimmed; as many as fit the panel, from the
+  front. The pointer on an entry lights the stack on the field and shows it in the stack panel; a right click opens its information
+  window.
+- **Action grid** (ADR-694). At bottom right, group Wait (W), Defend (D), Quick combat (Q), Combat settings,
+  Spell book (C) and Menu (F10). Wait uses an upright hourglass smaller than End turn, without day markers.
+  Defend keeps its shield. Each of a creature caster's own spells with a cast left adds a column while it acts,
+  up to three (its spell's icon, else the cast icon, ADR-514).
+  - Keep the exits separate. Retreat (R) uses an arrow leaving a doorway. Surrender uses a white flag with a coin.
+    Show the consequences before commitment, including the surrender price or the reason for refusal.
+  - Show the name, any assigned shortcut and the effect or refusal in the status bar on hover or focus.
+    Surrender has no shortcut. Quick combat is off between two computers (ADR-195). Tournament battles disable
+    Retreat and Surrender and explain this in the first round's prompt (ADR-366).
+- **Spell book** (C): the book ([Spell book](information-windows.md#spell-book)) over the battle, with no world map tab: the hero's battle spells and the
+  warcries it knows (ADR-067), each greyed with its reason (cast this round, not enough mana). A spell aimed at a side or the whole
+  field is cast at once; any other is armed: the status bar asks for its target ("Teleport: click the stack, then where it goes (Esc
+  cancels).") and a two-click spell for its second aim; Escape or another stack's turn drops it. Picking a warcry cries it. Warcries have no buttons of their own.
+- **Combat settings** (ADR-684). The battlefield window and F10 → Battle share animation speed, grid and reachable cells.
+  The two overlays default to on. The deployment zone always shows. Instant skips animations while the player keeps command.
+  These settings apply immediately and persist on this computer. Resetting Battle leaves hero travel unchanged.
+  The separate [auto combat choice](../combat.md#auto-and-quick-combat) on this tab belongs to the player in this game.
+- **Log**: above the action grid, three see-through lines of the latest events; the pointer on it opens it upwards to the battle's last
+  20 lines, no higher than the screen's top quarter.
+- **LAN chat**: at the bottom left above the stack panel.
+- **Status bar**: the latest message is the prompt ("Swordsmen to act"), a refusal or, while the other computer plays, its last move.
+  The pointer over the field names what a click would do: a move, a blow or a shot with its estimate ("Swordsmen · Attack the Wolves:
+  38–45 damage, 1–2 die; they strike back"), a siege structure, an armed spell's aim with its estimate or why it cannot be cast there.
+  The estimate is the lowest and highest damage of the blow, shot or damage spell without luck and the fewest and most creatures those
+  kill; for a blow or a shot also whether the target answers: "they strike back", "they shoot back" (a shooter with ranged
+  retaliation), or "no return blow" (a target with none left this round, an attacker that is not answered, a blow whose weakest roll
+  kills the whole stack before it could answer). Morale, luck, a second blow and the return blow's own damage are left out.
+- **Windows over the field**: while one is open the field takes no command and shows no preview; a click beside it or Escape closes
+  it.
+- **Keys**: the action grid's keys above; Enter starts the battle; Enter or Escape leaves the battle report; Escape
+  also cancels a deployment drag.
+- **Deployment**: the deploying player's columns tinted in their colour; no timeline; a wide Start battle in the middle of the bottom row,
+  and the grid shows only Quick combat, Combat settings and Menu. A stack is placed by dragging it, or by a click on it and then on a
+  cell; while carried its place shows under the pointer, over the HUD too.
+- **Battle report** (ADR-684). Victory or Defeat refers to the one player at this screen. With both or neither side here,
+  the title names the winner. Below the reason, the attacker and defender each have a row with portraits, counts and a total,
+  including zero. The winner's rewards include experience, raised troops and acquired loot. The action below the scrolling
+  report identifies what follows, including a skill choice, results, replay or the map. Auto combat uses these same rows
+  for its preview and lists available loot before backpack limits.
+- **Narrow form**: below 1,400 px of UI width the stack panel keeps the portrait, name and count, damage, Attack, health and Defence in a
+  narrower panel, without the marks, and the log keeps two lines; the UI scale is lowered as on the map.
+- **Replay viewer**: the bottom row stands above the viewer's bar; the action grid keeps Combat settings, the spell book (greyed) and
+  Menu.

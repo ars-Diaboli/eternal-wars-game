@@ -81,7 +81,7 @@
 | [597](#adr-597-curved-zone-borders-2026-12-17) | Curved zone borders (2026-12-17) | implemented |
 | [631](#adr-631-built-in-landscape-stamps-2026-12-18) | Built-in landscape stamps (2026-12-18) | implemented |
 | [637](#adr-637-geography-aware-generation-2026-12-18) | Geography-aware generation (2026-12-18) | implemented |
-| [670](#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; performance follow-up open |
+| [670](#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; representative-hardware performance follow-up open |
 | [674](#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
 | [676](#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
 | [693](#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |

@@ -292,7 +292,7 @@ even after terrain patches and roads have been added. Unset zones follow each ti
   the nearest rival). Teams are compared (a team sums its members), only among alike zones. A number more than **±15 %** off its group's
   average *and* beyond a slack (4 tiles, 1500 gold, 300 power) is a problem. No separate richness setting (RMG-12): bands and mine minimums
   decide.
-  How each gap counts is the template's [fairness](#the-template-maptemplate-format-v13) rule; advisory notes go to `GeneratedMap.Advisories`.
+  How each gap counts is the template's [fairness](#the-template-maptemplate-format-v14) rule; advisory notes go to `GeneratedMap.Advisories`.
 - <a id="fairness-repairs"></a>**Repairs** (ADR-551, `FairnessRepairs`): an attempt whose only problems are enforced gaps, each at most 8 % of
   its group's average beyond the allowed band, is repaired and checked again (twice at most) before it is thrown away. A repair changes no
   tile and draws no random number: **treasure** (templates without symmetry): the unguarded resource piles and chests of a short team's
