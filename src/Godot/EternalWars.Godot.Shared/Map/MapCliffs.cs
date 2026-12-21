@@ -49,14 +49,20 @@ internal static class MapCliffs
         const int capRows = crest + 1;
         const int wallRows = 14 - crest;
         var outcrops = new Outcrops();
-        var points = new Vector3[rim.Length * wallRows];
+        // Sample the silhouette twice per terrain segment. Keep outcrops at the original spacing.
+        var columns = rim.Length * 2;
+        var points = new Vector3[columns * wallRows];
         var uv = new Vector2[points.Length];
-        var cap = new Vector3[rim.Length * capRows];
+        var cap = new Vector3[columns * capRows];
         var profile = new Vector2[cap.Length];
         using var noise = new FastNoiseLite { Frequency = 1f, FractalOctaves = 2 };
-        for (var i = 0; i < rim.Length; i++)
+        for (var i = 0; i < columns; i++)
         {
-            var v = rim[i];
+            var v = rim[i / 2];
+            if (i % 2 != 0)
+            {
+                v = v.Lerp(rim[((i / 2) + 1) % rim.Length], 0.5f);
+            }
             var outward = new Vector3(v.X - Math.Clamp(v.X, -0.5f, width - 0.5f), 0,
                 v.Z - Math.Clamp(v.Z, -0.5f, height - 0.5f)).Normalized();
             float Sample(float scale) => 0.5f + (0.5f * noise.GetNoise2D(v.X * scale, v.Z * scale));
@@ -112,12 +118,12 @@ internal static class MapCliffs
             Point(12, face + 1.47f, Math.Min(top - 8.6f, sea - 7f));
             Point(13, face + 1.84f, sea - 12f);
 
-            if (chip > 0.59f)
+            if (i % 2 == 0 && chip > 0.59f)
             {
                 outcrops.Add(bevel + (Vector3.Up * 0.065f), outward, 0.06f + (0.18f * block), 0.38f, chip);
             }
 
-            if (block > 0.44f)
+            if (i % 2 == 0 && block > 0.44f)
             {
                 var crown = ledge + (Vector3.Up * (0.12f + (0.92f * chip)));
                 outcrops.Add(crown, outward, 0.17f + (0.34f * buttress), 2.1f + (1.35f * chip), block);
@@ -127,8 +133,9 @@ internal static class MapCliffs
         using var arrays = new global::Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = points;
+        arrays[(int)Mesh.ArrayType.Normal] = WallNormals(points, wallRows);
         arrays[(int)Mesh.ArrayType.TexUV] = uv;
-        arrays[(int)Mesh.ArrayType.Index] = StripIndices(rim.Length, wallRows);
+        arrays[(int)Mesh.ArrayType.Index] = StripIndices(columns, wallRows);
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_cliffs.gdshader") };
@@ -139,11 +146,25 @@ internal static class MapCliffs
         arrays[(int)Mesh.ArrayType.Vertex] = cap;
         arrays[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, cap.Length).ToArray();
         arrays[(int)Mesh.ArrayType.TexUV2] = profile;
-        arrays[(int)Mesh.ArrayType.Index] = StripIndices(rim.Length, capRows);
+        arrays[(int)Mesh.ArrayType.Index] = StripIndices(columns, capRows);
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(1, terrain);
         outcrops.Append(mesh, material);
         return mesh;
+    }
+
+    // Average along the perimeter while retaining the changes of slope at each rock bed.
+    private static Vector3[] WallNormals(Vector3[] points, int rows)
+    {
+        var normals = new Vector3[points.Length];
+        for (var i = 0; i < points.Length; i++)
+        {
+            var along = points[(i + rows) % points.Length] - points[(i + points.Length - rows) % points.Length];
+            var down = i % rows == rows - 1 ? points[i] - points[i - 1] : points[i + 1] - points[i];
+            normals[i] = along.Cross(down).Normalized();
+        }
+
+        return normals;
     }
 
     private static int[] StripIndices(int columns, int rows)
@@ -175,12 +196,13 @@ internal static class MapCliffs
     private sealed class Outcrops
     {
         private readonly List<Vector3> _points = [];
+        private readonly List<Vector3> _normals = [];
         private readonly List<Vector2> _uv = [];
         private readonly List<int> _indices = [];
 
         public void Add(Vector3 crown, Vector3 outward, float radius, float height, float chip)
         {
-            const int sides = 6;
+            var sides = height > 1f ? 10 : 6;
             var first = _points.Count;
             var tangent = outward.Cross(Vector3.Up);
             for (var side = 0; side < sides; side++)
@@ -194,6 +216,9 @@ internal static class MapCliffs
                 _points.Add(crown + (offset * 0.76f) + tilt);
                 _points.Add(crown + offset + tilt - (Vector3.Up * radius * 0.31f));
                 _points.Add(crown + (offset * 1.12f) - (Vector3.Up * height) - (outward * radius * 0.42f));
+                _normals.Add(Vector3.Up);
+                _normals.Add((radial + (Vector3.Up * 0.35f)).Normalized());
+                _normals.Add(radial);
                 _uv.Add(new Vector2(0, chip));
                 _uv.Add(new Vector2(radius * 0.31f, chip));
                 _uv.Add(new Vector2(height, chip));
@@ -215,6 +240,7 @@ internal static class MapCliffs
             using var arrays = new global::Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
+            arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV] = _uv.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = _indices.ToArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
