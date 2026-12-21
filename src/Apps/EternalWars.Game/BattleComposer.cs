@@ -27,6 +27,7 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
         };
         game.AddChild(battle);
         battle.Bind(session);
+        battle.ShadowDepthChanged += parts.Atmosphere.SetBattleDepth;
         battle.Opened += parts.Info.Close;
         battle.Closed += parts.Info.Close;
 

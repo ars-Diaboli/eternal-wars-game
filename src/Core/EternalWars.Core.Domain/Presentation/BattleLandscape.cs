@@ -43,7 +43,12 @@ public sealed class BattleLandscape
 
     public float Pattern => Sample(0, 0, 0) * 100;
 
-    public readonly record struct Prop(string Model, float X, float Z, float Size, float Turn, bool Casts);
+    public readonly record struct Prop(string Model, float X, float Z, float Size, float Turn, bool Casts)
+    {
+        // A batch uses its largest scale. Do not let verge plants choose the detail
+        // of the tiny litter scattered across the playable area.
+        public bool Fine => Size < 0.1f;
+    }
 
     // Independent samples keep the same grove when an actor moves, a wall falls or a quality tier omits small plants.
     private static uint Mix(uint key, int group, int item, int channel)

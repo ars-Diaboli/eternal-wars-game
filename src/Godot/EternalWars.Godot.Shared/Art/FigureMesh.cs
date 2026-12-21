@@ -11,6 +11,15 @@ internal static class FigureMesh
 
     public static MeshInstance3D Build(IReadOnlyList<FigurePart> parts, float scale, Color body, Color side, bool rider = false)
     {
+        var mesh = GeometryOf(parts, body, side, rider);
+        var figure = new MeshInstance3D { Name = "Figure", Scale = Vector3.One * scale, Mesh = mesh };
+        Body(figure, body);
+        Side(figure, side);
+        return figure;
+    }
+
+    internal static ArrayMesh GeometryOf(IReadOnlyList<FigurePart> parts, Color body, Color side, bool rider = false)
+    {
         var vertices = 0;
         var indices = 0;
         foreach (var part in parts)
@@ -64,10 +73,7 @@ internal static class FigureMesh
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(0, _material ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/figure.gdshader") });
-        var figure = new MeshInstance3D { Name = "Figure", Scale = Vector3.One * scale, Mesh = mesh };
-        Body(figure, body);
-        Side(figure, side);
-        return figure;
+        return mesh;
     }
 
     public static void Body(MeshInstance3D figure, Color colour) => figure.SetInstanceShaderParameter("body_colour", Linear(colour));

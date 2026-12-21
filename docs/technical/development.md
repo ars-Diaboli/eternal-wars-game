@@ -473,6 +473,36 @@ intake test, generate `python tools/deadwood-stump.py .shots/stump.glb`. In a di
 the split ash GLB with this file, reimport both apps sequentially and repeat the cases. Keep staging files
 out of the shipping folders. See the [pilot comparison](../papers/master-material-library-plan.md#2-prove-the-binding-path-with-deadwood).
 
+## Battle timing
+
+Run the [field and siege probe](../../src/Godot/EternalWars.Godot.UI/Hud/BattlePerfProbe.cs)
+on a quiet GPU with the game's assets imported (ADR-741). Pick the local GPU index for the
+[hardware profile](#game-timing). Use separate output folders. The script reuses the numbered run folders.
+
+```powershell
+dotnet build EternalWars.sln
+foreach ($scene in 'Field','Siege') {
+    ./tools/perf-game.ps1 -NoBuild -Battle $scene -Restarts 3 -Profile Rx7900XtHigh -GpuIndex 0 -Out ".perf/battle-$scene"
+}
+```
+
+`-Battle` selects the field or Stonewatch smoke map and defaults to seed 42. The siege requires
+a successful gate shot. Standard uses 2560 × 1440 and accepts a settings file. Named profiles
+fix output, adapter and preset as below. Use `-Restarts 10` to repeat the complete sequence in
+one process and `-Runs` for fresh processes. Keep the memory policy fixed within a comparison.
+
+Each row covers one phase of one cycle. Frame time runs from one process frame to the next,
+including the triggering command. Entry covers the first battle frame. Add opening time for the
+automatic turns before the player can act. The zoom sweep moves in, out and back. The shot includes
+the ensuing responses. Restore rebuilds the open view from the current battle after damage. It
+does not round-trip a save file. Resolve finishes by quick combat. Return measures the first frame
+after closing the report. Compare settled map and menu counts across cycles for retained objects.
+
+CPU and GPU columns give recent viewport render times in milliseconds and can lag by several
+frames. Use whole-frame times for transitions. Counts and memory are independent phase maxima.
+The probe checks commands, restoration, the gate breach and camera return. Review the
+[proposed budgets](../papers/battle-scene-plan.md#performance-gates) against the report separately.
+
 ## Game timing
 `./tools/perf-game.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-GpuIndex N] [-Profile Standard|Zen4Low|Rx7900XtHigh] [-Zoom 7|15|28] [-Settings <file>] [-Memory KeepLess|Auto|KeepMore] [-Switches N] [-Seconds N] [-Restarts N] [-Reveal] [-GameArguments ...] [-Sound]`
 times the game on a large map played hot-seat (ADR-472), on the same generated maps as `perf-editor.ps1` (`.perf/`). It runs the game in a

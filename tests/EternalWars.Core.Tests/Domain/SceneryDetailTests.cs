@@ -40,6 +40,22 @@ public class SceneryDetailTests
     }
 
     [Fact]
+    public void NativeCutsStayOnTheSelectedSideThroughoutAReversingZoom()
+    {
+        SceneryDetail? previous = null;
+        for (var step = 1; step < 400; step++)
+        {
+            var pixels = Math.Min(step, 400 - step);
+            var detail = SceneryDetailBands.Select(pixels, previous);
+            var effective = pixels * SceneryDetailBands.NativeBias(detail, pixels);
+            var native = effective > 150f ? SceneryDetail.Full
+                : effective > 150f / 3.5f ? SceneryDetail.Medium : SceneryDetail.Low;
+            Assert.Equal(detail, native);
+            previous = detail;
+        }
+    }
+
+    [Fact]
     public void LargeJumpsCrossBothBandsInOneUpdate()
     {
         Assert.Equal(SceneryDetail.Low, SceneryDetailBands.Select(44.99f, SceneryDetail.Full));

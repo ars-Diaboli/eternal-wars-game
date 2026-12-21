@@ -348,7 +348,9 @@
 | [736](#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | Grass battles and the Haven siege (2026-12-21) | implemented |
 | [737](#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | Battlefield terrain and town identity (2026-12-21) | implemented |
 | [738](#adr-738-shared-guard-geometry-and-fishing-settlements-2026-12-21) | Shared guard geometry and fishing settlements (2026-12-21) | implemented |
+| [739](#adr-739-battle-actors-and-spell-effects-2026-12-21) | Battle actors and spell effects (2026-12-21) | implemented |
 | [740](#adr-740-shared-nature-geometry-and-model-parts-2026-12-21) | Shared nature geometry and model parts (2026-12-21) | implemented |
+| [741](#adr-741-battle-camera-detail-and-timing-2026-12-21) | Battle camera detail and timing (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5433,6 +5435,16 @@ Keep the UI import separate for its different filtering. Use the existing [lands
 for arrangements whose parts already have independent footprints. A pair of fishing settlements
 tests this approach without new meshes or changes to shipped scenarios. See the [measurements](../../docs/papers/asset-reuse-plan.md#first-results).
 
+### ADR-739: Battle actors and spell effects (2026-12-21)
+**Status**: implemented. Extends ADR-736, ADR-090 and ADR-487.
+
+The simulation can be several steps ahead of the visible [battle](../../docs/design/presentation.md#battle-screen).
+Keep the footprint, body pose and readout separate. Give each stack its own pose and flash on
+the shared guard mesh. Fit each machine to its original one-column position and move its weapon
+independently. Use planned endpoints for movement and missiles, then play spell accents at the
+displayed positions when their events reach the queue. Separate short-lived effects from persistent
+zone roots so skipping steps clears the former and preserves every surviving zone.
+
 ### ADR-740: Shared nature geometry and model parts (2026-12-21)
 **Status**: implemented. Extends ADR-552 and ADR-738.
 
@@ -5442,3 +5454,14 @@ Preserve the reviewed originals and the finish catalog. Assemble recurring site 
 before export. This keeps the existing shading, fog and placement boundaries. In the
 [shore comparison](../../docs/papers/asset-reuse-production.md#rendering-the-baskets), separate
 baskets required more visible and shadow draws with no consistent timing advantage.
+
+### ADR-741: Battle camera detail and timing (2026-12-21)
+**Status**: implemented. Extends ADR-658, ADR-736 and ADR-739.
+
+The battlefield uses the reviewed scenery indices and texture bands with its own camera and world
+positions. Reuse the map's fitted batches for static props. Keep animated guards individually
+selectable and favour their silhouettes. A shared sun fitted to the hidden strategy camera can
+change battle shadows after a map zoom. Fit the cascades to the board while combat is open and
+restore the map range on close. A rebuild can reuse the open field's loaded art. Release it on exit.
+Use the [live fixtures](../../docs/technical/development.md#battle-timing) for costs and the
+scripted camera frames for readability. Capture encoding changes the timing of the game.

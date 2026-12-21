@@ -36,7 +36,7 @@ public static class GraphicsLevels
     }
 
     /// <summary>The map's sun: its cascades and how far it casts shadows.</summary>
-    public static void ApplyToSun(DirectionalLight3D sun, GraphicsLevel level, float? focusDistance)
+    public static void ApplyToSun(DirectionalLight3D sun, GraphicsLevel level, float? focusDistance, float? battleDepth = null)
     {
         sun.DirectionalShadowMode = level.ShadowSplits switch
         {
@@ -44,9 +44,10 @@ public static class GraphicsLevels
             2 => DirectionalLight3D.ShadowMode.Parallel2Splits,
             _ => DirectionalLight3D.ShadowMode.Parallel4Splits,
         };
-        sun.DirectionalShadowMaxDistance = focusDistance is { } distance ? level.MapShadowRange(distance) : level.ShadowDistance;
+        sun.DirectionalShadowMaxDistance = battleDepth is { } depth ? level.BattleShadowRange(depth)
+            : focusDistance is { } distance ? level.MapShadowRange(distance) : level.ShadowDistance;
         sun.DirectionalShadowBlendSplits = level.ShadowSplits > 1;
-        sun.DirectionalShadowFadeStart = 0.82f;
+        sun.DirectionalShadowFadeStart = GraphicsLevel.ShadowFadeStart;
     }
 
     /// <summary>An authored environment (a town layout's): its ambient occlusion and bloom as authored, where the level draws them.</summary>

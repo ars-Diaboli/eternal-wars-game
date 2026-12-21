@@ -52,6 +52,7 @@ public partial class BattleView3D : Node3D
     private readonly BattleStage _stage;
     private GameSession _session = null!;
     private bool _instant;
+    private bool _skipping;
 
     /// <summary>The turn whose battle the scene shows (<see cref="GameState.SlotPlayer"/>): a simultaneous day's person, or null for the shared one.</summary>
     private PlayerId? _slot;
@@ -95,6 +96,9 @@ public partial class BattleView3D : Node3D
     /// <summary>The player left the result screen (the app returns to the adventure map).</summary>
     public event Action? Closed;
 
+    /// <summary>Camera-space depth of the far row for the borrowed sun. Null restores the strategy camera's range.</summary>
+    public event Action<float?>? ShadowDepthChanged;
+
     public bool IsOpen { get; private set; }
 
     public GraphicsLevel Graphics
@@ -116,7 +120,12 @@ public partial class BattleView3D : Node3D
     public AnimationSpeed Speed
     {
         get => _queue.Speed;
-        set => _queue.Speed = value;
+        set
+        {
+            if (_queue.Speed == value) return;
+            _queue.Speed = value;
+            if (value == AnimationSpeed.Instant && IsOpen) FinishAnimations();
+        }
     }
 
     /// <summary>The cell grid over the field (ADR-314, a combat setting); on by default.</summary>
@@ -156,7 +165,16 @@ public partial class BattleView3D : Node3D
     /// <summary>Stops the animations and shows the end of every queued step at once ("skip to the result" in the replay viewer).</summary>
     public void FinishAnimations()
     {
-        _queue.Flush();
+        _skipping = true;
+        try
+        {
+            _queue.Flush();
+            _stage.StopEffects();
+        }
+        finally
+        {
+            _skipping = false;
+        }
         OnIdle();
     }
 
@@ -263,7 +281,7 @@ public partial class BattleView3D : Node3D
         AddChild(_lit);
 
         var events = session.Events;
-        this.SubscribeWhileInTree<BattleStarted>(events, Open);
+        this.SubscribeWhileInTree<BattleStarted>(events, e => Open(e));
         Tell<BattleRoundStarted>(events);
         On<BattleTurnStarted>(events, e => Step(null, () => SetActive(e.Unit)));
         On<BattleUnitMoved>(events, _stage.OnMoved);
@@ -344,12 +362,13 @@ public partial class BattleView3D : Node3D
             return;
         }
 
-        var units = battle.LivingUnits
+        // Fallen stacks stay hidden until a resurrection refers to their original id.
+        var units = battle.Units
             .Select(u => new BattleUnitInfo(u.Id, u.Side, u.Creature.Id, u.Count, u.Position, u.Width, u.Height, u.Machine))
             .ToList();
         Open(new BattleStarted(
             battle.Attacker.Hero, battle.Defender.Hero, battle.Defender.Guard, battle.Width, BattleState.Height, battle.IsAmbush,
-            units, battle.Obstacles.ToList(), battle.Siege is { } siege ? SiegeLayout.Of(siege) : null));
+            units, battle.Obstacles.ToList(), battle.Siege is { } siege ? SiegeLayout.Of(siege) : null), _stage.Models);
         foreach (var zone in battle.Zones)
         {
             _stage.AddZone(zone.Id, zone.Spell.Value, zone.Rect);
@@ -366,6 +385,7 @@ public partial class BattleView3D : Node3D
         IsOpen = false;
         Visible = false;
         Clear();
+        ShadowDepthChanged?.Invoke(null);
         Closed?.Invoke();
     }
 
@@ -433,7 +453,7 @@ public partial class BattleView3D : Node3D
         }
     }
 
-    private void Open(BattleStarted e)
+    private void Open(BattleStarted e, SceneryModels? reuse = null)
     {
         var state = _session.State;
         var battle = state.Battle!;
@@ -463,7 +483,7 @@ public partial class BattleView3D : Node3D
             _sideColors[side] = battle.Participant(side).Owner is { } owner ? Palette.ForPlayer(state, owner) : Palette.Neutral;
         }
 
-        _stage.Build(e, battle, Graphics);
+        _stage.Build(e, battle, Graphics, reuse);
         ApplyGrid();
         _zoom = 1f;
         Visible = true;
@@ -471,7 +491,7 @@ public partial class BattleView3D : Node3D
         _camera.MakeCurrent();
         Narrate(opening);
         Opened?.Invoke();
-        if (!_instant)
+        if (!_instant && _queue.Speed != AnimationSpeed.Instant)
         {
             Played?.Invoke(e); // its opening sound (ADR-486); quick combat plays none
         }
@@ -492,7 +512,12 @@ public partial class BattleView3D : Node3D
             return;
         }
 
-        _instant |= !Watching && _session.State.Battle?.AutoResolve == true;
+        if (!_instant && !Watching && _session.State.Battle?.AutoResolve == true)
+        {
+            _instant = true;
+            _queue.Flush();
+            _stage.StopEffects();
+        }
         if (played is not null && !_instant && _queue.Speed != AnimationSpeed.Instant)
         {
             if (animate is null)
@@ -524,49 +549,9 @@ public partial class BattleView3D : Node3D
     /// <summary>An event's step plays: its spell's effect (ADR-487), and word to the app (its sound, ADR-486).</summary>
     private void Play(IEvent e)
     {
-        SpellEffects(e);
+        if (_skipping || _instant || _queue.Speed == AnimationSpeed.Instant) return;
+        _stage.Effects(e, SpellColour);
         Played?.Invoke(e);
-    }
-
-    /// <summary>
-    /// The spells' effects (ADR-487): a burst in the spell's element's colour where a spell strikes, a rising light round a stack it blesses or
-    /// curses, a green one round a stack healed.
-    /// </summary>
-    private void SpellEffects(IEvent e)
-    {
-        switch (e)
-        {
-            case BattleSpellCast { Target: { } unit } cast:
-                Effect(unit, Vfx.Burst(SpellColour(cast.Spell)));
-                break;
-            case BattleSpellCast { Cell: { } cell } cast:
-                Vfx.Play(_field, Vfx.Burst(SpellColour(cast.Spell), radius: 1.2f), BattleSpace.Center(new CellRect(cell.X, cell.Y, 1, 1)) + (Vector3.Up * 0.4f));
-                break;
-            case BattleUnitSpellDamaged damaged:
-                Effect(damaged.Unit, Vfx.Burst(SpellColour(damaged.Spell)));
-                break;
-            case BattleSpellApplied applied:
-                Effect(applied.Unit, Vfx.Aura(SpellColour(applied.Spell)));
-                break;
-            case BattleUnitHealed healed:
-                Effect(healed.Unit, Vfx.Aura(new Color(0.45f, 1f, 0.5f)));
-                break;
-            case BattleUnitRevived or BattleUnitReborn:
-                Effect(e is BattleUnitRevived r ? r.Unit : ((BattleUnitReborn)e).Unit, Vfx.Aura(new Color(1f, 0.95f, 0.6f)));
-                break;
-        }
-    }
-
-    private void Effect(int unit, GpuParticles3D effect)
-    {
-        if (_stage.Planned.TryGetValue(unit, out var rect))
-        {
-            Vfx.Play(_field, effect, BattleSpace.Center(rect) + (Vector3.Up * 0.5f));
-        }
-        else
-        {
-            effect.Free();
-        }
     }
 
     private Color SpellColour(EternalWars.Core.Domain.Common.SpellId spell) =>
@@ -689,6 +674,8 @@ public partial class BattleView3D : Node3D
         var focus = BattleSpace.Origin + new Vector3(_width * BattleSpace.CellSize / 2, 0, center);
         var distance = fit * _zoom;
         CameraOrbit.Look(_camera, focus, TiltDegrees, 0, distance); // square to the field, never turned (ADR-456)
+        ShadowDepthChanged?.Invoke(distance + (center * Mathf.Sin(theta)));
+        SceneryBatch.Refresh(GetViewport());
     }
 
     private static void ShowOverlay(MeshInstance3D overlay, CellRect rect, Color color)

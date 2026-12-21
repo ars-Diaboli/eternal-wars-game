@@ -1228,6 +1228,39 @@ $scenarios += @{ Name = 'game-battle-ice-medium'; App = 'EternalWars.Game'; Fram
     Settings = '{"interface":{"graphics":"Medium","battleGrid":false,"battleReach":false}}'
     Input = '3:key:Enter;10:key:Up' }
 
+# Match the offensive machines on the same approach, with both support slots occupied.
+$engineHeroes = [ordered]@{ cannon = 'academy.aurelian'; catapult = 'stronghold.mazga'; glaive = 'sylvan.faelar' }
+$engineResults = @{ cannon = 'The Cannon destroys'; catapult = 'The Catapult destroys'; glaive = 'The Glaivethrower misses' }
+foreach ($engine in $engineHeroes.Keys) {
+    $orders = if ($engine -eq 'glaive') { '62:click:972,327' } else { '62:key:D;72:key:D;82:key:D;109:click:972,327' }
+    $scenarios += @{ Name = "game-engine-$engine"; App = 'EternalWars.Game'; Frames = 132; Map = $siegeMagicMap
+        GroundCode = 'g'; Driver = $engineHeroes[$engine]; Seed = 42
+        Input = "3:key:Enter;10:key:Up;$orders"; ExpectedLog = "$($engineResults[$engine]) the gate." }
+}
+$scenarios += @{ Name = 'game-actor-flight'; App = 'EternalWars.Game'; Frames = 62; Map = $battleMap
+    GroundCode = 'g'; Flyers = $true; Seed = 42
+    Input = '3:key:Enter;10:key:Right;26:click:881,346;44:click:860,445'; ExpectedLog = 'Bone Dragon strikes back' }
+$scenarios += @{ Name = 'game-actor-rebirth'; App = 'EternalWars.Game'; Frames = 64; Map = $battleMap
+    GroundCode = 'g'; Phoenix = $true; Seed = 42
+    Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'rise from the ashes' }
+$scenarios += @{ Name = 'game-actor-return-fire'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap
+    GroundCode = 'g'; ReturnFire = $true; Seed = 42
+    Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Monk shoots back at Hunter' }
+
+$battleSpells = @(
+    @('chaos.fire-wall','inferno','Fire Wall'), @('nature.thornwall','sylvan','Thornwall'),
+    @('death.bone-wall','necropolis','Bone Wall'), @('light.consecrate','haven','Consecrate'),
+    @('nature.summon-pack','sylvan','Call the Herd'), @('nature.call-lightning','sylvan','Call Lightning','1270,309'),
+    @('light.resurrection','haven','Resurrection','355,309')
+)
+foreach ($spell in $battleSpells) {
+    $target = if ($spell.Count -gt 3) { $spell[3] } else { '674,402' }
+    $scenarios += @{ Name = "game-cast-$($spell[0].Split('.')[1])"; App = 'EternalWars.Game'; Frames = 92
+        Map = $siegeMagicMap; GroundCode = 'g'; CastSpell = $spell[0]; School = $spell[1]; Seed = 42
+        Input = "3:key:Enter;10:key:Up;62:key:C;66:press:$($spell[2]);73:click:$target"
+        ExpectedLog = "Orrin casts $($spell[2])" }
+}
+
 # Every scenario has a seed of its own, so its games and battles are the same on every run (ADR-239): the entry's Seed, else one made from
 # its name (32-bit FNV-1a); -Seed overrides both. Scenarios without a new game (the main menu, a replay, the editor) pass it unused.
 foreach ($scenario in $scenarios) {
@@ -1252,6 +1285,29 @@ foreach ($scenario in $selected) {
     if ($scenario.TownStyle) {
         $fortress = $fixture.objects | Where-Object { $_.definition -eq 'town.haven' }
         $fortress.definition = "town.$($scenario.TownStyle)"
+    }
+    if ($scenario.Driver) {
+        $fixture.heroes[0].type = $scenario.Driver
+        $fixture.heroes[0].warMachines = @('Offensive','Tent','Cart')
+    }
+    if ($scenario.Flyers) {
+        $fixture.heroes[0].army[0].creature = 'haven.griffin'
+        $fixture.heroes[0].army[1].creature = 'necropolis.bone-dragon'
+    }
+    if ($scenario.Phoenix) {
+        $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
+        $fixture.heroes[0].army[0].count = 1200
+        $fixture.objects[0].creature = 'sylvan.phoenix'
+        $fixture.objects[0].count = 1
+    }
+    if ($scenario.ReturnFire) {
+        $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
+        $fixture.heroes[0].army[0].creature = 'haven.monk'
+        $fixture.objects[0].creature = 'sylvan.hunter'
+    }
+    if ($scenario.CastSpell) {
+        $fixture.heroes[0].spells = @($scenario.CastSpell)
+        $fixture.heroes[0].skills["magic.$($scenario.School).spells"] = 'Master'
     }
     $scenario.Map = Join-Path $Out "$($scenario.Name).ewmap.json"
     $fixture | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $scenario.Map

@@ -65,6 +65,17 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     internal static void SetLodQuality(Viewport viewport, SceneryLodQuality quality) =>
         Views.GetValue(viewport, static view => new View(view)).SetLodQuality(quality);
 
+    // An individually animated guard uses the same camera sample as the fixed batches.
+    internal delegate void SelectDetail(Vector3 eye, float projection, float scale, SceneryLodQuality quality);
+
+    internal static void Track(Viewport viewport, SelectDetail update) =>
+        Views.GetValue(viewport, static view => new View(view)).Add(update);
+
+    internal static void Untrack(Viewport viewport, SelectDetail update)
+    {
+        if (Views.TryGetValue(viewport, out var view)) view.Remove(update);
+    }
+
     // Cover shares the same coalesced camera, lens and render-scale notifications.
     internal static void Track(GroundClutterView cover) =>
         Views.GetValue(cover.GetViewport(), static viewport => new View(viewport)).Add(cover);
@@ -102,11 +113,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             _appliedTextureSide = textureSide;
         }
 
-        // The two native cuts are D and D / 3.5. Keep both away from the selected level:
-        // 140 / 40 for full and lower medium, 180 / 51.4 for low and upper medium.
-        // Crossing 100 changes bias within medium without changing the submitted indices.
-        var finer = detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && lodPixels <= 100f);
-        var bias = _bias * scale * distanceScale * (150f / (finer ? 140f : 180f));
+        var bias = _bias * scale * distanceScale * SceneryDetailBands.NativeBias(detail, lodPixels);
         if (bias != _applied)
         {
             LodBias = _applied = bias;
@@ -134,6 +141,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         private readonly Viewport _viewport;
         private readonly HashSet<SceneryBatch> _batches = [];
         private readonly HashSet<GroundClutterView> _cover = [];
+        private readonly HashSet<SelectDetail> _individuals = [];
         private readonly Callable _update;
         private bool _queued;
         private SceneryLodQuality _lodQuality = SceneryLodQuality.Medium;
@@ -169,9 +177,23 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             ReleaseIfEmpty();
         }
 
+        public void Add(SelectDetail update)
+        {
+            _individuals.Add(update);
+            Queue();
+        }
+
+        public void Remove(SelectDetail update)
+        {
+            _individuals.Remove(update);
+            ReleaseIfEmpty();
+        }
+
+        private bool Empty => _batches.Count == 0 && _cover.Count == 0 && _individuals.Count == 0;
+
         private void ReleaseIfEmpty()
         {
-            if (_batches.Count == 0 && _cover.Count == 0)
+            if (Empty)
             {
                 _viewport.SizeChanged -= Queue;
                 Views.Remove(_viewport);
@@ -199,7 +221,7 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         private void Update()
         {
             _queued = false;
-            if ((_batches.Count == 0 && _cover.Count == 0) || _viewport.GetCamera3D() is not { } camera)
+            if (Empty || _viewport.GetCamera3D() is not { } camera)
             {
                 return;
             }
@@ -217,6 +239,11 @@ internal partial class SceneryBatch : MultiMeshInstance3D
             // Half the render width times P00 works for both perspective and the editor's
             // top-down view. The 4.8 managed GetLodMultiplier doubles orthographic density.
             var projection = _viewport.GetTexture().GetWidth() * scale * 0.5f * lens.X.X;
+            foreach (var update in _individuals)
+            {
+                update(pose.Origin, projection, scale, _lodQuality);
+            }
+
             foreach (var cover in _cover)
             {
                 cover.SelectDensity(pose, orthographic, projection);

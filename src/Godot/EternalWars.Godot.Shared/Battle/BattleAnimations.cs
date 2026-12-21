@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -11,30 +12,75 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
 {
     private static readonly Color HitColor = new(1.0f, 0.15f, 0.10f);
 
-    /// <summary>A melee attacker's body lunges a little towards its target and back.</summary>
-    public static void Lunge(Tween t, BattleUnitView attacker, Vector3 from, Vector3 to)
+    public void Travel(Tween t, BattleUnitView view, Vector3 start, Vector3 end, float seconds)
     {
-        var lunge = (to - from) with { Y = 0 };
-        lunge = lunge.LengthSquared() > 0 ? lunge.Normalized() * 0.25f : Vector3.Zero;
-        t.TweenProperty(attacker.Body, TweenPaths.Position, lunge, 0.12f);
-        t.TweenProperty(attacker.Body, TweenPaths.Position, Vector3.Zero, 0.12f);
+        if (view.Creature.IsTeleporting)
+        {
+            Transit(t, view, start, end);
+            return;
+        }
+
+        var delta = end - start;
+        var distance = delta.Length();
+        var flying = view.Creature.IsFlying;
+        var cycles = Mathf.Clamp(Mathf.CeilToInt(distance / 1.5f), 1, 4);
+        t.TweenMethod(Callable.From<float>(u =>
+        {
+            var progress = u * u * (3 - (2 * u));
+            view.Position = start.Lerp(end, progress);
+            var rhythm = Mathf.Sin(u * Mathf.Tau * cycles);
+            var lift = flying ? BattleMotion.Flight(distance, u) : 0.058f * Math.Abs(rhythm);
+            var lean = BattleMotion.Arc(u) * 0.11f;
+            view.Pose((Vector3.Up * lift) + (delta.Normalized() * lean),
+                (rhythm * 0.14f) + (delta.Normalized().Z * lean), flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0);
+        }), 0f, 1f, seconds);
+        t.TweenCallback(Callable.From(() => BattleEffects.Land(field.Effects!, end, flying)));
     }
 
-    /// <summary>A projectile flies from <paramref name="from"/> to <paramref name="to"/> in <paramref name="duration"/> seconds.</summary>
-    public void Shot(Tween t, Vector3 from, Vector3 to, float duration)
+    public void Transit(Tween t, BattleUnitView view, Vector3 from, Vector3 to)
     {
-        var projectile = field.Projectile(from);
-        t.TweenCallback(Callable.From(() => projectile.Visible = true));
-        t.TweenProperty(projectile, TweenPaths.Position, to, duration);
-        t.TweenCallback(Callable.From(projectile.QueueFree));
+        t.TweenCallback(Callable.From(() =>
+        {
+            view.HideReadout();
+            BattleEffects.Portal(field.Effects!, from);
+        }));
+        t.TweenProperty(view, TweenPaths.Scale, new Vector3(0.06f, 1.15f, 0.06f), 0.15f);
+        t.TweenCallback(Callable.From(() =>
+        {
+            view.Position = to;
+            BattleEffects.Portal(field.Effects!, to);
+        }));
+        t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.15f);
     }
+
+    public static void Lunge(Tween t, BattleUnitView attacker, Vector3 from, Vector3 to)
+    {
+        var direction = ((to - from) with { Y = 0 }).Normalized();
+        // Wind up, strike, recover. Keep the base centred on the legal footprint.
+        t.TweenMethod(Callable.From<float>(u =>
+        {
+            var reach = u < 0.22f ? -0.10f * (u / 0.22f)
+                : u < 0.60f ? Mathf.Lerp(-0.10f, 0.37f, (u - 0.22f) / 0.38f) : 0.37f * ((1 - u) / 0.40f);
+            attacker.Pose((direction * reach) + (Vector3.Up * Math.Abs(reach * 0.26f)), reach * 1.4f, 0, reach);
+        }), 0f, 1f, 0.24f);
+        t.TweenCallback(Callable.From(attacker.ResetPose));
+    }
+
+    public void Shot(Tween t, Vector3 from, Vector3 to, float duration, BattleUnitView? shooter = null) =>
+        BattleMissile.Shoot(t, field.Effects!, from, to, duration, shooter);
 
     /// <summary>The stack standing at <paramref name="to"/> flashes red while <paramref name="caption"/> (its losses) floats up and fades over it.</summary>
     public void Hit(Tween t, BattleUnitView target, string caption, Vector3 to)
     {
-        var text = field.FloatingText(caption, to + (Vector3.Up * ((target.BodyHeight * 2) + 0.4f)));
+        var text = field.FloatingText(caption, to + target.CenterOffset + (BattleView3D.ScreenUp * (target.BodyHeight + 0.56f)));
         t.TweenCallback(Callable.From(() => text.Visible = true));
         t.TweenMethod(Callable.From<Color>(target.TintBody), target.BaseColor, HitColor, 0.08f);
+        var push = target.Side == Core.Domain.Battles.BattleSide.Attacker ? Vector3.Left : Vector3.Right;
+        t.Parallel().TweenMethod(Callable.From<float>(u =>
+        {
+            var force = BattleMotion.Arc(u);
+            target.Pose(push * (force * 0.095f), -force * 0.43f);
+        }), 0f, 1f, 0.24f);
         t.Parallel().TweenProperty(text, TweenPaths.Position, text.Position + (Vector3.Up * 0.6f), 0.45f);
         t.Parallel().TweenProperty(text, TweenPaths.ModulateAlpha, 0f, 0.45f);
         t.Parallel().TweenMethod(Callable.From<Color>(target.TintBody), HitColor, target.BaseColor, 0.15f).SetDelay(0.08f);

@@ -39,11 +39,12 @@ internal partial class BattleFortification : Node3D
         _ => new("ffc457"),
     };
     private Color Oak => _town == TownIds.Haven ? new("93512a") : _look.Gate;
-    private readonly SphereMesh _dome = new() { Radius = 0.5f, Height = 1, RadialSegments = 8, Rings = 4 };
-    private readonly CylinderMesh _pyramid = new() { Height = 1, RadialSegments = 4, Rings = 0, TopRadius = 0 };
-    private readonly BoxMesh _box = new();
-    private readonly CylinderMesh _round = new() { Height = 1, RadialSegments = 12, Rings = 0 };
-    private readonly CylinderMesh _spire = new() { Height = 1, RadialSegments = 12, Rings = 0, TopRadius = 0 };
+    // The shapes never hold faction colour or damage state. Each target owns only its instance buffers.
+    private static readonly SphereMesh _dome = new() { Radius = 0.5f, Height = 1, RadialSegments = 8, Rings = 4 };
+    private static readonly CylinderMesh _pyramid = new() { Height = 1, RadialSegments = 4, Rings = 0, TopRadius = 0 };
+    private static readonly BoxMesh _box = new();
+    private static readonly CylinderMesh _round = new() { Height = 1, RadialSegments = 12, Rings = 0 };
+    private static readonly CylinderMesh _spire = new() { Height = 1, RadialSegments = 12, Rings = 0, TopRadius = 0 };
     private readonly Dictionary<Mesh, List<(Transform3D Place, Color Tint)>> _parts = [];
     private SiegeStructureInfo _info = null!;
     private Material _material = null!;
@@ -79,6 +80,7 @@ internal partial class BattleFortification : Node3D
         _state = state;
         foreach (var child in GetChildren())
         {
+            if (child is MultiMeshInstance3D group) Release(group);
             RemoveChild(child);
             child.QueueFree();
         }
@@ -132,6 +134,18 @@ internal partial class BattleFortification : Node3D
         }
 
         _parts.Clear();
+    }
+
+    public override void _ExitTree()
+    {
+        foreach (var group in GetChildren().OfType<MultiMeshInstance3D>()) Release(group);
+    }
+
+    private static void Release(MultiMeshInstance3D group)
+    {
+        var buffer = group.Multimesh;
+        group.Multimesh = null;
+        buffer.Dispose();
     }
 
     private void Wall(float depth, bool damaged)

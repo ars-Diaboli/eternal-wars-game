@@ -12,32 +12,22 @@ namespace EternalWars.Godot.Shared.Battle;
 public sealed class BattleFieldBuilder(Node3D field)
 {
     internal BattleScenery? Scenery { get; set; }
-    private readonly Dictionary<(Look Look, Color Color), StandardMaterial3D> _materials = [];
+    private readonly StandardMaterial3D _rock = new() { AlbedoColor = new Color(0.40f, 0.36f, 0.31f), Roughness = 1 };
+    private readonly StandardMaterial3D _ridge = new() { AlbedoColor = new Color(0.36f, 0.32f, 0.28f), Roughness = 1 };
 
-    private enum Look
+    // Lasting zones and obstructions are siblings, so a skip clears only the short-lived effects.
+    internal Node3D? Effects { get; private set; }
+
+    internal void Begin()
     {
-        Solid,
-        Glass,
-        Bright,
+        Effects = new Node3D { Name = "BattleEffects" };
+        field.AddChild(Effects);
     }
 
-    /// <summary>A field zone (ADR-149) as a translucent block over its cells, in its spell's placeholder look (<see cref="ZoneLook"/>).</summary>
-    public MeshInstance3D Zone(int id, string spell, CellRect rect)
+    internal void End()
     {
-        var height = ZoneLook.Height(spell);
-        var node = new MeshInstance3D
-        {
-            Name = $"Zone_{id}",
-            Mesh = new BoxMesh
-            {
-                Size = new Vector3(rect.Width * BattleSpace.CellSize, height, rect.Height * BattleSpace.CellSize),
-                Material = Material(Look.Glass, ZoneLook.Of(spell)),
-            },
-            Position = BattleSpace.Center(rect) + (Vector3.Up * ((height / 2) + 0.01f)),
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        };
-        field.AddChild(node);
-        return node;
+        Effects = null;
+        Scenery = null;
     }
 
     /// <summary>Small obstacles are boulders, big ones crags, cliffs (ADR-146) long ridges, rubble (ADR-177) low heaps, wall segments blocks.</summary>
@@ -59,7 +49,7 @@ public sealed class BattleFieldBuilder(Node3D field)
                 Mesh = new PrismMesh
                 {
                     Size = new Vector3(extent, ridge, obstacle.Rect.Height * BattleSpace.CellSize),
-                    Material = Material(Look.Solid, new Color(0.36f, 0.32f, 0.28f)),
+                    Material = _ridge,
                 },
                 Position = BattleSpace.Center(obstacle.Rect) + (Vector3.Up * (ridge / 2)),
             });
@@ -73,7 +63,7 @@ public sealed class BattleFieldBuilder(Node3D field)
             ObstacleClass.Rubble => (new CylinderMesh { TopRadius = extent * 0.2f, BottomRadius = extent * 0.48f, Height = extent * 0.35f, RadialSegments = 6 }, extent * 0.17f),
             _ => (new BoxMesh { Size = new Vector3(extent, extent * 1.5f, extent) }, extent * 0.75f),
         };
-        mesh.Material = Material(Look.Solid, new Color(0.40f, 0.36f, 0.31f));
+        mesh.Material = _rock;
         field.AddChild(new MeshInstance3D
         {
             Name = $"Obstacle_{obstacle.Id}",
@@ -97,19 +87,6 @@ public sealed class BattleFieldBuilder(Node3D field)
         }
     }
 
-    /// <summary>A hidden projectile at <paramref name="at"/>; the animation shows it, moves it and frees it.</summary>
-    public MeshInstance3D Projectile(Vector3 at)
-    {
-        var projectile = new MeshInstance3D
-        {
-            Mesh = new SphereMesh { Radius = 0.06f, Height = 0.12f, Material = Material(Look.Bright, new Color(1f, 0.9f, 0.6f)) },
-            Position = at,
-            Visible = false,
-        };
-        field.AddChild(projectile);
-        return projectile;
-    }
-
     /// <summary>A hidden caption at <paramref name="at"/> facing the camera; the animation shows it, floats it up and frees it.</summary>
     public Label3D FloatingText(string text, Vector3 at)
     {
@@ -125,30 +102,7 @@ public sealed class BattleFieldBuilder(Node3D field)
             NoDepthTest = true,
             Visible = false,
         };
-        field.AddChild(label);
+        Effects!.AddChild(label);
         return label;
-    }
-
-    /// <summary>The material of <paramref name="look"/> in <paramref name="color"/>, made on first use.</summary>
-    private StandardMaterial3D Material(Look look, Color color)
-    {
-        if (_materials.TryGetValue((look, color), out var cached))
-        {
-            return cached;
-        }
-
-        var material = look switch
-        {
-            Look.Glass => new StandardMaterial3D
-            {
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                AlbedoColor = color,
-            },
-            Look.Bright => new StandardMaterial3D { AlbedoColor = color, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-            _ => new StandardMaterial3D { AlbedoColor = color, Roughness = 1f },
-        };
-        _materials[(look, color)] = material;
-        return material;
     }
 }

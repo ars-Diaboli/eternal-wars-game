@@ -698,10 +698,32 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   Snow, ice, sand, beach, rough, wasteland and shallows use dark grid lines and a deeper blue reach.
   Keep tall scenery outside machine positions and the tower and street approaches. Ground variation
   and planting stay in place across damage and reload. Low keeps a subset of the same planting.
+- **Detail distance** (ADR-741). The battle camera uses the map's scenery setting, render scale
+  and overlapping detail bands. Group the smallest litter separately from the verge. Give creatures
+  35% more projected size for detail selection. Use the resting footprint so a wing beat cannot
+  change the paint. Keep counts, team rings and the grid independent of model detail. Shadows cover
+  the last rank and the ground two metres beyond it before fading, within the preset's range.
+  Return to the strategy camera's shadow distance on exit.
 - **Cover and stacks**. Fit each obstacle to its blocked cells. A cliff with an odd number of rows
   ends in a half-length section so both gaps stay open. Stacks use the map guard art where available,
   with mirrored poses, side plates, health bars and counts. Keep simple figures as fallbacks.
   Only combat footprints affect picking, movement or sight.
+- **Actors** (ADR-739). The enamel band on a stack's base shows its side. A white rim marks the
+  active unit. The body turns and the count changes sides with a controlled flyer. A turn, stride,
+  wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body
+  rises on an arc while its base follows the ground. Teleport briefly marks both ends. A fallen stack
+  leaves the field until revived. Rebirth brings the Phoenix back above its original footprint.
+- **Machines and missiles** (ADR-739). A machine's rectangular base marks its single legal column.
+  The carriage extends away from the field. The Ballista launches a bolt, the Cannon fires a ball,
+  the Catapult swings its arm and lobs a stone, and the Glaivethrower launches a spinning blade.
+  A miss travels beyond the wall. The striped canvas tent bears a cross in the owner's colour.
+  The supply cart carries three bundles of arrows.
+- **Spell effects** (ADR-739). A brief seal marks a cast. Damage breaks the seal into rays,
+  healing adds rising green light and summoning opens a violet ring. Lightning branches above
+  the target and Meteor Shower drops embers. Persistent zones outline their exact cells.
+  Consecrate has a sun disc, Darkness has rolling violet mist and Fire Wall has rising flames.
+  Thornwall has crossed briars and Bone Wall has paired rows of ivory spikes. Each zone expires
+  independently. Skipping animations clears transient effects and preserves the surviving zones.
 - **Side plates**: top left the attacker, top right the defender, mirrored: the hero's portrait rimmed in the side's colour (a side
   without a hero shows its strongest stack) and the side's name; a side with a caster adds its mana as the mana icon, a thin blue bar and
   "14 / 24". A click on the portrait opens the hero's information window: one's own hero in full, the opponent's as the Scouting of the

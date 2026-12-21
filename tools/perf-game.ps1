@@ -10,6 +10,7 @@
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
 #   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1 -Profile Zen4Low -Zoom 15  # 20 fps at 1280 x 720 output
 #   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900XtHigh  # 120 fps at 1080p output
+#   ./tools/perf-game.ps1 -Godot "..." -Battle Siege -Restarts 3 -Profile Rx7900XtHigh
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)
 #   ./tools/perf-game.ps1 -Godot "..." -Memory KeepMore -Switches 16  # the town layouts kept (ADR-558): a second round of switches finds them built
 #
@@ -26,6 +27,7 @@ param(
     [switch]$NoBuild,
     # Time this map instead of the generated one.
     [string]$Map,
+    [ValidateSet('Field', 'Siege')][string]$Battle,
     # How many times the game is timed (the first run also pays for Godot's shader cache).
     [int]$Runs = 1,
     [int]$Size = 256,
@@ -60,6 +62,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $adapter = @()
+if ($Battle) {
+    if ($Map -or $Zoom -or $Dense -or $Reveal) { throw 'Battle timing uses its own fixed map, camera and sight.' }
+    $fixture = if ($Battle -eq 'Field') { 'battle' } else { 'siege-magic' }
+    $Map = Join-Path $PSScriptRoot "smoke/$fixture.ewmap.json"
+    if (!$PSBoundParameters.ContainsKey('Seed')) { $Seed = 42 }
+    $GameArguments += "--perf-battle=$Battle"
+}
 if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter = @('--gpu-index', "$GpuIndex") }
 if ($Profile -ne 'Standard') {
     if ($Settings) { throw 'Use the standard probe for custom settings. Named profiles supply their own graphics preset.' }

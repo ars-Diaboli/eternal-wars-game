@@ -2,6 +2,8 @@ shader_type spatial;
 
 #include "model_mip.gdshaderinc"
 instance uniform float battle_flash = 0.0;
+// x is the signed upper-body turn, y the stride, z the wing stroke, w the combat lighting weight.
+instance uniform vec4 battle_pose = vec4(0.0);
 uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_disable;
 
 // The map camera looks down 60–75 degrees. Partly compensate for that
@@ -24,6 +26,23 @@ void vertex() {
         VERTEX.y += 0.034 * sin(cycle * 2.26 - 1.8);
     }
 
+    if (battle_pose.w > 0.0) {
+        // Pivot the chest about the spine and the weighted wing surfaces about their roots.
+        float a = battle_pose.x * upper;
+        mat2 twist = mat2(vec2(cos(a), -sin(a)), vec2(sin(a), cos(a)));
+        VERTEX.xz = twist * VERTEX.xz;
+        NORMAL.xz = twist * NORMAL.xz;
+        float flap = battle_pose.z * wing;
+        mat2 beat = mat2(vec2(cos(flap),sin(flap)),vec2(-sin(flap),cos(flap)));
+        VERTEX.yz = beat * (VERTEX.yz - vec2(0.55,0.0)) + vec2(0.55,0.0);
+        NORMAL.yz = beat * NORMAL.yz;
+        float leg = (1.0-smoothstep(0.06,0.38,VERTEX.y))*battle_pose.y;
+        VERTEX.x += 0.075*leg*tanh(VERTEX.x*14.0);
+        VERTEX.z *= 1.25;
+        NORMAL.z /= 1.25;
+        NORMAL = normalize(NORMAL);
+    }
+
     vec3 cam = MAIN_CAM_INV_VIEW_MATRIX[2].xyz;
     float pitch = max(0.0, asin(clamp(cam.y,-1.0,1.0)) - 0.24);
     float turn_y = atan(cam.x,cam.z) * 0.69;
@@ -40,6 +59,7 @@ void fragment() {
     ALBEDO = pigment * 0.74;
     float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
     EMISSION = pigment * 0.54 + vec3(0.18, 0.14, 0.10) * edge;
+    EMISSION += battle_pose.w * (pigment * 0.13 + vec3(0.34,0.26,0.16)*edge);
     EMISSION += vec3(1.0, 0.06, 0.02) * battle_flash;
     ROUGHNESS = 0.88;
     SPECULAR = 0.12;

@@ -11,21 +11,23 @@ using Godot;
 namespace EternalWars.Godot.Shared.Battle;
 
 /// <summary>Scene-local references to the imported adventure art. No map objects or map shader state are required.</summary>
-internal sealed class BattleScenery(Node3D field, BattleLandscape land, GraphicsLevel graphics)
+internal sealed class BattleScenery(Node3D field, BattleLandscape land, GraphicsLevel graphics, SceneryModels? reuse)
 {
-    private SceneryModels _models = new(graphics.ModelTextures);
+    internal SceneryModels Models { get; private set; } = reuse?.Textures == graphics.ModelTextures ? reuse : new(graphics.ModelTextures);
+    private readonly List<CellBatch> _batches = [];
     private readonly Node3D _dressing = new() { Name = "Dressing" };
     private readonly List<BattleObstacle> _rocks = [];
     private int _columns;
     private readonly Dictionary<string, SceneryModel?> _art = [];
 
-    public SceneryModel? Guard(string id) => _models.FindGuard(id);
+    public SceneryModel? Guard(string id) => Models.FindGuard(id);
 
     // Change the imported art without interrupting the animation queue or resetting the fort.
     public void SetGraphics(GraphicsLevel level)
     {
         graphics = level;
-        _models = new SceneryModels(level.ModelTextures);
+        if (Models.Textures != level.ModelTextures) Models = new SceneryModels(level.ModelTextures);
+        Release();
         _art.Clear();
         _dressing.ClearChildren();
         Dress();
@@ -93,16 +95,16 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
             Street(_columns);
         }
 
-        var border = new Node3D { Name = "Surround", Position = BattleSpace.Origin };
+        var border = new Node3D { Name = "Surround" };
         _dressing.AddChild(border);
-        foreach (var group in land.Surround(graphics == GraphicsLevel.Low).GroupBy(p => (p.Model, p.Casts)))
+        foreach (var group in land.Surround(graphics == GraphicsLevel.Low).GroupBy(p => (p.Model, p.Casts, p.Fine)))
         {
             if (Find(group.Key.Model) is not { } model)
             {
                 continue;
             }
 
-            var transforms = group.Select(p => Fit(model, p.Size, p.Size, new Vector3(p.X, -p.Size * 0.025f, p.Z), p.Turn)).ToList();
+            var transforms = group.Select(p => Fit(model, p.Size, p.Size, BattleSpace.Origin + new Vector3(p.X, -p.Size * 0.025f, p.Z), p.Turn)).ToList();
             Batch(border, model, group.Key.Model, transforms, group.Key.Casts);
         }
     }
@@ -210,7 +212,7 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
     private void Street(int width)
     {
-        var town = new Node3D { Name = "TownStreet", Position = BattleSpace.Origin };
+        var town = new Node3D { Name = "TownStreet" };
         _dressing.AddChild(town);
         var edge = width * BattleSpace.CellSize;
         // Face the open approach with a pair of houses. Higher forts extend the street outwards.
@@ -231,9 +233,9 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
 
         void Place(string id, string name, float span, float height, params (float X, float Z, float Turn)[] plots)
         {
-            if (_models.StreetHouse(land.Town, id) is { } model)
+            if (Models.StreetHouse(land.Town, id) is { } model)
             {
-                var places = plots.Select(p => Fit(model, span, height, new Vector3(edge + p.X, -0.035f, p.Z), p.Turn)).ToList();
+                var places = plots.Select(p => Fit(model, span, height, BattleSpace.Origin + new Vector3(edge + p.X, -0.035f, p.Z), p.Turn)).ToList();
                 Batch(town, model, name, places, true);
             }
         }
@@ -243,7 +245,7 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
     {
         if (!_art.TryGetValue(name, out var model))
         {
-            _art[name] = model = _models.BattleProp(name);
+            _art[name] = model = Models.BattleProp(name);
         }
 
         return model;
@@ -259,28 +261,25 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         return new Transform3D(basis, at - (basis * foot));
     }
 
-    private static void Batch(Node3D parent, SceneryModel model, string name, List<Transform3D> places, bool casts)
+    public void Release()
+    {
+        foreach (var batch in _batches) batch.Release();
+        _batches.Clear();
+    }
+
+    // CellBatch fits in world space. Keep the parent at identity, including the field's 200 m offset
+    // in the instances so the distance to the battle camera selects the reviewed mesh and paint.
+    private void Batch(Node3D parent, SceneryModel model, string name, List<Transform3D> places, bool casts)
     {
         foreach (var (mesh, place) in model.Parts)
         {
-            var batch = new MultiMesh
-            {
-                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
-                Mesh = mesh,
-                InstanceCount = places.Count,
-            };
-            for (var i = 0; i < places.Count; i++)
-            {
-                batch.SetInstanceTransform(i, places[i] * place);
-            }
-
-            parent.AddChild(new MultiMeshInstance3D
-            {
-                Name = name,
-                Multimesh = batch,
-                MaterialOverride = model.Material,
-                CastShadow = casts ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
-            });
+            var batch = new CellBatch(mesh, null, static _ => { }, model.Material, false, null, false, null, null);
+            _batches.Add(batch);
+            batch.Node.Name = name;
+            batch.Node.CastShadow = casts ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+            foreach (var transform in places) batch.Add(transform * place, Colors.White);
+            batch.Upload();
+            parent.AddChild(batch.Node);
         }
     }
 }

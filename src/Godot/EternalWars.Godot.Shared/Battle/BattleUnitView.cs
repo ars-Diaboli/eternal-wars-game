@@ -1,5 +1,7 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -9,20 +11,53 @@ namespace EternalWars.Godot.Shared.Battle;
 /// <summary>
 /// A stack has a plate in its side’s colour and a guard model where available. The fallback uses the creature’s
 /// <see cref="PlaceholderFigure"/> (its kind and weapons, its colour from the creature id, its shield in the side's colour; flyers hover) facing
-/// the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. The ballista has a wheeled stock and drawn bow.
-/// Other machines use a barrel, tent roof or cart wheels. A machine's footprint is one
+/// the enemy side, the stack count, the top creature's health bar (ADR-145) and an active-unit ring. A machine's footprint is one
 /// column (1 × 3 or 1 × 2, ADR-073); its model is sized by the footprint's length and overhangs the grid's edge.
 /// <see cref="BattleView3D"/> moves and animates it; the view never reads the core state itself.
 /// </summary>
 public partial class BattleUnitView : Node3D
 {
-    private readonly MeshInstance3D _ring = new() { Visible = false };
+    private readonly MeshInstance3D _plate = new();
+    private static ShaderMaterial? _basePaint;
+    private BattleMachine? _engine;
+    private Vector3 _rest;
+    private Basis _standing = Basis.Identity;
+    private readonly Node3D _labels = new() { Name = "Readout" };
     private readonly Label3D _count = new();
     private MeshInstance3D? _figure;
-    private StandardMaterial3D _bodyMaterial = null!;
 
     internal SceneryModel? Guard { private get; set; }
     private readonly List<MeshInstance3D> _guards = [];
+    private SceneryDetail? _detail;
+
+    public override void _EnterTree()
+    {
+        if (_guards.Count > 0) SceneryBatch.Track(GetViewport(), SelectDetail);
+    }
+
+    public override void _ExitTree()
+    {
+        if (_guards.Count > 0) SceneryBatch.Untrack(GetViewport(), SelectDetail);
+    }
+
+    private void SelectDetail(Vector3 eye, float projection, float scale, SceneryLodQuality quality)
+    {
+        // The renderer applies the individual mesh's transform scale itself. Measure at
+        // rest so the wing stroke, hit flash and teleport never drive a detail change.
+        var distance = Math.Max(0.01f, eye.DistanceTo(GlobalPosition + CenterOffset));
+        var priority = SceneryDetailBands.ScalePixels(1.35f, quality);
+        var pixels = Width * BattleSpace.CellSize * projection * priority / distance;
+        var detail = SceneryDetailBands.Select(pixels, _detail);
+        foreach (var node in _guards)
+        {
+            var bias = SceneryLod.BiasOf(node.Mesh);
+            if (bias <= 0) continue;
+            node.LodBias = bias * scale * priority * SceneryDetailBands.NativeBias(detail, pixels);
+            if (_detail != detail)
+                node.SetInstanceShaderParameter("scenery_texture_side", (float)SceneryDetailBands.TextureSide(detail));
+        }
+        _detail = detail;
+    }
 
     public int Unit { get; private set; }
 
@@ -56,15 +91,16 @@ public partial class BattleUnitView : Node3D
         Name = $"Unit_{unit}";
 
         var extent = Math.Max(width, height) * BattleSpace.CellSize;
-        var plateMaterial = _plateMaterial;
-        plateMaterial.AlbedoColor = sideColor;
-        AddChild(new MeshInstance3D
-        {
-            Mesh = width == height
-                ? new CylinderMesh { TopRadius = extent * 0.45f, BottomRadius = extent * 0.45f, Height = 0.04f, Material = plateMaterial }
-                : new BoxMesh { Size = new Vector3(width * BattleSpace.CellSize * 0.9f, 0.04f, height * BattleSpace.CellSize * 0.9f), Material = plateMaterial },
-            Position = new Vector3(0, 0.02f, 0),
-        });
+        _plate.Mesh = width == height
+            ? new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 36, Rings = 0 }
+            : new BoxMesh();
+        _plate.MaterialOverride = _basePaint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_base.gdshader") };
+        _plate.Scale = new Vector3(width * BattleSpace.CellSize * 0.96f, 0.048f, height * BattleSpace.CellSize * 0.96f);
+        _plate.Position = Vector3.Up * 0.024f;
+        _plate.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
+        _plate.SetInstanceShaderParameter("rectangular", width != height);
+        PaintPlate(sideColor);
+        AddChild(_plate);
 
         BaseColor = machine is null ? PlaceholderFigure.ColourOf(creature.Id.Value) : new Color(0.50f, 0.36f, 0.22f);
         var scale = extent / (2 * BattleSpace.CellSize); // 1 for small, 1.5 medium, 2 large
@@ -78,18 +114,19 @@ public partial class BattleUnitView : Node3D
             // The painted relief faces +Z. Mirror it across the field so both sides retain a full silhouette.
             BaseColor = Colors.White;
             var bounds = guard.Bounds;
-            var fit = extent / Math.Max(bounds.Size.X, bounds.Size.Y * 0.92f);
+            var fit = extent * 1.12f / Math.Max(bounds.Size.X, bounds.Size.Y * 0.94f);
             var hover = creature.IsFlying ? Hover * scale : 0;
             var foot = bounds.GetCenter() with { Y = bounds.Position.Y };
-            var place = new Transform3D(Basis.FromScale(Vector3.One * fit), (Vector3.Up * (hover + 0.04f)) - (foot * fit));
+            var place = new Transform3D(Basis.FromScale(Vector3.One * fit), (Vector3.Up * (hover + 0.049f)) - (foot * fit));
             foreach (var (mesh, part) in guard.Parts)
             {
                 var node = new MeshInstance3D { Mesh = mesh, Transform = place * part };
+                node.ExtraCullMargin = extent;
                 _guards.Add(node);
                 Body.AddChild(node);
             }
 
-            Body.Scale = new Vector3(facing, 1, 1);
+            FaceGuard(facing);
             bodyHeight = (hover + (bounds.Size.Y * fit)) * 0.50f;
         }
         else if (machine is null)
@@ -103,69 +140,38 @@ public partial class BattleUnitView : Node3D
             Body.AddChild(figure);
             bodyHeight = hover + (PlaceholderFigure.Height(parts) * size / 2);
         }
-        else if (machine == WarMachineKind.Ballista)
-        {
-            _figure = FigureMesh.Build(Ballista, scale, BaseColor, sideColor);
-            _figure.RotationDegrees = new Vector3(0, facing > 0 ? 0 : 180, 0);
-            Body.AddChild(_figure);
-            bodyHeight = 0.30f * scale;
-        }
         else
         {
-            _bodyMaterial = new StandardMaterial3D { AlbedoColor = BaseColor, Roughness = 0.8f };
-            bodyHeight = 0.2f * scale;
-            Body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.7f, 0.4f, 0.55f) * scale, Material = _bodyMaterial }, Position = new Vector3(0, bodyHeight, 0) });
+            _engine = new BattleMachine(Body, machine.Value, scale, BaseColor, sideColor);
+            Body.RotationDegrees = new Vector3(0, facing > 0 ? 0 : 180, 0);
+            bodyHeight = 0.35f * scale;
         }
 
         BodyHeight = bodyHeight;
-
-        // A machine's model is as long as its footprint and sticks out over its side's edge (ADR-073).
-        Body.Position = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, 0);
-        if (machine is { } kind && kind != WarMachineKind.Ballista)
-        {
-            Body.AddChild(MachinePart(kind, scale, facing, bodyHeight));
-            Body.AddChild(new MeshInstance3D
-            {
-                Mesh = new BoxMesh { Size = new Vector3(0.18f, 0.08f, 0.08f) * scale, Material = plateMaterial },
-                Position = new Vector3(facing * 0.24f * scale, bodyHeight + (0.12f * scale), 0),
-            });
-        }
-
-        _ring.Mesh = new TorusMesh
-        {
-            InnerRadius = extent * 0.46f,
-            OuterRadius = extent * 0.52f,
-            Material = new StandardMaterial3D { AlbedoColor = Colors.White, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-        };
-        _ring.Position = new Vector3(0, 0.05f, 0);
-        AddChild(_ring);
-
+        _standing = Body.Basis;
+        _rest = new Vector3(-facing * (Math.Max(width, height) - width) * 0.5f * BattleSpace.CellSize, 0, 0);
+        ResetPose();
+        AddChild(_labels);
+        PositionLabels(facing);
         _count.Billboard = BaseMaterial3D.BillboardModeEnum.Enabled;
-        _count.PixelSize = 0.007f;
+        _count.PixelSize = 0.0076f;
         _count.FontSize = 40;
         _count.OutlineSize = 10;
         _count.NoDepthTest = true;
-        // Keep the labels centred over the visible figure even at the near corners of the perspective view.
-        var up = Guard is null ? Vector3.Up : BattleView3D.ScreenUp;
-        // A flyer's wings rise into the next rank. Put its label beside the shoulder, clear of the plate behind.
-        var offset = Guard is not null && creature.IsFlying ? (Vector3.Left * facing * extent * 0.54f) - (up * 0.48f) : Vector3.Zero;
-        _count.Position = offset + (up * ((bodyHeight * 2) + 0.36f));
-        AddChild(_count);
+        _count.Position = BattleView3D.ScreenUp * 0.22f;
+        _labels.AddChild(_count);
         SetCount(count);
 
         // The health bar under the count (ADR-145): a dark back and a fill that shrinks towards its left end.
-        var barY = (bodyHeight * 2) + 0.14f;
-        AddChild(new MeshInstance3D
+        _labels.AddChild(new MeshInstance3D
         {
             Mesh = new QuadMesh { Size = new Vector2(BarWidth + 0.03f, BarHeight + 0.03f), Material = BarMaterial(new Color(0.05f, 0.05f, 0.05f, 0.85f), 0) },
-            Position = offset + (up * barY),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
         _barFill.Material = _barMaterial;
         _bar.Mesh = _barFill;
-        _bar.Position = offset + (up * barY);
         _bar.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
-        AddChild(_bar);
+        _labels.AddChild(_bar);
         SetHealth(creature.Health);
     }
 
@@ -175,7 +181,61 @@ public partial class BattleUnitView : Node3D
     /// <summary>How high a small flyer's figure floats over its plate.</summary>
     private const float Hover = 0.18f;
 
-    private readonly StandardMaterial3D _plateMaterial = new();
+    private void PaintPlate(Color colour)
+    {
+        var tint = colour.SrgbToLinear();
+        _plate.SetInstanceShaderParameter("owner_tint", new Vector3(tint.R, tint.G, tint.B));
+    }
+
+    private void PositionLabels(int facing)
+    {
+        var size = Height * BattleSpace.CellSize;
+        var flying = Guard is not null && Creature.IsFlying;
+        var top = (2 * BodyHeight) + 0.14f;
+        if (flying) top = Math.Min(top, size * 0.81f);
+        _labels.Position = _rest + (BattleView3D.ScreenUp * top)
+            + (flying ? Vector3.Left * (facing * size * 0.55f) : Vector3.Zero);
+    }
+
+    private void FaceGuard(int facing)
+    {
+        Body.Basis = Basis.FromScale(new Vector3(facing, 1, 1));
+    }
+
+    internal Vector3 CenterOffset => _rest + (Vector3.Up * BodyHeight);
+    internal Vector3 Launch(Vector3 direction) => _engine is null
+        ? CenterOffset + (Vector3.Up * BodyHeight * 0.28f) + (direction * Width * 0.16f)
+        : _rest + (Body.Basis * _engine.Muzzle);
+
+    internal void Pose(Vector3 offset, float turn, float stride = 0, float beat = 0)
+    {
+        Body.Position = _rest + offset;
+        foreach (var mesh in _guards)
+        {
+            mesh.SetInstanceShaderParameter("battle_pose", new Vector4(turn, stride, beat, 1));
+        }
+    }
+
+    internal void Recoil(float force) => _engine?.Recoil(force);
+
+    internal void Fall(float progress)
+    {
+        var sign = Side == BattleSide.Attacker ? 1 : -1;
+        Body.Basis = new Basis(Vector3.Back, sign * progress * 1.24f) * _standing;
+        Scale = Vector3.One * (1f - (0.69f * progress * progress));
+    }
+
+    internal void ResetPose()
+    {
+        Body.Basis = _standing;
+        Pose(Vector3.Zero, 0);
+        Recoil(0);
+        TintBody(BaseColor);
+        Scale = Vector3.One;
+        _labels.Visible = true;
+    }
+
+    internal void HideReadout() => _labels.Visible = false;
 
     /// <summary>
     /// The stack fights for another side now (a control spell, ADR-150): the plate, shield and nose take that side's colour and the body turns to face
@@ -189,15 +249,19 @@ public partial class BattleUnitView : Node3D
         }
 
         Side = side;
-        _plateMaterial.AlbedoColor = sideColor;
+        PaintPlate(sideColor);
+        var facing = side == BattleSide.Attacker ? 1 : -1;
+        PositionLabels(facing);
         if (Guard is not null)
         {
-            Body.Scale = new Vector3(side == BattleSide.Attacker ? 1 : -1, 1, 1);
+            FaceGuard(facing);
+            _standing = Body.Basis;
             return;
         }
 
         FigureMesh.Side(_figure!, sideColor);
         Body.RotationDegrees = Body.RotationDegrees with { Y = Body.RotationDegrees.Y + 180 };
+        _standing = Body.Basis;
     }
 
     internal void ChangeGuard(SceneryModel model)
@@ -206,6 +270,8 @@ public partial class BattleUnitView : Node3D
         if (model.Parts.Count == _guards.Count)
         {
             Guard = model;
+            _detail = null;
+            SceneryBatch.Refresh(GetViewport());
             for (var i = 0; i < _guards.Count; i++)
             {
                 _guards[i].Mesh = model.Parts[i].Mesh;
@@ -247,8 +313,13 @@ public partial class BattleUnitView : Node3D
 
     public bool Active
     {
-        get => _ring.Visible;
-        set => _ring.Visible = value;
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            _plate.SetInstanceShaderParameter("active_turn", value);
+        }
     }
 
     public void SetCount(int count) => _count.Text = count.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -269,50 +340,7 @@ public partial class BattleUnitView : Node3D
         }
         else
         {
-            _bodyMaterial.AlbedoColor = colour;
+            _engine?.Tint(colour);
         }
     }
-
-    /// <summary>Barrel (offensive machines), roof (tent) or wheels (cart) on top of the machine's box.</summary>
-    // A single coloured surface. The two arms pull back to the cord at the tail of the bolt.
-    private static readonly FigurePart[] Ballista =
-    [
-        new(FigureShape.Box, new(0.68f, 0.12f, 0.30f), new(0, 0.18f, 0), default, FigurePaint.Body),
-        new(FigureShape.Box, new(0.16f, 0.30f, 0.16f), new(0, 0.30f, 0), default, FigurePaint.Metal),
-        new(FigureShape.Box, new(0.81f, 0.12f, 0.14f), new(0, 0.46f, 0), default, FigurePaint.Body),
-        new(FigureShape.Box, new(0.25f, 0.13f, 0.15f), new(-0.25f, 0.46f, 0), default, FigurePaint.Side),
-        new(FigureShape.Box, new(0.83f, 0.035f, 0.035f), new(0.07f, 0.55f, 0), default, FigurePaint.Bone),
-        new(FigureShape.Cylinder, new(0, 0.08f, 0.17f), new(0.54f, 0.55f, 0), new(0, 0, -90), FigurePaint.Metal),
-        .. new[] { -1, 1 }.SelectMany(Arm),
-    ];
-
-    private static FigurePart[] Arm(int side) =>
-    [
-        new(FigureShape.Cylinder, new(0.18f, 0.18f, 0.08f), new(0.10f, 0.18f, side * 0.20f), new(90, 0, 0), FigurePaint.Trim),
-        new(FigureShape.Cylinder, new(0.12f, 0.12f, 0.09f), new(0.10f, 0.18f, side * 0.21f), new(90, 0, 0), FigurePaint.Gold),
-        new(FigureShape.Box, new(0.085f, 0.095f, 0.48f), new(0.17f, 0.46f, side * 0.22f), new(0, -side * 26, 0), FigurePaint.Wood),
-        new(FigureShape.Box, new(0.025f, 0.025f, 0.61f), new(-0.13f, 0.47f, side * 0.22f), new(0, side * 42, 0), FigurePaint.Bone),
-        new(FigureShape.Box, new(0.12f, 0.12f, 0.09f), new(0.07f, 0.46f, side * 0.43f), default, FigurePaint.Gold),
-    ];
-
-    private static MeshInstance3D MachinePart(WarMachineKind kind, float scale, int facing, float height) => kind switch
-    {
-        WarMachineKind.HealingTent => new MeshInstance3D
-        {
-            Mesh = new PrismMesh { Size = new Vector3(0.75f, 0.45f, 0.6f) * scale, Material = new StandardMaterial3D { AlbedoColor = new Color(0.9f, 0.88f, 0.8f) } },
-            Position = new Vector3(0, (height * 2) + (0.22f * scale), 0),
-        },
-        WarMachineKind.AmmoCart => new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0.16f * scale, BottomRadius = 0.16f * scale, Height = 0.66f * scale, Material = new StandardMaterial3D { AlbedoColor = new Color(0.2f, 0.16f, 0.12f) } },
-            Position = new Vector3(0, 0.16f * scale, 0),
-            RotationDegrees = new Vector3(90, 0, 0),
-        },
-        _ => new MeshInstance3D
-        {
-            Mesh = new CylinderMesh { TopRadius = 0.07f * scale, BottomRadius = 0.1f * scale, Height = 0.8f * scale, Material = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.25f, 0.28f), Metallic = 0.6f } },
-            Position = new Vector3(facing * 0.3f * scale, (height * 2) + (0.1f * scale), 0),
-            RotationDegrees = new Vector3(0, 0, -facing * 75),
-        },
-    };
 }

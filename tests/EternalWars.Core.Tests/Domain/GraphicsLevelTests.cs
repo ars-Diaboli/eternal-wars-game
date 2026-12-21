@@ -46,6 +46,19 @@ public class GraphicsLevelTests
         Assert.Equal(60f, GraphicsLevel.Low.MapShadowRange(distance));
     }
 
+    [Theory]
+    [InlineData(12f)]
+    [InlineData(28f)]
+    [InlineData(44f)]
+    public void BattleShadowFadeStartsBeyondTheFarRankOnAllPresets(float depth)
+    {
+        foreach (var preset in new[] { GraphicsLevel.High, GraphicsLevel.Medium, GraphicsLevel.Low })
+        {
+            Assert.Equal(depth + 2, preset.BattleShadowRange(depth) * GraphicsLevel.ShadowFadeStart, 4);
+            Assert.Equal(preset.ShadowDistance, preset.BattleShadowRange(120));
+        }
+    }
+
     [Fact]
     public void ALevelTheGameDoesNotKnow_DrawsTheWholeLook() => Assert.Same(GraphicsLevel.High, GraphicsLevel.Of((GraphicsQuality)7));
 }

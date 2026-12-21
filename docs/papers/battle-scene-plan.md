@@ -2,9 +2,9 @@
 
 **Implementation proposal · 21 December 2026 · Godot 4.8 .NET**
 
-**Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21)
+**Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) · [ADR-739](../../memory-bank/decisions/presentation.md#adr-739-battle-actors-and-spell-effects-2026-12-21)
 
-The camera evidence below records the starting point. Shared framing, grid, guard art and Ballista now work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and regional buildings. Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. Relief beyond the field, bespoke skyline art, zone effects, remaining actors and the longer performance and replay checks remain open.
+The camera evidence below records the starting point. Shared framing, grid, posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and regional buildings. Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. Relief beyond the field, bespoke skyline art, a creature-by-creature review and the longer performance and replay checks remain open.
 
 Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
@@ -179,6 +179,10 @@ The last two rows cover special content if supplied. No new playable town follow
 
 ### 11. Reuse the renderer selectively and budget every addition
 
+[ADR-741](../../memory-bank/decisions/presentation.md#adr-741-battle-camera-detail-and-timing-2026-12-21)
+covers the fitted scenery, actor detail, shadow range and [live rendering checks](#live-rendering-checks).
+Keep the remaining renderer trials conditional on a visible improvement in matched frames.
+
 #### Rendering choices
 
 Start from [GraphicsLevel](../../src/Core/EternalWars.Core.Domain/Presentation/GraphicsLevel.cs), the [map rendering guide](../technical/geometry.md#map-lighting-and-occlusion) and the [recent terrain and shadow review](map-detail-2026-12-21.md). The battlefield stays in the same scene tree as the hidden world. Reuse immutable resources and small calculations. The map's camera, world coordinates, fog textures, vegetation history and viewer caches belong to the map.
@@ -238,8 +242,8 @@ The captured `game-battle-budget` at 2560 × 1440 reported **69,434 triangles, 2
 
 The overlay uses [TownSceneBudget](../../src/Core/EternalWars.Core.Domain/Towns/TownSceneBudget.cs). Its 1 GiB figure includes the whole game. A hidden large map may already exceed it. Establish a battle baseline separately before adopting limits.
 
-1. **Proposed comparison targets** — Match the [game profiles](../technical/development.md#game-timing) at 720p Low on the 7700X integrated Radeon (20 fps, 50 ms) and 1080p High on RX 7900 XT (120 fps, 8.33 ms). Also check 1440p High at 60 fps, 16.7 ms. Measure Medium separately. Treat these as proposals for combat. No real-time combat profile was run for this paper.
-2. **Add a battle probe.** Extend the existing timing infrastructure with scripted field and siege runs outside Movie Maker. The current `perf-game.ps1` measures map play. Use identical adapters, seeds, quality, map visibility and settings. Time from command to first usable battle, first impact, steady idle, sustained fighting, zoom, breach and return to controllable map. Separate cold shader compilation from warm runs.
+1. **Proposed comparison targets** — Match the [game profiles](../technical/development.md#game-timing) at 720p Low on the 7700X integrated Radeon (20 fps, 50 ms) and 1080p High on RX 7900 XT (120 fps, 8.33 ms). Also check 1440p High at 60 fps, 16.7 ms. Measure Medium separately. Treat these as proposals for combat.
+2. **Run the [battle probe](../technical/development.md#battle-timing)** using identical adapters, seeds, quality, map visibility and settings. Separate the first command frame from opening attacks and warm repeats. Check idle, zoom, the shot and its responses, a damaged field rebuilt from state and return to the map. Add a sustained late battle and isolate first impact and shader compilation in a trace.
 3. **Record costs.** Run each pair at least three times. Report median and p95 CPU/GPU frame time, worst hitch and frame, mean FPS per phase, submissions, primitives, shadow share, live nodes, resource counts and memory before, at peak and after exit. Include a crowded siege with summons and several zones. Measure the held map and town cache with Keep less and Auto.
 4. **Proposed initial limits** — Start with the map's 1,000 draws and the overlay's 1.5 million triangles as whole-frame review limits including shadows. Retain preset game memory checks of 900 / 1,900 / 3,700 MiB for Low / Medium / High and report the battle increment separately. Flag warm entry or return regressions above 100 ms against the paired baseline. Investigate p95 over target even if the mean passes.
 5. **Isolate regressions.** Disable one group at a time, starting with fog, animated particles, reflections, contact passes, distant casters, foliage and then material layers. Keep the cheapest version that passes the camera review. Repeat ten enter/exit cycles after warm-up. Require no progressive resource growth, orphan nodes, leaked RIDs, recurring shader compilation or map setting drift.
@@ -259,6 +263,60 @@ Across 13 logged battle samples the peaks were 913,789 triangles, 250 draws, 80 
 
 The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws, 83 shadow draws and 485 MiB total video memory across ten logged battle samples. Four exceeded 16.7 ms, including 197.7 ms at entry. These are Movie Maker samples. The Inferno and Haven fixtures have different formations and scripted targets, so compare each with its own future runs.
 
+#### Actor and effect checks
+
+The battle camera uses the 189 painted guard meshes. The shader poses each instance independently. The Griffin, Bone Dragon and Phoenix show the limits of this approach best. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
+
+The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
+
+| High at 2560 × 1440 | Samples | Peak triangles | Peak draws | Peak shadow draws | Peak video memory | Samples over 16.7 ms | Entry |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Haven wall hit | 13 | 941,314 | 265 | 86 | 470 MiB | 2 | 245.6 ms |
+| Inferno gate breach | 10 | 413,124 | 262 | 78 | 484 MiB | 5 | 192.0 ms |
+
+Both fixtures stayed inside the geometry, draw and memory targets. These Movie Maker peaks can occur on different frames. Check entry and impact stalls separately in live play before drawing conclusions about frame pacing.
+
+#### Live rendering checks
+
+The [battle timing fixtures](../technical/development.md#battle-timing) use seed 42. The field
+has a split Imp guard and the siege has a Ballista breaching Stonewatch. At 1080p High the
+original three cycles and the ten cycles with fitted detail used the same RX 7900 XT and
+Keep less. Counts below are independent peaks during the 100-frame zoom sweep. The first
+trial split plants into four groups and reached 319 siege draws. Separating just the smallest
+litter kept the sweep to 268. Keep the existing native occlusion and shadow paths until an
+alternate pass improves a matched camera view within budget.
+
+| Scene | Previous primitives | Fitted primitives | Previous shadow primitives | Fitted shadow primitives | Draws before / fitted |
+|---|---:|---:|---:|---:|---:|
+| Field | 1,419,252 | 1,175,683 | 1,026,750 | 821,152 | 177 / 180 |
+| Siege | 1,011,253 | 808,932 | 715,710 | 559,335 | 278 / 268 |
+
+The following ranges are the p95 frame time of each cycle, in milliseconds. Use them for
+steady rendering only. The Low and 1440p runs used three cycles each. The 1080p figures
+exclude the first cycle. Auto was used at 1440p and Keep less at the other sizes.
+
+| Output | Field idle | Field zoom | Siege idle | Siege zoom |
+|---|---:|---:|---:|---:|
+| Integrated Radeon, 720p Low | 28.34–28.56 | 30.39–31.13 | 25.53–26.03 | 28.07–28.92 |
+| RX 7900 XT, 1080p High | 1.85–2.00 | 1.97–2.13 | 1.56–1.60 | 1.78–1.88 |
+| RX 7900 XT, 1440p High | 2.02–2.10 | 2.43–2.48 | 1.89–2.01 | 2.35–2.47 |
+
+At 1080p the first entry frames took 447 ms in the field and 506 ms in the siege. The
+median over cycles 2–10 was 157 ms and 167 ms respectively. The siege then plays about
+2.26 seconds of opening attacks before the player acts. Warm rebuilds took 5.6 ms and
+6.8 ms at the median. Returning from the result took 5.9 ms and 9.4 ms. Entry remains a
+visible hitch, especially on the integrated adapter where the first entry exceeded a second.
+Profile model loading and shader setup before moving any work into map startup.
+
+**Exit check still open.** Each of the 20 High cycles returned to 584 menu nodes and no
+orphan nodes. Menu video memory rose from 281.3 to 282.7 MiB for the field and from 286.6
+to 297.9 MiB for the siege. Sharing the fixed machine and fortification meshes retained the
+same geometry counts. A four-cycle siege check with separate counters showed textures growing
+from 198.95 to 202.62 MiB while buffers changed by 0.01 MiB between cycles two and four.
+The map timing control on the same siege map levelled off at 244.8 MiB after the second exit.
+Its turn handover and shorter later visits differ from the battle script. Isolate entry,
+rebuilding, the result and town capture before attributing the difference to a specific texture.
+
 #### Reproduction
 
 Run from the root with the [local toolchain and imports](../technical/development.md#running-the-apps) ready. Set `$env:GODOT` to the 4.8 .NET console executable. Use a fresh capture folder and keep the original scenario names.
@@ -270,6 +328,8 @@ $views = 'game-fog-grove,game-ridges,game-battle-3d,game-battle-narrow,game-batt
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $views -Out $out
 $coverage = 'game-field-*,game-fortress-*,game-battle-inferno-budget,game-battle-marsh-low,game-battle-ice-medium'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $coverage -Out "$out-coverage"
+$actors = 'game-actor-*,game-engine-*,game-cast-*,game-battle-magic,game-battle-control,game-battle-mirror,game-battle-teleport,game-meteor-rubble,game-shot-factor,game-battle-report-720p'
+./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $actors -Out "$out-actors"
 ```
 
 Inspect the following frames in the captures. Keep the fixture seeds for outcome checks. A `-Seed` override deliberately skips the text assertions because hit rolls and targets can change.
@@ -287,6 +347,11 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-fortress-*` | 59, 98 | Check each of the eight playable towns. Require the gate destruction message and inspect the open passage, adjacent targets, roofs and yard. |
 | `game-battle-inferno-budget` | 59, 98 | Inspect the lava channel, breached gate and full frame counters on High at 1440p. |
 | `game-battle-marsh-low`, `game-battle-ice-medium` | 59 | Check Bestiary at 720p without atmosphere and Dungeon on foreign ice with both overlays off. |
+| `game-actor-flight`, `game-actor-rebirth` | 29, 31 | Check the Bone Dragon's lift and ground marker, then the Phoenix returning to its base after retaliation. |
+| `game-actor-return-fire` | 15–45 | Follow the Hunter's shot and the Monk's return shot. Check the hit flash and stack count at each end. |
+| `game-engine-glaive`, `game-engine-catapult`, `game-engine-cannon` | 64, 111, 119 | Follow the spinning miss, high stone and cannon shot. Inspect the cart and the tent healing the Archer. |
+| `game-cast-*`, `game-meteor-rubble` | 73–85 | Compare the three wall silhouettes and Consecrate against their cells. Check lightning, revival, the summoned stack and meteor impacts. |
+| `game-battle-control`, `game-battle-teleport`, `game-battle-mirror` | 120–140 | Check facing and ownership, both ends of a transfer and independent appearance of the copy. |
 
 #### Completion checklist for implementation
 

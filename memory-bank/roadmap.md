@@ -126,8 +126,12 @@ minimap, editor UI, 2D harness.
       tactical overlays, guard models, fort levels and visible breaches (CMB-15, ADR-736).
 - [x] [Battle landscapes and siege towns](../docs/design/combat.md#sieges) across all walkable terrain
       and playable factions, including cliff spans and gate breach captures (ADR-737).
-- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with spell zones, remaining
-      machine and creature art, flyer arcs, live profiling and replay checks. Battle music remains separate.
+- [x] [Battle actors and spell effects](../docs/design/presentation.md#battle-screen) with per-stack
+      poses, all six machines, missile and flyer arcs, impacts and the five lasting zones (ADR-739).
+- [x] [Battle camera detail and timing](../docs/technical/development.md#battle-timing) with fitted
+      scenery, guard detail, battle shadow range and repeated field and siege runs (ADR-741).
+- [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with full-roster silhouette
+      review, articulated models where needed, entry latency, crowded battles and replay checks. Battle music remains separate.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 

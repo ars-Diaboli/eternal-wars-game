@@ -377,7 +377,15 @@ public partial class AtmosphereView : Node3D
         _gradeTimer = 0f;
     }
 
-    private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance);
+    private float? _battleDepth;
+
+    public void SetBattleDepth(float? depth)
+    {
+        _battleDepth = depth;
+        ApplySun();
+    }
+
+    private void ApplySun() => GraphicsLevels.ApplyToSun(_sun, _level, _strategy?.FocusDistance, _battleDepth);
 
     private void ApplyOcclusion()
     {

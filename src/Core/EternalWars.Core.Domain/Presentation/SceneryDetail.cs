@@ -6,6 +6,12 @@ public enum SceneryDetail { Full, Medium, Low }
 
 public static class SceneryDetailBands
 {
+    // The two native cuts are D and D / 3.5. Keep both away from the selected level:
+    // 140 / 40 for full and lower medium, 180 / 51.4 for low and upper medium.
+    // Crossing 100 changes bias within medium without changing the submitted indices.
+    public static float NativeBias(SceneryDetail detail, float pixels) =>
+        150f / (detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && pixels <= 100f) ? 140f : 180f);
+
     /// <summary>The screen-size multiplier the scenery LOD quality applies before geometry and texture selection.</summary>
     public static float ScalePixels(float pixels, SceneryLodQuality quality) => pixels * (quality switch
     {

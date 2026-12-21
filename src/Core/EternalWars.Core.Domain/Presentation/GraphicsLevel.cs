@@ -50,6 +50,11 @@ public sealed record GraphicsLevel(
     public float MapShadowRange(float distance) => ShadowSplits == 4
         ? Math.Min(ShadowDistance, Math.Max(24f, distance * 2f)) : ShadowDistance;
 
+    public const float ShadowFadeStart = 0.82f;
+
+    // Keep the entire board and the two metres behind the last row ahead of the fade.
+    public float BattleShadowRange(float farRowDepth) => Math.Min(ShadowDistance, (farRowDepth + 2f) / ShadowFadeStart);
+
     /// <summary>What <paramref name="quality"/> draws (one the game does not know draws the whole look).</summary>
     public static GraphicsLevel Of(GraphicsQuality quality) => quality switch
     {

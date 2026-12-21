@@ -2,7 +2,7 @@ using Godot;
 
 namespace EternalWars.Godot.Shared.Battle;
 
-/// <summary>The placeholder colour a field zone (ADR-149) is drawn in, by its spell; translucent so the stacks in it stay visible.</summary>
+/// <summary>The colour a field zone (ADR-149) is drawn in, by its spell; translucent so the stacks in it stay visible.</summary>
 public static class ZoneLook
 {
     public static Color Of(string spell) => spell switch

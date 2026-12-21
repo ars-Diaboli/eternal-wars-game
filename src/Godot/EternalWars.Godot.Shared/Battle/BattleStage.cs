@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
+using EternalWars.Godot.Shared.Map;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Battle;
@@ -32,7 +33,7 @@ public sealed class BattleStage(
     private readonly Dictionary<int, CellRect> _planned = [];
 
     /// <summary>The spells' field zones on the field (ADR-149), by zone id.</summary>
-    private readonly Dictionary<int, MeshInstance3D> _zones = [];
+    private readonly Dictionary<int, Node3D> _zones = [];
 
     private readonly BattleFieldBuilder _builder = new(field);
     private BattleAnimations? _animations;
@@ -60,10 +61,11 @@ public sealed class BattleStage(
     }
 
     /// <summary>Builds the field of <paramref name="e"/>: ground, grid, obstacles, a siege's fortifications and the stacks as they start.</summary>
-    public void Build(BattleStarted e, BattleState battle, GraphicsLevel graphics)
+    internal void Build(BattleStarted e, BattleState battle, GraphicsLevel graphics, SceneryModels? reuse)
     {
         var land = new BattleLandscape(battle.Terrain, battle.Location, e.Width, e.IsAmbush, e.Siege);
-        _builder.Scenery = new BattleScenery(field, land, graphics);
+        _builder.Begin();
+        _builder.Scenery = new BattleScenery(field, land, graphics, reuse);
         _builder.Scenery.Build(e.Width, e.Height);
         Grid = new BattleGridSurface(field, e.Width, e.Height, land.BrightColumns);
         foreach (var obstacle in e.Obstacles)
@@ -81,13 +83,10 @@ public sealed class BattleStage(
 
         foreach (var info in e.Units)
         {
-            var view = new BattleUnitView { Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null };
-            view.Bind(info.Unit, info.Side, battle.GetUnit(info.Unit).Creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);
-            var rect = info.Rect;
-            view.Position = BattleSpace.Center(rect);
-            field.AddChild(view);
-            _units[info.Unit] = view;
-            _planned[info.Unit] = rect;
+            var unit = battle.GetUnit(info.Unit);
+            var view = CreateUnit(info, unit.Creature);
+            view.Visible = info.Count > 0;
+            view.SetHealth(unit.TopHealth);
         }
     }
 
@@ -108,17 +107,32 @@ public sealed class BattleStage(
         }
     }
 
+    internal SceneryModels? Models => _builder.Scenery?.Models;
+
     /// <summary>Frees every piece of the field.</summary>
     public void Clear()
     {
+        _builder.Scenery?.Release();
         field.ClearChildren();
         Grid = null;
-        _builder.Scenery = null;
+        _builder.End();
 
         _units.Clear();
         _structures.Clear();
         _planned.Clear();
         _zones.Clear();
+    }
+
+    internal void Effects(IEvent e, Func<SpellId, Color> colour)
+    {
+        if (_builder.Effects is { } effects) BattleEffects.Play(effects, e, this, colour);
+    }
+
+    internal void StopEffects()
+    {
+        _builder.Effects?.ClearChildren();
+        foreach (var unit in _units.Values) unit.ResetPose();
+        foreach (var structure in _structures.Values) structure.Node.Scale = Vector3.One;
     }
 
     /// <summary>Rings the active stack (or none).</summary>
@@ -131,27 +145,35 @@ public sealed class BattleStage(
     }
 
     /// <summary>A field zone (ADR-149) on the field, kept by id until it expires.</summary>
-    public void AddZone(int id, string spell, CellRect rect) => _zones[id] = _builder.Zone(id, spell, rect);
+    public void AddZone(int id, string spell, CellRect rect) => _zones[id] = BattleZoneView.Build(field, id, spell, rect);
 
     /// <summary>A summon's creatures appear at their placement, or an own summoned stack grows (ADR-120).</summary>
-    public void OnSummoned(BattleUnitSummoned e) => Step(null, Then(e, () => AddUnit(e.Unit)));
+    public void OnSummoned(BattleUnitSummoned e) => Arrival(e, e.Unit);
+    public void OnCopied(BattleUnitCopied e) => Arrival(e, e.Unit);
+    public void OnRaised(BattleUnitRaised e) => Arrival(e, e.Unit);
+    public void OnSplit(BattleUnitSplit e) => Arrival(e, e.Unit);
 
-    /// <summary>Mirror Image's copy appears (ADR-152).</summary>
-    public void OnCopied(BattleUnitCopied e) => Step(null, Then(e, () => AddUnit(e.Unit)));
-
-    /// <summary>Raise Dead's skeletons appear (ADR-152).</summary>
-    public void OnRaised(BattleUnitRaised e) => Step(null, Then(e, () => AddUnit(e.Unit)));
-
-    /// <summary>Puppet Master III's part of a stack appears; the rest stays (ADR-152).</summary>
-    public void OnSplit(BattleUnitSplit e) => Step(null, Then(e, () =>
+    // Register the destination immediately. A subsequent event may already address this stack
+    // while an earlier shot is playing. Reveal it only when its own event reaches the queue.
+    private void Arrival(IEvent e, BattleUnitInfo info)
     {
-        if (_units.TryGetValue(e.From, out var from))
+        if (!_units.TryGetValue(info.Unit, out var view))
         {
-            from.SetCount(e.FromCount);
+            view = CreateUnit(info, state().Creatures.Get(info.Creature));
+            view.Visible = false;
         }
 
-        AddUnit(e.Unit);
-    }));
+        Step(null, Then(e, () =>
+        {
+            if (e is BattleUnitSplit split && _units.TryGetValue(split.From, out var from))
+            {
+                from.SetCount(split.FromCount);
+            }
+
+            view.SetCount(info.Count);
+            view.Visible = true;
+        }));
+    }
 
     public void OnZoneCreated(BattleZoneCreated e) => Step(null, Then(e, () => AddZone(e.Zone, e.Spell.Value, e.Rect)));
 
@@ -205,9 +227,16 @@ public sealed class BattleStage(
         var rect = new CellRect(e.To.X, e.To.Y, view.Width, view.Height);
         _planned[e.Unit] = rect;
         var cells = Math.Max(Math.Abs(e.To.X - e.From.X), Math.Abs(e.To.Y - e.From.Y));
+        var from = BattleSpace.Center(new CellRect(e.From.X, e.From.Y, view.Width, view.Height));
+        var to = BattleSpace.Center(rect);
         Step(
-            t => t.TweenProperty(view, TweenPaths.Position, BattleSpace.Center(rect), Mathf.Clamp(cells * 0.05f, 0.15f, 0.6f)).SetTrans(Tween.TransitionType.Sine),
-            () => view.Position = BattleSpace.Center(rect));
+            t => Animations.Travel(t, view, from, to, Mathf.Clamp(cells * 0.05f, 0.15f, 0.6f)),
+            () =>
+            {
+                view.Position = to;
+                view.ResetPose();
+                SceneryBatch.Refresh(field.GetViewport());
+            });
     }
 
     /// <summary>A stack a move spell took (ADR-151) sinks out of sight and rises at its new place.</summary>
@@ -219,19 +248,16 @@ public sealed class BattleStage(
         }
 
         var rect = new CellRect(e.To.X, e.To.Y, view.Width, view.Height);
+        var from = BattleSpace.Center(_planned[e.Unit]);
         _planned[e.Unit] = rect;
         var line = Line(e);
         Step(
-            t =>
-            {
-                t.TweenProperty(view, TweenPaths.Scale, new Vector3(1, 0.05f, 1), 0.15f);
-                t.TweenCallback(Callable.From(() => view.Position = BattleSpace.Center(rect)));
-                t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.15f);
-            },
+            t => Animations.Transit(t, view, from, BattleSpace.Center(rect)),
             () =>
             {
-                view.Scale = Vector3.One;
+                view.ResetPose();
                 view.Position = BattleSpace.Center(rect);
+                SceneryBatch.Refresh(field.GetViewport());
                 Narrate(line);
             });
     }
@@ -246,7 +272,11 @@ public sealed class BattleStage(
 
         var rect = new CellRect(e.To.X, e.To.Y, view.Width, view.Height);
         _planned[e.Unit] = rect;
-        Step(null, () => view.Position = BattleSpace.Center(rect));
+        Step(null, () =>
+        {
+            view.Position = BattleSpace.Center(rect);
+            SceneryBatch.Refresh(field.GetViewport());
+        });
     }
 
     public void OnAttacked(BattleUnitAttacked e)
@@ -268,7 +298,8 @@ public sealed class BattleStage(
                 }
                 else if (e.Kind is BattleAttackKind.Ranged or BattleAttackKind.RangedRetaliation)
                 {
-                    Animations.Shot(t, from + (Vector3.Up * attacker.BodyHeight * 1.4f), to + (Vector3.Up * target.BodyHeight), Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.15f, 0.45f));
+                    var launch = from + attacker.Launch((to - from).Normalized());
+                    Animations.Shot(t, launch, to + target.CenterOffset, Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.15f, 0.45f), attacker);
                 }
 
                 Animations.Hit(t, target, e.Luck switch { HitLuck.Lucky => $"-{e.Killed} lucky!", HitLuck.Unlucky => $"-{e.Killed} unlucky", _ => $"-{e.Killed}" }, to);
@@ -308,15 +339,17 @@ public sealed class BattleStage(
             return;
         }
 
-        var from = BattleSpace.Center(_planned[e.Machine]) + (Vector3.Up * machine.BodyHeight * 1.4f);
+        var from = BattleSpace.Center(_planned[e.Machine]) + machine.Launch(Vector3.Right);
         var to = BattleSpace.Center(structure.Rect) + (Vector3.Up * 0.5f);
         var line = Line(e);
         Step(
             t =>
             {
-                Animations.Shot(t, from, to, Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.2f, 0.5f));
+                var impact = e.Hit ? to : to + (Vector3.Up * 1.8f) + (Vector3.Right * 1.6f);
+                Animations.Shot(t, from, impact, Mathf.Clamp(from.DistanceTo(to) * 0.05f, 0.2f, 0.5f), machine);
                 if (e.Hit)
                 {
+                    t.TweenCallback(Callable.From(() => BattleEffects.Land(_builder.Effects!, BattleSpace.Center(structure.Rect), e.Health == 0)));
                     BattleAnimations.Shudder(t, structure.Node, new Vector3(1.08f, 0.92f, 1.08f));
                 }
             },
@@ -363,7 +396,7 @@ public sealed class BattleStage(
             {
                 if (tower is { } shooter)
                 {
-                    Animations.Shot(t, BattleSpace.Center(shooter.Rect) + (Vector3.Up * 1.4f), to + (Vector3.Up * target.BodyHeight), 0.35f);
+                    Animations.Shot(t, BattleSpace.Center(shooter.Rect) + (Vector3.Up * 1.4f), to + target.CenterOffset, 0.35f);
                 }
 
                 Animations.Hit(t, target, $"-{e.Killed}", to);
@@ -417,20 +450,15 @@ public sealed class BattleStage(
         Step(t => Animations.Caption(t, caption, at, 0.5f, 0.2f), () => Narrate(line));
     }
 
-    /// <summary>A stack that came onto the field during the battle (a summon, a copy, raised skeletons, a split part; ADR-120, ADR-152), or one that grew.</summary>
-    private void AddUnit(BattleUnitInfo info)
+    private BattleUnitView CreateUnit(BattleUnitInfo info, Core.Domain.Creatures.CreatureDefinition creature)
     {
-        if (!_units.TryGetValue(info.Unit, out var view))
-        {
-            view = new BattleUnitView { Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null };
-            view.Bind(info.Unit, info.Side, state().Creatures.Get(info.Creature), info.Count, info.Width, info.Height, SideColor(info.Side));
-            view.Position = BattleSpace.Center(info.Rect);
-            field.AddChild(view);
-            _units[info.Unit] = view;
-            _planned[info.Unit] = info.Rect;
-        }
-
-        view.SetCount(info.Count);
+        var view = new BattleUnitView { Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null };
+        view.Bind(info.Unit, info.Side, creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);
+        view.Position = BattleSpace.Center(info.Rect);
+        field.AddChild(view);
+        _units[info.Unit] = view;
+        _planned[info.Unit] = info.Rect;
+        return view;
     }
 
     /// <summary>A martyr takes its share of a blow (Martyrdom, ADR-152): it flashes and shows its losses.</summary>
@@ -453,45 +481,33 @@ public sealed class BattleStage(
     }
 
     /// <summary>A Phoenix rises from its ashes (ADR-120).</summary>
-    public void OnReborn(BattleUnitReborn e)
-    {
-        if (!_units.TryGetValue(e.Unit, out var view))
-        {
-            return;
-        }
+    public void OnReborn(BattleUnitReborn e) => Rise(e, e.Unit, e.Count, null);
 
-        var line = Line(e);
+    public void OnRevived(BattleUnitRevived e) => Rise(e, e.Unit, e.Count, e.TopHealth);
+
+    private void Rise(IEvent e, int id, int count, int? health)
+    {
+        if (!_units.TryGetValue(id, out var view)) return;
         Step(
-            t => t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.3f),
-            () =>
+            t =>
+            {
+                t.TweenCallback(Callable.From(() =>
+                {
+                    view.HideReadout();
+                    view.Visible = true;
+                    if (health is null) view.Scale = Vector3.One * 0.30f;
+                }));
+                t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.3f).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+                t.Parallel().TweenMethod(Callable.From<float>(u =>
+                    view.Pose(Vector3.Up * (0.32f * BattleMotion.Arc(u)), 0, 0, Mathf.Sin(Mathf.Tau * u))), 0f, 1f, 0.30f);
+            },
+            Then(e, () =>
             {
                 view.Visible = true;
-                view.Scale = Vector3.One;
-                view.SetCount(e.Count);
-                view.SetHealth(view.Creature.Health);
-                Narrate(line);
-            });
-    }
-
-    /// <summary>A revive (ADR-123): the stack grows back; one destroyed earlier stands up again.</summary>
-    public void OnRevived(BattleUnitRevived e)
-    {
-        if (!_units.TryGetValue(e.Unit, out var view))
-        {
-            return;
-        }
-
-        var line = Line(e);
-        Step(
-            t => t.TweenProperty(view, TweenPaths.Scale, Vector3.One, 0.3f),
-            () =>
-            {
-                view.Visible = true;
-                view.Scale = Vector3.One;
-                view.SetCount(e.Count);
-                view.SetHealth(e.TopHealth);
-                Narrate(line);
-            });
+                view.ResetPose();
+                view.SetCount(count);
+                view.SetHealth(health ?? view.Creature.Health);
+            }));
     }
 
     public void OnDied(BattleUnitDied e)
@@ -503,10 +519,16 @@ public sealed class BattleStage(
 
         var line = Line(e);
         Step(
-            t => t.TweenProperty(view, TweenPaths.Scale, new Vector3(1, 0.05f, 1), 0.3f),
+            t =>
+            {
+                t.TweenCallback(Callable.From(view.HideReadout));
+                t.TweenMethod(Callable.From<float>(view.Fall), 0f, 1f, 0.3f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+            },
             () =>
             {
                 view.Visible = false;
+                view.ResetPose();
+                view.Scale = Vector3.One * 0.25f;
                 Narrate(line);
             });
     }

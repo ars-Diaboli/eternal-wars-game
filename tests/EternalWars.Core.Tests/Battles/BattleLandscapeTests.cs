@@ -36,6 +36,20 @@ public class BattleLandscapeTests
     }
 
     [Fact]
+    public void PlayableLitterNeverInheritsTheVergePlantsScale()
+    {
+        var land = new BattleLandscape(TerrainType.Grass, Location, 30, true, null);
+        var props = land.Surround(false).ToArray();
+        Assert.Contains(props, p => p.Fine && p.Model == land.Art.Tuft);
+        Assert.Contains(props, p => !p.Fine && p.Model == land.Art.Tuft);
+        foreach (var prop in props.Where(p => p.Model == land.Art.Tuft || p.Model == land.Art.Litter))
+        {
+            Assert.Equal(!land.Fits(prop.X, prop.Z, 0.50f), prop.Fine);
+            Assert.False(prop.Casts);
+        }
+    }
+
+    [Fact]
     public void SparseUsesASubsetAndAllTallPropsClearTheField()
     {
         var land = new BattleLandscape(TerrainType.Grass, Location, 30, true, null);

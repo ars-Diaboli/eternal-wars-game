@@ -19,6 +19,17 @@ internal sealed class PerfComposer(GameParts parts, IGameFlow flow)
 {
     public void StartProbe(string map, string report)
     {
+        if (LaunchArguments.PerfBattle is { } fixture)
+        {
+            var combat = new BattlePerfProbe { Name = "BattlePerfProbe" };
+            parts.Root.AddChild(combat);
+            combat.Bind(text => Core.Data.AtomicFile.WriteAllText(Path.GetFullPath(report), text),
+                fixture, () => Start(Path.GetFullPath(map)),
+                () => parts.Screens.Loading.Visible || parts.World.PreparingViewers,
+                () => (parts.Session, parts.Battle), flow.LeaveGame, parts.Audio.Quit);
+            return;
+        }
+
         var probe = new GamePerfProbe { Name = "PerfProbe" };
         parts.Root.AddChild(probe);
         probe.Bind(
