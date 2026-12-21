@@ -250,6 +250,8 @@ Box (MAP-35, ADR-105), hero limit (MAP-14), generator placement (`TreasurePlacer
 - [x] Integrate opt-in [static shadow caching](../docs/technical/geometry.md#static-shadow-cache) and compare native redraws at 15 m and 28 m (ADR-718).
 - [x] Automatically cache expensive repeated static casters and share depth tiles across translations (ADR-730).
 - [x] [Share each guard mesh across paint tiers](../docs/papers/asset-reuse-plan.md#first-results) in the game and editor (ADR-738).
+- [x] [Share nature geometry](../docs/papers/asset-reuse-production.md#nature-geometry) across texture tiers for opaque obstacles, trees, dead trees, shrubs and foliage. Preserve the reviewed originals (ADR-740).
+- [x] [Build interactables and fishing equipment from reusable parts](../docs/papers/asset-reuse-production.md#interactable-parts) and keep each assembled variant together in play (ADR-740).
 - [x] Precompute terrain neighbourhoods, merge water by chunk and reuse bank projections (ADR-731). See [measurements](../docs/papers/map-surfaces-2026-12-20.md).
 - [x] Apply [GTAO, contact shadows, hierarchical depth culling and temporal lighting and mist](../docs/technical/geometry.md#map-lighting-and-occlusion). Check the shared cloud field over land and water (ADR-719).
 - [x] Stabilize [map antialiasing](../docs/technical/geometry.md#adventure-map-antialiasing), leaf cutouts, reflections and GTAO. Compare 7, 15 and 28 m (ADR-723).

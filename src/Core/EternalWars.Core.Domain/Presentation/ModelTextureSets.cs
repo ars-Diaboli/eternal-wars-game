@@ -6,7 +6,7 @@ namespace EternalWars.Core.Domain.Presentation;
 /// The models' two texture sets (ADR-552), made by <c>tools/model-textures.py</c>: the full set is each model where it is
 /// (<c>models/&lt;folder&gt;/&lt;name&gt;.glb</c>, its pictures at most <see cref="Full"/> px a side), the light set a copy in the folder named
 /// by its size (<c>models/&lt;folder&gt;/256/&lt;name&gt;.glb</c>, at most <see cref="Light"/> px). A model whose pictures are all that small
-/// already has no light copy. Guards and library materials always share geometry and select paint separately.
+/// already has no light copy. Guards, library materials and nature tier imports share one mesh and select paint separately.
 /// </summary>
 public static class ModelTextureSets
 {

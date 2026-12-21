@@ -11,7 +11,7 @@ namespace EternalWars.Core.Tests.Data;
 
 /// <summary>
 /// The models' texture sets on disk (ADR-552) against what <c>tools/model-textures.py</c> makes: every picture of the full set at most 1024 px,
-/// and every model with a picture over 256 px copied byte for byte into its folder's <c>256/</c> with its pictures there at most 256 px. A model
+/// and every larger external picture paired with a light import. Only scenes with embedded texture references need a light GLB. A model
 /// added or changed without running the tool fails here. Pictures beside the models are checked (as the scenery's and the objects' are).
 /// </summary>
 [Trait("Category", "Guard")]
@@ -478,25 +478,39 @@ public class ModelTextureFilesTests
     }
 
     [Fact]
-    public void EveryModelWithAPictureOver256Px_HasItsLightCopy_AndOnlySuchAModelHasOne()
+    public void ModelsWithLargePicturesHaveLightTexturesAndOnlyBoundScenesHaveLightGeometry()
     {
         var wrong = new List<string>();
         foreach (var (path, pictures) in FullModels())
         {
             var light = Path.Combine(Path.GetDirectoryName(path)!, $"{ModelTextureSets.Light}", Path.GetFileName(path));
+            var nature = Path.GetFileName(Path.GetDirectoryName(path)) == "nature";
+            var shared = nature &&
+                File.ReadAllLines(path + ".import").Contains("import_script/path=\"res://shared/models/nature_tiers.gd\"");
             var wanted = pictures.Any(p => Longest(p) > ModelTextureSets.Light);
-            if (wanted != File.Exists(light))
+            var stem = Path.GetFileNameWithoutExtension(path);
+            if (nature && wanted && stem.Split('_')[0] is "tree" or "deadtree" or "shrub" or "obstacle" &&
+                stem is not ("obstacle_cotton_hummock" or "obstacle_roped_lava" or "obstacle_sea_cobbles"))
+            {
+                Assert.True(shared, Relative(path));
+            }
+            if (shared)
+            {
+                Assert.NotEmpty(pictures);
+                Assert.False(File.Exists(light) || File.Exists(light + ".import"), Relative(path));
+            }
+            else if (wanted != File.Exists(light))
             {
                 wrong.Add(wanted ? $"{Relative(path)} has no light copy" : $"{Relative(light)} copies a model whose pictures are small already");
                 continue;
             }
 
-            if (!wanted)
+            if (!wanted && !shared)
             {
                 continue;
             }
 
-            if (!File.ReadAllBytes(light).AsSpan().SequenceEqual(File.ReadAllBytes(path)))
+            if (!shared && !File.ReadAllBytes(light).AsSpan().SequenceEqual(File.ReadAllBytes(path)))
             {
                 wrong.Add($"{Relative(light)} is not its full file's copy");
             }
@@ -504,7 +518,7 @@ public class ModelTextureFilesTests
             foreach (var picture in pictures)
             {
                 var small = Path.Combine(Path.GetDirectoryName(light)!, Path.GetRelativePath(Path.GetDirectoryName(path)!, picture));
-                if (!File.Exists(small) || Longest(small) > ModelTextureSets.Light)
+                if (!File.Exists(small) || !File.Exists(small + ".import") || Longest(small) > ModelTextureSets.Light)
                 {
                     wrong.Add($"{Relative(small)} is missing or over {ModelTextureSets.Light} px");
                 }

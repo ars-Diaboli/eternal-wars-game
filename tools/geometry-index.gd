@@ -84,8 +84,34 @@ func load_mesh(model: String) -> ArrayMesh:
     var scene := source.instantiate()
     var nodes := scene.find_children("*", "MeshInstance3D", true, false)
     var mesh := nodes[0].mesh as ArrayMesh if nodes.size() == 1 else null
+    if mesh and scene.has_meta("nature_maps"):
+        mesh = painted_nature(mesh, scene.get_meta("nature_maps"), model)
     scene.free()
     return mesh
+
+# Offline silhouette comparisons need the real cutout maps. Check the two tiers
+# before painting a private copy so a missing light import cannot silently pass.
+func painted_nature(source: ArrayMesh, maps: Array, model: String) -> ArrayMesh:
+    const BASE := "res://shared/models/nature/"
+    if maps.size() != source.get_surface_count() or ResourceLoader.exists(BASE + "256/" + model.get_file() + ".glb"):
+        return null
+    var copy := source.duplicate() as ArrayMesh
+    for i in maps.size():
+        var material := source.surface_get_material(i).duplicate() as BaseMaterial3D
+        for channel in BaseMaterial3D.TEXTURE_MAX:
+            if material.get_texture(channel):
+                return null
+        if maps[i].is_empty() and material.resource_name not in ["Stillwater", "Ghostfire"]:
+            return null
+        for channel in maps[i]:
+            var file: String = maps[i][channel]
+            var full := load(BASE + "textures/" + file) as Texture2D
+            var light := load(BASE + "256/textures/" + file) as Texture2D
+            if not full or not light or maxi(light.get_width(), light.get_height()) > 256:
+                return null
+            material.set_texture(channel, full)
+        copy.surface_set_material(i, material)
+    return copy
 
 func verify_pack(model: String, stem: String, mesh: ArrayMesh) -> bool:
     var levels := ResourceLoader.load(stem + ".res", "", ResourceLoader.CACHE_MODE_IGNORE)

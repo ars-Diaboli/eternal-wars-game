@@ -2,8 +2,9 @@
 
 **Asset audit and implementation proposal · 21 December 2026 · Godot 4.8 .NET**
 
-The [first results](#first-results) cover guard package size and two editor stamps. The inventory and CSV
-files below describe the original library and remain the comparison baseline for later trials.
+The [first results](#first-results) cover guard package size and two editor stamps. The
+[second comparison](asset-reuse-production.md) covers nature tiers, modular sites and fishing
+equipment. The inventory and CSV files below describe the original library.
 
 For the first two trials, capture the [controls](#step-1-establish-reusable-controls), then follow the
 [guard experiment](#step-2-prove-one-geometry-source-across-quality-tiers) and the
@@ -47,8 +48,9 @@ confirmed 256 → 512 → 256 px on both shaders. See [guard paint](../technical
 
 Both stamps reuse the same hut. Their distinct shorelines, equipment and approaches require no new
 model or world texture. [Placement tests](../../tests/EternalWars.Core.Tests/Data/LandscapeStampTests.cs)
-cover repeated paste, undo, road access and the banks under the hut and traps. The [creel geometry trial](#step-5-replace-one-complex-cluster-with-a-measured-composition)
-and balance review for placing these settlements on shipped maps remain separate work.
+cover repeated paste, undo, road access and the banks under the hut and traps. The
+[creel geometry trial](asset-reuse-production.md#rendering-the-baskets) supports joined equipment.
+Placement on shipped maps still needs a balance review.
 
 ## What the library already shares
 
@@ -70,7 +72,7 @@ Several existing designs are worth extending.
 
 - **Geometry and finishes.** The [material library](material-closeout.md) already binds 20 finishes to 23 surfaces on 19 meshes. [ModelTextureSets](../../src/Core/EternalWars.Core.Domain/Presentation/ModelTextureSets.cs) selects one GLB for converted art. [SceneryModels](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryModels.Finishes.cs) resolves finishes by tier. The [rock and scree variants](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryModels.Rocks.cs) also separate shape and appearance.
 - **Object workshops.** Of 287 object GLBs, 170 declare the same quarry stone, normal and packed surface maps. Of those, 106 also declare timber grain. The other 117 are artifact reliefs that receive their icon at runtime. [Site construction](../../tools/site_art.py) already uses the [mine workshop](../../tools/mine-models.py) for beams, roofs, barrels, wagon wheels and crates. Keep extending those helpers where the shape is common.
-- **Compositions.** [SceneryDressing](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDressing.cs) builds stands from local species and adds detail along their edges. [Hamlet yards](../../src/Godot/EternalWars.Godot.Shared/Map/MapObjectsView.Yards.cs) attach carts and grain around a known owner. The editor has [12 built-in landscape stamps](../../src/Core/data/stamps). Use dressing for procedural variation, yards for decoration attached to a site and stamps for placing several map objects together.
+- **Compositions.** [SceneryDressing](../../src/Core/EternalWars.Core.Domain/Presentation/SceneryDressing.cs) builds stands from local species and adds detail along their edges. [Hamlet yards](../../src/Godot/EternalWars.Godot.Shared/Map/MapObjectsView.Yards.cs) attach carts and grain around a known owner. The editor has [14 built-in landscape stamps](../../src/Core/data/stamps). Use dressing for procedural variation, yards for decoration attached to a site and stamps for placing several map objects together.
 
 ## Step 1. Establish reusable controls
 
@@ -114,6 +116,9 @@ The [ground-cover bake](../../tools/ground-cover.py) puts 190 meshes in one GLB.
 
 ## Step 4. Share construction across related objects
 
+The [authoring pass](asset-reuse-production.md#interactable-parts) covers 25 assembled
+variants. The optional runtime comparison of separate eye inserts remains open.
+
 The [geometry comparison](asset-reuse-2026-12-21/geometry-overlap.csv) measures triangles at matching local positions. The percentages show how much of each variant the shared triangles represent. They measure where to investigate, since the same face can have different UVs, shading or motion.
 
 | Group | Common triangles | Share of each variant | Proposed boundary |
@@ -134,7 +139,8 @@ The [geometry comparison](asset-reuse-2026-12-21/geometry-overlap.csv) measures 
 
 ## Step 5. Replace one complex cluster with a measured composition
 
-**Pilot the fishing shore.** The [latest geometry counts](geometry-pairs-2026-12-21/levels.csv) and inspection of the saved 160 px switch views show a useful contrast between closely woven props, broad shapes and structural details.
+**Pilot the fishing shore.** The [original geometry counts](geometry-pairs-2026-12-21/levels.csv)
+below are the control for the [equipment comparison](asset-reuse-production.md#rendering-the-baskets).
 
 | Existing asset | Near / middle / far triangles | Preserve | Experiment |
 |---|---:|---|---|
@@ -144,10 +150,12 @@ The [geometry comparison](asset-reuse-2026-12-21/geometry-overlap.csv) measures 
 | Fisher's stilt hut | 12,930 / 7,806 / 4,789 | Roof mass, ladder, landing and stakes | Keep the building whole. Vary nearby equipment |
 | Timber wagon | 9,186 / 7,691 / 6,887 | Wheel profile and direction of shafts | Reuse wheel and axle construction. Swap the load at authoring time |
 
-- [ ] **Control.** Place the current lobster creels alone and in a repeated group. Record the three LOD counts, draws, fragment cost and shadow coverage. Use the existing [one-cell footprint](../../src/Core/data/scenery.csv).
-- [ ] **Merged version.** Build a shell, lip, coarse ribs and coil as reusable source parts. Export one static cluster with compatible opaque faces merged. Keep real openings. A normal map can replace surface grooves, but filling the open cage with solid brown pixels changes the silhouette. Test cutout weave separately for overdraw and shimmer.
-- [ ] **Instanced version.** Draw the two cages with one compatible mesh at different scales and place the coil independently. Keep one logical object, one placement origin and one removal operation. Test whether the smaller parts switch too early or cast detached shadows. If so, use a joined distant form or keep the merged export.
-- [ ] **Decide.** Compare all three versions at 7, 15 and 28 m, then sweep both switch bands. Keep a replacement only if it preserves the openings and reduces measured cost. Include texture memory, alpha overdraw and shadow draws. A reduction in triangle count alone can conceal a slower material.
+- [x] Measure the original lobster traps singly and in a repeated group on the existing [one-cell footprint](../../src/Core/data/scenery.csv).
+- [x] Assemble open shells, rims, ribs and coil into one opaque surface using the original maps.
+- [x] Compare two shell instances and a separate coil with the joined version at 7, 15 and 28 m.
+- [x] Check both switch bands on the selected assemblies, including the willow traps and log jam.
+- [ ] If testing cutout weave, measure fragment cost, shimmer and cutout shadows against the open geometry.
+- [ ] Try a shared wheel and axle with interchangeable loads on the timber wagon.
 
 Before generating replacement geometry, set the fitted size and cap from the [authoring limits](../technical/geometry.md#authoring-limits) at normal travel zoom, 2560 × 1440. Retain the 2 px² threshold and the extra detail allowance for interactables. Use the existing counts above only as comparison values.
 

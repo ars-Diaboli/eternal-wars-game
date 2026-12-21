@@ -8,6 +8,7 @@ The full set is the models where they are, `models/<folder>/<name>.glb`, their p
 scaled down in place, a smaller one is kept. The light set is `models/<folder>/256/<name>.glb`, its pictures at most 256 px a side:
 
 - guards keep one mesh with a Paint slot. Only their external world paint is scaled into `256/textures/`;
+- nature scenes with the tier import script keep their original GLB and both sets of external images;
 - a model referencing pictures beside it (`textures/<picture>.png`, as the scenery's and the objects' do) is copied byte for byte, so its
   pictures are found in `256/textures/` (git keeps one copy of the same file), and each picture is written there scaled down;
 - a model with its pictures inside the file is written again with them scaled down, everything else (meshes, materials, nodes) as it was;
@@ -242,6 +243,9 @@ class Run:
             if path.parent.name != "nature" or path.stem not in self.catalog.meshes:
                 raise ValueError(f"Undeclared converted mesh {path}")
         images = document.get("images", [])
+        shared = path.parent.name == "nature" and self.shares_geometry(path)
+        if shared and (not images or any("uri" not in image for image in images)):
+            raise ValueError(f"{path.name}: shared nature geometry requires external textures")
         if not images:
             return
         used = roles(document)
@@ -270,7 +274,7 @@ class Run:
             data = write_glb(document, binary)
             self.put_full(path, data)
 
-        # The light set: only when a picture is over LIGHT.
+        # A tier import resolves every slot in the selected folder, including small maps.
         light = path.parent / LIGHT_FOLDER / path.name
         light_pictures: dict[Path, bytes] = {}
         embedded_light = {}
@@ -287,7 +291,7 @@ class Run:
                 smaller = resized_bytes(binary[start : start + view["byteLength"]], LIGHT, role, cut)
                 if smaller is not None:
                     embedded_light[index] = smaller
-        if not light_pictures and not embedded_light:
+        if not shared and not light_pictures and not embedded_light:
             return
         for source, smaller in light_pictures.items():
             target = light.parent / source.relative_to(path.parent)
@@ -298,12 +302,19 @@ class Run:
             if source not in light_pictures:
                 self.put(target, source.read_bytes())
                 self.import_file(source, target)
+        if shared:
+            return
         if embedded_light:
             light_document, light_binary = replaced_images(document, binary, embedded_light)
             self.put(light, write_glb(light_document, light_binary))
         else:
             self.put(light, data)  # the full file's bytes: its pictures are found beside it, in the light folder
         self.import_file(path, light)
+
+    @staticmethod
+    def shares_geometry(path: Path) -> bool:
+        sidecar = path.with_suffix(".glb.import")
+        return sidecar.exists() and 'import_script/path="res://shared/models/nature_tiers.gd"' in sidecar.read_text(encoding="utf-8").splitlines()
 
     def finishes(self, folder: Path, catalog=None) -> None:
         """Register all finish dependencies before light cleanup, including variant-only maps."""

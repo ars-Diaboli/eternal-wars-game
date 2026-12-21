@@ -129,13 +129,12 @@ def shrine(level):
         votive(-.48+s*.3, .683, .124, .217, .06)
 
 
-def portal(direction):
-    """A moonstone bezel tilted back towards the map camera. Direction is +1 in, -1 out, 0 both."""
+def portal_frame(tint):
+    """Moonstone bezel with a separately shaded aperture."""
     paving(0, .588, True)
     step(0, -.515, 0, .888, .856, .095, "433d50")
     step(0, -.508, .095, .816, .766, .093, "796979")
     step(0, -.066, 0, .612, .122, .06, basalt[2])
-    tint = {0: "8659cd", 1: "aa49cb", -1: "b08be4"}[direction]
 
     def ring(t, extra=0, depth=0):
         # Shader coordinates are (x/.305, (y-.79)/.58).
@@ -159,6 +158,8 @@ def portal(direction):
         if i%2 == 0:
             gem(*ring((a+b)*.5, .065, .116), .032, "ca97ee", 1.21)
 
+
+def portal_marks(direction, tint):
     # Broad gilt chevrons point into or out of the aperture. Two-way has both.
     for s in (-1, 1):
         d = direction or s
@@ -176,6 +177,13 @@ def portal(direction):
         turned(x, -.301, "665d72", [(.126, .142), (.301, .144), (top, .068)], 5)
         turned(x, -.301, brass, [(top-.048, .09), (top+.016, .074)], 5)
         gem(x, top+.095, -.301, .083, tint)
+
+
+def portal(direction):
+    """Direction is +1 in, -1 out, 0 both."""
+    tint = {0: "8659cd", 1: "aa49cb", -1: "b08be4"}[direction]
+    portal_frame(tint)
+    portal_marks(direction, tint)
 
 
 def town_gate():
@@ -391,10 +399,8 @@ def magic_well():
         votive(x, .713, 0, .247, .064)
 
 
-def fountain(magic):
+def fountain_basins(colors, c, highlight):
     paving(.409)
-    colors = basalt if magic else ashlar
-    c, highlight = ("775aec", "d7aaff") if magic else ("329696", "abefe0")
     # Lower catch basin next to the visitor, higher fountain in the back row.
     x, z = -.472, .354
     dais(x, z, .409, colors)
@@ -411,6 +417,10 @@ def fountain(magic):
     pool(x, z, .723, .427, c, colors)
     column(x, z, .688, 1.075, .096, colors[1])
     pool(x, z, 1.139, .236, c, colors)
+    return x, z
+
+
+def fountain_crown(x, z, magic, highlight):
     if magic:
         gem(x, 1.418, z, .173, highlight, 1.87)
         for i in range(8):
@@ -419,6 +429,9 @@ def fountain(magic):
                   [(0, .042), (.56, .075), (1, .008)], 5)
     else:
         turned(x, z, ivory, [(1.13, .098), (1.303, .077), (1.389, .106), (1.47, .017)], 8)
+
+
+def fountain_jets(x, z, highlight):
     for i in range(8):
         a = tau*i/8
         def spray(t):
@@ -428,6 +441,13 @@ def fountain(magic):
             for j in range(5):
                 rod(spray(j/5), spray((j+1)/5), .019, highlight, 5)
         gem(*spray(.971), .035, highlight)
+
+
+def fountain(magic):
+    c, highlight = ("775aec", "d7aaff") if magic else ("329696", "abefe0")
+    x, z = fountain_basins(basalt if magic else ashlar, c, highlight)
+    fountain_crown(x, z, magic, highlight)
+    fountain_jets(x, z, highlight)
 
 
 def vortex():

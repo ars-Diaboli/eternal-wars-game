@@ -348,6 +348,7 @@
 | [736](#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | Grass battles and the Haven siege (2026-12-21) | implemented |
 | [737](#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | Battlefield terrain and town identity (2026-12-21) | implemented |
 | [738](#adr-738-shared-guard-geometry-and-fishing-settlements-2026-12-21) | Shared guard geometry and fishing settlements (2026-12-21) | implemented |
+| [740](#adr-740-shared-nature-geometry-and-model-parts-2026-12-21) | Shared nature geometry and model parts (2026-12-21) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -5431,3 +5432,13 @@ geometry source and bind [world paint](../../docs/technical/development.md#guard
 Keep the UI import separate for its different filtering. Use the existing [landscape stamps](../../docs/design/tools.md#editor-stamps)
 for arrangements whose parts already have independent footprints. A pair of fishing settlements
 tests this approach without new meshes or changes to shipped scenarios. See the [measurements](../../docs/papers/asset-reuse-plan.md#first-results).
+
+### ADR-740: Shared nature geometry and model parts (2026-12-21)
+**Status**: implemented. Extends ADR-552 and ADR-738.
+
+Nature models use several surfaces and image channels. Keep one authored GLB and record the
+channels at import so the viewer can load just the selected [texture set](../../docs/technical/development.md#nature-texture-tiers).
+Preserve the reviewed originals and the finish catalog. Assemble recurring site and fishing parts
+before export. This keeps the existing shading, fog and placement boundaries. In the
+[shore comparison](../../docs/papers/asset-reuse-production.md#rendering-the-baskets), separate
+baskets required more visible and shadow draws with no consistent timing advantage.

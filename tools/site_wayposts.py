@@ -112,8 +112,8 @@ def eye_inlay(x, y, z, radius, tilt, pigment, n):
         m.rod(point(-.081, .071, .122), point(-.081, .071, .142), radius*.079, "effdff", 8)
 
 
-def eye(pigment, n):
-    """A walkable medal set flush with a low sunburst of hand-cut paving."""
+def eye_plinth(pigment):
+    """Stonework and enamel bed, with the socket just above the paving."""
     m.rod((0, .002, 0), (0, .039, 0), .446, ink, 24)
     m.rod((0, .039, 0), (0, .046, 0), .368, pigment, 24)
     for i in range(24):
@@ -121,11 +121,11 @@ def eye(pigment, n):
         u, v = cos(t), sin(t)
         r = .437 if i % 2 else .461
         m.rod((u*.356, .042, v*.356), (u*r, .041, v*r), .036, gold if i % 3 == 0 else m.pick(m.limestone), 5)
-    eye_inlay(0, .053, 0, .339, tau/4, pigment, n)
+    return 0, .053, 0, .339, tau/4
 
 
-def window(pigment, n):
-    """A tilted ocular lens on a stone cradle, with a matching instrument table."""
+def window_cradle(pigment, n):
+    """The raised socket has the same insert interface as the walkable plinth."""
     cobbles(0, -.512, 1.788, .846)
     cobbles(-.51, .459, .829, .853)
     for i in range(3):
@@ -150,7 +150,10 @@ def window(pigment, n):
             m.rod(point(a, .551, .071), point(a, .702, .071), .043, m.brass, 6)
     m.rod(point(0, 0, -.046), point(0, 0, .027), .596, pigment, 24)
     m.rod(point(0, 0, .026), point(0, 0, .039), .459, ink, 24)
-    eye_inlay(x, y+.048*sin(tilt), z+.048*cos(tilt), .457, tilt, pigment, n)
+    return x, y+.048*sin(tilt), z+.048*cos(tilt), .457, tilt
+
+
+def instrument_table(pigment, n):
     m.table(-.53, .484, .614, .481, .384)
     m.box(-.53, .426, .484, .506, .014, .386, ivory)
     for s in (-1, 1):
@@ -159,6 +162,15 @@ def window(pigment, n):
         t = tau*i/6
         m.rod((-.53, .447, .484), (-.53+.142*cos(t), .447, .484+.142*sin(t)), .009, ink, 4)
     jewel(-.53, .484, .452, .063, pigment, n)
+
+
+def eye(pigment, n):
+    eye_inlay(*eye_plinth(pigment), pigment, n)
+
+
+def window(pigment, n):
+    eye_inlay(*window_cradle(pigment, n), pigment, n)
+    instrument_table(pigment, n)
 
 
 def badge(x, y, z, pigment, n, quest):
@@ -174,6 +186,34 @@ def badge(x, y, z, pigment, n, quest):
         m.box(x, y-.062, z+.069, .026, .089, .017, ivory)
 
 
+def gate_jamb(x, pigment):
+    for i in range(6):
+        m.box(x, .149+.128*i, 0, .207, .128, .319, m.pick(m.limestone), .019)
+    for y in (.183, .786, .907):
+        m.box(x, y, 0, .256, .057, .383, m.brass)
+    m.box(x, .277, .162, .153, .479, .035, pigment)
+    m.box(x, .277, -.162, .153, .479, .035, pigment)
+    m.strip((x, .965, 0), (x, 1.238, 0), pigment,
+            [(0, .181), (.17, .181), (.81, .066), (1, .017)], 4, tau/8, aspect=1.478)
+    for z in (-.194, .194):
+        m.rod((x, .951, z), (x, 1.121, z), .024, m.brass, 6)
+    return x, .612, .171
+
+
+def pike_post(x, pigment):
+    m.rod((x, .076, -.016), (x, .772, -.016), .091, m.wood, 7)
+    for y in (.191, .376, .678):
+        m.rod((x, y, -.016), (x, y+.053, -.016), .108, m.iron, 8)
+    for i in (-1, 1):
+        z = i*.144
+        m.rod((x, .069, z), (x, .699, z), .033, m.oak, 6)
+        m.strip((x, .672, z), (x, .991, z), silver,
+                [(0, .029), (.316, .076), (1, .006)], 4)
+    m.strip((x, .235, .165), (x, .695, .165), pigment,
+            [(0, .041), (.33, .139), (.939, .139), (1, .086)], 8, aspect=.246)
+    return x, .496, .193
+
+
 def post(pigment, n, gate, quest=False):
     """A permanent pair of dressed jambs or portable timber and split pikes.
 
@@ -183,30 +223,9 @@ def post(pigment, n, gate, quest=False):
         x = .35*s
         for i in range(3):
             m.box(x, i*.052, 0, .248-.014*i, .058, .558-.061*i, m.pick(m.granite), .018)
-        if gate:
-            for i in range(6):
-                m.box(x, .149+.128*i, 0, .207, .128, .319, m.pick(m.limestone), .019)
-            for y in (.183, .786, .907):
-                m.box(x, y, 0, .256, .057, .383, m.brass)
-            m.box(x, .277, .162, .153, .479, .035, pigment)
-            m.box(x, .277, -.162, .153, .479, .035, pigment)
-            m.strip((x, .965, 0), (x, 1.238, 0), pigment,
-                    [(0, .181), (.17, .181), (.81, .066), (1, .017)], 4, tau/8, aspect=1.478)
-            for z in (-.194, .194):
-                m.rod((x, .951, z), (x, 1.121, z), .024, m.brass, 6)
-            badge(x, .612, .171, pigment, n, quest)
-        else:
-            m.rod((x, .076, -.016), (x, .772, -.016), .091, m.wood, 7)
-            for y in (.191, .376, .678):
-                m.rod((x, y, -.016), (x, y+.053, -.016), .108, m.iron, 8)
-            for i in (-1, 1):
-                z = i*.144
-                m.rod((x, .069, z), (x, .699, z), .033, m.oak, 6)
-                m.strip((x, .672, z), (x, .991, z), silver,
-                        [(0, .029), (.316, .076), (1, .006)], 4)
-            m.strip((x, .235, .165), (x, .695, .165), pigment,
-                    [(0, .041), (.33, .139), (.939, .139), (1, .086)], 8, aspect=.246)
-            badge(x, .496, .193, pigment, n, quest)
+        socket = gate_jamb(x, pigment) if gate else pike_post(x, pigment)
+        badge(*socket, pigment, n, quest)
+        if not gate:
             jewel(x, -.017, .733, .109, pigment, n)
     # A flush sill, with colour visible between the posts from either side.
     for j in (-1, 1):

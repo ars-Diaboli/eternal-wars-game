@@ -109,7 +109,10 @@ public class SceneryArtTests
             var folder = group.Key.StartsWith("tree_", StringComparison.Ordinal) ? "nature" : "scenery";
             foreach (var tier in new[] { "", "256" })
             {
-                Assert.True(File.Exists(Path.Combine(root, folder, tier, group.Key + ".glb")), group.Key);
+                var geometry = Path.Combine(root, folder, folder == "nature" ? "" : tier, group.Key + ".glb");
+                Assert.True(File.Exists(geometry), group.Key);
+                if (folder == "nature")
+                    Assert.Contains("import_script/path=\"res://shared/models/nature_tiers.gd\"", File.ReadAllLines(geometry + ".import"));
                 foreach (var art in group)
                 {
                     Assert.True(File.Exists(Path.Combine(root, "scenery", tier, art.Texture)), art.Texture);

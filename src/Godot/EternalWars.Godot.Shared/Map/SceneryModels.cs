@@ -81,7 +81,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         {
             if (ResourceLoader.Load(path) is { } resource)
             {
-                _prefetched.Add(path, resource);
+                Remember(path, resource, background: false);
             }
         }
     }
@@ -139,6 +139,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     {
         CollectBatch();
         _upcoming.Clear();
+        _queuedMaps.Clear();
         _prefetched.Clear();
         _loaded.Clear();
         _found.Clear();
@@ -158,7 +159,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         {
             if (ResourceLoader.LoadThreadedGet(path) is { } resource)
             {
-                _prefetched.Add(path, resource);
+                Remember(path, resource, background: true);
             }
         }
 
@@ -565,7 +566,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                                 throw new InvalidDataException($"Undeclared converted mesh {path}");
                             }
 
-                            TintByVertices(mesh);
+                            if (!root.HasMeta(NatureMaps)) TintByVertices(mesh);
                         }
                     }
                     else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal) &&
@@ -598,7 +599,11 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                         mesh = SceneryLod.Prepare(path, mesh, indices);
                     }
 
-                    if (guardPaint is not null)
+                    if (root.HasMeta(NatureMaps))
+                    {
+                        mesh = PaintNature(mesh, instance.Mesh, root);
+                    }
+                    else if (guardPaint is not null)
                     {
                         mesh = PaintGuard(mesh, instance.Mesh, guardPaint);
                     }

@@ -822,7 +822,7 @@ def flask(x, y, z, r, working=True):
     rod((x, y+2.16*r, z), (x, y+2.43*r, z), .294*r, log_tints[2], 7)
 
 
-def mercury(ruin):
+def mercury_hall(ruin):
     # Limewashed stone hall with quoined corners and a lower battery of brick retorts.
     box(-.281, .012, -.365, 1.947, 1.013, .926, "f2e3c9" if not ruin else "aca18d")
     for x in (-1.23, .674):
@@ -849,6 +849,9 @@ def mercury(ruin):
     for s in (-1, 1):
         box(-.305+s*.189, .037, .145, .071, .35, .074, rock)
         box(-1.024+s*.281, .043, .627, .051, .437, .05, timber)
+
+
+def mercury_workbench(ruin):
     roof(-1.03, .41, .736, .571, .488, .162, roof_oak, ruin, lean=True)
     table(-1.038, .558, .707, .438)
     if not ruin:
@@ -858,6 +861,9 @@ def mercury(ruin):
     else:
         flask(-1.118, .302, .735, .105, working=False)
         load(-.782, .081, .818, .665, .253, (silver, "596273"), 9, .062)
+
+
+def mercury_kiln(ruin):
     # Brick chimney, projecting courses and a dark open flue.
     for j in range(15 if not ruin else 9):
         w = (.384-.009*j)+(.077 if j in (5, 12, 14) else 0)
@@ -1006,6 +1012,13 @@ def wreck():
     for _, tint, c in faces:
         if c not in moss and c not in product:
             tint[:] = .48*tint+.19*tint.mean()
+
+
+def mercury(ruin):
+    # Compose before baking occlusion and UV2 so the entire site keeps a single origin.
+    mercury_hall(ruin)
+    mercury_workbench(ruin)
+    mercury_kiln(ruin)
 
 
 def mine(kind, stage):

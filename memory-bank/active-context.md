@@ -6,10 +6,10 @@ and [open questions](open-questions.md) tracks owner decisions.
 
 ## Current work
 
-The [asset reuse trials](../docs/papers/asset-reuse-plan.md#first-results) cover guard paint tiers
-and two fishing stamps (ADR-738). Keep the guard scene free of paint dependencies. Test a new
-family against a packaged control before extending this layout. The creel mesh comparison and
-placement on shipped maps remain open.
+The [asset reuse plan](../docs/papers/asset-reuse-plan.md#first-results) covers guard paint tiers
+and fishing stamps (ADR-738). See the [nature and assembly results](../docs/papers/asset-reuse-production.md)
+for the paired imports, site generators and fishing equipment (ADR-740). Keep the three protected
+nature pairs. Building and rural imports, shared finishes and placement on shipped maps remain open.
 
 The [battle scenes](../docs/papers/battle-scene-plan.md#reproduction) cover all walkable terrains
 and playable siege factions (ADR-736, ADR-737). Check `game-field-*` at frame 24 and compare

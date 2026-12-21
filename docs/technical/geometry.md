@@ -641,6 +641,19 @@ and run the [paired checks](geometry-plan.md#step-2--screen-space-adaptive-lod--
 Recheck both texture sets after any reimport. A new Godot version requires reviewing the serialized
 surface layout, vertex order and renderer counters.
 
+### Reusable assemblies
+
+Keep the [interactable parts](../papers/asset-reuse-production.md#interactable-parts) together
+through shading and export. Run `python tools/test_model_parts.py` with NumPy and the LFS models
+to compare the assembled outputs with the shipped variants. Use
+`python tools/fishing-equipment.py <staging-directory>` to regenerate the two creel clusters and
+the jam. Their source GLBs supply the original material tables and local bounds. Check
+[the travel sizes and limits](../papers/asset-reuse-production.md#fishing-equipment-brief)
+before changing the parts. Reimport the assembled meshes, rebuild both levels with
+`geometry-catalog.py --complete-pairs` and check the new indices with `geometry-pairs.gd`.
+Recompute any silhouette constraints when the outline changes. Inspect both shore stamps
+in play and refresh their editor thumbnails.
+
 ### Boulder bake
 
 The [large boulder](../papers/geometry-rock-2026-12-19.md) shares its geometry across six

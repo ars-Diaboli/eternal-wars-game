@@ -359,16 +359,33 @@ model keeps in its `asset.extras.simplifiedFrom` the hash of the file it was mad
 change, `--report` also names the models it kept.
 
 ## Model texture sets
-`python tools/model-textures.py [--check]` (Python 3.10+ with Pillow) makes the scenery's and the objects' two texture sets (ADR-552):
-the full set is each model where it is, its pictures scaled down in place to at most 1024 px a side; the light set is a copy of each model
-with a picture over 256 px in its folder's `256/` (`models/scenery/256/scenery_rock_huge_deep.glb`), the same bytes when its pictures lie
-beside it (git and its large-file store keep one copy), its pictures written at most 256 px into `256/textures/`; a model with pictures
-inside the file is written again with them scaled. Normal maps are scaled as vectors and made unit length again, colour with alpha
+`python tools/model-textures.py [--check]` (Python 3.10+ with Pillow) builds the two model texture sets (ADR-552).
+Full images are at most 1024 px per side. The light set uses at most 256 px under `256/textures/`.
+Guards, catalog finishes and [tiered nature imports](#nature-texture-tiers) select images separately.
+Other models with at least one large image still need a second GLB in `256/`. It has the same bytes
+for external pictures, or embeds the reduced images for a self-contained model.
+Normal maps are scaled as vectors and made unit length again, colour with alpha
 premultiplied, and a picture a material cuts out by alpha keeps its share of texels over the cut-off. A new light file gets its full
 file's `.import` settings; a light file no model asks for is removed; running it again changes nothing. Run it after adding or changing a
 model, then import the apps; `--check` writes nothing and exits 1 when a set is out of date, and the guard test `ModelTextureFilesTests`
 fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference); the ground clutter
 always draws the light set (ADR-562).
+
+### Nature texture tiers
+
+For a single-mesh nature model with external maps, set `import_script/path` in the full
+`.glb.import` to `res://shared/models/nature_tiers.gd` (ADR-740). Keep the original material
+and PNG references in the GLB. The [importer](../../src/Godot/EternalWars.Godot.Assets/models/nature_tiers.gd)
+records each surface's texture slots in order as `nature_maps` on the root and clears the imported
+texture references. Keep unpainted Stillwater and Ghostfire surfaces in the same order.
+The [map loader](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryModels.Nature.cs) reads these
+names during prefetch, binds the selected textures on private materials and then applies wind and
+other effects. Preserve both PNG sets, including small images shared by both resolutions.
+
+Leave the catalog finishes and the reviewed Cotton Hummock, Roped Lava and Sea Cobbles pairs
+on their own bindings. Before retiring a duplicate, compare the two GLBs and all imported
+material slots, reimport each app and verify both texture sets and every packed LOD.
+See the [package and residency checks](../papers/asset-reuse-production.md#nature-geometry).
 
 ### Guard paint
 
