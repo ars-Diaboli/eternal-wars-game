@@ -789,7 +789,8 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 	// through first, with snow and soil lingering in the gaps. Match the top
 	// projection and fissures of the wall at the crest.
 	float exposed = 0.0;
-	if (cap_uv.y > 0.0 && cap_uv.x < 1.0) {
+	const float rim_width = 0.67;
+	if (cap_uv.y > 0.0 && cap_uv.x < rim_width) {
 		vec3 gx = dx / uv_scale;
 		vec3 gy = dy / uv_scale;
 		vec4 stone = textureGrad(albedo_layers, vec3(local_position.xz * 0.19, float(cliff_layer - 1)), gx.xz * 0.19, gy.xz * 0.19);
@@ -798,7 +799,7 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 			gx.xz * 0.58 + gx.y * 0.032, gy.xz * 0.58 + gy.y * 0.032).r;
 		float grain = smoothstep(0.038, 0.35, stone.r);
 		float wear = 0.34 * bend.x + 0.24 * wobble.y + 0.16 * flecks.x + 0.34 * (stone.a - ground_height);
-		float inland = cap_uv.x;
+		float inland = cap_uv.x / rim_width;
 		exposed = 1.0 - smoothstep(0.0, 0.94, inland - 4.0 * inland * (1.0 - inland) * wear);
 		color = mix(color, cliff_basalt(grain, fissure, cap_uv.y, 0.0, 0.0, 1.0), exposed);
 		light_bend = mix(light_bend, vec3(0.35 * (grain - 0.5), 0.68 * (fissure - 0.2), 0.0), exposed);

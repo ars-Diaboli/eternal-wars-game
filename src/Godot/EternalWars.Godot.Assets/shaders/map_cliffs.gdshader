@@ -5,13 +5,17 @@ render_mode cull_disabled, fog_disabled;
 
 uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
 varying vec3 world;
+varying vec3 rock_normal;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	rock_normal = MODEL_NORMAL_MATRIX * NORMAL;
 }
 
 void fragment() {
-	vec3 n = normalize(cross(dFdy(world), dFdx(world)));
+	vec3 face = normalize(cross(dFdy(world), dFdx(world)));
+	// Soften triangle boundaries but keep the sharp breaks between shelves.
+	vec3 n = normalize(mix(face, rock_normal, 0.72 * smoothstep(0.0, 0.55, dot(face, rock_normal))));
 	vec3 w = pow(abs(n), vec3(4.0));
 	w /= max(dot(w, vec3(1.0)), 0.0001);
 	// Use a broader scale on walls so the stone joints read at strategy zoom.

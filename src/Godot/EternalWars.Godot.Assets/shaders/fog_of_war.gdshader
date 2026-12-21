@@ -421,7 +421,7 @@ vec4 cliff_mist(vec3 origin, vec3 dir, float surface_y, float time) {
 		vec3 silver = vec3(0.22, 0.30, 0.42) * (1.0 + curl * 0.55);
 		tint = mix(tint, silver, wisp / max(density, 0.0001));
 		// Thin decorative cliff mist independently of the exploration mask.
-		float opacity = 1.0 - exp(-0.68 * density * span * length(travel));
+		float opacity = 1.0 - exp(-1.105 * density * span * length(travel));
 		mist += (1.0 - mist.a) * opacity * vec4(tint, 1.0);
 	}
 	return mist;
@@ -565,7 +565,10 @@ void fragment() {
 			// Let ink settle against the rock instead of painting clouds over the page.
 			float lip = 0.98 * (fbm(xz * 0.84, 3) - 0.44);
 			hidden = max(hidden, smoothstep(0.76, 4.25, beyond + lip));
-		} else if (explored > 0.0) {
+		} else if (explored > 0.0 && (depth == 0.0 || (beyond > 1.0 && surface_y < ground_y))) {
+			// Keep the one-tile terrain apron and the top of the cliff clear.
+			// Fade in below sea level so rising wisps never wash over the lip.
+			float below_lip = smoothstep(0.0, 0.45, ground_y - surface_y);
 			// Use a common footprint for rock and sky to avoid tracing the
 			// silhouette of submerged geometry in the cloud opacity.
 			vec2 ground = on_plane(origin, dir, ground_y);
@@ -575,8 +578,9 @@ void fragment() {
 			float radius = length(max(distance_out, vec2(0.0)));
 			vec2 drift = ground + vec2(0.16, 0.06) * time;
 			float reach_noise = fbm(drift * 0.19, 3);
-			float falloff = max(radius - 1.2, 0.0) / (2.6 + 5.2 * reach_noise);
-			float coverage = exp(-falloff * falloff) * explored * smoothstep(0.0, 0.95, beyond);
+			// Start at the rocky lip beyond the apron, keeping the bank dense against the wall.
+			float falloff = max(radius - 2.2, 0.0) / (0.975 + 1.95 * reach_noise);
+			float coverage = exp(-falloff * falloff) * explored * below_lip;
 			if (coverage > 0.0001) {
 				mist = cliff_mist(origin, dir, surface_y, time) * coverage;
 			}
