@@ -659,10 +659,17 @@ Use a separate staging directory for each family. Run the following from the rep
 ```powershell
 python tools/rural_vehicles.py .shots/vehicles
 python tools/rural_vehicles.py .shots/alternate --vehicle timber_wagon --load canvas
+python tools/farm_scenery.py .shots/fields
+python tools/faction_villages.py .shots/villages
 python tools/mine-models.py .shots/mines
 python tools/site-models.py .shots/sites --group towns --group inns --group markets --group lodges
 python tools/site-models.py .shots/haven --faction haven
 ```
+
+For [fields and hamlets](../papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets),
+keep the timber wagon texture bindings and rebuild the obstacle levels. The index tool
+includes the new meshes from the scenery model catalog alongside the dated survey.
+The assembly tests check the swept footprint through the placement angle range.
 
 The [vehicle recipes](../papers/asset-reuse-production.md#modular-vehicles) accept logs,
 ale or canvas. A swap uses the chassis filename. Keep alternate exports separate, review

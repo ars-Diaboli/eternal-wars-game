@@ -303,6 +303,63 @@ recipe. Haven's sunburst, Sylvan bridges and swamp shells can recur at different
 Conflux and Dragon Utopia supply dwellings only. [Rebuild the assembled models](../technical/geometry.md#reusable-assemblies)
 before replacing any shipped mesh.
 
+## Cultivated land and regional hamlets
+
+### Generation brief
+
+These are decorative obstacles. Fit the entire clump or yard to its blocked rectangle,
+including the outer leaves, shafts and eaves. Use a single opaque surface with the
+farm grain, baked vertex tints and a shared geometry source for both texture sets.
+At 2560 × 1440 and 15 m, one world unit is about 63 px. Use these approximate
+broadside fits at nominal scale, the 2 px² threshold and the lower of the listed
+cap and the [intake audit](../technical/geometry.md#authoring-limits).
+
+| Family | Cells | Fit in pixels | Travel target | Near cap |
+|---|---|---:|---:|---:|
+| Grafted apple and flowering cherry | 2 × 2 | 88 × 95 | 3,200 | 6,000 |
+| Orchard group | 3 × 2 | 152 × 108 | 6,400 | 10,000 |
+| Wattle kitchen garden | 2 × 2 | 104 × 105 | 3,200 | 6,000 |
+| Standing and harvested wheat | 3 × 2 | 157 × 104 | 6,400 | 10,000 |
+| Sunflower border | 2 × 1 | 96 × 56 | 3,200 | 3,000 |
+| Plough, harrow, hay tools and stooks | 2 × 1 | 92 × 42 | 1,600 | 3,000 |
+| Eight regional settlements | 3 × 3 | 150 × 157 | 6,400 | 10,000 |
+
+### Using the pieces
+
+The editor lists eleven **Farmyard** pieces. Line the road with the grafted apple,
+flowering cherry or sunflower border. Set the fenced orchard and wattle garden back
+from the road. Alternate standing wheat with cut stubble and place the plough,
+peg harrow, hayfork rack or bound sheaves at a field edge. The two individual trees,
+standing wheat and sunflowers respond to wind. The orchard stays rigid with its fence.
+
+Each **Hamlet** occupies nine blocked cells. Three buildings share a working yard.
+Keep the road outside the yard and leave flags, bright lights and entrances to
+interactive sites. Choose the builder explicitly when two factions share a terrain.
+
+| Faction | Settlement | Identifying detail |
+|---|---|---|
+| Haven | Cider village | Slate and clay gables around apple crates |
+| Inferno | Furnace village | Stepped vents and a coal hearth |
+| Academy | Survey village | Copper domes and a tripod telescope |
+| Stronghold | Herders’ camp | Stitched hide tents and a pen |
+| Sylvan | Coppice village | Layered green roofs and cut timber |
+| Swamp Bestiary | Fishing village | Reed huts on piles and a plank landing |
+| Dungeon | Lapidary village | Purple spires and a crystal yard |
+| Necropolis | Masons’ village | Stepped stone roofs and dressed slabs |
+
+Use the editor palette or its terrain-aware scatter brush. The random map generator
+keeps the `scenery.farmyard.harvest-` and `scenery.hamlet.faction-` rows out of its
+version 40 pool to preserve shared seeds. Shipped scenarios need explicit placements.
+
+### Reproduction
+
+The [two assembly tools](../technical/geometry.md#reusable-assemblies) share the wagon
+grain maps and bake local colours into one opaque surface per piece. The faction
+recipes read the existing architecture styles. Each mesh has two index reductions.
+The first reduced wheat field uses 6,102 triangles, down from 6,636. The apple tree
+keeps most of its branches and leaves at both switches (2,784 → 2,780 → 2,764).
+Check both switches from three headings per model with `geometry-pairs.gd`.
+
 ## Proving Grounds
 
 The [35 × 18 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/ProvingGroundsScenario.cs)

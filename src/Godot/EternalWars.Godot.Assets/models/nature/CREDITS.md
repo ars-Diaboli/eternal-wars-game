@@ -1,5 +1,10 @@
 # Nature models
 
+The cultivated scenery and regional villages use original procedural meshes from
+[`farm_scenery.py`](../../../../../tools/farm_scenery.py) and
+[`faction_villages.py`](../../../../../tools/faction_villages.py). They share the
+timber wagon's colour, normal and ORM maps, with local vertex colours.
+
 The lobster creels, willow creels and log jam use procedural geometry from
 [`tools/fishing-equipment.py`](../../../../../tools/fishing-equipment.py). They retain the
 owner's original texture sets and local bounds. The other tiered nature imports share their

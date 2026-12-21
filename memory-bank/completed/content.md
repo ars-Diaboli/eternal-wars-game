@@ -2,6 +2,9 @@
 
 ## Phase 5: Content and polish
 
+- [x] [Eleven farm pieces and eight faction hamlets](../../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
+  for authored maps (ADR-554, ADR-555, ADR-560).
+
 - [x] The War Council and Necropolis loading screens, configurable screen transitions and hot-seat model preparation (ADR-642).
 - [x] Measure the geometry catalog, imported LODs and representative scenes. Enforce size-based intake limits (ADR-643).
 - [x] Set reference resolutions for model generation and recalibrate the [geometry inventory](../../docs/papers/geometry-2026-12-19.md) by gameplay role (ADR-644).

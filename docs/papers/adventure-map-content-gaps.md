@@ -6,6 +6,9 @@
 
 Of the five shipped maps, only seven of the nineteen walkable terrain types appear. Grass alone covers **2,316 of 3,716 walkable-terrain cells**. The quickest visible gain on those maps is to give existing roads, work sites and cliffs a more convincing setting. Spending the entire art budget on the rarest biomes would miss every shipped scenario.
 
+For current map authoring, see [farm plots and eight faction hamlets](asset-reuse-production.md#cultivated-land-and-regional-hamlets).
+The dated counts below exclude these 19 pieces.
+
 ## Ranked work
 
 Priority reflects exposure in play, how often a shape repeats, how readily players see it at travel zoom and what can be reused. The proposed work would need an art review before adoption.

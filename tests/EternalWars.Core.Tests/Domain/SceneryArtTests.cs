@@ -261,6 +261,38 @@ public class SceneryArtTests
         Assert.Equal(8, textures.Count);
     }
 
+    [Theory]
+    [InlineData("haven", TerrainType.Grass)]
+    [InlineData("inferno", TerrainType.Lava)]
+    [InlineData("academy", TerrainType.Snow)]
+    [InlineData("stronghold", TerrainType.Rough)]
+    [InlineData("sylvan", TerrainType.ForestFloor)]
+    [InlineData("swamp-bestiary", TerrainType.ShallowWater)]
+    [InlineData("dungeon", TerrainType.Subterranean)]
+    [InlineData("necropolis", TerrainType.CursedLands)]
+    public void RegionalVillagesKeepTheirSilhouetteWhenRotated(string faction, TerrainType ground)
+    {
+        var id = "scenery.hamlet.faction-" + faction;
+        var map = new AdventureMap(12, 12, fill: ground);
+        Assert.Contains(ground, Row(id).Terrains);
+        Assert.Equal(9, Row(id).Footprint.OccupiedCells.Count);
+        var piece = Assert.Single(Dress(map, id, 3, 3, new Orientation(1)));
+        Assert.Equal("village_" + faction.Replace('-', '_'), piece.Model.Model);
+        Assert.Equal((1f, 1f), (piece.X, piece.Y));
+        Assert.InRange(Math.Abs(piece.Turn - .25f) * 360, 2.99f, BuildingLayout.MaxDegrees + .001f);
+        Assert.Equal(ground == TerrainType.ShallowWater ? ScenerySeat.Waterline : ScenerySeat.Ground, piece.Model.Seat);
+        Assert.False(piece.Model.Sways);
+    }
+
+    [Fact]
+    public void OnlyFreeStandingPlantsSwayInFarmyards()
+    {
+        var crops = Art.Models.Where(m => m.Model.StartsWith("farm_", StringComparison.Ordinal)).ToList();
+        Assert.Equal(11, crops.Count);
+        Assert.Equal(["farm_apple_tree", "farm_cherry_tree", "farm_sunflowers", "farm_wheat"],
+            crops.Where(m => m.Sways).Select(m => m.Model).Order(StringComparer.Ordinal).ToArray());
+    }
+
     [Fact]
     public void EveryModel_SuitsTwoGroundsOrMore_AndItsFileIsThere()
     {

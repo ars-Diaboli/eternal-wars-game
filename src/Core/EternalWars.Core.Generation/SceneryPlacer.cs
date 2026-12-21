@@ -249,7 +249,11 @@ internal sealed class SceneryPieces
     public SceneryPieces(IReadOnlyList<MapObjectDefinition> scenery)
     {
         // Named art variants share the base piece's footprint. Do not multiply its generation weight.
-        Definitions = [.. scenery.Where(d => !SceneryVariants.IsNamed(d.Id))];
+        // Keep authored farms and faction villages out of version 40's random draws.
+        // The editor and its terrain-aware scatter brush still see the full catalog.
+        Definitions = [.. scenery.Where(d => !SceneryVariants.IsNamed(d.Id)
+            && !d.Id.StartsWith("scenery.farmyard.harvest-", StringComparison.Ordinal)
+            && !d.Id.StartsWith("scenery.hamlet.faction-", StringComparison.Ordinal))];
         _pieces = [.. Definitions.Select(d => new Piece(d))];
     }
 

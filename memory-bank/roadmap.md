@@ -113,7 +113,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
   landscape through varied landforms, waterways, vegetation and landmarks. Enrich roadsides, settlements and
   wilderness with more scenery, local environmental details and a wider mix of visitable sites and pickups.
   Use the [shared buildings, rural props and geological scenery](../docs/papers/asset-reuse-production.md#buildings-scenery-and-clutter)
-  and [vehicle, mine and faction parts](../docs/papers/asset-reuse-production.md#modular-vehicles)
+  alongside [vehicle, mine and faction parts](../docs/papers/asset-reuse-production.md#modular-vehicles)
+  and [cultivated land and regional hamlets](../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
   to vary settlements and their surroundings.
   Check [map readability](../docs/design/presentation.md#adventure-map-readability) at travel zoom and verify
   that routes, entrances and starting positions remain playable and balanced.

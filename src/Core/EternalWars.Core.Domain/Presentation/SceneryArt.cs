@@ -73,6 +73,7 @@ public sealed record SceneryArtModel(
 
     /// <summary>Whether it bends in the wind (ADR-489): trees, shrubs and plants; not rocks, relics, logs, litter or stony clutter.</summary>
     public bool Sways => Role is SceneryRole.Tree or SceneryRole.Shrub
+        || Model is "farm_apple_tree" or "farm_cherry_tree" or "farm_wheat" or "farm_sunflowers"
         || (Role == SceneryRole.Clutter && !Dresses.Contains(SceneryArt.Litter) && !Dresses.Contains(SceneryArt.Pebbles));
 
     public bool Suits(TerrainType terrain) => Terrains.Contains(terrain);

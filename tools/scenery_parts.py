@@ -68,16 +68,22 @@ def export(part, folder, name, cap, generator, reference=None):
     doc, _ = glb["read_glb"](path.read_bytes())
     primitive = doc["meshes"][0]["primitives"][0]
     original = doc["accessors"][primitive["attributes"]["POSITION"]]
+    write_part(part, folder, name, cap, generator, doc, original, reference)
+
+
+def write_part(part, folder, name, cap, generator, doc, original=None, reference=None):
+    """Write one batchable mesh. New parts are authored at their actual fitted size."""
     points, normals, uv, colors = [np.array(a) for a in zip(*part.vertices)]
     indices = np.array(part.faces)
     if len(indices) > cap or len(points) > 65535:
         raise ValueError(f"{name} exceeds authoring budget")
-    lo, hi = np.array(original["min"]), np.array(original["max"])
-    # Cargo changes must not stretch the wheels or shift the chassis pivot.
-    fit = points if reference is None else np.array([v[0] for v in reference.vertices])
-    scale = (hi-lo)/(fit.max(0)-fit.min(0))
-    points = lo+(points-fit.min(0))*scale
-    normals /= scale
+    if original is not None:
+        lo, hi = np.array(original["min"]), np.array(original["max"])
+        # Cargo changes must not stretch the wheels or shift the chassis pivot.
+        fit = points if reference is None else np.array([v[0] for v in reference.vertices])
+        scale = (hi-lo)/(fit.max(0)-fit.min(0))
+        points = lo+(points-fit.min(0))*scale
+        normals /= scale
     normals /= np.linalg.norm(normals, axis=1, keepdims=True)
     doc["accessors"], doc["bufferViews"] = [], []
     binary = bytearray()
@@ -93,14 +99,14 @@ def export(part, folder, name, cap, generator, reference=None):
 
     attrs = dict(POSITION=add(points, "VEC3"), NORMAL=add(normals, "VEC3"), TEXCOORD_0=add(uv, "VEC2"),
                  COLOR_0=add(np.clip(colors, 0, 1), "VEC3"))
-    if reference is not None:
+    if original is None or reference is not None:
         lo, hi = points.min(0).astype("<f4"), points.max(0).astype("<f4")
     doc["accessors"][0].update(min=lo.tolist(), max=hi.tolist())
     doc["meshes"] = [dict(primitives=[dict(attributes=attrs, indices=add(indices.flatten(), "SCALAR", 5123), material=0)])]
-    doc["nodes"] = [dict(mesh=0, name=path.stem)]
+    doc["nodes"] = [dict(mesh=0, name=name)]
     doc["scenes"] = [dict(nodes=[0])]
     doc["scene"] = 0
     doc["asset"] = dict(version="2.0", generator=generator)
     doc["buffers"] = [dict(byteLength=len(binary))]
-    (folder/path.name).write_bytes(glb["write_glb"](doc, bytes(binary)))
+    (folder/(name+".glb")).write_bytes(glb["write_glb"](doc, bytes(binary)))
     print(name, len(indices), "triangles")

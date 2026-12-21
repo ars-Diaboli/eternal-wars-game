@@ -1,4 +1,5 @@
 """Rebuild modular objects in isolation and compare the actual shipped GLBs (requires Git LFS and NumPy)."""
+import csv
 import importlib
 import json
 from pathlib import Path
@@ -7,6 +8,10 @@ import struct
 from tempfile import TemporaryDirectory
 import unittest
 
+import numpy as np
+
+import faction_villages
+import farm_scenery
 import object_finishes
 import rural_vehicles
 import scenery_parts
@@ -120,6 +125,36 @@ class ModelPartsTests(unittest.TestCase):
                         alternate = (out / filename).read_bytes()
                         self.assertTrue(default != alternate)
                         self.assertTrue(gear(default, len(chassis.vertices)) == gear(alternate, len(chassis.vertices)))
+
+    def test_fields_and_villages(self):
+        data = TOOLS.parent / "src/Core/data"
+        with (data / "scenery.csv").open(encoding="utf-8-sig") as source:
+            shapes = {r["id"]: r["footprint"].split("/") for r in csv.DictReader(source)}
+        with (data / "scenery-models.csv").open(encoding="utf-8-sig") as source:
+            rows = {r["model"]: r for r in csv.DictReader(source)}
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            farm_scenery.assemble(out)
+            faction_villages.assemble(out)
+            self.compare_models(out, "nature", 19)
+            for path in out.glob("*.glb"):
+                with self.subTest(model=path.stem):
+                    row = rows[path.stem]
+                    shape = shapes[row["row"]]
+                    doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
+                    self.assertEqual(len(doc["meshes"]), 1)
+                    primitive, = doc["meshes"][0]["primitives"]
+                    pos = doc["accessors"][primitive["attributes"]["POSITION"]]
+                    start = doc["bufferViews"][pos["bufferView"]]["byteOffset"]
+                    vertices = np.frombuffer(binary, "<f4", pos["count"] * 3, start).reshape(-1, 3)
+                    # Check the swept footprint at the largest placement scale, including intermediate turns.
+                    turn = np.deg2rad(15 if path.stem.startswith("village_") else 7.2)
+                    size = 1.18 * 1.1 * float(row["scale"])
+                    x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
+                    for a, b, span in ((x, z, len(shape[0])), (z, x, len(shape))):
+                        angle = np.minimum(turn, np.arctan2(b, a))
+                        extent = np.max(a * np.cos(angle) + b * np.sin(angle))
+                        self.assertLessEqual(size * extent, span / 2)
 
     def test_fishing_equipment(self):
         kit = runpy.run_path(str(TOOLS / "fishing-equipment.py"))

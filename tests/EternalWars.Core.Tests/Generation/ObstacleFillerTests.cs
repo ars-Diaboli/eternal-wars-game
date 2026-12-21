@@ -12,6 +12,18 @@ public class ObstacleFillerTests
     private static MapTemplate Shipped(string key) => BuiltInTemplates.Find(key)!;
 
     [Fact]
+    public void AuthoredFieldsAndVillagesDoNotChangeTheSeededPool()
+    {
+        var catalog = MapObjectCatalog.Default;
+        var pieces = new SceneryPieces([.. catalog.OfKind(MapObjectKind.Scenery)]);
+        Assert.DoesNotContain(catalog.Get("scenery.farmyard.harvest-wheat"), pieces.Definitions);
+        Assert.DoesNotContain(catalog.Get("scenery.hamlet.faction-haven"), pieces.Definitions);
+        Assert.Contains(catalog.Get("scenery.farmyard.hay-hurdle"), pieces.Definitions);
+        Assert.Contains(catalog.Get("scenery.hamlet.hearth-cottage"), pieces.Definitions);
+        Assert.Contains(catalog.Get("scenery.hamlet.village-oven"), pieces.Definitions);
+    }
+
+    [Fact]
     public void QuarryUsesTheExistingMineAndRejectsAnIsolatedAccent()
     {
         var template = Shipped("duel");

@@ -66,6 +66,18 @@ func catalog(family: String) -> PackedStringArray:
         var row := table.get_csv_line()
         if row.size() >= 2 and row[1] == family and row[0].get_basename() not in PILOTS:
             names.append("cover/" + row[0].get_slice("#", 1) if family == "cover" else row[0].get_basename())
+    # Keep the original survey immutable. The new farm and village recipes have
+    # their own meshes and use the same obstacle passes as the older hamlets.
+    if family == "obstacle":
+        var catalog_path: String = get_script().resource_path.get_base_dir().path_join("../src/Core/data/scenery-models.csv")
+        var art := FileAccess.open(catalog_path, FileAccess.READ)
+        if not art:
+            push_error("Missing scenery model catalog")
+            return PackedStringArray()
+        while not art.eof_reached():
+            var entry := art.get_csv_line()
+            if entry.size() > 1 and entry[1] == "obstacle" and (entry[0].begins_with("farm_") or entry[0].begins_with("village_")):
+                names.append("nature/" + entry[0])
     return names
 
 func load_mesh(model: String) -> ArrayMesh:
