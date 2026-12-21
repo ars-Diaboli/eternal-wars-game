@@ -1281,6 +1281,15 @@ $scenarios += @{ Name = 'game-actor-return-fire'; App = 'EternalWars.Game'; Fram
     GroundCode = 'g'; ReturnFire = $true; Seed = 42
     Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'Monk shoots back at Hunter' }
 
+# The same occupied square must receive rubble at every speed, including skipped playback.
+$meteor = $scenarios | Where-Object Name -eq 'game-meteor-rubble'
+foreach ($speed in 'Fast','Instant') {
+    $variant = $meteor.Clone()
+    $variant.Name = "game-meteor-rubble-$($speed.ToLowerInvariant())"
+    $variant.Settings = @{ speed = @{ battle = $speed } } | ConvertTo-Json -Compress
+    $scenarios += $variant
+}
+
 $battleSpells = @(
     @('chaos.fire-wall','inferno','Fire Wall'), @('nature.thornwall','sylvan','Thornwall'),
     @('death.bone-wall','necropolis','Bone Wall'), @('light.consecrate','haven','Consecrate'),
@@ -1323,8 +1332,7 @@ $scenarios += @{ Name = 'game-deploy-leave'; App = 'EternalWars.Game'; Frames = 
 $scenarios += @{ Name = 'game-bank-churchyard'; App = 'EternalWars.Game'; Frames = 40
     Map = $siegeMagicMap; GroundCode = 'g'; Bank = $true; Seed = 42
     Input = '3:key:Enter;10:key:Up'; ExpectedLog = 'against Churchyard guard.'; ExpectedField = '30x24 fort=0' }
-$crowdedRoster = @('haven.archer','haven.pikeman','haven.griffin','haven.monk','sylvan.phoenix','necropolis.bone-dragon','haven.footman',
-    'haven.monk','haven.archer','haven.griffin','haven.pikeman','haven.footman','haven.guardian','haven.crusader')
+. "$PSScriptRoot/smoke/battle-roster.ps1"
 $scenarios += @{ Name = 'game-siege-crowded'; App = 'EternalWars.Game'; Frames = 66
     Map = $siegeMagicMap; GroundCode = 'g'; Seed = 42; Resolution = '2560x1440'; Args = @('--budget=2560x1440')
     Roster = $crowdedRoster
@@ -1397,12 +1405,7 @@ foreach ($scenario in $selected) {
         $fixture.heroes[0].skills['tactics.tactics'] = 'Expert'
     }
     if ($scenario.Roster) {
-        $cut = [int][Math]::Ceiling($scenario.Roster.Count / 2)
-        $stacks = @(for ($i = 0; $i -lt $scenario.Roster.Count; $i++) {
-            @{ slot = $i % $cut; creature = $scenario.Roster[$i]; count = 100 + $i }
-        })
-        $fixture.heroes[0].army = @($stacks[0..($cut - 1)])
-        $fixture.objects[0].garrison = @($stacks[$cut..($stacks.Count - 1)])
+        Set-BattleRoster $fixture $scenario.Roster
         $fixture.heroes[0].skills['tactics.tactics'] = 'Basic'
         if ($scenario.NoFort) { $null = $fixture.objects[0].buildings.Remove('fort') }
         else { $fixture.heroes[0].warMachines = @('Offensive','Tent','Cart') }

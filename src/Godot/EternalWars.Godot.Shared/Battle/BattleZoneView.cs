@@ -66,16 +66,27 @@ internal static class BattleZoneView
         return mat;
     }
 
+    private static CylinderMesh Tip => _tip ??= new CylinderMesh
+    {
+        TopRadius = 0, BottomRadius = 0.5f, Height = 1, RadialSegments = 7, Rings = 0,
+        Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.81f },
+    };
+
+    public static IEnumerable<Node3D> Samples() =>
+    [
+        new MeshInstance3D
+        {
+            Mesh = new PlaneMesh(), MaterialOverride = _paint ??= Paint(),
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        },
+        PieceMeshes.Sample(Tip),
+    ];
+
     private static void Spines(Node3D root, CellRect rect, float height, Color colour, bool bone)
     {
-        _tip ??= new CylinderMesh
-        {
-            TopRadius = 0, BottomRadius = 0.5f, Height = 1, RadialSegments = 7, Rings = 0,
-            Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.81f },
-        };
         var spikes = new MultiMesh
         {
-            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = _tip,
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = Tip,
             InstanceCount = rect.Width * rect.Height * 6,
         };
         var n = 0;

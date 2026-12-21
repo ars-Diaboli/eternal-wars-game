@@ -27,7 +27,7 @@ param(
     [switch]$NoBuild,
     # Time this map instead of the generated one.
     [string]$Map,
-    [ValidateSet('Field', 'Siege', 'Deployment')][string]$Battle,
+    [ValidateSet('Field', 'Siege', 'Deployment', 'Spells')][string]$Battle,
     # Local verification only. The probe plays the commands while a read-only camera follows.
     # Frame readback makes these runs unsuitable for timing comparisons.
     [switch]$BattleViews,
@@ -74,12 +74,13 @@ if ($Battle -eq 'Deployment') {
     $BattleExit = 'Entry'
 }
 if ($BattleViews) {
+    if ($Battle -eq 'Spells') { throw 'The spell probe needs the acting player camera.' }
     if (!$Battle -or ($BattleExit -and $BattleExit -ne 'Return')) { throw '-BattleViews needs a full -Battle run.' }
     $GameArguments += '--perf-battle-views'
 }
 if ($Battle) {
     if ($Map -or $Zoom -or $Dense -or $Reveal) { throw 'Battle timing uses its own fixed map, camera and sight.' }
-    $fixture = if ($Battle -eq 'Siege') { 'siege-magic' } else { 'battle' }
+    $fixture = if ($Battle -in 'Siege','Spells') { 'siege-magic' } else { 'battle' }
     $Map = Join-Path $PSScriptRoot "smoke/$fixture.ewmap.json"
     if (!$PSBoundParameters.ContainsKey('Seed')) { $Seed = 42 }
     $GameArguments += "--perf-battle=$Battle"
@@ -124,6 +125,18 @@ $Out = (Resolve-Path $Out).Path
 if ($Settings) { $Settings = (Resolve-Path $Settings).Path }
 if ($Map) {
     $Map = (Resolve-Path $Map).Path # Godot runs in the app's folder: a path relative to here would not be found there
+    if ($Battle -eq 'Spells') {
+        . "$PSScriptRoot/smoke/battle-roster.ps1"
+        $field = Get-Content -Raw -LiteralPath $Map | ConvertFrom-Json -AsHashtable
+        Set-BattleRoster $field $crowdedRoster
+        $hero = $field.heroes[0]
+        $hero.warMachines = @('Offensive','Tent','Cart')
+        $hero.spells = @('chaos.meteor-shower','nature.summon-pack','chaos.fire-wall','nature.thornwall','shadow.darkness')
+        $hero.skills['magic.inferno.spells'] = 'Master'
+        $hero.skills['magic.dungeon.spells'] = 'Master'
+        $Map = Join-Path $Out 'spells.ewmap.json'
+        $field | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $Map
+    }
     if ($Battle -eq 'Deployment') {
         $field = Get-Content -Raw -LiteralPath $Map | ConvertFrom-Json -AsHashtable
         $field.heroes[0].skills = @{ 'tactics.tactics' = 'Expert' }
@@ -169,14 +182,26 @@ for ($run = 1; $run -le $Runs; $run++) {
     }
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
-    $process = [Diagnostics.Process]::Start($start)
-    $stdout = $process.StandardOutput.ReadToEndAsync()
-    $stderr = $process.StandardError.ReadToEndAsync()
-    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
-        $process.Kill($true)
-        $process.WaitForExit()
-        Set-Content (Join-Path $dir 'godot.log') ($stdout.Result + $stderr.Result)
-        throw "Run $run took longer than $TimeoutSeconds s and was stopped; see $dir/godot.log."
+    # Concurrent battle probes distort both GPU time and cold-load latency even on different adapters.
+    $gate = if ($Battle) { [Threading.Mutex]::new($false, 'EternalWars.BattlePerf') }
+    $held = $false
+    try {
+        if ($gate) {
+            try { $held = $gate.WaitOne() }
+            catch [Threading.AbandonedMutexException] { $held = $true }
+        }
+        $process = [Diagnostics.Process]::Start($start)
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            $process.Kill($true)
+            $process.WaitForExit()
+            Set-Content (Join-Path $dir 'godot.log') ($stdout.Result + $stderr.Result)
+            throw "Run $run took longer than $TimeoutSeconds s and was stopped; see $dir/godot.log."
+        }
+    } finally {
+        if ($held) { $gate.ReleaseMutex() }
+        if ($gate) { $gate.Dispose() }
     }
 
     $log = $stdout.Result + $stderr.Result

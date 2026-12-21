@@ -45,6 +45,8 @@ See the [geometry checks](geometry-plan.md#step-10--verify-and-roll-out-by-famil
 Run the [field and siege probe](../../src/Godot/EternalWars.Godot.UI/Hud/BattlePerfProbe.cs)
 on a quiet GPU with the game's assets imported (ADR-741). Pick the local GPU index for the
 [hardware profile](performance.md#game-timing). Use separate output folders. The script reuses the numbered run folders.
+Battle launches through this script queue behind each other in the same login session,
+even on different adapters. Keep other games, smoke tests and builds idle while sampling.
 
 ```powershell
 dotnet build EternalWars.sln
@@ -53,7 +55,7 @@ foreach ($scene in 'Field','Siege') {
 }
 ```
 
-`-Battle` selects the field, deployment or Stonewatch fixture and defaults to seed 42. The siege requires
+`-Battle` selects a fixed encounter and defaults to seed 42. `-Battle Siege` requires
 a successful gate shot. Standard uses 2560 × 1440 and accepts a settings file. Named profiles
 fix output, adapter and preset as below. Use `-Restarts 10` to repeat the complete sequence in
 one process and `-Runs` for fresh processes. Keep the memory policy fixed within a comparison.
@@ -67,12 +69,36 @@ eligible source per frame after the prompt, up to 12 in total. Choosing immediat
 unsent work. The view collects submitted requests on entry or exit and always uses the
 selected width to place scenery.
 
+`-Battle Spells -Seconds 10 -Runs 3` plays five rounds of a crowded Stonewatch siege.
+Use normal battle speed and the acting player camera. Each round measures the command
+frame (`*-cast`) and at least one second from the command through playback. The hero casts
+Meteor Shower on an occupied square, Call the Herd, Fire Wall, Thornwall and Darkness.
+Only the intervening Defend commands use Instant playback. The `advance` rows include
+those commands and their automatic responses. The `zones` sample holds the camera for
+at least 180 frames and the requested number of seconds with all three zones and a live
+summon. The probe checks their visibility again after restore. `-BattleExit Shot` stops
+after the sustained sample. Use `-GameArguments '--spell-frames'` in a separate run to
+inspect the casts, first damage, zones and restored field. PNG encoding distorts timing.
+
 Each row covers one phase of one cycle. Frame time runs from one process frame to the next,
 including the triggering command. Entry covers the first battle frame. Add opening time for the
 automatic turns before the player can act. The zoom sweep moves in, out and back. The shot includes
 the ensuing responses. Restore rebuilds the open view from the current battle after damage. It
 does not round-trip a save file. Resolve finishes by quick combat. Return measures the first frame
 after closing the report. Compare settled map and menu counts across cycles for retained objects.
+
+`frames.csv` beside each battle report records the measured frames in order. Match `cycle`,
+`phase` and `frame` to the worst frame in `report.txt`. The five pipeline columns count
+compilations since the previous process tick. Unmeasured ticks reset the baseline too.
+A nonzero `draw` means compilation during drawing. Surface creation can
+also stall a frame. Counts alone cannot tell how much of a stall came from compilation.
+`first_damage=1` marks the first matching spell damage played for a measured cast.
+Compare its whole-frame `ms` with the command frame and the intervening animation.
+The elapsed time from cast to damage includes intentional travel time.
+The `command` value on each spell line measures synchronous execution, including
+event handlers. For a newly arriving stack, the Godot log splits guard lookup and
+loading (`guard`) from building, binding and attaching the stack (`mount`). Both
+are part of command execution. Avoid adding them to the whole-frame time.
 
 Use `-BattleExit` with `-Battle` and several restarts to leave at a particular point. `Map` stops
 before the encounter. `Entry` includes the automatic opening and idle sample. `Shot` includes

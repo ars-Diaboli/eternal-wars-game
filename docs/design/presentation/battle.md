@@ -43,9 +43,11 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   the Catapult swings its arm and lobs a stone, and the Glaivethrower launches a spinning blade.
   A miss travels beyond the wall. The striped canvas tent bears a cross in the owner's colour.
   The supply cart carries three bundles of arrows.
-- **Spell effects** (ADR-739). A brief seal marks a cast. Damage breaks the seal into rays,
-  healing adds rising green light and summoning opens a violet ring. Lightning branches above
-  the target and Meteor Shower drops embers. Persistent zones outline their exact cells.
+- **Spell effects** (ADR-739). A brief seal marks the target stack or the centre of an area,
+  even on an occupied square. Damage breaks the seal into rays and healing adds rising green
+  light. Summoning opens a violet ring at the arriving stack. Lightning branches above
+  the target. Meteor Shower drops three fiery trails on the battle clock. The stones land
+  before the first damage flash or rubble appears. Persistent zones outline their exact cells.
   Consecrate has a sun disc, Darkness has rolling violet mist and Fire Wall has rising flames.
   Thornwall has crossed briars and Bone Wall has paired rows of ivory spikes. Each zone expires
   independently. Skipping animations clears transient effects and preserves the surviving zones.

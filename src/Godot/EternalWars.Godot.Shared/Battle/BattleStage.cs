@@ -1,5 +1,4 @@
 using EternalWars.Core.Domain.Battles;
-using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Presentation;
@@ -41,6 +40,8 @@ public sealed class BattleStage(
 
     /// <summary>The stacks' models by unit id; those destroyed stay, hidden.</summary>
     public IReadOnlyDictionary<int, BattleUnitView> Units => _units;
+
+    internal bool ShowsZone(int id) => _zones.TryGetValue(id, out var zone) && zone.IsVisibleInTree();
 
     /// <summary>The field's cell grid; null before the field is built.</summary>
     public BattleGridSurface? Grid { get; private set; }
@@ -145,9 +146,9 @@ public sealed class BattleStage(
         _zones.Clear();
     }
 
-    internal void Effects(IEvent e, Func<SpellId, Color> colour)
+    internal void Effects(IEvent e)
     {
-        if (_builder.Effects is { } effects) BattleEffects.Play(effects, e, this, colour);
+        if (_builder.Effects is { } effects) BattleEffects.Play(effects, e, this, state().Spells);
     }
 
     internal void StopEffects()
@@ -208,7 +209,7 @@ public sealed class BattleStage(
     {
         if (!_units.TryGetValue(info.Unit, out var view))
         {
-            view = CreateUnit(info, state().Creatures.Get(info.Creature), info.Side);
+            view = CreateUnit(info, state().Creatures.Get(info.Creature), info.Side, arrival: true);
             view.Visible = false;
         }
 
@@ -458,6 +459,15 @@ public sealed class BattleStage(
             });
     }
 
+    public void OnSpellCast(BattleSpellCast e)
+    {
+        // The fall belongs to the battle clock. Damage and rubble follow the landing, even at Fast speed.
+        Action<Tween>? flight = e is { Spell.Value: "chaos.meteor-shower", Cell: { } cell }
+            ? t => BattleEffects.Meteors(t, _builder.Effects!, BattleSpace.ToWorld(cell))
+            : null;
+        Step(flight, Then(e, () => { }));
+    }
+
     /// <summary>A spell's damage to a stack (ADR-110): the stack flashes and shows its losses.</summary>
     public void OnSpellDamaged(BattleUnitSpellDamaged e)
     {
@@ -499,11 +509,14 @@ public sealed class BattleStage(
         Step(t => Animations.Caption(t, caption, at, 0.5f, 0.2f), () => Narrate(line));
     }
 
-    private BattleUnitView CreateUnit(BattleUnitInfo info, Core.Domain.Creatures.CreatureDefinition creature, BattleSide owner)
+    private BattleUnitView CreateUnit(BattleUnitInfo info, Core.Domain.Creatures.CreatureDefinition creature, BattleSide owner, bool arrival = false)
     {
+        var timer = arrival && LaunchArguments.PerfBattle is not null ? System.Diagnostics.Stopwatch.StartNew() : null;
+        var guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null;
+        var lookup = timer?.Elapsed.TotalMilliseconds ?? 0;
         var view = new BattleUnitView
         {
-            Guard = info.Machine is null ? _builder.Scenery?.Guard(info.Creature.Value) : null,
+            Guard = guard,
             CloseRanks = _closeRanks.Contains(owner),
         };
         view.Bind(info.Unit, info.Side, creature, info.Count, info.Width, info.Height, SideColor(info.Side), info.Machine);
@@ -511,6 +524,8 @@ public sealed class BattleStage(
         field.AddChild(view);
         _units[info.Unit] = view;
         _planned[info.Unit] = info.Rect;
+        if (timer is not null)
+            GD.Print($"Battle arrival ms: creature={info.Creature.Value} guard={lookup:F2} mount={timer.Elapsed.TotalMilliseconds - lookup:F2}");
         return view;
     }
 

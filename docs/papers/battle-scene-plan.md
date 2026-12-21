@@ -375,6 +375,31 @@ Immediate fields and sieges have no width prompt. Overlapping their actor and fo
 construction with loading reduced the final wait but gave inconsistent command times.
 Keep the original ordering there. The entry hitch remains open for both fixtures.
 
+#### Isolated entry and zoom repeats
+
+The seed 42 probes ran uncapped on Vulkan with Keep less. A one-second process
+log screened for competing Godot jobs. The 1080p High field and siege each ran
+three fresh processes with two cycles per process on the RX 7900 XT. At 720p Low
+the integrated Radeon ran three cycles in one process per fixture. Cold means the
+first battle of a process with existing driver caches. Low has one cold sample
+per fixture. Times are milliseconds. Zoom covers 100 frames per cycle.
+
+| Scene | Cold entry | Warm entry | Warm return | Zoom p95 range | Worst zoom frame |
+|---|---:|---:|---:|---:|---:|
+| Low field | 407 | 69–76 | 27.5–28.5 | 30.44–30.52 | 31.59 |
+| Low siege | 428 | 111–128 | 28.3–28.6 | 28.66–29.93 | 31.28 |
+| High field | 399–448 | 146–196 | 5.6–13.7 | 1.95–2.13 | 3.43 |
+| High siege | 453–541 | 154–172 | 10.2–14.1 | 1.77–1.96 | 3.03 |
+
+All 600 Low zoom frames fit 33.3 ms. Cold High entry medians were 442 ms for
+the field and 500 ms for the siege. Ground including dressing accounted for
+227 and 252 ms at the median, structures 7 and 25 ms, and actors 47 and 70 ms.
+The component medians are independent. High first entry compiled 32 surface
+pipelines for the field and 43 for the siege. Warm entries compiled none in
+that category and still stalled. No entry recorded draw-time compilation.
+Keep entry on the optimization list. Ground preparation is the largest measured
+component, and the time outside the field builder also needs investigation.
+
 #### Roster and encounter checks
 
 The [smoke suite](../../tools/smoke-godot.ps1) reads [creatures.csv](../../src/Core/data/creatures.csv)
@@ -422,6 +447,130 @@ engine test also covers two coincident walls expiring a round apart.
 The gate save check plays the normal Ballista shot, quicksaves in combat, resolves the siege,
 returns to the map and quickloads. The rebuilt gate must show a breach. At frames 102 and 181
 the same Pikeman was active with the same reach, stacks, moat, bridge and flanking walls.
+
+#### First impact and sustained zones
+
+The [Spells probe](../technical/performance.md#battle-timing) uses the crowded Stonewatch
+roster, seed 42, normal casting speed and Keep less. It follows one spell each round and
+holds round five for ten seconds. The summoned stack, Fire Wall, Thornwall and Darkness
+must remain visible together, including after rebuilding the field.
+
+Godot 4.8 .NET, Vulkan Forward+, uncapped, three fresh processes per build and adapter.
+The original trials and the 1080p repeats overlapped other Godot workloads. Treat
+those figures as observations under load and exclude them from isolated comparisons.
+The table gives medians and ranges in ms. The command frame includes simulation and view
+work. The impact row measures the frame in which damage first plays. Travel takes about
+a quarter second on the battle clock. The original effect showed damage during the command.
+
+| Phase | RX 7900 XT, 1080p High | Integrated Radeon, 720p Low |
+|---|---:|---:|
+| Original Meteor Shower command | 30.00 (27.72–31.43) | 57.45 (57.05–94.39) |
+| Meteor Shower command | 18.57 (15.18–24.34) | 26.91 (25.95–28.66) |
+| First damage frame | 3.49 (3.29–3.94) | 26.09 (25.67–28.34) |
+| Call the Herd command | 21.65 (18.56–27.71) | 35.25 (35.00–36.87) |
+| Fire Wall command | 9.18 (7.85–9.68) | 25.66 (25.28–25.87) |
+| Three zones, frame p95 | 1.71 (1.48–1.75) | 27.62 (27.20–27.90) |
+| Three zones, GPU p95 | 1.25 (1.22–1.27) | 26.55 (26.25–26.82) |
+
+Across the sustained samples High drew 21,020 frames, peaking at 399 draws, 1,043,218
+triangles and 385.6 MiB. Low drew 1,144 frames, peaking at 335 draws, 547,698 triangles
+and 276.1 MiB. Worst frames were 2.96 and 29.85 ms respectively. All six returns reached
+584 menu nodes and zero orphans.
+
+The original Meteor Shower, Fire Wall and Thornwall together triggered ten surface
+compilations on High and six on Low. One Low Thornwall command stalled for 929 ms.
+The hidden shader warm-up now draws a pulse, a meteor, zone paint and a thorn batch.
+All five spells recorded zero new pipelines in all six runs. Driver caches were retained
+and machine load varied between runs. The comparison cannot isolate shader cost from
+the change to playback or establish the cost of a fresh driver cache. Profile the remaining
+High command spikes separately from impact and sustained rendering.
+
+On the same RX 7900 XT at 1440p High, three cycles in one process put the first
+Meteor Shower command at 15.90 ms and repeats at 2.66 and 2.30 ms. Its first damage
+frames took 3.47, 2.83 and 2.96 ms. Call the Herd still took 20.56, 14.72 and 14.41 ms.
+Check guard loading and creation of the new stack before adding more shader samples.
+Across the three ten-second holds, frame p95 was 1.87–2.17 ms and the worst frame
+took 11.70 ms. Menu nodes and orphans stayed at 584 and zero.
+
+#### Frame pacing with a summon and three zones
+
+The five-second holds ran three times per preset in one process with Keep less.
+The table gives the range of mean FPS, medians of the per-cycle frame and viewport
+percentiles in ms, and the worst whole frame with its process frame number.
+The 720p and 1080p runs had no competing Godot process in the one-second samples.
+The 1440p runs overlapped other rendering jobs. Use them as observations under load
+and exclude them from comparisons between presets.
+
+| Output | FPS | Frame p50 / p95 | CPU p50 / p95 | GPU p50 / p95 | Worst ms @ frame |
+|---|---:|---:|---:|---:|---:|
+| 720p Low | 37.7–39.0 | 25.79 / 26.88 | 0.67 / 0.83 | 24.97 / 26.06 | 29.37 @ 2157 |
+| 1080p High | 710–718 | 1.38 / 1.53 | 0.32 / 0.41 | 1.25 / 1.33 | 27.71 @ 8131 |
+| 1440p Medium | 568–583 | 1.68 / 1.94 | 0.48 / 0.60 | 1.46 / 1.53 | 13.39 @ 5264 |
+| 1440p High | 480–551 | 1.89 / 2.48 | 0.64 / 0.96 | 1.56 / 1.71 | 27.98 @ 11310 |
+
+Low sustained 30 fps throughout the holds. One of 10,717 High frames at 1080p
+exceeded 8.33 ms. The trace shows no new pipeline at that spike. Its cause is
+unresolved. At 1080p the first Meteor Shower command took 15.04 ms and damage
+played about 250 ms later on a 3.44 ms frame. The two warm commands took 1.90
+and 1.42 ms. Call the Herd took 17.30, 10.78 and 10.07 ms. All spell phases
+were free of new pipelines. Cold entry to the crowded scene took 457 ms on Low
+and 526 ms on High. Actors alone took 146 and 129 ms respectively.
+
+A second 1440p check used the revised formations in the shared workspace.
+Both presets reached 397 draws and 1,030,660 primitives with three zones.
+Medium ran alone at 1.88–1.93 ms p95 with a worst frame of 13.39 ms.
+High reached 2.00–4.08 ms p95 with a worst frame of 23.76 ms. Separate roster
+renders started during that run. It cannot certify isolated High performance.
+
+#### Cost of the first summon
+
+A separate 1080p High run repeated the spell sequence ten times with the default
+180-frame hold. Each cycle started a new game in the same process. The arrival
+timers below refer to the first Pegasus before restore. The log also records a
+later arrival during quick combat, when the guard is already available.
+
+| Call the Herd, ms | First cycle | Median of cycles 2–10 |
+|---|---:|---:|
+| Whole frame | 19.66 | 12.79 |
+| Synchronous command | 16.52 | 10.11 |
+| Guard lookup and loading within command | 9.23 | 8.25 |
+| Building and attaching the stack within command | 0.36 | 0.27 |
+
+The guard lookup alone used almost the full 8.33 ms frame budget. Test preparing
+the requested guard while the player aims the spell. Measure the spellbook,
+cancel and cast frames together to catch any displaced stall. The first Meteor
+Shower command spent 8.86 ms in synchronous execution and subsequent commands
+spent 0.38–0.72 ms. None of the 50 casts compiled a pipeline.
+
+All ten exits returned to 584 nodes and zero orphans. Menu video memory rose
+from 302.3 to 303.4 MiB in cycle four and stayed there through cycle ten.
+Buffers stayed at 54.82 MiB. Resource counts settled at 107 from cycle three.
+
+#### Crowded siege memory and pipeline checks
+
+The 1440p RX 7900 XT runs used `-Battle Spells -Restarts 3 -Seconds 5`, seed 42 and
+Vulkan. Each row covers three trips from the menu through the map, battle, rebuild
+and return. Values are peak video MiB for each phase. Other rendering jobs overlapped
+these runs, so use the counts for sizing and exclude these timings from speed comparisons.
+
+| Preset and memory setting | Map before entry | Three zones | Entire run | Map after return | Menu range |
+|---|---:|---:|---:|---:|---:|
+| Medium, Keep less | 424.9 | 451.2 | 454.3 | 449.7 | 397.3–398.5 |
+| High, Keep less | 563.5 | 491.3 | 778.9 | 591.6 | 347.2 |
+| High, Auto | 563.5 | 482.7 | 776.0 | 588.6 | 347.2 |
+
+With the three zones visible, all nine samples peaked at 398 draws including 96
+shadow draws, and 1,057,914 primitives including 606,798 shadow primitives. The
+largest High allocation occurred during return. Auto allowed four, one and eight
+town layouts as system memory changed. This single-town fixture tests the held map
+and policy selection. It cannot establish the cost of filling a multi-town cache.
+Every exit settled at 584 menu nodes and zero orphans.
+
+The [frame traces](../technical/performance.md#battle-timing) distinguish first use
+from recurring setup. On the second and third entries the crowded siege still
+compiled three surface pipelines on Medium and five on High, plus three
+specializations on both. No draw-time compilation occurred on those frames.
+Check which resources are recreated on entry before expanding spell warm-up.
 
 #### Live camera and LAN privacy
 
@@ -486,7 +635,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-actor-flight`, `game-actor-rebirth` | 29, 31 | Check the Bone Dragon's lift and ground marker, then the Phoenix returning to its base after retaliation. |
 | `game-actor-return-fire` | 15–45 | Follow the Hunter's shot and the Monk's return shot. Check the hit flash and stack count at each end. |
 | `game-engine-glaive`, `game-engine-catapult`, `game-engine-cannon` | 64, 111, 119 | Follow the spinning miss, high stone and cannon shot. Inspect the cart and the tent healing the Archer. |
-| `game-cast-*`, `game-meteor-rubble` | 73–85 | Compare the three wall silhouettes and Consecrate against their cells. Check lightning, revival, the summoned stack and meteor impacts. |
+| `game-cast-*`, `game-meteor-rubble*` | 73–85 | Compare the three wall silhouettes and Consecrate against their cells. Check lightning, revival, the summoned stack and meteor impacts. Compare the same rubble at Normal, Fast and Instant speed. |
 | `game-battle-control`, `game-battle-teleport`, `game-battle-mirror` | 120–140 | Check facing and ownership, both ends of a transfer and independent appearance of the copy. |
 | `game-roster-*`, `game-siege-crowded` | 24, 56 respectively | Check labels on adjacent ranks, second columns, hovering bodies and the outer machine column. |
 | `game-siege-reinforcements` | 117 | Check the summoned Pegasus stack between the Footman and the cart after Call the Herd. |
@@ -505,7 +654,9 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [x] Sample both timeline edges and replay controls. The battle HUD samples cover 720p at 200%, 1080p at 150%, ultrawide and 1440p at 100%. Check the shot factor, report, layout, Earthquake, control, mirror and teleport scenarios.
 - [x] Build the solution, run the full tests and guard, and repeat field and siege profiling on both adapters. Inspect the map and editor with shared assets.
 - [x] Exercise missing guard art, target the keep and both towers beyond the grid, trace cold entry, and verify two concurrent Fire Walls in a full siege.
-- [ ] Measure a sustained late battle with several simultaneous zones, including first impact. Investigate entry stalls and repeat the Low zoom checks on a quiet machine.
+- [x] Measure first impact and a sustained fifth round with a summoned stack and three simultaneous zones on both adapters. Verify the restored field.
+- [x] Profile first-cast command spikes and cold entry separately from playback. Repeat both Low zoom sweeps without competing Godot jobs.
+- [ ] Reduce entry and summoned guard loading costs, then recheck the High frame outliers and repeat 1440p High timing without competing renders.
 - [x] Capture the 30 battle HUD layouts at the requested sizes, exercise grid and reach separately, check Instant combat and camera return, and inspect the hot-seat tournament deployment.
 - [ ] Review the remaining wing overlaps and attack poses by family. Check controller focus and cancellation with a physical pad as well as scripted button input.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.

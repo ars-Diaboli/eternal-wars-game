@@ -61,6 +61,7 @@ public partial class ShaderWarmup : SubViewport
         [
             Vfx.Dust(Colors.Tan), Vfx.Burst(Colors.Orange), Vfx.Aura(Colors.Green), Vfx.Fireflies(Vector3.One), .. Map.PieceMeshes.Samples(),
             .. Map.LastingEffects.Samples(),
+            .. Battle.BattleEffects.Samples(), .. Battle.BattleZoneView.Samples(),
         ];
 
     public override void _Process(double delta)

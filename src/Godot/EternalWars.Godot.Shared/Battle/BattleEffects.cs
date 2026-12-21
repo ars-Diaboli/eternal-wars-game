@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Effects;
@@ -12,7 +13,7 @@ internal static class BattleEffects
     private enum Motif { Seal, Life, Portal, Fracture }
     private static PlaneMesh? _pulse;
     private static MultiMesh? _bolt;
-    private static SphereMesh? _ember;
+    private static MultiMesh? _ember;
     private static readonly Color Amber = new("ffc275");
     private static readonly Color Violet = new("aa7bff");
 
@@ -27,18 +28,26 @@ internal static class BattleEffects
 
     public static void Portal(Node3D effects, Vector3 at) => Ring(effects, at, Violet, Motif.Portal, 2.1f);
 
-    public static void Play(Node3D effects, IEvent e, BattleStage stage, Func<Core.Domain.Common.SpellId, Color> colour)
+    public static void Play(Node3D effects, IEvent e, BattleStage stage, SpellCatalog spells)
     {
+        Color Colour(Core.Domain.Common.SpellId id) =>
+            Vfx.ElementColour(spells.TryGet(id, out var definition) ? definition.Element : SpellElement.All);
+
         switch (e)
         {
-            case BattleSpellCast { Target: { } unit } cast:
-                At(unit, colour(cast.Spell), Motif.Seal);
-                break;
-            case BattleSpellCast { Cell: { } cell } cast:
-                var at = BattleSpace.ToWorld(cell);
-                Ring(effects, at, colour(cast.Spell), Motif.Seal, 2.7f);
-                if (cast.Spell.Value == "chaos.meteor-shower") Meteors(effects, at);
-                else Vfx.Play(effects, Vfx.Burst(colour(cast.Spell), 1.2f), at + (Vector3.Up * 0.36f));
+            case BattleSpellCast cast:
+                // A click can carry both a cell and its occupant. Summons use the actual arrival event below.
+                var effect = spells.TryGet(cast.Spell, out var spell) ? spell.Effect : null;
+                if (effect?.Kind == SpellEffectKind.Summon) break;
+                var tint = Colour(cast.Spell);
+                if (cast.Target is { } unit && effect?.Reach != SpellReach.Area) At(unit, tint, Motif.Seal);
+                else if (cast.Cell is { } cell)
+                {
+                    var at = BattleSpace.ToWorld(cell);
+                    Ring(effects, at, tint, Motif.Seal, 2.7f);
+                    if (cast.Spell.Value != "chaos.meteor-shower")
+                        Vfx.Play(effects, Vfx.Burst(tint, 1.2f), at + (Vector3.Up * 0.36f));
+                }
                 break;
             case BattleUnitSpellDamaged damage:
                 if (damage.Spell.Value is "nature.call-lightning" or "nature.chain-lightning"
@@ -47,16 +56,16 @@ internal static class BattleEffects
                     Lightning(effects, struck.Position + struck.CenterOffset);
                 }
 
-                At(damage.Unit, colour(damage.Spell), Motif.Fracture);
+                At(damage.Unit, Colour(damage.Spell), Motif.Fracture);
                 break;
             case BattleSpellApplied applied:
-                At(applied.Unit, colour(applied.Spell), Motif.Seal, true);
+                At(applied.Unit, Colour(applied.Spell), Motif.Seal, true);
                 break;
             case BattleSpellResisted resisted:
                 At(resisted.Unit, new Color("c8ecff"), Motif.Seal);
                 break;
             case BattleSpellDispelled dispelled:
-                At(dispelled.Unit, colour(dispelled.Spell), Motif.Portal);
+                At(dispelled.Unit, Colour(dispelled.Spell), Motif.Portal);
                 break;
             case BattleUnitHealed healed:
                 At(healed.Unit, new Color("78ff83"), Motif.Life, true);
@@ -71,7 +80,9 @@ internal static class BattleEffects
                 Portal(effects, BattleSpace.Center(copy.Unit.Rect));
                 break;
             case BattleUnitSummoned summon:
-                Portal(effects, BattleSpace.Center(summon.Unit.Rect));
+                var arrival = BattleSpace.Center(summon.Unit.Rect);
+                Portal(effects, arrival);
+                Vfx.Play(effects, Vfx.Aura(Colour(summon.Spell)), arrival);
                 break;
             case BattleUnitRaised raised:
                 Portal(effects, BattleSpace.Center(raised.Unit.Rect));
@@ -139,42 +150,75 @@ internal static class BattleEffects
         tween.TweenCallback(Callable.From(arc.QueueFree));
     }
 
-    private static void Meteors(Node3D effects, Vector3 at)
+    // One draw for a bright head and its tapered trail. All three stones share this mesh.
+    private static MultiMesh Ember()
     {
-        _ember ??= new SphereMesh
+        var ember = new MultiMesh
         {
-            Radius = 0.115f, Height = 0.50f, RadialSegments = 8, Rings = 3,
-            Material = Light(new Color("ff882d")),
+            TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, InstanceCount = 6,
+            Mesh = new SphereMesh
+            {
+                Radius = 0.14f, Height = 0.36f, RadialSegments = 8, Rings = 3,
+                Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
+            },
         };
+        for (var i = 0; i < ember.InstanceCount; i++)
+        {
+            var u = i / 5f;
+            var width = 1f - (u * 0.92f);
+            ember.SetInstanceTransform(i, new Transform3D(Basis.FromScale(new Vector3(width, 1, width)), Vector3.Up * (u * 1.18f)));
+            ember.SetInstanceColor(i, new Color(4f, 2.4f, 0.6f).Lerp(new Color(0.9f, 0.045f, 0.005f), Mathf.Sqrt(u)));
+        }
+        return ember;
+    }
+
+    public static void Meteors(Tween tween, Node3D effects, Vector3 at)
+    {
+        var stones = new MultiMeshInstance3D[3];
+        tween.TweenCallback(Callable.From(() =>
+        {
+            foreach (var stone in stones) stone.Show();
+        }));
         for (var i = -1; i <= 1; i++)
         {
-            var end = at + new Vector3(i * 0.49f, 0.08f, Math.Abs(i) * 0.56f);
-            var meteor = new MeshInstance3D
+            var end = at + new Vector3(i * 0.55f, 0.08f, Math.Abs(i) * 0.56f);
+            var path = new Vector3(-1.7f, 4, 0) * (1f + (i * 0.14f));
+            var stone = stones[i + 1] = new MultiMeshInstance3D
             {
-                Position = end + new Vector3(-1.7f, 4, 0), Rotation = Vector3.Back * 0.40f,
-                Mesh = _ember, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                Position = end + path, Rotation = Vector3.Back * 0.40f, Visible = false,
+                Multimesh = _ember ??= Ember(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };
-            effects.AddChild(meteor);
-            var tween = meteor.CreateTween();
-            tween.TweenProperty(meteor, TweenPaths.Position, end, 0.17f + ((i + 1) * 0.08f));
-            tween.TweenCallback(Callable.From(() =>
-            {
-                Burst(effects, end, Amber);
-                meteor.QueueFree();
-            }));
+            effects.AddChild(stone);
+            tween.Parallel().TweenProperty(stone, TweenPaths.Position, end, 0.25f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         }
+
+        tween.TweenCallback(Callable.From(() =>
+        {
+            foreach (var stone in stones)
+            {
+                Burst(effects, stone.Position, Amber);
+                stone.QueueFree();
+            }
+        }));
     }
+
+    private static PlaneMesh Pulse => _pulse ??= new PlaneMesh
+    {
+        Size = Vector2.One,
+        Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_pulse.gdshader") },
+    };
+
+    public static IEnumerable<Node3D> Samples() =>
+    [
+        new MeshInstance3D { Mesh = Pulse, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+        new MultiMeshInstance3D { Multimesh = _ember ??= Ember(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+    ];
 
     private static void Ring(Node3D effects, Vector3 at, Color tint, Motif motif, float size)
     {
-        _pulse ??= new PlaneMesh
-        {
-            Size = Vector2.One,
-            Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_pulse.gdshader") },
-        };
         var ring = new MeshInstance3D
         {
-            Mesh = _pulse,
+            Mesh = Pulse,
             Position = at + (Vector3.Up * 0.063f),
             Scale = Vector3.One * size,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,

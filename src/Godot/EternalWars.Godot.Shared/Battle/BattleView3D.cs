@@ -7,7 +7,6 @@ using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Cameras;
-using EternalWars.Godot.Shared.Effects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -159,6 +158,8 @@ public partial class BattleView3D : Node3D
 
     /// <summary>Animations are still playing; the shown battlefield is behind the core state.</summary>
     public bool IsBusy => _queue.IsBusy;
+
+    public bool ShowsZone(int id) => _stage.ShowsZone(id);
 
     /// <summary>
     /// The replay viewer watches (ADR-164): nobody commands or deploys from this view, and every battle plays move by move at <see cref="Speed"/>,
@@ -329,7 +330,7 @@ public partial class BattleView3D : Node3D
         Tell<BattleUnitStunned>(events);
         Tell<BattleCreatureCast>(events);
         Tell<BattleUnitLeftKeep>(events);
-        Tell<BattleSpellCast>(events);
+        On<BattleSpellCast>(events, _stage.OnSpellCast);
         On<BattleUnitSpellDamaged>(events, _stage.OnSpellDamaged);
         On<BattleZoneCreated>(events, _stage.OnZoneCreated);
         On<BattleZoneExpired>(events, _stage.OnZoneExpired);
@@ -614,12 +615,9 @@ public partial class BattleView3D : Node3D
     private void Play(IEvent e)
     {
         if (_skipping || _instant || _queue.Speed == AnimationSpeed.Instant) return;
-        _stage.Effects(e, SpellColour);
+        _stage.Effects(e);
         Played?.Invoke(e);
     }
-
-    private Color SpellColour(EternalWars.Core.Domain.Common.SpellId spell) =>
-        _session.State.Spells.TryGet(spell, out var definition) ? Vfx.ElementColour(definition.Element) : Vfx.ElementColour(EternalWars.Core.Domain.Magic.SpellElement.All);
 
     /// <summary>An event that only adds its log line: a step without animation that narrates it.</summary>
     private void Tell<T>(IEventSubscriber events)

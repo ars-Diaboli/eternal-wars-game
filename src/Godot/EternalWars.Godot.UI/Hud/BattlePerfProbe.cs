@@ -4,6 +4,8 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Settings;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.Shared.Battle;
 using EternalWars.Godot.Shared.Effects;
@@ -16,8 +18,11 @@ namespace EternalWars.Godot.UI.Hud;
 public partial class BattlePerfProbe : Node
 {
     private readonly record struct Sample(int Cycle, string Phase, ulong Frame, double Ms, double Cpu, double Gpu,
-        RenderLoad Load, long Resources, ulong Textures, ulong Buffers);
+        RenderLoad Load, long Resources, ulong Textures, ulong Buffers, PipelineCounts Compiled, bool FirstDamage);
+    private PipelineCounts _pipelines;
+    private bool _firstDamage;
     private readonly List<Sample> _samples = new(8192);
+    private readonly List<string> _spellNotes = [];
     private IEnumerator<string> _steps = null!;
     private Action<string> _writeReport = null!;
     private Action<string, byte[]> _writeCapture = null!;
@@ -48,6 +53,7 @@ public partial class BattlePerfProbe : Node
         try
         {
             var now = Time.GetTicksUsec();
+            var pipelines = PipelineCounts.Now();
             if (_last != 0 && _steps.Current.Length > 0)
             {
                 var viewport = GetViewport();
@@ -55,10 +61,13 @@ public partial class BattlePerfProbe : Node
                 _samples.Add(new(_cycle, _steps.Current, Engine.GetProcessFrames() - 1, (now - _last) / 1000d,
                     cpu, gpu, RenderLoads.Sample(0, viewport), (long)Performance.GetMonitor(Performance.Monitor.ObjectResourceCount),
                     RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TextureMemUsed),
-                    RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.BufferMemUsed)));
+                    RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.BufferMemUsed), pipelines - _pipelines, _firstDamage));
             }
+            _firstDamage = false;
+            _pipelines = pipelines;
             _last = now;
             if (_steps.MoveNext()) return;
+            _writeCapture("frames.csv", System.Text.Encoding.UTF8.GetBytes(string.Join(System.Environment.NewLine, Trace())));
             _writeReport(string.Join(System.Environment.NewLine, Lines()) + System.Environment.NewLine);
             End(0);
         }
@@ -80,21 +89,22 @@ public partial class BattlePerfProbe : Node
     private IEnumerable<string> Run(string fixture, Action start, Func<bool> loading,
         Func<(GameSession Session, BattleView3D View)> game, Action leave)
     {
-        var siege = fixture.Equals("Siege", StringComparison.OrdinalIgnoreCase);
+        var spells = fixture.Equals("Spells", StringComparison.OrdinalIgnoreCase);
+        var siege = spells || fixture.Equals("Siege", StringComparison.OrdinalIgnoreCase);
         for (_cycle = 1; _cycle <= LaunchArguments.PerfRestarts; _cycle++)
         {
             for (var i = 0; i < 30; i++) yield return "";
             start();
             for (var i = 0; i < 60 || loading(); i++) yield return "";
             var (session, view) = game();
-            foreach (var phase in Cycle(fixture, siege, session, view)) yield return phase;
+            foreach (var phase in Cycle(fixture, siege, spells, session, view)) yield return phase;
             leave();
             for (var i = 0; i < 60; i++) yield return "";
             yield return "menu";
         }
     }
 
-    private IEnumerable<string> Cycle(string fixture, bool siege, GameSession session, BattleView3D view)
+    private IEnumerable<string> Cycle(string fixture, bool siege, bool spells, GameSession session, BattleView3D view)
     {
         var exit = LaunchArguments.PerfBattleExit;
         var player = session.State.CurrentPlayer.Id;
@@ -125,15 +135,16 @@ public partial class BattlePerfProbe : Node
         views?.Check(view, _cycle, "opening");
         if (exit == "entry") yield break;
 
-        foreach (var phase in Fight(battle, view, views?.Script, player, Execute)) yield return phase;
+        var action = spells ? Spells(battle, view, player, Execute) : Fight(battle, view, views?.Script, player, Execute);
+        foreach (var phase in action) yield return phase;
         views?.Check(view, _cycle, "hit");
         if (exit == "shot") yield break;
 
-        foreach (var phase in Finish(view, views, player, Execute, mapCamera)) yield return phase;
+        foreach (var phase in Finish(view, views, player, Execute, mapCamera, spells ? battle : null)) yield return phase;
     }
 
     private IEnumerable<string> Finish(BattleView3D view, BattleViews? views, PlayerId player,
-        Action<GameCommand> execute, Camera3D mapCamera)
+        Action<GameCommand> execute, Camera3D mapCamera, BattleState? spells)
     {
         var exit = LaunchArguments.PerfBattleExit;
         // Exercise the same reconstruction used on loading an ongoing battle.
@@ -143,6 +154,17 @@ public partial class BattlePerfProbe : Node
         if (!view.IsOpen || view.IsBusy || (views?.Script.Commander ?? view.Commander) != player) throw new InvalidOperationException("Restore lost command.");
         for (var i = 0; i < 60; i++) yield return "restored";
         views?.Check(view, _cycle, "restore");
+        if (spells is not null)
+        {
+            CheckSpells(spells, view);
+            if (OS.GetCmdlineUserArgs().Contains("--spell-frames"))
+            {
+                // Allow the battle reveal to finish even at uncapped frame rates.
+                var until = Time.GetTicksMsec() + 400;
+                while (Time.GetTicksMsec() < until) yield return "";
+                Capture(view, $"spells-{_cycle}-restore.png", _writeCapture);
+            }
+        }
         if (exit == "restore") yield break;
         execute(new AutoResolveBattleCommand(player));
         if (view.Watching) view.FinishAnimations();
@@ -155,6 +177,108 @@ public partial class BattlePerfProbe : Node
         if (GetViewport().GetCamera3D() != mapCamera || view.Camera.Current) throw new InvalidOperationException("Map camera not restored.");
         for (var i = 0; i < 90; i++) yield return "after";
         views?.Check(view, _cycle, "return");
+    }
+
+    private IEnumerable<string> Spells(BattleState battle, BattleView3D view, PlayerId player, Action<GameCommand> execute)
+    {
+        var capture = OS.GetCmdlineUserArgs().Contains("--spell-frames");
+        if (capture) _description += ", includes frame capture";
+        if (view.Speed != AnimationSpeed.Normal) throw new InvalidOperationException("Spell timings require normal battle speed.");
+        var target = battle.LivingUnits.First(u => u.Side == BattleSide.Defender && !u.IsMachine).Position;
+        (string Phase, string Spell, CellPosition Cell)[] casts =
+        [
+            ("meteor", "chaos.meteor-shower", target),
+            ("summon", "nature.summon-pack", new(10, 12)),
+            ("fire", "chaos.fire-wall", new(13, 9)),
+            ("thorns", "nature.thornwall", new(17, 15)),
+            ("darkness", "shadow.darkness", new(21, 8)),
+        ];
+        foreach (var (phase, spell, cell) in casts)
+        {
+            if (battle.HasCastThisRound(BattleSide.Attacker))
+            {
+                foreach (var frame in AdvanceRound(battle, view, player, execute)) yield return frame;
+                for (var i = 0; i < 30; i++) yield return "advance";
+            }
+            var command = new BattleCastCommand(player, new SpellId(spell), battle.UnitAt(cell)?.Id, cell);
+            foreach (var frame in Cast(view, phase, command, execute, capture))
+                yield return frame;
+        }
+
+        CheckSpells(battle, view);
+        if (capture) Capture(view, $"spells-{_cycle}-zones.png", _writeCapture);
+        var until = Time.GetTicksMsec() + (ulong)(LaunchArguments.PerfSeconds * 1000);
+        for (var i = 0; i < 180 || Time.GetTicksMsec() < until; i++) yield return "zones";
+    }
+
+    private static void CheckSpells(BattleState battle, BattleView3D view)
+    {
+        var units = view.GetNode<Node3D>("Field").GetChildren().OfType<BattleUnitView>();
+        if (!battle.LivingUnits.Any(u => u.IsSummoned && units.Any(v => v.Unit == u.Id && v.IsVisibleInTree())) ||
+            battle.Zones.Count != 3 || battle.Zones.Any(z => !view.ShowsZone(z.Id)))
+            throw new InvalidOperationException($"Expected a live summon and three mounted zones in round {battle.Round}.");
+    }
+
+    private static IEnumerable<string> AdvanceRound(BattleState battle, BattleView3D view, PlayerId player, Action<GameCommand> execute)
+    {
+        // Skip animations only while defending between measured casts.
+        var speed = view.Speed;
+        try
+        {
+            view.Speed = AnimationSpeed.Instant;
+            var round = battle.Round;
+            for (var i = 0; battle.Round == round || view.Commander != player; i++)
+            {
+                if (i >= 60 || view.Result is not null || !view.IsOpen)
+                    throw new InvalidOperationException($"Cannot advance round {round}: round={battle.Round}, busy={view.IsBusy}, active={battle.ActiveUnit?.Id}.");
+                // Automatic responses can finish on a later tick even at Instant speed.
+                if (view.Commander == player) execute(new BattleDefendCommand(player));
+                else yield return "advance";
+            }
+        }
+        finally { view.Speed = speed; }
+    }
+
+    private IEnumerable<string> Cast(BattleView3D view, string phase, BattleCastCommand command, Action<GameCommand> execute, bool capture)
+    {
+        var before = PipelineCounts.Now();
+        ulong? impact = null;
+        void Played(IEvent e)
+        {
+            if (impact is not null || e is not BattleUnitSpellDamaged hit || hit.Spell != command.Spell) return;
+            impact = Time.GetTicksUsec();
+            _firstDamage = true;
+        }
+        view.Played += Played;
+        try
+        {
+            var start = Time.GetTicksUsec();
+            execute(command);
+            var elapsed = Time.GetTicksUsec() - start;
+            yield return phase + "-cast";
+            var captured = false;
+            var landed = false;
+            do
+            {
+                if (capture && !landed && impact is not null)
+                {
+                    Capture(view, $"spells-{_cycle}-impact.png", _writeCapture);
+                    landed = true;
+                }
+                if (capture && !captured && Time.GetTicksUsec() - start >= (phase == "meteor" ? 185_000UL : 100_000UL))
+                {
+                    Capture(view, $"spells-{_cycle}-{phase}.png", _writeCapture);
+                    captured = true;
+                }
+                yield return phase;
+            } while (view.IsBusy || Time.GetTicksUsec() - start < 1_000_000);
+            if (phase == "meteor" && (impact is null || impact - start < 150_000))
+                throw new InvalidOperationException("Meteor Shower missed or applied damage before landing.");
+            var timing = impact is { } hit ? $", first damage {(hit - start) / 1000d:F2} ms" : "";
+            _spellNotes.Add(FormattableString.Invariant(
+                $"cycle {_cycle} {phase} pipelines: {PipelineCounts.Now() - before}{timing}, command {elapsed / 1000d:F2} ms"));
+        }
+        finally { view.Played -= Played; }
     }
 
     private static IEnumerable<string> Fight(BattleState battle, BattleView3D view, BattleSeats? script, PlayerId player, Action<GameCommand> execute)
@@ -235,17 +359,34 @@ public partial class BattlePerfProbe : Node
                 throw new InvalidOperationException($"Spectator received control at {phase}.");
             if (phase != "return" && (!view.IsOpen || !view.Visible || !view.Camera.Current))
                 throw new InvalidOperationException($"Spectator lost the battle camera at {phase}.");
-            using var image = view.GetViewport().GetTexture().GetImage();
-            var png = image.SavePngToBuffer();
-            if (png.Length == 0) throw new IOException($"Could not encode the {phase} frame.");
-            _save($"view-{cycle}-{phase}.png", png);
+            Capture(view, $"view-{cycle}-{phase}.png", _save);
             GD.Print($"Battle views: {phase}, hidden attachments={_attached}, camera={view.GetViewport().GetCamera3D().Name}");
         }
+    }
+
+    private IEnumerable<string> Trace()
+    {
+        yield return "cycle,phase,frame,ms,cpu_ms,gpu_ms,canvas,mesh,surface,draw,specialization,first_damage";
+        foreach (var s in _samples)
+        {
+            var p = s.Compiled;
+            yield return FormattableString.Invariant(
+                $"{s.Cycle},{s.Phase},{s.Frame},{s.Ms:F3},{s.Cpu:F3},{s.Gpu:F3},{p.Canvas},{p.Mesh},{p.Surface},{p.Draw},{p.Specialization},{(s.FirstDamage ? 1 : 0)}");
+        }
+    }
+
+    private static void Capture(BattleView3D view, string file, Action<string, byte[]> save)
+    {
+        using var image = view.GetViewport().GetTexture().GetImage();
+        var png = image.SavePngToBuffer();
+        if (png.Length == 0) throw new IOException($"Could not encode {file}.");
+        save(file, png);
     }
 
     private IEnumerable<string> Lines()
     {
         yield return _description;
+        foreach (var note in _spellNotes) yield return note;
         yield return "cycle phase frames total-ms fps frame-p50/p95 worst-ms@frame cpu-p50/p95 gpu-p50/p95 peak-draws shadows primitives shadow-primitives MiB nodes orphans resources textures-MiB buffers-MiB";
         foreach (var group in _samples.GroupBy(s => (s.Cycle, s.Phase)))
         {
