@@ -3,8 +3,16 @@ shader_type spatial;
 uniform sampler2D noise_field : filter_linear, repeat_enable;
 varying vec3 point;
 varying vec3 tint;
+varying float lit;
 
 void vertex() {
+    // Colour alpha selects a finish. The surface remains opaque.
+    lit = COLOR.a < 0.35 ? 1.0 : 0.0;
+    if (COLOR.a > 0.4 && COLOR.a < 0.6) {
+        float weight = 0.5 - VERTEX.x;
+        VERTEX.z += weight * 1.85 * sin(TIME * 2.4 + weight * 3.2);
+        VERTEX.y -= weight * (0.12 + 0.10 * sin(TIME * 1.8));
+    }
     point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
     tint = COLOR.rgb;
 }
@@ -22,6 +30,7 @@ void fragment() {
     vec2 joint = smoothstep(vec2(0.0), aa + 0.045, seam);
     float course = min(joint.x, joint.y);
     ALBEDO = tint * ((stone || roof) ? (0.76 + 0.38*value) * (0.68 + 0.32*course) : 1.0);
+    EMISSION = tint * lit * 1.35;
     ROUGHNESS = 0.84;
     SPECULAR = 0.22;
 }

@@ -78,6 +78,9 @@ public sealed class BattleFieldBuilder(Node3D field)
         Scenery?.Crossing(layout);
         var masonry = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_masonry.gdshader") };
         masonry.SetShaderParameter("noise_field", TerrainSplat.NoiseField);
+        var street = new BattleTownscape();
+        street.Bind(layout, masonry);
+        field.AddChild(street);
         foreach (var info in layout.Structures)
         {
             var node = new BattleFortification();

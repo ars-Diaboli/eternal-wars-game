@@ -27,11 +27,70 @@ public class BattleLandscapeTests
         Assert.Equal(level, original.Fort);
         Assert.Equal(original.Pattern, restored.Pattern);
         Assert.Equal(original.Surround(false), restored.Surround(false));
+        foreach (var prop in original.Surround(false))
+            Assert.Equal(original.Relief.HeightAt(prop.X, prop.Z), restored.Relief.HeightAt(prop.X, prop.Z));
         Assert.False(original.Fits(20, 6, 1));
         foreach (var structure in layout.Structures)
         {
             var rect = structure.Rect;
             Assert.False(original.Fits((rect.X + 0.5f) * BattleLandscape.CellSize, (rect.Y + 0.5f) * BattleLandscape.CellSize, 1));
+        }
+    }
+
+    [Theory]
+    [InlineData(28)]
+    [InlineData(30)]
+    [InlineData(34)]
+    [InlineData(BattleState.SiegeWidth)]
+    public void ReliefKeepsThePlayingPlaneMachinesAndStreetLevel(int columns)
+    {
+        var fort = columns == BattleState.SiegeWidth
+            ? SiegeLayout.Of(SiegeRules.Create(new SiegeSpec(3, 5, new TownTypeId(TownIds.Haven)))) : null;
+        var relief = new BattleLandscape(TerrainType.Subterranean, Location, columns, false, fort).Relief;
+        Assert.Equal(384, relief.X[^1] - relief.X[0]);
+        Assert.Equal(192, relief.Z[^1] - relief.Z[0]);
+        Assert.InRange((relief.X.Count - 1) * (relief.Z.Count - 1) * 2, 1, 14000);
+        var end = columns * BattleLandscape.CellSize + (fort is null ? 1.5f : 8);
+        for (var x = -1.5f; x <= end; x += 0.25f)
+        for (var z = -1f; z <= BattleState.Height * BattleLandscape.CellSize + 1; z += 0.25f)
+            Assert.Equal(0, relief.HeightAt(x, z));
+        if (fort is not null)
+        {
+            for (var x = SiegeRules.WallX * BattleLandscape.CellSize; x <= end; x += 0.5f)
+                Assert.Equal(0, relief.HeightAt(x, -2.5f));
+        }
+        Assert.True(relief.HeightAt(1, -8) > 0.5f);
+    }
+
+    [Fact]
+    public void TownArchitectureHasClearGroundBeyondBothEndsOfTheWall()
+    {
+        foreach (var level in new[] { 1, 2, 3 })
+        {
+            var layout = SiegeLayout.Of(SiegeRules.Create(new SiegeSpec(level, 4, new TownTypeId(TownIds.Sylvan))));
+            var land = new BattleLandscape(TerrainType.ForestFloor, Location, BattleState.SiegeWidth, false, layout);
+            var wall = SiegeRules.WallX * BattleLandscape.CellSize;
+            Assert.False(land.Fits(wall + 1, -3, 1));
+            Assert.False(land.Fits(wall + 1, BattleState.Height * BattleLandscape.CellSize + 3, 1));
+            Assert.All(land.Surround(false), p => Assert.True(p.X + p.Size / 2 < wall));
+            Assert.True(land.Surround(true).ToHashSet().IsProperSubsetOf(land.Surround(false)));
+        }
+    }
+
+    [Fact]
+    public void BeachKeepsTheSeaClearAndTheSkirtFollowsTheSameTriangleAsTheProps()
+    {
+        var beach = new BattleLandscape(TerrainType.Beach, Location, 30, false, null);
+        Assert.DoesNotContain(beach.Surround(false), p => p.Z < -1 && p.X is >= 0 and <= 15);
+        Assert.Equal(0, beach.Relief.HeightAt(7, -5));
+        var relief = new BattleLandscape(TerrainType.Highlands, Location, 30, false, null).Relief;
+        // Midpoints of the shared diagonal, including the coarser outer spans.
+        for (var j = 0; j < relief.Z.Count - 1; j++)
+        for (var i = 0; i < relief.X.Count - 1; i++)
+        {
+            var x = (relief.X[i] + relief.X[i + 1]) / 2;
+            var z = (relief.Z[j] + relief.Z[j + 1]) / 2;
+            Assert.Equal((relief[i + 1, j] + relief[i, j + 1]) / 2, relief.HeightAt(x, z), 5);
         }
     }
 

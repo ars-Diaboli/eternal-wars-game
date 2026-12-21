@@ -23,10 +23,16 @@ uniform bool coal;
 uniform vec2 extent;
 uniform float variation;
 uniform float wall;
+uniform bool keep;
 varying vec2 point;
+varying float bank;
+varying float distance_fade;
 
 void vertex() {
     point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+    bank = smoothstep(0.02, 0.26, 1.0 - NORMAL.y + VERTEX.y * 0.07);
+    vec2 outside = max(abs(point - extent * 0.5) - extent * 0.5, vec2(0.0));
+    distance_fade = smoothstep(3.0, 17.0, length(outside));
 }
 
 float noise_at(vec2 p) {
@@ -51,6 +57,18 @@ void fragment() {
     track *= 1.0 - smoothstep(0.50, 1.25, path + (medium - 0.5) * 0.46);
     float dirt = smoothstep(0.52, 0.82, wear + wear_edge);
     float blend = meadow ? 0.145 + 0.82*max(track, dirt) : 0.045 + 0.49*dirt;
+    // Exposed soil on the steep faces. The central play surface has no bank.
+    blend = mix(blend, 0.80, bank * smoothstep(0.23, 0.68, wear));
+    // Two broken wheel marks fan out into the grass behind the attacking army.
+    // Fade before the deployment cells so the marks cannot be mistaken for a route.
+    if (meadow) {
+        float approach = smoothstep(0.12, 1.65, -point.x) * (1.0 - smoothstep(6.0, 10.0, -point.x));
+        float bend = 0.038 * point.x * point.x + 0.47 * (medium - 0.5) + 0.38 * (broad - 0.5);
+        float lane = abs(point.y - extent.y * 0.49 + bend);
+        float ruts = 1.0 - smoothstep(0.035, 0.22, abs(lane - 0.38) + 0.09 * fleck);
+        float worn = 0.22 * (1.0 - smoothstep(0.52, 0.91, lane)) + 0.66 * ruts;
+        blend = max(blend, approach * worn * (0.50 + 0.58 * medium));
+    }
     if (coal) {
         float rut = abs(abs(point.y - extent.y*0.49 + broad*0.5) - 0.43);
         blend += (1.0 - smoothstep(0.06, 0.24, rut)) * 0.22;
@@ -70,10 +88,15 @@ void fragment() {
         if (coast) {
             float shore = point.y + 1.15 + (broad - 0.5)*2.7 + 0.22*medium;
             water = 1.0 - smoothstep(-1.25, 0.15, shore);
-            base += vec3(0.18,0.23,0.22) * (1.0 - smoothstep(0.0,0.32,abs(shore + 0.53))) * fleck;
+            float wash = 0.12 * sin(TIME * 0.58 + point.x * 0.67);
+            float foam = 1.0 - smoothstep(0.02,0.27,abs(shore + 0.60 + wash + 0.15*fleck));
+            base += vec3(0.34,0.46,0.42) * foam * (0.25 + fleck) * rim;
         }
         float wave = noise_at(point*vec2(2.0,14.0) + vec2(0.0, TIME * 0.29));
         vec3 pool = marsh ? vec3(0.028,0.065,0.045) : vec3(0.030,0.20,0.235);
+        if (coast) {
+            pool = mix(pool, vec3(0.016,0.064,0.104), smoothstep(1.0,7.0,-point.y + broad));
+        }
         base = mix(base, pool*(0.78 + wave*0.42), water*(marsh ? 0.59 : 0.94));
         gloss = water * 0.65;
     }
@@ -88,9 +111,15 @@ void fragment() {
     }
     if (wall > 0.0) {
         float yard = smoothstep(wall, wall + 0.46, point.x + (fleck - 0.5)*0.14);
-        float lane = 1.0 - smoothstep(0.72, 1.32, path + (fleck - 0.5)*0.32);
+        // A worn route from the bridge that goes around the keep, then leaves through the houses.
+        float beyond = point.x - extent.x;
+        float sweep = smoothstep(-1.85, 0.45, beyond) * (1.0 - smoothstep(0.8, 3.65, beyond));
+        float road = point.y - extent.y*0.5 + (keep ? 1.53 * sweep : 0.0)
+                   - 0.85 * smoothstep(3.0, 7.0, beyond) + (broad - 0.5)*0.24;
+        float span = abs(road) + (fleck - 0.5)*0.16;
+        float lane = 1.0 - smoothstep(0.78, 1.10, span);
         // Sample the opaque middle of the road. Break up wheel tracks away from the gate.
-        float crosswise = point.y * 0.28;
+        float crosswise = mix(point.y, road + extent.y * 0.5, lane) * 0.28;
         if (unpaved) {
             crosswise += (0.34*broad + 0.13*medium + 0.04*fleck) * (1.0 - lane);
         }
@@ -101,16 +130,26 @@ void fragment() {
         if (unpaved) {
             court = mix(court, yard_colour.rgb * (0.66 + 0.65*fleck + 0.48*medium), 0.62 - 0.32*lane);
         }
-        base = mix(base, mix(loam, court, 0.55), track * 0.74);
-        base = mix(base, mix(court * 0.72, court * 1.24, lane), yard);
+        float rut = 1.0 - smoothstep(0.03,0.15,abs(span - 0.43));
+        float kerb = 1.0 - smoothstep(0.025,0.105,abs(span - 0.93));
+        float drain = abs(point.x - wall - 0.82);
+        float gutter = (1.0 - smoothstep(0.045,0.12,drain)) * (1.0 - lane);
+        float lit_edge = 1.0 + 0.26 * (1.0 - smoothstep(0.55,1.66,point.x - wall));
+        float wear_line = rut * (0.25 + 0.75 * medium);
+        base = mix(base, mix(loam, court, 0.55) * (1.0 - 0.32 * wear_line), track * 0.84);
+        float band = mix(0.72, 1.42, lane) - 0.32*gutter - 0.28*wear_line;
+        band += kerb * (unpaved ? 0.09 : 0.42) * (0.5 + medium);
+        base = mix(base, court * band * lit_edge, yard);
         float laid = max(track, yard);
         relief = mix(relief, vec3(0.5, 0.5, 1.0), laid * 0.72);
         gloss *= 1.0 - laid;
         glow *= 1.0 - laid;
     }
     float shade = mix(0.70, 1.20, medium * 0.4 + broad * 0.6);
-    ALBEDO = base * shade * (1.0 - rim * (cavern ? 0.59 : 0.34));
-    EMISSION = glow;
+    float falloff = 1.0 - rim * (cavern ? 0.59 : 0.34);
+    vec3 distant = cavern ? vec3(0.016,0.015,0.030) : vec3(0.10,0.14,0.16);
+    ALBEDO = mix(base * shade * falloff, distant, distance_fade * (cavern ? 0.67 : 0.31));
+    EMISSION = glow * (1.0 - 0.65 * distance_fade);
     NORMAL_MAP = relief;
     NORMAL_MAP_DEPTH = 0.67;
     AO = mix(1.0, texture(occlusion, uv).r, 0.6*(1.0 - blend));

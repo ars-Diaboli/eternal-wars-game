@@ -995,6 +995,17 @@ $scenarios = @(
     @{ Name = 'game-siege-gate'; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
        ExpectedLog = 'The Ballista destroys the gate'
        Input = '3:key:Enter;10:key:Up;62:key:D;72:click:972,327' },
+    # Aim at the same off-grid footprint. Only a collapse removes the shooter's brass band.
+    @{ Name = 'game-siege-keep-damage'; App = 'EternalWars.Game'; Frames = 104; Map = $siegeMagicMap
+       GroundCode = 'g'; MasterBallistics = $true; Seed = 42; ExpectedLog = 'The Ballista hits the keep: 1 hit point(s) left.'
+       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1352,327' },
+    @{ Name = 'game-siege-keep'; App = 'EternalWars.Game'; Frames = 115; Map = $siegeMagicMap
+       GroundCode = 'g'; MasterBallistics = $true; Seed = 1; ExpectedLog = 'The keep falls: Archer'
+       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:1352,327' },
+    @{ Name = 'game-siege-keep-instant'; App = 'EternalWars.Game'; Frames = 80; Map = $siegeMagicMap
+       GroundCode = 'g'; MasterBallistics = $true; Seed = 1; ExpectedLog = 'The keep falls: Archer'
+       Settings = '{"speed":{"battle":"Instant"}}'
+       Input = '3:key:Enter;10:key:Up;32:key:D;43:click:1352,327' },
     # F9 is available on the adventure map. Finish the first battle before loading the open siege.
     @{ Name = 'game-siege-reload'; App = 'EternalWars.Game'; Frames = 184; Map = $siegeMagicMap; Seed = 42
        ExpectedLog = 'The Ballista destroys the gate'; ExpectedField = '36x24 fort=3'; ReloadGate = $true
@@ -1366,6 +1377,11 @@ $scenarios += @{ Name = 'game-bank-churchyard'; App = 'EternalWars.Game'; Frames
     Map = $siegeMagicMap; GroundCode = 'g'; Bank = $true; Seed = 42
     Input = '3:key:Enter;10:key:Up'; ExpectedLog = 'against Churchyard guard.'; ExpectedField = '30x24 fort=0' }
 . "$PSScriptRoot/smoke/battle-roster.ps1"
+$scenarios += @{ Name = 'game-siege-threshold'; App = 'EternalWars.Game'; Frames = 166
+    Map = $siegeMagicMap; GroundCode = 'g'; Seed = 1; Roster = @('necropolis.bone-dragon','haven.pikeman')
+    CastSpell = 'arcana.teleport'; School = 'academy'; ExpectedField = '36x24 fort=3'
+    Input = '3:key:Enter;10:key:Up;26:key:Enter;84:key:C;88:press:Teleport;95:click:345,325;101:click:1074,320;127:click:911,326'
+    ExpectedLog = 'Teleport takes Bone Dragon across the field' }
 $scenarios += @{ Name = 'game-siege-crowded'; App = 'EternalWars.Game'; Frames = 66
     Map = $siegeMagicMap; GroundCode = 'g'; Seed = 42; Resolution = '2560x1440'; Args = @('--budget=2560x1440')
     Roster = $crowdedRoster
@@ -1412,6 +1428,7 @@ foreach ($scenario in $selected) {
         $fixture.heroes[0].type = $scenario.Driver
         $fixture.heroes[0].warMachines = @('Offensive','Tent','Cart')
     }
+    if ($scenario.MasterBallistics) { $fixture.heroes[0].skills['machines.ballistics'] = 'Master' }
     if ($scenario.Flyers) {
         $fixture.heroes[0].army[0].creature = 'haven.griffin'
         $fixture.heroes[0].army[1].creature = 'necropolis.bone-dragon'
@@ -1431,6 +1448,11 @@ foreach ($scenario in $selected) {
     if ($scenario.CastSpell) {
         $fixture.heroes[0].spells = @($scenario.CastSpell)
         $fixture.heroes[0].skills["magic.$($scenario.School).spells"] = 'Master'
+    }
+    if ($scenario.Name -eq 'game-siege-threshold') {
+        # A worn scroll uses Mastery, giving the dragon the whole field as a landing choice.
+        $fixture.heroes[0].skills['magic.academy.mastery'] = 'Basic'
+        $fixture.heroes[0].artifacts = @('spell-scroll-2:arcana.teleport')
     }
     if ($scenario.Columns) { $fixture.heroes[0].skills['tactics.tactics'] = 'Expert' }
     if ($scenario.Bank) {

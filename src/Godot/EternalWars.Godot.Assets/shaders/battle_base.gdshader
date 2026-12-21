@@ -3,6 +3,7 @@ shader_type spatial;
 instance uniform vec3 owner_tint;
 instance uniform bool active_turn;
 instance uniform bool rectangular;
+instance uniform bool keep_guard;
 varying vec2 p;
 void vertex() {
     p = VERTEX.xz * 2.0;
@@ -19,4 +20,11 @@ void fragment() {
     METALLIC = edge * 0.65;
     ROUGHNESS = 0.72 - 0.31*edge;
     EMISSION = owner_tint*rim*0.58 + (active_turn ? vec3(1.9,1.82,1.49)*smoothstep(0.80,0.90,r) : vec3(0.0));
+    if (keep_guard) {
+        // Crenellated brass band inside the team rim. Keep the active highlight outside it.
+        float teeth = smoothstep(-0.25, 0.25, cos(atan(p.y, p.x + 0.0001) * 10.0));
+        float parapet = smoothstep(0.41, 0.47, r) * (1.0 - smoothstep(0.55, 0.61, r - 0.13 * teeth));
+        ALBEDO = mix(ALBEDO, vec3(0.84,0.50,0.15), parapet);
+        EMISSION += vec3(0.45,0.22,0.03) * parapet;
+    }
 }

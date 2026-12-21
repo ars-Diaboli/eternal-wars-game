@@ -190,6 +190,8 @@ public partial class BattleUnitView : Node3D
     /// <summary>How high a small flyer's figure floats over its plate.</summary>
     private const float Hover = 0.18f;
 
+    internal void SetKeepProtection(bool value) => _plate.SetInstanceShaderParameter("keep_guard", value);
+
     private void PaintPlate(Color colour)
     {
         var tint = colour.SrgbToLinear();

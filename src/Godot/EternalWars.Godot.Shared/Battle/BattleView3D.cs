@@ -329,7 +329,7 @@ public partial class BattleView3D : Node3D
         Tell<BattleUnitSpellbound>(events);
         Tell<BattleUnitStunned>(events);
         Tell<BattleCreatureCast>(events);
-        Tell<BattleUnitLeftKeep>(events);
+        On<BattleUnitLeftKeep>(events, _stage.OnLeftKeep);
         On<BattleSpellCast>(events, _stage.OnSpellCast);
         On<BattleUnitSpellDamaged>(events, _stage.OnSpellDamaged);
         On<BattleZoneCreated>(events, _stage.OnZoneCreated);

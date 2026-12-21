@@ -4,7 +4,7 @@
 
 **Playable scenes** · [Fields and controls](../design/presentation.md#battle-screen) · [Fortifications](../design/combat.md#sieges) · [ADR-736](../../memory-bank/decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) · [ADR-737](../../memory-bank/decisions/presentation.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) · [ADR-739](../../memory-bank/decisions/presentation.md#adr-739-battle-actors-and-spell-effects-2026-12-21)
 
-The camera evidence below records the starting point. Shared framing, grid, posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and regional buildings. Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. Relief beyond the field, bespoke skyline art, articulated motion, entry latency and the remaining multiplayer and export checks remain open.
+The camera evidence below records the starting point. Shared framing, grid, posed guards, six war machines and five lasting spell zones work across the 19 walkable terrains. [BattleBiome](../../src/Core/EternalWars.Core.Domain/Presentation/BattleBiome.cs) lists the surface pairing and scenery assets for each ground. The eight playable towns use [individual defences](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleFortification.cs) and a [street with regional buildings](#siege-camera-checks). Conflux and Dragon Utopia have special layout support only. The flat picking plane and combat events remain unchanged. The [perimeter](#6-dress-the-perimeter-in-layers) rises beyond the level apron. Bespoke skyline art, articulated motion, entry latency, controller and export checks remain open.
 
 Scope covers field battles, the playable grid and the town seen during a siege. The separate town screen supplies visual references and potential shared parts. The plan leaves combat rules, saves, LAN messages and HUD commands intact. The remaining art and performance targets are proposals.
 
@@ -92,6 +92,23 @@ Update masks on queue idle, deployment, settings, intent and queued zone or obst
 4. **Outer edge** — Continue the land into broad, simpler masses with less contrast and cooler distance. Use a shallow bank and distant ridgeline for a clearing, a rock ceiling suggestion and enclosing shelves for a cavern. Prefer opaque silhouettes. Keep particles and moving light outside the central action.
 5. Reject candidates whose projected crowns, roofs, shadows or wind bounds cross protected silhouettes at near, default or far zoom. Thin the near side first. Build the placements once in stable order. Lower presets draw a subset of the same groups. **Exit check** — The place still reads in a still frame with atmosphere off and both armies remain the first things the eye finds.
 
+#### Ground and placement checks
+
+[BattleRelief](../../src/Core/EternalWars.Core.Domain/Presentation/BattleRelief.cs) samples the
+banks every half metre around the field and uses wider spans towards the edge of the
+384 × 192 m surface. The [ground mesh](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleGroundMesh.cs)
+uses one indexed surface. At 36 × 24 cells it needs 13,056 triangles against a 14,000
+triangle budget. Place each prop on the triangle under its foot. Bilinear interpolation
+can lift it off a steep slope. Keep the 1.5 m machine margin and the deeper 2.5 m
+strip behind the siege towers flat.
+
+Compare frames 25 and 34 of `game-field-*` for changes in silhouette after Wait.
+Inspect the grass approach, open beach, lava and cavern at normal zoom. Use
+`game-battle-zoom` frames 26, 33 and 42 to check the foreground against the HUD
+and the dip behind the round plate. Compare `game-fortress-haven` frames 60 and
+92 for an unchanged street and an open breach. Check the banks without atmosphere
+in `game-battle-marsh-low` and with overlays off in `game-battle-ice-medium`.
+
 #### Terrain recipes
 
 Use [SceneryFamilies.Of](../../src/Core/EternalWars.Core.Domain/Objects/SceneryFamilies.cs) for the initial eight art pools. Keep the distinct [terrain identities](../../src/Core/EternalWars.Core.Domain/Map/TerrainCatalog.cs). Start with one composition per family and a second arrangement for the common green and dry fields. The proposed accents are visual only.
@@ -167,6 +184,35 @@ Use the [faction paintings](../content/faction-art.md) for finished art. Some cu
 | Dragon Utopia | Granite, paired rib arch and tarnished vault doors | Eyrie caves and small keeper roofs, sparse wind-bent trees |
 
 The last two rows cover special content if supplied. No new playable town follows from the art list. Review Haven first, then Inferno for emission and Bestiary for wet surfaces. **Exit check** — Hide names and flags. Ask reviewers to distinguish factions by silhouette, identify fort level and point to a damaged section without reading the log.
+
+#### Siege camera checks
+
+The [townscape](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleTownscape.cs) shares
+[masonry](../../src/Godot/EternalWars.Godot.Shared/Battle/SiegeMasonry.cs) with the targets.
+The existing regional dwelling, inn and market meshes supply the main roof groups.
+The additional architecture fits in roughly 12 × 15 m around the street with a 3,500 triangle
+allowance. Count the instances in the `Battle townscape` line separately from those imported
+houses and existing defences. Haven uses 600 triangles at Fort, 1,488 at Citadel and 2,448
+at Castle. Across the eight Castles the added geometry costs 1,812–2,540 triangles in three
+to five batches. Keep the two lower terraces clear of the street and outside deployment.
+
+Use the [fixture commands](#reproduction) with the recorded seeds. Compare a 1600 × 900
+view with the 720p Low marsh and 1440p Inferno and crowded fixtures.
+
+| Fixture | Frames | What to check |
+|---|---|---|
+| `game-fortress-*` | 60, 96 | The road meets the bridge. Only the struck gate falls. Labels and targets stay distinct from the galleries. |
+| `game-siege-earthquake`, `game-siege-reload` | 136, then 98 and 179 | Two separate coping breaks after the quake. The saved gate stays open with debris at its sides. |
+| `game-siege-keep-damage` | 98 | Seed 42 leaves one hit point. The roof breaks and the archer keeps its brass ring. |
+| `game-siege-keep`, `game-siege-keep-instant` | 109, 72 | Seed 1 drops the keep. The ring disappears, the archer stays in place and the follow-up shot opens a separate breach. |
+| `game-siege-threshold` | 118, 158 | A 4 × 4 Bone Dragon teleports inside the yard and flies back onto the bridge. Check the footprint and label on each side. |
+
+Two seed 42 Vulkan Keep less cycles per adapter gave siege zoom p95 of 28.95 and
+29.24 ms on the integrated Radeon at 720p Low and 1.55 and 1.53 ms on the RX 7900 XT
+at 1080p High. Each sweep contains 100 frames. Peak draws were 239 and 271 respectively.
+First entry took 1,523 and 660 ms, then 102 and 146 ms on re-entry. No other Godot process
+appeared in the one-second samples. These are whole-scene measurements. The two processes
+do not establish a cost for any one architectural feature.
 
 ### 10. Bring actors and effects up to the same standard
 
@@ -399,6 +445,26 @@ pipelines for the field and 43 for the siege. Warm entries compiled none in
 that category and still stalled. No entry recorded draw-time compilation.
 Keep entry on the optimization list. Ground preparation is the largest measured
 component, and the time outside the field builder also needs investigation.
+
+#### Perimeter performance
+
+The raised banks use the same seed, presets and 100-frame zoom sweep as above.
+Each row covers three cycles in one process. Peaks include the rest of the battle.
+
+| Scene | Zoom p95 (ms) | Peak draws | Peak primitives |
+|---|---:|---:|---:|
+| Low field | 33.94–38.51 | 162 | 498,577 |
+| High field | 1.92–2.12 | 183 | 1,121,867 |
+| High siege | 1.68–1.71 | 261 | 663,095 |
+
+The Low field and High siege ran without a second Godot process. Low's worst
+zoom frame took 40.17 ms. All 300 frames met the 20 fps target. The earlier
+30 fps margin needs attention. Another Godot process overlapped the end of the
+High field run and parts of both field repeats. Treat the repeats (Low p95
+34.14–41.38 ms and High 2.01–3.42 ms) as shared-load observations only.
+First field entry took 1.31 s on Low and 1.57 s on High after the shader change,
+then 518 and 509 ms in the repeat processes. Cache state and concurrent actor
+changes prevent assigning that difference to the ground.
 
 #### Roster and encounter checks
 
@@ -636,7 +702,7 @@ dotnet build EternalWars.sln
 $out = Join-Path $PWD ".shots/battle-art-$(Get-Date -Format yyyyMMdd-HHmmss)"
 $views = 'game-fog-grove,game-ridges,game-battle-3d,game-battle-narrow,game-battle-zoom,game-necromancy,game-town-shell,game-siege-fort,game-siege-citadel,game-siege-gate,game-siege-low,game-battle-budget,game-battle-zone'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $views -Out $out
-$coverage = 'game-field-*,game-fortress-*,game-battle-inferno-budget,game-battle-marsh-low,game-battle-ice-medium'
+$coverage = 'game-field-*,game-fortress-*,game-battle-inferno-budget,game-battle-marsh-low,game-battle-ice-medium,game-siege-earthquake,game-siege-keep*,game-siege-threshold'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $coverage -Out "$out-coverage"
 $actors = 'game-actor-*,game-engine-*,game-cast-*,game-battle-magic,game-battle-control,game-battle-mirror,game-battle-teleport,game-meteor-rubble,game-shot-factor,game-battle-report-720p'
 ./tools/smoke-godot.ps1 -NoBuild -Jobs 1 -Only $actors -Out "$out-actors"

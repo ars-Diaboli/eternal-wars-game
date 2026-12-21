@@ -16,8 +16,14 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   clover and ivy boulders, snow has frosted firs, ice has blue ridges and coal has a worn haul track.
   Shallow water shows the bed through the ripples. Lava glows most strongly outside the grid.
   Snow, ice, sand, beach, rough, wasteland and shallows use dark grid lines and a deeper blue reach.
-  Keep tall scenery outside machine positions and the tower and street approaches. Ground variation
-  and planting stay in place across damage and reload. Low keeps a subset of the same planting.
+  Keep the field, machine positions and siege street level. Beyond them, group rock and brush on
+  uneven banks. Leave a dip behind the round plate except in caverns. Keep the foreground low
+  and the towers clear. Grass wheel tracks fade before deployment. On beaches, leave open water
+  beyond the tide line. Ground and planting stay in place across damage and reload. Low keeps
+  a subset of the same planting.
+- **Keep protection** (ADR-120, ADR-736). A crenellated brass band inside the team rim marks
+  the [keep shooter](../combat.md#sieges) on its actual cells. Keep the band while the damaged
+  keep stands. Remove it when the keep falls, without moving the stack or hiding its turn ring.
 - **Detail distance** (ADR-741). The battle camera uses the map's scenery setting, render scale
   and overlapping detail bands. Group the smallest litter separately from the verge. Give creatures
   35% more projected size for detail selection. Use the resting footprint so a wing beat cannot

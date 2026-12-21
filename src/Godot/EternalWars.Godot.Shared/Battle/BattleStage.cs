@@ -98,6 +98,7 @@ public sealed class BattleStage(
             var view = CreateUnit(info, unit.Creature, unit.Owner);
             view.Visible = info.Count > 0;
             view.SetHealth(unit.TopHealth);
+            if (unit.InKeep) view.SetKeepProtection(true);
         }
 
         if (timer is not null)
@@ -241,6 +242,11 @@ public sealed class BattleStage(
         {
             node.QueueFree();
         }
+    }));
+
+    public void OnLeftKeep(BattleUnitLeftKeep e) => Step(null, Then(e, () =>
+    {
+        if (_units.TryGetValue(e.Unit, out var view)) view.SetKeepProtection(false);
     }));
 
     /// <summary>A stack taken over or let go (ADR-150) takes its new side's colour.</summary>
@@ -444,7 +450,7 @@ public sealed class BattleStage(
             {
                 if (tower is { } shooter)
                 {
-                    Animations.Shot(t, BattleSpace.Center(shooter.Rect) + (Vector3.Up * 1.4f), to + target.CenterOffset, 0.35f);
+                    Animations.Shot(t, shooter.Node.FiringPort, to + target.CenterOffset, 0.35f);
                 }
 
                 Animations.Hit(t, target, $"-{e.Killed}", to);

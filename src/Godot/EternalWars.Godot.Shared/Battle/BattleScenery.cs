@@ -79,6 +79,7 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
             };
             mat.SetShaderParameter("stones", GD.Load<Texture2D>($"res://shared/textures/paths/road_{road}.png"));
             mat.SetShaderParameter("unpaved", road == "dirt");
+            mat.SetShaderParameter("keep", land.Fort >= 2);
         }
 
         mat.SetShaderParameter("noise_field", TerrainSplat.NoiseField);
@@ -97,8 +98,8 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         field.AddChild(new MeshInstance3D
         {
             Name = land.Terrain.ToString(),
-            Mesh = new PlaneMesh { Size = new Vector2(384, 192), Material = mat },
-            Position = BattleSpace.ToWorld(width / 2f, height / 2f),
+            Mesh = BattleGroundMesh.Build(land.Relief, mat),
+            Position = BattleSpace.Origin,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         });
     }
@@ -147,7 +148,8 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
                 continue;
             }
 
-            var transforms = group.Select(p => Fit(model, p.Size, p.Size, BattleSpace.Origin + new Vector3(p.X, -p.Size * 0.025f, p.Z), p.Turn)).ToList();
+            var transforms = group.Select(p => Fit(model, p.Size, p.Size,
+                BattleSpace.Origin + new Vector3(p.X, land.Relief.HeightAt(p.X, p.Z) - p.Size * 0.025f, p.Z), p.Turn)).ToList();
             Batch(border, model, group.Key.Model, transforms, group.Key.Casts);
         }
     }
@@ -260,18 +262,18 @@ internal sealed class BattleScenery(Node3D field, BattleLandscape land, Graphics
         var edge = width * BattleSpace.CellSize;
         // Face the open approach with a pair of houses. Higher forts extend the street outwards.
         Place(BuiltInMapObjects.Dwelling, "Houses", 2.15f, 1.65f,
-            (1.60f, 2.83f, 0.30f), (1.74f, 9.10f, -0.48f));
+            (1.60f, 2.48f, 0.30f), (1.74f, 9.44f, -0.48f));
         Place(BuiltInMapObjects.MapTavern, "Inn", 2.42f, 1.82f, (2.18f, 0.22f, -0.30f));
         if (land.Fort >= 2)
         {
             Place(BuiltInMapObjects.Marketplace, "Market", 2.52f, 1.66f,
-                (2.35f, 11.75f, 0.32f), (4.25f, 2.54f, -0.12f));
+                (2.35f, 11.93f, 0.32f), (4.25f, 2.37f, -0.12f));
         }
 
         if (land.Fort == 3)
         {
             Place(BuiltInMapObjects.Dwelling, "OuterRow", 2.30f, 1.86f,
-                (4.8f, -0.26f, 0.24f), (4.66f, 8.82f, -0.23f));
+                (4.8f, -0.04f, 0.24f), (4.66f, 9.34f, -0.23f));
         }
 
         void Place(string id, string name, float span, float height, params (float X, float Z, float Turn)[] plots)

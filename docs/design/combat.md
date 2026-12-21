@@ -170,9 +170,12 @@ ADR-099, ADR-106, built ADR-109 and ADR-120 (CMB-11). Numbers are placeholders; 
   few of its houses beyond the defenders' edge (more behind a stronger fort).
   In 3D (ADR-736, ADR-737) the field retains the encounter terrain up to the defences. Follow the
   approach through the gate to the town's yard. Only a fort with a moat has a plank crossing.
-  Dwellings and an inn stand beyond the defenders. A Citadel adds a market and a Castle a second
-  row of houses. The keep and flank towers each have their own target. Damage breaks the crown
-  of the affected structure. At zero health the centre clears and fragments remain at the ends.
+  At Fort level a covered gallery, dwellings and an inn frame the yard. A Citadel adds a market,
+  steps and a faction landmark. The street bends around the keep. A Castle adds another row of
+  houses and galleries. These buildings show the fort level and faction only. Keep the street
+  clear of field vegetation. The keep and flank towers each have their own target. Damage breaks
+  the coping, braces or roof of the affected structure. At zero health fragments and broken gate
+  timbers lie along the sides of the opening. The bridge stays in place.
   - Haven has pale battlements, paired slate turrets and a gold sun. Sylvan has tiered green
     roofs above leaf-shaped parapets. Academy has bronze bands around verdigris domes.
   - Necropolis has a pale-tipped needle among shorter spikes. Inferno has open crowns over

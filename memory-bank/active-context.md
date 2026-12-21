@@ -12,9 +12,10 @@
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)
   with a physical controller. Cell targeting still uses the mouse. Compare future jointed models
   against the [creature captures](../docs/papers/battle-scene-plan.md#reproduction).
-- **Battle rendering**. Review attack poses, prolonged spells, hot-seat and spectator cameras.
-  Recheck crowded ranks, gate damage, save restoration and cleanup with the
-  [battle fixtures](../docs/papers/battle-scene-plan.md#reproduction).
+- **Battle rendering**. Investigate [entry stalls](../docs/papers/battle-scene-plan.md#isolated-entry-and-zoom-repeats)
+  and review articulated attack poses. Check [battle landscapes](../docs/design/presentation/battle.md#battle-screen)
+  at both zoom limits. Repeat the [siege checks](../docs/papers/battle-scene-plan.md#siege-camera-checks)
+  after changes to the street, gate or keep.
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).
   The horse for Move and alternative map level selector remain studies.
 - **Performance**. Keep the fully revealed dense stress case separate from

@@ -43,8 +43,12 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Fit packed ranks and time creature attacks to contact (ADR-739). Verify scripted
       [battle controls](../docs/design/presentation/battle.md#battle-screen) across live play and replay (ADR-747).
 - [ ] Repeat the [controller checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility) on hardware.
+- [x] [Profile battle entry and spell playback](../docs/papers/battle-scene-plan.md#isolated-entry-and-zoom-repeats)
+      and [ground the battlefield perimeter](../docs/papers/battle-scene-plan.md#6-dress-the-perimeter-in-layers).
+- [x] Dress the [siege street](../docs/design/combat.md#sieges) across all eight playable towns
+      and show damage, breaches and keep protection (ADR-736, ADR-737).
 - [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with articulated models where
-      needed, entry latency, sustained spell-heavy battles, multiplayer cameras and export checks. Battle music remains separate.
+      needed, entry latency and export checks. Battle music remains separate.
 
 ## Phase 3: Towns and progression (closed out, ADR-114)
 
