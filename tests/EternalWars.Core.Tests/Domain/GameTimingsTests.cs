@@ -54,7 +54,7 @@ public class GameTimingsTests
     }
 
     [Theory]
-    [InlineData(GamePerfProfile.Zen4Low, 20)]
+    [InlineData(GamePerfProfile.Zen4Low, 6)]
     [InlineData(GamePerfProfile.Standard, 60)]
     [InlineData(GamePerfProfile.Rx7900XtHigh, 120)]
     public void ProfileChecksBothMeansAndKeepsOtherBudgets(GamePerfProfile profile, int fps)

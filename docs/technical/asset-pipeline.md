@@ -149,7 +149,7 @@ Normal maps are scaled as vectors and made unit length again, colour with alpha
 premultiplied, and a picture a material cuts out by alpha keeps its share of texels over the cut-off. A new light file usually gets its full
 file's `.import` settings. [Guard paint](asset-pipeline.md#guard-paint) has separate settings for each use. The full run removes unused light files. Run it after adding or changing a
 model, then import the apps; `--check` writes nothing and exits 1 when a set is out of date, and the guard test `ModelTextureFilesTests`
-fails then too. Which set is drawn: `ModelTextureSets` (the game's graphics level, the editor's Model textures preference); the ground clutter
+fails then too. Which set is drawn: `ModelTextureSets` (full on High, Medium and both editor presets, light on Low); the ground clutter
 always draws the light set (ADR-562).
 
 ### Nature texture tiers

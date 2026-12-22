@@ -1,5 +1,9 @@
 # Nature models
 
+The 52 roadside, farm, cave, mining and woodland models are original assemblies from
+[landscape_details.py](../../../../../tools/landscape_details.py). They share the timber wagon
+and tilted slate texture sets.
+
 The eight workshops and forty winter, wetland and volcanic pieces are original assemblies
 from [industrial_parts.py](../../../../../tools/industrial_parts.py) and
 [terrain_edges.py](../../../../../tools/terrain_edges.py). They reuse the farm and stone textures.

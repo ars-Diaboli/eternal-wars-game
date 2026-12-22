@@ -30,7 +30,7 @@
 | [665](#adr-665-ground-cover-density-and-canopy-overdraw-2026-12-19) | Ground cover density and canopy overdraw (2026-12-19) | implemented |
 | [668](#adr-668-offline-scenery-index-order-2026-12-19) | Offline scenery index order (2026-12-19) | implemented |
 | [672](#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
-| [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
+| [673](#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | geometry retained, sampling superseded by ADR-750 |
 | [682](#adr-682-protect-projected-outlines-and-cull-hidden-editor-geometry-2026-12-20) | Protect projected outlines and cull hidden editor geometry (2026-12-20) | limited pilot |
 | [703](#adr-703-adventure-map-shadow-culling-2026-12-20) | Adventure map shadow culling (2026-12-20) | implemented |
 | [705](#adr-705-adventure-map-performance-by-hardware-2026-12-20) | Adventure map performance by hardware (2026-12-20) | implemented |
@@ -47,20 +47,21 @@
 | [721](#adr-721-adaptive-detail-for-the-remaining-map-models-2026-12-20) | Adaptive detail for the remaining map models (2026-12-20) | implemented |
 | [722](#adr-722-editor-video-memory-budget-2026-12-20) | Editor video memory budget (2026-12-20) | superseded by ADR-724 |
 | [723](#adr-723-adventure-map-antialiasing-2026-12-20) | Adventure map antialiasing (2026-12-20) | implemented |
-| [724](#adr-724-preset-video-memory-budgets-2026-12-20) | Preset video memory budgets (2026-12-20) | implemented |
+| [724](#adr-724-preset-video-memory-budgets-2026-12-20) | Preset video memory budgets (2026-12-20) | superseded by ADR-748 |
 | [725](#adr-725-map-lighting-and-adaptive-rendering-2026-12-20) | Map lighting and adaptive rendering (2026-12-20) | implemented |
 | [726](#adr-726-integrated-graphics-benchmark-2026-12-20) | Integrated graphics benchmark (2026-12-20) | superseded by ADR-728 |
 | [727](#adr-727-conifer-canopies-moving-guards-and-thin-scenery-2026-12-20) | Conifer canopies, moving guards and thin scenery (2026-12-20) | implemented |
 | [728](#adr-728-integrated-graphics-at-720p-2026-12-20) | Integrated graphics at 720p (2026-12-20) | implemented |
 | [729](#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | Low forest and map edge rendering (2026-12-20) | implemented |
-| [730](#adr-730-automatic-static-shadow-caching-2026-12-20) | Automatic static shadow caching (2026-12-20) | implemented |
+| [730](#adr-730-automatic-static-shadow-caching-2026-12-20) | Automatic static shadow caching (2026-12-20) | default superseded by ADR-750 |
 | [731](#adr-731-terrain-neighbourhoods-and-water-chunks-2026-12-20) | Terrain neighbourhoods and water chunks (2026-12-20) | implemented |
 | [732](#adr-732-desert-plants-and-heavy-guards-2026-12-21) | Desert plants and heavy guards (2026-12-21) | implemented |
 | [733](#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
 | [734](#adr-734-live-terrain-materials-2026-12-21) | Live terrain materials (2026-12-21) | implemented |
-| [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | implemented |
-| [748](#adr-748-preset-memory-and-dense-forest-performance-targets-2026-12-22) | Preset memory and dense forest performance targets (2026-12-22) | proposed |
-| [750](#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | Native map sampling and shadows with preset scene budgets (2026-12-22) | proposed |
+| [735](#adr-735-paired-geometry-for-static-models-2026-12-21) | Paired geometry for static models (2026-12-21) | reduction requirement superseded by ADR-752 |
+| [748](#adr-748-preset-memory-and-dense-forest-performance-targets-2026-12-22) | Preset memory and dense forest performance targets (2026-12-22) | implemented |
+| [750](#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | Native map sampling and shadows with preset scene budgets (2026-12-22) | implemented |
+| [752](#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | Integrated map resolution and optional geometry reductions (2026-12-22) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -485,7 +486,7 @@ scale temporarily falls to the largest available choice; growing the window rest
 cap for the 960 × 540 HUD safety area.
 
 ### ADR-673: Scenery texture mips follow the reviewed geometry LOD (2026-12-20)
-**Status**: implemented. Extends ADR-651 and ADR-658.
+**Status**: geometry retained, sampling superseded by ADR-750. Extends ADR-651 and ADR-658.
 
 Use the existing scenery batch's projected-size selection for both reduced geometry and texture
 sampling. The full, medium and low levels cap the largest sampled texture side at 1024, 512 and
@@ -669,7 +670,7 @@ normal variance filter and adjust its strength on the map. See the
 [rendering rules](../../docs/technical/geometry.md#adventure-map-antialiasing).
 
 ### ADR-724: Preset video memory budgets (2026-12-20)
-**Status**: implemented. Supersedes ADR-722 and the game video memory limit in ADR-554.
+**Status**: superseded by ADR-748. Supersedes ADR-722 and the game video memory limit in ADR-554.
 
 After the dense map checks, the owner requested 900 MB for Low gameplay, 1.9 GB for Medium,
 3.7 GB for High and 5.5 GB for both editor presets. Use the active graphics setting for the
@@ -710,7 +711,7 @@ checks. Protect narrow gaps and thin stems by pinning triangles near silhouette 
 Keep the finer mesh when the live camera exposes a gap, even if the offline checks passed.
 
 ### ADR-728: Integrated graphics at 720p (2026-12-20)
-**Status**: implemented. Supersedes ADR-726 and the integrated FPS target in ADR-705.
+**Status**: implemented. ADR-748 replaces the FPS and routine sampling requirements. Supersedes ADR-726 and the integrated FPS target in ADR-705.
 
 After the [forest measurements](../../docs/papers/integrated-900p-2026-12-20.md), the owner chose
 20 FPS at 1280 × 720 output on Low for the [integrated GPU benchmark](../../docs/technical/development.md#game-timing).
@@ -729,7 +730,7 @@ and compare [identical views](../../docs/technical/geometry.md#low-forest-render
 all three zooms.
 
 ### ADR-730: Automatic static shadow caching (2026-12-20)
-**Status**: implemented. Supersedes the opt-in default of ADR-718.
+**Status**: default superseded by ADR-750. Supersedes the opt-in default of ADR-718.
 
 The [settlement comparison](../../docs/papers/map-surfaces-2026-12-20.md) showed lower
 GPU times at both distances. Limit automatic replay to repeated, high-triangle stationary
@@ -772,7 +773,7 @@ show a GPU saving, but the textures alone exceed High memory limits on large map
 Keep the live shader in both game and editor.
 
 ### ADR-735: Paired geometry for static models (2026-12-21)
-**Status**: implemented. Extends ADR-732.
+**Status**: reduction requirement superseded by ADR-752. Extends ADR-732.
 
 Retry middle and far cuts independently on static surfaces. Require a decreasing
 total at each switch across the mesh, allowing protected surfaces to stay intact.
@@ -783,12 +784,44 @@ streams, texture caps, shadow correspondence and switching thresholds.
 
 ### ADR-748: Preset memory and dense forest performance targets (2026-12-22)
 
-**Status**: proposed
+**Status**: implemented. Supersedes ADR-724 and the timing and sampling targets in ADR-705,
+ADR-713 and ADR-728 where specified below.
 
-Reserve this decision for the graphics preset budgets and the dense forest benchmark.
+The owner assigned separate video memory allowances to each game and editor preset to leave room for
+higher detail. Keep the existing probe units and reserve Ultra in the [targets](../../docs/technical/performance.md#game-timing)
+until the game supports it. Use the loaded editor texture set and require 90 FPS painting on RX hardware.
+Keep the rollout exception for painting and enforce resource limits throughout.
+
+Reduce routine integrated GPU work to two Low smoke scenarios, one normal travel run (6 FPS)
+and one revealed forest sample (4 FPS). The forest stresses canopy coverage beyond normal play.
+Preserve the extended probes for diagnosis and the desktop rollout checks. These are acceptance
+thresholds and leave player frame caps unchanged.
 
 ### ADR-750: Native map sampling and shadows with preset scene budgets (2026-12-22)
 
-**Status**: proposed
+**Status**: implemented. Extends ADR-748. Supersedes the scene memory allowance in ADR-308 and
+ADR-558, the Medium texture choice in ADR-552, the mip limits in ADR-673, ADR-720 and ADR-721,
+and the automatic cache default in ADR-730.
 
-Reserve this decision for native map sampling, shadows and preset scene budgets.
+The owner prioritised image quality under the new budgets. The [sampling experiment](../../docs/papers/geometry-residency-2026-12-20.md)
+found no residency savings from geometry-dependent mip limits. Let the renderer filter the loaded
+textures while keeping geometry selection, cutout coverage and seasonal finishes. Medium uses full
+textures in both apps. The editor stores its budget separately and reads older size preferences.
+Use the active game preset for scene checks and automatic town retention. Keep native shadows by
+default because [cached settlement shadows](../../docs/papers/map-detail-2026-12-21.md) changed
+fine edges for a small measured saving. Preserve replay for controlled comparisons.
+
+See the [rendering rules](../../docs/technical/geometry.md#map-pilot-levels) and
+[performance targets](../../docs/technical/performance.md#game-timing).
+
+### ADR-752: Integrated map resolution and optional geometry reductions (2026-12-22)
+
+**Status**: implemented. Extends ADR-725 and ADR-748. Supersedes the mandatory reductions in ADR-735.
+
+Integrated Auto can spend the normal play frame budget on a sharper map. Start at native
+resolution, keep a fallback for sustained pressure and preserve explicit scaling preferences.
+The [matched measurements](../../docs/papers/integrated-map-detail-2026-12-22.md) left room
+above both integrated targets. Static geometry switches that save very few triangles can
+duplicate almost the entire index buffer. Allow shared geometry across bands while retaining
+the [switch distances and silhouette review](../../docs/technical/geometry.md#lod-targets-for-future-models).
+Keep intermediate geometry where the direct transition fails review.

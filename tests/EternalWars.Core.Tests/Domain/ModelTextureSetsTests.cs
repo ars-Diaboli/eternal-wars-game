@@ -81,18 +81,21 @@ public class ModelTextureSetsTests
     public void ASizeThatIsNoSet_ReadsAsTheNearestSet(int size, int expected) => Assert.Equal(expected, ModelTextureSets.Normalized(size));
 
     [Fact]
-    public void TheGraphicsLevels_DrawTheFullSetAtHigh_AndTheLightSetBelow()
+    public void OnlyLowUsesTheLightTextureSet()
     {
         Assert.Equal(ModelTextureSets.Full, GraphicsLevel.Of(GraphicsQuality.High).ModelTextures);
-        Assert.Equal(ModelTextureSets.Light, GraphicsLevel.Of(GraphicsQuality.Medium).ModelTextures);
+        Assert.Equal(ModelTextureSets.Full, GraphicsLevel.Of(GraphicsQuality.Medium).ModelTextures);
         Assert.Equal(ModelTextureSets.Light, GraphicsLevel.Of(GraphicsQuality.Low).ModelTextures);
     }
 
     [Fact]
-    public void TheEditor_DrawsTheFullSetByDefault_AndKeepsASetItIsGiven()
+    public void BothEditorBudgetsUseFullTexturesAndPreserveLegacyPreferences()
     {
         Assert.Equal(ModelTextureSets.Full, new EditorPreferences().ModelTextures);
-        Assert.Equal(ModelTextureSets.Light, new EditorPreferences { ModelTextures = ModelTextureSets.Light }.Normalized().ModelTextures);
-        Assert.Equal(ModelTextureSets.Light, new EditorPreferences { ModelTextures = 300 }.Normalized().ModelTextures); // from a file
+        Assert.Equal(ModelTextureSets.Full, new EditorPreferences { Graphics = GraphicsQuality.Medium }.Normalized().ModelTextures);
+        Assert.Equal(GraphicsQuality.Medium, EditorPreferences.FromLegacyTextureSize(256));
+        Assert.Equal(GraphicsQuality.Medium, EditorPreferences.FromLegacyTextureSize(300));
+        Assert.Equal(GraphicsQuality.High, EditorPreferences.FromLegacyTextureSize(1024));
+        Assert.Equal(GraphicsQuality.High, new EditorPreferences { Graphics = GraphicsQuality.Low }.Normalized().Graphics);
     }
 }

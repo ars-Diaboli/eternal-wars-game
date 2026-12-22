@@ -14,6 +14,8 @@ param(
     [string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) '.shots'),
     # Run only the scenarios whose name matches this wildcard (e.g. 'game-*'), or one of several separated by commas ('game-town-*,editor-minimap').
     [string]$Only = '*',
+    # Reduced Low game coverage. Use -GpuIndex to select the adapter.
+    [switch]$Integrated,
     # How many scenarios run at the same time (each is its own Godot process with its own settings and saves).
     [int]$Jobs = [Math]::Max(1, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2))),
     # A stalled Movie Maker must not hold its worker and the resolution group's override.cfg forever.
@@ -35,6 +37,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Integrated) {
+    if (!$PSBoundParameters.ContainsKey('Only')) { $Only = 'game-flags-low,game-siege-low' }
+    if (!$PSBoundParameters.ContainsKey('Jobs')) { $Jobs = 1 }
+}
 $adapter = @()
 if ($PSBoundParameters.ContainsKey('GpuIndex')) { $adapter += @('--gpu-index', "$GpuIndex") }
 if ($RenderingDriver) { $adapter += @('--rendering-driver', $RenderingDriver.ToLowerInvariant()) }
@@ -334,7 +340,7 @@ $scenarios = @(
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
     # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
     # layout is kept and the video memory stays level, each town of another type loading behind the loading panel; with Auto (the default) the
-    # layouts are kept while the game's video memory leaves room for one more under the scene's 1 GB, the ones used longest ago going past it.
+    # layouts are kept while the game's video memory leaves room for one more under the preset budget, the ones used longest ago going past it.
     @{ Name = 'game-town-budget'; App = 'EternalWars.Game'; Frames = 300; Map = $townLayoutsMap; Args = @('--budget=2560x1440')
        Settings = '{ "interface": { "memory": "KeepLess" } }'
        Input = '3:key:Enter;12:key:T;34:key:Bracketright;56:key:Bracketright;78:key:Bracketright;100:key:Bracketright;122:key:Bracketright;144:key:Bracketright;166:key:Bracketright;188:key:Bracketright;200:key:Bracketright;212:key:Bracketright;224:key:Bracketright;236:key:Bracketright;248:key:Bracketright;260:key:Bracketright;272:key:Bracketright;290:key:Escape' },
@@ -361,8 +367,8 @@ $scenarios = @(
     @{ Name = 'game-pickup-arrival'; App = 'EternalWars.Game'; Frames = 46; Map = $pickupsMap; Args = @('--show-cursor')
        Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463;30:expect:Pickup;32:key:Right;38:expect:500 gold;40:press:Continue' },
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
-    # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
-    # textures, once with the light ones.
+    # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; both budget tiers
+    # use full textures. Legacy 256 px preferences select Medium.
     @{ Name = 'editor-shared-scenery'; App = 'EternalWars.MapEditor'; Frames = 20; Map = (Join-Path $PSScriptRoot 'smoke/shared-scenery.ewmap.json')
        Input = '10:wheel:down,3,720,430' },
     # Fixed deadwood comparison. Inspect frame 10 before zoom and 21 after zoom.
@@ -402,7 +408,7 @@ $scenarios = @(
        Preferences = 'model_textures=256'; Input = '12:wheel:up,4,680,370;14:move:500,200' },
     @{ Name = 'editor-scenery-models'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
     @{ Name = 'editor-scenery-models-light'; App = 'EternalWars.MapEditor'; Frames = 22; Map = $sceneryMap; Preferences = 'model_textures=256'; Input = '6:wheel:up,3,680,370;12:wheel:up,10,680,370' },
-    # The same in the game from Blue's hero, at the closest zoom: High (the full textures), then Medium (the light ones).
+    # The same in the game from Blue's hero, at the closest zoom: High and Medium use the same full textures.
     @{ Name = 'game-scenery-models'; App = 'EternalWars.Game'; Frames = 24; Map = $sceneryMap; Input = '3:key:Enter;12:wheel:up,10,800,380' },
     @{ Name = 'game-scenery-models-medium'; App = 'EternalWars.Game'; Frames = 24; Map = $sceneryMap; Settings = '{ "interface": { "graphics": "Medium" } }'
        Input = '3:key:Enter;12:wheel:up,10,800,380' },
@@ -1069,7 +1075,7 @@ $scenarios = @(
        Input = '3:key:Ctrl+Shift+P;10:text:roa;18:key:Enter;24:key:Ctrl+Shift+P;30:text:panel;38:key:Down;42:key:Enter' },
     # Preferences (ADR-250, ADR-705). 150 % is available from 1080p. Reopen to check both saved choices.
     @{ Name = 'editor-preferences'; App = 'EternalWars.MapEditor'; Frames = 50; Resolution = '1920x1080'
-       Input = '3:key:Ctrl+Comma;9:click:@High (1024 px);13:choose:Medium (256 px);19:click:@100 %;23:choose:150 %;29:click:@OK;38:key:Ctrl+Comma' },
+       Input = '3:key:Ctrl+Comma;9:click:@High (7.7 GB);13:choose:Medium (5.7 GB);19:click:@100 %;23:choose:150 %;29:click:@OK;38:key:Ctrl+Comma' },
     # The shortcut editor (ADR-275): Preferences' Shortcuts tab, "undo" in the filter; Undo's key gets Ctrl+S, Save's (the conflict in
     # red, OK disabled), then Ctrl+U; OK keeps it; the tab again shows Undo on Ctrl+U.
     @{ Name = 'editor-shortcuts'; App = 'EternalWars.MapEditor'; Frames = 50

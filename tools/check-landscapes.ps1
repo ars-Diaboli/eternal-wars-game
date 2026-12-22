@@ -3,6 +3,8 @@ param(
     [Parameter(Mandatory)][string]$Godot,
     [string]$Out = '.shots/landscapes',
     [string]$Reference,
+    # One revealed Low forest at travel zoom on the 7700X integrated Radeon (ADR-748).
+    [ValidateRange(0, 31)][int]$IntegratedGpuIndex,
     [string[]]$Scenes = @('atlas','mill','pass','oasis','forest','settlement')
 )
 $ErrorActionPreference = 'Stop'
@@ -68,6 +70,30 @@ $previous = $env:APPDATA
 try {
     $env:APPDATA = (New-Item -Force -ItemType Directory "$Out/profile").FullName
     $env:LANDSCAPE_BIOMES = $codes.Name -join ','
+    if ($PSBoundParameters.ContainsKey('IntegratedGpuIndex')) {
+        if ($Reference -or $PSBoundParameters.ContainsKey('Scenes')) { throw 'The integrated check uses only the forest fixture.' }
+        $map = New-LandscapeFixture forest
+        $dir = (New-Item -Force -ItemType Directory "$Out/Zen4Low").FullName
+        $log = "$dir/forest.log"
+        '{"interface":{"graphics":"Low","scaling":"Auto","showObjectLabels":false}}' | Set-Content "$dir/settings.json"
+        & $Godot --path "$root/src/Apps/EternalWars.Game" --script "$PSScriptRoot/map-adaptive.gd" `
+            --audio-driver Dummy --fixed-fps 24 --disable-vsync --gpu-index $IntegratedGpuIndex --log-file $log `
+            -- --low --integrated-auto --output-720p --travel-only "--geometry-dir=$dir" "--map=$map" --light-day=4 --player=1 --reveal `
+            --others=ai "--settings=$dir/settings.json" "--saves=$Out/saves" --seed=42 --autoinput=7:key:Enter
+        $lines = Get-Content $log
+        if ($LASTEXITCODE -or ($lines -match 'ERROR:') -or !($lines -match 'graphics Low,') -or
+            !($lines -match 'Forward\+ - Using Device #\d+: AMD - AMD Radeon\(TM\) Graphics\s*$')) {
+            throw "Check the integrated adapter, preset and errors in $log"
+        }
+        $rows = @(Import-Csv "$dir/times.csv")
+        if ($rows.Count -ne 1 -or $rows[0].distance -ne '15' -or !(Test-Path "$dir/15.png")) {
+            throw "Missing forest sample or capture in $dir"
+        }
+        $ms = [double]$rows[0].mean_ms
+        if (!($ms -gt 0 -and $ms -le 250)) { throw "Forest mean $ms ms missed 4 FPS. See $dir/times.csv" }
+        Write-Host "Forest mean $ms ms, target 4 FPS. Inspect $dir/15.png"
+        return
+    }
     $quality = 0
     foreach ($tier in 'High','Medium','Low') {
         $dir = (New-Item -Force -ItemType Directory "$Out/$tier").FullName

@@ -3,7 +3,6 @@
 #endif
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform sampler2D albedo_texture : source_color, MODEL_FILTER, repeat_enable, hint_default_white;
-#include "model_mip.gdshaderinc"
 uniform bool use_vertex_colour = false;
 uniform float alpha_scissor = 0.0; // 0: opaque
 uniform vec3 uv_scale = vec3(1.0, 1.0, 1.0);
@@ -22,13 +21,10 @@ float leaf_scale(int level) {
 }
 
 vec4 sample_foliage_albedo(vec2 uv) {
-	vec4 texel = sample_scenery_texture(albedo_texture, uv);
+	vec4 texel = texture(albedo_texture, uv);
 	if (leaf_mips_1_4.x > 0.0) {
-		// Respect the same texture floor as the RGB sample. Keep the original mip
-		// at full detail, then blend corrections through trilinear transitions.
-		ivec2 size = textureSize(albedo_texture, 0);
-		float first = ceil(log2(float(max(size.x, size.y)) / max(scenery_texture_side, 1.0)));
-		float level = clamp(max(textureQueryLod(albedo_texture, uv).x, first), 0.0, 8.0);
+		// Blend coverage corrections across the same native mips used for colour.
+		float level = clamp(textureQueryLod(albedo_texture, uv).x, 0.0, 8.0);
 		int lo = int(level);
 		float scale = mix(leaf_scale(lo), leaf_scale(min(lo + 1, 8)), fract(level));
 		texel.a = min(1.0, texel.a * scale);

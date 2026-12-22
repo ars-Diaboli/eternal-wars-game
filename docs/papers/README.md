@@ -52,6 +52,7 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [geometry-rock-2026-12-19](geometry-rock-2026-12-19.md) | Rendering | Historical | ADR-664 |
 | [geometry-rollout-2026-12-19](geometry-rollout-2026-12-19.md) | Rendering | Historical | — |
 | [geometry-shadow-culling-2026-12-20](geometry-shadow-culling-2026-12-20.md) | Rendering | Historical | ADR-703 |
+| [geometry-intake-2026-12-22](geometry-intake-2026-12-22.md) | Rendering | Active | ADR-643, ADR-648 |
 | [geometry-targets-2026-12-19](geometry-targets-2026-12-19.md) | Rendering | Historical | — |
 | [geometry-woodland-2026-12-20](geometry-woodland-2026-12-20.md) | Rendering | Historical | — |
 | [integrated-720p-2026-12-20](integrated-720p-2026-12-20.md) | Rendering | Historical | ADR-726, ADR-728 |
@@ -59,6 +60,8 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [low-forest-2026-12-20](low-forest-2026-12-20.md) | Rendering | Historical | ADR-729 |
 | [map-adaptive-2026-12-20](map-adaptive-2026-12-20.md) | Rendering | Historical | — |
 | [map-antialiasing-2026-12-20](map-antialiasing-2026-12-20.md) | Rendering | Historical | ADR-723 |
+| [integrated-map-detail-2026-12-22](integrated-map-detail-2026-12-22.md) | Rendering | Active | ADR-752 |
+| [native-map-detail-2026-12-22](native-map-detail-2026-12-22.md) | Rendering | Active | ADR-750 |
 | [map-detail-2026-12-21](map-detail-2026-12-21.md) | Rendering | Historical | ADR-735 |
 | [map-surfaces-2026-12-20](map-surfaces-2026-12-20.md) | Rendering | Historical | — |
 | [geometry-pairs-2026-12-21](geometry-pairs-2026-12-21.md) | Rendering | Implemented | ADR-735 |

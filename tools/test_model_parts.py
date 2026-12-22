@@ -13,6 +13,7 @@ import numpy as np
 import faction_villages
 import farm_scenery
 import industrial_parts
+import landscape_details
 import object_finishes
 import rural_vehicles
 import scenery_parts
@@ -164,6 +165,9 @@ class ModelPartsTests(unittest.TestCase):
 
     def test_workshops_and_terrain_edges(self):
         self.check_assemblies([industrial_parts, terrain_edges], 48)
+
+    def test_roads_caves_and_woodland(self):
+        self.check_assemblies([landscape_details], 52)
 
     def check_assemblies(self, recipes, expected):
         data = TOOLS.parent / "src/Core/data"

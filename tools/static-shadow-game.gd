@@ -1,4 +1,4 @@
-# Use a revealed settlement with --geometry-dir and --disable-vsync --fixed-fps 24.
+# Use a revealed settlement with --cached-shadows, --geometry-dir and --disable-vsync --fixed-fps 24.
 # Add --static-shadows for the wider forest comparison. Both paths use identical poses.
 extends SceneTree
 

@@ -135,7 +135,7 @@ public partial class Main : Node3D
             new EditorPerfHost(
                 path => _parts.Files.Open(path), () => _mapFiles.LastLoadMs, () => _parts.Editor.Scenario.Map, () => _parts.Workspace.MapView.GetGlobalRect(),
                 () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents, () => _parts.World?.ObjectBatches ?? 0,
-                () => _parts.World?.BuildingLater ?? false, level => _parts.Context.SetLevel(level)),
+                () => _parts.World?.BuildingLater ?? false, _parts.Preferences.Graphics, level => _parts.Context.SetLevel(level)),
             Path.GetFullPath(map), Path.GetFullPath(report));
     }
 
@@ -145,7 +145,7 @@ public partial class Main : Node3D
         var objects = _parts.Editor.Scenario.Objects;
         return $"{objects.Count} objects ({objects.Count(o => o.Definition.Kind == MapObjectKind.Scenery)} scenery), " +
             $"{_parts.World?.ClutterPieces ?? 0} clutter pieces built in {_parts.World?.ClutterBuildMs ?? 0:0} ms, " +
-            $"textures={_parts.Context.ModelTextures}, viewport={GetViewport().GetVisibleRect().Size}";
+            $"graphics={_parts.Preferences.Graphics}, textures={_parts.Context.ModelTextures}, viewport={GetViewport().GetVisibleRect().Size}";
     }
 
     /// <summary>The map the editor starts with: blank, of the size the preferences say.</summary>

@@ -68,6 +68,13 @@ class Formation(Plot):
         self.tidal = kind in ("fen", "chalk", "reef")
         self.colours = np.array(BEDS[kind])
 
+    def footprint_scale(self, width, depth):
+        """Allow 10% growth and a 7.2 degree turn either way. Single cells can turn freely."""
+        x, _, z = np.abs([v[0] for v in self.vertices]).T
+        if width == depth == 1:
+            return .444/np.hypot(x, z).max()
+        return min(.444*width/(x+.126*z).max(), .444*depth/(z+.126*x).max())
+
     def rock(self, x, z, width, depth, height, shape, lean=0, angle=0, *, sides=9, base=0):
         """One body with continuous joints, weathering across layers and UVs at stone scale."""
         rng = self.rng

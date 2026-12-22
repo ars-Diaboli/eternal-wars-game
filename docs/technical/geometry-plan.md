@@ -41,7 +41,7 @@ Keep the other views, controls, shadow counts and inferred depth counts separate
 1. Preserve the current models, imports, settings, hardware, engine version, placements and seeds.
    Record the actual 3D render size. Use 2560 × 1440 High as the art reference, 1920 × 1080 High
    for the game default, and Low for reduced resolution and light textures. Check Medium for
-   texture differences at native resolution. Leave the intake reference and legacy allowances intact.
+   lighting differences at native resolution. Leave the intake reference and legacy allowances intact.
 2. Use Pine Gate, Spruce Bowl and Stormfall for dense vegetation, Tumble Snare for thin detail,
    Sootthorn Brake and Heather Court for medium landmarks, and a large rock for opaque surfaces.
    Keep Scarlet Hollow at full detail at its nominal 183 px as a control. Include Rust Window
@@ -233,7 +233,7 @@ Changing the reviewed mask measurements, losing a timing pair or changing contro
 invalidates the comparison. Investigate higher per-family costs and non-overlapping
 slower timing ranges. A pass permits manual review only. The tool never enables assets.
 
-For a matched graphics comparison use `-ComparePresets` on each adapter. This keeps the crowded
+For a matched graphics comparison use `-ComparePresets` on the desktop adapter. This keeps the crowded
 grove, camera and 2560 × 1440 output fixed. The native High and Medium renders and the 1920 × 1080
 Low render each get an untimed capture followed by three 240-frame samples in rotating order.
 Check actual sizes in `timings.csv` and compare the tier captures with `families.csv`. Keep the
@@ -246,7 +246,7 @@ Low observations separate from the High geometry score. Verify the adapter in ea
 For the [large maps](development.md#editor-timing), use the same seed 1 `ffa-8` files in both apps.
 Run the normal map and `-Dense` separately. Use fresh `-Out` directories,
 one warm-up if caches are cold, then `-Runs 3` or more. Retain every report including budget misses.
-Use both [game profiles](development.md#game-timing) at normal sight (ADR-705). Keep the fully
+Use the RX profile at normal sight. For integrated graphics run only the [short checks](performance.md#game-timing) once (ADR-748). Keep the fully
 revealed stress case separate. Check both supported editor tiers on the RX 7900 XT against the
 [editor budgets](development.md#editor-timing). Low-end hardware is outside editor support.
 Repeat with the [imported geometry control](development.md#editor-timing) before attributing a
@@ -258,12 +258,9 @@ for images and resource counts.
 dotnet build EternalWars.sln -t:Rebuild -p:Optimize=true
 foreach ($kind in 'normal','dense') {
     $map = @{ Dense = $kind -eq 'dense'; Runs = 3; NoBuild = $true }
-    foreach ($zoom in 7,15,28) {
-        ./tools/perf-game.ps1 @map -Profile Zen4Low -GpuIndex 1 -Zoom $zoom -Out ".perf/zen4-$kind-$zoom"
-    }
     ./tools/perf-game.ps1 @map -Profile Rx7900XtHigh -GpuIndex 0 -Out ".perf/rx-$kind"
-    foreach ($side in 1024,256) {
-        ./tools/perf-editor.ps1 @map -Profile Rx7900Xt -LodRollout -GpuIndex 0 -ModelTextures $side -Out ".perf/editor-$side-$kind"
+    foreach ($quality in 'High','Medium') {
+        ./tools/perf-editor.ps1 @map -Profile Rx7900Xt -LodRollout -GpuIndex 0 -Quality $quality -Out ".perf/editor-$quality-$kind"
     }
 }
 ```
@@ -279,8 +276,8 @@ foreach ($kind in 'normal','dense') {
 3. **Play.** Inspect `game-nature`, `editor-nature`, `game-scenery-models`, `game-material-grove`,
    `game-material-quarry`, their light variants where available, `editor-shores` and `game-fog-sites`.
    Use explicit 1440p and 1080p captures alongside the fixed-size [smoke tests](development.md#godot-smoke-tests).
-4. **Performance.** Compare at least three warmed runs of the same normal and dense maps, seed,
-   graphics settings and hardware. Include a lower-end device before general rollout. Keep first-run
+4. **Performance.** On desktop, compare at least three warmed runs of the same normal and dense maps, seed,
+   graphics settings and hardware. Use the short integrated checks before general rollout. Keep first-run
    shader costs separate. Check median and p95 CPU/GPU timings, draw calls, triangle counts per pass,
    memory, loading and the [game](development.md#game-timing), [editor](development.md#editor-timing)
    and [scene budgets](development.md#town-scene-budget). Repeat ambiguous results. Reject any
@@ -310,32 +307,13 @@ comparison, not a frame-time, triangle-submission or texture-residency measureme
 
 ## Step 11 · Texture resolution by mesh LOD
 
-**Implemented for the adventure map model catalog (ADR-673, ADR-713, ADR-720, ADR-721).** New models follow the
-[family rollout checks](#step-10--verify-and-roll-out-by-family).
-The [batch selector](geometry.md#map-pilot-levels) sets the native mesh bias and each batch's
-texture limit from the same projected size and hysteresis state. The saved scenery distance
-setting is independent of the graphics preset. Guards and artifacts use the same sampling function as scenery.
-An opaque building atlas that already fits the smallest cap keeps its original material. Vertex-coloured
-ground cover has no model textures to sample.
+Geometry and sampling are independent (ADR-750). Use native mip filtering at every level of
+the [batch selector](geometry.md#map-pilot-levels). Keep silhouette, leaf coverage and material
+checks in the [family rollout](#step-10--verify-and-roll-out-by-family).
 
-| Mesh level | Maximum texture side | First eligible mip of a 1024 px source |
-| --- | ---: | ---: |
-| LOD0 | 1024 px | 0 |
-| LOD1 | 512 px | 1 |
-| LOD2 | 256 px | 2 |
-
-The full or light model set still bounds the source (ADR-552). For each albedo, normal
-and roughness map, use the first eligible mip only if native filtering would fetch finer
-detail. Smaller sources and coarser native samples retain their own resolution. All levels
-remain resident. No extra texture copies are required.
-
-The pilot pass in `geometry-baseline.ps1` checks the saved High, Medium and Low distances
-on the game viewport (`distance-*/quality.csv`), comparing actual submitted triangles and
-the instance limit. `pilots/transitions.csv` checks both at the overlap boundaries.
-`pilots/mips.csv` uses colour-coded mip chains on three simultaneous instances sharing one
-material to distinguish the sampled mip from the requested limit. See the
-[mip checks](../papers/geometry-followup-2026-12-20.md) and
-[cutout coverage comparison](../papers/geometry-outlines-2026-12-20.md).
+The pilot pass in `geometry-baseline.ps1` checks the three scenery distance settings against
+submitted triangles in `distance-*/quality.csv` and overlap boundaries in `pilots/transitions.csv`.
+`pilots/mips.csv` checks colour-coded mip chains under magnification and minification.
 
 Repeat the [mixed batch and residency comparison](../papers/geometry-residency-2026-12-20.md)
 on an idle machine with a fresh output directory. Select another adapter with `-GpuIndex`.
@@ -344,12 +322,10 @@ on an idle machine with a fresh output directory. Select another adapter with `-
 ./tools/geometry-baseline.ps1 -Godot $env:GODOT -CompareResidency -Out .shots/texture-study
 ```
 
-In `residency/`, inspect the native and capped pairs at 6, 16 and 40 m alongside
-`sampling.csv`. Review the shared materials in `mixed.png` and `winter.png`. A distant
-copy must never blur a nearby one. Compare the compressed sizes in `textures.csv` with
-the renderer counters in `frames.csv` and `summary.csv`. The two sampling modes keep
-the same textures. The two upload modes compare a resident copy with synchronous
-replacement from cached files. Never infer residency savings from a sampled mip.
+In `residency/`, compare the live selector with a reference at matching mesh bias at 6, 16 and
+40 m in `sampling.csv`. Review the seasonal finish in `winter.png`. Compare the compressed sizes
+in `textures.csv` with renderer counters in `frames.csv` and `summary.csv`. The two upload modes
+compare a resident copy with synchronous replacement from cached files.
 
 Before expansion, repeat the frozen comparisons and check normal strength, roughness
 sparkle, atlas padding, winter variants and moving shadow cutouts at both switches.

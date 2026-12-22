@@ -202,7 +202,7 @@ Check each before and after from both sides of the map where applicable. Compare
 | Lifecycle | Test Game, MapEditor and Harness2D after sequential imports. Paint, undo, redo, switch levels, revisit under fog and change the viewer. Check removal and re-entry for leaked parts |
 | Decision | Record the winner, rejected alternatives, per-family exceptions and before/after evidence. Revert the candidate if it adds complexity with no demonstrated benefit |
 
-Use the [current performance profiles](../technical/development.md#game-timing). Report full reveal separately from normal sight. The [last dense run](map-detail-2026-12-21.md#dense-rendering) submitted fewer primitives while panning at 80.2 FPS on High. That is a reason to measure the whole frame. Keep the editor's 120 FPS painting target advisory.
+Use the [current performance profiles](../technical/development.md#game-timing). Report full reveal separately from normal sight. The [last dense run](map-detail-2026-12-21.md#dense-rendering) submitted fewer primitives while panning at 80.2 FPS on High. That is a reason to measure the whole frame. Keep the editor's 90 FPS painting target advisory.
 
 Useful checks include `ModelTextureFilesTests`, `LandscapeStampTests`, the [packed pair probe](../../tools/geometry-pairs.gd) for static models and the [live pilot sweep](../../tools/geometry-baseline.ps1) for animation and zoom. Start with `game-ember-march`, `game-fog-reveal`, `game-map-sites`, `game-mills` and `editor-landscape-stamps` where relevant. Add a dedicated mixed-colour or creel fixture when existing scenes do not contain the candidates.
 

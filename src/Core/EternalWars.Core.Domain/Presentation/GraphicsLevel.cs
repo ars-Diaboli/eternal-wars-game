@@ -30,20 +30,17 @@ public sealed record GraphicsLevel(
         Occlusion: true, Bloom: true, VolumetricMist: true, Fireflies: 1f, Nebula: true, ShadowAtlas: 4096, ShadowSplits: 4, SoftShadows: true,
         ShadowDistance: 100f, RenderScale: 1f, ModelTextures: ModelTextureSets.Full);
 
-    /// <summary>
-    /// No ambient occlusion (about a quarter of the map's frame), the mist as height fog, half the fireflies, and the models' light textures
-    /// (a sixteenth of the full set's video memory and reading).
-    /// </summary>
+    /// <summary>Full textures, height fog, half the fireflies and no ambient occlusion.</summary>
     public static GraphicsLevel Medium { get; } = High with
     {
-        Occlusion = false, VolumetricMist = false, Fireflies = 0.5f, ModelTextures = ModelTextureSets.Light,
+        Occlusion = false, VolumetricMist = false, Fireflies = 0.5f,
     };
 
     /// <summary>Also no bloom, fireflies or nebula, smaller hard shadows nearer the camera, and the 3D drawn at three quarters of the window.</summary>
     public static GraphicsLevel Low { get; } = Medium with
     {
         Bloom = false, Fireflies = 0f, Nebula = false, ShadowAtlas = 2048, ShadowSplits = 2, SoftShadows = false, ShadowDistance = 60f,
-        RenderScale = 0.75f,
+        RenderScale = 0.75f, ModelTextures = ModelTextureSets.Light,
     };
 
     /// <summary>Fit the four sun cascades to the strategy camera, allowing for relief at its closest zoom (ADR-588).</summary>
@@ -54,6 +51,14 @@ public sealed record GraphicsLevel(
 
     // Keep the entire board and the two metres behind the last row ahead of the fade.
     public float BattleShadowRange(float farRowDepth) => Math.Min(ShadowDistance, (farRowDepth + 2f) / ShadowFadeStart);
+
+    /// <summary>Whole-game video memory ceiling, including any retained scenes (ADR-750).</summary>
+    public static long VideoMemoryBytes(GraphicsQuality quality) => (quality switch
+    {
+        GraphicsQuality.Low => 1_900L,
+        GraphicsQuality.Medium => 3_800L,
+        _ => 5_700L,
+    }) * 1024 * 1024;
 
     /// <summary>What <paramref name="quality"/> draws (one the game does not know draws the whole look).</summary>
     public static GraphicsLevel Of(GraphicsQuality quality) => quality switch

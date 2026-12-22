@@ -1,9 +1,9 @@
-// Static scenery materials that share the map's distance-selected texture mip levels.
+// Static scenery with seasonal finishes and native mip sampling.
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
 // Match the imported standard materials. Anisotropy changes which needles survive
-// the alpha cut even at full detail, before a mip limit takes effect.
+// the alpha cut.
 #define MODEL_FILTER filter_linear_mipmap
 #define MODEL_EMISSION
 #include "foliage_surface.gdshaderinc"

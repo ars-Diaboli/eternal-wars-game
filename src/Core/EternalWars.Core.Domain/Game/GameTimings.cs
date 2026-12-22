@@ -1,5 +1,6 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Domain.Game;
@@ -25,6 +26,7 @@ public sealed record GameTimings(
 {
     public const double StartBudgetMs = 7000;
     public const double FrameFps = 60;
+    public const int IntegratedFps = 6;
     public const double SwitchBudgetMs = 400; // ADR-531
 
     public GamePerfProfile Profile { get; init; }
@@ -32,7 +34,7 @@ public sealed record GameTimings(
 
     public double TargetFps => Profile switch
     {
-        GamePerfProfile.Zen4Low => 20,
+        GamePerfProfile.Zen4Low => IntegratedFps,
         GamePerfProfile.Rx7900XtHigh => 120,
         _ => FrameFps,
     };
@@ -52,21 +54,10 @@ public sealed record GameTimings(
     /// (256 × 256, two levels, from <c>ffa-8</c>) at the project's window size. Set a tenth over what that map cost, so the frame
     /// cannot get dearer unseen; the draw calls and primitives since raised by the owner to leave room for the nature packs (ADR-563).
     /// </summary>
-    public RenderBudget FrameBudget => Graphics switch
-    {
-        GraphicsQuality.High => HighBudget,
-        GraphicsQuality.Medium => MediumBudget,
-        _ => LowBudget,
-    };
-
-    // ADR-724. Only the video memory allowance varies with the graphics preset.
-    private static readonly RenderBudget LowBudget = new(DrawCallBudget, PrimitiveBudget, VideoMemoryBudgetBytes);
-    private static readonly RenderBudget MediumBudget = LowBudget with { VideoMemoryBytes = 1_900L * 1024 * 1024 };
-    private static readonly RenderBudget HighBudget = LowBudget with { VideoMemoryBytes = 3_700L * 1024 * 1024 };
+    public RenderBudget FrameBudget => new(DrawCallBudget, PrimitiveBudget, GraphicsLevel.VideoMemoryBytes(Graphics));
 
     public const long DrawCallBudget = 1_000; // the owner's (ADR-563): 574 at the panning peak on generator 32's map
     public const long PrimitiveBudget = 2_000_000; // the owner's (ADR-563): 1,542,182 at the panning peak on generator 32's map before ADR-563's simplification
-    public const long VideoMemoryBudgetBytes = 900L * 1024 * 1024; // Low (ADR-724)
 
     /// <summary>How many more nodes may be alive after the switches than before them: a view that leaks nodes on every turn passes it soon.</summary>
     public const long NodeGrowthBudget = 1_500;

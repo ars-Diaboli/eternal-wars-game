@@ -19,10 +19,12 @@ func review():
         quit(1)
         return
     var source := FileAccess.open(args[1], FileAccess.READ)
-    if not source or source.get_csv_line().slice(0, 2) != PackedStringArray(["family", "model"]):
+    var header := source.get_csv_line() if source else PackedStringArray()
+    if header.slice(0, 2) != PackedStringArray(["family", "model"]):
         push_error("Expected family and model columns")
         quit(1)
         return
+    var columns := [header.find("full"), header.find("medium"), header.find("low")]
     output = FileAccess.open(args[2].path_join("coverage.csv"), FileAccess.WRITE)
     errors = FileAccess.open(args[2].path_join("misses.csv"), FileAccess.WRITE)
     errors.store_csv_line(["model", "pixels", "yaw", "x", "y"])
@@ -58,14 +60,22 @@ func review():
             return
         var mesh := load_mesh(paths[name])
         var levels := load(args[0].path_join(name + ".res"))
-        await inspect_pair(mesh, levels, name, args[2])
+        var expected := PackedInt32Array()
+        if -1 not in columns:
+            for column in columns:
+                if column >= row.size() or not row[column].is_valid_int():
+                    push_error("Missing triangle count for " + name)
+                    quit(1)
+                    return
+                expected.append(int(row[column]))
+        await inspect_pair(mesh, levels, name, args[2], expected)
         count += 1
     output.close()
     errors.close()
     print("Reviewed ", count, " models")
     quit(1 if failed or not count else 0)
 
-func inspect_pair(mesh: ArrayMesh, levels: Resource, name: String, folder: String):
+func inspect_pair(mesh: ArrayMesh, levels: Resource, name: String, folder: String, expected: PackedInt32Array):
     var side := float(levels.get_meta("side"))
     var bounds := mesh.get_aabb()
     var extent := bounds.size.length()
@@ -88,8 +98,11 @@ func inspect_pair(mesh: ArrayMesh, levels: Resource, name: String, folder: Strin
             count += arrays[Mesh.ARRAY_INDEX].size() / 3
             variant.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
             variant.surface_set_material(i, mesh.surface_get_material(i))
-        if level and count >= previous:
-            push_error("Missing reduction for " + name)
+        if not expected.is_empty() and count != expected[level]:
+            push_error("%s level %s expected %s triangles, got %s" % [name, level, expected[level], count])
+            failed = true
+        if level and count > previous:
+            push_error("Triangle count increased for " + name)
             failed = true
         previous = count
         variants.append(variant)

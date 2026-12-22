@@ -3,7 +3,7 @@
 [Guide index](development.md)
 
 ## Editor timing
-`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-ModelTextures 1024|256] [-GpuIndex N] [-Profile Standard|Rx7900Xt] [-LodRollout] [-ImportedGeometry] [-Sound]`
+`./tools/perf-editor.ps1 -Godot <Godot .NET console exe> [-NoBuild] [-Runs N] [-Map <file>] [-Size N] [-Seed S] [-Template T] [-Obstacles none|sparse|normal|dense] [-Dense] [-TimeoutSeconds N] [-Quality High|Medium] [-GpuIndex N] [-Profile Standard|Rx7900Xt] [-LodRollout] [-ImportedGeometry] [-Sound]`
 times the map editor on a large map (ADR-278): it generates a 256 × 256 two-level map from `ffa-8` into `.perf/` (once; `-Dense` a
 192 × 192 one with every zone's obstacles dense, about 20000 scenery pieces, ADR-425; `sim generate --obstacles`; named by the generator
 version, so a new generator makes a new map; one saved with problems is timed with a warning), then runs the editor in a real window with
@@ -11,9 +11,9 @@ vsync off and `--map=<file> --perf=<report>`. `EditorPerfProbe` opens the map as
 stroke of real mouse events that crosses new ground every frame, waits for the Problems panel's check, and writes `EditorTimings` to
 `.perf/run<N>/report.txt`. For LOD rollout, use `-Profile Rx7900Xt -LodRollout` and the RX 7900 XT adapter.
 The switch reports slow painting as advisory (ADR-713). Missing samples, opening, validation and resource
-failures still block rollout. Without the switch the RX profile enforces the target of 120 FPS
-mean while painting on both High (`-ModelTextures 1024`) and Medium (`-ModelTextures 256`) at the editor's
-1600 × 900 default. The script checks the adapter and the loaded texture tier. The editor has no Low tier or
+failures still block rollout. Without the switch the RX profile enforces the target of 90 FPS
+mean while painting on both High (`-Quality High`) and Medium (`-Quality Medium`) at the editor's
+1600 × 900 default. The script checks the adapter and the selected budget and loaded texture size. The editor has no Low tier or
 low-end hardware support (ADR-705). The default `Standard` probe keeps a 60 FPS diagnostic threshold.
 The RX profile rebuilds with C# optimizations enabled. When reusing a build with `-NoBuild`,
 first run `dotnet build EternalWars.sln -t:Rebuild -p:Optimize=true`. Rebuild without the property
@@ -25,15 +25,15 @@ map holds: its objects, the scenery among them and the ground clutter pieces wit
 computer's: compare runs on one machine. The report also has the renderer's load (`RenderLoad`, ADR-521) on the last idle frame and at
 the end: draw calls, primitives, video memory, nodes alive (and outside the tree) and the batches the map's objects are drawn with.
 These are counts: they do not depend on how fast the machine is (the draw calls and primitives are the same on every run; the video
-memory moves by a few per cent). On both Medium and High the idle frame and the frame after the stroke must each
-stay within 3,550 draw calls, 11 million primitives and **5,500 MB of video memory**. The editor probe counts
-1,024² bytes per MB (`EditorTimings.FrameBudget`, ADR-563 and ADR-724). These limits still apply with
+memory moves by a few per cent). The idle frame and the frame after the stroke must each
+stay within 3,550 draw calls and 11 million primitives. Video memory is limited to **5,700 MB** on Medium
+(normal) and **7,700 MB** on High. Both use 1024 px model textures. Both probes count 1,024² bytes per MB
+(`EditorTimings.FrameBudget`, ADR-563 and ADR-748). These limits still apply with
 `-LodRollout`. Record any increase in an ADR.
 The report also has what drawing the idle frames and the stroke's frames took on the GPU and on the CPU (`idle render`, `paint render`,
 ADR-533: a GPU time near the frame time says the picture holds the frame up, not the stroke's work), the frames after the first that built
 the level not shown and the dearest of them (`built later`), and two switches of the level shown, to the other level and back
-(`level switch`), so building that level later is seen not to slow the switch. `-ModelTextures 256` times the editor with the models'
-light texture set (its preference written into the run's folder, ADR-552).
+(`level switch`), so building that level later is seen not to slow the switch. Legacy `-ModelTextures 256` and `1024` select Medium and High respectively (ADR-750).
 Use `-GpuIndex N` in either timing script and verify the selected adapter in each `godot.log`.
 Both reports give nearest-rank p50 and p95 for frame intervals and renderer CPU and GPU samples.
 For a same-build control with imported levels and full ground cover, pass `-ImportedGeometry` to the editor
@@ -136,21 +136,34 @@ The report includes video memory after each transition (ADR-660). Use `-Seconds 
 panning. Check the count over the profile's frame budget as well as mean FPS. Use `-Dense -Reveal` as a separate stress test with every
 player's map revealed by the play-test rules. Inspect the run's Godot log for renderer errors before accepting timings.
 
-Use the two hardware profiles for [scenery rollout](geometry-plan.md#step-10--verify-and-roll-out-by-family) (ADR-705, ADR-728).
+Use the two hardware profiles for [scenery rollout](geometry-plan.md#step-10--verify-and-roll-out-by-family) (ADR-705, ADR-748).
 Each fixes the output including the HUD even on a smaller desktop. Select the local adapter with `-GpuIndex`.
 The script checks its reported name, quality, output size, profile and requested zoom. Verify the host CPU as several integrated
 adapters report the same name. Use the default `Standard` probe for other hardware or custom `-Settings`.
 
 | Profile | GPU | Graphics | Output | Minimum mean FPS, idle and pan separately |
 |---|---|---|---|---:|
-| `Zen4Low` | Ryzen 7 7700X integrated Radeon | Low | 1280 × 720 | 20 |
+| `Zen4Low` | Ryzen 7 7700X integrated Radeon | Low | 1280 × 720 | 6 |
 | `Rx7900XtHigh` | Radeon RX 7900 XT | High | 1920 × 1080 | 120 |
 | `Standard` | General check | High by default | Follows the window | 60 |
 
-Run `Zen4Low` separately at `-Zoom 7`, `-Zoom 15` (default) and `-Zoom 28` metres on both maps.
-Check each distance independently against 50 ms per frame on average. At 720p, Low renders
-the 3D scene at 75% (960 × 540). This already reaches Auto's 540-line minimum, so the scale
-should stay at 75% throughout the run. The report gives the end-of-idle scale and panning range.
+For routine integrated checks (ADR-748), run one normal-sight `Zen4Low` pass at 15 m
+(166.67 ms mean per phase) and one revealed forest pass at **4 FPS** (250 ms mean).
+The forest fixture is distinct from the generated `-Dense` map. Use the local integrated adapter index
+in these commands and a fresh output directory for each run.
+
+```powershell
+./tools/smoke-godot.ps1 -Integrated -GpuIndex 1 -Out .shots/zen-smoke
+./tools/perf-game.ps1 -Profile Zen4Low -GpuIndex 1 -Zoom 15 -Out .perf/zen-normal
+./tools/check-landscapes.ps1 -Godot $env:GODOT -IntegratedGpuIndex 1 -Out .shots/zen-forest
+```
+
+The smoke subset runs the Low map and siege scenarios serially. Inspect their frames and
+`Zen4Low/15.png` from the forest run. The latter times 48 settled frames by wall clock.
+Reserve other zooms, repeated runs and additional integrated scenarios for targeted investigations.
+At 720p, expect integrated Low Auto to start at 1280 × 720 and allow a fallback to
+960 × 540 under [sustained GPU pressure](geometry.md#map-lighting-and-adaptive-rendering).
+Check the end-of-idle scale and panning range in the report. Fixed Low uses 960 × 540.
 If a Full HD estimate is useful, label it separately and interpolate frame times from measurements
 bracketing that size at the same scale and camera. Only direct measurements count toward rollout.
 
@@ -162,8 +175,9 @@ renderer's load (`RenderLoad`) on the last idle frame, the dearest frame of the 
 draw calls and primitives last (`shadows N / M`), and what drawing idle and moving frames took on the GPU and CPU (`idle render`, `pan render`,
 ADR-529): a GPU time near the frame time says the GPU holds the frame up, and then the counts say which pass.
 The idle frame and pan peak must stay within 1,000 draw calls and 2 million primitives. The active graphics
-preset sets the video memory limit, including for custom settings. High allows **3,700 MB**, Medium
-**1,900 MB** and Low **900 MB**. The probe counts 1,024² bytes per MB (`GameTimings.FrameBudget`, ADR-563 and ADR-724).
+preset sets the video memory limit, including for custom settings. High allows **5,700 MB**, Medium
+**3,800 MB** and Low **1,900 MB**. Reserve **7,700 MB** for a future Ultra preset. Ultra is unimplemented.
+The probe counts 1,024² bytes per MB (`GameTimings.FrameBudget`, ADR-563 and ADR-748).
 After eight switches the frame draws every person's view of the objects. The final frame is exempt from
 the rendering limits, but the run fails when more than
 1,500 more nodes are alive after the switches than before, or any more outside the tree. `-Map tools/smoke/quests.ewmap.json` times a map whose two people know the same objects, so the
@@ -207,7 +221,7 @@ lock in the history folder). `-DryRun` (or `-WhatIf`) prints the commands withou
 ## Town scene budget
 F3 in the game shows the rendering budget overlay (ADR-308) on every screen: the frame's triangles, draw calls (the shadow passes'
 share beside them), the game's video memory and the frame time (CPU and GPU), each against the town scene's budget (`TownSceneBudget`:
-1.5 M triangles, 2,000 draw calls with the depth pass and the shadow cascades counted, 1 GB, 60 fps, or 40 on a Steam Deck), and the town
+1.5 M triangles, 2,000 draw calls with the depth pass and the shadow cascades counted, the [active game preset memory limit](#game-timing), 60 fps, or 40 on a Steam Deck), and the town
 scene's opening time (a second). `--budget` starts with it shown and logs a `Budget [<town type>]: …` line every ten frames, and an
 error the first time a scene (the map, a battle, a town) is over the triangles, the draw calls or the video memory, which fails a smoke
 scenario (ADR-521);

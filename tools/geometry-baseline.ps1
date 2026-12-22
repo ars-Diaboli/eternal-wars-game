@@ -199,7 +199,7 @@ foreach ($tierPath in '','256/') {
 if (Select-String -Quiet -LiteralPath "$game/shared/shaders/foliage.gdshader" -SimpleMatch 'foliage_surface.gdshaderinc') {
     $inputs += "$game/shared/shaders/foliage_surface.gdshaderinc"
 }
-foreach ($shader in 'foliage_cutout.gdshaderinc','model_mip.gdshaderinc','mine_mineral.gdshader','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc','map_gtao.glsl','map_gtao_resolve.glsl','map_detail.gdshader','water.gdshader','map_irradiance.gdshaderinc','terrain_splat.gdshaderinc') {
+foreach ($shader in 'foliage_cutout.gdshaderinc','mine_mineral.gdshader','foliage_motion.gdshaderinc','tree_wood_shadow.gdshader','tree_leaf_shadow.gdshader','cloud_shadows.gdshaderinc','map_gtao.glsl','map_gtao_resolve.glsl','map_detail.gdshader','water.gdshader','map_irradiance.gdshaderinc','terrain_splat.gdshaderinc') {
     $path = "$game/shared/shaders/$shader"
     if (Test-Path -LiteralPath $path) { $inputs += $path }
 }
@@ -253,8 +253,8 @@ function Measure-SceneryPilots {
             "--settings=$settings", "--saves=$check/saves", '--seed=42','--player=1','--others=off','--reveal')
         Invoke-GeometryProbe "distance-$quality" $game geometry-pilots @('--fixed-fps',10,'--disable-vsync','--quit-after',300) $argsForQuality
         $checks = Import-Csv "$check/quality.csv"
-        if ($checks.Count -ne 10 * $adaptive -or ($checks | Where-Object { $_.expected -ne $_.submitted -or [int]$_.texture_side -ne (1024 -shr [int]$_.level) })) {
-            throw "Geometry and texture LOD diverge at $quality"
+        if ($checks.Count -ne 10 * $adaptive -or ($checks | Where-Object { $_.expected -ne $_.submitted })) {
+            throw "Unexpected geometry LOD at $quality"
         }
     }
     if ((Import-Csv "$dir/switches.csv").Count -ne 4 * $adaptive) { throw 'Missing LOD transition comparisons' }
@@ -270,9 +270,8 @@ function Measure-SceneryPilots {
         if ($group.Count -ne 18) { throw "Missing angles or resolutions for $mesh" }
         $unchanged = if (!$CatalogSample) { 'scenery_landmark_scarlet_hollow' }
         $draws = if ($CatalogSample) { $steps | Where-Object mesh -eq $group[0].mesh } else { $group }
-        if ($DesertSample -and (@($draws | Select-Object -ExpandProperty submitted -Unique).Count -ne 3 -or
-                ($draws | Where-Object { [int]$_.texture_side -ne (1024 -shr [int]$_.level) }))) {
-            throw "Expected two distinct cuts and matching texture levels for $mesh"
+        if ($DesertSample -and (@($draws | Select-Object -ExpandProperty submitted -Unique).Count -ne 3)) {
+            throw "Expected two distinct geometry cuts for $mesh"
         }
         if ($mesh -ne $unchanged -and !($draws | Where-Object { [int]$_.submitted -lt [int]$group[0].full })) {
             throw "No reduced level drawn for $mesh"

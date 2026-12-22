@@ -1,6 +1,5 @@
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
-using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Tests.Domain;
 
@@ -70,21 +69,20 @@ public class MemoryPolicyTests
         Assert.Contains("keeps 8 town layouts", policy.Describe(MemoryUses.TownLayouts), StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Auto_KeepsOneMore_OnlyWhileTheVideoMemoryLeavesRoomForItAndOneMoreUnderTheTownScenesBudget()
+    [Theory]
+    [InlineData(GraphicsQuality.Low, 1900)]
+    [InlineData(GraphicsQuality.Medium, 3800)]
+    [InlineData(GraphicsQuality.High, 5700)]
+    public void AutoReservesRoomForTheNextLayoutWithinThePreset(GraphicsQuality graphics, int mb)
     {
-        var use = new MemoryUse("things", BytesEach: 1, Most: 8, VideoBytesEach: 100L * 1024 * 1024);
-        var auto = new MemoryPolicy(MemoryMode.Auto, GraphicsQuality.High, new MachineMemory(32 * Gigabyte, 64 * Gigabyte));
+        var use = MemoryUses.TownLayouts;
+        var auto = new MemoryPolicy(MemoryMode.Auto, graphics, new MachineMemory(32 * Gigabyte, 64 * Gigabyte));
 
-        Assert.Equal(TownSceneBudget.VideoMemoryBytes, MemoryPolicy.VideoBudgetBytes); // the town scene's budget (ADR-308)
-        Assert.True(auto.HasVideoRoom(use, 800L * 1024 * 1024));
-        Assert.False(auto.HasVideoRoom(MemoryUses.TownLayouts, 817L * 1024 * 1024)); // preserve space for a 4.8 switch
-        Assert.True(auto.IsOverVideoBudget(MemoryUses.TownLayouts, 917L * 1024 * 1024));
-        Assert.True(auto.HasVideoRoom(use, MemoryPolicy.VideoBudgetBytes - (2 * use.VideoBytesEach)));
-        Assert.False(auto.HasVideoRoom(use, MemoryPolicy.VideoBudgetBytes - (2 * use.VideoBytesEach) + 1));
-        Assert.False(auto.HasVideoRoom(use, 900L * 1024 * 1024));
+        Assert.Equal((long)mb << 20, auto.VideoBudgetBytes);
+        Assert.True(auto.HasVideoRoom(use, auto.VideoBudgetBytes - (2 * use.VideoBytesEach)));
+        Assert.False(auto.HasVideoRoom(use, auto.VideoBudgetBytes - (2 * use.VideoBytesEach) + 1));
         Assert.True(auto.HasVideoRoom(use, -1)); // unknown
-        Assert.True((auto with { Mode = MemoryMode.KeepMore }).HasVideoRoom(use, 4 * Gigabyte));
+        Assert.True((auto with { Mode = MemoryMode.KeepMore }).HasVideoRoom(use, 8 * Gigabyte));
         Assert.False((auto with { Mode = MemoryMode.KeepLess }).HasVideoRoom(use, 0));
     }
 
@@ -93,15 +91,15 @@ public class MemoryPolicyTests
     {
         var auto = new MemoryPolicy(MemoryMode.Auto, GraphicsQuality.High, new MachineMemory(32 * Gigabyte, 64 * Gigabyte));
         var use = new MemoryUse("things", BytesEach: 1, Most: 8, VideoBytesEach: 100L * 1024 * 1024);
-        var between = MemoryPolicy.VideoBudgetBytes - (150L * 1024 * 1024);
+        var between = auto.VideoBudgetBytes - (150L * 1024 * 1024);
 
         Assert.False(auto.HasVideoRoom(use, between)); // no room to load one more to keep ...
         Assert.False(auto.IsOverVideoBudget(use, between)); // ... and none goes
-        Assert.False(auto.IsOverVideoBudget(use, MemoryPolicy.VideoBudgetBytes - use.VideoBytesEach));
-        Assert.True(auto.IsOverVideoBudget(use, MemoryPolicy.VideoBudgetBytes - use.VideoBytesEach + 1)); // no room left to load one
-        Assert.True(auto.IsOverVideoBudget(use, MemoryPolicy.VideoBudgetBytes + 1));
+        Assert.False(auto.IsOverVideoBudget(use, auto.VideoBudgetBytes - use.VideoBytesEach));
+        Assert.True(auto.IsOverVideoBudget(use, auto.VideoBudgetBytes - use.VideoBytesEach + 1)); // no room left to load one
+        Assert.True(auto.IsOverVideoBudget(use, auto.VideoBudgetBytes + 1));
         Assert.False(auto.IsOverVideoBudget(use, -1)); // unknown
-        Assert.False((auto with { Mode = MemoryMode.KeepMore }).IsOverVideoBudget(use, 4 * Gigabyte));
-        Assert.False((auto with { Mode = MemoryMode.KeepLess }).IsOverVideoBudget(use, 4 * Gigabyte));
+        Assert.False((auto with { Mode = MemoryMode.KeepMore }).IsOverVideoBudget(use, 8 * Gigabyte));
+        Assert.False((auto with { Mode = MemoryMode.KeepLess }).IsOverVideoBudget(use, 8 * Gigabyte));
     }
 }

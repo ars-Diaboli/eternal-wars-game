@@ -11,3 +11,4 @@ source_file="res://shared/shaders/map_gtao_resolve.glsl"
 dest_files=["res://.godot/imported/map_gtao_resolve.glsl-22e61c6fd581e704009806fb28140635.res"]
 
 [params]
+

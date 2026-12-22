@@ -1,6 +1,5 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Localisation;
-using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.UI.Editor.Help;
 using Godot;
@@ -16,6 +15,7 @@ public static class PreferencesStore
     public static EditorPreferences Read(EditorSettingsFile settings)
     {
         var defaults = new EditorPreferences();
+        var legacy = EditorPreferences.FromLegacyTextureSize(settings.Get(Section, "model_textures", defaults.ModelTextures).AsInt32());
         return new EditorPreferences
         {
             UiScalePercent = settings.Get(Section, "ui_scale", defaults.UiScalePercent).AsInt32(),
@@ -26,7 +26,7 @@ public static class PreferencesStore
             CameraZoomSpeed = settings.Get(Section, "camera_zoom_speed", defaults.CameraZoomSpeed).AsInt32(),
             DefaultMapSize = settings.Get(Section, "default_map_size", defaults.DefaultMapSize).AsInt32(),
             GamePath = settings.Get(Section, "game_path", defaults.GamePath).AsString(),
-            ModelTextures = settings.Get(Section, "model_textures", defaults.ModelTextures).AsInt32(),
+            Graphics = (GraphicsQuality)settings.Get(Section, "graphics", (int)legacy).AsInt32(),
         }.Normalized();
     }
 
@@ -40,13 +40,13 @@ public static class PreferencesStore
         settings.Set(Section, "camera_zoom_speed", preferences.CameraZoomSpeed);
         settings.Set(Section, "default_map_size", preferences.DefaultMapSize);
         settings.Set(Section, "game_path", preferences.GamePath);
-        settings.Set(Section, "model_textures", preferences.ModelTextures);
+        settings.Set(Section, "graphics", (int)preferences.Graphics);
     }
 }
 
 /// <summary>
 /// The Preferences window (EDIT-1, ADR-250), a box over the whole editor. The General tab: the UI's scale and contrast (ADR-277), the autosave interval, the
-/// camera's speeds, a new map's size, the game the Test starts (ADR-267) and the models' texture set (ADR-552); the Shortcuts tab: every command's key (ADR-275,
+/// camera's speeds, a new map's size, the game the Test starts (ADR-267) and the graphics budget (ADR-750); the Shortcuts tab: every command's key (ADR-275,
 /// <see cref="ShortcutEditor"/>). "OK" hands the preferences and the keys to the app, which keeps and applies them, and cannot while two
 /// commands share a key; "Defaults" puts a new installation's values into the tab shown; "Cancel" or Escape closes the window with
 /// nothing changed.
@@ -68,9 +68,9 @@ public partial class PreferencesWindow : Control
         TooltipText = "The game Test starts: an exported game's program, or the game's Godot project (its folder or project.godot)",
     };
 
-    private readonly OptionButton _textures = new()
+    private readonly OptionButton _graphics = new()
     {
-        Name = "ModelTextures",
+        Name = "GraphicsBudget",
         TooltipText = Texts.Line("editor.model-textures.hint"),
     };
 
@@ -100,8 +100,8 @@ public partial class PreferencesWindow : Control
             }
         };
         _shortcuts.Bind([.. commands.All.Select(c => (c.Id, c.Name))], commands.Defaults, commands.Shortcuts);
-        _textures.AddItem(Texts.Line("editor.model-textures.high", ("size", ModelTextureSets.Full)), ModelTextureSets.Full);
-        _textures.AddItem(Texts.Line("editor.model-textures.medium", ("size", ModelTextureSets.Light)), ModelTextureSets.Light);
+        _graphics.AddItem(Texts.Line("editor.model-textures.high"), (int)GraphicsQuality.High);
+        _graphics.AddItem(Texts.Line("editor.model-textures.medium"), (int)GraphicsQuality.Medium);
 
         Row(grid, "UI scale", _scale);
         Row(grid, "Contrast", _contrast);
@@ -111,7 +111,7 @@ public partial class PreferencesWindow : Control
         Row(grid, $"Camera zoom speed ({EditorPreferences.MinZoomSpeed} to {EditorPreferences.MaxZoomSpeed})", _zoom);
         Row(grid, "New map's size (tiles a side)", _mapSize);
         Row(grid, "Game (for Test, F5)", _game);
-        Row(grid, "Model textures", _textures);
+        Row(grid, "Graphics budget", _graphics);
         Show(current);
         _window = GetWindow();
         _window.SizeChanged += OnWindowSizeChanged;
@@ -179,7 +179,7 @@ public partial class PreferencesWindow : Control
         _zoom.Value = preferences.CameraZoomSpeed;
         _mapSize.Value = preferences.DefaultMapSize;
         _game.Text = preferences.GamePath;
-        _textures.Select(_textures.GetItemIndex(ModelTextureSets.Normalized(preferences.ModelTextures)));
+        _graphics.Select(_graphics.GetItemIndex((int)preferences.Graphics));
     }
 
     private void OnWindowSizeChanged() => RefreshUiScales(_window?.Size.Y ?? InterfaceSettings.MinWindowHeight);
@@ -214,7 +214,7 @@ public partial class PreferencesWindow : Control
             CameraZoomSpeed = (int)_zoom.Value,
             DefaultMapSize = (int)_mapSize.Value,
             GamePath = _game.Text,
-            ModelTextures = _textures.GetSelectedId(),
+            Graphics = (GraphicsQuality)_graphics.GetSelectedId(),
         }.Normalized();
     }
 

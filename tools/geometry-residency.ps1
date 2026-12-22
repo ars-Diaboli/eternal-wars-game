@@ -6,11 +6,11 @@ Set-StrictMode -Version Latest
 $frames = Import-Csv "$RunDirectory/frames.csv"
 $poses = Import-Csv "$RunDirectory/sampling.csv"
 if ($poses.Count -ne 144 -or ($poses | Where-Object { [int]$_.changed -ne 0 -or [int]$_.covered -le 0 }) -or
-    $frames.Count -ne 1440 -or @($frames | Group-Object draws,triangles).Count -ne 1 -or
+    $frames.Count -ne 1080 -or @($frames | Group-Object draws,triangles).Count -ne 1 -or
     ($frames | Where-Object { [double]$_.gpu_ms -le 0 -or [double]$_.cpu_ms -le 0 -or [long]$_.texture_bytes -le 0 })) {
     throw 'Incomplete sampling or residency measurements'
 }
-$summary = foreach ($mode in 'native','capped','resident','replace') {
+$summary = foreach ($mode in 'native','resident','replace') {
     $samples = @($frames | Where-Object mode -eq $mode)
     foreach ($run in 0..2) {
         $framesInRun = @($samples | Where-Object run -eq $run)

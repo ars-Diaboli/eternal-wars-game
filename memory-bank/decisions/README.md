@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-752**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-753**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,7 +26,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 42 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 55 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 56 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
 | [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 63 |
 
@@ -706,7 +706,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [670](random-maps-and-editor.md#adr-670-visible-area-first-editor-opening-and-resumable-level-builds-adr-533-adr-521-2026-12-19) | random-maps-and-editor | Visible-area-first editor opening and resumable level builds (ADR-533, ADR-521, 2026-12-19) | implemented; representative-hardware performance follow-up open |
 | [671](architecture.md#adr-671-durable-memory-for-significant-changes-2026-12-20) | architecture | Durable memory for significant changes (2026-12-20) | implemented |
 | [672](presentation-rendering.md#adr-672-resolution-based-ui-scales-and-window-bounds-2026-12-20) | presentation-rendering | Resolution-based UI scales and window bounds (2026-12-20) | implemented |
-| [673](presentation-rendering.md#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | presentation-rendering | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | implemented; rendered and hardware review open |
+| [673](presentation-rendering.md#adr-673-scenery-texture-mips-follow-the-reviewed-geometry-lod-2026-12-20) | presentation-rendering | Scenery texture mips follow the reviewed geometry LOD (2026-12-20) | geometry retained, sampling superseded by ADR-750 |
 | [674](random-maps-and-editor.md#adr-674-labeled-random-map-setup-and-retry-without-losing-settings-2026-12-20) | random-maps-and-editor | Labeled random-map setup and retry without losing settings (2026-12-20) | implemented; rendered review open |
 | [675](presentation-interface.md#adr-675-spell-costs-and-details-stay-within-the-open-book-2026-12-20) | presentation-interface | Spell costs and details stay within the open book (2026-12-20) | implemented |
 | [676](random-maps-and-editor.md#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | random-maps-and-editor | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
@@ -757,18 +757,18 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [721](presentation-rendering.md#adr-721-adaptive-detail-for-the-remaining-map-models-2026-12-20) | presentation-rendering | Adaptive detail for the remaining map models (2026-12-20) | implemented |
 | [722](presentation-rendering.md#adr-722-editor-video-memory-budget-2026-12-20) | presentation-rendering | Editor video memory budget (2026-12-20) | superseded by ADR-724 |
 | [723](presentation-rendering.md#adr-723-adventure-map-antialiasing-2026-12-20) | presentation-rendering | Adventure map antialiasing (2026-12-20) | implemented |
-| [724](presentation-rendering.md#adr-724-preset-video-memory-budgets-2026-12-20) | presentation-rendering | Preset video memory budgets (2026-12-20) | implemented |
+| [724](presentation-rendering.md#adr-724-preset-video-memory-budgets-2026-12-20) | presentation-rendering | Preset video memory budgets (2026-12-20) | superseded by ADR-748 |
 | [725](presentation-rendering.md#adr-725-map-lighting-and-adaptive-rendering-2026-12-20) | presentation-rendering | Map lighting and adaptive rendering (2026-12-20) | implemented |
 | [726](presentation-rendering.md#adr-726-integrated-graphics-benchmark-2026-12-20) | presentation-rendering | Integrated graphics benchmark (2026-12-20) | superseded by ADR-728 |
 | [727](presentation-rendering.md#adr-727-conifer-canopies-moving-guards-and-thin-scenery-2026-12-20) | presentation-rendering | Conifer canopies, moving guards and thin scenery (2026-12-20) | implemented |
 | [728](presentation-rendering.md#adr-728-integrated-graphics-at-720p-2026-12-20) | presentation-rendering | Integrated graphics at 720p (2026-12-20) | implemented |
 | [729](presentation-rendering.md#adr-729-low-forest-and-map-edge-rendering-2026-12-20) | presentation-rendering | Low forest and map edge rendering (2026-12-20) | implemented |
-| [730](presentation-rendering.md#adr-730-automatic-static-shadow-caching-2026-12-20) | presentation-rendering | Automatic static shadow caching (2026-12-20) | implemented |
+| [730](presentation-rendering.md#adr-730-automatic-static-shadow-caching-2026-12-20) | presentation-rendering | Automatic static shadow caching (2026-12-20) | default superseded by ADR-750 |
 | [731](presentation-rendering.md#adr-731-terrain-neighbourhoods-and-water-chunks-2026-12-20) | presentation-rendering | Terrain neighbourhoods and water chunks (2026-12-20) | implemented |
 | [732](presentation-rendering.md#adr-732-desert-plants-and-heavy-guards-2026-12-21) | presentation-rendering | Desert plants and heavy guards (2026-12-21) | implemented |
 | [733](presentation-rendering.md#adr-733-scenery-visibility-and-cached-roof-shadows-2026-12-21) | presentation-rendering | Scenery visibility and cached roof shadows (2026-12-21) | implemented |
 | [734](presentation-rendering.md#adr-734-live-terrain-materials-2026-12-21) | presentation-rendering | Live terrain materials (2026-12-21) | implemented |
-| [735](presentation-rendering.md#adr-735-paired-geometry-for-static-models-2026-12-21) | presentation-rendering | Paired geometry for static models (2026-12-21) | implemented |
+| [735](presentation-rendering.md#adr-735-paired-geometry-for-static-models-2026-12-21) | presentation-rendering | Paired geometry for static models (2026-12-21) | reduction requirement superseded by ADR-752 |
 | [736](presentation-battle.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) | presentation-battle | Grass battles and the Haven siege (2026-12-21) | implemented |
 | [737](presentation-battle.md#adr-737-battlefield-terrain-and-town-identity-2026-12-21) | presentation-battle | Battlefield terrain and town identity (2026-12-21) | implemented |
 | [738](presentation-assets.md#adr-738-shared-guard-geometry-and-fishing-settlements-2026-12-21) | presentation-assets | Shared guard geometry and fishing settlements (2026-12-21) | implemented |
@@ -781,7 +781,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [745](architecture.md#adr-745-project-skills-and-invariant-review-2026-12-21) | architecture | Project skills and invariant review (2026-12-21) | implemented |
 | [746](architecture.md#adr-746-focused-project-context-and-verification-2026-12-21) | architecture | Focused project context and verification (2026-12-21) | implemented |
 | [747](presentation-battle.md#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | presentation-battle | Controller focus and cancellation in battle (2026-12-21) | implemented |
-| [748](presentation-rendering.md#adr-748-preset-memory-and-dense-forest-performance-targets-2026-12-22) | presentation-rendering | Preset memory and dense forest performance targets (2026-12-22) | proposed |
+| [748](presentation-rendering.md#adr-748-preset-memory-and-dense-forest-performance-targets-2026-12-22) | presentation-rendering | Preset memory and dense forest performance targets (2026-12-22) | implemented |
 | [749](presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22) | presentation-battle | Articulated battle creatures (2026-12-22) | implemented |
-| [750](presentation-rendering.md#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | presentation-rendering | Native map sampling and shadows with preset scene budgets (2026-12-22) | proposed |
+| [750](presentation-rendering.md#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | presentation-rendering | Native map sampling and shadows with preset scene budgets (2026-12-22) | implemented |
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
+| [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | implemented |

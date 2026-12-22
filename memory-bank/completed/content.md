@@ -2,6 +2,9 @@
 
 ## Phase 5: Content and polish
 
+- [x] [Roadside agriculture, mining and cave scenery, and forest ecosystems](../../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges)
+  for authored maps and editor scatter (ADR-554, ADR-752).
+
 - [x] [Regional mines, sawmills, workshops and winter, wetland and volcanic scenery](../../docs/papers/asset-reuse-production.md#industrial-districts-and-terrain-edges)
   for all eight playable factions and authored landscapes (ADR-751, ADR-561).
 

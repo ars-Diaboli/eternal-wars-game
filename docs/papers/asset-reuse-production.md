@@ -480,6 +480,91 @@ switches from three angles per model. The [assembly tests](../../tools/test_mode
 compare the saw, cart and air effects with the neutral models and sweep the scenery through
 its permitted rotations at maximum scale. The models use existing texture sets.
 
+## Roads, working caves and forest edges
+
+### Generation brief
+
+At 2560 × 1440 and normal 15 m travel zoom, use the [2 px² threshold and intake limits](../technical/geometry.md#authoring-limits).
+Take the smaller of the audit cap and the full mesh cap below. Keep all scenery within its blocked
+footprint through rotation and size variation. These pieces have no visit tile. Place outlets beside
+the road, leaving the route itself clear. Keep mine machinery unflagged and shafts barred.
+Use low regrowth and exposed soil to distinguish animal burrows from cave entrances.
+
+| Decorative role | Footprint | Estimated fit in pixels | Travel target | Full mesh cap |
+|---|---|---:|---:|---:|
+| Markers, cave deposits and forest details | 1 × 1 | 42 × 38 | 720 | 1,500 |
+| Banks, troughs, galleries and fallen wood | 2 × 1 | 93 × 47 | 1,600 | 3,000 |
+| Plots, machinery and forest groups | 2 × 2 | 93 × 89 | 3,200 | 6,000 |
+| Larger work sites and woodland openings | 3 × 2 | 145 × 98 | 6,400 | 10,000 |
+
+Use the wagon atlas by material. Orient grain along timber, reserve the cracked surface
+for mineral deposits and keep smooth fabric and irregular soil clear of timber grain.
+Work within the caps above. Prioritise broken silhouettes, branching stems, undercut
+banks, moss and iron staining, recessed joints and believable contact with the ground.
+Keep muted olive, peat, bone, weathered oak and cold grey-blue in the shade. Check the
+forms without scene grading as well as against the rider at travel zoom.
+Reuse wagon parts from the farm plots and cut stone and rock profiles from the castle
+and terrain kits. The catalog already has a fern nurse log,
+a torn root plate, a rockfall chute and a dripstone cathedral. Add the surrounding processes,
+such as regrowth, drainage, mineral deposition and material sorting, at smaller scales.
+
+### Placing the pieces
+
+- **Roads and fields.** Place the ditch beside a field and the arched culvert on the
+  downhill side of the road. Turn the outlet towards open ground. End the furrows at a hedge
+  or a cut terrace. Group the threshing circle and winnowing stand near the wheat.
+- **Underground and mining.** Use the calcite terraces, collecting funnel and pearl basin
+  in a wet cave. Lead from the broken rails to the grading chute, washing jig and settling
+  pit. Leave the mine's approach visible between the machinery and the road.
+- **Forest edges.** Give the rookery sky behind its upper branches. Place the coppice and
+  root arch beside mature trees. Keep low details such as ground nests and the badger sett
+  on the open side of a clearing where the canopy will not hide them.
+
+Use the editor's object browser or terrain-aware scatter brush. The 52 authored rows keep
+the current generator's random draws unchanged. Ditches, dams and flumes occupy their own
+blocked cells. They have no effect on water simulation or road connectivity.
+
+### Geometry and reuse
+
+The [landscape assembly tool](../../tools/landscape_details.py) reads fitted footprints from the
+catalog. Each piece uses one surface with the existing timber grain or tilted slate maps.
+The [level selection rules](../technical/geometry.md#lod-targets-for-future-models) retain
+two reductions for 31 pieces, one for 12 and a common mesh across all bands for nine.
+
+| Family | Models | Full triangles | Middle band | Far band |
+|---|---:|---:|---:|---:|
+| Roads and agriculture | 16 | 19,668 | 18,253 | 14,138 |
+| Caves and mining | 20 | 28,527 | 25,827 | 19,759 |
+| Forest ecosystems | 16 | 24,367 | 22,338 | 18,885 |
+| Total | 52 | 72,562 | 66,418 | 52,782 |
+
+These are totals for one instance of each model. All 52 meet the intake caps. The 312
+silhouette comparisons cover both switch sizes from three headings. The meshes take
+4,640,452 bytes and the level resources 746,376 bytes on disk, excluding import caches.
+
+## Desert, cursed and northern landscapes
+
+### Generation brief
+
+Author decorative obstacles for normal 15 m travel at 2560 × 1440. Use the
+[2 px² threshold and intake limits](../technical/geometry.md#authoring-limits).
+Take the smaller of the audit cap and each full mesh cap below. Keep all geometry within
+the rotated footprint at maximum placement scale. Provide no visit tiles. Close gates,
+cover wells and keep survey instruments, funerary stone and seasonal camps unflagged.
+
+| Decorative role | Footprint | Estimated fit in pixels | Travel target | Full mesh cap |
+|---|---|---:|---:|---:|
+| Plants, grave fragments and frost patterns | 1 × 1 | 42 × 38 | 720 | 1,500 |
+| Roadside works, buried walls and turf strips | 2 × 1 | 93 × 47 | 1,600 | 3,000 |
+| Courtyards, camps and eroded ground | 2 × 2 | 93 × 89 | 3,200 | 6,000 |
+| Citadel, hall and larger settlement remains | 3 × 2 | 145 × 98 | 6,400 | 10,000 |
+
+Use the existing fieldwork grain and tilted slate finishes. Reuse the irrigation channel,
+arches, tree and rock profiles and the fieldwork footprint fitter. The library already
+contains date palms, a mesa, leaning graves, a survey village and a frost-shattered tor.
+Give the new groups distinct silhouettes through water collection and shifting sand,
+subsiding foundations, seasonal shelter and frost sorting.
+
 ## Proving Grounds
 
 The [35 × 18 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/ProvingGroundsScenario.cs)

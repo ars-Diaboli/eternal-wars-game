@@ -52,21 +52,21 @@ public class EditorTimingsTests
     }
 
     [Fact]
-    public void Rx7900XtRequires120FpsAndKeepsOpeningAndValidationLimits()
+    public void Rx7900XtRequires90FpsAndKeepsOpeningAndValidationLimits()
     {
-        var target = Timings(painting: FrameStats.Of([1000.0 / 120])) with { Rx7900Xt = true };
+        var target = Timings(painting: FrameStats.Of([1000.0 / 90])) with { Rx7900Xt = true };
         Assert.Empty(target.Misses());
-        Assert.Contains("Rx7900Xt, 120 fps painting", target.Text(), StringComparison.Ordinal);
-        Assert.Equal("painting ran at 100 fps, under 120", Assert.Single((target with { Painting = Smooth }).Misses()));
+        Assert.Contains("Rx7900Xt, 90 fps painting", target.Text(), StringComparison.Ordinal);
+        Assert.Equal("painting ran at 80 fps, under 90", Assert.Single((target with { Painting = FrameStats.Of([12.5]) }).Misses()));
         Assert.Equal(2, (target with { OpenMs = 3001, SnapshotMs = 51 }).Misses().Count);
     }
 
     [Fact]
     public void RolloutReportsSlowPaintingButRequiresSamplesAndOtherBudgets()
     {
-        var rollout = Timings(painting: Smooth) with { Rx7900Xt = true, LodRollout = true };
+        var rollout = Timings(painting: FrameStats.Of([12.5])) with { Rx7900Xt = true, LodRollout = true };
         Assert.Empty(rollout.Misses());
-        Assert.Contains("ADVISORY: painting ran at 100 fps, under 120", rollout.Text(), StringComparison.Ordinal);
+        Assert.Contains("ADVISORY: painting ran at 80 fps, under 90", rollout.Text(), StringComparison.Ordinal);
         Assert.Single((rollout with { Painting = FrameStats.None }).Misses());
         Assert.Equal(2, (rollout with { OpenMs = 3001, SnapshotMs = 51 }).Misses().Count);
         Assert.Single((rollout with { Rx7900Xt = false, Painting = FrameStats.Of([20]) }).Misses());
