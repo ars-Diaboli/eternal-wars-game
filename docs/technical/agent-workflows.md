@@ -19,9 +19,14 @@ Choose a [project skill](../../.agents/skills/) by the question the change needs
 | Reconcile decisions, current rules and the handoff | `project-memory` |
 | Export and verify a Windows package | `release-build` |
 
+Codex reads the skills in `.agents/skills/`. Claude Code only finds those in `.claude/skills/`, where each has a short entry with
+the same name and description that points at the shared text (ADR-753). Edit the shared skill. For a new skill or a changed
+description update the entry too. A rule in `AGENTS.md` also goes in `CLAUDE.md`: their Rules sections are the same.
+
 Use the [task map](../../memory-bank/context-map.md) and [targeted lookup](../../memory-bank/README.md#targeted-lookup).
 After decision edits run `./tools/adr.ps1 check` with Python 3.10 or later. It checks generated tables,
-local Markdown links and fragments, question anchors, skill references and the research directory.
+local Markdown links and fragments, question anchors, skill references, the Claude Code entries, the shared rules
+and the research directory.
 The original `python .agents/skills/project-memory/scripts/check_memory.py` entry runs the same checks.
 Review the decision, its rationale and compatibility with current code manually.
 

@@ -24,6 +24,8 @@ You do not edit files, commit, or rewrite pins. You may run read-only commands, 
    - The tests of the areas the change touches:
      `dotnet tests/EternalWars.Core.Tests/bin/Debug/net10.0/EternalWars.Core.Tests.dll -class "<full class name>"`, or
      `-namespace`. The whole suite (`dotnet test --solution EternalWars.sln`) when the change is wide or touches rules.
+   - `pwsh -NoProfile -File tools/adr.ps1 check` when documents, the memory bank, skills or agent files changed. It checks indexes,
+     links and that both agents have the same skills and rules; whether the decision is covered (ADR-671) is still yours to judge.
    - Never set `EW_UPDATE_PINNED`. A pin that differs is a finding, not something to refresh.
    - Do not build a Godot project while a Godot process runs, and never start Godot without `--audio-driver Dummy`.
 4. **Read the diff against the list below.** For each hunk ask which invariant it could break, then check it in the code around

@@ -4,12 +4,19 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
 `docs/technical/event-system.md` before changing structure or events.
 
 ## Commands
+- Start with the [task map](memory-bank/context-map.md). Use `./tools/doctor.ps1` for prerequisites,
+  `./tools/verify-change.ps1 -Plan` for checks and `./tools/adr.ps1 check` for documentation.
+  Follow [parallel integration](docs/technical/agent-workflows.md#parallel-work-and-handoffs) for shared changes.
+- Use the matching [project skill](docs/technical/agent-workflows.md#working-with-agents) for gameplay, content, maps, LAN, art,
+  UI, rendered checks, profiling, project memory or releases. Edit a skill in `.agents/skills/`; `.claude/skills/` points there.
 - Build: `dotnet build EternalWars.sln`
 - Test: `dotnet test --solution EternalWars.sln` (xUnit v3 on Microsoft.Testing.Platform)
 - Link shared assets into apps (once per clone): `./tools/link-shared-assets.ps1`
-- Godot editor is not required to build; it is required to run the apps.
+- Godot is needed only to run the apps. Import assets per app before the first run and after asset changes.
 - Guard: `sh tools/guard.sh` builds and runs the tests of the written rules (about a minute; a hook runs it after an agent's edits).
   Before a commit, run the `invariant-reviewer` agent on the finished change (`docs/technical/development.md`, Guardrails).
+- See [Choosing checks](docs/technical/testing.md#choosing-checks) for Windows commands, focused tests,
+  simulator runs and a rendered smoke check of all three apps. Inspect frames even when the script passes.
 - Release build (tests, Windows export, launch check, zip): `./tools/build-release.ps1 -Godot <console exe>` (skill `release-build`)
 - Model packs, catalog rows and simplified-model checks (`tools/nature-models.py`, `tools/scenery-rows.py`, `tools/simplify-models.py`,
   `tools/compare-models.py`), what lies outside the repository and notes for agents: `docs/technical/development.md`.
@@ -25,6 +32,10 @@ HoMM3-like 3D turn-based strategy. Godot 4.8 .NET, C# on .NET 10. Read `docs/tec
 - For adventure map visuals, from art prompts and placement through lighting, effects and UI, follow the
   [map readability guidelines](docs/design/presentation/adventure-map.md#adventure-map-readability). For changes visible in play,
   inspect the affected scene from the game camera and report what you checked.
+- Before generating a 3D model, set its [triangle budget](docs/technical/geometry.md#authoring-limits) at normal
+  travel zoom at 2560 × 1440. Aim for 50–100% more geometry and visible detail on interactables than on
+  similarly sized scenery. Keep the 2 px² triangle threshold and current intake caps. Include the fitted
+  size and cap in the brief, then run `dotnet run --file tools/geometry-audit.cs`.
 - `src/Core/**` must never use Godot (build fails if it does). Put any logic that can be engine-free there.
 - State changes happen only in Domain services, which publish past-tense `sealed record` events *after*
   mutating. Views subscribe via `node.SubscribeWhileInTree<T>(...)`; they never poll.

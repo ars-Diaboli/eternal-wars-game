@@ -83,6 +83,7 @@
 | [671](#adr-671-durable-memory-for-significant-changes-2026-12-20) | Durable memory for significant changes (2026-12-20) | implemented |
 | [745](#adr-745-project-skills-and-invariant-review-2026-12-21) | Project skills and invariant review (2026-12-21) | implemented |
 | [746](#adr-746-focused-project-context-and-verification-2026-12-21) | Focused project context and verification (2026-12-21) | implemented |
+| [753](#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1716,3 +1717,20 @@ Research status belongs in a directory so historical reports remain intact.
 Discover smoke scenarios from the runner itself to avoid a second roster. Use a read-only environment
 report, path-based verification suggestions and paired captures to make checks reproducible.
 Path matches and pixel differences still require interpretation. See the [workflow](../../docs/technical/agent-workflows.md).
+
+### ADR-753: Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24)
+
+**Status**: implemented
+
+The project skills of ADR-745 were written in `.agents/skills/`, which Codex reads. Claude Code finds project skills only in
+`.claude/skills/`, so it had the release skill alone, and `CLAUDE.md` had missed the later additions to `AGENTS.md`.
+
+Keep one text per skill, in `.agents/skills/`. Each has an entry in `.claude/skills/` with the same name and description, which is
+what Claude Code chooses a skill by, and a line that points at the shared text. This mirrors the Codex reviewer, which points at the
+Claude Code checklist. Links between the folders were rejected because Git on Windows checks a symlink out as a text file unless
+`core.symlinks` is on, and full copies because they drift.
+
+`AGENTS.md` and `CLAUDE.md` stay separate, since their commands differ (the guard is a hook in Claude Code and run by hand in Codex).
+Their Rules sections are the same. The documentation check fails on a missing or stale entry, on a skill only Claude Code has and on
+Rules that differ; an entry may add settings of its own to the front matter. The Commands sections are compared by hand. The
+reviewer's checklist runs that check for documents, memory and agent files.

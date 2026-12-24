@@ -9,7 +9,7 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 import memory
-from check_docs import check
+from check_docs import agent_parity, check
 
 
 class DecisionTests(unittest.TestCase):
@@ -65,6 +65,57 @@ class DecisionTests(unittest.TestCase):
 
     def test_project_links_and_metadata(self):
         self.assertEqual([], check())
+
+
+class AgentParityTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.write(".agents/skills/demo/SKILL.md", "---\nname: demo\ndescription: New\n---\nBody\n")
+        self.entry("New")
+        self.write("AGENTS.md", "# AGENTS.md\n\n## Rules\n- One\n")
+        self.write("CLAUDE.md", "# CLAUDE.md\nMore\n\n## Rules\n- One\n")
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def entry(self, description):
+        self.write(".claude/skills/demo/SKILL.md", f"---\nname: demo\ndescription: {description}\n---\n"
+                   "Read [it](../../../.agents/skills/demo/SKILL.md)\n")
+
+    def test_matching_entry_and_rules_pass(self):
+        self.assertEqual([], agent_parity(self.root))
+
+    def test_claude_settings_and_sections_pass(self):
+        self.entry("New\nallowed-tools: Read")
+        self.write("CLAUDE.md", "# CLAUDE.md\n\n## Rules\n- One\n\n## Claude Code\n- Two\n")
+        self.assertEqual([], agent_parity(self.root))
+
+    def test_stale_copied_or_missing_entry_is_reported(self):
+        self.entry("Old")
+        self.assertIn("demo/SKILL.md: the name or description differs", agent_parity(self.root)[0])
+        self.write(".claude/skills/demo/SKILL.md", "---\nname: demo\ndescription: New\n---\nBody\n")
+        self.assertIn("demo/SKILL.md: link to", agent_parity(self.root)[0])
+        (self.root / ".claude/skills/demo/SKILL.md").unlink()
+        self.assertIn("demo/SKILL.md: missing", agent_parity(self.root)[0])
+
+    def test_skill_only_claude_has_is_reported(self):
+        self.write(".claude/skills/solo/SKILL.md", "---\nname: solo\ndescription: Alone\n---\nBody\n")
+        self.assertIn("solo/SKILL.md: Codex lacks", agent_parity(self.root)[0])
+
+    def test_rules_that_differ_or_are_missing_are_reported(self):
+        self.write("AGENTS.md", "# AGENTS.md\n\n## Rules\n- One\n- Two\n")
+        self.assertIn("Rules", agent_parity(self.root)[0])
+        self.write("AGENTS.md", "# AGENTS.md\n")
+        self.write("CLAUDE.md", "# CLAUDE.md\n")
+        self.assertIn("Rules", agent_parity(self.root)[0])
+
+    def test_documentation_check_includes_parity(self):
+        with patch("check_docs.agent_parity", return_value=["drift"]):
+            self.assertIn("drift", check())
 
 
 if __name__ == "__main__":

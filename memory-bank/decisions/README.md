@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-753**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-754**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 77 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 78 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 36 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
@@ -786,3 +786,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [750](presentation-rendering.md#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | presentation-rendering | Native map sampling and shadows with preset scene budgets (2026-12-22) | proposed |
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | optional reductions implemented, integrated resolution proposed. Supersedes the mandatory reductions in ADR-735. |
+| [753](architecture.md#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | architecture | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |

@@ -20,6 +20,32 @@ def anchors(text):
     return result
 
 
+def agent_parity(root):
+    """Codex and Claude Code get the same skills and the same rules (ADR-753)."""
+    errors = []
+    shared, entries = ({p.parent.name: read(p) for p in (root / home / "skills").glob("*/SKILL.md")}
+                       for home in (".agents", ".claude"))
+
+    def chosen_by(text):
+        return re.findall(r"^(?:name|description):.*(?:\n[ \t].*)*", "".join(text.split("---")[1:2]), re.M)
+
+    for name in sorted(shared.keys() | entries.keys()):
+        entry = f".claude/skills/{name}/SKILL.md"
+        if name not in shared:
+            errors.append(f"{entry}: Codex lacks this skill, keep its text in .agents/skills and link to it")
+        elif name not in entries:
+            errors.append(f"{entry}: missing, copy the name and description from .agents/skills and link to it")
+        elif chosen_by(entries[name]) != chosen_by(shared[name]):
+            errors.append(f"{entry}: the name or description differs from the skill in .agents/skills")
+        elif f"/.agents/skills/{name}/SKILL.md)" not in entries[name]:
+            errors.append(f"{entry}: link to the skill in .agents/skills instead of repeating it")
+    codex, claude = (re.split(r"^## ", read(root / name).partition("\n## Rules\n")[2], maxsplit=1, flags=re.M)[0].strip()
+                     for name in ("AGENTS.md", "CLAUDE.md"))
+    if not codex or codex != claude:
+        errors.append("AGENTS.md and CLAUDE.md: keep the Rules sections the same")
+    return errors
+
+
 def check(bank=BANK):
     root = bank.parent
     errors = []
@@ -40,7 +66,9 @@ def check(bank=BANK):
             errors.append(f"{key} appears under both open and answered questions")
     skills = root / ".agents/skills"
     guides = list(skills.rglob("*.md"))
+    errors.extend(agent_parity(root))
     catalog = [*bank.rglob("*.md"), *(root/"docs").rglob("*.md"), *guides,
+               *(root/".claude/skills").rglob("*.md"), *(root/".claude/agents").glob("*.md"),
                root/"AGENTS.md", root/"CLAUDE.md"]
     known = {p.parent.name for p in skills.glob("*/SKILL.md")}
     papers = root / "docs/papers"

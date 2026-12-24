@@ -45,6 +45,6 @@
 ## Agent workflow
 
 Use [focused checks](../docs/technical/testing.md#choosing-checks) and the
-[shared reviewer](../docs/technical/agent-workflows.md#working-with-agents) (ADR-745).
+[shared skills and reviewer](../docs/technical/agent-workflows.md#working-with-agents) (ADR-745, ADR-753).
 Use [targeted lookup](README.md#targeted-lookup) and the [research directory](../docs/papers/README.md)
 when following older guidance (ADR-746). Replace resolved items here. Preserve procedures in their owning guide.
