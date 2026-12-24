@@ -1,3 +1,4 @@
+using System.Globalization;
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Armies;
@@ -86,6 +87,30 @@ public class MapEventTests
         Assert.Equal(gold + 500, Gold(session, Blue));
         Assert.Equal(experience + 200, hero.Experience);
         Assert.Null(session.State.PendingDecision);
+    }
+
+    [Fact]
+    public void AMessageThatTakesSomething_DigestsTheSame_OnASwedishComputer()
+    {
+        // Its lines are part of the pending decision, so of the digest a save is checked with, and Swedish has a minus sign of its own.
+        static string Digest(string culture)
+        {
+            var before = CultureInfo.CurrentCulture;
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+            try
+            {
+                var session = World(HeroEvent(new MessageAction("The bridge has a toll.") { Rewards = [new ResourceAction(ResourceType.Gold, N(-5))] }));
+                session.MoveTo(A, new MapPosition(2, 1));
+                Assert.IsType<MapEventDecision>(session.State.PendingDecision);
+                return GameStateDigest.Compute(session.State);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = before;
+            }
+        }
+
+        Assert.Equal(Digest(""), Digest("sv-SE"));
     }
 
     [Fact]

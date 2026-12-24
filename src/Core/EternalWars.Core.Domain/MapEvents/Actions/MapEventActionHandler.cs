@@ -73,8 +73,8 @@ internal abstract class MapEventActionHandler<TAction> : IMapEventActionHandler
     /// <summary>A creature's fight value, 0 when unknown.</summary>
     protected static double CreatureValue(GameState state, Common.CreatureId id) => state.Creatures.TryGet(id, out var creature) ? creature.FightValue : 0;
 
-    /// <summary>A number with its sign, as a message's line shows it.</summary>
-    protected static string Signed(int value) => value >= 0 ? $"+{value}" : $"{value}";
+    /// <summary>A number with its sign, as a message's line shows it, alike in every culture: the line is part of the digest (ADR-523).</summary>
+    protected static string Signed(int value) => $"{value:+0;-0;+0}";
 
     /// <summary>A drawn amount; 0 for one not drawn.</summary>
     protected static int Amount(EventExpr expr) => expr is NumberExpr number ? number.Value : 0;
