@@ -25,7 +25,8 @@ namespace EternalWars.Core.Network;
 /// <item>other heroes while the player sees them, taken away when it no longer does, and the heroes of the battle it fights while it lasts
 /// (a tournament's champions meet from zones that never saw each other, ADR-366);</item>
 /// <item>map objects while any of their cells is in the player's sight; out of sight the client keeps them as last sent ("as last seen"), and
-/// an object the player remembers but has not seen since joining comes as a bare object of its kind;</item>
+/// an object the player remembers but has not seen since joining comes as a bare object of its kind, as does its own once it has seen it under
+/// another flag (a garrison taken from it, ADR-520, or a mine lost unseen and passed later);</item>
 /// <item>the game's date, whose turn it is and the outcome; a question only when it is the player's; a battle only when the player fights it;</item>
 /// <item>of other players their name, team and whether they are out, never their resources;</item>
 /// <item>the events the player may see (<see cref="Shows"/>).</item>
@@ -90,6 +91,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     private readonly HashSet<MapObjectId> _namedObjects = [];
     private readonly HashSet<MapObjectId> _changedMemory = [];
     private readonly HashSet<MapObjectId> _visible = [];
+    private readonly HashSet<MapObjectId> _own = []; // last sent as the player's own
     private readonly HashSet<int> _shownHeroes = [];
     private bool _pending;
 
@@ -451,6 +453,15 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
                     _visible.Add(id);
                 }
 
+                if (Owns(mapObject))
+                {
+                    _own.Add(id);
+                }
+                else
+                {
+                    _own.Remove(id);
+                }
+
                 if (LooksAtEverything || mapObject is not Scenery || !_sent.ContainsKey(piece) || _changedMemory.Contains(id))
                 {
                     Put(changes, piece, mapObject.ForViewer(state, viewer));
@@ -459,13 +470,18 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
             else
             {
                 _visible.Remove(id);
+                var taken = known?.Owner != viewer && _own.Remove(id);
                 if (known is null)
                 {
                     Remove(changes, piece);
                 }
-                else if (!_sent.ContainsKey(piece) && Bare(known) is { } bare)
+                else if ((taken || !_sent.ContainsKey(piece)) && Bare(known) is { } bare)
                 {
                     Put(changes, piece, bare);
+                    if (known.Owner == viewer)
+                    {
+                        _own.Add(id); // lost unseen before the client joined
+                    }
                 }
             }
         }

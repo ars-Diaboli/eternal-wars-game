@@ -167,8 +167,10 @@ ADR-017, ADR-031. Two modes, chosen at game creation (`GameOptions.FogMode`):
    The hover card and information window for a remembered object show the day the player last saw it (ADR-636).
    Losing sight of its last visible cell or seeing it through another reveal dates the memory, even if the object was unchanged.
 
-Observers: heroes radius 5; owned towns radius 10 from the town's centre cell (7 past its walls, ADR-141), an Academy with the Observatory 24 (ADR-143); owned mines, providers and map
-dwellings radius 2 from their entrance. Scouting adds 2 / 4 / 6 to a hero's radius, revealed at once when learned.
+Observers: heroes radius 5; owned towns radius 10 from the town's centre cell (7 past its walls, ADR-141), an Academy with the Observatory
+24 (ADR-143); owned mines, providers, map dwellings and garrisons radius 2 from their entrance. Scouting adds 2 / 4 / 6 to a hero's radius,
+revealed at once when learned. An object that changes hands reveals the ground it watches to its new owner at once; under refog the old
+owner's sight there ends. Whoever loses a garrison still sees its new flag, so its routes no longer count on the pass (ADR-520).
 
 **What a player is shown of armies it does not own** (ADR-125, ADR-142; `AdventureIntel.ScoutHero` / `ScoutMonster` / `ScoutStacks` /
 `ScoutTown`): every count as an **amount word with its range**: a few (1–4), several (5–9), a pack (10–19), lots (20–49), a horde
@@ -286,7 +288,7 @@ Rules: [shared object rules](#shared-object-rules).
 | War Machine Factory | Sells the hero **its own offensive machine** (ADR-056), the ammo cart and the healing tent at blacksmith prices; not one it already has (MAP-13) |
 | Window / Eye of the Magi | Four colours (red, green, blue, black); a Window reveals **radius 6** around every Eye of its colour, at most **4 Eyes** a colour, every visit (ADR-073). Editor only, never generated |
 | Tavern | Like a **Brotherhood** (4 offers): the hero stands on its entrance, the new hero appears on a free cell next to it (one below by default); refused at the hero limit or with no free cell. Its **own pool**: 4 random heroes of any faction, rolled weekly, shared by all players (ADR-071, TOWN-4) |
-| Garrison | Flagged like a mine, captured by beating its guards (from the map or generator). The owner's heroes pass both ways and may leave or take creatures; enemies must beat the guards (MAP-19). Generator connection guard |
+| Garrison | Flagged like a mine and watching the ground around it like one, captured by beating its guards (from the map or generator). The owner's heroes pass both ways and may leave or take creatures; enemies must beat the guards (MAP-19). Generator connection guard |
 | Keymaster's Tent | Four colours; a visit gives the **player** that key. A **border guard** of the colour vanishes after the first key holder passes; a **border gate** stays and lets every key holder through (MAP-20). Generator connection guard |
 
 ## Magic

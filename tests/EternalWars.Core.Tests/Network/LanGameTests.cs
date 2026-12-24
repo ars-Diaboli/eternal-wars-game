@@ -9,6 +9,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Players;
@@ -201,6 +202,94 @@ public partial class LanGameTests
 
         Assert.Null(view.State.FindObject(pile.Id));
         Assert.Null(view.State.Memory.Get(Red, pile.Id));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AGarrisonTakenFromAPlayer_FliesItsNewFlagInThatPlayersView_ThoughItsSightThereEnded(bool defended)
+    {
+        // The garrison is out of its owner's hero's sight, and its own sight ends with its flag (ADR-520), before the host sends the change.
+        // The computer plays Red, so a battle for the garrison may be a quick one.
+        var row = new string('.', 26);
+        var two = Create(Refog, row, "A...................B.....", row);
+        var state = new GameState(two.Map, [new Player(Blue, "Blue", true), new Player(Red, "Red", false)], two.Heroes, options: two.Options);
+        var garrison = Add<MapGarrison>(state, BuiltInMapObjects.Garrison, 14, 1); // entrance (15,1)
+        garrison.Owner = Blue;
+        if (defended)
+        {
+            garrison.Troops.Set(0, new CreatureStack("neutral.wolf", 1));
+        }
+
+        var (session, host) = HostGame(state, remote: [Blue]);
+        var client = Join(host);
+        var view = client.Session!;
+        var held = (MapGarrison)view.State.GetObject(garrison.Id);
+        Assert.Equal(Blue, held.Owner);
+        Assert.Equal(!defended, held.Troops.IsEmpty);
+        view.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
+        Pump(host, client);
+
+        session.MoveTo(B, garrison.VisitPosition);
+        if (defended)
+        {
+            session.AutoResolve();
+        }
+
+        Pump(host, client);
+        Assert.Equal(Red, garrison.Owner);
+        Assert.False(view.State.Fog.IsInSight(Blue, garrison.VisitPosition));
+        Assert.Equal(Red, view.State.Memory.Get(Blue, garrison.Id)!.Owner);
+        held = (MapGarrison)view.State.GetObject(garrison.Id);
+        Assert.Equal(Red, held.Owner);
+        Assert.True(held.Troops.IsEmpty);
+        Assert.DoesNotContain(view.State.Heroes, h => h.Id == B);
+
+        // Whoever joins only now is told the same.
+        var late = Join(new GameHost(session, [Blue])).Session!;
+        Assert.Equal(Red, ((MapGarrison)late.State.GetObject(garrison.Id)).Owner);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AMineLostUnseen_FliesItsNewFlagInItsFormerOwnersView_OnceThatPlayersHeroHasPassedIt(bool joinsAgain)
+    {
+        // Blue's hero sees the mine only on its way: before and after that one command it is out of sight.
+        var row = new string('.', 60);
+        var state = Create(Refog, row, row, row, row, row.Remove(26, 1).Insert(26, "B"), row, row, row, row.Remove(10, 1).Insert(10, "A"));
+        Road(state, 4, 0, 59, RoadType.Cobblestone);
+        Road(state, 8, 0, 59, RoadType.Cobblestone);
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 19, 2);
+        mine.Owner = Blue;
+        Assert.Equal(new MapPosition(20, 4), mine.VisitPosition);
+        state.Fog.RevealAll(Blue);
+        state.Fog.RevealAll(Red);
+        var (session, host) = HostGame(state, remote: [Blue]);
+        var client = Join(host);
+        client.Session!.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
+        Pump(host, client);
+        session.MoveTo(B, mine.VisitPosition);
+        session.MoveTo(B, new MapPosition(42, 4));
+        session.EndTurn();
+        Pump(host, client);
+        if (joinsAgain)
+        {
+            client.Dispose();
+            Pump(host);
+            client = Join(host);
+        }
+
+        var view = client.Session!;
+        Assert.Equal(Red, mine.Owner);
+        Assert.Equal(Blue, ((Mine)view.State.GetObject(mine.Id)).Owner); // as its former owner last saw it
+        view.Execute(new MoveHeroCommand(Blue, A, new MapPosition(30, 8))).ThrowIfRejected();
+        Pump(host, client);
+
+        Assert.Equal(new MapPosition(30, 8), view.State.GetHero(A).Position);
+        Assert.False(view.State.Fog.IsInSight(Blue, mine.VisitPosition));
+        Assert.Equal(Red, view.State.Memory.Get(Blue, mine.Id)!.Owner);
+        Assert.Equal(Red, ((Mine)view.State.GetObject(mine.Id)).Owner);
     }
 
     [Fact]

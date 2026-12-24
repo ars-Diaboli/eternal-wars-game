@@ -3,10 +3,13 @@ using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.AI;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Magic;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Core.Events;
@@ -206,6 +209,80 @@ public class SimultaneousDayTests
         }
 
         Assert.StartsWith("Blue saw Red's hero Bravo", state.SimultaneousConflict);
+    }
+
+    [Theory]
+    [InlineData(17, 0, "Blue saw Red's hero Bravo.")]
+    [InlineData(17, 3, null)] // Veil III hides the hero
+    [InlineData(20, 0, null)] // the garrison saw it when the day began
+    public void APersonLosingItsGarrison_SawTheHeroWhoTookIt_WhichStopsTheDay(int x, int veil, string? conflict)
+    {
+        // One walk brings the hero to the garrison, whose sight ends with its flag (ADR-520), before the command does.
+        var state = Duel(Simultaneous, zoneWidth: 2); // Red's hero stands at (23,0)
+        var garrison = Add<MapGarrison>(state, BuiltInMapObjects.Garrison, x, 0); // entrance (x + 1, 0)
+        garrison.Owner = Blue;
+        state.GetHero(B).AddStatus(new HeroStatus(AdventureMagic.Veil, HeroStatusKind.Veil, veil, StatusExpiry.EndOfWeek));
+        state.Fog.RevealAll(Red);
+        var session = Started(state);
+
+        session.Visit(B, garrison);
+
+        Assert.Equal(Red, garrison.Owner);
+        Assert.Equal(conflict, state.SimultaneousConflict);
+        Assert.Equal(conflict is null, session.Execute(new StepHeroCommand(Blue, A, Direction.East)).IsAccepted);
+    }
+
+    [Theory]
+    [InlineData(FogMode.PermanentReveal, 0, 26)] // the hero crosses the mine and walks on, off the ground Blue knows
+    [InlineData(FogMode.ShroudWithRefog, 24, 32)] // it stops at the mine, whose body Blue's hero still sees but not its entrance
+    public void APersonLosingAMine_StopsTheDay_OnlyWhileItSeesTheHero(FogMode fog, int blueAt, int redTo)
+    {
+        // Only a garrison counts as seen taken (ADR-520); for everything else who sees whom once the command is done decides.
+        var row = new string('.', 40);
+        var state = Create(Simultaneous with { FogMode = fog }, row, row, row, "A" + new string('.', 38) + "B");
+        state.Map.SetStartZone(new MapPosition(0, 3), Blue);
+        state.Map.SetStartZone(new MapPosition(39, 3), Red);
+        state.GetHero(A).Position = new MapPosition(blueAt, 2);
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 31, 1);
+        mine.Owner = Blue;
+        Assert.Equal(new MapPosition(32, 3), mine.VisitPosition);
+        state.Fog.RevealAll(Red);
+        var session = Started(state);
+
+        session.MoveTo(B, new MapPosition(redTo, 3));
+
+        Assert.Equal(new MapPosition(redTo, 3), state.GetHero(B).Position);
+        Assert.Equal(Red, mine.Owner);
+        Assert.Equal(Red, state.Memory.Get(Blue, mine.Id)!.Owner);
+        Assert.False(state.CanSee(Blue, state.GetHero(B)));
+        Assert.Null(state.SimultaneousConflict);
+        Assert.True(session.Execute(new StepHeroCommand(Blue, A, Direction.East)).IsAccepted);
+    }
+
+    [Theory]
+    [InlineData(FogMode.PermanentReveal, 20)]
+    [InlineData(FogMode.ShroudWithRefog, 20)]
+    [InlineData(FogMode.PermanentReveal, 15)] // its body reaches out of the zone, its entrance does not
+    [InlineData(FogMode.ShroudWithRefog, 15)]
+    public void AGarrisonInTheOtherPlayersTournamentZone_IsLostUnseen_AndTheDayGoesOn(FogMode fog, int x)
+    {
+        // A tournament keeps each player's sight out of the other's zone (ADR-366), so a garrison there shows its owner nothing.
+        var state = Duel(Simultaneous with { FogMode = fog, TournamentDays = 9 }, zoneWidth: 10, gap: 6); // Red's zone: 16 to 25
+        state.Setup.SetRules(ScenarioRules.Default with { Tournament = true, MaxHeroes = 1 });
+        var garrison = Add<MapGarrison>(state, BuiltInMapObjects.Garrison, x, 0); // entrance (x + 1, 0)
+        garrison.Owner = Blue;
+        state.GetHero(B).Position = new MapPosition(x + 5, 0); // it knows the garrison when the day begins
+        state.Fog.RevealAll(Red);
+        var session = Started(state);
+        Assert.True(state.IsSimultaneous);
+        Assert.Equal(Red, state.Map.GetStartZone(garrison.VisitPosition));
+
+        session.Visit(B, garrison);
+
+        Assert.Equal(Red, garrison.Owner);
+        Assert.False(state.Fog.IsExplored(Blue, garrison.VisitPosition));
+        Assert.Null(state.SimultaneousConflict);
+        Assert.True(session.Execute(new StepHeroCommand(Blue, A, Direction.East)).IsAccepted);
     }
 
     [Fact]

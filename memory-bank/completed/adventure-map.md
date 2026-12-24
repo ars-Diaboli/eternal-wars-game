@@ -57,3 +57,4 @@ minimap, editor UI, 2D harness.
 - [x] The sawmill has a moving frame saw, occasional sawdust, drying racks, a log ramp and a stationary ruined counterpart (ADR-607).
 - [x] Animate the other five working mines, abandoned sites and deposits. Hide smoke behind fog of war (ADR-611).
 - [x] Working and abandoned mines and deposits expose more stock at both 15 degree viewing angles, with polished gold on coins and seams (ADR-608).
+- [x] A map garrison's sight changes hands with its flag, and the loser still sees the flag fall (ADR-520, MAP-38).

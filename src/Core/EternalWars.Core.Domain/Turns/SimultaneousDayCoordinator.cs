@@ -37,11 +37,12 @@ internal sealed class SimultaneousDayCoordinator
     /// </summary>
     internal int DayStart { get; private set; }
 
-    /// <summary>Listens for the visits and battles the conflict watch checks; a LAN client's session, which runs no rules, does not.</summary>
+    /// <summary>Listens for the visits, battles and lost garrisons the conflict watch checks; a LAN client's session, which runs no rules, does not.</summary>
     internal void SubscribeTo(IEventSubscriber bus)
     {
         bus.Subscribe<MapObjectVisited>(e => _watch.Visited(e.Hero, e.Object));
         bus.Subscribe<BattleStarted>(_ => _watch.BattleStarted());
+        bus.Subscribe<ObjectOwnerChanged>(e => _watch.OwnerChanged(e.Object, e.Previous, e.Current));
     }
 
     // The calendar (TurnService) ------------------------------------------------------------------------------

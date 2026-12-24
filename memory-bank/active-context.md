@@ -1,6 +1,6 @@
 # Active context
 
-**22 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
+**24 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
 [Detailed reproduction notes](completed/handoff-2026-12-21.md) preserve previous checks and investigations.
 
 ## Current work
@@ -34,8 +34,6 @@
 
 ## Open work
 
-- Implement [garrison sight on capture](roadmap.md#decided-to-build) (MAP-38, ADR-520).
-  Check fog, simulator comparisons and golden games.
 - Measure tier-five and ability upgrade worth (ADR-507). Investigate the prologue seed 1 stall.
   Border Watch's story remains provisional.
 - Human checks remain for Ember March, prologue lessons and the editor's 15-minute first-use test.

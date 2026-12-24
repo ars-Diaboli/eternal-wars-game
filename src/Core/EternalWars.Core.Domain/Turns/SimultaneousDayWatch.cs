@@ -1,6 +1,9 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Magic;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Turns;
@@ -81,6 +84,28 @@ internal sealed class SimultaneousDayWatch(GameState state, IEventPublisher even
         }
     }
 
+    /// <summary>
+    /// A person lost a garrison to another person's hero: a conflict as in <see cref="Check"/>, for the garrison saw that hero take it, unless it
+    /// stands in the other player's tournament zone, where it shows its owner nothing (ADR-366). Its sight ends with its flag (ADR-520), so by
+    /// the end of the command its loser may no longer see the hero. Any other object is left to <see cref="Check"/>: its loser may not learn who
+    /// took it, and the hero may have walked on.
+    /// </summary>
+    internal void OwnerChanged(MapObjectId mapObject, PlayerId? previous, PlayerId? current)
+    {
+        if (!state.IsSimultaneous || state.SimultaneousConflict is not null || previous is not { } loser || current is not { } taker
+            || !People.Contains(loser) || !People.Contains(taker) || state.AreAllies(loser, taker)
+            || state.GetObject(mapObject) is not MapGarrison garrison || !TournamentRules.Reaches(state, loser, garrison.VisitPosition))
+        {
+            return;
+        }
+
+        if (state.HeroAt(garrison.VisitPosition) is { } hero && hero.Owner == taker
+            && !_seen.Contains((loser, hero.Id)) && !AdventureMagic.HidesFrom(state, hero, loser))
+        {
+            Saw(loser, hero);
+        }
+    }
+
     /// <summary>Whether two battles have a hero or a guarded object in common.</summary>
     internal static bool Share(Battles.BattleState one, Battles.BattleState other) => Parts(one).Overlaps(Parts(other));
 
@@ -109,11 +134,13 @@ internal sealed class SimultaneousDayWatch(GameState state, IEventPublisher even
 
         foreach (var (viewer, heroId) in Seen().Where(p => !_seen.Contains(p)))
         {
-            var hero = state.GetHero(heroId);
-            Conflict($"{state.GetPlayer(viewer).Name} saw {state.GetPlayer(hero.Owner).Name}'s hero {hero.Name}.");
+            Saw(viewer, state.GetHero(heroId));
             return;
         }
     }
+
+    private void Saw(PlayerId viewer, Hero hero) =>
+        Conflict($"{state.GetPlayer(viewer).Name} saw {state.GetPlayer(hero.Owner).Name}'s hero {hero.Name}.");
 
     private void Conflict(string reason)
     {

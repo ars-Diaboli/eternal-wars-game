@@ -1,5 +1,7 @@
 using EternalWars.Core.Domain.AI;
+using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -287,6 +289,106 @@ public class VisibilityTests
 
         Assert.Equal(Red, garrison.Owner);
         Assert.Equal(Red, state.Memory.Get(Blue, garrison.Id)!.Owner);
+    }
+
+    [Theory]
+    [InlineData(BuiltInMapObjects.Garrison, false)]
+    [InlineData(BuiltInMapObjects.Garrison, true)] // its troops beaten, not an empty one walked into
+    [InlineData(BuiltInMapObjects.WaterWheel, false)]
+    [InlineData(BuiltInMapObjects.Dwelling, false)]
+    public void AnObjectTaken_RevealsTheGroundAroundIt_ToItsNewOwnerOnly(string definition, bool defended)
+    {
+        var state = Create(WithHeroes(('A', 8, 6), ('B', 19, 11)));
+        var taken = Add<MapObject>(state, definition, 7, 3);
+        if (taken is CreatureDwelling dwelling)
+        {
+            dwelling.Creature = BuiltInCreatures.Footman;
+        }
+
+        if (defended)
+        {
+            ((MapGarrison)taken).Troops.Set(0, new CreatureStack("neutral.wolf", 1));
+        }
+
+        // Alpha sees one tile far, less than what it takes, so what the object shows can be told from what the hero saw.
+        var entrance = taken.VisitPosition;
+        var alpha = state.GetHero(A);
+        alpha.Position = entrance.Offset(0, 1);
+        alpha.ScoutingRadius = 1;
+        var session = Start(state, revealAll: false);
+        var beyondTheHero = entrance.Offset(0, -2);
+        Assert.False(state.Fog.IsExplored(Blue, beyondTheHero));
+        var revealed = new List<TilesRevealed>();
+        session.Events.Subscribe<TilesRevealed>(revealed.Add);
+
+        session.MoveTo(A, entrance);
+        if (defended)
+        {
+            session.AutoResolve();
+        }
+
+        Assert.Equal(Blue, ((IFlaggable)taken).Owner);
+        var sight = ((IFlaggable)taken).ScoutingRadius;
+        Assert.All(
+            state.Map.Positions(0).Where(p => FogOfWar.IsWithinRadius(entrance, p, sight)),
+            p => Assert.True(state.Fog.IsExplored(Blue, p), $"{p} is within {sight} of the entrance {entrance}"));
+        Assert.False(state.Fog.IsExplored(Blue, entrance.Offset(0, -sight - 1)));
+        Assert.Contains(revealed, r => r.Player == Blue && r.Positions.Contains(beyondTheHero));
+        Assert.DoesNotContain(revealed, r => r.Player == Red);
+        Assert.False(state.Fog.IsExplored(Red, entrance));
+    }
+
+    [Fact]
+    public void Refog_AGarrisonTaken_WatchesForItsNewOwner_AndTheLoserSeesTheFlagFallButNoMore()
+    {
+        var state = Create(Refog, Strip);
+        var garrison = Add<MapGarrison>(state, BuiltInMapObjects.Garrison, 14, 1); // entrance (15,1), out of both heroes' start sights
+        garrison.Owner = Blue;
+        var bravo = state.GetHero(B);
+        bravo.Position = new MapPosition(20, 1);
+        var session = Start(state, revealAll: false);
+        session.EndTurn();
+        var entrance = garrison.VisitPosition;
+        Assert.True(state.Fog.IsInSight(Blue, entrance));
+
+        session.MoveTo(B, entrance); // empty, so Red's hero flags it
+
+        Assert.Equal(Red, garrison.Owner);
+        Assert.Equal(Red, state.Memory.Get(Blue, garrison.Id)!.Owner); // Blue's routes no longer count on the pass (ADR-542)
+        Assert.False(state.Fog.IsInSight(Blue, entrance));
+        Assert.False(state.CanSee(Blue, bravo));
+        Assert.True(state.Fog.IsExplored(Blue, entrance));
+
+        session.EndTurn();
+        session.EndTurn();
+        session.MoveTo(B, new MapPosition(25, 1)); // its hero gone, the garrison alone watches the pass
+        Assert.True(state.Fog.IsInSight(Red, entrance));
+        foreach (var player in state.Players)
+        {
+            Assert.Empty(state.Memory.Refresh(state, player.Id));
+        }
+    }
+
+    [Fact]
+    public void Refog_ADefeatedPlayersGarrison_GoesNeutral_AndWatchesForNobody()
+    {
+        var state = Create(Refog, Strip);
+        var garrison = Add<MapGarrison>(state, BuiltInMapObjects.Garrison, 14, 1);
+        garrison.Owner = Red;
+        state.Setup.SetRules(new ScenarioRules([], [ScenarioCondition.TimeLimit(2, Red)]));
+        var session = Start(state, revealAll: false);
+        Assert.True(state.Fog.IsInSight(Red, garrison.VisitPosition));
+
+        for (var i = 0; i < 4; i++)
+        {
+            session.EndTurn();
+        }
+
+        Assert.True(state.GetPlayer(Red).IsDefeated);
+        Assert.Null(garrison.Owner);
+        Assert.Null(state.Memory.Get(Red, garrison.Id)!.Owner);
+        Assert.False(state.Fog.IsInSight(Red, garrison.VisitPosition));
+        Assert.False(state.Fog.IsExplored(Blue, garrison.VisitPosition));
     }
 
     [Theory]

@@ -37,7 +37,7 @@
 | [142](#adr-142-scouting-reveals-information-built-adr-125-2026-11-06) | Scouting reveals information, built (ADR-125, 2026-11-06) | implemented |
 | [205](#adr-205-routes-are-the-cheapest-the-ai-weighs-its-targets-with-one-cost-map-adr-013-adr-040-adr-120-2026-11-17) | Routes are the cheapest; the AI weighs its targets with one cost map (ADR-013, ADR-040, ADR-120, 2026-11-17) | implemented |
 | [465](#adr-465-hired-heroes-drawn-on-the-map-a-meeting-by-click-a-visited-screen-after-the-walk-owner-adr-153-2026-12-03) | Hired heroes drawn on the map, a meeting by click, a visited screen after the walk (owner, ADR-153, 2026-12-03) | implemented |
-| [520](#adr-520-a-map-garrison-that-changes-hands-reveals-the-ground-around-it-owner-map-38-adr-442-2026-12-11) | A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11) | accepted; to build |
+| [520](#adr-520-a-map-garrison-that-changes-hands-reveals-the-ground-around-it-owner-map-38-adr-442-2026-12-11) | A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11) | implemented |
 | [541](#adr-541-what-a-player-remembers-of-an-object-is-enough-to-draw-it-the-memory-carries-the-objects-look-adr-031-adr-469-adr-528-2026-12-12) | What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12) | implemented |
 | [542](#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |
 | [599](#adr-599-outside-mine-entrances-2026-12-17) | Outside mine entrances (2026-12-17) | implemented |
@@ -731,15 +731,42 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
   (`MapViewContext.AfterPlayback`), and opens only if the hero still stands at the object then.
 
 ### ADR-520: A map garrison that changes hands reveals the ground around it (owner, MAP-38, ADR-442, 2026-12-11)
-**Status**: accepted (2026-12-11); not built yet. The owner's answer to MAP-38.
+**Status**: implemented (2026-12-24). The owner's answer to MAP-38, accepted 2026-12-11.
 
 - **Before**: a town, mine, map dwelling or resource provider that changes hands reveals the ground around it to its new owner. A map
   garrison only refreshes what players remember of it, though it scouts like a mine (ADR-442 left it so, as a fog and digest change).
 - **Rule**: a map garrison that changes hands reveals the ground around it to its new owner at once, like the other four kinds, with the
   sight it scouts with.
-- **To build**: the reveal in the garrison's owner change, a `TestWorld` fog test, the sim A/B (the fog and the AI's games change), the
-  golden games pinned again if their digests move, and the rule stated in [adventure-map.md](../../docs/design/adventure-map.md) once
-  it is in.
+- **Built**: `VisibilityService` takes a garrison's owner change down the path of the other four kinds, so the sight changes hands with the
+  flag. Under refog the old owner had gone on seeing the place, and the hero who took it, until its sight was next worked out: when one of
+  its own observers changed, one of the other four kinds changed hands, a town built its Observatory or a hero left the map.
+- **The loser sees the flag fall**: a garrison is read again before its old owner's sight ends. The other four kinds are not, so under refog
+  a mine lost out of other sight keeps its old flag in the loser's memory. For a garrison that would leave routes counting on a lost pass
+  (ADR-542), which they did not before.
+- **Over the LAN** the loser's sight now ends within the command that takes the garrison, so two readers of it go by what the loser saw. On a
+  simultaneous day (ADR-197) a person who loses a garrison saw the hero who took it, and the day stops as before
+  (`SimultaneousDayWatch.OwnerChanged`), unless the garrison stands in the other player's tournament zone, where it shows its owner nothing
+  (ADR-366). The loser's computer (ADR-193) gets the garrison once more as its player remembers it, under the new flag and without its
+  former troops (`PlayerViewFeed`). A mine lost unseen now takes its new flag there the same way when its former owner's hero passes it
+  within one command; its old flag used to stay there until a command ended with the mine in sight.
+- **Older saves and replays**: a walk stops when an enemy hero comes into sight. Under refog a loser's hero walking back towards the taker
+  now stops for it, where it had walked on with the taker in sight all along. A save or replay in which that happened no longer matches its
+  digest and is refused, as after any rule change. Under the default fog the taker has already seen what the garrison reveals and nobody's
+  sight ends, so records replay as before.
+- **Not changed**: what losing one of the other four kinds does. Under refog a loser with no other sight of it keeps the old flag in memory
+  and on its own computer, and the taking stops no simultaneous day.
+- **Effect**: a hero sees at least 5 tiles and a garrison 2, so a hero who takes one in person has already seen what it reveals. What
+  shows in play is the loser's sight ending under refog. No shipped map or template holds a garrison: the rule shows on maps made in the
+  editor or from a template that guards a connection with one.
+- **Checked**: `VisibilityTests` (an empty and a defended garrison, beside a water wheel and a dwelling, taken by a hero who sees one tile;
+  both owners' sight and memory under refog; a defeated player's garrison), `SimultaneousDayTests` (a garrison lost to a hero in the open,
+  to a veiled one, to one in sight since the day began and in the other player's tournament zone; a mine lost to a hero its owner sees no
+  more) and `LanGameTests` (the loser's view of a garrison, empty and defended, and of a mine passed later, also after joining again). Sim
+  A/B, 48 games, all end in the same state: the 24 golden games, which hold no garrison, and 24 of 40 days on
+  `tools/smoke/connections.ewtemplate.json`, half with refog. A player took the garrison in 23 of those, and in 6 of the 12 with refog it
+  left an owner, 9 times in all. No pin moved, and nine of those games recorded before the change replay after it. Rendered in Godot 4.8 on
+  Low, before and after, on a map made for that and not kept: the loser's next turn shows the garrison as remembered ground, "Owner: Red
+  (then)", where it had shown Red's hero in it.
 
 ### ADR-541: What a player remembers of an object is enough to draw it: the memory carries the object's look (ADR-031, ADR-469, ADR-528, 2026-12-12)
 **Status**: implemented (2026-12-12). Phase 3 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md), left open by Phase 1.

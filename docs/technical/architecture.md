@@ -277,9 +277,11 @@ so even the first movement handler sees the final sight of the batch.
 
 `PlayerViewFeed` rechecks the heroes, garrison towns and objects named by localised commands and events, new pieces,
 changed memories and objects on tiles entering or leaving sight. Leaving sight can change a last-seen date even when
-the object itself stayed the same. Turn boundaries, battle aftermath and unclassified events refresh visible and
-owned pieces. Battle actions that concern only other players leave the feed alone. The codec writes each candidate
-in its viewer's projection and reuses the bytes used for hashing when a piece changes.
+the object itself stayed the same. An own object the player has seen under another flag, but sees no more (a garrison
+taken from it, ADR-520, or a mine lost unseen and passed later), is sent once more as the player remembers it. Turn
+boundaries, battle aftermath and unclassified events refresh visible and owned pieces. Battle actions that concern only
+other players leave the feed alone. The codec writes each candidate in its viewer's projection and reuses the bytes used
+for hashing when a piece changes.
 
 ### Battles
 - `BattleState` (`GameState.Battle`): field (width × 24 cells), units with footprints, obstacles, round, queue, own

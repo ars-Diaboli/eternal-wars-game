@@ -284,8 +284,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 [Delivery history](completed/tooling.md)
 
 ## Decided, to build
-- [ ] A map garrison that changes hands reveals the ground around it to its new owner (ADR-520, MAP-38): the reveal, a fog test, the
-      sim A/B, the golden games
+
+[Delivery history](completed/adventure-map.md)
 
 ## Risks
 | Risk | Mitigation |

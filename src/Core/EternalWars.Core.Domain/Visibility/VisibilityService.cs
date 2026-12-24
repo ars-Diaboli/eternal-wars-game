@@ -79,18 +79,16 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
 
     public void Handle(HeroTeleported @event) => OnHeroRelocated(state.GetHero(@event.Hero), @event.To);
 
-    // The new owner sees around the object, and the flag change is news for everyone who can see it. A garrison's new flag is only news: its
-    // sight is a garrison's, so it reveals nothing new.
+    // The new owner sees around the object, and the flag change is news for everyone who can see it (a garrison too, ADR-520). Whoever loses a
+    // garrison sees its flag fall before its sight there ends: a remembered own garrison is a pass its routes would go on counting on (ADR-542).
     public void Handle(ObjectOwnerChanged @event)
     {
         if (@event.Kind == MapObjectKind.Garrison)
         {
             ObjectChanged(@event.Object);
         }
-        else
-        {
-            OnOwnerChanged(@event.Object, @event.Current);
-        }
+
+        OnOwnerChanged(@event.Object, @event.Current);
     }
 
     // Whoever sees the object's place notices it is gone; the others when it comes into sight (ObjectMemory keeps it among the gone).
