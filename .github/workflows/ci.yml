@@ -48,6 +48,19 @@ jobs:
       - name: Simulator self-test
         run: dotnet run --project tools/EternalWars.Tools.Sim --configuration Release --no-build -- selftest
 
+  # The documents and the memory bank (ADR-746): decision indexes and links, and that Codex and Claude Code have the same skills and
+  # rules (ADR-753). A job of its own, so neither a stale link nor a broken build hides the other. Locally: `./tools/adr.ps1 check`.
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the documents
+        run: python3 tools/memory.py check
+
+      - name: Test the documentation tools
+        run: python3 tools/test_memory.py
+
   # Random map templates (ADR-064): N maps per shipped template over its sizes and player counts. Each must generate without
   # problems and deterministically, let every start town reach the others, and take two weeks of AI-vs-AI play with no
   # refused command and a replay to the same state. A failure names the template and seed: `sim maps --template <name> --seed <seed> --maps 1`.

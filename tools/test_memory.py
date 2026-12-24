@@ -95,8 +95,9 @@ class AgentParityTests(unittest.TestCase):
         self.assertEqual([], agent_parity(self.root))
 
     def test_stale_copied_or_missing_entry_is_reported(self):
-        self.entry("Old")
-        self.assertIn("demo/SKILL.md: the name or description differs", agent_parity(self.root)[0])
+        for stale in ("Old", "New\n  and a second line"):
+            self.entry(stale)
+            self.assertIn("demo/SKILL.md: the name or description differs", agent_parity(self.root)[0])
         self.write(".claude/skills/demo/SKILL.md", "---\nname: demo\ndescription: New\n---\nBody\n")
         self.assertIn("demo/SKILL.md: link to", agent_parity(self.root)[0])
         (self.root / ".claude/skills/demo/SKILL.md").unlink()

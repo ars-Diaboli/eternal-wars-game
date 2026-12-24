@@ -69,7 +69,7 @@ def check(bank=BANK):
     errors.extend(agent_parity(root))
     catalog = [*bank.rglob("*.md"), *(root/"docs").rglob("*.md"), *guides,
                *(root/".claude/skills").rglob("*.md"), *(root/".claude/agents").glob("*.md"),
-               root/"AGENTS.md", root/"CLAUDE.md"]
+               root/"AGENTS.md", root/"CLAUDE.md", root/"README.md"]
     known = {p.parent.name for p in skills.glob("*/SKILL.md")}
     papers = root / "docs/papers"
     entries = re.findall(r"^\| \[[^]]+\]\(([^)]+)\) \| [^|]+ \| (\w+) \| (.*) \|$",
