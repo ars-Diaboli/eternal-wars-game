@@ -15,7 +15,8 @@ Every line the game's and the editor's screens write themselves (ADR-496, ADR-75
 per language, embedded at build time: columns `key` and `other`, plus `zero`, `one`, `two`, `few`, `many` where the language's plural
 needs them; `#` rows are comments. A key is lower-case words joined by dots (`menu.new-game`), and a line's arguments are written `{name}`
 (`{{` for a brace); every language keeps English's arguments. A sentence stays whole in one line, and a line with a form for `one` says
-`{count}` in `other`.
+`{count}` in `other`. What the player reads, here and in the notes of artifacts, sets and spells, holds no note for developers, such as a
+decision's number or a class name.
 
 | In code | For |
 |---|---|
@@ -37,7 +38,8 @@ of LAN games comes in its host's language, for every version of the game reads t
 event's message shows in English, so new words in those rows need a digest version of their own (`DecisionDigestTests` holds the words).
 
 A key a table lacks falls back to English. A new language is a new CSV with `language.name` in its own words; it appears in the game
-menu's Language setting. `LocalisationTests` checks that every key the code names is in `en.csv` and that every table's arguments match;
+menu's Language setting. `LocalisationTests` checks that every key the code names is in `en.csv`, that every table's arguments match and that no text
+holds a note for developers;
 `--language=pseudo` (or the `game-pseudo` smoke scenario) shows which lines are keyed. To try an edit without rebuilding, pass
 `--texts=<folder>`.
 

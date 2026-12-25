@@ -2,8 +2,11 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using EternalWars.Core.Data.Settings;
 using EternalWars.Core.Domain.Achievements;
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
@@ -54,6 +57,27 @@ public sealed partial class LocalisationTests
         Assert.Equal("Victor", AchievementCatalog.Find("victor")!.Name);
         Assert.Equal("Army strength", ChronicleSeries.Title(ChronicleMetric.Army));
     }
+
+    [Fact]
+    public void NoTextOnTheScreens_HoldsANoteForDevelopers()
+    {
+        IEnumerable<(string Where, string Text)> shown =
+        [
+            .. English.Keys.SelectMany(key => English.Forms(key)!.Values.Select(text => (key, text))),
+            .. BuiltInSkills.All.Select(s => (s.Id.Value, s.Description)),
+            .. ArtifactCatalog.Default.All.Select(a => (a.Id.Value, a.Notes)),
+            .. ArtifactCatalog.Default.Sets.Select(s => (s.Id, s.Notes)),
+            .. SpellCatalog.Default.All.Select(s => (s.Id.Value, s.Notes)),
+        ];
+        Assert.Empty(shown.Where(s => DeveloperNote().IsMatch(s.Text)).Select(s => $"{s.Where}: {s.Text}"));
+    }
+
+    /// <summary>
+    /// The number of a decision or question ("ADR-122", "MAG-2"), a class in brackets ("(ManaRules)"), or where a draft stands ("working title",
+    /// "Phase 5", "sandbox").
+    /// </summary>
+    [GeneratedRegex(@"\b[A-Z]{2,5}-\d|\([A-Z][a-z]+[A-Z]\w*\)|[a-z]Rules\b|\b[Ww]orking title\b|\bPhase \d|\bsandbox\b")]
+    private static partial Regex DeveloperNote();
 
     [Fact]
     public void EveryBuiltInTable_UsesTheSameArgumentsAsEnglish_AndOnlyItsKeys()

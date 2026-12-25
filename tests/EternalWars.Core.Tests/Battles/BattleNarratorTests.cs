@@ -89,9 +89,7 @@ public class BattleNarratorTests
             $"Bravo intimidates the enemy: −1 morale, −20 % initiative for {PrimalFury.IntimidateRounds} rounds.",
             narrator.Line(new BattleWarcryUsed(BattleSide.Defender, Warcry.Intimidate, [])));
         Assert.Equal("Alpha roars a terror cry: 1 enemy stack will lose its next action.", narrator.Line(new BattleWarcryUsed(BattleSide.Attacker, Warcry.Terror, [familiars])));
-        Assert.Equal(
-            "Bravo deploys within 3 columns: drag a stack to where it should stand (or click it, then the cell); then start the battle.",
-            narrator.Line(new BattleDeploymentStarted(BattleSide.Defender, 3)));
+        Assert.Equal("Bravo deploys within 3 columns.", narrator.Line(new BattleDeploymentStarted(BattleSide.Defender, 3)));
         Assert.Equal("The battle begins.", narrator.Line(new BattleDeploymentEnded(BattleSide.Defender)));
         Assert.Equal("Alpha wins.", narrator.Line(new BattleEnded(BattleSide.Attacker, BattleEndReason.Defeated, [], 0)));
         Assert.Equal("Alpha retreats. Bravo wins.", narrator.Line(new BattleEnded(BattleSide.Defender, BattleEndReason.Retreated, [], 0)));

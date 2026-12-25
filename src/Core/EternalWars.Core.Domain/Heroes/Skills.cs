@@ -145,20 +145,20 @@ public static class BuiltInSkills
         new(Leadership, "defense", "Leadership", SkillLevel.Expert, "+1/2/3 morale to every own stack"),
         new(Treasury, "estates", "Treasury", SkillLevel.Master, "+250/500/750/1000 gold a day; Expert and Master also 0.5/1 % of the gold on hand"),
         new(Prospecting, "estates", "Prospecting", SkillLevel.Expert, "+1 lumber and ore / +2 / +2 and one of each rare resource a day; 10/20/30 % chance of +50 % from a resource pile"),
-        new(Stewardship, "estates", "Stewardship", SkillLevel.Expert, "governed town only: buildings −5/10/15 %, creatures −10/15/20 % (StewardshipRules)"),
+        new(Stewardship, "estates", "Stewardship", SkillLevel.Expert, "governed town only: buildings −5/10/15 %, creatures −10/15/20 %"),
         new(Pathfinding, "pathfinding", "Pathfinding", SkillLevel.Master, "−25/50/75/100 % of the non-native terrain penalty"),
         new(Logistics, "pathfinding", "Logistics", SkillLevel.Expert, "+10/20/30 % movement points"),
         new(Scouting, "pathfinding", "Scouting", SkillLevel.Expert, "+2/4/6 sight radius on the map"),
         new(WarTempo, "tactics", "War Tempo", SkillLevel.Master, "+1/2/3/4 battlefield speed for every stack"),
         new(Tactics, "tactics", "Tactics", SkillLevel.Expert, "place the troops before the battle within 4/5/6 columns; from Advanced also choose the width (30–32, Expert 28–34)"),
-        new(Alertness, "tactics", "Alertness", SkillLevel.Expert, "+1/2/3 initiative to every own stack in battle (working title)"),
-        new(Ballistics, "machines", "Ballistics", SkillLevel.Master, "siege machine fires by itself (none), under control (Basic), at troops too and twice after a kill (Advanced), never misses a fortification and +25 % damage (Expert), 2-3 structure damage and +50 % (Master) (ADR-056, ADR-063)"),
+        new(Alertness, "tactics", "Alertness", SkillLevel.Expert, "+1/2/3 initiative to every own stack in battle"),
+        new(Ballistics, "machines", "Ballistics", SkillLevel.Master, "siege machine fires by itself (none), under control (Basic), at troops too and twice after a kill (Advanced), never misses a fortification and +25 % damage (Expert), 2-3 structure damage and +50 % (Master)"),
         new(Healing, "machines", "Healing", SkillLevel.Master, "the healing tent restores 20/30/40/50 health per stack a round (10 without)"),
         new(AmmoSupply, "machines", "Ammo supply", SkillLevel.Advanced, "the ammo cart gives +50 % shots / unlimited shots (+25 % without)"),
         .. Schools.SelectMany(s => SchoolSkills(s.Key, s.Value)),
         new(BloodRage, RageGroup, "Blood Rage", SkillLevel.Master, "a stack that kills creatures in an attack gains +1 Attack, up to +2/4/6/8, until the battle ends"),
         new(Warcry, RageGroup, "Warcry", SkillLevel.Expert, "warcries in battle, no mana: Rally (own +1 morale), from Advanced Intimidate (enemy −1 morale, −20 % initiative), at Expert Terror (30 % that an enemy stack loses its next action)"),
-        new(Interference, RageGroup, "Interference", SkillLevel.Expert, "the enemy hero's spells have −2/4/6 Spell Power and cost +1/2/3 mana (magic, Phase 5)"),
+        new(Interference, RageGroup, "Interference", SkillLevel.Expert, "the enemy hero's spells have −2/4/6 Spell Power and cost +1/2/3 mana"),
     ];
 
     private static readonly Dictionary<SkillId, SkillDefinition> ById = All.ToDictionary(s => s.Id);
@@ -201,8 +201,8 @@ public static class BuiltInSkills
     {
         var group = SchoolGroup(town);
         yield return new($"{group}.spells", group, $"{school} magic", SkillLevel.Master, $"learn {school} spells of levels 1/2/3/4");
-        yield return new($"{group}.attunement", group, $"{school} attunement", SkillLevel.Master, "max mana, daily mana and spell cost by school (ManaRules)");
-        yield return new($"{group}.mastery", group, $"{school} mastery", SkillLevel.Advanced, "known spells rise to rank II / III in a guild that offers them (ADR-122)");
+        yield return new($"{group}.attunement", group, $"{school} attunement", SkillLevel.Master, "max mana, daily mana and spell cost by school");
+        yield return new($"{group}.mastery", group, $"{school} mastery", SkillLevel.Advanced, "known spells rise to rank II / III in a guild that offers them");
     }
 }
 

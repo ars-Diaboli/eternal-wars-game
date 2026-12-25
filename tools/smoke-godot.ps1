@@ -230,7 +230,7 @@ $scenarios = @(
     # Auto combat (ADR-090): the menu sets "Ask before each battle", the step into the monster asks, Auto combat shows the outcome, Accept
     # returns to the map without a second result screen. The question waits until the imps' first moves have played.
     @{ Name = 'game-auto-combat'; App = 'EternalWars.Game'; Frames = 85; Map = $battleMap
-       Input = '3:key:Enter;8:key:F10;10:click:@Battle;13:click:@Off;16:choose:Ask before each battle;19:key:Escape;24:key:Right;58:expect:Preview the outcome;60:click:@Auto combat;68:expect:Auto combat preview;68:expect:Rewards for;70:click:@Accept result;80:expect:End turn' },
+       Input = '3:key:Enter;8:key:F10;10:click:@Battle;13:click:@Off;16:choose:Ask before each battle;19:key:Escape;24:key:Right;58:expect:Auto combat only shows a preview;60:click:@Auto combat;68:expect:Auto combat preview;68:expect:Rewards for;70:click:@Accept result;80:expect:End turn' },
     # Preview, resume manual control, inspect battlefield settings, then hand the rest to Quick combat.
     @{ Name = 'game-battle-report-720p'; App = 'EternalWars.Game'; Frames = 100; Map = $battleMap; Resolution = '1280x720'
        Input = '3:key:Enter;8:key:F10;11:click:@Battle;14:expect:Battle animations;15:click:@Normal;18:choose:Instant;21:click:@Off;24:choose:Always;27:key:Escape;32:key:Right;55:expect:Fight manually;56:expect:Attacker;56:expect:Defender;58:click:@Fight manually;62:click:@Combat settings;65:expect:Instant;66:click:@Show the battlefield grid;70:key:Escape;74:key:W;80:key:Q;88:expect:Losses;88:expect:Rewards for;88:expect:experience;94:key:Enter' },

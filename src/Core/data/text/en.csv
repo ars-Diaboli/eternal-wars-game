@@ -7,8 +7,8 @@ battle.preview.pending,Calculating battle outcome…
 battle.auto,Auto combat
 battle.fight,Fight manually
 battle.accept,Accept result
-battle.preview.ask,Preview the outcome or fight manually. You can take control until you accept the result.
-battle.preview.control,Fight manually from here or accept the result. Accepting ends the battle permanently.
+battle.preview.ask,Auto combat only shows a preview until you accept it.
+battle.preview.control,Accepting ends the battle permanently.
 battle.preview.title,Auto combat preview
 battle.preview.armies,{attacker} against {defender}
 battle.preview.retreat,{loser} would retreat. {winner} would win.
@@ -1300,7 +1300,7 @@ battle.hud.no-quick-combat,A battle between players on two computers is fought b
 battle.hud.not-now,Not now
 battle.hud.deployment,Deployment
 battle.hud.round,Round {round}
-battle.hud.place-stacks,"{player}: place your stacks within the first {columns} columns (drag a stack, or click it and then a cell), then start the battle."
+battle.hud.place-stacks,"{player}: place your stacks within the first {columns} columns. Drag a stack, or click it and then a cell."
 battle.hud.to-act,"{player}: {creature} to act. Click to move, attack or shoot.{note}"
 battle.hud.other-computer,{player} plays on another computer: waiting for their move.
 battle.hud.caster-spell,{creature}: {spell} ({casts} left)
@@ -1339,7 +1339,7 @@ battle.log.round,Round {round}.
 battle.log.teleported,{spell} takes {creature} across the field.
 battle.log.turn-regained,{spell}: {creature} may act once more this round.
 battle.log.turn-regained-in-place,"{spell}: {creature} may act once more this round, without moving."
-battle.log.deploying,"{side} deploys within {columns} columns: drag a stack to where it should stand (or click it, then the cell); then start the battle."
+battle.log.deploying,{side} deploys within {columns} columns.
 battle.log.deployed,The battle begins.
 battle.log.healed,The healing tent restores {health} health to {creature}.
 battle.log.moat,"{creature} wade into the moat: {damage} damage, {killed} killed."
@@ -1558,8 +1558,8 @@ hud.hero-hover-card.name,"{hero}, level {level}"
 hud.hero-hover-card.movement-mana,Movement {movement} / {most}    Mana {mana} / {full}
 hud.marketplace.title,Marketplace
 hud.marketplace.map-title,Map marketplace
-hud.marketplace.own-rates,"Your marketplace towns set the rates (more towns, better rates; a governed town counts 1.5). {player} has {gold} gold."
-hud.marketplace.fixed-rates,"A fixed rate, as if you had {towns} marketplace towns. {player} has {gold} gold."
+hud.marketplace.own-rates,"Your marketplace towns set the rates (more towns, better rates; a governed town counts 1.5)."
+hud.marketplace.fixed-rates,"A fixed rate, as if you had {towns} marketplace towns."
 hud.replay-control-bar.play,Play (Space)
 hud.replay-control-bar.speed-tip,Speed
 hud.replay-control-bar.next-turn,Next turn
@@ -3962,8 +3962,8 @@ editor.object.the-amount,the amount
 editor.object.amount-rolled,"{resource}, amount rolled at game start"
 editor.object.the-arena,the arena
 editor.object.quest,Quest
-editor.object.arena-battle,"The arena battle of day 2 (ADR-097): the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender."
-editor.object.arena-battle-not-yet,"The arena battle of day 2 (ADR-097): the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender. The map is not an arena yet (conditions tab)."
+editor.object.arena-battle,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender."
+editor.object.arena-battle-not-yet,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender. The map is not an arena yet (conditions tab)."
 editor.object.creature,Creature
 editor.object.count,Count (0 = rolled)
 editor.object.waiting,Waiting (-1 = one week's growth)
@@ -4492,7 +4492,7 @@ check.hero.no-player,Hero {hero} belongs to a missing player.
 check.hero.impassable,Hero {hero} stands on impassable terrain.
 check.hero.inside-object,Hero {hero} stands inside an object.
 check.hero.no-army,Hero {hero} has no army and cannot fight.
-check.hero.no-spell-book,Hero {hero} knows spells but has no spell book (ADR-120).
+check.hero.no-spell-book,Hero {hero} knows spells but has no spell book.
 check.hero.unknown-type,Hero {hero} is of unknown type '{type}'.
 check.hero.unknown-creature,Hero {hero} has unknown creature '{creature}'.
 check.hero.unknown-artifact,Hero {hero} has unknown artifact '{artifact}'.
@@ -4906,7 +4906,7 @@ event.check.stays-disabled,Event '{event}' starts disabled and no event enables 
 event.check.empty-message,Event '{event}' shows a message without text.
 event.check.stage-impossible,"Quest '{quest}', stage {stage} cannot be met: {reason}"
 event.check.unread-variable,The variable '{variable}' is never read.
-event.check.favours-people,"Event '{event}' gives something only to people, not to computer players: games on this map are not ranked (ADR-101)."
+event.check.favours-people,"Event '{event}' gives something only to people, not to computer players: games on this map are not ranked."
 event.check.no-hero,there is no hero '{hero}'.
 event.check.no-player,the map has no player {number}.
 event.check.not-a-monster,object {object} is not a monster.
