@@ -220,9 +220,7 @@ public partial class BattleTimeline : PanelContainer
         }
 
         var label = $"{look.Name} ×{look.Count}{(waiting ? " " + look.Waiting : string.Empty)}";
-        entry.SetMeta(UiIcons.StatusLabelMeta, label);
-        entry.TooltipText = isActive ? Texts.Key("battle.timeline.acts-now") : waiting ? Texts.Key("battle.timeline.waits-acts-end-round")
-            : Texts.Key("battle.timeline.acts-later-round");
+        entry.SetMeta(UiIcons.StatusLabelMeta, label); // when it acts, the row itself shows (ADR-757)
         var portrait = look.Portrait;
         if (portrait is not null)
         {

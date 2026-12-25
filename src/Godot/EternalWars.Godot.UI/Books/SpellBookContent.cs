@@ -37,8 +37,8 @@ public sealed record SpellBookChapter(string Title, Color Colour, Texture2D? Emb
 /// <summary>
 /// What a spell book shows: whose it is (not shown: a new owner opens the book afresh), the mana there is now ("23"), the categories its top
 /// tabs sort by (after "All"; the battle's book has no world map tab), and its chapters (the six schools, then the warcries), always all of them
-/// so the bookmarks keep their places. <see cref="Note"/>: lines under the mana on the plaque's tooltip (the most mana, the spells its artifacts
-/// lend).
+/// so the bookmarks keep their places. <see cref="Note"/>: the mana plaque's tooltip (the most mana, the spells its artifacts lend); null for
+/// the word alone.
 /// </summary>
 public sealed record SpellBookContent(
     string Owner, string Mana, IReadOnlyList<SpellCategory> Categories, IReadOnlyList<SpellBookChapter> Chapters, string? Note = null)

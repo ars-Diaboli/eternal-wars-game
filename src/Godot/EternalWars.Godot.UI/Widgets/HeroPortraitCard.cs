@@ -47,8 +47,7 @@ public partial class HeroPortraitCard : BoxContainer
     private readonly GridContainer _bars = new() { Columns = 2 };
     private readonly HBoxContainer _levelUps = new();
     private readonly Label _levelUpText = new();
-    private readonly Button _open = new Button { Text = Texts.Key("widget.hero-portrait-card.open"),
-        TooltipText = Texts.Key("widget.hero-portrait-card.open-tip") }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
+    private readonly Button _open = new Button { Text = Texts.Key("widget.hero-portrait-card.open") }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
     private HeroId? _hero;
 
     internal VBoxContainer Header { get; } = new();
@@ -139,7 +138,6 @@ public partial class HeroPortraitCard : BoxContainer
         if (!_prospect)
         {
             _portrait.Texture = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, _side);
-            _portrait.TooltipText = hero.Name;
             var colour = Palette.ForPlayer(state, hero.Owner);
             _frame.AddThemeStyleboxOverride("panel", UiFrames.SharedFrame(BevelKind.Slot, 3, tint: colour, flat: UiTheme.SharedBox(UiTheme.Face, colour, 3, 3)));
         }
@@ -161,15 +159,13 @@ public partial class HeroPortraitCard : BoxContainer
         ShowGauge(HeroStatIcon.Experience, Texts.Line("widget.hero-portrait-card.xp"), GaugeBar.Experience, next ?? new Gauge(1, 1),
             next is { } gauge ? $"{Number(gauge.Value)}/{Number(gauge.Max)}" : Number(hero.Experience),
             hero.PendingLevelUps > 0 ? Texts.Line("widget.hero-portrait-card.experience-waiting", ("experience", Number(hero.Experience)))
-            : next is { } to ? Texts.Line("widget.hero-portrait-card.experience", ("experience", Number(hero.Experience)),
-                ("needed", Number(to.Max - to.Value)), ("level", hero.Level + 1))
-            : Texts.Line("widget.hero-portrait-card.experience-full", ("experience", Number(hero.Experience))));
+            : next is { } to ? Texts.Line("widget.hero-portrait-card.experience", ("needed", Number(to.Max - to.Value)), ("level", hero.Level + 1))
+            : Texts.Line("widget.hero-portrait-card.experience-full"));
         ShowGauge(HeroStatIcon.Mana, Texts.Line("stat.mana"), GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}",
-            Texts.Line("widget.hero-portrait-card.mana-tip", ("mana", hero.Mana), ("max", hero.MaxMana)));
+            Texts.Line("stat.mana"));
         ShowGauge(HeroStatIcon.Movement, Texts.Line("widget.hero-portrait-card.move"), GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
             $"{Number(hero.MovementPoints)}/{Number(hero.MaxMovementPoints)}",
-            Texts.Line("widget.hero-portrait-card.movement-tip", ("movement", Number(hero.MovementPoints)),
-                ("max", Number(hero.MaxMovementPoints))) + "\n" + Sources(state, hero, HeroStat.Movement, Texts.Line("widget.hero-portrait-card.days-movement")));
+            Texts.Line("widget.hero-portrait-card.movement-tip", ("sources", EachSource(HeroStatSources.Of(state, hero, HeroStat.Movement)))));
 
         if (!_prospect)
         {
@@ -314,10 +310,12 @@ public partial class HeroPortraitCard : BoxContainer
     private static string Sources(GameState state, Hero hero, HeroStat stat, string name)
     {
         var lines = HeroStatSources.Of(state, hero, stat);
-        var text = new List<string> { $"{name} {HeroStatSources.Total(lines).ToString(CultureInfo.InvariantCulture)}" };
-        text.AddRange(lines.Select((line, i) => $"{(i == 0 ? line.Amount.ToString(CultureInfo.InvariantCulture) : HeroCard.Signed(line.Amount))} {line.Source}"));
-        return string.Join('\n', text);
+        return $"{name} {HeroStatSources.Total(lines).ToString(CultureInfo.InvariantCulture)}\n{EachSource(lines)}";
     }
+
+    /// <summary>A line per source: "2 Base", "+3 Levels and visits".</summary>
+    private static string EachSource(IReadOnlyList<StatSource> lines) => string.Join('\n',
+        lines.Select((line, i) => $"{(i == 0 ? line.Amount.ToString(CultureInfo.InvariantCulture) : HeroCard.Signed(line.Amount))} {line.Source}"));
 
     /// <summary>The experience, mana or movement: a bar on the hero screen, the tavern's card a stat's icon over its numbers (ADR-508).</summary>
     private void ShowGauge(HeroStatIcon icon, string name, Color colour, Gauge gauge, string number, string tooltip)

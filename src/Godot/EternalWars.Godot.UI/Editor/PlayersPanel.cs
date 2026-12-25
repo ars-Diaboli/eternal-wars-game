@@ -19,8 +19,8 @@ public partial class PlayersPanel : VBoxContainer
     private readonly GridContainer _rows = new() { Columns = 5 };
     private readonly Label _status = new();
     private readonly CheckBox _teamsLocked = new() { Text = Texts.Key("editor.players.teams-locked") };
-    private readonly SpinBox _minTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = Texts.Key("editor.players.fewest-teams") };
-    private readonly SpinBox _maxTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = Texts.Key("editor.players.most-teams") };
+    private readonly SpinBox _minTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = Texts.Key("editor.players.teams-tip") };
+    private readonly SpinBox _maxTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = Texts.Key("editor.players.teams-tip") };
     private readonly List<PlayerRow> _built = [];
     private MapEditorSession _editor = null!;
 
@@ -157,7 +157,6 @@ public partial class PlayersPanel : VBoxContainer
         var button = new MenuButton
         {
             Flat = false,
-            TooltipText = Texts.Key("editor.players.factions-tip"),
             CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth),
         };
         var menu = button.GetPopup();

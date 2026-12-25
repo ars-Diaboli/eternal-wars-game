@@ -14,13 +14,12 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// </summary>
 public partial class StatusBarView : HBoxContainer
 {
-    private readonly Label _tile = new() { CustomMinimumSize = UiSizes.Width(360), TooltipText = Texts.Key("editor.status-bar.tile-tip") };
-    private readonly Label _message = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
-    private readonly Label _work = new() { TooltipText = Texts.Key("editor.status-bar.work-tip") };
+    private readonly Label _tile = new() { CustomMinimumSize = UiSizes.Width(360) };
+    private readonly Label _message = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+    private readonly Label _work = new();
     private readonly Button _problems = new() { Flat = true, TooltipText = Texts.Key("editor.status-bar.problems-tip"), Icon = UiIcons.Get(UiIcon.Error, 16) };
-    private readonly Label _save = new() { TooltipText = Texts.Key("editor.status-bar.save-tip") };
-    private readonly Label _zoom = new() { CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right,
-        TooltipText = Texts.Key("editor.status-bar.zoom") };
+    private readonly Label _save = new();
+    private readonly Label _zoom = new() { CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right };
 
     /// <summary>The problem counts were clicked.</summary>
     public event Action? ProblemsRequested;
@@ -28,11 +27,6 @@ public partial class StatusBarView : HBoxContainer
     public override void _Ready()
     {
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        foreach (var label in new[] { _tile, _message, _work, _save, _zoom })
-        {
-            label.MouseFilter = MouseFilterEnum.Pass; // a label shows its tooltip only when it takes the pointer
-        }
-
         AddChild(_tile);
         AddChild(new VSeparator());
         AddChild(_message);
@@ -72,7 +66,7 @@ public partial class StatusBarView : HBoxContainer
     private static string OwnerName(GameState scenario, PlayerId? owner) =>
         owner is { } id && scenario.HasPlayer(id) ? scenario.GetPlayer(id).Name : Texts.Line("editor.status.neutral");
 
-    /// <summary>The editor's last message; empty clears it.</summary>
+    /// <summary>The editor's last message, whole in its tooltip where the bar cuts it; empty clears it.</summary>
     public void ShowMessage(string text)
     {
         _message.Text = text;

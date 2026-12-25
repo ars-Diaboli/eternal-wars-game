@@ -37,7 +37,7 @@ internal sealed class HeroFormationSection : HeroSection
                 AccessibilityName = name,
                 ToggleMode = true,
                 ButtonGroup = group,
-                TooltipText = formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight") : Texts.Key("hero.formation.loose"),
+                TooltipText = Formations.Describe(formation),
             }.WithIcon(Icon(formation), UiIcons.BarSize);
             button.Pressed += () => Choose(formation);
             button.MouseEntered += () => Preview(formation);
@@ -116,8 +116,7 @@ internal sealed partial class FormationDiagram : Control
         var depth = _positions.Select(p => p.Position.X + p.Stack.Creature.Size.Cells()).DefaultIfEmpty().Max();
         _columns = Math.Max(MinColumns, depth + (depth % 2));
         CustomMinimumSize = UiSizes.Size(_columns * CellPixels, 120);
-        TooltipText = string.Join('\n', _positions.Select(p => $"{p.Stack.SourceSlot + 1}  ·  {p.Stack.Count} {p.Stack.Creature.Name}")
-            .Prepend(Formations.Describe(formation)));
+        TooltipText = Formations.Describe(formation);
         QueueRedraw();
     }
 

@@ -45,7 +45,6 @@ internal static class HeroSpellBook
                 rank,
                 cost,
                 actions is null ? Texts.Line("book.exchange") : AdventureMagic.Refusal(state, hero, id, null, aimed: false)?.Text,
-                "",
                 actions is null ? null : () =>
                 {
                     if (AdventureMagic.NeedsTarget(state, hero, id))
@@ -77,7 +76,7 @@ internal static class HeroSpellBook
         foreach (var (spell, rank) in MagicRules.Known(hero, state.Spells).Where(k => !k.Spell.IsAdventure))
         {
             entries.Add((spell.School, Spell(
-                state, spell, rank, ManaRules.SpellCost(hero, spell.Mana), Texts.Line("book.battle-only"), "", null, hero)));
+                state, spell, rank, ManaRules.SpellCost(hero, spell.Mana), Texts.Line("book.battle-only"), null, hero)));
         }
 
         entries.AddRange(PrimalFury.KnownBy(hero).Select(w => ((TownTypeId?)null, WarcryLine(w, null, null))));
@@ -86,11 +85,11 @@ internal static class HeroSpellBook
     }
 
     /// <summary>
-    /// A spell's line: its plain name (its rank on its badge and in its small line), its category, level, rank and cost. <paramref name="tipEnd"/>
-    /// ends its tooltip.
+    /// A spell's line: its plain name (its rank on its badge and in its small line), its category, level, rank and cost. Its tooltip says only
+    /// what it does: the rest stands under its picture (ADR-757).
     /// </summary>
     public static SpellBookEntry Spell(
-        GameState state, SpellDefinition spell, int rank, int cost, string? refusal, string tipEnd, Action? picked, Hero? hero = null)
+        GameState state, SpellDefinition spell, int rank, int cost, string? refusal, Action? picked, Hero? hero = null)
     {
         var id = spell.Id;
         return new SpellBookEntry(
@@ -101,7 +100,7 @@ internal static class HeroSpellBook
             rank > 1 ? Texts.Line("book.hero-spell-book.ranked-line", ("level", spell.Level), ("rank", Numeral(rank)), ("mana", cost))
                 : Texts.Line("book.hero-spell-book.line", ("level", spell.Level), ("mana", cost)),
             refusal,
-            Texts.Line("book.hero-spell-book.spell-tip", ("spell", spell.Name), ("rank", Numeral(rank)), ("notes", spell.Notes), ("end", tipEnd)),
+            spell.Notes,
             picked,
             detailed => InfoSheets.Spell(state, id, rank, detailed, hero),
             Emblem(spell.School, IconSize),
@@ -117,7 +116,7 @@ internal static class HeroSpellBook
         UiIcons.Get(UiIcon.Warcry, IconSize),
         Texts.Line("book.hero-spell-book.warcry-line", ("level", PrimalFury.LevelOf(warcry))),
         refusal,
-        Texts.Line("book.hero-spell-book.warcry-tip", ("warcry", warcry), ("effect", PrimalFury.Describe(warcry))),
+        Texts.Line("book.hero-spell-book.warcry-tip", ("effect", PrimalFury.Describe(warcry))),
         picked,
         null,
         Tier: PrimalFury.LevelOf(warcry));

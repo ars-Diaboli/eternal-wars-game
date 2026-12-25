@@ -175,8 +175,8 @@ public partial class RarityMark : Control
 /// <summary>
 /// An artifact in a slot's frame (ADR-407), on the paper doll, in the backpack and on the exchange screen: its icon, or until the icons are drawn its
 /// initials, on a face washed in its rarity's colour, with a rim of that colour and the rarity's corner mark (HXS-13). Empty places stay blank.
-/// A place an assembled relic blocks shows the relic dimmed. The tooltip names the artifact in
-/// its rarity's colour, then the screen's details (what it gives, the compare line). While an artifact is moved the screen marks the places that
+/// A place an assembled relic blocks shows the relic dimmed. The status bar names the artifact, then the screen's details (what it gives, the
+/// compare line); details too long for it open as a tooltip, under the name in its rarity's colour (ADR-757). While an artifact is moved the screen marks the places that
 /// take it (<see cref="Mark"/>); a hover badge (<see cref="SetBadge"/>) gives it to the other hero. What a click, a drag or a drop does is the
 /// screen's, as on the other slots.
 /// </summary>
@@ -212,7 +212,7 @@ public partial class ArtifactTile : Button, ISelectionHighlight
     /// <summary>The letters' size and colour now.</summary>
     private (int, Color) _lettersLook;
 
-    /// <summary>The tooltip's lines after the artifact's name and rarity, not yet added (<see cref="AddDetails"/>), or null.</summary>
+    /// <summary>The tooltip's lines, not yet asked for (<see cref="AddDetails"/>), or null.</summary>
     private Func<string>? _details;
 
     private bool _highlighted;
@@ -258,7 +258,7 @@ public partial class ArtifactTile : Button, ISelectionHighlight
 
     /// <summary>
     /// Shows <paramref name="artifact"/> in a place of kind <paramref name="slot"/> (null: a backpack cell); the lines <paramref name="details"/>
-    /// gives follow its name in the tooltip, worked out the first time the tooltip is asked for (the pointer or the focus comes to the tile,
+    /// gives are its tooltip, worked out the first time the tooltip is asked for (the pointer or the focus comes to the tile,
     /// ADR-544). An empty place blocked by an assembled relic shows <paramref name="heldBy"/> dimmed.
     /// </summary>
     public void Show(ArtifactDefinition? artifact, ArtifactSlot? slot, Func<string>? details = null, ArtifactDefinition? heldBy = null)
@@ -290,12 +290,26 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         _nameColour = colour;
         var place = slot?.Name() ?? Texts.Line("widget.artifact-tile.backpack");
         _details = artifact is not null ? details : null;
-        TooltipText = artifact is not null ? $"{artifact.Name}\n{ArtifactLook.Name(rarity!.Value)}"
-            : HeldBy is not null ? Texts.Line("widget.artifact-tile.held", ("held-by", HeldBy.Name), ("place", place))
-            : Texts.Line("widget.artifact-tile.empty", ("place", place));
+        TooltipText = HeldBy is not null ? Texts.Line("widget.artifact-tile.held", ("held-by", HeldBy.Name))
+            : artifact is null && slot is not null ? place : "";
+        if (artifact is not null)
+        {
+            SetMeta(UiIcons.StatusLabelMeta, artifact.Name);
+            AccessibilityName = artifact.Name;
+        }
+        else
+        {
+            RemoveMeta(UiIcons.StatusLabelMeta);
+            AccessibilityName = "";
+        }
+
         SetMeta(AutoInput.LabelMeta, artifact?.Name ?? (HeldBy is null ? $"{place}: —"
             : Texts.Line("widget.artifact-tile.held-empty", ("place", place), ("held-by", HeldBy.Name))));
         SetBadge(null);
+        if (_details is not null && (HasFocus() || SlotOverlay.Hovered(this)))
+        {
+            AddDetails(); // drawn again under the pointer or the focus, which do not enter a second time
+        }
     }
 
     /// <summary>
@@ -349,24 +363,23 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         Callable.From(() => ShowBadge(false)).CallDeferred(); // again once a tile shown before it joined the tree is in it
     }
 
-    /// <summary>The tooltip, its details added if they are not yet.</summary>
+    /// <summary>The tooltip, worked out if it is not yet.</summary>
     public override string _GetTooltip(Vector2 atPosition)
     {
         AddDetails();
         return TooltipText;
     }
 
-    /// <summary>The tooltip with the artifact's name in its rarity's colour (HXS-13), the rest as it is.</summary>
+    /// <summary>An artifact's tooltip, under its name in its rarity's colour (HXS-13).</summary>
     public override GodotObject _MakeCustomTooltip(string forText)
     {
-        if (_nameColour is not { } colour || forText.Length == 0)
+        if (Artifact is not { } artifact || _nameColour is not { } colour || forText.Length == 0)
         {
             return null!; // Godot's own tooltip
         }
 
-        var lines = forText.Split('\n', 2);
         var box = new VBoxContainer();
-        var name = new Label { Text = lines[0], ThemeTypeVariation = "TooltipLabel" };
+        var name = new Label { Text = artifact.Name, ThemeTypeVariation = "TooltipLabel" };
         name.AddThemeColorOverride("font_color", colour);
         if (UiFonts.BodyBold is { } bold)
         {
@@ -374,11 +387,7 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         }
 
         box.AddChild(name);
-        if (lines.Length > 1)
-        {
-            box.AddChild(new Label { Text = lines[1], ThemeTypeVariation = "TooltipLabel" });
-        }
-
+        box.AddChild(new Label { Text = forText, ThemeTypeVariation = "TooltipLabel" });
         return box;
     }
 
@@ -433,19 +442,13 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         return box;
     }
 
-    /// <summary>Adds the details' lines to the tooltip, once a <see cref="Show"/>.</summary>
+    /// <summary>Puts the details' lines in the tooltip, once a <see cref="Show"/>.</summary>
     private void AddDetails()
     {
-        if (_details is not { } details)
+        if (_details is { } details)
         {
-            return;
-        }
-
-        _details = null;
-        var lines = details();
-        if (lines.Length > 0)
-        {
-            TooltipText += "\n" + lines;
+            _details = null;
+            TooltipText = details();
         }
     }
 

@@ -234,7 +234,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
     private static void MarkClosing(HallView hall, string key)
     {
         var tile = hall.Tiles[key];
-        tile.TooltipText = hall.Tooltips[key] + "\n" + Texts.Line("town.hall-window.closes-line");
+        tile.TooltipText = Texts.Key("town.hall-window.closes-line");
         hall.Crosses[key] = CrossOut(tile);
     }
 
@@ -444,14 +444,9 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             ? TownRules.Lines(panel.State, town).Where(l => l.Tier == tier).Select(l => TownOverview.DwellingPlot(l.Id))
             : [building];
 
-    internal static string TileTooltip(BuildingStatus status, string? refusal) => status switch
-    {
-        BuildingStatus.Available => Texts.Line("town.hall-window.select-then-build"),
-        BuildingStatus.Complete => Texts.Line("town.dwellings.complete"),
-        BuildingStatus.BuiltToday => Texts.Line("town.building-tree.built-today-refusal"),
-        BuildingStatus.Closed => Texts.Line("town.hall-window.closed", ("reason", refusal)),
-        _ => refusal ?? "",
-    };
+    /// <summary>Why the tile's next level cannot be built; nothing where the tile itself says all of it: "can build", "built", "built today" (ADR-757).</summary>
+    internal static string TileTooltip(BuildingStatus status, string? refusal) =>
+        status is BuildingStatus.Available or BuildingStatus.Complete or BuildingStatus.BuiltToday ? "" : refusal ?? "";
 
     private static string KindName(BuildingKind kind) => kind switch
     {

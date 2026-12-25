@@ -203,7 +203,7 @@ internal sealed class HeroGearSection : HeroSection
         ShowRelics(hero);
         var worn = hero.Artifacts.AllWorn.Count();
         TakeOffAll.Disabled = worn == 0;
-        TakeOffAll.TooltipText = worn == 0 ? Texts.Line("hero.gear.wears-nothing", ("hero", hero.Name)) : Texts.Line("hero.gear.take-off-all-tip", ("worn", worn));
+        TakeOffAll.TooltipText = worn == 0 ? Texts.Line("hero.gear.wears-nothing", ("hero", hero.Name)) : "";
     }
 
     /// <summary>Drops what is picked on this side; whether something was.</summary>
@@ -551,24 +551,25 @@ internal sealed class HeroGearSection : HeroSection
     }
 
     /// <summary>
-    /// A tile's lines after its name and rarity: the slot, what it gives, its relic or set with what the whole gives and each piece worn, carried
-    /// or missing (ADR-501); for a carried artifact what putting it on would change ("Put on: +2 Attack, −1 Knowledge; takes off Helm of …") or
-    /// why it cannot be worn.
+    /// A tile's lines: what it gives (after its slot in the backpack, where no place shows it), its relic or set with how many pieces are worn;
+    /// for a carried artifact what putting it on would change ("Put on: +2 Attack, −1 Knowledge; takes off Helm of …") if that is more than its
+    /// own bonus, or why it cannot be worn. Each piece and what the whole gives are in the information window (ADR-501, ADR-757).
     /// </summary>
     private string Details(Hero hero, ArtifactDefinition artifact, bool carried)
     {
         var artifacts = State.Artifacts;
-        var lines = new List<string> { $"{artifact.Slot.Name()}: {ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells)}" };
+        var bonus = ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells);
+        var lines = new List<string> { carried ? $"{artifact.Slot.Name()}: {bonus}" : bonus };
         if (artifact.IsAssembled)
         {
             lines.Add(Texts.Line("hero.gear.pieces", ("pieces", string.Join(", ", artifact.Pieces.Select(p => artifacts.Get(p).Name)))));
         }
 
-        lines.AddRange(InfoSheets.ArtifactWhole(State, artifact, hero));
+        lines.AddRange(InfoSheets.ArtifactProgress(State, artifact, hero));
 
-        if (carried)
+        if (carried && ArtifactWearPreview.Of(State, hero, artifact.Id) is { IsMoreThanItsBonus: true } preview)
         {
-            lines.Add(Texts.Line("hero.gear.put-on-result", ("effect", ArtifactWearPreview.Of(State, hero, artifact.Id).Describe(artifacts))));
+            lines.Add(Texts.Line("hero.gear.put-on-result", ("effect", preview.Describe(artifacts))));
         }
 
         return string.Join('\n', lines);
@@ -593,8 +594,7 @@ internal sealed class HeroGearSection : HeroSection
             var bonus = ArtifactBonuses.Of(artifacts.EffectsOf(relic)).Describe(state.Spells);
             if (has.Contains(id))
             {
-                var apart = new Button { Text = Texts.Key("hero.gear.take-apart"),
-                    TooltipText = Texts.Line("hero.gear.take-apart-tip", ("relic", relic.Name)) }.WithIcon(UiIcon.TakeApart, keepText: true);
+                var apart = new Button { Text = Texts.Key("hero.gear.take-apart") }.WithIcon(UiIcon.TakeApart, keepText: true);
                 apart.Pressed += () =>
                 {
                     Unpick(); // the backpack's places move
@@ -604,8 +604,7 @@ internal sealed class HeroGearSection : HeroSection
             }
             else if (ready.Contains(id))
             {
-                var join = new Button { Text = Texts.Key("hero.gear.join"),
-                    TooltipText = Texts.Line("hero.gear.join-tip", ("relic", relic.Name)) }.WithIcon(UiIcon.Join, keepText: true);
+                var join = new Button { Text = Texts.Key("hero.gear.join") }.WithIcon(UiIcon.Join, keepText: true);
                 join.Pressed += () =>
                 {
                     Unpick(); // the pieces leave their places
@@ -629,7 +628,7 @@ internal sealed class HeroGearSection : HeroSection
 
         label.Text = relic.Name;
         label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        label.TooltipText = $"{relic.Name}: {bonus}";
+        label.TooltipText = bonus;
         label.MouseFilter = Control.MouseFilterEnum.Pass;
         label.AddThemeColorOverride("font_color", ArtifactLook.Colour(relic));
         label.Show();

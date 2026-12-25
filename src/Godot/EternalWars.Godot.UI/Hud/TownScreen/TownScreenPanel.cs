@@ -60,7 +60,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     /// <summary>Over the painting while the town's layout loads (ADR-558).</summary>
     private readonly TownLoadingPanel _loading = new();
     private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(EmblemSize) };
-    private readonly Button _governor = new() { TooltipText = Texts.Key("town.screen.governor-tip") };
+    private readonly Button _governor = new();
     /// <summary>The windows' quick buttons, the governor's, then the built buildings without a quick button, <see cref="GridRows"/> high.</summary>
     private readonly GridContainer _windowGrid = Grid(1);
     private readonly List<Button> _buildingButtons = [];
@@ -594,7 +594,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         {
             if (TownScreenKeys.Pressed(@event, service.Key))
             {
-                if (Unbuilt(town, service) is { } refusal)
+                if (Unbuilt(town, service) is var (refusal, _))
                 {
                     ShowStatus(refusal); // greyed on the strip too (ADR-435)
                 }
@@ -649,9 +649,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     /// <summary>
     /// Why a quick window's button is greyed (ADR-435): its building is not built yet (the mage guild or the war lodge, the tavern, the
-    /// marketplace, the blacksmith, the fort, the caravan); null while it opens. The Hall and Recruitment always open.
+    /// marketplace, the blacksmith, the fort, the caravan), as a message and, shorter, for the button, which names the building already (ADR-757);
+    /// null while it opens. The Hall and Recruitment always open.
     /// </summary>
-    private string? Unbuilt(Town town, TownService service)
+    private (string Message, string Tip)? Unbuilt(Town town, TownService service)
     {
         var needs = service.Buildings;
         if (needs.Length == 0 || needs.Any(b => town.Level(b) > 0))
@@ -662,8 +663,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var catalog = TownRules.Buildings(State, town);
         var known = needs.Where(b => catalog.Contains(b)).ToList();
         return known.Count == 0
-            ? Texts.Line("town.screen.cannot-build", ("town", town.Name), ("building", EnumNames.InSentence(Texts.Line(TownScreenKeys.All[service.Key].Label))))
-            : Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", catalog.Get(known[0], 1).Name.ToLowerInvariant()));
+            ? (Texts.Line("town.screen.cannot-build", ("town", town.Name), ("building", EnumNames.InSentence(Texts.Line(TownScreenKeys.All[service.Key].Label)))),
+                Texts.Line("town.screen.cannot-build-tip"))
+            : (Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", catalog.Get(known[0], 1).Name.ToLowerInvariant())),
+                Texts.Line("town.screen.not-built-tip"));
     }
 
     /// <summary>Greys the quick buttons whose building <paramref name="town"/> has not built (ADR-435), the reason as their tooltip.</summary>
@@ -673,9 +676,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         {
             var refusal = Unbuilt(town, TownService.Quick[window]);
             button.Disabled = refusal is not null;
-            button.TooltipText = window == TownWindow.Tavern && refusal is null && TavernRules.Offers(State, Player, town) is [{ } nextHire, ..]
-                ? Texts.Line("town.screen.next-hire", ("hero", nextHire.Name))
-                : refusal ?? "";
+            button.TooltipText = refusal?.Tip ?? "";
         }
     }
 

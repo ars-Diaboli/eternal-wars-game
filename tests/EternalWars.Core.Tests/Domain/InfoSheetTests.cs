@@ -53,6 +53,7 @@ public class InfoSheetTests
         Assert.Contains($"· {missing.Name}: missing", lines);
         Assert.Equal(lines, InfoSheets.Artifact(state, worn.Id, detailed: false, hero).Text.Skip(1).Take(lines.Count)); // the information window too (ADR-501)
         Assert.Equal($"A piece of {relic.Name}.", InfoSheets.ArtifactWhole(state, worn)[0]); // no hero: no progress
+        Assert.Equal([$"{relic.Name}: 1 of {relic.Pieces.Count} worn"], InfoSheets.ArtifactProgress(state, missing, hero)); // the tooltip's line (ADR-757)
     }
 
     [Fact]
@@ -68,6 +69,29 @@ public class InfoSheetTests
         Assert.StartsWith("Every piece worn: ", lines[1], StringComparison.Ordinal);
         Assert.All(state.Artifacts.PiecesOf(set.Id), p => Assert.Contains($"· {p.Name}: missing", lines));
         Assert.Empty(InfoSheets.ArtifactWhole(state, state.Artifacts.Get("iron-band")));
+        Assert.Contains($"{set.Name}: 0 of {state.Artifacts.PiecesOf(set.Id).Count()} worn", InfoSheets.ArtifactProgress(state, piece, state.GetHero(A)));
+        Assert.Empty(InfoSheets.ArtifactProgress(state, state.Artifacts.Get("iron-band"), state.GetHero(A)));
+    }
+
+    [Fact]
+    public void ASkillsWindow_CountsThePointsTheHeroLearnedInItsGroup_WithoutWhatArtifactsAdd()
+    {
+        // ADR-757: the skill's tooltip no longer says them.
+        var state = Strip();
+        var hero = state.GetHero(A);
+        var group = BuiltInSkills.GroupOf(BuiltInSkills.Scouting);
+        var skills = BuiltInSkills.SkillsOf(group.Id).ToList();
+        hero.Skills.Set(skills[0].Id, SkillLevel.Advanced);
+        hero.Skills.Set(skills[1].Id, SkillLevel.Basic);
+
+        foreach (var detailed in new[] { false, true })
+        {
+            var sheet = InfoSheets.Skill(skills[2].Id, SkillLevel.None, detailed, hero);
+            Assert.Contains(sheet.Text, l => l.StartsWith($"Group {group.Name}: 3 of at most {SkillGroup.Points} points learned.", StringComparison.Ordinal));
+        }
+
+        Assert.Contains(InfoSheets.Skill(skills[2].Id, SkillLevel.None, detailed: true).Text,
+            l => l.StartsWith($"Group {group.Name}: at most {SkillGroup.Points} points", StringComparison.Ordinal)); // no hero: only the rule
     }
 
     [Fact]

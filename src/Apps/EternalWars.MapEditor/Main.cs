@@ -526,7 +526,14 @@ public partial class Main : Node3D
         };
         tools.Bind(EditorTools.All(toolContext));
         tools.ToolChanged += _parts.Commands.NotifyStateChanged;
-        tools.ToolPicked += tool => _parts.Say(tool.ClickHint); // what a click does now (ADR-280)
+        tools.ToolPicked += tool =>
+        {
+            _parts.Say(tool.ClickHint); // what a click does now (ADR-280)
+            if (tool is ObjectTool)
+            {
+                browser.ShowEntry();
+            }
+        };
 
         toolContext.Browser = _edit.BindBrowser(browser, settings);
         var layers = _parts.Layers = new LayersPanel { Name = "Layers" };

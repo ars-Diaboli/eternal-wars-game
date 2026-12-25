@@ -109,7 +109,6 @@ internal sealed partial class SortableReportTable : VBoxContainer
                 Text = active ? $"{title} {direction}" : column.Title,
                 CustomMinimumSize = UiSizes.Width(column.Width),
                 FocusMode = Control.FocusModeEnum.None,
-                TooltipText = Texts.Line("report.sort", ("column", title), ("direction", Texts.Line(_descending && active ? "report.sort.descending" : "report.sort.ascending"))),
             };
             button.Pressed += () => SortBy(columnIndex);
             _grid.AddChild(button);

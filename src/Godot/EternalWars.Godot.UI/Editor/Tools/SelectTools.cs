@@ -54,8 +54,7 @@ public class SelectTool(EditorToolContext context) : EditorTool(context)
     {
         foreach (var (text, kind) in Kinds)
         {
-            var box = new CheckBox { Text = text, ButtonPressed = Context.Filter.HasFlag(kind),
-                TooltipText = Texts.Line("editor.select.filter-tip", ("things", EnumNames.InSentence(Texts.Line(text)))) };
+            var box = new CheckBox { Text = text, ButtonPressed = Context.Filter.HasFlag(kind) };
             box.Toggled += on => Context.Filter = on ? Context.Filter | kind : Context.Filter & ~kind;
             options.Add(box);
         }

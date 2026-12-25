@@ -62,7 +62,6 @@ inspector.identity,{name} #{id} at {position}
 inspector.batch,{count} × {names}: a change applies to all of them
 inspector.readonly,{count} × {names}: nothing to edit
 language.label,Language
-language.tip,"The language of the screens; lines already shown change when their screen is opened again"
 language.pseudo,Pseudo (testing)
 #
 # The main menu (ADR-101, ADR-163)
@@ -135,12 +134,11 @@ settings.grid,Show the tile grid on the map
 settings.object-labels,Show adventure map object labels
 settings.clutter,"Ground clutter (grass, pebbles, flowers on the map)"
 settings.atmosphere,"Atmosphere (mist, cloud shadows, wind, birds, fireflies, the day's light)"
-settings.atmosphere.tip,"Ambient occlusion, the valley mist, cloud shadows, the colour grade, the wind in the trees, birds and fireflies; off draws the map plainly"
 settings.graphics,Graphics
 settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
-settings.graphics.tip,"What the 3D scenes cost the graphics card: High draws the whole look; Medium and Low draw the same scenes more plainly, for weaker machines (the models' lighter textures from the next game begun or loaded)"
+settings.graphics.tip,Medium and Low suit weaker computers. Lighter textures apply from the next game.
 settings.fps-limit,FPS limit
 settings.fps-limit.unlimited,Unlimited
 settings.fps-limit.value,{fps} FPS
@@ -150,18 +148,18 @@ settings.scaling.auto,Auto
 settings.scaling.fixed,Fixed
 settings.scaling.dynamic,Dynamic
 settings.scaling.fsr2,Dynamic (FSR 2)
-settings.scaling.tip,"Fixed uses the graphics preset. Dynamic lowers adventure map resolution under load and restores it when possible. FSR 2 uses previous frames to recover detail. Auto uses Dynamic on integrated graphics and Fixed elsewhere."
+settings.scaling.tip,Dynamic lowers the resolution when the computer is busy. Auto uses it only on integrated graphics.
 settings.scenery-lod,Scenery detail distance
 settings.scenery-lod.high,High
 settings.scenery-lod.medium,Medium
 settings.scenery-lod.low,Low
-settings.scenery-lod.tip,"Controls how far scenery, ground cover, guards, buildings and collectables retain fine shapes and textures. High keeps detail farther away. Low switches sooner. Medium uses standard distances. Texture memory stays the same."
+settings.scenery-lod.tip,High keeps fine detail farther from the camera.
 settings.transitions,Screen transitions
 settings.cinematic-focus,Cinematic depth of field (F8)
 capture.saved,Screenshot saved to {path}
 capture.failed,Could not save screenshot in {folder} ({error})
-settings.cinematic-focus.tip,"F8 opens cinematic view. Soft focus affects only this view and flyovers. Ctrl+1–9 stores a view, 1–9 recalls it and Esc returns to play."
-settings.capture-keys,F7 Flyover   ·   F11 Hide UI   ·   F12 Screenshot
+settings.cinematic-focus.tip,Only in the cinematic view and in flyovers.
+settings.capture-keys,F7 Flyover   ·   F11 Hide UI   ·   F12 Screenshot   ·   Ctrl+1–9 Store a view   ·   1–9 Recall it
 settings.transitions.normal,Normal
 settings.transitions.reduced,Reduced
 settings.transitions.instant,Instant
@@ -169,16 +167,15 @@ settings.memory,Memory
 settings.memory.auto,Auto
 settings.memory.keep-more,Keep more
 settings.memory.keep-less,Keep less
-settings.memory.tip,"What the game keeps loaded to spare a wait: Auto keeps the town scenes of the factions the people at this screen hold when the computer has memory to spare (one on the Low graphics level); Keep more always keeps them; Keep less keeps one, and a town of another faction opens after a moment's wait behind its loading notice"
+settings.memory.tip,Keeps town screens loaded so that they open at once. Auto decides by free memory.
 town.loading,Loading the town…
 settings.window,Window mode
 settings.window.windowed,Windowed
 settings.window.fullscreen,Fullscreen
 settings.window.tip,Alt+Enter switches it too
 settings.icons,Icons
-settings.icons.tip,Aluminium and Beige swap the metal and accent on command icons. Coloured uses painted variants where available. Reopen screens to see the change.
+settings.reopen.tip,Reopen a screen to see the change
 settings.cursors,Cursors
-settings.cursors.tip,The mouse cursors on the map and in battle
 settings.style.aluminium,Aluminium
 settings.style.coloured,Coloured
 settings.style.beige,Beige
@@ -200,11 +197,8 @@ layout.initiative-bar.bottom,Bottom
 layout.adventure-map,Adventure map
 layout.adventure-map.normal,Minimap on the right
 layout.adventure-map.mirrored,Mirrored: minimap on the left
-layout.adventure-map.tip,"The adventure map's parts, or the same with left and right swapped"
 layout.ui-scale,UI scale
-layout.ui-scale.tip,"The size of the game's buttons, panels and text"
 layout.panel-opacity,Panel opacity
-layout.panel-opacity.tip,How much of the map the adventure map's panels hide; their rims stay
 layout.default,Default layout
 #
 # The end of the game (ADR-057, ADR-101, ADR-490, ADR-491)
@@ -432,9 +426,6 @@ book.unavailable,Unavailable: {reason}
 book.battle-only,Available in battle only
 book.exchange,Finish the exchange to cast.
 report.columns,Report columns
-report.sort,Sort {column} {direction}
-report.sort.ascending,ascending
-report.sort.descending,descending
 report.column.name,Name
 report.column.source,Source
 report.column.detail,Detail
@@ -648,9 +639,7 @@ setup.match.choices.template,"Choose controllers, colours, factions, heroes, sta
 setup.tournament.restrictions,Tournament restrictions
 setup.tournament.restrictions.detail,"Exactly two opposing players, one hero each, separate start zones, no trading, and no retreat or surrender in the final battle."
 setup.tournament.shorter,Shorter
-setup.tournament.shorter.tip,A day shorter; a week shorter from 3 weeks on.
 setup.tournament.longer,Longer
-setup.tournament.longer.tip,"A day longer up to 14 days, then a week longer, up to 12 weeks."
 setup.tournament.length.tip,The battle starts the day after the last building day.
 setup.player,Player
 setup.colour-player,Colour / player
@@ -659,17 +648,14 @@ setup.joined,Joined
 setup.open,open
 setup.size,Map size
 setup.hero-limit,Hero limit
-setup.hero-limit.tip,The most heroes a player may have on the map at once; the template sets the default.
 setup.heroes-per-player,heroes per player
 setup.monster-strength,Monster strength
-setup.monster-strength.tip,"The map's monster strength: weak halves every guard, strong makes it half as strong again."
+setup.monster-strength.tip,"Weak halves every guard, strong adds half"
 setup.monsters.weak,Weak
 setup.monsters.normal,Normal
 setup.monsters.strong,Strong
 setup.add-player,Add a player
-setup.add-player.tip,Add another player up to the template's maximum.
 setup.remove-player,Remove {player}
-setup.remove-player.tip,Players after this one move up a place.
 setup.team,Team
 setup.team.locked,Team (locked)
 setup.team.locked-map,Team (locked by map)
@@ -682,16 +668,13 @@ setup.starting-bonus,Starting bonus
 setup.fog-of-war,Fog of war
 setup.difficulty,Difficulty
 setup.turn-timer,Turn timer
-setup.turn-timer.tip,A human player's turn lasts the minutes set beside it; then it ends.
-setup.turn-timer.minutes-tip,"Minutes a turn lasts, 1 to {maximum}."
+setup.turn-timer.minutes-tip,1 to {maximum} minutes
 setup.seed,Seed
 setup.new-seed,New seed
-setup.new-seed.tip,Draw another seed.
 setup.fog.permanent,Permanent reveal
-setup.fog.permanent.tip,"HoMM3's fog: once explored, the land and everything on it stays in view."
+setup.fog.permanent.tip,Everything you explored stays in view
 setup.fog.refog,Refog
-setup.fog.refog.tip,"Explored land stays in view, but other players' heroes are seen only while one of yours is near."
-setup.fog.tip,"Permanent reveal: once explored, everything stays in view. Refog: other players' heroes only while yours are near."
+setup.fog.refog.tip,Other players' heroes show only near yours
 maps.search,Search maps
 maps.no-match,No matching maps. Change the search or filters.
 maps.no-size-match,"No maps are {size}×{size}. Choose another size, or All sizes."
@@ -705,18 +688,13 @@ maps.category.tournaments,Tournaments
 maps.category.campaign,Campaign
 maps.size,Size
 maps.size.all,All sizes
-maps.size.tip,"Show maps of one size: a map counts as the smallest size that holds its longer side; a random-map template appears under every size it supports."
 maps.sort,Sort
 maps.sort.name,Name
 maps.sort.name-ascending,Name A–Z
 maps.sort.name-descending,Name Z–A
-maps.sort.name.tip,"Sort by name, A–Z."
-maps.sort.name.active-tip,Sorted by name; press again to reverse.
 maps.sort.size,Size
 maps.sort.size-ascending,Small first
 maps.sort.size-descending,Large first
-maps.sort.size.tip,"Sort by size, small first, then by name."
-maps.sort.size.active-tip,Sorted by size; press again to reverse.
 maps.empty.all,No maps or templates are available.
 maps.empty.scenarios,"No hand-made maps are available. Maps saved by the map editor appear here."
 maps.empty.random,No random-map templates are available.
@@ -872,7 +850,7 @@ stack.send,Send
 stack.send-all,Send all
 stack.dismiss,Dismiss stack
 stack.hint-split,Choose how many creatures to move to a free slot (Shift+drag)
-stack.hint-one,Move one creature to a free slot (Ctrl+click)
+stack.hint-one,"Move one creature to a free slot (Ctrl+click), or to any (Ctrl+drag)"
 stack.hint-spread,Divide evenly among the current and free slots (Alt+click)
 stack.hint-singles,Put one creature in each free slot (Ctrl+Alt+click)
 stack.hint-gather,Combine all stacks of this creature here (Shift+Alt+click)
@@ -888,10 +866,10 @@ stack.full,The army has no free slot.
 stack.refused,Refused: {reason}
 stack.amount,{count} {creature}
 hall.level,{building} ({level} of {max})
-resource.income,{resource} · {amount} · {income} per day
+resource.income,+{income} a day
 market.stock,{stock} available
-market.give-locked,{stock} available · Already selected to receive
-market.receive-locked,{stock} available · Already selected to give
+market.give-locked,Already selected to receive
+market.receive-locked,Already selected to give
 market.give,Give
 market.get,Receive
 market.half,Half
@@ -910,7 +888,6 @@ exchange.title,Exchange
 exchange.transfer,Transfer
 exchange.all,Transfer All
 exchange.scope-all,All
-exchange.from,From {hero}
 exchange.title-town,Exchange in {town}
 exchange.title-heroes,Exchange · {first} and {second}
 exchange.item-moved,The selected artifact has moved.
@@ -929,17 +906,12 @@ exchange.army,Transfer army
 exchange.machines,Transfer machines
 exchange.artifacts,Transfer artifacts
 exchange.swap,Swap
-exchange.to,To {hero}
-exchange.hint-swap-army,Trade armies slot for slot
-exchange.hint-swap-gear,Trade equipped items and keep both backpacks
-exchange.hint-all,"Give all troops, machines and artifacts that can move"
-exchange.hint-army,Transfer troops that fit. A traveling hero keeps at least one creature.
-exchange.hint-machines,Give the machines the other hero lacks
-exchange.hint-artifacts,Give all artifacts. Equip worn items where slots are free.
+exchange.hint-swap-gear,The backpacks stay
+exchange.hint-army,{hero} keeps at least one creature
+exchange.hint-machines,Only those {hero} lacks
 exchange.hint-selected,Transfer the selected item or stack
 exchange.split-disabled,Select a transferable stack with at least two creatures.
 exchange.hint-split,Choose how many creatures to send.
-exchange.hint-undo,Undo every change since this exchange opened (Ctrl+Z).
 exchange.no-change,No change
 exchange.nothing,Nothing
 exchange.no-troops,No troops
@@ -983,6 +955,7 @@ document.autosave-failed,Autosave failed: {error}
 hero.info,The hero's information (or a right click)
 hero.skills,Secondary skills
 hero.no-skills,No secondary skills
+hero.not-learned,Not learned
 hero.machine-ready,Ready
 hero.machine-missing,Missing
 hero.machine-siege,Siege only
@@ -1098,7 +1071,7 @@ lan.take,"Take"
 lan.waiting,"Waiting for a colour: {players}"
 lan.waiting.no-seat,"No open colour is available. Waiting for: {players}"
 lan.ready,Ready
-lan.ready.tip,"Tell the host you are prepared. The host may still start before every player is ready."
+lan.ready.tip,The host may start without you
 lan.not-ready,Not ready
 lan.joined.ready,"{player} — Ready"
 lan.joined.not-ready,"{player} — Not ready"
@@ -1116,8 +1089,6 @@ lan.save,"Save"
 lan.host.address,"Players join from Multiplayer on their computers, or by typing this computer's address: {address}."
 lan.empty,"There is no saved game."
 lan.computer,"Computer"
-lan.here.tip,"Here: played on this computer (several colours here take turns: hot-seat). Computer: the computer plays it for the rest of the game."
-lan.remote.tip,"Here: played on this computer. LAN player: a player who joins from another computer. Computer: the computer plays it for the rest of the game."
 lan.here,"Here"
 lan.remote,"LAN player"
 lan.open,"open"
@@ -1125,7 +1096,7 @@ lan.need.local,"Play at least one colour here, on this computer."
 lan.anyway,"Start anyway"
 lan.unclaimed,"Nobody has joined {colours} yet: start anyway, and each waits for a player to join during the game, or wait."
 lan.no.zones,"{days} only with a start zone for every person. Missing start zones for {players}. This map uses turns."
-lan.simultaneous.tip,"The people play each day of the first week at once, each on their own computer, the computer players after them. A hero entering another person's start zone, seeing another person's hero or visiting what another person visited that day has the day played again turn by turn, and every day after it. It needs a start zone for every person (random maps have them; hand-made maps get them in the editor) and one colour here; otherwise the days are played turn by turn. On an arena map it is the preparation day."
+lan.simultaneous.tip,"Everyone plays the first week at once. If two players meet, that day is replayed in turns, as are the days after it."
 lan.simultaneous,"Simultaneous first week"
 lan.size,"Size: {size}, hero limit {limit}"
 lan.arena,"Arena: day 1 is preparation; the strongest heroes meet in one battle on day 2."
@@ -1290,7 +1261,7 @@ setup.random-player.dwelling-no-town,Pick a town to choose its tier-1 dwelling.
 setup.random-player.dwelling,The tier-1 dwelling the start town begins with.
 setup.random-player.details,"{town} town, {hero}"
 setup.scenario.town,{town} town
-setup.seat-controllers.tip,Here: played on this computer. LAN player: a player who joins from another computer. Computer: the computer plays it.
+setup.seat-controllers.tip,LAN player: joins from another computer
 setup.seat-controllers.here,Here
 setup.seat-controllers.lan-player,LAN player
 setup.colour.blue,Blue
@@ -1301,22 +1272,18 @@ setup.colour.orange,Orange
 setup.colour.purple,Purple
 setup.colour.teal,Teal
 setup.colour.pink,Pink
-setup.setup-pickers.colour,Colour: {colour}. Click to pick another; a colour another player has is swapped.
-setup.setup-pickers.town,Town: {town}. Click to choose.
 setup.setup-pickers.town-any,A town drawn when the game starts.
 setup.setup-pickers.town-some,"One of these towns, drawn when the game starts."
-setup.setup-pickers.hero-fixed-random,"Hero: one of the town's, drawn when the game starts. The map does not let it be chosen."
-setup.setup-pickers.hero-fixed,Hero: {hero}. The map gives this player its hero; it cannot be changed.
+setup.setup-pickers.hero-fixed-random,"One of the town's heroes, drawn when the game starts. The map does not let it be chosen."
+setup.setup-pickers.hero-fixed,The map gives this player its hero; it cannot be changed.
 setup.setup-pickers.random-hero,random hero
 setup.setup-pickers.hero-class,{hero} ({class})
 setup.setup-pickers.hero-no-town,Pick a town to choose its hero; otherwise one is drawn when the game starts.
-setup.setup-pickers.hero-none,"Hero: one of the town's, drawn when the game starts. Click to choose."
-setup.setup-pickers.hero,Hero: {hero}. Click to choose another.
 setup.setup-pickers.hero-random,"One of the town's heroes, drawn when the game starts."
 setup.difficulty.level,{level}: every player starts with {resources}; the score counts {percent} %.
+setup.difficulty.score,{level}: the score counts {percent} %
 #
 # The battle screen
-battle.hud.battles-log,The battle's log
 battle.hud.combat-settings,Combat settings
 battle.hud.stacks-own-spell,The stack's own spell
 battle.hud.start-battle,Start battle
@@ -1337,18 +1304,13 @@ battle.hud.place-stacks,"{player}: place your stacks within the first {columns} 
 battle.hud.to-act,"{player}: {creature} to act. Click to move, attack or shoot.{note}"
 battle.hud.other-computer,{player} plays on another computer: waiting for their move.
 battle.hud.caster-spell,{creature}: {spell} ({casts} left)
-battle.hud.creature-cast,The stack casts it as its action. {notes}
 battle.hud.not-while-watching-replay,Not while watching a replay
 battle.hud.no-hero-here-has-spell,No hero here has a spell book or a warcry
-battle.hud.battle-spells-warcries,The battle spells and warcries
 battle.hud.aim-place,"{spell}: click the stack, then where it goes (Esc cancels)."
 battle.hud.aim-heal,"{spell}: click the stack, then the own stack it heals (Esc cancels)."
 battle.hud.aim-shield,"{spell}: click the stack, then the own stack that takes its blows (Esc cancels)."
 battle.hud.aim-second,{spell}: click its second aim (Esc cancels).
 battle.side-plate.hero,Hero
-battle.side-plate.information,The hero's information window
-battle.side-plate.no-hero-leads-side,No hero leads this side
-battle.side-plate.mana,Mana {mana}
 battle.stack.dmg,Dmg
 battle.stack.damage,Damage
 battle.stack.att,Att
@@ -1371,10 +1333,7 @@ battle.stack.ini,Ini
 battle.stack.initiative,Initiative
 battle.stack.casts,Casts
 battle.stack.spell-casts-left-battle,Spell casts left this battle
-battle.stack.enemy-spell,{spell} (the enemy's spell)
-battle.timeline.acts-now,Acts now
-battle.timeline.waits-acts-end-round,Waits: acts at the end of the round
-battle.timeline.acts-later-round,Acts later this round
+battle.stack.enemy-spell,{note} (the enemy's spell)
 battle.timeline.waiting,(waiting)
 battle.log.round,Round {round}.
 battle.log.teleported,{spell} takes {creature} across the field.
@@ -1475,10 +1434,12 @@ battle.hover.blow,"{damage}, {kills}; {answer}"
 battle.hover.no-answer,no return blow
 battle.hover.shoot-back,they shoot back
 battle.hover.strike-back,they strike back
-battle.mark.defending,Defending: more Defense until its next turn
-battle.mark.native,"Native terrain: +{attack} Attack, +{defense} Defense, +{speed} Speed"
-battle.mark.spell-turns,{spell}: {count} more turns,{spell}: {count} more turn
-battle.mark.spell-round,{spell}: until the end of round {round}
+battle.mark.defending,Defending
+battle.mark.defending-note,More Defense until its next turn
+battle.mark.native,Native terrain
+battle.mark.native-note,"+{attack} Attack, +{defense} Defense, +{speed} Speed"
+battle.mark.spell-turns,{count} more turns,{count} more turn
+battle.mark.spell-round,Until the end of round {round}
 #
 # The spell book
 book.hero-spell-book.warcries,Warcries
@@ -1486,12 +1447,11 @@ book.hero-spell-book.ledger-again,Read the Ledger of Ages again
 book.hero-spell-book.ledger-tip,Its rank III lasts the week: read it again at no cost.
 book.hero-spell-book.listen-label,Listen at {town} again
 book.hero-spell-book.listen-tip,Eavesdrop III lasts the week: listen again at no cost.
-book.hero-spell-book.mana-limit,At most {mana}.
+book.hero-spell-book.mana-limit,At most {mana}
 book.hero-spell-book.spell-name,{spell} ({mana} mana)
-book.hero-spell-book.spell-tip,"{spell}, rank {rank}: {notes}{end}"
 book.hero-spell-book.warcry,{warcry} (warcry)
 book.hero-spell-book.warcry-line,Warcry level {level} · the whole army
-book.hero-spell-book.warcry-tip,"{warcry}: {effect} Cried at once, for the whole army; one warcry a round."
+book.hero-spell-book.warcry-tip,"{effect} Cried at once, for the whole army; one warcry a round."
 book.hero-spell-book.lent,{lent} of its spells are lent while its artifacts are worn.
 book.hero-spell-book.again,{spell} again
 book.hero-spell-book.listen,Listen at {town}
@@ -1504,13 +1464,8 @@ book.spell-book.previous-tip,Previous page [←]
 book.spell-book.next-tip,Next page [→]
 book.spell-book.close-book,Close book
 book.spell-book.close-tip,Close the spell book [Esc]
-book.spell-book.mana-line,Mana: {mana}
-book.spell-book.mana-note,"Mana: {mana}
-{note}"
 book.spell-book.all-spells,All spells
 book.spell-book.all,All
-book.spell-book.every-kind,Every kind of spell
-book.spell-book.only,{kind} only
 book.spell-book.all-kinds,All kinds
 book.spell-book.kind-spells,{kind} spells
 book.spell-book.no-warcries-kind,No warcries among the {kind}.
@@ -1548,27 +1503,17 @@ map.level.underground,Underground
 # The adventure map's HUD, its panels and notices
 hud.not-in-replay,Not while watching a replay
 hud.other-players-turn,Not in another player's turn
-hud.action-buttons.kingdom,Every source of income and the totals
-hud.action-buttons.quests,The quests your heroes were shown
-hud.action-buttons.puzzle-map,"The ground around the Grail, as your obelisks show it"
-hud.action-buttons.menu,"Save, load, settings"
 hud.action-buttons.no-hero,Select a hero first
-hud.action-buttons.move,The selected hero walks the route shown on the map
 hud.action-buttons.no-spell-book,{hero} has no spell book
-hud.action-buttons.dig,"The selected hero digs where it stands, with a whole day's movement"
+hud.action-buttons.dig,Needs a whole day's movement
 hud.action-buttons.no-marketplace,Build a marketplace in a town to trade
-hud.action-buttons.trade,Trade gold against resources
 hud.input-controller.no-digger,Select a hero to dig.
 hud.input-controller.no-route,No route there.
 hud.minimap.zoom-in,Zoom in
 hud.minimap.zoom-out,Zoom out
-hud.minimap.wheel,As the mouse wheel does
 hud.screen-layer.no-hero,Select a hero first.
 hud.screen-layer.no-town,You have no town.
 hud.screen-layer.has-no-spell-book,{hero} has no spell book.
-hud.army-strip.empty-slot,Empty slot
-hud.army-strip.tip,Click: hero screen · right click: information
-hud.army-strip.tip-refused,{refusal} · right click: information
 hud.calendar-label.month-of,month of the {creature}
 hud.calendar-label.week-of,week of the {creature}
 hud.calendar-label.plague,plague
@@ -1617,11 +1562,9 @@ hud.marketplace.map-title,Map marketplace
 hud.marketplace.own-rates,"Your marketplace towns set the rates (more towns, better rates; a governed town counts 1.5). {player} has {gold} gold."
 hud.marketplace.fixed-rates,"A fixed rate, as if you had {towns} marketplace towns. {player} has {gold} gold."
 hud.replay-control-bar.play,Play (Space)
-hud.replay-control-bar.speed-tip,How fast heroes walk and battles play
+hud.replay-control-bar.speed-tip,Speed
 hud.replay-control-bar.next-turn,Next turn
-hud.replay-control-bar.next-turn-tip,Jump to the start of the next turn
 hud.replay-control-bar.next-day,Next day
-hud.replay-control-bar.next-day-tip,Jump to the start of the next day
 hud.replay-control-bar.viewer-tip,Whose eyes the map is seen through
 hud.replay-control-bar.skip,Skip to the result
 hud.replay-control-bar.play-from-here,Play from here
@@ -1634,24 +1577,19 @@ hud.replay-control-bar.whole-map,Whole map
 hud.replay-control-bar.eyes,{player}'s eyes
 hud.replay-control-bar.ended,Ended
 hud.replay-control-bar.pause,Pause (Space)
-hud.replay-control-bar.replay-battle-tip,"Play this battle again from its start, commanding the attacker, as a separate game that is not ranked; the replay stays as it is"
-hud.replay-control-bar.battle-tip,"Play this battle on by hand, as a separate game that is not ranked; the replay stays as it is"
 hud.replay-control-bar.battle-refused,This battle cannot be played from this point (a battlefield width still to choose).
-hud.replay-control-bar.game-tip,"Play the game on from here as your own game, like a loaded save; the replay stays as it is"
 hud.replay-control-bar.game-refused,"Only a game that is not over, with a person still in it, can be played on."
 hud.replay-control-bar.day,Day {day} / {last}
 hud.selected-hero-card.hero-screen,Hero screen
 hud.selected-hero-card.hero-screen-label,{hero}: hero screen
 hud.selected-hero-card.movement,Movement {movement} / {most}
-hud.selected-hero-card.experience,Experience to the next level
+hud.selected-hero-card.experience,Experience {experience} / {most}
 hud.selected-hero-card.name,Lv {level} | {hero}
 hud.selected-hero-card.mana,Mana {mana} / {most}
 hud.town.buildings,Buildings (one a day; hover for cost and requirements)
 hud.town.dwellings,"Dwellings (7 of 9, every tier)"
 hud.town.governor,Governor (Stewardship)
 hud.turn.not-yours,Not your turn
-hud.turn.end-tip,Ends the turn; asks first while a hero can still move
-hud.turn.day-of-week,(day {day} of the week)
 hud.move.select-hero,Select a hero first
 hud.move.plan-route,Click a cell to plan a route first
 hud.move.no-movement,{hero} has no movement left today
@@ -1661,20 +1599,17 @@ hero.preferred-creature,"Preferred creature: {creatures}: +{attack} Attack, +{de
 hero.gear.waiting,A question waits: answer it first (a level-up: Open on the card).
 hero.gear.take-off-all,Take off all
 hero.gear.wears-nothing,{hero} wears nothing.
-hero.gear.take-off-all-tip,Take off all {worn} worn artifacts into the backpack
 hero.gear.backpack-full,The backpack is full.
 hero.gear.take-off,Take off
 hero.gear.put-on,Put on
 hero.gear.give,Give to {other}
 hero.gear.filtered,The backpack shows the {slot} artifacts: click the slot again for all.
 hero.gear.unfiltered,The backpack shows every artifact.
-hero.gear.give-tip,"Give it to {other}: worn where the slot is free, else carried (Shift: into the backpack)"
+hero.gear.give-tip,Give to {other} (Shift: into the backpack)
 hero.gear.pieces,Pieces: {pieces}
 hero.gear.put-on-result,Put on: {effect}
 hero.gear.take-apart,Take apart
-hero.gear.take-apart-tip,Take {relic} apart into its pieces
 hero.gear.join,Join
-hero.gear.join-tip,Assemble {relic} from its worn pieces
 hero.gear.picked-worn,"{artifact} picked: click the backpack to take it off, or double click it."
 hero.gear.picked-worn-give,"{artifact} picked: click the backpack to take it off, or double click it, or a place of {other}'s to give it."
 hero.gear.picked,"{artifact} picked: click a ringed slot to put it on, or double click it."
@@ -1683,10 +1618,6 @@ hero.keys.previous-hero,Previous hero
 hero.keys.next-hero,Next hero
 hero.keys.spell-book,Spell book
 hero.keys.actions,Actions
-hero.skill-icons.not-learned,"{skill}: not learned
-{description}"
-hero.skill-icons.level,{skill}: {level} of {max}
-hero.skill-icons.from-artifacts,"(learned {learned}, +{added} from artifacts)"
 hero.screen.close,"Close ({key}, Escape)"
 hero.screen.army,Army
 hero.limit.one-of-one,Hero 1/1
@@ -1694,8 +1625,6 @@ hero.limit.tournament,"A tournament allows one hero a player: this one fights th
 hero.limit.one-a-player,This map allows one hero a player.
 hero.formation.tight-name,Tight
 hero.formation.loose-name,Loose
-hero.formation.tight-about,Tight formation: the stacks stand together in the middle of their columns when a battle starts
-hero.formation.loose-about,Loose formation: the stacks spread over the whole height of their columns when a battle starts
 hero.source.base,Base
 hero.source.levels,Levels and visits
 hero.source.own,Hero
@@ -1766,30 +1695,25 @@ town.hall-window.you-lack,(you lack {lacking})
 town.hall-window.needs,Needs
 town.hall-window.closes,Building it closes for good: {dwellings} (7 of 9 dwellings).
 town.hall-window.show-town,Show in town
-town.hall-window.show-in-town-tip,Close the Hall and see where it would stand; Escape or a click puts it away
+town.hall-window.show-in-town-tip,See where it would stand
 town.hall-window.showing,{building}: where it would stand. Escape or a click puts it away.
-town.hall-window.select-then-build,"Select it, then Build."
-town.hall-window.closed,Closed for good: {reason}
 town.hall-window.core,Core
 town.hall-window.military,Military
 town.hall-window.magic,Magic
 town.hall-window.dwellings,Dwellings ({max} of 9)
 town.hall-window.unique,Unique
-town.hall-window.closes-line,Building the selected dwelling closes this line for good.
+town.hall-window.closes-line,The selected dwelling closes this one for good
 town.hall-window.tier-upgraded,a tier {tier} dwelling upgraded
 town.hall-window.tier-dwelling,a tier {tier} dwelling
-town.recruitment-window.waiting-tip,{count} {creature} waiting (click: recruit them)
 town.recruitment-window.none,This town has no dwellings.
-town.recruitment-window.slot-unbuilt,{creature}: not built (build the dwelling in the Hall)
-town.recruitment-window.slot,{creature}: {count} waiting
-town.recruitment-window.not-built,Not built: build the dwelling in the Hall.
+town.recruitment-window.slot-unbuilt,{creature}: not built
+town.recruitment-window.not-built,Build the dwelling in the Hall first
 town.recruitment-window.upgrade-first,Upgrade the dwelling to recruit {creature}.
 town.recruitment-window.no-such-dwelling,This town has no such dwelling.
 town.recruitment-window.build,Build the dwelling
 town.recruitment-window.upgrade,Upgrade the dwelling
 town.recruitment-window.nobody-waits,Nobody waits: more come on Monday.
 town.recruitment-window.no-room,Neither the garrison nor a visiting hero has room for them.
-town.recruitment-window.waiting,{count} waiting
 town.shops-window.no-guild,{town} has no mage guild.
 town.shops-window.no-visitor-spells,No hero is visiting: spells are learned on a visit.
 town.shops-window.visitor,{hero} visits.
@@ -1815,9 +1739,8 @@ town.tavern-card.spell-book,Spell book
 town.tavern-card.spell-book-tip,Spell book: click to open it
 town.tavern-card.none,None.
 town.tavern-card.hire,Hire
-town.tavern-card.appears,{hero} appears at the town's entrance.
 town.tavern-card.joins,{hero} joins you.
-town.tavern-card.returns,returns at level {level}
+town.tavern-card.returns,Returns at level {level}
 town.tavern.level,Tavern {level}
 town.tavern.visit,Visit the tavern…
 town.tavern.visit-tip,"The heroes for hire with their skills, specialty and troops"
@@ -1858,17 +1781,14 @@ town.keys.open-building,Open the building
 town.screen.governor,Governor: {hero}
 town.screen.no-governor,No governor
 town.screen.income,Income
-town.screen.swap-tip,"The garrison hero and the visiting hero change places, each with its own troops."
-town.screen.exchange-tip,"The garrison hero and the visiting hero trade troops, war machines and artifacts on the exchange screen."
-town.screen.state-built-today,built today
-town.screen.state-not-built,not built
-town.screen.can-upgrade,can be upgraded
-town.screen.can-build,can be built
-town.screen.upgrade-too-dear,its upgrade costs more than you have
-town.screen.too-dear,costs more than you have
-town.screen.upgrade-needs,its upgrade needs other buildings
-town.screen.needs,needs other buildings
-town.screen.town-built-today,the town built today: tomorrow
+town.screen.state-built-today,Built today
+town.screen.can-upgrade,Can be upgraded
+town.screen.can-build,Can be built
+town.screen.upgrade-too-dear,Its upgrade costs more than you have
+town.screen.too-dear,Costs more than you have
+town.screen.upgrade-needs,Its upgrade needs other buildings
+town.screen.needs,Needs other buildings
+town.screen.town-built-today,The town has already built today
 town.screen.growth,Growth: +{growth} a week ▸
 town.screen.no-dwelling,No dwelling built yet.
 town.screen.growth-from-building,growth building
@@ -1876,17 +1796,16 @@ town.screen.growth-from-grail,Grail
 town.screen.total,Total
 town.screen.upgrade-all,Upgrade all
 town.screen.not-built-yet,{town} has no {building} yet: build it in the Hall.
-town.screen.click-for-hall,click for the Hall
-town.screen.growth-before-event,"Before next week's event, drawn on Monday."
-town.screen.governor-tip,The governor: a hero with Stewardship makes building and recruiting cheaper here
+town.screen.not-built-tip,Not built yet
+town.screen.governor-tip,Makes building and recruiting cheaper
+town.screen.no-governor-tip,A hero with Stewardship makes building and recruiting cheaper
 town.screen.recruit-all,Recruit all
 town.screen.swap,Swap
 town.screen.exchange,Exchange
 town.screen.close,"Close the town (Escape, twice with a window open)"
 town.screen.cannot-build,The {building} cannot be built in {town}.
-town.screen.next-hire,Next hire: {hero}
+town.screen.cannot-build-tip,Cannot be built here
 town.screen.governor-title,Governor
-town.screen.state-built,built
 town.screen.growth-from-base,base
 town.screen.growth-from-fort,fort
 town.screen.growth-from-artifacts,artifacts
@@ -1920,27 +1839,13 @@ widget.army-bar.send-one-tip,Send one creature
 widget.army-bar.send-half-tip,Send {count}
 widget.army-bar.send-all-but-one-tip,Keep one creature
 widget.army-bar.no-hero,No hero
-widget.army-bar.hero-tip-open,{hero}: click to open the hero screen; drag onto the other row to swap the heroes
-widget.army-bar.hero-tip,{hero}: drag onto the other row to swap the heroes
-widget.army-bar.send-tip,"Send {count} {creature} to {other}
-Shift+click: how many"
-widget.army-bar.info-tip,Right or double click: information
-widget.army-bar.drag-tip,Drag: move · Shift+drag: split · Ctrl+drag: one creature
-widget.army-bar.click-tip,Ctrl+click: split off one · Alt+click: spread
-widget.army-bar.click-more-tip,Ctrl+Alt+click: singles · Shift+Alt+click: gather
-widget.army-bar.send-every-tip,Alt+drag onto {other}'s row: send every {creature}
+widget.army-bar.send-tip,Send to {other} (Shift: choose how many)
 widget.artifact-tile.set-piece,Set piece
 widget.artifact-tile.backpack,Backpack
-widget.artifact-tile.held,"{held-by}
-{place}: held by {held-by}"
-widget.artifact-tile.empty,{place}: empty
+widget.artifact-tile.held,Held by {held-by}
 widget.artifact-tile.held-empty,{place}: (held by {held-by})
-widget.backpack-grid.sort-tip,Sort the view: the backpack keeps its own order
-widget.backpack-grid.filter-tip,Show only one slot's artifacts
-widget.backpack-grid.previous-page,Previous page
-widget.backpack-grid.previous-tip,Previous page (wheel up)
-widget.backpack-grid.next-page,Next page
-widget.backpack-grid.next-tip,Next page (wheel down)
+widget.backpack-grid.previous-page,Previous page (wheel up)
+widget.backpack-grid.next-page,Next page (wheel down)
 widget.backpack-grid.sort,Sort: {sort}
 widget.backpack-grid.all-slots,All slots
 widget.backpack-grid.count,Backpack {count}/{size}
@@ -1957,18 +1862,15 @@ widget.creature-card.base,Base
 widget.creature-card.upgraded,Upgraded
 widget.creature-card.each,Each
 widget.hero-portrait-card.open,Open
-widget.hero-portrait-card.open-tip,Choose the skills of the levels gained
 widget.hero-portrait-card.xp,XP
-widget.hero-portrait-card.experience-waiting,Experience {experience}: level-ups wait
-widget.hero-portrait-card.experience,Experience {experience}: {needed} to level {level}
-widget.hero-portrait-card.experience-full,Experience {experience}: the highest level
-widget.hero-portrait-card.mana-tip,Mana {mana} of {max}
+widget.hero-portrait-card.experience-waiting,Experience {experience}
+widget.hero-portrait-card.experience,{needed} to level {level}
+widget.hero-portrait-card.experience-full,The highest level
 widget.hero-portrait-card.move,Move
 widget.hero-portrait-card.specialty,Specialty
 widget.hero-portrait-card.starting-spell,Starting spell: {spell}
 widget.hero-portrait-card.scouting,Scouting
-widget.hero-portrait-card.movement-tip,Movement left today {movement} of {max}
-widget.hero-portrait-card.days-movement,A day's movement
+widget.hero-portrait-card.movement-tip,Movement a day: {sources}
 widget.hero-portrait-card.level-ups,{count} level-ups wait,A level-up waits
 widget.slider-dialog.type-number,Type a number
 widget.slider-dialog.one-fewer,One fewer
@@ -2040,6 +1942,7 @@ info.skill-level-learned,"Level: {level} of {max} (learned {learned}, the rest f
 info.skill-specialty-percent,{hero}'s specialty: {percent} % stronger for each hero level.
 info.skill-specialty,{hero}'s specialty: +{amount}.
 info.skill-group,Group {group}: at most {points} points in its skills.
+info.skill-group-learned,Group {group}: {learned} of at most {points} points learned.
 info.skill,"Skill, {group}"
 info.id,Id {id}
 info.id-of-town,Id {id} ({town}'s own)
@@ -2066,6 +1969,7 @@ info.joined,Joined: {bonus}
 info.set,Set {set}
 info.set-bonus,Every piece worn: {bonus}
 info.pieces-worn,{whole}: {worn}/{pieces} worn
+info.pieces-worn-of,{whole}: {worn} of {pieces} worn
 info.piece-worn,· {piece}: worn
 info.piece-carried,· {piece}: carried
 info.piece-missing,· {piece}: missing
@@ -3636,9 +3540,9 @@ editor.fairness.none,None.
 editor.fairness.starts,"{starts} starts, {count} warnings.","{starts} starts, {count} warning."
 editor.general-settings.difficulty-tip,"What a game with ""Map default"" complexity counts as in the ranking"
 editor.general-settings.arena,"Arena: a day to prepare, then one battle decides the game"
-editor.general-settings.arena-tip,Day 1: unlimited movement and building. Day 2 starts with the battle of the two sides' strongest heroes at a combat place; its winner wins the game. The map needs a combat place.
+editor.general-settings.arena-tip,"One day to prepare, then one battle decides. Needs a combat place."
 editor.general-settings.tournament,"Tournament: two players build up apart, then their heroes fight one battle"
-editor.general-settings.tournament-tip,"Each player builds up in its own start zone, cut off from the other's, for the length chosen when the game is created; then the two heroes meet in one battle with no retreat, and its winner wins the game. One hero a player."
+editor.general-settings.tournament-tip,"Two players build up apart, then one battle decides. One hero each."
 editor.general-settings.name,Name
 editor.general-settings.description,Description
 editor.general-settings.apply,Apply name and description
@@ -3729,8 +3633,7 @@ editor.play-test.no-path,"The game's path is not set: Edit > Preferences, Game."
 editor.play-test.no-project,No Godot project at {path}: {file} is missing.
 editor.play-test.no-program,The game's path {path} is neither a program nor a Godot project.
 editor.players.teams-locked,Teams locked (setup cannot change them)
-editor.players.fewest-teams,The fewest teams a game of this map may have; 0 or 1 = no limit.
-editor.players.most-teams,The most teams a game of this map may have; 0 or 1 = no limit.
+editor.players.teams-tip,0 or 1 = no limit
 editor.players.name,Name
 editor.players.team,Team
 editor.players.max-heroes,Max heroes (0 = map's)
@@ -3741,12 +3644,8 @@ editor.players.remove-last,Remove last
 editor.players.teams-from,Teams from
 editor.players.teams-to,to
 editor.players.zero-any,(0 = any)
-editor.players.factions-tip,The factions this player may take on the new-game screen.
 editor.players.any-faction,Any faction
 editor.players.one-faction,A player needs at least one faction it may take.
-editor.problems.show-errors,Show the errors
-editor.problems.show-warnings,Show the warnings
-editor.problems.show-one-kind-problem,Show one kind of problem
 editor.problems.fix,Fix
 editor.problems.select-fixable,Select a problem that has a fix
 editor.problems.not-checked,The map could not be checked: {error}
@@ -3788,9 +3687,7 @@ editor.help.part-of,Part of:
 editor.help.from,From {source}
 editor.command-palette.type-name,Type a command's name
 editor.workspace.map-tab,Map
-editor.workspace.show-hide,"{panel}: show it, or hide it when it shows"
 editor.workspace.hide,Hide
-editor.workspace.hide-tip,Hide this region; its panels' buttons on the side bar show it again
 editor.empty-state.start,"Start with a template, or paint a terrain."
 editor.empty-state.new-map-tip,"The new-map wizard: size, ground, players and a template (File > New)"
 editor.empty-state.open,Open…
@@ -3903,11 +3800,7 @@ editor.shortcut-editor.no-conflict,No two commands share a key.
 editor.shortcut-editor.also-key,Also the key of {commands}
 editor.shortcut-editor.conflict,{key} is the key of {commands}: give all but one another key.
 editor.shortcut-editor.and,and
-editor.status-bar.tile-tip,The tile under the pointer
-editor.status-bar.work-tip,Work running in the background
-editor.status-bar.problems-tip,The map's problems: click to open Problems
-editor.status-bar.save-tip,Whether the map has changes that are not saved
-editor.status-bar.zoom,Zoom
+editor.status-bar.problems-tip,Open Problems
 editor.status-bar.problems,Errors: {errors}  Warnings: {warnings}
 editor.status-bar.tile,"x {x}  y {y}  L{level} · {terrain}, height {height}"
 editor.template-file.restore-title,Restore the template?
@@ -3990,7 +3883,7 @@ editor.click.linking-dropped,Linking dropped
 editor.click.linking,Linking {gate}: now click its partner (or exit).
 editor.click.link-first,Click a two-way gate or a one-way entrance first.
 editor.click.grail-hint,Grail: a click on open ground buries the Grail; a click on it takes it away
-editor.click.grail-tip,"Click open ground at least 10 cells from the edges to bury the Grail; click it again to take it away (left unset, it is drawn at game start on maps with obelisks; at most 25 obelisks a map)."
+editor.click.grail-tip,"Open ground, at least 10 cells from the edges. Click again to remove."
 editor.click.object-hint,Object: a click places {object}
 editor.click.object-hint-road,"Object: a click places {object}, its entrance by a road"
 editor.click.random-variant-of,a random variant of {object}
@@ -4016,8 +3909,6 @@ editor.fragment.copy-first,Nothing was copied: select something and copy it (Ctr
 editor.fragment.paste-hint,Paste: a click puts the copied piece there
 editor.fragment.paste-help,Click where the copied piece goes; every click pastes it again. Red cells show where an object does not fit. Escape ends.
 editor.fragment.nothing-was-copied,Nothing was copied.
-editor.fragment.erase-tip,Whether the eraser takes {things}
-editor.fragment.paste-tip,Whether a paste brings the {things}
 editor.measure.hint,"Measure: click where a hero starts, then where it goes: the route, its steps and days"
 editor.measure.points-tip,The hero's movement points a day ({points} with no army; 2000 with the fastest)
 editor.measure.points-day,Points a day
@@ -4035,11 +3926,8 @@ editor.scatter.density-tip,How many of the free tiles under the brush get scener
 editor.scatter.density,Density
 editor.scatter.keep-paths,Keep paths open
 editor.scatter.keep-paths-tip,"Leaves a piece out where it would close a way between the tiles round it, or to an entrance"
-editor.scatter.kind-tip,Whether {kind} scenery is scattered
 editor.scatter.all,All
-editor.scatter.all-tip,Ticks every kind
 editor.scatter.none,None
-editor.scatter.none-tip,Unticks every kind
 editor.scatter.selection,Scatter in selection
 editor.scatter.selection-tip,Scatters over the selected tiles (one undo step)
 editor.scatter.select-first,Select the tiles first (the Select tool's rectangle)
@@ -4050,7 +3938,6 @@ editor.select.hint,Select: click a thing or drag a rectangle
 editor.select.help,"Click a thing or drag a rectangle. Shift adds, Alt removes; a double click selects every object of that kind in view. Drag a selected thing to move the selection."
 editor.select.move-hint,Move: drag an object or a hero to move it
 editor.select.move-help,Drag an object or a hero to move it; drag a selected one to move the whole selection. Red cells show where it does not fit. A drag over open ground selects a rectangle.
-editor.select.filter-tip,Whether clicks and rectangles pick {things}
 editor.object.message,Message
 editor.object.sign-tip,What the sign says
 editor.object.prisoner,Prisoner
@@ -4095,7 +3982,7 @@ editor.hero.add-skill,Add a skill…
 editor.hero.where,{hero} ({player}) at {position}
 editor.hero.hero,Hero
 editor.hero.placeholder,Placeholder
-editor.hero.placeholder-tip,"Becomes a random roster hero of its owner's faction when the game starts (ADR-126); its place, army and artifacts stay."
+editor.hero.placeholder-tip,"Becomes a random hero of its owner's faction when the game starts. Place, army and artifacts stay."
 editor.hero.placeholder-note,"Placeholder: a random hero of the owner's faction replaces its type, stats, skills and spells at game start."
 editor.hero.definition,{class}; prefers {creature}; specialty {specialty}; skills {skills}
 editor.hero.tactics,Tactics
@@ -4107,9 +3994,7 @@ editor.hero.backpack,Backpack
 editor.hero.remove-skill,(remove)
 editor.hero.custom,(custom)
 editor.inspector.none,— none —
-editor.inspector.open-close,{part}: click to open or close
-editor.inspector.shows-tile,{link}: shows the tile on the map
-editor.inspector.selects,{link}: selects it and shows it on the map
+editor.inspector.show-on-map,Show on the map
 editor.inspector.select-one,{part}: select one to edit
 editor.inspector.new,New
 editor.inspector.edit,Edit
@@ -4138,7 +4023,6 @@ editor.pandora.joining,Creatures that join the hero
 editor.pandora.guards,"Fought after ""open?""; none = unguarded"
 editor.picture-picker.spell,"Level {level}, {school}"
 editor.picture-picker.differ,The selected objects differ: pick one to set it on all of them
-editor.picture-picker.choose,{choice}: click to choose another
 editor.picture-picker.search,Search…
 editor.picture-picker.close-tip,Close without choosing
 editor.picture-picker.more,{count} more: type to narrow the list
@@ -4406,7 +4290,7 @@ template.zone.make-mirror,Make mirror image
 template.zone.mines,Mines (at least)
 template.zone.resource-piles,Resource piles
 template.zone.obelisks,Obelisks (-1 = share of 25)
-template.zone.obelisks-tip,How many obelisks the zone gets (ADR-140). -1: the zones left unset share the map's 25.
+template.zone.obelisks-tip,-1: the zones left unset share the map's 25.
 template.zone.treasure,Treasure bands (piles; 0 = none)
 template.zone.band,"Band {band}: value, piles"
 template.zone.band-tip,"Count: this many piles. Density: piles per {tiles} tiles of the zone (HoMM3's), so a bigger zone gets more."

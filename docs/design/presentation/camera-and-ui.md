@@ -51,7 +51,7 @@
   buttons are greyed. The spell book opens over the map ([Spell book](information-windows.md#spell-book)): the adventure spells cast from its pages, the
   battle spells and warcries explained. Show an open document with a seal for Quests (ADR-698).
 - **End turn** (ADR-204, ADR-309, ADR-310) uses a 72 px hourglass centred in a square tile as tall as the bottom row.
-  The tile has a single frame and no caption. Hovering shows "End turn [Z]" and the current day on the status bar.
+  The tile has a single frame and no caption. Hovering shows "End turn [Z]" on the status bar.
   Seven dots mark the days of the week near the tile's edge, starting at the top and continuing clockwise.
   Past days use the player's colour, today adds a soft glow and future days are grey. The hourglass brightens under the pointer,
   dims during another player's turn and is absent from the replay viewer. If a hero can still move, clicking the hourglass or
@@ -66,9 +66,9 @@
   over (a HUD control's icon and label, a town building's name, the hero, object or ground under it on the map), then a divider and the
   detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, what a map object gives, as
   "+2 ore a day" or to its owner "Yours: +2 ore a day", "Owner: Red" for another player's hero, town or garrison, a remembered object's
-  "Last seen on Day 3"), else the latest message; the hotkey hints are the first. The detail is always one line (a description's line
-  breaks become " · "). While the bar shows, a short tooltip (up to three lines and 120 characters after translation) appears there alone,
-  including on artifacts. Longer tips keep their pop-ups.
+  "Last seen on Day 3"), else the latest message; the hotkey hints are the first. A control with nothing to add shows its name alone,
+  without the divider (ADR-757). The detail is always one line (a description's line breaks become " · "). While the bar shows, a short tooltip (up to
+  three lines and 120 characters after translation) appears there alone, including on artifacts. Longer tips keep their pop-ups.
   When another player takes the screen in hot-seat, the hover text, the hover card and the messages about the last player's moves go.
   News shows only to the players it is for, and waits for those who do not have the screen: a lost town for its old and new owner, a lost
   hero for its owner and whoever's turn it was, and a player's defeat or an autosave that failed for everyone.
@@ -110,7 +110,8 @@
 - **Hero list** (ADR-309): at the edge away from the minimap, down on the bottom row (above the hero card) and growing up to the top bar, one entry per hero and growing with them, no heading:
   the portrait, as tall as a town's picture in the town list (ADR-553; a lettered placeholder while a hero has none), then two thin upright bars, movement left (green) and mana (blue); the
   selected hero's entry framed in the player's colour. Hovering one puts the name on the status bar and a card beside the list, towards
-  the middle: name and level, movement and mana as numbers, the four stats, the army's seven slots. A click selects the hero. More heroes than
+  the middle: name and level, movement and mana as numbers, the four stats, the army's seven slots. The selected hero has no such card,
+  as the bottom row shows all of it (ADR-757). A click selects the hero. More heroes than
   the edge holds scroll with the wheel. In a computer's turn the lists and the resources stay the person's, never the computer's.
 - **Town list** (ADR-309, ADR-313): its own panel on the minimap's side, the hero list's twin: down on the bottom row (above End turn
   and the actions) and growing up to the minimap's panel, one entry per town and growing with them, no heading and no text; more towns
@@ -224,7 +225,8 @@
   slots (the stack keeps what does not divide), **Ctrl** + **Alt** + click puts one creature in every free slot, **Shift** + **Alt** +
   click gathers every stack of the creature into this one. Where the row has another army across (the exchange's other hero, a town's
   garrison and visitor), a hovered stack shows an arrow badge that sends it there (Shift + click: how many), and **Alt** + drag onto the
-  other row sends every stack of the creature. A slot's tooltip lists the gestures it takes. A click picks a stack and a click on another
+  other row sends every stack of the creature. A slot names its stack ("20 Pikeman"), and each button of the
+  action strip names the gesture that does the same (ADR-757). A click picks a stack and a click on another
   slot moves it there (Shift: split, Ctrl: one creature). The **action strip** under a row acts on the picked stack, for the keyboard and
   the controller: Split, One, Spread, Singles, Gather, Send and Send all, and Dismiss (Delete, or a stack dragged onto it; asks first,
   not in an exchange). Each button greys with the reason in its tooltip. Refusals and what an arrangement left behind ("Two stacks
@@ -237,11 +239,11 @@
   shows what the player lacks in red, and its tooltip names the shortfall.
 - **Artifacts** (ADR-596) use silver-white for Treasure, blue for Minor, yellow for Major and orange for Relic (the
   tier, an assembled relic, the Grail), a set's piece green whatever its tier. An artifact tile has a face washed in that colour, a rim of
-  it and the rarity's corner mark (a square, a dot, a diamond, a star, three leaves), so the colour is never the only cue; its tooltip names the
-  artifact in the colour. A missing artifact picture falls back to the item's initials. A place an
-  assembled relic blocks shows the relic dimmed. While an artifact is moved, the places that take it are ringed and marked and the rest
-  dim. The [paper doll](heroes-and-exchange.md#hero-and-exchange-screens) shows thirteen artifact slots. Sorting the backpack by slot,
-  tier, value or newest and filtering by slot kind change only the view.
+  it and the rarity's corner mark (a square, a dot, a diamond, a star, three leaves), so the colour is never the only cue. The status bar
+  gives its name and what it does; a description too long for the bar opens as a tooltip under the name in the colour. A missing artifact picture
+  falls back to the item's initials. A place an assembled relic blocks shows the relic dimmed. While an artifact is moved, the places that take it are
+  ringed and marked and the rest dim. The [paper doll](heroes-and-exchange.md#hero-and-exchange-screens) shows thirteen artifact slots. Sorting the
+  backpack by slot, tier, value or newest and filtering by slot kind change only the view.
 - **Spacing** (ADR-118, ADR-163): one set of margins and gaps for every panel:
   4 px between slots and the cells of a grid (army slots, paper doll, backpack), 6 between rows, 8 between controls side by side, 16
   above a section's heading (Army, Worn artifacts, Buildings, ...), 8 inside a panel, 16 inside a screen or window over the map, 8 from

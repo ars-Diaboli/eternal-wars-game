@@ -58,7 +58,7 @@ public partial class BattleHud : Control
     private readonly BattleStackPanel _stackPanel = new();
     private readonly BattleTimeline _timeline = new();
     private readonly GridContainer _actions = new() { Name = "Actions", Columns = 4 };
-    private readonly PanelContainer _logPanel = new() { Name = "Log", MouseFilter = MouseFilterEnum.Stop, TooltipText = Texts.Key("battle.hud.battles-log") };
+    private readonly PanelContainer _logPanel = new() { Name = "Log", MouseFilter = MouseFilterEnum.Stop };
     private readonly Label _log = new() { VerticalAlignment = VerticalAlignment.Bottom, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
     private BevelFrame _logFrame = null!;
     private bool _logOpen;
@@ -723,7 +723,7 @@ public partial class BattleHud : Control
             _creature[i].Icon = SpellIcons.Get(spell.Spell.Id, ActionIconSize) ?? UiIcons.Get(UiIcon.Cast, ActionIconSize);
             _creature[i].SetLabel(Texts.Line("battle.hud.caster-spell", ("creature", caster.Creature.Name), ("spell", spell.Spell.Name),
                 ("casts", caster.CastsLeft[spell.Spell.Id.Value])));
-            _creature[i].TooltipText = Texts.Line("battle.hud.creature-cast", ("notes", spell.Spell.Notes));
+            _creature[i].TooltipText = spell.Spell.Notes;
         }
     }
 
@@ -733,7 +733,7 @@ public partial class BattleHud : Control
         var side = battle is null ? null : BookSide(battle);
         var refusal = _view.Watching ? Texts.Line("battle.hud.not-while-watching-replay") : side is null ? Texts.Line("battle.hud.no-hero-here-has-spell") : null;
         _bookRefusal = refusal;
-        Enable(_book, refusal, Texts.Line("battle.hud.battle-spells-warcries"));
+        Enable(_book, refusal, "");
         _attackerPlate.ShowBook(side == BattleSide.Attacker, null);
         _defenderPlate.ShowBook(side == BattleSide.Defender, null);
         if (_spellBook.IsOpen)

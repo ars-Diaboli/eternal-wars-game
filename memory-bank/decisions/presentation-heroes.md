@@ -101,7 +101,7 @@
   exchange screen's compact card takes the same bars.
 
 ### ADR-463: The hero screen's second round: 72 px artifacts, the close button on the resources' bar, panel padding, whole skill groups, a backpack without an idle scroll bar (owner, ADR-461, 2026-12-03)
-**Status**: implemented (2026-12-03), partly superseded by ADR-689 (dismissal and formation layout). The owner reworked the hero screen (the skills onto the portrait card, the spell book as a window, the
+**Status**: implemented (2026-12-03), partly superseded by ADR-689 (dismissal and formation layout) and ADR-757 (the group's points in a skill's tooltip). The owner reworked the hero screen (the skills onto the portrait card, the spell book as a window, the
 backpack scrolling beside the doll, the heroes in a column on the right, the army under the doll) and left these notes.
 
 - **Artifacts**: the doll's, the backpack's and the war machines' tiles are 72 px (56 on a window under 1,600 px wide), so the doll and the
@@ -137,7 +137,8 @@ sphere, a map hero a capsule and a map monster a block; the owner asked for stan
 - **Checked**: `game-battle-3d`, `game-battle-zoom`, `game-battle-magic`, `game-adventure-intel`, `game-hire-hero`, `game-meet-by-click`.
 
 ### ADR-501: A relic's or set's description is in its pieces' tooltips and information, not under the paper doll, which keeps only Join and Take apart (owner, ADR-407, 2026-12-06)
-**Status**: implemented (2026-12-06). Changes ADR-407's lines under the doll. The owner's note: put the sets' descriptions in the
+**Status**: implemented (2026-12-06), superseded in part by ADR-757 (the tooltip names the whole and counts its pieces; the rest is in the
+information window). Changes ADR-407's lines under the doll. The owner's note: put the sets' descriptions in the
 tooltips and information of the artifacts that are their pieces; remove them from the paper doll's view.
 
 - **Pieces**: `InfoSheets.ArtifactWhole` gives a relic's piece or a set's piece its whole's lines: "A piece of Regalia of the Undead
@@ -187,7 +188,8 @@ column of their own). The owner's note: bring the hero exchange screen much clos
   information).
 
 ### ADR-544: Artifact tiles share their rim boxes and build their tooltips when asked; the battle timeline is built once a frame (ADR-521, 2026-12-12)
-**Status**: implemented (2026-12-12). Phase 4 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
+**Status**: implemented (2026-12-12), superseded in part by ADR-757 (the rarity in the tooltip). Phase 4 of the
+[fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md).
 
 - **Why**: measured on the hero and exchange screens and the battle HUD. Every `ArtifactTile.Show` set six style overrides, each
   with a new pair of boxes, and Godot raises a theme change for every override call, an unchanged or absent one too; each change

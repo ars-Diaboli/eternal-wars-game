@@ -99,7 +99,9 @@ public partial class SelectedHeroCard : HBoxContainer
         _movement.Gauge = card.Movement;
         _experience.Gauge = card.Experience;
         _movement.TooltipText = Texts.Line("hud.selected-hero-card.movement", ("movement", card.Movement.Value), ("most", card.Movement.Max));
-        _experience.TooltipText = Texts.Key("hud.selected-hero-card.experience");
+        _experience.TooltipText = card.NextLevel is { } next
+            ? Texts.Line("hud.selected-hero-card.experience", ("experience", next.Value), ("most", next.Max))
+            : Texts.Line("widget.hero-portrait-card.experience-full");
         _name.Text = Texts.Line("hud.selected-hero-card.name", ("level", card.Level), ("hero", card.Name));
 
         // The badges are made once and given each hero's numbers (ADR-531), so their names are keys.

@@ -9,8 +9,7 @@ ADR-493, ADR-675. The adventure map, the hero screen and the battle open the sam
   line under it with level, rank II or III and mana cost. An unavailable spell is dimmed and marked in red; its full reason appears on the
   right page. Hover, focus or right-click a spell to inspect it there; the bounded page scrolls long notes and effect details without covering
   either page. A left click still casts or arms an available spell; unavailable spells only select their explanation.
-- **Rank**: ranks II and III show as a numeral on a gilded badge at the picture's lower right corner, in its line and in its tooltip,
-  never in the name.
+- **Rank**: ranks II and III show as a numeral on a gilded badge at the picture's lower right corner and in its line, never in the name.
 - **Filters**: category tabs across the top (All, World map, Offensive, Buffs, Debuffs, Summoning; the battle's book has no World map), the
   eight school and warcry bookmarks on the right, and an independent tier picker at the foot of the book. Each filter resets the visible
   page and its inspected spell without changing the others.
@@ -22,7 +21,7 @@ ADR-493, ADR-675. The adventure map, the hero screen and the battle open the sam
   Warcries. One with nothing under the open category is faded. The left page shows the open bookmark's lines under the selected filters; the book opens at
   every spell (a hero of Primal Fury at its warcries). The Ledger of Ages and Eavesdrop read again for the week stand beside their spells.
 - **Turning and closing**: the lifted page corners, the arrow keys, Page Up and Down and the mouse wheel turn the pages, which fade across.
-  The mana there is now is on a small brass plaque at the foot, by a crystal (outside battle its tooltip adds the most mana). The wax seal, Escape, C or a click beside the book closes it.
+  The mana there is now is on a small brass plaque at the foot, by a crystal (outside battle its tooltip gives the most mana). The wax seal, Escape, C or a click beside the book closes it.
 - **Art**: the painted pieces of [spellbook-prompts.md](../../content/prompts/spellbook-prompts.md); each missing one is drawn in code.
 
 ## Kingdom and scouting reports

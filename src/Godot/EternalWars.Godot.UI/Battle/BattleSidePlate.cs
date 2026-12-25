@@ -27,8 +27,9 @@ public partial class BattleSidePlate : PanelContainer
 
     private readonly Button _portrait = new() { Text = Texts.Key("battle.side-plate.hero"), FocusMode = FocusModeEnum.None, ExpandIcon = true };
     private readonly Label _name = new() { VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
-    private readonly GaugeBar _mana = new() { Colour = GaugeBar.Mana, Upright = false, CustomMinimumSize = UiSizes.Size(120, 6), MouseFilter = MouseFilterEnum.Pass };
-    private readonly Label _manaText = new() { MouseFilter = MouseFilterEnum.Pass };
+    private readonly GaugeBar _mana = new() { Colour = GaugeBar.Mana, Upright = false, CustomMinimumSize = UiSizes.Size(120, 6), MouseFilter = MouseFilterEnum.Pass,
+        TooltipText = Texts.Key("stat.mana") };
+    private readonly Label _manaText = new() { MouseFilter = MouseFilterEnum.Pass, TooltipText = Texts.Key("stat.mana") };
     private readonly HBoxContainer _manaRow = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Button _book = new Button { FocusMode = FocusModeEnum.None, Visible = false }
         .WithIcon(UiIcon.SpellBook, BookSize).WithLabel(() => BattleHotkeys.Of(BattleHotkeyAction.SpellBook).Hint);
@@ -113,7 +114,6 @@ public partial class BattleSidePlate : PanelContainer
         {
             _portrait.Icon = HeroIcons.PortraitOrPlaceholder(hero.PortraitHero, hero.Name, PortraitSize);
             _portrait.SetMeta(UiIcons.StatusLabelMeta, hero.Name);
-            _portrait.TooltipText = Texts.Key("battle.side-plate.information");
             _portrait.Disabled = false;
         }
         else
@@ -122,7 +122,6 @@ public partial class BattleSidePlate : PanelContainer
             var strongest = battle.Units.Where(u => u.Side == Side && u.IsAlive && !u.IsMachine).MaxBy(u => (long)u.Count * u.Creature.Health);
             _portrait.Icon = (strongest is null ? null : CreatureIcons.Of(strongest, PortraitSize)) ?? HeroIcons.PortraitOrPlaceholder(null, name, PortraitSize);
             _portrait.SetMeta(UiIcons.StatusLabelMeta, name);
-            _portrait.TooltipText = Texts.Key("battle.side-plate.no-hero-leads-side");
             _portrait.Disabled = true;
         }
 
@@ -133,7 +132,6 @@ public partial class BattleSidePlate : PanelContainer
             var max = Math.Max(hero?.MaxMana ?? mana, 1);
             _mana.Gauge = new Gauge(mana, max);
             _manaText.Text = $"{mana.ToString(CultureInfo.InvariantCulture)} / {max.ToString(CultureInfo.InvariantCulture)}";
-            _mana.TooltipText = _manaText.TooltipText = Texts.Line("battle.side-plate.mana", ("mana", _manaText.Text));
         }
     }
 
@@ -142,6 +140,6 @@ public partial class BattleSidePlate : PanelContainer
     {
         _book.Visible = shown;
         _book.Disabled = refusal is not null;
-        _book.TooltipText = refusal ?? Texts.Line("battle.hud.battle-spells-warcries");
+        _book.TooltipText = refusal ?? "";
     }
 }

@@ -19,10 +19,11 @@ public enum StackMarkKind
 }
 
 /// <summary>
-/// A small mark on the stack panel (ADR-314) and what the status bar names it. <paramref name="Spell"/> is the spell of a
-/// <see cref="StackMarkKind.Spell"/> mark, <paramref name="Friendly"/> whether its caster is the stack's own side.
+/// A small mark on the stack panel (ADR-314): its name on the status bar, and <paramref name="Note"/>, what it does or how long it lasts.
+/// <paramref name="Spell"/> is the spell of a <see cref="StackMarkKind.Spell"/> mark, <paramref name="Friendly"/> whether its caster is the
+/// stack's own side.
 /// </summary>
-public sealed record StackMark(StackMarkKind Kind, string Name, SpellId? Spell = null, bool Friendly = true);
+public sealed record StackMark(StackMarkKind Kind, string Name, string Note, SpellId? Spell = null, bool Friendly = true);
 
 /// <summary>
 /// The stack panel's numbers and marks (ADR-314): the stack's creature and count, its Attack and Defense as it strikes and is struck now
@@ -82,14 +83,15 @@ public sealed record StackPanel(
         var marks = new List<StackMark>();
         if (unit.IsDefending)
         {
-            marks.Add(new StackMark(StackMarkKind.Defending, Texts.Line("battle.mark.defending")));
+            marks.Add(new StackMark(StackMarkKind.Defending, Texts.Line("battle.mark.defending"), Texts.Line("battle.mark.defending-note")));
         }
 
         if (battle.IsNative(unit))
         {
             marks.Add(new StackMark(
                 StackMarkKind.NativeTerrain,
-                Texts.Line("battle.mark.native",
+                Texts.Line("battle.mark.native"),
+                Texts.Line("battle.mark.native-note",
                     ("attack", BattleState.NativeAttack), ("defense", BattleState.NativeDefense), ("speed", BattleState.NativeSpeed))));
         }
 
@@ -97,9 +99,9 @@ public sealed record StackPanel(
         {
             var name = spells.TryGet(spell.Spell, out var definition) ? definition.Name : spell.Spell.Value;
             var lasts = spell.TurnsLeft is { } turns
-                ? Texts.Plural("battle.mark.spell-turns", turns, ("spell", name))
-                : Texts.Line("battle.mark.spell-round", ("spell", name), ("round", spell.UntilRound));
-            marks.Add(new StackMark(StackMarkKind.Spell, lasts, spell.Spell, Friendly: spell.Caster == unit.Owner));
+                ? Texts.Plural("battle.mark.spell-turns", turns)
+                : Texts.Line("battle.mark.spell-round", ("round", spell.UntilRound));
+            marks.Add(new StackMark(StackMarkKind.Spell, name, lasts, spell.Spell, Friendly: spell.Caster == unit.Owner));
         }
 
         return marks;

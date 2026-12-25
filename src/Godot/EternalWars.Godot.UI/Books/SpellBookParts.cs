@@ -433,8 +433,7 @@ internal sealed partial class ManaPlaque : Control
     public void Show(string mana, string? note)
     {
         _text.Text = mana;
-        TooltipText = note is null ? Texts.Line("book.spell-book.mana-line", ("mana", mana))
-            : Texts.Line("book.spell-book.mana-note", ("mana", mana), ("note", note));
+        TooltipText = note ?? Texts.Line("stat.mana");
     }
 
     public override void _Draw()

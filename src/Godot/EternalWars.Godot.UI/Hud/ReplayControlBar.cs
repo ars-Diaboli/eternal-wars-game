@@ -34,9 +34,8 @@ public partial class ReplayControlBar : PanelContainer
     private readonly OptionButton _speed = new() { TooltipText = Texts.Key("hud.replay-control-bar.speed-tip") };
     private readonly Button _previous = new() { Text = Texts.Key("replay.previous-event") };
     private readonly Button _next = new() { Text = Texts.Key("replay.next-event") };
-    private readonly Button _nextTurn = new() { Text = Texts.Key("hud.replay-control-bar.next-turn"),
-        TooltipText = Texts.Key("hud.replay-control-bar.next-turn-tip") };
-    private readonly Button _nextDay = new() { Text = Texts.Key("hud.replay-control-bar.next-day"), TooltipText = Texts.Key("hud.replay-control-bar.next-day-tip") };
+    private readonly Button _nextTurn = new() { Text = Texts.Key("hud.replay-control-bar.next-turn") };
+    private readonly Button _nextDay = new() { Text = Texts.Key("hud.replay-control-bar.next-day") };
     private readonly HSlider _day = new()
     {
         Name = "DaySlider", MinValue = 1, MaxValue = 1, Step = 1, Scrollable = false, CustomMinimumSize = UiSizes.Width(220), SizeFlagsVertical = SizeFlags.ShrinkCenter,
@@ -236,15 +235,8 @@ public partial class ReplayControlBar : PanelContainer
             : state.FromTheStart ? Texts.Key("replay.branch.restart") : Texts.Key("replay.branch.battle");
         _takeOver.AccessibilityDescription = Tr(_branchNote.Text);
         _takeOver.Disabled = !state.CanTakeOver;
-        _takeOver.TooltipText = (state.InBattle, state.CanTakeOver) switch
-        {
-            (true, true) when state.FromTheStart =>
-                Texts.Key("hud.replay-control-bar.replay-battle-tip"),
-            (true, true) => Texts.Key("hud.replay-control-bar.battle-tip"),
-            (true, false) => Texts.Key("hud.replay-control-bar.battle-refused"),
-            (false, true) => Texts.Key("hud.replay-control-bar.game-tip"),
-            _ => Texts.Key("hud.replay-control-bar.game-refused"),
-        };
+        _takeOver.TooltipText = state.CanTakeOver ? "" // the note beside it says what it does (ADR-757)
+            : state.InBattle ? Texts.Key("hud.replay-control-bar.battle-refused") : Texts.Key("hud.replay-control-bar.game-refused");
         _status.Text = state.Status;
     }
 

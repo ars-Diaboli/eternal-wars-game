@@ -68,6 +68,7 @@ public partial class ExchangeScreenPanel
         box.AddChild(Row(_leftName, IconButton(_reverse, UiIcon.ReverseDirection), _rightName));
 
         _splitAcross.Pressed += SplitAcross;
+        _selected.MouseEntered += () => _selected.TooltipText = _selected.GetLineCount() > _selected.MaxLinesVisible ? _selected.Text : ""; // only cut off (ADR-757)
         AddGroup(_selected, Row(
             MoveButton(Transfer.Selected, Texts.Key("exchange.selected"), UiIcon.TransferSelected),
             IconButton(_splitAcross, UiIcon.SplitSend)));
@@ -225,9 +226,6 @@ public partial class ExchangeScreenPanel
         var receiver = state.GetHero(preview.To.Hero).Name;
         _leftName.Text = _rightward ? sender : receiver;
         _rightName.Text = _rightward ? receiver : sender;
-        _leftName.TooltipText = Texts.Line(_rightward ? "exchange.from" : "exchange.to", ("hero", _leftName.Text));
-        _rightName.TooltipText = Texts.Line(_rightward ? "exchange.to" : "exchange.from", ("hero", _rightName.Text));
-        _reverse.TooltipText = $"{Texts.Line("exchange.from", ("hero", receiver))} · {Texts.Line("exchange.to", ("hero", sender))}";
         _transferHeading.Text = Texts.Line("exchange.transfer") + (_rightward ? " →" : " ←");
         foreach (var (directional, right, left) in _directional)
         {
@@ -235,7 +233,7 @@ public partial class ExchangeScreenPanel
         }
 
         var stack = SelectedSlot is { } picked ? preview.From.Army[picked.Slot] : null;
-        _selected.Text = _selected.TooltipText = Item is { } item ? state.Artifacts.Get(item.Id).Name
+        _selected.Text = Item is { } item ? state.Artifacts.Get(item.Id).Name
             : stack is not null ? $"{stack.Count} {state.Creatures.Get(stack.Creature).Name}" : Texts.Key("exchange.pick");
         _selected.Modulate = Item is null && stack is null ? UiTheme.TextQuiet : UiTheme.Accent;
         foreach (var (move, button) in _buttons)
@@ -245,17 +243,15 @@ public partial class ExchangeScreenPanel
             button.Disabled = reason is not null;
             var key = Keys.FirstOrDefault(k => k.Move == move && (k.Right == _rightward || move is Transfer.SwapArmies or Transfer.SwapWorn));
             var shortcut = key == default ? "" : $" ({ExchangeScreenKeys.KeyName(key.Key)})";
-            var hint = move switch
+            // Only the rule the button's name leaves open (ADR-757), then what the plan could not move.
+            var rule = move switch
             {
-                Transfer.SwapArmies => Texts.Line("exchange.hint-swap-army"),
                 Transfer.SwapWorn => Texts.Line("exchange.hint-swap-gear"),
-                Transfer.GiveAll => Texts.Line("exchange.hint-all"),
-                Transfer.GiveArmy => Texts.Line("exchange.hint-army"),
-                Transfer.GiveMachines => Texts.Line("exchange.hint-machines"),
-                Transfer.GiveArtifacts => Texts.Line("exchange.hint-artifacts"),
-                _ => _rightward ? $"{_selected.Text} → {receiver}" : $"{receiver} ← {_selected.Text}",
+                Transfer.GiveArmy when preview.From.Garrison is null => Texts.Line("exchange.hint-army", ("hero", sender)),
+                Transfer.GiveMachines => Texts.Line("exchange.hint-machines", ("hero", receiver)),
+                _ => null,
             };
-            button.TooltipText = reason ?? (hint + (plan?.Note is { } note ? $"\n{note}" : ""));
+            button.TooltipText = reason ?? string.Join('\n', new[] { rule, plan?.Note }.OfType<string>());
             button.SetMeta(UiIcons.StatusLabelMeta, Texts.Shown(button.AccessibilityName) + shortcut);
         }
 
@@ -265,7 +261,7 @@ public partial class ExchangeScreenPanel
         _splitAcross.TooltipText = _splitAcross.Disabled ? Texts.Key("exchange.split-disabled") : Texts.Key("exchange.hint-split");
         var undo = RevertRefusal();
         _revert.Disabled = undo is not null;
-        _revert.TooltipText = undo ?? Texts.Line("exchange.hint-undo");
+        _revert.TooltipText = undo ?? "";
         Preview(Transfer.Selected);
     }
 

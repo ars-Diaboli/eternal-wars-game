@@ -11,6 +11,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// 16:9 width on a wider screen. On the left the subject: the icon and name of what the pointer is over (a HUD control's icon and label, or
 /// the map's cell through <see cref="ShowSubject"/>), then a divider; then the detail (<see cref="Message"/>): the subject's description (a
 /// control's tooltip, the map's wording by ownership) while the pointer is over it, else the latest message; the hotkey hints are the first.
+/// A control that has only its name leaves the detail empty, without the divider, so that no message reads as its description (ADR-757).
 /// The detail is always one line. A short tooltip shows only here, without its popup over the HUD; a long one keeps its popup.
 /// On the right the calendar (the adventure map's, ADR-225), then <see cref="RightReserve"/> left free for the app's menu button
 /// (<see cref="MenuSlot"/>). The resources are on the adventure map's top bar (<see cref="ResourceTopBar"/>). The adventure map, the battle
@@ -113,7 +114,9 @@ public partial class StatusBar : PanelContainer
         _subject.AddThemeConstantOverride("separation", UiSpacing.Cell);
         _subject.AddChild(_subjectIcon);
         _subject.AddChild(_subjectName);
-        _subject.AddChild(new VSeparator { MouseFilter = MouseFilterEnum.Ignore });
+        var divider = new VSeparator { MouseFilter = MouseFilterEnum.Ignore };
+        _subject.AddChild(divider);
+        Message.Draw += () => divider.SelfModulate = Message.Text.Length > 0 ? Colors.White : Colors.Transparent; // the label redraws with its text
         row.AddChild(_subject);
         row.AddChild(Message);
         if (calendar is not null)
@@ -131,8 +134,9 @@ public partial class StatusBar : PanelContainer
 
     /// <summary>
     /// Shows what the pointer is over: <paramref name="name"/> (after <paramref name="icon"/>) as the subject, null for nothing; and
-    /// <paramref name="detail"/>, its description, as the detail, covering the latest message at once. A description leaves with its
-    /// subject: the latest message (at first the hotkey hints) shows again, unless a newer one replaced the description meanwhile.
+    /// <paramref name="detail"/>, its description, as the detail, covering the latest message at once, with nothing if it is empty; null
+    /// leaves the message. A description leaves with its subject: the latest message (at first the hotkey hints) shows again, unless a newer
+    /// one replaced the description meanwhile.
     /// </summary>
     public void ShowSubject(string? name, string? detail = null, Texture2D? icon = null)
     {
@@ -166,7 +170,7 @@ public partial class StatusBar : PanelContainer
         _subjectName.Text = name ?? "";
         _subjectIcon.Texture = icon;
         _subjectIcon.Visible = icon is not null;
-        if (!string.IsNullOrEmpty(detail))
+        if (detail is not null)
         {
             // One line, whatever the description: a second would make the line taller and move what is on it.
             Message.Text = _described = string.Join(" · ", detail.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
@@ -262,7 +266,7 @@ public partial class StatusBar : PanelContainer
             if (label.Length > 0 || tip.Length > 0)
             {
                 tip = Texts.Shown(tip);
-                if (InfoWindowExtensions.Registered(item))
+                if (tip.Length > 0 && InfoWindowExtensions.Registered(item))
                 {
                     // Repeated motion over an army slot should neither split its sheet nor copy its heading each frame.
                     if (_inspection.Tip != tip || _inspection.Language != Texts.Language)

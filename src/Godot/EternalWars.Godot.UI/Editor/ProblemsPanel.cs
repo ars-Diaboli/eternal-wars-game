@@ -20,9 +20,9 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
     /// <summary>How long after the last change the map is checked, in seconds: a burst of edits is checked once.</summary>
     private const double Delay = 0.2;
 
-    private readonly Button _errors = new() { ToggleMode = true, ButtonPressed = true, TooltipText = Texts.Key("editor.problems.show-errors") };
-    private readonly Button _warnings = new() { ToggleMode = true, ButtonPressed = true, TooltipText = Texts.Key("editor.problems.show-warnings") };
-    private readonly OptionButton _kinds = new() { TooltipText = Texts.Key("editor.problems.show-one-kind-problem") };
+    private readonly Button _errors = new() { ToggleMode = true, ButtonPressed = true };
+    private readonly Button _warnings = new() { ToggleMode = true, ButtonPressed = true };
+    private readonly OptionButton _kinds = new();
     private readonly Button _fix = new() { Name = "Fix", Text = Texts.Key("editor.problems.fix"), Disabled = true,
         TooltipText = Texts.Key("editor.problems.select-fixable") };
     private readonly ItemList _list = new() { SizeFlagsVertical = SizeFlags.ExpandFill, AllowSearch = false }; // a typed key is the app's, not a search

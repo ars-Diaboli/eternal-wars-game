@@ -33,7 +33,7 @@ public partial class CalendarLabel : Label
             .OnLanguage();
     }
 
-    /// <summary>"Month 1, Week 2, Day 3: week of the Griffin" (or without the event in an ordinary week), with a tournament's countdown after it.</summary>
+    /// <summary>"Month 1, Week 2, Day 3: week of the Griffin" (or without the event in an ordinary week). The label itself has a tournament's countdown.</summary>
     public static string Describe(GameState state)
     {
         var week = state.WeekEvent.Kind switch
@@ -45,8 +45,7 @@ public partial class CalendarLabel : Label
             WeekEventKind.Starvation => Texts.Line("hud.calendar-label.starvation"),
             _ => null,
         };
-        var date = week is null ? Texts.Date(state.Date) : $"{Texts.Date(state.Date)}: {week}";
-        return TournamentRules.Countdown(state) is { } countdown ? $"{date}. {countdown}." : date;
+        return week is null ? Texts.Date(state.Date) : $"{Texts.Date(state.Date)}: {week}";
     }
 
     private void Refresh(GameSession session)

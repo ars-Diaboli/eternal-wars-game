@@ -469,17 +469,20 @@ public partial class AutoInput : Node
 
     /// <summary>
     /// Whether a click on <paramref name="button"/>'s centre reaches it: no scrolling box round it has scrolled the centre out of sight
-    /// (the click would land on whatever is drawn there instead).
+    /// (the click would land on whatever is drawn there instead). A top-level control, such as the hero list's card, is drawn over its parents' boxes.
     /// </summary>
     private static bool InView(Control button)
     {
         var centre = button.GetGlobalRect().GetCenter();
-        for (var parent = button.GetParent(); parent is not null and not Window; parent = parent.GetParent()) // a window has its own coordinates
+        Node at = button;
+        while (at is not CanvasItem { TopLevel: true } && at.GetParent() is { } parent and not Window) // a window has its own coordinates
         {
             if (parent is ScrollContainer scroll && !scroll.GetGlobalRect().HasPoint(centre))
             {
                 return false;
             }
+
+            at = parent;
         }
 
         return true;

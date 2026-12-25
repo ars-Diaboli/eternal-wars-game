@@ -50,6 +50,7 @@
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
 | [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |
 | [755](#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |
+| [757](#adr-757-a-tooltip-adds-only-what-the-screen-does-not-show-2026-12-25) | A tooltip adds only what the screen does not show (2026-12-25) | implemented. Extends ADR-506, ADR-694 and ADR-755. |
 
 ### ADR-154: Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09)
 **Status**: implemented (2026-11-09), superseded in part by ADR-685 (placement and pinning). *(Proposal)* marks the agent's choices, for play-testing.
@@ -275,7 +276,8 @@ fill-ins, for the owner to change. No rule, save or map format change.
 
 ### ADR-309: The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24)
 **Status**: accepted (2026-11-24); building by the [adventure HUD plan](../../docs/papers/adventure-hud-plan.md#plan); superseded in part
-by ADR-755 (what the map's hover card shows and the status bar's wording by ownership), ADR-653 (army slot proportions), ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
+by ADR-757 (the selected hero's card in the hero list, the day in End turn's line),
+ADR-755 (what the map's hover card shows and the status bar's wording by ownership), ADR-653 (army slot proportions), ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
 (the plan's step 2). The guide to every part is the [paper's guide](../../docs/papers/adventure-hud-plan.md#guide); the owner's decisions,
 row by row, are in the Claude doc it cites. Built so far: the town list's build mark and the "fully built" rule
 (`BuildingTree.IsFullyBuilt`), the mark over a route's end (`AdventureCursors.RouteEndOf`, `RouteEnd`), the replay bar's icons, and the
@@ -508,8 +510,8 @@ a desktop app for medium to large screens); the rest as proposed.
   seed fields, lobby chats, table windows, cards and the fades.
 
 ### ADR-493: The spell book as an open book: tooled leather and parchment, category tabs, eight chapter bookmarks, ranks on a badge; the mage guild keeps its look (owner, ADR-210, ADR-314, ADR-407, 2026-12-05)
-**Status**: implemented (2026-12-05). Supersedes the spell book windows of ADR-210 (adventure map), ADR-314 (battle) and ADR-407 (hero
-screen) in their look and layout; what they cast and how is unchanged.
+**Status**: implemented (2026-12-05), superseded in part by ADR-757 (the rank in a spell's tooltip). Supersedes the spell book windows of
+ADR-210 (adventure map), ADR-314 (battle) and ADR-407 (hero screen) in their look and layout; what they cast and how is unchanged.
 
 - **Owner**: make the spell book look like a book, as in HoMM3 and HoMM4, at the polish of a current game, the mage guild excepted;
   eight bookmarks (every spell, the six schools, the warcries); a second sorting by what a spell is for (world map, offensive, buffs,
@@ -796,3 +798,28 @@ player's own, whose dwelling tells how many creatures wait instead. "When captur
 town or garrison nobody holds, with nothing else to tell, still says "Yours when captured". The heading over the
 [skills](../../docs/design/presentation/heroes-and-exchange.md) names the section and stays as it is. Other tooltips change as the owner
 picks them.
+
+### ADR-757: A tooltip adds only what the screen does not show (2026-12-25)
+
+**Status**: implemented. Extends ADR-506, ADR-694 and ADR-755.
+Supersedes the selected hero's card and the day in End turn's line in ADR-309, the group's points in a skill's tooltip in ADR-463, the list
+of pieces in an artifact's tooltip in ADR-501, the rarity there in ADR-544 and the rank in a spell's tooltip in ADR-493.
+
+The owner went through a list of the game's and the editor's tooltips and marked what to cut. Most of them repeated what stood beside
+the pointer: the number inside a bar, a tile's own state, the name of the hero just picked, a button's caption. Others explained a click,
+or listed every gesture of an army slot over the next slots. What was new among them, such as a limit or the reason for a refusal, was hard
+to find.
+
+Follow the [compact controls](../../docs/design/presentation/controls-and-navigation.md#compact-controls): name the thing, then add only
+what the screen leaves open.
+
+- **A name alone** has nothing after it on the status bar, nor the divider. Before, the latest message stood there and read as a
+  description. The map's ground keeps the message beside its name, because a planned route's travel days belong to it.
+- **Gestures** are on the buttons of the action strip, which do the same. An army slot gives its count and name.
+- **What a whole relic gives**, each of its pieces, the rarity, a skill's highest level and its group's points are in the information window.
+- **"Put on"** shows only when it tells more than the artifact's own bonus: something comes off, a set is completed or broken, a relic can
+  be assembled, or the artifact cannot be worn.
+- **In the editor** the browser's card keeps the stamp chosen last instead of following the pointer, because a stamp's tooltip describes it.
+
+The owner kept the numbers under a hero's name as they were, with the total before its sources. Long descriptions still open as a tooltip,
+and the bar still says how to open their information window (ADR-685).

@@ -267,6 +267,7 @@ public partial class TownScreenPanel
         var overview = TownOverview.Of(State, town);
         _portrait.Texture = Heraldry.Crest(town.TownType, EmblemSize);
         _governor.SetLabel(overview.Governor is { } who ? Texts.Line("town.screen.governor", ("hero", who.Name)) : Texts.Key("town.screen.no-governor"));
+        _governor.TooltipText = overview.Governor is null ? Texts.Key("town.screen.no-governor-tip") : Texts.Key("town.screen.governor-tip");
         _income.ClearChildren();
         _income.AddChild(new Label { Text = Texts.Key("town.screen.income"), ThemeTypeVariation = UiTheme.QuietLabel });
         _income.AddChild(ResourceIcons.CostRow(overview.Income, " " + Texts.Line("town.income-a-day")));
@@ -281,10 +282,10 @@ public partial class TownScreenPanel
         _recruitAll.TooltipText = _recruitmentSection.RecruitAllHint(plan);
         var swap = TownRules.CheckSwapHeroes(state, town)?.Text;
         _swap.Disabled = swap is not null;
-        _swap.TooltipText = swap ?? Texts.Line("town.screen.swap-tip");
+        _swap.TooltipText = swap ?? "";
         var exchange = TownRules.CheckExchange(state, town)?.Text;
         _exchange.Disabled = exchange is not null;
-        _exchange.TooltipText = exchange ?? Texts.Line("town.screen.exchange-tip");
+        _exchange.TooltipText = exchange ?? "";
         var upgrades = TownPlans.Upgrade(state, town);
         _upgradeAll.Disabled = upgrades.IsEmpty;
         _upgradeAll.TooltipText = upgrades.IsEmpty
@@ -407,33 +408,30 @@ public partial class TownScreenPanel
         Hovered?.Invoke(plot?.Name, plot is null ? null : HoverText(plot));
     }
 
-    /// <summary>A building's state for the status bar's detail: built (today), or not; then what its next level waits for (ADR-304).</summary>
+    /// <summary>What a building or its next level waits for, for the status bar's detail (ADR-304); the scene shows whether it stands (ADR-757).</summary>
     private string HoverText(PlotInfo plot)
     {
-        var built = plot.State switch
+        if (plot.State == PlotState.BuiltToday)
         {
-            PlotState.BuiltToday => Texts.Line("town.screen.state-built-today"),
-            PlotState.Built => Texts.Line("town.screen.state-built"),
-            _ => Texts.Line("town.screen.state-not-built"),
-        };
+            return Texts.Line("town.screen.state-built-today");
+        }
+
         if (Current is not { } town)
         {
-            return built;
+            return "";
         }
 
         var status = plot.Line is { } line
             ? BuildingTree.DwellingStatus(State, town, State.Creatures.Get(line))
             : BuildingTree.For(State, town).FirstOrDefault(n => n.Building == plot.Building)?.Status ?? BuildingStatus.Complete;
-        var next = status switch
+        return status switch
         {
             BuildingStatus.Available => plot.Level > 0 ? Texts.Line("town.screen.can-upgrade") : Texts.Line("town.screen.can-build"),
             BuildingStatus.CannotAfford => plot.Level > 0 ? Texts.Line("town.screen.upgrade-too-dear") : Texts.Line("town.screen.too-dear"),
             BuildingStatus.NeedsBuildings => plot.Level > 0 ? Texts.Line("town.screen.upgrade-needs") : Texts.Line("town.screen.needs"),
-            BuildingStatus.BuiltToday when plot.State != PlotState.BuiltToday => Texts.Line("town.screen.town-built-today"),
-            _ => null,
+            BuildingStatus.BuiltToday => Texts.Line("town.screen.town-built-today"),
+            _ => "",
         };
-        var click = plot.State == PlotState.NotBuilt ? " · " + Texts.Line("town.screen.click-for-hall") : "";
-        return $"{built}{(next is null ? "" : $" · {next}")}{click}";
     }
 
     /// <summary>A building of the scene was clicked: its window, a dwelling's window, or its information, as its strip button does.</summary>
@@ -468,15 +466,20 @@ public partial class TownScreenPanel
             ? InfoSheets.Dwelling(State, town, State.Creatures.Get(line), detailed)
             : InfoSheets.Building(State, town, plot.Building, detailed);
 
-    /// <summary>Next Monday's growth with each line's parts in the tooltip (base, fort, artifacts, growth building, Grail; next week's event is not known yet).</summary>
+    /// <summary>
+    /// Next Monday's growth, without next week's event, which is not known yet; each line's in the tooltip, with its parts (fort, artifacts, growth
+    /// building, Grail) where there is more than the base.
+    /// </summary>
     private void ShowGrowth(TownOverview overview)
     {
         var built = overview.Lines.Where(l => l.DwellingLevel > 0).ToList();
         _growth.Text = Texts.Line("town.screen.growth", ("growth", built.Sum(l => l.Week)));
         _growth.TooltipText = built.Count == 0
             ? Texts.Line("town.screen.no-dwelling")
-            : string.Join('\n', built.Select(l => $"{l.Line.Name}: +{l.Week} ({string.Join(", ", l.Parts.Select(p => $"{GrowthName(p.Source)} {p.Amount:+0;−0;0}"))})"))
-              + "\n" + Texts.Line("town.screen.growth-before-event");
+            : string.Join('\n', built.Select(l => $"{l.Line.Name} +{l.Week}{Parts(l)}"));
+
+        static string Parts(LineGrowth line) => line.Parts.All(p => p.Source == GrowthSource.Base) ? ""
+            : $" ({string.Join(", ", line.Parts.Select(p => $"{GrowthName(p.Source)} {p.Amount:+0;−0;0}"))})";
     }
 
     private static string GrowthName(GrowthSource source) => source switch

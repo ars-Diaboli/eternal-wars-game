@@ -82,7 +82,10 @@ internal sealed class MarketplaceView
 
     private static string ResourceName(ResourceType resource) => Texts.Line($"report.resource.{resource.ToString().ToLowerInvariant()}");
 
-    /// <summary>Stock stays visible on each tile. The status bar names the side and resource and always gives the full amount (ADR-697).</summary>
+    /// <summary>
+    /// Stock stays visible on each tile. The status bar names the side and resource, and gives the full amount only where the tile shortens it
+    /// (ADR-697, ADR-757).
+    /// </summary>
     private Control ResourcePicker(string title, bool give, ResourceSet have, Color playerColour, Action refresh)
     {
         var column = new VBoxContainer();
@@ -98,7 +101,8 @@ internal sealed class MarketplaceView
             var opposite = resource == (give ? _get : _give);
             var name = ResourceName(resource);
             var stock = ResourceAmountText.Short(resource, have[resource]);
-            var detail = !opposite ? "market.stock" : give ? "market.give-locked" : "market.receive-locked";
+            var available = Texts.Line("market.stock", ("stock", ResourceAmountText.Full(have[resource])));
+            var locked = !opposite ? null : Texts.Line(give ? "market.give-locked" : "market.receive-locked");
             var button = new Button
             {
                 Text = $"{title} · {name}",
@@ -106,13 +110,13 @@ internal sealed class MarketplaceView
                 Icon = ResourceIcons.Get(resource, 96),
                 IconAlignment = HorizontalAlignment.Center,
                 VerticalIconAlignment = VerticalAlignment.Top,
-                TooltipText = Texts.Line(detail, ("stock", ResourceAmountText.Full(have[resource]))),
+                TooltipText = locked ?? (ResourceAmountText.IsShortened(resource, have[resource]) ? available : ""),
                 ToggleMode = true,
                 ButtonGroup = group,
                 ButtonPressed = resource == picked,
                 Disabled = opposite,
             }.WithoutText();
-            button.AccessibilityDescription = button.TooltipText;
+            button.AccessibilityDescription = locked is null ? available : $"{available} · {locked}";
             button.AddThemeColorOverride(UiTheme.SelectionColor, playerColour);
             var amount = new Label
             {

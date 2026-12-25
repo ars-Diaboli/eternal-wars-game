@@ -8,8 +8,9 @@ namespace EternalWars.Core.Domain.Heroes;
 
 /// <summary>
 /// The adventure map's card of the selected hero (ADR-309): portrait, level, name and the four primary stats with their bonuses; three
-/// bars (movement, mana, experience towards the next level); morale and luck as the hero's own totals, as its information window shows
-/// them (the army's effect is the battle's); the army strip's
+/// bars (movement, mana, experience towards the next level); the next level's numbers as the hero screen gives them
+/// (<see cref="ExperienceToNext"/>); morale and luck as the hero's own totals, as its information window shows them (the army's effect is the
+/// battle's); the army strip's
 /// <see cref="Army.SlotCount"/> slots, empty ones null. A snapshot: build a new one when the hero changes.
 /// </summary>
 public sealed record HeroCard(
@@ -24,6 +25,7 @@ public sealed record HeroCard(
     Gauge Movement,
     Gauge Mana,
     Gauge Experience,
+    Gauge? NextLevel,
     int Morale,
     int Luck,
     IReadOnlyList<CreatureStack?> Slots)
@@ -47,6 +49,7 @@ public sealed record HeroCard(
             new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
             new Gauge(hero.Mana, hero.MaxMana),
             ExperienceOf(hero),
+            ExperienceToNext(hero),
             hero.TotalMorale,
             hero.TotalLuck,
             [.. hero.Army.Slots]);

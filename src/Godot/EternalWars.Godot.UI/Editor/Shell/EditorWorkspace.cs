@@ -263,7 +263,7 @@ public partial class EditorWorkspace : Control
             ClipText = true,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimChar,
             CustomMinimumSize = UiSizes.Size(SideBarWidth, 44),
-            TooltipText = Texts.Line("editor.workspace.show-hide", ("panel", title)),
+            TooltipText = title, // small print on the bar, cut where it is too long
         };
         button.AddThemeFontSizeOverride("font_size", UiFonts.TinySize);
         button.AddThemeConstantOverride("h_separation", 1);
@@ -452,7 +452,6 @@ public partial class EditorWorkspace : Control
         var hide = new Button
         {
             Text = Texts.Key("editor.workspace.hide"), Flat = true, FocusMode = FocusModeEnum.None,
-            TooltipText = Texts.Key("editor.workspace.hide-tip"),
         }.WithIcon(UiIcon.Minus, UiIcons.ButtonSize);
         hide.Pressed += () => SetOpen(region, false);
         header.MouseFilter = MouseFilterEnum.Stop;

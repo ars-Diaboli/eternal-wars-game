@@ -37,8 +37,7 @@ public sealed class EraseTool(EditorToolContext context) : TileBrushTool(context
     {
         foreach (var (text, kind) in Kinds)
         {
-            var box = new CheckBox { Text = text, ButtonPressed = _kinds.HasFlag(kind),
-                TooltipText = Texts.Line("editor.fragment.erase-tip", ("things", EnumNames.InSentence(Texts.Line(text)))) };
+            var box = new CheckBox { Text = text, ButtonPressed = _kinds.HasFlag(kind) };
             box.Toggled += on => _kinds = on ? _kinds | kind : _kinds & ~kind;
             options.Add(box);
         }
@@ -116,8 +115,7 @@ public sealed class PasteTool(EditorToolContext context) : EditorTool(context)
     {
         foreach (var (text, layer) in Layers)
         {
-            var box = new CheckBox { Text = text, ButtonPressed = Context.PasteLayers.HasFlag(layer),
-                TooltipText = Texts.Line("editor.fragment.paste-tip", ("things", EnumNames.InSentence(Texts.Line(text)))) };
+            var box = new CheckBox { Text = text, ButtonPressed = Context.PasteLayers.HasFlag(layer) };
             box.Toggled += on =>
             {
                 Context.PasteLayers = on ? Context.PasteLayers | layer : Context.PasteLayers & ~layer;

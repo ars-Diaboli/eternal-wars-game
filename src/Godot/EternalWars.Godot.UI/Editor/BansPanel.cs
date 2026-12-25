@@ -98,7 +98,7 @@ public partial class BansPanel : VBoxContainer
                 continue;
             }
 
-            var box = new CheckBox { Text = label, ButtonPressed = banned, TooltipText = id };
+            var box = new CheckBox { Text = label, ButtonPressed = banned };
             box.Toggled += on => Change(b => b.With(kind, id, on));
             _list.AddChild(box);
             _boxes[id] = box;

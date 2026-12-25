@@ -185,7 +185,7 @@ public partial class BattleStackPanel : PanelContainer
 
     /// <summary>What the panel shows, to skip a redraw that would change nothing.</summary>
     private static string Key(StackPanel panel) =>
-        string.Join('|', panel with { Marks = [] }, string.Join(';', panel.Marks.Select(m => $"{m.Kind}:{m.Name}:{m.Friendly}")));
+        string.Join('|', panel with { Marks = [] }, string.Join(';', panel.Marks.Select(m => $"{m.Kind}:{m.Name}:{m.Note}:{m.Friendly}")));
 
     private static Control? Badge(HeroStatIcon icon, string shortName, string name, int? value) =>
         value is { } shown ? Badge(HeroIcons.Stat(icon, MarkSize), shortName, name, Text(shown)) : null;
@@ -232,13 +232,12 @@ public partial class BattleStackPanel : PanelContainer
             StackMarkKind.NativeTerrain => HeroIcons.Stat(StackStatIcon.NativeTerrain, MarkSize) ?? UiIcons.Get(UiIcon.Favourite, MarkSize),
             _ => (mark.Spell is { } spell ? SpellIcons.Get(spell, MarkSize) : null) ?? UiIcons.Get(UiIcon.Spells, MarkSize),
         };
-        var name = mark.Friendly ? mark.Name : Texts.Line("battle.stack.enemy-spell", ("spell", mark.Name));
         Control shown = texture is null
-            ? new Label { Text = mark.Name.Split(':')[0] }
+            ? new Label { Text = mark.Name }
             : new TextureRect { Texture = texture, StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(MarkSize, MarkSize) };
         shown.MouseFilter = MouseFilterEnum.Pass;
-        shown.TooltipText = name;
-        shown.SetMeta(UiIcons.StatusLabelMeta, mark.Name.Split(':')[0]);
+        shown.TooltipText = mark.Friendly ? mark.Note : Texts.Line("battle.stack.enemy-spell", ("note", mark.Note));
+        shown.SetMeta(UiIcons.StatusLabelMeta, mark.Name);
         if (!mark.Friendly)
         {
             shown.Modulate = HostileTint;

@@ -203,7 +203,7 @@ public partial class ArmyActionStrip : GridContainer
     {
         var reason = picked is null || stack is null ? Texts.Line("stack.pick") : refusal(picked);
         button.Disabled = reason is not null;
-        button.TooltipText = reason is null ? what : $"{what}\n{reason}";
+        button.TooltipText = reason ?? what;
     }
 
     private void Arrange(ArmyArrangement arrangement)

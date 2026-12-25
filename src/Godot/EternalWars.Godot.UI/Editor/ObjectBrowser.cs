@@ -66,6 +66,9 @@ public partial class ObjectBrowser : VBoxContainer
 
     /// <summary>The entry the card shows, so a picture that arrives late goes to the card only while it still shows that entry.</summary>
     private BrowserEntry? _shown;
+
+    /// <summary>The stamp or landscape clicked after the entry chosen last: the card keeps it until another entry is chosen; null for none.</summary>
+    private (string Name, Texture2D? Picture, string Detail)? _stamp;
     private readonly Label _name = new() { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _detail = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Button _favourite = new() { Text = "★", ToggleMode = true, TooltipText = Texts.Key("editor.object-browser.favourite-tip") };
@@ -202,6 +205,13 @@ public partial class ObjectBrowser : VBoxContainer
             button.Flat = !chosen;
         }
 
+        ShowEntry();
+    }
+
+    /// <summary>The card shows the chosen entry, which the Object tool places, whatever stamp was clicked since (ADR-757).</summary>
+    public void ShowEntry()
+    {
+        _stamp = null;
         ShowCard(_choice.Entry);
     }
 
@@ -355,7 +365,7 @@ public partial class ObjectBrowser : VBoxContainer
             }
         }
 
-        ShowCard(_choice.Entry);
+        ShowChosen();
     }
 
     private List<BrowserEntry> Known(IReadOnlyList<string> ids, HashSet<BrowserEntry> suits) =>
@@ -436,7 +446,7 @@ public partial class ObjectBrowser : VBoxContainer
         _entryButtons.Add((entry, button));
         button.Pressed += () => _choice.Choose(entry);
         button.MouseEntered += () => ShowCard(entry);
-        button.MouseExited += () => ShowCard(_choice.Entry);
+        button.MouseExited += ShowChosen;
         button.GuiInput += input =>
         {
             if (input is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } press)
@@ -489,8 +499,7 @@ public partial class ObjectBrowser : VBoxContainer
             {
                 var button = new LandscapeButton();
                 button.Bind(stamp, stamp.Terrains[0].Name());
-                button.MouseEntered += () => ShowStamp(stamp.Title, button.Icon, button.TooltipText);
-                button.MouseExited += () => ShowCard(_choice.Entry);
+                button.Pressed += () => ChooseStamp(stamp.Title, button.Icon, button.TooltipText);
                 _rows.Add(button);
             }
         }
@@ -504,19 +513,34 @@ public partial class ObjectBrowser : VBoxContainer
             SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = Texts.Line("editor.object-browser.stamp-tip", ("stamp", name)),
         };
         button.AddThemeConstantOverride("icon_max_width", ListPicture);
-        button.Pressed += () => _pasteStamp(name);
-        button.MouseEntered += () => ShowStamp(name, PlaceholderIcons.Of(name, CardPicture),
-            Texts.Line("editor.object-browser.stamp-detail"));
-        button.MouseExited += () => ShowCard(_choice.Entry);
+        button.Pressed += () =>
+        {
+            _pasteStamp(name);
+            ChooseStamp(name, PlaceholderIcons.Of(name, CardPicture), Texts.Line("editor.object-browser.stamp-detail"));
+        };
         return button;
     }
 
-    private void ShowStamp(string name, Texture2D? picture, string detail)
+    /// <summary>A stamp or landscape was clicked: the card keeps it. Pointing at one leaves the card, since its tooltip says all of it (ADR-757).</summary>
+    private void ChooseStamp(string name, Texture2D? picture, string detail)
     {
+        _stamp = (name, picture, detail);
+        ShowChosen();
+    }
+
+    /// <summary>The card shows what was chosen last: a stamp, else the entry.</summary>
+    private void ShowChosen()
+    {
+        if (_stamp is not { } stamp)
+        {
+            ShowCard(_choice.Entry);
+            return;
+        }
+
         _picture.Show(null);
-        (_shown, _preview.Texture) = (null, picture);
-        _name.Text = name;
-        _detail.Text = detail;
+        (_shown, _preview.Texture) = (null, stamp.Picture);
+        _name.Text = stamp.Name;
+        _detail.Text = stamp.Detail;
         _favourite.Visible = false;
     }
 

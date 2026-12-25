@@ -55,7 +55,6 @@ internal sealed class GameOptionsForm
         _fog.SetItemTooltip(0, Texts.Key("setup.fog.permanent.tip"));
         _fog.AddItem(Texts.Key("setup.fog.refog"), (int)FogMode.ShroudWithRefog);
         _fog.SetItemTooltip(1, Texts.Key("setup.fog.refog.tip"));
-        _fog.TooltipText = Texts.Key("setup.fog.tip");
         _fog.ItemSelected += _ => Changed?.Invoke();
         grid.AddRow(Texts.Key("setup.fog-of-war"), _fog, NewGameScreen.LabelWidth);
 
@@ -63,7 +62,6 @@ internal sealed class GameOptionsForm
         grid.AddRow(Texts.Key("setup.difficulty"), _difficulty, NewGameScreen.LabelWidth);
 
         // The turn timer (ADR-091): ticked, a human player's turn lasts the minutes beside it.
-        _timerOn.TooltipText = Texts.Key("setup.turn-timer.tip");
         _timerMinutes.SelectAllOnFocus = true;
         _timerOn.Toggled += on =>
         {
@@ -88,7 +86,7 @@ internal sealed class GameOptionsForm
         {
             _seed.TextChanged += _ => Changed?.Invoke();
             var seedRow = grid.AddRow(Texts.Key("setup.seed"), _seed, NewGameScreen.LabelWidth);
-            var draw = new Button { Text = Texts.Key("setup.new-seed"), FocusMode = Control.FocusModeEnum.None, TooltipText = Texts.Key("setup.new-seed.tip") };
+            var draw = new Button { Text = Texts.Key("setup.new-seed"), FocusMode = Control.FocusModeEnum.None };
             draw.Pressed += () =>
             {
                 _seed.Text = NewSeed(); // setting the text from code raises no TextChanged

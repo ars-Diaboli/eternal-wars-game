@@ -76,7 +76,6 @@ internal sealed class RandomMapForm(PlayerTable table)
     /// <summary>The template's hero limit, when it applies.</summary>
     public HBoxContainer HeroLimitRow()
     {
-        _maxHeroes.TooltipText = Texts.Key("setup.hero-limit.tip");
         _maxHeroes.ValueChanged += _ => Changed?.Invoke();
         _maxHeroes.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         _heroLimit.AddRow(Texts.Key("setup.hero-limit"), _maxHeroes);
@@ -103,7 +102,6 @@ internal sealed class RandomMapForm(PlayerTable table)
     /// <summary>"Add a player", under the players.</summary>
     public Button AddPlayerButton()
     {
-        _addPlayer.TooltipText = Texts.Key("setup.add-player.tip");
         _addPlayer.Pressed += () => ShowRows(Choices().Take(_count + 1).ToList(), _count + 1);
         return _addPlayer;
     }
@@ -224,7 +222,6 @@ internal sealed class RandomMapForm(PlayerTable table)
         if (removable)
         {
             var remove = new Button { Text = Texts.Line("setup.remove-player", ("player", slot.Name)), FocusMode = Control.FocusModeEnum.None }.WithIcon(UiIcon.Minus);
-            remove.TooltipText = Texts.Key("setup.remove-player.tip");
             remove.Pressed += () => RemovePlayer(i);
             table.Grid.AddChild(remove);
         }

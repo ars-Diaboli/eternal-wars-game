@@ -213,7 +213,8 @@ everything that can be put on the map. A click on an entry makes it the Object t
 - Search [stamps](#editor-stamps) by name. Built-in landscapes also match terrain and site names.
   Try “stamp ore” for the Mountain mining camp.
 - **The card** at the bottom shows the entry under the pointer, or the chosen one: its picture, its footprint (the entrance
-  lighter), its category and group, its size, a one-line rule and, for scenery, its terrains.
+  lighter), its category and group, its size, a one-line rule and, for scenery, its terrains. A chosen stamp stays on it while you
+  point at others, whose tooltips describe them.
 - **Pictures** (ADR-254, ADR-255): an entry shows its icon where one exists (a town's crest, a resource pile's resource, the hero),
   else a thumbnail of its model when no other entry is drawn alike, else a coloured tile with two letters of its name. A thumbnail
   is rendered once, the first time its entry is listed, and kept in `user://cache/thumbs/` under the model's hash; a model that

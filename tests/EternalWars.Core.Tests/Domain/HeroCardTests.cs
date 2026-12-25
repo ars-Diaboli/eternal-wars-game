@@ -67,6 +67,7 @@ public class HeroCardTests
         var footman = state.Creatures.Get("haven.footman");
 
         Assert.Equal(new Gauge(hero.Experience, ExperienceTable.For(hero.Level + 1)), HeroCard.ExperienceToNext(hero));
+        Assert.Equal(HeroCard.ExperienceToNext(hero), HeroCard.Of(hero).NextLevel); // the bottom row's bar says the same (ADR-757)
         var preferred = HeroCard.Preferred(state, hero);
         Assert.NotNull(preferred);
         Assert.Equal(footman.Id, preferred.Value.Creature);

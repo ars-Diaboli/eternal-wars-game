@@ -126,7 +126,7 @@ public partial class ArmyStrip : HBoxContainer
                 _pictures[i].Texture = null;
                 count.Text = "";
                 button.Modulate = UiTheme.Dimmed;
-                button.SetMeta(UiIcons.StatusLabelMeta, Texts.Key("hud.army-strip.empty-slot"));
+                button.RemoveMeta(UiIcons.StatusLabelMeta);
                 button.TooltipText = "";
                 continue;
             }
@@ -136,7 +136,7 @@ public partial class ArmyStrip : HBoxContainer
             count.Text = stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
             button.Modulate = Colors.White;
             button.SetMeta(UiIcons.StatusLabelMeta, $"{stack.Count} {name}");
-            button.TooltipText = refusal is null ? Texts.Line("hud.army-strip.tip") : Texts.Line("hud.army-strip.tip-refused", ("refusal", refusal));
+            button.TooltipText = refusal ?? "";
         }
     }
 }

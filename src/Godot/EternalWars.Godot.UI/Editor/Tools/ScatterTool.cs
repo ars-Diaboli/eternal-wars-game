@@ -55,20 +55,16 @@ public sealed class ScatterTool(EditorToolContext context) : TileBrushTool(conte
         foreach (var kind in ScatterEditor.Kinds(Editor.Catalog))
         {
             var text = kind.Replace('-', ' ');
-            var box = new CheckBox
-            {
-                Text = char.ToUpperInvariant(text[0]) + text[1..], ButtonPressed = _kinds.Contains(kind),
-                TooltipText = Texts.Line("editor.scatter.kind-tip", ("kind", text)),
-            };
+            var box = new CheckBox { Text = char.ToUpperInvariant(text[0]) + text[1..], ButtonPressed = _kinds.Contains(kind) };
             box.Toggled += on => _ = on ? _kinds.Add(kind) : _kinds.Remove(kind);
             options.Add(box);
             boxes.Add((kind, box));
         }
 
-        var all = new Button { Text = Texts.Key("editor.scatter.all"), TooltipText = Texts.Key("editor.scatter.all-tip") };
+        var all = new Button { Text = Texts.Key("editor.scatter.all") };
         all.Pressed += () => boxes.ForEach(b => b.Box.ButtonPressed = true);
         options.Add(all);
-        var none = new Button { Text = Texts.Key("editor.scatter.none"), TooltipText = Texts.Key("editor.scatter.none-tip") };
+        var none = new Button { Text = Texts.Key("editor.scatter.none") };
         none.Pressed += () => boxes.ForEach(b => b.Box.ButtonPressed = false);
         options.Add(none);
 

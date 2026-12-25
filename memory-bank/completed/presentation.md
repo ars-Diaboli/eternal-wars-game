@@ -77,6 +77,7 @@
 - [x] Auto-combat, battle report and combat settings (ADR-684). Align both armies’ losses in rows and show rewards and the next action. Explain when players can resume manual control. Keep battle speed and animation controls separate from strategic settings.
 - [x] Tooltips, context menus and information windows (ADR-685). Show short tooltips in the status bar. Anchor larger information windows beside the control. Use one consistent inspection gesture and offer a way to keep details open.
 - [x] Show the map's hover card only to name the owner of what another player holds, and keep the heading over a hero's skills fixed. The status bar says the rest: what a thing gives, the owner of a hero, town or garrison, and the day a remembered object was last seen (ADR-755).
+- [x] Cut the game's and the editor's tooltips to what the screen does not show, as the owner marked them: a name alone on the status bar, gestures on the action buttons, longer descriptions in the information windows (ADR-757).
 - [x] Apply [compact controls](../../docs/design/presentation.md#compact-controls) in agent instructions, playtests and UI reviews (ADR-691).
 - [x] Show exclusive game choices with pressed icon buttons and keep the chosen formation distinct from a preview in a narrow grid (ADR-692).
 - [x] Unify selection and highlight rims in the player's colour, with beige as the fallback. Check thickness and glow across the UI (ADR-697).

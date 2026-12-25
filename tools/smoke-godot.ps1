@@ -260,9 +260,9 @@ $scenarios = @(
     @{ Name = 'game-action-buttons'; App = 'EternalWars.Game'; Frames = 62; Map = $magicMap
        Input = '3:key:Enter;8:press:Magus;12:press:Spell book [C];20:key:Escape;24:key:C;31:key:C;36:press:Hero screen;42:key:Escape;46:press:Menu [F10];52:key:Escape;56:press:Bookless' },
     # The adventure HUD's parts (ADR-309) on the towns map: the turn banner, the minimap with its pictograms, the camera's frame and the zoom
-    # buttons under it, pressed in and out; the hero list's entry hovered (its card beside the list, its name on the status bar); the town list.
+    # buttons under it, pressed in and out; the hero list's entry hovered (the selected hero: a name on the status bar, no card, ADR-757); the town list.
     @{ Name = 'game-hud-parts'; App = 'EternalWars.Game'; Frames = 44; Map = $townsMap
-       Input = '3:key:Enter;14:move:46,78;22:move:800,450;26:press:Zoom in;30:press:Zoom in;36:press:Zoom out' },
+       Input = '3:key:Enter;14:move:46,686;22:move:800,450;26:press:Zoom in;30:press:Zoom in;36:press:Zoom out' },
     # The bottom row (ADR-309) on the towns map: Tab selects Orrin (his card and army show), a click plans a route (day colours and tags),
     # Move walks it. At x=488 the square first slot shows 20 Pikemen (the compact strip has Archers here, ADR-653).
     # Escape closes the information window. End turn asks while he can still move,
@@ -332,7 +332,7 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;48:press:No governor;58:key:Escape;62:key:Escape' },
     # Right clicks on controls without a sheet prime local hover without warping the shared desktop cursor.
     @{ Name = 'game-town-tooltips'; App = 'EternalWars.Game'; Frames = 60; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:rclick:1516,725;29:expect:No eligible upgrades fit your budget;32:rclick:1325,725;41:expect:Before next week;44:rclick:841,727;56:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:rclick:1516,725;29:expect:No eligible upgrades fit your budget;32:rclick:1325,725;41:expect:Footman +18 · Pikeman +16;44:rclick:841,727;56:key:Escape' },
     # The town scene's budget (ADR-308): the overlay shown from the start and the 3D rendered 2560 wide, as at 1440p (--budget=2560x1440: its
     # numbers in the log every ten frames, each line naming the town type); T opens the first of the layouts map's towns, all fully built, ]
     # goes through the other seven, a while at each, then round them all again; Escape leaves. With the memory setting's Keep less (ADR-558) one
@@ -530,13 +530,13 @@ $scenarios = @(
     # The other windows (ADR-296) in a town with them all: G the mage guild's shelves, V the tavern, M the marketplace (gold for ore, Trade),
     # S the blacksmith's cards, F the defences, C the caravan; Escape twice leaves.
     @{ Name = 'game-market-small'; App = 'EternalWars.Game'; Frames = 46; Map = $caravanMap; Resolution = '1280x720'
-       Input = '3:key:Enter;12:key:T;20:key:M;24:move:310,227;25:expect:Give · Lumber;25:expect:20 available;27:press:Max;33:press:Trade;41:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:key:M;24:move:310,227;25:expect:Give · Lumber;27:press:Max;33:press:Trade;41:key:Escape' },
     @{ Name = 'game-town-windows'; App = 'EternalWars.Game'; Frames = 100; Map = $caravanMap
        Input = '3:key:Enter;12:key:T;20:key:G;30:key:V;40:key:M;50:press:Trade;58:key:S;68:key:F;78:key:C;88:key:Escape;94:key:Escape' },
     # The hero screen (ADR-407) on Elodie Marsh: pick the Cape of Conjuring (the cloak slot is ringed) and click the slot,
     # Join the Ring of the Magi, double click the Boots of Speed on (her Pilgrim's Boots come off), drag the plate onto the body, filter the
     # backpack by the empty shield slot and back, sort it by tier, pick the Iron Band and drop it with Escape, hover the first carried artifact
-    # (its compare tooltip), the helm's information window, the Tight formation (ADR-462), the spell book's window and Escape out of it, Valeska from
+    # (its description on the status bar), the helm's information window, the Tight formation (ADR-462), the spell book's window and Escape out of it, Valeska from
     # the hero list (the second button so named: the map's hero list is under the screen), [ back to Elodie, Ctrl + Tab opens and closes the spell
     # book, H closes and H opens again, Tab brings the
     # focus in, the Hearth Charm clicked (focused), Escape drops it and Enter puts it on; her footmen picked and the action strip's One splits one off; Dismiss hero, its question (Cancel focused: → to
@@ -551,10 +551,10 @@ $scenarios = @(
     # Check Aldric beside Elodie in exchange before and after picking a ring (ADR-701, ADR-704).
     @{ Name = 'game-hero-figures'; App = 'EternalWars.Game'; Frames = 120; Map = Join-Path $PSScriptRoot 'smoke/hero-figures.ewmap.json'
        Input = '3:key:Enter;10:key:H;15:expect:Aldric Vane;18:key:Bracketright;23:expect:Maren Holt;26:key:Bracketright;31:expect:Elodie Marsh;34:key:Bracketright;39:expect:Ansel Wren;42:key:Bracketright;47:expect:Aldric Vane;49:dclick:@Lion''s Shield of Courage;53:expect:Backpack 2/50;55:dclick:@Sword of Judgement;60:expect:Backpack 3/50;62:dclick:@Lion''s Shield of Courage;67:expect:Backpack 2/50;69:dclick:@Sword of Judgement;74:expect:Backpack 1/50;76:key:H;80:key:Right;86:expect:Transfer All;88:click:@Iron Band;94:key:Escape;97:click:@Spell book#2;104:key:Escape;110:expect:Transfer All;114:click:@Done' },
-    # Artifact tooltips (ADR-407, ADR-544): on Elodie's hero screen the pointer rests on her first carried artifact (its name in its rarity's
-    # colour, what it gives, "Put on:" with what it would change; the status bar's line the same), then on the second, then on her worn helm.
+    # Artifact descriptions on the status bar (ADR-407, ADR-544, ADR-757): on Elodie's hero screen the pointer rests on her first carried
+    # artifact (its slot, what it gives and how much of its set she wears), on the second, with which a relic could be assembled, then on her worn helm.
     @{ Name = 'game-artifact-tooltip'; App = 'EternalWars.Game'; Frames = 60; Map = $heroScreenMap; Seed = 405099357
-       Input = '3:key:Enter;10:key:H;16:move:1100,150;17:move:1104,154;32:move:1176,150;33:move:1180,154;46:move:787,84;47:move:791,88' },
+       Input = '3:key:Enter;10:key:H;16:move:1100,150;17:move:1104,154;22:expect:Pilgrim''s Road: 1 of 3 worn;32:move:1176,150;33:move:1180,154;38:expect:Put on: Ring of the Magi can be assembled;46:move:787,84;47:move:791,88;52:expect:+3 Knowledge' },
     # The hero screen on the controller (ADR-407, ADR-460): her footmen clicked (focused), X lists the action strip's buttons, the d-pad goes
     # to One and A splits one off; the Cape of Conjuring clicked, X and A put it on; Y opens its information beside it and Y closes it; B
     # drops the pick and closes the screen.
@@ -565,7 +565,7 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;20:expect:Footman   10 → 1;21:expect:Footman   0 → 9;23:click:@Split and send;27:press:Half;31:expect:Orrin 5   ·   Valeska 5;32:expect:Footman   10 → 5;33:press:Send;37:expect:Troops 5;38:click:@Undo;43:click:@Rusted Blade;47:expect:Worn 1 → 0;48:expect:Backpack 0 → 1;50:click:@Transfer selected;55:expect:Backpack 1/50;56:click:@Undo;61:click:@Reverse direction;65:expect:Transfer ←;67:click:@Transfer All;72:expect:Troops 1   ·;74:click:@Undo;78:expect:Both heroes are back;79:click:@Hero cards;83:expect:No secondary skills;86:click:@Hero cards;90:expect:Backpack 1/50;93:click:@Done' },
     # The hero card and the army panel remain reachable together at the smallest supported height.
     @{ Name = 'game-hero-formation-720p'; App = 'EternalWars.Game'; Frames = 68; Map = $heroScreenMap; Resolution = '1280x720'; Seed = 405099357
-       Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury: Basic;23:expect:Secondary skills;24:joy:DpadRight;28:expect:Prospecting: not learned;29:expect:Secondary skills;30:click:@Tight;32:move:68,476;34:expect:Treasury: Basic;34:expect:Secondary skills;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
+       Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury · Basic;23:expect:Secondary skills;24:joy:DpadRight;28:expect:Prospecting · Not learned;29:expect:Secondary skills;30:click:@Tight;32:move:68,476;34:expect:Treasury · Basic;34:expect:Secondary skills;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
     # An explicit target swaps different creatures or puts the displaced axe in the receiver's backpack.
     @{ Name = 'game-exchange-targets'; App = 'EternalWars.Game'; Frames = 84; Map = $exchangeMap
        Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:1024,812;20:move:1028,814;21:move:1030,816;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1022,256;41:move:1024,258;42:move:1028,260;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
@@ -584,10 +584,10 @@ $scenarios = @(
     # his book, Escape closes it; Neriah's sheet (two skill groups) keeps every box where Ivo's was; Escape closes the window, then the town.
     @{ Name = 'game-tavern-book'; App = 'EternalWars.Game'; Frames = 54; Map = $heroScreenMap; Seed = 3
        Input = '3:key:Enter;10:key:T;18:key:V;26:click:720,612;36:key:Escape;40:click:@Neriah;48:key:Escape;52:key:Escape' },
-    # Two own heroes meet by mouse (ADR-465): with Orrin selected a click on Valeska shows the route to her, the second click walks there and
-    # the exchange screen opens; Escape ends it.
+    # Two own heroes meet by mouse (ADR-465): the pointer rests on Valeska in the hero list, and her card shows beside it (the selected hero has
+    # none, ADR-757); with Orrin selected a click on her shows the route, the second click walks there and the exchange screen opens; Escape ends it.
     @{ Name = 'game-meet-by-click'; App = 'EternalWars.Game'; Frames = 30; Map = $exchangeMap
-       Input = '3:key:Enter;10:click:840,425;14:click:840,425;26:key:Escape' },
+       Input = '3:key:Enter;5:move:46,686;8:expect:Valeska, level 1;10:click:840,425;14:click:840,425;26:key:Escape' },
     # The exchange's mouse gestures (ADR-407 step 5), at points as the badges are no buttons (the pointer goes onto each badge a frame before
     # its click so the badge has time to appear while its slot is hovered): the badge on Orrin's footmen sends them to
     # Valeska (one stays: his last stack); Shift + the badge on her archers asks how many, Half sends 4; Alt + drag of her footmen onto his row
@@ -816,9 +816,9 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:K;16:rclick:320,435;18:expect:Pays;20:key:Escape;22:rclick:320,499;24:expect:Kingdom income;26:key:Escape;28:key:Escape;32:key:T;36:key:V;42:click:@Thieves'' guild;50:key:Escape;56:rclick:@Hire | 2500 gold;62:key:Escape;64:click:595,250;66:rclick:@Hire | 2500 gold;72:key:Escape;76:key:Escape;80:key:Escape' },
     # Hot-seat on the quests map (ADR-440): the two people's heroes stand close, so both know the seer's hut and the quest gate alike and a switch
     # keeps their figures and captions (the map view's kept objects; tools/perf-game.ps1 -Map counts them). Blue's turn, End turn: Red's view
-    # with the same two objects and Red's own. On Blue's day 2 the hourglass hover should update before the next click.
+    # with the same two objects and Red's own. The date follows to Blue's day 2.
     @{ Name = 'game-hot-seat-shared'; App = 'EternalWars.Game'; Frames = 70; Map = $questsMap
-       Input = '3:key:Enter;10:press:End turn;14:key:Enter;30:press:End turn;34:key:Enter;47:expect:day 2 of the week;50:press:End turn;54:key:Enter' },
+       Input = '3:key:Enter;10:press:End turn;14:key:Enter;30:press:End turn;34:key:Enter;47:expect:M1 W1 D2;50:press:End turn;54:key:Enter' },
     # Hot-seat with the pointer resting on Blue's dwelling: Z twice ends the turn, and Red reads neither how many Footmen wait for Blue nor
     # the answer to Blue's Space. The dwelling is named again, as Blue's, once the pointer moves.
     @{ Name = 'game-hot-seat-hover'; App = 'EternalWars.Game'; Frames = 56; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json')

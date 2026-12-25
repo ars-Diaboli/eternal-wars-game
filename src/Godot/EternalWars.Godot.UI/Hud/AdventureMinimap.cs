@@ -115,7 +115,7 @@ internal sealed partial class AdventureMinimap : VBoxContainer
     /// <summary>A zoom button: the camera zooms by <paramref name="steps"/>, as the mouse wheel does.</summary>
     private Button ZoomButton(string text, UiIcon icon, int steps)
     {
-        var zoom = new Button { Text = text, TooltipText = Texts.Key("hud.minimap.wheel"), FocusMode = FocusModeEnum.None }
+        var zoom = new Button { Text = text, FocusMode = FocusModeEnum.None }
             .WithIcon(icon, UiIcons.StatusBarSize);
         UiFrames.Bevel(zoom, BevelKind.Button);
         zoom.Pressed += () => _camera.Zoom(steps);

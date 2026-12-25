@@ -24,12 +24,10 @@ public partial class BackpackGrid : VBoxContainer
 
     private readonly Label _count = new();
     private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("inventory.search"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly OptionButton _sort = new() { TooltipText = Texts.Key("widget.backpack-grid.sort-tip") };
-    private readonly OptionButton _filter = new() { TooltipText = Texts.Key("widget.backpack-grid.filter-tip") };
-    private readonly Button _previous = new Button { Text = Texts.Key("widget.backpack-grid.previous-page"),
-        TooltipText = Texts.Key("widget.backpack-grid.previous-tip") }.WithIcon(UiIcon.ArrowLeft, UiIcons.ButtonSize);
-    private readonly Button _next = new Button { Text = Texts.Key("widget.backpack-grid.next-page"),
-        TooltipText = Texts.Key("widget.backpack-grid.next-tip") }.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize);
+    private readonly OptionButton _sort = new();
+    private readonly OptionButton _filter = new();
+    private readonly Button _previous = new Button { Text = Texts.Key("widget.backpack-grid.previous-page") }.WithIcon(UiIcon.ArrowLeft, UiIcons.ButtonSize);
+    private readonly Button _next = new Button { Text = Texts.Key("widget.backpack-grid.next-page") }.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize);
     private readonly Label _page = new();
     private readonly GridContainer _grid = new();
     private readonly ArtifactTile[] _tiles;

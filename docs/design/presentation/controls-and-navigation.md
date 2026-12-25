@@ -5,7 +5,8 @@
 ## Compact controls
 
 Keep the interface compact (ADR-204, ADR-691). Prefer a single recognisable icon or image for a button, control
-or visual label. Show the control name, any shortcut and a short explanation in the status bar on hover or focus.
+or visual label. Show the control name and any shortcut in the status bar on hover or focus, with a short explanation
+where the name and the picture leave something open.
 Keep the name available to assistive technology and scripted input. The map editor uses tooltips where it has no status bar.
 
 - **Check recognition at play size.** Look at the control alongside its neighbours before hovering. Give each action
@@ -29,6 +30,11 @@ Keep the name available to assistive technology and scripted input. The map edit
   bar already shows the command name and shortcut, start the neighbouring description with the effect or the
   reason it is unavailable. For example, pair “Quick combat [Q]” with “Finishes the battle immediately.
   You cannot resume manual control.” Keep warnings, prices and other consequences intact.
+- **Add only what the screen does not show** (ADR-757). Leave out of a tooltip the number inside a bar, the caption
+  on the button and the state that a tile already names. Do not explain a click. Name a gesture on the button that does
+  the same, not on every item it works on. For a setting, tell the consequence instead of repeating the label. Let a name
+  stand alone when nothing is left to add. Keep what a number is made of, limits and the reason for a refusal. Longer
+  descriptions belong in the information window.
 - **Separate groups with space** (ADR-696). Leave a clear gap between neighbouring edges. Avoid double borders,
   frames around rows of bevelled buttons and dividers pressed against controls. Reuse the town's two-column
   grid in narrow panels. Keep the same reading order, button size and status hints as a single row.

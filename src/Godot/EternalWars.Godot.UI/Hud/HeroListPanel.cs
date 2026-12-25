@@ -13,7 +13,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// portrait, as tall as a town's picture in the town list (<see cref="UiSizes.ListPictureHeight"/>, ADR-553), and two thin upright bars,
 /// movement left (green) and mana (blue); the selected hero's entry is framed in the player's colour.
 /// The name goes to the status bar on hover, and a card beside the list (<see cref="HeroHoverCard"/>) gives the numbers, the four stats and
-/// the army. Clicking one selects it (the app centres the map on it).
+/// the army, except of the selected hero, whose own panel shows them (ADR-757). Clicking one selects it (the app centres the map on it).
 /// </summary>
 public partial class HeroListPanel : BoxContainer
 {
@@ -120,12 +120,24 @@ public partial class HeroListPanel : BoxContainer
         var hoveredEntry = hovered.Button;
         Callable.From(() =>
         {
-            if (_hovered == id && IsInstanceValid(hoveredEntry) && hoveredEntry.IsInsideTree()
-                && _session.State.MapHero(id) is { } hero)
+            if (_hovered == id && IsInstanceValid(hoveredEntry) && hoveredEntry.IsInsideTree())
             {
-                _card.Show(HeroCard.Of(hero), hoveredEntry.GetGlobalRect(), CardToLeft);
+                ShowCard(id, hoveredEntry);
             }
         }).CallDeferred();
+    }
+
+    /// <summary>The card beside <paramref name="entry"/> with its hero's numbers now, not as the list was built; none for the selected hero.</summary>
+    private void ShowCard(HeroId id, Control entry)
+    {
+        if (id != _selected && _session.State.MapHero(id) is { } hero)
+        {
+            _card.Show(HeroCard.Of(hero), entry.GetGlobalRect(), CardToLeft);
+        }
+        else
+        {
+            _card.Leave();
+        }
     }
 
     /// <summary>Each entry pressed while its hero is the selected one.</summary>
@@ -183,7 +195,7 @@ public partial class HeroListPanel : BoxContainer
         button.MouseEntered += () =>
         {
             _hovered = id;
-            _card.Show(HeroCard.Of(_session.State.GetHero(id)), button.GetGlobalRect(), CardToLeft); // the hero now, not as the list was built
+            ShowCard(id, button);
         };
         button.MouseExited += () =>
         {

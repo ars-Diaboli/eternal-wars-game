@@ -45,11 +45,7 @@ public partial class GameMenuPanel : CenterContainer
         TooltipText = Texts.Key("settings.cinematic-focus.tip"),
     };
     private readonly CheckBox _hints = new() { Text = Texts.Key("settings.hints") };
-    private readonly CheckBox _atmosphere = new()
-    {
-        Text = Texts.Key("settings.atmosphere"),
-        TooltipText = Texts.Key("settings.atmosphere.tip"),
-    };
+    private readonly CheckBox _atmosphere = new() { Text = Texts.Key("settings.atmosphere") };
     private readonly OptionButton _graphics = WithTooltip(
         Choices(Texts.Key("settings.graphics.high"), Texts.Key("settings.graphics.medium"), Texts.Key("settings.graphics.low")), Texts.Key("settings.graphics.tip"));
     private readonly OptionButton _fpsLimit = WithTooltip(Choices(), Texts.Key("settings.fps-limit.tip"));
@@ -70,22 +66,20 @@ public partial class GameMenuPanel : CenterContainer
 
     // IconStyle order. The inverse finish applies to commands alone (ADR-700).
     private readonly OptionButton _icons = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured"), Texts.Key("settings.style.beige")),
-        Texts.Key("settings.icons.tip"));
-    private readonly OptionButton _cursors = WithTooltip(Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured")), Texts.Key("settings.cursors.tip"));
+        Texts.Key("settings.reopen.tip"));
+    private readonly OptionButton _cursors = Choices(Texts.Key("settings.style.aluminium"), Texts.Key("settings.style.coloured"));
     private InterfaceSettings _interface = InterfaceSettings.Default;
     private readonly TabContainer _tabs = new() { CustomMinimumSize = UiSizes.Size(816, 390), UseHiddenTabsForMinSize = false }; // the same size on every tab
     private readonly OptionButton _initiativeBar = Choices(Texts.Key("layout.initiative-bar.top"), Texts.Key("layout.initiative-bar.bottom"));
-    private readonly OptionButton _mirrored = WithTooltip(
-        Choices(Texts.Key("layout.adventure-map.normal"), Texts.Key("layout.adventure-map.mirrored")), Texts.Key("layout.adventure-map.tip"));
+    private readonly OptionButton _mirrored = Choices(Texts.Key("layout.adventure-map.normal"), Texts.Key("layout.adventure-map.mirrored"));
     private LayoutSettings _layout = LayoutSettings.Default;
-    private readonly OptionButton _uiScale = WithTooltip(new OptionButton(), Texts.Key("layout.ui-scale.tip"));
-    private readonly OptionButton _panelOpacity = WithTooltip(
-        Choices([.. InterfaceSettings.PanelOpacities.Select(o => $"{o} %")]), Texts.Key("layout.panel-opacity.tip"));
+    private readonly OptionButton _uiScale = new();
+    private readonly OptionButton _panelOpacity = Choices([.. InterfaceSettings.PanelOpacities.Select(o => $"{o} %")]);
     private readonly SettingsPreview _layoutPreview = new();
     private readonly SettingsPreview _graphicsPreview = new();
     private readonly Label _layoutPreviewDetails = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Label _graphicsPreviewDetails = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly OptionButton _language = new() { CustomMinimumSize = UiSizes.Width(200), TooltipText = Texts.Key("language.tip") };
+    private readonly OptionButton _language = new() { CustomMinimumSize = UiSizes.Width(200), TooltipText = Texts.Key("settings.reopen.tip") };
     private IReadOnlyList<(string Language, string Name)> _languages = [];
     private Func<IReadOnlyList<SaveItem>> _listSaves = null!;
     private Action<string> _deleteSave = null!;
@@ -328,11 +322,8 @@ public partial class GameMenuPanel : CenterContainer
         _cursors.ItemSelected += index => ChangeInterface(_interface with { Cursors = (IconStyle)index });
         video.AddRow(Texts.Key("settings.transitions"), _transitions, 248);
         _transitions.ItemSelected += index => ChangeInterface(_interface with { Transitions = (TransitionMode)index });
-        var cameraRow = new HBoxContainer();
-        cameraRow.AddChild(_depthOfField);
-        cameraRow.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        cameraRow.AddChild(new Label { Text = Texts.Key("settings.capture-keys") });
-        video.AddChild(cameraRow);
+        video.AddChild(_depthOfField);
+        video.AddChild(new Label { Text = Texts.Key("settings.capture-keys") });
         _depthOfField.Toggled += on => ChangeInterface(_interface with { CinematicDepthOfField = on });
         settings.AddRow(Texts.Key("language.label"), _language, 248); // ADR-496
         _language.ItemSelected += index => ChangeInterface(_interface with { Language = _languages[(int)index].Language });

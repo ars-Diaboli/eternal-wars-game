@@ -28,8 +28,8 @@
   after changes to the street, gate or keep.
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).
   A new window over the map waits for the hero and holds the map ([when a window opens](../docs/design/presentation/camera-and-ui.md#camera-and-ui), ADR-754).
-  The horse for Move and alternative map level selector remain studies. The map's hover card and the heading over a hero's skills
-  no longer repeat the status bar (ADR-755). The owner has marked the other tooltips to shorten.
+  The horse for Move and alternative map level selector remain studies.
+  Let a new tooltip [add only what the screen does not show](../docs/design/presentation/controls-and-navigation.md#compact-controls) (ADR-757).
 - **Texts** (ADR-756). Put every new line of a screen in the [text tables](../docs/technical/content-authoring.md#text-tables)
   and give a rule's reason as a key. A LAN host and its clients need the same build (protocol 13).
 - **Performance**. Keep the fully revealed dense stress case separate from

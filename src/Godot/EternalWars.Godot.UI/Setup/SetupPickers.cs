@@ -92,7 +92,7 @@ public partial class ColourPicker : Button
         {
             _colour = value;
             Paint(this, value);
-            TooltipText = Texts.Line("setup.setup-pickers.colour", ("colour", Player.ColourName(value)));
+            AccessibilityName = Player.ColourName(value); // the row names it for the eyes (ADR-757)
             SetMeta(AutoInput.LabelMeta, $"Colour {Player.ColourNames[value]}");
         }
     }
@@ -173,7 +173,7 @@ public partial class CrestPicker : Button
             Icon = crest;
             Text = crest is not null ? "" : value is null ? "?" : NameOf(value);
             var name = LineOf(value).Text;
-            TooltipText = Texts.Line("setup.setup-pickers.town", ("town", name));
+            TooltipText = name;
             SetMeta(AutoInput.LabelMeta, name);
         }
     }
@@ -277,9 +277,7 @@ public partial class HeroPicker : Button
             Icon = hero.Placeholder ? null : HeroIcons.PortraitOrPlaceholder(hero.Portrait, hero.Name, RowPortrait),
             Text = hero.Placeholder ? Texts.Line("common.random") : hero.Name,
             Modulate = UiTheme.DimmedDisabled,
-            TooltipText = hero.Placeholder
-                ? Texts.Line("setup.setup-pickers.hero-fixed-random")
-                : Texts.Line("setup.setup-pickers.hero-fixed", ("hero", hero.Name)),
+            TooltipText = hero.Placeholder ? Texts.Key("setup.setup-pickers.hero-fixed-random") : Texts.Key("setup.setup-pickers.hero-fixed"),
         };
     }
 
@@ -314,9 +312,7 @@ public partial class HeroPicker : Button
         _hero = hero;
         Icon = hero is null ? null : HeroIcons.PortraitOrPlaceholder(hero.Id, hero.Name, RowPortrait);
         Text = hero?.Name ?? Texts.Line("common.random");
-        TooltipText = Disabled ? Texts.Line("setup.setup-pickers.hero-no-town")
-            : hero is null ? Texts.Line("setup.setup-pickers.hero-none")
-            : Texts.Line("setup.setup-pickers.hero", ("hero", Description));
+        TooltipText = Disabled ? Texts.Key("setup.setup-pickers.hero-no-town") : hero is null ? Texts.Key("setup.setup-pickers.hero-random") : "";
     }
 
     private Control Choices()
@@ -348,7 +344,6 @@ public partial class HeroPicker : Button
                     IconAlignment = HorizontalAlignment.Center,
                     VerticalIconAlignment = VerticalAlignment.Top,
                     CustomMinimumSize = new Vector2(PanelPortrait + (6 * UiIcons.IconPadding), 0),
-                    TooltipText = $"{hero.Name}, {ClassName(hero)}",
                 };
                 portrait.Pressed += () => Pick(portrait, hero);
                 grid.AddChild(portrait);

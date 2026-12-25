@@ -12,11 +12,12 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../..
     names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest and, beside it, the name in
     gold (a click: the hero's information, with the map's biography when detailed) above the level and class, Attack, Defense, Spell power and Knowledge as icons
     with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
-    icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
+    icons before bars with "current/total" inside (experience out of what the next level needs); the status bar adds how much is left to
+    the next level and what a day's movement is made of. When level-ups wait, a line with Open.
     Under them the secondary skills: each group the hero has as a whole row of its three skills, large icons (80 px), each learned one's level as I … IV on the spell book's rank badge at its corner (ADR-502), packed close
-    together. The heading above the grid stays "Secondary skills" (ADR-755). Hover or focus a skill to read its name and effective level on the
-    status bar. Unlearned skills are dim.
-    The tooltip includes group points. A click or controller Y opens the information window.
+    together. The heading above the grid stays "Secondary skills" (ADR-755). Hover or focus a skill to read its name, effective level and
+    effect on the status bar. Unlearned skills are dim.
+    A click or controller Y opens the information window, with the highest level, the group's points and what artifacts add.
   - **Dismiss hero** sits at the foot of the portrait card. The question names the hero and lists the troops,
     machines, spell book, equipped and carried items and governorships that will be lost. It explains whether
     the hero can return at level one and whether the town keeps its garrison. Cancel has initial focus.
@@ -43,8 +44,9 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../..
     under the left ring. On the right, stack the relic name above Take off all and align Join or Take
     apart beneath it. Ctrl + Tab toggles the hero screen's book. During an exchange each hero's book
     opens for inspection only. Escape returns to the same transfer.
-  - **Artifact tooltips**: the slot and what it gives; a relic's or set's piece adds its whole: how many pieces are worn, what the whole
-    gives and each piece worn, carried or missing (ADR-501; the information window too); a carried one what putting it on would change.
+  - **Artifact descriptions** (ADR-757): what it gives, after its slot when it is carried; a relic's or set's piece adds the whole and how
+    many of its pieces are worn; a carried one what putting it on would change if that is more than its own bonus, or why it cannot be worn.
+    The information window has the rarity, what the whole gives and each piece worn, carried or missing (ADR-501).
   - **Backpack** (beside the doll): the count, the sort and the slot filter over a five-wide grid that shows as many rows as its box holds,
     more only as the artifacts need, so its scroll bar shows only when they do not fit.
   - **Heroes** (right): the player's heroes in a column from the top, the shown one raised; a click switches ([ and ] too).

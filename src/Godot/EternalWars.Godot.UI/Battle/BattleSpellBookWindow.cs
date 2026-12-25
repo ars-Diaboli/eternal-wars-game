@@ -63,7 +63,6 @@ public partial class BattleSpellBookWindow : Control
             spell.Known.Rank,
             spell.Cost,
             notNow ?? spell.Refusal?.Text,
-            "",
             () =>
             {
                 Close();

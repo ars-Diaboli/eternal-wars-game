@@ -104,7 +104,7 @@ public class FormationTests
     public void TheFormations_HaveANameAndWhatTheyDo()
     {
         Assert.Equal(["Loose", "Tight"], Enum.GetValues<ArmyFormation>().Select(f => Texts.Line(Formations.NameKey(f))));
-        Assert.All(Enum.GetValues<ArmyFormation>(), f => Assert.Contains("battle starts", Formations.Describe(f)));
+        Assert.All(Enum.GetValues<ArmyFormation>(), f => Assert.Contains("battle start", Formations.Describe(f)));
     }
 
     /// <summary>Hero A's three small stacks deployed in <paramref name="formation"/>, top to bottom.</summary>

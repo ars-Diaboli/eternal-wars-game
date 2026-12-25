@@ -89,8 +89,7 @@ internal static class TavernCard
                 ToggleMode = true,
                 ButtonGroup = group,
                 CustomMinimumSize = UiSizes.Width(PortraitSize + (2 * UiSpacing.Gap)),
-                TooltipText = $"{offer.Name}: {offer.Class.DisplayName()}, {BuiltInMapObjects.TownName(offer.Town)}{(returning is null ? ""
-                    : ", " + Texts.Line("town.tavern-card.returns", ("level", returning.Level)))}",
+                TooltipText = returning is null ? "" : Texts.Line("town.tavern-card.returns", ("level", returning.Level)), // the sheet has the rest (ADR-757)
             }.WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
             UiFrames.Bevel(portrait, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, player); // the hero list's rim, in the player's colour
             portrait.SetPressedNoSignal(offer == shown);
@@ -168,7 +167,7 @@ internal static class TavernCard
         {
             foreach (var cell in row.Skills)
             {
-                skills.AddChild(HeroSkillIconsSection.Cell(hero, row, cell, SkillIconSize));
+                skills.AddChild(HeroSkillIconsSection.Cell(hero, cell, SkillIconSize));
             }
         }
 
@@ -230,8 +229,7 @@ internal static class TavernCard
         var hire = new Button
             {
                 Text = Texts.Key("town.tavern-card.hire"),
-                Disabled = refusal is not null,
-                TooltipText = refusal ?? Texts.Line("town.tavern-card.appears", ("hero", offer.Name)),
+                Disabled = refusal is not null, // the reason stands under it
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             }
             .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources)

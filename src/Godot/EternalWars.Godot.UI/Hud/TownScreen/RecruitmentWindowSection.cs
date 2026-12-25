@@ -77,7 +77,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             var waiting = town.AvailableOf(line.Id);
             var slot = RecruitControls.Slot(shown, waiting, QuickPortraitSize);
             slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling");
-            slot.TooltipText = Texts.Line("town.recruitment-window.waiting-tip", ("count", waiting), ("creature", shown.Name));
+            slot.TooltipText = shown.Name;
             var dwelling = line;
             slot.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
             slot.Pressed += () => panel.ShowDwelling(dwelling.Id);
@@ -211,8 +211,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var slot = RecruitControls.Slot(face, level > 0 ? waiting : null, RecruitIconSize);
         slot.ToggleMode = true;
         slot.ButtonGroup = group;
-        slot.TooltipText = level == 0 ? Texts.Line("town.recruitment-window.slot-unbuilt", ("creature", face.Name))
-            : Texts.Line("town.recruitment-window.slot", ("creature", face.Name), ("count", waiting));
+        slot.TooltipText = level == 0 ? Texts.Line("town.recruitment-window.slot-unbuilt", ("creature", face.Name)) : face.Name;
         slot.SetMeta(AutoInput.LabelMeta, line.Name);
         if (level == 0)
         {
@@ -346,8 +345,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         {
             Text = Texts.Line("recruit.title", ("name", creature.Name)),
             Disabled = waiting == 0 || !room,
-            TooltipText = waiting == 0 ? Texts.Line("town.recruitment-window.nobody-waits") : !room ? Texts.Line("town.recruitment-window.no-room")
-                : Texts.Line("town.recruitment-window.waiting", ("count", waiting)),
+            TooltipText = waiting == 0 ? Texts.Key("town.recruitment-window.nobody-waits") : !room ? Texts.Key("town.recruitment-window.no-room") : "",
         };
         button.Pressed += () => RecruitControls.InTown(button, panel, town, creature);
         return button;

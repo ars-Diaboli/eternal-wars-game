@@ -24,7 +24,7 @@ public class StackPanelTests
         Assert.Equal((battle.State.MoraleOf(swordsmen), battle.State.LuckOf(swordsmen)), (panel.Morale, panel.Luck));
         Assert.Null(panel.Shots); // it does not shoot
         Assert.Null(panel.Casts); // nor cast
-        Assert.Equal([new StackMark(StackMarkKind.NativeTerrain, "Native terrain: +1 Attack, +1 Defense, +1 Speed")], panel.Marks);
+        Assert.Equal([new StackMark(StackMarkKind.NativeTerrain, "Native terrain", "+1 Attack, +1 Defense, +1 Speed")], panel.Marks);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class StackPanelTests
         var panel = StackPanel.Of(battle.State, unit);
 
         Assert.Equal(10 + DamageCalculator.DefendBonus(10), panel.Defense);
-        Assert.Equal([StackMarkKind.Defending], panel.Marks.Select(m => m.Kind));
+        Assert.Equal([new StackMark(StackMarkKind.Defending, "Defending", "More Defense until its next turn")], panel.Marks);
     }
 
     [Fact]
@@ -63,8 +63,8 @@ public class StackPanelTests
 
         Assert.Equal(
             [
-                new StackMark(StackMarkKind.Spell, "Bless: until the end of round 3", "light.bless", Friendly: true),
-                new StackMark(StackMarkKind.Spell, "x.unknown: 2 more turns", "x.unknown", Friendly: false), // a spell the catalog lacks keeps its id
+                new StackMark(StackMarkKind.Spell, "Bless", "Until the end of round 3", "light.bless", Friendly: true),
+                new StackMark(StackMarkKind.Spell, "x.unknown", "2 more turns", "x.unknown", Friendly: false), // a spell the catalog lacks keeps its id
             ],
             marks);
     }

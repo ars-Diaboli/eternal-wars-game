@@ -75,6 +75,7 @@ public class PlayerColourTests
         Assert.Equal(
             "Hard: every player starts with 5000 gold, 15 lumber, 15 ore, 3 crystal, 3 mercury, 3 sulfur; the score counts 130 %.",
             DifficultyText.Describe(Difficulty.Hard));
+        Assert.Equal("Hard: the score counts 130 %", DifficultyText.Score(Difficulty.Hard));
         Assert.Equal(["pawn", "knight", "bishop", "rook", "queen"], Enum.GetValues<Difficulty>().Select(DifficultyText.Piece));
     }
 }

@@ -28,10 +28,18 @@ public static class HeroSkillTable
             var cells = BuiltInSkills.SkillsOf(group.Id).Select(s => new SkillCell(s, hero.Skills.Level(s.Id), hero.SkillLevelOf(s.Id))).ToList();
             if (cells.Any(c => c.Known))
             {
-                rows.Add(new SkillGroupRow(group, cells.Sum(c => (int)c.Learned), cells));
+                rows.Add(new SkillGroupRow(group, PointsIn(hero, group), cells));
             }
         }
 
         return rows;
+    }
+
+    /// <summary>The points the hero has learned in a group's skills, without what artifacts add: at most <see cref="SkillGroup.Points"/>.</summary>
+    public static int PointsIn(Hero hero, SkillGroup group)
+    {
+        ArgumentNullException.ThrowIfNull(hero);
+        ArgumentNullException.ThrowIfNull(group);
+        return BuiltInSkills.SkillsOf(group.Id).Sum(s => (int)hero.Skills.Level(s.Id));
     }
 }

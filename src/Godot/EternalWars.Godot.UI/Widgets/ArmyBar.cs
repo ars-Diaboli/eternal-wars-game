@@ -470,9 +470,7 @@ public partial class ArmyBar : HBoxContainer
         }, LayoutPreset.FullRect, inset: hero is null ? 14 : 3));
 
         // The scripts name the frame by its label ("Hero Orrin").
-        _hero.TooltipText = hero is null ? Texts.Line("widget.army-bar.no-hero")
-            : OpensHero && _group.OpenHero is not null ? Texts.Line("widget.army-bar.hero-tip-open", ("hero", hero.Name))
-            : Texts.Line("widget.army-bar.hero-tip", ("hero", hero.Name));
+        _hero.TooltipText = hero?.Name ?? Texts.Line("widget.army-bar.no-hero");
         _hero.SetMeta(AutoInput.LabelMeta, hero is null ? "No hero" : $"Hero {hero.Name}");
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
@@ -505,17 +503,19 @@ public partial class ArmyBar : HBoxContainer
         button.Disabled = _shown is null;
         button.Text = "";
         button.Icon = null;
-        button.TooltipText = "";
         if (stack is null || _state is null)
         {
             button.SetMeta(AutoInput.LabelMeta, "—");
+            button.RemoveMeta(UiIcons.StatusLabelMeta);
+            button.AccessibilityName = "";
             return;
         }
 
         var name = _state.Creatures.Get(stack.Creature).Name;
         var other = _group.Other?.Invoke(_army);
         button.SetMeta(AutoInput.LabelMeta, $"{stack.Count}\n{name}"); // the scripts' label, as the slots always had
-        button.TooltipText = $"{stack.Count} {name}\n{Gestures(name, other)}";
+        button.SetMeta(UiIcons.StatusLabelMeta, $"{stack.Count} {name}"); // the gestures are on the action buttons' tooltips (ADR-757)
+        button.AccessibilityName = $"{stack.Count} {name}";
         if (CreatureIcons.Get(stack.Creature.Value, SlotPortraitSize) is { } portrait)
         {
             button.Icon = portrait;
@@ -560,8 +560,7 @@ public partial class ArmyBar : HBoxContainer
         if (other is not null && _group.Arranges)
         {
             // Sends the whole stack across; Shift asks how many (ADR-407). Shown while the slot is hovered.
-            var send = SlotOverlay.Badge(other.Arrow, Texts.Line("widget.army-bar.send-tip", ("count", stack.Count), ("creature", name),
-                ("other", other.Name)), UiTheme.TextComplete);
+            var send = SlotOverlay.Badge(other.Arrow, Texts.Line("widget.army-bar.send-tip", ("other", other.Name)), UiTheme.TextComplete);
             send.GuiInput += e =>
             {
                 if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
@@ -586,29 +585,6 @@ public partial class ArmyBar : HBoxContainer
             var index = at.Slot;
             Callable.From(() => ShowSendBadge(index, false)).CallDeferred(); // again once a bar shown before it joined the tree is in it
         }
-    }
-
-    /// <summary>The gestures the slot takes here, for its tooltip.</summary>
-    private string Gestures(string name, OtherArmy? other)
-    {
-        if (ReadOnly)
-        {
-            return Texts.Line("widget.army-bar.info-tip");
-        }
-
-        var lines = new List<string> { Texts.Line("widget.army-bar.drag-tip") };
-        if (_group.Arranges)
-        {
-            lines.Add(Texts.Line("widget.army-bar.click-tip"));
-            lines.Add(Texts.Line("widget.army-bar.click-more-tip"));
-            if (other is not null)
-            {
-                lines.Add(Texts.Line("widget.army-bar.send-every-tip", ("other", other.Name), ("creature", name)));
-            }
-        }
-
-        lines.Add(Texts.Line("widget.army-bar.info-tip"));
-        return string.Join('\n', lines);
     }
 
     /// <summary>The send badge of a slot follows the mouse: shown on entering, hidden once the mouse is off the slot (its badge is inside it).</summary>

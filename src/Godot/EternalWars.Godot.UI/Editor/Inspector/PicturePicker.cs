@@ -155,7 +155,7 @@ internal sealed partial class PicturePicker : Button
         var item = key is null ? null : _items.FirstOrDefault(i => i.Key == key);
         Text = key is null ? "—" : _items.Count == 0 && key.Length == 0 ? _empty : item?.Text ?? key; // a key the list lacks still shows, by its own text
         Icon = item?.Picture;
-        TooltipText = key is null ? Texts.Line("editor.picture-picker.differ") : Texts.Line("editor.picture-picker.choose", ("choice", Text));
+        TooltipText = key is null ? Texts.Line("editor.picture-picker.differ") : Text;
     }
 
     private void Toggle()

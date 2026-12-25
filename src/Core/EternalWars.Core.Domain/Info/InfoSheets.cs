@@ -331,7 +331,12 @@ public static partial class InfoSheets
                 : Texts.Line("info.skill-specialty", ("hero", hero.Name), ("amount", hero.Specialty.Amount)));
         }
 
-        if (detailed)
+        if (hero is not null)
+        {
+            var points = Texts.Line("info.skill-group-learned", ("group", group.Name), ("learned", HeroSkillTable.PointsIn(hero, group)), ("points", SkillGroup.Points));
+            lines.Add(detailed ? InfoLine.Of(points, Id(definition.Id)) : points); // always: the skill's tooltip does not count them (ADR-757)
+        }
+        else if (detailed)
         {
             lines.Add(InfoLine.Of(Texts.Line("info.skill-group", ("group", group.Name), ("points", SkillGroup.Points)), Id(definition.Id)));
         }
@@ -435,7 +440,7 @@ public static partial class InfoSheets
     }
 
     /// <summary>
-    /// What a relic's piece or a set's piece belongs to (ADR-501), for its tooltip and information: the relic or set, how many of its pieces
+    /// What a relic's piece or a set's piece belongs to (ADR-501), for its information window: the relic or set, how many of its pieces
     /// <paramref name="hero"/> wears, what the whole gives (the set's notes too), and each piece, worn, carried or missing for the hero. Nothing
     /// for an artifact that is neither.
     /// </summary>
@@ -479,6 +484,33 @@ public static partial class InfoSheets
                 hero.Artifacts.IsWorn(p) ? Texts.Key("info.piece-worn") : hero.Artifacts.Has(p) ? Texts.Key("info.piece-carried") : Texts.Key("info.piece-missing"),
                 ("piece", artifacts.Get(p).Name))));
         }
+    }
+
+    /// <summary>
+    /// The relic and the set <paramref name="artifact"/> is a piece of, each with how many of its pieces <paramref name="hero"/> wears ("Ring of the
+    /// Magi: 2 of 3 worn"), for its tooltip (ADR-757); <see cref="ArtifactWhole"/> tells the rest.
+    /// </summary>
+    public static IReadOnlyList<string> ArtifactProgress(GameState state, ArtifactDefinition artifact, Hero hero)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(artifact);
+        ArgumentNullException.ThrowIfNull(hero);
+        var artifacts = state.Artifacts;
+        var lines = new List<string>();
+        if (artifacts.RelicOf(artifact.Id) is { } relic)
+        {
+            lines.Add(Progress(artifacts.Get(relic).Name, artifacts.Get(relic).Pieces));
+        }
+
+        if (artifact.Set is { } set)
+        {
+            lines.Add(Progress(artifacts.GetSet(set).Name, [.. artifacts.PiecesOf(set).Select(p => p.Id)]));
+        }
+
+        return lines;
+
+        string Progress(string whole, IReadOnlyList<Common.ArtifactId> pieces) =>
+            Texts.Line("info.pieces-worn-of", ("whole", whole), ("worn", pieces.Count(hero.Artifacts.IsWorn)), ("pieces", pieces.Count));
     }
 
     // Buildings ---------------------------------------------------------------------------------------------------------------

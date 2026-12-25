@@ -204,9 +204,7 @@ public partial class SavedGameScreen : PanelContainer
     {
         var controller = new OptionButton
         {
-            TooltipText = Lan is null
-                ? Texts.Key("lan.here.tip")
-                : Texts.Key("lan.remote.tip"),
+            TooltipText = Lan is null ? "" : Texts.Key("setup.seat-controllers.tip"),
         };
         controller.AddItem(Texts.Key("lan.here"), Here);
         if (Lan is not null)

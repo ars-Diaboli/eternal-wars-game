@@ -314,7 +314,6 @@ public partial class SpellBookView : Control
             var tab = new Button
             {
                 Text = titles[i],
-                TooltipText = i == 0 ? Texts.Line("book.spell-book.every-kind") : Texts.Line("book.spell-book.only", ("kind", titles[i])),
                 FocusMode = FocusModeEnum.None,
                 MouseDefaultCursorShape = CursorShape.PointingHand,
             };

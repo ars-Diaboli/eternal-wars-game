@@ -19,5 +19,5 @@ public static class Formations
         formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight-name") : Texts.Key("hero.formation.loose-name");
 
     public static string Describe(ArmyFormation formation) =>
-        Texts.Line(formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight-about") : Texts.Key("hero.formation.loose-about"));
+        Texts.Line(formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight") : Texts.Key("hero.formation.loose"));
 }

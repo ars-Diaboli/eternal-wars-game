@@ -13,7 +13,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   town has the Capitol its two closed dwelling plots hold citizens' homes. Streets and houses fill the town in three steps by the town
   hall's level (village, town, city); walls rise with the fort as the siege has them (the wall and gate, then the moat, then towers);
   banners fly in the owner's colour, and the garrison hero's banner on the keep. The pointer over a building outlines it in bronze and
-  shows the hand, its name and state on the status bar (built or not, and what its next level waits for); a click opens its window (or
+  shows the hand, and the status bar names it and says whether it can be built or upgraded, or what that waits for; a click opens its window (or
   its information, for one without a window) and a right click its information. Bare land the town can still build on picks too: it shows
   a ghost of its building, and a click opens the Hall with that building selected. ← and → (the controller's d-pad) walk the plots as a
   ring round the town, Enter (A) opens the one reached. The scene opens at the town's hero shot: Q and E turn it up to 25° either way,
@@ -28,10 +28,10 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   in a column; the garrison over the visiting hero (a click on the visitor's portrait opens the hero screen); the action strip two wide
   and four high (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack; Dismiss asks first); the windows'
   quick buttons (greyed while their building is not built: the Hall and Recruitment always open, ADR-435), the governor's and the built
-  buildings without a window of their own, three high; then the daily income, next Monday's growth (each line's parts in its tooltip:
-  base, fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first) and Recruit all over the
-  quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening its dwelling
-  window. The date is the status bar's.
+  buildings without a window of their own, three high; then the daily income, next Monday's growth (its tooltip gives each line's, with the
+  parts where there is more than the base: fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first)
+  and Recruit all over the quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening
+  its dwelling window. The date is the status bar's.
   - **Recruitment and bulk actions** (ADR-695). A single pennant opens Recruitment. Layered pennants with
     a plus open the Recruit all preview. Give Upgrade all and Recruit all the same button size, icon size and
     clickable area as the town service grid at every UI scale. Keep the plan and price visible before purchase.
@@ -68,7 +68,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
     three groups tall that scrolls beyond them; under both its army as the town's army rows show one, only to look at (ADR-505), and under
     that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
     screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
-    place from hero to hero; the window is as wide as the offers and the sheet. The Tavern's quick button names the next hire.
+    place from hero to hero; the window is as wide as the offers and the sheet.
   - **Marketplace** (ADR-697). Each side shows six resource pictures with stock counts. Name the resource and
     the side in the status bar on hover or focus. Keep the pair, rate, quantity slider, Max, resulting balances
     and Trade visible in the centre. Show the Resource Silo's income and allow sending to an ally when available.

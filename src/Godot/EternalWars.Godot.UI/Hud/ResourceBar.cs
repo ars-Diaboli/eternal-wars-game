@@ -30,8 +30,7 @@ public partial class ResourceBar : HBoxContainer
             void Describe()
             {
                 var income = KingdomOverviews.For(session.State, _shown).DailyTotal[type];
-                item.TooltipText = Texts.Line("resource.income", ("resource", type),
-                    ("amount", ResourceAmountText.Full(session.State.GetPlayer(_shown).Resources[type])), ("income", income));
+                item.TooltipText = $"{Named(type, session.State.GetPlayer(_shown).Resources[type])} · {Texts.Line("resource.income", ("income", income))}";
             }
 
             item.MouseEntered += Describe;
@@ -75,7 +74,11 @@ public partial class ResourceBar : HBoxContainer
         {
             var amount = ResourceAmountText.Short(type, resources[type]);
             label.Text = _named[type] ? $"{type.Name()}: {amount}" : amount;
-            _items[type].TooltipText = ResourceAmountText.IsShortened(type, resources[type]) ? $"{type.Name()}: {ResourceAmountText.Full(resources[type])}" : type.Name();
+            _items[type].TooltipText = Named(type, resources[type]);
         }
     }
+
+    /// <summary>"Gold", with the full amount after it only where the bar shortens it (ADR-757).</summary>
+    private static string Named(ResourceType type, int amount) =>
+        ResourceAmountText.IsShortened(type, amount) ? $"{type.Name()}: {ResourceAmountText.Full(amount)}" : type.Name();
 }

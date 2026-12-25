@@ -21,6 +21,9 @@ public sealed record ArtifactWearPreview(
 
     public bool CanWear => Refusal is null;
 
+    /// <summary>Whether it says more than the artifact's own bonus: why it cannot be worn, what it takes off, or a set or relic completed or broken.</summary>
+    public bool IsMoreThanItsBonus => !CanWear || TakesOff is not null || SetsCompleted.Count + SetsBroken.Count + RelicsReady.Count + RelicsNoLongerReady.Count > 0;
+
     /// <summary>
     /// The preview of <paramref name="hero"/> wearing <paramref name="artifact"/> on top of what it wears: from its own backpack, or with
     /// <paramref name="fromOtherHero"/> from the other hero of an exchange (whose artifact taking one off needs room in the backpack). It reads
@@ -77,7 +80,10 @@ public sealed record ArtifactWearPreview(
             [.. relicsBefore.Except(relicsAfter)]);
     }
 
-    /// <summary>The tooltip's line: <c>+2 Attack, −1 Knowledge; takes off Helm of the Alabaster Unicorn</c>, or the refusal.</summary>
+    /// <summary>
+    /// The tooltip's line: <c>+2 Attack, −1 Knowledge; takes off Helm of the Alabaster Unicorn</c>, or the refusal. Where a relic that can then be
+    /// assembled is the only news, the numbers are the artifact's own bonus, which its tooltip gives already, and are left out (ADR-757).
+    /// </summary>
     public string Describe(ArtifactCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -87,7 +93,8 @@ public sealed record ArtifactWearPreview(
         }
 
         var parts = new List<string>();
-        if (Changes.Count > 0)
+        var onlyReadiesARelic = RelicsReady.Count > 0 && TakesOff is null && SetsCompleted.Count == 0;
+        if (Changes.Count > 0 && !onlyReadiesARelic)
         {
             parts.Add(string.Join(", ", Changes.Select(c => Texts.Line(LineOf(c.Stat), ("amount", Signed(c.Change))))));
         }

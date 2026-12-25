@@ -15,7 +15,7 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// The hero card's secondary skills (ADR-407, ADR-463): each group the hero has as a whole row of its three skills (<see cref="HeroSkillTable"/>),
 /// each a large icon with its level as a Roman numeral on the spell book's gilded rank badge at its corner (ADR-502; brighter when an artifact
 /// adds to it). A skill not learned yet is dimmed. The heading over the rows stays as it is; focus and hover name a skill and its level on the
-/// status bar (ADR-755). The group's points and the full text are in the tooltip and the information window.
+/// status bar, with what it does. Its highest level, the group's points and what artifacts add are in the information window (ADR-755, ADR-757).
 /// The specialty is the portrait card's (ADR-461).
 /// </summary>
 internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize = HeroSkillIconsSection.IconSize) : HeroSection(panel)
@@ -48,19 +48,15 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
         {
             foreach (var cell in row.Skills)
             {
-                Rows.AddChild(Cell(hero, row, cell, iconSize));
+                Rows.AddChild(Cell(hero, cell, iconSize));
             }
         }
     }
 
     /// <summary>A skill of a group's row as a tile (also the tavern's sheet, ADR-500).</summary>
-    internal static Control Cell(Hero hero, SkillGroupRow row, SkillCell cell, int iconSize = IconSize)
+    internal static Control Cell(Hero hero, SkillCell cell, int iconSize = IconSize)
     {
-        var skill = cell.Skill;
-        var icon = Tile(hero, skill, iconSize);
-        // Include the group's points in the tooltip, including for a skill the hero has yet to learn.
-        icon.TooltipText = (cell.Known ? icon.TooltipText : Texts.Line("hero.skill-icons.not-learned", ("skill", skill.Name),
-            ("description", skill.Description))) + $"\n{row.Group.Name} {row.Points}/{SkillGroup.Points}";
+        var icon = Tile(hero, cell.Skill, iconSize);
         icon.Modulate = cell.Known ? Colors.White : UiTheme.DimmedDisabled;
         return icon;
     }
@@ -84,8 +80,10 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
             Icon = HeroIcons.Skill(id, iconSize), IconAlignment = HorizontalAlignment.Center,
             SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
         };
-        tile.TooltipText = Texts.Line("hero.skill-icons.level", ("skill", skill.Name), ("level", level), ("max", skill.MaxLevel)) + (added > 0
-            ? " " + Texts.Line("hero.skill-icons.from-artifacts", ("learned", learned), ("added", added)) : "") + $"\n{skill.Description}";
+        tile.TooltipText = skill.Description;
+        var label = $"{skill.Name} · {(level > SkillLevel.None ? level.Name() : Texts.Line("hero.not-learned"))}";
+        tile.SetMeta(UiIcons.StatusLabelMeta, label);
+        tile.AccessibilityName = label;
         tile.SetMeta(AutoInput.LabelMeta, skill.Name);
 
         if (tile.Icon is null)

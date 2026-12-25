@@ -113,8 +113,7 @@ public partial class TurnPanel : BoxContainer
         if (_endTurn is not null)
         {
             _endTurn.Disabled = !_mine();
-            _endTurn.TooltipText = (_endTurn.Disabled ? Texts.Line("hud.turn.not-yours") : Texts.Line("hud.turn.end-tip"))
-                + " " + Texts.Line("hud.turn.day-of-week", ("day", _session.State.Date.Day));
+            _endTurn.TooltipText = _endTurn.Disabled ? Texts.Key("hud.turn.not-yours") : "";
             if (_endTurn.IsHovered())
             {
                 HoverTextChanged?.Invoke(_endTurn);

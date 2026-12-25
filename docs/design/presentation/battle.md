@@ -90,9 +90,10 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   the timeline and the action grid.
 - **Stack panel**: bottom left, as wide as the hero card; the stack under the pointer (on the field or the timeline), else the active one.
   Its portrait as tall as the panel; the name and count, with defending, native terrain and the spells on the stack as small marks at the
-  line's right (each named on the status bar); then icons with numbers in two rows of matching columns: damage, Attack, speed, morale and,
-  for a shooter, shots; health, Defence, initiative, luck and, for a creature caster, its casts left. The numbers are the effective ones;
-  a creature without morale shows "–" there, a war machine only the numbers it has. A missing icon leaves the number's short name.
+  line's right (the status bar names each and says what it does or how long it lasts); then icons with numbers in two rows of matching columns:
+  damage, Attack, speed, morale and, for a shooter, shots; health, Defence, initiative, luck and, for a creature caster, its casts left. The
+  numbers are the effective ones; a creature without morale shows "–" there, a war machine only the numbers it has. A missing icon leaves the
+  number's short name.
 - **Timeline** (ADR-314, ADR-657). It sits in the middle of the bottom row or under the round plate when set to Top.
   Slots are square when the full turn order and waiting divider fit. Otherwise they narrow to 2:3 at the same height.
   The stack's portrait fills the slot (the defender's mirrored to face

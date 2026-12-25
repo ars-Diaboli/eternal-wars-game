@@ -34,7 +34,7 @@ public static class DifficultyIcons
     /// <summary>The level's piece before its name (the leaderboard's cell), in <paramref name="color"/>; just the name when the piece is missing.</summary>
     public static Control Titled(Difficulty level, Color? color = null)
     {
-        var label = new Label { Text = level.Name(), VerticalAlignment = VerticalAlignment.Center, TooltipText = DifficultyText.Describe(level) };
+        var label = new Label { Text = level.Name(), VerticalAlignment = VerticalAlignment.Center, TooltipText = DifficultyText.Score(level) };
         label.MouseFilter = Control.MouseFilterEnum.Pass;
         if (color is { } font)
         {
@@ -53,10 +53,13 @@ public static class DifficultyIcons
         return row;
     }
 
-    /// <summary>The level's piece with its description as the tooltip (and so on the status bar); the level's name when the piece is missing.</summary>
+    /// <summary>
+    /// A finished game's level as its piece, with what it did to the score as the tooltip (and so on the status bar); the level's name when the
+    /// piece is missing.
+    /// </summary>
     public static Control Badge(Difficulty level, int size = UiIcons.StatusBarSize)
     {
-        var tip = DifficultyText.Describe(level);
+        var tip = DifficultyText.Score(level);
         if (Get(level, size) is not { } texture)
         {
             return new Label { Text = level.Name(), TooltipText = tip, MouseFilter = Control.MouseFilterEnum.Pass };

@@ -92,7 +92,6 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
             var header = new Button
             {
                 Text = part.Name(), Alignment = HorizontalAlignment.Left, ToggleMode = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                TooltipText = Texts.Line("editor.inspector.open-close", ("part", part)),
             };
             void Show()
             {
@@ -128,8 +127,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
             var go = new Button
             {
                 Text = link.Text, Alignment = HorizontalAlignment.Left, ClipText = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                TooltipText = link.Object is null && link.Hero is null ? Texts.Line("editor.inspector.shows-tile", ("link", link.Text))
-                    : Texts.Line("editor.inspector.selects", ("link", link.Text)),
+                TooltipText = Texts.Key("editor.inspector.show-on-map"),
             };
             go.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize, keepText: true);
             go.Pressed += () => jump(link);

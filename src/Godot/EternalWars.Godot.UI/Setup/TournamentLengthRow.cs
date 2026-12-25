@@ -25,8 +25,6 @@ internal sealed class TournamentLengthRow
     public HBoxContainer Build()
     {
         Row.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _shorter.TooltipText = Texts.Key("setup.tournament.shorter.tip");
-        _longer.TooltipText = Texts.Key("setup.tournament.longer.tip");
         _shorter.Pressed += () => Set(TournamentRules.Step(Days, -1));
         _longer.Pressed += () => Set(TournamentRules.Step(Days, 1));
         _length.TooltipText = Texts.Key("setup.tournament.length.tip");

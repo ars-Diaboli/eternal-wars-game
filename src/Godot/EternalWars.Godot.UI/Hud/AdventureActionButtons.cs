@@ -52,7 +52,7 @@ internal sealed partial class AdventureActionButtons : GridContainer
         var buttons = new Dictionary<AdventureAction, Button>();
         foreach (var action in AdventureActionGrid.Order)
         {
-            buttons[action] = AddAction(action, Icon(action), () => pressed(action), Tooltip(action));
+            buttons[action] = AddAction(action, Icon(action), () => pressed(action));
         }
 
         _moveButton = buttons[AdventureAction.Move];
@@ -88,19 +88,9 @@ internal sealed partial class AdventureActionButtons : GridContainer
         _ => throw new InvalidOperationException($"No button for {action}"),
     };
 
-    /// <summary>The tooltip of a button that is never greyed; <see cref="Refresh"/> gives the others theirs.</summary>
-    private static string Tooltip(AdventureAction action) => action switch
+    private Button AddAction(AdventureAction action, UiIcon icon, Action pressed)
     {
-        AdventureAction.Kingdom => Texts.Key("hud.action-buttons.kingdom"),
-        AdventureAction.Quests => Texts.Key("hud.action-buttons.quests"),
-        AdventureAction.PuzzleMap => Texts.Key("hud.action-buttons.puzzle-map"),
-        AdventureAction.Menu => Texts.Key("hud.action-buttons.menu"),
-        _ => "",
-    };
-
-    private Button AddAction(AdventureAction action, UiIcon icon, Action pressed, string tooltip)
-    {
-        var button = new Button { TooltipText = tooltip, FocusMode = FocusModeEnum.None }.WithIcon(icon, ActionIconSize)
+        var button = new Button { FocusMode = FocusModeEnum.None }.WithIcon(icon, ActionIconSize)
             .WithLabel(() => AdventureHotkeys.Of(action).Hint);
         var side = ActionIconSize + (2 * UiIcons.IconPadding);
         button.CustomMinimumSize = new Vector2(side, side); // square (ADR-310)
@@ -116,14 +106,12 @@ internal sealed partial class AdventureActionButtons : GridContainer
     {
         var hero = _hero();
         var noHero = hero is null ? Texts.Line("hud.action-buttons.no-hero") : null;
-        Enable(_moveButton, _playing ? AdventureActionGrid.MoveRefusal(hero, _world.PathPreview.Path) : Texts.Line("hud.not-in-replay"),
-            Texts.Line("hud.action-buttons.move"));
+        Enable(_moveButton, _playing ? AdventureActionGrid.MoveRefusal(hero, _world.PathPreview.Path) : Texts.Line("hud.not-in-replay"));
         Enable(_bookButton, !_playing ? Texts.Line("hud.not-in-replay")
             : noHero ?? (hero!.HasSpellBook ? null : Texts.Line("hud.action-buttons.no-spell-book", ("hero", hero.Name))));
         Enable(_digButton, _playing ? noHero : Texts.Line("hud.not-in-replay"), Texts.Line("hud.action-buttons.dig"));
         Enable(_marketButton,
-            !_playing ? Texts.Line("hud.not-in-replay") : MarketplacePanel.CanOpenFromTowns(_session.State) ? null : Texts.Line("hud.action-buttons.no-marketplace"),
-            Texts.Line("hud.action-buttons.trade"));
+            !_playing ? Texts.Line("hud.not-in-replay") : MarketplacePanel.CanOpenFromTowns(_session.State) ? null : Texts.Line("hud.action-buttons.no-marketplace"));
     }
 
     private static void Enable(Button button, string? refusal, string tooltip = "")

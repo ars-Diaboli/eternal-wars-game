@@ -119,6 +119,7 @@ public class HeroReadoutTests
         Assert.Equal([new StatChange(HeroStat.Knowledge, 1)], preview.Changes);
         Assert.Null(preview.TakesOff);
         Assert.Equal("+1 Knowledge", preview.Describe(state.Artifacts));
+        Assert.False(preview.IsMoreThanItsBonus); // the tooltip leaves the line out (ADR-757)
     }
 
     [Fact]
@@ -130,6 +131,7 @@ public class HeroReadoutTests
         Assert.Equal([new StatChange(HeroStat.Attack, 1)], preview.Changes);
         Assert.Equal(new ArtifactId("rusted-blade"), preview.TakesOff);
         Assert.Equal("+1 Attack; takes off Rusted Blade", preview.Describe(state.Artifacts));
+        Assert.True(preview.IsMoreThanItsBonus);
         Assert.Equal(before, hero.Artifacts.ToString()); // the preview changes nothing
     }
 
@@ -169,6 +171,17 @@ public class HeroReadoutTests
         var relic = ArtifactWearPreview.Of(state, hero, "cape-of-conjuring");
         Assert.Equal([new ArtifactId("ring-of-the-magi")], relic.RelicsReady);
         Assert.Equal([new StatChange(HeroStat.SpellPower, 1)], relic.Changes);
+    }
+
+    [Fact]
+    public void Preview_OfAPieceThatOnlyReadiesARelic_LeavesOutItsOwnBonus()
+    {
+        var (state, hero) = Dressed(worn: ["ring-of-conjuring", "collar-of-conjuring"], backpack: ["cape-of-conjuring"]);
+
+        var preview = ArtifactWearPreview.Of(state, hero, "cape-of-conjuring");
+
+        Assert.Equal([new StatChange(HeroStat.SpellPower, 1)], preview.Changes);
+        Assert.Equal("Ring of the Magi can be assembled", preview.Describe(state.Artifacts));
     }
 
     [Fact]

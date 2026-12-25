@@ -101,7 +101,6 @@ internal sealed class MapList
             _sizeFilter.AddItem($"{size}×{size}", size);
         }
 
-        _sizeFilter.TooltipText = Texts.Key("maps.size.tip");
         _sizeFilter.ItemSelected += index => ChangeView(_view.Filtered(_sizeFilter.GetItemId((int)index)));
         var filter = new HBoxContainer();
         filter.AddThemeConstantOverride("separation", UiSpacing.Gap);
@@ -176,8 +175,6 @@ internal sealed class MapList
         _sortBySize.SetPressedNoSignal(!byName);
         _sortByName.Text = !byName ? Texts.Key("maps.sort.name") : Texts.Key(_view.Reversed ? "maps.sort.name-descending" : "maps.sort.name-ascending");
         _sortBySize.Text = byName ? Texts.Key("maps.sort.size") : Texts.Key(_view.Reversed ? "maps.sort.size-descending" : "maps.sort.size-ascending");
-        _sortByName.TooltipText = Texts.Key(byName ? "maps.sort.name.active-tip" : "maps.sort.name.tip");
-        _sortBySize.TooltipText = Texts.Key(!byName ? "maps.sort.size.active-tip" : "maps.sort.size.tip");
         _sizeFilter.Select(_sizeFilter.GetItemIndex(_view.Size));
         _categoryFilter.Select(_categoryFilter.GetItemIndex(_category));
     }
