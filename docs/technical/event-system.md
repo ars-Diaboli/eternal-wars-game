@@ -61,7 +61,8 @@ publish/subscribe layer.
   turn's: `BattleView3D` the events while `GameState.SlotPlayer` is the turn whose battle it opened, the HUD's question panels while
   `GameSession.InShownTurn`; the map's events are everyone's.
 - Animation gating (delaying presentation until an animation ends) belongs in a Tier 2 queue (as in `BattleView3D`),
-  never in the core bus.
+  never in the core bus. On the adventure map a window or line that answers a move's event waits in `MapViewContext.AfterPlayback`
+  until the hero has walked there (ADR-754).
 
 ## Where events live
 - Game and editor events: `src/Core/EternalWars.Core.Domain/Events/*Events.cs`, one file per area (Turn, GameFlow,

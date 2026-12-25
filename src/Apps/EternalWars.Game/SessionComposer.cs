@@ -367,13 +367,14 @@ internal sealed class SessionComposer(
         result.PlaysHere = director.PlaysHere;
 
         parts.Hud.ReportGameFlow(); // the arena's day 2, defeats, a lost last town
-        parts.Game.SubscribeWhileInTree<GameEnded>(parts.Session.Events, _ =>
+        parts.Game.SubscribeWhileInTree<GameEnded>(parts.Session.Events, _ => parts.Context.AfterPlayback(() =>
         {
-            if (!parts.Battle.IsOpen)
+            // Once the hero has walked to what ended the game (ADR-754); a battle's own result comes first, and closing it shows this one.
+            if (!parts.Battle.IsOpen && !result.Visible)
             {
                 ShowResult();
             }
-        });
+        }));
         parts.Battle.Closed += () =>
         {
             if (parts.Session.State.Outcome is not null)

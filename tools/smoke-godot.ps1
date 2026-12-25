@@ -319,10 +319,13 @@ $scenarios = @(
     @{ Name = 'game-town-arrival'; App = 'EternalWars.Game'; Frames = 64; Map = $townsMap
        Input = '3:key:Enter;12:key:Up;34:key:Escape;44:key:T;58:key:Escape' },
     # A route to a town loads its layout ahead (ADR-306): on the layouts map a click on Mosswatch's gate shows Orrin's route there (Sylvan's layout
-    # loads in place of Haven's, loaded at the turn's start); a second click walks him in (the Elder Grove's experience: Continue, a skill for the
-    # level) and the screen fades into Mosswatch's scene, opened at once; Escape leaves.
-    @{ Name = 'game-town-route'; App = 'EternalWars.Game'; Frames = 52; Map = $townLayoutsMap
-       Input = '3:key:Enter;12:click:1103,398;20:click:1103,398;28:press:Continue;32:click:822,462;46:key:Escape' },
+    # loads in place of Haven's, loaded at the turn's start); a second click walks him in. The windows wait for him and follow one another (ADR-754):
+    # a skill for the Elder Grove's level, the card of its experience, then the screen fades into Mosswatch's scene; Escape leaves.
+    @{ Name = 'game-town-route'; App = 'EternalWars.Game'; Frames = 90; Map = $townLayoutsMap
+       Input = '3:key:Enter;12:click:1122,384;20:click:1122,384;30:expect-no:Confirm;42:press:→ Basic;45:press:Confirm;50:expect:Continue;52:press:Continue;80:key:Escape' },
+    # The same with instant heroes: no walk to wait for, the windows still come in that order.
+    @{ Name = 'game-town-route-instant'; App = 'EternalWars.Game'; Frames = 70; Map = $townLayoutsMap; Settings = '{ "speed": { "ownHeroes": "instant" } }'
+       Input = '3:key:Enter;12:click:1122,384;20:click:1122,384;25:expect:Confirm;27:press:→ Basic;30:press:Confirm;35:expect:Continue;37:press:Continue;60:key:Escape' },
     # The town screen opened (ADR-296): T opens Castlebridge (Haven's 3D scene behind the bottom bar, its icon grid of windows and buildings,
     # ADR-308); the governor list from its button; Escape twice leaves.
     @{ Name = 'game-town-open'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap
@@ -357,9 +360,15 @@ $scenarios = @(
     # its warm rim and the round light under it; in the editor (no fog), then zoomed in, and in the game from Orrin's start.
     @{ Name = 'editor-pickups'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $pickupsMap; Input = '10:wheel:up,4,700,420' },
     @{ Name = 'game-pickups'; App = 'EternalWars.Game'; Frames = 24; Map = $pickupsMap; Input = '3:key:Enter;12:wheel:up,3,800,420' },
-    # Orrin previews gold without a floating action icon (20), rides towards the still visible pile (24), then collects it (30).
+    # Orrin previews gold without a floating action icon (20), rides towards the still visible pile (24), then collects it (30): no window
+    # opens (ADR-754), the status bar says what was collected, and the next step is free at once.
     @{ Name = 'game-pickup-arrival'; App = 'EternalWars.Game'; Frames = 46; Map = $pickupsMap; Args = @('--show-cursor')
-       Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463;30:expect:Pickup;32:key:Right;38:expect:500 gold;40:press:Continue' },
+       Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463;24:expect-no:500 gold;32:expect:Orrin collects 500 gold;32:expect-no:Continue;34:key:Right;38:expect-no:Continue' },
+    # An artifact opens a window, and only as Orrin reaches it (ADR-754): none on the click (23) nor for the step pressed during the ride (24).
+    # While it is open the map waits: a step (31), a click on the next artifact (33) and End turn (36) do nothing, the wheel still zooms (39).
+    # Continue has the focus, so Enter closes it (44), and the next step works again (47).
+    @{ Name = 'game-artifact-arrival'; App = 'EternalWars.Game'; Frames = 56; Map = $pickupsMap; Args = @('--show-cursor')
+       Input = '3:key:Enter;8:key:Tab;17:click:880,357;22:click:880,357;23:expect-no:Continue;24:key:Left;30:expect:Continue;31:key:Left;33:click:720,357;36:key:Z;39:wheel:up,2,800,300;42:expect:Continue;42:expect-focus:Continue;44:key:Enter;46:expect-no:Continue;47:key:Left' },
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
     # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
     # textures, once with the light ones.
@@ -613,7 +622,7 @@ $scenarios = @(
     @{ Name = 'game-puzzle-720p'; App = 'EternalWars.Game'; Frames = 56; Map = $grailMap; Resolution = '1280x720'
        Input = '3:key:Enter;8:press:Obelisa;12:key:P;16:expect:0 / 2;19:key:P;23:key:Up;32:expect:Site visit;32:expect:1/2;34:press:Continue;40:key:P;46:expect:1 / 2;46:expect:50 / 100;51:key:Escape' },
     @{ Name = 'game-chest-card-hd'; App = 'EternalWars.Game'; Frames = 62; Map = $servicesMap; Resolution = '1920x1080'
-       Input = '3:key:Enter;8:press:Chester;12:key:Up;22:expect:Choice required;24:press:Experience;28:expect:Confirm  ·  Experience;30:press:Gold;34:expect:Confirm  ·  Gold;34:expect:experience for Chester;38:press:Confirm;42:press:Delve;46:key:Up;54:expect:per day;55:press:Leave;58:press:Confirm' },
+       Input = '3:key:Enter;8:press:Chester;12:key:Up;20:press:End turn;22:expect:Choice required;22:expect-no:can still move;24:press:Experience;28:expect:Confirm  ·  Experience;30:press:Gold;34:expect:Confirm  ·  Gold;34:expect:experience for Chester;38:press:Confirm;42:press:Delve;46:key:Up;54:expect:per day;55:press:Leave;58:press:Confirm' },
     # Turn-start messages (EVT-2 f): Blue's player event reveals Grimhollow and says so, the camera moves there; Enter closes it; the town
     # event's message for Castlebridge moves the camera to the town; OK closes each.
     @{ Name = 'game-turn-start-camera'; App = 'EternalWars.Game'; Frames = 40; Map = $turnStartMap
@@ -661,20 +670,20 @@ $scenarios = @(
     # time down to 1 day, Start: the last day's notice, "Last day before the battle" by the date and "Hero 1/1" on the hero card.
     @{ Name = 'game-tournament-setup'; App = 'EternalWars.Game'; Frames = 130; Seed = 1
        Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small', '14:press:Longer') + (0..13 | ForEach-Object { "$(18 + 2 * $_):press:Shorter" }) + @('50:click:@Start', '52:wait:Generating the map')) -join ';') },
-    # A one-day tournament against the computer (ADR-366) played to the end: Blue ends its only building day, the battle opens by itself on
+    # A one-day tournament against the computer (ADR-366) played to the end: Blue reads the last day's notice and ends its only building day, the battle opens by itself on
     # day 2 (retreat and surrender greyed out, the first prompt saying why), quick combat, the battle's result, the result screen (the
     # tournament's length, not ranked), then "Play again".
     @{ Name = 'game-tournament'; App = 'EternalWars.Game'; Frames = 270; Seed = 1
-       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small') + (0..12 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('44:click:@Start', '46:wait:Generating the map', '100:press:End turn', '104:key:Enter', '150:key:Q', '185:key:Enter', '215:press:Play again')) -join ';') },
+       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small') + (0..12 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('44:click:@Start', '46:wait:Generating the map', '97:press:Continue', '100:press:End turn', '104:key:Enter', '150:key:Q', '185:key:Enter', '215:press:Play again')) -join ';') },
     # A hot-seat tournament (ADR-366): Red made Human, two days. Each turn opens behind the hand-over screen (Blue's taken by its button, the
     # rest by Enter), then shows only its player's zone and the countdown; each person's last day opens with the notice, the battle on day 3 is
     # the two people's (its deployment step, then quick combat), and the result screen.
     @{ Name = 'game-tournament-hot-seat'; App = 'EternalWars.Game'; Frames = 380; Seed = 1
        Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small', '14:click:@Computer', '18:choose:Human') + (0..11 | ForEach-Object { "$(22 + 2 * $_):press:Shorter" }) + @('48:click:@Start', '50:wait:Generating the map', '70:press:Start Blue''s turn', '80:press:End turn', '84:key:Enter', '100:key:Enter', '110:press:End turn', '114:key:Enter', '130:key:Enter', '140:press:Continue', '144:press:End turn', '148:key:Enter', '165:key:Enter', '175:press:Continue', '179:press:End turn', '183:key:Enter', '245:key:Q', '285:key:Enter')) -join ';') },
     # A week's tournament against the computer (ADR-366): Blue ends seven days while the computer builds up; the computer's fights in its zone
-    # are shown on no screen; on day 8 the battle with the computer's grown army, greyed retreat and surrender, the result screen.
+    # are shown on no screen; the last day's notice, then on day 8 the battle with the computer's grown army, greyed retreat and surrender, the result screen.
     @{ Name = 'game-tournament-week'; App = 'EternalWars.Game'; Frames = 440; Seed = 1
-       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('320:key:Q', '360:key:Enter')) -join ';') },
+       Input = ((@('6:press:All maps', '8:choose:Tournaments', '10:click:@Twin Vales Small') + (0..6 | ForEach-Object { "$(14 + 2 * $_):press:Shorter" }) + @('40:click:@Start', '42:wait:Generating the map') + (0..6 | ForEach-Object { "$(80 + 30 * $_):press:End turn;$(84 + 30 * $_):key:Enter" }) + @('257:press:Continue', '320:key:Q', '360:key:Enter')) -join ';') },
     # Startup settings persist across Escape and reopening. Load still opens the saves tab.
     @{ Name = 'game-start-settings'; App = 'EternalWars.Game'; Frames = 61; MainMenu = $true; Resolution = ''
        Input = '8:click:@Settings;14:click:@Sound;19:click:@Mute all sound;24:press:Apply;29:key:Escape;35:click:@Settings;40:click:@Sound;47:press:Close (Esc);53:press:Load' },
@@ -776,9 +785,9 @@ $scenarios = @(
        Input = '3:key:Space;6:press:Next day;13:expect:Day 2 / 5;15:click:296,782;22:expect:Day 1 / 5;24:press:Next day;31:expect:Day 2 / 5;34:press:Play from here;46:press:End turn;50:key:Enter' },
     # A siege (ADR-106, ADR-109): step into the neutral Castle-level town; walls, gate, moat, towers and keep. The footman defends, the
     # ballista (Basic Ballistics; in colour in the timeline and the stack panel, ADR-553) shoots the upper wall, two more defend, quick combat
-    # mid-animation (ADR-112 check), Enter on the result.
+    # mid-animation (ADR-112 check), Enter on the result. The taken town's screen opens neither under the result nor after it.
     @{ Name = 'game-siege'; App = 'EternalWars.Game'; Frames = 150; Map = $siegeMap
-       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:962,181;90:key:D;100:key:D;125:key:Q;140:key:Enter' },
+       Input = '3:key:Enter;10:key:Up;62:key:D;72:click:962,181;90:key:D;100:key:D;125:key:Q;135:expect:Victory;135:expect-no:Growth;140:key:Enter;146:expect-no:Growth' },
     # Dwellings and caravans (ADR-054, ADR-073): visit a map dwelling and recruit the week, close; T, C opens the caravan window, hire
     # from the owned dwelling, Escape twice, end two turns (hot-seat) and look again: the footmen are in the garrison.
     @{ Name = 'game-dwelling-caravan'; App = 'EternalWars.Game'; Frames = 135; Map = $caravanMap; Resolution = '1280x720'
@@ -978,7 +987,7 @@ $scenarios = @(
        Input = '3:key:Enter;8:press:Medic;12:key:Right;36:key:D;46:key:D;56:key:D;66:key:D;76:key:D;86:key:D;96:key:D;106:key:D;116:key:D;118:key:C;120:press:Resurrection (25 mana);124:click:380,386;136:key:D;146:key:D;156:key:D;166:key:D;176:key:D;186:key:D;196:key:D;206:key:D;216:key:D;226:key:D;236:key:D;246:key:D;256:key:D;266:key:D;276:key:D;286:key:D;296:key:D' },
     # A dug hole on the map: Digger digs (G), the turn ends, and on day 2 Digger steps west off the hole.
     @{ Name = 'game-dug-hole'; App = 'EternalWars.Game'; Frames = 70; Map = $spellsMap; Seed = 1
-       Input = '3:key:Enter;8:press:Digger;12:key:G;20:press:End turn;24:key:Enter;44:press:Digger;50:key:Left' },
+       Input = '3:key:Enter;8:press:Digger;12:key:G;17:press:Continue;20:press:End turn;24:key:Enter;44:press:Digger;50:key:Left' },
     # A guild spell set by hand in the editor: select Emberkeep, open the inspector, open a guild slot's picker (the press scrolls the slots into
     # view), then the first level-1 slot's, which closes the other, and pick Brand from its grid (ADR-255).
     @{ Name = 'editor-guild-spell'; App = 'EternalWars.MapEditor'; Frames = 40; Map = $spellsMap

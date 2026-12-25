@@ -140,7 +140,7 @@ public sealed partial class UiSourceScanTests
         ["Godot/EternalWars.Godot.UI/Hud/HeroScreen/HeroSkillIconsSection.cs"] = 3,
         ["Godot/EternalWars.Godot.UI/Hud/HeroScreenPanel.cs"] = 1,
         ["Godot/EternalWars.Godot.UI/Hud/MarketplacePanel.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/NoticePanel.cs"] = 18,
+        ["Godot/EternalWars.Godot.UI/Hud/NoticePanel.cs"] = 17,
         ["Godot/EternalWars.Godot.UI/Hud/ReplayControlBar.cs"] = 18,
         ["Godot/EternalWars.Godot.UI/Hud/SelectedHeroCard.cs"] = 7,
         ["Godot/EternalWars.Godot.UI/Hud/TownPanel.cs"] = 3,

@@ -19,7 +19,7 @@ namespace EternalWars.Godot.UI.Battle;
 /// returns to the map without a second result screen; Fight fights the battle by hand from where it stands. A battle loaded from a save is
 /// not asked about. The panel covers the screen while it is open, the field dimmed behind its framed window (ADR-314), so nothing else takes
 /// the clicks; the expected losses and the raised undead show as portraits. Over the battle scene it waits until the scene has played what
-/// happened so far (a command given while it animates would be lost).
+/// happened so far (a command given while it animates would be lost); over the map, until the hero has walked to the fight (ADR-754).
 /// </summary>
 public partial class AutoCombatPanel : DimmedCenter
 {
@@ -29,11 +29,13 @@ public partial class AutoCombatPanel : DimmedCenter
     private PlayerId? _waiting;
     private bool _accepted;
     private BattleView3D _view = null!;
+    private Action<Action> _afterWalk = null!;
 
-    public void Bind(GameSession session, BattleView3D view)
+    public void Bind(GameSession session, BattleView3D view, Action<Action> afterWalk)
     {
         _session = session;
         _view = view;
+        _afterWalk = afterWalk;
         Name = "AutoCombat";
         Visible = false;
 
@@ -84,7 +86,14 @@ public partial class AutoCombatPanel : DimmedCenter
             return;
         }
 
-        Offer(player);
+        if (_view.IsOpen)
+        {
+            Offer(player);
+        }
+        else
+        {
+            _afterWalk(() => Offer(player));
+        }
     }
 
     private void Offer(PlayerId player)

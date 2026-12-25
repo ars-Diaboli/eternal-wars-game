@@ -31,6 +31,7 @@ public sealed class AdventureInputController(
 
     /// <summary>The cell and the state the cursor was last chosen for (ADR-204); cleared when a selection, a spell or a move may change it.</summary>
     private MapPosition? _cursorCell;
+    private bool _cursorHeld;
 
     /// <summary>The own hero the keys and clicks move; null for none.</summary>
     public HeroId? SelectedHero { get; private set; }
@@ -62,9 +63,9 @@ public sealed class AdventureInputController(
             return false; // the camera and the HUD see the pointer too
         }
 
-        if (session.State.PendingDecision is not null)
+        if (session.State.PendingDecision is not null || hud.HoldsMap)
         {
-            return false;
+            return false; // a question or a card is open, or the hero is on the way to it (ADR-754)
         }
 
         switch (@event)
@@ -144,10 +145,10 @@ public sealed class AdventureInputController(
     {
         var cell = MapSpace.PickTile(camera, pointer, session.State.Map, context.Level);
         context.Point(cell);
-        if (cell != _cursorCell)
+        if (cell != _cursorCell || hud.IsHeld != _cursorHeld)
         {
-            _cursorCell = cell;
-            GameCursors.Show(CursorAt(cell));
+            (_cursorCell, _cursorHeld) = (cell, hud.IsHeld);
+            GameCursors.Show(_cursorHeld ? GameCursor.Pointer : CursorAt(cell)); // held: a click does nothing here (ADR-754)
         }
 
         if (cell == _hovered && !hud.StatusBar.ControlSubject)

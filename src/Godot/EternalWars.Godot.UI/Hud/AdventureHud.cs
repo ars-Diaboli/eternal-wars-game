@@ -19,7 +19,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// and the town list in the side column, the hero list at the other edge, the turn banner at the top centre, and the bottom row: the selected
 /// hero's card and army, the 2×5 action buttons and End turn), the <see cref="StatusBar"/> along the bottom (the subject, the detail and the
 /// calendar) and the <see cref="TopBar"/> with the resources (both on a layer over the full-screen panels), the questions and notices in
-/// the middle of the screen (the map dimmed behind a question and the LAN pause card), and the hover card beside the pointer over a map
+/// the middle of the screen (the map dimmed behind them and the LAN pause card), and the hover card beside the pointer over a map
 /// object (<see cref="HoverCard"/>); a second layer above it, added beside it, holds the full-screen panels (town, hero, exchange, dwelling,
 /// marketplace, services, Thieves' Guild, tavern, kingdom, quest log, puzzle map, intel) and the spell book. A hero stepping into an own
 /// town, a dwelling, a marketplace or a service opens its screen. In the replay viewer (<c>playing</c> false) nothing here issues a command:
@@ -42,6 +42,8 @@ public partial class AdventureHud : CanvasLayer
     private EndTurnQuestionPanel _endTurnQuestion = null!;
     private Control _popUps = null!;
     private ColorRect _dim = null!;
+    private Control _hold = null!;
+    private MapObjectVisited? _visited; // its screen opens once the cards of the visit are read
     private DecisionPanel? _decisions;
     private NoticePanel? _notices;
     public event Action<Core.Domain.Commands.GameCommand>? HintSkipped;
@@ -133,6 +135,15 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>Whether the app's game menu (F10) is open over the screens: the hero and exchange screens' keys stay off under it.</summary>
     public Func<bool>? MenuOpen { get; set; }
 
+    /// <summary>
+    /// Whether the map takes no command (ADR-754): a notice card is open, or a hero is still walking to one or to a question. Neither a click nor
+    /// a key moves a hero or ends the turn, so no second window can open over the first. A question that is open holds the game itself.
+    /// </summary>
+    public bool HoldsMap => _notices?.HoldsMap == true || _decisions?.IsWaiting == true;
+
+    /// <summary>Whether the HUD's parts take no click either: the map is held, or a question is open over it.</summary>
+    public bool IsHeld => _hold.Visible;
+
     /// <summary>A LAN game is paused (ADR-195): the map is dimmed behind the pause card.</summary>
     public bool Paused
     {
@@ -196,17 +207,17 @@ public partial class AdventureHud : CanvasLayer
         _screens.SpellAimed += (hero, spell) => SpellAimed?.Invoke(hero, spell);
         this.SubscribeWhileInTree<MapObjectVisited>(session.Events, e =>
         {
-            if (playing)
+            if (playing && session.InShownTurn) // another person's visit on a simultaneous day is theirs (ADR-366)
             {
-                // The screen opens once the hero has walked there (ADR-465), if it still stands at the object then.
-                context.AfterPlayback(() =>
+                // At the frame's end: with no walk to play the visit is still being carried out, its cards and questions not yet told.
+                context.AfterPlayback(() => Callable.From(() =>
                 {
-                    if (IsInsideTree() && session.State.MapHero(e.Hero) is { } hero && session.State.FindObject(e.Object) is { } visited
-                        && hero.Position == visited.VisitPosition)
+                    if (IsInstanceValid(this))
                     {
-                        _screens.OpenVisited(e);
+                        _visited = e;
+                        OpenVisited();
                     }
-                });
+                }).CallDeferred());
             }
         });
         _actions.Bind(session, world, playing, () => OwnHero(_selected), OnAction);
@@ -268,7 +279,8 @@ public partial class AdventureHud : CanvasLayer
     /// </summary>
     private VBoxContainer BuildPopUps(bool playing)
     {
-        // The map behind a question, End turn's question and the LAN pause card is dimmed (ADR-309): over the map, under the HUD's parts.
+        // The map behind a question, a notice card, End turn's question and the LAN pause card is dimmed (ADR-309): over the map, under the
+        // HUD's parts.
         _dim = new ColorRect { Name = "Dim", Color = UiTheme.WindowDim, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
         AddChild(_dim);
         MoveChild(_dim, 0);
@@ -277,6 +289,12 @@ public partial class AdventureHud : CanvasLayer
         AddChild(HoverCard);
         VisibilityChanged += HoverCard.Leave;
         Callable.From(RefreshDim).CallDeferred(); // once in the tree: a loaded game may already be waiting for an answer
+
+        // Over the HUD's parts while a window holds the screen (ADR-754): it takes their clicks and lets the camera's wheel through.
+        _hold = new Control { Name = "Hold", MouseFilter = Control.MouseFilterEnum.Pass, Visible = false };
+        AddChild(_hold);
+        StatusBar.Cover = _hold;
+        _hold.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
         var middle = new CenterContainer { Name = "PopUps", MouseFilter = Control.MouseFilterEnum.Ignore };
         _popUps = middle;
@@ -293,12 +311,16 @@ public partial class AdventureHud : CanvasLayer
             popUps.AddChild(_decisions);
             _decisions.VisibilityChanged += RefreshDim;
             _decisions.HintSkipped += command => HintSkipped?.Invoke(command);
-            _decisions.Bind(_session, _context.PlaysHere, () => _context.ShowHints);
+            _decisions.Refreshed += RefreshDim;
+            _decisions.Bind(_session, _context.PlaysHere, () => _context.ShowHints, _context.AfterPlayback);
 
             _notices = new NoticePanel();
             _notices.UseOpaqueBackground();
             popUps.AddChild(_notices);
-            _notices.Bind(_session, _context.PlaysHere);
+            _notices.VisibilityChanged += RefreshDim;
+            _notices.Changed += RefreshDim;
+            _notices.IsCovered = () => MenuOpen?.Invoke() == true;
+            _notices.Bind(_session, _context.PlaysHere, _context.AfterPlayback, text => Status.Text = text);
         }
         return popUps;
     }
@@ -334,14 +356,68 @@ public partial class AdventureHud : CanvasLayer
         };
     }
 
-    /// <summary>The map is dimmed while a question waits (a pending decision's, End turn's) or the LAN game is paused; the hover card goes.</summary>
+    /// <summary>
+    /// The map is dimmed while a question waits (a pending decision's, End turn's), a notice card is open or the LAN game is paused; the hover card
+    /// goes. A question and the pause stand before the cards.
+    /// </summary>
     private void RefreshDim()
     {
-        _dim.Visible = _paused || _endTurnQuestion?.IsVisibleInTree() == true || _decisions?.IsVisibleInTree() == true; // not over the town scene
-        _notices?.Cover(_dim.Visible);
+        if (!_session.InShownTurn)
+        {
+            // Another person's command of a simultaneous day (ADR-366): once the game is back in the turn shown here.
+            Callable.From(() =>
+            {
+                if (IsInstanceValid(this) && IsInsideTree())
+                {
+                    RefreshDim();
+                }
+            }).CallDeferred();
+            return;
+        }
+
+        var question = _decisions?.IsVisibleInTree() == true; // not over the town scene
+        var asked = _paused || _endTurnQuestion?.IsVisibleInTree() == true || question;
+        _notices?.Cover(asked);
+        _dim.Visible = asked || _notices?.IsVisibleInTree() == true;
+        var held = _hold.Visible;
+        _hold.Visible = HoldsMap || (question && _context.PlaysHere(_session.State.CurrentPlayer.Id)); // not while others fight their battle
+        if (_hold.Visible && !held)
+        {
+            GameCursors.Show(Core.Domain.Cursors.GameCursor.Pointer); // the map offers nothing to do until the window is answered
+        }
+
         if (_dim.Visible)
         {
             HoverCard.Leave();
+        }
+
+        OpenVisited();
+    }
+
+    /// <summary>
+    /// The screen of the object a hero visited opens once it has walked there (ADR-465), the visit's question is answered and its cards are read
+    /// (ADR-754), if the hero still stands at the object then and its player still plays. A visit that is a fight opens none: the battle's result
+    /// leads back to the map.
+    /// </summary>
+    private void OpenVisited()
+    {
+        if (!Visible || _session.State.PendingDecision is Core.Domain.Decisions.BattleDecision)
+        {
+            _visited = null;
+            return;
+        }
+
+        if (_visited is not { } e || _notices?.HasUnread == true || _session.State.PendingDecision is not null)
+        {
+            return;
+        }
+
+        _visited = null;
+        var state = _session.State;
+        if (IsInsideTree() && state.MapHero(e.Hero) is { } hero && hero.Owner == state.CurrentPlayer.Id
+            && state.FindObject(e.Object) is { } visited && hero.Position == visited.VisitPosition)
+        {
+            _screens.OpenVisited(e);
         }
     }
 
@@ -458,7 +534,7 @@ public partial class AdventureHud : CanvasLayer
     /// </summary>
     public void RequestEndTurn()
     {
-        if (EndTurnTile is not { CanEndTurn: true } tile)
+        if (EndTurnTile is not { CanEndTurn: true } tile || _session.State.PendingDecision is not null || HoldsMap)
         {
             return;
         }

@@ -54,7 +54,7 @@ the script under Movie Maker and saves frames to `.shots/<scenario>/` (`-Only` t
   `wheel` (`up|down,count`), `drag` / `rdrag` (`x1,y1,x2,y2`, over three frames), `text` (letters typed into the focused field),
   `press` (a button by its text), `choose` (an item of the open drop-down list). A click or a drag may name a button instead of a
   point (`click:@Close`), so a layout change does not move it. `expect:<words>` is a check: the scenario fails unless a visible label,
-  text field or button holds those words at that frame. `expect-focus:<words>` requires a visible, enabled button
+  text field or button holds those words at that frame. `expect-no:<words>` fails it when one does. `expect-focus:<words>` requires a visible, enabled button
   with those words in its label to own focus. Use it after `joy:DpadDown` and again after `joy:B` to check
   where focus returns. `wait:<words>` holds the script from that frame while a visible text holds those
   words (a random map being made, ADR-540): its frames do not count, so the entries after it keep their order however long the work takes;

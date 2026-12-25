@@ -17,6 +17,7 @@ namespace EternalWars.Godot.Shared.Map;
 /// </summary>
 public sealed class MapViewContext(GameState state, IEventSubscriber events, PlayerId? viewer = null)
 {
+    private readonly WalkPlayback _walks = new();
     private MapEdgeStyle _mapEdge = MapEdgeStyle.CliffsAndMist;
     private FogLook _fogLook = FogLook.Dark;
     private bool _showGrid;
@@ -161,13 +162,13 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     public SpeedSettings Speeds { get; set; } = SpeedSettings.Default;
 
     /// <summary>The views' clock in seconds: the frame time the world view has played (the time tweens run on).</summary>
-    public double Now { get; private set; }
+    public double Now => _walks.Now;
 
     /// <summary>When the last queued hero step ends, on <see cref="Now"/>'s clock: every hero's steps play one after another.</summary>
-    public double PlaybackEnd { get; private set; }
+    public double PlaybackEnd => _walks.End;
 
     /// <summary>When the last queued step of a computer player's hero that is shown ends.</summary>
-    public double ComputerPlaybackEnd { get; private set; }
+    public double ComputerPlaybackEnd => _walks.ComputerEnd;
 
     public MapEdgeStyle MapEdge
     {
@@ -271,7 +272,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     public MapPosition? Pointed { get; private set; }
 
     /// <summary>When the last booked hero step starts, on <see cref="Now"/>'s clock (the fog opens as the hero walks).</summary>
-    public double LastStepStart { get; private set; }
+    public double LastStepStart => _walks.LastStepStart;
 
     /// <summary>The fog or map edge look changed.</summary>
     public event Action? FogLookChanged;
@@ -309,8 +310,6 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>Whether computer heroes' steps are still being shown (the app holds the next turn meanwhile).</summary>
     public bool IsShowingComputer => Now < ComputerPlaybackEnd;
 
-    private readonly List<Action> _afterPlayback = [];
-
     // A visit is resolved synchronously just after HeroMoved. Attach its visual effect to that
     // step before the next step (possibly another hero's) is appended to the tween.
     internal Tween? LatestWalk { get; set; }
@@ -327,54 +326,20 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
         }
     }
 
-    /// <summary>Moves the views' clock on by a frame's time; once every booked step has played, runs what waited for it (<see cref="AfterPlayback"/>).</summary>
-    public void Advance(double seconds)
-    {
-        Now += seconds;
-        if (_afterPlayback.Count > 0 && Now >= PlaybackEnd)
-        {
-            var waiting = _afterPlayback.ToArray();
-            _afterPlayback.Clear();
-            foreach (var action in waiting)
-            {
-                action();
-            }
-        }
-    }
+    /// <summary>Moves the views' clock on by a frame's time and runs what waited for the steps that have now played (<see cref="AfterPlayback"/>).</summary>
+    public void Advance(double seconds) => _walks.Advance(seconds);
 
     /// <summary>
-    /// Runs <paramref name="action"/> once every hero step booked so far has played (ADR-465), at once when none is left: a screen a visit opens
-    /// waits until the hero has walked there.
+    /// Runs <paramref name="action"/> once every hero step booked so far has played, at once when none is left: a screen, a question or a card
+    /// that a visit opens waits until the hero has walked there (ADR-465, ADR-754).
     /// </summary>
-    public void AfterPlayback(Action action)
-    {
-        ArgumentNullException.ThrowIfNull(action);
-        if (Now >= PlaybackEnd)
-        {
-            action();
-        }
-        else
-        {
-            _afterPlayback.Add(action);
-        }
-    }
+    public void AfterPlayback(Action action) => _walks.After(action);
 
     /// <summary>
     /// Books a step of <paramref name="seconds"/> after every step booked before it, no earlier than <paramref name="earliest"/>; returns when it
     /// starts.
     /// </summary>
-    public double Schedule(double earliest, double seconds, bool computer)
-    {
-        var start = Math.Max(earliest, PlaybackEnd);
-        LastStepStart = start;
-        PlaybackEnd = start + seconds;
-        if (computer)
-        {
-            ComputerPlaybackEnd = PlaybackEnd;
-        }
-
-        return start;
-    }
+    public double Schedule(double earliest, double seconds, bool computer) => _walks.Book(earliest, seconds, computer);
 
     internal void ShowStep(Hero hero, MapPosition to) => HeroStepShown?.Invoke(hero, to);
 

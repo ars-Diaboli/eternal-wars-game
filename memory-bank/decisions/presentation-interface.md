@@ -48,6 +48,7 @@
 | [698](#adr-698-adventure-and-replay-symbols-2026-12-20) | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
+| [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |
 
 ### ADR-154: Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09)
 **Status**: implemented (2026-11-09), superseded in part by ADR-685 (placement and pinning). *(Proposal)* marks the agent's choices, for play-testing.
@@ -425,7 +426,7 @@ and divider) and ADR-310 (the shader for the HUD only).
 
 ### ADR-317: Notice cards for what the player must not miss, the rest on the status line; more than four answers as a scrolling list (HUD-1, HUD-2, owner, 2026-11-25)
 
-**Status**: implemented (2026-11-25); settles HUD-1 (decision 9.2) and HUD-2 (decision 9.1) of ADR-309. Superseded in part by ADR-687 for notices and answer confirmation.
+**Status**: implemented (2026-11-25); settles HUD-1 (decision 9.2) and HUD-2 (decision 9.1) of ADR-309. Superseded in part by ADR-687 for notices and answer confirmation, and by ADR-754 for the cards.
 
 - **Decision**: a notice card (Continue) stops play for a map event's message, the new week's announcement, a player defeated, a quest
   done or failed (another player completed it first), and an artifact picked up from the map; the objects' own messages stay cards
@@ -683,7 +684,7 @@ Dismiss it on handover so the next player cannot read it. Measure translated tip
 brief descriptions in the status bar and leave the larger sheet for deliberate inspection.
 
 ### ADR-687: Quest history and adventure cards (2026-12-20)
-**Status**: implemented. Extends ADR-678 and ADR-686. Supersedes the notice and answer presentation in ADR-317.
+**Status**: implemented. Extends ADR-678 and ADR-686. Supersedes the notice and answer presentation in ADR-317. Superseded in part by ADR-754 for passive cards.
 
 Keep the [stage a rival won](../../docs/design/adventure-map.md) as personal history. Replaying the same commands rebuilds it
 without changing quest eligibility or the save digest. Use remembered entrances for navigation. Send each LAN seat only
@@ -757,3 +758,21 @@ The [two command finishes](../../docs/design/presentation.md#camera-and-ui) reus
 exchange the materials. Keeping Coloured as a separate option preserves existing preferences and
 recognition of painted artwork. The Hall identifies types by stable building ids and dwellings by their
 creatures, so different languages and upgrades need no new initials or artwork.
+
+### ADR-754: Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25)
+**Status**: implemented. Supersedes ADR-687 for passive cards (movement no longer continues behind them, resources take none) and returns to ADR-317's choice of what needs a card. Extends ADR-465.
+
+The owner saw a pickup's window open before the hero reached the pile, and windows stacking up as the hero went on. The rules finish a
+whole move at once and publish its events. The map then plays the walk, but the cards and questions followed the events. Three changes:
+
+- **What gets a window.** Resources are frequent and need no answer, so they are a line on the status bar. Artifacts and visits that change
+  the hero or ask something keep their card.
+- **When it opens.** The windows a move brings wait on the clock that plays the walks, which already held back a visited object's screen
+  (ADR-465). They wait only for the steps booked before them, so another person's hero on a simultaneous day does not delay them.
+- **The map is held** from the click to the answer, not only while the window shows. A click during the walk would otherwise start a
+  second move, whose window follows the first. An open question holds the HUD's buttons too, which used to open screens over it. The rules
+  know nothing of this: a card is no pending decision, so replays, saves, LAN and the AI are unchanged.
+
+The [current rules](../../docs/design/presentation/camera-and-ui.md#camera-and-ui) list the cards. `WalkPlayback`, `ArrivingQuestion` and
+`NoticeQueue` hold the timing without the engine. A battle's scene still opens on the click unless the width is asked first: it is built from
+the live battle and its events as they come, so holding it back means holding them back too. That is left on the [roadmap](../roadmap.md).

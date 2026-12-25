@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Books;
@@ -63,6 +64,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     private ExchangeHeroPanel _right = null!;
     private HeroExchangeDecision? _exchange;
     private object? _shownDecision; // the question the screen was last refreshed with
+    private ArrivingQuestion _arriving = null!; // the heroes meet once the mover has walked there (ADR-754)
 
     /// <summary>What a transfer button does, from the left-hand hero to the right-hand one or back (swaps have one button).</summary>
     private enum Transfer
@@ -88,9 +90,10 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
     HeroExchangeDecision? IExchangeScreenHost.Exchange =>
         Visible && _exchange is { } shown && _session.State.PendingDecision is HeroExchangeDecision now && now.Equals(shown) ? now : null;
 
-    public void Bind(GameSession session)
+    public void Bind(GameSession session, Action<Action>? afterWalk = null)
     {
         _session = session;
+        _arriving = new ArrivingQuestion(() => session.State.PendingDecision, afterWalk);
         _bars = new ArmyBarGroup
         {
             Move = (from, to, count) => MoveCommand(from, to, count),
@@ -462,7 +465,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         {
             CloseBook();
         }
-        if (_session.State.PendingDecision is not HeroExchangeDecision exchange)
+        if (!_arriving.Reached(Refresh) || _session.State.PendingDecision is not HeroExchangeDecision exchange)
         {
             Visible = false;
             _exchange = null;

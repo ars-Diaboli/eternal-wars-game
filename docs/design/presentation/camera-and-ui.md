@@ -142,9 +142,19 @@
   freely before submitting. Long lists scroll.
   A full army confirms its checked stacks with Keep. Messages and dialogues require acknowledgement with OK after the last line.
   Battles and hero exchanges keep their own controls.
-  Pickups, site visits and passive notices show the outcome without dimming the map or requesting a game command.
-  Continue or Escape dismisses one. Movement leaves unread cards in the player's queue. Required decisions take priority and
-  handover hides the queue until its owner's return. The map dims behind a question, End turn's question and the LAN pause card.
+- **Notice cards** (ADR-754) report an artifact, a full backpack, a refusal, a sign or message, a site that changes the hero
+  (skills, spells, keys, sight, movement), a plundered creature bank, a quest, the new week and a defeat.
+  Resources need no card: a pile, a campfire, a windmill, a site with nothing left and a mine or dwelling flagged are a line on the
+  status bar ("Orrin collects 500 gold."), and the hero can walk on at once.
+- **When a window opens** (ADR-754). A card, a question, the exchange screen, quick combat's question, a visited object's screen and the
+  result of the game open when the hero has walked there, never on the click. The status bar's line comes at the same moment.
+  The battle scene is the exception: it opens on the click, unless the player chooses the battlefield's width first.
+  From the click that brings a card or a question until it is answered the map takes no command: no step, click on the map, HUD button,
+  hotkey or End turn, and the cursor is the plain arrow. So no second window opens over the first. Zoom, camera movement and the game
+  menu (F10) still work.
+  A visit's required decision comes first, then its cards one after another, then the object's screen.
+  Continue has the focus: Enter, Space, the controller's A or Escape closes a card. Handover hides a player's cards until their next turn.
+  The map dims behind a card, a question, End turn's question and the LAN pause card.
   The pause card stands in the middle with "Game paused", why,
   and on the host "Computer plays <colour>" buttons; no Resume.
 - **Hover card** (ADR-309): resting the pointer on a map object or a hero for a moment shows a small card beside it: the name, the owner

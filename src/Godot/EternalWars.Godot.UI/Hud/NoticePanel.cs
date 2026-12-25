@@ -6,41 +6,64 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
 
-/// <summary>Passive cards never command the game. Keep them per seat until acknowledged, behind required decisions (ADR-687).</summary>
+/// <summary>
+/// The notice cards: an artifact, a site that changed the hero, a message, the game's news (ADR-687). Each opens once the hero has walked there and
+/// holds the map until Continue or Escape (<see cref="NoticeQueue{T}"/>, ADR-754), behind required decisions. They never command the game. What
+/// takes no card, such as resources, goes to the status bar at the same moment (<see cref="NoticeText.StatusLine"/>).
+/// </summary>
 public partial class NoticePanel : PanelContainer
 {
     private sealed record Notice(string Kind, string Subject, string Text, string Picture);
 
     private readonly AdventureCard _card = new();
-    private readonly Dictionary<PlayerId, Queue<Notice>> _waiting = [];
     private readonly List<string> _gains = [];
     private (HeroId Hero, MapObject Site)? _collection;
     private GameSession _session = null!;
     private Func<PlayerId, bool> _playsHere = null!;
+    private Action<Action> _afterWalk = null!;
+    private Action<string> _say = null!;
+    private NoticeQueue<Notice> _notices = null!;
+    private Button _continue = null!;
     private Notice? _shown;
-    private bool _covered;
     private GameState State => _session.State;
 
-    public void Bind(GameSession session, Func<PlayerId, bool> playsHere)
+    /// <summary>A card came, opened or was read.</summary>
+    public event Action? Changed;
+
+    /// <summary>Whether the map waits for the player to read a card, open or still walked to (ADR-754).</summary>
+    public bool HoldsMap => _notices.HoldsMap(State.CurrentPlayer.Id);
+
+    /// <summary>Whether the game's menu is open over the card: the keys are the menu's then.</summary>
+    public Func<bool>? IsCovered { get; set; }
+
+    /// <summary>Whether the current player has a card to read, even behind a question.</summary>
+    public bool HasUnread => _notices.HasUnread(State.CurrentPlayer.Id);
+
+    /// <summary>
+    /// <paramref name="playsHere"/> says whose cards show at this screen (ADR-192); <paramref name="afterWalk"/> runs an action once the heroes'
+    /// steps have played; <paramref name="say"/> is the status line.
+    /// </summary>
+    public void Bind(GameSession session, Func<PlayerId, bool> playsHere, Action<Action> afterWalk, Action<string> say)
     {
-        _session = session;
-        _playsHere = playsHere;
+        (_session, _playsHere, _afterWalk, _say) = (session, playsHere, afterWalk, say);
+        _notices = new NoticeQueue<Notice>(afterWalk);
         AddChild(_card);
         _card.Bind(passive: true);
         _card.Prompt.Visible = false;
-        var ok = new Button { Text = Texts.Key("card.continue") }.WithIcon(UiIcon.Confirm, keepText: true);
-        ok.Pressed += Continue;
-        _card.AddChild(Screens.ButtonRow(ok));
+        _continue = new Button { Text = Texts.Key("card.continue") }.WithIcon(UiIcon.Confirm, keepText: true);
+        _continue.Pressed += Continue;
+        _card.AddChild(Screens.ButtonRow(_continue));
         Hide();
+        VisibilityChanged += () => Callable.From(FocusContinue).CallDeferred();
         FollowRewards(session);
         this.SubscribeWhileInTree<SignRead>(session.Events, e => Visit(e.Hero, $"The sign reads: \"{e.Message}\""));
         this.SubscribeWhileInTree<MapObjectRefused>(session.Events, e => Visit(e.Hero, e.Reason));
-        this.SubscribeWhileInTree<MapObjectFoundEmpty>(session.Events, e => Visit(e.Hero, $"Nothing more to find at the {NameOf(e.Object)} for now."));
         this.SubscribeWhileInTree<HeroFreed>(session.Events, e => Visit(e.Hero, $"{State.GetHero(e.Hero).Name} (level {e.Level}) is free and joins you."));
         this.SubscribeWhileInTree<CreatureBankPlundered>(session.Events, e =>
             Visit(e.Hero, $"The {NameOf(e.Bank)} is yours to plunder: {ResourceProviderRules.Describe(e.Resources)}"
@@ -86,18 +109,27 @@ public partial class NoticePanel : PanelContainer
         this.SubscribeWhileInTree<TurnStarted>(session.Events, e => StartTurn(e.Player));
         this.SubscribeWhileInTree<TurnEnded>(session.Events, e =>
         {
-            if (e.Player == State.CurrentPlayer.Id)
+            if (_playsHere(e.Player))
             {
-                Hide();
+                Hide(); // unread, it waits for the player's next turn
+                ShowLater();
             }
         });
     }
 
     private void FollowRewards(GameSession session)
     {
-        this.SubscribeWhileInTree<ResourcePileCollected>(session.Events, e =>
-            Pickup(e.Hero, ResourceProviderRules.Describe(ResourceSet.Of(e.Resource, e.Amount))));
-        this.SubscribeWhileInTree<LootFound>(session.Events, e => Pickup(e.Hero, NoticeText.Loot(State, e)));
+        this.SubscribeWhileInTree<ResourcePileCollected>(session.Events, e => Say(OwnerOf(e.Hero), e));
+        this.SubscribeWhileInTree<ResourcesFound>(session.Events, e => Say(OwnerOf(e.Hero), e));
+        this.SubscribeWhileInTree<MapObjectFoundEmpty>(session.Events, e => Say(OwnerOf(e.Hero), e));
+        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e => Say(e.Current, e));
+        this.SubscribeWhileInTree<LootFound>(session.Events, e =>
+        {
+            if (!Say(OwnerOf(e.Hero), e))
+            {
+                Pickup(e.Hero, NoticeText.Loot(State, e));
+            }
+        });
         this.SubscribeWhileInTree<ArtifactGained>(session.Events, e =>
         {
             if (e.Source == ArtifactSource.Pickup)
@@ -107,8 +139,6 @@ public partial class NoticePanel : PanelContainer
         });
         this.SubscribeWhileInTree<ArtifactBackpackFull>(session.Events, e =>
             Visit(e.Hero, Texts.Line("card.full", ("hero", State.GetHero(e.Hero).Name), ("artifact", State.Artifacts.Get(e.Artifact).Name))));
-        this.SubscribeWhileInTree<ResourcesFound>(session.Events, e =>
-            Visit(e.Hero, ResourceProviderRules.Describe(e.Resources), "q_event-reward", e.Object));
         this.SubscribeWhileInTree<SpellsLearned>(session.Events, e =>
         {
             if (State.FindObject(e.Town) is Shrine)
@@ -126,15 +156,6 @@ public partial class NoticePanel : PanelContainer
         });
         this.SubscribeWhileInTree<KeyReceived>(session.Events, e =>
             Visit(e.Hero, Texts.Line("card.key", ("hero", State.GetHero(e.Hero).Name), ("colour", e.Colour)), "q_event-reward"));
-        this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
-        {
-            if (e.Current is { } owner && _playsHere(owner) && State.FindObject(e.Object) is { } site
-                && site is Mine or CreatureDwelling)
-            {
-                Tell(owner, Texts.Line("card.captured", ("site", site.Definition.Name), ("player", State.GetPlayer(owner).Name)),
-                    "q_event-reward", Texts.Key("card.visit"));
-            }
-        });
 
         // A single visit can give four stats, or a status and movement. Keep its effects together.
         this.SubscribeWhileInTree<MapObjectCollected>(session.Events, e =>
@@ -194,7 +215,9 @@ public partial class NoticePanel : PanelContainer
 
     public override void _UnhandledKeyInput(InputEvent @event)
     {
-        if (IsVisibleInTree() && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+        // Enter and Space come here only while Continue has no focus: the menu was open over the card.
+        if (IsVisibleInTree() && IsCovered?.Invoke() != true
+            && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape or Key.Enter or Key.KpEnter or Key.Space })
         {
             Continue();
             GetViewport().SetInputAsHandled();
@@ -208,7 +231,7 @@ public partial class NoticePanel : PanelContainer
             return;
         }
 
-        ShowCurrent();
+        _notices.AwaitWalk(ShowCurrent); // the computer's heroes may still be walking
         if (!_playsHere(player))
         {
             return;
@@ -255,48 +278,97 @@ public partial class NoticePanel : PanelContainer
             return;
         }
 
-        if (!_waiting.TryGetValue(player, out var queue))
+        _notices.Add(player, new Notice(kind ?? Texts.Key("card.notice"), subject, text, picture), ShowCurrent);
+        Changed?.Invoke(); // the map waits from now on, the card opens on arrival
+    }
+
+    private PlayerId? OwnerOf(HeroId id) => State.FindHero(id)?.Owner;
+
+    /// <summary>
+    /// Says on the status line, once the hero has walked there, what needs no card; false when <paramref name="e"/> does. The line comes at the
+    /// frame's end, after the move's own ("Arrived").
+    /// </summary>
+    private bool Say(PlayerId? player, IEvent e)
+    {
+        if (NoticeText.StatusLine(State, e) is not { } line)
         {
-            _waiting[player] = queue = [];
+            return false;
         }
 
-        queue.Enqueue(new Notice(kind ?? Texts.Key("card.notice"), subject, text, picture));
-        if (player == State.CurrentPlayer.Id && _session.InShownTurn)
+        if (player is { } owner && _playsHere(owner))
         {
+            _afterWalk(() => Callable.From(() =>
+            {
+                if (IsInstanceValid(this) && IsInsideTree() && State.CurrentPlayer.Id == owner)
+                {
+                    _say(line);
+                }
+            }).CallDeferred());
+        }
+
+        return true;
+    }
+
+    /// <summary>A question or the pause comes before the cards, or has gone.</summary>
+    public void Cover(bool covered)
+    {
+        if (_notices.Covered != covered)
+        {
+            _notices.Covered = covered;
             ShowCurrent();
         }
     }
 
-    public void Cover(bool covered)
-    {
-        _covered = covered;
-        ShowCurrent();
-    }
-
     private void Continue()
     {
-        if (_waiting.TryGetValue(State.CurrentPlayer.Id, out var queue) && queue.TryPeek(out var first) && ReferenceEquals(first, _shown))
+        if (_shown is { } card && _notices.Read(State.CurrentPlayer.Id, card))
         {
-            queue.Dequeue();
             ShowCurrent();
         }
     }
 
     private void ShowCurrent()
     {
-        if (_covered || !_waiting.TryGetValue(State.CurrentPlayer.Id, out var queue) || !queue.TryPeek(out var notice))
+        if (!_session.InShownTurn)
         {
-            Hide();
+            ShowLater(); // another person's command of a simultaneous day (ADR-366): once the game is back in the turn shown here
             return;
         }
 
-        if (!ReferenceEquals(_shown, notice))
+        if (_notices.Open(State.CurrentPlayer.Id) is { } notice)
         {
-            _shown = notice;
-            _card.Present(notice.Kind, notice.Subject, notice.Picture);
-            _card.Consequences(notice.Text, result: true);
+            if (!ReferenceEquals(_shown, notice))
+            {
+                _shown = notice;
+                _card.Present(notice.Kind, notice.Subject, notice.Picture);
+                _card.Consequences(notice.Text, result: true);
+            }
+
+            Show();
+        }
+        else
+        {
+            Hide();
         }
 
-        Show();
+        Changed?.Invoke();
+    }
+
+    /// <summary><see cref="ShowCurrent"/> at the frame's end.</summary>
+    private void ShowLater() => Callable.From(() =>
+    {
+        if (IsInstanceValid(this) && IsInsideTree())
+        {
+            ShowCurrent();
+        }
+    }).CallDeferred();
+
+    /// <summary>The open card takes Enter, Space and the controller's A, unless the menu is open or the player is typing.</summary>
+    private void FocusContinue()
+    {
+        if (IsInstanceValid(this) && IsVisibleInTree() && IsCovered?.Invoke() != true && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit))
+        {
+            _continue.GrabFocus(hideFocus: true);
+        }
     }
 }

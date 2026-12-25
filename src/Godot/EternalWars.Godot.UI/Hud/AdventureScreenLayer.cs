@@ -122,7 +122,7 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         var exchange = new ExchangeScreenPanel();
         AddChild(exchange);
         _exchangeScreen = exchange;
-        exchange.Bind(_session);
+        exchange.Bind(_session, _context.AfterPlayback);
         exchange.IsCovered = menuOpen;
         exchange.Announce = _announce;
         _fullScreens.Add(exchange);

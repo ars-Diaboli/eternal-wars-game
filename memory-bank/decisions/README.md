@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-754**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-755**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -24,7 +24,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 51 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 10 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
-| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 42 |
+| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 43 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 56 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
@@ -787,3 +787,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | optional reductions implemented, integrated resolution proposed. Supersedes the mandatory reductions in ADR-735. |
 | [753](architecture.md#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | architecture | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
+| [754](presentation-interface.md#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | presentation-interface | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |

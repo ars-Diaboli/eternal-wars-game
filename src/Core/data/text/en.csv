@@ -612,12 +612,15 @@ card.fight,Fight the guards
 card.army,Unchecked stacks will be left behind.
 card.unknown,Outcome unknown
 card.unchanged,No immediate change
-card.empty,Nothing collected
 card.full,{hero} has no room for {artifact}.
 card.spell,{hero} learns {spell}.
 card.sight,{site} reveals the surrounding area.
 card.key,{hero} receives the {colour} key.
 card.captured,{site} now belongs to {player}.
+notice.collected,{hero} collects {resources}.
+notice.collected-at,{hero} collects {resources} at the {site}.
+notice.nothing,{hero} leaves with nothing.
+notice.empty,Nothing more to find at the {site} for now.
 card.status,{amount} {stat}  ·  {duration}
 card.battle,Next battle
 card.week,Until the end of the week

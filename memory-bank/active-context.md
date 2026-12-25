@@ -1,6 +1,6 @@
 # Active context
 
-**24 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
+**25 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
 [Detailed reproduction notes](completed/handoff-2026-12-21.md) preserve previous checks and investigations.
 
 ## Current work
@@ -27,6 +27,7 @@
   at both zoom limits. Repeat the [siege checks](../docs/papers/battle-scene-plan.md#siege-camera-checks)
   after changes to the street, gate or keep.
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).
+  A new window over the map waits for the hero and holds the map ([when a window opens](../docs/design/presentation/camera-and-ui.md#camera-and-ui), ADR-754).
   The horse for Move and alternative map level selector remain studies.
 - **Performance**. Keep the fully revealed dense stress case separate from
   [normal-sight targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets).

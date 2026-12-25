@@ -53,7 +53,7 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
             game.AddChild(autoLayer);
             parts.AutoCombat = new AutoCombatPanel();
             autoLayer.AddChild(parts.AutoCombat);
-            parts.AutoCombat.Bind(session, battle);
+            parts.AutoCombat.Bind(session, battle, parts.Context.AfterPlayback);
         }
         else
         {

@@ -51,6 +51,9 @@ public partial class StatusBar : PanelContainer
     /// <summary>The subject was last set by the pointer over a HUD control (or over none of them), not by <see cref="ShowSubject"/>.</summary>
     public bool ControlSubject { get; private set; }
 
+    /// <summary>A control laid over the whole screen to take clicks (ADR-754): the pointer over it is over the map, not over a control.</summary>
+    public Control? Cover { get; set; }
+
     /// <summary>The detail: the latest message or the subject's description; the HUD and the map input write their messages here.</summary>
     public Label Message { get; } = new()
     {
@@ -215,7 +218,7 @@ public partial class StatusBar : PanelContainer
         }
 
         _describePending = false;
-        if (GetViewport().GuiGetHoveredControl() is { } control)
+        if (GetViewport().GuiGetHoveredControl() is { } control && control != Cover)
         {
             DescribeControl(control);
         }
