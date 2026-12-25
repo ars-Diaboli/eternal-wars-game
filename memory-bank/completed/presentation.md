@@ -305,3 +305,4 @@
 - [x] Tier-4 growth 2 and 2.5 with a half growth (ADR-509), the lines and upgrades tuned to ADR-507
 - [x] The owner's combat roles (ADR-513): 44 creatures' shots, throwers without the melee penalty, three shooters made melee, placeholder
       spells; a creature caster picks among its spells (ADR-514); magic channel (Familiar) and blinding attack (Unicorn) (ADR-515)
+- [x] Battles between computers open only [where the player sees them](../../docs/design/presentation/battle.md#battle-screen) (ADR-760), so the computers' turn no longer stops for each one in the fog

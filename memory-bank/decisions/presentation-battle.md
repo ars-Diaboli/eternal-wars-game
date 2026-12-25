@@ -16,6 +16,7 @@
 | [741](#adr-741-battle-camera-detail-and-timing-2026-12-21) | Battle camera detail and timing (2026-12-21) | implemented |
 | [747](#adr-747-controller-focus-and-cancellation-in-battle-2026-12-21) | Controller focus and cancellation in battle (2026-12-21) | implemented |
 | [749](#adr-749-articulated-battle-creatures-2026-12-22) | Articulated battle creatures (2026-12-22) | implemented |
+| [760](#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
 
 ### ADR-314: The battle HUD restyle: side plates, a bottom row of the stack panel, the timeline and a 4 × 2 action grid; spells and warcries in a battle spell book; an attack estimate with kills and the return blow (ADR-110, ADR-156, ADR-195, ADR-309, owner, 2026-11-26)
 
@@ -143,3 +144,22 @@ Sample joint rotations from the existing travel, strike, impact and fall cues. R
 the rest pose when playback clears. Keep the adventure guard, rules, occupied cells
 and saved state independent of the model. Compare [matching frames](../../docs/papers/battle-scene-plan.md#articulated-creatures)
 before expanding a family.
+
+### ADR-760: On one computer a battle between computers opens only where the player sees it (2026-12-25)
+
+**Status**: implemented. Extends ADR-195, ADR-366 and ADR-452.
+
+One computer's screen opened the report of every battle, those between computers in the fog too, and each waited for Enter. On the biggest
+map that is two or three a day, and each told the player who fought there and with what. A tournament had this problem
+first and shows no such battle (ADR-366). A LAN game never did (ADR-195).
+
+- **Sight decides, not interest.** A computer's hero is drawn where the map's viewer sees it, so its battle opens by the same sight:
+  the one the map is drawn with, which on a shared screen is the last person's who played. Asking any person of a hot-seat game would show
+  one of them what only another sees. The place and both heroes must be in sight, as the report names them: a hero can strike a guard at
+  the edge of sight out of the fog, or under Veil III.
+- **Some always open**: a battle a person fights, and the one that decides an arena, whose result ends the game for everyone.
+- **The rest go by unseen**, with no line in their place. A player finds a beaten guard or a changed flag on coming near, as with
+  everything else that changed in the fog.
+
+The [current rule](../../docs/design/presentation/battle.md#battle-screen) lives with the battle screen. `BattleSeats.Shows` takes the viewer,
+so the rule is tested without the engine. `TournamentRules.Shown` went into it.

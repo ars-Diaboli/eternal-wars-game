@@ -140,6 +140,11 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
 - **Deployment**: the deploying player's columns tinted in their colour; no timeline; a wide Start battle in the middle of the bottom row,
   and the grid shows only Quick combat, Combat settings and Menu. A stack is placed by dragging it, or by a click on it and then on a
   cell; while carried its place shows under the pointer, over the HUD too.
+- **Which battles open** (ADR-760). A battle a person here fights always opens. On one computer a battle no person fights
+  opens at its report, and only when the player at the screen sees it: its place and the heroes fighting there are in sight on the
+  map shown. Explored ground stays in sight unless the game's fog closes again. Veil III hides a hero. Any other is fought unseen
+  and the computer's turn goes on. The battle that decides an arena always opens. A
+  [tournament or LAN game](../victory-and-modes.md#game-modes) opens only its own people's battles, the replay viewer every one.
 - **Battle report** (ADR-684). Victory or Defeat refers to the one player at this screen. With both or neither side here,
   the title names the winner. Below the reason, the attacker and defender each have a row with portraits, counts and a total,
   including zero. The winner's rewards include experience, raised troops and acquired loot. The action below the scrolling

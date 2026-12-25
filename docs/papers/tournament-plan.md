@@ -234,7 +234,7 @@ tournaments before any screen exists.
   last day's notice, the computer building up while the person ends each day, the battle on day 8 against its grown army with Retreat and
   Surrender greyed out, and the result screen.
   - **Found:** the person watched the computer's battles in the computer's zone (a siege of a neutral town, its whole army shown). Now a
-    tournament battle no person fights is shown on no screen (`TournamentRules.Shown`, `BattleView3D`).
+    tournament battle no person fights is shown on no screen (`BattleSeats.Shows`, `BattleView3D`).
 - **Hot-seat, seen in Godot** (smoke `game-tournament-hot-seat`, two days): each turn shows only its player's zone and the countdown, each
   person's last day opens with the notice, the two people's battle on day 3 (its deployment step, then quick combat), the result screen.
   - **Found:** the screen turned to the next person's zone as soon as a turn ended. The hand-over screen (step 5) now opens each turn,

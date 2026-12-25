@@ -18,12 +18,14 @@ internal sealed class BattleComposer(GameParts parts, SettingsComposer settings)
         var game = parts.Game!;
         var session = parts.Session;
 
-        // A LAN game shows only the battles of this computer's players, each commanding its own side (ADR-195).
+        // A LAN game shows only the battles of this computer's players, each commanding its own side (ADR-195). On one computer the others' battles
+        // are shown where the map's viewer sees them (ADR-760).
         var battle = parts.Battle = new BattleView3D
         {
             Graphics = GraphicsLevel.Of(parts.Interface.Graphics),
             Watching = parts.Watching || (parts.ProbeBattleViews && parts.Host is null && parts.Client is null),
             PlaysHere = parts.Host is null && parts.Client is null ? null : p => !director.PlaysElsewhere(p),
+            Viewer = () => parts.Context.Viewer,
             ShowGrid = parts.Interface.BattleGrid, ShowReach = parts.Interface.BattleReach, // the combat settings (ADR-314)
         };
         game.AddChild(battle);

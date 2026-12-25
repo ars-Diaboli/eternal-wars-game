@@ -16,18 +16,6 @@ public static class TournamentRules
     /// <summary>Why a player of a tournament cannot send the other resources (ADR-366): the two never trade.</summary>
     public static KeyedLine NoTradingRefusal { get; } = KeyedLine.Of("refusal.trade.tournament");
 
-    /// <summary>
-    /// Whether a screen shows <paramref name="battle"/> (ADR-366): in a tournament only a battle a person fights, so the computer's fights in its
-    /// own zone tell the person nothing of its army; in other games every battle. A LAN game's screens show only their own players' battles
-    /// besides (ADR-195).
-    /// </summary>
-    public static bool Shown(GameState state, Battles.BattleState battle)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(battle);
-        return !state.Rules.Tournament || new[] { battle.Attacker, battle.Defender }.Any(p => !p.IsComputer && p.Owner is not null);
-    }
-
     /// <summary>The length when the game names none: two weeks.</summary>
     public const int DefaultDays = 14;
 

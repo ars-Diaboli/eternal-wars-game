@@ -161,7 +161,7 @@ $scenarios = @(
     @{ Name = 'game-arena'; App = 'EternalWars.Game'; Frames = 110; Map = $arenaMap
        Input = '3:key:Enter;8:press:End turn;12:key:Enter;50:key:Q;75:key:Enter;85:press:Play again' },
     # A shipped arena map from the new-game screen's Arenas tab (ADR-180, ADR-201): Four Banners, two against two with random towns; start,
-    # then end day 1 and the computer players prepare (their battles show; day 2 and the result are the game-arena scenario's).
+    # then end day 1 and the computer players prepare (a battle of theirs in Blue's sight shows its report; day 2 and the result are the game-arena scenario's).
     @{ Name = 'game-arena-shipped'; App = 'EternalWars.Game'; Frames = 60
        Input = '4:press:All maps;6:choose:Arenas;8:click:@Four Banners;12:click:@Start;30:press:End turn;34:key:Enter' },
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
@@ -650,9 +650,9 @@ $scenarios = @(
     @{ Name = 'game-new-game-browser'; App = 'EternalWars.Game'; Frames = 24; Resolution = '1920x1080'
        Input = '4:expect:All maps;6:expect:Demo Valley;8:expect:Victory: defeat every opponent;10:press:All maps;12:choose:Arenas;14:expect:Four Banners;16:expect:Day 1 is preparation;17:press:Arenas;19:choose:All maps;22:expect:All maps' },
     # A shipped map file (ADR-759) is found in the list by its name and started. Its two opening messages are read and the turn is ended; the
-    # computer players move until the report of their first battle waits for Enter.
-    @{ Name = 'game-shipped-map-file'; App = 'EternalWars.Game'; Frames = 70
-       Input = '6:press:Shattered Coast;12:expect:Shattered Coast;16:click:@Start;30:expect:There was one coast here once;32:press:Next;38:expect:The islanders wade;40:press:OK;48:press:End turn;52:key:Enter' },
+    # computer players' battles in the fog open no report (ADR-760), so the next day comes by itself.
+    @{ Name = 'game-shipped-map-file'; App = 'EternalWars.Game'; Frames = 110
+       Input = '6:press:Shattered Coast;12:expect:Shattered Coast;16:click:@Start;30:expect:There was one coast here once;32:press:Next;38:expect:The islanders wade;40:press:OK;48:press:End turn;52:key:Enter;106:expect:M1 W1 D2;106:expect-no:Return to the map' },
     # A real click must reach Start above the status bar with Details expanded at the minimum height.
     @{ Name = 'game-new-game-start-720p'; App = 'EternalWars.Game'; Frames = 36; Resolution = '1280x720'
        Input = '4:expect:All maps;6:expect:Controlled by;8:click:@Details;12:expect:Advanced rules;14:click:@Turn timer;18:expect:Seed;21:click:@Start;32:expect:End turn' },
@@ -834,10 +834,10 @@ $scenarios = @(
     # loaded: the saved-game screen with both colours played here, Start: Blue's day 1 with the hero before the dwelling.
     @{ Name = 'game-save-load'; App = 'EternalWars.Game'; Frames = 170; Map = $caravanMap
        Input = '3:key:Enter;8:key:F5;12:key:Up;24:key:Escape;30:key:F9;40:key:F10;46:click:600,540;48:text:smoke;56:press:Save;60:key:Escape;64:press:End turn;68:key:Enter;76:key:Enter;84:key:F10;88:press:Main menu;98:press:Continue;112:press:Start;122:key:F10;126:press:Main menu;132:press:Load;138:click:800,326;140:expect:smoke;142:click:@Load#1;154:press:Start' },
-    # Ember March (ADR-114): start, end the turn (the computer plays Red; its battle with the cavern guard shows, Enter on its result), open
+    # Ember March (ADR-114): start, end the turn (the computer plays Red, then day 2 comes by itself), open
     # the town screen with its building tree, close it.
-    @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap
-       Input = '3:key:Enter;12:press:End turn;16:key:Enter;62:key:Enter;72:key:T;84:key:Escape' },
+    @{ Name = 'game-ember-march'; App = 'EternalWars.Game'; Frames = 80; Map = $emberMap
+       Input = '3:key:Enter;12:press:End turn;16:key:Enter;60:expect:M1 W1 D2;62:key:T;74:key:Escape' },
     # Inspector rows (ADR-114) on Ember March: Select, then in the Inspector (showing from the start) a Minor artifact pickup, the witch hut, the sphinx, the hero (artifacts).
     @{ Name = 'editor-inspector-objects'; App = 'EternalWars.MapEditor'; Frames = 38; Map = $emberMap
        Input = '3:click:@Select;9:click:600,176;16:click:612,350;23:click:985,462;30:click:378,247' },

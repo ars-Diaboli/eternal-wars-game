@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-760**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-761**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -22,7 +22,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [multiplayer.md](multiplayer.md) | The host and clients, each client's view, the lobby, live battles, LAN saves, start zones and the simultaneous first week. | 21 |
 | [project-and-scope.md](project-and-scope.md) | Scope and phases, the owner's batches of answers that touch several areas, phase close-outs and the Godot checks, closing reviews. | 23 |
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 51 |
-| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 10 |
+| [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 45 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
@@ -793,3 +793,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [757](presentation-interface.md#adr-757-a-tooltip-adds-only-what-the-screen-does-not-show-2026-12-25) | presentation-interface | A tooltip adds only what the screen does not show (2026-12-25) | implemented. Extends ADR-506, ADR-694 and ADR-755. |
 | [758](adventure-map.md#adr-758-the-shipped-maps-get-their-own-landscapes-with-equal-finds-for-every-start-adr-046-adr-114-adr-180-adr-554-2026-12-25) | adventure-map | The shipped maps get their own landscapes, with equal finds for every start (ADR-046, ADR-114, ADR-180, ADR-554, 2026-12-25) | implemented |
 | [759](adventure-map.md#adr-759-sixteen-shipped-map-files-composed-from-recipes-adr-020-adr-201-adr-259-adr-758-2026-12-25) | adventure-map | Sixteen shipped map files, composed from recipes (ADR-020, ADR-201, ADR-259, ADR-758, 2026-12-25) | implemented |
+| [760](presentation-battle.md#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | presentation-battle | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |

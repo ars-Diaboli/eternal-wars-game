@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -64,16 +65,35 @@ public sealed class BattleSeats
     public PlayerId? QuickCombatPlayer => !Watching && People is { Count: > 0 } people && people.All(Here) ? people[0] : null;
 
     /// <summary>
-    /// Whether this screen opens <paramref name="battle"/>: the replay viewer every battle; on one computer every battle but a tournament's that no
-    /// person fights (ADR-366); in a LAN game one whose side a person here commands (ADR-195).
+    /// Whether this screen opens <paramref name="battle"/>: the replay viewer every battle, any other screen one whose side a person here commands
+    /// (ADR-195). On one computer it also opens a battle no person fights when <paramref name="viewer"/>, whose sight the map is drawn with (null
+    /// sees everything), sees it fought (ADR-760), and the one that decides the game. A tournament never does (ADR-366): the players learn nothing
+    /// of each other before their battle.
     /// </summary>
-    public bool Shows(BattleState battle) => Watching || (PlaysHere is null
-        ? TournamentRules.Shown(_state, battle)
-        : new[] { battle.Attacker, battle.Defender }.Any(p => !p.IsComputer && p.Owner is { } owner && Here(owner)));
+    public bool Shows(BattleState battle, PlayerId? viewer)
+    {
+        if (Watching || new[] { battle.Attacker, battle.Defender }.Any(p => !p.IsComputer && p.Owner is { } owner && Here(owner)))
+        {
+            return true;
+        }
+
+        return PlaysHere is null && !_state.Rules.Tournament
+            && (_state.DecidingBattle is { Result: DecidingBattleResult.Fighting } || viewer is not { } eyes || Sees(eyes, battle));
+    }
 
     /// <summary>The sides of <paramref name="battle"/> played at this screen, for the result's title (<see cref="BattleSummary.SidesPlayedHere"/>; none when watching).</summary>
     public IReadOnlySet<BattleSide> SidesPlayedHere(BattleState battle) =>
         Watching ? new HashSet<BattleSide>() : BattleSummary.SidesPlayedHere(_state, battle, PlaysHere);
+
+    /// <summary>
+    /// The place is in sight, and so is each side's hero, whose presence the battle would give away: one on the map as the map shows it (the
+    /// attacker still stands beside the place, perhaps in the fog), one in a garrison unless Veil III hides it (ADR-120).
+    /// </summary>
+    private bool Sees(PlayerId viewer, BattleState battle) =>
+        _state.Fog.IsInSight(viewer, battle.Location)
+        && new[] { battle.Attacker, battle.Defender }.All(p => p.Hero is not { } id
+            || (_state.MapHero(id) is { } rider ? _state.CanSee(viewer, rider)
+                : _state.FindHero(id) is not { } garrisoned || !AdventureMagic.VeilConcealsAt(_state, garrisoned, viewer, battle.Location)));
 
     private PlayerId? CommanderHere(BattleSide side) => _battles.Commander(side) is { } commander && Here(commander) ? commander : null;
 }

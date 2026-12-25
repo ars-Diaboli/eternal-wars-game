@@ -199,6 +199,9 @@ public partial class BattleView3D : Node3D
     /// </summary>
     public Func<PlayerId, bool>? PlaysHere { get; init; }
 
+    /// <summary>Whose sight the map is drawn with: a battle no person fights opens only where they see it (ADR-760). Null sees everything.</summary>
+    public Func<PlayerId?> Viewer { get; init; } = () => null;
+
     /// <summary>The open battle's seats at this screen (ADR-452): <see cref="PlaysHere"/> and <see cref="Watching"/>, set when the view is bound.</summary>
     public BattleSeats Seats { get; private set; } = null!;
 
@@ -524,7 +527,7 @@ public partial class BattleView3D : Node3D
 
     // Reject a hidden restore before reconstructing even the actor and siege snapshots.
     private bool CanOpen(BattleState battle) =>
-        Seats.Shows(battle) && (!IsOpen || _session.State.SlotPlayer == _slot);
+        Seats.Shows(battle, Viewer()) && (!IsOpen || _session.State.SlotPlayer == _slot);
 
     private void Open(BattleStarted e, SceneryModels? reuse = null)
     {

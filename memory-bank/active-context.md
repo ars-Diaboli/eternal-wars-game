@@ -11,6 +11,8 @@
   [map checks](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
   Use the [assembly tools](../docs/technical/geometry.md#reusable-assemblies) for new variants and
   keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
+- **Battle reports** (ADR-760). A battle no person fights opens only [where the player sees it](../docs/design/presentation/battle.md#battle-screen).
+  A smoke script that ends a turn needs an Enter only for a computer's battle in sight.
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)
   with a physical controller. Cell targeting still uses the mouse.
 - **Creature motion** (ADR-749). Use the [feathered flyer checks](../docs/papers/battle-scene-plan.md#feathered-flyers)
