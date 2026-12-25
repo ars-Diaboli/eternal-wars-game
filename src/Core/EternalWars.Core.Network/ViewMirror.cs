@@ -19,7 +19,8 @@ namespace EternalWars.Core.Network;
 /// <remarks>
 /// The views know heroes from the events that bring them onto the map; a hero that comes into sight is announced with
 /// <see cref="HeroPlaced"/> before the host's events, one that goes out of it with <see cref="HeroRemoved"/> after them. An event naming a hero
-/// or an object the view does not hold (it was in sight only in between two updates) is left out, unless it takes one away.
+/// or an object the view does not hold (it was in sight only in between two updates) is left out, unless it takes one away or the hero is a
+/// town's former governor.
 /// </remarks>
 internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewer, IEventBus bus)
 {
@@ -263,7 +264,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         sink.AddObject(mapObject, index >= 0 ? Math.Min(index, state.Objects.Count) : null);
     }
 
-    /// <summary>Whether the view holds every hero and object the event names (or the event takes one away).</summary>
+    /// <summary>Whether the view holds every hero and object the event names, a former governor aside (or the event takes one away).</summary>
     private bool Holds(IEvent e)
     {
         if (Departures.Contains(e.GetType()))
@@ -280,6 +281,8 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
 
             var missing = property.GetValue(e) switch
             {
+                // A governor beaten or dismissed: the post is vacant all the same.
+                HeroId when e is GovernorChanged && property.Name == nameof(GovernorChanged.Previous) => false,
                 HeroId hero => !HoldsHero(hero),
                 MapObjectId mapObject => state.FindObject(mapObject) is null && state.Memory.Get(viewer, mapObject) is null,
                 _ => false,

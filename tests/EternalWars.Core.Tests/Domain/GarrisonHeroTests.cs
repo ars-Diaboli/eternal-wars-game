@@ -30,9 +30,9 @@ public class GarrisonHeroTests
         "............",
     ];
 
-    private static (GameSession Session, Town Town, Hero Hero) Setup(Action<GameState>? before = null)
+    private static (GameSession Session, Town Town, Hero Hero) Setup(Action<GameState>? before = null, int width = 12)
     {
-        var state = Create(Rows);
+        var state = Create([.. Rows.Select(row => row.PadRight(width, '.'))]);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         town.Garrison.Set(0, new CreatureStack(BuiltInCreatures.Footman, 5));
         var hero = state.GetHero(A);
@@ -182,6 +182,43 @@ public class GarrisonHeroTests
         Assert.Equal(
             [new HeroDefeated(hero.Id, Blue, "Alpha", Retreated: false, town.Id), new ObjectOwnerChanged(town.Id, town.Definition.Kind, Blue, Red)],
             fall); // the hero, then its town
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ABeatenGarrisonHero_GovernsNoTownAnyMore_AndTheViewsAreToldOnce(bool itsOwnTown)
+    {
+        var (session, town, hero) = Setup(state =>
+        {
+            state.GetHero(B).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 30));
+            state.GetHero(A).Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Basic);
+        }, width: 16);
+        var state = session.State;
+        var governed = itsOwnTown ? town : AddTown(state, TownIds.Haven, 8, 0, Blue);
+        if (!itsOwnTown)
+        {
+            session.Execute(new AppointGovernorCommand(Blue, governed.Id, hero.Id)).ThrowIfRejected();
+        }
+
+        Assert.Same(hero, StewardshipRules.GovernorOf(state, governed)); // of its own town from the start: it stands at the gate
+        session.Execute(new EnterGarrisonCommand(Blue, town.Id)).ThrowIfRejected();
+        session.EndTurn();
+        var told = new List<(GovernorChanged Event, Hero? Governor)>();
+        session.Events.Subscribe<GovernorChanged>(e => told.Add((e, StewardshipRules.GovernorOf(state, governed))));
+
+        session.MoveTo(B, town.VisitPosition);
+        session.AutoResolve();
+
+        Assert.Equal((new GovernorChanged(governed.Id, hero.Id, null), null), Assert.Single(told));
+        Assert.Equal(itsOwnTown ? null : hero.Id, governed.Governor); // the other town keeps the id: a save made before the event replays to it
+        if (!itsOwnTown)
+        {
+            session.MoveTo(B, governed.VisitPosition);
+            Assert.Equal(Red, governed.Owner);
+            Assert.Null(governed.Governor);
+            Assert.Single(told); // it was vacant already
+        }
     }
 
     [Fact]

@@ -137,10 +137,11 @@ public sealed class TownVisitService(GameState state, IEventPublisher events, Pr
             events.Publish(new GarrisonChanged(town.Id, town.Garrison.Slots.ToList()));
         }
 
-        if (town.Governor is { } governor)
+        var governor = StewardshipRules.GovernorOf(state, town); // null for one that is gone: its post was announced vacant then
+        town.Governor = null;
+        if (governor is not null)
         {
-            town.Governor = null;
-            events.Publish(new GovernorChanged(town.Id, governor, null));
+            events.Publish(new GovernorChanged(town.Id, governor.Id, null));
         }
 
         Ownership.SetOwner(town, owner, events);

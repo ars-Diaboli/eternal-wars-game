@@ -137,5 +137,19 @@ public class EventAudienceTests
         Assert.False(stranger.Shows(defeat, NoBattle));
     }
 
+    [Fact]
+    public void AGovernorWhoIsGone_IsToldOfToTheTownsOwnerOnly()
+    {
+        var state = TestWorld.Create("............", "............", "............", "............", "............", "............", "............", "............", "A.........B.");
+        var town = TestWorld.AddTown(state, TownIds.Haven, 0, 0, TestWorld.Blue);
+        var owner = new PlayerViewFeed(state, TestWorld.Blue);
+        var other = new PlayerViewFeed(state, TestWorld.Red);
+
+        var vacant = new GovernorChanged(town.Id, new HeroId(99), null); // a garrison hero, gone by now: no view ever held it
+        Assert.True(owner.Shows(vacant, NoBattle));
+        state.Fog.RevealAll(TestWorld.Red);
+        Assert.False(other.Shows(vacant, NoBattle)); // it sees the town, and would learn that a hero it never saw is gone
+    }
+
     private sealed record UndeclaredEvent : IEvent;
 }

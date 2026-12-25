@@ -291,6 +291,55 @@ public partial class LanGameTests
     }
 
     [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    public void AGovernorWhoIsGone_LeavesThePostInItsOwnersView_AndTheViewSaysSo(bool refog, bool garrisoned, bool beaten)
+    {
+        // Alpha governs Blue's second town from the map or from the garrison of the first one, then is beaten there or dismissed.
+        var row = new string('.', 30);
+        var two = Create(refog ? Refog : GameOptions.Default, row, row, row, row, row, row, "...A" + new string('.', 25) + "C", row, "...B" + new string('.', 26));
+        var state = new GameState(two.Map, [new Player(Blue, "Blue", true), new Player(Red, "Red", false)], two.Heroes, options: two.Options);
+        var first = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        var governed = AddTown(state, TownIds.Haven, 20, 0, Blue);
+        state.GetHero(A).Skills.Set(BuiltInSkills.Stewardship, SkillLevel.Basic);
+        state.GetHero(B).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 30));
+        var (session, host) = HostGame(state, remote: [Blue]);
+        var client = Join(host);
+        var view = client.Session!;
+        view.Execute(new AppointGovernorCommand(Blue, governed.Id, A)).ThrowIfRejected();
+        if (garrisoned)
+        {
+            view.Execute(new EnterGarrisonCommand(Blue, first.Id)).ThrowIfRejected();
+        }
+
+        Pump(host, client);
+        Hero? Governor() => StewardshipRules.GovernorOf(view.State, (Town)view.State.GetObject(governed.Id));
+        Assert.Equal(A, Governor()?.Id);
+        var told = new List<(GovernorChanged Event, Hero? Governor)>();
+        view.Events.Subscribe<GovernorChanged>(e => told.Add((e, Governor())));
+
+        if (beaten)
+        {
+            view.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
+            Pump(host, client);
+            session.MoveTo(B, garrisoned ? first.VisitPosition : state.GetHero(A).Position);
+            session.AutoResolve();
+        }
+        else
+        {
+            view.Execute(new DismissHeroCommand(Blue, A)).ThrowIfRejected();
+        }
+
+        Pump(host, client);
+        Assert.Null(state.FindHero(A));
+        Assert.Equal((new GovernorChanged(governed.Id, A, null), null), Assert.Single(told)); // vacant before the views hear of it
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void AMineLostUnseen_FliesItsNewFlagInItsFormerOwnersView_OnceThatPlayersHeroHasPassedIt(bool joinsAgain)

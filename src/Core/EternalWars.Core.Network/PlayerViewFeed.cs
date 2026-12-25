@@ -45,7 +45,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     /// <summary>The <see cref="Audience.Special"/> events, each decided in <see cref="ShowsSpecial"/>.</summary>
     internal static readonly IReadOnlySet<Type> SpecialEvents =
         new HashSet<Type> { typeof(CommandExecuted), typeof(DecisionRequested), typeof(DecisionResolved), typeof(HeroMoved), typeof(HeroTeleported),
-            typeof(HeroDismissed), typeof(HeroDefeated) };
+            typeof(HeroDismissed), typeof(HeroDefeated), typeof(GovernorChanged) };
 
     /// <summary>
     /// The events after which an update looks only at the pieces they name: their rules change no hero or map object they do not name (a player's
@@ -266,6 +266,8 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
                 return SawGo(dismissed.Hero, dismissed.Owner, dismissed.Town);
             case HeroDefeated defeated:
                 return SawGo(defeated.Hero, defeated.Owner, defeated.Town);
+            case GovernorChanged governor:
+                return state.FindObject(governor.Town) is { } town && Owns(town);
             default:
                 return false;
         }

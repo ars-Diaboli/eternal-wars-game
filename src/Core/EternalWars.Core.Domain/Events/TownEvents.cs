@@ -6,8 +6,12 @@ using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
 
-/// <summary>A town got, lost or changed its governor (ADR-063); null = none.</summary>
-[SeenBy(Audience.Witnesses)]
+/// <summary>
+/// A town got, lost or changed its governor (ADR-063); null = none. Told to the town's owner only, and <paramref name="Previous"/> may be gone from
+/// the game by then: it comes before the governor's <see cref="HeroDefeated"/> or <see cref="HeroDismissed"/>, and before a captured town's
+/// <see cref="ObjectOwnerChanged"/>.
+/// </summary>
+[SeenBy(Audience.Special)]
 public sealed record GovernorChanged(Common.MapObjectId Town, Common.HeroId? Previous, Common.HeroId? Current) : IEvent;
 
 /// <summary>A town building reached <paramref name="Level"/> (dwellings: <see cref="DwellingBuilt"/>).</summary>

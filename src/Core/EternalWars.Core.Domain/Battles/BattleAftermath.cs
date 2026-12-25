@@ -289,7 +289,14 @@ internal sealed class BattleAftermath(
     /// <summary>A beaten garrison hero is gone (it never flees, ADR-112) and the town falls to the winner.</summary>
     public void DefeatGarrisonHero(Town town, Hero inside, Hero winner)
     {
+        var governed = StewardshipRules.TownGovernedBy(state, inside); // asked while the hero can still be found
         town.GarrisonHero = null;
+        if (governed is not null)
+        {
+            // Vacant with its hero gone (GovernorOf). The town keeps the id until it falls: older saves replay to a state that has it.
+            events.Publish(new GovernorChanged(governed.Id, inside.Id, null));
+        }
+
         RemoveHero(inside, BattleEndReason.Defeated, town);
         towns.Capture(town, winner.Owner);
     }
