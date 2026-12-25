@@ -51,7 +51,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
 
             if (GodotObject.IsInstanceValid(parts.Status))
             {
-                parts.Status.Text = Texts.Line("save.autosave.error", ("error", failure.Message));
+                parts.Hud.TellNews(Texts.Line("save.autosave.error", ("error", failure.Message)));
             }
         }
     }

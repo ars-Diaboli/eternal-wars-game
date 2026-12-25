@@ -37,6 +37,7 @@ internal sealed class HudComposer(GameParts parts)
         hud.DigRequested += mapInput.Dig;
         hud.MoveRequested += mapInput.MoveAlongRoute;
         parts.Context.ViewerChanged += parts.Info.Close;
+        parts.Context.ViewerChanged += mapInput.ForgetHover;
         game.TreeExiting += parts.Info.Close;
         hud.SpellAimed += mapInput.Aim;
         hud.MenuRequested += parts.Menu.Toggle;

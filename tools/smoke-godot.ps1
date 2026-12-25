@@ -819,6 +819,10 @@ $scenarios = @(
     # with the same two objects and Red's own. On Blue's day 2 the hourglass hover should update before the next click.
     @{ Name = 'game-hot-seat-shared'; App = 'EternalWars.Game'; Frames = 70; Map = $questsMap
        Input = '3:key:Enter;10:press:End turn;14:key:Enter;30:press:End turn;34:key:Enter;47:expect:day 2 of the week;50:press:End turn;54:key:Enter' },
+    # Hot-seat with the pointer resting on Blue's dwelling: Z twice ends the turn, and Red reads neither how many Footmen wait for Blue nor
+    # the answer to Blue's Space. The dwelling is named again, as Blue's, once the pointer moves.
+    @{ Name = 'game-hot-seat-hover'; App = 'EternalWars.Game'; Frames = 56; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json')
+       Input = '3:key:Enter;10:key:Space;12:expect:Click a cell to plan a route first;14:move:675,417;20:expect:Footman waiting;22:key:Z;26:key:Z;34:expect:Red;34:expect-no:waiting;34:expect-no:Click a cell to plan a route first;34:expect-no:Creature dwelling' },
     # Saving and loading (ADR-058, ADR-196, ADR-232) on the caravans map (two people): F5 saves quick, a step visits the dwelling (its flag turns
     # blue), F9 loads the quick save back (the hero before the dwelling, its flag grey); F10, the name field, "smoke" and Save; End turn and the
     # hand-over to Red, whose turn's start is autosaved; the menu's Main menu; Continue loads the newest save (the autosave) through the

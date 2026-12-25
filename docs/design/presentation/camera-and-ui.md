@@ -69,6 +69,9 @@
   "Last seen on Day 3"), else the latest message; the hotkey hints are the first. The detail is always one line (a description's line
   breaks become " · "). While the bar shows, a short tooltip (up to three lines and 120 characters after translation) appears there alone,
   including on artifacts. Longer tips keep their pop-ups.
+  When another player takes the screen in hot-seat, the hover text, the hover card and the messages about the last player's moves go.
+  News shows only to the players it is for, and waits for those who do not have the screen: a lost town for its old and new owner, a lost
+  hero for its owner and whoever's turn it was, and a player's defeat or an autosave that failed for everyone.
   For lengthy descriptions with a sheet, the bar gives the inspection gesture (ADR-506, ADR-685). On the
   adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
   "Menu [F10]" button stands on the bar's right end, and before a game and in the replay viewer's battles in the bottom right corner. In

@@ -128,7 +128,7 @@ public sealed class AdventureInputController(
                 break;
             case InputEventKey { Pressed: true } key when SelectedHero is { } hero && KeyboardDirections.ToDirection(key.Keycode) is { } direction:
                 world.PathPreview.Clear();
-                Report(session.Execute(new StepHeroCommand(session.State.CurrentPlayer.Id, hero, direction)));
+                Execute(new StepHeroCommand(session.State.CurrentPlayer.Id, hero, direction));
                 break;
             default:
                 return false;
@@ -186,6 +186,18 @@ public sealed class AdventureInputController(
         return AdventureCursors.ForHover(session.State, player, hero, pointed, turns, _aimedSpell is not null);
     }
 
+    /// <summary>
+    /// Another player takes the screen (hot-seat): the cell under the pointer was named in the last one's words, with what only they know, so it
+    /// is named again at the next pointer move. A spell the last one aimed is not the next one's to cast.
+    /// </summary>
+    public void ForgetHover()
+    {
+        _hovered = null;
+        _aimedSpell = null;
+        RefreshCursor();
+        hud.ForgetHover();
+    }
+
     /// <summary>The cursor is chosen again at the next pointer move (a selection, a spell or a move changed what a click does).</summary>
     private void RefreshCursor() => _cursorCell = null;
 
@@ -230,7 +242,7 @@ public sealed class AdventureInputController(
         }
 
         world.PathPreview.Clear();
-        Report(session.Execute(new DigCommand(session.State.CurrentPlayer.Id, hero)));
+        Execute(new DigCommand(session.State.CurrentPlayer.Id, hero));
     }
 
     private void ClickTile(MapPosition tile)
@@ -242,7 +254,7 @@ public sealed class AdventureInputController(
         {
             _aimedSpell = null;
             world.PathPreview.Clear();
-            Report(session.Execute(new CastAdventureSpellCommand(player, aimed.Hero, aimed.Spell, tile)));
+            Execute(new CastAdventureSpellCommand(player, aimed.Hero, aimed.Spell, tile));
             return;
         }
 
@@ -264,7 +276,7 @@ public sealed class AdventureInputController(
         if (world.PathPreview.Path is { } planned && planned.Hero == hero && planned.Destination == tile)
         {
             world.PathPreview.Clear();
-            Report(session.Execute(new MoveHeroCommand(player, hero, tile)));
+            Execute(new MoveHeroCommand(player, hero, tile));
             return;
         }
 
@@ -294,7 +306,7 @@ public sealed class AdventureInputController(
         }
 
         world.PathPreview.Clear();
-        Report(session.Execute(new MoveHeroCommand(session.State.CurrentPlayer.Id, hero!.Id, route!.Destination)));
+        Execute(new MoveHeroCommand(session.State.CurrentPlayer.Id, hero!.Id, route!.Destination));
     }
 
     /// <summary>
@@ -316,12 +328,18 @@ public sealed class AdventureInputController(
         }
     }
 
-    private void Report(CommandResult result)
+    /// <summary>The status line says how <paramref name="command"/> went, unless it ended the player's turn and the next one has the screen.</summary>
+    private void Execute(GameCommand command)
     {
+        var viewer = context.Viewer;
+        var result = session.Execute(command);
         RefreshCursor();
         // The pointer can stay still while the object beneath it is collected.
         _hovered = null;
         hud.ShowHover(null, Vector2.Zero);
-        hud.Status.Text = MoveOutcomeText.Of(result);
+        if (context.Viewer == viewer)
+        {
+            hud.Status.Text = MoveOutcomeText.Of(result);
+        }
     }
 }

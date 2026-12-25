@@ -177,6 +177,26 @@ public partial class StatusBar : PanelContainer
         }
     }
 
+    /// <summary>
+    /// Another player takes the screen (hot-seat): what the last one pointed at and the messages about their moves go, and <paramref name="message"/>
+    /// is the latest. A control still under the pointer is described again, in the next player's words.
+    /// </summary>
+    public void StartAgain(string message)
+    {
+        ShowSubject(null);
+        Message.Text = message;
+
+        // Twice deferred: after the HUD's parts, which show the next player's things at the frame's end.
+        Callable.From(() =>
+        {
+            if (IsInstanceValid(this) && IsInsideTree() && !_describePending)
+            {
+                _describePending = true;
+                _describeHover.CallDeferred();
+            }
+        }).CallDeferred();
+    }
+
     /// <summary>The latest message, which a subject's description covers while the pointer is over it.</summary>
     private string _message = "";
 

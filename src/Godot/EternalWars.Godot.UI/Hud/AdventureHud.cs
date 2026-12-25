@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Godot.Shared.Cameras;
@@ -34,6 +35,7 @@ public partial class AdventureHud : CanvasLayer
 
     private GameSession _session = null!;
     private MapViewContext _context = null!;
+    private readonly UnreadNews _news = new();
     private StrategyCamera _camera = null!;
     private AdventureHudLayout _layout = null!;
     private AdventureScreenLayer _screens = null!;
@@ -620,6 +622,16 @@ public partial class AdventureHud : CanvasLayer
         HoverCard.Point(_dim.Visible ? null : description, pointer);
     }
 
+    /// <summary>
+    /// Another player takes the screen: nothing the last one pointed at or was told stays on the status bar or the hover card. The bar tells the
+    /// news that waited for the next one.
+    /// </summary>
+    public void ForgetHover()
+    {
+        HoverCard.Point(null, Vector2.Zero);
+        StatusBar.StartAgain(_news.Take(_context.Viewer) ?? "");
+    }
+
     /// <summary>The pointer moved on the same cell: the hover card goes with it, or comes back unless the map is dimmed.</summary>
     public void FollowHover(Vector2 pointer)
     {
@@ -660,7 +672,19 @@ public partial class AdventureHud : CanvasLayer
     /// The status line tells of the game's flow: the deciding battle's day (ADR-097, ADR-366), defeats, a lost last town's grace period, and a
     /// human's lost town or hero (ADR-317).
     /// </summary>
-    public void ReportGameFlow() => GameFlowStatus.Report(this, _session, text => Status.Text = text);
+    public void ReportGameFlow() => GameFlowStatus.Report(this, _session, TellNews);
+
+    /// <summary>
+    /// The status line tells <paramref name="text"/> to the players it is for (<paramref name="readers"/>, null for all): now to the one at the
+    /// screen, and to each other one when they take it.
+    /// </summary>
+    public void TellNews(string text, IReadOnlyList<PlayerId>? readers = null)
+    {
+        if (_news.Tell(text, readers ?? [.. _session.State.Players.Select(p => p.Id)], _context.Viewer))
+        {
+            Status.Text = text;
+        }
+    }
 
     /// <summary>Closes the screens over the map (town, hero, dwelling, market, services, kingdom, quest log, Thieves' Guild, spell book).</summary>
     public void CloseScreens() => _screens.CloseAll();
