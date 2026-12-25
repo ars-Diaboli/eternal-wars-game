@@ -48,8 +48,8 @@ internal static class NewGameChoices
     }
 
     /// <summary>
-    /// The map given with --map, the shipped maps (the demo, Two Towns, Ember March, the three arenas), and every map saved by the editor, each
-    /// with the new-game screen's tab it is listed on (ADR-201): the shipped ones by hand, a file by <see cref="MapKinds.Of"/>.
+    /// The map given with --map, the shipped maps (the demo, Two Towns, Ember March, the shipped map files, the three arenas), and every map saved
+    /// by the editor, each with the new-game screen's tab it is listed on (ADR-201): those written in code by hand, a file by <see cref="MapKinds.Of"/>.
     /// </summary>
     public static List<ScenarioChoice> Scenarios()
     {
@@ -82,6 +82,7 @@ internal static class NewGameChoices
         choices.Add(Built(Texts.Line("game.new-game-choices.demo-valley"), content => DemoScenario.Create(content: content), MapKind.Scenario));
         choices.Add(Built(Texts.Line("game.new-game-choices.two-towns"), TownsScenario.Create, MapKind.Scenario));
         choices.Add(Built(EmberMarchScenario.Name, EmberMarchScenario.Create, MapKind.Scenario));
+        choices.AddRange(BuiltInMaps.All.Select(Shipped));
         choices.AddRange(ArenaScenarios.All.Select(arena => Built(arena.Name, content => arena.Create(content), MapKind.Arena)));
         return choices;
 
@@ -93,6 +94,14 @@ internal static class NewGameChoices
             GameState Create(GameOptions options) =>
                 MapConverter.ToGameState(MapConverter.ToDocument(create(content)), content, options);
             return new(name, Create, kind, width, height, () => Previews.Of(BuiltInKey + name, () => Create(GameOptions.Default)));
+        }
+
+        ScenarioChoice Shipped(BuiltInMap map)
+        {
+            GameState Create(GameOptions options) => map.Create(content, options);
+            return new(
+                map.Name, Create, map.Summary.Kind, map.Summary.Width, map.Summary.Height,
+                () => Previews.Of(BuiltInKey + map.Name, () => Create(GameOptions.Default)));
         }
 
         static (int, int) SizeOf(EternalWars.Core.Domain.Map.AdventureMap map) => (map.Width, map.Height);

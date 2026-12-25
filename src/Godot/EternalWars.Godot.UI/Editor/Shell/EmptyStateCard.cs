@@ -9,12 +9,12 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 
 /// <summary>
 /// The editor's empty state (ADR-259): over the blank map the editor starts with, a card that offers the new-map wizard, Open and the sample
-/// maps (<see cref="SampleMaps"/>), each opened as a new, unsaved map. It goes at the map's first edit, or with its close button; the map
+/// maps, each opened as a new, unsaved map. It goes at the map's first edit, or with its close button; the map
 /// under it can be painted on at once.
 /// </summary>
 public partial class EmptyStateCard : PanelContainer
 {
-    public void Bind(MapEditorSession editor, Action newMap, Action open, IReadOnlyList<SampleMap> samples, Action<SampleMap> openSample)
+    public void Bind(MapEditorSession editor, Action newMap, Action open, Func<IReadOnlyList<SampleMap>> samples, Action<SampleMap> openSample)
     {
         Name = "EmptyState";
         ThemeTypeVariation = UiTheme.CardPanel;
@@ -37,15 +37,20 @@ public partial class EmptyStateCard : PanelContainer
         opening.Pressed += open;
         buttons.AddChild(opening);
 
-        rows.AddChild(UiIcons.IconLabel(UiIcon.SampleMaps, Texts.Line("editor.empty-state.sample-maps")));
-        var list = new HFlowContainer();
-        rows.AddChild(list);
-        foreach (var sample in samples)
+        // A menu, since the card must stay clear of the panels around it in a small window however many maps ship.
+        var maps = new MenuButton { Text = Texts.Key("editor.menu.sample-maps"), Icon = UiIcons.Get(UiIcon.SampleMaps), Flat = false, FocusMode = FocusModeEnum.All };
+        var list = maps.GetPopup();
+        maps.AboutToPopup += () =>
         {
-            var button = new Button { Text = sample.Name, TooltipText = sample.About };
-            button.Pressed += () => openSample(sample);
-            list.AddChild(button);
-        }
+            list.Clear();
+            foreach (var sample in samples())
+            {
+                list.AddItem(sample.Name);
+                list.SetItemTooltip(list.ItemCount - 1, sample.About);
+            }
+        };
+        list.IndexPressed += index => openSample(samples()[(int)index]);
+        buttons.AddChild(maps);
 
         this.SubscribeWhileInTree<UndoHistoryChanged>(editor.Events, _ => QueueFree());
     }

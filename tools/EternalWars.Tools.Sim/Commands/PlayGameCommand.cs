@@ -22,7 +22,7 @@ internal sealed class PlayGameCommand : SimCommand
 
     public override IReadOnlyList<OptionSpec> Options =>
     [
-        OptionSpec.Text("--map", value: "towns|demo|ember|file"), OptionSpec.Text("--template", value: "name|file"), OptionSpec.Number("--size", min: 1), OptionSpec.Number("--players", min: 1),
+        OptionSpec.Text("--map", value: "towns|demo|ember|shipped map|file"), OptionSpec.Text("--template", value: "name|file"), OptionSpec.Number("--size", min: 1), OptionSpec.Number("--players", min: 1),
         OptionSpec.Number("--days", min: 0), OptionSpec.Seed("--seed"), OptionSpec.Number("--runs", min: 1), OptionSpec.Text("--record", value: "file"),
         OptionSpec.Choice("--difficulty", [.. Enum.GetNames<Difficulty>().Select(n => n.ToLowerInvariant())]), OptionSpec.Choice("--fog", "reveal", "refog"),
         OptionSpec.Flag("--profile"), OptionSpec.Number("--max-ms-per-turn", min: 1), OptionSpec.Number("--length", min: 1), OptionSpec.Text("--targets", value: "file"),

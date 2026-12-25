@@ -25,7 +25,8 @@ internal sealed record SimGame(MapDocument Map, GameState State, GenerationInfo?
 internal static class SimGames
 {
     /// <summary>
-    /// A built-in map (<c>towns</c>, <c>demo</c>, <c>ember</c>) or a map file, as a game with <paramref name="seed"/>; a tournament map lasts
+    /// A built-in map (<c>towns</c>, <c>demo</c>, <c>ember</c> or a shipped file's key, <see cref="BuiltInMaps"/>) or a map file, as a game with
+    /// <paramref name="seed"/>; a tournament map lasts
     /// <paramref name="tournamentDays"/> (ADR-366), its default when null.
     /// </summary>
     public static SimGame HandMadeGame(
@@ -36,7 +37,7 @@ internal static class SimGames
             "towns" => MapConverter.ToDocument(TownsScenario.Create(sim.Content)),
             "demo" => MapConverter.ToDocument(DemoScenario.Create(content: sim.Content)),
             "ember" => MapConverter.ToDocument(EmberMarchScenario.Create(sim.Content)),
-            _ => MapSerializer.Load(map),
+            _ => BuiltInMaps.Find(map)?.Load() ?? MapSerializer.Load(map),
         };
         var options = new GameOptions(FogMode: fog, Seed: seed, Difficulty: difficulty) { TournamentDays = tournamentDays };
         return new SimGame(document, MapConverter.ToGameState(document, sim.Content, options));

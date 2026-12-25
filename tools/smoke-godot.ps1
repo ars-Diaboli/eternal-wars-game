@@ -649,6 +649,10 @@ $scenarios = @(
     # The combined map browser opens with a cached terrain preview and setup summary; its category filter narrows the same searchable list.
     @{ Name = 'game-new-game-browser'; App = 'EternalWars.Game'; Frames = 24; Resolution = '1920x1080'
        Input = '4:expect:All maps;6:expect:Demo Valley;8:expect:Victory: defeat every opponent;10:press:All maps;12:choose:Arenas;14:expect:Four Banners;16:expect:Day 1 is preparation;17:press:Arenas;19:choose:All maps;22:expect:All maps' },
+    # A shipped map file (ADR-759) is found in the list by its name and started. Its two opening messages are read and the turn is ended; the
+    # computer players move until the report of their first battle waits for Enter.
+    @{ Name = 'game-shipped-map-file'; App = 'EternalWars.Game'; Frames = 70
+       Input = '6:press:Shattered Coast;12:expect:Shattered Coast;16:click:@Start;30:expect:There was one coast here once;32:press:Next;38:expect:The islanders wade;40:press:OK;48:press:End turn;52:key:Enter' },
     # A real click must reach Start above the status bar with Details expanded at the minimum height.
     @{ Name = 'game-new-game-start-720p'; App = 'EternalWars.Game'; Frames = 36; Resolution = '1280x720'
        Input = '4:expect:All maps;6:expect:Controlled by;8:click:@Details;12:expect:Advanced rules;14:click:@Turn timer;18:expect:Seed;21:click:@Start;32:expect:End turn' },
@@ -1108,6 +1112,9 @@ $scenarios = @(
        Input = '4:click:@Object;8:click:@Layers;11:click:@Overlays;14:click:@Fairness;18:click:@Events;22:click:@Generate;26:click:@History;29:click:@Output;32:click:@Problems;36:key:F7;40:click:@Players;44:click:@Texts;48:key:Escape;51:key:Ctrl+Comma;55:click:@Shortcuts;59:key:Escape;62:key:Ctrl+N;66:key:Escape;69:key:Ctrl+Shift+P;73:key:Escape;76:key:F1;80:key:Escape;83:click:@Template;88:click:@Preview;92:click:@Seeds;96:click:@Graph' },
     @{ Name = 'editor-contrast'; App = 'EternalWars.MapEditor'; Frames = 118; Map = $emberMap; Preferences = 'high_contrast=true'
        Input = '4:click:@Object;8:click:@Layers;11:click:@Overlays;14:click:@Fairness;18:click:@Events;22:click:@Generate;26:click:@History;29:click:@Output;32:click:@Problems;36:key:F7;40:click:@Players;44:click:@Texts;48:key:Escape;51:key:Ctrl+Comma;55:click:@Shortcuts;59:key:Escape;62:key:Ctrl+N;66:key:Escape;69:key:Ctrl+Shift+P;73:key:Escape;76:key:F1;80:key:Escape;83:click:@Template;88:click:@Preview;92:click:@Seeds;96:click:@Graph;100:key:Ctrl+Comma;105:click:@High contrast;109:click:@OK' },
+    # The card over the blank map the editor starts with (ADR-259): its Sample maps menu opens a shipped map, and the card goes.
+    @{ Name = 'editor-empty-state'; App = 'EternalWars.MapEditor'; Frames = 40; Resolution = '1280x720'
+       Input = '4:press:Sample maps;10:choose:Harvest Vale;24:expect-no:Start with a template' },
     # Sample maps (ADR-259) from the Help menu: on the Template tab, Help > Sample maps > Two Towns opens it as a new map on the Map tab.
     @{ Name = 'editor-samples'; App = 'EternalWars.MapEditor'; Frames = 40
        Input = '3:click:@Template;8:click:345,22;12:choose:Sample maps;16:choose:Two Towns' },

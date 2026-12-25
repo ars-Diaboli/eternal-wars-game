@@ -91,8 +91,8 @@ bar's hint, so the object browser keeps the room in the left region (ADR-282).
   Problems and Test.
 - **The empty state**: the editor starts on a blank map with a card over it that offers the wizard, Open and the sample maps. The map
   can be painted at once; the card goes at the first edit, with its close button or when another map opens.
-- **Sample maps** (the empty state, or Help > Sample maps at any time): Ember March, Two Towns and the arenas, each opened as a new,
-  unsaved map on the Map tab, to look at or change.
+- **Sample maps** (the empty state, or Help > Sample maps at any time): Ember March, Two Towns, the arenas and the sixteen
+  [shipped map files](../content/shipped-maps.md#map-files), each opened as a new, unsaved map on the Map tab, to look at or change.
 - **Open** (Ctrl+O), **Save** (Ctrl+S) and **Save as** (Ctrl+Shift+S) use a file dialog, the system's own where there is one. It
   starts in the maps folder (`user://maps`), or in the folder of the map's file. Save writes to the map's file; a map without a file
   asks for one. The dialog asks before it overwrites a file.
@@ -502,6 +502,11 @@ differs from the saved one: undoing back to the saved step clears it); the zoom 
 - **Faction balance** (`sim balance`, ADR-495): the adventure AI plays every faction against every other from both seats on generated
   maps, side by side; the report gives each faction's win share with its 95 % interval (marked strong or weak when it leaves out even),
   the first seat's share, a faction-against-faction table and the games' lengths. A run repeats exactly from its seeds.
+
+## Map composer
+`tools/EternalWars.Tools.Maps` (plain .NET, no Godot) puts the [shipped map files](../content/shipped-maps.md#map-files) together from recipes that draw
+the land, name its places and tell its story. It leads roads and rivers, stocks the land with finds and guards, gives every start the same finds, dresses
+the rest with scenery and checks the result ([guide](../technical/map-composing.md)). The files open in the editor like any other map.
 
 ## Data tables
 Creatures, heroes, buildings, artifacts, spells, scenery and riddles are CSV tables in `src/Core/data` (JSON for nested data), embedded in

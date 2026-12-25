@@ -1,0 +1,8162 @@
+{
+  "formatVersion": 52,
+  "name": "Saltfen Causeway",
+  "description": "One old road crosses the salt marsh, and the tide takes whatever leaves it. The dead hold the west end, the reed folk the east.",
+  "width": 72,
+  "height": 48,
+  "terrain": [
+    [
+      "wwwwwwwwwwwww=ww=wwbb=~~~=wwwwwwwwwwwwwwwwwwwwwwf~~==bwffffw=wwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwbb~~~=wwwwwwwwwwwwwwwwwwwww=~~~==wwffffw=wwwwwwwwwww",
+      "wwwccwwwwwwcccwwwwwwwb~~~=wwwwwwwwwwwwwwwwwwwwbb~~~==wwwfwww=wwwwwwwwwww",
+      "wccccccccccccccwwwwwwbb~~==wwwwwbbbbb=wwwwwwwbb~~~~==wwwwwwwwwwwwwwwwwww",
+      "ccccccccccccccccwwwwwwb==~=wwww==bbbb=====bbbbb~~~~==wwwwwwwwwwwwwwwwwww",
+      "ccccccccccccccccccwwwwb~~~=www====bb~~====bbbbb~~~~==wwwwwwwwwwwwwwwwwww",
+      "ccccccccccccccccccccwwb~~~=wwww==~~~~~~~~~bbbbb~~~~==wwwwwwwwwwwfffwwwww",
+      "cccccccccccccccccccccbb~~~bbwwwb~~~~~~~~~~bbbbb~~~~==wwwwwwwwwwffffwwwww",
+      "cccccccccccccccccccccbb~~~~bwwwbb~~~~~~~~~~bbbb~~~~==wwwwwwwwwfffff==www",
+      "cccccccccccccccccccccbb~~~~bwww~~~~~~~~~~~~bbb~~~~b==wwwwwwwwwfffffb==ww",
+      "cccccccccccccccccccccbb~~~~wwbw~~~~~~~~~~~~bwb~~~~===wwwwwwbbbf~~~~~b==w",
+      "cccccccccccccccccccccbbb~~~~bwbb~b~~~~~~==bbbb~~~~===wwwww=b~~~~~~~~===w",
+      "cccccccccccccccccccccbbb~~~~bwwbbbb~~~bbbbbb====~=bbwwwwwwbb~~~~~~~~~==w",
+      "ccccccccccccccccccccc=bb~~~~bww=bwbbbbbbbbbb======bbwwwwwwbb~~~~~~~~~b=w",
+      "ccccccccccccccccccccc=bb~~~bbwwwwwbbbbbbwww=======bwwwwwwwf==~~~~~~~~bbw",
+      "cccccccccccccccccccc==bb~~wbwwwwwwwwwwwwwwww=======wwwwwwfffbf~~~~~~bbww",
+      "cccccccccccccccccccc==b~~~www=wwwwwwwwwwwww=====~=bwwwwwfffffffffffbbwwf",
+      "ccccccccccccccccccc===~~~b=====wwwwwwwwwwwwwwbb~~bbbwwwwffffffffffwwwwww",
+      "ccccccccccccccccccb===~~~b====wwwwwwwwwwwwwwwbb~~bbbwwwfffwwwffwwwwwwwww",
+      "ccccccccccccccccc====~~~~====wwwwwwwwwwwwwwwwwbb~~bbwwwwfwwwwwwwwwwwwwww",
+      "ccccccccccccccccc===~~~~=====wwwwwwwwwwwwwwwwwwb~~bbwwwwwwwwwwwwwwwwwwww",
+      "cccccccccccccccc===~~~~=ww===wwwwwwwwwwwwwwwwwwbb~~bbwwwwwwwgwwwwwwwwwww",
+      "cccccccccccccccc===~~~~=======wwwffwwwwwwwwwwwwbb~~~bbwwwwwwgwwwwwwwwwww",
+      "ccccccccccccccccb=~d~~=========wwffwwww===wwwwwbbb~~=bwwwwwwggwwwwwwwwww",
+      "ccccccccccccccccbb~~d~==www=====wff=www==wwwwwwbb=~~~=bwwwwgggww==wwwwww",
+      "wwww=ccccccc==cbbb~~~===wwwww===wff=www==wwwwwwbbbd~~=bwwwwgggww==wwwwww",
+      "wwwwwbbb=====bbbbb~~~~==wwwww===wfwwwwwwwwwwwwwbb~~d==wwwwwgggwww=wwwwww",
+      "wwwwbbb====bbbbbb==~~~~====wwwwwwwwwwwwwwwwwwwwb=~~~bbwwwwggggwwwwwwwwww",
+      "wwww=bb=~~~~~~b=w==~~~~====www=bbbbbwwwwwwwwww===~~=bwwwwwwwgwwwwwwwwwww",
+      "wwww==~~~~~~~~==w==~~~~~==wwwwbbbbbbbbwwwwwwww==~~~==wwwwwfwwwwwwwwwwwww",
+      "www===~~~~~~~~==w==~~~~~===wbbb~~~bbbbbwwwwwww=b~~===wg==fffwwwwwwwwwwww",
+      "wwww==~~~~~~~===ww==~~~~~==bb~~~~~~~~bbwwwww=bb~~~b=fffffffwwwwwwwwwwwww",
+      "wwww===~~~~~~===wwwbb~~~~=bbb~~~~~~~~bbwwwww==~~~~bbfffffffwwwwwwwwwwwww",
+      "wwwww====bbb===wwwwwbb~~~bbb~~~~~~~~~bbbwwww==~~~bbwfffffffwwwwwwwwwwwww",
+      "wwwwwbbbbwww===wwwwwbb~~~~bbb~~~~~~~~~bbwwww=~~~~bbwgfgggwwffwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwbb=====bbb~~~~~~~bbwwwbb~~~~bbwgggggwwffwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwwwbb=====bbbb~~~~~bbbwwbb=~~~gggwgggggwwffwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwww=======b=wbbbbbbbbbwwb=~~~~gggwwggggwwffwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwwwww=======bwwbbbbbbbbwwwb==~~~ggg=wwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwww===wwwwwwwww=======bwwwbwwwwwwwwww==~~~=b==wwwwwwwwwwwwwwwww===",
+      "wwwwwwwww====wwwwww====~~~~=bwwwwwwwwwwwwwb==~~~==bb==bbb==w=wwwwwwwww==",
+      "wwwwwwwww=====wwwww====~~~=bbwwwwwwwwwwwwwww==~~==bb==bbb===g=wwwwwwwwww",
+      "wwwwwwwbbbbb=ww==bb=~~=~~~bbbbbbwwwwwwwwbwww==~~==bbbb=~bb=ggg==wwb===ww",
+      "bbbwwwwbbbbbbbb=bbb~~~~~~~~bbbbbbbbbwwwbbbww=~~~~=bb~~~~~bb=g====b=====w",
+      "b==wbbbb~~~~~bbb~~~~~~~~~~~b~~bbbbbbbbbbbb=w=~~~~=~~~~~~~~~~~~~~~~~~~~==",
+      "~~b==~~~~~~~~~~~~~~~~~~~~~~~~~~bbbbbbbb~~b===~~~~=~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~==~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+    ]
+  ],
+  "roads": [
+    [
+      "........................................................................",
+      "........................................................................",
+      "...............d..........gd.....gg..g..................................",
+      "................d........g.gggggg..gg.gggg..............................",
+      ".................d....ggg.........g.......gg............................",
+      "..................gggg......................g...........................",
+      "........d........g...........................g..........................",
+      ".........d......g............................g.............d............",
+      ".........d.....g.............................g.............gg...........",
+      "..........d...g..............................g..........ggg.............",
+      "...........d.g...............................g.........g................",
+      ".d..........g................................g........g.................",
+      "..d.........g.................................g.....gg..................",
+      "...d........g.................................gggggg....................",
+      "...d........g......................................g....................",
+      "..d.d..c....g......................................g....................",
+      ".d...dd.ccccc......................................g....................",
+      "d............c.....................................g....................",
+      "d.............c....................................g....................",
+      "d..............c...................................g....................",
+      "d...............c..................................g....................",
+      "d................c.......................d..........g.................d.",
+      "d................gc................c...ccc...........g................d.",
+      "d...............g..c..............cgccc...c...........g...............d.",
+      "d...............g...c......d.....c.........c..........g...............d.",
+      ".dd.............g....ccccccc....c...........ccccccc...g...............d.",
+      "................g...........c...c..................c..g..............d..",
+      "................g............ccc....................c.g..............d..",
+      "................g............g.......................c..............d...",
+      "................g............g........................c............d....",
+      "................g...........g.........................c............d....",
+      "................g...........g..........................cd..........d....",
+      "................g...........g...........................c..........d....",
+      "..............dg...........g.............................c.....c..d.....",
+      "...............g............g.............................ccccc.dd......",
+      "..............g.............g............................d..............",
+      ".............g..............ggg.......ggggggg............d..............",
+      "............g.............gg...g..gggg...................d..............",
+      "................................gg...................ddd.d..............",
+      ".............................ddd.g.g...............dd...d...............",
+      "..................................g.....................d...............",
+      "........................................................d...............",
+      ".........................................................dd.............",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................",
+      "........................................................................"
+    ]
+  ],
+  "heights": [
+    [
+      "2334444445555004003220;;-?000012111111000000000210;-?02364440022222223333",
+      "33344444455550040031200;-?000011111111100000001000;-?01354220022222222222",
+      "44554444465556444432220;;?00001111112111000001100;;-?01243220022222222222",
+      "777665555677765444432200;?00011122222000000001100;--?00133220022222222111",
+      "888887677777775554433220;;?000000022200000011110;;-;@00022222212333321100",
+      "988887777777777666544320;-;00000@00200;???023320;--;@00111111155566321000",
+      "988888777778888787655420;??00000@@000;;--;023320;-(;@00111111157776421000",
+      "999888777778888888776530;?0000000;;;;;---;023320;--;@00111111157777522000",
+      "888888888889888888776530;?00000000;----(-;003330;;;?@00111111257777000000",
+      "777789999999988888876540;??0000000;--(((-;;03300;;00@00011112266776000000",
+      "777799999999987777766430;;;00110;;;;---;;??0220;;;00@00011122330000000000",
+      "7777999999999877764444300;;00110000;;;;?@@00220;-;;@@00011000000;;;;00?00",
+      "7778999999999877664222320;;;01110000@@000001000;-;00001111000;;;;--;;;?00",
+      "7778999999999877764220020;??01100220000211110???=?01122121110;------;0000",
+      "7789999999998777774220010;?001100222222211100????@00122222300;;;---;;0000",
+      "8889999999998777885400010;0011111222222211000????@0011223450000;;;;;00222",
+      "888999999998877887650?000;0110011111111210000????@00122345555500000002222",
+      "999999999988888874300?00;00000001111111110000000?001122346565555555433333",
+      "99999888888888888300@?;;;00?@@001111111110000000;012222345555555555322222",
+      "99999888888888887000@:--;00??00111111111000001100002222344443345554321111",
+      "999998888888888860??=:-;;=???01111111111000001110;01222233322244444211111",
+      "999999988888888800?----;000??01111111111000001110000222222223322111111111",
+      "77777799999999870??;;;-;000@@001111111111000011110;0022222223322100011111",
+      "755557999994444400;00;;;??@@@@001111111000000111100;001112333222100000011",
+      "7555578888840003500000;?0000@@@001200220?0000000000;;00223331111000000000",
+      "6555007777630003540;00;?000000@@02300220?01111220000;;02223311110@0000000",
+      "5555005500000003430;;;;?000000??034002200022222210000;0222331111000000000",
+      "244443300??00022300;---=00000000044433221122222200;0000223322000000000000",
+      "00010020;;;0000000?;-(-=@@@0120033443322222222000;;;023444440000000000000",
+      "00000000;-;;;;0000?--(-:@@002200434433322222220@;?;?004444440000000000000",
+      "00000@;;;---:==?00@?;;-:@@00234000033332222222000?@@@04000440000000000001",
+      "00000@------:@@@000@@?;::=?02000;;000032222200000?00005000440000000000001",
+      "00000@;-;;;;=@@@010000;;;;0030;;;;;;;03332220000;?00036644640000000000001",
+      "000000?;;0000@@00111100;;00100;-----;03443320@@;@003449776630000000000011",
+      "0000000000110?@00122220;;00100;;;---;00444220@@-@044587776622000000000111",
+      "000000000000000013323100;;000000;;--;;04442200@;@044577555542211000011111",
+      "000000000000001223332000???@03400;;;;004442200@;0044435555543321011111111",
+      "000000000000001222232000???@00030000002221100@@;0300004555433221001111111",
+      "0000000111000112222210?????@0003321111222110@?-;0100004554422211000111100",
+      "0000111110000012222210?????@0333321111222110@;-;0000002321111110000010000",
+      "0011111110@@0012222000?:::=@0333321111222210@?-;?0000002100000000000100??",
+      "1111112220@@@0022220???--;;003333211111110000;--?@000@0110@00000000000000",
+      "11111223200000000010;----;0033333211000001000?--;@00000000000000000000012",
+      "21111123321100200010;-((-;0033444211111111000;-(;@00000;0000000?0000??002",
+      "10001112000000200000;-((-;;000043331111111000;-(;?000;;;;00000;;;00;;;;00",
+      "000000000;;;;0000;;;;-((--;00;002332222000000;-(-;;;;;--;;;;;;;-;;;;--;;;",
+      ";;00;;;;;;--;;;;;;----(((-;;;;;000000000;00;?;-(-------------------------",
+      "-;;;;--------------((((((-----;;;;;;;;;;;;;;---((((((((((((((((((((((((((",
+      "------(((((((((((((((((((((((----------------(((((((((((((((((((((((((((("
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true,
+      "factions": [
+        "necropolis"
+      ]
+    },
+    {
+      "name": "Red",
+      "isHuman": false,
+      "factions": [
+        "swamp-bestiary"
+      ]
+    }
+  ],
+  "teamsLocked": false,
+  "rules": {
+    "standardVictory": true,
+    "elimination": true,
+    "rumours": [
+      "Wreckers on the strand light false fires. What they gather, they bury.",
+      "At low tide a horse can cross the channel in the south, if it is a brave horse.",
+      "The abbey\u0027s lamps are lit every night, and nobody living buys the oil."
+    ]
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Hero",
+      "owner": 0,
+      "x": 7,
+      "y": 16,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false,
+      "placeholder": true
+    },
+    {
+      "id": 2,
+      "name": "Hero",
+      "owner": 1,
+      "x": 63,
+      "y": 34,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false,
+      "placeholder": true
+    }
+  ],
+  "objects": [
+    {
+      "kind": "town",
+      "owner": 0,
+      "buildings": {
+        "fort": 1,
+        "tavern": 1,
+        "town-hall": 1
+      },
+      "dwellings": {
+        "necropolis.skeleton": 1,
+        "necropolis.zombie": 1
+      },
+      "available": {
+        "necropolis.skeleton": 20,
+        "necropolis.zombie": 15
+      },
+      "id": 1,
+      "definition": "town.necropolis",
+      "x": 4,
+      "y": 9,
+      "level": 0,
+      "name": "Grimsedge"
+    },
+    {
+      "kind": "town",
+      "owner": 1,
+      "buildings": {
+        "fort": 1,
+        "tavern": 1,
+        "town-hall": 1
+      },
+      "dwellings": {
+        "swamp-bestiary.kappa": 1,
+        "swamp-bestiary.lizardman": 1
+      },
+      "available": {
+        "swamp-bestiary.kappa": 15,
+        "swamp-bestiary.lizardman": 16
+      },
+      "id": 2,
+      "definition": "town.swamp-bestiary",
+      "x": 60,
+      "y": 27,
+      "level": 0,
+      "name": "Reedhome"
+    },
+    {
+      "kind": "town",
+      "buildings": {
+        "fort": 1,
+        "tavern": 1,
+        "town-hall": 1
+      },
+      "dwellings": {
+        "haven.footman": 1
+      },
+      "available": {
+        "haven.footman": 18
+      },
+      "garrison": [
+        {
+          "slot": 0,
+          "creature": "haven.pikeman",
+          "count": 49
+        },
+        {
+          "slot": 1,
+          "creature": "haven.griffin",
+          "count": 2
+        },
+        {
+          "slot": 2,
+          "creature": "haven.archer",
+          "count": 10
+        }
+      ],
+      "random": true,
+      "id": 3,
+      "definition": "town.haven",
+      "x": 32,
+      "y": 16,
+      "level": 0,
+      "name": "Saint Orrin\u0027s Abbey"
+    },
+    {
+      "kind": "witchHut",
+      "id": 4,
+      "definition": "witch-hut",
+      "x": 33,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 5,
+      "definition": "bank.naga-bank",
+      "x": 34,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 6,
+      "definition": "bank.churchyard",
+      "x": 10,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 7,
+      "definition": "buff.rainbow",
+      "x": 63,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.ruins.authored-tidal-pier",
+      "x": 37,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.backwater.sunken-arcade",
+      "x": 37,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.ruins.authored-tidal-kiln",
+      "x": 42,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.relic.flooded-arch",
+      "x": 31,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.relic.authored-tidal-kerb",
+      "x": 40,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 33,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.relic.authored-tidal-weir",
+      "x": 37,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.backwater.lost-landing",
+      "x": 40,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.ruins.authored-hall",
+      "x": 40,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.hamlet.fisher-stilts",
+      "x": 58,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.farmyard.net-boat",
+      "x": 53,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.hamlet.reed-farmstead",
+      "x": 61,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.farmyard.authored-tidal-house",
+      "x": 56,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.relic.willow-creels",
+      "x": 55,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.relic.broken-jetty",
+      "x": 56,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.relic.grounded-skiff",
+      "x": 52,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.shore.clinker-wreck",
+      "x": 37,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.relic.authored-tidal-keel",
+      "x": 41,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.shore.log-jam",
+      "x": 41,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.relic.grounded-skiff",
+      "x": 30,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.shore.split-groyne",
+      "x": 30,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 36,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.shore.tide-stump",
+      "x": 33,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.shore.clinker-wreck",
+      "x": 33,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.graveyard.leaning-graves",
+      "x": 13,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.graveyard.cross-barrow",
+      "x": 15,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.graveyard.urn-pedestal",
+      "x": 17,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.graveyard.lancet-pair",
+      "x": 19,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.graveyard.lancet-pair",
+      "x": 13,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.graveyard.lancet-pair",
+      "x": 15,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.graveyard.leaning-graves",
+      "x": 17,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.graveyard.eclipse-grave",
+      "x": 19,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.graveyard.riven-tomb",
+      "x": 13,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.graveyard.urn-pedestal",
+      "x": 15,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.graveyard.urn-pedestal",
+      "x": 17,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.graveyard.lancet-pair",
+      "x": 19,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.graveyard.soul-font",
+      "x": 15,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.hamlet.burned-byre",
+      "x": 8,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.hamlet.ivy-shell",
+      "x": 12,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 47,
+      "definition": "scenery.hamlet.ruined-dovecote",
+      "x": 4,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "sign",
+      "message": "Keep to the stones. The marsh does not give back what it borrows.",
+      "id": 48,
+      "definition": "sign",
+      "x": 18,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "sign",
+      "message": "Reedhome lets honest folk pass. The dead may turn round here.",
+      "id": 49,
+      "definition": "sign",
+      "x": 55,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "questSite",
+      "quest": "the abbot\u0027s bell",
+      "id": 50,
+      "definition": "seer-hut",
+      "x": 40,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.troll",
+      "count": 3,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 51,
+      "definition": "monster",
+      "x": 20,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.golden-golem",
+      "count": 7,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 52,
+      "definition": "monster",
+      "x": 45,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.basilisk",
+      "count": 2,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 53,
+      "definition": "monster",
+      "x": 53,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "haven.monk",
+      "count": 5,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 54,
+      "definition": "monster",
+      "x": 20,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "haven.monk",
+      "count": 5,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 55,
+      "definition": "monster",
+      "x": 27,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "necropolis.ghoul",
+        "count": 2
+      },
+      "id": 56,
+      "definition": "mine.lumber",
+      "x": 0,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "necropolis.ghoul",
+        "count": 2
+      },
+      "id": 57,
+      "definition": "mine.ore",
+      "x": 1,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.banshee",
+        "count": 2
+      },
+      "id": 58,
+      "definition": "mine.gold",
+      "x": 7,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "necropolis.zombie",
+        "count": 32
+      },
+      "id": 59,
+      "definition": "mine.mercury",
+      "x": 14,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "necropolis.skeleton",
+      "id": 60,
+      "definition": "dwelling",
+      "x": 11,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "witchHut",
+      "id": 61,
+      "definition": "witch-hut",
+      "x": 1,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 62,
+      "definition": "buff.rally-flag",
+      "x": 12,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 63,
+      "definition": "loot.corpse",
+      "x": 6,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "sanctuary",
+      "id": 64,
+      "definition": "sanctuary",
+      "x": 1,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 65,
+      "definition": "training.star-axis",
+      "x": 6,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 66,
+      "definition": "buff.mineral-spring",
+      "x": 10,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 67,
+      "definition": "shrine.2",
+      "x": 10,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 68,
+      "definition": "buff.magic-well",
+      "x": 4,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 69,
+      "definition": "training.training-grounds",
+      "x": 19,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "necropolis.ghoul",
+      "count": 8,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 70,
+      "definition": "monster",
+      "x": 16,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 71,
+      "definition": "artifact.treasure",
+      "x": 15,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 72,
+      "definition": "chest",
+      "x": 15,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 73,
+      "definition": "pile.gold",
+      "x": 15,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "necropolis.wight",
+      "count": 6,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 74,
+      "definition": "monster",
+      "x": 8,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 75,
+      "definition": "artifact.treasure",
+      "x": 8,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 76,
+      "definition": "chest",
+      "x": 9,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 77,
+      "definition": "pile.lumber",
+      "x": 7,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 78,
+      "definition": "pile.gold",
+      "x": 5,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 79,
+      "definition": "pile.lumber",
+      "x": 1,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 80,
+      "definition": "pile.mercury",
+      "x": 14,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 81,
+      "definition": "pile.mercury",
+      "x": 16,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 82,
+      "definition": "chest",
+      "x": 12,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 83,
+      "definition": "chest",
+      "x": 14,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 84,
+      "definition": "pile.ore",
+      "x": 22,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 85,
+      "definition": "pile.lumber",
+      "x": 18,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 86,
+      "definition": "pile.ore",
+      "x": 13,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 87,
+      "definition": "pile.ore",
+      "x": 2,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 88,
+      "definition": "pile.gold",
+      "x": 0,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 89,
+      "definition": "pile.gold",
+      "x": 2,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 90,
+      "definition": "pile.crystal",
+      "x": 12,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "swamp-bestiary.lizardman",
+        "count": 7
+      },
+      "id": 91,
+      "definition": "mine.lumber",
+      "x": 55,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "swamp-bestiary.lizardman",
+        "count": 7
+      },
+      "id": 92,
+      "definition": "mine.ore",
+      "x": 57,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "swamp-bestiary.kappa",
+        "count": 15
+      },
+      "id": 93,
+      "definition": "mine.gold",
+      "x": 50,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "swamp-bestiary.lizardman",
+        "count": 32
+      },
+      "id": 94,
+      "definition": "mine.mercury",
+      "x": 69,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "swamp-bestiary.lizardman",
+      "id": 95,
+      "definition": "dwelling",
+      "x": 68,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 96,
+      "definition": "buff.faerie-ring",
+      "x": 55,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 97,
+      "definition": "loot.corpse",
+      "x": 71,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 98,
+      "definition": "provider.mystical-garden",
+      "x": 60,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 99,
+      "definition": "provider.water-wheel",
+      "x": 65,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 100,
+      "definition": "buff.rally-flag",
+      "x": 50,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "altar",
+      "id": 101,
+      "definition": "sacrificial-altar",
+      "x": 49,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 102,
+      "definition": "shrine.1",
+      "x": 62,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 103,
+      "definition": "buff.magic-well",
+      "x": 49,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 104,
+      "definition": "warehouse.mercury",
+      "x": 68,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.lizardman",
+      "count": 16,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 105,
+      "definition": "monster",
+      "x": 69,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.lizardman",
+      "count": 34,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 106,
+      "definition": "monster",
+      "x": 68,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 107,
+      "definition": "artifact.treasure",
+      "x": 67,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 108,
+      "definition": "chest",
+      "x": 67,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 109,
+      "definition": "pile.gold",
+      "x": 67,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.basilisk",
+      "count": 2,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 110,
+      "definition": "monster",
+      "x": 62,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 111,
+      "definition": "artifact.treasure",
+      "x": 62,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 112,
+      "definition": "chest",
+      "x": 63,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 113,
+      "definition": "pile.lumber",
+      "x": 61,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.troll",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 114,
+      "definition": "monster",
+      "x": 69,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 115,
+      "definition": "artifact.treasure",
+      "x": 70,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 116,
+      "definition": "pile.sulfur",
+      "x": 70,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 117,
+      "definition": "pile.gold",
+      "x": 66,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 118,
+      "definition": "pile.lumber",
+      "x": 58,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 119,
+      "definition": "pile.mercury",
+      "x": 56,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 120,
+      "definition": "pile.mercury",
+      "x": 53,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 121,
+      "definition": "chest",
+      "x": 51,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 122,
+      "definition": "chest",
+      "x": 68,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 123,
+      "definition": "pile.ore",
+      "x": 49,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 124,
+      "definition": "pile.lumber",
+      "x": 48,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 125,
+      "definition": "pile.ore",
+      "x": 49,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 126,
+      "definition": "pile.ore",
+      "x": 48,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 127,
+      "definition": "pile.gold",
+      "x": 66,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "conflux.water-spirit",
+        "count": 22
+      },
+      "id": 128,
+      "definition": "mine.gold",
+      "x": 40,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "haven.monk",
+        "count": 4
+      },
+      "id": 129,
+      "definition": "mine.crystal",
+      "x": 26,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "haven.lancer",
+      "id": 130,
+      "definition": "dwelling",
+      "x": 43,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "conflux.magic-elemental",
+      "count": 2,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 131,
+      "definition": "monster",
+      "x": 44,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 132,
+      "definition": "bank.keep",
+      "x": 27,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "obelisk",
+      "id": 133,
+      "definition": "obelisk",
+      "x": 46,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.bandit",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 134,
+      "definition": "monster",
+      "x": 46,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 135,
+      "definition": "bank.churchyard",
+      "x": 35,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 136,
+      "definition": "training.tree-of-knowledge",
+      "x": 24,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.golden-golem",
+      "count": 2,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 137,
+      "definition": "monster",
+      "x": 25,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "artifactMerchant",
+      "id": 138,
+      "definition": "artifact-merchant",
+      "x": 45,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "conflux.water-spirit",
+      "count": 9,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 139,
+      "definition": "monster",
+      "x": 46,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "skillSchool",
+      "id": 140,
+      "definition": "university",
+      "x": 30,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.bandit",
+      "count": 8,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 141,
+      "definition": "monster",
+      "x": 31,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 142,
+      "definition": "training.library",
+      "x": 26,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.bandit",
+      "count": 30,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 143,
+      "definition": "monster",
+      "x": 27,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 144,
+      "definition": "loot.warriors-tomb",
+      "x": 39,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.specter",
+      "count": 12,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 145,
+      "definition": "monster",
+      "x": 40,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 146,
+      "definition": "training.star-axis",
+      "x": 29,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.golden-golem",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 147,
+      "definition": "monster",
+      "x": 30,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 148,
+      "definition": "loot.campfire",
+      "x": 41,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 149,
+      "definition": "pile.crystal",
+      "x": 24,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 150,
+      "definition": "loot.campfire",
+      "x": 45,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 10,
+      "id": 151,
+      "definition": "pile.lumber",
+      "x": 47,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 152,
+      "definition": "pile.gold",
+      "x": 28,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 153,
+      "definition": "pile.crystal",
+      "x": 37,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 154,
+      "definition": "chest",
+      "x": 31,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 155,
+      "definition": "pile.gold",
+      "x": 35,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 156,
+      "definition": "pile.gold",
+      "x": 24,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 157,
+      "definition": "loot.campfire",
+      "x": 47,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 158,
+      "definition": "pile.gold",
+      "x": 43,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 159,
+      "definition": "pile.gold",
+      "x": 43,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 160,
+      "definition": "pile.gold",
+      "x": 34,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 161,
+      "definition": "loot.campfire",
+      "x": 39,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 162,
+      "definition": "pile.crystal",
+      "x": 48,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 163,
+      "definition": "pile.gold",
+      "x": 25,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 164,
+      "definition": "chest",
+      "x": 29,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 165,
+      "definition": "chest",
+      "x": 39,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 166,
+      "definition": "pile.gold",
+      "x": 43,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "swamp-bestiary.shaman",
+        "count": 12
+      },
+      "id": 167,
+      "definition": "mine.sulfur",
+      "x": 26,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "swamp-bestiary.basilisk",
+      "id": 168,
+      "definition": "dwelling",
+      "x": 41,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.shaman",
+      "count": 15,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 169,
+      "definition": "monster",
+      "x": 42,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 170,
+      "definition": "loot.lean-to",
+      "x": 26,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 171,
+      "definition": "bank.lair",
+      "x": 32,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 172,
+      "definition": "pile.ore",
+      "x": 37,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 173,
+      "definition": "chest",
+      "x": 30,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 174,
+      "definition": "pile.mercury",
+      "x": 46,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 175,
+      "definition": "pile.crystal",
+      "x": 39,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 176,
+      "definition": "pile.lumber",
+      "x": 45,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 177,
+      "definition": "loot.campfire",
+      "x": 31,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 178,
+      "definition": "pile.gold",
+      "x": 43,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "conflux.water-spirit",
+        "count": 10
+      },
+      "id": 179,
+      "definition": "mine.crystal",
+      "x": 28,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "haven.griffin",
+      "id": 180,
+      "definition": "dwelling",
+      "x": 41,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "conflux.water-spirit",
+      "count": 12,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 181,
+      "definition": "monster",
+      "x": 42,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 182,
+      "definition": "bank.medusa-stores",
+      "x": 22,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 183,
+      "definition": "buff.fountain-of-youth",
+      "x": 39,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 184,
+      "definition": "bank.naga-bank",
+      "x": 42,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 185,
+      "definition": "buff.rainbow",
+      "x": 38,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 186,
+      "definition": "pile.mercury",
+      "x": 32,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 9,
+      "id": 187,
+      "definition": "pile.ore",
+      "x": 27,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 188,
+      "definition": "loot.campfire",
+      "x": 24,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 189,
+      "definition": "pile.lumber",
+      "x": 26,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 190,
+      "definition": "pile.crystal",
+      "x": 32,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 191,
+      "definition": "chest",
+      "x": 35,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 192,
+      "definition": "pile.lumber",
+      "x": 39,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 193,
+      "definition": "chest",
+      "x": 26,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 9,
+      "id": 194,
+      "definition": "pile.lumber",
+      "x": 29,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.specter",
+        "count": 5
+      },
+      "id": 195,
+      "definition": "mine.sulfur",
+      "x": 13,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "necropolis.ghoul",
+      "id": 196,
+      "definition": "dwelling",
+      "x": 1,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "necropolis.vampire",
+      "count": 2,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 197,
+      "definition": "monster",
+      "x": 2,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 198,
+      "definition": "training.garden-of-revelation",
+      "x": 8,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "necropolis.wight",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 199,
+      "definition": "monster",
+      "x": 9,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 200,
+      "definition": "training.tree-of-knowledge",
+      "x": 18,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "necropolis.zombie",
+      "count": 28,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 201,
+      "definition": "monster",
+      "x": 19,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 202,
+      "definition": "bank.crypt",
+      "x": 0,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "witchHut",
+      "id": 203,
+      "definition": "witch-hut",
+      "x": 16,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.specter",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 204,
+      "definition": "monster",
+      "x": 17,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.banshee",
+      "count": 4,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 205,
+      "definition": "monster",
+      "x": 6,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 206,
+      "definition": "artifact.treasure",
+      "x": 6,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 207,
+      "definition": "pile.sulfur",
+      "x": 7,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 208,
+      "definition": "pile.sulfur",
+      "x": 14,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 8,
+      "id": 209,
+      "definition": "pile.lumber",
+      "x": 13,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 210,
+      "definition": "pile.gold",
+      "x": 17,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 211,
+      "definition": "pile.gold",
+      "x": 14,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 212,
+      "definition": "pile.sulfur",
+      "x": 17,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 213,
+      "definition": "pile.ore",
+      "x": 11,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 214,
+      "definition": "pile.sulfur",
+      "x": 17,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 215,
+      "definition": "pile.crystal",
+      "x": 11,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 216,
+      "definition": "pile.lumber",
+      "x": 15,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "swamp-bestiary.kappa",
+        "count": 32
+      },
+      "id": 217,
+      "definition": "mine.crystal",
+      "x": 58,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "swamp-bestiary.mantis",
+      "id": 218,
+      "definition": "dwelling",
+      "x": 52,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.basilisk",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 219,
+      "definition": "monster",
+      "x": 53,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 220,
+      "definition": "training.learning-stone",
+      "x": 57,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.shaman",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 221,
+      "definition": "monster",
+      "x": 58,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 222,
+      "definition": "provider.mystical-garden",
+      "x": 49,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 223,
+      "definition": "loot.lean-to",
+      "x": 52,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 224,
+      "definition": "provider.water-wheel",
+      "x": 58,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.kappa",
+      "count": 17,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 225,
+      "definition": "monster",
+      "x": 59,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 226,
+      "definition": "warehouse.mercury",
+      "x": 65,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.troll",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 227,
+      "definition": "monster",
+      "x": 66,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "altar",
+      "id": 228,
+      "definition": "sacrificial-altar",
+      "x": 63,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.lizardman",
+      "count": 17,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 229,
+      "definition": "monster",
+      "x": 64,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.shaman",
+      "count": 7,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 230,
+      "definition": "monster",
+      "x": 69,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 231,
+      "definition": "artifact.treasure",
+      "x": 69,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 232,
+      "definition": "pile.gold",
+      "x": 70,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "swamp-bestiary.lizardman",
+      "count": 34,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 233,
+      "definition": "monster",
+      "x": 52,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 234,
+      "definition": "artifact.treasure",
+      "x": 53,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 235,
+      "definition": "pile.gold",
+      "x": 53,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 236,
+      "definition": "chest",
+      "x": 50,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 237,
+      "definition": "pile.gold",
+      "x": 50,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 238,
+      "definition": "pile.ore",
+      "x": 53,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 239,
+      "definition": "pile.gold",
+      "x": 62,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 240,
+      "definition": "chest",
+      "x": 56,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 241,
+      "definition": "chest",
+      "x": 61,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 242,
+      "definition": "pile.ore",
+      "x": 55,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 243,
+      "definition": "pile.crystal",
+      "x": 56,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 244,
+      "definition": "pile.sulfur",
+      "x": 68,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 8,
+      "id": 245,
+      "definition": "pile.ore",
+      "x": 61,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 246,
+      "definition": "loot.corpse",
+      "x": 71,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 247,
+      "definition": "scenery.forest.medium",
+      "x": 54,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 248,
+      "definition": "scenery.ruins.authored-hall",
+      "x": 0,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 249,
+      "definition": "scenery.hamlet.faction-swamp-bestiary",
+      "x": 3,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 250,
+      "definition": "scenery.forest.medium",
+      "x": 63,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 251,
+      "definition": "scenery.ruins.authored-hall",
+      "x": 69,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 252,
+      "definition": "scenery.hamlet.faction-swamp-bestiary",
+      "x": 60,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 253,
+      "definition": "scenery.mire.medium",
+      "x": 4,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 254,
+      "definition": "scenery.forest.medium",
+      "x": 65,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 255,
+      "definition": "scenery.mire.medium",
+      "x": 68,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 256,
+      "definition": "scenery.hamlet.reed-farmstead",
+      "x": 0,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 257,
+      "definition": "scenery.mire.medium",
+      "x": 61,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 258,
+      "definition": "scenery.hamlet.faction-swamp-bestiary",
+      "x": 69,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 259,
+      "definition": "scenery.hamlet.faction-necropolis",
+      "x": 4,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 260,
+      "definition": "scenery.ruins.large",
+      "x": 4,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 261,
+      "definition": "scenery.hamlet.oak-longhall",
+      "x": 52,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 262,
+      "definition": "scenery.forest.medium",
+      "x": 17,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 263,
+      "definition": "scenery.hamlet.faction-swamp-bestiary",
+      "x": 32,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 264,
+      "definition": "scenery.farmyard.authored-tidal-house",
+      "x": 19,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 265,
+      "definition": "scenery.skeleton.whale-ribs",
+      "x": 69,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 266,
+      "definition": "scenery.relic.authored-tidal-keel",
+      "x": 42,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 267,
+      "definition": "scenery.hamlet.fisher-stilts",
+      "x": 28,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 268,
+      "definition": "scenery.pond.large",
+      "x": 55,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 269,
+      "definition": "scenery.lake.medium",
+      "x": 19,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 270,
+      "definition": "scenery.mountain.authored-reef",
+      "x": 37,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 271,
+      "definition": "scenery.dune.medium",
+      "x": 31,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 272,
+      "definition": "scenery.pond.large",
+      "x": 38,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 273,
+      "definition": "scenery.farmyard.authored-tidal-house",
+      "x": 16,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 274,
+      "definition": "scenery.relic.authored-tidal-keel",
+      "x": 0,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 275,
+      "definition": "scenery.skeleton.whale-ribs",
+      "x": 44,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 276,
+      "definition": "scenery.skeleton.rib-wash",
+      "x": 0,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 277,
+      "definition": "scenery.pond.large",
+      "x": 0,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 278,
+      "definition": "scenery.ruins.authored-delve-vault",
+      "x": 1,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 279,
+      "definition": "scenery.hamlet.fisher-stilts",
+      "x": 14,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 280,
+      "definition": "scenery.lake.medium",
+      "x": 68,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 281,
+      "definition": "scenery.ruins.medium",
+      "x": 2,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 282,
+      "definition": "scenery.pond.large",
+      "x": 29,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 283,
+      "definition": "scenery.pond.large",
+      "x": 69,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 284,
+      "definition": "scenery.mountain.authored-fen",
+      "x": 19,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 285,
+      "definition": "scenery.lake.medium",
+      "x": 65,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 286,
+      "definition": "scenery.lake.medium",
+      "x": 43,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 287,
+      "definition": "scenery.pond.large",
+      "x": 60,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 288,
+      "definition": "scenery.mountain.authored-reef",
+      "x": 6,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 289,
+      "definition": "scenery.pond.large",
+      "x": 40,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 290,
+      "definition": "scenery.pond.large",
+      "x": 55,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 291,
+      "definition": "scenery.pond.large",
+      "x": 60,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 292,
+      "definition": "scenery.outcrop.authored-reef",
+      "x": 20,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 293,
+      "definition": "scenery.rock.art-landmark-ochre-erratic-field",
+      "x": 37,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 294,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 67,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 295,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 68,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 296,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 52,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 297,
+      "definition": "scenery.rock.art-landmark-ochre-stone-fins",
+      "x": 21,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 298,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 43,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 299,
+      "definition": "scenery.ruins.authored-corner",
+      "x": 67,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 300,
+      "definition": "scenery.pond.medium",
+      "x": 59,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 301,
+      "definition": "scenery.hamlet.authored-workshop-swamp-bestiary",
+      "x": 30,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 302,
+      "definition": "scenery.graveyard.hillside-vault",
+      "x": 13,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 303,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 8,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 304,
+      "definition": "scenery.mushrooms.ring",
+      "x": 64,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 305,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 22,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 306,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 6,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 307,
+      "definition": "scenery.blight.blighted-elder",
+      "x": 70,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 308,
+      "definition": "scenery.mushrooms.ring",
+      "x": 35,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 309,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 0,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 310,
+      "definition": "scenery.dead-tree.stand",
+      "x": 8,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 311,
+      "definition": "scenery.fissure.long",
+      "x": 0,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 312,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 41,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 313,
+      "definition": "scenery.ruins.authored-tidal-pier",
+      "x": 70,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 314,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 59,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 315,
+      "definition": "scenery.backwater.willow-stool",
+      "x": 70,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 316,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 42,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 317,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 3,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 318,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 7,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 319,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 55,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 320,
+      "definition": "scenery.outcrop.authored-chalk",
+      "x": 10,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 321,
+      "definition": "scenery.skeleton.wyrm-fall",
+      "x": 2,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 322,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 16,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 323,
+      "definition": "scenery.farmyard.authored-tidal-rice",
+      "x": 4,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 324,
+      "definition": "scenery.pond.medium",
+      "x": 30,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 325,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 40,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 326,
+      "definition": "scenery.graveyard.hillside-vault",
+      "x": 6,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 327,
+      "definition": "scenery.fissure.long",
+      "x": 3,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 328,
+      "definition": "scenery.ruins.authored-tidal-kiln",
+      "x": 3,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 329,
+      "definition": "scenery.pond.medium",
+      "x": 58,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 330,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 8,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 331,
+      "definition": "scenery.tree.grove",
+      "x": 55,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 332,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 9,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 333,
+      "definition": "scenery.rock.art-landmark-ochre-balancing-tor",
+      "x": 32,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 334,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 37,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 335,
+      "definition": "scenery.outcrop.authored-fen",
+      "x": 58,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 336,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 25,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 337,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 16,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 338,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 7,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 339,
+      "definition": "scenery.dead-tree.stand",
+      "x": 58,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 340,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 19,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 341,
+      "definition": "scenery.fissure.long",
+      "x": 13,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 342,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 69,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 343,
+      "definition": "scenery.pond.medium",
+      "x": 5,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 344,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 63,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 345,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 10,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 346,
+      "definition": "scenery.dead-tree.stand",
+      "x": 43,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 347,
+      "definition": "scenery.scrub.rootwheel",
+      "x": 16,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 348,
+      "definition": "scenery.mushrooms.ring",
+      "x": 66,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 349,
+      "definition": "scenery.fissure.long",
+      "x": 16,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 350,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 36,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 351,
+      "definition": "scenery.outcrop.authored-reef",
+      "x": 50,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 352,
+      "definition": "scenery.mushrooms.ring",
+      "x": 15,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 353,
+      "definition": "scenery.outcrop.authored-reef",
+      "x": 38,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 354,
+      "definition": "scenery.rock.art-landmark-ochre-cleft-boulders",
+      "x": 49,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 355,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 40,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 356,
+      "definition": "scenery.backwater.willow-stool",
+      "x": 51,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 357,
+      "definition": "scenery.dead-tree.stand",
+      "x": 53,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 358,
+      "definition": "scenery.relic.authored-tidal-weir",
+      "x": 4,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 359,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 32,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 360,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 13,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 361,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 52,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 362,
+      "definition": "scenery.outcrop.authored-reef",
+      "x": 38,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 363,
+      "definition": "scenery.rock.art-landmark-reed-cleft-boulders",
+      "x": 30,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 364,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 29,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 365,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 26,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 366,
+      "definition": "scenery.blight.mourning-broom",
+      "x": 27,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 367,
+      "definition": "scenery.backwater.flood-weir",
+      "x": 27,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 368,
+      "definition": "scenery.deadwood.authored-woodlot-sticks",
+      "x": 17,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 369,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 52,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 370,
+      "definition": "scenery.scrub.salt-tamarisk",
+      "x": 37,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 371,
+      "definition": "scenery.marsh.authored-verge-ditch",
+      "x": 18,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 372,
+      "definition": "scenery.scrub.salt-tamarisk",
+      "x": 12,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 373,
+      "definition": "scenery.farmyard.net-boat",
+      "x": 6,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 374,
+      "definition": "scenery.dead-tree.pair",
+      "x": 30,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 375,
+      "definition": "scenery.shore.split-groyne",
+      "x": 48,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 376,
+      "definition": "scenery.graveyard.thorn-span",
+      "x": 64,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 377,
+      "definition": "scenery.graveyard.dead-pales",
+      "x": 6,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 378,
+      "definition": "scenery.rock.art-landmark-reed-paired-stones",
+      "x": 22,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 379,
+      "definition": "scenery.dead-tree.pair",
+      "x": 55,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 380,
+      "definition": "scenery.dead-tree.pair",
+      "x": 4,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 381,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 67,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 382,
+      "definition": "scenery.backwater.nest-snag",
+      "x": 23,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 383,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 31,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 384,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 70,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 385,
+      "definition": "scenery.outcrop.wave-arch",
+      "x": 35,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 386,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 67,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 387,
+      "definition": "scenery.tree.pair",
+      "x": 57,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 388,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 25,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 389,
+      "definition": "scenery.dead-tree.pair",
+      "x": 0,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 390,
+      "definition": "scenery.dead-tree.pair",
+      "x": 0,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 391,
+      "definition": "scenery.rock.art-landmark-reed-scree-bank",
+      "x": 68,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 392,
+      "definition": "scenery.backwater.reed-crescent",
+      "x": 70,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 393,
+      "definition": "scenery.shore.log-jam",
+      "x": 46,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 394,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 43,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 395,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 64,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 396,
+      "definition": "scenery.dead-tree.pair",
+      "x": 71,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 397,
+      "definition": "scenery.thicket.authored-delve-shelves",
+      "x": 2,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 398,
+      "definition": "scenery.shore.split-groyne",
+      "x": 35,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 399,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 39,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 400,
+      "definition": "scenery.shore.root-sail",
+      "x": 40,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 401,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 44,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 402,
+      "definition": "scenery.blight.widow-oak",
+      "x": 13,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 403,
+      "definition": "scenery.outcrop.wave-arch",
+      "x": 45,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 404,
+      "definition": "scenery.fissure.down",
+      "x": 2,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 405,
+      "definition": "scenery.shore.split-groyne",
+      "x": 29,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 406,
+      "definition": "scenery.shore.split-groyne",
+      "x": 50,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 407,
+      "definition": "scenery.relic.authored-tidal-ladders",
+      "x": 31,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 408,
+      "definition": "scenery.outcrop.wave-arch",
+      "x": 14,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 409,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 22,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 410,
+      "definition": "scenery.dead-tree.pair",
+      "x": 0,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 411,
+      "definition": "scenery.relic.authored-tidal-ladders",
+      "x": 35,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 412,
+      "definition": "scenery.dead-tree.pair",
+      "x": 71,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 413,
+      "definition": "scenery.deadwood.windthrow",
+      "x": 28,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 414,
+      "definition": "scenery.backwater.river-oracle",
+      "x": 37,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 415,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 3,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 416,
+      "definition": "scenery.deadwood.authored-woodlot-split",
+      "x": 7,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 417,
+      "definition": "scenery.bones.large",
+      "x": 5,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 418,
+      "definition": "scenery.blight.hanging-cache",
+      "x": 11,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 419,
+      "definition": "scenery.blight.hanging-cache",
+      "x": 1,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 420,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 41,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 421,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 17,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 422,
+      "definition": "scenery.thicket.authored-delve-shelves",
+      "x": 69,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 423,
+      "definition": "scenery.tree.pair",
+      "x": 63,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 424,
+      "definition": "scenery.dead-tree.pair",
+      "x": 11,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 425,
+      "definition": "scenery.deadwood.authored-woodlot-sticks",
+      "x": 58,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 426,
+      "definition": "scenery.dead-tree.pair",
+      "x": 39,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 427,
+      "definition": "scenery.relic.authored-tidal-kerb",
+      "x": 8,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 428,
+      "definition": "scenery.backwater.moss-matriarch",
+      "x": 38,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 429,
+      "definition": "scenery.backwater.river-oracle",
+      "x": 25,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 430,
+      "definition": "scenery.backwater.river-oracle",
+      "x": 41,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 431,
+      "definition": "scenery.dead-tree.pair",
+      "x": 18,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 432,
+      "definition": "scenery.dead-tree.pair",
+      "x": 10,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 433,
+      "definition": "scenery.fissure.down",
+      "x": 18,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 434,
+      "definition": "scenery.dead-tree.pair",
+      "x": 14,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 435,
+      "definition": "scenery.dead-tree.pair",
+      "x": 66,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 436,
+      "definition": "scenery.dead-tree.pair",
+      "x": 67,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 437,
+      "definition": "scenery.rock.art-landmark-bramble-paired-stones",
+      "x": 53,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 438,
+      "definition": "scenery.backwater.river-oracle",
+      "x": 48,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 439,
+      "definition": "scenery.tree.pair",
+      "x": 61,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 440,
+      "definition": "scenery.rock.art-landmark-ochre-scree-bank",
+      "x": 45,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 441,
+      "definition": "scenery.tree.pair",
+      "x": 61,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 442,
+      "definition": "scenery.marsh.authored-verge-ditch",
+      "x": 53,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 443,
+      "definition": "scenery.dead-tree.pair",
+      "x": 11,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 444,
+      "definition": "scenery.relic.authored-tidal-raft",
+      "x": 27,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 445,
+      "definition": "scenery.tree.pair",
+      "x": 40,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 446,
+      "definition": "scenery.marsh.authored-verge-ditch",
+      "x": 63,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 447,
+      "definition": "scenery.pond.small",
+      "x": 16,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 448,
+      "definition": "scenery.rock.art-landmark-ochre-scree-bank",
+      "x": 9,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 449,
+      "definition": "scenery.dead-tree.pair",
+      "x": 37,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 450,
+      "definition": "scenery.dead-tree.pair",
+      "x": 51,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 451,
+      "definition": "scenery.dead-tree.pair",
+      "x": 59,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 452,
+      "definition": "scenery.tree.pair",
+      "x": 14,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 453,
+      "definition": "scenery.rock.art-landmark-reed-scree-bank",
+      "x": 12,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 454,
+      "definition": "scenery.backwater.copper-cypress",
+      "x": 50,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 455,
+      "definition": "scenery.dead-tree.pair",
+      "x": 55,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 456,
+      "definition": "scenery.rock.art-landmark-reed-scree-bank",
+      "x": 40,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 457,
+      "definition": "scenery.backwater.red-mangrove",
+      "x": 35,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 458,
+      "definition": "scenery.dead-tree.pair",
+      "x": 4,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 459,
+      "definition": "scenery.dead-tree.pair",
+      "x": 26,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 460,
+      "definition": "scenery.dead-tree.pair",
+      "x": 56,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 461,
+      "definition": "scenery.pond.small",
+      "x": 56,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 462,
+      "definition": "scenery.dead-tree.pair",
+      "x": 52,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 463,
+      "definition": "scenery.dead-tree.pair",
+      "x": 31,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 464,
+      "definition": "scenery.marsh.authored-tidal-silt",
+      "x": 25,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 465,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 71,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 466,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 71,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 467,
+      "definition": "scenery.shore.tide-stump",
+      "x": 22,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 468,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 27,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 469,
+      "definition": "scenery.mushrooms.small",
+      "x": 71,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 470,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 43,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 471,
+      "definition": "scenery.marsh.cranberry-mat",
+      "x": 69,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 472,
+      "definition": "scenery.outcrop.desert-rose",
+      "x": 43,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 473,
+      "definition": "scenery.dead-tree.twisted-2",
+      "x": 58,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 474,
+      "definition": "scenery.tree.pine-4",
+      "x": 60,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 475,
+      "definition": "scenery.graveyard.bier-cart",
+      "x": 10,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 476,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 64,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 477,
+      "definition": "scenery.marsh.pitcher-bog",
+      "x": 42,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 478,
+      "definition": "scenery.dead-tree.twisted",
+      "x": 71,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 479,
+      "definition": "scenery.mushrooms.small",
+      "x": 63,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 480,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 22,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 481,
+      "definition": "scenery.marsh.bog-snag",
+      "x": 22,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 482,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 22,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 483,
+      "definition": "scenery.rock.art-landmark-reed-river-stones",
+      "x": 23,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 484,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 66,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 485,
+      "definition": "scenery.scrub.silver-saltbush",
+      "x": 22,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 486,
+      "definition": "scenery.relic.striped-shelter",
+      "x": 27,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 487,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 25,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 488,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 29,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 489,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 23,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 490,
+      "definition": "scenery.blight.split-nursery",
+      "x": 8,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 491,
+      "definition": "scenery.marsh.antler-mire",
+      "x": 27,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 492,
+      "definition": "scenery.tree.pine-4",
+      "x": 48,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 493,
+      "definition": "scenery.marsh.cotton-hummock",
+      "x": 37,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 494,
+      "definition": "scenery.tree.pine-2",
+      "x": 47,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 495,
+      "definition": "scenery.rock.art-landmark-blighted-river-stones",
+      "x": 0,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 496,
+      "definition": "scenery.shore.kelp-pool",
+      "x": 40,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 497,
+      "definition": "scenery.tree.pine-2",
+      "x": 0,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 498,
+      "definition": "scenery.graveyard.urn-pedestal",
+      "x": 0,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 499,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 51,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 500,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 71,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 501,
+      "definition": "scenery.farmyard.kiln-ruin",
+      "x": 0,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 502,
+      "definition": "scenery.marsh.fungus-raft",
+      "x": 16,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 503,
+      "definition": "scenery.cactus.thorn-relic",
+      "x": 0,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 504,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 69,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 505,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 27,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 506,
+      "definition": "scenery.bones.small",
+      "x": 1,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 507,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 47,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 508,
+      "definition": "scenery.marsh.cranberry-mat",
+      "x": 35,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 509,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 17,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 510,
+      "definition": "scenery.rock.art-landmark-reed-lone-boulder",
+      "x": 19,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 511,
+      "definition": "scenery.cactus.date-palm",
+      "x": 49,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 512,
+      "definition": "scenery.dead-tree.twisted-3",
+      "x": 17,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 513,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 2,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 514,
+      "definition": "scenery.blight.coiled-bracken",
+      "x": 0,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 515,
+      "definition": "scenery.marsh.cranberry-mat",
+      "x": 44,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 516,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 68,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 517,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 34,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 518,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 59,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 519,
+      "definition": "scenery.marsh.peat-bluff",
+      "x": 3,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 520,
+      "definition": "scenery.marsh.bog-snag",
+      "x": 65,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 521,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 32,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 522,
+      "definition": "scenery.dead-tree.twisted-1",
+      "x": 0,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 523,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 21,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 524,
+      "definition": "scenery.shore.tide-stump",
+      "x": 68,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 525,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 17,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 526,
+      "definition": "scenery.rock.art-landmark-blighted-lone-boulder",
+      "x": 3,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 527,
+      "definition": "scenery.tree.small",
+      "x": 31,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 528,
+      "definition": "scenery.outcrop.barnacle-reef",
+      "x": 18,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 529,
+      "definition": "scenery.dead-tree.twisted-3",
+      "x": 18,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 530,
+      "definition": "scenery.graveyard.hart-pyre",
+      "x": 7,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 531,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 39,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 532,
+      "definition": "scenery.mushrooms.small",
+      "x": 3,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 533,
+      "definition": "scenery.rock.small",
+      "x": 3,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 534,
+      "definition": "scenery.tree.pine-4",
+      "x": 65,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 535,
+      "definition": "scenery.shore.kelp-pool",
+      "x": 15,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 536,
+      "definition": "scenery.dead-tree.small",
+      "x": 13,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 537,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 14,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 538,
+      "definition": "scenery.outcrop.sea-cobbles",
+      "x": 18,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 539,
+      "definition": "scenery.scrub.oat-hummock",
+      "x": 32,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 540,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 31,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 541,
+      "definition": "scenery.marsh.peat-bluff",
+      "x": 33,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 542,
+      "definition": "scenery.scrub.buckthorn",
+      "x": 13,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 543,
+      "definition": "scenery.marsh.cotton-hummock",
+      "x": 71,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 544,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 47,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 545,
+      "definition": "scenery.shore.tide-stump",
+      "x": 38,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 546,
+      "definition": "scenery.cactus.date-palm",
+      "x": 21,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 547,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 71,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 548,
+      "definition": "scenery.cactus.date-palm",
+      "x": 47,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 549,
+      "definition": "scenery.outcrop.ammonite-slab",
+      "x": 25,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 550,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 63,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 551,
+      "definition": "scenery.shore.tide-stump",
+      "x": 45,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 552,
+      "definition": "scenery.outcrop.salt-ridge",
+      "x": 48,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 553,
+      "definition": "scenery.scrub.lantern-husks",
+      "x": 7,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 554,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 26,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 555,
+      "definition": "scenery.outcrop.river-shingle",
+      "x": 21,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 556,
+      "definition": "scenery.shore.tide-stump",
+      "x": 48,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 557,
+      "definition": "scenery.rock.small",
+      "x": 59,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 558,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 44,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 559,
+      "definition": "scenery.scrub.yucca-bells",
+      "x": 46,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 560,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 27,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 561,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 71,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 562,
+      "definition": "scenery.rock.small",
+      "x": 7,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 563,
+      "definition": "scenery.tree.pine-1",
+      "x": 55,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 564,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 25,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 565,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 60,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 566,
+      "definition": "scenery.marsh.peat-bluff",
+      "x": 68,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 567,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 40,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 568,
+      "definition": "scenery.bones.small",
+      "x": 12,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 569,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 43,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 570,
+      "definition": "scenery.shore.tide-stump",
+      "x": 33,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 571,
+      "definition": "scenery.thicket.authored-woodlot-ants",
+      "x": 48,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 572,
+      "definition": "scenery.tree.small",
+      "x": 60,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 573,
+      "definition": "scenery.bones.small",
+      "x": 16,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 574,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 33,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 575,
+      "definition": "scenery.tree.pine-4",
+      "x": 34,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 576,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 9,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 577,
+      "definition": "scenery.shore.tide-stump",
+      "x": 4,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 578,
+      "definition": "scenery.bones.small",
+      "x": 20,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 579,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 49,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 580,
+      "definition": "scenery.rock.art-landmark-reed-lone-boulder",
+      "x": 71,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 581,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 43,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 582,
+      "definition": "scenery.marsh.cypress-knees",
+      "x": 38,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 583,
+      "definition": "scenery.scrub.dune-rose",
+      "x": 30,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 584,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 44,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 585,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 6,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 586,
+      "definition": "scenery.scrub.ruby-saltbush",
+      "x": 38,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 587,
+      "definition": "scenery.outcrop.authored-tidal-bar",
+      "x": 42,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 588,
+      "definition": "scenery.tree.small",
+      "x": 67,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 589,
+      "definition": "scenery.marsh.cotton-hummock",
+      "x": 64,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 590,
+      "definition": "scenery.marsh.cypress-knees",
+      "x": 22,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 591,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 31,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 592,
+      "definition": "scenery.dead-tree.small",
+      "x": 11,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 593,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 46,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 594,
+      "definition": "scenery.dead-tree.twisted-1",
+      "x": 15,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 595,
+      "definition": "scenery.tree.small",
+      "x": 68,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 596,
+      "definition": "scenery.tree.small",
+      "x": 57,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 597,
+      "definition": "scenery.outcrop.moss-basin",
+      "x": 3,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 598,
+      "definition": "scenery.rock.small",
+      "x": 3,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 599,
+      "definition": "scenery.rock.art-landmark-bramble-lone-boulder",
+      "x": 61,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 600,
+      "definition": "scenery.scrub.silver-saltbush",
+      "x": 13,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 601,
+      "definition": "scenery.cactus.date-palm",
+      "x": 56,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 602,
+      "definition": "scenery.shore.kelp-pool",
+      "x": 37,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 603,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 57,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 604,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 57,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 605,
+      "definition": "scenery.dead-tree.twisted",
+      "x": 12,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 606,
+      "definition": "scenery.marsh.pitcher-bog",
+      "x": 23,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 607,
+      "definition": "scenery.flowers.small",
+      "x": 60,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 608,
+      "definition": "scenery.dead-tree.twisted-4",
+      "x": 43,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 609,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 58,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 610,
+      "definition": "scenery.tree.pine-4",
+      "x": 64,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 611,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 49,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 612,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 43,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 613,
+      "definition": "scenery.dead-tree.twisted-3",
+      "x": 36,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 614,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 54,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 615,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 45,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 616,
+      "definition": "scenery.graveyard.mourning-cage",
+      "x": 5,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 617,
+      "definition": "scenery.marsh.antler-mire",
+      "x": 11,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 618,
+      "definition": "scenery.dead-tree.twisted-2",
+      "x": 13,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 619,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 68,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 620,
+      "definition": "scenery.rock.small",
+      "x": 35,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 621,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 27,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 622,
+      "definition": "scenery.graveyard.chain-spire",
+      "x": 11,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 623,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 45,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 624,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 47,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 625,
+      "definition": "scenery.tree.pine-4",
+      "x": 36,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 626,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 42,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 627,
+      "definition": "scenery.tree.pine-3",
+      "x": 36,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 628,
+      "definition": "scenery.dead-tree.small",
+      "x": 38,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 629,
+      "definition": "scenery.rock.art-landmark-ochre-river-stones",
+      "x": 53,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 630,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 52,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 631,
+      "definition": "scenery.marsh.cranberry-mat",
+      "x": 40,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 632,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 51,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 633,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 55,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 634,
+      "definition": "scenery.tree.pine-3",
+      "x": 56,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 635,
+      "definition": "scenery.outcrop.authored-tidal-bar",
+      "x": 43,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 636,
+      "definition": "scenery.scrub.grass-pedestal",
+      "x": 49,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 637,
+      "definition": "scenery.marsh.mangrove-islet",
+      "x": 55,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 638,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 28,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 639,
+      "definition": "scenery.tree.pine-4",
+      "x": 62,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 640,
+      "definition": "scenery.dead-tree.small",
+      "x": 65,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 641,
+      "definition": "scenery.cactus.date-palm",
+      "x": 34,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 642,
+      "definition": "scenery.rock.art-landmark-reed-river-stones",
+      "x": 68,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 643,
+      "definition": "scenery.cactus.date-palm",
+      "x": 51,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 644,
+      "definition": "scenery.shore.lobster-creels",
+      "x": 60,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 645,
+      "definition": "scenery.bones.small",
+      "x": 9,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 646,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 60,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 647,
+      "definition": "scenery.marsh.authored-tidal-lotus",
+      "x": 21,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 648,
+      "definition": "scenery.marsh.cranberry-mat",
+      "x": 34,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 649,
+      "definition": "scenery.shore.kelp-pool",
+      "x": 51,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 650,
+      "definition": "scenery.cactus.date-palm",
+      "x": 68,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 651,
+      "definition": "scenery.marsh.authored-tidal-arrowhead",
+      "x": 45,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 652,
+      "definition": "scenery.thicket.strangler-roots",
+      "x": 44,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 653,
+      "definition": "scenery.relic.buried-amphorae",
+      "x": 43,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 654,
+      "definition": "scenery.marsh.authored-tidal-lotus",
+      "x": 64,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 655,
+      "definition": "scenery.marsh.bog-snag",
+      "x": 54,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 656,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 59,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 657,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 42,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 658,
+      "definition": "scenery.marsh.peat-bluff",
+      "x": 60,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 659,
+      "definition": "scenery.thicket.authored-delve-chimney",
+      "x": 65,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 660,
+      "definition": "scenery.cactus.date-palm",
+      "x": 47,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 661,
+      "definition": "scenery.shore.tide-stump",
+      "x": 48,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 662,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 43,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 663,
+      "definition": "scenery.backwater.curtain-willow",
+      "x": 49,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 664,
+      "definition": "scenery.marsh.peat-bluff",
+      "x": 39,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 665,
+      "definition": "scenery.rock.small",
+      "x": 61,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 666,
+      "definition": "scenery.tree.pine-2",
+      "x": 33,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 667,
+      "definition": "scenery.rock.small",
+      "x": 57,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 668,
+      "definition": "scenery.outcrop.desert-rose",
+      "x": 59,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 669,
+      "definition": "scenery.tree.pine-1",
+      "x": 33,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 670,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 60,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 671,
+      "definition": "scenery.dead-tree.twisted-2",
+      "x": 53,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 672,
+      "definition": "scenery.marsh.authored-tidal-lotus",
+      "x": 63,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 673,
+      "definition": "scenery.marsh.cranberry-mat",
+      "x": 46,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 674,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 30,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 675,
+      "definition": "scenery.mushrooms.small",
+      "x": 32,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 676,
+      "definition": "scenery.dead-tree.twisted-3",
+      "x": 32,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 677,
+      "definition": "scenery.cactus.date-palm",
+      "x": 25,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 678,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 48,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 679,
+      "definition": "scenery.deadwood.authored-tidal-pollard",
+      "x": 44,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 680,
+      "definition": "scenery.dead-tree.twisted",
+      "x": 31,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 681,
+      "definition": "scenery.marsh.lily-shoal",
+      "x": 31,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 682,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 24,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 683,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 28,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 684,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 57,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 685,
+      "definition": "scenery.farmyard.authored-verge-wattle",
+      "x": 60,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 686,
+      "definition": "scenery.backwater.fern-cairn",
+      "x": 48,
+      "y": 42,
+      "level": 0
+    }
+  ],
+  "events": {
+    "events": [
+      {
+        "name": "the abbot\u0027s bell",
+        "kind": "Quest",
+        "actions": [],
+        "enabled": true,
+        "towns": [],
+        "stages": [
+          {
+            "requirement": {
+              "type": "compare",
+              "left": {
+                "type": "quantity",
+                "quantity": "Resource",
+                "id": "Ore"
+              },
+              "op": "GreaterOrEqual",
+              "right": {
+                "type": "number",
+                "value": 12
+              }
+            },
+            "proposal": "The abbey bell lies in the mud, and the abbot lies under it. Give me iron enough for a chain, and he will thank you himself.",
+            "actions": [
+              {
+                "type": "resource",
+                "resource": "Ore",
+                "amount": {
+                  "type": "number",
+                  "value": -12
+                }
+              },
+              {
+                "type": "resource",
+                "resource": "Gold",
+                "amount": {
+                  "type": "number",
+                  "value": 2000
+                }
+              },
+              {
+                "type": "resource",
+                "resource": "Crystal",
+                "amount": {
+                  "type": "number",
+                  "value": 6
+                }
+              },
+              {
+                "type": "experience",
+                "amount": {
+                  "type": "number",
+                  "value": 800
+                }
+              }
+            ],
+            "progress": "Twelve loads of ore for the chain. He is patient, but I am not.",
+            "completion": "Good iron. Shall I ring for him?"
+          }
+        ]
+      },
+      {
+        "name": "the story",
+        "kind": "Player",
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "playerIsHuman"
+                },
+                {
+                  "type": "compare",
+                  "left": {
+                    "type": "quantity",
+                    "quantity": "Day"
+                  },
+                  "op": "Equal",
+                  "right": {
+                    "type": "number",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "dialogue",
+                "lines": [
+                  {
+                    "speaker": "",
+                    "text": "For nine hundred years the monks of Saint Orrin kept the causeway dry. Then the sea came in one night and kept the monks."
+                  },
+                  {
+                    "speaker": "",
+                    "text": "Now lamps burn in the abbey again. Grimsedge and Reedhome both watch them, each from its own end of the road."
+                  }
+                ]
+              }
+            ],
+            "else": []
+          }
+        ],
+        "enabled": true,
+        "towns": [],
+        "stages": []
+      }
+    ],
+    "variables": {},
+    "cells": [],
+    "keptVariables": [],
+    "takenVariables": [],
+    "isEmpty": false
+  },
+  "atmospheres": [
+    {
+      "level": 0,
+      "x": 0,
+      "y": 0,
+      "length": 19,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 50,
+      "y": 0,
+      "length": 22,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 1,
+      "length": 19,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 50,
+      "y": 1,
+      "length": 22,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 2,
+      "length": 20,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 2,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 3,
+      "length": 20,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 3,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 4,
+      "length": 20,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 4,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 5,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 5,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 6,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 6,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 7,
+      "length": 22,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 7,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 8,
+      "length": 25,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 8,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 9,
+      "length": 25,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 35,
+      "y": 9,
+      "length": 7,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 9,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 10,
+      "length": 25,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 31,
+      "y": 10,
+      "length": 17,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 10,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 11,
+      "length": 26,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 27,
+      "y": 11,
+      "length": 21,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 11,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 12,
+      "length": 26,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 26,
+      "y": 12,
+      "length": 22,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 12,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 13,
+      "length": 26,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 26,
+      "y": 13,
+      "length": 22,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 13,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 14,
+      "length": 25,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 25,
+      "y": 14,
+      "length": 23,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 14,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 15,
+      "length": 25,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 25,
+      "y": 15,
+      "length": 23,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 15,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 16,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 16,
+      "length": 25,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 16,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 17,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 17,
+      "length": 24,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 17,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 18,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 23,
+      "y": 18,
+      "length": 25,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 18,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 19,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 23,
+      "y": 19,
+      "length": 26,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 19,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 20,
+      "length": 22,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 22,
+      "y": 20,
+      "length": 27,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 20,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 21,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 21,
+      "length": 29,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 50,
+      "y": 21,
+      "length": 22,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 22,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 22,
+      "length": 30,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 51,
+      "y": 22,
+      "length": 21,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 23,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 23,
+      "length": 30,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 51,
+      "y": 23,
+      "length": 21,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 24,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 24,
+      "length": 31,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 52,
+      "y": 24,
+      "length": 20,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 25,
+      "length": 20,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 20,
+      "y": 25,
+      "length": 32,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 52,
+      "y": 25,
+      "length": 20,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 26,
+      "length": 20,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 20,
+      "y": 26,
+      "length": 32,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 52,
+      "y": 26,
+      "length": 20,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 27,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 27,
+      "length": 29,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 50,
+      "y": 27,
+      "length": 22,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 28,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 28,
+      "length": 29,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 50,
+      "y": 28,
+      "length": 22,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 29,
+      "length": 21,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 29,
+      "length": 29,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 50,
+      "y": 29,
+      "length": 22,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 30,
+      "length": 22,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 22,
+      "y": 30,
+      "length": 27,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 30,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 31,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 23,
+      "y": 31,
+      "length": 26,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 49,
+      "y": 31,
+      "length": 23,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 32,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 28,
+      "y": 32,
+      "length": 8,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 42,
+      "y": 32,
+      "length": 6,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 32,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 33,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 33,
+      "y": 33,
+      "length": 2,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 44,
+      "y": 33,
+      "length": 4,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 48,
+      "y": 33,
+      "length": 24,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 34,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 46,
+      "y": 34,
+      "length": 1,
+      "settings": {
+        "preset": "WillOWisps",
+        "intensity": 70,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 34,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 35,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 35,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 36,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 36,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 37,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 46,
+      "y": 37,
+      "length": 26,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 38,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 38,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 39,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 39,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 40,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 40,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 41,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 41,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 42,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 42,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 43,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 43,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 44,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 44,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 45,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 45,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 46,
+      "length": 24,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 46,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 47,
+      "length": 23,
+      "settings": {
+        "preset": "SpectralMist",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 47,
+      "y": 47,
+      "length": 25,
+      "settings": {
+        "preset": "MistyMarsh",
+        "intensity": 55,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    }
+  ]
+}

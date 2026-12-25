@@ -8,6 +8,8 @@
     <!-- The shipped random map templates (ADR-064), next to the data tables (ADR-071); the apps will list these next to the user's own. -->
     <EmbeddedResource Include="../data/templates/*.ewtemplate.json" LogicalName="EternalWars.Templates.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../data/stamps/*.ewstamp.json" LogicalName="EternalWars.Stamps.%(Filename)%(Extension)" />
+    <!-- The shipped map files (ADR-759), composed by tools/EternalWars.Tools.Maps. -->
+    <EmbeddedResource Include="../data/maps/*.ewmap.json" LogicalName="EternalWars.Maps.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

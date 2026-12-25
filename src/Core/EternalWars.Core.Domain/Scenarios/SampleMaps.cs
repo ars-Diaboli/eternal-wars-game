@@ -3,12 +3,15 @@ using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Scenarios;
 
-/// <summary>A shipped map the editor offers to open as a start (ADR-259): its name, a line about it (its key in the text tables) and how it is made.</summary>
+/// <summary>
+/// A shipped map the editor offers to open as a start (ADR-259): its name, a line about it (its key in the text tables, or a map file's own
+/// description) and how it is made.
+/// </summary>
 public sealed record SampleMap(string Name, string About, Func<ContentCatalogs?, GameState> Create);
 
 /// <summary>
-/// The sample maps (ADR-259): the shipped hand-made maps, which the editor offers (its empty state, Help &gt; Sample maps) to open as a new,
-/// unsaved map to look at or change. The game lists the same maps on its new-game screen.
+/// The sample maps written in code (ADR-259), which the editor offers beside the shipped map files (its empty state, Help &gt; Sample maps) to
+/// open as a new, unsaved map to look at or change. The game lists the same maps on its new-game screen.
 /// </summary>
 public static class SampleMaps
 {

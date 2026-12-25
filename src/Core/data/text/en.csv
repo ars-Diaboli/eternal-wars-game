@@ -3691,7 +3691,6 @@ editor.workspace.hide,Hide
 editor.empty-state.start,"Start with a template, or paint a terrain."
 editor.empty-state.new-map-tip,"The new-map wizard: size, ground, players and a template (File > New)"
 editor.empty-state.open,Open…
-editor.empty-state.sample-maps,Sample maps:
 editor.go-to-box.placeholder,"A tile (12, 7), a name or an id (#12)"
 editor.go-to-box.nothing-fits,Nothing on the map fits.
 editor.go-to-box.find-title,Find on the map

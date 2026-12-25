@@ -1,3 +1,4 @@
+using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Data.Settings;
 using EternalWars.Core.Domain.Battles;
@@ -27,7 +28,10 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     public const string ReplaysFolder = "user://replays";
 
     /// <summary>The maps that ship with the game (by name); every other hand-made map is "custom" in the ranking (ADR-101).</summary>
-    private static readonly HashSet<string> ShippedMaps = [DemoScenario.Name, TownsScenario.Name, EmberMarchScenario.Name, .. ArenaScenarios.All.Select(a => a.Name)];
+    private static readonly HashSet<string> ShippedMaps =
+    [
+        DemoScenario.Name, TownsScenario.Name, EmberMarchScenario.Name, .. ArenaScenarios.All.Select(a => a.Name), .. BuiltInMaps.All.Select(m => m.Name),
+    ];
 
     /// <summary>The session last put into the ranking, so a game is entered once.</summary>
     private GameSession? _rankedSession;

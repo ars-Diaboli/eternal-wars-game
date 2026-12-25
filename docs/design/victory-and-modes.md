@@ -207,7 +207,7 @@ In priority order:
   is up, each turn ends but one whose battle or question has no default answer. No internet play.
 
 ## Game options
-The new-game screen has five tabs (ADR-201): **Scenarios** (hand-made maps played to win: the shipped ones and the editor's), **Random
+The new-game screen has five tabs (ADR-201): **Scenarios** (hand-made maps played to win: the [shipped ones](../content/shipped-maps.md) and the editor's), **Random
 maps** (the templates), **Arenas**, **Tournaments** (the tournament templates and maps, ADR-366: the length as a stepper, a day a step up to
 14 days, then a week a step up to 12 weeks, and each player Human or Computer) and **Campaign** (campaign-like maps: a person starts without
 a town, a map event favours people, or the map keeps or takes campaign variables; `MapKinds`). Each tab lists its maps on the left and shows the chosen one's size, players,

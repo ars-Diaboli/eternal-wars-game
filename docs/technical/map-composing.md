@@ -1,0 +1,71 @@
+# Map composing
+
+[Guide index](development.md)
+
+## Map composer
+`tools/EternalWars.Tools.Maps` puts the shipped map files together from recipes (ADR-759). A recipe is a page of C# that draws the land and names
+its places. The composer finds each place the nearest tile where it fits, leads the roads and rivers, keeps a way open to everything, stocks the
+land with finds and guards, dresses what is left with scenery, and checks the result. The same recipe always gives the same file.
+
+The result is an ordinary map file. The game embeds the files in `src/Core/data/maps`, not the recipes, and the editor opens them like any other map.
+Composing a map again overwrites what was changed in its file by hand, so change the recipe, or stop composing that map.
+
+`dotnet run --project tools/EternalWars.Tools.Maps -- <command>`:
+
+| Command | Does |
+|---|---|
+| `compose <map key\|all> [--out <folder>] [--pictures <folder>]` | composes the maps and reports on each: size, density, kinds of scenery and finds, the fairness numbers and every problem. `--out` writes the map files, but none that has a problem; `--pictures` writes an overview of each as a PNG. Exits 1 when a map has a problem |
+| `lots <map key\|all> [count]` | stocks the same land `count` different ways (24 by default) and names the five lots whose starts are most alike; 0 is even. Write the best one into `Maps/Atlas.cs` |
+| `report <map file>... [--pictures <folder>]` | the same report and overview for map files, whoever made them |
+| `views <folder> <out folder> <view>...` | copies of the maps without their opening messages, for `map-pictures.ps1` |
+
+The shipped files are made with `compose all --out src/Core/data/maps`, in about half a minute. When only the composer changed, `git diff --stat` on
+that folder shows which maps it changed.
+
+### A recipe
+Each map is a method in `Maps/<Name>.cs` that returns a `Composer`, with a line in `Maps/Atlas.cs`: the file's key, the method and the lot. Start from the
+map nearest to the new one; [Harvest Vale](../../tools/EternalWars.Tools.Maps/Maps/HarvestVale.cs) is the shortest. The order matters:
+
+1. **Land**: `Blob`, `Band` and `Patches` lay ground over ground, each only on the terrains named in `on`. `Border` closes the edge, `Rim` puts a shore
+   around water, and `Tidy` takes off lone tiles last. For the underground set `Level = 1`.
+2. **Regions**: `Start` for each player (its town, hero, first mines and an even share of finds) and `Region` for the land between, each with a `Kit`, a
+   danger from 0 to 4, mines, the share of ground under scenery and the finds per 100 tiles. A kit (`Kits.cs`) says whose beasts, sites, dwellings and
+   plants a country has. Every tile belongs to the region it is nearest to on foot, and `size` makes one reach farther.
+3. **Places** the story needs: `Town`, `Site`, `Put`, `Mine`, `Guard`, `Link` (gates and portals), `Quest`, `Box`, `Sign`.
+4. **Ways**: `River` first, then `Road`. A road joins older roads and runs into the object at its end; with a causeway terrain it fills in water.
+5. **Scenes**: `Scene`, `Rows`, `Line` and `Landmark` with the lists of `Scenes.cs`: a village, an orchard, a graveyard, a wall.
+6. **Story**: `Players` (teams and factions), `Story`, `News`, `Rumours`, `Prize`.
+
+Coordinates are wishes: the composer moves a place to the nearest tile where it fits, and names a place without room as a problem.
+
+### What to look out for
+- **Shores.** The water takes its look from the ground around it: swamp makes it a bog, sand and beach a lagoon, wasteland acid. Give a clear lake a rim
+  of dirt or grass.
+- **Moods.** `mood` sets a region's light and mist. The composer thins the dark and misty ones so that the ground stays readable.
+- **Even starts.** Every start draws as many finds at the same distances, from its own kit. What still differs comes from the land: the neighbours a hero reaches
+  within three days. Search the lots first, and move or resize a region when none of them is even.
+  Several lots of a two-player map are often equally even and still favour one seat. Let the computer play each of them on some 20 seeds, then the best
+  one on 20 others.
+- **Pace.** The report shows how strong the guards are against the treasure they stand before. Random maps come to 40 to 95 %, the shipped files to 40 to
+  100 %. Above that, or without a gold mine close before the town, armies stand still for weeks. Check the computer's armies after four weeks, not only who wins.
+- **Finds.** A region holds what its danger allows: rarer sites, stronger guards and better artifacts from 2 upwards. A start has weak guards only.
+
+### Pictures
+`tools/map-pictures.ps1` shows places on map files through the game's own camera, on low settings unless told otherwise:
+
+```powershell
+./tools/map-pictures.ps1 -Godot <console exe> -Views 'harvest-vale:24,20:4','deepdelve:32,34,1:3' -Sheet
+```
+
+A view is a file name, a tile with its level, and how many steps the wheel zooms out (negative steps zoom in). `-Maps` takes another folder than the
+shipped one. The pictures and their sheet land in `.shots/maps`. Look at every start, the middle and one view from far out before a map ships.
+
+### A new shipped map
+1. Write the recipe, add its line to `Atlas.cs` and compose it until it has no problems.
+2. Search its lots, then look at the overview and at the pictures.
+3. Write the file into `src/Core/data/maps`. The new-game screen, the editor's sample maps, the ranking and the simulator (`game --map <key>`) find it there. Add it to the
+   [list](../content/shipped-maps.md#map-files).
+4. Let the computer play it: `game --map <key> --runs 20 --days 112` ([simulator](simulator.md#headless-simulator)).
+5. Run `ShippedMapFilesTests`, which hold every shipped file to the validator, the current format, fair starts, open ways and a full landscape.
+
+When the map format changes, compose the files again, so that they are written in the current version.

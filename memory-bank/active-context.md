@@ -5,7 +5,9 @@
 
 ## Current work
 
-- **Asset reuse**. The five shipped maps are dressed (ADR-758). After a layout change, follow the
+- **Shipped maps** (ADR-759). Change a map file through its [recipe](../docs/technical/map-composing.md#a-recipe), then compose, rank its
+  lots, look at it from the game camera and let the computer play it. People have not played the sixteen yet.
+- **Asset reuse**. The five shipped maps written in code are dressed (ADR-758). After a layout change, follow the
   [map checks](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
   Use the [assembly tools](../docs/technical/geometry.md#reusable-assemblies) for new variants and
   keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.

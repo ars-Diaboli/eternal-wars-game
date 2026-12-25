@@ -33,6 +33,7 @@ The game design document, split by mechanic. Start at the overview.
 | [town-buildings.md](content/town-buildings.md) | Town buildings, the tech tree and every town's dwellings |
 | [spells.md](content/spells.md) | Spell catalog: six schools, four levels, three ranks |
 | [artifacts.md](content/artifacts.md) | Artifact catalog: slots, tiers, sets and lore |
+| [shipped-maps.md](content/shipped-maps.md) | The hand-made maps that ship with the game: size, players and setting |
 | [environment-gaps.md](content/environment-gaps.md) | The grounds that lack trees, shrubs, obstacles or ground clutter, and what each should get |
 | [faction-art.md](content/faction-art.md) | The owner's key paintings of every town and the look they set per faction: setting, light, landmark, buildings, colours, what to avoid |
 | [icon-prompts.md](content/prompts/icon-prompts.md) | Image-model prompts for the UI icons and the faction heraldry, as 2×2 sheets with shared style blocks and one detail rule per group; coloured, aluminium, or both looks paired on one sheet |
@@ -61,6 +62,7 @@ The game design document, split by mechanic. Start at the overview.
 | [architecture.md](technical/architecture.md) | Three-tier solution layout, dependency rules, runtime composition |
 | [event-system.md](technical/event-system.md) | The custom pub/sub (event publisher / handler), conventions and event ordering |
 | [development.md](technical/development.md) | Toolchain, build/run/test commands, the simulator, smoke tests, coding conventions |
+| [map-composing.md](technical/map-composing.md) | The tool that composes the shipped map files from recipes, and how to add a map |
 | [geometry.md](technical/geometry.md) | Screen-size limits for new geometry and how to measure imported LODs and live scenes |
 | [geometry-plan.md](technical/geometry-plan.md) | Step-by-step optimization and acceptance checks for nature obstacles and scenery |
 

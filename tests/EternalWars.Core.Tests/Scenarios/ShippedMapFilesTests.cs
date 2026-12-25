@@ -1,0 +1,127 @@
+using EternalWars.Core.Data.Maps;
+using EternalWars.Core.Domain.Analysis;
+using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.MapEvents;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Scenarios;
+using EternalWars.Core.Domain.Towns;
+using EternalWars.Core.Generation;
+
+namespace EternalWars.Core.Tests.Scenarios;
+
+/// <summary>
+/// What every map file that ships with the game promises (ADR-759): it loads in the current format, has no problem the editor would name, leads every
+/// hero to everything on it, treats its starts alike and is as full of sites and scenery as the others. A new file in <c>src/Core/data/maps</c> is
+/// held to the same by being there.
+/// </summary>
+public class ShippedMapFilesTests
+{
+    public static TheoryData<string> Keys => [.. BuiltInMaps.All.Select(m => m.Key)];
+
+    private static GameState Create(string key) => BuiltInMaps.Find(key)!.Create();
+
+    [Fact]
+    public void TheShippedMaps_HaveNamesOfTheirOwn_AndDifferInSize()
+    {
+        var names = BuiltInMaps.All.Select(m => m.Name).Concat(SampleMaps.All.Select(m => m.Name)).Append(DemoScenario.Name).ToList();
+
+        Assert.True(BuiltInMaps.All.Count >= 16);
+        Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.True(BuiltInMaps.All.Select(m => (m.Summary.Width, m.Summary.Height)).Distinct().Count() >= 12);
+        Assert.All(BuiltInMaps.All, m => Assert.False(string.IsNullOrWhiteSpace(m.Description)));
+    }
+
+    [Fact]
+    public void AShippedMap_IsFoundByItsFileAndByItsName()
+    {
+        foreach (var map in BuiltInMaps.All)
+        {
+            Assert.Same(map, BuiltInMaps.Find(map.Key));
+            Assert.Same(map, BuiltInMaps.Find(map.Name.ToUpperInvariant()));
+        }
+
+        Assert.Null(BuiltInMaps.Find("no such map"));
+    }
+
+    /// <summary>Written as the editor would write it, so that saving one there changes only what was changed.</summary>
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void TheFile_IsInTheCurrentFormat_AndSavesAsItWas(string key)
+    {
+        var text = System.Text.Encoding.UTF8.GetString(BuiltInMaps.Bytes(key)).ReplaceLineEndings("\n");
+        var document = BuiltInMaps.Find(key)!.Load();
+
+        Assert.Contains($"\"formatVersion\": {MapDocument.CurrentFormatVersion}", text[..200], StringComparison.Ordinal);
+        Assert.Equal(text, MapSerializer.Serialize(MapConverter.ToDocument(MapConverter.ToGameState(document))).ReplaceLineEndings("\n"));
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void TheMap_HasNoProblem_AndEveryPlayerATownAndAHero(string key)
+    {
+        var state = Create(key);
+
+        Assert.Empty(MapValidator.Validate(state));
+        Assert.Empty(MapEventRules.Problems(state, state.MapEvents.Set));
+        Assert.Empty(MapEventChecks.Warnings(state, state.MapEvents.Set));
+        Assert.Equal(MapKind.Scenario, BuiltInMaps.Find(key)!.Summary.Kind);
+        Assert.True(state.Players[0].IsHuman);
+        Assert.All(state.Players, p => Assert.Single(state.Heroes, h => h.Owner == p.Id));
+        Assert.All(state.Players, p => Assert.Contains(state.Objects.OfType<Town>(), t => t.Owner == p.Id));
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void EveryHero_ReachesEverythingOnTheMap(string key)
+    {
+        var state = Create(key);
+        var sites = state.Objects.Where(o => o.Footprint.HasVisit).ToList();
+
+        Assert.All(state.Heroes, hero =>
+        {
+            var reached = MapConnectivity.Reachable(state, hero.Position);
+            Assert.All(sites, site => Assert.True(reached.Contains(site.VisitPosition), $"{site.Definition.Name} at {site.VisitPosition}"));
+        });
+    }
+
+    /// <summary>
+    /// What a start's hero finds within three days and within seven, against the mean of the map's starts. A gold mine is near, and the guards are no
+    /// stronger than what they guard is worth: with less income or stronger guards the players' armies stand still for weeks.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void TheStarts_AreAlike(string key)
+    {
+        var starts = new MapAnalysis(Create(key)).Fairness().Starts;
+
+        Alike(s => s.TreasureWithin3);
+        Alike(s => s.TreasureWithin7);
+        Assert.All(starts, s => Assert.InRange(s.DaysToTown ?? int.MaxValue, 1, 4));
+        Assert.All(starts, s => Assert.InRange(s.DaysToMine[ResourceType.Gold] ?? int.MaxValue, 1, 2));
+        Assert.All(starts, s => Assert.InRange(s.GuardsWithin7, 0, 1.1 * s.TreasureWithin7));
+
+        void Alike(Func<StartAnalysis, double> number)
+        {
+            var mean = starts.Average(number);
+            Assert.All(starts, s => Assert.InRange(number(s), 0.75 * mean, 1.25 * mean));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
+    public void TheLand_IsFull(string key)
+    {
+        var state = Create(key);
+        var total = MapDensity.Total(MapDensity.Measure(state.Map, state.Objects, state.Terrains, ["map"], _ => 0));
+        var scenery = state.Objects.OfType<Scenery>().ToList();
+
+        Assert.InRange(total.SceneryShare, 48, 70);
+        Assert.InRange(total.ObjectsPer100, 3, 7);
+        Assert.True(scenery.Select(s => s.Definition.Id).Distinct().Count() >= 60);
+        Assert.All(scenery.Where(s => s.Definition.Terrains.Count > 0),
+            s => Assert.All(s.OccupiedCells(), c => Assert.Contains(state.Map.GetTerrain(c.Position), s.Definition.Terrains)));
+    }
+}

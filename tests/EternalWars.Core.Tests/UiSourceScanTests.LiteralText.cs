@@ -96,6 +96,7 @@ public sealed partial class UiSourceScanTests
 
         // The start of a file's, a resource's or a key's name, and a date's pattern.
         ["Core/EternalWars.Core.Data/AutosaveFolder.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Maps/BuiltInMaps.cs"] = 1,
         ["Core/EternalWars.Core.Data/Records/SaveSlotText.cs"] = 1,
         ["Core/EternalWars.Core.Data/Stamps/BuiltInStamps.cs"] = 1,
         ["Core/EternalWars.Core.Data/Templates/BuiltInTemplates.cs"] = 1,

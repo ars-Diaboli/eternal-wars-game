@@ -23,6 +23,7 @@ Tier 1 · Core (plain .NET 10)        EternalWars.Core.Network     LAN games: me
                                      EternalWars.Core.Events      pub/sub primitives
 tests/EternalWars.Core.Tests   xUnit v3, covers Tier 1
 tools/EternalWars.Tools.Sim    headless console app over Tier 1 (see development.md)
+tools/EternalWars.Tools.Maps   composes the shipped map files from recipes, over Tier 1 (see map-composing.md)
 ```
 
 ### Dependency rules
@@ -522,7 +523,8 @@ name through `MapObject.WithName`, since `Core.Data` sees only the domain's publ
 Map texts (ADR-258): `MapTexts.List` lists every text of a map with an id; `MapTextEditor.Set` (the session's `Texts`) sets one by
 calling the editor that owns it, so the Texts tab adds no rule of its own. `MapTextsTests` checks every string the map file writes.
 New maps (ADR-259): the wizard (`NewMapWizard`, Godot.UI) collects a `NewMapSettings` (Core.Domain) for `BlankScenario.Create`, or presets
-the `GeneratePanel`; the app opens the result through `FileService.OpenNew`. `SampleMaps` lists the shipped maps the empty state offers.
+the `GeneratePanel`; the app opens the result through `FileService.OpenNew`. The empty state
+and the Help menu offer the maps of the app's `FileComposer.Samples`: those built in code (`SampleMaps`) and the shipped files (`BuiltInMaps`).
 The editor's camera (ADR-260) is `EditorCamera` (Godot.Shared/Cameras), which shares the `MapCamera` base with the game's
 `StrategyCamera`, and every camera the math of `CameraOrbit` (ADR-456): it frames an area into the map
 view's rectangle (`Frame`); the selection's cells come from `MapSelection.Cells` (Core.Domain); bookmarks are `CameraBookmarks` (Godot.UI).
@@ -618,11 +620,11 @@ background thread against a **copy** of the state, returning commands to apply o
 ```
 global.json                     .NET SDK 10, Godot.NET.Sdk 4.8.0, MTP test runner
 Directory.Build.props/.targets  shared settings + architecture guard
-src/Core/data/                  content tables and templates, embedded at build time
+src/Core/data/                  content tables, templates and shipped map files, embedded at build time
 src/Core/EternalWars.Core.*/    Tier 1; namespaces follow folders
 src/Godot/EternalWars.Godot.*/  Tier 2
 src/Apps/EternalWars.*/         Tier 3: project.godot + Main.tscn/Main.cs
 tests/EternalWars.Core.Tests/   TestWorld, TestBattle, SessionCommands helpers
-tools/                          link-shared-assets.ps1, smoke-godot.ps1, smoke/ maps, perf-editor.ps1, perf-game.ps1, build-release.ps1, EternalWars.Tools.Sim
+tools/                          link-shared-assets.ps1, smoke-godot.ps1, smoke/ maps, perf-editor.ps1, perf-game.ps1, build-release.ps1, map-pictures.ps1, EternalWars.Tools.Sim, EternalWars.Tools.Maps
 .github/workflows/ci.yml        checks on main and on pull requests; the jobs are described in docs/technical/ci.md
 ```

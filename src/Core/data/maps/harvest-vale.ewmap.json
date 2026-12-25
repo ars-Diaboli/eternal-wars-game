@@ -1,0 +1,5458 @@
+{
+  "formatVersion": 52,
+  "name": "Harvest Vale",
+  "description": "Two towns share one river, one mill road and one good harvest. Only one of them means to keep it.",
+  "width": 48,
+  "height": 48,
+  "terrain": [
+    [
+      "########hhhhhhhhhggddddggggggggggggggggggggggggg",
+      "##########hhhhhhhhggdddggggggggggggggggggggggggg",
+      "##########hhhhhhhhhhgdgggdgggggggggggggggggggggg",
+      "#########hhhhhhhhhhhhhgggdgggggggggggggggggggggg",
+      "#########hhhhhhhhhhhhhgggddggggggggggggggggggggg",
+      "hh######hhhhhhhhhhhhhhggdddddddggggggggggggggddg",
+      "hh###hhhhhhhhhhhhhhhhhgggddddddggggggggggggddddg",
+      "hhhhhhhhhhhhhhhhhhhhhhhgggdddddgggggggggggddddgg",
+      "hhhhhhhhhhhhhhhhhhhhhhhggdddddddggggggggggdddddg",
+      "hhhhhhhhhhhhhhhhhhhhhhhggddddddddggggggggggggddd",
+      "hhhhhhhhhhhhhhhhhhhhhhhggdgggggdggggggggggggggdd",
+      "hhhhhhhhhhhhhhhhhhhhhhhgggggggggdgggggdgggggggdd",
+      "hhhhhhhhhhhhhhhhhhhhhhgggggggggggggggddggggggggd",
+      "hhhhhhhhhhhhhhhhhhhhhgggggggggggddggdddggggggggd",
+      "hhhffffhhhhhhhhhhhhhgggggggdgddddddggddggggggggg",
+      "hhhfffffhhhhhhhhhhhhgggggggdddddddddggggggggggff",
+      "hhffffffhhhhhhhhhhhgggggggddddddddddgggggggggfff",
+      "fffffffffhhhhhhhhhhggggggddddddggdggggggggggffff",
+      "ffffffffffhhhhhhhggggggggddddddggdggggggffffffff",
+      "ffffffffffhhhggggggggggggdddddddddddddgfffffffff",
+      "fffffffffffgggggggggggggddddgdddddddddgfffffffff",
+      "fffffffffffgggdgggggggdd~d~dgdddddddddgfffffffff",
+      "fffffffffffggggggggd~~~~~~~~ddddddddddffffffffff",
+      "fffffffffffggggggggd~~~~~~~~~ddggdddggffffffffff",
+      "fffffffffffggggggggdd~~~~~~~~ddgggggggffffffffff",
+      "fffffffffffggggggggd~~~~~~~~~dgggggggggfffffffff",
+      "fffffffffffggggggggdd~~~~~~~dggggggggggfffffffff",
+      "ffffffffffggggggggggdd~~~~~~dgggggggggggffffffff",
+      "ffffffffffggggggggggggd~~d~dggggggggggggffffffff",
+      "ffffffffffgggggggggggggddgdgggggggggggggffffffff",
+      "fffffffffgggggggggggggggggggggggggggggggdfffffff",
+      "fffffffffggggggggggggggdddggggggggggghhhgggfffff",
+      "fffffffffgggggggggggggggddgggggggghhhhhhhhhhhhgg",
+      "ffffffffggggggggggggggggggggggggghhhhhhhhhhhhhhg",
+      "ffffgggggggggggggggggggggggggggghhhhhhhhhhhhhhhh",
+      "ggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhh",
+      "gggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhh",
+      "ggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhh",
+      "ggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhh",
+      "ggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhh",
+      "ggggggggggggggggggggggggggggghhhhhhhhhhhhhhh##hh",
+      "gggggggggggggggggggggddggggghhhhhhhhhhhhhh######",
+      "gggggggggggggggggggggddggggghhhhhhhhhhhhhh######",
+      "gggggggggggggggggggggddggggghhhhhhhhhhhhhh######",
+      "gggggggggggggggggggggdgggggggghhhhhhhhhhhh######",
+      "ggggggggggggggggggggggggggggggghhhhhhhhhh#######",
+      "gggggdggddggggggggggggggggggddgghhhhhhhhh#######",
+      "gdddddddddddgggggggggggggggdddddghhhhhhhh#######"
+    ]
+  ],
+  "roads": [
+    [
+      "................................................",
+      "................................................",
+      ".........................................d......",
+      "............................d...........d.......",
+      "............................d...........d.......",
+      ".............................d..........d.......",
+      "..............................d.........d.......",
+      "...............................d........d.......",
+      "................................d.......d.......",
+      ".................................d..c..d........",
+      "...........d......................d.cdd.........",
+      "..........d........................c............",
+      "........gg........................c.............",
+      "........g........................c..............",
+      "........g........................c..............",
+      "........g........................cgg............",
+      "......ddg.........d......cccccc.c...g.dd........",
+      "........g.........d.....c......c.....g..........",
+      "........g.........d....c..............g.........",
+      "........g.........d...c................g...dd...",
+      "........g..........ccc..................g.d.....",
+      "........g..........c.....................g......",
+      "........g..........c.....................g......",
+      "........g..........c.....................g......",
+      "........g......d...c....................g.......",
+      "........gggggggggggc.....................g......",
+      "...................c.....................g......",
+      "...................c.....................g......",
+      "...................c.....................g......",
+      "....................c....................g......",
+      "....ddd............c.....................g......",
+      ".......d..........c...................d..g......",
+      "........ddd......c.....................d.g......",
+      "...........dddd.c.......................g.......",
+      "...............c........................g.......",
+      "...............c........................g.......",
+      "...............c........................g.......",
+      "...............c.........................dd.....",
+      "...............c................................",
+      "...............c................................",
+      "...........c..c.................................",
+      "............cc..................................",
+      "...........d....................................",
+      "...........d....................................",
+      "...........d....................................",
+      "...........d.......dd...........................",
+      "............dd....d.............................",
+      "..............dddd.............................."
+    ]
+  ],
+  "rivers": [
+    [
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      ".....ccccc......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........c......................................",
+      ".........cccc...................................",
+      "............cccccc..............................",
+      ".................c..............................",
+      ".................c..............................",
+      ".................ccccc..........................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "............................cccccccc............",
+      "...................................c............",
+      "...................................c............",
+      "...................................c............",
+      "...................................c............",
+      "...................................c............",
+      "...................................c............",
+      "...................................c............",
+      "...................................ccccc........",
+      ".......................................c........",
+      ".......................................c........",
+      ".......................................c........",
+      ".......................................c........",
+      ".......................................ccccc....",
+      "...........................................c....",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................"
+    ]
+  ],
+  "heights": [
+    [
+      "~zvxzslgMMMNNNONJHHHHE877788888888888777777789999",
+      "~^yyztniMMMNOOONJHHHHE987788888888888777777789999",
+      "xwutstpklhNOOOOOKHHHHFA98788888888889998777789999",
+      "oppnmurqjNOOOOOOKKJJHGC98788888899AAAAAA877899999",
+      "ehkimqtkhOOPPPPOONNLIGEDC78888889AAAAAAAA88899999",
+      "NNNljkljNOPPQQPPOOONIFFFC8788888AAAAAAAAA98899999",
+      "NNNnnNNNOOPQQQPPOOOOJFFFD8788888AAAAAAAAAA8899999",
+      "NNNNNNNNNOOOPPOPOOOOJFFFD8788888AAAAAAAAA98899999",
+      "NNNNNNNNNONNNNOOOONNJIFEDBAA88888AAAAAAAA98899999",
+      "NNNNMMMMNNNNNNONNNNIHHECCCCA87777AAAAAAAA98889999",
+      "NNNNMMMMNNNNNNNNNNNICCCCCCCA877779AAAAAA997888999",
+      "NNNNMMMMMNNNNNNNNNNICCCCCCCA87777AAAAAA9977788999",
+      "NNMMMMMMMMNNNNNNNNNHCCCCCBAA87778AAAAA98877788999",
+      "NMMLGGGGHHOOOOOOLLKGGFDDCA88877799AAA998888788999",
+      "JJIIFCCCCHOPPPPOLIIIIHCBA998877788999988888788899",
+      "GGGGECCCCGOPPPPPLIIIIGCA9998877888999988888888999",
+      "GGGFDCCCCGOPPPPOLIIIIFBA9998887888999988889999998",
+      "GGGECBCCDFNOPPOOKJIIEE999998888888899988899999999",
+      "FFEDAABCDFHIIIGGFGGF88898888888888899988999999999",
+      "BBBA998ABEEEEHFBBBCA88898887777888899989999999999",
+      "BBAA9999ADEEEFDBBBB9888888877778888999999AAA99A99",
+      "BBAA9999ACEEE98BBB98877800007778999999AAABCBBBBAA",
+      "CBBA99999CCA77777797000000000788999AAAAABBCCCCCBB",
+      "CCBA99999998777777770;;;;;;;0098999AAAAABBCCCCCBB",
+      "CCBAA99999887777777600;----;;089999AAAAABCCCCCCBB",
+      "CCBA999999888777787700;--(-;;089999AAAAABBCCCCCBB",
+      "BBBA999999987777888700;;---;0098999AAAAAABBBBBBBB",
+      "AAAA9999999988888887600;;;;;07899999999AABBBBBBBB",
+      "AA9999999999888888787600;000079AAAA9EEEEEFBBBBBBB",
+      "999999999999988888787780000078AAAAAAEIIIIGEDDDBBB",
+      "999999999888898887788999999889AAAAABFIIIIGGGGEBBA",
+      "999999998888898887778899999999AAAABDGIIIIHGGGFDCB",
+      "999AA9999888888877778899999999AABCCGIJIIJHGGGGFED",
+      "AAAAAA9988888888777778999998889ACEGILKKKKIIKKKKJJ",
+      "AAAAAAA987777777777777888888CCDEGHJLMNNNNMMMMMMMK",
+      "AAAAAAA877777777777777777777CGGGGMNOOOOONMMMMMMML",
+      "AAAAA99877777777776677777778DGGGINOOOOOONMMMMMMMM",
+      "9999999877777777777777777778DGGGJNOOOOOONMMMMNNMM",
+      "9999999877777777777777788889EFHIJOOOOOONNNMMNNNNN",
+      "9999999877777777777777788889DGJMNOOOOOONNNNNNNNNN",
+      "A99999987777777777777778888AIKLMNONNNNNNNNNNNNNNN",
+      "AAAA99988777777777777778888AIMMMNONNNNNNNNNNNiNNN",
+      "AAAA99998888887777777778889AIMMMNONNNNNNNNMhjkkji",
+      "AAAA98888888888887777777779BIMMMNONNNNNNNNNhooonm",
+      "AAAA98888888888887777777779ADEFLMNNNNNNNNNNgosrrq",
+      "AAAA98888888888887777777779999CIKMNOOOOOOOOhptxxy",
+      "AA9988888888888887777777778999BFILNOOOOOOOfiqtxy^",
+      "AA9988888888888887777777778999ADGKMNOOOPPPgnoty^~",
+      "AA99888888888888776777777788899CFJLNOPPPPPhmrsz~~"
+    ]
+  ],
+  "players": [
+    {
+      "name": "Blue",
+      "isHuman": true
+    },
+    {
+      "name": "Red",
+      "isHuman": false
+    }
+  ],
+  "teamsLocked": false,
+  "rules": {
+    "standardVictory": true,
+    "elimination": true,
+    "rumours": [
+      "The miller has not paid his wheelwright, they say, and the wheel has stopped.",
+      "Shepherds saw a fire on the Beacon Hills, where nobody keeps a beacon any more.",
+      "Old gold is still dug in the hills. The diggers do not like visitors."
+    ]
+  },
+  "heroes": [
+    {
+      "id": 1,
+      "name": "Hero",
+      "owner": 0,
+      "x": 36,
+      "y": 10,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false,
+      "placeholder": true
+    },
+    {
+      "id": 2,
+      "name": "Hero",
+      "owner": 1,
+      "x": 11,
+      "y": 41,
+      "level": 0,
+      "attack": 0,
+      "defense": 0,
+      "spellBook": false,
+      "placeholder": true
+    }
+  ],
+  "objects": [
+    {
+      "kind": "town",
+      "owner": 0,
+      "buildings": {
+        "fort": 1,
+        "tavern": 1,
+        "town-hall": 1
+      },
+      "dwellings": {
+        "haven.footman": 1,
+        "haven.pikeman": 1
+      },
+      "available": {
+        "haven.footman": 18,
+        "haven.pikeman": 16
+      },
+      "random": true,
+      "id": 1,
+      "definition": "town.haven",
+      "x": 33,
+      "y": 3,
+      "level": 0,
+      "name": "Applewick"
+    },
+    {
+      "kind": "town",
+      "owner": 1,
+      "buildings": {
+        "fort": 1,
+        "tavern": 1,
+        "town-hall": 1
+      },
+      "dwellings": {
+        "haven.footman": 1,
+        "haven.pikeman": 1
+      },
+      "available": {
+        "haven.footman": 18,
+        "haven.pikeman": 16
+      },
+      "random": true,
+      "id": 2,
+      "definition": "town.haven",
+      "x": 8,
+      "y": 34,
+      "level": 0,
+      "name": "Barleyford"
+    },
+    {
+      "kind": "provider",
+      "id": 3,
+      "definition": "provider.water-wheel",
+      "x": 15,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 4,
+      "definition": "provider.water-wheel",
+      "x": 31,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "tavern",
+      "id": 5,
+      "definition": "tavern",
+      "x": 27,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 6,
+      "definition": "scenery.hamlet.hearth-cottage",
+      "x": 30,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 7,
+      "definition": "scenery.hamlet.bell-chapel",
+      "x": 31,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 8,
+      "definition": "scenery.hamlet.weaver-house",
+      "x": 34,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 9,
+      "definition": "scenery.hamlet.village-oven",
+      "x": 34,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 10,
+      "definition": "scenery.hamlet.hearth-cottage",
+      "x": 14,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 11,
+      "definition": "scenery.hamlet.bell-chapel",
+      "x": 21,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 12,
+      "definition": "scenery.hamlet.weaver-house",
+      "x": 17,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 13,
+      "definition": "scenery.hamlet.raised-granary",
+      "x": 14,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 14,
+      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "x": 41,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 15,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 43,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 16,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 45,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 17,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 41,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 18,
+      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "x": 43,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 19,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 45,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 20,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 41,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 21,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 43,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 22,
+      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "x": 4,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 23,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 4,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 24,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 6,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 25,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 2,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 26,
+      "definition": "scenery.farmyard.harvest-apple-tree",
+      "x": 4,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 27,
+      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "x": 6,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 28,
+      "definition": "scenery.farmyard.authored-verge-thresh",
+      "x": 28,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 29,
+      "definition": "scenery.farmyard.harvest-wheat",
+      "x": 28,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 30,
+      "definition": "scenery.farmyard.harvest-wheat",
+      "x": 16,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 31,
+      "definition": "scenery.farmyard.harvest-wheat",
+      "x": 19,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 32,
+      "definition": "scenery.farmyard.harvest-stubble",
+      "x": 16,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 33,
+      "definition": "scenery.farmyard.harvest-wheat",
+      "x": 19,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 34,
+      "definition": "scenery.farmyard.authored-verge-flax",
+      "x": 43,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 35,
+      "definition": "scenery.farmyard.harvest-kitchen-garden",
+      "x": 43,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 36,
+      "definition": "scenery.farmyard.authored-verge-furrows",
+      "x": 43,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 37,
+      "definition": "scenery.farmyard.harvest-kitchen-garden",
+      "x": 3,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 38,
+      "definition": "scenery.farmyard.harvest-kitchen-garden",
+      "x": 3,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 39,
+      "definition": "scenery.farmyard.harvest-stooks",
+      "x": 26,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 40,
+      "definition": "scenery.farmyard.harvest-sunflowers",
+      "x": 25,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 41,
+      "definition": "scenery.farmyard.hay-hurdle",
+      "x": 26,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 42,
+      "definition": "scenery.farmyard.harvest-stooks",
+      "x": 23,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 43,
+      "definition": "scenery.farmyard.harvest-stooks",
+      "x": 21,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 44,
+      "definition": "scenery.farmyard.harvest-sunflowers",
+      "x": 22,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 45,
+      "definition": "scenery.farmyard.hay-hurdle",
+      "x": 25,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 46,
+      "definition": "scenery.farmyard.harvest-stooks",
+      "x": 24,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "sign",
+      "message": "Applewick. Cider, apples, and a warm bed. Riders from Barleyford pay double.",
+      "id": 47,
+      "definition": "sign",
+      "x": 33,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "sign",
+      "message": "Barleyford. The best beer on the river, whatever they say in Applewick.",
+      "id": 48,
+      "definition": "sign",
+      "x": 14,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "questSite",
+      "quest": "the miller\u0027s flour",
+      "id": 49,
+      "definition": "seer-hut",
+      "x": 20,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.wolf",
+      "count": 25,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 50,
+      "definition": "monster",
+      "x": 29,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.wolf",
+      "count": 42,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 51,
+      "definition": "monster",
+      "x": 40,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.thane",
+      "count": 3,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 52,
+      "definition": "monster",
+      "x": 11,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.wolf",
+      "count": 25,
+      "disposition": "Hostile",
+      "neverFlees": false,
+      "id": 53,
+      "definition": "monster",
+      "x": 18,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.halfling",
+        "count": 12
+      },
+      "id": 54,
+      "definition": "mine.lumber",
+      "x": 38,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.halfling",
+        "count": 12
+      },
+      "id": 55,
+      "definition": "mine.ore",
+      "x": 27,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "haven.pikeman",
+        "count": 13
+      },
+      "id": 56,
+      "definition": "mine.gold",
+      "x": 43,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.wolf",
+        "count": 19
+      },
+      "id": 57,
+      "definition": "mine.crystal",
+      "x": 40,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "haven.pikeman",
+      "id": 58,
+      "definition": "dwelling",
+      "x": 29,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 59,
+      "definition": "buff.temple",
+      "x": 41,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 60,
+      "definition": "training.learning-stone",
+      "x": 33,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 61,
+      "definition": "provider.windmill",
+      "x": 43,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 62,
+      "definition": "provider.water-wheel",
+      "x": 45,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 63,
+      "definition": "buff.stables",
+      "x": 45,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 64,
+      "definition": "buff.rally-flag",
+      "x": 36,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 65,
+      "definition": "pile.ore",
+      "x": 32,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 66,
+      "definition": "loot.campfire",
+      "x": 40,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 67,
+      "definition": "pile.lumber",
+      "x": 42,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 68,
+      "definition": "chest",
+      "x": 28,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 69,
+      "definition": "pile.ore",
+      "x": 39,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 70,
+      "definition": "chest",
+      "x": 36,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 71,
+      "definition": "pile.ore",
+      "x": 47,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 72,
+      "definition": "pile.sulfur",
+      "x": 47,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 73,
+      "definition": "loot.corpse",
+      "x": 47,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 74,
+      "definition": "pile.lumber",
+      "x": 38,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 75,
+      "definition": "pile.mercury",
+      "x": 47,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 76,
+      "definition": "pile.mercury",
+      "x": 25,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 77,
+      "definition": "pile.ore",
+      "x": 36,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 78,
+      "definition": "pile.gold",
+      "x": 47,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 79,
+      "definition": "loot.corpse",
+      "x": 42,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.halfling",
+        "count": 12
+      },
+      "id": 80,
+      "definition": "mine.lumber",
+      "x": 12,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.peasant",
+        "count": 22
+      },
+      "id": 81,
+      "definition": "mine.ore",
+      "x": 19,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.peasant",
+        "count": 45
+      },
+      "id": 82,
+      "definition": "mine.gold",
+      "x": 9,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.wolf",
+        "count": 19
+      },
+      "id": 83,
+      "definition": "mine.crystal",
+      "x": 3,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "haven.pikeman",
+      "id": 84,
+      "definition": "dwelling",
+      "x": 5,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 85,
+      "definition": "buff.temple",
+      "x": 19,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 86,
+      "definition": "training.learning-stone",
+      "x": 0,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 87,
+      "definition": "provider.windmill",
+      "x": 1,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 88,
+      "definition": "provider.water-wheel",
+      "x": 23,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 89,
+      "definition": "buff.stables",
+      "x": 0,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 90,
+      "definition": "buff.rally-flag",
+      "x": 7,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "haven.monk",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 91,
+      "definition": "monster",
+      "x": 4,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 92,
+      "definition": "artifact.treasure",
+      "x": 4,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 93,
+      "definition": "pile.lumber",
+      "x": 5,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 94,
+      "definition": "loot.supply-crates",
+      "x": 3,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 95,
+      "definition": "pile.ore",
+      "x": 8,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 96,
+      "definition": "loot.campfire",
+      "x": 15,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 97,
+      "definition": "pile.lumber",
+      "x": 18,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 98,
+      "definition": "chest",
+      "x": 20,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 99,
+      "definition": "pile.ore",
+      "x": 12,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 100,
+      "definition": "chest",
+      "x": 22,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 101,
+      "definition": "pile.ore",
+      "x": 12,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 102,
+      "definition": "pile.sulfur",
+      "x": 6,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 103,
+      "definition": "loot.corpse",
+      "x": 6,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 7,
+      "id": 104,
+      "definition": "pile.lumber",
+      "x": 1,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 105,
+      "definition": "pile.mercury",
+      "x": 3,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 106,
+      "definition": "pile.mercury",
+      "x": 2,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "stronghold.wolf-rider",
+        "count": 14
+      },
+      "id": 107,
+      "definition": "mine.gold",
+      "x": 10,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "stronghold.wolf-rider",
+        "count": 12
+      },
+      "id": 108,
+      "definition": "mine.sulfur",
+      "x": 5,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "stronghold.ogre",
+      "id": 109,
+      "definition": "dwelling",
+      "x": 4,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.ogre",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 110,
+      "definition": "monster",
+      "x": 5,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 111,
+      "definition": "bank.lair",
+      "x": 4,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 112,
+      "definition": "bank.keep",
+      "x": 11,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 113,
+      "definition": "training.star-axis",
+      "x": 12,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.wolf-rider",
+      "count": 4,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 114,
+      "definition": "monster",
+      "x": 13,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 115,
+      "definition": "bank.dwarven-treasury",
+      "x": 17,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 116,
+      "definition": "training.tree-of-knowledge",
+      "x": 15,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "academy.dwarf",
+      "count": 39,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 117,
+      "definition": "monster",
+      "x": 16,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "observatory",
+      "id": 118,
+      "definition": "observatory",
+      "x": 10,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 119,
+      "definition": "training.marletto-tower",
+      "x": 0,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.harpy",
+      "count": 18,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 120,
+      "definition": "monster",
+      "x": 1,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 121,
+      "definition": "warehouse.ore",
+      "x": 21,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.wolf",
+      "count": 13,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 122,
+      "definition": "monster",
+      "x": 22,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.wolf-rider",
+      "count": 7,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 123,
+      "definition": "monster",
+      "x": 15,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 124,
+      "definition": "artifact.treasure",
+      "x": 15,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 125,
+      "definition": "pile.lumber",
+      "x": 16,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.wolf",
+      "count": 33,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 126,
+      "definition": "monster",
+      "x": 1,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 127,
+      "definition": "artifact.treasure",
+      "x": 2,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 128,
+      "definition": "pile.mercury",
+      "x": 2,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 129,
+      "definition": "pile.mercury",
+      "x": 2,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 130,
+      "definition": "pile.lumber",
+      "x": 8,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 131,
+      "definition": "pile.ore",
+      "x": 7,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 132,
+      "definition": "pile.gold",
+      "x": 4,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 133,
+      "definition": "pile.lumber",
+      "x": 12,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 134,
+      "definition": "pile.crystal",
+      "x": 7,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 135,
+      "definition": "pile.sulfur",
+      "x": 8,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 136,
+      "definition": "loot.campfire",
+      "x": 4,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 137,
+      "definition": "chest",
+      "x": 1,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 138,
+      "definition": "pile.sulfur",
+      "x": 7,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 139,
+      "definition": "pile.ore",
+      "x": 10,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 140,
+      "definition": "chest",
+      "x": 9,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 141,
+      "definition": "pile.crystal",
+      "x": 9,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "stronghold.ogre",
+        "count": 3
+      },
+      "id": 142,
+      "definition": "mine.gold",
+      "x": 37,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.thunder-thane",
+        "count": 2
+      },
+      "id": 143,
+      "definition": "mine.mercury",
+      "x": 41,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "stronghold.ogre",
+      "id": 144,
+      "definition": "dwelling",
+      "x": 34,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.thunder-thane",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 145,
+      "definition": "monster",
+      "x": 35,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 146,
+      "definition": "training.star-axis",
+      "x": 42,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.harpy",
+      "count": 18,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 147,
+      "definition": "monster",
+      "x": 43,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "provider",
+      "id": 148,
+      "definition": "warehouse.ore",
+      "x": 29,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.wolf-rider",
+      "count": 4,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 149,
+      "definition": "monster",
+      "x": 30,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 150,
+      "definition": "shrine.1",
+      "x": 24,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "shrine",
+      "id": 151,
+      "definition": "shrine.2",
+      "x": 36,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.wolf-rider",
+      "count": 4,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 152,
+      "definition": "monster",
+      "x": 37,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 153,
+      "definition": "buff.magic-well",
+      "x": 29,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 154,
+      "definition": "bank.lair",
+      "x": 44,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 155,
+      "definition": "training.marletto-tower",
+      "x": 27,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.thane",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 156,
+      "definition": "monster",
+      "x": 28,
+      "y": 47,
+      "level": 0
+    },
+    {
+      "kind": "bank",
+      "id": 157,
+      "definition": "bank.dwarven-treasury",
+      "x": 44,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "stronghold.ogre",
+      "count": 3,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 158,
+      "definition": "monster",
+      "x": 33,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "artifact",
+      "id": 159,
+      "definition": "artifact.minor",
+      "x": 34,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 160,
+      "definition": "pile.mercury",
+      "x": 34,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 161,
+      "definition": "pile.gold",
+      "x": 40,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 9,
+      "id": 162,
+      "definition": "pile.ore",
+      "x": 38,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 163,
+      "definition": "pile.gold",
+      "x": 36,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 164,
+      "definition": "pile.gold",
+      "x": 40,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 165,
+      "definition": "pile.sulfur",
+      "x": 29,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 500,
+      "id": 166,
+      "definition": "pile.gold",
+      "x": 46,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 167,
+      "definition": "pile.lumber",
+      "x": 40,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 168,
+      "definition": "loot.campfire",
+      "x": 46,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 169,
+      "definition": "pile.crystal",
+      "x": 41,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 170,
+      "definition": "pile.sulfur",
+      "x": 34,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 171,
+      "definition": "loot.supply-crates",
+      "x": 42,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 1000,
+      "id": 172,
+      "definition": "pile.gold",
+      "x": 39,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 9,
+      "id": 173,
+      "definition": "pile.lumber",
+      "x": 31,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 174,
+      "definition": "pile.mercury",
+      "x": 32,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 175,
+      "definition": "loot.supply-crates",
+      "x": 40,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.wolf",
+        "count": 19
+      },
+      "id": 176,
+      "definition": "mine.mercury",
+      "x": 17,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "mine",
+      "guard": {
+        "creature": "neutral.wolf",
+        "count": 19
+      },
+      "id": 177,
+      "definition": "mine.sulfur",
+      "x": 14,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "dwelling",
+      "creature": "haven.archer",
+      "id": 178,
+      "definition": "dwelling",
+      "x": 20,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "haven.monk",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 179,
+      "definition": "monster",
+      "x": 21,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "training",
+      "id": 180,
+      "definition": "training.arena",
+      "x": 24,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "haven.monk",
+      "count": 1,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 181,
+      "definition": "monster",
+      "x": 25,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "buff",
+      "id": 182,
+      "definition": "buff.temple",
+      "x": 12,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 183,
+      "definition": "loot.travelers-wagon",
+      "x": 20,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "neutral.peasant",
+      "count": 52,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 184,
+      "definition": "monster",
+      "x": 20,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "factory",
+      "id": 185,
+      "definition": "war-machine-factory",
+      "x": 23,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "monster",
+      "creature": "haven.pikeman",
+      "count": 15,
+      "disposition": "Aggressive",
+      "neverFlees": false,
+      "mode": "Area",
+      "id": 186,
+      "definition": "monster",
+      "x": 24,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 3,
+      "id": 187,
+      "definition": "pile.sulfur",
+      "x": 24,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 5,
+      "id": 188,
+      "definition": "pile.sulfur",
+      "x": 18,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "loot",
+      "id": 189,
+      "definition": "loot.campfire",
+      "x": 21,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 6,
+      "id": 190,
+      "definition": "pile.ore",
+      "x": 27,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 4,
+      "id": 191,
+      "definition": "pile.lumber",
+      "x": 19,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 192,
+      "definition": "chest",
+      "x": 23,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 193,
+      "definition": "chest",
+      "x": 27,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "pile",
+      "amount": 750,
+      "id": 194,
+      "definition": "pile.gold",
+      "x": 23,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "chest",
+      "id": 195,
+      "definition": "chest",
+      "x": 31,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 196,
+      "definition": "scenery.forest.medium",
+      "x": 23,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 197,
+      "definition": "scenery.hamlet.burned-byre",
+      "x": 21,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 198,
+      "definition": "scenery.hamlet.hay-barn",
+      "x": 26,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 199,
+      "definition": "scenery.ruins.authored-donjon",
+      "x": 0,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 200,
+      "definition": "scenery.hamlet.reed-farmstead",
+      "x": 24,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 201,
+      "definition": "scenery.forest.medium",
+      "x": 23,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 202,
+      "definition": "scenery.mountain.small",
+      "x": 14,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 203,
+      "definition": "scenery.ruins.authored-hall",
+      "x": 33,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 204,
+      "definition": "scenery.mountain.medium",
+      "x": 35,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 205,
+      "definition": "scenery.hamlet.dyer-cottage",
+      "x": 0,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 206,
+      "definition": "scenery.ruins.authored-gatehouse",
+      "x": 30,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 207,
+      "definition": "scenery.hamlet.dyer-cottage",
+      "x": 45,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 208,
+      "definition": "scenery.ruins.authored-donjon",
+      "x": 39,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 209,
+      "definition": "scenery.hamlet.faction-haven",
+      "x": 30,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 210,
+      "definition": "scenery.forest.medium",
+      "x": 0,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 211,
+      "definition": "scenery.forest.medium",
+      "x": 25,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 212,
+      "definition": "scenery.mountain.small",
+      "x": 17,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 213,
+      "definition": "scenery.deadwood.authored-woodlot-rookery",
+      "x": 0,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 214,
+      "definition": "scenery.deadwood.authored-woodlot-rookery",
+      "x": 22,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 215,
+      "definition": "scenery.thicket.authored-woodlot-glade",
+      "x": 15,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 216,
+      "definition": "scenery.pond.large",
+      "x": 38,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 217,
+      "definition": "scenery.thicket.authored-woodlot-glade",
+      "x": 12,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 218,
+      "definition": "scenery.deadwood.authored-woodlot-rookery",
+      "x": 33,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 219,
+      "definition": "scenery.deadwood.authored-woodlot-rookery",
+      "x": 32,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 220,
+      "definition": "scenery.outcrop.basalt-organ",
+      "x": 14,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 221,
+      "definition": "scenery.farmyard.authored-verge-dovecote",
+      "x": 28,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 222,
+      "definition": "scenery.thicket.authored-woodlot-glade",
+      "x": 11,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 223,
+      "definition": "scenery.outcrop.basalt-organ",
+      "x": 38,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 224,
+      "definition": "scenery.farmyard.authored-verge-thresh",
+      "x": 3,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 225,
+      "definition": "scenery.outcrop.rose-shelves",
+      "x": 3,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 226,
+      "definition": "scenery.hamlet.derelict-croft",
+      "x": 6,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 227,
+      "definition": "scenery.thicket.authored-woodlot-glade",
+      "x": 14,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 228,
+      "definition": "scenery.rock.huge",
+      "x": 6,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 229,
+      "definition": "scenery.ruins.medium",
+      "x": 33,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 230,
+      "definition": "scenery.thicket.authored-woodlot-glade",
+      "x": 15,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 231,
+      "definition": "scenery.thicket.authored-woodlot-glade",
+      "x": 4,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 232,
+      "definition": "scenery.farmyard.harvest-orchard",
+      "x": 9,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 233,
+      "definition": "scenery.outcrop.violet-schist",
+      "x": 9,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 234,
+      "definition": "scenery.pond.large",
+      "x": 0,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 235,
+      "definition": "scenery.outcrop.rose-shelves",
+      "x": 18,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 236,
+      "definition": "scenery.pond.large",
+      "x": 27,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 237,
+      "definition": "scenery.thicket.authored-woodlot-sett",
+      "x": 46,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 238,
+      "definition": "scenery.thicket.authored-woodlot-hazel",
+      "x": 26,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 239,
+      "definition": "scenery.tree.grove",
+      "x": 6,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 240,
+      "definition": "scenery.rock.art-landmark-bramble-stepped-ledges",
+      "x": 33,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 241,
+      "definition": "scenery.outcrop.authored-pasture",
+      "x": 31,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 242,
+      "definition": "scenery.outcrop.authored-roots",
+      "x": 9,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 243,
+      "definition": "scenery.rock.art-landmark-bramble-balancing-tor",
+      "x": 18,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 244,
+      "definition": "scenery.outcrop.authored-roots",
+      "x": 23,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 245,
+      "definition": "scenery.rock.art-landmark-bramble-cleft-boulders",
+      "x": 23,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 246,
+      "definition": "scenery.deadwood.authored-woodlot-hollow",
+      "x": 15,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 247,
+      "definition": "scenery.outcrop.authored-moraine",
+      "x": 0,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 248,
+      "definition": "scenery.hamlet.ruined-dovecote",
+      "x": 0,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 249,
+      "definition": "scenery.tree.grove",
+      "x": 0,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 250,
+      "definition": "scenery.rock.art-landmark-bramble-stone-fins",
+      "x": 25,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 251,
+      "definition": "scenery.outcrop.authored-roots",
+      "x": 0,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 252,
+      "definition": "scenery.rock.art-landmark-bramble-stone-arch",
+      "x": 42,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 253,
+      "definition": "scenery.pond.medium",
+      "x": 45,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 254,
+      "definition": "scenery.tree.grove",
+      "x": 3,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 255,
+      "definition": "scenery.farmyard.authored-verge-onions",
+      "x": 36,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 256,
+      "definition": "scenery.tree.grove",
+      "x": 37,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 257,
+      "definition": "scenery.outcrop.authored-talus",
+      "x": 36,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 258,
+      "definition": "scenery.tree.grove",
+      "x": 17,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 259,
+      "definition": "scenery.rock.art-landmark-bramble-stone-fins",
+      "x": 32,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 260,
+      "definition": "scenery.outcrop.perched-granite",
+      "x": 12,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 261,
+      "definition": "scenery.thicket.authored-woodlot-sett",
+      "x": 27,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 262,
+      "definition": "scenery.rock.art-landmark-bramble-erratic-field",
+      "x": 29,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 263,
+      "definition": "scenery.outcrop.authored-pasture",
+      "x": 36,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 264,
+      "definition": "scenery.tree.pair",
+      "x": 46,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 265,
+      "definition": "scenery.rock.art-landmark-bramble-paired-stones",
+      "x": 3,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 266,
+      "definition": "scenery.treeline.stormfall",
+      "x": 0,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 267,
+      "definition": "scenery.tree.pair",
+      "x": 24,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 268,
+      "definition": "scenery.bush.row",
+      "x": 21,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 269,
+      "definition": "scenery.outcrop.authored-verge-lynchet",
+      "x": 22,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 270,
+      "definition": "scenery.bush.row",
+      "x": 26,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 271,
+      "definition": "scenery.outcrop.authored-verge-lynchet",
+      "x": 18,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 272,
+      "definition": "scenery.rock.art-landmark-bramble-paired-stones",
+      "x": 42,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 273,
+      "definition": "scenery.bush.row",
+      "x": 23,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 274,
+      "definition": "scenery.flowers.bed",
+      "x": 20,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 275,
+      "definition": "scenery.bush.row",
+      "x": 22,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 276,
+      "definition": "scenery.flowers.bed",
+      "x": 13,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 277,
+      "definition": "scenery.thicket.authored-verge-hedge",
+      "x": 13,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 278,
+      "definition": "scenery.bush.row",
+      "x": 32,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 279,
+      "definition": "scenery.marsh.authored-verge-ditch",
+      "x": 31,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 280,
+      "definition": "scenery.pond.small",
+      "x": 30,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 281,
+      "definition": "scenery.tor.shale-steps",
+      "x": 17,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 282,
+      "definition": "scenery.tree.pair",
+      "x": 10,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 283,
+      "definition": "scenery.rock.medium",
+      "x": 33,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 284,
+      "definition": "scenery.rock.medium",
+      "x": 13,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 285,
+      "definition": "scenery.rock.medium",
+      "x": 27,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 286,
+      "definition": "scenery.tree.pair",
+      "x": 10,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 287,
+      "definition": "scenery.bush.row",
+      "x": 20,
+      "y": 47,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 288,
+      "definition": "scenery.flowers.bed",
+      "x": 22,
+      "y": 47,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 289,
+      "definition": "scenery.treeline.pine-gate",
+      "x": 18,
+      "y": 47,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 290,
+      "definition": "scenery.thicket.authored-woodlot-coppice",
+      "x": 12,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 291,
+      "definition": "scenery.tree.pair",
+      "x": 44,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 292,
+      "definition": "scenery.tree.pair",
+      "x": 27,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 293,
+      "definition": "scenery.pond.small",
+      "x": 39,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 294,
+      "definition": "scenery.bush.row",
+      "x": 43,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 295,
+      "definition": "scenery.tree.pair",
+      "x": 35,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 296,
+      "definition": "scenery.rock.art-landmark-bramble-scree-bank",
+      "x": 9,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 297,
+      "definition": "scenery.farmyard.broken-cart",
+      "x": 21,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 298,
+      "definition": "scenery.pond.small",
+      "x": 22,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 299,
+      "definition": "scenery.deadwood.authored-woodlot-ivy",
+      "x": 34,
+      "y": 47,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 300,
+      "definition": "scenery.treeline.pine-gate",
+      "x": 38,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 301,
+      "definition": "scenery.treeline.pine-gate",
+      "x": 36,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 302,
+      "definition": "scenery.deadwood.authored-woodlot-arch",
+      "x": 38,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 303,
+      "definition": "scenery.bush.row",
+      "x": 39,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 304,
+      "definition": "scenery.rock.art-landmark-bramble-scree-bank",
+      "x": 46,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 305,
+      "definition": "scenery.tree.pair",
+      "x": 34,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 306,
+      "definition": "scenery.tree.pair",
+      "x": 42,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 307,
+      "definition": "scenery.rock.medium",
+      "x": 41,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 308,
+      "definition": "scenery.tree.pair",
+      "x": 5,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 309,
+      "definition": "scenery.tree.pair",
+      "x": 2,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 310,
+      "definition": "scenery.flowers.bed",
+      "x": 13,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 311,
+      "definition": "scenery.rock.medium",
+      "x": 36,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 312,
+      "definition": "scenery.tree.pair",
+      "x": 7,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 313,
+      "definition": "scenery.tree.pair",
+      "x": 2,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 314,
+      "definition": "scenery.blight.hanging-cache",
+      "x": 39,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 315,
+      "definition": "scenery.thicket.authored-verge-hedge",
+      "x": 17,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 316,
+      "definition": "scenery.farmyard.harvest-harrow",
+      "x": 8,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 317,
+      "definition": "scenery.rock.medium",
+      "x": 39,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 318,
+      "definition": "scenery.tree.pair",
+      "x": 4,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 319,
+      "definition": "scenery.tree.pair",
+      "x": 18,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 320,
+      "definition": "scenery.outcrop.authored-delve-scree",
+      "x": 15,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 321,
+      "definition": "scenery.pond.small",
+      "x": 12,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 322,
+      "definition": "scenery.outcrop.slate-break",
+      "x": 30,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 323,
+      "definition": "scenery.marsh.authored-verge-ditch",
+      "x": 25,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 324,
+      "definition": "scenery.tree.pair",
+      "x": 4,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 325,
+      "definition": "scenery.rock.medium",
+      "x": 10,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 326,
+      "definition": "scenery.farmyard.harvest-plough",
+      "x": 43,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 327,
+      "definition": "scenery.tree.pair",
+      "x": 36,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 328,
+      "definition": "scenery.tree.pair",
+      "x": 27,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 329,
+      "definition": "scenery.rock.art-landmark-bramble-lone-boulder",
+      "x": 24,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 330,
+      "definition": "scenery.outcrop.chalk-scree",
+      "x": 3,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 331,
+      "definition": "scenery.outcrop.pine-cleft",
+      "x": 3,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 332,
+      "definition": "scenery.thicket.earth-root-plate",
+      "x": 0,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 333,
+      "definition": "scenery.rock.small",
+      "x": 45,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 334,
+      "definition": "scenery.rock.art-landmark-bramble-lone-boulder",
+      "x": 5,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 335,
+      "definition": "scenery.farmyard.warp-loom",
+      "x": 18,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 336,
+      "definition": "scenery.tree.small",
+      "x": 41,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 337,
+      "definition": "scenery.graveyard.bier-cart",
+      "x": 33,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 338,
+      "definition": "scenery.tree.pine-2",
+      "x": 2,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 339,
+      "definition": "scenery.rock.small",
+      "x": 22,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 340,
+      "definition": "scenery.bush.small",
+      "x": 14,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 341,
+      "definition": "scenery.tree.small",
+      "x": 25,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 342,
+      "definition": "scenery.tree.pine-3",
+      "x": 42,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 343,
+      "definition": "scenery.relic.ivy-dolmen",
+      "x": 31,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 344,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 32,
+      "y": 25,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 345,
+      "definition": "scenery.thicket.puffball-bank",
+      "x": 23,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 346,
+      "definition": "scenery.farmyard.kiln-ruin",
+      "x": 37,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 347,
+      "definition": "scenery.farmyard.apple-press",
+      "x": 20,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 348,
+      "definition": "scenery.mound.small",
+      "x": 33,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 349,
+      "definition": "scenery.bush.small",
+      "x": 25,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 350,
+      "definition": "scenery.blight.coiled-bracken",
+      "x": 38,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 351,
+      "definition": "scenery.bush.small",
+      "x": 33,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 352,
+      "definition": "scenery.bush.small",
+      "x": 27,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 353,
+      "definition": "scenery.tree.pine-3",
+      "x": 31,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 354,
+      "definition": "scenery.rock.small",
+      "x": 32,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 355,
+      "definition": "scenery.farmyard.authored-verge-wheel",
+      "x": 20,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 356,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 13,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 357,
+      "definition": "scenery.rock.small",
+      "x": 19,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 358,
+      "definition": "scenery.cactus.prickly-pear",
+      "x": 31,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 359,
+      "definition": "scenery.bush.small",
+      "x": 23,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 360,
+      "definition": "scenery.rock.small",
+      "x": 13,
+      "y": 7,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 361,
+      "definition": "scenery.rock.small",
+      "x": 11,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 362,
+      "definition": "scenery.tree.pine-2",
+      "x": 6,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 363,
+      "definition": "scenery.tree.pine-3",
+      "x": 13,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 364,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 23,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 365,
+      "definition": "scenery.tree.pine-4",
+      "x": 17,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 366,
+      "definition": "scenery.outcrop.crimson-creeper",
+      "x": 24,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 367,
+      "definition": "scenery.tree.pine-3",
+      "x": 6,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 368,
+      "definition": "scenery.rock.art-landmark-bramble-river-stones",
+      "x": 17,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 369,
+      "definition": "scenery.outcrop.sandstone-steps",
+      "x": 25,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 370,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 29,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 371,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 26,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 372,
+      "definition": "scenery.tor.riven-tor",
+      "x": 8,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 373,
+      "definition": "scenery.tree.pine-3",
+      "x": 47,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 374,
+      "definition": "scenery.tree.pine-4",
+      "x": 47,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 375,
+      "definition": "scenery.tree.small",
+      "x": 47,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 376,
+      "definition": "scenery.tree.pine-1",
+      "x": 0,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 377,
+      "definition": "scenery.rock.small",
+      "x": 24,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 378,
+      "definition": "scenery.tree.pine-3",
+      "x": 47,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 379,
+      "definition": "scenery.tree.pine-3",
+      "x": 0,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 380,
+      "definition": "scenery.relic.authored-verge-milestone",
+      "x": 46,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 381,
+      "definition": "scenery.tree.pine-4",
+      "x": 0,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 382,
+      "definition": "scenery.tor.basalt-stack",
+      "x": 11,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 383,
+      "definition": "scenery.tree.pine-4",
+      "x": 2,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 384,
+      "definition": "scenery.bush.small",
+      "x": 17,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 385,
+      "definition": "scenery.tree.pine-2",
+      "x": 25,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 386,
+      "definition": "scenery.outcrop.river-shingle",
+      "x": 20,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 387,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 10,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 388,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 29,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 389,
+      "definition": "scenery.flowers.small",
+      "x": 46,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 390,
+      "definition": "scenery.thicket.abandoned-nest",
+      "x": 22,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 391,
+      "definition": "scenery.tree.pine-1",
+      "x": 36,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 392,
+      "definition": "scenery.tree.small",
+      "x": 37,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 393,
+      "definition": "scenery.tree.pine-1",
+      "x": 3,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 394,
+      "definition": "scenery.rock.small",
+      "x": 27,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 395,
+      "definition": "scenery.thicket.bramble-wall",
+      "x": 20,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 396,
+      "definition": "scenery.tree.small",
+      "x": 20,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 397,
+      "definition": "scenery.tree.pine-1",
+      "x": 46,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 398,
+      "definition": "scenery.thicket.bramble-wall",
+      "x": 29,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 399,
+      "definition": "scenery.tree.pine-3",
+      "x": 22,
+      "y": 28,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 400,
+      "definition": "scenery.tree.pine-3",
+      "x": 45,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 401,
+      "definition": "scenery.outcrop.fern-ledge",
+      "x": 0,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 402,
+      "definition": "scenery.tree.pine-3",
+      "x": 0,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 403,
+      "definition": "scenery.tree.pine-3",
+      "x": 44,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 404,
+      "definition": "scenery.tree.pine-1",
+      "x": 47,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 405,
+      "definition": "scenery.flowers.small",
+      "x": 37,
+      "y": 0,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 406,
+      "definition": "scenery.tree.pine-1",
+      "x": 16,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 407,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 20,
+      "y": 2,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 408,
+      "definition": "scenery.flowers.small",
+      "x": 37,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 409,
+      "definition": "scenery.tree.small",
+      "x": 44,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 410,
+      "definition": "scenery.rock.art-landmark-bramble-river-stones",
+      "x": 47,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 411,
+      "definition": "scenery.tree.pine-3",
+      "x": 38,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 412,
+      "definition": "scenery.rock.small",
+      "x": 29,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 413,
+      "definition": "scenery.tree.pine-1",
+      "x": 18,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 414,
+      "definition": "scenery.tree.small",
+      "x": 33,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 415,
+      "definition": "scenery.tree.pine-2",
+      "x": 8,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 416,
+      "definition": "scenery.tree.pine-1",
+      "x": 47,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 417,
+      "definition": "scenery.farmyard.authored-verge-wattle",
+      "x": 47,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 418,
+      "definition": "scenery.tree.pine-1",
+      "x": 43,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 419,
+      "definition": "scenery.tree.pine-2",
+      "x": 47,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 420,
+      "definition": "scenery.flowers.small",
+      "x": 47,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 421,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 40,
+      "y": 16,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 422,
+      "definition": "scenery.outcrop.authored-winter-mushrooms",
+      "x": 36,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 423,
+      "definition": "scenery.blight.coiled-bracken",
+      "x": 40,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 424,
+      "definition": "scenery.tree.small",
+      "x": 21,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 425,
+      "definition": "scenery.tree.pine-1",
+      "x": 3,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 426,
+      "definition": "scenery.tree.pine-2",
+      "x": 47,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 427,
+      "definition": "scenery.relic.old-millstone",
+      "x": 43,
+      "y": 1,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 428,
+      "definition": "scenery.outcrop.ivy-crag",
+      "x": 30,
+      "y": 8,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 429,
+      "definition": "scenery.bush.small",
+      "x": 22,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 430,
+      "definition": "scenery.tree.pine-3",
+      "x": 45,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 431,
+      "definition": "scenery.bush.small",
+      "x": 47,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 432,
+      "definition": "scenery.farmyard.authored-verge-wheel",
+      "x": 47,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 433,
+      "definition": "scenery.treeline.old-root",
+      "x": 10,
+      "y": 10,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 434,
+      "definition": "scenery.tree.pine-4",
+      "x": 38,
+      "y": 13,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 435,
+      "definition": "scenery.graveyard.bier-cart",
+      "x": 37,
+      "y": 20,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 436,
+      "definition": "scenery.treeline.old-root",
+      "x": 44,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 437,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 8,
+      "y": 5,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 438,
+      "definition": "scenery.treeline.flag-juniper",
+      "x": 0,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 439,
+      "definition": "scenery.tree.pine-4",
+      "x": 47,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 440,
+      "definition": "scenery.bush.small",
+      "x": 8,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 441,
+      "definition": "scenery.tree.small",
+      "x": 17,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 442,
+      "definition": "scenery.thicket.puffball-bank",
+      "x": 16,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 443,
+      "definition": "scenery.outcrop.sandstone-steps",
+      "x": 30,
+      "y": 47,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 444,
+      "definition": "scenery.flowers.small",
+      "x": 17,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 445,
+      "definition": "scenery.tree.pine-2",
+      "x": 7,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 446,
+      "definition": "scenery.outcrop.chalk-scree",
+      "x": 2,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 447,
+      "definition": "scenery.flowers.small",
+      "x": 11,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 448,
+      "definition": "scenery.mound.small",
+      "x": 13,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 449,
+      "definition": "scenery.outcrop.sandstone-steps",
+      "x": 22,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 450,
+      "definition": "scenery.outcrop.karst-needles",
+      "x": 37,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 451,
+      "definition": "scenery.tor.basalt-stack",
+      "x": 40,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 452,
+      "definition": "scenery.rock.small",
+      "x": 40,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 453,
+      "definition": "scenery.flowers.small",
+      "x": 16,
+      "y": 24,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 454,
+      "definition": "scenery.tree.pine-4",
+      "x": 14,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 455,
+      "definition": "scenery.rock.small",
+      "x": 38,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 456,
+      "definition": "scenery.mound.small",
+      "x": 14,
+      "y": 15,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 457,
+      "definition": "scenery.marsh.yellow-flag",
+      "x": 16,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 458,
+      "definition": "scenery.marsh.fungus-raft",
+      "x": 3,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 459,
+      "definition": "scenery.farmyard.authored-verge-wattle",
+      "x": 19,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 460,
+      "definition": "scenery.cactus.termite-spire",
+      "x": 29,
+      "y": 18,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 461,
+      "definition": "scenery.bush.small",
+      "x": 13,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 462,
+      "definition": "scenery.tree.pine-2",
+      "x": 8,
+      "y": 43,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 463,
+      "definition": "scenery.outcrop.moss-basin",
+      "x": 26,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 464,
+      "definition": "scenery.thicket.bramble-wall",
+      "x": 21,
+      "y": 41,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 465,
+      "definition": "scenery.tree.pine-3",
+      "x": 31,
+      "y": 46,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 466,
+      "definition": "scenery.thicket.vine-spire",
+      "x": 6,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 467,
+      "definition": "scenery.outcrop.ivy-crag",
+      "x": 32,
+      "y": 40,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 468,
+      "definition": "scenery.rock.art-landmark-bramble-lone-boulder",
+      "x": 33,
+      "y": 37,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 469,
+      "definition": "scenery.bush.small",
+      "x": 13,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 470,
+      "definition": "scenery.tree.pine-3",
+      "x": 13,
+      "y": 11,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 471,
+      "definition": "scenery.tree.pine-4",
+      "x": 43,
+      "y": 34,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 472,
+      "definition": "scenery.rock.small",
+      "x": 11,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 473,
+      "definition": "scenery.outcrop.ivy-crag",
+      "x": 14,
+      "y": 12,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 474,
+      "definition": "scenery.outcrop.tilted-slate",
+      "x": 13,
+      "y": 9,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 475,
+      "definition": "scenery.tor.basalt-stack",
+      "x": 11,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 476,
+      "definition": "scenery.marsh.weeping-willow",
+      "x": 39,
+      "y": 27,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 477,
+      "definition": "scenery.outcrop.chalk-scree",
+      "x": 33,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 478,
+      "definition": "scenery.tor.capstone",
+      "x": 33,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 479,
+      "definition": "scenery.rock.small",
+      "x": 36,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 480,
+      "definition": "scenery.bush.small",
+      "x": 25,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 481,
+      "definition": "scenery.relic.leaf-fence",
+      "x": 4,
+      "y": 17,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 482,
+      "definition": "scenery.tree.small",
+      "x": 28,
+      "y": 36,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 483,
+      "definition": "scenery.outcrop.authored-winter-mushrooms",
+      "x": 33,
+      "y": 33,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 484,
+      "definition": "scenery.tor.quartz-breach",
+      "x": 10,
+      "y": 14,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 485,
+      "definition": "scenery.tor.capstone",
+      "x": 10,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 486,
+      "definition": "scenery.bush.small",
+      "x": 17,
+      "y": 3,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 487,
+      "definition": "scenery.outcrop.moss-basin",
+      "x": 28,
+      "y": 35,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 488,
+      "definition": "scenery.tree.pine-4",
+      "x": 29,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 489,
+      "definition": "scenery.rock.small",
+      "x": 27,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 490,
+      "definition": "scenery.tor.quartz-breach",
+      "x": 34,
+      "y": 32,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 491,
+      "definition": "scenery.outcrop.moss-twins",
+      "x": 32,
+      "y": 45,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 492,
+      "definition": "scenery.tree.small",
+      "x": 21,
+      "y": 4,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 493,
+      "definition": "scenery.treeline.birch-fan",
+      "x": 3,
+      "y": 19,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 494,
+      "definition": "scenery.flowers.small",
+      "x": 32,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 495,
+      "definition": "scenery.graveyard.bier-cart",
+      "x": 26,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 496,
+      "definition": "scenery.thicket.authored-woodlot-morels",
+      "x": 28,
+      "y": 44,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 497,
+      "definition": "scenery.marsh.reed-shingle",
+      "x": 25,
+      "y": 38,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 498,
+      "definition": "scenery.tree.pine-1",
+      "x": 20,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 499,
+      "definition": "scenery.bush.small",
+      "x": 34,
+      "y": 31,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 500,
+      "definition": "scenery.thicket.fallen-spruce-crown",
+      "x": 9,
+      "y": 26,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 501,
+      "definition": "scenery.outcrop.fern-ledge",
+      "x": 26,
+      "y": 42,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 502,
+      "definition": "scenery.outcrop.moss-twins",
+      "x": 27,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 503,
+      "definition": "scenery.tree.pine-3",
+      "x": 28,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 504,
+      "definition": "scenery.tree.pine-3",
+      "x": 7,
+      "y": 21,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 505,
+      "definition": "scenery.outcrop.karst-needles",
+      "x": 18,
+      "y": 6,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 506,
+      "definition": "scenery.mushrooms.small",
+      "x": 7,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 507,
+      "definition": "scenery.relic.leaf-fence",
+      "x": 34,
+      "y": 30,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 508,
+      "definition": "scenery.marsh.beaver-dam",
+      "x": 7,
+      "y": 23,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 509,
+      "definition": "scenery.tree.small",
+      "x": 33,
+      "y": 29,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 510,
+      "definition": "scenery.tor.glacial-erratic",
+      "x": 11,
+      "y": 22,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 511,
+      "definition": "scenery.outcrop.river-shingle",
+      "x": 26,
+      "y": 39,
+      "level": 0
+    },
+    {
+      "kind": "scenery",
+      "id": 512,
+      "definition": "scenery.tree.small",
+      "x": 30,
+      "y": 29,
+      "level": 0
+    }
+  ],
+  "events": {
+    "events": [
+      {
+        "name": "the miller\u0027s flour",
+        "kind": "Quest",
+        "actions": [],
+        "enabled": true,
+        "towns": [],
+        "stages": [
+          {
+            "requirement": {
+              "type": "compare",
+              "left": {
+                "type": "quantity",
+                "quantity": "Resource",
+                "id": "Lumber"
+              },
+              "op": "GreaterOrEqual",
+              "right": {
+                "type": "number",
+                "value": 10
+              }
+            },
+            "proposal": "The great wheel is broken and the harvest waits. Bring me ten loads of timber, and I will share what is in the strongbox.",
+            "actions": [
+              {
+                "type": "resource",
+                "resource": "Lumber",
+                "amount": {
+                  "type": "number",
+                  "value": -10
+                }
+              },
+              {
+                "type": "resource",
+                "resource": "Gold",
+                "amount": {
+                  "type": "number",
+                  "value": 2500
+                }
+              },
+              {
+                "type": "experience",
+                "amount": {
+                  "type": "number",
+                  "value": 500
+                }
+              }
+            ],
+            "progress": "Ten loads of timber, no less. The river does not wait.",
+            "completion": "That is good oak. Will you leave it with me?"
+          }
+        ]
+      },
+      {
+        "name": "the story",
+        "kind": "Player",
+        "actions": [
+          {
+            "type": "if",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "playerIsHuman"
+                },
+                {
+                  "type": "compare",
+                  "left": {
+                    "type": "quantity",
+                    "quantity": "Day"
+                  },
+                  "op": "Equal",
+                  "right": {
+                    "type": "number",
+                    "value": 1
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "dialogue",
+                "lines": [
+                  {
+                    "speaker": "",
+                    "text": "The last warm days of the year. In the vale between the Shepherds\u0027 Hills and the Beacon Hills the barns are full, and the two river towns no longer speak."
+                  },
+                  {
+                    "speaker": "",
+                    "text": "Whoever holds the mill road at first frost will feed an army all winter."
+                  }
+                ]
+              }
+            ],
+            "else": []
+          }
+        ],
+        "enabled": true,
+        "towns": [],
+        "stages": []
+      }
+    ],
+    "variables": {},
+    "cells": [],
+    "keptVariables": [],
+    "takenVariables": [],
+    "isEmpty": false
+  },
+  "atmospheres": [
+    {
+      "level": 0,
+      "x": 23,
+      "y": 0,
+      "length": 25,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 23,
+      "y": 1,
+      "length": 25,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 2,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 3,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 4,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 5,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 6,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 24,
+      "y": 7,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 25,
+      "y": 8,
+      "length": 23,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 25,
+      "y": 9,
+      "length": 23,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 25,
+      "y": 10,
+      "length": 23,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 26,
+      "y": 11,
+      "length": 22,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 27,
+      "y": 12,
+      "length": 21,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 28,
+      "y": 13,
+      "length": 20,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 29,
+      "y": 14,
+      "length": 19,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 30,
+      "y": 15,
+      "length": 18,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 30,
+      "y": 16,
+      "length": 18,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 31,
+      "y": 17,
+      "length": 17,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 32,
+      "y": 18,
+      "length": 16,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 33,
+      "y": 19,
+      "length": 15,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 34,
+      "y": 20,
+      "length": 14,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 34,
+      "y": 21,
+      "length": 14,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 34,
+      "y": 22,
+      "length": 14,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 35,
+      "y": 23,
+      "length": 13,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 35,
+      "y": 24,
+      "length": 4,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 5,
+      "y": 28,
+      "length": 7,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 29,
+      "length": 14,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 30,
+      "length": 19,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 21,
+      "y": 30,
+      "length": 3,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 31,
+      "length": 25,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 32,
+      "length": 25,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 33,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 34,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 35,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 36,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 37,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 38,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 39,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 40,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 41,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 42,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 43,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 44,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 45,
+      "length": 24,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 46,
+      "length": 25,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    },
+    {
+      "level": 0,
+      "x": 0,
+      "y": 47,
+      "length": 25,
+      "settings": {
+        "preset": "GoldenHour",
+        "intensity": 100,
+        "blend": 6,
+        "followWeek": true,
+        "variation": 15,
+        "wind": 50,
+        "particles": true,
+        "sound": true
+      }
+    }
+  ]
+}

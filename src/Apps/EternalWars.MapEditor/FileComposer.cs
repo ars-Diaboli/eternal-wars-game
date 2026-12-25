@@ -17,6 +17,15 @@ namespace EternalWars.MapEditor;
 /// </summary>
 internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
 {
+    /// <summary>The sample maps offered: the shipped maps written in code, then the shipped map files (ADR-759), which tell about themselves.</summary>
+    public static IReadOnlyList<SampleMap> Samples => AllSamples.Value;
+
+    private static readonly Lazy<IReadOnlyList<SampleMap>> AllSamples = new(() =>
+        [.. SampleMaps.All, .. BuiltInMaps.All.Select(m => new SampleMap(m.Name, m.Description, content => m.Create(content)))]);
+
+    /// <summary>Reads what the sample maps are called off the main thread, before a menu asks for it.</summary>
+    public static void PrepareSamples() => Task.Run(() => AllSamples.Value);
+
     public void Register()
     {
         var files = parts.Files;

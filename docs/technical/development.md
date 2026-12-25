@@ -20,6 +20,10 @@ Start with the root `AGENTS.md` (Codex) or `CLAUDE.md` (Claude Code).
 
 - <a id="headless-simulator"></a>[Headless simulator](simulator.md#headless-simulator)
 
+### [Map composing](map-composing.md)
+
+- <a id="map-composer"></a>[Map composer](map-composing.md#map-composer)
+
 ### [Godot playtesting](godot-playtesting.md)
 
 - <a id="godot-smoke-tests"></a>[Godot smoke tests](godot-playtesting.md#godot-smoke-tests)

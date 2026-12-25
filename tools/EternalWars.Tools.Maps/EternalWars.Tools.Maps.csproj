@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>Composes the shipped map files (src/Core/data/maps) from their recipes and checks them (no Godot).</Description>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="EternalWars.Core.Domain.Common" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\EternalWars.Core.Data\EternalWars.Core.Data.csproj" />
+    <ProjectReference Include="..\..\src\Core\EternalWars.Core.Generation\EternalWars.Core.Generation.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -88,7 +88,7 @@ internal sealed class MenuComposer(EditorParts parts, FileComposer files)
             new(Texts.Line("editor.menu.test"), ["test.play"]),
             new(Texts.Line("editor.menu.help"), ["help.help", null, ">" + Texts.Line("editor.menu.sample-maps")])
             {
-                Lists = [new(Texts.Line("editor.menu.sample-maps"), () => [.. SampleMaps.All.Select(m => (m.Name,
+                Lists = [new(Texts.Line("editor.menu.sample-maps"), () => [.. FileComposer.Samples.Select(m => (m.Name,
                     (Action)(() => files.OpenSample(m))))], Texts.Line("editor.menu.none"))],
             },
         ]);

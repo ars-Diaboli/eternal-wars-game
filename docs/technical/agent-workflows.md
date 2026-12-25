@@ -11,6 +11,7 @@ Choose a [project skill](../../.agents/skills/) by the question the change needs
 | Verify rules, replay AI decisions or compare seeded experiments | `gameplay-balance` |
 | Trace a new catalog row through rules, localization and art | `game-content-authoring` |
 | Assess starts, routes, pacing and map readability | `map-design-review` |
+| Compose a new shipped map, or change or restock one | `map-composing` |
 | Check LAN projections, commands, visibility and restoration | `multiplayer-verification` |
 | Reuse, generate, fit and inspect assets | `game-asset-pipeline` |
 | Script and inspect a rendered interaction | `godot-playtest` |

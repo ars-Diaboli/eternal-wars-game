@@ -75,6 +75,7 @@ public partial class Main : Node3D
         _parts.Root = this;
         _generator = new GenerateComposer(_parts);
         _file = new FileComposer(_parts, _generator);
+        FileComposer.PrepareSamples();
         _edit = new EditComposer(_parts);
         _map = new MapComposer(_parts);
         _test = new TestComposer(_parts);
@@ -567,7 +568,7 @@ public partial class Main : Node3D
             top.AddThemeConstantOverride("margin_top", 16);
             workspace.MapView.AddChild(top);
             top.AddChild(card);
-            card.Bind(editor, _file.OpenWizard, () => _parts.Files.Open(), SampleMaps.All, _file.OpenSample);
+            card.Bind(editor, _file.OpenWizard, () => _parts.Files.Open(), () => FileComposer.Samples, _file.OpenSample);
         }
 
         // Bottom: the map's problems, the undo history and the editor's messages. Each scrolls by itself.

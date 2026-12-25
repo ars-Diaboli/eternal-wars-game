@@ -32,7 +32,7 @@ public class SizeRatchetTests
     private const int Slack = 25;
 
     /// <summary>The methods suppressed in the <c>ComplexitySuppressions.cs</c> files (ADR-472); it only goes down.</summary>
-    private const int ComplexitySuppressions = 12;
+    private const int ComplexitySuppressions = 11;
 
     /// <summary>The complexity a method may have (<c>CodeMetricsConfig.txt</c>, ADR-472): it only goes down.</summary>
     private const int ComplexityThreshold = 30;

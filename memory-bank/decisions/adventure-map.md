@@ -43,6 +43,7 @@
 | [599](#adr-599-outside-mine-entrances-2026-12-17) | Outside mine entrances (2026-12-17) | implemented |
 | [686](#adr-686-quest-stages-and-route-planning-under-fog-2026-12-20) | Quest stages and route planning under fog (2026-12-20) | implemented |
 | [758](#adr-758-the-shipped-maps-get-their-own-landscapes-with-equal-finds-for-every-start-adr-046-adr-114-adr-180-adr-554-2026-12-25) | The shipped maps get their own landscapes, with equal finds for every start (ADR-046, ADR-114, ADR-180, ADR-554, 2026-12-25) | implemented |
+| [759](#adr-759-sixteen-shipped-map-files-composed-from-recipes-adr-020-adr-201-adr-259-adr-758-2026-12-25) | Sixteen shipped map files, composed from recipes (ADR-020, ADR-201, ADR-259, ADR-758, 2026-12-25) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -895,3 +896,32 @@ Extends ADR-114 and ADR-180 with new layouts of Ember March, Two Towns, Frostfan
 - **Code**: the four scenario classes and `MapSketch`. Tests `ShippedMapLayoutTests` (matching sites and the ways to them, bridges, the arenas'
   ways with and without scenery, mirrored rock and ground, closed hollows, the editor's fairness numbers). Layouts: [Ember March](../../docs/papers/asset-reuse-production.md#ember-march) and
   the sections after it.
+
+### ADR-759: Sixteen shipped map files, composed from recipes (ADR-020, ADR-201, ADR-259, ADR-758, 2026-12-25)
+**Status**: implemented.
+
+The owner asked for sixteen more shipped maps of different sizes and landscapes, each with a theme and setting of its own, full of objects and
+immersive, and for the tools behind them to be kept. The [list](../../docs/content/shipped-maps.md) names them: 48 × 48 to 144 × 144 with an underground,
+two to eight players. No rule, map format or LAN change.
+
+- **They ship as map files** in `src/Core/data/maps`, embedded like the templates (`BuiltInMaps`), not as scenario classes. The largest has 6,000
+  objects, too many to write by hand in code. A file opens in the editor, takes a designer's changes and loads like a player's own map. The six
+  maps in code stay as they are: tests and the simulator build on them.
+- **A tool composes them** (`tools/EternalWars.Tools.Maps`). A recipe draws the land, names the regions and places and tells the story. The composer
+  finds the exact tiles, leads the ways, stocks, dresses and checks. The random map generator was no base for this: its zones and templates promise
+  fairness on any seed, while these maps need a coast, a crater or a dragon's spine where the setting wants it. The composer shares the
+  generator's parts for scenery, relief and guards.
+- **Even starts, uneven land.** Every start of a map draws as many finds at the same distances, from its own country's list. The land between differs, so the same land is stocked
+  many ways (lots) and the recipe list keeps the lot whose starts are most alike. Treasure within three and within seven days stays within a quarter
+  of the mean. The strength of the guards may differ more, since it follows the country next door.
+- **Guards and income as on random maps.** In the first version the guards were up to twice as strong as their treasure was worth, and the gold mines
+  lay behind them. The computer's armies stood still for six weeks. Now every start has a gold mine before its gates, as in the templates, and the
+  guards within a week's reach are at most about as strong as the treasure.
+- **Everything can be reached** by the editor's rule: a way that leads on through a site's entrance does not count, even though a hero could take it in
+  two moves.
+- **Moods are thinned** until the mist is at most half as thick as it can be and the light at most a quarter darker. In a full marsh mist the finds were
+  hard to see.
+- **Names and texts** stay in the map files, in English, like those of the maps in code (ADR-756).
+- **A new file is held to the rules by being there**: `ShippedMapFilesTests` checks the format, that saving changes nothing, the validator, the ways, the
+  starts, and how full the land is.
+- **Left for play-testing**: pacing, the guards' strength and the quests.
