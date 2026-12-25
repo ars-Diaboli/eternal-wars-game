@@ -290,15 +290,16 @@ internal sealed class BattleAftermath(
     public void DefeatGarrisonHero(Town town, Hero inside, Hero winner)
     {
         town.GarrisonHero = null;
-        RemoveHero(inside, BattleEndReason.Defeated);
+        RemoveHero(inside, BattleEndReason.Defeated, town);
         towns.Capture(town, winner.Owner);
     }
 
     /// <summary>
     /// The losing hero leaves the map. One that retreated or surrendered and comes from the roster waits in its player's taverns as it is
-    /// (ADR-081): a retreat costs it its army, a surrender does not. It stops governing.
+    /// (ADR-081): a retreat costs it its army, a surrender does not. It stops governing. <paramref name="garrisoned"/>: the town whose garrison
+    /// it was in.
     /// </summary>
-    public void RemoveHero(Hero hero, BattleEndReason reason)
+    public void RemoveHero(Hero hero, BattleEndReason reason, Town? garrisoned = null)
     {
         var governed = StewardshipRules.TownGovernedBy(state, hero);
         state.RemoveHero(hero);
@@ -322,6 +323,6 @@ internal sealed class BattleAftermath(
             events.Publish(new GovernorChanged(governed.Id, hero.Id, null));
         }
 
-        events.Publish(new HeroDefeated(hero.Id, hero.Owner, hero.Name, left));
+        events.Publish(new HeroDefeated(hero.Id, hero.Owner, hero.Name, left, garrisoned?.Id));
     }
 }

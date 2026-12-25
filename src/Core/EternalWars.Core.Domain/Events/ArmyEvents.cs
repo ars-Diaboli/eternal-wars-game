@@ -19,10 +19,12 @@ public sealed record ArmyChanged(HeroId Hero, IReadOnlyList<CreatureStack?> Slot
 
 /// <summary>
 /// A hero lost a battle (or fled from it) and left the map. <paramref name="Retreated"/>: it retreated or surrendered, and a roster hero now
-/// waits in its player's taverns (ADR-081). It is gone from the state by now, so the event has its <paramref name="Name"/>.
+/// waits in its player's taverns (ADR-081). It is gone from the state by now, so the event has its <paramref name="Name"/>, and the
+/// <paramref name="Town"/> whose garrison it was in (ADR-112; null: it was on the map), whose <see cref="ObjectOwnerChanged"/> follows. Its
+/// owner, and whoever saw the hero or the town, are told.
 /// </summary>
-[SeenBy(Audience.Witnesses)]
-public sealed record HeroDefeated(HeroId Hero, PlayerId Owner, string Name, bool Retreated) : IEvent;
+[SeenBy(Audience.Special)]
+public sealed record HeroDefeated(HeroId Hero, PlayerId Owner, string Name, bool Retreated, MapObjectId? Town) : IEvent;
 
 /// <summary>A hero surrendered (ADR-081): its owner paid <paramref name="Gold"/> to <paramref name="To"/>; <c>BattleEnded</c> follows.</summary>
 [SeenBy(Audience.Witnesses)]

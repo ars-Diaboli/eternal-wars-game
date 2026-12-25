@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -35,20 +36,26 @@ internal static class GameFlowStatus
         owner.SubscribeWhileInTree<GracePeriodEnded>(session.Events, e =>
             Say(Texts.Line("hud.game-flow-status.owns-town-again", ("player", session.State.GetPlayer(e.Player).Name))));
 
-        // A human's lost town or hero is a status line, not a card (ADR-317).
+        // A human's lost town or hero is a status line, not a card (ADR-317). A garrison hero falls just before its town: one line tells both.
+        var fallen = new FallenGarrisonHero();
+        owner.SubscribeWhileInTree<TurnStarted>(session.Events, _ => fallen.Forget());
         owner.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
         {
+            var hero = fallen.FellWith(e);
             if (e.Previous is { } previous && session.State.GetPlayer(previous).IsHuman && session.State.FindObject(e.Object) is Town town)
             {
                 tell(
-                    Texts.Line(e.Current is null ? Texts.Key("hud.game-flow-status.town-lost") : Texts.Key("hud.game-flow-status.town-taken"),
-                        ("player", session.State.GetPlayer(previous).Name), ("town", town.Name),
+                    Texts.Line(e.Current is null ? Texts.Key("hud.game-flow-status.town-lost")
+                        : hero is null ? Texts.Key("hud.game-flow-status.town-taken")
+                        : Texts.Key("hud.game-flow-status.town-taken-hero-defeated"),
+                        ("player", session.State.GetPlayer(previous).Name), ("town", town.Name), ("hero", hero ?? ""),
                         ("taker", e.Current is { } taker ? session.State.GetPlayer(taker).Name : "")),
                     e.Current is { } winner ? [previous, winner] : [previous]);
             }
         });
         owner.SubscribeWhileInTree<HeroDefeated>(session.Events, e =>
         {
+            fallen.Note(e);
             if (session.State.GetPlayer(e.Owner).IsHuman)
             {
                 tell(

@@ -13,6 +13,7 @@ using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Players;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Economy;
@@ -248,6 +249,45 @@ public partial class LanGameTests
         // Whoever joins only now is told the same.
         var late = Join(new GameHost(session, [Blue])).Session!;
         Assert.Equal(Red, ((MapGarrison)late.State.GetObject(garrison.Id)).Owner);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void AHeroBeatenInItsTownsGarrison_IsToldOfToItsOwner_AndLeavesThatPlayersView(bool refog, bool defended)
+    {
+        // The computer plays Red, so a battle for the town may be a quick one. Blue has a second hero far away and stays in the game.
+        var row = new string('.', 30);
+        var two = Create(refog ? Refog : GameOptions.Default, row, row, row, row, row, row, "...A" + new string('.', 25) + "C", row, "...B" + new string('.', 26));
+        var state = new GameState(two.Map, [new Player(Blue, "Blue", true), new Player(Red, "Red", false)], two.Heroes, options: two.Options);
+        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        state.GetHero(A).Army.Set(0, defended ? new CreatureStack(BuiltInCreatures.Footman, 1) : null);
+        state.GetHero(B).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 30));
+        var (session, host) = HostGame(state, remote: [Blue]);
+        var client = Join(host);
+        var view = client.Session!;
+        view.Execute(new EnterGarrisonCommand(Blue, town.Id)).ThrowIfRejected();
+        Pump(host, client);
+        Assert.Equal([C, A], view.State.AllHeroesOf(Blue).Select(h => h.Id)); // the one in the garrison last
+        var told = new List<(HeroDefeated Event, bool StillThere)>();
+        view.Events.Subscribe<HeroDefeated>(e => told.Add((e, view.State.FindHero(e.Hero) is not null)));
+        view.Execute(new EndTurnCommand(Blue)).ThrowIfRejected();
+        Pump(host, client);
+
+        session.MoveTo(B, town.VisitPosition);
+        if (defended)
+        {
+            session.AutoResolve();
+        }
+
+        Pump(host, client);
+        Assert.Equal(Red, town.Owner);
+        Assert.Equal(!refog, view.State.Fog.IsInSight(Blue, town.VisitPosition));
+        Assert.Equal((new HeroDefeated(A, Blue, "Alpha", Retreated: false, town.Id), false), Assert.Single(told)); // gone before the views hear of it
+        Assert.Equal([C], view.State.AllHeroesOf(Blue).Select(h => h.Id));
+        Assert.Null(((Town)view.State.GetObject(town.Id)).GarrisonHero);
     }
 
     [Theory]

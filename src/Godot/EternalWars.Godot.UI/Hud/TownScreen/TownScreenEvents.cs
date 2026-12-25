@@ -33,7 +33,8 @@ internal static class TownScreenEvents
             .On<HeroHired>(events, e => host.IsShown(e.Town))
             .On<HeroEnteredGarrison>(events, e => host.IsShown(e.Town))
             .On<HeroLeftGarrison>(events, e => host.IsShown(e.Town))
-            .On<HeroDismissed>(events, e => host.IsOwner(e.Owner));
+            .On<HeroDismissed>(events, e => host.IsOwner(e.Owner))
+            .On<HeroDefeated>(events, e => host.IsOwner(e.Owner));
 
     /// <summary>The stacks of the town's garrison and of its heroes.</summary>
     public static RefreshScheduler OnArmies(this RefreshScheduler refresh, IEventSubscriber events, ITownSectionHost host) =>

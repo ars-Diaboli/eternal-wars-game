@@ -282,7 +282,8 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         player.IsDefeated = true;
         foreach (var hero in state.AllHeroesOf(player.Id).ToList())
         {
-            if (state.GarrisonOf(hero.Id) is { } garrisoned)
+            var garrisoned = state.GarrisonOf(hero.Id);
+            if (garrisoned is not null)
             {
                 garrisoned.GarrisonHero = null;
             }
@@ -307,7 +308,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
                 }
             }
 
-            events.Publish(new HeroDefeated(hero.Id, hero.Owner, hero.Name, Retreated: false));
+            events.Publish(new HeroDefeated(hero.Id, hero.Owner, hero.Name, Retreated: false, garrisoned?.Id));
         }
 
         // Heroes waiting in its taverns go back to the roster (ADR-081).

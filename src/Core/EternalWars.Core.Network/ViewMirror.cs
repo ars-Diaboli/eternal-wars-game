@@ -65,6 +65,15 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
             throw new InvalidDataException($"The host's update does not fit this computer's view: {e.Message}", e);
         }
 
+        // A town lost out of sight stays as its former owner last saw it (ADR-520), but without the hero beaten in its garrison.
+        foreach (var beaten in events.OfType<HeroDefeated>())
+        {
+            if (beaten.Town is not null && state.GarrisonOf(beaten.Hero) is { } town)
+            {
+                sink.RemoveGarrisonHero(town);
+            }
+        }
+
         foreach (var hero in arrived)
         {
             bus.Publish(new HeroPlaced(hero.Id, hero.Owner, hero.Position));

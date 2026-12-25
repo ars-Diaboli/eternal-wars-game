@@ -166,8 +166,9 @@ public class GarrisonHeroTests
     {
         var (session, town, hero) = Setup(state => state.GetHero(B).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 30)));
         var state = session.State;
-        var defeated = new List<HeroDefeated>();
-        session.Events.Subscribe<HeroDefeated>(defeated.Add);
+        var fall = new List<IEvent>();
+        session.Events.Subscribe<HeroDefeated>(fall.Add);
+        session.Events.Subscribe<ObjectOwnerChanged>(fall.Add);
         session.Execute(new EnterGarrisonCommand(Blue, town.Id)).ThrowIfRejected();
         session.EndTurn();
 
@@ -178,7 +179,9 @@ public class GarrisonHeroTests
         Assert.Null(town.GarrisonHero);
         Assert.Equal(Red, town.Owner);
         Assert.DoesNotContain(hero, state.AllHeroesOf(Blue));
-        Assert.Contains(defeated, d => d.Hero == hero.Id);
+        Assert.Equal(
+            [new HeroDefeated(hero.Id, Blue, "Alpha", Retreated: false, town.Id), new ObjectOwnerChanged(town.Id, town.Definition.Kind, Blue, Red)],
+            fall); // the hero, then its town
     }
 
     [Fact]

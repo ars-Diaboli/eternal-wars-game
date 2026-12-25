@@ -37,7 +37,7 @@ public class BattleFlowTests
         Assert.Null(state.PendingDecision);
         var ended = Assert.Single(events.OfType<BattleEnded>());
         Assert.Equal((BattleSide.Attacker, BattleEndReason.Defeated), (ended.Winner, ended.Reason));
-        Assert.Contains(new HeroDefeated(B, Red, "Bravo", Retreated: false), events);
+        Assert.Contains(new HeroDefeated(B, Red, "Bravo", Retreated: false, Town: null), events);
         Assert.DoesNotContain(state.Heroes, h => h.Id == B);
         var footman = state.Creatures.Get(BuiltInCreatures.Footman);
         Assert.Equal(10 * footman.Health + BattleService.HeroDefeatExperience, state.GetHero(A).Experience); // 10 footmen's HP + hero bonus
@@ -76,7 +76,7 @@ public class BattleFlowTests
 
         var ended = Assert.Single(events.OfType<BattleEnded>());
         Assert.Equal((BattleSide.Defender, BattleEndReason.Retreated, 0), (ended.Winner, ended.Reason, ended.Experience));
-        Assert.Contains(new HeroDefeated(A, Blue, "Alpha", Retreated: true), events);
+        Assert.Contains(new HeroDefeated(A, Blue, "Alpha", Retreated: true, Town: null), events);
         Assert.DoesNotContain(events, e => e is HeroExperienceGained);
         Assert.Equal(10, session.State.GetHero(B).Army[0]!.Count);
     }

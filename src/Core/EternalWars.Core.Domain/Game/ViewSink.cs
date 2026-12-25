@@ -30,6 +30,9 @@ public interface IViewSink
     /// <summary>A hero leaves the view.</summary>
     void RemoveHero(Hero hero);
 
+    /// <summary>The hero in <paramref name="town"/>'s garrison leaves the view, which goes on showing the town as last seen.</summary>
+    void RemoveGarrisonHero(Town town);
+
     /// <summary>A hero in the view took the host's values in place, its place among them, past its setters.</summary>
     void HeroChanged(Hero hero);
 
@@ -107,6 +110,12 @@ internal sealed class ViewSink(GameState state) : IViewSink
     {
         Writes++;
         state.RemoveHero(hero);
+    }
+
+    public void RemoveGarrisonHero(Town town)
+    {
+        Writes++;
+        town.GarrisonHero = null;
     }
 
     public void HeroChanged(Hero hero)

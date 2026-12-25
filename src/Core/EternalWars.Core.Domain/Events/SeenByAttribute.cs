@@ -21,7 +21,7 @@ public enum Audience
     /// <summary>The players fighting the current battle.</summary>
     BattleSides,
 
-    /// <summary>Decided event by event by the host (commands, questions, hero moves).</summary>
+    /// <summary>Decided event by event by the host (commands, questions, hero moves, a hero that is gone).</summary>
     Special,
 
     /// <summary>No client: map-script internals the players never see, and the editors' events.</summary>

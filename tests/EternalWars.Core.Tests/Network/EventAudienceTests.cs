@@ -116,10 +116,25 @@ public class EventAudienceTests
         witness.First();
         state.RemoveHero(state.GetHero(TestWorld.A)); // gone by the time the event is published
 
-        var defeat = new HeroDefeated(TestWorld.A, TestWorld.Blue, "Alpha", Retreated: false);
+        var defeat = new HeroDefeated(TestWorld.A, TestWorld.Blue, "Alpha", Retreated: false, Town: null);
         Assert.True(owner.Shows(defeat, NoBattle));
         Assert.True(witness.Shows(defeat, NoBattle));
         Assert.False(stranger.Shows(defeat, NoBattle)); // it never saw the hero, so it does not learn the name
+    }
+
+    [Fact]
+    public void AHeroBeatenInAGarrison_IsToldOfToItsOwner_AndToThoseWhoSeeItsTown()
+    {
+        var state = TestWorld.Create("............", "............", "............", "............", "............", "............", "............", "............", "..........B.");
+        var town = TestWorld.AddTown(state, TownIds.Haven, 0, 0, TestWorld.Red); // taken by now: Blue's hero was in its garrison
+        var owner = new PlayerViewFeed(state, TestWorld.Blue);
+        var taker = new PlayerViewFeed(state, TestWorld.Red);
+        var stranger = new PlayerViewFeed(state, new PlayerId(2));
+
+        var defeat = new HeroDefeated(TestWorld.A, TestWorld.Blue, "Alpha", Retreated: false, town.Id);
+        Assert.True(owner.Shows(defeat, NoBattle)); // though the town is out of its sight
+        Assert.True(taker.Shows(defeat, NoBattle));
+        Assert.False(stranger.Shows(defeat, NoBattle));
     }
 
     private sealed record UndeclaredEvent : IEvent;

@@ -55,7 +55,7 @@ public class OwnershipTests
         Assert.True(state.GetPlayer(Red).IsDefeated);
         Assert.All(owned, o => Assert.Null(((IFlaggable)o).Owner));
         Assert.Equal(
-            [new HeroDefeated(B, Red, "Bravo", false), .. owned.Select(o => (IEvent)new ObjectOwnerChanged(o.Id, o.Kind, Red, null)), events[^1]],
+            [new HeroDefeated(B, Red, "Bravo", false, null), .. owned.Select(o => (IEvent)new ObjectOwnerChanged(o.Id, o.Kind, Red, null)), events[^1]],
             events);
         Assert.IsType<PlayerDefeated>(events[^1]);
         Assert.False(((MapGarrison)owned[^1]).Troops.IsEmpty); // a garrison keeps its troops (ADR-082)

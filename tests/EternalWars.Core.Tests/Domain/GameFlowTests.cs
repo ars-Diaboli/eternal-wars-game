@@ -447,7 +447,7 @@ public class GameFlowTests
         Assert.Null(town.Owner);
         Assert.Null(town.GarrisonHero);
         Assert.Empty(state.AllHeroesOf(Blue));
-        Assert.Contains(defeated, e => e.Hero == inside.Id && e.Owner == Blue && !e.Retreated);
+        Assert.Contains(defeated, e => e.Hero == inside.Id && e.Owner == Blue && !e.Retreated && e.Town == town.Id);
     }
 
     [Fact]
