@@ -19,8 +19,9 @@ internal enum MirrorAxis
 }
 
 /// <summary>
-/// Builds a hand-made map in code (the shipped arena maps, ADR-180): the terrain from rows of letters, objects by their top-left cell. While
-/// <see cref="Mirror"/> is set, every cell given is mirrored across the map, so one side's layout written once makes the other side's.
+/// Builds a hand-made map in code (the shipped maps, ADR-180): the terrain from rows of letters, roads and rivers from the corners they
+/// turn at, objects by their top-left cell. While <see cref="Mirror"/> is set, every cell given is mirrored across the map, so one side's
+/// layout written once makes the other side's.
 /// </summary>
 internal sealed class MapSketch
 {
@@ -50,7 +51,10 @@ internal sealed class MapSketch
     /// <summary>The mirror applied to the cells given from now on.</summary>
     public MirrorAxis Mirror { get; set; }
 
-    /// <summary>The terrain letters: g grass, d dirt, r rough, h highlands, f forest floor, w wasteland, s snow, l lava, a sand, m swamp, ~ water, # rock.</summary>
+    /// <summary>
+    /// The terrain letters: g grass, d dirt, r rough, h highlands, f forest floor, w wasteland, s snow, l lava, a sand, m swamp, k rocky ground,
+    /// i ice, c cursed lands, o coal mine, ~ water, # rock.
+    /// </summary>
     public static TerrainType Terrain(char letter) => letter switch
     {
         'g' => TerrainType.Grass,
@@ -63,6 +67,10 @@ internal sealed class MapSketch
         'l' => TerrainType.Lava,
         'a' => TerrainType.Sand,
         'm' => TerrainType.Swamp,
+        'k' => TerrainType.RockyGround,
+        'i' => TerrainType.Ice,
+        'c' => TerrainType.CursedLands,
+        'o' => TerrainType.CoalMine,
         '~' => TerrainType.Water,
         '#' => TerrainType.Rock,
         _ => throw new ArgumentOutOfRangeException(nameof(letter), letter, "Unknown terrain letter."),
@@ -71,10 +79,6 @@ internal sealed class MapSketch
     /// <summary>Left half, middle and the left half mirrored: rows of a map whose two sides are each other's mirror image.</summary>
     public static IReadOnlyList<string> MirroredX(IReadOnlyList<string> half, IReadOnlyList<string> middle) =>
         half.Select((row, y) => row + middle[y] + new string(row.Reverse().ToArray())).ToList();
-
-    /// <summary>Top half, middle rows and the top half upside down (its letters recoloured by <paramref name="recolor"/>).</summary>
-    public static IReadOnlyList<string> MirroredY(IReadOnlyList<string> half, IReadOnlyList<string> middle, Func<char, char> recolor) =>
-        [.. half, .. middle, .. half.Reverse().Select(row => new string(row.Select(recolor).ToArray()))];
 
     /// <summary>The cell given, mirrored by <see cref="Mirror"/>, for something <paramref name="width"/> × <paramref name="height"/> placed there.</summary>
     public MapPosition At(int x, int y, int width = 1, int height = 1) => Mirror switch
@@ -92,14 +96,48 @@ internal sealed class MapSketch
         return mapObject;
     }
 
+    /// <summary>Scenery rows, each by its top-left cell.</summary>
+    public void Scenery(params ReadOnlySpan<(string Row, int X, int Y)> pieces)
+    {
+        foreach (var (row, x, y) in pieces)
+        {
+            Place($"scenery.{row}", x, y);
+        }
+    }
+
+    /// <summary>A road through the cells given, straight or diagonal from each to the next.</summary>
+    public void Road(RoadType road, params ReadOnlySpan<(int X, int Y)> corners) => Trace(corners, cell => Map.SetRoad(cell, road));
+
+    /// <summary>A river through the cells given, straight or diagonal from each to the next.</summary>
+    public void River(RiverType river, params ReadOnlySpan<(int X, int Y)> corners) => Trace(corners, cell => Map.SetRiver(cell, river));
+
     /// <summary>A town of <paramref name="type"/>, or a random one (ADR-126) that takes its owner's faction chosen on the new-game screen.</summary>
-    public Town AddTown(TownTypeId? type, int x, int y, PlayerId owner, string name)
+    public Town AddTown(TownTypeId? type, int x, int y, PlayerId? owner, string name)
     {
         var town = (Town)Place(BuiltInMapObjects.TownId(type ?? TownIds.Haven), x, y);
         (town.Owner, town.IsRandom) = (owner, type is null);
         town.Rename(name);
         return town;
     }
+
+    /// <summary>A start town's first dwellings: every tier-1 line of its faction built, with a week's growth to hire.</summary>
+    public void OpenFirstDwellings(Town town)
+    {
+        foreach (var line in _content.Creatures.BaseCreaturesOf(town.TownType).Where(l => l.Tier == 1))
+        {
+            town.SetDwelling(line.Id, 1);
+            town.SetAvailable(line.Id, TownRules.WeeklyGrowth(_content.Buildings, town, line));
+        }
+    }
+
+    public void Mine(ResourceType resource, int x, int y, PlayerId? owner = null, GuardStack? guard = null)
+    {
+        var mine = (Mine)Place(BuiltInMapObjects.MineId(resource), x, y);
+        (mine.Owner, mine.Guard) = (owner, guard);
+    }
+
+    /// <summary>A signpost: its post on the cell given, read from the one east of it.</summary>
+    public void Sign(int x, int y, string text) => ((SignPost)Place(BuiltInMapObjects.Sign, x, y)).Message = text;
 
     public void Pile(ResourceType resource, int x, int y, int amount) => ((ResourcePile)Place(BuiltInMapObjects.PileId(resource), x, y)).Amount = amount;
 
@@ -141,6 +179,20 @@ internal sealed class MapSketch
             for (var dx = 0; dx < width; dx++)
             {
                 Map.SetStartZone(corner.Offset(dx, dy), owner);
+            }
+        }
+    }
+
+    private void Trace(ReadOnlySpan<(int X, int Y)> corners, Action<MapPosition> paint)
+    {
+        var (x, y) = corners[0];
+        paint(At(x, y));
+        foreach (var (toX, toY) in corners[1..])
+        {
+            while ((x, y) != (toX, toY))
+            {
+                (x, y) = (x + Math.Sign(toX - x), y + Math.Sign(toY - y));
+                paint(At(x, y));
             }
         }
     }

@@ -5,18 +5,10 @@
 
 ## Current work
 
-- **Asset reuse**. Next, contrast the Ember March mine yards on either side of the ridge.
-  Use the [district workshops and terrain edges](../docs/papers/asset-reuse-production.md#industrial-districts-and-terrain-edges)
-  beside the regional ore mines and sawmills (ADR-751).
-  Draw on the [road margins, mine equipment and forest details](../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges)
-  to connect the yards to the landscape.
-  Use the [assembly tools](../docs/technical/geometry.md#reusable-assemblies) for new variants.
-  Place [farms and faction hamlets](../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
-  along settled roads where the approach stays clear.
-  Use the [ruins and terrain pairs](../docs/papers/asset-reuse-production.md#forest-idols-fallen-castles-and-landforms)
-  to distinguish the ridge and woodland edges.
-  Follow the [shipped map plan](../docs/papers/asset-reuse-plan.md#step-6-use-the-parts-to-improve-shipped-maps).
-  Keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
+- **Asset reuse**. The five shipped maps are dressed (ADR-758). After a layout change, follow the
+  [map checks](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
+  Use the [assembly tools](../docs/technical/geometry.md#reusable-assemblies) for new variants and
+  keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)
   with a physical controller. Cell targeting still uses the mouse.
 - **Creature motion** (ADR-749). Use the [feathered flyer checks](../docs/papers/battle-scene-plan.md#feathered-flyers)

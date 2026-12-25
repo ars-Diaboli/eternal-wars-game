@@ -179,15 +179,15 @@ Keep all blocked objects within their own footprints. Make decorative equipment 
 
 If small accents belong to a site, attach them through the yard system. Choose from stable map coordinates, the definition and terrain known to the viewer. Keep walkable accents cosmetic, leave visit tiles clear and remove the pieces with their owner. A new pickup, reward or blocker belongs in the map data and needs a balance review. A stamp can introduce those changes even when its art comes entirely from the library.
 
-The [five shipped maps](asset-reuse-2026-12-21/shipped-maps.csv) contain 226 placed objects, including 75 explicit scenery objects. The [definition counts](asset-reuse-2026-12-21/map-objects.csv) identify repeated sites. “Composite” counts scenery entries that resolve to more than one model through `SceneryDressing.Of`. Terrain, generated ground cover, heroes and additional view effects are outside these counts.
+Before their rework, the [five shipped maps](asset-reuse-2026-12-21/shipped-maps.csv) contained 226 placed objects, including 75 explicit scenery objects. The [definition counts](asset-reuse-2026-12-21/map-objects.csv) identify repeated sites. “Composite” counts scenery entries that resolve to more than one model through `SceneryDressing.Of`. Terrain, generated ground cover, heroes and additional view effects are outside these counts.
 
 | Order | Map | Scenery / total | Composite | First use of existing art |
 |---|---|---:|---:|---|
 | 1 | [Proving Grounds](asset-reuse-production.md#proving-grounds) | 0 / 27 | 0 | Dress the edges of the two training areas with timber, worn earth and gear. Keep the approach to combat open |
-| 2 | Ember March | 34 / 67 | 13 | Contrast working mine yards on the two sides of the ridge. Keep the guarded pass visible |
-| 3 | Two Towns | 9 / 19 | 6 | Give the three town approaches distinct road edges, gardens and material palettes |
-| 4 | Frostfang Pass | 12 / 53 | 4 | Vary the eight dwelling surroundings with sheltered snow, broken rock and deadwood |
-| 5 | Four Banners | 20 / 60 | 12 | Give four Haven starts different landmarks while retaining equivalent paths, sight and rewards |
+| 2 | [Ember March](asset-reuse-production.md#ember-march) | 34 / 67 | 13 | Contrast working mine yards on the two sides of the ridge. Keep the guarded pass visible |
+| 3 | [Two Towns](asset-reuse-production.md#two-towns) | 9 / 19 | 6 | Give the three town approaches distinct road edges, gardens and material palettes |
+| 4 | [Frostfang Pass](asset-reuse-production.md#frostfang-pass) | 12 / 53 | 4 | Vary the eight dwelling surroundings with sheltered snow, broken rock and deadwood |
+| 5 | [Four Banners](asset-reuse-production.md#four-banners) | 20 / 60 | 12 | Give four Haven starts different landmarks while retaining equivalent paths, sight and rewards |
 
 Check each before and after from both sides of the map where applicable. Compare route lengths, first-turn reach, visible rewards, entrances and AI access. Use [landscape previews and editor checks](../design/tools.md#editor-stamps). Preserve map IDs and save compatibility. Keep changes to playable content separate from the art comparisons.
 

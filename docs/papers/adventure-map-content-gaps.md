@@ -2,9 +2,12 @@
 
 21 December 2026 · Design proposal · [Terrain counts](adventure-map-content-gaps-2026-12-21/terrain.csv) · [Shipped maps](adventure-map-content-gaps-2026-12-21/maps.csv) · [Generated maps](adventure-map-content-gaps-2026-12-21/generated.csv) · [Site counts](adventure-map-content-gaps-2026-12-21/sites.csv)
 
+The four hand-made maps besides Proving Grounds were reworked on 25 December 2026 ([layouts](asset-reuse-production.md#ember-march)). Counts, pictures and
+proposals here describe them as they were on 21 December.
+
 **Start with the paired ore mines on Ember March and the repeated one-cell obstacles on Ice.** The mines test whether a player can recognise who built a place from the road. Ice tests whether we can vary a landscape without changing a single blocked cell. For the next terrain pass, take Shallow Water and Lava together with their banks and margins.
 
-Of the five shipped maps, only seven of the nineteen walkable terrain types appear. Grass alone covers **2,316 of 3,716 walkable-terrain cells**. The quickest visible gain on those maps is to give existing roads, work sites and cliffs a more convincing setting. Spending the entire art budget on the rarest biomes would miss every shipped scenario.
+Of the nineteen walkable terrain types, only seven appeared on the five shipped maps. Grass alone covered **2,316 of 3,716 walkable-terrain cells**. The quickest visible gain on those maps is to give existing roads, work sites and cliffs a more convincing setting. Spending the entire art budget on the rarest biomes would miss every shipped scenario.
 
 For current map authoring, see [farm plots and eight faction hamlets](asset-reuse-production.md#cultivated-land-and-regional-hamlets),
 [forest idols, castle ruins and paired landforms](asset-reuse-production.md#forest-idols-fallen-castles-and-landforms),
@@ -122,7 +125,7 @@ Use low relief or material variation for passable traces. Keep upright barriers 
 
 ## Shipped map review
 
-These are current game views. The proposals have not been rendered. The [asset reuse plan](asset-reuse-plan.md) covers a separate pass using existing inventory. For testing new construction styles, Ember March supplies the clearest comparison.
+These are game views of 21 December. The proposals have not been rendered. The [asset reuse plan](asset-reuse-plan.md) covers a separate pass using existing inventory. For testing new construction styles, Ember March supplies the clearest comparison.
 
 | Ember March, Haven side | Ember March, Inferno side |
 |---|---|

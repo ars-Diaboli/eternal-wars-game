@@ -163,7 +163,7 @@ $scenarios = @(
     # A shipped arena map from the new-game screen's Arenas tab (ADR-180, ADR-201): Four Banners, two against two with random towns; start,
     # then end day 1 and the computer players prepare (their battles show; day 2 and the result are the game-arena scenario's).
     @{ Name = 'game-arena-shipped'; App = 'EternalWars.Game'; Frames = 60
-       Input = '4:press:Arenas;8:click:@Four Banners;12:click:@Start;30:press:End turn;34:key:Enter' },
+       Input = '4:press:All maps;6:choose:Arenas;8:click:@Four Banners;12:click:@Start;30:press:End turn;34:key:Enter' },
     # Step next to a savage monster: the 3D battle scene opens; wait, defend, a click on the field, quick combat, leave.
     @{ Name = 'game-battle-3d'; App = 'EternalWars.Game'; Frames = 80; Map = $battleMap
        Input = '3:key:Enter;10:key:Right;30:key:W;40:key:D;48:click:944,477;58:key:Q;68:key:Enter' },
@@ -836,7 +836,7 @@ $scenarios = @(
        Input = '3:key:Enter;12:press:End turn;16:key:Enter;62:key:Enter;72:key:T;84:key:Escape' },
     # Inspector rows (ADR-114) on Ember March: Select, then in the Inspector (showing from the start) a Minor artifact pickup, the witch hut, the sphinx, the hero (artifacts).
     @{ Name = 'editor-inspector-objects'; App = 'EternalWars.MapEditor'; Frames = 38; Map = $emberMap
-       Input = '3:click:@Select;9:click:616,230;16:click:645,382;23:click:965,552;30:click:352,244' },
+       Input = '3:click:@Select;9:click:600,176;16:click:612,350;23:click:985,462;30:click:378,247' },
     # The tools on a blank map: roads, a river, an object, the gate link tool. Then the map settings window's Week events tab (F7, ADR-084,
     # ADR-256): tick Conflux for the weekly events, switch the events off, undo both with the window's Undo, Escape closes it.
     @{ Name = 'editor-tools'; App = 'EternalWars.MapEditor'; Frames = 80

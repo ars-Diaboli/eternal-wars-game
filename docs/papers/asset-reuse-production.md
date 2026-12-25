@@ -561,3 +561,82 @@ and 23, the initial path costs, turns and sight at every visit tile matched. The
 produced identical target traces before and after the edit. All three reached the day-two
 battle with 57 commands and zero refusals. Red won seeds 1 and 7, Blue won seed 23.
 Review both starts at 15 m under fog, the ponds at 10 m and the sealed glade at 28 m.
+
+## Ember March
+
+The [36 × 30 map](../../src/Core/EternalWars.Core.Domain/Scenarios/EmberMarchScenario.cs) holds 114 objects,
+67 of them scenery. The ground breaks up from Haven's fields through dirt and rough foothills to the
+ridge and turns to slag, rock and lava behind it. Pale wasteland lies around the old bones and along the eastern edge.
+
+- **Mine yards.** Haven's ore yard has a smithy at (9, 9), stacked goods and a cart track. Inferno's has a
+  foundry at (23, 8), a grading chute at (19, 10) and broken rails at (19, 13). The approach from the road
+  stays open in both.
+- **Water and lava.** A clear brook runs west from the ridge, a lava stream towards it from the east. Each
+  side's gravel lane crosses its stream on the way to the southern mines. The bridge stands at (7, 21). Lava
+  never gets a bridge.
+- **New sites.** Haven's side has a water wheel at (8, 22) and a mineral spring at (3, 21). Inferno's has a
+  windmill at (29, 24) and a rally flag at (24, 20). Each side also has a robbers' hideout, crates, a wagon,
+  a lean-to and a signpost.
+
+| Way to an own site | Haven before | Haven now | Inferno before | Inferno now |
+|---|---:|---:|---:|---:|
+| Southern crystal mine (Haven), lumber mine (Inferno) | 1,822 | 1,481 | 1,464 | 1,050 |
+| Sulfur mine (Haven), northern crystal mine (Inferno) | 1,986 | 1,861 | 1,226 | 1,176 |
+| Chest | 1,422 | 1,142 | 1,273 | 1,355 |
+
+## Two Towns
+
+The [32 × 22 map](../../src/Core/EternalWars.Core.Domain/Scenarios/TownsScenario.cs) holds 78 objects, 48 of
+them scenery. Hedged fields and an orchard surround the Haven town. A river comes down from the northern hill
+and ends in a marsh beside Grimhollow, the dead town, where the road surface breaks up among graves. Slag
+heaps and a casting yard lead to the Inferno town.
+
+The long road runs on row 10 and crosses the river on a bridge at (16, 10). A dirt track on each side leads to
+the mines. The wolves in the middle guard an artifact at (16, 5), and a warriors' tomb stands at (15, 20).
+Each side has a guarded rare mine (crystal at (2, 18), mercury at (27, 18)), a weekly provider, a learning
+stone, a chest, a campfire, crates, a wagon, a lean-to and a signpost.
+
+## Frostfang Pass
+
+The [24 × 31 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/FrostfangPassScenario.cs) keeps its 41
+sites and holds 56 pieces of scenery. Spruces shelter the northern dwellings in the west, boulders and fallen
+birches lie by those in the east. A glacier comes down from the ridge, and ice cutters work at (22, 9). In the
+south, graves and a vault lie on the western side, blighted trees and small ruins on the eastern one. Mesas and
+a crater stand under the ridge. Three mountains fill two closed hollows inside it.
+
+The rock mirrors top to bottom. The ground and the scenery belong to each side. Red's way to its western
+dwellings is open: 998 instead of 1,686 to the nearer one, 1,598 instead of 1,686 to the farther one. All other
+ways from a hero's start to its own sites cost what they did before, once the guards are beaten. Some ways between
+two sites are longer, which matters little with the nearly unlimited movement of the preparation day.
+
+## Four Banners
+
+The [41 × 24 arena](../../src/Core/EternalWars.Core.Domain/Scenarios/FourBannersScenario.cs) keeps its 40 sites
+and holds 59 pieces of scenery. Each start has a landmark of its own at the same scale: a broken keep in the
+north-west, a fallen hall in the north-east, ancestor stones and a dyers' yard in the south-west, an owl stone
+and a reed farm in the south-east. The pieces stand on mirrored tiles. Buttresses and three closed hollows with
+peaks break up the wall in the middle.
+
+## Checking a shipped map
+
+The [layout tests](../../tests/EternalWars.Core.Tests/Scenarios/ShippedMapLayoutTests.cs) compare the arenas with
+and without their scenery: every way from a hero's start to a site has to cost the same. On Ember March and Two Towns each side needs
+a matching set of sites, about as far from its hero as the other side's. The editor's fairness numbers have to be
+equal for every start. They tell little on these two maps, where a hero reaches everything within three days.
+
+After a layout change, also let the computer play both sides over many seeds with the
+[simulator](../technical/simulator.md#headless-simulator): `game --map ember --seed 1 --runs 40 --days 80`. The
+arenas run from an exported map file. Twelve games are too few to show a lean. The counts below use seeds from 1 up.
+
+| Map | Games | First side | Second side | Undecided |
+|---|---:|---:|---:|---:|
+| Ember March before | 40 | 22 | 18 | 0 |
+| Ember March now | 160 | 86 | 71 | 3 |
+| Two Towns before | 40 | 6 | 26 | 8 |
+| Two Towns now | 100 | 42 | 57 | 1 |
+| Frostfang Pass before | 40 | 40 | 0 | 0 |
+| Frostfang Pass now | 80 | 80 | 0 | 0 |
+| Four Banners before | 40 | 29 | 11 | 0 |
+| Four Banners now | 80 | 57 | 23 | 0 |
+
+The first side is Haven on the first three maps and the west on Four Banners.

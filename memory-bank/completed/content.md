@@ -44,6 +44,7 @@
 - [x] [Share nature geometry](../../docs/papers/asset-reuse-production.md#nature-geometry) across texture tiers for opaque obstacles, trees, dead trees, shrubs and foliage. Preserve the reviewed originals (ADR-740).
 - [x] [Share 160 more meshes](../../docs/papers/asset-reuse-production.md#buildings-scenery-and-clutter) across texture tiers for buildings, mills, rural props, geological scenery and eligible ground clutter (ADR-740).
 - [x] [Dress Proving Grounds](../../docs/papers/asset-reuse-production.md#proving-grounds) with mirrored timber yards, fishing ponds and vegetation while preserving the original opening routes and sealed glade (ADR-180, ADR-199).
+- [x] Rework [Ember March](../../docs/papers/asset-reuse-production.md#ember-march), Two Towns, Frostfang Pass and Four Banners with their own landscapes, waterways, landmarks and matching new sites (ADR-758).
 - [x] [Build interactables and fishing equipment from reusable parts](../../docs/papers/asset-reuse-production.md#interactable-parts) and keep each assembled variant together in play (ADR-740).
 - [x] Assemble [wagons, carts and interchangeable loads](../../docs/papers/asset-reuse-production.md#modular-vehicles) and share [mining equipment and regional building parts](../../docs/papers/asset-reuse-production.md#mining-and-faction-buildings) before export (ADR-740).
 - [x] [Consolidate matching foliage and lava textures](../../docs/papers/asset-reuse-production.md#shared-texture-imports) with independent cutout and emission checks (ADR-742).

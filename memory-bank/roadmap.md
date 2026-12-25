@@ -92,8 +92,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/towns-and-progression.md)
 
-- [ ] What ADR-475 left: the first seat and Haven still win about three games in four on Two Towns (the second mover cannot see the enemy
-      on day 3), Red 9 of 12 on Ember March; a dominant main hero does not chase a weak hero trading its empty towns (`duel` seed 9); the
+- [ ] What ADR-475 left: a dominant main hero does not chase a weak hero trading its empty towns (`duel` seed 9); the
       larger templates (`ffa-4`, `ffa-8`, `six-banners`, `deep-roots`) still end no game in 100 days
 
 ### Adventure map objects ✅
@@ -114,19 +113,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/content.md)
 
-- [ ] Rework the remaining shipped maps one at a time, starting with Ember March, then Two Towns,
-  Frostfang Pass and Four Banners. Give each map a distinct
-  landscape through varied landforms, waterways, vegetation and landmarks. Enrich roadsides, settlements and
-  wilderness with more scenery, local environmental details and a wider mix of visitable sites and pickups.
-  Use the [shared buildings, rural props and geological scenery](../docs/papers/asset-reuse-production.md#buildings-scenery-and-clutter)
-  alongside [vehicle, mine and faction parts](../docs/papers/asset-reuse-production.md#modular-vehicles)
-  and [cultivated land and regional hamlets](../docs/papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets)
-  to vary settlements and their surroundings.
-  Frame open routes with [forest carvings, castle ruins and local landforms](../docs/papers/asset-reuse-production.md#forest-idols-fallen-castles-and-landforms).
-  Dress industrial yards and biome transitions with [workshops and terrain edges](../docs/papers/asset-reuse-production.md#industrial-districts-and-terrain-edges).
-  Connect the yards and roads with [field edges, mining equipment and forest scenery](../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges).
-  Check [map readability](../docs/design/presentation.md#adventure-map-readability) at travel zoom and verify
-  that routes, entrances and starting positions remain playable and balanced.
+- [ ] Balance the arenas after a play-test (ADR-180, ADR-758): the computer's Haven wins every game on Frostfang Pass, and the west wins about
+  seven in ten on Four Banners. See the [game counts](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))

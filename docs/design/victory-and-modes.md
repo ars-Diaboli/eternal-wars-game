@@ -138,7 +138,9 @@ In priority order:
     (two players, each picking its faction for a random town and hero, mirrored halves, a sealed combat place); **Frostfang Pass** (two
     players and no towns: a Haven and a Necropolis mage buy their armies at map dwellings); **Four Banners** (two against two, allies sharing
     a half, each half with its own combat place). Random heroes there start with the same neutral army. Their halves are kept apart by
-    rock five tiles wide, which a hero's sight does not cross, and each player has a start zone (its half, or its quarter on Four Banners).
+    rock five tiles wide, with closed hollows, which a hero's sight does not cross, and each player has a start zone (its half, or its quarter
+    on Four Banners). Scenery there makes no way from a hero's
+    start to a site longer (ADR-758).
   - **Over the LAN** (ADR-199): an arena map in the host's lobby offers each colour as Here, LAN player (the default after the first) or
     Computer. Each player prepares in its own view; day 1 is played turn by turn, or at once with the simultaneous switch on a map with a
     start zone for every person. Day 2's battle opens by itself on both sides' computers and is fought live. The result screen tells each

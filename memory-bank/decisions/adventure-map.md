@@ -42,6 +42,7 @@
 | [542](#adr-542-routes-are-planned-over-what-the-heros-owner-remembers-the-walk-meets-the-real-map-adr-013-adr-031-adr-040-adr-070-adr-071-adr-528-adr-538-adr-541-2026-12-12) | Routes are planned over what the hero's owner remembers; the walk meets the real map (ADR-013, ADR-031, ADR-040, ADR-070, ADR-071, ADR-528, ADR-538, ADR-541, 2026-12-12) | implemented |
 | [599](#adr-599-outside-mine-entrances-2026-12-17) | Outside mine entrances (2026-12-17) | implemented |
 | [686](#adr-686-quest-stages-and-route-planning-under-fog-2026-12-20) | Quest stages and route planning under fog (2026-12-20) | implemented |
+| [758](#adr-758-the-shipped-maps-get-their-own-landscapes-with-equal-finds-for-every-start-adr-046-adr-114-adr-180-adr-554-2026-12-25) | The shipped maps get their own landscapes, with equal finds for every start (ADR-046, ADR-114, ADR-180, ADR-554, 2026-12-25) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -867,3 +868,30 @@ Send only the last seen stage number and permitted gate and hero pairs for the v
 tree would disclose the author's script, and sending live answers for arbitrary tests could disclose hidden
 state. The LAN schema check rejects a different view contract. The map and replay formats stay unchanged.
 As in ADR-528, an old move that relied on live hidden information can take a different path and fail replay verification.
+
+### ADR-758: The shipped maps get their own landscapes, with equal finds for every start (ADR-046, ADR-114, ADR-180, ADR-554, 2026-12-25)
+**Status**: implemented.
+
+Extends ADR-114 and ADR-180 with new layouts of Ember March, Two Towns, Frostfang Pass and Four Banners. No rule, map format or LAN change.
+
+- **Two kinds of map, two limits.** On Ember March and Two Towns players explore for weeks, so these maps gain ground, waterways, roads and new
+  sites. An arena gives one day of preparation with fixed finds and guards (ADR-097), so Frostfang Pass and Four Banners keep every site and guard
+  and get new ground and scenery only.
+- **Equal finds.** Every new site on a side has a counterpart on the other: a windmill for a water wheel, a rally flag for a mineral spring, a
+  mercury mine for a crystal mine. Each side walks about as far to its own. Two Towns also gets an artifact and a tomb in the middle for whoever
+  comes first.
+- **Ground that costs the same.** Dirt, rough, rocky ground, wasteland and slag cost the same to cross, so patches of them break up the look of a
+  landscape. A side's native ground is cheaper for it: Inferno walks around the patches in its lava, and cursed ground stays off Red's shortest
+  ways on Frostfang Pass.
+- **Scenery in the arenas makes no way from a hero's start to a site longer.** On Frostfang Pass dead trees stood on Red's way to its two western
+  dwellings and nearly doubled the walk to the nearer one. That way is now open. Ways between two sites may be longer than before, as scenery and
+  rock close some gaps. Heroes have nearly unlimited movement on the preparation day, so this costs them nothing.
+- **The wall between an arena's halves** stays five tiles wide and keeps out heroes and sight. Closed hollows in it hold mountains, which break up
+  the long green edge of the rock.
+- **Saved games and map files** hold their own copy of the map and are not affected. The old sites keep their numbers on Ember March and Two Towns.
+  In the two arenas the second side's numbers change, because the scenery now comes after both sides' sites.
+- **Left for play-testing** (ADR-180): the armies on Frostfang Pass, where the computer's Haven beats its Necropolis in every game, and the west's
+  lead on Four Banners. Both were there before.
+- **Code**: the four scenario classes and `MapSketch`. Tests `ShippedMapLayoutTests` (matching sites and the ways to them, bridges, the arenas'
+  ways with and without scenery, mirrored rock and ground, closed hollows, the editor's fairness numbers). Layouts: [Ember March](../../docs/papers/asset-reuse-production.md#ember-march) and
+  the sections after it.
