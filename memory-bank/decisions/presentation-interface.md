@@ -14,7 +14,7 @@
 | [190](#adr-190-a-long-press-opens-the-information-window-on-touch-adr-154-roadmap-2026-11-16) | A long press opens the information window on touch (ADR-154, roadmap, 2026-11-16) | implemented |
 | [191](#adr-191-the-ui-theme-and-the-homm-style-side-panel-adr-118-adr-156-adr-163-adr-186-roadmap-2026-11-16) | The UI theme and the HoMM-style side panel (ADR-118, ADR-156, ADR-163, ADR-186, roadmap, 2026-11-16) | implemented; partly superseded |
 | [204](#adr-204-cursors-icon-only-buttons-a-status-bar-on-every-screen-sorted-map-lists-difficulty-icons-adr-116-adr-186-adr-201-owner-notes-2026-11-17) | Cursors, icon-only buttons, a status bar on every screen, sorted map lists, difficulty icons (ADR-116, ADR-186, ADR-201, owner notes, 2026-11-17) | accepted; partly superseded |
-| [309](#adr-309-the-adventure-hud-redesign-one-arrangement-mirrored-parts-along-the-edges-and-a-bottom-row-of-equal-panels-icon-only-buttons-in-a-2--5-grid-adr-156-adr-186-adr-191-adr-204-adr-210-owners-mockups-2026-11-24) | The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24) | accepted |
+| [309](#adr-309-the-adventure-hud-redesign-one-arrangement-mirrored-parts-along-the-edges-and-a-bottom-row-of-equal-panels-icon-only-buttons-in-a-2--5-grid-adr-156-adr-186-adr-191-adr-204-adr-210-owners-mockups-2026-11-24) | The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24) | accepted; partly superseded |
 | [310](#adr-310-the-adventure-huds-frames-drawn-by-a-shader-a-bevelled-dark-panel-with-a-lit-worn-grey-rim-slots-sunk-in-the-panel-opacity-a-setting-adr-191-adr-294-adr-309-owner-2026-11-24) | The adventure HUD's frames drawn by a shader: a bevelled dark panel with a lit, worn grey rim; slots sunk in; the panel opacity a setting (ADR-191, ADR-294, ADR-309, owner, 2026-11-24) | implemented |
 | [311](#adr-311-every-frame-of-the-game-drawn-by-the-shader-windows-dialogs-tooltips-cards-buttons-the-rest-of-the-theme-in-its-grey-adr-191-adr-294-adr-310-owner-2026-11-24) | Every frame of the game drawn by the shader: windows, dialogs, tooltips, cards, buttons; the rest of the theme in its grey (ADR-191, ADR-294, ADR-310, owner, 2026-11-24) | implemented |
 | [312](#adr-312-the-ui-icons-and-the-cursors-in-aluminium-ui-element-promptsmd-down-to-the-backgrounds-adr-116-adr-204-adr-311-owner-2026-11-24) | The UI icons and the cursors in aluminium; ui-element-prompts.md down to the backgrounds (ADR-116, ADR-204, ADR-311, owner, 2026-11-24) | accepted |
@@ -49,6 +49,7 @@
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
 | [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |
+| [755](#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |
 
 ### ADR-154: Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09)
 **Status**: implemented (2026-11-09), superseded in part by ADR-685 (placement and pinning). *(Proposal)* marks the agent's choices, for play-testing.
@@ -274,7 +275,7 @@ fill-ins, for the owner to change. No rule, save or map format change.
 
 ### ADR-309: The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24)
 **Status**: accepted (2026-11-24); building by the [adventure HUD plan](../../docs/papers/adventure-hud-plan.md#plan); superseded in part
-by ADR-653 (army slot proportions), ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
+by ADR-755 (what the map's hover card shows and the status bar's wording by ownership), ADR-653 (army slot proportions), ADR-633 (the minimap's terrain, symbols and frame), ADR-581 (route markers), ADR-315 (the narrow screen's bottom row) and ADR-316 (the minimap's size, the grid's buttons); its open points 9.1 and 9.2 settled by ADR-317. Supersedes in part ADR-156, ADR-186, ADR-191, ADR-204 and ADR-210, as said below. No rule, save or map format change; the settings file's layout shrinks
 (the plan's step 2). The guide to every part is the [paper's guide](../../docs/papers/adventure-hud-plan.md#guide); the owner's decisions,
 row by row, are in the Claude doc it cites. Built so far: the town list's build mark and the "fully built" rule
 (`BuildingTree.IsFullyBuilt`), the mark over a route's end (`AdventureCursors.RouteEndOf`, `RouteEnd`), the replay bar's icons, and the
@@ -776,3 +777,22 @@ whole move at once and publish its events. The map then plays the walk, but the 
 The [current rules](../../docs/design/presentation/camera-and-ui.md#camera-and-ui) list the cards. `WalkPlayback`, `ArrivingQuestion` and
 `NoticeQueue` hold the timing without the engine. A battle's scene still opens on the click unless the width is asked first: it is built from
 the live battle and its events as they come, so holding it back means holding them back too. That is left on the [roadmap](../roadmap.md).
+
+### ADR-755: The map card only over what another player holds, and a fixed heading over the skills (2026-12-24)
+
+**Status**: implemented. Supersedes what the map's hover card shows in ADR-309 and ADR-636, the status bar's wording by ownership in
+ADR-309, and the skills' focus caption in ADR-689.
+
+The owner asked to cut tooltips that say too much or act as a second status bar. A card opened beside the pointer over every object
+and hero on the map, with the name and any owner and yield, although the status bar already named and described the same thing. Under
+the fog it added "(then)" to the owner and a line with the day of the last sighting. The heading over a hero's skills changed to the
+skill under the pointer or in focus, which the status bar also named with its level.
+
+Keep the card only for what another player holds, with the name and the owner, and only where the
+[status bar](../../docs/design/presentation/camera-and-ui.md) has something else to tell: what a mine or dwelling gives, or the day a
+remembered object was last seen. For another player's hero or town the owner chose "Owner: Red" on the status bar and no card. A garrison
+follows them, having nothing else to tell. What a mine, dwelling or provider gives reads the same whoever holds it, after "Yours" for the
+player's own, whose dwelling tells how many creatures wait instead. "When captured" is true of everything that can have an owner, so only a
+town or garrison nobody holds, with nothing else to tell, still says "Yours when captured". The heading over the
+[skills](../../docs/design/presentation/heroes-and-exchange.md) names the section and stays as it is. Other tooltips change as the owner
+picks them.

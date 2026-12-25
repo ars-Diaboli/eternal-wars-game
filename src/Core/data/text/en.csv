@@ -982,7 +982,6 @@ document.autosave-failed,Autosave failed: {error}
 hero.info,The hero's information (or a right click)
 hero.skills,Secondary skills
 hero.no-skills,No secondary skills
-hero.not-learned,Not learned
 hero.machine-ready,Ready
 hero.machine-missing,Missing
 hero.machine-siege,Siege only

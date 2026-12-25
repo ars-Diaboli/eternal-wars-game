@@ -19,9 +19,9 @@ namespace EternalWars.Godot.UI.Hud;
 /// and the town list in the side column, the hero list at the other edge, the turn banner at the top centre, and the bottom row: the selected
 /// hero's card and army, the 2×5 action buttons and End turn), the <see cref="StatusBar"/> along the bottom (the subject, the detail and the
 /// calendar) and the <see cref="TopBar"/> with the resources (both on a layer over the full-screen panels), the questions and notices in
-/// the middle of the screen (the map dimmed behind them and the LAN pause card), and the hover card beside the pointer over a map
-/// object (<see cref="HoverCard"/>); a second layer above it, added beside it, holds the full-screen panels (town, hero, exchange, dwelling,
-/// marketplace, services, Thieves' Guild, tavern, kingdom, quest log, puzzle map, intel) and the spell book. A hero stepping into an own
+/// the middle of the screen (the map dimmed behind them and the LAN pause card), and the hover card beside the pointer that names another
+/// player as the owner (<see cref="HoverCard"/>); a second layer above it, added beside it, holds the full-screen panels (town, hero, exchange,
+/// dwelling, marketplace, services, Thieves' Guild, tavern, kingdom, quest log, puzzle map, intel) and the spell book. A hero stepping into an own
 /// town, a dwelling, a marketplace or a service opens its screen. In the replay viewer (<c>playing</c> false) nothing here issues a command:
 /// no End turn, questions or exchange; Move and the hero, spell book, Dig and Marketplace buttons are disabled, and the town list only moves
 /// the camera (ADR-164). It composes its parts (ADR-455): the <see cref="AdventureMinimap"/>, the <see cref="AdventureActionButtons"/>, the
@@ -102,7 +102,7 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>A full-screen panel covers the map and takes the input (Escape closes it); the Thieves' Guild and the intel window do not count.</summary>
     public bool IsScreenOpen => _screens.IsScreenOpen;
 
-    /// <summary>The card beside the pointer over a map object or a hero (ADR-309).</summary>
+    /// <summary>The card beside the pointer that names another player as the owner, where the status bar tells something else (ADR-309, ADR-755).</summary>
     public MapHoverCard HoverCard { get; private set; } = null!;
 
     /// <summary>Where the LAN chat goes over the map (ADR-309): under the town list, or beside it on a short screen.</summary>
@@ -612,7 +612,7 @@ public partial class AdventureHud : CanvasLayer
 
     /// <summary>
     /// What the pointer is over on the map goes to the status bar (its name as the subject, its description as the detail; null: nothing
-    /// there) and, for a map object or a hero, to the hover card at <paramref name="pointer"/>; none while the map is dimmed.
+    /// there) and, where it has a card, to the hover card at <paramref name="pointer"/>; none while the map is dimmed.
     /// </summary>
     public void ShowHover(MapDescription? description, Vector2 pointer)
     {

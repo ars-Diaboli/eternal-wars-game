@@ -62,7 +62,7 @@
 | [630](#adr-630-terrain-at-the-cliff-rim-2026-12-18) | Terrain at the cliff rim (2026-12-18) | implemented |
 | [632](#adr-632-roadside-details-and-entrance-paths-2026-12-18) | Roadside details and entrance paths (2026-12-18) | implemented |
 | [634](#adr-634-river-drops-and-sheltered-water-2026-12-18) | River drops and sheltered water (2026-12-18) | implemented |
-| [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented |
+| [636](#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | Parchment, clouds and remembered land (2026-12-18) | implemented; the hover card's day superseded by ADR-755 |
 | [641](#adr-641-spatial-environmental-audio-2026-12-18) | Spatial environmental audio (2026-12-18) | implemented |
 | [646](#adr-646-connected-river-flow-2026-12-19) | Connected river flow (2026-12-19) | implemented |
 | [659](#adr-659-local-weather-and-water-reflections-2026-12-19) | Local weather and water reflections (2026-12-19) | implemented |
@@ -859,7 +859,7 @@ icicles share the bank mesh. Shade submerged stones and floating leaves in the w
 using depth and the local water style. These details add no blockers, movement costs or saved data.
 
 ### ADR-636: Parchment, clouds and remembered land (2026-12-18)
-**Status**: implemented. Extends ADR-176, ADR-179 and ADR-541.
+**Status**: implemented. Extends ADR-176, ADR-179 and ADR-541. The day on the hover card superseded by ADR-755.
 
 The owner chose a parchment look alongside Dark and Clouds, sunlit cloud banks for Clouds and
 a cool wash for explored land outside sight. Keep a single exploration mask and the existing reveal timing.

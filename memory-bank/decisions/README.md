@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-755**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-756**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -24,7 +24,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 51 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 10 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
-| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 43 |
+| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 44 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 56 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
@@ -342,7 +342,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [306](presentation-towns.md#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | presentation-towns | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
 | [307](heroes.md#adr-307-necropolis-heroes-three-humans-four-liches-six-vampires-a-ghost-a-wraith-and-five-other-dead-owner-adr-298-adr-303-2026-11-23) | heroes | Necropolis heroes: three humans, four liches, six vampires, a ghost, a wraith and five other dead (owner, ADR-298, ADR-303, 2026-11-23) | implemented |
 | [308](presentation-towns.md#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | presentation-towns | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented; partly superseded by ADR-558 |
-| [309](presentation-interface.md#adr-309-the-adventure-hud-redesign-one-arrangement-mirrored-parts-along-the-edges-and-a-bottom-row-of-equal-panels-icon-only-buttons-in-a-2--5-grid-adr-156-adr-186-adr-191-adr-204-adr-210-owners-mockups-2026-11-24) | presentation-interface | The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24) | accepted |
+| [309](presentation-interface.md#adr-309-the-adventure-hud-redesign-one-arrangement-mirrored-parts-along-the-edges-and-a-bottom-row-of-equal-panels-icon-only-buttons-in-a-2--5-grid-adr-156-adr-186-adr-191-adr-204-adr-210-owners-mockups-2026-11-24) | presentation-interface | The adventure HUD redesign: one arrangement, mirrored; parts along the edges and a bottom row of equal panels; icon-only buttons in a 2 × 5 grid (ADR-156, ADR-186, ADR-191, ADR-204, ADR-210, owner's mockups, 2026-11-24) | accepted; partly superseded |
 | [310](presentation-interface.md#adr-310-the-adventure-huds-frames-drawn-by-a-shader-a-bevelled-dark-panel-with-a-lit-worn-grey-rim-slots-sunk-in-the-panel-opacity-a-setting-adr-191-adr-294-adr-309-owner-2026-11-24) | presentation-interface | The adventure HUD's frames drawn by a shader: a bevelled dark panel with a lit, worn grey rim; slots sunk in; the panel opacity a setting (ADR-191, ADR-294, ADR-309, owner, 2026-11-24) | implemented |
 | [311](presentation-interface.md#adr-311-every-frame-of-the-game-drawn-by-the-shader-windows-dialogs-tooltips-cards-buttons-the-rest-of-the-theme-in-its-grey-adr-191-adr-294-adr-310-owner-2026-11-24) | presentation-interface | Every frame of the game drawn by the shader: windows, dialogs, tooltips, cards, buttons; the rest of the theme in its grey (ADR-191, ADR-294, ADR-310, owner, 2026-11-24) | implemented |
 | [312](presentation-interface.md#adr-312-the-ui-icons-and-the-cursors-in-aluminium-ui-element-promptsmd-down-to-the-backgrounds-adr-116-adr-204-adr-311-owner-2026-11-24) | presentation-interface | The UI icons and the cursors in aluminium; ui-element-prompts.md down to the backgrounds (ADR-116, ADR-204, ADR-311, owner, 2026-11-24) | accepted |
@@ -669,7 +669,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [633](presentation-interface.md#adr-633-cartographic-minimap-2026-12-18) | presentation-interface | Cartographic minimap (2026-12-18) | implemented |
 | [634](presentation-world.md#adr-634-river-drops-and-sheltered-water-2026-12-18) | presentation-world | River drops and sheltered water (2026-12-18) | implemented |
 | [635](presentation-assets.md#adr-635-regional-buildings-and-landscapes-2026-12-18) | presentation-assets | Regional buildings and landscapes (2026-12-18) | implemented |
-| [636](presentation-world.md#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | presentation-world | Parchment, clouds and remembered land (2026-12-18) | implemented |
+| [636](presentation-world.md#adr-636-parchment-clouds-and-remembered-land-2026-12-18) | presentation-world | Parchment, clouds and remembered land (2026-12-18) | implemented; the hover card's day superseded by ADR-755 |
 | [637](random-maps-and-editor.md#adr-637-geography-aware-generation-2026-12-18) | random-maps-and-editor | Geography-aware generation (2026-12-18) | implemented |
 | [638](multiplayer.md#adr-638-lan-reconnection-and-client-saves-2026-12-18) | multiplayer | LAN reconnection and client saves (2026-12-18) | implemented |
 | [639](presentation-assets.md#adr-639-site-lighting-and-motion-2026-12-18) | presentation-assets | Site lighting and motion (2026-12-18) | implemented |
@@ -722,7 +722,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [686](adventure-map.md#adr-686-quest-stages-and-route-planning-under-fog-2026-12-20) | adventure-map | Quest stages and route planning under fog (2026-12-20) | implemented |
 | [687](presentation-interface.md#adr-687-quest-history-and-adventure-cards-2026-12-20) | presentation-interface | Quest history and adventure cards (2026-12-20) | implemented |
 | [688](presentation-towns.md#adr-688-town-service-previews-2026-12-20) | presentation-towns | Town service previews (2026-12-20) | implemented |
-| [689](presentation-heroes.md#adr-689-hero-and-exchange-previews-2026-12-20) | presentation-heroes | Hero and exchange previews (2026-12-20) | implemented |
+| [689](presentation-heroes.md#adr-689-hero-and-exchange-previews-2026-12-20) | presentation-heroes | Hero and exchange previews (2026-12-20) | implemented; the skills' focus caption superseded by ADR-755 |
 | [690](multiplayer.md#adr-690-lan-sight-deltas-and-private-site-visits-2026-12-20) | multiplayer | LAN sight deltas and private site visits (2026-12-20) | implemented |
 | [691](presentation-interface.md#adr-691-compact-controls-in-ui-reviews-2026-12-20) | presentation-interface | Compact controls in UI reviews (2026-12-20) | accepted |
 | [692](presentation-interface.md#adr-692-pressed-icons-for-exclusive-game-choices-2026-12-20) | presentation-interface | Pressed icons for exclusive game choices (2026-12-20) | implemented |
@@ -788,3 +788,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | optional reductions implemented, integrated resolution proposed. Supersedes the mandatory reductions in ADR-735. |
 | [753](architecture.md#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | architecture | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
 | [754](presentation-interface.md#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | presentation-interface | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |
+| [755](presentation-interface.md#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | presentation-interface | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |

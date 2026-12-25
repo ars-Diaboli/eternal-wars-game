@@ -64,10 +64,11 @@
   centred 16:9 width on a wider screen. The battle, town and hero screens and the screens before a game have the same stripe; windows over
   a screen use that screen's bar; the map editor keeps pop-up tooltips. On the left the subject: the icon and name of what the pointer is
   over (a HUD control's icon and label, a town building's name, the hero, object or ground under it on the map), then a divider and the
-  detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, a map object's wording by
-  ownership: "Yours: +2 ore a day" against "Produces 2 ore a day when captured"), else the latest message; the hotkey hints are the
-  first. The detail is always one line (a description's line breaks become " · "). While the bar shows, a short tooltip (up to three lines
-  and 120 characters after translation) appears there alone, including on artifacts. Longer tips keep their pop-ups.
+  detail: the subject's description while the pointer is over it (a control's tooltip, a building's state, what a map object gives, as
+  "+2 ore a day" or to its owner "Yours: +2 ore a day", "Owner: Red" for another player's hero, town or garrison, a remembered object's
+  "Last seen on Day 3"), else the latest message; the hotkey hints are the first. The detail is always one line (a description's line
+  breaks become " · "). While the bar shows, a short tooltip (up to three lines and 120 characters after translation) appears there alone,
+  including on artifacts. Longer tips keep their pop-ups.
   For lengthy descriptions with a sheet, the bar gives the inspection gesture (ADR-506, ADR-685). On the
   adventure map the calendar is on the right (ADR-225). On the adventure map the menu is one of the action buttons; in battle the
   "Menu [F10]" button stands on the bar's right end, and before a game and in the replay viewer's battles in the bottom right corner. In
@@ -157,9 +158,10 @@
   The map dims behind a card, a question, End turn's question and the LAN pause card.
   The pause card stands in the middle with "Game paused", why,
   and on the host "Computer plays <colour>" buttons; no Resume.
-- **Hover card** (ADR-309): resting the pointer on a map object or a hero for a moment shows a small card beside it: the name, the owner
-  ("you", a player's name, "none") and what it gives ("+2 ore a day"); no picture, none for the bare ground, none over a HUD control or
-  while the map is dimmed. The name and its description are on the status bar at once.
+- **Hover card** (ADR-309, ADR-755): resting the pointer for a moment on another player's mine, dwelling or provider shows a small card
+  beside it with the name and the owner, without a picture, while the status bar says what it gives. An object that another player held when it
+  was last seen has the same card, while the status bar gives the day. Nothing else has a card, and none shows over a HUD control or
+  while the map is dimmed. The status bar has the name and its description at once.
 - **LAN chat** (ADR-194, ADR-309, ADR-313): over the map between the minimap's panel and the town list when there is room for it, else
   beside the minimap's panel towards the middle; over a battle, see the [battle screen](battle.md#battle-screen).
 - **Language** (ADR-496): the screens' language, in the "Settings" tab, each language by its own name (English by default; "Pseudo

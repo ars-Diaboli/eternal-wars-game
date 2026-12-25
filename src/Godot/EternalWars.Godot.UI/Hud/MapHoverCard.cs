@@ -6,10 +6,11 @@ using Godot;
 namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
-/// The small card beside the pointer over a map object or a hero (ADR-309): its name, its owner and what it gives
-/// (<see cref="MapDescription.CardLines"/>), no picture. It shows once the pointer has rested on the thing for <see cref="Delay"/>, follows
-/// the pointer, stays on the screen, lets the mouse through, and goes as the pointer leaves the thing or comes over a HUD control. The bare
-/// ground has none. Right click still opens the full information window (ADR-118, ADR-154).
+/// The small card beside the pointer that names the owner of what another player holds, while the status bar says what it gives or when it
+/// was last seen (ADR-309, ADR-755): two lines (<see cref="MapDescription.CardLines"/>), no picture. It shows once the pointer has rested on
+/// the thing for <see cref="Delay"/>, follows the pointer, stays on the screen, lets the mouse through, and goes as the pointer leaves the
+/// thing or comes over a HUD control. Everything else has only the status bar. Right click still opens the full information window (ADR-118,
+/// ADR-154).
 /// </summary>
 public partial class MapHoverCard : PanelContainer
 {
@@ -39,7 +40,7 @@ public partial class MapHoverCard : PanelContainer
     /// <summary>The lines on the card now; empty while it is hidden.</summary>
     public IReadOnlyList<string> Lines => Visible ? _pointed?.CardLines ?? [] : [];
 
-    /// <summary>The pointer came over <paramref name="pointed"/> (null, or the bare ground: nothing to show); its card shows after the delay.</summary>
+    /// <summary>The pointer came over <paramref name="pointed"/> (null, or a thing without a card: nothing to show); its card shows after the delay.</summary>
     public void Point(MapDescription? pointed, Vector2 pointer)
     {
         _pointer = pointer;

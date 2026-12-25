@@ -14,7 +14,8 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../..
     with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
     icons before bars with "current/total" inside (experience out of what the next level needs). When level-ups wait, a line with Open.
     Under them the secondary skills: each group the hero has as a whole row of its three skills, large icons (80 px), each learned one's level as I … IV on the spell book's rank badge at its corner (ADR-502), packed close
-    together. Hover or focus a skill to see its name and effective level above the grid. Unlearned skills are dim.
+    together. The heading above the grid stays "Secondary skills" (ADR-755). Hover or focus a skill to read its name and effective level on the
+    status bar. Unlearned skills are dim.
     The tooltip includes group points. A click or controller Y opens the information window.
   - **Dismiss hero** sits at the foot of the portrait card. The question names the hero and lists the troops,
     machines, spell book, equipped and carried items and governorships that will be lost. It explains whether

@@ -206,10 +206,10 @@ $scenarios = @(
            (0..4 | ForEach-Object { "$(44 + 5 * $_):key:Left" }) + @('70:press:End turn', '74:key:Enter') + (0..7 | ForEach-Object { "$(84 + 5 * $_):key:Left" }) +
            @('150:key:Q', '162:key:Enter', '170:press:End turn', '174:key:Enter', '186:hold:D,8', '198:expect3d:Imp', '198:expect-no3d:Imp ×9') +
            (0..9 | ForEach-Object { "$(202 + 5 * $_):key:Right" }) + @('254:expect-no3d:Imp', '254:expect-no3d:Imp ×9')) -join ';' },
-    # Leave the sawmill behind, then hover the remembered site.
+    # Leave the sawmill behind, then hover the remembered site: the status bar gives the day it was last seen (ADR-755), without a card.
     @{ Name = 'game-fog-sites'; App = 'EternalWars.Game'; Frames = 72; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
        Input = (@('2:click:@Details', '5:click:@Permanent reveal', '8:choose:Refog', '11:move:1384,744', '12:press:Start', '18:expect:End turn') +
-           (0..5 | ForEach-Object { "$(20 + 5 * $_):key:Down" }) + @('58:move:682,327')) -join ';' },
+           (0..5 | ForEach-Object { "$(20 + 5 * $_):key:Down" }) + @('58:move:682,327', '66:expect:Last seen on Day 1')) -join ';' },
     # Fog memory in the editor, which has no viewer: the imps' figure and their caption with the count, "Imp ×9" (ADR-541).
     @{ Name = 'editor-fog-memory'; App = 'EternalWars.MapEditor'; Frames = 20; Map = $fogMemoryMap; Input = '10:wheel:up,2,960,450' },
     # The battle camera's zoom: the step into the monster opens the battle; the wheel zooms in to its nearest, then out to its farthest.
@@ -431,6 +431,11 @@ $scenarios = @(
     @{ Name = 'game-flags-low'; App = 'EternalWars.Game'; Frames = 35; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json'); Resolution = '1920x1080'
        Settings = '{"interface":{"graphics":"Low","icons":"Coloured","atmosphere":false}}'
        Args = @('--light-day=4'); Input = '3:key:Enter;12:expect:End turn;14:click:960,500;21:wheel:up,5,960,550' },
+    # The map's hover card (ADR-755) over what another player holds: Red's windmill and Yellow's garden name their owners. Blue's own dwelling
+    # and the free ore pit, hovered between and after them, have no card, only the status bar's words. Red's town has none either: its owner is
+    # on the status bar.
+    @{ Name = 'game-map-card'; App = 'EternalWars.Game'; Frames = 56; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json')
+       Input = '3:key:Enter;12:expect:End turn;14:move:900,408;20:expect:Owner: Red;22:move:675,417;28:expect:Footman waiting;30:move:679,542;36:expect:Owner: Yellow;38:move:833,242;44:expect:+2 ore a day;46:move:975,283;52:expect:Ashfall;52:expect:Owner: Red' },
     @{ Name = 'editor-flags'; App = 'EternalWars.MapEditor'; Frames = 26; Map = (Join-Path $PSScriptRoot 'smoke/flags.ewmap.json')
        Input = '6:wheel:up,4,700,400;15:hold:Q,7' },
     @{ Name = 'editor-landmarks'; App = 'EternalWars.MapEditor'; Frames = 30; Map = (Join-Path $PSScriptRoot 'smoke/landmarks.ewmap.json')
@@ -560,7 +565,7 @@ $scenarios = @(
        Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;20:expect:Footman   10 → 1;21:expect:Footman   0 → 9;23:click:@Split and send;27:press:Half;31:expect:Orrin 5   ·   Valeska 5;32:expect:Footman   10 → 5;33:press:Send;37:expect:Troops 5;38:click:@Undo;43:click:@Rusted Blade;47:expect:Worn 1 → 0;48:expect:Backpack 0 → 1;50:click:@Transfer selected;55:expect:Backpack 1/50;56:click:@Undo;61:click:@Reverse direction;65:expect:Transfer ←;67:click:@Transfer All;72:expect:Troops 1   ·;74:click:@Undo;78:expect:Both heroes are back;79:click:@Hero cards;83:expect:No secondary skills;86:click:@Hero cards;90:expect:Backpack 1/50;93:click:@Done' },
     # The hero card and the army panel remain reachable together at the smallest supported height.
     @{ Name = 'game-hero-formation-720p'; App = 'EternalWars.Game'; Frames = 68; Map = $heroScreenMap; Resolution = '1280x720'; Seed = 405099357
-       Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury · Basic;24:joy:DpadRight;28:expect:Prospecting · Not learned;30:click:@Tight;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
+       Input = '3:key:Enter;10:key:H;16:expect:Siege only;17:expect:Missing;18:key:Tab;22:expect:Treasury: Basic;23:expect:Secondary skills;24:joy:DpadRight;28:expect:Prospecting: not learned;29:expect:Secondary skills;30:click:@Tight;32:move:68,476;34:expect:Treasury: Basic;34:expect:Secondary skills;36:click:@10 | Footman;40:press:One;45:click:@Dismiss hero;50:expect:Dismiss Elodie Marsh?;51:expect:Healing Tent;52:expect:Backpack (6);53:expect:Spell book;55:key:Enter;60:expect:Secondary skills;62:key:H' },
     # An explicit target swaps different creatures or puts the displaced axe in the receiver's backpack.
     @{ Name = 'game-exchange-targets'; App = 'EternalWars.Game'; Frames = 84; Map = $exchangeMap
        Input = '3:key:Enter;10:key:Right;16:click:@10 | Footman;19:move:1024,812;20:move:1028,814;21:move:1030,816;23:expect:10 Footman → 8 Archer;24:expect:8 Archer → 10 Footman;26:click:@8 | Archer;31:click:@Undo;36:click:@Rusted Blade;40:move:1022,256;41:move:1024,258;42:move:1028,260;44:expect:Equip Rusted Blade · Pack Centaur''s Axe;46:click:@Centaur''s Axe;51:key:Ctrl+Z;56:drag:@Iron Band>@Ring: —;61:hold:Shift,5;62:drag:@10 | Footman>1180,812;68:expect:Footman   10 → 5;69:expect:Footman   0 → 5;70:expect:Orrin 5   ·   Valeska 5;72:key:Escape;78:click:@Done' },
@@ -1203,7 +1208,7 @@ $scenarios = @(
 )
 
 # The adventure map's budget with the new HUD (ADR-308, ADR-309): Ember March at 2560x1440 with the overlay from the start (its numbers in the
-# log every ten frames); Tab selects a hero (the bottom row filled), the pointer crosses the map (hover cards), the camera pans over it.
+# log every ten frames); Tab selects a hero (the bottom row filled), the pointer crosses the map (the status bar follows), the camera pans over it.
 $scenarios += @{ Name = 'game-map-budget'; App = 'EternalWars.Game'; Frames = 90; Map = $emberMap; Resolution = '2560x1440'; Args = @('--budget=2560x1440')
     Input = '3:key:Enter;12:key:Tab;20:move:1100,600;30:move:1400,800;40:hold:D,15;60:hold:S,15;80:key:F3' }
 

@@ -138,8 +138,9 @@ public sealed class AdventureInputController(
     }
 
     /// <summary>
-    /// What the pointer is over goes to the status line (ADR-186) and the hover card beside the pointer (ADR-309): the name the information
-    /// window would give, once per cell; the cursor says what a click would do there (ADR-204).
+    /// What the pointer is over goes to the status line (ADR-186): the name the information window would give, once per cell. The hover card
+    /// beside the pointer names another player as the owner where that line tells something else (ADR-755). The cursor says what a click would
+    /// do there (ADR-204).
     /// </summary>
     private void ShowHover(Vector2 pointer)
     {

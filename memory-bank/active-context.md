@@ -28,7 +28,9 @@
   after changes to the street, gate or keep.
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).
   A new window over the map waits for the hero and holds the map ([when a window opens](../docs/design/presentation/camera-and-ui.md#camera-and-ui), ADR-754).
-  The horse for Move and alternative map level selector remain studies.
+  The horse for Move and alternative map level selector remain studies. The map's hover card and the heading over a hero's skills
+  no longer repeat the status bar (ADR-755). The owner has marked the other tooltips to shorten. Do that once the screens' texts
+  have moved to the text tables.
 - **Performance**. Keep the fully revealed dense stress case separate from
   [normal-sight targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets).
   See [review follow-ups](roadmap.md#code-health-fifth-review-report).

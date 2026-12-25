@@ -280,7 +280,7 @@ public class FogInvarianceTests
             told.Add($"{cell} route end {(route is null ? "-" : AdventureCursors.RouteEndOf(state, Blue, route).ToString())}");
             told.Add($"{cell} window {Text(InfoSheets.MapCell(state, Blue, cell, detailed: false))}");
             told.Add($"{cell} detailed window {Text(InfoSheets.MapCell(state, Blue, cell, detailed: true))}");
-            told.Add($"{cell} hover {(MapDescriptions.At(state, Blue, cell) is { } d ? $"{d.Name} | {d.Owner} | {d.Gives} | {d.Status} | {d.IsGround}" : "-")}");
+            told.Add($"{cell} hover {(MapDescriptions.At(state, Blue, cell) is { } d ? $"{d.Name} | {d.Holder} | {d.Status}" : "-")}");
         }
 
         return told;

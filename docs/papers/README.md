@@ -30,7 +30,7 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [hero-screen-plan](hero-screen-plan.md) | Interface | Active | ADR-407, ADR-704 |
 | [town-screen-plan](town-screen-plan.md) | Interface | Active | ADR-246, ADR-292, ADR-291, ADR-280 |
 | [game-ui-review-2026-12-14](game-ui-review-2026-12-14.md) | Interface | Historical | ADR-575, ADR-576, ADR-577 |
-| [adventure-hud-plan](adventure-hud-plan.md) | Interface | Implemented | ADR-309 |
+| [adventure-hud-plan](adventure-hud-plan.md) | Interface | Implemented | ADR-309, ADR-755 |
 | [battle-hud-plan](battle-hud-plan.md) | Interface | Implemented | ADR-314, ADR-657, ADR-684 |
 | [editor-plan](editor-plan.md) | Map and editor | Active | ADR-247, ADR-250, ADR-280, ADR-023 |
 | [map-density-plan](map-density-plan.md) | Map and editor | Active | ADR-417, ADR-051, ADR-034, ADR-157 |

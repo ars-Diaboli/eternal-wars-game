@@ -17,7 +17,7 @@
 | [503](#adr-503-the-exchange-screens-sides-are-laid-out-as-the-hero-screen-the-portrait-card-with-the-skills-the-doll-with-its-machines-and-the-backpack-the-army-at-the-foot-owner-adr-407-adr-461-2026-12-06) | The exchange screen's sides are laid out as the hero screen: the portrait card with the skills, the doll with its machines and the backpack, the army at the foot (owner, ADR-407, ADR-461, 2026-12-06) | implemented |
 | [505](#adr-505-the-exchange-screens-armies-share-a-row-under-the-sides-with-the-action-strip-between-them-the-taverns-army-is-a-read-only-army-row-owner-adr-500-adr-503-2026-12-06) | The exchange screen's armies share a row under the sides with the action strip between them; the tavern's army is a read-only army row (owner, ADR-500, ADR-503, 2026-12-06) | implemented |
 | [544](#adr-544-artifact-tiles-share-their-rim-boxes-and-build-their-tooltips-when-asked-the-battle-timeline-is-built-once-a-frame-adr-521-2026-12-12) | Artifact tiles share their rim boxes and build their tooltips when asked; the battle timeline is built once a frame (ADR-521, 2026-12-12) | implemented |
-| [689](#adr-689-hero-and-exchange-previews-2026-12-20) | Hero and exchange previews (2026-12-20) | implemented |
+| [689](#adr-689-hero-and-exchange-previews-2026-12-20) | Hero and exchange previews (2026-12-20) | implemented; the skills' focus caption superseded by ADR-755 |
 | [701](#adr-701-might-and-magic-paper-dolls-2026-12-20) | Might and Magic paper dolls (2026-12-20) | partly superseded by ADR-704 |
 | [702](#adr-702-weapons-and-shields-on-paper-dolls-2026-12-20) | Weapons and shields on paper dolls (2026-12-20) | superseded by ADR-704 |
 | [704](#adr-704-artifact-slots-over-the-four-paper-dolls-2026-12-20) | Artifact slots over the four paper dolls (2026-12-20) | implemented |
@@ -212,7 +212,8 @@ column of their own). The owner's note: bring the hero exchange screen much clos
   match the code before frame for frame).
 
 ### ADR-689: Hero and exchange previews (2026-12-20)
-**Status**: implemented. Extends ADR-407, ADR-462 and ADR-505. Supersedes parts of the layouts in ADR-463 and ADR-503.
+**Status**: implemented. Extends ADR-407, ADR-462 and ADR-505. Supersedes parts of the layouts in ADR-463 and ADR-503. The skills' focus
+caption superseded by ADR-755.
 
 Apply the [approved hero and exchange designs](../../docs/design/presentation.md#hero-and-exchange-screens).
 A visitor must keep a creature while a garrison may empty. A weapon can replace another on a direct drop

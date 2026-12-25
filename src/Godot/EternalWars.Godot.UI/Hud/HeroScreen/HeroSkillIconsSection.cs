@@ -14,15 +14,15 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// <summary>
 /// The hero card's secondary skills (ADR-407, ADR-463): each group the hero has as a whole row of its three skills (<see cref="HeroSkillTable"/>),
 /// each a large icon with its level as a Roman numeral on the spell book's gilded rank badge at its corner (ADR-502; brighter when an artifact
-/// adds to it). A skill not learned yet is dimmed. Focus and hover show its name and level above the rows (ADR-689).
-/// The group's points and the full text are in the tooltip and the information window.
+/// adds to it). A skill not learned yet is dimmed. The heading over the rows stays as it is; focus and hover name a skill and its level on the
+/// status bar (ADR-755). The group's points and the full text are in the tooltip and the information window.
 /// The specialty is the portrait card's (ADR-461).
 /// </summary>
 internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize = HeroSkillIconsSection.IconSize) : HeroSection(panel)
 {
     private const int IconSize = 80;
 
-    private readonly Label _caption = new() { ThemeTypeVariation = UiTheme.QuietLabel, ClipText = true };
+    private readonly Label _heading = new() { ThemeTypeVariation = UiTheme.QuietLabel, ClipText = true };
 
     public GridContainer Rows { get; } = new() { Columns = 3 };
 
@@ -30,7 +30,7 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
 
     public void AddTo(Container card, int groups)
     {
-        card.AddChild(_caption);
+        card.AddChild(_heading);
         var scroll = HeroScreenPanel.Scrolled("SecondarySkills", Rows);
         scroll.CustomMinimumSize = UiSizes.Height(groups * (iconSize + 8) + (groups - 1) * UiSpacing.Cell);
         scroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -43,21 +43,12 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
         Rows.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         Rows.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         var rows = HeroSkillTable.Of(hero);
-        var heading = rows.Count == 0 ? Texts.Line("hero.no-skills") : Texts.Line("hero.skills");
-        var focused = heading;
-        _caption.Text = heading;
+        _heading.Text = rows.Count == 0 ? Texts.Line("hero.no-skills") : Texts.Line("hero.skills");
         foreach (var row in rows)
         {
             foreach (var cell in row.Skills)
             {
-                var tile = Cell(hero, row, cell, iconSize);
-                var level = cell.Known ? cell.Level.ToString() : Texts.Line("hero.not-learned");
-                var caption = $"{cell.Skill.Name} · {level}";
-                tile.FocusEntered += () => _caption.Text = focused = caption;
-                tile.FocusExited += () => _caption.Text = focused = heading;
-                tile.MouseEntered += () => _caption.Text = caption;
-                tile.MouseExited += () => _caption.Text = focused;
-                Rows.AddChild(tile);
+                Rows.AddChild(Cell(hero, row, cell, iconSize));
             }
         }
     }
