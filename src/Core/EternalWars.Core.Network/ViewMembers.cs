@@ -252,7 +252,7 @@ internal static class ViewMembers
         ["Events.GuardFled"] = "Hero Guard",
         ["Events.GuardJoined"] = "Hero Guard Creature Count",
         ["Events.HeroArtifactsChanged"] = "Hero",
-        ["Events.HeroDefeated"] = "Hero Owner Retreated",
+        ["Events.HeroDefeated"] = "Hero Owner Name Retreated",
         ["Events.HeroDismissed"] = "Hero Owner Town",
         ["Events.HeroEnteredGarrison"] = "Town Hero",
         ["Events.HeroExperienceGained"] = "Hero Amount Total",

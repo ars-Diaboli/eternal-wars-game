@@ -512,11 +512,6 @@ public static class TownRules
 
     private static KeyedLine? CheckLevel(GameState state, Town town, BuildingLevel level)
     {
-        if (HasBuiltToday(state, town))
-        {
-            return KeyedLine.Of("refusal.build.today", ("town", town.Name));
-        }
-
         if (level.Requires.FirstOrDefault(r => Level(state, town, r.Building) < r.Level) is { } missing)
         {
             return KeyedLine.Of("refusal.build.needs-first", ("building", level.Name),
@@ -531,6 +526,11 @@ public static class TownRules
         if (CheckCapitol(state, town, level) is { } capitol)
         {
             return capitol;
+        }
+
+        if (HasBuiltToday(state, town)) // after what tomorrow does not change, as BuildingStatus has it
+        {
+            return KeyedLine.Of("refusal.build.today", ("town", town.Name));
         }
 
         return town.Owner is { } owner && !state.GetPlayer(owner).Resources.CanAfford(BuildCost(state, town, level))

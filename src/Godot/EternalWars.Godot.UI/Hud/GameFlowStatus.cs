@@ -51,10 +51,9 @@ internal static class GameFlowStatus
         {
             if (session.State.GetPlayer(e.Owner).IsHuman)
             {
-                var name = session.State.MapHero(e.Hero)?.Name ?? Texts.Line("hud.game-flow-status.a-hero");
                 tell(
                     Texts.Line(e.Retreated ? Texts.Key("hud.game-flow-status.hero-retreated") : Texts.Key("hud.game-flow-status.hero-defeated"),
-                        ("player", session.State.GetPlayer(e.Owner).Name), ("hero", name)),
+                        ("player", session.State.GetPlayer(e.Owner).Name), ("hero", e.Name)),
                     [e.Owner, session.State.CurrentPlayer.Id]);
             }
         });

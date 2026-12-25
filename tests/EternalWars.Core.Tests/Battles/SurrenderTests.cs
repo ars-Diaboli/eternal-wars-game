@@ -60,7 +60,7 @@ public class SurrenderTests
         Assert.Contains(new HeroSurrendered(A, Blue, Red, price), events);
         var ended = Assert.Single(events.OfType<BattleEnded>());
         Assert.Equal((BattleSide.Defender, BattleEndReason.Surrendered), (ended.Winner, ended.Reason));
-        Assert.Contains(new HeroDefeated(A, Blue, Retreated: true), events);
+        Assert.Contains(new HeroDefeated(A, Blue, "Alpha", Retreated: true), events);
         Assert.DoesNotContain(state.Heroes, h => h.Id == A);
         var waiting = Assert.Single(state.RetiredHeroesOf(Blue));
         Assert.Equal(10, waiting.Army[0]!.Count);
@@ -155,7 +155,7 @@ public class SurrenderTests
 
         var ended = Assert.Single(events.OfType<BattleEnded>());
         Assert.Equal(BattleEndReason.Retreated, ended.Reason);
-        Assert.Contains(new HeroDefeated(B, Red, Retreated: true), events);
+        Assert.Contains(new HeroDefeated(B, Red, "Bravo", Retreated: true), events);
         Assert.Single(state.RetiredHeroesOf(Red));
         Assert.DoesNotContain(events, e => e is HeroSurrendered); // the AI does not surrender
     }

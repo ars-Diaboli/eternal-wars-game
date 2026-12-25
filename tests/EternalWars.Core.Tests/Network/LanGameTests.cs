@@ -646,7 +646,7 @@ public partial class LanGameTests
             Pump(host, client, third);
             return remote.State.Battle is null && defeats.Count > 0;
         });
-        Assert.Equal(B, Assert.Single(defeats).Hero);
+        Assert.Equal((B, "Bravo"), (Assert.Single(defeats).Hero, defeats[0].Name)); // the view holds the hero no more, the event names it
         Assert.Empty(hiddenEvents);
         Assert.Null(witness.State.Battle);
         Assert.DoesNotContain(witness.State.Heroes, h => h.Id == B);

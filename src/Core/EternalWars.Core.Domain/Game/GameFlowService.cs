@@ -307,7 +307,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
                 }
             }
 
-            events.Publish(new HeroDefeated(hero.Id, hero.Owner, Retreated: false));
+            events.Publish(new HeroDefeated(hero.Id, hero.Owner, hero.Name, Retreated: false));
         }
 
         // Heroes waiting in its taverns go back to the roster (ADR-081).

@@ -518,8 +518,8 @@ $scenarios = @(
     # The Hall kept open (ADR-545), at instant speed, where no construction scene closes it: B, the Archer's dwelling selected; Recruit all from
     # the bottom bar spends gold while the Hall is open (the footmen and pikemen join the garrison, the quick recruitment row shows none
     # waiting, the Hall's prices and card follow the purse); Build then puts up the Archer's dwelling with the Hall still open: every tile
-    # "built today", the card's dwelling built, and on the bottom bar the growth 10 more, the archers' cell with 10 waiting and Recruit all
-    # able again; Escape twice.
+    # that said "can build" now says "tomorrow", the card's dwelling built, and on the bottom bar the growth 10 more, the archers' cell with
+    # 10 waiting and Recruit all able again; Escape twice.
     @{ Name = 'game-town-hall-open'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap; Settings = '{ "speed": { "ownHeroes": "instant" } }'
        Input = '3:key:Enter;12:key:T;20:key:B;26:click:@Archer;34:press:Recruit all;42:press:Recruit;52:press:Build;66:key:Escape;70:key:Escape' },
     # Recruiting (ADR-296, ADR-516): R, pick the Pikeman in the creature column and show the upgraded one (its Recruit greyed, the dwelling not

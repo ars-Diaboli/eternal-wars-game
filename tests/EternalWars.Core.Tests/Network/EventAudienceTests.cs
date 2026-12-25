@@ -103,5 +103,24 @@ public class EventAudienceTests
         Assert.True(red.Shows(fromTheGarrison, NoBattle));
     }
 
+    [Fact]
+    public void ADefeatedHero_IsNamedOnlyToThoseWhoseViewHadIt()
+    {
+        var state = TestWorld.Create("A..............................B");
+        var owner = new PlayerViewFeed(state, TestWorld.Blue);
+        var stranger = new PlayerViewFeed(state, TestWorld.Red);
+        owner.First();
+        stranger.First();
+        state.Fog.RevealAll(TestWorld.Red);
+        var witness = new PlayerViewFeed(state, TestWorld.Red);
+        witness.First();
+        state.RemoveHero(state.GetHero(TestWorld.A)); // gone by the time the event is published
+
+        var defeat = new HeroDefeated(TestWorld.A, TestWorld.Blue, "Alpha", Retreated: false);
+        Assert.True(owner.Shows(defeat, NoBattle));
+        Assert.True(witness.Shows(defeat, NoBattle));
+        Assert.False(stranger.Shows(defeat, NoBattle)); // it never saw the hero, so it does not learn the name
+    }
+
     private sealed record UndeclaredEvent : IEvent;
 }

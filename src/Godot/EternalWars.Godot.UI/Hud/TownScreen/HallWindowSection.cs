@@ -444,7 +444,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             ? TownRules.Lines(panel.State, town).Where(l => l.Tier == tier).Select(l => TownOverview.DwellingPlot(l.Id))
             : [building];
 
-    /// <summary>Why the tile's next level cannot be built; nothing where the tile itself says all of it: "can build", "built", "built today" (ADR-757).</summary>
+    /// <summary>Why the tile's next level cannot be built; nothing where the tile itself says all of it: "can build", "built", "tomorrow" (ADR-757).</summary>
     internal static string TileTooltip(BuildingStatus status, string? refusal) =>
         status is BuildingStatus.Available or BuildingStatus.Complete or BuildingStatus.BuiltToday ? "" : refusal ?? "";
 

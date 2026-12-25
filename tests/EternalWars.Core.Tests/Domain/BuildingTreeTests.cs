@@ -69,11 +69,54 @@ public class BuildingTreeTests
         Assert.Equal("Mage Guild", town.LastBuiltName?.Text);
         Assert.Equal(BuildingStatus.BuiltToday, Node(session, town, BuiltInBuildings.Blacksmith).Status);
         Assert.Equal(BuildingStatus.NeedsBuildings, Node(session, town, BuiltInBuildings.Caravan).Status); // missing buildings say so first
+        Assert.Contains("already built something today", Node(session, town, BuiltInBuildings.Blacksmith).Refusal?.Text, StringComparison.Ordinal);
+        Assert.Contains("needs", Node(session, town, BuiltInBuildings.Caravan).Refusal?.Text, StringComparison.Ordinal); // and why, not that it built today
         Assert.Equal((BuildingStatus.BuiltToday, 1, "Mage Guild 2"), (Node(session, town, BuiltInBuildings.MageGuild).Status, Node(session, town, BuiltInBuildings.MageGuild).Level, Node(session, town, BuiltInBuildings.MageGuild).Name));
 
         session.Execute(new BuildDwellingCommand(Blue, town.Id, "haven.footman"));
         Assert.Equal("Mage Guild", town.LastBuiltName?.Text); // refused: one a day
     }
+
+    [Theory]
+    [InlineData(false, false, BuildingStatus.Available)]
+    [InlineData(true, false, BuildingStatus.CannotAfford)]
+    [InlineData(false, true, BuildingStatus.BuiltToday)]
+    [InlineData(true, true, BuildingStatus.BuiltToday)] // the day comes before the price, whose lack the tile marks anyway
+    public void EveryTile_SaysTheSameAsTheReasonItIsRefused(bool poor, bool builtToday, BuildingStatus open)
+    {
+        var (session, town) = Haven(poor ? new(Gold: 10) : Rich);
+        var state = session.State;
+        town.SetLevel(BuiltInBuildings.Tavern, 2); // complete
+        foreach (var line in new[] { "haven.footman", "haven.pikeman", "haven.zealot", "haven.archer", "haven.monk" })
+        {
+            town.SetDwelling(line, 1); // no room left for the griffin
+        }
+
+        town.LastBuilt = builtToday ? state.Date : null;
+
+        var buildings = BuildingTree.For(state, town).Select(n => (Name: n.Building.ToString(), n.Status, n.Refusal?.Key));
+        var dwellings = TownRules.Lines(state, town)
+            .Select(l => (Name: l.Id.ToString(), Status: BuildingTree.DwellingStatus(state, town, l), TownRules.CheckDwelling(state, town, l.Id)?.Key));
+        var tiles = buildings.Concat(dwellings).ToList();
+
+        Assert.Equal(tiles.Select(t => (t.Name, StatusOf(t.Key))), tiles.Select(t => (t.Name, t.Status)));
+        Assert.Equal(
+            new[] { open, BuildingStatus.Complete, BuildingStatus.NeedsBuildings, BuildingStatus.Closed, BuildingStatus.Refused }.Order(),
+            tiles.Select(t => t.Status).Distinct().Order());
+    }
+
+    /// <summary>What a tile says for the reason its next level is refused.</summary>
+    private static BuildingStatus StatusOf(string? refusal) => refusal switch
+    {
+        null => BuildingStatus.Available,
+        "refusal.build.complete" or "refusal.build.dwelling-complete" => BuildingStatus.Complete,
+        "refusal.build.needs-first" or "refusal.build.capitol-dwellings" => BuildingStatus.NeedsBuildings,
+        "refusal.build.most-dwellings" or "refusal.build.no-room-for-tier" => BuildingStatus.Closed,
+        "refusal.build.capitol" or "refusal.build.grail" => BuildingStatus.Refused,
+        "refusal.build.today" => BuildingStatus.BuiltToday,
+        "refusal.build.no-resources" => BuildingStatus.CannotAfford,
+        _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, "No tile says this."),
+    };
 
     [Fact]
     public void ADwellingBuild_IsNamed_AndAPoorTownCannotAfford_AndAFullBuildingIsComplete()
@@ -165,8 +208,10 @@ public class BuildingTreeTests
         }
 
         Assert.True(BuildingTree.IsFullyBuilt(session.State, town));
-        town.LastBuilt = state.Date; // built today: the Capitol is still refused, not waiting
+        town.LastBuilt = state.Date; // built today: the Capitol is still refused, not waiting for tomorrow
         Assert.True(BuildingTree.IsFullyBuilt(session.State, town));
+        var second = Node(session, town, BuiltInBuildings.TownHall);
+        Assert.Equal((BuildingStatus.Refused, TownRules.CheckCapitol(state, town, second.Next!)?.Text), (second.Status, second.Refusal?.Text));
     }
 
     [Fact]

@@ -1532,7 +1532,6 @@ hud.end-turn-question.end-turn,End the turn
 hud.game-flow-status.deciding-battle,Day {day}: the {battle}. {summary}
 hud.game-flow-status.last-town-lost,{player} lost its last town and is defeated on {day} unless it owns one again.
 hud.game-flow-status.owns-town-again,{player} owns a town again.
-hud.game-flow-status.a-hero,A hero
 hud.game-flow-status.town-lost,{player} lost {town}.
 hud.game-flow-status.town-taken,{player} lost {town} to {taker}.
 hud.game-flow-status.hero-retreated,{player}: {hero} retreated.
@@ -1853,7 +1852,7 @@ widget.building-tile.level,Level {level} of {max}
 widget.building-tile.can-build,can build
 widget.building-tile.cant-afford,can't afford
 widget.building-tile.needs-buildings,needs buildings
-widget.building-tile.built-today,built today
+widget.building-tile.tomorrow,tomorrow
 widget.building-tile.closed-good,closed for good
 widget.building-tile.cant-build,can't build
 widget.building-tile.built,built

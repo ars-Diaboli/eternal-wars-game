@@ -9,7 +9,7 @@ namespace EternalWars.Godot.UI.Widgets;
 /// <summary>
 /// A building as a tile (ADR-294): its picture, its name, "level n of m", the next level's cost (<see cref="CostLabel"/>, the lack marked) and its
 /// state told twice, by the frame's colour and by a symbol, so it reads without colour: built out ✓, can build ⚒, can't afford ¤, needs
-/// buildings ⛓, built today ⌛, closed for ever ✗ (a dwelling line the 7-of-9 rule shut; a building refused for another reason, the Grail
+/// buildings ⛓, tomorrow ⌛ (the town has built today), closed for ever ✗ (a dwelling line the 7-of-9 rule shut; a building refused for another reason, the Grail
 /// building without the Grail, shows ✗ with "can't build"). The picture shows the building type or the dwelling's creature (ADR-700).
 /// Pressing a tile raises <see cref="BaseButton.Pressed"/>.
 /// </summary>
@@ -115,7 +115,7 @@ public partial class BuildingTile : Button
         BuildingStatus.Available => ("⚒", UiTheme.BorderBright, Texts.Line("widget.building-tile.can-build")),
         BuildingStatus.CannotAfford => ("¤", new Color(0.85f, 0.45f, 0.3f), Texts.Line("widget.building-tile.cant-afford")),
         BuildingStatus.NeedsBuildings => ("⛓", new Color(0.45f, 0.45f, 0.5f), Texts.Line("widget.building-tile.needs-buildings")),
-        BuildingStatus.BuiltToday => ("⌛", new Color(0.4f, 0.6f, 0.85f), Texts.Line("widget.building-tile.built-today")),
+        BuildingStatus.BuiltToday => ("⌛", new Color(0.4f, 0.6f, 0.85f), Texts.Line("widget.building-tile.tomorrow")),
         BuildingStatus.Closed => ("✗", new Color(0.55f, 0.2f, 0.2f), Texts.Line("widget.building-tile.closed-good")),
         _ => ("✗", new Color(0.55f, 0.2f, 0.2f), Texts.Line("widget.building-tile.cant-build")),
     };

@@ -322,6 +322,6 @@ internal sealed class BattleAftermath(
             events.Publish(new GovernorChanged(governed.Id, hero.Id, null));
         }
 
-        events.Publish(new HeroDefeated(hero.Id, hero.Owner, left));
+        events.Publish(new HeroDefeated(hero.Id, hero.Owner, hero.Name, left));
     }
 }

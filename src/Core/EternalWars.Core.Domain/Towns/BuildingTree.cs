@@ -14,7 +14,7 @@ public enum BuildingStatus
     /// <summary>Every level is built.</summary>
     Complete,
 
-    /// <summary>The town built something today already (one building a day).</summary>
+    /// <summary>Its turn is tomorrow at the earliest: the town built something today already (one building a day).</summary>
     BuiltToday,
 
     /// <summary>Another building (or level) is missing.</summary>
@@ -94,8 +94,8 @@ public static class BuildingTree
         : refusal is null ? BuildingStatus.Available
         : next.Building == BuiltInBuildings.Grail ? BuildingStatus.Refused
         : requires.Any(r => !r.Met) || TownRules.CheckCapitolDwellings(state, town, next) is not null ? BuildingStatus.NeedsBuildings
-        : TownRules.HasBuiltToday(state, town) ? BuildingStatus.BuiltToday
         : TownRules.CheckCapitol(state, town, next) is not null ? BuildingStatus.Refused
+        : TownRules.HasBuiltToday(state, town) ? BuildingStatus.BuiltToday
         : BuildingStatus.CannotAfford;
 
     /// <summary>
@@ -157,7 +157,7 @@ public static class BuildingTree
     /// </summary>
     public static bool IsFullyBuilt(GameState state, Town town) =>
         For(state, town).All(n => n.Status is BuildingStatus.Complete or BuildingStatus.Refused
-            || TownRules.CheckCapitol(state, town, n.Next!) is not null) // a second Capitol, also on a day the town built
+            || TownRules.CheckCapitol(state, town, n.Next!) is not null) // a second Capitol, also while the town lacks what one needs
         && TownRules.Lines(state, town).All(l => DwellingStatus(state, town, l) is BuildingStatus.Complete or BuildingStatus.Closed);
 
     /// <summary>
