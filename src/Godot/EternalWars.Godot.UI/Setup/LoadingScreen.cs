@@ -9,21 +9,20 @@ public partial class LoadingScreen : CanvasLayer
 {
     private const string WarCouncil = "res://shared/textures/ui/backgrounds/bg_war_council.png";
     private const string Necropolis = "res://shared/textures/ui/backgrounds/bg_necropolis.png";
+
+    /// <summary>
+    /// The shade that keeps the lines readable over the painting, by height. Drawn as corner colours, not as a gradient texture: Godot fills one
+    /// in only at the end of a frame, and a draw forced before that shows the engine's black and purple stand-in over the whole screen.
+    /// </summary>
+    private static readonly (float Height, Color Shade)[] Wash =
+        [(0f, new("070b1000")), (0.48f, new("070b100a")), (0.76f, new("070b10da")), (0.96f, new("070b10ef")), (1f, new("070b10ef"))];
+
     private static readonly string[] Tips = [Texts.Key("loading.tip-roads"), Texts.Key("loading.tip-wood"), Texts.Key("loading.tip-hero")];
 
     private readonly Control _surface = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private Rid _painting;
     private Texture2D? _picture;
     private bool _resume;
-    private readonly GradientTexture2D _wash = new()
-    {
-        Width = 1, Height = 512, FillTo = Vector2.Down,
-        Gradient = new Gradient
-        {
-            Offsets = [0f, 0.48f, 0.76f, 0.96f],
-            Colors = [new Color("070b1000"), new Color("070b100a"), new Color("070b10da"), new Color("070b10ef")],
-        },
-    };
     private Font _body = null!;
     private Font _heading = null!;
     private Tween? _fade;
@@ -80,8 +79,7 @@ public partial class LoadingScreen : CanvasLayer
         }
 
         var artwork = resume ? Necropolis : WarCouncil;
-        _picture ??= ResourceLoader.Load<Texture2D>(ResourceLoader.Exists(artwork) ? artwork : MenuBackground.PicturePath,
-            cacheMode: ResourceLoader.CacheMode.Ignore);
+        _picture ??= ResourceLoader.Exists(artwork) ? ResourceLoader.Load<Texture2D>(artwork, cacheMode: ResourceLoader.CacheMode.Ignore) : null;
         (_title, _detail, _generating) = (title, detail, generating);
         _tip = (int)(Time.GetTicksMsec() / 6000 % (ulong)Tips.Length);
         Visible = true;
@@ -135,15 +133,19 @@ public partial class LoadingScreen : CanvasLayer
             font.DrawString(canvas, new Vector2(24, y), text, HorizontalAlignment.Center, size.X - 48, height, colour);
 
         RenderingServer.CanvasItemClear(canvas);
-        Rect(0, 0, size.X, size.Y, new Color("101316"));
+        Rect(0, 0, size.X, size.Y, Colors.Black); // all there is without the painting
         if (_picture is { } picture)
         {
             var fit = size / picture.GetSize();
             var cover = picture.GetSize() * Math.Max(fit.X, fit.Y);
             picture.DrawRect(canvas, new Rect2((size - cover) / 2, cover), false);
+            foreach (var (upper, lower) in Wash.Zip(Wash.Skip(1)))
+            {
+                var (top, bottom) = (upper.Height * size.Y, lower.Height * size.Y);
+                RenderingServer.CanvasItemAddPolygon(canvas, [new(0, top), new(size.X, top), new(size.X, bottom), new(0, bottom)],
+                    [upper.Shade, upper.Shade, lower.Shade, lower.Shade]);
+            }
         }
-
-        _wash.DrawRect(canvas, new Rect2(Vector2.Zero, size), false);
 
         var y = size.Y - (_generating ? 144 : 106);
         var width = Math.Min(570, size.X * 0.68f);

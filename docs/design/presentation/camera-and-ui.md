@@ -4,7 +4,8 @@
 
 ## Camera and UI
 - **Loading and screen transitions** (ADR-642). The home menu sits against the shaded side of a Gothic cloister.
-  New games show The War Council. Saved games and replays show Necropolis. The bar advances at generation and world-building milestones.
+  New games show The War Council. Saved games and replays show Necropolis. Without its painting the screen is plain black.
+  The bar advances at generation and world-building milestones.
   Cancel is available during generation. In Graphics, Screen transitions offers Normal, Reduced (brief fades) and
   Instant. Input is available as pages open. Hero movement and combat retain their own speed settings.
 - **Camera** (ADR-022): tilted **15–30° from vertical** (more tilted zoomed in), **rotatable ±45°**, zoom, pan. It glides (ADR-485),
