@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
@@ -31,24 +32,25 @@ internal sealed class TavernSection(ITownSectionHost panel) : TownSection(panel)
             return;
         }
 
-        Row.AddChild(new Label { Text = $"Tavern {level}", CustomMinimumSize = UiSizes.Width(UiSizes.ArmyNameWidth) });
+        Row.AddChild(new Label { Text = Texts.Line("town.tavern.level", ("level", level)), CustomMinimumSize = UiSizes.Width(UiSizes.ArmyNameWidth) });
         if (Panel.HasTavernScreen)
         {
-            var open = new Button { Text = "Visit the tavern…", TooltipText = "The heroes for hire with their skills, specialty and troops" };
+            var open = new Button { Text = Texts.Key("town.tavern.visit"), TooltipText = Texts.Key("town.tavern.visit-tip") };
             open.Pressed += () => Panel.OpenTavern(town.Id);
             Row.AddChild(open);
         }
 
         foreach (var offer in TavernRules.Offers(state, state.CurrentPlayer.Id, town))
         {
-            var refusal = TavernRules.CheckHire(state, town, offer.Id);
+            var refusal = TavernRules.CheckHire(state, town, offer.Id)?.Text;
             var returning = TavernRules.Returning(state, state.CurrentPlayer.Id, offer.Id);
             var details = returning is null
                 ? $"{offer.Class.DisplayName()}, {BuiltInMapObjects.TownName(offer.Town)}"
-                : $"returns: level {returning.Level}{(returning.Army.IsEmpty ? "" : ", with its army")}"; // ADR-081
+                : Texts.Line(returning.Army.IsEmpty ? Texts.Key("town.tavern.returns")
+                    : Texts.Key("town.tavern.returns-army"), ("level", returning.Level)); // ADR-081
             var hire = new Button
             {
-                Text = $"Hire {offer.Name}\n{details}",
+                Text = Texts.Line("town.tavern.hire", ("hero", offer.Name), ("details", details)),
                 Disabled = refusal is not null,
                 TooltipText = refusal ?? "",
             }.WithCost(TavernRules.HeroCost, treasury: State.CurrentPlayer.Resources);

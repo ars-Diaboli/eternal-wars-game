@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -28,9 +29,9 @@ internal sealed class BattleFlow(GameState state, IEventPublisher events, Battle
             ? battle
             : throw new CommandRefusedException(phase switch
             {
-                BattlePhase.Fighting => "No battle is being fought.",
-                BattlePhase.Deploying => "No stacks to deploy.",
-                _ => "No battlefield width to choose.",
+                BattlePhase.Fighting => KeyedLine.Of("refusal.battle.none"),
+                BattlePhase.Deploying => KeyedLine.Of("refusal.battle.no-deploying"),
+                _ => KeyedLine.Of("refusal.battle.no-width"),
             });
 
     public void StartFighting(BattleState battle, IEventPublisher? bus = null)

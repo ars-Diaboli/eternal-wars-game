@@ -65,9 +65,10 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
 
         flow.LeaveGame();
         var map = campaign.Map;
-        var text = map.Intro.Length > 0 ? map.Intro : "The next map awaits.";
+        var text = map.Intro.Length > 0 ? map.Intro : Texts.Line("game.campaign.next-map");
         var story = new CampaignStoryScreen(
-            $"{campaign.Campaign.Name}: {campaign.Progress.Map + 1}. {map.Title}", problem is null ? text : $"{text}\n\n{problem}", "Start the map");
+            $"{campaign.Campaign.Name}: {campaign.Progress.Map + 1}. {map.Title}", problem is null ? text
+                : $"{text}\n\n{problem}", Texts.Line("game.campaign.start-map"));
         parts.Screens.ShowSetup(story, back: LeaveCampaign);
         story.ContinueRequested += PlayCampaignMap;
         story.MainMenuRequested += LeaveCampaign;
@@ -125,8 +126,8 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
         parts.Campaign = campaign with { Progress = next };
         flow.LeaveGame();
         var last = next.IsWon(campaign.Campaign);
-        var outro = won.Outro.Length > 0 ? won.Outro : $"{won.Title} is won.";
-        var story = new CampaignStoryScreen(won.Title, outro, last ? "Finish" : "Go on");
+        var outro = won.Outro.Length > 0 ? won.Outro : Texts.Line("game.campaign.map-won", ("map", won.Title));
+        var story = new CampaignStoryScreen(won.Title, outro, last ? Texts.Line("game.campaign.finish") : Texts.Line("game.campaign.go-on"));
         parts.Screens.ShowSetup(story, back: LeaveCampaign);
         story.MainMenuRequested += LeaveCampaign;
         story.ContinueRequested += last ? ShowCampaignEnd : () => ShowCampaignIntro();
@@ -173,7 +174,7 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
         catch (Exception e) when (e is FormatException or NotSupportedException or IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
             parts.Screens.Loading.Clear();
-            ShowCampaignIntro($"The map does not load: {e.Message}");
+            ShowCampaignIntro(Texts.Line("game.campaign.map-unreadable", ("message", e.Message)));
             return;
         }
 
@@ -197,8 +198,9 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
             return;
         }
 
-        var days = campaign.Campaign.Maps.Zip(campaign.Progress.Days, (map, day) => $"{map.Title}: day {day}");
-        var story = new CampaignStoryScreen($"{campaign.Campaign.Name}: won", string.Join('\n', days), "Main menu");
+        var days = campaign.Campaign.Maps.Zip(campaign.Progress.Days, (map, day) => Texts.Line("game.campaign.days-line", ("map", map.Title), ("day", day)));
+        var story = new CampaignStoryScreen(Texts.Line("game.campaign.won", ("campaign", campaign.Campaign.Name)), string.Join('\n', days),
+            Texts.Line("game.campaign.main-menu"));
         parts.Screens.ShowSetup(story, back: LeaveCampaign);
         story.ContinueRequested += LeaveCampaign;
         story.MainMenuRequested += LeaveCampaign;

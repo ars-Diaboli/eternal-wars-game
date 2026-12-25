@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Decisions;
 
@@ -52,11 +53,12 @@ public sealed record SphinxDecision(HeroId Hero, MapObjectId Sphinx, string Ques
 public sealed record PandorasBoxDecision(HeroId Hero, MapObjectId Box) : PendingDecision(Hero);
 
 /// <summary>
-/// A map event shows a message or asks a question (ADR-115, EVT-4 f): <paramref name="Lines"/> are the rewards a message gives once it is read,
+/// A map event shows a message or asks a question (ADR-115, EVT-4 f): <paramref name="Lines"/> are the rewards a message gives once it is read
+/// (written out by the screen, ADR-756),
 /// <paramref name="Answers"/> a question's two or three answers (empty for a message). <c>AnswerMapEventCommand</c> answers (0 for a message).
 /// <paramref name="Hero"/> is the hero of a hero event, <see cref="NoHero"/> for player and town events.
 /// </summary>
-public sealed record MapEventDecision(HeroId Hero, string Event, string Text, IReadOnlyList<string> Lines, IReadOnlyList<string> Answers)
+public sealed record MapEventDecision(HeroId Hero, string Event, string Text, IReadOnlyList<KeyedLine> Lines, IReadOnlyList<string> Answers)
     : PendingDecision(Hero)
 {
     /// <summary>The hero of a player or town event's decision: none (hero ids start at 1).</summary>
@@ -77,16 +79,26 @@ public sealed record MapEventDecision(HeroId Hero, string Event, string Text, IR
     /// </summary>
     public bool Hint { get; init; }
 
+    /// <summary>
+    /// The game's own question whether to complete a quest: its answers are the game's words and not the map author's, and so is the end of its
+    /// text for a quest without words of its own (<see cref="CompleteQuestion"/>). They are in English here, for the digest; a screen writes
+    /// them in the language chosen (<see cref="DecisionText.MapEventWords"/>, <see cref="DecisionText.MapEventAnswers"/>).
+    /// </summary>
+    public bool CompletesQuest { get; init; }
+
+    /// <summary>What a quest's text ends with when its author wrote no question.</summary>
+    internal const string CompleteQuestion = "\n\nComplete the quest?";
+
     public bool IsQuestion => Answers.Count > 0;
 
     public bool Equals(MapEventDecision? other) =>
         other is not null && Hero == other.Hero && Event == other.Event && Text == other.Text && Place == other.Place && Hint == other.Hint
-        && Lines.SequenceEqual(other.Lines) && Answers.SequenceEqual(other.Answers) && Dialogue.SequenceEqual(other.Dialogue);
+        && CompletesQuest == other.CompletesQuest && Lines.SequenceEqual(other.Lines) && Answers.SequenceEqual(other.Answers) && Dialogue.SequenceEqual(other.Dialogue);
 
     public override int GetHashCode() => HashCode.Combine(Hero, Event, Text, Place, Lines.Count, Answers.Count);
 
     public override string ToString() =>
-        $"MapEventDecision {{ Hero = {Hero}, Event = {Event}, Text = {Text}, Place = {Place}, Lines = {string.Join(" | ", Lines)}, Answers = {string.Join(" | ", Answers)}, Dialogue = {string.Join(" | ", Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))}, Hint = {Hint} }}";
+        $"MapEventDecision {{ Hero = {Hero}, Event = {Event}, Text = {Text}, Place = {Place}, Lines = {string.Join(" | ", Lines.Select(l => l.Canonical))}, Answers = {string.Join(" | ", Answers)}, Dialogue = {string.Join(" | ", Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))}, Hint = {Hint} }}";
 }
 
 /// <summary>

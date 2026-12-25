@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -127,7 +128,7 @@ public static class TownRules
     /// The first requirement the town lacks for a line's dwelling at <paramref name="level"/> (every level up to it counts),
     /// or null: the editor asks before pre-building a dwelling (every dwelling needs the fort, ADR-066).
     /// </summary>
-    public static string? UnmetDwellingRequirement(GameState state, Town town, CreatureDefinition line, int level)
+    public static KeyedLine? UnmetDwellingRequirement(GameState state, Town town, CreatureDefinition line, int level)
     {
         var building = BuiltInBuildings.Dwelling(line.Tier);
         for (var l = 1; l <= Math.Min(level, Buildings(state, town).MaxLevel(building)); l++)
@@ -135,7 +136,7 @@ public static class TownRules
             var row = Buildings(state, town).Get(building, l);
             if (row.Requires.FirstOrDefault(r => Level(state, town, r.Building) < r.Level) is { } missing)
             {
-                return $"{row.Name} needs {Buildings(state, town).Get(missing.Building, missing.Level).Name}.";
+                return KeyedLine.Of("refusal.build.needs", ("building", row.Name), ("required", Buildings(state, town).Get(missing.Building, missing.Level).Name));
             }
         }
 
@@ -149,10 +150,10 @@ public static class TownRules
     /// Why the town may not have this level because it is a second Capitol of its owner (ADR-070, TOWN-3), or null. A town
     /// without an owner never refuses.
     /// </summary>
-    public static string? CheckCapitol(GameState state, Town town, BuildingLevel level) =>
+    public static KeyedLine? CheckCapitol(GameState state, Town town, BuildingLevel level) =>
         level.Building == BuiltInBuildings.TownHall && level.Level >= BuiltInBuildings.CapitolLevel && town.Owner is { } owner
         && CapitolOf(state, owner, except: town) is { } other
-            ? $"{other.Name} is already your Capitol; a player has only one."
+            ? KeyedLine.Of("refusal.build.capitol", ("town", other.Name))
             : null;
 
     /// <summary>The Capitol needs this many dwellings of tiers 1 to <see cref="CapitolDwellingTopTier"/> (ADR-291): with the 7-of-9 rule, every one those tiers may have.</summary>
@@ -166,7 +167,7 @@ public static class TownRules
     /// <see cref="CapitolDwellings"/> built dwellings of tiers 1–4 (fewer when the town type has fewer such lines).
     /// <paramref name="dwellingLevel"/> overrides a line's dwelling level, for the editor's "what if".
     /// </summary>
-    public static string? CheckCapitolDwellings(GameState state, Town town, BuildingLevel level, Func<CreatureDefinition, int>? dwellingLevel = null)
+    public static KeyedLine? CheckCapitolDwellings(GameState state, Town town, BuildingLevel level, Func<CreatureDefinition, int>? dwellingLevel = null)
     {
         if (level.Building != BuiltInBuildings.TownHall || level.Level < BuiltInBuildings.CapitolLevel)
         {
@@ -176,7 +177,8 @@ public static class TownRules
         var lines = Lines(state, town).Where(l => l.Tier <= CapitolDwellingTopTier).ToList();
         var needed = Math.Min(CapitolDwellings, lines.Count);
         var built = lines.Count(l => (dwellingLevel?.Invoke(l) ?? town.DwellingLevel(l.Id)) > 0);
-        return built < needed ? $"{level.Name} needs {needed} dwellings of tiers 1–{CapitolDwellingTopTier} ({built} built)." : null;
+        return built < needed ? KeyedLine.Of("refusal.build.capitol-dwellings", ("building", level.Name), ("needed", needed),
+            ("tier", CapitolDwellingTopTier), ("built", built)) : null;
     }
 
     /// <summary>The owner's town with a Capitol (town hall 4), other than <paramref name="except"/>, or null.</summary>
@@ -219,32 +221,32 @@ public static class TownRules
     }
 
     /// <summary>Whether the town may build the next level of <paramref name="building"/> today.</summary>
-    public static string? CheckBuild(GameState state, Town town, Common.BuildingId building)
+    public static KeyedLine? CheckBuild(GameState state, Town town, Common.BuildingId building)
     {
         if (BuiltInBuildings.DwellingTier(building) is not null || !Buildings(state, town).Contains(building))
         {
-            return $"Unknown town building '{building}'.";
+            return KeyedLine.Of("refusal.build.unknown", ("building", building));
         }
 
         if (building == BuiltInBuildings.Grail && town.Level(building) == 0)
         {
-            return $"{Buildings(state, town).Get(building, 1).Name} is raised only around the Grail: bring it into the town.";
+            return KeyedLine.Of("refusal.build.grail", ("building", Buildings(state, town).Get(building, 1).Name));
         }
 
-        return NextLevel(state, town, building) is { } next ? CheckLevel(state, town, next) : $"{building} is fully built.";
+        return NextLevel(state, town, building) is { } next ? CheckLevel(state, town, next) : KeyedLine.Of("refusal.build.complete", ("building", building));
     }
 
     /// <summary>Whether the town may build (or upgrade) the dwelling of <paramref name="line"/> today.</summary>
-    public static string? CheckDwelling(GameState state, Town town, Common.CreatureId line)
+    public static KeyedLine? CheckDwelling(GameState state, Town town, Common.CreatureId line)
     {
         if (Lines(state, town).FirstOrDefault(l => l.Id == line) is not { } definition)
         {
-            return $"{town.Name} has no dwelling for '{line}'.";
+            return KeyedLine.Of("refusal.build.no-dwelling-for", ("town", town.Name), ("creature", line));
         }
 
         if (NextDwellingLevel(state, town, definition) is not { } next)
         {
-            return $"The {definition.Name} dwelling is fully built.";
+            return KeyedLine.Of("refusal.build.dwelling-complete", ("creature", definition.Name));
         }
 
         if (next.Level == 1 && CheckDwellingChoice(state, town, line, 1) is { } refusal)
@@ -260,18 +262,18 @@ public static class TownRules
     /// longer get one. Checks the town as it would be with <paramref name="line"/> at <paramref name="level"/>;
     /// <paramref name="dwellingLevel"/> overrides the other lines' dwelling levels, for the editor's "what if" (a map event's Builds, ADR-547).
     /// </summary>
-    public static string? CheckDwellingChoice(GameState state, Town town, Common.CreatureId line, int level, Func<CreatureDefinition, int>? dwellingLevel = null)
+    public static KeyedLine? CheckDwellingChoice(GameState state, Town town, Common.CreatureId line, int level, Func<CreatureDefinition, int>? dwellingLevel = null)
     {
         var lines = Lines(state, town);
         var built = lines.Where(l => l.Id == line ? level > 0 : (dwellingLevel?.Invoke(l) ?? town.DwellingLevel(l.Id)) > 0).ToList();
         if (built.Count > MaxDwellings)
         {
-            return $"A town builds at most {MaxDwellings} of its {lines.Count} dwellings.";
+            return KeyedLine.Of("refusal.build.most-dwellings", ("most", MaxDwellings), ("dwellings", lines.Count));
         }
 
         var emptyTiers = lines.Select(l => l.Tier).Distinct().Where(t => built.All(b => b.Tier != t)).ToList();
         return emptyTiers.Count > MaxDwellings - built.Count
-            ? $"That would leave no room for a tier {emptyTiers[0]} dwelling."
+            ? KeyedLine.Of("refusal.build.no-room-for-tier", ("tier", emptyTiers[0]))
             : null;
     }
 
@@ -284,35 +286,35 @@ public static class TownRules
     /// Whether the visiting hero may buy a war machine here (ADR-056): the town has a blacksmith, an own hero is on the
     /// entrance, it does not own that machine yet, and the owner can pay.
     /// </summary>
-    public static string? CheckBuyWarMachine(GameState state, Town town, Battles.WarMachineSlot slot)
+    public static KeyedLine? CheckBuyWarMachine(GameState state, Town town, Battles.WarMachineSlot slot)
     {
         if (town.Level(BuiltInBuildings.Blacksmith) < 1)
         {
-            return $"{town.Name} has no blacksmith.";
+            return KeyedLine.Of("refusal.blacksmith.none", ("town", town.Name));
         }
 
         if (VisitingHero(state, town) is not { } hero)
         {
-            return $"No own hero is visiting {town.Name}.";
+            return KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name));
         }
 
         if (!BlacksmithStock(town.TownType).Contains(slot))
         {
-            return $"{town.Name}'s blacksmith does not sell that machine.";
+            return KeyedLine.Of("refusal.blacksmith.not-sold", ("town", town.Name));
         }
 
         if (slot == WarMachineSlot.Offensive && WarMachines.OffensiveFor(town.TownType) != WarMachines.OffensiveFor(ProgressionService.TownOf(state, hero)))
         {
-            return $"{hero.Name} uses a {WarMachineName(state, hero, slot)}.";
+            return KeyedLine.Of("refusal.machine.uses", ("hero", hero.Name), ("machine", WarMachineName(state, hero, slot)));
         }
 
         if (hero.WarMachines.Contains(slot))
         {
-            return $"{hero.Name} already has a {WarMachineName(state, hero, slot)}.";
+            return KeyedLine.Of("refusal.machine.has-a", ("hero", hero.Name), ("machine", WarMachineName(state, hero, slot)));
         }
 
         return town.Owner is { } owner && !state.GetPlayer(owner).Resources.CanAfford(Battles.WarMachines.Cost(slot))
-            ? $"Not enough gold for a {WarMachineName(state, hero, slot)}."
+            ? KeyedLine.Of("refusal.machine.no-gold", ("machine", WarMachineName(state, hero, slot)))
             : null;
     }
 
@@ -320,100 +322,100 @@ public static class TownRules
     /// Why the visiting hero cannot move into the town's garrison (ADR-112), or null: the town has no garrison hero yet and the hero's stacks fit into
     /// the garrison's (merging with stacks of the same creature).
     /// </summary>
-    public static string? CheckEnterGarrison(GameState state, Town town)
+    public static KeyedLine? CheckEnterGarrison(GameState state, Town town)
     {
         if (VisitingHero(state, town) is not { } hero)
         {
-            return $"No own hero is visiting {town.Name}.";
+            return KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name));
         }
 
         if (town.GarrisonHero is { } inside)
         {
-            return $"{inside.Name} already holds the garrison of {town.Name}.";
+            return KeyedLine.Of("refusal.garrison.held", ("hero", inside.Name), ("town", town.Name));
         }
 
-        return Merged(town.Garrison, hero.Army) is null ? $"{hero.Name}'s army does not fit into the garrison." : null;
+        return Merged(town.Garrison, hero.Army) is null ? KeyedLine.Of("refusal.garrison.does-not-fit", ("hero", hero.Name)) : null;
     }
 
     /// <summary>
     /// Why the garrison hero cannot come out (ADR-112), or null: someone stands on the entrance, the garrison it would lead is empty, or the player
     /// already has as many heroes on the map as it may (TOWN-8).
     /// </summary>
-    public static string? CheckLeaveGarrison(GameState state, Town town)
+    public static KeyedLine? CheckLeaveGarrison(GameState state, Town town)
     {
         if (town.GarrisonHero is not { } hero)
         {
-            return $"{town.Name} has no garrison hero.";
+            return KeyedLine.Of("refusal.garrison.no-hero", ("town", town.Name));
         }
 
         if (state.HeroAt(town.VisitPosition) is not null)
         {
-            return $"Someone stands at the entrance of {town.Name}.";
+            return KeyedLine.Of("refusal.entrance-taken", ("town", town.Name));
         }
 
         if (town.Garrison.IsEmpty)
         {
-            return $"{hero.Name} has no troops to lead out.";
+            return KeyedLine.Of("refusal.garrison.no-troops", ("hero", hero.Name));
         }
 
         // Coming out adds a hero to the map, not to the player: only the map's heroes count.
         var limit = state.HeroLimit(hero.Owner);
         return state.HeroesOf(hero.Owner).Count() < limit ? null
-            : limit == 1 ? "You already have a hero on the map."
-            : $"You already have {limit} heroes on the map.";
+            : limit == 1 ? KeyedLine.Of("refusal.garrison.one-on-map")
+            : KeyedLine.Of("refusal.garrison.many-on-map", ("heroes", limit));
     }
 
     /// <summary>
     /// Why the garrison hero and the visiting hero cannot change places (ADR-294), or null: both must be there, and the garrison the garrison hero
     /// would lead out must have troops. Each hero keeps its own troops, so nothing has to fit and the heroes on the map stay as many.
     /// </summary>
-    public static string? CheckSwapHeroes(GameState state, Town town)
+    public static KeyedLine? CheckSwapHeroes(GameState state, Town town)
     {
         if (town.GarrisonHero is not { } inside)
         {
-            return $"{town.Name} has no garrison hero.";
+            return KeyedLine.Of("refusal.garrison.no-hero", ("town", town.Name));
         }
 
         if (VisitingHero(state, town) is null)
         {
-            return $"No own hero is visiting {town.Name}.";
+            return KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name));
         }
 
-        return town.Garrison.IsEmpty ? $"{inside.Name} has no troops to lead out." : null;
+        return town.Garrison.IsEmpty ? KeyedLine.Of("refusal.garrison.no-troops", ("hero", inside.Name)) : null;
     }
 
     /// <summary>
     /// Why the visiting hero and the garrison hero cannot open their exchange (HXS-6, ADR-407), or null: both must be there. The garrison is the
     /// garrison hero's army in it.
     /// </summary>
-    public static string? CheckExchange(GameState state, Town town)
+    public static KeyedLine? CheckExchange(GameState state, Town town)
     {
         if (town.GarrisonHero is null)
         {
-            return $"{town.Name} has no garrison hero.";
+            return KeyedLine.Of("refusal.garrison.no-hero", ("town", town.Name));
         }
 
-        return VisitingHero(state, town) is null ? $"No own hero is visiting {town.Name}." : null;
+        return VisitingHero(state, town) is null ? KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name)) : null;
     }
 
     /// <summary>The longest name a player may give its town (ADR-296).</summary>
     public const int MaxNameLength = 32;
 
     /// <summary>Why <paramref name="name"/> cannot be a town's name (ADR-296), or null: one line of 1 to <see cref="MaxNameLength"/> characters once trimmed.</summary>
-    public static string? CheckName(string? name)
+    public static KeyedLine? CheckName(string? name)
     {
         var trimmed = name?.Trim() ?? "";
         if (trimmed.Length == 0)
         {
-            return "A town needs a name.";
+            return KeyedLine.Of("refusal.town-name.empty");
         }
 
         if (trimmed.Any(c => char.IsControl(c) || c is '\u2028' or '\u2029'))
         {
-            return "A town's name is one line.";
+            return KeyedLine.Of("refusal.town-name.one-line");
         }
 
-        return trimmed.Length > MaxNameLength ? $"A town's name has at most {MaxNameLength} characters." : null;
+        return trimmed.Length > MaxNameLength ? KeyedLine.Of("refusal.town-name.length", ("length", MaxNameLength)) : null;
     }
 
     /// <summary>The garrison with <paramref name="army"/>'s stacks added, or null when they do not fit.</summary>
@@ -451,15 +453,15 @@ public static class TownRules
     /// Why the town cannot upgrade a stack of <paramref name="creature"/> (ADR-294: the army bar's upgrade badge), or null: the town has the line, the
     /// line has an upgrade and its dwelling is upgraded. The price is <see cref="UpgradeCost"/>; whether the player can pay is the command's.
     /// </summary>
-    public static string? CheckUpgradeLine(GameState state, Town town, Common.CreatureId creature, out CreatureDefinition? line)
+    public static KeyedLine? CheckUpgradeLine(GameState state, Town town, Common.CreatureId creature, out CreatureDefinition? line)
     {
         line = Lines(state, town).FirstOrDefault(l => l.Id == creature && l.UpgradesTo is not null);
         if (line is null)
         {
-            return $"{town.Name} cannot upgrade {creature}.";
+            return KeyedLine.Of("refusal.upgrade.cannot", ("town", town.Name), ("creature", creature));
         }
 
-        return town.DwellingLevel(line.Id) < 2 ? $"The {line.Name} dwelling is not upgraded." : null;
+        return town.DwellingLevel(line.Id) < 2 ? KeyedLine.Of("refusal.recruit.not-upgraded", ("creature", line.Name)) : null;
     }
 
     /// <summary>The price difference for upgrading <paramref name="count"/> creatures of a line.</summary>
@@ -478,7 +480,7 @@ public static class TownRules
     /// asks before pre-building or removing something, the validator for whole maps. <paramref name="dwellingLevel"/> overrides a line's dwelling
     /// level in the same way (the Capitol needs dwellings, ADR-291).
     /// </summary>
-    public static string? UnmetRequirement(
+    public static KeyedLine? UnmetRequirement(
         GameState state, Town town, Common.BuildingId? building = null, int level = 0, Func<CreatureDefinition, int>? dwellingLevel = null)
     {
         int DwellingOf(CreatureDefinition line) => dwellingLevel?.Invoke(line) ?? town.DwellingLevel(line.Id);
@@ -496,7 +498,8 @@ public static class TownRules
                 var row = Buildings(state, town).Get(id, l);
                 if (row.Requires.FirstOrDefault(r => LevelOf(r.Building) < r.Level) is { } missing)
                 {
-                    return $"{row.Name} needs {Buildings(state, town).Get(missing.Building, missing.Level).Name}.";
+                    return KeyedLine.Of("refusal.build.needs", ("building", row.Name),
+                        ("required", Buildings(state, town).Get(missing.Building, missing.Level).Name));
                 }
             }
         }
@@ -507,16 +510,17 @@ public static class TownRules
             : null;
     }
 
-    private static string? CheckLevel(GameState state, Town town, BuildingLevel level)
+    private static KeyedLine? CheckLevel(GameState state, Town town, BuildingLevel level)
     {
         if (HasBuiltToday(state, town))
         {
-            return $"{town.Name} has already built something today.";
+            return KeyedLine.Of("refusal.build.today", ("town", town.Name));
         }
 
         if (level.Requires.FirstOrDefault(r => Level(state, town, r.Building) < r.Level) is { } missing)
         {
-            return $"{level.Name} needs {Buildings(state, town).Get(missing.Building, missing.Level).Name} first.";
+            return KeyedLine.Of("refusal.build.needs-first", ("building", level.Name),
+                ("required", Buildings(state, town).Get(missing.Building, missing.Level).Name));
         }
 
         if (CheckCapitolDwellings(state, town, level) is { } dwellings)
@@ -530,7 +534,7 @@ public static class TownRules
         }
 
         return town.Owner is { } owner && !state.GetPlayer(owner).Resources.CanAfford(BuildCost(state, town, level))
-            ? $"Not enough resources for {level.Name}."
+            ? KeyedLine.Of("refusal.build.no-resources", ("building", level.Name))
             : null;
     }
 }

@@ -1,6 +1,7 @@
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Network;
 
@@ -15,7 +16,7 @@ internal static class SimultaneousDayRewinder
     /// The day played again from its start, with the line that tells everyone why; null while <paramref name="session"/> has no conflict, or
     /// when the host keeps no record (<paramref name="recordOf"/> null).
     /// </summary>
-    public static (GameSession Again, string Announcement)? PlayDayAgain(GameSession session, Func<string?, GameRecordDocument>? recordOf)
+    public static (GameSession Again, KeyedLine Announcement)? PlayDayAgain(GameSession session, Func<string?, GameRecordDocument>? recordOf)
     {
         if (session.State.SimultaneousConflict is not { } reason || recordOf is null)
         {
@@ -30,6 +31,6 @@ internal static class SimultaneousDayRewinder
         var again = GameReplay.Replay(
             record with { Commands = [.. record.Commands.Take(session.SimultaneousDayStart), new PlayTurnByTurnCommand(by, reason)], FinalDigest = null },
             state.Content);
-        return (again, $"{reason} The day is played again, turn by turn, and so is every day after it.");
+        return (again, KeyedLine.Of("lan.chat.day-again", ("reason", reason)));
     }
 }

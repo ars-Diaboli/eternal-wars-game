@@ -288,14 +288,14 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     /// <summary>The lobby as the joined player sees it: connection, host, seats, readiness and any players waiting for a colour.</summary>
     private static LobbyView ViewOf(LobbyState lobby, PlayerId? mine, long revision) => new(
         lobby.Host,
-        lobby.Game,
-        lobby.Settings,
+        lobby.Game.Text,
+        [.. lobby.Settings.Select(s => s.Text)],
         [
             .. lobby.Seats.Select(s => new LobbySeatView(
                 s.Id,
                 s.Colour,
                 LanListing.WhoPlays(s),
-                s.Details,
+                s.Details.Text,
                 s.Kind switch
                 {
                     SeatKind.Remote when s.Player is not null => Texts.Key(s.Ready ? "lan.ready" : "lan.not-ready"),
@@ -362,17 +362,17 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
     {
         if (parts.Host is { } host)
         {
-            var waiting = host.Waiting.Select(w => new PausedColour(w.Seat, host.Session.State.GetPlayer(w.Seat).Name, w.Reason)).ToArray();
+            var waiting = host.Waiting.Select(w => new PausedColour(w.Seat, host.Session.State.GetPlayer(w.Seat).Name, w.Reason.Text)).ToArray();
             parts.Pause?.ShowPause(
-                host.PauseReason,
+                host.PauseReason?.Text,
                 waiting,
                 waiting);
         }
         else if (parts.Client is not null)
         {
             parts.Pause?.ShowPause(
-                parts.Client.Paused,
-                parts.Client.PausedWaiting.Select(w => new PausedColour(w.Seat, w.Player, w.Reason)).ToArray(),
+                parts.Client.Paused?.Text,
+                parts.Client.PausedWaiting.Select(w => new PausedColour(w.Seat, w.Player, w.Reason.Text)).ToArray(),
                 []);
         }
 

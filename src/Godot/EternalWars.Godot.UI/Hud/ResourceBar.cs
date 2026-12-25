@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -25,7 +26,7 @@ public partial class ResourceBar : HBoxContainer
         AddThemeConstantOverride("separation", UiSpacing.Section);
         foreach (var type in Enum.GetValues<ResourceType>())
         {
-            var item = new HBoxContainer { TooltipText = type.ToString(), FocusMode = FocusModeEnum.All };
+            var item = new HBoxContainer { TooltipText = type.Name(), FocusMode = FocusModeEnum.All };
             void Describe()
             {
                 var income = KingdomOverviews.For(session.State, _shown).DailyTotal[type];
@@ -65,6 +66,7 @@ public partial class ResourceBar : HBoxContainer
                 Display(e.Current);
             }
         });
+        this.WhenLanguageChanges(() => Display(session.State.GetPlayer(_shown).Resources));
     }
 
     private void Display(ResourceSet resources)
@@ -72,8 +74,8 @@ public partial class ResourceBar : HBoxContainer
         foreach (var (type, label) in _labels)
         {
             var amount = ResourceAmountText.Short(type, resources[type]);
-            label.Text = _named[type] ? $"{type}: {amount}" : amount;
-            _items[type].TooltipText = ResourceAmountText.IsShortened(type, resources[type]) ? $"{type}: {ResourceAmountText.Full(resources[type])}" : type.ToString();
+            label.Text = _named[type] ? $"{type.Name()}: {amount}" : amount;
+            _items[type].TooltipText = ResourceAmountText.IsShortened(type, resources[type]) ? $"{type.Name()}: {ResourceAmountText.Full(resources[type])}" : type.Name();
         }
     }
 }

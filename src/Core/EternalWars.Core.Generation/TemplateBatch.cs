@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Generation;
 
@@ -42,10 +43,10 @@ public record SeedReport(
     /// <summary>What failed, one line each; empty when the map passed.</summary>
     public IReadOnlyList<string> Failures =>
     [
-        .. Problems.Select(p => $"generator: {p}"),
-        .. SameTwice ? [] : new[] { "the same seed generated two different maps" },
+        .. Problems.Select(p => Texts.Line("gen.failure.generator", ("problem", p))),
+        .. SameTwice ? [] : new[] { Texts.Line("gen.failure.two-maps") },
         .. Unreachable,
-        .. MapErrors.Select(e => $"map validator: {e}"),
+        .. MapErrors.Select(e => Texts.Line("gen.failure.validator", ("problem", e))),
     ];
 
     /// <summary>
@@ -131,7 +132,8 @@ public static class TemplateBatch
         var unreachable = state.Rules.Tournament
             ? [] // a tournament's players never reach each other (ADR-366); MapFairness checks they stay apart
             : MapConnectivity.UnreachableRivalTowns(state)
-            .Select(u => $"{u.Player.Name} cannot reach the town of {state.GetPlayer(u.Town.Owner!.Value).Name} at {u.Town.VisitPosition}")
+            .Select(u => Texts.Line("gen.failure.unreachable",
+                ("player", u.Player.Name), ("other", state.GetPlayer(u.Town.Owner!.Value).Name), ("at", u.Town.VisitPosition)))
             .ToList();
         var errors = map.Issues.Where(i => i.Severity == IssueSeverity.Error).Select(i => i.Message).ToList();
         return new BatchMap(

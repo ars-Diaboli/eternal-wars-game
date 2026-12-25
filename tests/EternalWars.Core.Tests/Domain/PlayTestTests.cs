@@ -70,7 +70,7 @@ public class PlayTestTests
         Assert.Contains("not on the map", Assert.Throws<InvalidOperationException>(() => new PlayTestArguments(1, Start: new MapPosition(20, 0)).Prepare(state)).Message, StringComparison.Ordinal);
 
         state.Setup.SetRules(state.Rules with { Arena = true });
-        Assert.Contains("day 1", new PlayTestArguments(1, Day: 2).WhyNot(state), StringComparison.Ordinal); // the arena's battle is on day 2
+        Assert.Contains("day 1", new PlayTestArguments(1, Day: 2).WhyNot(state)?.Text, StringComparison.Ordinal); // the arena's battle is on day 2
         Assert.Null(new PlayTestArguments(1).WhyNot(state));
     }
 

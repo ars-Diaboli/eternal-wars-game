@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -21,13 +22,14 @@ internal sealed class ObjectCheck : IMapCheck
         {
             if (mapObject.Definition.Footprint.HasVisit && !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(mapObject.VisitPosition)))
             {
-                yield return new(IssueSeverity.Error, $"{mapObject.Definition.Name} has an impassable entrance.", mapObject.VisitPosition);
+                yield return new(IssueSeverity.Error, Texts.Line("check.object.impassable-entrance", ("object", mapObject.Definition.Name)),
+                    mapObject.VisitPosition);
             }
 
             var name = mapObject.Definition.Name;
             if (mapObject is IFlaggable { Owner: { } owner } && !scenario.HasPlayer(owner))
             {
-                yield return new(IssueSeverity.Error, $"{(mapObject as Town)?.Name ?? name} belongs to a missing player.", mapObject.Position)
+                yield return new(IssueSeverity.Error, Texts.Line("check.object.no-player", ("object", (mapObject as Town)?.Name ?? name)), mapObject.Position)
                 {
                     Fix = Neutral(mapObject, owner),
                 };
@@ -38,91 +40,97 @@ internal sealed class ObjectCheck : IMapCheck
                 case Mine mine:
                     if (mine.Guard is { } guard && !scenario.Creatures.Contains(guard.Creature))
                     {
-                        yield return new(IssueSeverity.Error, $"{name} guard uses unknown creature '{guard.Creature}'.", mine.Position);
+                        yield return new(IssueSeverity.Error, Texts.Line("check.object.guard-unknown-creature", ("object", name),
+                            ("creature", guard.Creature)), mine.Position);
                     }
 
                     break;
                 case TwoWayGate { LinkedGate: null } gate:
-                    yield return new(IssueSeverity.Warning, $"{name} is not linked.", gate.Position) { Fix = PairFor(scenario, gate) };
+                    yield return new(IssueSeverity.Warning, Texts.Line("check.object.not-linked", ("object", name)),
+                        gate.Position) { Fix = PairFor(scenario, gate) };
                     break;
                 case TwoWayGate { LinkedGate: { } link } gate
                     when scenario.FindObject(link) is not TwoWayGate partner || partner.LinkedGate != gate.Id:
-                    yield return new(IssueSeverity.Error, $"{name} link is not mutual.", gate.Position)
+                    yield return new(IssueSeverity.Error, Texts.Line("check.object.link-not-mutual", ("object", name)), gate.Position)
                     {
                         // The gate it points at, of its kind, is linked to nothing and pointed at by it alone: linking that one back is the clear answer.
                         Fix = scenario.FindObject(link) is TwoWayGate { LinkedGate: null } back && back.Definition.Id == gate.Definition.Id
                             && scenario.ObjectsOf<TwoWayGate>().Count(g => g.LinkedGate == back.Id) == 1
-                            ? new LinkGatesFix($"Link the {back.Definition.Name.ToLowerInvariant()} at {At(back.Position)} back to it", gate.Id, back.Id)
+                            ? new LinkGatesFix(Texts.Line("check.fix.link-back", ("object", EnumNames.InSentence(back.Definition.Name)),
+                                ("place", At(back.Position))), gate.Id, back.Id)
                             : null,
                     };
                     break;
                 case OneWayGateEntrance { Exit: null } entrance:
-                    yield return new(IssueSeverity.Warning, $"{name} has no exit.", entrance.Position) { Fix = ExitFor(scenario) };
+                    yield return new(IssueSeverity.Warning, Texts.Line("check.object.no-exit", ("object", name)), entrance.Position) { Fix = ExitFor(scenario) };
                     break;
                 case OneWayGateEntrance { Exit: { } exit } entrance
                     when scenario.FindObject(exit) is not OneWayGateExit:
-                    yield return new(IssueSeverity.Error, $"{name} points at something that is not a one-way exit.", entrance.Position);
+                    yield return new(IssueSeverity.Error, Texts.Line("check.object.points-at-no-exit", ("object", name)), entrance.Position);
                     break;
                 case OneWayGateExit exit when !scenario.ObjectsOf<OneWayGateEntrance>().Any(e => e.Exit == exit.Id):
-                    yield return new(IssueSeverity.Warning, $"{name} is not used by any entrance.", exit.Position) { Fix = ExitFor(scenario) };
+                    yield return new(IssueSeverity.Warning, Texts.Line("check.object.unused-exit", ("object", name)), exit.Position) { Fix = ExitFor(scenario) };
                     break;
                 case ArtifactPickup { Artifact: { } artifact } pickup when !scenario.Artifacts.Contains(artifact):
-                    yield return new(IssueSeverity.Error, $"{name} holds the unknown artifact '{artifact}'.", pickup.Position);
+                    yield return new(IssueSeverity.Error, Texts.Line("check.object.unknown-artifact", ("object", name), ("artifact", artifact)), pickup.Position);
                     break;
                 case CreatureDwelling dwelling when !scenario.Creatures.Contains(dwelling.Creature):
-                    yield return new(IssueSeverity.Error, $"{name} uses unknown creature '{dwelling.Creature}'.", dwelling.Position);
+                    yield return new(IssueSeverity.Error, Texts.Line("check.object.unknown-creature", ("object", name),
+                        ("creature", dwelling.Creature)), dwelling.Position);
                     break;
                 case CreatureDwelling dwelling when scenario.Creatures.IsUpgrade(dwelling.Creature):
                     yield return new(IssueSeverity.Error,
-                        $"{name} sells the upgraded '{dwelling.Creature}'; map dwellings sell base creatures only ('{scenario.Creatures.BaseOf(dwelling.Creature)}').",
+                        Texts.Line("check.object.sells-upgraded", ("object", name), ("creature", dwelling.Creature),
+                            ("base", scenario.Creatures.BaseOf(dwelling.Creature))),
                         dwelling.Position);
                     break;
                 case MonsterGuard monster when !scenario.Creatures.Contains(monster.Creature):
-                    yield return new(IssueSeverity.Error, $"Monster uses unknown creature '{monster.Creature}'.", monster.Position);
+                    yield return new(IssueSeverity.Error, Texts.Line("check.object.monster-unknown-creature", ("creature", monster.Creature)), monster.Position);
                     break;
                 case Prison prison:
                     if (prison.Hero is { } prisoner && !scenario.HeroRoster.Contains(prisoner))
                     {
-                        yield return new(IssueSeverity.Error, $"{name} holds the unknown hero '{prisoner}'.", prison.Position);
+                        yield return new(IssueSeverity.Error, Texts.Line("check.object.unknown-hero", ("object", name), ("hero", prisoner)), prison.Position);
                     }
                     else if (scenario.Heroes.Any(h => h.Definition is { } d && d == prison.Hero))
                     {
-                        yield return new(IssueSeverity.Warning, $"{name} holds a hero who is already on the map.", prison.Position);
+                        yield return new(IssueSeverity.Warning, Texts.Line("check.object.hero-on-map", ("object", name)), prison.Position);
                     }
 
                     if (!scenario.Terrains.IsPassable(scenario.Map.GetTerrain(prison.Position)))
                     {
-                        yield return new(IssueSeverity.Error, $"{name}: the freed hero would stand on impassable terrain.", prison.Position);
+                        yield return new(IssueSeverity.Error, Texts.Line("check.object.freed-hero-ground", ("object", name)), prison.Position);
                     }
 
                     break;
                 case MapGarrison garrison:
                     if (garrison.Troops.Stacks.Any(s => !scenario.Creatures.Contains(s.Stack.Creature)))
                     {
-                        yield return new(IssueSeverity.Error, $"{name} holds an unknown creature.", garrison.Position);
+                        yield return new(IssueSeverity.Error, Texts.Line("check.object.unknown-garrison", ("object", name)), garrison.Position);
                     }
                     else if (garrison is { Owner: null, Troops.IsEmpty: true })
                     {
-                        yield return new(IssueSeverity.Warning, $"{name} is neutral and empty: the first hero to arrive takes it.", garrison.Position);
+                        yield return new(IssueSeverity.Warning, Texts.Line("check.object.empty-garrison", ("object", name)), garrison.Position);
                     }
 
                     break;
                 case Town town:
                     foreach (var problem in TownProblems(scenario, town))
                     {
-                        yield return new(IssueSeverity.Error, $"{town.Name} {problem}", town.Position);
+                        yield return new(IssueSeverity.Error, problem, town.Position);
                     }
 
                     break;
                 case PandorasBox box:
                     foreach (var problem in BoxProblems(scenario, box))
                     {
-                        yield return new(IssueSeverity.Error, $"{name} {problem}", box.Position);
+                        yield return new(IssueSeverity.Error, problem, box.Position);
                     }
 
                     break;
                 case QuestSite { Quest: null } site:
-                    yield return new(IssueSeverity.Warning, site.IsBarrier ? $"{name} has no quest: it bars every hero." : $"{name} has no quest: it stands empty.", site.Position);
+                    yield return new(IssueSeverity.Warning, site.IsBarrier ? Texts.Line("check.object.barrier-without-quest", ("object", name))
+                        : Texts.Line("check.object.no-quest", ("object", name)), site.Position);
                     break;
             }
         }
@@ -130,7 +138,7 @@ internal sealed class ObjectCheck : IMapCheck
 
     /// <summary>The fix of a thing whose owner is not a player of the map: it becomes neutral.</summary>
     private static OwnerFix Neutral(MapObject mapObject, PlayerId missing) =>
-        new($"Make the {mapObject.Definition.Name.ToLowerInvariant()} neutral", mapObject.Id, missing, null);
+        new(Texts.Line("check.fix.neutral", ("object", EnumNames.InSentence(mapObject.Definition.Name))), mapObject.Id, missing, null);
 
     /// <summary>
     /// The gate an unlinked two-way gate clearly pairs with, among the gates of its kind (a subterranean gate pairs with a subterranean gate):
@@ -154,7 +162,8 @@ internal sealed class ObjectCheck : IMapCheck
                 : null,
             _ => null,
         };
-        return partner is null ? null : new LinkGatesFix($"Link it with the {partner.Definition.Name.ToLowerInvariant()} at {At(partner.Position)}", gate.Id, partner.Id);
+        return partner is null ? null : new LinkGatesFix(Texts.Line("check.fix.link-with", ("object", EnumNames.InSentence(partner.Definition.Name)),
+            ("place", At(partner.Position))), gate.Id, partner.Id);
     }
 
     /// <summary>The fix of a one-way entrance without an exit and an exit no entrance uses, when the map has exactly one of each: link them.</summary>
@@ -163,35 +172,37 @@ internal sealed class ObjectCheck : IMapCheck
         var exits = scenario.ObjectsOf<OneWayGateExit>();
         var entrances = scenario.ObjectsOf<OneWayGateEntrance>();
         return entrances.Where(e => e.Exit is null).ToList() is [var entrance] && exits.Where(x => !entrances.Any(e => e.Exit == x.Id)).ToList() is [var exit]
-            ? new GateExitFix($"Point the entrance at {At(entrance.Position)} at the exit at {At(exit.Position)}", entrance.Id, exit.Id)
+            ? new GateExitFix(Texts.Line("check.fix.exit", ("entrance", At(entrance.Position)), ("exit", At(exit.Position))), entrance.Id, exit.Id)
             : null;
     }
 
     /// <summary>A tile as the fixes name it: x, y, and "underground" below the surface.</summary>
-    internal static string At(MapPosition position) => $"{position.X}, {position.Y}{(position.Level > 0 ? " underground" : "")}";
+    internal static string At(MapPosition position) => position.Level > 0
+        ? Texts.Line("editor.place.underground", ("x", position.X), ("y", position.Y))
+        : Texts.Line("editor.place.tile", ("x", position.X), ("y", position.Y));
 
     /// <summary>A Pandora's Box (ADR-100): it must hold something (or run a hero event), only gains, and only what exists.</summary>
     private static IEnumerable<string> BoxProblems(GameState scenario, PandorasBox box)
     {
         if (box.Contents.IsEmpty && box.Event is null)
         {
-            yield return "is empty; give it something to hold or an event to run.";
+            yield return Texts.Line("check.box.empty", ("object", box.Definition.Name));
         }
 
         // An event that is not a hero event is reported with the map events.
         if (box.Contents.Problem() is { } problem)
         {
-            yield return problem;
+            yield return problem.Text;
         }
 
         foreach (var artifact in box.Contents.Artifacts.Where(a => !scenario.Artifacts.Contains(a)))
         {
-            yield return $"holds the unknown artifact '{artifact}'.";
+            yield return Texts.Line("check.object.unknown-artifact", ("object", box.Definition.Name), ("artifact", artifact));
         }
 
         foreach (var stack in box.Contents.Creatures.Concat(box.Guard).Where(s => !scenario.Creatures.Contains(s.Creature)))
         {
-            yield return $"has unknown creature '{stack.Creature}'.";
+            yield return Texts.Line("check.box.unknown-creature", ("object", box.Definition.Name), ("creature", stack.Creature));
         }
     }
 
@@ -200,18 +211,18 @@ internal sealed class ObjectCheck : IMapCheck
     {
         foreach (var (building, level) in town.Buildings.Where(b => b.Value > TownRules.Buildings(scenario, town).MaxLevel(b.Key)))
         {
-            yield return $"has {building} level {level}, which does not exist.";
+            yield return Texts.Line("check.town.building-level", ("town", town.Name), ("building", building), ("level", level));
         }
 
         if (TownRules.UnmetRequirement(scenario, town) is { } requirement)
         {
-            yield return $"breaks a building requirement: {requirement}";
+            yield return Texts.Line("check.town.building-requirement", ("town", town.Name), ("requirement", requirement));
         }
 
         if (town.Owner is { } capitolOwner && town.Level(BuiltInBuildings.TownHall) >= BuiltInBuildings.CapitolLevel
             && TownRules.CapitolOf(scenario, capitolOwner, except: town) is { } first && first.Id.Value < town.Id.Value)
         {
-            yield return $"is a second Capitol of its owner ({first.Name} is one); a player has only one.";
+            yield return Texts.Line("check.town.second-capitol", ("town", town.Name), ("first", first.Name));
         }
 
         var lines = TownRules.Lines(scenario, town);
@@ -219,27 +230,27 @@ internal sealed class ObjectCheck : IMapCheck
         {
             if (lines.FirstOrDefault(l => l.Id == line) is not { } definition)
             {
-                yield return $"has a dwelling for '{line}', which is not one of its creature lines.";
+                yield return Texts.Line("check.town.unknown-line", ("town", town.Name), ("line", line));
             }
             else if (level > 1 && definition.UpgradesTo is null)
             {
-                yield return $"has an upgraded {definition.Name} dwelling, but that line has no upgrade.";
+                yield return Texts.Line("check.town.no-upgrade", ("town", town.Name), ("creature", definition.Name));
             }
         }
 
         if (town.Dwellings.Count > 0 && town.Dwellings.Keys.First() is var any && TownRules.CheckDwellingChoice(scenario, town, any, town.DwellingLevel(any)) is { } choice)
         {
-            yield return $"breaks the dwelling rule: {choice}";
+            yield return Texts.Line("check.town.dwelling-rule", ("town", town.Name), ("problem", choice));
         }
 
         foreach (var (_, stack) in town.Garrison.Stacks.Where(s => !scenario.Creatures.Contains(s.Stack.Creature)))
         {
-            yield return $"garrison has unknown creature '{stack.Creature}'.";
+            yield return Texts.Line("check.town.garrison-unknown-creature", ("town", town.Name), ("creature", stack.Creature));
         }
 
         if (Magic.MagicRules.GuildSpellsProblem(scenario.Spells, town.TownType, town.FixedGuildSpells) is { } spells)
         {
-            yield return $"has wrong guild spells: {spells}";
+            yield return Texts.Line("check.town.guild-spells", ("town", town.Name), ("problem", spells));
         }
     }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -337,7 +338,8 @@ public partial class TemplateGraphView : Control
             var moving = Selection.Zones.Select(id => _session.Template.Zone(id)).OfType<TemplateZone>().ToDictionary(z => z.Id, TemplateGraph.Place);
             _drag = (zone.Id, ToGraph(at), moving);
             _pressedAt = at;
-            _session.BeginStep(moving.Count == 1 ? $"Move zone {zone.Id}" : $"Move {moving.Count} zones"); // the whole drag is one undo step (ADR-268)
+            _session.BeginStep(moving.Count == 1 ? Texts.Line("template.graph.move-zone", ("zone", zone.Id))
+                : Texts.Line("template.graph.move-zones", ("count", moving.Count))); // the whole drag is one undo step (ADR-268)
         }
         else if (ConnectionAt(at) is { } connection)
         {
@@ -429,7 +431,7 @@ public partial class TemplateGraphView : Control
         }
 
         DrawString(ThemeDB.FallbackFont, new Vector2(8, Size.Y - 8),
-            "LMB select / drag · Ctrl+click: add · drag empty: marquee · RMB zone→zone: connect · MMB or RMB empty: pan · wheel: zoom",
+            Texts.Line("template.graph.keys"),
             fontSize: UiFonts.SmallSize, modulate: UiTheme.TextQuiet);
     }
 
@@ -478,12 +480,12 @@ public partial class TemplateGraphView : Control
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(connection);
-        var parts = new List<string> { connection.Kind.ToString() };
+        var parts = new List<string> { connection.Kind.Name() };
         if (connection.Kind != ConnectionKind.Wide)
         {
             var guard = template.GuardOf(connection);
-            var value = connection.GuardValue == 0 ? "unguarded" : connection.GuardValue.ToString("N0", CultureInfo.InvariantCulture);
-            parts.Add(guard == ConnectionGuard.Monsters ? value : $"{Words(guard.ToString())} {value}");
+            var value = connection.GuardValue == 0 ? Texts.Line("template.graph.unguarded") : connection.GuardValue.ToString("N0", CultureInfo.InvariantCulture);
+            parts.Add(guard == ConnectionGuard.Monsters ? value : $"{guard.NameInSentence()} {value}");
         }
 
         if (connection.Passages > 1)
@@ -499,9 +501,6 @@ public partial class TemplateGraphView : Control
         return string.Join(" · ", parts);
     }
 
-    /// <summary>A name in words: <c>BorderGuard</c> → <c>border guard</c>.</summary>
-    private static string Words(string name) =>
-        string.Concat(name.Select((c, i) => char.IsUpper(c) && i > 0 ? $" {char.ToLowerInvariant(c)}" : char.ToLowerInvariant(c).ToString()));
 
     private Rect2 LabelBox(MapTemplate template, TemplateConnection connection, (Vector2 From, Vector2 To) ends)
     {
@@ -578,8 +577,8 @@ public partial class TemplateGraphView : Control
             x += 19;
         }
 
-        DrawString(font, new Vector2(x, header.End.Y - 5), zone.Id + (zone.Level == 1 ? " (U)" : ""), HorizontalAlignment.Left,
-            card.End.X - x - 4, UiFonts.CaptionSize, text);
+        DrawString(font, new Vector2(x, header.End.Y - 5), zone.Level == 1 ? Texts.Line("template.graph.underground", ("zone", zone.Id)) : zone.Id,
+            HorizontalAlignment.Left, card.End.X - x - 4, UiFonts.CaptionSize, text);
         if (!Compact)
         {
             var y = header.End.Y + 13;
@@ -600,41 +599,45 @@ public partial class TemplateGraphView : Control
         ArgumentNullException.ThrowIfNull(zone);
         var type = zone.Type switch
         {
-            ZoneType.PlayerStart => $"Start P{zone.Owner + 1}",
-            ZoneType.AiStart => $"AI start P{zone.Owner + 1}",
-            _ => zone.Type.ToString(),
+            ZoneType.PlayerStart => Texts.Line("template.graph.start", ("player", zone.Owner + 1)),
+            ZoneType.AiStart => Texts.Line("template.graph.ai-start", ("player", zone.Owner + 1)),
+            _ => zone.Type.Name(),
         };
         if (zone.Team is { } team)
         {
-            type += $" T{team + 1}";
+            type = Texts.Line("template.graph.in-team", ("type", type), ("team", team + 1));
         }
 
         string Count(CountRange range) => range.Min == range.Max ? $"{range.Min}" : $"{range.Min}–{range.Max}";
         var towns = new List<string>();
         if (zone.PlayerTowns.Max > 0)
         {
-            towns.Add($"{Count(zone.PlayerTowns)} own");
+            towns.Add(Texts.Line("template.graph.own", ("towns", Count(zone.PlayerTowns))));
         }
 
         if (zone.NeutralTowns.Max > 0)
         {
-            towns.Add($"{Count(zone.NeutralTowns)} neutral");
+            towns.Add(Texts.Line("template.graph.neutral", ("towns", Count(zone.NeutralTowns))));
         }
 
-        var mines = zone.Mines.Where(m => m.Value > 0).OrderBy(m => m.Key).Select(m => $"{Letter(m.Key)}{m.Value}").ToList();
+        var mines = zone.Mines.Where(m => m.Value > 0).OrderBy(m => m.Key).Select(m => Texts.Line(MinesLine(m.Key), ("count", m.Value))).ToList();
         return
         [
-            $"{type} · size {zone.Size}",
-            $"Monsters: {zone.Monsters.ToString().ToLowerInvariant()}",
-            towns.Count == 0 ? "No towns" : $"Towns: {string.Join(", ", towns)}",
-            mines.Count == 0 ? "No mines" : $"Mines: {string.Join(" ", mines)}",
+            Texts.Line("template.graph.card-type", ("type", type), ("size", zone.Size)),
+            Texts.Line("template.graph.monsters", ("strength", zone.Monsters.NameInSentence())),
+            towns.Count == 0 ? Texts.Line("template.graph.no-towns") : Texts.Line("template.graph.towns", ("towns", string.Join(", ", towns))),
+            mines.Count == 0 ? Texts.Line("template.graph.no-mines") : Texts.Line("template.graph.mines", ("mines", string.Join(" ", mines))),
         ];
     }
 
-    /// <summary>A resource's letter on a card: G(old), W(ood, lumber), O(re), C(rystal), M(ercury), S(ulfur).</summary>
-    private static string Letter(ResourceType resource) => resource switch
+    /// <summary>A card's line of the mines of a resource, by its letter: G(old), W(ood, lumber), O(re), C(rystal), M(ercury), S(ulfur).</summary>
+    private static string MinesLine(ResourceType resource) => resource switch
     {
-        ResourceType.Lumber => "W",
-        _ => resource.ToString()[..1],
+        ResourceType.Gold => Texts.Key("template.graph.mines-gold"),
+        ResourceType.Lumber => Texts.Key("template.graph.mines-lumber"),
+        ResourceType.Ore => Texts.Key("template.graph.mines-ore"),
+        ResourceType.Crystal => Texts.Key("template.graph.mines-crystal"),
+        ResourceType.Mercury => Texts.Key("template.graph.mines-mercury"),
+        _ => Texts.Key("template.graph.mines-sulfur"),
     };
 }

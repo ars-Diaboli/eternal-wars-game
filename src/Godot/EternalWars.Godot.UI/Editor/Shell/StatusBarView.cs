@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using Godot;
@@ -13,12 +14,13 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// </summary>
 public partial class StatusBarView : HBoxContainer
 {
-    private readonly Label _tile = new() { CustomMinimumSize = UiSizes.Width(360), TooltipText = "The tile under the pointer" };
+    private readonly Label _tile = new() { CustomMinimumSize = UiSizes.Width(360), TooltipText = Texts.Key("editor.status-bar.tile-tip") };
     private readonly Label _message = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
-    private readonly Label _work = new() { TooltipText = "Work running in the background" };
-    private readonly Button _problems = new() { Flat = true, TooltipText = "The map's problems: click to open Problems", Icon = UiIcons.Get(UiIcon.Error, 16) };
-    private readonly Label _save = new() { TooltipText = "Whether the map has changes that are not saved" };
-    private readonly Label _zoom = new() { CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right, TooltipText = "Zoom" };
+    private readonly Label _work = new() { TooltipText = Texts.Key("editor.status-bar.work-tip") };
+    private readonly Button _problems = new() { Flat = true, TooltipText = Texts.Key("editor.status-bar.problems-tip"), Icon = UiIcons.Get(UiIcon.Error, 16) };
+    private readonly Label _save = new() { TooltipText = Texts.Key("editor.status-bar.save-tip") };
+    private readonly Label _zoom = new() { CustomMinimumSize = UiSizes.Width(56), HorizontalAlignment = HorizontalAlignment.Right,
+        TooltipText = Texts.Key("editor.status-bar.zoom") };
 
     /// <summary>The problem counts were clicked.</summary>
     public event Action? ProblemsRequested;
@@ -63,11 +65,12 @@ public partial class StatusBarView : HBoxContainer
             IFlaggable flagged => $"{((MapObject)flagged).Definition.Name} ({OwnerName(scenario, flagged.Owner)})",
             var other => other.Definition.Name,
         };
-        _tile.Text = $"x {at.X}  y {at.Y}  L{at.Level} · {scenario.Map.GetTerrain(at)}, height {scenario.Map.GroundHeightAt(at):0.0}{(there is null ? "" : $" · {there}")}";
+        _tile.Text = Texts.Line("editor.status-bar.tile", ("x", at.X), ("y", at.Y), ("level", at.Level), ("terrain", scenario.Map.GetTerrain(at)),
+            ("height", $"{scenario.Map.GroundHeightAt(at):0.0}")) + (there is null ? "" : $" · {there}");
     }
 
     private static string OwnerName(GameState scenario, PlayerId? owner) =>
-        owner is { } id && scenario.HasPlayer(id) ? scenario.GetPlayer(id).Name : "neutral";
+        owner is { } id && scenario.HasPlayer(id) ? scenario.GetPlayer(id).Name : Texts.Line("editor.status.neutral");
 
     /// <summary>The editor's last message; empty clears it.</summary>
     public void ShowMessage(string text)
@@ -93,7 +96,7 @@ public partial class StatusBarView : HBoxContainer
     public void ShowProblems(int errors, int warnings)
     {
         _counts = (errors, warnings);
-        _problems.Text = $"Errors: {errors}  Warnings: {warnings}";
+        _problems.Text = Texts.Line("editor.status-bar.problems", ("errors", errors), ("warnings", warnings));
         var colour = errors > 0 ? UiTheme.IssueError : warnings > 0 ? UiTheme.IssueWarning : UiTheme.TextQuiet;
         _problems.AddThemeColorOverride("font_color", colour);
         _problems.AddThemeColorOverride("font_hover_color", colour);

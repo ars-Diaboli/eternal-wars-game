@@ -261,7 +261,7 @@ public partial class StatusBar : PanelContainer
             var (label, tip) = UiIcons.StatusParts(item);
             if (label.Length > 0 || tip.Length > 0)
             {
-                tip = Translated(tip);
+                tip = Texts.Shown(tip);
                 if (InfoWindowExtensions.Registered(item))
                 {
                     // Repeated motion over an army slot should neither split its sheet nor copy its heading each frame.
@@ -276,7 +276,7 @@ public partial class StatusBar : PanelContainer
                     tip = _inspection.Detail;
                 }
 
-                Show(Translated(label), tip, label.Length > 0 ? (item as Button)?.Icon : null);
+                Show(Texts.Shown(label), tip, label.Length > 0 ? (item as Button)?.Icon : null);
                 return;
             }
         }
@@ -299,7 +299,7 @@ public partial class StatusBar : PanelContainer
     private void HideShortTip(PopupPanel popup)
     {
         if (popup.ThemeTypeVariation != TooltipPanelType || popup.GetParent() is not Control owner
-            || !IsVisibleInTree() || !IsShort(Translated(owner.TooltipText)))
+            || !IsVisibleInTree() || !IsShort(Texts.Shown(owner.TooltipText)))
         {
             return;
         }
@@ -313,8 +313,6 @@ public partial class StatusBar : PanelContainer
             }
         }).CallDeferred();
     }
-
-    private static string Translated(string text) => Texts.Catalog.Table(TextCatalog.English).Forms(text) is null ? text : Texts.Line(text);
 
     private static bool IsShort(string tip)
     {

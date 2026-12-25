@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -67,7 +68,7 @@ public sealed record PlotInfo(string Id, Common.BuildingId Building, Common.Crea
 public sealed record TownOverview(
     ResourceSet Income,
     IReadOnlyList<LineGrowth> Lines,
-    string? BuiltToday,
+    KeyedLine? BuiltToday,
     Hero? Governor,
     int BuildingDiscountPercent,
     int CreatureDiscountPercent,

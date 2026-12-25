@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -51,13 +52,13 @@ public static class ResourceIcons
     {
         if (Get(resource, size) is not { } texture)
         {
-            return new Label { Text = resource.ToString() };
+            return new Label { Text = resource.Name() };
         }
 
         return new TextureRect
         {
             Texture = texture,
-            TooltipText = resource.ToString(),
+            TooltipText = resource.Name(),
             MouseFilter = Control.MouseFilterEnum.Pass,
             StretchMode = TextureRect.StretchModeEnum.KeepCentered,
             CustomMinimumSize = new Vector2(size, size),
@@ -87,7 +88,7 @@ public static class ResourceIcons
                 row.AddChild(new TextureRect
                 {
                     Texture = texture,
-                    TooltipText = resource.ToString(),
+                    TooltipText = resource.Name(),
                     MouseFilter = Control.MouseFilterEnum.Ignore,
                     StretchMode = TextureRect.StretchModeEnum.KeepCentered,
                     CustomMinimumSize = new Vector2(size, size),
@@ -97,7 +98,7 @@ public static class ResourceIcons
             else
             {
                 var label = AmountLabel(resource, cost[resource]);
-                label.Text = $"{amount} {resource.ToString().ToLowerInvariant()}";
+                label.Text = $"{amount} {resource.NameInSentence()}";
                 row.AddChild(label);
             }
         }
@@ -105,7 +106,7 @@ public static class ResourceIcons
         if (!any || suffix.Length > 0)
         {
             // The row's separation already spaces the suffix from the last amount.
-            row.AddChild(new Label { Text = any ? suffix.TrimStart() : "free" + suffix, MouseFilter = Control.MouseFilterEnum.Ignore });
+            row.AddChild(new Label { Text = any ? suffix.TrimStart() : Texts.Line("common.free") + suffix, MouseFilter = Control.MouseFilterEnum.Ignore });
         }
 
         return row;
@@ -117,12 +118,12 @@ public static class ResourceIcons
     /// </summary>
     public static HBoxContainer Balance(int gold, int size = TextSize)
     {
-        var row = new HBoxContainer { TooltipText = "Your gold" };
+        var row = new HBoxContainer { TooltipText = Texts.Key("widget.resource-icons.your-gold") };
         row.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var amount = ResourceAmountText.Short(ResourceType.Gold, gold);
         if (ResourceAmountText.IsShortened(ResourceType.Gold, gold))
         {
-            row.TooltipText = $"Your gold: {ResourceAmountText.Full(gold)}";
+            row.TooltipText = Texts.Line("widget.resource-icons.gold-amount", ("gold", ResourceAmountText.Full(gold)));
         }
 
         if (Get(ResourceType.Gold, size) is { } texture)
@@ -138,7 +139,7 @@ public static class ResourceIcons
         }
         else
         {
-            row.AddChild(new Label { Text = $"gold {amount}", MouseFilter = Control.MouseFilterEnum.Pass });
+            row.AddChild(new Label { Text = Texts.Line("widget.resource-icons.gold-text", ("amount", amount)), MouseFilter = Control.MouseFilterEnum.Pass });
         }
 
         return row;
@@ -148,8 +149,8 @@ public static class ResourceIcons
     public static string Describe(ResourceSet cost)
     {
         var parts = Enum.GetValues<ResourceType>().Where(t => cost[t] != 0)
-            .Select(t => $"{cost[t].ToString(CultureInfo.InvariantCulture)} {t.ToString().ToLowerInvariant()}").ToList();
-        return parts.Count == 0 ? "free" : string.Join(", ", parts);
+            .Select(t => $"{cost[t].ToString(CultureInfo.InvariantCulture)} {t.NameInSentence()}").ToList();
+        return parts.Count == 0 ? Texts.Line("info.free") : string.Join(", ", parts);
     }
 
     /// <summary>
@@ -177,7 +178,8 @@ public static class ResourceIcons
     /// </summary>
     public static T WithCost<T>(this T button, ResourceSet cost, string suffix = "", ResourceSet? treasury = null) where T : Button
     {
-        button.SetMeta(AutoInput.LabelMeta, (button.Text.Length > 0 ? button.Text + "\n" : "") + Describe(cost) + suffix);
+        // Joined with other text, a key (ADR-496) must be its line first: the engine translates only a text that is a key and nothing else.
+        button.SetMeta(AutoInput.LabelMeta, (button.Text.Length > 0 ? button.Tr(button.Text) + "\n" : "") + Describe(cost) + suffix);
         var content = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
         content.AddThemeConstantOverride("separation", 0);
         if (button.Text.Length > 0)
@@ -189,7 +191,7 @@ public static class ResourceIcons
         row.Alignment = BoxContainer.AlignmentMode.Center;
         if (row is Widgets.CostLabel { Lacking.IsEmpty: false } marked)
         {
-            button.TooltipText = (button.TooltipText.Length > 0 ? button.TooltipText + "\n" : "") + marked.TooltipText;
+            button.TooltipText = (button.TooltipText.Length > 0 ? button.Tr(button.TooltipText) + "\n" : "") + marked.TooltipText;
         }
 
         content.AddChild(row);

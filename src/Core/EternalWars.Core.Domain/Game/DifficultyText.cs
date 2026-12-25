@@ -1,5 +1,5 @@
-using System.Globalization;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Game;
 
@@ -17,12 +17,11 @@ public static class DifficultyText
     };
 
     /// <summary>"Hard: every player starts with 5000 gold, 15 lumber, 15 ore, 3 crystal, 3 mercury, 3 sulfur; the score counts 130 %."</summary>
-    public static string Describe(Difficulty level) => string.Create(
-        CultureInfo.InvariantCulture,
-        $"{level}: every player starts with {Amounts(StartingResources.For(level))}; the score counts {ScoreRules.DifficultyPercent(level)} %.");
+    public static string Describe(Difficulty level) => Texts.Line("setup.difficulty.level", ("level", level),
+        ("resources", Amounts(StartingResources.For(level))), ("percent", ScoreRules.DifficultyPercent(level)));
 
     private static string Amounts(ResourceSet resources) => string.Join(
         ", ",
         Enum.GetValues<ResourceType>().Where(r => resources[r] != 0)
-            .Select(r => string.Create(CultureInfo.InvariantCulture, $"{resources[r]} {r.ToString().ToLowerInvariant()}")));
+            .Select(r => Texts.Line("amount.resource", ("amount", resources[r]), ("resource", r.NameInSentence()))));
 }

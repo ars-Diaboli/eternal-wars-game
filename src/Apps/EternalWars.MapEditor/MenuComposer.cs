@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.UI.Editor;
@@ -13,7 +14,7 @@ namespace EternalWars.MapEditor;
 internal sealed class MenuComposer(EditorParts parts, FileComposer files)
 {
     /// <summary>The command that picks <paramref name="tool"/>.</summary>
-    public static string ToolCommand(IEditorTool tool) => $"tool.{tool.Name.ToLowerInvariant()}";
+    public static string ToolCommand(IEditorTool tool) => $"tool.{tool.Id}";
 
     /// <summary>A command for each tool: its key, on while the tool is in use.</summary>
     public void RegisterTools()
@@ -35,42 +36,60 @@ internal sealed class MenuComposer(EditorParts parts, FileComposer files)
         var templateFiles = parts.TemplateFiles;
         menuBar.Bind(commands,
         [
-            new("File", ["file.new", null, "file.open", ">Open recent", null, "file.save", "file.save-as", null, "file.export-report", "file.export-picture", null, "file.quit"])
+            new(Texts.Line("editor.menu.file"), ["file.new", null, "file.open", ">" + Texts.Line("editor.menu.open-recent"), null, "file.save",
+                "file.save-as", null, "file.export-report", "file.export-picture", null, "file.quit"])
             {
                 Lists =
                 [
-                    new("Open recent", () => [.. fileService.Recent.Select(path => (path, (Action)(() => fileService.Open(path))))], "No file was opened or saved yet"),
+                    new(Texts.Line("editor.menu.open-recent"), () => [.. fileService.Recent.Select(path => (path,
+                        (Action)(() => fileService.Open(path))))], Texts.Line("editor.menu.no-recent")),
                 ],
             },
-            new("Edit", ["edit.undo", "edit.redo", null, "edit.cut", "edit.copy", "edit.paste", "edit.duplicate", "edit.delete", "edit.save-stamp", null, "edit.rotate", "edit.mirror", null, "edit.select-all", "edit.deselect", "edit.find", null, "edit.preferences"]),
-            new("View", ["view.palette", null, "view.map-tab", "templates.editor", null, "view.level", "view.ghost-level", "view.grid", "view.clutter", null, "view.top-down",
-                "view.focus", "view.whole-map", "view.go-to", ">Bookmarks", ">Store bookmark", null, ">Overlay", null, "view.left", "view.bottom", "view.right", "view.panels", null, "view.inspector", "view.layers", "view.overlays", "view.fairness", "view.problems", "view.history", "view.output"])
+            new(Texts.Line("editor.menu.edit"), ["edit.undo", "edit.redo", null, "edit.cut", "edit.copy", "edit.paste", "edit.duplicate",
+                "edit.delete", "edit.save-stamp", null, "edit.rotate", "edit.mirror", null, "edit.select-all", "edit.deselect", "edit.find", null,
+                    "edit.preferences"]),
+            new(Texts.Line("editor.menu.view"), ["view.palette", null, "view.map-tab", "templates.editor", null, "view.level", "view.ghost-level",
+                "view.grid", "view.clutter", null, "view.top-down",
+                "view.focus", "view.whole-map", "view.go-to", ">" + Texts.Line("editor.menu.bookmarks"),
+                    ">" + Texts.Line("editor.menu.store-bookmark"), null, ">" + Texts.Line("editor.menu.overlay"), null, "view.left", "view.bottom",
+                        "view.right", "view.panels", null, "view.inspector", "view.layers", "view.overlays", "view.fairness", "view.problems",
+                            "view.history", "view.output"])
             {
                 Lists =
                 [
-                    new("Bookmarks", () => parts.OnMapTab() is not null ? [] : [.. parts.Bookmarks.Stored.Select(n => (parts.KeyHint($"Bookmark {n}", $"view.bookmark-{n}"), (Action)(() => commands.Run($"view.bookmark-{n}"))))],
-                        "No view is stored yet, or not on the Map tab: Store bookmark (View menu, or its key) stores one"),
-                    new("Store bookmark", () => parts.OnMapTab() is not null ? [] : [.. Enumerable.Range(CameraBookmarks.First, CameraBookmarks.Last - CameraBookmarks.First + 1)
-                        .Select(n => (parts.KeyHint($"Bookmark {n}", $"view.store-bookmark-{n}"), (Action)(() => commands.Run($"view.store-bookmark-{n}"))))],
-                        "Only on the Map tab"),
-                    new("Overlay", () => [.. OverlaysPanel.Names.Select(o => (o.Text, (Action)(() => parts.OverlayPanel.Choose(o.Kind))))], "No overlay"),
+                    new(Texts.Line("editor.menu.bookmarks"), () => parts.OnMapTab() is not null ? []
+                        : [.. parts.Bookmarks.Stored.Select(n => (parts.KeyHint(Texts.Line("editor.menu.bookmark", ("number", n)),
+                            $"view.bookmark-{n}"), (Action)(() => commands.Run($"view.bookmark-{n}"))))],
+                        Texts.Line("editor.menu.no-bookmarks")),
+                    new(Texts.Line("editor.menu.store-bookmark"), () => parts.OnMapTab() is not null ? []
+                        : [.. Enumerable.Range(CameraBookmarks.First, CameraBookmarks.Last - CameraBookmarks.First + 1)
+                        .Select(n => (parts.KeyHint(Texts.Line("editor.menu.bookmark", ("number", n)), $"view.store-bookmark-{n}"),
+                            (Action)(() => commands.Run($"view.store-bookmark-{n}"))))],
+                        Texts.Line("editor.only-map-tab")),
+                    new(Texts.Line("editor.menu.overlay"), () => [.. OverlaysPanel.Names.Select(o => (o.Text,
+                        (Action)(() => parts.OverlayPanel.Choose(o.Kind))))], Texts.Line("editor.menu.no-overlay")),
                 ],
             },
-            new("Map", ["map.settings", "map.general", "map.players", "map.conditions", "map.bans", "map.week-events", "map.rumours", "map.texts", null, "map.events", null, "map.resize", "map.crop", null, "view.problems", "view.fairness"]),
-            new("Tools", [.. parts.Tools.Tools.Select(ToolCommand)]),
-            new("Templates", ["templates.editor", null, "template.new", "template.open", ">Recent templates", ">Shipped templates", null, "template.save", "template.save-as"])
+            new(Texts.Line("editor.menu.map"), ["map.settings", "map.general", "map.players", "map.conditions", "map.bans", "map.week-events",
+                "map.rumours", "map.texts", null, "map.events", null, "map.resize", "map.crop", null, "view.problems", "view.fairness"]),
+            new(Texts.Line("editor.menu.tools"), [.. parts.Tools.Tools.Select(ToolCommand)]),
+            new(Texts.Line("editor.menu.templates"), ["templates.editor", null, "template.new", "template.open",
+                ">" + Texts.Line("editor.menu.recent-templates"), ">" + Texts.Line("editor.menu.shipped-templates"), null, "template.save", "template.save-as"])
             {
                 Lists =
                 [
-                    new("Recent templates", () => [.. templateFiles.Recent.Select(path => (path, (Action)(() => files.OpenTemplate(() => templateFiles.Open(path)))))],
-                        "No template file was opened or saved yet"),
-                    new("Shipped templates", () => [.. templateFiles.Shipped.Select(t => (t.Name, (Action)(() => files.OpenTemplate(() => templateFiles.OpenShipped(t)))))], "None"),
+                    new(Texts.Line("editor.menu.recent-templates"), () => [.. templateFiles.Recent.Select(path => (path,
+                        (Action)(() => files.OpenTemplate(() => templateFiles.Open(path)))))],
+                        Texts.Line("editor.menu.no-recent-templates")),
+                    new(Texts.Line("editor.menu.shipped-templates"), () => [.. templateFiles.Shipped.Select(t => (t.Name,
+                        (Action)(() => files.OpenTemplate(() => templateFiles.OpenShipped(t)))))], Texts.Line("editor.menu.none")),
                 ],
             },
-            new("Test", ["test.play"]),
-            new("Help", ["help.help", null, ">Sample maps"])
+            new(Texts.Line("editor.menu.test"), ["test.play"]),
+            new(Texts.Line("editor.menu.help"), ["help.help", null, ">" + Texts.Line("editor.menu.sample-maps")])
             {
-                Lists = [new("Sample maps", () => [.. SampleMaps.All.Select(m => (m.Name, (Action)(() => files.OpenSample(m))))], "None")],
+                Lists = [new(Texts.Line("editor.menu.sample-maps"), () => [.. SampleMaps.All.Select(m => (m.Name,
+                    (Action)(() => files.OpenSample(m))))], Texts.Line("editor.menu.none"))],
             },
         ]);
         toolbar.Bind(commands,

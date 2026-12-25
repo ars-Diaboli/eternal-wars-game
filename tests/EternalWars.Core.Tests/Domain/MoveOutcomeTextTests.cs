@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -16,7 +17,7 @@ public class MoveOutcomeTextTests
         var session = Start(state);
 
         Assert.Equal("Arrived (3 steps).", MoveOutcomeText.Of(session.Execute(new MoveHeroCommand(Blue, A, new MapPosition(3, 0)))));
-        Assert.Equal("Refused: no", MoveOutcomeText.Of(new CommandResult(false, "no")));
+        Assert.Equal("Refused: no", MoveOutcomeText.Of(new CommandResult(false, KeyedLine.Written("no"))));
         Assert.Equal("", MoveOutcomeText.Of(new CommandResult(true)));
     }
 
@@ -37,8 +38,8 @@ public class MoveOutcomeTextTests
         var session = Start(state);
         var path = session.Movement.FindPath(A, new MapPosition(4, 0))!;
 
-        Assert.Equal($"4 steps, {path.Turns} day(s). Click again to go.", MoveOutcomeText.Route(path));
         Assert.Equal(1, path.Turns);
+        Assert.Equal("4 steps, 1 day. Click again to go.", MoveOutcomeText.Route(path));
     }
 
     [Fact]

@@ -1,11 +1,12 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Network;
 
 /// <summary>
 /// The host's lobby (ADR-194): players join before the game exists, take an open colour and write in the chat while the host sets the game up
-/// (<see cref="SetGame"/>: the map, its settings in words, how each colour is played). <see cref="StartGame"/> hands the seated clients to a
+/// (<see cref="SetGame"/>: the map, its settings, how each colour is played). <see cref="StartGame"/> hands the seated clients to a
 /// <see cref="GameHost"/> for the game built from that setup.
 /// </summary>
 /// <remarks>
@@ -16,8 +17,8 @@ namespace EternalWars.Core.Network;
 public sealed class LobbyHost(string hostName) : IDisposable
 {
     private readonly List<Peer> _peers = [];
-    private string _game = "";
-    private IReadOnlyList<string> _settings = [];
+    private KeyedLine _game = KeyedLine.Written("");
+    private IReadOnlyList<KeyedLine> _settings = [];
     private IReadOnlyList<LobbySeat> _seats = [];
     private long _revision;
     private bool _done;
@@ -68,10 +69,10 @@ public sealed class LobbyHost(string hostName) : IDisposable
     }
 
     /// <summary>
-    /// The game as the host has set it up: the map, the settings in words and the colours (a remote colour's <see cref="LobbySeat.Player"/> is
+    /// The game as the host has set it up: the map, the settings and the colours (a remote colour's <see cref="LobbySeat.Player"/> is
     /// filled in here). Players whose colour is no longer remote wait for another; waiting players take the open ones.
     /// </summary>
-    public void SetGame(string game, IReadOnlyList<string> settings, IReadOnlyList<LobbySeat> seats)
+    public void SetGame(KeyedLine game, IReadOnlyList<KeyedLine> settings, IReadOnlyList<LobbySeat> seats)
     {
         var nextSettings = settings.ToArray();
         var nextSeats = seats.ToArray();
@@ -101,7 +102,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
     {
         if (ChatText.Clean(text) is { } line)
         {
-            Tell(HostName, line);
+            Say(HostName, line);
         }
     }
 
@@ -128,7 +129,8 @@ public sealed class LobbyHost(string hostName) : IDisposable
                 if (peer.Name is not null)
                 {
                     var hadSeat = peer.Seat is not null;
-                    Tell("", ChatText.Clean($"{peer.Name} left: {ChatText.Clean(peer.Connection.CloseReason) ?? "the connection closed."}")!);
+                    var why = ChatText.Clean(peer.Connection.CloseReason) ?? KeyedLine.Of("lan.closed.connection");
+                    Announce(KeyedLine.Of("lan.chat.left-lobby", ("name", peer.Name), ("why", why)));
                     if (hadSeat)
                     {
                         AdvanceRevision();
@@ -170,9 +172,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
             }
             else
             {
-                const string Reason = "The game started without a colour for you.";
-                peer.Connection.Send(new JoinRefused(Reason));
-                peer.Connection.Close(Reason);
+                NetLimits.Refuse(peer.Connection, KeyedLine.Of("lan.refused.started"));
             }
         }
 
@@ -186,7 +186,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
     {
         foreach (var peer in _peers)
         {
-            peer.Connection.Close("The host has closed the lobby.");
+            peer.Connection.Close(KeyedLine.Of("lan.closed.lobby"));
         }
 
         _peers.Clear();
@@ -221,12 +221,12 @@ public sealed class LobbyHost(string hostName) : IDisposable
             case ChatSay say when peer.Name is not null:
                 if (ChatText.Clean(say.Text) is { } line && peer.Chat.Take(Time.GetUtcNow(), peer.Connection))
                 {
-                    Tell(peer.Name, line);
+                    Say(peer.Name, line);
                 }
 
                 return false;
             default:
-                peer.Connection.Close($"The host did not expect {message.GetType().Name} now.");
+                peer.Connection.Close(KeyedLine.Of("lan.closed.unexpected-by-host", ("message", message.GetType().Name)));
                 return false;
         }
     }
@@ -235,18 +235,17 @@ public sealed class LobbyHost(string hostName) : IDisposable
     {
         if (NetSerializer.VersionRefusal(request) is { } reason)
         {
-            peer.Connection.Send(new JoinRefused(reason));
-            peer.Connection.Close(reason);
+            NetLimits.Refuse(peer.Connection, reason);
             return false;
         }
 
         if (!Lobby.Open.Any() && Joined.Count(p => p.Seat is null) >= NetLimits.MaxWaitingForColour)
         {
-            NetLimits.Refuse(peer.Connection, $"No colour is open and {NetLimits.MaxWaitingForColour} players already wait for one.");
+            NetLimits.Refuse(peer.Connection, KeyedLine.Of("lan.refused.no-colour", ("players", NetLimits.MaxWaitingForColour)));
             return false;
         }
 
-        peer.Name = ChatText.Clean(request.Name) ?? "Player";
+        peer.Name = ChatText.Clean(request.Name) ?? Texts.Line("lan.player");
         var previousSeat = peer.Seat;
         if (request.Seat is { } wanted && IsOpenOrTheirs(wanted, peer))
         {
@@ -258,7 +257,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
             AdvanceRevision();
         }
 
-        Tell("", $"{peer.Name} joined.");
+        Announce(KeyedLine.Of("lan.chat.joined", ("name", peer.Name)));
         return true;
     }
 
@@ -310,14 +309,26 @@ public sealed class LobbyHost(string hostName) : IDisposable
         }
     }
 
-    private void Tell(string from, string text)
+    /// <summary>A player's line of the chat, for everyone in the lobby.</summary>
+    private void Say(string from, string text)
+    {
+        Tell(new ChatLine(from, text));
+        ChatReceived?.Invoke(from, text);
+    }
+
+    /// <summary>The lobby's own line of the chat (a join, a departure), which each computer reads in its own language.</summary>
+    private void Announce(KeyedLine line)
+    {
+        Tell(new ChatNotice(line));
+        ChatReceived?.Invoke("", ChatText.Of(line));
+    }
+
+    private void Tell(NetMessage message)
     {
         foreach (var peer in Joined)
         {
-            peer.Connection.Send(new ChatLine(from, text));
+            peer.Connection.Send(message);
         }
-
-        ChatReceived?.Invoke(from, text);
     }
 
     private sealed class Peer(INetConnection connection)
@@ -352,4 +363,11 @@ internal static class ChatText
         var clean = new string((text ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
         return clean.Length == 0 ? null : clean.Length > MaxLength ? clean[..MaxLength] : clean;
     }
+
+    /// <summary>The game's own line as the chat shows it, in this computer's language: cleaned and cut like any other.</summary>
+    public static string Of(KeyedLine line) => Clean(line.Text) ?? "";
+
+    /// <summary>The line with every text in it cleaned and cut so; null for none.</summary>
+    public static KeyedLine? Clean(KeyedLine? line) => line is null ? null
+        : line with { Arguments = [.. line.Arguments.Select(a => a with { Text = a.Text is null ? null : Clean(a.Text) ?? "", Line = Clean(a.Line) })] };
 }

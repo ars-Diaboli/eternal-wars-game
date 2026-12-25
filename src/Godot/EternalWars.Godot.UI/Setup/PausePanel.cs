@@ -31,7 +31,7 @@ public partial class PausePanel : PanelContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        var title = new Label { Text = Texts.Line("lan.paused"), HorizontalAlignment = HorizontalAlignment.Center };
+        var title = new Label { Text = Texts.Key("lan.paused"), HorizontalAlignment = HorizontalAlignment.Center };
         title.ThemeTypeVariation = UiTheme.HeadingLabel;
         rows.AddChild(title);
         rows.AddChild(_text);

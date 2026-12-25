@@ -71,8 +71,8 @@ public sealed record MapPreview(
             SurfaceTerrain = state.Map.Terrains(0).ToArray(),
             Objectives =
             [
-                .. state.Rules.Victory.Select(condition => new MapPreviewObjective(ScenarioRules.Describe(state, condition), Victory: true)),
-                .. state.Rules.Defeat.Select(condition => new MapPreviewObjective(ScenarioRules.Describe(state, condition), Victory: false)),
+                .. state.Rules.Victory.Select(condition => new MapPreviewObjective(ScenarioRules.Describe(state, condition).Text, Victory: true)),
+                .. state.Rules.Defeat.Select(condition => new MapPreviewObjective(ScenarioRules.Describe(state, condition).Text, Victory: false)),
             ],
             StandardVictory = state.Rules.StandardVictory,
         };

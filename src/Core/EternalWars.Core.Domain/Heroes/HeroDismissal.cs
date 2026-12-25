@@ -15,13 +15,13 @@ namespace EternalWars.Core.Domain.Heroes;
 public static class HeroDismissal
 {
     /// <summary>Why <paramref name="player"/> cannot dismiss <paramref name="hero"/> (on the map or in a garrison) now, or null.</summary>
-    public static string? Check(GameState state, PlayerId player, Hero hero)
+    public static KeyedLine? Check(GameState state, PlayerId player, Hero hero)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
         if (hero.Owner != player || state.FindHero(hero.Id) != hero)
         {
-            return $"{hero.Name} is not one of {state.GetPlayer(player).Name}'s heroes.";
+            return KeyedLine.Of("refusal.dismiss.not-of-player", ("hero", hero.Name), ("player", state.GetPlayer(player).Name));
         }
 
         // A question or a battle of the hero in any open turn's slot too (a simultaneous day, ADR-366).
@@ -33,31 +33,31 @@ public static class HeroDismissal
 
         if (state.Rules.Tournament)
         {
-            return "A tournament's hero is replaced only once it has fallen.";
+            return KeyedLine.Of("refusal.dismiss.tournament");
         }
 
         if (state.Rules.Elimination && !state.HeroesOf(player).Any(h => h != hero) && !state.ObjectsOf<Town>().Any(t => t.Owner == player))
         {
-            return $"{hero.Name} is the last hero of a player without a town: dismissing it would lose the game.";
+            return KeyedLine.Of("refusal.dismiss.last-hero", ("hero", hero.Name));
         }
 
         var conditions = state.Rules.Victory.Concat(state.Rules.Defeat).ToList();
         if (conditions.Any(c => c.Hero == hero.Id) || state.MapEvents.WatchedHeroes.Contains(hero.Id))
         {
-            return $"The map's conditions name {hero.Name}.";
+            return KeyedLine.Of("refusal.dismiss.condition-hero", ("hero", hero.Name));
         }
 
         if (conditions.FirstOrDefault(c => c.Artifact is { } named && hero.Artifacts.Has(named)) is { Artifact: { } artifact })
         {
-            return $"{hero.Name} carries {state.Artifacts.Get(artifact).Name}, which the map's conditions name.";
+            return KeyedLine.Of("refusal.dismiss.condition-artifact", ("hero", hero.Name), ("artifact", state.Artifacts.Get(artifact).Name));
         }
 
         if (state.Options.CarriedHeroes?.Any(c => c.Hero == hero.Definition) == true)
         {
-            return $"The campaign carries {hero.Name} on.";
+            return KeyedLine.Of("refusal.dismiss.campaign", ("hero", hero.Name));
         }
 
-        return GrailRules.Carries(state, hero) ? $"{hero.Name} carries the Grail." : null;
+        return GrailRules.Carries(state, hero) ? KeyedLine.Of("refusal.dismiss.grail", ("hero", hero.Name)) : null;
     }
 
     /// <summary>The confirmation names only possessions that leave with this hero. Town troops stay in their garrison.</summary>

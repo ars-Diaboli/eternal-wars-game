@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Heroes;
@@ -363,7 +364,7 @@ public sealed class HeroSkills
 
         if (!Groups.Contains(definition.Group) && Groups.Count() >= MaxGroups)
         {
-            throw new CommandRefusedException($"A hero learns at most {MaxGroups} skill groups.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.skill.max-groups", ("groups", MaxGroups)));
         }
 
         _levels[skill] = level;
@@ -389,7 +390,7 @@ public sealed class HeroSkills
         skill = BuiltInSkills.Resolve(skill);
         if (!CanRaise(skill))
         {
-            throw new CommandRefusedException($"{BuiltInSkills.Get(skill).Name} cannot be raised.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.skill.cannot-be-raised", ("skill", BuiltInSkills.Get(skill).Name)));
         }
 
         _levels[skill] = Level(skill) + 1;

@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.MapEvents;
@@ -16,8 +17,8 @@ public static class MapEventTemplates
     /// <summary>A new event: a hero event shows a message, a quest has one stage (reach level 2; a Quest Gate's quest as it must be), the rest are empty.</summary>
     public static MapEventDefinition Blank(string name, MapEventKind kind, IReadOnlyList<int>? towns = null) => kind switch
     {
-        MapEventKind.Hero => new(name, kind, [new MessageAction("Something happens here.")]),
-        MapEventKind.Quest => new(name, kind, []) { Stages = [QuestForms.Level(2, "Come back when you have reached level 2.")] },
+        MapEventKind.Hero => new(name, kind, [new MessageAction(Texts.Line("event.starter.message"))]),
+        MapEventKind.Quest => new(name, kind, []) { Stages = [QuestForms.Level(2, Texts.Line("event.starter.quest", ("level", 2)))] },
         MapEventKind.Town or MapEventKind.Captured => new(name, kind, []) { Towns = towns ?? [] },
         _ => new(name, kind, []),
     };
@@ -33,51 +34,55 @@ public static class MapEventTemplates
         var x = variable ?? "x";
         return
         [
-            ("Message", new MessageAction("Write the message here.") { Rewards = [new ResourceAction(ResourceType.Gold, new NumberExpr(500))] }),
-            ("Question", new QuestionAction("Write the question here?", [new EventAnswer("Yes", []), new EventAnswer("No", [])])),
-            ("Dialogue", new DialogueAction([new DialogueLine(hero.Value, "The first line."), new DialogueLine("", "The narrator's line.")])),
-            ("End the game", new EndGameAction(Won: true) { Text = "The goal is reached." }),
-            ("If", new IfAction(new PlayerIsHumanCondition(), [])),
-            ("Repeat", new RepeatAction(new NumberExpr(2), [])),
-            ("While", new WhileAction(new CompareCondition(new VariableExpr(x), CompareOp.Less, new NumberExpr(3)),
+            (Texts.Line("event.add.message"), new MessageAction(Texts.Line("event.starter.write-message")) { Rewards = [new ResourceAction(ResourceType.Gold, new NumberExpr(500))] }),
+            (Texts.Line("event.add.question"), new QuestionAction(Texts.Line("event.starter.write-question"),
+                [new EventAnswer(Texts.Line("event.starter.yes"), []), new EventAnswer(Texts.Line("event.starter.no"), [])])),
+            (Texts.Line("event.add.dialogue"), new DialogueAction([new DialogueLine(hero.Value, Texts.Line("event.starter.first-line")),
+                new DialogueLine("", Texts.Line("event.starter.narrator"))])),
+            (Texts.Line("event.add.end-game"), new EndGameAction(Won: true) { Text = Texts.Line("event.starter.goal") }),
+            (Texts.Line("event.add.if"), new IfAction(new PlayerIsHumanCondition(), [])),
+            (Texts.Line("event.add.repeat"), new RepeatAction(new NumberExpr(2), [])),
+            (Texts.Line("event.add.while"), new WhileAction(new CompareCondition(new VariableExpr(x), CompareOp.Less, new NumberExpr(3)),
                 [new SetVariableAction(x, VariableOp.Add, new NumberExpr(1))])),
-            ("Run another event", new RunEventAction(otherEvent ?? "event")),
-            ("Stop", new StopAction()),
-            ("Set a variable", new SetVariableAction(x, VariableOp.Add, new NumberExpr(1))),
-            ("Disable this event", new EnableEventAction(null, false)),
-            ("Remove this cell", new RemoveCellAction()),
-            ("Resources", new ResourceAction(ResourceType.Gold, new NumberExpr(500))),
-            ("Experience", new ExperienceAction(new NumberExpr(500))),
-            ("Primary stat", new PrimaryStatAction(PrimaryStat.Attack, new NumberExpr(1))),
-            ("Secondary skill", new SkillAction(BuiltInSkills.Logistics, SkillLevel.Basic)),
-            ("Artifact", new ArtifactAction(artifact)),
-            ("War machine", new WarMachineAction(WarMachineSlot.Tent)),
-            ("Spell book", new SpellBookAction()),
-            ("Spell", new SpellAction(spell)),
-            ("Mana", new ManaAction(new NumberExpr(10))),
-            ("Movement", new MovementAction(new NumberExpr(500))),
-            ("Morale and luck", new MoraleAction(1, 0)),
-            ("Creatures", new CreaturesAction(creature, new NumberExpr(5))),
-            ("Creatures to hire (town)", new AvailableCreaturesAction(line, new NumberExpr(5))),
-            ("Build (town)", new BuildAction(BuiltInBuildings.Tavern)),
-            ("Battle", new BattleAction([new CreatureStack(creature, 10)])),
-            ("Reveal an area", new RevealAction(0, 0, 0, 5)),
-            ("Give a hero", new GiveHeroAction(hero)),
+            (Texts.Line("event.add.run"), new RunEventAction(otherEvent ?? "event")),
+            (Texts.Line("event.add.stop"), new StopAction()),
+            (Texts.Line("event.add.set-variable"), new SetVariableAction(x, VariableOp.Add, new NumberExpr(1))),
+            (Texts.Line("event.add.disable"), new EnableEventAction(null, false)),
+            (Texts.Line("event.add.remove-cell"), new RemoveCellAction()),
+            (Texts.Line("event.add.resources"), new ResourceAction(ResourceType.Gold, new NumberExpr(500))),
+            (Texts.Line("event.add.experience"), new ExperienceAction(new NumberExpr(500))),
+            (Texts.Line("event.add.stat"), new PrimaryStatAction(PrimaryStat.Attack, new NumberExpr(1))),
+            (Texts.Line("event.add.skill"), new SkillAction(BuiltInSkills.Logistics, SkillLevel.Basic)),
+            (Texts.Line("event.add.artifact"), new ArtifactAction(artifact)),
+            (Texts.Line("event.add.machine"), new WarMachineAction(WarMachineSlot.Tent)),
+            (Texts.Line("event.add.spell-book"), new SpellBookAction()),
+            (Texts.Line("event.add.spell"), new SpellAction(spell)),
+            (Texts.Line("event.add.mana"), new ManaAction(new NumberExpr(10))),
+            (Texts.Line("event.add.movement"), new MovementAction(new NumberExpr(500))),
+            (Texts.Line("event.add.morale"), new MoraleAction(1, 0)),
+            (Texts.Line("event.add.creatures"), new CreaturesAction(creature, new NumberExpr(5))),
+            (Texts.Line("event.add.hire"), new AvailableCreaturesAction(line, new NumberExpr(5))),
+            (Texts.Line("event.add.build"), new BuildAction(BuiltInBuildings.Tavern)),
+            (Texts.Line("event.add.battle"), new BattleAction([new CreatureStack(creature, 10)])),
+            (Texts.Line("event.add.reveal"), new RevealAction(0, 0, 0, 5)),
+            (Texts.Line("event.add.hero"), new GiveHeroAction(hero)),
         ];
     }
 
     /// <summary>The usual conditions, for the "insert a condition" menu.</summary>
     public static IReadOnlyList<(string Label, EventCondition Condition)> Conditions(string? variable = null) =>
     [
-        ("Compare a variable", new CompareCondition(new VariableExpr(variable ?? "x"), CompareOp.GreaterOrEqual, new NumberExpr(1))),
-        ("Hero level", new CompareCondition(new QuantityExpr(Quantity.HeroLevel), CompareOp.GreaterOrEqual, new NumberExpr(5))),
-        ("Gold", new CompareCondition(new QuantityExpr(Quantity.Resource, nameof(ResourceType.Gold)), CompareOp.GreaterOrEqual, new NumberExpr(1000))),
-        ("Day", new CompareCondition(new QuantityExpr(Quantity.Day), CompareOp.Equal, new NumberExpr(7))),
-        ("Random chance (1 in 2)", new CompareCondition(new RandomExpr(1, 2), CompareOp.Equal, new NumberExpr(1))),
-        ("The player is a person", new PlayerIsHumanCondition()),
-        ("The player is slot 1", new PlayerIsCondition(0)),
-        ("All of", new AllCondition([new PlayerIsHumanCondition(), new CompareCondition(new QuantityExpr(Quantity.Day), CompareOp.GreaterOrEqual, new NumberExpr(2))])),
-        ("Any of", new AnyCondition([new PlayerIsCondition(0), new PlayerIsCondition(1)])),
-        ("Not", new NotCondition(new PlayerIsHumanCondition())),
+        (Texts.Line("event.add.compare"), new CompareCondition(new VariableExpr(variable ?? "x"), CompareOp.GreaterOrEqual, new NumberExpr(1))),
+        (Texts.Line("event.add.hero-level"), new CompareCondition(new QuantityExpr(Quantity.HeroLevel), CompareOp.GreaterOrEqual, new NumberExpr(5))),
+        (Texts.Line("event.add.gold"), new CompareCondition(new QuantityExpr(Quantity.Resource, nameof(ResourceType.Gold)), CompareOp.GreaterOrEqual,
+            new NumberExpr(1000))),
+        (Texts.Line("event.add.day"), new CompareCondition(new QuantityExpr(Quantity.Day), CompareOp.Equal, new NumberExpr(7))),
+        (Texts.Line("event.add.chance"), new CompareCondition(new RandomExpr(1, 2), CompareOp.Equal, new NumberExpr(1))),
+        (Texts.Line("event.add.person"), new PlayerIsHumanCondition()),
+        (Texts.Line("event.add.slot"), new PlayerIsCondition(0)),
+        (Texts.Line("event.add.all"), new AllCondition([new PlayerIsHumanCondition(),
+            new CompareCondition(new QuantityExpr(Quantity.Day), CompareOp.GreaterOrEqual, new NumberExpr(2))])),
+        (Texts.Line("event.add.any"), new AnyCondition([new PlayerIsCondition(0), new PlayerIsCondition(1)])),
+        (Texts.Line("event.add.not"), new NotCondition(new PlayerIsHumanCondition())),
     ];
 }

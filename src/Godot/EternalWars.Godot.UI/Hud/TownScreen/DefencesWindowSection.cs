@@ -60,7 +60,7 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
             side.AddChild(row);
         }
 
-        current.AddHeading(fort.Level == 0 ? "No fort: the town is not besieged, its garrison fights in the open" : panel.BuildingName(town, BuiltInBuildings.Fort));
+        current.AddHeading(fort.Level == 0 ? Texts.Line("town.defences-window.no-fort") : panel.BuildingName(town, BuiltInBuildings.Fort));
         foreach (var line in fort.Defences)
         {
             Benefit(current, line == fort.Defences[0] ? UiIcon.TownFort : UiIcon.TownHall, line);
@@ -72,7 +72,7 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
             comparison.AddChild(new VSeparator());
             var upgrade = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             comparison.AddChild(upgrade);
-            upgrade.AddHeading($"Next: {next.Name}");
+            upgrade.AddHeading(Texts.Line("town.defences-window.next", ("building", next.Name)));
             foreach (var gain in fort.Gains)
             {
                 Benefit(upgrade, gain == fort.Gains[0] ? UiIcon.TownFort : UiIcon.TownHall, gain);
@@ -83,8 +83,9 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
                 Benefit(upgrade, UiIcon.Recruit, Texts.Line("fort.growth", ("percent", fort.NextGrowth)));
             }
 
-            var refusal = TownRules.CheckBuild(state, town, BuiltInBuildings.Fort);
-            var build = new Button { Text = $"Build {next.Name}", Disabled = refusal is not null, TooltipText = refusal ?? "" }
+            var refusal = TownRules.CheckBuild(state, town, BuiltInBuildings.Fort)?.Text;
+            var build = new Button { Text = Texts.Line("town.defences-window.build", ("building", next.Name)), Disabled = refusal is not null,
+                TooltipText = refusal ?? "" }
                 .WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury);
             build.Pressed += () => panel.Run(new BuildCommand(panel.Player, town.Id, BuiltInBuildings.Fort));
             if (refusal is not null)
@@ -96,19 +97,22 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
         }
         else if (fort.FullyBuilt)
         {
-            body.AddChild(TownScreenPanel.Note("The fort is fully built.", UiTheme.TextComplete));
+            body.AddChild(TownScreenPanel.Note(Texts.Line("town.defences-window.complete"), UiTheme.TextComplete));
         }
 
         body.AddChild(new HSeparator());
         var strength = fort.Strength;
         body.AddChild(new Label
         {
-            Text = $"Garrison strength: {strength}" + (town.GarrisonHero is { } inside ? $", led by {inside.Name} (level {inside.Level})" : ", without a hero"),
+            Text = town.GarrisonHero is { } inside
+                ? Texts.Line("town.defences-window.garrison-led", ("strength", strength), ("hero", inside.Name), ("level", inside.Level))
+                : Texts.Line("town.defences-window.garrison", ("strength", strength)),
         });
         var siege = fort.Siege;
         body.AddChild(new Label
         {
-            Text = siege.IsNone ? "No building of the town adds to its defender in a siege." : $"A defending hero gets: {DescribeSiege(siege)}",
+            Text = siege.IsNone ? Texts.Line("town.defences-window.no-siege-bonus")
+                : Texts.Line("town.defences-window.siege-bonus", ("bonus", DescribeSiege(siege))),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
     }
@@ -124,13 +128,13 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
             }
         }
 
-        Add(bonus.Attack, "Attack");
-        Add(bonus.Defense, "Defense");
-        Add(bonus.SpellPower, "Power");
-        Add(bonus.Knowledge, "Knowledge");
-        Add(bonus.Morale, "morale");
-        Add(bonus.Luck, "luck");
-        Add(bonus.Initiative, "initiative for every stack");
+        Add(bonus.Attack, Texts.Line("stat.attack"));
+        Add(bonus.Defense, Texts.Line("stat.defense"));
+        Add(bonus.SpellPower, Texts.Line("stat.spell-power"));
+        Add(bonus.Knowledge, Texts.Line("stat.knowledge"));
+        Add(bonus.Morale, Texts.Line("stat.morale"));
+        Add(bonus.Luck, Texts.Line("stat.luck"));
+        Add(bonus.Initiative, Texts.Line("town.defences-window.initiative"));
         return string.Join(", ", parts);
     }
 
@@ -152,7 +156,7 @@ internal sealed class DefencesWindowSection(TownScreenPanel panel)
     {
         if (UndeadTransformer.CheckTown(town) is { } refusal)
         {
-            body.AddChild(TownScreenPanel.Note(refusal));
+            body.AddChild(TownScreenPanel.Note(refusal.Text));
             return;
         }
 

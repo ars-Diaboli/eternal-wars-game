@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace EternalWars.Core.Tests;
 
-/// <summary>The UI's literal English (ADR-496, ADR-546): text a player reads that does not go through the text table, only in the listed files.</summary>
+/// <summary>Literal English (ADR-496, ADR-546, ADR-756): text a player reads that does not go through the text table, only in the listed files of the UI and the core.</summary>
 public sealed partial class UiSourceScanTests
 {
     /// <summary>A control's text property given a literal: <c>Text = "…"</c>, <c>TooltipText = "…"</c> and the like.</summary>
@@ -18,10 +18,13 @@ public sealed partial class UiSourceScanTests
     /// <summary>A text-table key (<c>menu.new-game</c>), a pattern (<c>^…</c>), a path or an identifier with no space: not a sentence.</summary>
     private static readonly Regex NotProse = new(@"^(?:[a-z0-9_-]+(?:\.[a-z0-9_-]+)+|\^.*|res://.*|user://.*)$", RegexOptions.Compiled | RegexOptions.Singleline);
 
-    /// <summary>The statement before a literal that says nobody reads it on a screen: a log line, an exception, an attribute, a pattern, a node's name, shader code.</summary>
+    /// <summary>
+    /// The statement before a literal that says nobody reads it on a screen: a log line, an exception, an attribute, a pattern, a node's name,
+    /// shader code, an object's part of the state digest.
+    /// </summary>
     private static readonly Regex NotShown = new(
         @"\bGD\s*\.\s*(?:Print\w*|Push\w*)|\bthrow\b|Exception\s*\(|\bDebug\s*\.|\bTrace\s*\.|\bHandlerTimes\s*\.|\bRegex\b|\[\s*(?:assembly\s*:\s*)?"
-        + @"(?:GeneratedRegex|Description|Obsolete|SuppressMessage)\b|\b(?:Name|Code)\s*=\s*[$@]*$",
+        + @"(?:GeneratedRegex|Description|Obsolete|SuppressMessage)\b|\b(?:Name|Code)\s*=\s*[$@]*$|\bDigestState\s*\(",
         RegexOptions.Compiled);
 
     /// <summary>A statement's start in code: the text after it up to a literal is the literal's statement.</summary>
@@ -31,148 +34,82 @@ public sealed partial class UiSourceScanTests
     private static readonly Regex DevelopersOnly = new(
         @"(?:PerfProbe|PerfComposer|BudgetOverlay)\.cs$|^Godot/EternalWars\.Godot\.UI/Debugging/|^Apps/EternalWars\.Harness2D/", RegexOptions.Compiled);
 
-    /// <summary>The UI files that hold literal English a player reads, with how many such texts each; a count only falls.</summary>
+    /// <summary>
+    /// The UI files whose literals the scan takes for English a player reads and that no player reads, with how many each has: every text shown
+    /// is in the English table. A count only falls; a new entry needs its reason here.
+    /// </summary>
     private static readonly Dictionary<string, int> LiteralEnglishFiles = new(StringComparer.Ordinal)
     {
-        ["Apps/EternalWars.Game/CampaignComposer.cs"] = 7,
-        ["Apps/EternalWars.Game/NewGameChoices.cs"] = 4,
-        ["Apps/EternalWars.Game/PlayTestComposer.cs"] = 4,
-        ["Apps/EternalWars.Game/ReplayComposer.cs"] = 2,
-        ["Apps/EternalWars.Game/SessionComposer.cs"] = 4,
-        ["Apps/EternalWars.Game/SettingsComposer.cs"] = 1,
-        ["Apps/EternalWars.MapEditor/ContextMenuComposer.cs"] = 3,
-        ["Apps/EternalWars.MapEditor/EditComposer.cs"] = 24,
-        ["Apps/EternalWars.MapEditor/EditorParts.cs"] = 1,
-        ["Apps/EternalWars.MapEditor/FileComposer.cs"] = 20,
-        ["Apps/EternalWars.MapEditor/GenerateComposer.cs"] = 2,
-        ["Apps/EternalWars.MapEditor/Main.cs"] = 5,
-        ["Apps/EternalWars.MapEditor/MapComposer.cs"] = 8,
-        ["Apps/EternalWars.MapEditor/MenuComposer.cs"] = 15,
-        ["Apps/EternalWars.MapEditor/TestComposer.cs"] = 5,
-        ["Apps/EternalWars.MapEditor/ViewComposer.cs"] = 24,
-        ["Apps/EternalWars.MapEditor/WindowComposer.cs"] = 2,
-        ["Godot/EternalWars.Godot.Shared/Map/GrailView.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Battle/BattleHud.cs"] = 32,
-        ["Godot/EternalWars.Godot.UI/Battle/BattleSidePlate.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Battle/BattleStackPanel.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Battle/BattleTimeline.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Books/HeroSpellBook.cs"] = 10,
-        ["Godot/EternalWars.Godot.UI/Books/SpellBookParts.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Books/SpellBookView.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/BansPanel.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/ConditionsPanel.cs"] = 22,
-        ["Godot/EternalWars.Godot.UI/Editor/EventsPanel.Forms.cs"] = 33,
-        ["Godot/EternalWars.Godot.UI/Editor/EventsPanel.cs"] = 39,
-        ["Godot/EternalWars.Godot.UI/Editor/FairnessPanel.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Editor/GeneralSettingsPanel.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Editor/GeneratePanel.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Editor/Help/EditorHelp.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Editor/Help/HelpWindow.cs"] = 4,
-        ["Godot/EternalWars.Godot.UI/Editor/HistoryPanel.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/ContentInspectors.cs"] = 22,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/HeroInspector.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/InspectorForm.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/MonsterInspector.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/OwnedObjectInspectors.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/PandorasBoxInspector.cs"] = 10,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/PicturePicker.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/SphinxInspector.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Editor/Inspector/TownInspector.cs"] = 12,
-        ["Godot/EternalWars.Godot.UI/Editor/LayersPanel.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Editor/MinimapPanel.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/ObjectBrowser.cs"] = 15,
-        ["Godot/EternalWars.Godot.UI/Editor/OverlaysPanel.cs"] = 17,
-        ["Godot/EternalWars.Godot.UI/Editor/PlayTestWindow.cs"] = 14,
-        ["Godot/EternalWars.Godot.UI/Editor/PlayersPanel.cs"] = 17,
-        ["Godot/EternalWars.Godot.UI/Editor/ProblemsPanel.cs"] = 23,
-        ["Godot/EternalWars.Godot.UI/Editor/RumoursPanel.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/CommandPalette.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/EditorWorkspace.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/EmptyStateCard.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/FileService.cs"] = 16,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/GoToBox.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/MapSettingsWindow.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/NameBox.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/NewMapWizard.cs"] = 22,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/PreferencesWindow.cs"] = 15,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/ResizeWindow.cs"] = 29,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/ShortcutEditor.cs"] = 12,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/StatusBarView.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/Shell/TemplateFileService.cs"] = 11,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/ConnectionInspector.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateGraphEdits.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateGraphTools.cs"] = 11,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateInspector.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateSeedsTab.cs"] = 33,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateSettingsInspector.cs"] = 23,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateTopRow.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/TemplateViews.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/ZoneInspector.cs"] = 30,
-        ["Godot/EternalWars.Godot.UI/Editor/Template/ZonePresetMenus.cs"] = 12,
-        ["Godot/EternalWars.Godot.UI/Editor/TemplateEditorPanel.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Editor/TemplateGraphView.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/TextsPanel.cs"] = 10,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/BrushTools.cs"] = 26,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/ClickTools.cs"] = 20,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/EditorTool.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/EditorToolContext.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/FragmentTools.cs"] = 11,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/MeasureTool.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/ScatterTool.cs"] = 18,
-        ["Godot/EternalWars.Godot.UI/Editor/Tools/SelectTools.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Editor/WeekEventsPanel.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/HeroIcons.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Hud/AdventureActionButtons.cs"] = 14,
-        ["Godot/EternalWars.Godot.UI/Hud/AdventureHud.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Hud/AdventureInputController.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Hud/AdventureMinimap.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/AdventureScreenLayer.cs"] = 4,
-        ["Godot/EternalWars.Godot.UI/Hud/ArmyStrip.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/CalendarLabel.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Hud/CheatPanel.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Hud/EndTurnQuestionPanel.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Hud/ExchangeScreen/ExchangeScreenKeys.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Hud/ExchangeScreenPanel.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/GameFlowStatus.cs"] = 4,
-        ["Godot/EternalWars.Godot.UI/Hud/HeroHoverCard.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/HeroScreen/HeroGearSection.cs"] = 19,
-        ["Godot/EternalWars.Godot.UI/Hud/HeroScreen/HeroScreenKeys.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/HeroScreen/HeroSkillIconsSection.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/HeroScreenPanel.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Hud/MarketplacePanel.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/NoticePanel.cs"] = 17,
-        ["Godot/EternalWars.Godot.UI/Hud/ReplayControlBar.cs"] = 18,
-        ["Godot/EternalWars.Godot.UI/Hud/SelectedHeroCard.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Hud/TownPanel.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/BlacksmithSection.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/BuildingTreeSection.cs"] = 10,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/DwellingsSection.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TavernCard.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TavernSection.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownArmiesSection.cs"] = 6,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownHeaderSection.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownScreenKeys.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/DefencesWindowSection.cs"] = 9,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/HallWindowSection.cs"] = 18,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/RecruitmentWindowSection.cs"] = 10,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/ShopsWindowSection.cs"] = 17,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownScreenPanel.cs"] = 9,
-        ["Godot/EternalWars.Godot.UI/Hud/TownScreen/TownScreenPanel.Layout.cs"] = 21,
-        ["Godot/EternalWars.Godot.UI/Hud/TurnPanel.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/ResourceIcons.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Setup/CampaignScreen.cs"] = 7,
-        ["Godot/EternalWars.Godot.UI/Setup/NewGameScreen.cs"] = 12,
-        ["Godot/EternalWars.Godot.UI/Setup/RandomPlayerRow.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Setup/SeatControllers.cs"] = 2,
-        ["Godot/EternalWars.Godot.UI/Setup/SetupPickers.cs"] = 13,
-        ["Godot/EternalWars.Godot.UI/Widgets/ArmyBar.cs"] = 20,
-        ["Godot/EternalWars.Godot.UI/Widgets/ArtifactTile.cs"] = 3,
-        ["Godot/EternalWars.Godot.UI/Widgets/BackpackGrid.cs"] = 8,
-        ["Godot/EternalWars.Godot.UI/Widgets/BuildingTile.cs"] = 5,
-        ["Godot/EternalWars.Godot.UI/Widgets/ConfirmDialog.cs"] = 1,
-        ["Godot/EternalWars.Godot.UI/Widgets/CreatureCard.cs"] = 4,
-        ["Godot/EternalWars.Godot.UI/Widgets/HeroPortraitCard.cs"] = 11,
-        ["Godot/EternalWars.Godot.UI/Widgets/SliderDialog.cs"] = 9,
+        ["Apps/EternalWars.Game/CampaignComposer.cs"] = 1, // the editor's folder of maps on the disk
+        ["Apps/EternalWars.Game/NewGameChoices.cs"] = 2, // the editor's folders of maps and templates
+        ["Apps/EternalWars.MapEditor/Main.cs"] = 1, // the timing report's line
+        ["Godot/EternalWars.Godot.UI/Editor/Help/EditorHelp.cs"] = 3, // headings of the design documents the help pages are cut from
+        ["Godot/EternalWars.Godot.UI/Widgets/ArmyBar.cs"] = 1, // the name the smoke scripts press the portrait by
+    };
+
+    /// <summary>
+    /// The core's files whose words are not the screens' own: content written in code (the shipped maps and campaigns, the names of objects,
+    /// skills and war machines, the words of a generated map's signs), what developers read (the timing, load and memory reports, the AI's log,
+    /// the state digest) and the member names of the LAN views' contract.
+    /// </summary>
+    private static readonly Regex ContentOrReports = new(
+        @"^Core/EternalWars\.Core\.(?:Domain/(?:Scenarios/(?:\w+(?:Scenarios?|Campaign(?:\.Prologue)?)|MapSketch|SampleMaps)|Objects/BuiltInMapObjects"
+        + @"|Heroes/Skills|Battles/WarMachines)\.cs|Generation/SignPlacer\.cs"
+        + @"|Domain/(?:Editing/EditorTimings|Game/(?:GameTimings|GameStateDigest|RenderLoad|ScenarioTracking|WorkCounters)|Towns/TownSceneBudget"
+        + @"|Presentation/MemoryPolicy|AI/TargetValuer)\.cs|Network/View(?:Fields|Members)\.cs)",
+        RegexOptions.Compiled);
+
+    /// <summary>
+    /// The core's other files whose literals the scan takes for English a player reads, with how many each has and what they are. A line a
+    /// screen shows never joins them: a rule gives its key (<c>KeyedLine</c>), and what is made only to be shown writes it with <c>Texts.Line</c>.
+    /// </summary>
+    private static readonly Dictionary<string, int> CoreEnglishFiles = new(StringComparer.Ordinal)
+    {
+        // What a file's author got wrong, or which file was left out: told in the log, or to whoever writes the file.
+        ["Core/EternalWars.Core.Data/Campaigns/CampaignSerializer.cs"] = 5,
+        ["Core/EternalWars.Core.Data/Maps/MapConverter.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Maps/MapFileSummary.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Templates/TemplateFolder.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/Artifacts/ArtifactCatalog.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Creatures/CreatureDefinition.cs"] = 6,
+        ["Core/EternalWars.Core.Domain/Heroes/HeroRoster.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/Magic/Parsing/SpellEffectHeads.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Magic/Parsing/SpellEffectReader.cs"] = 13,
+        ["Core/EternalWars.Core.Domain/Objects/MapObjectDefinition.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Objects/SceneryVariants.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Presentation/SceneryArt.cs"] = 1,
+
+        // Kept in the command log, in a save or in the state digest, which read the same in every language.
+        ["Core/EternalWars.Core.Data/Records/SavedGameStart.cs"] = 1, // why a simultaneous day ended
+        ["Core/EternalWars.Core.Domain/Decisions/PendingDecision.cs"] = 1, // a quest's question; DecisionText shows it in the language chosen
+        ["Core/EternalWars.Core.Domain/MapEvents/MapEventRuns.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/MapEvents/MapEventService.cs"] = 1, // a quest's two answers, shown as its question is
+        ["Core/EternalWars.Core.Domain/MapEvents/MapEventState.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Objects/PandorasBox.cs"] = 2,
+        ["Core/EternalWars.Core.Domain/Objects/VisitLog.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Towns/Town.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Turns/SimultaneousDayWatch.cs"] = 4, // why a simultaneous day is played again
+
+        // Written into a generated map, as its author's words would be.
+        ["Core/EternalWars.Core.Generation/EditorMapGenerator.cs"] = 2,
+        ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 2,
+
+        // The start of a file's, a resource's or a key's name, and a date's pattern.
+        ["Core/EternalWars.Core.Data/AutosaveFolder.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Records/SaveSlotText.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Stamps/BuiltInStamps.cs"] = 1,
+        ["Core/EternalWars.Core.Data/Templates/BuiltInTemplates.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Localisation/EnumNames.cs"] = 1,
+
+        // For developers: an exception's text, a launch argument's fault, a stage's time, a part of an undo step that has its own name, a debugger.
+        ["Core/EternalWars.Core.Domain/Editing/EditorContext.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Game/PlayTest.cs"] = 4,
+        ["Core/EternalWars.Core.Domain/Game/ScenarioSetup.cs"] = 11,
+        ["Core/EternalWars.Core.Domain/Objects/CreatureBank.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Objects/MapObject.cs"] = 1,
+        ["Core/EternalWars.Core.Domain/Objects/Orientation.cs"] = 1,
+        ["Core/EternalWars.Core.Generation/MapGenerator.cs"] = 2,
+        ["Core/EternalWars.Core.Network/NetMessages.cs"] = 1,
     };
 
     /// <summary>
@@ -180,14 +117,22 @@ public sealed partial class UiSourceScanTests
     /// handed to a control's text property (<c>Text</c>, <c>TooltipText</c>, <c>PlaceholderText</c>, <c>Title</c>, a dialog's texts, a spin box's
     /// <c>Format</c>) and holds a word, or that holds a phrase (two words with a space) wherever it is passed: a label's helper, a
     /// status line, a menu, a refusal. It leaves out keys, patterns and paths, and a literal whose statement is a log line, an exception, an
-    /// attribute, a pattern, a node's name or shader code. What it cannot see: a single word handed to a helper (<c>Row("Team", …)</c>), English
-    /// made in the core (<c>InfoSheets</c>, refusals, which ADR-496 moves on its own), and a phrase built from single words.
+    /// attribute, a pattern, a node's name or shader code. What it cannot see: a single word handed to a helper (<c>Row("Team", …)</c>), and a
+    /// phrase built from single words.
     /// </summary>
     [Fact]
-    public void OnlyTheListedUiFiles_HoldLiteralEnglish_AndOnlyLess()
+    public void OnlyTheListedUiFiles_HoldLiteralEnglish_AndOnlyLess() =>
+        OnlyListed(GodotTiers, DevelopersOnly, LiteralEnglishFiles, nameof(LiteralEnglishFiles));
+
+    /// <summary>The same scan over the core (ADR-756), whose lines a screen shows: a refusal, a check's finding, an information sheet, a step's name.</summary>
+    [Fact]
+    public void OnlyTheListedCoreFiles_HoldLiteralEnglish_AndOnlyLess() =>
+        OnlyListed(["Core"], ContentOrReports, CoreEnglishFiles, nameof(CoreEnglishFiles));
+
+    private static void OnlyListed(string[] folders, Regex leftOut, Dictionary<string, int> listed, string list)
     {
-        var found = SourceTree.Under(GodotTiers)
-            .Where(f => !DevelopersOnly.IsMatch(f.Path))
+        var found = SourceTree.Under(folders)
+            .Where(f => !leftOut.IsMatch(f.Path))
             .Select(f => (f.Path, Lines: LiteralEnglish(f).ToList()))
             .Where(f => f.Lines.Count > 0)
             .ToDictionary(f => f.Path, f => f.Lines, StringComparer.Ordinal);
@@ -195,7 +140,7 @@ public sealed partial class UiSourceScanTests
         var problems = new List<string>();
         foreach (var (path, lines) in found.OrderBy(f => f.Key, StringComparer.Ordinal))
         {
-            var allowed = LiteralEnglishFiles.GetValueOrDefault(path);
+            var allowed = listed.GetValueOrDefault(path);
             var where = $"lines {string.Join(", ", lines.Distinct())}";
             if (lines.Count > allowed)
             {
@@ -205,12 +150,12 @@ public sealed partial class UiSourceScanTests
             }
             else if (lines.Count < allowed)
             {
-                problems.Add($"{path}: {lines.Count} literal English texts, {allowed} listed. Lower its count in {nameof(UiSourceScanTests)}.{nameof(LiteralEnglishFiles)} to {lines.Count}.");
+                problems.Add($"{path}: {lines.Count} literal English texts, {allowed} listed. Lower its count in {nameof(UiSourceScanTests)}.{list} to {lines.Count}.");
             }
         }
 
-        problems.AddRange(LiteralEnglishFiles.Keys.Where(k => !found.ContainsKey(k)).Order(StringComparer.Ordinal)
-            .Select(k => $"{k}: listed in {nameof(UiSourceScanTests)}.{nameof(LiteralEnglishFiles)}, but it holds no literal English now. Take it off the list."));
+        problems.AddRange(listed.Keys.Where(k => !found.ContainsKey(k)).Order(StringComparer.Ordinal)
+            .Select(k => $"{k}: listed in {nameof(UiSourceScanTests)}.{list}, but it holds no literal English now. Take it off the list."));
         Holds(problems);
     }
 

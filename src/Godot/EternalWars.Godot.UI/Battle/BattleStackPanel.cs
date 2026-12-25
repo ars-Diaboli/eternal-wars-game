@@ -1,5 +1,6 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Widgets;
@@ -131,11 +132,13 @@ public partial class BattleStackPanel : PanelContainer
         _name.Text = panel.IsMachine ? panel.Name : $"{panel.Name} ×{panel.Count}";
 
         var damage = panel.MinDamage is { } low
-            ? Badge(StackStatIcon.Damage, "Dmg", "Damage", low == panel.MaxDamage ? Text(low) : $"{Text(low)}–{Text(panel.MaxDamage ?? low)}")
+            ? Badge(StackStatIcon.Damage, Texts.Line("battle.stack.dmg"), Texts.Line("battle.stack.damage"), low == panel.MaxDamage ? Text(low)
+                : $"{Text(low)}–{Text(panel.MaxDamage ?? low)}")
             : null;
-        var attack = Badge(HeroStatIcon.Attack, "Att", "Attack", panel.Attack);
-        var health = Badge(StackStatIcon.Health, "HP", "Health of the top creature", $"{Text(panel.Health)}/{Text(panel.MaxHealth)}");
-        var defense = Badge(HeroStatIcon.Defense, "Def", "Defense", panel.Defense);
+        var attack = Badge(HeroStatIcon.Attack, Texts.Line("battle.stack.att"), Texts.Line("battle.stack.attack"), panel.Attack);
+        var health = Badge(StackStatIcon.Health, Texts.Line("battle.stack.hp"), Texts.Line("battle.stack.health-top-creature"),
+            $"{Text(panel.Health)}/{Text(panel.MaxHealth)}");
+        var defense = Badge(HeroStatIcon.Defense, Texts.Line("battle.stack.def"), Texts.Line("battle.stack.defense"), panel.Defense);
         if (_compact)
         {
             Rows([damage, attack], [health, defense]);
@@ -144,15 +147,17 @@ public partial class BattleStackPanel : PanelContainer
         }
 
         var shots = panel.UnlimitedShots
-            ? Badge(StackStatIcon.Shots, "Shots", "Shots: unlimited (an ammo cart)", "∞")
-            : Badge(StackStatIcon.Shots, "Shots", "Shots left", panel.Shots);
+            ? Badge(StackStatIcon.Shots, Texts.Line("battle.stack.shots-short"), Texts.Line("battle.stack.shots-unlimited"), "∞")
+            : Badge(StackStatIcon.Shots, Texts.Line("battle.stack.shots-short"), Texts.Line("battle.stack.shots-left"), panel.Shots);
         var morale = panel.IsMachine ? null
-            : Badge(HeroStatIcon.Morale, "Mor", panel.Morale is null ? "Morale: none (the creature has none)" : "Morale", panel.Morale is { } m ? Signed(m) : "–");
-        var luck = panel.IsMachine ? null : Badge(HeroStatIcon.Luck, "Luck", "Luck", panel.Luck is { } l ? Signed(l) : null);
+            : Badge(HeroStatIcon.Morale, Texts.Line("battle.stack.mor"), panel.Morale is null ? Texts.Line("battle.stack.morale-none")
+                : Texts.Line("battle.stack.morale"), panel.Morale is { } m ? Signed(m) : "–");
+        var luck = panel.IsMachine ? null : Badge(HeroStatIcon.Luck, Texts.Line("battle.stack.luck-short"), Texts.Line("battle.stack.luck"),
+            panel.Luck is { } l ? Signed(l) : null);
         Rows(
-            [damage, attack, Badge(StackStatIcon.Speed, "Spd", "Speed", panel.Speed), morale, shots],
-            [health, defense, Badge(StackStatIcon.Initiative, "Ini", "Initiative", panel.Initiative), luck,
-                Badge(HeroStatIcon.Mana, "Casts", "Spell casts left this battle", panel.Casts)]);
+            [damage, attack, Badge(StackStatIcon.Speed, Texts.Line("battle.stack.spd"), Texts.Line("battle.stack.speed"), panel.Speed), morale, shots],
+            [health, defense, Badge(StackStatIcon.Initiative, Texts.Line("battle.stack.ini"), Texts.Line("battle.stack.initiative"), panel.Initiative), luck,
+                Badge(HeroStatIcon.Mana, Texts.Line("battle.stack.casts"), Texts.Line("battle.stack.spell-casts-left-battle"), panel.Casts)]);
 
         foreach (var mark in panel.Marks)
         {
@@ -227,7 +232,7 @@ public partial class BattleStackPanel : PanelContainer
             StackMarkKind.NativeTerrain => HeroIcons.Stat(StackStatIcon.NativeTerrain, MarkSize) ?? UiIcons.Get(UiIcon.Favourite, MarkSize),
             _ => (mark.Spell is { } spell ? SpellIcons.Get(spell, MarkSize) : null) ?? UiIcons.Get(UiIcon.Spells, MarkSize),
         };
-        var name = mark.Friendly ? mark.Name : $"{mark.Name} (the enemy's spell)";
+        var name = mark.Friendly ? mark.Name : Texts.Line("battle.stack.enemy-spell", ("spell", mark.Name));
         Control shown = texture is null
             ? new Label { Text = mark.Name.Split(':')[0] }
             : new TextureRect { Texture = texture, StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = new Vector2(MarkSize, MarkSize) };

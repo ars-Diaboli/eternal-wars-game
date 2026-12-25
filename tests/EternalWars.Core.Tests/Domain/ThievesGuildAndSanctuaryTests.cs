@@ -100,7 +100,7 @@ public class ThievesGuildAndSanctuaryTests
 
         Assert.Null(state.Battle);
         Assert.Equal(new MapPosition(3, 2), state.GetHero(A).Position);
-        Assert.Contains("safe in the sanctuary", Assert.Single(refused).Reason, StringComparison.Ordinal);
+        Assert.Contains("safe in the sanctuary", Assert.Single(refused).Reason.Text, StringComparison.Ordinal);
     }
 
     [Fact]

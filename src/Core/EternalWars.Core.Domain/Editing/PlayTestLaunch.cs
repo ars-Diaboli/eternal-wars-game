@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Editing;
 
@@ -29,7 +30,7 @@ public static class PlayTestLaunch
         ArgumentNullException.ThrowIfNull(test);
         if (string.IsNullOrWhiteSpace(game))
         {
-            return (null, "The game's path is not set: Edit > Preferences, Game.");
+            return (null, Texts.Line("editor.play-test.no-path"));
         }
 
         game = game.Trim();
@@ -41,9 +42,9 @@ public static class PlayTestLaunch
         {
             return File.Exists(project)
                 ? (new PlayTestCommand(godot, ["--path", Path.GetDirectoryName(Path.GetFullPath(project))!, .. arguments]), null)
-                : (null, $"No Godot project at {game}: {ProjectFile} is missing.");
+                : (null, Texts.Line("editor.play-test.no-project", ("path", game), ("file", ProjectFile)));
         }
 
-        return File.Exists(game) ? (new PlayTestCommand(game, arguments), null) : (null, $"The game's path {game} is neither a program nor a Godot project.");
+        return File.Exists(game) ? (new PlayTestCommand(game, arguments), null) : (null, Texts.Line("editor.play-test.no-program", ("path", game)));
     }
 }

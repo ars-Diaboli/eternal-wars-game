@@ -78,11 +78,11 @@ public partial class AdventureIntelPanel
     private void ShowTownReport(TownIntel town, string? title)
     {
         var state = _session.State;
-        var owner = town.Owner is { } id ? state.GetPlayer(id).Name : Texts.Key("report.neutral");
+        var owner = town.Owner is { } id ? state.GetPlayer(id).Name : Texts.Line("report.neutral");
         var caption = title ?? Texts.Line("intel.source.eavesdrop");
         var rows = new List<IntelFact>
         {
-            Fact(town.Name, Texts.Key("report.unit.town"), Texts.Line("intel.town.identity", ("type", town.TownType.Value), ("owner", owner)),
+            Fact(town.Name, Texts.Key("report.unit.town"), Texts.Line("intel.town.identity", ("type", town.TownType), ("owner", owner)),
                 jump: JumpTo(state.Memory.Get(state.CurrentPlayer.Id, town.Town)?.VisitPosition)),
         };
 
@@ -158,13 +158,13 @@ public partial class AdventureIntelPanel
             if (details.WarMachines is { } machines)
             {
                 rows.Add(Fact(Texts.Key("intel.war-machines"), Texts.Key("report.unit.machines"),
-                    machines.Count == 0 ? Texts.Key("report.none") : string.Join(", ", machines), machines.Count, subject: army.Name));
+                    machines.Count == 0 ? Texts.Key("report.none") : string.Join(", ", machines.Select(m => m.Name())), machines.Count, subject: army.Name));
             }
 
             if (details.Skills is { } skills)
             {
                 var listed = skills.Count == 0 ? Texts.Key("report.none") : string.Join(", ", skills.OrderBy(skill => skill.Key)
-                    .Select(skill => $"{(BuiltInSkills.Contains(skill.Key) ? BuiltInSkills.Get(skill.Key).Name : skill.Key.Value)} ({skill.Value})"));
+                    .Select(skill => $"{(BuiltInSkills.Contains(skill.Key) ? BuiltInSkills.Get(skill.Key).Name : skill.Key.Value)} ({skill.Value.Name()})"));
                 rows.Add(Fact(Texts.Key("intel.skills"), Texts.Key("report.unit.skills"), listed, skills.Count, subject: army.Name));
             }
 
@@ -216,15 +216,16 @@ public partial class AdventureIntelPanel
             ]);
         }
 
-        // Every row, including the total, receives the same source and date above. Undated scouting keeps both columns.
-        var compact = lastSeenKnown && Tr(title).Contains(Tr(source), StringComparison.OrdinalIgnoreCase);
+        // Every row, including the total, receives the same source and date above, and a dated report's title names that source.
+        // So it leaves both columns out until they are asked for. Undated scouting keeps them. The shown words never decide this:
+        // another language may name the source differently inside the title.
         _title.Text = title;
         _date.Text = lastSeen;
-        _date.Visible = _columns.Visible = compact;
+        _date.Visible = _columns.Visible = lastSeenKnown;
         _columns.AddThemeColorOverride(UiTheme.SelectionColor, Palette.ForPlayer(_session.State, _session.State.CurrentPlayer.Id));
         _columns.SetPressedNoSignal(false);
         _table.Display(IntelColumns, reportRows.Select(WithMetadata).ToList(), [WithMetadata(total) with { Pinned = true }],
-            visibleColumns: compact ? FactColumns : null);
+            visibleColumns: lastSeenKnown ? FactColumns : null);
         Visible = true;
     }
 

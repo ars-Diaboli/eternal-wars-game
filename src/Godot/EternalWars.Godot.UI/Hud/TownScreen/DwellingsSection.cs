@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
@@ -33,20 +34,23 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
             var level = town.DwellingLevel(line.Id);
             var available = town.AvailableOf(line.Id);
             var choice = choices.GetValueOrDefault(line.Id);
-            var warning = choice is { ClosedLines.Count: > 0 } ? $"  ⚠ closes {string.Join(", ", choice.ClosedLines.Select(l => $"T{l.Tier} {l.Name}"))}" : "";
+            var warning = choice is { ClosedLines.Count: > 0 } ? "  ⚠ " + Texts.Line("town.dwellings.closes",
+                ("dwellings", string.Join(", ", choice.ClosedLines.Select(l => Texts.Line("common.tier-and-creature", ("tier", l.Tier), ("creature", l.Name)))))) : "";
             var dwellingLine = line;
             Grid.AddChild(new Label
             {
-                Text = $"T{line.Tier} {line.Name}: {(level switch { 0 => "not built", 1 => "built", _ => "upgraded" })}, {available} waiting, +{TownRules.NextWeekGrowth(state, town, line)}/week{warning}",
+                Text = Texts.Line(level switch { 0 => Texts.Key("town.dwellings.line-unbuilt"), 1 => Texts.Key("town.dwellings.line-built"),
+                    _ => Texts.Key("town.dwellings.line-upgraded") }, ("tier", line.Tier), ("creature", line.Name), ("waiting", available),
+                        ("growth", TownRules.NextWeekGrowth(state, town, line))) + warning,
                 CustomMinimumSize = UiSizes.Width(UiSizes.TownLineWidth),
                 Modulate = warning.Length > 0 ? UiTheme.TextCaution : Colors.White,
             }.WithInfo(detailed => InfoSheets.Dwelling(Session.State, town, dwellingLine, detailed)));
 
             var next = TownRules.NextDwellingLevel(state, town, line);
-            var refusal = TownRules.CheckDwelling(state, town, line.Id);
+            var refusal = TownRules.CheckDwelling(state, town, line.Id)?.Text;
             var build = new Button
             {
-                Text = next is null ? "—" : next.Level == 1 ? "Build" : "Upgrade",
+                Text = next is null ? "—" : next.Level == 1 ? Texts.Key("common.build") : Texts.Key("common.upgrade"),
                 Disabled = refusal is not null,
                 TooltipText = Tooltip(state, town, next, refusal, choice),
             };
@@ -64,12 +68,12 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
                 var count = canRecruit ? TownRules.MaxAffordable(resources, TownRules.CreatureCost(state, town, creature!), available) : 0;
                 var recruit = new Button
                 {
-                    Text = creature is null ? "—" : $"Recruit {count} {creature.Name}",
+                    Text = creature is null ? "—" : Texts.Line("town.dwellings.recruit", ("count", count), ("creature", creature.Name)),
                     Disabled = count == 0 || !town.Garrison.CanAccept(creature!.Id) && TownRules.VisitingHero(state, town)?.Army.CanAccept(creature.Id) != true,
                 };
                 if (creature is not null)
                 {
-                    recruit.WithCost(TownRules.CreatureCost(state, town, creature), " each", resources);
+                    recruit.WithCost(TownRules.CreatureCost(state, town, creature), " " + Texts.Line("town.cost-each"), resources);
                 }
 
                 if (creature is not null)
@@ -97,21 +101,22 @@ internal sealed class DwellingsSection(ITownSectionHost panel) : TownSection(pan
     {
         if (next is null)
         {
-            return "Fully built.";
+            return Texts.Line("town.dwellings.complete");
         }
 
-        var lines = new List<string> { $"Cost: {ResourceIcons.Describe(TownRules.BuildCost(state, town, next))}" };
+        var lines = new List<string> { Texts.Line("town.building-tree.cost", ("cost", ResourceIcons.Describe(TownRules.BuildCost(state, town, next)))) };
         if (choice is { TiersLeftOut.Count: > 0 })
         {
-            lines.Add($"Would leave no room for tier {string.Join(", ", choice.TiersLeftOut)} (7 of 9 dwellings, every tier).");
+            lines.Add(Texts.Line("town.dwellings.no-room-for-tier", ("tiers", string.Join(", ", choice.TiersLeftOut))));
         }
 
         if (choice is { ClosedLines.Count: > 0 })
         {
-            lines.Add($"Building it means you can no longer build: {string.Join(", ", choice.ClosedLines.Select(l => $"T{l.Tier} {l.Name}"))}.");
+            lines.Add(Texts.Line("town.dwellings.closes-long",
+                ("dwellings", string.Join(", ", choice.ClosedLines.Select(l => Texts.Line("common.tier-and-creature", ("tier", l.Tier), ("creature", l.Name)))))));
         }
 
-        lines.Add(refusal ?? "Click to build.");
+        lines.Add(refusal ?? Texts.Line("town.building-tree.click-to-build"));
         return string.Join("\n", lines);
     }
 }

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -24,14 +25,15 @@ internal static class GameFlowStatus
         // The deciding battle's day (an arena's day 2, a tournament's day after the last; ADR-097, ADR-366): the battle opens by itself; the
         // status line says who meets whom.
         owner.SubscribeWhileInTree<ChampionsChosen>(session.Events, _ =>
-            Say($"Day {session.State.Date.AbsoluteDay}: the {DecidingBattles.Name(session.State.Rules)}. {session.State.DecidingBattle?.Summary}"));
+            Say(Texts.Line("hud.game-flow-status.deciding-battle", ("day", session.State.Date.AbsoluteDay),
+                ("battle", DecidingBattles.Name(session.State.Rules)), ("summary", session.State.DecidingBattle?.Summary))));
 
         owner.SubscribeWhileInTree<PlayerDefeated>(session.Events, e =>
-            Say($"{session.State.GetPlayer(e.Player).Name} is defeated: {e.Reason}"));
+            Say(Texts.Line("hud.notice.defeated", ("player", session.State.GetPlayer(e.Player).Name), ("reason", e.Reason))));
         owner.SubscribeWhileInTree<GracePeriodStarted>(session.Events, e =>
-            Say($"{session.State.GetPlayer(e.Player).Name} lost its last town and is defeated on {e.DefeatDay} unless it owns one again."));
+            Say(Texts.Line("hud.game-flow-status.last-town-lost", ("player", session.State.GetPlayer(e.Player).Name), ("day", e.DefeatDay))));
         owner.SubscribeWhileInTree<GracePeriodEnded>(session.Events, e =>
-            Say($"{session.State.GetPlayer(e.Player).Name} owns a town again."));
+            Say(Texts.Line("hud.game-flow-status.owns-town-again", ("player", session.State.GetPlayer(e.Player).Name))));
 
         // A human's lost town or hero is a status line, not a card (ADR-317).
         owner.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e =>
@@ -39,8 +41,9 @@ internal static class GameFlowStatus
             if (e.Previous is { } previous && session.State.GetPlayer(previous).IsHuman && session.State.FindObject(e.Object) is Town town)
             {
                 tell(
-                    $"{session.State.GetPlayer(previous).Name} lost {town.Name}"
-                        + (e.Current is { } taker ? $" to {session.State.GetPlayer(taker).Name}." : "."),
+                    Texts.Line(e.Current is null ? Texts.Key("hud.game-flow-status.town-lost") : Texts.Key("hud.game-flow-status.town-taken"),
+                        ("player", session.State.GetPlayer(previous).Name), ("town", town.Name),
+                        ("taker", e.Current is { } taker ? session.State.GetPlayer(taker).Name : "")),
                     e.Current is { } winner ? [previous, winner] : [previous]);
             }
         });
@@ -48,8 +51,11 @@ internal static class GameFlowStatus
         {
             if (session.State.GetPlayer(e.Owner).IsHuman)
             {
-                var name = session.State.MapHero(e.Hero)?.Name ?? "A hero";
-                tell($"{session.State.GetPlayer(e.Owner).Name}: {name} {(e.Retreated ? "retreated" : "was defeated")}.", [e.Owner, session.State.CurrentPlayer.Id]);
+                var name = session.State.MapHero(e.Hero)?.Name ?? Texts.Line("hud.game-flow-status.a-hero");
+                tell(
+                    Texts.Line(e.Retreated ? Texts.Key("hud.game-flow-status.hero-retreated") : Texts.Key("hud.game-flow-status.hero-defeated"),
+                        ("player", session.State.GetPlayer(e.Owner).Name), ("hero", name)),
+                    [e.Owner, session.State.CurrentPlayer.Id]);
             }
         });
     }

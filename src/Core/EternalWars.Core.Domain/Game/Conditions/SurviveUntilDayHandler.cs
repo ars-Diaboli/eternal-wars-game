@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 
 namespace EternalWars.Core.Domain.Game.Conditions;
@@ -12,10 +13,10 @@ internal sealed class SurviveUntilDayHandler : ScenarioConditionHandler
 
     public override bool CanHaveDeadline => false;
 
-    public override string Describe(GameState state, ScenarioCondition condition) => $"Survive until day {Day(condition)}";
+    public override KeyedLine Describe(GameState state, ScenarioCondition condition) => KeyedLine.Of("condition.survive", ("day", condition.Day));
 
     public override bool WonBy(GameState state, ScenarioCondition condition, Player player) => state.Date.AbsoluteDay >= condition.Day;
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name) =>
-        condition.Day < 2 ? new(IssueSeverity.Error, "Surviving needs a day after the first.") : null;
+        condition.Day < 2 ? new(IssueSeverity.Error, Texts.Line("check.condition.survive-day")) : null;
 }

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -25,11 +26,11 @@ internal sealed class ManaHandler : HeroActionHandler<ManaAction>
     protected override EventAction Fix(MapEventActionContext context, ManaAction action) =>
         action with { Amount = new NumberExpr(context.Evaluate(action.Amount)) };
 
-    protected override string Describe(GameState state, ManaAction action) => $"{Signed(Amount(action.Amount))} mana";
+    protected override KeyedLine Describe(GameState state, ManaAction action) => KeyedLine.Of("event.gain.mana", ("amount", Signed(Amount(action.Amount))));
 
     protected override IEnumerable<EventExpr> Expressions(ManaAction action) => [action.Amount];
 
-    protected override string Line(ManaAction action, GameState? state) => Gain(action.Amount, "mana");
+    protected override string Line(ManaAction action, GameState? state) => Gain(action.Amount, Texts.Key("event.do.give-mana"), Texts.Key("event.do.take-mana"));
 
     protected override EventWorth Worth(IMapEventValuer valuer, ManaAction action) =>
         valuer.Hero is { } hero ? EventWorth.Gain(2 * Math.Max(-hero.Mana, valuer.Average(action.Amount))) : EventWorth.Nothing;

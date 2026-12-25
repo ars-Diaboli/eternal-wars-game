@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -30,7 +31,7 @@ internal sealed class HeroCheck : IMapCheck
         {
             var definition = scenario.HeroRoster.Get(type);
             return TavernRules.StarterArmyText(scenario, definition) is { } text
-                ? new HeroArmyFix($"Give it what it brings when hired ({text})", hero.Id, TavernRules.StarterArmy(scenario, definition))
+                ? new HeroArmyFix(Texts.Line("check.fix.starter-army", ("army", text)), hero.Id, TavernRules.StarterArmy(scenario, definition))
                 : null;
         }
 
@@ -39,7 +40,8 @@ internal sealed class HeroCheck : IMapCheck
             .OrderBy(t => Distance(t.VisitPosition, hero.Position)).ThenBy(t => t.Id.Value)
             .Select(t => scenario.Creatures.BaseCreaturesOf(t.TownType).FirstOrDefault(c => c.Grows))
             .FirstOrDefault() is { } creature
-            ? new HeroArmyFix($"Give it a week's {creature.Name} ({creature.WeeklyGrowth})", hero.Id, [new CreatureStack(creature.Id, creature.WeeklyGrowth)])
+            ? new HeroArmyFix(Texts.Line("check.fix.week-of-creatures", ("creature", creature.Name), ("count", creature.WeeklyGrowth)), hero.Id,
+                [new CreatureStack(creature.Id, creature.WeeklyGrowth)])
             : null;
     }
 
@@ -53,42 +55,42 @@ internal sealed class HeroCheck : IMapCheck
         {
             if (!scenario.HasPlayer(hero.Owner))
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} belongs to a missing player.", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.no-player", ("hero", hero.Name)), hero.Position);
             }
 
             if (!map.Contains(hero.Position) || !scenario.Terrains.IsPassable(map.GetTerrain(hero.Position)))
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} stands on impassable terrain.", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.impassable", ("hero", hero.Name)), hero.Position);
             }
             else if (scenario.ObjectCellAt(hero.Position) is { } cell && !MapValidator.IsOwnTownEntrance(cell, hero.Owner))
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} stands inside an object.", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.inside-object", ("hero", hero.Name)), hero.Position);
             }
 
             // A placeholder without an army gets its drawn hero's starter army when the game starts (ADR-126).
             if (hero.Army.IsEmpty && !hero.IsPlaceholder)
             {
-                yield return new(IssueSeverity.Warning, $"Hero {hero.Name} has no army and cannot fight.", hero.Position) { Fix = ArmyFor(scenario, hero) };
+                yield return new(IssueSeverity.Warning, Texts.Line("check.hero.no-army", ("hero", hero.Name)), hero.Position) { Fix = ArmyFor(scenario, hero) };
             }
 
             if (!hero.HasSpellBook && hero.Spells.Count > 0)
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} knows spells but has no spell book (ADR-120).", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.no-spell-book", ("hero", hero.Name)), hero.Position);
             }
 
             if (hero.Definition is { } type && !scenario.HeroRoster.Contains(type))
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} is of unknown type '{type}'.", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.unknown-type", ("hero", hero.Name), ("type", type)), hero.Position);
             }
 
             foreach (var (_, stack) in hero.Army.Stacks.Where(s => !scenario.Creatures.Contains(s.Stack.Creature)))
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} has unknown creature '{stack.Creature}'.", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.unknown-creature", ("hero", hero.Name), ("creature", stack.Creature)), hero.Position);
             }
 
             foreach (var artifact in hero.Artifacts.AllWorn.Select(w => w.Id).Concat(hero.Artifacts.Backpack).Where(a => !scenario.Artifacts.Contains(a)))
             {
-                yield return new(IssueSeverity.Error, $"Hero {hero.Name} has unknown artifact '{artifact}'.", hero.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.hero.unknown-artifact", ("hero", hero.Name), ("artifact", artifact)), hero.Position);
             }
         }
     }

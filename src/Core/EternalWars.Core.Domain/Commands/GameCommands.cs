@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Commands;
 
@@ -387,13 +388,16 @@ public sealed record SetAutoCombatCommand(PlayerId Player, Battles.AutoCombatMod
 
 /// <summary>Outcome of <see cref="Game.GameSession.Execute"/>.</summary>
 /// <param name="IsAccepted">False when the command was refused; then nothing changed and it was not logged.</param>
-/// <param name="Error">Why it was refused.</param>
+/// <param name="Refusal">Why it was refused.</param>
 /// <param name="Outcome">Command-specific result: <see cref="Heroes.MoveResult"/> for steps, <see cref="Heroes.MovementOutcome"/> for moves.</param>
-public sealed record CommandResult(bool IsAccepted, string? Error = null, object? Outcome = null)
+public sealed record CommandResult(bool IsAccepted, KeyedLine? Refusal = null, object? Outcome = null)
 {
+    /// <summary>Why it was refused, in the language chosen: for screens, logs and tests.</summary>
+    public string? Error => Refusal?.Text;
+
     public static CommandResult Accepted(object? outcome = null) => new(true, null, outcome);
 
-    public static CommandResult Rejected(string error) => new(false, error);
+    public static CommandResult Rejected(KeyedLine refusal) => new(false, refusal);
 
     /// <summary>
     /// A command a LAN client has sent to the host (<see cref="ICommandRoute"/>, ADR-192): not run yet; the game changes when the host has run

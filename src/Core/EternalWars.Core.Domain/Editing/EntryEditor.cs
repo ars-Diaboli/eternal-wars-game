@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -254,7 +255,7 @@ public sealed class EntryEditor
         }
 
         var (result, made, pick) = (EditResult.Ok, default(PlacedEntry), fitting[0]);
-        _context.AsOneStep($"Place a random variant of {variants[0].Name}", random =>
+        _context.AsOneStep(Texts.Line("edit.object.place-variant", ("object", variants[0].Name)), random =>
         {
             var before = random.State;
             pick = fitting[random.Next(fitting.Count)];
@@ -279,7 +280,7 @@ public sealed class EntryEditor
     private EditResult Made(BrowserEntry entry, MapObjectDefinition definition, MapPosition tile, out MapObjectId id, Func<MapObjectId, EditResult> setUp)
     {
         var (result, made) = (EditResult.Ok, default(MapObjectId));
-        _context.AsOneStep($"Place {entry.Name}", () =>
+        _context.AsOneStep(Texts.Line("edit.object.place", ("object", entry.Name)), () =>
         {
             result = _objects.Place(definition.Id, tile, out made);
             if (result == EditResult.Ok)

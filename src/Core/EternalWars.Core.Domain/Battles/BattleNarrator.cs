@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
@@ -16,12 +17,12 @@ namespace EternalWars.Core.Domain.Battles;
 /// </summary>
 public sealed class BattleNarrator(Func<GameState> state)
 {
-    private readonly Dictionary<BattleSide, string> _sides = [];
+    private readonly Dictionary<BattleSide, KeyedLine> _sides = [];
     private readonly Dictionary<int, string> _units = [];
     private readonly Dictionary<int, SiegeStructureKind> _structures = [];
 
     /// <summary>The side's name as the log tells it: its hero, a town's garrison, a guard; the side itself before a battle started.</summary>
-    public string SideName(BattleSide side) => _sides.GetValueOrDefault(side, side.ToString());
+    public string SideName(BattleSide side) => _sides.TryGetValue(side, out var name) ? name.Text : side.Name();
 
     /// <summary>The creature name of a stack on the field, or <c>#id</c> for one the log does not know.</summary>
     public string UnitName(int unit) => _units.TryGetValue(unit, out var name) ? name : $"#{unit}";
@@ -33,75 +34,97 @@ public sealed class BattleNarrator(Func<GameState> state)
     public string? Line(IEvent e) => e switch
     {
         BattleStarted started => Start(started),
-        BattleRoundStarted round => $"Round {round.Round}.",
-        BattleUnitTeleported teleport => $"{SpellName(teleport.Spell)} takes {UnitName(teleport.Unit)} across the field.",
-        BattleUnitTurnRegained regained =>
-            $"{SpellName(regained.Spell)}: {UnitName(regained.Unit)} may act once more this round{(regained.InPlace ? ", without moving" : string.Empty)}.",
-        BattleDeploymentStarted deployment =>
-            $"{SideName(deployment.Side)} deploys within {deployment.Columns} columns: drag a stack to where it should stand (or click it, then the cell); then start the battle.",
-        BattleDeploymentEnded => "The battle begins.",
+        BattleRoundStarted round => Texts.Line("battle.log.round", ("round", round.Round)),
+        BattleUnitTeleported teleport => Texts.Line("battle.log.teleported", ("spell", SpellName(teleport.Spell)), ("creature", UnitName(teleport.Unit))),
+        BattleUnitTurnRegained regained => Texts.Line(
+            regained.InPlace ? Texts.Key("battle.log.turn-regained-in-place") : Texts.Key("battle.log.turn-regained"),
+            ("spell", SpellName(regained.Spell)), ("creature", UnitName(regained.Unit))),
+        BattleDeploymentStarted deployment => Texts.Line("battle.log.deploying", ("side", SideName(deployment.Side)), ("columns", deployment.Columns)),
+        BattleDeploymentEnded => Texts.Line("battle.log.deployed"),
         BattleUnitAttacked attack => Attacked(attack),
-        BattleUnitHealed healed => $"The healing tent restores {healed.Healed} health to {UnitName(healed.Unit)}.",
+        BattleUnitHealed healed => Texts.Line("battle.log.healed", ("health", healed.Healed), ("creature", UnitName(healed.Unit))),
         SiegeStructureShot shot => StructureShot(shot),
         SiegeStructureDamaged damaged => StructureDamaged(damaged),
-        BattleUnitSiegeDamaged siege => siege.Source == SiegeDamageSource.Moat
-            ? $"{UnitName(siege.Unit)} wade into the moat: {siege.Damage} damage, {siege.Killed} killed."
-            : $"The {StructureName(siege.Structure is { } id && _structures.TryGetValue(id, out var kind) ? kind : SiegeStructureKind.Tower)} shoots {UnitName(siege.Unit)}: {siege.Damage} damage, {siege.Killed} killed.",
-        BattleUnitSpellDamaged spell => $"{SpellName(spell.Spell)} hits {UnitName(spell.Unit)}: {spell.Damage} damage, {spell.Killed} killed.",
+        BattleUnitSiegeDamaged siege => SiegeDamaged(siege),
+        BattleUnitSpellDamaged spell => Texts.Line("battle.log.spell-hits",
+            ("spell", SpellName(spell.Spell)), ("creature", UnitName(spell.Unit)), ("damage", spell.Damage), ("killed", spell.Killed)),
         BattleMoraleTriggered morale => Morale(morale),
         BattleUnitSummoned summoned => Summoned(summoned),
         BattleUnitCopied copied => Copied(copied),
-        BattleCopyVanished vanished => $"{SpellName(vanished.Spell)}: the copy of {UnitName(vanished.Unit)} vanishes.",
+        BattleCopyVanished vanished => Texts.Line("battle.log.copy-vanished", ("spell", SpellName(vanished.Spell)), ("creature", UnitName(vanished.Unit))),
         BattleUnitRaised raised => Raised(raised),
         BattleUnitSplit split => Split(split),
-        BattleUnitShielded shielded =>
-            $"{SpellName(shielded.Spell)}: {UnitName(shielded.Martyr)} take {shielded.Damage} of the blow meant for {UnitName(shielded.Unit)}, {shielded.Killed} killed.",
-        BattleManaGained mana => $"{SpellName(mana.Spell)}: {SideName(mana.Side)} gains {mana.Gained} mana ({mana.Mana} now).",
-        BattleManaStolen stolen => $"{UnitName(stolen.Unit)} steal {stolen.Stolen} mana from {SideName(stolen.From)} ({stolen.FromMana} left).",
-        BattleManaChanneled channeled => $"{UnitName(channeled.Unit)} channel {channeled.Gained} mana to {SideName(channeled.To)} ({channeled.Mana} now).",
-        BattleBlindingHit blinding => $"{UnitName(blinding.Unit)} blind {UnitName(blinding.Target)} with their blow.",
-        BattleSpellPowerSapped sapped => $"{SpellName(sapped.Spell)}: {SideName(sapped.Side)} loses {sapped.Lost} Spell Power for the battle.",
-        BattleRubbleFell rubble => $"{SpellName(rubble.Spell)} leaves rubble on {rubble.Rubble.Count} cell(s).",
-        BattleUnitActsAgain again => $"{SpellName(again.Spell)}: {UnitName(again.Unit)} acts again.",
-        BattleUnitReborn reborn => $"{UnitName(reborn.Unit)} rise from the ashes: {reborn.Count} of them.",
-        BattleUnitRevived revived => $"{SpellName(revived.Spell)}: {UnitName(revived.Unit)} regain {revived.Health} health, {revived.Count} of them now.",
-        BattleSpellDispelled dispelled => $"{SpellName(dispelled.By)} takes {SpellName(dispelled.Spell)} off {UnitName(dispelled.Unit)}.",
-        BattleUnitSpellbound spellbound => $"{SpellName(spellbound.Spell)}: {UnitName(spellbound.Unit)} cannot act.",
-        BattleUnitStunned stunned => $"{SpellName(stunned.Spell)}: {UnitName(stunned.Unit)} will lose its next action.",
-        BattleCreatureCast cast => $"{UnitName(cast.Unit)} cast {SpellName(cast.Spell)} ({cast.CastsLeft} cast(s) left).",
-        BattleUnitLeftKeep left => $"The keep falls: {UnitName(left.Unit)} come out of it.",
-        BattleSpellCast cast => $"{SideName(cast.Side)} casts {SpellName(cast.Spell)} ({cast.Cost} mana, {cast.Mana} left).",
-        BattleZoneCreated zone => $"{SpellName(zone.Spell)} covers the field until round {zone.UntilRound}.",
-        BattleZoneExpired zone => $"{SpellName(zone.Spell)} fades.",
+        BattleUnitShielded shielded => Texts.Line("battle.log.shielded", ("spell", SpellName(shielded.Spell)), ("martyr", UnitName(shielded.Martyr)),
+            ("damage", shielded.Damage), ("creature", UnitName(shielded.Unit)), ("killed", shielded.Killed)),
+        BattleManaGained or BattleManaStolen or BattleManaChanneled or BattleSpellPowerSapped => PowerLine(e),
+        BattleBlindingHit blinding => Texts.Line("battle.log.blinded", ("creature", UnitName(blinding.Unit)), ("target", UnitName(blinding.Target))),
+        BattleRubbleFell rubble => Texts.Plural("battle.log.rubble", rubble.Rubble.Count, ("spell", SpellName(rubble.Spell))),
+        BattleUnitActsAgain again => Texts.Line("battle.log.acts-again", ("spell", SpellName(again.Spell)), ("creature", UnitName(again.Unit))),
+        BattleUnitReborn reborn => Texts.Line("battle.log.reborn", ("creature", UnitName(reborn.Unit)), ("count", reborn.Count)),
+        BattleUnitRevived revived => Texts.Line("battle.log.revived",
+            ("spell", SpellName(revived.Spell)), ("creature", UnitName(revived.Unit)), ("health", revived.Health), ("count", revived.Count)),
+        BattleSpellDispelled dispelled => Texts.Line("battle.log.dispelled",
+            ("by", SpellName(dispelled.By)), ("spell", SpellName(dispelled.Spell)), ("creature", UnitName(dispelled.Unit))),
+        BattleUnitSpellbound spellbound => Texts.Line("battle.log.spellbound", ("spell", SpellName(spellbound.Spell)), ("creature", UnitName(spellbound.Unit))),
+        BattleUnitStunned stunned => Texts.Line("battle.log.stunned", ("spell", SpellName(stunned.Spell)), ("creature", UnitName(stunned.Unit))),
+        BattleCreatureCast cast => Texts.Plural("battle.log.creature-cast", cast.CastsLeft, ("creature", UnitName(cast.Unit)), ("spell", SpellName(cast.Spell))),
+        BattleUnitLeftKeep left => Texts.Line("battle.log.left-keep", ("creature", UnitName(left.Unit))),
+        BattleSpellCast cast => Texts.Line("battle.log.cast",
+            ("side", SideName(cast.Side)), ("spell", SpellName(cast.Spell)), ("cost", cast.Cost), ("mana", cast.Mana)),
+        BattleZoneCreated zone => Texts.Line("battle.log.zone", ("spell", SpellName(zone.Spell)), ("round", zone.UntilRound)),
+        BattleZoneExpired zone => Texts.Line("battle.log.zone-fades", ("spell", SpellName(zone.Spell))),
         BattleSpellApplied applied => applied.Turns is { } turns
-            ? $"{SpellName(applied.Spell)} on {UnitName(applied.Unit)} for its next {(turns == 1 ? "turn" : $"{turns} turns")}."
-            : $"{SpellName(applied.Spell)} on {UnitName(applied.Unit)} until round {applied.UntilRound}.",
-        BattleUnitSideChanged changed => $"{UnitName(changed.Unit)} now fights for {SideName(changed.Side)}.",
-        BattleSpellResisted resisted => $"{UnitName(resisted.Unit)} is untouched by {SpellName(resisted.Spell)}.",
-        BattleSpellExpired expired => $"{SpellName(expired.Spell)} on {UnitName(expired.Unit)} wears off.",
-        BattleRageGained rage => $"Blood Rage: {UnitName(rage.Unit)} has +{rage.Attack} Attack.",
+            ? Texts.Plural("battle.log.applied-turns", turns, ("spell", SpellName(applied.Spell)), ("creature", UnitName(applied.Unit)))
+            : Texts.Line("battle.log.applied-round", ("spell", SpellName(applied.Spell)), ("creature", UnitName(applied.Unit)), ("round", applied.UntilRound)),
+        BattleUnitSideChanged changed => Texts.Line("battle.log.side-changed", ("creature", UnitName(changed.Unit)), ("side", SideName(changed.Side))),
+        BattleSpellResisted resisted => Texts.Line("battle.log.resisted", ("creature", UnitName(resisted.Unit)), ("spell", SpellName(resisted.Spell))),
+        BattleSpellExpired expired => Texts.Line("battle.log.expired", ("spell", SpellName(expired.Spell)), ("creature", UnitName(expired.Unit))),
+        BattleRageGained rage => Texts.Line("battle.log.rage", ("creature", UnitName(rage.Unit)), ("attack", rage.Attack)),
         BattleWarcryUsed warcry => WarcryLine(warcry),
-        BattleUnitTerrified terrified => $"Terror: {UnitName(terrified.Unit)} loses its action.",
-        BattleUnitWaited waited => $"{UnitName(waited.Unit)} waits.",
-        BattleUnitDefended defended => $"{UnitName(defended.Unit)} defends.",
-        BattleUnitDied died => $"{UnitName(died.Unit)} perish.",
-        BattleEnded ended => ended.Reason switch
-        {
-            BattleEndReason.Retreated => $"{SideName(ended.Winner.Opponent())} retreats. {SideName(ended.Winner)} wins.",
-            BattleEndReason.Surrendered => $"{SideName(ended.Winner.Opponent())} surrenders. {SideName(ended.Winner)} wins.",
-            _ => $"{SideName(ended.Winner)} wins.",
-        },
+        BattleUnitTerrified terrified => Texts.Line("battle.log.terrified", ("creature", UnitName(terrified.Unit))),
+        BattleUnitWaited waited => Texts.Line("battle.log.waits", ("creature", UnitName(waited.Unit))),
+        BattleUnitDefended defended => Texts.Line("battle.log.defends", ("creature", UnitName(defended.Unit))),
+        BattleUnitDied died => Texts.Line("battle.log.perish", ("creature", UnitName(died.Unit))),
+        BattleEnded ended => Ended(ended),
         _ => null,
     };
 
     /// <summary>A siege structure's name in the log.</summary>
-    public static string StructureName(SiegeStructureKind kind) => kind switch
+    public static string StructureName(SiegeStructureKind kind) => Texts.Line(kind switch
     {
-        SiegeStructureKind.Wall => "wall section",
-        SiegeStructureKind.Gate => "gate",
-        SiegeStructureKind.Keep => "keep",
-        _ => "tower",
+        SiegeStructureKind.Wall => Texts.Key("battle.structure.wall"),
+        SiegeStructureKind.Gate => Texts.Key("battle.structure.gate"),
+        SiegeStructureKind.Keep => Texts.Key("battle.structure.keep"),
+        _ => Texts.Key("battle.structure.tower"),
+    });
+
+    /// <summary>A side's mana or Spell Power changed.</summary>
+    private string? PowerLine(IEvent e) => e switch
+    {
+        BattleManaGained mana => Texts.Line("battle.log.mana-gained",
+            ("spell", SpellName(mana.Spell)), ("side", SideName(mana.Side)), ("amount", mana.Gained), ("mana", mana.Mana)),
+        BattleManaStolen stolen => Texts.Line("battle.log.mana-stolen",
+            ("creature", UnitName(stolen.Unit)), ("amount", stolen.Stolen), ("side", SideName(stolen.From)), ("mana", stolen.FromMana)),
+        BattleManaChanneled channeled => Texts.Line("battle.log.mana-channeled",
+            ("creature", UnitName(channeled.Unit)), ("amount", channeled.Gained), ("side", SideName(channeled.To)), ("mana", channeled.Mana)),
+        BattleSpellPowerSapped sapped => Texts.Line("battle.log.power-sapped",
+            ("spell", SpellName(sapped.Spell)), ("side", SideName(sapped.Side)), ("amount", sapped.Lost)),
+        _ => null,
     };
+
+    private string SiegeDamaged(BattleUnitSiegeDamaged e) =>
+        e.Source == SiegeDamageSource.Moat
+            ? Texts.Line("battle.log.moat", ("creature", UnitName(e.Unit)), ("damage", e.Damage), ("killed", e.Killed))
+            : Texts.Line("battle.log.structure-shoots",
+                ("structure", StructureName(e.Structure is { } id && _structures.TryGetValue(id, out var kind) ? kind : SiegeStructureKind.Tower)),
+                ("creature", UnitName(e.Unit)), ("damage", e.Damage), ("killed", e.Killed));
+
+    private string Ended(BattleEnded e) => Texts.Line(e.Reason switch
+    {
+        BattleEndReason.Retreated => Texts.Key("battle.log.retreats"),
+        BattleEndReason.Surrendered => Texts.Key("battle.log.surrenders"),
+        _ => Texts.Key("battle.log.wins"),
+    }, ("loser", SideName(e.Winner.Opponent())), ("winner", SideName(e.Winner)));
 
     private string Start(BattleStarted e)
     {
@@ -112,7 +135,7 @@ public sealed class BattleNarrator(Func<GameState> state)
         _structures.Clear();
         foreach (var side in new[] { BattleSide.Attacker, BattleSide.Defender })
         {
-            _sides[side] = NameOf(game, battle.Participant(side));
+            _sides[side] = Named(game, battle.Participant(side));
         }
 
         foreach (var info in e.Units)
@@ -125,84 +148,87 @@ public sealed class BattleNarrator(Func<GameState> state)
             _structures[structure.Structure] = structure.Kind;
         }
 
-        var sides = $"{SideName(BattleSide.Attacker)} against {SideName(BattleSide.Defender)}.";
-        return e.IsAmbush ? $"Ambush! {sides}" : sides;
+        return Texts.Line(e.IsAmbush ? Texts.Key("battle.log.ambush") : Texts.Key("battle.log.start"),
+            ("attacker", SideName(BattleSide.Attacker)), ("defender", SideName(BattleSide.Defender)));
     }
 
     private string Attacked(BattleUnitAttacked e)
     {
-        var verb = e.Kind switch
+        var blow = Texts.Line(e.Kind switch
         {
-            BattleAttackKind.Ranged => "shoots",
-            BattleAttackKind.Retaliation => "strikes back at",
-            BattleAttackKind.RangedRetaliation => "shoots back at",
-            BattleAttackKind.Area => "also hits",
-            _ => "attacks",
-        };
-        var luck = e.Luck switch
+            BattleAttackKind.Ranged => Texts.Key("battle.log.shoots"),
+            BattleAttackKind.Retaliation => Texts.Key("battle.log.strikes-back"),
+            BattleAttackKind.RangedRetaliation => Texts.Key("battle.log.shoots-back"),
+            BattleAttackKind.Area => Texts.Key("battle.log.also-hits"),
+            _ => Texts.Key("battle.log.attacks"),
+        }, ("attacker", UnitName(e.Attacker)), ("target", UnitName(e.Target)), ("damage", e.Damage), ("killed", e.Killed));
+        return e.Luck switch
         {
-            HitLuck.Lucky => " Lucky strike!",
-            HitLuck.Unlucky => " Bad luck!",
-            _ => string.Empty,
+            HitLuck.Lucky => $"{blow} {Texts.Line("battle.log.lucky")}",
+            HitLuck.Unlucky => $"{blow} {Texts.Line("battle.log.unlucky")}",
+            _ => blow,
         };
-        return $"{UnitName(e.Attacker)} {verb} {UnitName(e.Target)}: {e.Damage} damage, {e.Killed} killed.{luck}";
     }
 
     private string StructureShot(SiegeStructureShot e)
     {
         var machine = UnitName(e.Machine);
         var name = StructureName(_structures.GetValueOrDefault(e.Structure, SiegeStructureKind.Tower));
-        return !e.Hit ? $"The {machine} misses the {name}."
-            : e.Health == 0 ? $"The {machine} destroys the {name}."
-            : $"The {machine} hits the {name}: {e.Health} hit point(s) left.";
+        return !e.Hit ? Texts.Line("battle.log.machine-misses", ("machine", machine), ("structure", name))
+            : e.Health == 0 ? Texts.Line("battle.log.machine-destroys", ("machine", machine), ("structure", name))
+            : Texts.Plural("battle.log.machine-hits", e.Health, ("machine", machine), ("structure", name));
     }
 
     private string StructureDamaged(SiegeStructureDamaged e)
     {
         var name = StructureName(_structures.GetValueOrDefault(e.Structure, SiegeStructureKind.Tower));
         var who = e.Unit is { } unit ? UnitName(unit) : SpellName(e.Spell ?? string.Empty);
-        return e.Health == 0 ? $"{who} destroy the {name}." : $"{who} hit the {name}: {e.Damage} damage, {e.Health} hit point(s) left.";
+        return e.Health == 0
+            ? Texts.Line("battle.log.structure-destroyed", ("attacker", who), ("structure", name))
+            : Texts.Plural("battle.log.structure-hit", e.Health, ("attacker", who), ("structure", name), ("damage", e.Damage));
     }
 
     private string Morale(BattleMoraleTriggered e) => e.Effect switch
     {
-        MoraleEffect.ExtraAction => $"High morale: {UnitName(e.Unit)} acts again.",
-        MoraleEffect.Haste => $"High morale: {UnitName(e.Unit)} is eager this round (+50 % initiative).",
-        MoraleEffect.SkipTurn => $"Low morale: {UnitName(e.Unit)} freezes and loses its turn.",
-        MoraleEffect.Slow => $"Low morale: {UnitName(e.Unit)} hesitates this round (−50 % initiative).",
+        MoraleEffect.ExtraAction => Texts.Line("battle.log.morale-extra", ("creature", UnitName(e.Unit))),
+        MoraleEffect.Haste => Texts.Line("battle.log.morale-haste", ("creature", UnitName(e.Unit))),
+        MoraleEffect.SkipTurn => Texts.Line("battle.log.morale-skip", ("creature", UnitName(e.Unit))),
+        MoraleEffect.Slow => Texts.Line("battle.log.morale-slow", ("creature", UnitName(e.Unit))),
         _ => string.Empty,
     };
 
     /// <summary>The log line of a warcry (ADR-067).</summary>
     private string WarcryLine(BattleWarcryUsed e) => e.Warcry switch
     {
-        Warcry.Rally => $"{SideName(e.Side)} rallies: +{PrimalFury.RallyMorale} morale for {PrimalFury.RallyRounds} rounds.",
-        Warcry.Intimidate => $"{SideName(e.Side)} intimidates the enemy: −1 morale, −20 % initiative for {PrimalFury.IntimidateRounds} rounds.",
-        _ => $"{SideName(e.Side)} roars a terror cry: {e.Affected.Count} enemy stack(s) will lose their next action.",
+        Warcry.Rally => Texts.Line("battle.log.rally", ("side", SideName(e.Side)), ("morale", PrimalFury.RallyMorale), ("rounds", PrimalFury.RallyRounds)),
+        Warcry.Intimidate => Texts.Line("battle.log.intimidate", ("side", SideName(e.Side)), ("rounds", PrimalFury.IntimidateRounds)),
+        _ => Texts.Plural("battle.log.terror", e.Affected.Count, ("side", SideName(e.Side))),
     };
 
     private string Summoned(BattleUnitSummoned e)
     {
         Join(e.Unit);
-        return $"{SpellName(e.Spell)} calls {e.Added} {UnitName(e.Unit.Unit)} for the battle.";
+        return Texts.Line("battle.log.summoned", ("spell", SpellName(e.Spell)), ("count", e.Added), ("creature", UnitName(e.Unit.Unit)));
     }
 
     private string Copied(BattleUnitCopied e)
     {
         Join(e.Unit);
-        return $"{SpellName(e.Spell)}: a copy of {UnitName(e.Original)} fights until round {e.UntilRound}, or until it is hit.";
+        return Texts.Line("battle.log.copied", ("spell", SpellName(e.Spell)), ("creature", UnitName(e.Original)), ("round", e.UntilRound));
     }
 
     private string Raised(BattleUnitRaised e)
     {
         Join(e.Unit);
-        return $"{SpellName(e.Spell)}: {e.Unit.Count} {state().Creatures.Get(e.Unit.Creature).Name} rise where {UnitName(e.From)} fell.";
+        return Texts.Line("battle.log.raised", ("spell", SpellName(e.Spell)), ("count", e.Unit.Count),
+            ("raised", state().Creatures.Get(e.Unit.Creature).Name), ("creature", UnitName(e.From)));
     }
 
     private string Split(BattleUnitSplit e)
     {
         Join(e.Unit);
-        return $"{SpellName(e.Spell)} takes {e.Unit.Count} of {UnitName(e.From)}; {e.FromCount} stay on their side.";
+        return Texts.Line("battle.log.split",
+            ("spell", SpellName(e.Spell)), ("taken", e.Unit.Count), ("creature", UnitName(e.From)), ("left", e.FromCount));
     }
 
     /// <summary>A stack that came onto the field during the battle; one already known (a summoned stack that grew) keeps its name.</summary>
@@ -210,24 +236,27 @@ public sealed class BattleNarrator(Func<GameState> state)
 
     private string SpellName(Common.SpellId spell) => state().Spells.TryGet(spell, out var definition) ? definition.Name : spell.Value;
 
-    public static string NameOf(GameState state, BattleParticipant participant)
+    /// <summary>Who fights for a side: its hero, a town's garrison, a guard; the side itself for neither.</summary>
+    public static string NameOf(GameState state, BattleParticipant participant) => Named(state, participant).Text;
+
+    /// <summary><see cref="NameOf"/> as it is kept through the battle: written in the language chosen each time it is told.</summary>
+    private static KeyedLine Named(GameState state, BattleParticipant participant)
     {
         if (participant.Hero is { } hero && state.FindHero(hero) is { } found)
         {
-            return found.Name;
+            return KeyedLine.Written(found.Name);
         }
 
         return participant.Guard is { } guard
             ? state.FindObject(guard) switch
             {
-                Town town => $"{town.Name} garrison",
-                MonsterGuard monster => state.Creatures.TryGet(monster.Creature, out var creature) ? $"Neutral {creature.Name}" : "Neutral monsters",
-                Mine mine => $"{mine.Definition.Name} guard",
-                CreatureDwelling dwelling => $"{dwelling.Definition.Name} guard",
-                CreatureBank bank => $"{bank.Definition.Name} guard",
-                PandorasBox => "Pandora's box guard",
-                _ => "Neutral",
+                Town town => KeyedLine.Of("battle.side.garrison", ("town", town.Name)),
+                MonsterGuard monster => state.Creatures.TryGet(monster.Creature, out var creature)
+                    ? KeyedLine.Of("battle.side.neutral-creature", ("creature", creature.Name))
+                    : KeyedLine.Of("battle.side.neutral-monsters"),
+                Mine or CreatureDwelling or CreatureBank or PandorasBox => KeyedLine.Of("battle.side.guard", ("site", state.GetObject(guard).Definition.Name)),
+                _ => KeyedLine.Of("battle.side.neutral"),
             }
-            : participant.Side.ToString();
+            : KeyedLine.Of(EnumNames.Key(participant.Side));
     }
 }

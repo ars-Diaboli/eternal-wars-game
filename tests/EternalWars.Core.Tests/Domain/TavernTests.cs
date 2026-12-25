@@ -154,7 +154,7 @@ public class TavernTests
         var state = World(TownIds.Haven, tavernLevel: 0);
 
         Assert.Empty(Offers(state));
-        Assert.Contains("no tavern", TavernRules.CheckHire(state, TownOf(state), "haven.aldric")!, StringComparison.Ordinal);
+        Assert.Contains("no tavern", TavernRules.CheckHire(state, TownOf(state), "haven.aldric")!.Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -351,7 +351,7 @@ public class TavernTests
 
         var blocked = World(TownIds.Haven, tavernLevel: 1);
         TownOf(blocked).SetLevel(BuiltInBuildings.Fort, 0);
-        Assert.Contains("Fort", TownRules.CheckBuild(blocked, TownOf(blocked), BuiltInBuildings.Tavern)!, StringComparison.Ordinal);
+        Assert.Contains("Fort", TownRules.CheckBuild(blocked, TownOf(blocked), BuiltInBuildings.Tavern)!.Text, StringComparison.Ordinal);
     }
 
     [Fact]

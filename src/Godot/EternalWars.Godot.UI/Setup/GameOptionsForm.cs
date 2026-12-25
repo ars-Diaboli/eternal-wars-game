@@ -31,12 +31,14 @@ internal sealed class GameOptionsForm
     /// <summary>An option changed (the seed too).</summary>
     public event Action? Changed;
 
-    public string FogText => _fog.GetItemText(_fog.Selected);
+    /// <summary>The fog of war chosen, for a LAN lobby.</summary>
+    public KeyedLine Fog => KeyedLine.Of((FogMode)_fog.GetSelectedId() == FogMode.PermanentReveal ? "setup.fog.permanent" : "setup.fog.refog");
 
     public Difficulty Difficulty => _difficulty.Selected;
 
-    /// <summary>The turn timer in words: its minutes, or off.</summary>
-    public string TimerText => _timerOn.ButtonPressed ? $"{(int)_timerMinutes.Value} min" : "off";
+    /// <summary>The turn timer chosen, for a LAN lobby: its minutes, or off.</summary>
+    public KeyedLine Timer => _timerOn.ButtonPressed ? KeyedLine.Of("setup.game-options.minutes", ("minutes", (int)_timerMinutes.Value))
+        : KeyedLine.Of("setup.game-options.timer-off");
 
     /// <summary>The collapsed advanced rules: fog of war, difficulty, turn timer, and the seed in a debug build.</summary>
     public VBoxContainer Build()

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Turns;
@@ -64,12 +65,12 @@ public sealed class TurnService
     {
         if (!_state.IsStarted)
         {
-            throw new CommandRefusedException("The game has not started yet.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.session.not-started"));
         }
 
         if (_state.PendingDecision is not null)
         {
-            throw new CommandRefusedException("Resolve the pending decision before ending the turn.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.decision-before-end"));
         }
 
         // The turn's end is recorded before TurnEnded tells of it (ADR-214); the next turn, with its own events, follows the event.

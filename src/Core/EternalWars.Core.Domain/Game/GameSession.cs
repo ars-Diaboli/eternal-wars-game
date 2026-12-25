@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -324,7 +325,7 @@ public sealed class GameSession
         using var views = _viewFailures.Hold();
         if (TournamentRules.WhyNot(State) is { } notATournament)
         {
-            throw new InvalidOperationException(notATournament); // the new-game screen asks first (ADR-366)
+            throw new InvalidOperationException(notATournament.Text); // the new-game screen asks first (ADR-366)
         }
 
         if (_startingOrStarted || State.IsStarted)
@@ -362,7 +363,7 @@ public sealed class GameSession
         ArgumentNullException.ThrowIfNull(command);
         if (_viewFailures.Holding || _dispatching)
         {
-            return CommandResult.Rejected("A command cannot run during another command or event.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.session.busy"));
         }
 
         using var views = _viewFailures.Hold();
@@ -381,12 +382,12 @@ public sealed class GameSession
     {
         if (!State.IsStarted)
         {
-            return CommandResult.Rejected("The game has not started yet.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.session.not-started"));
         }
 
         if (State.IsOver)
         {
-            return CommandResult.Rejected("The game is over.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.session.over"));
         }
 
         // A simultaneous day's conflict stops the day until the host plays it again turn by turn (ADR-197).
@@ -403,7 +404,7 @@ public sealed class GameSession
         // A play-test's cheats are for one computer: a LAN game refuses them (ADR-267).
         if (Route is not null && command is CheatResourcesCommand or CheatLevelsCommand or CheatCreaturesCommand)
         {
-            return CommandResult.Rejected("Cheats are not allowed in a LAN game.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.session.lan-cheats"));
         }
 
         if (Route?.Route(command) is { } routed)
@@ -413,7 +414,7 @@ public sealed class GameSession
 
         if (FollowsHost)
         {
-            return CommandResult.Rejected("This computer follows the host's game: its commands go to the host.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.session.follows-host"));
         }
 
         object? outcome;
@@ -436,7 +437,7 @@ public sealed class GameSession
                     throw new InvalidOperationException($"{command} was refused ({e.Message}) after it had changed the game.", e);
                 }
 
-                return CommandResult.Rejected(e.Message) with { ChangesNothing = e.ChangesNothing };
+                return CommandResult.Rejected(e.Reason) with { ChangesNothing = e.ChangesNothing };
             }
 
             _log.Add(command);
@@ -489,11 +490,11 @@ public sealed class GameSession
     /// Who may give the command now: a battle command (<see cref="IBattleCommand"/>) whoever's turn it is while a battle is fought, the auto combat
     /// setting and the computer taking a player over at any time, everything else in the player's own turn; a hero command (<see cref="IHeroCommand"/>) only for an own hero on the map.
     /// </summary>
-    private string? Authorize(GameCommand command)
+    private KeyedLine? Authorize(GameCommand command)
     {
         if (!State.HasPlayer(command.Player))
         {
-            return $"Unknown player {command.Player}.";
+            return KeyedLine.Of("refusal.unknown-player", ("player", command.Player.Value + 1));
         }
 
         // In battle each side is commanded by its own player, whoever's turn it is on the map; on a simultaneous day in the battle of its own (ADR-366).
@@ -517,19 +518,19 @@ public sealed class GameSession
         {
             if (State.MapHero(hero) is null)
             {
-                return $"Unknown hero {hero}.";
+                return KeyedLine.Of("refusal.unknown-hero", ("hero", hero.Value));
             }
 
             if (State.GetHero(hero).Owner != command.Player)
             {
-                return $"{hero} does not belong to {command.Player}.";
+                return KeyedLine.Of("refusal.hero-not-owned", ("hero", hero), ("player", command.Player));
             }
         }
 
         // The stack's receiver must be on the map too; whether the two may trade is the army's rule.
         if (command is MoveStackCommand { ToHero: var to } && State.MapHero(to) is null)
         {
-            return $"Unknown hero {to}.";
+            return KeyedLine.Of("refusal.unknown-hero", ("hero", to.Value));
         }
 
         return null;

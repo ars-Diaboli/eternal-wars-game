@@ -22,13 +22,14 @@ public sealed record NewMapRequest(NewMapSettings Settings, int? Template = null
 public partial class NewMapWizard : Control
 {
     private const int Other = -1;
-    private static readonly string[] StepTitles = ["Size and ground", "Players", "Template"];
+    private static readonly string[] StepTitles = [Texts.Key("editor.new-map-wizard.size-ground"), Texts.Key("editor.new-map-wizard.players"),
+        Texts.Key("editor.new-map-wizard.template")];
 
     private readonly Label _title = new();
     private readonly List<VBoxContainer> _steps = [];
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.WizardTextWidth) };
-    private readonly Button _back = new() { Text = "Back", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
-    private readonly Button _next = new() { Text = "Next", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _back = new() { Text = Texts.Key("common.back"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _next = new() { Text = Texts.Key("editor.new-map-wizard.next"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
     private readonly Button _finish = new() { CustomMinimumSize = UiSizes.Width(150) };
     private readonly SpinBox _width = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Format = Texts.Line("number.width", ("value", "%d")), CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
     private readonly SpinBox _height = new() { MinValue = MapSizes.MinDimension, MaxValue = MapSizes.MaxDimension, Format = Texts.Line("number.height", ("value", "%d")), CustomMinimumSize = UiSizes.Width(UiSizes.MapSideFieldWidth) };
@@ -59,7 +60,7 @@ public partial class NewMapWizard : Control
         _humans.AddRange(defaults.Humans);
 
         var rows = EditorOverlay.Build(this);
-        rows.AddChild(new Label { Text = "New map", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.title"), HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(_title);
         _steps.Add(SizeStep());
         _steps.Add(PlayersStep());
@@ -75,7 +76,7 @@ public partial class NewMapWizard : Control
         _back.Pressed += () => Show(_step - 1);
         _next.Pressed += () => Show(_step + 1);
         _finish.Pressed += Finish;
-        var cancel = new Button { Text = "Cancel", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+        var cancel = new Button { Text = Texts.Key("common.cancel"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         cancel.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(_back);
         buttons.AddChild(_next);
@@ -104,7 +105,7 @@ public partial class NewMapWizard : Control
     private VBoxContainer SizeStep()
     {
         var step = new VBoxContainer();
-        step.AddChild(new Label { Text = "Size" });
+        step.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.size") });
         var sizes = new HFlowContainer();
         step.AddChild(sizes);
         var group = new ButtonGroup();
@@ -113,27 +114,27 @@ public partial class NewMapWizard : Control
             sizes.AddChild(Choice($"{size} × {size}", group, _size == size, () => PickSize(size)));
         }
 
-        sizes.AddChild(Choice("Other size", group, _size == Other, () => PickSize(Other)));
+        sizes.AddChild(Choice(Texts.Line("editor.new-map-wizard.other-size"), group, _size == Other, () => PickSize(Other)));
         _otherSize.AddChild(_width);
         _otherSize.AddChild(_height);
-        _otherSize.AddChild(new Label { Text = $"({MapSizes.MinDimension} to {MapSizes.MaxDimension} tiles a side)" });
+        _otherSize.AddChild(new Label { Text = Texts.Line("editor.new-map-wizard.tiles-side", ("least", MapSizes.MinDimension), ("most", MapSizes.MaxDimension)) });
         _otherSize.Visible = _size == Other;
         step.AddChild(_otherSize);
 
-        step.AddChild(new Label { Text = "Levels" });
+        step.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.levels") });
         var levels = new HBoxContainer();
         step.AddChild(levels);
         var levelGroup = new ButtonGroup();
-        levels.AddChild(Choice("The surface", levelGroup, !_underground, () => _underground = false));
-        levels.AddChild(Choice("The surface and the underground", levelGroup, _underground, () => _underground = true));
+        levels.AddChild(Choice(Texts.Line("editor.new-map-wizard.surface"), levelGroup, !_underground, () => _underground = false));
+        levels.AddChild(Choice(Texts.Line("editor.new-map-wizard.both-levels"), levelGroup, _underground, () => _underground = true));
 
-        step.AddChild(new Label { Text = "Ground" });
+        step.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.ground") });
         var terrains = new HFlowContainer();
         step.AddChild(terrains);
         var terrainGroup = new ButtonGroup();
         foreach (var terrain in NewMapSettings.Terrains)
         {
-            terrains.AddChild(Choice(Words(terrain.ToString()), terrainGroup, terrain == _terrain, () => _terrain = terrain));
+            terrains.AddChild(Choice(terrain.Name(), terrainGroup, terrain == _terrain, () => _terrain = terrain));
         }
 
         return step;
@@ -150,11 +151,11 @@ public partial class NewMapWizard : Control
         var step = new VBoxContainer();
         var count = new HBoxContainer();
         step.AddChild(count);
-        count.AddChild(new Label { Text = "Players", CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
+        count.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.players-count"), CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
         _players.Value = _humans.Count;
         _players.ValueChanged += value => SetPlayers((int)value);
         count.AddChild(_players);
-        step.AddChild(new Label { Text = "Each player is a person or the computer by default; the new-game screen may change it." });
+        step.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.players-tip") });
         step.AddChild(_kinds);
         ShowKinds();
         return step;
@@ -186,19 +187,19 @@ public partial class NewMapWizard : Control
             _kinds.AddChild(row);
             row.AddChild(new Label { Text = Player.ColourNames[slot], CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
             var group = new ButtonGroup();
-            row.AddChild(Choice("Person", group, _humans[slot], () => _humans[index] = true));
-            row.AddChild(Choice("Computer", group, !_humans[slot], () => _humans[index] = false));
+            row.AddChild(Choice(Texts.Line("editor.new-map-wizard.person"), group, _humans[slot], () => _humans[index] = true));
+            row.AddChild(Choice(Texts.Line("common.computer"), group, !_humans[slot], () => _humans[index] = false));
         }
     }
 
     private VBoxContainer TemplateStep()
     {
         var step = new VBoxContainer();
-        step.AddChild(new Label { Text = "Start blank, or generate the map from a template:" });
+        step.AddChild(new Label { Text = Texts.Key("editor.new-map-wizard.template-question") });
         var list = new HFlowContainer();
         step.AddChild(list);
         var group = new ButtonGroup();
-        list.AddChild(Choice("None: a blank map", group, true, () => PickTemplate(null)));
+        list.AddChild(Choice(Texts.Line("editor.new-map-wizard.no-template"), group, true, () => PickTemplate(null)));
         for (var i = 0; i < _templates.Count; i++)
         {
             var index = i;
@@ -231,14 +232,14 @@ public partial class NewMapWizard : Control
         {
             var template = _templates[index];
             var (size, players) = Fitted(template);
-            _templateNote.Text = $"{template.Description}\nYou finish in the Generate tab: {template.Name} at {size} × {size} for {players} " +
-                $"player{(players == 1 ? "" : "s")}; the template decides the ground and the levels. Press Generate there.";
-            _finish.Text = "Go to Generate";
+            _templateNote.Text = $"{template.Description}\n" + Texts.Plural("editor.new-map-wizard.template-note", players,
+                ("template", template.Name), ("size", $"{size} × {size}"));
+            _finish.Text = Texts.Key("editor.new-map-wizard.go-generate");
         }
         else
         {
-            _templateNote.Text = "The map opens blank: the ground in one terrain, a hero for each player.";
-            _finish.Text = "Create map";
+            _templateNote.Text = Texts.Key("editor.new-map-wizard.blank-note");
+            _finish.Text = Texts.Key("editor.new-map-wizard.create-map");
         }
     }
 
@@ -246,7 +247,7 @@ public partial class NewMapWizard : Control
     {
         if (step == 1 && Settings.Problem() is { } problem)
         {
-            _status.Text = problem;
+            _status.Text = problem.Text;
             return;
         }
 
@@ -257,7 +258,7 @@ public partial class NewMapWizard : Control
             _steps[i].Visible = i == _step;
         }
 
-        _title.Text = $"Step {_step + 1} of {_steps.Count}: {StepTitles[_step]}";
+        _title.Text = Texts.Line("editor.new-map-wizard.step", ("step", _step + 1), ("count", _steps.Count), ("title", Texts.Line(StepTitles[_step])));
         _back.Disabled = _step == 0;
         _next.Disabled = _step == _steps.Count - 1;
         ShowFinish();
@@ -268,7 +269,7 @@ public partial class NewMapWizard : Control
         var settings = Settings;
         if (settings.Problem() is { } problem)
         {
-            _status.Text = problem;
+            _status.Text = problem.Text;
             return;
         }
 
@@ -301,8 +302,4 @@ public partial class NewMapWizard : Control
         };
         return button;
     }
-
-    /// <summary>"ForestFloor" as "Forest floor".</summary>
-    private static string Words(string name) =>
-        string.Concat(name.Select((c, i) => i > 0 && char.IsUpper(c) ? $" {char.ToLowerInvariant(c)}" : c.ToString()));
 }

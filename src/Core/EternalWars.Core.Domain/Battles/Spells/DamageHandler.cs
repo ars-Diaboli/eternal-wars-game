@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -20,11 +21,11 @@ internal sealed class DamageHandler : SpellEffectHandler
     public override SpellSecondAim SecondAim(SpellEffect effect) => effect.DrainPercent > 0 ? SpellSecondAim.Stack : SpellSecondAim.None;
 
     /// <summary>A drain's drinker, when one is named, is a living own creature stack not in Stasis (ADR-151).</summary>
-    public override string? SecondRefusal(CastContext cast, BattleUnit unit) =>
+    public override KeyedLine? SecondRefusal(CastContext cast, BattleUnit unit) =>
         cast.Effect.DrainPercent > 0 && cast.Second is { } healed
             ? cast.Battle.FindUnit(healed) is { IsAlive: true, IsMachine: false } drinker && drinker.Side == cast.Side && !drinker.Has(SpellStatus.Stasis)
                 ? null
-                : $"{cast.Known.Spell.Name} heals a living own stack."
+                : KeyedLine.Of("refusal.cast.heals-own", ("spell", cast.Known.Spell.Name))
             : null;
 
     /// <summary>

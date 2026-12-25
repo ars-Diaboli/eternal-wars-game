@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
 using static EternalWars.Core.Tests.TestWorld;
@@ -159,8 +160,8 @@ public class PresentationTests
         Assert.Equal(SoundCue.Pickup, SoundCues.Of(new ResourcePileCollected(A, new(1), ResourceType.Ore, 5), state, BlueHere));
         Assert.Equal(SoundCue.TurnStart, SoundCues.Of(new TurnStarted(Blue, GameDate.First), state, BlueHere));
         Assert.Null(SoundCues.Of(new TurnStarted(Red, GameDate.First), state, BlueHere));
-        Assert.Equal(SoundCue.GameWon, SoundCues.Of(new GameEnded([Blue], "won", GameDate.First), state, BlueHere));
-        Assert.Equal(SoundCue.GameLost, SoundCues.Of(new GameEnded([Red], "won", GameDate.First), state, BlueHere));
+        Assert.Equal(SoundCue.GameWon, SoundCues.Of(new GameEnded([Blue], KeyedLine.Written("won"), GameDate.First), state, BlueHere));
+        Assert.Equal(SoundCue.GameLost, SoundCues.Of(new GameEnded([Red], KeyedLine.Written("won"), GameDate.First), state, BlueHere));
 
         // the chronicle knows the sides of the battle last started
         session.Execute(new EternalWars.Core.Domain.Commands.MoveHeroCommand(Blue, A, new(2, 0)));

@@ -41,8 +41,8 @@ public class CreatureSpellChoiceTests
         Assert.Equal(["arcana.magic-arrow"], BattleMagic.CreatureSpells(battle.State, casters).Select(k => k.Spell.Id.Value));
 
         battle.StartWith(casters);
-        Assert.Equal("caster has no cast of Firebolt left.", battle.Engine.CreatureCast(enemy.Id, null, "chaos.firebolt"));
-        Assert.Equal("caster has no spell to cast now.", battle.Engine.CreatureCast(enemy.Id, null, "light.heal"));
+        Assert.Equal("caster has no cast of Firebolt left.", battle.Engine.CreatureCast(enemy.Id, null, "chaos.firebolt")?.Text);
+        Assert.Equal("caster has no spell to cast now.", battle.Engine.CreatureCast(enemy.Id, null, "light.heal")?.Text);
     }
 
     [Fact]

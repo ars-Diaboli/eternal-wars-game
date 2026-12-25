@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -46,7 +47,8 @@ public partial class HeroPortraitCard : BoxContainer
     private readonly GridContainer _bars = new() { Columns = 2 };
     private readonly HBoxContainer _levelUps = new();
     private readonly Label _levelUpText = new();
-    private readonly Button _open = new Button { Text = "Open", TooltipText = "Choose the skills of the levels gained" }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
+    private readonly Button _open = new Button { Text = Texts.Key("widget.hero-portrait-card.open"),
+        TooltipText = Texts.Key("widget.hero-portrait-card.open-tip") }.WithIcon(UiIcon.LevelUpOpen, keepText: true);
     private HeroId? _hero;
 
     internal VBoxContainer Header { get; } = new();
@@ -145,33 +147,39 @@ public partial class HeroPortraitCard : BoxContainer
         ShowBeside(state, hero);
 
         Clear(_stats);
-        _stats.AddChild(Stat(state, hero, HeroStat.Attack, HeroStatIcon.Attack, "Attack", hero.TotalAttack.ToString(CultureInfo.InvariantCulture)));
-        _stats.AddChild(Stat(state, hero, HeroStat.Defense, HeroStatIcon.Defense, "Defense", hero.TotalDefense.ToString(CultureInfo.InvariantCulture)));
-        _stats.AddChild(Stat(state, hero, HeroStat.SpellPower, HeroStatIcon.SpellPower, "Spell Power", hero.TotalSpellPower.ToString(CultureInfo.InvariantCulture)));
-        _stats.AddChild(Stat(state, hero, HeroStat.Knowledge, HeroStatIcon.Knowledge, "Knowledge", hero.TotalKnowledge.ToString(CultureInfo.InvariantCulture)));
+        _stats.AddChild(Stat(state, hero, HeroStat.Attack, HeroStatIcon.Attack, Texts.Line("stat.attack"), hero.TotalAttack.ToString(CultureInfo.InvariantCulture)));
+        _stats.AddChild(Stat(state, hero, HeroStat.Defense, HeroStatIcon.Defense, Texts.Line("stat.defense"),
+            hero.TotalDefense.ToString(CultureInfo.InvariantCulture)));
+        _stats.AddChild(Stat(state, hero, HeroStat.SpellPower, HeroStatIcon.SpellPower, Texts.Line("stat.spell-power"),
+            hero.TotalSpellPower.ToString(CultureInfo.InvariantCulture)));
+        _stats.AddChild(Stat(state, hero, HeroStat.Knowledge, HeroStatIcon.Knowledge, Texts.Line("stat.knowledge"),
+            hero.TotalKnowledge.ToString(CultureInfo.InvariantCulture)));
 
         Clear(_bars);
         Clear(_spirits);
         var next = HeroCard.ExperienceToNext(hero);
-        ShowGauge(HeroStatIcon.Experience, "XP", GaugeBar.Experience, next ?? new Gauge(1, 1),
+        ShowGauge(HeroStatIcon.Experience, Texts.Line("widget.hero-portrait-card.xp"), GaugeBar.Experience, next ?? new Gauge(1, 1),
             next is { } gauge ? $"{Number(gauge.Value)}/{Number(gauge.Max)}" : Number(hero.Experience),
-            hero.PendingLevelUps > 0 ? $"Experience {Number(hero.Experience)}: level-ups wait"
-            : next is { } to ? $"Experience {Number(hero.Experience)}: {Number(to.Max - to.Value)} to level {hero.Level + 1}"
-            : $"Experience {Number(hero.Experience)}: the highest level");
-        ShowGauge(HeroStatIcon.Mana, "Mana", GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}", $"Mana {hero.Mana} of {hero.MaxMana}");
-        ShowGauge(HeroStatIcon.Movement, "Move", GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
+            hero.PendingLevelUps > 0 ? Texts.Line("widget.hero-portrait-card.experience-waiting", ("experience", Number(hero.Experience)))
+            : next is { } to ? Texts.Line("widget.hero-portrait-card.experience", ("experience", Number(hero.Experience)),
+                ("needed", Number(to.Max - to.Value)), ("level", hero.Level + 1))
+            : Texts.Line("widget.hero-portrait-card.experience-full", ("experience", Number(hero.Experience))));
+        ShowGauge(HeroStatIcon.Mana, Texts.Line("stat.mana"), GaugeBar.Mana, new Gauge(hero.Mana, hero.MaxMana), $"{hero.Mana}/{hero.MaxMana}",
+            Texts.Line("widget.hero-portrait-card.mana-tip", ("mana", hero.Mana), ("max", hero.MaxMana)));
+        ShowGauge(HeroStatIcon.Movement, Texts.Line("widget.hero-portrait-card.move"), GaugeBar.Movement, new Gauge(hero.MovementPoints, hero.MaxMovementPoints),
             $"{Number(hero.MovementPoints)}/{Number(hero.MaxMovementPoints)}",
-            $"Movement left today {Number(hero.MovementPoints)} of {Number(hero.MaxMovementPoints)}\n{Sources(state, hero, HeroStat.Movement, "A day's movement")}");
+            Texts.Line("widget.hero-portrait-card.movement-tip", ("movement", Number(hero.MovementPoints)),
+                ("max", Number(hero.MaxMovementPoints))) + "\n" + Sources(state, hero, HeroStat.Movement, Texts.Line("widget.hero-portrait-card.days-movement")));
 
         if (!_prospect)
         {
-            _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, "Morale", HeroCard.Signed(hero.TotalMorale)));
-            _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, "Luck", HeroCard.Signed(hero.TotalLuck)));
+            _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, Texts.Line("stat.morale"), HeroCard.Signed(hero.TotalMorale)));
+            _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, Texts.Line("stat.luck"), HeroCard.Signed(hero.TotalLuck)));
             _spirits.AddChild(Scouting(state, hero));
         }
 
         _levelUps.Visible = hero.PendingLevelUps > 0;
-        _levelUpText.Text = hero.PendingLevelUps == 1 ? "A level-up waits" : $"{hero.PendingLevelUps} level-ups wait";
+        _levelUpText.Text = Texts.Plural("widget.hero-portrait-card.level-ups", hero.PendingLevelUps);
     }
 
     /// <summary>
@@ -205,17 +213,17 @@ public partial class HeroPortraitCard : BoxContainer
             var text = specialty.Describe(state.Spells);
             var icon = HeroIcons.Specialty(specialty, _tileIcon) ?? UiIcons.Get(UiIcon.Help, _tileIcon);
             var tile = PortraitTile(icon, "");
-            tile.SetMeta(UiIcons.StatusLabelMeta, "Specialty");
+            tile.SetMeta(UiIcons.StatusLabelMeta, Texts.Key("widget.hero-portrait-card.specialty"));
             tile.SetMeta(UiIcons.StatusDetailMeta, text);
             tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, "Specialty");
-            tiles.AddChild(tile.WithInfo(_ => new InfoSheet(hero.Name, "Specialty", [text])));
+            tiles.AddChild(tile.WithInfo(_ => new InfoSheet(hero.Name, Texts.Line("widget.hero-portrait-card.specialty"), [text])));
         }
 
         if (_prospect && StartingSpell(state, hero) is var (id, rank))
         {
             // The tavern's card (ADR-508): the spell the hero's book starts with, beside the specialty.
             var spell = state.Spells.Get(id);
-            var tile = PortraitTile(SpellIcons.Get(id, _tileIcon), $"Starting spell: {spell.Name}");
+            var tile = PortraitTile(SpellIcons.Get(id, _tileIcon), Texts.Line("widget.hero-portrait-card.starting-spell", ("spell", spell.Name)));
             tile.SetMeta(Shared.Controls.AutoInput.LabelMeta, spell.Name);
             if (SpellIcons.Get(id, _tileIcon) is null)
             {
@@ -277,8 +285,9 @@ public partial class HeroPortraitCard : BoxContainer
 
     /// <summary>The scouting radius with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.</summary>
     private static Control Scouting(GameState state, Hero hero) =>
-        Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), "Scouting", hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture),
-            Sources(state, hero, HeroStat.Scouting, "Scouting"));
+        Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), Texts.Line("widget.hero-portrait-card.scouting"),
+            hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture),
+            Sources(state, hero, HeroStat.Scouting, Texts.Line("widget.hero-portrait-card.scouting")));
 
     /// <summary>The hero screen's stat: its icon (the name where it is missing) over its value, both centred, sharing the row's width.</summary>
     private static Control Upright(Texture2D? icon, string name, string value, string tooltip)

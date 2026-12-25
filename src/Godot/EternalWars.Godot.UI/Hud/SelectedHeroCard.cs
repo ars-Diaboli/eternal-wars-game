@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -22,7 +23,7 @@ public partial class SelectedHeroCard : HBoxContainer
 
     private const int BarWidth = 6;
 
-    private readonly Button _portrait = new() { Text = "Hero screen", FocusMode = FocusModeEnum.None };
+    private readonly Button _portrait = new() { Text = Texts.Key("hud.selected-hero-card.hero-screen"), FocusMode = FocusModeEnum.None };
     private readonly GaugeBar _movement = new() { Colour = GaugeBar.Movement, CustomMinimumSize = new Vector2(BarWidth, 0), MouseFilter = MouseFilterEnum.Pass };
     private readonly GaugeBar _experience = new() { Colour = GaugeBar.Experience, CustomMinimumSize = new Vector2(BarWidth, 0), MouseFilter = MouseFilterEnum.Pass };
     private readonly Label _name = new() { MouseFilter = MouseFilterEnum.Pass, ClipText = true };
@@ -92,23 +93,23 @@ public partial class SelectedHeroCard : HBoxContainer
     {
         _hero = card.Hero;
         _portrait.Icon = HeroIcons.PortraitOrPlaceholder(card.Portrait, card.Name, PortraitSize);
-        _portrait.SetMeta(UiIcons.StatusLabelMeta, $"{card.Name}: hero screen");
+        _portrait.SetMeta(UiIcons.StatusLabelMeta, Texts.Line("hud.selected-hero-card.hero-screen-label", ("hero", card.Name)));
         _portrait.Disabled = refusal is not null;
         _portrait.TooltipText = refusal ?? "";
         _movement.Gauge = card.Movement;
         _experience.Gauge = card.Experience;
-        _movement.TooltipText = $"Movement {card.Movement.Value} / {card.Movement.Max}";
-        _experience.TooltipText = "Experience to the next level";
-        _name.Text = $"Lv {card.Level} | {card.Name}";
+        _movement.TooltipText = Texts.Line("hud.selected-hero-card.movement", ("movement", card.Movement.Value), ("most", card.Movement.Max));
+        _experience.TooltipText = Texts.Key("hud.selected-hero-card.experience");
+        _name.Text = Texts.Line("hud.selected-hero-card.name", ("level", card.Level), ("hero", card.Name));
 
-        // The badges are made once and given each hero's numbers (ADR-531).
-        Badge(0, _stats, HeroStatIcon.Attack, "Attack", card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Badge(1, _stats, HeroStatIcon.Defense, "Defence", card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Badge(2, _stats, HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Badge(3, _stats, HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Badge(4, _spirits, HeroStatIcon.Morale, "Morale", HeroCard.Signed(card.Morale));
-        Badge(5, _spirits, HeroStatIcon.Luck, "Luck", HeroCard.Signed(card.Luck));
-        Badge(6, _spirits, HeroStatIcon.Mana, "Mana", card.Mana.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)).TooltipText = $"Mana {card.Mana.Value} / {card.Mana.Max}";
+        // The badges are made once and given each hero's numbers (ADR-531), so their names are keys.
+        Badge(0, _stats, HeroStatIcon.Attack, Texts.Key("stat.attack"), card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(1, _stats, HeroStatIcon.Defense, Texts.Key("stat.defense"), card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(2, _stats, HeroStatIcon.SpellPower, Texts.Key("stat.spell-power"), card.SpellPower.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(3, _stats, HeroStatIcon.Knowledge, Texts.Key("stat.knowledge"), card.Knowledge.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Badge(4, _spirits, HeroStatIcon.Morale, Texts.Key("stat.morale"), HeroCard.Signed(card.Morale));
+        Badge(5, _spirits, HeroStatIcon.Luck, Texts.Key("stat.luck"), HeroCard.Signed(card.Luck));
+        Badge(6, _spirits, HeroStatIcon.Mana, Texts.Key("stat.mana"), card.Mana.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)).TooltipText = Texts.Line("hud.selected-hero-card.mana", ("mana", card.Mana.Value), ("most", card.Mana.Max));
         if (limit is not null && _limit is null)
         {
             _limit = new Label { MouseFilter = MouseFilterEnum.Pass, Modulate = UiTheme.DimmedNote }; // made the first time a hero has a limit

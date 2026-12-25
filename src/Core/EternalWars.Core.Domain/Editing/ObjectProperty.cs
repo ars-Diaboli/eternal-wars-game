@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing;
@@ -37,15 +38,22 @@ public readonly record struct SharedValue<T>(bool Differs, T Value)
 /// The write takes the object as it is, so a field that an editor sets together with others (a monster's creature, count and
 /// disposition) keeps each object's own other values. <see cref="Apply"/> writes one value to several objects as one undo step.
 /// </summary>
+/// <param name="step">
+/// The key of the undo step that writes the field: a line with a plural form, by how many objects it changes ("Set disposition of 4 objects",
+/// "Set disposition").
+/// </param>
+/// <param name="read">The field of an object.</param>
+/// <param name="write">Writes the field through the editor that owns it.</param>
+/// <param name="comparer">When two values are the same; the type's own equality when null.</param>
 public sealed class ObjectProperty<TObject, TValue>(
-    string name,
+    string step,
     Func<TObject, TValue> read,
     Func<MapEditorSession, TObject, TValue, EditResult> write,
     IEqualityComparer<TValue>? comparer = null)
     where TObject : MapObject
 {
-    /// <summary>The field's name, also the undo step's ("Set disposition of 4 objects").</summary>
-    public string Name { get; } = name;
+    /// <summary>The key of the undo step that writes the field, for a property made from this one.</summary>
+    public string Step { get; } = step;
 
     public TValue Read(TObject mapObject) => read(mapObject);
 
@@ -61,7 +69,7 @@ public sealed class ObjectProperty<TObject, TValue>(
         ArgumentNullException.ThrowIfNull(editor);
         ArgumentNullException.ThrowIfNull(objects);
         return editor.EditAll(
-            objects.Count == 1 ? $"Set {Name}" : $"Set {Name} of {objects.Count} objects",
+            Texts.Plural(Step, objects.Count),
             [.. objects.Select(o => o.Id)],
             o => o is TObject typed ? write(editor, typed, value) : EditResult.InvalidTarget);
     }

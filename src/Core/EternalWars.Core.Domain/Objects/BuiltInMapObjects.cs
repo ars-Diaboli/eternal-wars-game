@@ -315,7 +315,7 @@ public static class BuiltInMapObjects
     /// swamp (ADR-519).
     /// </summary>
     public static string TownName(TownTypeId town) => town.Value == TownIds.SwampBestiary ? "Bestiary"
-        : string.Join(' ', town.Value.Split('-').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+        : string.Join(' ', town.Value.Split('-', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
 
     public static string PileId(ResourceType resource) => $"pile.{resource.ToString().ToLowerInvariant()}";
 

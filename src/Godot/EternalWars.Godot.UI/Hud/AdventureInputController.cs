@@ -237,7 +237,7 @@ public sealed class AdventureInputController(
     {
         if (SelectedHero is not { } hero)
         {
-            hud.Status.Text = "Select a hero to dig.";
+            hud.Status.Text = Texts.Key("hud.input-controller.no-digger");
             return;
         }
 
@@ -290,7 +290,7 @@ public sealed class AdventureInputController(
         else
         {
             world.PathPreview.ShowBlocked(tile);
-            hud.Status.Text = "No route there.";
+            hud.Status.Text = Texts.Key("hud.input-controller.no-route");
         }
     }
 

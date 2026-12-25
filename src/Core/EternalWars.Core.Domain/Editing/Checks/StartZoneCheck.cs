@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Towns;
 
@@ -26,7 +27,7 @@ internal sealed class StartZoneCheck : IMapCheck
         var owners = map.StartZoneOwners;
         foreach (var owner in owners.Where(o => !scenario.HasPlayer(o)))
         {
-            yield return new(IssueSeverity.Error, $"A start zone belongs to player {owner.Value + 1}, which the map does not have.", map.StartZoneTiles(owner).First());
+            yield return new(IssueSeverity.Error, Texts.Line("check.zone.missing-player", ("number", owner.Value + 1)), map.StartZoneTiles(owner).First());
         }
 
         foreach (var player in scenario.Players)
@@ -36,7 +37,7 @@ internal sealed class StartZoneCheck : IMapCheck
             {
                 if (!scenario.Rules.Tournament) // a tournament's check calls it an error
                 {
-                    yield return new(IssueSeverity.Warning, $"{player.Name} has no start zone: a simultaneous first week needs one for every player.");
+                    yield return new(IssueSeverity.Warning, Texts.Line("check.zone.no-zone", ("player", player.Name)));
                 }
 
                 continue;
@@ -45,27 +46,30 @@ internal sealed class StartZoneCheck : IMapCheck
             var first = map.StartZoneTiles(player.Id).First();
             if (towns.Count > 0 && towns.All(t => map.GetStartZone(t.Position) != player.Id))
             {
-                yield return new(IssueSeverity.Warning, $"{player.Name}'s start zone holds none of {player.Name}'s towns.", first);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.zone.no-own-town", ("player", player.Name)), first);
             }
         }
 
         foreach (var town in scenario.ObjectsOf<Town>().Where(t => t.Owner is not null && map.GetStartZone(t.Position) is { } zone && zone != t.Owner))
         {
-            yield return new(IssueSeverity.Warning, $"{town.Name} stands in {NameOf(scenario, map.GetStartZone(town.Position)!.Value)}'s start zone.", town.Position);
+            yield return new(IssueSeverity.Warning, Texts.Line("check.zone.town-in-other", ("town", town.Name),
+                ("player", NameOf(scenario, map.GetStartZone(town.Position)!.Value))), town.Position);
         }
 
         foreach (var hero in scenario.Heroes.Where(h => map.Contains(h.Position) && map.GetStartZone(h.Position) is { } zone && zone != h.Owner))
         {
-            yield return new(IssueSeverity.Warning, $"Hero {hero.Name} stands in {NameOf(scenario, map.GetStartZone(hero.Position)!.Value)}'s start zone.", hero.Position);
+            yield return new(IssueSeverity.Warning, Texts.Line("check.zone.hero-in-other", ("hero", hero.Name),
+                ("player", NameOf(scenario, map.GetStartZone(hero.Position)!.Value))), hero.Position);
         }
 
         foreach (var ((a, b), at) in TouchingZones(map).Where(_ => !scenario.Rules.Tournament).Where(t => !(scenario.HasPlayer(t.Pair.A) && scenario.HasPlayer(t.Pair.B) && scenario.AreAllies(t.Pair.A, t.Pair.B))))
         {
-            yield return new(IssueSeverity.Warning, $"{NameOf(scenario, a)}'s and {NameOf(scenario, b)}'s start zones touch: a hero steps from one into the other at once.", at);
+            yield return new(IssueSeverity.Warning, Texts.Line("check.zone.touch", ("a", NameOf(scenario, a)), ("b", NameOf(scenario, b))), at);
         }
     }
 
-    private static string NameOf(GameState scenario, PlayerId player) => scenario.HasPlayer(player) ? scenario.GetPlayer(player).Name : $"Player {player.Value + 1}";
+    private static string NameOf(GameState scenario, PlayerId player) => scenario.HasPlayer(player) ? scenario.GetPlayer(player).Name
+        : Texts.Line("editor.players.player-name", ("number", player.Value + 1));
 
     /// <summary>Each pair of players whose start zones touch (side or corner), with the first tile where they do.</summary>
     private static IEnumerable<((PlayerId A, PlayerId B) Pair, MapPosition At)> TouchingZones(AdventureMap map)

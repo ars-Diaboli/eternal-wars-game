@@ -152,7 +152,7 @@ public class ArtifactTransferTests
             Outfit(state, C, backpack: FullBackpack[..49]);
         });
 
-        Assert.Contains("room for 1 more artifact(s), not 2", Transfer(session, A, C, ArtifactTransfer.Backpack));
+        Assert.Contains("room for 1 more artifact, not 2", Transfer(session, A, C, ArtifactTransfer.Backpack));
         session.Execute(new EquipArtifactCommand(Blue, C, "iron-band")).ThrowIfRejected(); // one ring out of the backpack: room for two now
         Assert.Null(Transfer(session, A, C, ArtifactTransfer.Backpack));
         Assert.Equal(["scholars-cap"], a.Artifacts.Worn(ArtifactSlot.Head));
@@ -312,7 +312,7 @@ public class ArtifactTransferTests
         var error = kind is { } sent
             ? session.Execute(new TransferArtifactsCommand(Blue, from, to, sent)).Error
             : session.Execute(new GiveWarMachinesCommand(Blue, from, to)).Error;
-        Assert.Equal(error, preview);
+        Assert.Equal(error, preview?.Text);
     }
 
     [Fact]

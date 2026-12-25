@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -29,9 +30,9 @@ internal sealed class DialogueHandler : MapEventActionHandler<DialogueAction>
 
     protected override string Line(DialogueAction action, GameState? state) => action.Lines switch
     {
-        [] => "Dialogue (no lines)",
-        [var only] => $"Dialogue: {Said(state, only)}",
-        [var first, ..] => $"Dialogue, {action.Lines.Count} lines: {Said(state, first)} …",
+        [] => Texts.Line("event.do.dialogue-empty"),
+        [var only] => Texts.Line("event.do.dialogue", ("line", Said(state, only))),
+        [var first, ..] => Texts.Plural("event.do.dialogue-lines", action.Lines.Count, ("line", Said(state, first))),
     };
 
     private static string Said(GameState? state, DialogueLine line) =>

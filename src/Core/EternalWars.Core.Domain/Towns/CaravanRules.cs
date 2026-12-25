@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
@@ -30,7 +31,7 @@ public sealed record Caravan(
 public sealed record CaravanRoute(int Cost, int Days);
 
 /// <summary>One route estimate and the reason a player cannot dispatch, based only on what the owner knows (ADR-542, ADR-688).</summary>
-public sealed record CaravanPreview(CaravanRoute? Route, string? Refusal);
+public sealed record CaravanPreview(CaravanRoute? Route, KeyedLine? Refusal);
 
 /// <summary>
 /// Caravan rules as queries (ADR-054), shared by <see cref="CaravanService"/>, views and the AI. A caravan moves
@@ -73,9 +74,9 @@ public static class CaravanRules
     internal static int LimitForGovernor(bool governed) => governed ? GovernedMaxCaravans : MaxCaravans;
 
     /// <summary>Whether another caravan may be ordered or sent to the town; null when it may.</summary>
-    public static string? CheckLimit(GameState state, Town town) =>
+    public static KeyedLine? CheckLimit(GameState state, Town town) =>
         Queue(state, town).Count >= Limit(state, town)
-            ? $"{town.Name} already has {Limit(state, town)} caravans coming (the most it takes at once)."
+            ? KeyedLine.Of("refusal.caravan.limit", ("town", town.Name), ("limit", Limit(state, town)))
             : null;
 
     /// <summary>The owner's flagged resource providers the town's caravan lists: within its raw reach, by id (ADR-079, TOWN-9).</summary>
@@ -89,28 +90,28 @@ public static class CaravanRules
     }
 
     /// <summary>Whether the town may send a caravan for what waits at the provider; null when it may.</summary>
-    public static string? CheckFetch(GameState state, Town town, ResourceProvider provider) => CheckFetch(state, town, provider, null);
+    public static KeyedLine? CheckFetch(GameState state, Town town, ResourceProvider provider) => CheckFetch(state, town, provider, null);
 
-    private static string? CheckFetch(GameState state, Town town, ResourceProvider provider, CaravanPreview? estimate)
+    private static KeyedLine? CheckFetch(GameState state, Town town, ResourceProvider provider, CaravanPreview? estimate)
     {
         if (town.Level(BuiltInBuildings.Caravan) < 1)
         {
-            return $"{town.Name} has no caravan.";
+            return KeyedLine.Of("refusal.caravan.none", ("town", town.Name));
         }
 
         if (provider.Owner is null || provider.Owner != town.Owner)
         {
-            return $"The {provider.Definition.Name} is not yours.";
+            return KeyedLine.Of("refusal.caravan.not-yours", ("source", provider.Definition.Name));
         }
 
         if (provider.Stored.IsEmpty)
         {
-            return $"Nothing waits at the {provider.Definition.Name}.";
+            return KeyedLine.Of("refusal.caravan.nothing-waits", ("source", provider.Definition.Name));
         }
 
         if (!state.GetPlayer(town.Owner!.Value).Resources.CanAfford(ResourceCaravanCost))
         {
-            return $"A caravan costs {ResourceProviderRules.Describe(ResourceCaravanCost)}.";
+            return KeyedLine.Of("refusal.caravan.price", ("price", ResourceProviderRules.Line(ResourceCaravanCost)));
         }
 
         return CheckRoute(state, provider, town, estimate);
@@ -144,7 +145,7 @@ public static class CaravanRules
     /// <paramref name="refusal"/>. An open route within the reach is the cheapest open route of all and puts the source within the raw reach
     /// (every tile it passes is free of blocking terrain and objects), so one search answers both unless there is none.
     /// </summary>
-    public static CaravanRoute? RouteBetween(GameState state, MapObject source, Town destination, out string? refusal)
+    public static CaravanRoute? RouteBetween(GameState state, MapObject source, Town destination, out KeyedLine? refusal)
     {
         if (Distance(state, destination.Owner!.Value, source.VisitPosition, destination.VisitPosition) is { } cost)
         {
@@ -153,13 +154,13 @@ public static class CaravanRules
         }
 
         refusal = !InReach(state, source, destination)
-            ? $"{source.Definition.Name} is beyond the reach of {destination.Name}'s caravan ({MaxReach} movement points)."
-            : $"No open route from {source.Definition.Name} to {destination.Name} within the caravan's reach.";
+            ? KeyedLine.Of("refusal.caravan.beyond-reach", ("source", source.Definition.Name), ("town", destination.Name), ("points", MaxReach))
+            : KeyedLine.Of("refusal.caravan.no-open-route", ("source", source.Definition.Name), ("town", destination.Name));
         return null;
     }
 
     /// <summary>Whether the town may hire <paramref name="count"/> creatures from the dwelling; null when it may.</summary>
-    public static string? CheckOrder(GameState state, Town town, CreatureDwelling dwelling, int count) =>
+    public static KeyedLine? CheckOrder(GameState state, Town town, CreatureDwelling dwelling, int count) =>
         CheckOrder(state, town, dwelling, count, null);
 
     public static CaravanPreview PreviewOrder(GameState state, Town town, CreatureDwelling dwelling)
@@ -168,45 +169,45 @@ public static class CaravanRules
         return estimate with { Refusal = CheckOrder(state, town, dwelling, 1, estimate) };
     }
 
-    private static string? CheckOrder(GameState state, Town town, CreatureDwelling dwelling, int count, CaravanPreview? estimate)
+    private static KeyedLine? CheckOrder(GameState state, Town town, CreatureDwelling dwelling, int count, CaravanPreview? estimate)
     {
         if (town.Level(BuiltInBuildings.Caravan) < 1)
         {
-            return $"{town.Name} has no caravan.";
+            return KeyedLine.Of("refusal.caravan.none", ("town", town.Name));
         }
 
         if (dwelling.Owner is null || dwelling.Owner != town.Owner)
         {
-            return $"The {dwelling.Definition.Name} is not yours.";
+            return KeyedLine.Of("refusal.caravan.not-yours", ("source", dwelling.Definition.Name));
         }
 
         if (estimate is null && !InReach(state, dwelling, town))
         {
-            return $"The {dwelling.Definition.Name} is beyond the reach of {town.Name}'s caravan ({MaxReach} movement points).";
+            return KeyedLine.Of("refusal.caravan.dwelling-beyond-reach", ("source", dwelling.Definition.Name), ("town", town.Name), ("points", MaxReach));
         }
 
         var available = dwelling.Available ?? 0;
         if (count < 1 || count > available)
         {
-            return $"Only {available} creatures wait in the dwelling.";
+            return KeyedLine.Plural("refusal.caravan.dwelling-count", available);
         }
 
         var creature = state.Creatures.Get(dwelling.Creature);
         if (!town.Garrison.CanAccept(creature.Id))
         {
-            return $"{town.Name}'s garrison has no free slot for {creature.Name}.";
+            return KeyedLine.Of("refusal.caravan.no-slot-for", ("town", town.Name), ("creature", creature.Name));
         }
 
         if (!state.GetPlayer(town.Owner!.Value).Resources.CanAfford(TownRules.RecruitCost(state, town, creature, count)))
         {
-            return $"Not enough resources for {count} {creature.Name}.";
+            return KeyedLine.Of("refusal.not-enough-for", ("amount", count), ("creature", creature.Name));
         }
 
         return CheckRoute(state, dwelling, town, estimate);
     }
 
     /// <summary>Whether troops of <paramref name="from"/>'s garrison slot may be sent to another own town; null when they may.</summary>
-    public static string? CheckSend(GameState state, Town from, int slot, Town to, int? count) =>
+    public static KeyedLine? CheckSend(GameState state, Town from, int slot, Town to, int? count) =>
         CheckSend(state, from, slot, to, count, null);
 
     public static CaravanPreview PreviewSend(GameState state, Town from, int slot, Town to)
@@ -215,38 +216,38 @@ public static class CaravanRules
         return estimate with { Refusal = CheckSend(state, from, slot, to, null, estimate) };
     }
 
-    private static string? CheckSend(GameState state, Town from, int slot, Town to, int? count, CaravanPreview? estimate)
+    private static KeyedLine? CheckSend(GameState state, Town from, int slot, Town to, int? count, CaravanPreview? estimate)
     {
         if (from.Level(BuiltInBuildings.Caravan) < 1)
         {
-            return $"{from.Name} has no caravan.";
+            return KeyedLine.Of("refusal.caravan.none", ("town", from.Name));
         }
 
         if (to.Owner is null || to.Owner != from.Owner || to == from)
         {
-            return "Troops can only be sent to another own town.";
+            return KeyedLine.Of("refusal.caravan.own-town");
         }
 
         var stack = Armies.Army.IsValidSlot(slot) ? from.Garrison[slot] : null;
         if (stack is null)
         {
-            return "The slot is empty.";
+            return KeyedLine.Of("refusal.slot-empty");
         }
 
         if (count is { } n && (n < 1 || n > stack.Count))
         {
-            return $"The stack has {stack.Count} creatures.";
+            return KeyedLine.Plural("refusal.stack-count", stack.Count);
         }
 
         if (!to.Garrison.CanAccept(stack.Creature))
         {
-            return $"{to.Name}'s garrison has no free slot.";
+            return KeyedLine.Of("refusal.caravan.no-slot", ("town", to.Name));
         }
 
         return CheckRoute(state, from, to, estimate);
     }
 
-    private static string? CheckRoute(GameState state, MapObject source, Town town, CaravanPreview? estimate)
+    private static KeyedLine? CheckRoute(GameState state, MapObject source, Town town, CaravanPreview? estimate)
     {
         if (estimate is not null)
         {
@@ -264,7 +265,7 @@ public static class CaravanRules
         var map = RouteMap.Of(state, owner, RouteView.Owner);
         var cost = Search(state, source.VisitPosition, town.VisitPosition, p => KnownPassage(map, owner, p, raw: false), MaxReach);
         return cost is { } distance ? new(new CaravanRoute(distance, Days(distance)), null)
-            : new(null, $"No known route from {source.Definition.Name} to {town.Name} within the caravan's reach.");
+            : new(null, KeyedLine.Of("refusal.caravan.no-known-route", ("source", source.Definition.Name), ("town", town.Name)));
     }
 
     private static bool KnownPassage(RouteMap map, PlayerId owner, MapPosition position, bool raw)

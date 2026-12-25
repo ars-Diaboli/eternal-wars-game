@@ -50,7 +50,7 @@ internal sealed class SessionComposer(
     }
 
     private void ShowMap(GameState state, bool resume) =>
-        parts.Screens.Loading.Begin(parts.Generated?.Template ?? state.Map.Name, $"{state.Map.Width} × {state.Map.Height}   ·   {ScoreRules.DifficultyOf(state)}", resume: resume);
+        parts.Screens.Loading.Begin(parts.Generated?.Template ?? state.Map.Name, $"{state.Map.Width} × {state.Map.Height}   ·   {ScoreRules.DifficultyOf(state).Name()}", resume: resume);
 
     /// <summary>
     /// Builds the world and the HUD for a session. A new game is started here; a loaded one (<paramref name="resume"/>)
@@ -176,9 +176,9 @@ internal sealed class SessionComposer(
     private void FollowSimultaneousDays(Node game, GameSession session)
     {
         game.SubscribeWhileInTree<SimultaneousDayStarted>(session.Events, e =>
-            parts.Tell($"Day {e.Date.AbsoluteDay}: every person plays at once, each on their own computer"
-                       + (parts.Session.State.Players.Any(p => !p.IsHuman && !p.IsDefeated) ? "; the computer players after them." : ".")));
-        game.SubscribeWhileInTree<SimultaneousDaysEnded>(session.Events, e => parts.Tell($"{e.Reason} From now on the days are played turn by turn."));
+            parts.Tell(Texts.Line(parts.Session.State.Players.Any(p => !p.IsHuman && !p.IsDefeated)
+                ? Texts.Key("game.session.day-at-once-computers") : Texts.Key("game.session.day-at-once"), ("day", e.Date.AbsoluteDay))));
+        game.SubscribeWhileInTree<SimultaneousDaysEnded>(session.Events, e => parts.Tell(Texts.Line("game.session.turn-by-turn", ("reason", e.Reason))));
     }
 
     /// <summary>
@@ -481,6 +481,6 @@ internal sealed class SessionComposer(
             StartGame(state);
         }
 
-        parts.Status.Text = $"{parts.InitialMap.Name}: a new game, seed {seed}.";
+        parts.Status.Text = Texts.Line("game.session.new-game", ("map", parts.InitialMap.Name), ("seed", seed));
     }
 }

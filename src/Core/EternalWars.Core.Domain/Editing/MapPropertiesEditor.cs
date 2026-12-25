@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -18,7 +19,7 @@ public sealed class MapPropertiesEditor
     public void SetProperties(string name, string description)
     {
         var map = Scenario.Map;
-        _context.Edit("Edit map properties", () => (map.Name, map.Description), value =>
+        _context.Edit(Texts.Line("edit.map.properties"), () => (map.Name, map.Description), value =>
         {
             (map.Name, map.Description) = value;
             _context.Publish(new MapPropertiesChanged(value.Item1, value.Item2));
@@ -43,9 +44,9 @@ public sealed class MapPropertiesEditor
             return EditResult.HeroLimit;
         }
 
-        var what = Scenario.Rules with { Bans = rules.Bans } == rules ? "Edit the bans"
-            : Scenario.Rules with { Rumours = rules.Rumours } == rules ? "Edit the rumours"
-            : "Edit victory and defeat conditions";
+        var what = Scenario.Rules with { Bans = rules.Bans } == rules ? Texts.Line("edit.map.bans")
+            : Scenario.Rules with { Rumours = rules.Rumours } == rules ? Texts.Line("edit.map.rumours")
+            : Texts.Line("edit.map.conditions");
         _context.Edit(what, () => Scenario.Rules, value =>
         {
             Scenario.Setup.SetRules(value);
@@ -64,7 +65,7 @@ public sealed class MapPropertiesEditor
         var result = EditResult.Ok;
         if (!on)
         {
-            _context.AsOneStep("Make the map no tournament", () => result = SetRules(TournamentRules.Switched(Scenario.Rules, on: false)));
+            _context.AsOneStep(Texts.Line("edit.map.no-tournament"), () => result = SetRules(TournamentRules.Switched(Scenario.Rules, on: false)));
             return result;
         }
 
@@ -73,7 +74,7 @@ public sealed class MapPropertiesEditor
             return EditResult.HeroLimit;
         }
 
-        _context.AsOneStep("Make the map a tournament", () =>
+        _context.AsOneStep(Texts.Line("edit.map.tournament"), () =>
         {
             result = SetRules(TournamentRules.Switched(Scenario.Rules, on: true));
             if (result != EditResult.Ok)
@@ -84,7 +85,7 @@ public sealed class MapPropertiesEditor
             foreach (var player in Scenario.Players.Where(p => p.MaxHeroes is not null))
             {
                 var id = player.Id;
-                _context.Edit($"Set hero limit of {player.Name}", () => Scenario.GetPlayer(id).MaxHeroes, value =>
+                _context.Edit(Texts.Line("edit.player.hero-limit", ("player", player.Name)), () => Scenario.GetPlayer(id).MaxHeroes, value =>
                 {
                     Scenario.Setup.SetHeroLimit(id, value);
                     _context.Publish(new PlayerSlotsChanged());
@@ -121,7 +122,7 @@ public sealed class MapPropertiesEditor
             }
         }
 
-        _context.Edit(position is null ? "Remove the Grail" : "Bury the Grail", () => Scenario.Grail.Position, value =>
+        _context.Edit(position is null ? Texts.Line("edit.map.remove-grail") : Texts.Line("edit.map.bury-grail"), () => Scenario.Grail.Position, value =>
         {
             Scenario.Setup.SetGrail(value);
             _context.Publish(new GrailMoved(value));

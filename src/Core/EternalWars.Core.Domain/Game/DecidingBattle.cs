@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
@@ -41,13 +42,13 @@ public sealed record DecidingBattle(MapObjectId? CombatPlace, PlayerId? Attacker
     public PlayerId? Winner { get; init; }
 
     /// <summary>Why no battle was fought: always for <see cref="DecidingBattleResult.NoBattle"/>, and for a win or a draw without one.</summary>
-    public string? Reason { get; init; }
+    public KeyedLine? Reason { get; init; }
 
     /// <summary>
     /// What the battle was, for the result screen (ADR-159): "Alpha (Blue) attacked Bravo (Red)."; null when no battle was chosen. Kept here because a
     /// defeated hero leaves the game.
     /// </summary>
-    public string? Summary { get; init; }
+    public KeyedLine? Summary { get; init; }
 }
 
 /// <summary>
@@ -74,7 +75,7 @@ public static class DecidingBattles
     public static bool IsDue(GameState state) => state.DecidingBattle is null && Day(state) == state.Date.AbsoluteDay;
 
     /// <summary>The battle's name in messages: "tournament battle" or "arena battle".</summary>
-    public static string Name(ScenarioRules rules) => rules.Tournament ? "tournament battle" : "arena battle";
+    public static KeyedLine Name(ScenarioRules rules) => rules.Tournament ? KeyedLine.Of("end.tournament-battle") : KeyedLine.Of("end.arena-battle");
 
     /// <summary>The battle chosen at the start of its day: <see cref="ArenaRules.Plan"/> or <see cref="TournamentRules.Plan"/> (which tosses a coin).</summary>
     public static DecidingBattle Plan(GameState state) => state.Rules.Tournament ? TournamentRules.Plan(state) : ArenaRules.Plan(state);
@@ -129,11 +130,11 @@ public sealed class DecidingBattleService(GameState state, IEventPublisher event
         if (attacker.Army.IsEmpty || defender.Army.IsEmpty)
         {
             state.DecidingBattle = attacker.Army.IsEmpty && defender.Army.IsEmpty
-                ? plan with { Result = DecidingBattleResult.Draw, Reason = "Neither champion had an army." }
+                ? plan with { Result = DecidingBattleResult.Draw, Reason = KeyedLine.Of("end.no-armies") }
                 : plan with
                 {
                     Result = DecidingBattleResult.Won, Winner = attacker.Army.IsEmpty ? defenderId : attackerId,
-                    Reason = $"{(attacker.Army.IsEmpty ? attacker : defender).Name} had no army.",
+                    Reason = KeyedLine.Of("end.no-army", ("hero", (attacker.Army.IsEmpty ? attacker : defender).Name)),
                 };
             return;
         }

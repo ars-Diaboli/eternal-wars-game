@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -13,9 +14,9 @@ internal sealed class CopyHandler : SpellEffectHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Copy;
 
-    public override string? AffectedRefusal(CastContext cast, BattleUnit unit) =>
-        unit.IsCopy ? $"{cast.Known.Spell.Name} does not work on a copy."
-        : BattleMagic.PlacementNear(cast.Battle, unit, unit.Creature) is null ? $"There is no room for a copy of {unit.Creature.Name}."
+    public override KeyedLine? AffectedRefusal(CastContext cast, BattleUnit unit) =>
+        unit.IsCopy ? KeyedLine.Of("refusal.cast.not-on-copy", ("spell", cast.Known.Spell.Name))
+        : BattleMagic.PlacementNear(cast.Battle, unit, unit.Creature) is null ? KeyedLine.Of("refusal.cast.no-room-for-copy", ("creature", unit.Creature.Name))
         : null;
 
     public override void Apply(CastContext cast, BattleSpellResolver resolver)

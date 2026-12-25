@@ -1,5 +1,6 @@
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Analysis;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.UI;
@@ -20,17 +21,19 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
     {
         var files = parts.Files;
         var templates = parts.TemplateFiles;
-        parts.Command("file.new", "New map…", OpenWizard, shortcut: new(Key.N, Ctrl: true), icon: UiIcon.New);
-        parts.Command("file.open", "Open", () => parts.OnTab(templates.Open, () => files.Open()), UiIcon.Load, new(Key.O, Ctrl: true));
-        parts.Command("file.save", "Save", () => parts.OnTab(() => templates.Save(), () => files.Save()), UiIcon.Save, new(Key.S, Ctrl: true));
-        parts.Command("file.save-as", "Save as", () => parts.OnTab(() => templates.SaveAs(), () => files.SaveAs()), shortcut: new(Key.S, Ctrl: true, Shift: true), icon: UiIcon.SaveAs);
-        parts.Command("file.export-report", "Export report (Markdown)…", ExportReport, UiIcon.ExportReport);
-        parts.Command("file.export-picture", "Export map picture (PNG)…", ExportPicture, onMap: true, icon: UiIcon.ExportPicture);
-        parts.Command("file.quit", "Quit", Quit, shortcut: new(Key.Q, Ctrl: true), icon: UiIcon.Quit);
-        parts.Command("template.new", "New template", () => OpenTemplate(templates.New), UiIcon.New);
-        parts.Command("template.open", "Open template…", () => OpenTemplate(templates.Open), UiIcon.Load);
-        parts.Command("template.save", "Save template", () => templates.Save(), UiIcon.Save);
-        parts.Command("template.save-as", "Save template as…", () => templates.SaveAs(), UiIcon.SaveAs);
+        parts.Command("file.new", Texts.Line("editor.file.new-map"), OpenWizard, shortcut: new(Key.N, Ctrl: true), icon: UiIcon.New);
+        parts.Command("file.open", Texts.Line("editor.file.open"), () => parts.OnTab(templates.Open, () => files.Open()), UiIcon.Load, new(Key.O, Ctrl: true));
+        parts.Command("file.save", Texts.Line("editor.file.save"), () => parts.OnTab(() => templates.Save(), () => files.Save()), UiIcon.Save,
+            new(Key.S, Ctrl: true));
+        parts.Command("file.save-as", Texts.Line("editor.file.save-as"), () => parts.OnTab(() => templates.SaveAs(), () => files.SaveAs()),
+            shortcut: new(Key.S, Ctrl: true, Shift: true), icon: UiIcon.SaveAs);
+        parts.Command("file.export-report", Texts.Line("editor.file.export-report"), ExportReport, UiIcon.ExportReport);
+        parts.Command("file.export-picture", Texts.Line("editor.file.export-picture"), ExportPicture, onMap: true, icon: UiIcon.ExportPicture);
+        parts.Command("file.quit", Texts.Line("editor.file.quit"), Quit, shortcut: new(Key.Q, Ctrl: true), icon: UiIcon.Quit);
+        parts.Command("template.new", Texts.Line("editor.file.new-template"), () => OpenTemplate(templates.New), UiIcon.New);
+        parts.Command("template.open", Texts.Line("editor.file.open-template"), () => OpenTemplate(templates.Open), UiIcon.Load);
+        parts.Command("template.save", Texts.Line("editor.file.save-template"), () => templates.Save(), UiIcon.Save);
+        parts.Command("template.save-as", Texts.Line("editor.file.save-template-as"), () => templates.SaveAs(), UiIcon.SaveAs);
     }
 
     /// <summary>The new-map wizard (ADR-259): it ends on a blank map or in the Generate tab, set to the chosen template.</summary>
@@ -55,8 +58,7 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
             {
                 // The next steps for a first map (ADR-279): what the blank map lacks to be played.
                 parts.Files.OpenNew(BlankScenario.Create(request.Settings, GameContent.All), () => parts.Say(
-                    "A blank map with a hero for each player. Next: give each player a town (browser → Towns, the Owner in the tool's options); "
-                    + "Problems lists what is left, many with a Fix; then Test (F5)."));
+                    Texts.Line("editor.file.blank-map")));
             }
         });
     }
@@ -95,7 +97,7 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
         parts.Workspace.ShowPage(parts.TemplatePage);
         if (parts.TemplateFiles.IsBusy)
         {
-            parts.Say("Answer the question over the template autosave first");
+            parts.Say(Texts.Line("editor.file.answer-question-first"));
             return;
         }
 
@@ -103,7 +105,8 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
     }
 
     /// <summary>File → Export report (ADR-266): the problems of the map as it is now and its fairness numbers, as Markdown.</summary>
-    private void ExportReport() => parts.Files.PickExport("Export the map report", " report", ".md", "Markdown", path =>
+    private void ExportReport() => parts.Files.PickExport(Texts.Line("editor.file.export-report-title"), " report", ".md",
+        Texts.Line("editor.file.markdown"), path =>
     {
         var state = parts.Editor.Scenario;
         string report;
@@ -113,23 +116,24 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
         }
         catch (Exception e)
         {
-            parts.Say($"Could not export the report: the map could not be analysed ({e.Message}).");
+            parts.Say(Texts.Line("editor.file.map-not-analysed", ("error", e.Message)));
             return;
         }
 
         try
         {
             File.WriteAllText(path, report);
-            parts.Say($"Exported the report to {path}");
+            parts.Say(Texts.Line("editor.file.report-exported", ("file", path)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            parts.Say($"Could not export the report: {e.Message}");
+            parts.Say(Texts.Line("editor.file.report-not-exported", ("error", e.Message)));
         }
     });
 
     /// <summary>File → Export map picture (ADR-266): the level shown, top-down, as a PNG; the selection's marks and the captions are left out.</summary>
-    private void ExportPicture() => parts.Files.PickExport("Export the map picture", "", ".png", "PNG pictures", path =>
+    private void ExportPicture() => parts.Files.PickExport(Texts.Line("editor.file.export-picture-title"), "", ".png",
+        Texts.Line("editor.file.png-pictures"), path =>
     {
         var level = parts.Context.Level;
         parts.Workspace.SetExportingPicture(true);
@@ -138,14 +142,14 @@ internal sealed class FileComposer(EditorParts parts, GenerateComposer generate)
             parts.Workspace.SetExportingPicture(false);
             if (image is null)
             {
-                parts.Say("Could not export the map picture: nothing was drawn.");
+                parts.Say(Texts.Line("editor.file.picture-not-drawn"));
                 return;
             }
 
             var saved = image.SavePng(path);
             parts.Say(saved == Error.Ok
-                ? $"Exported the map picture ({image.GetWidth()} × {image.GetHeight()}, level {level + 1}) to {path}"
-                : $"Could not export the map picture: {saved}");
+                ? Texts.Line("editor.file.picture-exported", ("width", image.GetWidth()), ("height", image.GetHeight()), ("level", level + 1), ("file", path))
+                : Texts.Line("editor.file.picture-not-exported", ("error", saved)));
         });
     });
 }

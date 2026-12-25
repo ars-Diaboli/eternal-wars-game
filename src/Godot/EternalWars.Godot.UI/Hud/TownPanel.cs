@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
@@ -97,12 +98,12 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
         header.AddChild(_header.Guild);
         header.AddCloseButton(Close);
 
-        box.AddHeading("Buildings (one a day; hover for cost and requirements)");
+        box.AddHeading(Texts.Key("hud.town.buildings"));
         box.AddChild(_buildings.BuiltToday);
         box.AddChild(_buildings.Buildings);
-        box.AddHeading("Dwellings (7 of 9, every tier)");
+        box.AddHeading(Texts.Key("hud.town.dwellings"));
         box.AddChild(_dwellings.Grid);
-        box.AddHeading("Governor (Stewardship)");
+        box.AddHeading(Texts.Key("hud.town.governor"));
         box.AddChild(_governor.Row);
         box.AddChild(_armies.Rows);
         box.AddChild(_armies.HeroButton);
@@ -196,7 +197,7 @@ public partial class TownPanel : PanelContainer, ITownScreen, ITownSectionHost
             var result = _session.Execute(command);
             if (!result.IsAccepted)
             {
-                _status.Text = $"Refused: {result.Error}";
+                _status.Text = Texts.Line("common.refused", ("reason", result.Error));
                 return false;
             }
         }

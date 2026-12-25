@@ -20,10 +20,10 @@ public sealed record ResultSummary(string Result, string Players, string Metric,
         var metric = wonHere && scores.Count > 0
             ? Texts.Line("result.points", ("points", scores[0].Score))
             : Texts.Line("result.end-day", ("day", outcome.Date.AbsoluteDay));
-        var details = new List<string> { state.Map.Name, outcome.Reason };
+        var details = new List<string> { state.Map.Name, outcome.Reason.Text };
         if (state.DecidingBattle?.Summary is { } battle)
         {
-            details.Add(battle);
+            details.Add(battle.Text);
         }
 
         if (outcome.HasWinner && !wonHere && here.Count > 0)
@@ -34,7 +34,7 @@ public sealed record ResultSummary(string Result, string Players, string Metric,
         if (state.Rules.Tournament)
         {
             details.Add(Texts.Line("result.day.tournament", ("day", outcome.Date.AbsoluteDay), ("date", outcome.Date),
-                ("length", TournamentRules.LengthText(TournamentRules.Days(state.Options)))));
+                ("length", TournamentRules.Length(TournamentRules.Days(state.Options)))));
         }
         else if (wonHere && scores.Count > 0)
         {

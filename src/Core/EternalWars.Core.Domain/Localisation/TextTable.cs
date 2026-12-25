@@ -24,7 +24,7 @@ public static class PluralRules
 {
     public static PluralForm Of(string language, long count)
     {
-        var n = Math.Abs(count);
+        var n = Math.Abs(Math.Max(count, -long.MaxValue)); // the least long has no positive of its own
         var (mod10, mod100) = (n % 10, n % 100);
         return Base(language) switch
         {

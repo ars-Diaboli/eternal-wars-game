@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using Godot;
 
@@ -78,16 +79,20 @@ public partial class MainMenuScreen : PanelContainer
         _settings.GrabFocus();
     }
 
-    /// <summary>Offers Continue for the newest save, described by <paramref name="latest"/> (its name, map and date); null leaves it disabled.</summary>
-    public void ShowContinue(string? latest)
+    /// <summary>
+    /// Offers Continue for the newest save, described by <paramref name="latest"/> (its name, map and date); null leaves it disabled. It is asked
+    /// again when the language changes, which this menu's settings do while it waits.
+    /// </summary>
+    public void ShowContinue(Func<string?> latest)
     {
-        _continue.Visible = latest is not null;
+        var none = latest() is null;
+        _continue.Visible = !none;
         _continue.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
         _continue.CustomMinimumSize = UiSizes.Size(0, 48);
-        _continue.Disabled = latest is null;
-        _continue.FocusMode = latest is null ? FocusModeEnum.None : FocusModeEnum.All;
-        _continue.TooltipText = latest is null ? Texts.Key("menu.continue.none") : Texts.Line("menu.continue.newest", ("save", latest));
-        (latest is null ? _newGame : _continue).CallDeferred(Control.MethodName.GrabFocus);
+        _continue.Disabled = none;
+        _continue.FocusMode = none ? FocusModeEnum.None : FocusModeEnum.All;
+        _continue.Rewritten(b => b.TooltipText = latest() is { } save ? Texts.Line("menu.continue.newest", ("save", save)) : Texts.Key("menu.continue.none"));
+        (none ? _newGame : _continue).CallDeferred(Control.MethodName.GrabFocus);
     }
 
     public override void _Ready()

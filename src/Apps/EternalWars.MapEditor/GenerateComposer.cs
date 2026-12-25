@@ -1,4 +1,5 @@
 using EternalWars.Core.Data.Templates;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared;
 using EternalWars.Godot.UI.Editor;
@@ -57,10 +58,11 @@ internal sealed class GenerateComposer(EditorParts parts)
 
     private void Describe(MapTemplate template, int size, ulong seed, EditorMap map)
     {
-        var attempt = map.Generation.Attempt == 0 ? "" : $" (attempt {map.Generation.Attempt})";
-        var problems = map.Problems.Count == 0 ? "" : $" Generator problems: {string.Join(" ", map.Problems)}";
-        var issues = map.Issues.Count == 0 ? "" : $" {map.Issues.Count} validator issue(s), see Problems.";
-        parts.Say($"Generated {template.Name} {size}×{size}, seed {seed}{attempt}.{problems}{GenerationNotes.Of(map)}{issues}");
+        var problems = map.Problems.Count == 0 ? "" : " " + Texts.Line("editor.generate.problems", ("problems", string.Join(" ", map.Problems)));
+        var issues = map.Issues.Count == 0 ? "" : " " + Texts.Plural("editor.generate.issues", map.Issues.Count);
+        parts.Say(Texts.Line(map.Generation.Attempt == 0 ? Texts.Key("editor.generate.done")
+            : Texts.Key("editor.generate.done-attempt"), ("template", template.Name), ("size", $"{size}×{size}"), ("seed", seed),
+                ("attempt", map.Generation.Attempt)) + problems + GenerationNotes.Of(map) + issues);
     }
 
     /// <summary>The readable template files in the user's templates folder.</summary>

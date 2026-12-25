@@ -49,7 +49,7 @@ public partial class LobbyScreen : PanelContainer
         var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(480) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
-        rows.AddChild(new Label { Text = Texts.Line("lan.game"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("lan.game"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(new Label { Text = Texts.Key("lan.connection"), ThemeTypeVariation = UiTheme.HeadingLabel });
         rows.AddChild(_message);
         rows.AddChild(_host);
@@ -67,7 +67,7 @@ public partial class LobbyScreen : PanelContainer
                 ReadyRequested?.Invoke(_revision, ready);
             }
         };
-        var leave = new Button { Text = Texts.Line("lan.leave.lobby") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+        var leave = new Button { Text = Texts.Key("lan.leave.lobby") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         leave.Pressed += () => BackRequested?.Invoke();
         rows.AddChild(new HSeparator());
         rows.AddChild(Screens.ButtonRow(_ready, leave));
@@ -109,7 +109,7 @@ public partial class LobbyScreen : PanelContainer
             _seats.AddChild(new Label { Text = seat.Status });
             if (seat.CanTake)
             {
-                var take = new Button { Text = Texts.Line("lan.take"), FocusMode = FocusModeEnum.None };
+                var take = new Button { Text = Texts.Key("lan.take"), FocusMode = FocusModeEnum.None };
                 take.Pressed += () => SeatRequested?.Invoke(seat.Id);
                 _seats.AddChild(take);
             }

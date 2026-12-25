@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -6,10 +7,10 @@ namespace EternalWars.Core.Domain.Battles;
 /// One spell in the battle's spell book (ADR-314): the spell at its rank, its school (the town id, <paramref name="SchoolName"/> its name), what it
 /// costs the hero now (<see cref="BattleMagic.Cost"/>) and why it is greyed (<see cref="BattleMagic.BookRefusal"/>), null when it can be cast.
 /// </summary>
-public sealed record SpellBookSpell(KnownSpell Known, Common.TownTypeId School, string SchoolName, int Cost, string? Refusal);
+public sealed record SpellBookSpell(KnownSpell Known, Common.TownTypeId School, string SchoolName, int Cost, KeyedLine? Refusal);
 
 /// <summary>One warcry in the battle's spell book (ADR-067, ADR-314) and why it is greyed (<see cref="BattleState.WarcryRefusal"/>), null when it can be cried.</summary>
-public sealed record SpellBookWarcry(Warcry Warcry, string? Refusal);
+public sealed record SpellBookWarcry(Warcry Warcry, KeyedLine? Refusal);
 
 /// <summary>
 /// A side's spell book in battle (ADR-314): its hero's mana, the spells it can cast in battle by school (in the schools' order, then by spell

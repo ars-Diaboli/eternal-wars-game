@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -72,7 +73,7 @@ public class FailingViewTests
             if (!thrown)
             {
                 thrown = true;
-                throw new CommandRefusedException("Unknown map object 99."); // an id that has just gone
+                throw new CommandRefusedException(KeyedLine.Written("Unknown map object 99.")); // an id that has just gone
             }
         });
 

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -17,13 +18,14 @@ internal sealed class GrailCheck : IMapCheck
         var obelisks = scenario.ObjectsOf<Obelisk>().ToList();
         if (obelisks.Count > GrailRules.MaxObelisks)
         {
-            yield return new(IssueSeverity.Error, $"The map has {obelisks.Count} obelisks; at most {GrailRules.MaxObelisks} are allowed.", obelisks[GrailRules.MaxObelisks].Position);
+            yield return new(IssueSeverity.Error, Texts.Plural("check.grail.too-many-obelisks", obelisks.Count, ("max", GrailRules.MaxObelisks)),
+                obelisks[GrailRules.MaxObelisks].Position);
         }
 
         if (obelisks.Count > 0 && !GrailRules.HoldsGrail(scenario.Map))
         {
             yield return new(IssueSeverity.Warning,
-                $"The map is under {GrailRules.MinMapSize} tiles wide or high, so it has no Grail and its obelisks show nothing.", obelisks[0].Position);
+                Texts.Plural("check.grail.map-too-small", GrailRules.MinMapSize), obelisks[0].Position);
         }
 
         if (scenario.Grail.Position is not { } grail)
@@ -33,17 +35,17 @@ internal sealed class GrailCheck : IMapCheck
 
         if (!GrailRules.FarFromEdge(scenario.Map, grail))
         {
-            yield return new(IssueSeverity.Error, $"The Grail lies nearer the map's edge than {GrailRules.EdgeDistance} cells.", grail);
+            yield return new(IssueSeverity.Error, Texts.Plural("check.grail.near-edge", GrailRules.EdgeDistance), grail);
         }
 
         if (GrailRules.CheckGround(scenario, grail) is { } problem)
         {
-            yield return new(IssueSeverity.Error, $"Nobody can dig up the Grail: {problem}", grail);
+            yield return new(IssueSeverity.Error, Texts.Line("check.grail.cannot-dig", ("problem", problem)), grail);
         }
 
         if (!scenario.ObjectsOf<Obelisk>().Any())
         {
-            yield return new(IssueSeverity.Warning, "The Grail is buried but the map has no obelisks: players find it only by digging at random.", grail);
+            yield return new(IssueSeverity.Warning, Texts.Line("check.grail.no-obelisks"), grail);
         }
     }
 }

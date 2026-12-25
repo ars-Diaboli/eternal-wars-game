@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Localisation;
+
 namespace EternalWars.Core.Network;
 
 /// <summary>An address typed to join a LAN game (ADR-192, ADR-231): <c>name</c> or <c>name:port</c>.</summary>
@@ -56,7 +57,7 @@ public static class LanListing
 public static class LanAccept
 {
     /// <summary>What a connection hears when the host has neither a lobby nor a game.</summary>
-    public const string NoGameYet = "The host has not started a game yet.";
+    public static KeyedLine NoGameYet { get; } = KeyedLine.Of("lan.refused.no-game");
 
     /// <summary>Hands <paramref name="connection"/> to the lobby, else the game; with neither, it is turned away, told why.</summary>
     public static void Route(INetConnection connection, LobbyHost? lobby, GameHost? host)
@@ -71,8 +72,7 @@ public static class LanAccept
         }
         else
         {
-            connection.Send(new JoinRefused(NoGameYet));
-            connection.Close("No game yet.");
+            NetLimits.Refuse(connection, NoGameYet);
         }
     }
 }

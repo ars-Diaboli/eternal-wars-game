@@ -167,9 +167,11 @@
   while the map is dimmed. The status bar has the name and its description at once.
 - **LAN chat** (ADR-194, ADR-309, ADR-313): over the map between the minimap's panel and the town list when there is room for it, else
   beside the minimap's panel towards the middle; over a battle, see the [battle screen](battle.md#battle-screen).
-- **Language** (ADR-496): the screens' language, in the "Settings" tab, each language by its own name (English by default; "Pseudo
-  (testing)" accents and lengthens every line moved to the text tables, to find those not yet moved and layouts too tight). Kept in
-  `settings.json`; the open screens' labels, buttons and tabs change at once, lines already written when their screen is next opened.
+- **Language** (ADR-496, ADR-756): the screens' language, in the "Settings" tab, each language by its own name (English by default;
+  "Pseudo (testing)" accents and lengthens every line of the text tables, to find text that is not in them and layouts too tight). Kept
+  in `settings.json`. The map's and the battle's HUD and the menu itself change at once, as do an open window's fixed labels, buttons and
+  tabs; its other lines change when it is next opened, and the battle log keeps the lines it has. On a LAN each computer reads the host's
+  refusals and notices in its own language.
 - **Window mode** (ADR-186). The game starts in a 1920 × 1080 window by default. In the game and map editor,
   use Settings or Alt+Enter to switch between Windowed and borderless Fullscreen at the screen's own size.
   The mode applies immediately and is saved in `settings.json` for the next launch.

@@ -1,6 +1,8 @@
+using System.Text;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -14,6 +16,8 @@ public class LobbyTests
 {
     private static readonly PlayerId Green = new(2);
 
+    private static KeyedLine Fog(string kind) => KeyedLine.Of("lan.fog", ("fog", KeyedLine.Of($"setup.fog.{kind}")));
+
     [Fact]
     public void AJoiningPlayer_TakesTheFirstOpenColour_AndSeesTheGameBeingSetUp()
     {
@@ -21,8 +25,8 @@ public class LobbyTests
         var bob = Join(lobby, "Bob");
 
         Assert.Equal(Red, bob.LobbySeat);
-        Assert.Equal("Two Towns", bob.Lobby!.Game);
-        Assert.Equal(["Fog: permanent reveal"], bob.Lobby.Settings);
+        Assert.Equal("Two Towns", bob.Lobby!.Game.Text);
+        Assert.Equal(["Fog of war: Permanent reveal"], bob.Lobby.Settings.Select(s => s.Text));
         Assert.Equal("Bob", bob.Lobby.Seats.Single(s => s.Id == Red).Player);
         Assert.Equal("Ann", bob.Lobby.Seats.Single(s => s.Id == Blue).Player);
         Assert.Equal([Green], bob.Lobby.Open.Select(s => s.Id));
@@ -80,7 +84,7 @@ public class LobbyTests
         Pump(lobby, bob);
         Assert.True(lobby.IsReadyAt(Red));
 
-        lobby.SetGame("Changed Towns", ["Fog: refog"], [Here(Blue), Open(Red), Open(Green)]);
+        lobby.SetGame(KeyedLine.Written("Changed Towns"), [Fog("refog")], [Here(Blue), Open(Red), Open(Green)]);
         Pump(lobby, bob);
         Assert.NotEqual(revision, bob.LobbyRevision);
         Assert.False(lobby.IsReadyAt(Red));
@@ -90,7 +94,7 @@ public class LobbyTests
         Pump(lobby, bob);
         Assert.False(lobby.IsReadyAt(Red));
 
-        lobby.SetGame("Changed Towns", ["Fog: refog"], [Here(Blue), Computer(Red), Open(Green)]);
+        lobby.SetGame(KeyedLine.Written("Changed Towns"), [Fog("refog")], [Here(Blue), Computer(Red), Open(Green)]);
         Pump(lobby, bob);
         Assert.Equal(Green, bob.LobbySeat);
         Assert.False(lobby.IsReadyAt(Green));
@@ -105,21 +109,43 @@ public class LobbyTests
         Assert.Throws<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(NetSerializer.Serialize(ready), fromClient: false));
 
         var update = new LobbyUpdate(
-            new LobbyState("Ann", "Two Towns", ["Fog: refog"], [new LobbySeat(Red, "Red", SeatKind.Remote, "Bob", "Town") { Ready = true }], []),
+            new LobbyState("Ann", KeyedLine.Written("Two Towns"), [Fog("refog")],
+                [new LobbySeat(Red, "Red", SeatKind.Remote, "Bob", KeyedLine.Written("Town")) { Ready = true }], []),
             Red,
             7);
         var readUpdate = Assert.IsType<LobbyUpdate>(NetSerializer.Deserialize(NetSerializer.Serialize(update), fromClient: false));
         Assert.Equal(7, readUpdate.Revision);
         Assert.True(Assert.Single(readUpdate.Lobby.Seats).Ready);
 
-        var paused = new GamePaused("Nobody plays Red yet.")
+        var paused = new GamePaused(KeyedLine.Written("Nobody plays Red yet."))
         {
-            Waiting = [new PausedPlayer(Red, "Red", "Bob left.")],
+            Waiting = [new PausedPlayer(Red, "Red", KeyedLine.Written("Bob left."))],
         };
         var readPause = Assert.IsType<GamePaused>(NetSerializer.Deserialize(NetSerializer.Serialize(paused), fromClient: false));
         Assert.Equal(paused.Reason, readPause.Reason);
         Assert.Equal(paused.Waiting[0], Assert.Single(readPause.Waiting));
         Assert.Throws<System.Text.Json.JsonException>(() => NetSerializer.Deserialize(NetSerializer.Serialize(paused), fromClient: true));
+    }
+
+    /// <summary>The host's screen may be in another language than a joined player's (ADR-756): the lobby goes out as keys, which each computer writes.</summary>
+    [Fact]
+    public void TheLobbysLines_GoOutAsKeys_ForTheLanguageOfTheirReader()
+    {
+        var details = KeyedLine.Of("setup.seat-team", ("details", KeyedLine.Of("setup.no-town")), ("team", 1));
+        var update = new LobbyUpdate(
+            new LobbyState("Ann", KeyedLine.Of("lan.random", ("map", "Duel")), [Fog("permanent")], [new LobbySeat(Red, "Red", SeatKind.Remote, null, details)], []),
+            null);
+
+        var json = NetSerializer.Serialize(update);
+        var lobby = Assert.IsType<LobbyUpdate>(NetSerializer.Deserialize(json, fromClient: false)).Lobby;
+
+        Assert.Equal("Random map: Duel", lobby.Game.Text);
+        Assert.Equal("Fog of war: Permanent reveal", Assert.Single(lobby.Settings).Text);
+        Assert.Equal("no town, team 1", Assert.Single(lobby.Seats).Details.Text);
+        var sent = Encoding.UTF8.GetString(json);
+        Assert.Contains("setup.fog.permanent", sent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Permanent reveal", sent, StringComparison.Ordinal);
+        Assert.DoesNotContain("no town", sent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -265,11 +291,11 @@ public class LobbyTests
         });
     }
 
-    private static LobbySeat Here(PlayerId id) => new(id, Name(id), SeatKind.Host, "Ann", "");
+    private static LobbySeat Here(PlayerId id) => new(id, Name(id), SeatKind.Host, "Ann", KeyedLine.Written(""));
 
-    private static LobbySeat Open(PlayerId id) => new(id, Name(id), SeatKind.Remote, null, "");
+    private static LobbySeat Open(PlayerId id) => new(id, Name(id), SeatKind.Remote, null, KeyedLine.Written(""));
 
-    private static LobbySeat Computer(PlayerId id) => new(id, Name(id), SeatKind.Computer, null, "");
+    private static LobbySeat Computer(PlayerId id) => new(id, Name(id), SeatKind.Computer, null, KeyedLine.Written(""));
 
     private static string Name(PlayerId id) => id == Blue ? "Blue" : id == Red ? "Red" : "Green";
 
@@ -280,7 +306,7 @@ public class LobbyTests
         return lobby;
     }
 
-    private static void Set(LobbyHost lobby, params LobbySeat[] seats) => lobby.SetGame("Two Towns", ["Fog: permanent reveal"], seats);
+    private static void Set(LobbyHost lobby, params LobbySeat[] seats) => lobby.SetGame(KeyedLine.Written("Two Towns"), [Fog("permanent")], seats);
 
     private static GameClient Join(LobbyHost lobby, string name)
     {

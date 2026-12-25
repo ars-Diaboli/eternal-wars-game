@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Commands.CommandGuard;
@@ -24,7 +25,8 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
     internal void Order(PlayerId player, MapObjectId townId, MapObjectId dwellingId, int count)
     {
         var town = OwnTown(player, townId);
-        var dwelling = state.FindObject(dwellingId) as CreatureDwelling ?? throw new CommandRefusedException($"{dwellingId} is not a dwelling.");
+        var dwelling = state.FindObject(dwellingId) as CreatureDwelling ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a-dwelling",
+            ("object", dwellingId)));
         Refuse(CaravanRules.CheckOrder(state, town, dwelling, count));
 
         var creature = state.Creatures.Get(dwelling.Creature);
@@ -59,7 +61,8 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
     internal void Fetch(PlayerId player, MapObjectId townId, MapObjectId providerId)
     {
         var town = OwnTown(player, townId);
-        var provider = state.FindObject(providerId) as ResourceProvider ?? throw new CommandRefusedException($"{providerId} is not a resource provider.");
+        var provider = state.FindObject(providerId) as ResourceProvider ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a-provider",
+            ("object", providerId)));
         Refuse(CaravanRules.CheckFetch(state, town, provider));
 
         var route = CaravanRules.RouteBetween(state, provider, town, out _)!;
@@ -78,7 +81,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
         {
             if (state.FindObject(caravan.Destination) is not Town { Owner: { } owner } destination || owner != player)
             {
-                Lose(caravan, "its destination was lost");
+                Lose(caravan, KeyedLine.Of("caravan.lost.destination"));
                 continue;
             }
 
@@ -86,7 +89,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
             {
                 if (state.FindObject(caravan.Source) is not { } source)
                 {
-                    Lose(caravan, "its source was lost");
+                    Lose(caravan, KeyedLine.Of("caravan.lost.source"));
                     continue;
                 }
 
@@ -152,7 +155,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
                 events.Publish(new CaravanReturned(caravan.Id, provider.Id, "", 0, cargo));
                 break;
             case ResourceProvider:
-                events.Publish(new CaravanLost(caravan.Id, caravan.Destination, "", 0, "the way back was closed", caravan.Cargo));
+                events.Publish(new CaravanLost(caravan.Id, caravan.Destination, "", 0, KeyedLine.Of("caravan.lost.way-back"), caravan.Cargo));
                 break;
             case CreatureDwelling dwelling:
                 dwelling.Available = (dwelling.Available ?? 0) + caravan.Count;
@@ -165,12 +168,12 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
                 events.Publish(new CaravanReturned(caravan.Id, town.Id, caravan.Creature, caravan.Count));
                 break;
             default:
-                events.Publish(new CaravanLost(caravan.Id, caravan.Destination, caravan.Creature, caravan.Count, "the way back was closed"));
+                events.Publish(new CaravanLost(caravan.Id, caravan.Destination, caravan.Creature, caravan.Count, KeyedLine.Of("caravan.lost.way-back")));
                 break;
         }
     }
 
-    private void Lose(Caravan caravan, string reason)
+    private void Lose(Caravan caravan, KeyedLine reason)
     {
         state.RemoveCaravan(caravan);
         events.Publish(new CaravanLost(caravan.Id, caravan.Destination, caravan.Creature, caravan.Count, reason, caravan.Cargo));
@@ -180,7 +183,7 @@ public sealed class CaravanService(GameState state, IEventPublisher events, Econ
     {
         if (state.FindObject(id) is not Town town || town.Owner != player)
         {
-            throw new CommandRefusedException($"{id} is not an own town.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.town-not-own", ("town", id)));
         }
 
         NothingPending(state);

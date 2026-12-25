@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Editing;
@@ -16,7 +17,8 @@ public sealed class TerrainEditor
     private readonly PaintLayer<ZoneAtmosphere?, AtmospherePainted> _atmospheres;
 
     public int PaintAtmosphere(IEnumerable<MapPosition> tiles, ZoneAtmosphere? settings) =>
-        _atmospheres.Paint(tiles, settings, settings is null ? "Erase atmosphere" : $"Paint {settings.Preset}");
+        _atmospheres.Paint(tiles, settings, settings is null ? Texts.Line("edit.paint.no-atmosphere")
+            : Texts.Line("edit.paint.atmosphere", ("atmosphere", settings.Preset)));
 
     internal TerrainEditor(EditorContext context, HeightEditor heights)
     {
@@ -40,7 +42,7 @@ public sealed class TerrainEditor
 
     /// <summary><see cref="Paint(IEnumerable{MapPosition}, TerrainType)"/>; <paramref name="shapeGround"/> false leaves the heights alone (a paste brings its own).</summary>
     internal int Paint(IEnumerable<MapPosition> tiles, TerrainType terrain, bool shapeGround) =>
-        _terrain.Paint(tiles, terrain, $"Paint {terrain}", shapeGround);
+        _terrain.Paint(tiles, terrain, Texts.Line("edit.paint.terrain", ("terrain", terrain)), shapeGround);
 
     /// <summary>
     /// Flood fill: gives <paramref name="terrain"/> to the tile and to every tile of the same terrain joined to it side by side (not
@@ -53,7 +55,7 @@ public sealed class TerrainEditor
             return 0;
         }
 
-        return _terrain.Paint(Connected(start), terrain, $"Fill {terrain}");
+        return _terrain.Paint(Connected(start), terrain, Texts.Line("edit.paint.fill", ("terrain", terrain)));
     }
 
     public int FillAtmosphere(MapPosition start, ZoneAtmosphere? settings) =>
@@ -83,14 +85,14 @@ public sealed class TerrainEditor
 
     /// <summary>Paints (or erases) roads on <paramref name="tiles"/>. Returns tiles changed.</summary>
     public int PaintRoad(IEnumerable<MapPosition> tiles, RoadType road) =>
-        _roads.Paint(tiles, road, road == RoadType.None ? "Erase road" : $"Paint {road} road");
+        _roads.Paint(tiles, road, road == RoadType.None ? Texts.Line("edit.paint.no-road") : Texts.Line("edit.paint.road", ("road", road.NameInSentence())));
 
     /// <summary>Paints (or, with <see cref="RiverType.None"/>, erases) rivers (ADR-079) under a square brush. Returns tiles changed.</summary>
     public int PaintRiver(MapPosition center, RiverType river, int radius = 0) => PaintRiver(Brush.OfRadius(radius).Tiles(center), river);
 
     /// <summary>Paints (or erases) rivers on <paramref name="tiles"/>. Returns tiles changed.</summary>
     public int PaintRiver(IEnumerable<MapPosition> tiles, RiverType river) =>
-        _rivers.Paint(tiles, river, river == RiverType.None ? "Erase river" : $"Paint {river} river");
+        _rivers.Paint(tiles, river, river == RiverType.None ? Texts.Line("edit.paint.no-river") : Texts.Line("edit.paint.river", ("river", river.NameInSentence())));
 
     /// <summary>
     /// Paints tiles into <paramref name="owner"/>'s start zone (MP-4, ADR-197), or, with null, out of every start zone. Returns tiles changed.
@@ -99,5 +101,6 @@ public sealed class TerrainEditor
 
     /// <summary>Paints <paramref name="tiles"/> into (or, with null, out of) a start zone. Returns tiles changed.</summary>
     public int PaintStartZone(IEnumerable<MapPosition> tiles, PlayerId? owner) =>
-        _startZones.Paint(tiles, owner, owner is { } player ? $"Paint start zone {player.Value + 1}" : "Erase start zone");
+        _startZones.Paint(tiles, owner, owner is { } player ? Texts.Line("edit.paint.start-zone", ("number", player.Value + 1))
+            : Texts.Line("edit.paint.no-start-zone"));
 }

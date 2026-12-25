@@ -309,19 +309,17 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     private static SavedGameView ViewOfSave(LoadedSave saved)
     {
         var state = saved.Session.State;
-        var turn = state.OpenBattles.Count == 0
-            ? Texts.Line("save.turn", ("date", state.Date), ("player", state.CurrentPlayer.Name))
-            : Texts.Line("save.battle", ("date", state.Date), ("player", state.CurrentPlayer.Name));
-        var lines = new List<string> { turn };
+        var turn = KeyedLine.Of(state.OpenBattles.Count == 0 ? "save.turn" : "save.battle", ("date", state.Date), ("player", state.CurrentPlayer.Name));
         return new SavedGameView(
-            Texts.Line("save.title", ("map", saved.Record.Map.Name), ("name", saved.Record.Save?.Name ?? Path.GetFileName(saved.Path))),
-            lines,
+            KeyedLine.Of("save.title", ("map", saved.Record.Map.Name), ("name", saved.Record.Save?.Name ?? Path.GetFileName(saved.Path))),
+            [turn],
             [
                 .. state.Players.Where(p => !p.IsDefeated).Select(p => new SavedSeat(
                     p.Id,
                     p.Name,
                     p.IsHuman,
-                    Texts.Line("save.forces", ("towns", state.ObjectsOf<Core.Domain.Towns.Town>().Count(t => t.Owner == p.Id)), ("heroes", state.AllHeroesOf(p.Id).Count())))),
+                    KeyedLine.Of("save.forces", ("towns", KeyedLine.Plural("save.forces-towns", state.ObjectsOf<Core.Domain.Towns.Town>().Count(t => t.Owner == p.Id))),
+                        ("heroes", KeyedLine.Plural("save.forces-heroes", state.AllHeroesOf(p.Id).Count()))))),
             ]);
     }
 
@@ -399,7 +397,7 @@ internal sealed class SaveComposer(GameParts parts, IGameFlow flow, NetworkCompo
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            name = $"{parts.InitialMap.Name} day {parts.Session.State.Date.AbsoluteDay}";
+            name = Texts.Line("game.save.replay-name", ("map", parts.InitialMap.Name), ("day", parts.Session.State.Date.AbsoluteDay));
         }
 
         var path = GameSaves.ReplayPathFor(ProjectSettings.GlobalizePath(ReplaysFolder), name);

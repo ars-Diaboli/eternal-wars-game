@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Towns;
@@ -127,7 +128,7 @@ public sealed class Town : MapObject, IFlaggable, Battles.IBattleGuard
     public GameDate? LastBuilt { get; internal set; }
 
     /// <summary>What the town built on <see cref="LastBuilt"/> (the level's name, or the dwelling's), for the town screen; null when not known (a map's town).</summary>
-    public string? LastBuiltName { get; internal set; }
+    public KeyedLine? LastBuiltName { get; internal set; }
 
     /// <summary>
     /// The plot built on <see cref="LastBuilt"/>: the building's id, or <c>dwelling-&lt;line&gt;</c> for a dwelling (<see cref="TownOverview.PlotsOf"/>,

@@ -52,14 +52,15 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
 
         if (!catalog.Contains(BuiltInBuildings.MageGuild))
         {
-            body.AddChild(TownScreenPanel.Note($"{town.Name} has no mage guild."));
+            body.AddChild(TownScreenPanel.Note(Texts.Line("town.shops-window.no-guild", ("town", town.Name))));
             return;
         }
 
         var hero = TownRules.VisitingHero(state, town);
         var guild = town.Level(BuiltInBuildings.MageGuild);
         var top = new HBoxContainer();
-        top.AddChild(new Label { Text = hero is null ? "No hero is visiting: spells are learned on a visit." : $"{hero.Name} visits.", ThemeTypeVariation = UiTheme.QuietLabel });
+        top.AddChild(new Label { Text = hero is null ? Texts.Line("town.shops-window.no-visitor-spells")
+            : Texts.Line("town.shops-window.visitor", ("hero", hero.Name)), ThemeTypeVariation = UiTheme.QuietLabel });
         if (hero is not null && guild > 0)
         {
             top.AddChild(SpellBookButton(town, hero));
@@ -71,7 +72,8 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
             var shelf = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel };
             var row = new HBoxContainer();
             shelf.AddChild(row);
-            row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth), VerticalAlignment = VerticalAlignment.Center });
+            row.AddChild(new Label { Text = Texts.Line("town.shops-window.level", ("level", level)),
+                CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth), VerticalAlignment = VerticalAlignment.Center });
             if (level > guild)
             {
                 row.AddChild(TownScreenPanel.Note(Texts.Line("guild.locked", ("building", catalog.Get(BuiltInBuildings.MageGuild, level).Name))));
@@ -120,7 +122,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         }
 
         var known = hero is not null && MagicRules.Known(hero, state.Spells).Any(k => k.Spell.Id == id);
-        var mark = LearnedHere.Contains(id) ? "✦ learned now" : known ? "✓ known" : "";
+        var mark = LearnedHere.Contains(id) ? "✦ " + Texts.Line("town.shops-window.learned-now") : known ? "✓ " + Texts.Line("town.shops-window.known") : "";
         box.AddChild(new Label { Text = spell.Name, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore });
         if (mark.Length > 0)
         {
@@ -132,8 +134,9 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         {
             slot.Modulate = UiTheme.DimmedDisabled;
             slot.TooltipText = hero.HasSpellBook
-                ? $"{hero.Name} needs more {BuiltInSkills.SchoolGroup(spell.School)} magic for a level {spell.Level} spell."
-                : $"{hero.Name} has no spell book.";
+                ? Texts.Line("town.shops-window.needs-magic",
+                    ("hero", hero.Name), ("skill", BuiltInSkills.Get(MagicRules.MagicSkill(spell.School)).Name), ("level", spell.Level))
+                : Texts.Line("town.shops-window.has-no-spell-book", ("hero", hero.Name));
         }
 
         slot.WithInfo(detailed => InfoSheets.Spell(panel.Session.State, id, 1, detailed, hero));
@@ -142,8 +145,9 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
 
     private Button SpellBookButton(Town town, Hero hero)
     {
-        var refusal = MagicRules.CheckBuySpellBook(panel.State, town);
-        var book = new Button { Text = hero.HasSpellBook ? "Spell book (owned)" : "Buy a spell book", Disabled = refusal is not null, TooltipText = refusal ?? "" };
+        var refusal = MagicRules.CheckBuySpellBook(panel.State, town)?.Text;
+        var book = new Button { Text = hero.HasSpellBook ? Texts.Key("town.blacksmith.book-owned")
+            : Texts.Key("town.blacksmith.buy-book"), Disabled = refusal is not null, TooltipText = refusal ?? "" };
         if (!hero.HasSpellBook)
         {
             book.WithCost(MagicRules.SpellBookCost, treasury: panel.Treasury);
@@ -164,21 +168,25 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         var catalog = TownRules.Buildings(state, town);
         var lodge = town.Level(BuiltInBuildings.WarLodge);
         var hero = TownRules.VisitingHero(state, town);
-        body.AddChild(TownScreenPanel.Note(hero is null ? "No hero is visiting: warcries are learned on a visit." : $"{hero.Name} has learned warcries up to level {hero.WarcriesLearned}."));
+        body.AddChild(TownScreenPanel.Note(hero is null ? Texts.Line("town.shops-window.no-visitor-warcries")
+            : Texts.Line("town.shops-window.warcries-learned", ("hero", hero.Name), ("level", hero.WarcriesLearned))));
         foreach (var warcry in Enum.GetValues<Warcry>())
         {
             var level = PrimalFury.LevelOf(warcry);
             var row = new HBoxContainer();
-            row.AddChild(new Label { Text = $"Level {level}", CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth) });
-            row.AddChild(new Label { Text = warcry.ToString(), CustomMinimumSize = UiSizes.Width(160) });
+            row.AddChild(new Label { Text = Texts.Line("town.shops-window.level", ("level", level)),
+                CustomMinimumSize = UiSizes.Width(UiSizes.TownLevelLabelWidth) });
+            row.AddChild(new Label { Text = warcry.Name(), CustomMinimumSize = UiSizes.Width(160) });
             if (level > lodge)
             {
                 row.Modulate = UiTheme.DimmedLocked;
-                row.AddChild(TownScreenPanel.Note(level <= catalog.MaxLevel(BuiltInBuildings.WarLodge) ? $"Needs {catalog.Get(BuiltInBuildings.WarLodge, level).Name}." : "Not taught here."));
+                row.AddChild(TownScreenPanel.Note(level <= catalog.MaxLevel(BuiltInBuildings.WarLodge)
+                    ? Texts.Line("town.shops-window.needs-building", ("building", catalog.Get(BuiltInBuildings.WarLodge, level).Name))
+                        : Texts.Line("town.shops-window.not-taught")));
             }
             else if (hero is not null && hero.WarcriesLearned >= level)
             {
-                row.AddChild(TownScreenPanel.Note("✓ learned", UiTheme.TextComplete));
+                row.AddChild(TownScreenPanel.Note("✓ " + Texts.Line("town.shops-window.learned"), UiTheme.TextComplete));
             }
 
             body.AddChild(row);
@@ -212,18 +220,18 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         // The guild and the week's rumour on one line above the offers (ADR-481).
         var top = new HBoxContainer();
         top.AddThemeConstantOverride("separation", UiSpacing.Section);
-        var closed = ThievesGuild.Closed(state);
+        var closed = ThievesGuild.Closed(state)?.Text;
         var guild = new Button
         {
-            Text = "Thieves' guild",
+            Text = Texts.Key("town.thieves-guild"),
             Disabled = closed is not null,
-            TooltipText = closed ?? "How you rank against the other players; more taverns show more",
+            TooltipText = closed ?? Texts.Line("town.thieves-guild.tip"),
         }.WithIcon(UiIcon.ThievesGuild);
         guild.Pressed += () => panel.RequestGuild();
         top.AddChild(guild);
         if (TavernRules.Rumour(state, panel.Player) is { } rumour)
         {
-            var note = TownScreenPanel.Note($"Rumour has it: {rumour}");
+            var note = TownScreenPanel.Note(Texts.Line("town.shops-window.rumour", ("rumour", rumour)));
             note.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             top.AddChild(note);
         }
@@ -231,7 +239,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         body.AddChild(top);
         var offers = TavernRules.Offers(state, panel.Player, town);
         body.AddChild(offers.Count == 0
-            ? new Label { Text = "Nobody is looking for work this week." }
+            ? new Label { Text = Texts.Key("town.shops-window.nobody-for-hire") }
             : TavernCard.Offers(panel.Session, town, offers, _tavernPick, hero => _tavernPick = hero, text => panel.Status.Text = text, OpenTavernBook));
     }
 
@@ -248,7 +256,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
             book.CloseRequested += book.Close;
         }
 
-        void Refuse(string _) => book.ShowMessage($"Hire {hero.Name} to cast its spells.");
+        void Refuse(string _) => book.ShowMessage(Texts.Line("town.shops-window.hire-to-cast", ("hero", hero.Name)));
         book.Show(Books.HeroSpellBook.Of(panel.Session.State, hero, new Books.HeroBookActions(Refuse, Refuse, () => Refuse(""), _ => Refuse(""))));
     }
 
@@ -281,7 +289,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         {
             var silo = new HBoxContainer();
             silo.AddChild(new Label { Text = panel.BuildingName(town, BuiltInBuildings.Marketplace), ThemeTypeVariation = UiTheme.QuietLabel });
-            silo.AddChild(ResourceIcons.CostRow(income, " a day"));
+            silo.AddChild(ResourceIcons.CostRow(income, " " + Texts.Line("town.income-a-day")));
             body.AddChild(silo);
         }
 
@@ -312,7 +320,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
             row.AddChild(ResourceIcons.Badge(resource));
-            var spin = new SpinBox { MinValue = 0, MaxValue = Math.Max(0, panel.Treasury[resource]), Step = 1, CustomMinimumSize = UiSizes.Width(90), TooltipText = resource.ToString() };
+            var spin = new SpinBox { MinValue = 0, MaxValue = Math.Max(0, panel.Treasury[resource]), Step = 1, CustomMinimumSize = UiSizes.Width(90), TooltipText = resource.Name() };
             amounts[resource] = spin;
             row.AddChild(spin);
         }

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -36,28 +37,28 @@ public sealed class BrowserCatalog
     /// </summary>
     public IReadOnlyList<BrowserEntry> Entries { get; }
 
-    private static BrowserEntry Hero { get; } = new(BrowserEntry.HeroId, "Hero", BrowserCategory.Heroes, "", null)
+    private static BrowserEntry Hero => new(BrowserEntry.HeroId, Texts.Line("browse.hero"), BrowserCategory.Heroes, "", null)
     {
         Placement = BrowserPlacement.Hero,
-        Words = ["heroes", "player"],
-        Rule = "A hero of the chosen player; its army, skills and artifacts are set in the inspector.",
+        Words = Split([Texts.Line("browse.words.hero")]),
+        Rule = Texts.Line("browse.rule.hero"),
     };
 
     /// <summary>The category's name as the browser shows it.</summary>
     public static string NameOf(BrowserCategory category) => category switch
     {
-        BrowserCategory.Towns => "Towns",
-        BrowserCategory.Heroes => "Heroes",
-        BrowserCategory.Monsters => "Monsters",
-        BrowserCategory.Mines => "Mines and providers",
-        BrowserCategory.Dwellings => "Dwellings",
-        BrowserCategory.Treasure => "Treasure",
-        BrowserCategory.Artifacts => "Artifacts",
-        BrowserCategory.PowerUps => "Power-ups",
-        BrowserCategory.Utilities => "Utilities and travel",
-        BrowserCategory.Banks => "Banks",
-        BrowserCategory.Events => "Events and quests",
-        BrowserCategory.Scenery => "Scenery",
+        BrowserCategory.Towns => Texts.Line("browse.category.towns"),
+        BrowserCategory.Heroes => Texts.Line("browse.category.heroes"),
+        BrowserCategory.Monsters => Texts.Line("browse.category.monsters"),
+        BrowserCategory.Mines => Texts.Line("browse.category.mines"),
+        BrowserCategory.Dwellings => Texts.Line("browse.category.dwellings"),
+        BrowserCategory.Treasure => Texts.Line("browse.category.treasure"),
+        BrowserCategory.Artifacts => Texts.Line("browse.category.artifacts"),
+        BrowserCategory.PowerUps => Texts.Line("browse.category.power-ups"),
+        BrowserCategory.Utilities => Texts.Line("browse.category.utilities"),
+        BrowserCategory.Banks => Texts.Line("browse.category.banks"),
+        BrowserCategory.Events => Texts.Line("browse.category.events"),
+        BrowserCategory.Scenery => Texts.Line("browse.category.scenery"),
         _ => throw new ArgumentOutOfRangeException(nameof(category), category, null),
     };
 
@@ -174,8 +175,8 @@ public sealed class BrowserCatalog
                     yield return new($"{definition.Id}/{creature.Id}", creature.Name, category, Faction(creature), definition)
                     {
                         Placement = BrowserPlacement.Monster, Creature = creature.Id, Order = creature.Tier, GroupOrder = creature.Town is null ? 1 : 0,
-                        Words = Words(category, Faction(creature), "monster", "creature", "guard", $"tier{creature.Tier}", $"t{creature.Tier}"),
-                        Rule = $"Tier {creature.Tier} creature ({Faction(creature)}): a neutral stack that guards the tiles round it.",
+                        Words = Words(category, Faction(creature), Texts.Line("browse.words.monster", ("tier", creature.Tier))),
+                        Rule = Texts.Line("browse.rule.monster", ("tier", creature.Tier), ("faction", Faction(creature))),
                     };
                 }
 
@@ -183,30 +184,32 @@ public sealed class BrowserCatalog
             case MapObjectKind.Dwelling:
                 foreach (var creature in creatures.All.Where(c => !creatures.IsUpgrade(c.Id)))
                 {
-                    yield return new($"{definition.Id}/{creature.Id}", $"{creature.Name} dwelling", category, Faction(creature), definition)
+                    yield return new($"{definition.Id}/{creature.Id}", Texts.Line("browse.dwelling", ("creature", creature.Name)), category,
+                        Faction(creature), definition)
                     {
                         Placement = BrowserPlacement.Dwelling, Creature = creature.Id, Order = creature.Tier, GroupOrder = creature.Town is null ? 1 : 0,
-                        Words = Words(category, Faction(creature), "creature", "recruit", $"tier{creature.Tier}", $"t{creature.Tier}"),
-                        Rule = $"Sells {creature.Name} (tier {creature.Tier}) every week to the player who flags it.",
+                        Words = Words(category, Faction(creature), Texts.Line("browse.words.dwelling", ("tier", creature.Tier))),
+                        Rule = Texts.Line("browse.rule.dwelling", ("creature", creature.Name), ("tier", creature.Tier)),
                     };
                 }
 
                 break;
             case MapObjectKind.Artifact:
                 var tier = definition.ArtifactTier!.Value;
-                yield return new(definition.Id, $"Random {Lower(tier)} artifact", category, "Random", definition)
+                yield return new(definition.Id, Texts.Line("browse.random-artifact", ("tier", tier.NameInSentence())), category,
+                    Texts.Line("browse.group.random"), definition)
                 {
                     Order = (int)tier,
-                    Words = Words(category, "random", Lower(tier)),
-                    Rule = $"An artifact of the {Lower(tier)} tier, rolled when the game starts.",
+                    Words = Words(category, Texts.Line("browse.words.random"), tier.Name()),
+                    Rule = Texts.Line("browse.rule.random-artifact", ("tier", tier.NameInSentence())),
                 };
                 foreach (var artifact in artifacts.All.Where(a => a.Tier == tier && !a.IsGrail))
                 {
-                    yield return new($"{definition.Id}/{artifact.Id}", artifact.Name, category, artifact.Slot.ToString(), definition)
+                    yield return new($"{definition.Id}/{artifact.Id}", artifact.Name, category, artifact.Slot.Name(), definition)
                     {
                         Placement = BrowserPlacement.Artifact, Artifact = artifact.Id, Order = (int)tier, GroupOrder = 1 + (int)artifact.Slot,
-                        Words = Words(category, Lower(artifact.Slot), Lower(tier), artifact.Set ?? "", artifact.IsScroll ? "scroll spell" : ""),
-                        Rule = $"{tier} artifact for the {Lower(artifact.Slot)} slot; the hero who steps on it takes it.",
+                        Words = Words(category, artifact.Slot.Name(), tier.Name(), artifact.Set ?? "", artifact.IsScroll ? Texts.Line("browse.words.scroll") : ""),
+                        Rule = Texts.Line("browse.rule.artifact", ("tier", tier), ("slot", artifact.Slot.NameInSentence())),
                     };
                 }
 
@@ -232,30 +235,30 @@ public sealed class BrowserCatalog
     private static string GroupOf(MapObjectDefinition definition) => definition.Kind switch
     {
         MapObjectKind.Scenery => Pretty(SceneryTable.KindOf(definition)),
-        MapObjectKind.Mine => definition.Becomes is null ? "Mines" : "Abandoned mines",
-        MapObjectKind.Deposit => "Deposits",
-        MapObjectKind.ResourceProvider => "Providers",
+        MapObjectKind.Mine => definition.Becomes is null ? Texts.Line("browse.group.mines") : Texts.Line("browse.group.abandoned-mines"),
+        MapObjectKind.Deposit => Texts.Line("browse.group.deposits"),
+        MapObjectKind.ResourceProvider => Texts.Line("browse.group.providers"),
         _ => "",
     };
 
     /// <summary>Search words from what the definition says: its kind, its resource, its colour, what a bank pays.</summary>
     private static IEnumerable<string> Extra(MapObjectDefinition definition)
     {
-        yield return Spaced(definition.Kind.ToString());
+        yield return definition.Kind.Name();
         if (definition.Resource is { } resource)
         {
-            yield return Lower(resource);
+            yield return resource.Name();
         }
 
         if (definition.Colour is { } colour)
         {
-            yield return Lower(colour);
+            yield return colour.Name();
         }
 
         if (definition.Town is { } town)
         {
             yield return town.Value;
-            yield return "castle";
+            yield return Texts.Line("browse.words.town");
         }
 
         if (definition.Bank is { } bank)
@@ -263,111 +266,107 @@ public sealed class BrowserCatalog
             var tiers = CreatureBankRules.Tables[bank];
             foreach (var paid in Enum.GetValues<ResourceType>().Where(r => tiers.Any(t => t.Reward[r] > 0)))
             {
-                yield return Lower(paid);
+                yield return paid.Name();
             }
 
             if (tiers.Any(t => t.Artifact is not null))
             {
-                yield return "artifact";
+                yield return Texts.Line("browse.words.artifact");
             }
 
-            yield return "guard fight";
+            yield return Texts.Line("browse.words.guard");
         }
 
         yield return definition.Kind switch
         {
-            MapObjectKind.ResourcePile => "resource pickup",
-            MapObjectKind.TreasureChest => "gold experience pickup",
-            MapObjectKind.Loot => "pickup resource",
-            MapObjectKind.Mine => "resource income",
-            MapObjectKind.Deposit => "mine resource",
-            MapObjectKind.ResourceProvider => "resource weekly income",
-            MapObjectKind.TwoWayGate or MapObjectKind.OneWayGateEntrance or MapObjectKind.OneWayGateExit => "travel teleport monolith",
-            MapObjectKind.TownGate => "travel teleport",
-            MapObjectKind.Marketplace => "trade resource",
-            MapObjectKind.Buff => "bonus morale luck movement mana",
-            MapObjectKind.Training => "bonus experience attack defense power knowledge",
-            MapObjectKind.WitchHut or MapObjectKind.SkillSchool => "skill learn",
-            MapObjectKind.Shrine => "spell learn",
-            MapObjectKind.KeymasterTent or MapObjectKind.BorderPost => "key border",
-            MapObjectKind.SeerHut or MapObjectKind.QuestGuard or MapObjectKind.QuestGate => "quest",
-            MapObjectKind.PandorasBox => "event box",
-            MapObjectKind.Sphinx => "riddle",
-            MapObjectKind.Obelisk => "grail puzzle",
-            MapObjectKind.MapTavern => "hero hire",
-            MapObjectKind.Prison => "hero",
-            MapObjectKind.Scenery => "obstacle decoration",
+            MapObjectKind.ResourcePile => Texts.Line("browse.words.resource"),
+            MapObjectKind.TreasureChest => Texts.Line("browse.words.chest"),
+            MapObjectKind.Loot => Texts.Line("browse.words.loot"),
+            MapObjectKind.Mine => Texts.Line("browse.words.mine"),
+            MapObjectKind.Deposit => Texts.Line("browse.words.deposit"),
+            MapObjectKind.ResourceProvider => Texts.Line("browse.words.provider"),
+            MapObjectKind.TwoWayGate or MapObjectKind.OneWayGateEntrance or MapObjectKind.OneWayGateExit => Texts.Line("browse.words.portal"),
+            MapObjectKind.TownGate => Texts.Line("browse.words.town-gate"),
+            MapObjectKind.Marketplace => Texts.Line("browse.words.marketplace"),
+            MapObjectKind.Buff => Texts.Line("browse.words.buff"),
+            MapObjectKind.Training => Texts.Line("browse.words.training"),
+            MapObjectKind.WitchHut or MapObjectKind.SkillSchool => Texts.Line("browse.words.skill"),
+            MapObjectKind.Shrine => Texts.Line("browse.words.shrine"),
+            MapObjectKind.KeymasterTent or MapObjectKind.BorderPost => Texts.Line("browse.words.border"),
+            MapObjectKind.SeerHut or MapObjectKind.QuestGuard or MapObjectKind.QuestGate => Texts.Line("browse.words.quest"),
+            MapObjectKind.PandorasBox => Texts.Line("browse.words.box"),
+            MapObjectKind.Sphinx => Texts.Line("browse.words.riddle"),
+            MapObjectKind.Obelisk => Texts.Line("browse.words.obelisk"),
+            MapObjectKind.MapTavern => Texts.Line("browse.words.tavern"),
+            MapObjectKind.Prison => Texts.Line("browse.words.prison"),
+            MapObjectKind.Scenery => Texts.Line("browse.words.scenery"),
             _ => "",
         };
     }
 
     private static string RuleOf(MapObjectDefinition d) => d.Kind switch
     {
-        MapObjectKind.Town => $"A {d.Name} town: built up, garrisoned and owned as its inspector says.",
-        MapObjectKind.ResourcePile => $"A pile of {Lower(d.Resource!.Value)}; the hero who steps on it takes it.",
-        MapObjectKind.Mine when d.Becomes is not null => $"Guarded by {d.GuardMin}–{d.GuardMax} creatures; beaten, it becomes a mine.",
-        MapObjectKind.Mine => $"Gives its owner {d.DailyYield} {Lower(d.Resource!.Value)} a day once a hero flags it.",
-        MapObjectKind.Deposit => $"Becomes a {Lower(d.Resource!.Value)} mine for the player who pays its price.",
-        MapObjectKind.ResourceProvider => "Stores resources every week for the hero who comes for them.",
-        MapObjectKind.TreasureChest => "The hero chooses gold or experience; it may hold an artifact instead.",
-        MapObjectKind.Loot => "Loot taken once; what it holds is rolled when the game starts.",
-        MapObjectKind.TwoWayGate => "Linked in pairs: a hero who enters one comes out of the other.",
-        MapObjectKind.OneWayGateEntrance => "Sends the hero to its exit; there is no way back through it.",
-        MapObjectKind.OneWayGateExit => "Where a one-way portal lets its heroes out.",
-        MapObjectKind.Marketplace => "Trades resources; every marketplace a player owns betters the rate.",
-        MapObjectKind.Buff => "A bonus that lasts for a time (morale, luck, movement or mana).",
-        MapObjectKind.Training => "A lasting gain for the visiting hero (experience or a primary skill).",
-        MapObjectKind.Sign => "Shows the map author's message.",
-        MapObjectKind.Observatory => "Reveals the land round it.",
-        MapObjectKind.HillFort => "Upgrades the visiting hero's creatures for a price.",
-        MapObjectKind.TownGate => "Takes the visitor to one of the owner's towns.",
-        MapObjectKind.WarMachineFactory => "Sells war machines.",
-        MapObjectKind.Prison => "Holds a hero who joins the player that frees it.",
-        MapObjectKind.CreatureBank => "A guard to beat for a reward; it fills again four weeks later.",
-        MapObjectKind.DenOfThieves => "Shows the thieves' guild table of every player.",
-        MapObjectKind.Sanctuary => "A hero inside cannot be attacked.",
-        MapObjectKind.Scenery => "Blocks its tiles; nothing else.",
-        MapObjectKind.Cartographer => "Sells the map of its level.",
-        MapObjectKind.ArtifactMerchant => "Sells seven artifacts, restocked every month.",
-        MapObjectKind.RefugeeCamp => "Offers one creature to recruit, another every week.",
-        MapObjectKind.SacrificialAltar => "Takes creatures or artifacts for experience.",
-        MapObjectKind.Sphinx => "Asks a riddle, once per hero: a reward or a penalty.",
-        MapObjectKind.WitchHut => "Teaches one of two skills.",
-        MapObjectKind.Shrine => $"Teaches a level {d.Amount} spell to a hero who can learn it.",
-        MapObjectKind.SkillSchool => "Sells lessons in skills for gold and rare resources.",
-        MapObjectKind.Obelisk => "Shows a share of the puzzle map round the Grail.",
-        MapObjectKind.CombatPlace => "Where an arena map's battle is fought.",
-        MapObjectKind.MagiWindow => "Reveals the land round the Eyes of its colour.",
-        MapObjectKind.MagiEye => "What a Window of the Magi of its colour shows.",
-        MapObjectKind.KeymasterTent => "Gives the key of its colour.",
-        MapObjectKind.BorderPost => d.Stays ? "Only holders of its colour's key pass; it stays." : "Only a holder of its colour's key passes; then it is gone.",
-        MapObjectKind.MapTavern => "Hires heroes from the weekly pool.",
-        MapObjectKind.Garrison => "A flagged pass with troops inside.",
-        MapObjectKind.AstrologersTower => "Tells next week's event.",
-        MapObjectKind.PandorasBox => "The map author's contents, opened once, maybe behind a guard.",
-        MapObjectKind.SeerHut => "A quest in stages, each with its reward.",
-        MapObjectKind.QuestGuard => "A barrier that leaves once its quest is done.",
-        MapObjectKind.QuestGate => "A barrier that lets through the heroes who meet its quest.",
+        MapObjectKind.Town => Texts.Line("browse.rule.town"),
+        MapObjectKind.ResourcePile => Texts.Line("browse.rule.resource", ("resource", d.Resource!.Value.NameInSentence())),
+        MapObjectKind.Mine when d.Becomes is not null => Texts.Line("browse.rule.abandoned-mine", ("min", d.GuardMin), ("max", d.GuardMax)),
+        MapObjectKind.Mine => Texts.Line("browse.rule.mine", ("amount", d.DailyYield), ("resource", d.Resource!.Value.NameInSentence())),
+        MapObjectKind.Deposit => Texts.Line("browse.rule.deposit", ("resource", d.Resource!.Value.NameInSentence())),
+        MapObjectKind.ResourceProvider => Texts.Line("browse.rule.provider"),
+        MapObjectKind.TreasureChest => Texts.Line("browse.rule.chest"),
+        MapObjectKind.Loot => Texts.Line("browse.rule.loot"),
+        MapObjectKind.TwoWayGate => Texts.Line("browse.rule.two-way-gate"),
+        MapObjectKind.OneWayGateEntrance => Texts.Line("browse.rule.gate-entrance"),
+        MapObjectKind.OneWayGateExit => Texts.Line("browse.rule.gate-exit"),
+        MapObjectKind.Marketplace => Texts.Line("browse.rule.marketplace"),
+        MapObjectKind.Buff => Texts.Line("browse.rule.buff"),
+        MapObjectKind.Training => Texts.Line("browse.rule.training"),
+        MapObjectKind.Sign => Texts.Line("browse.rule.sign"),
+        MapObjectKind.Observatory => Texts.Line("browse.rule.observatory"),
+        MapObjectKind.HillFort => Texts.Line("browse.rule.hill-fort"),
+        MapObjectKind.TownGate => Texts.Line("browse.rule.town-gate"),
+        MapObjectKind.WarMachineFactory => Texts.Line("browse.rule.war-machines"),
+        MapObjectKind.Prison => Texts.Line("browse.rule.prison"),
+        MapObjectKind.CreatureBank => Texts.Line("browse.rule.bank"),
+        MapObjectKind.DenOfThieves => Texts.Line("browse.rule.den-of-thieves"),
+        MapObjectKind.Sanctuary => Texts.Line("browse.rule.sanctuary"),
+        MapObjectKind.Scenery => Texts.Line("browse.rule.scenery"),
+        MapObjectKind.Cartographer => Texts.Line("browse.rule.cartographer"),
+        MapObjectKind.ArtifactMerchant => Texts.Line("browse.rule.artifact-merchant"),
+        MapObjectKind.RefugeeCamp => Texts.Line("browse.rule.refugee-camp"),
+        MapObjectKind.SacrificialAltar => Texts.Line("browse.rule.altar"),
+        MapObjectKind.Sphinx => Texts.Line("browse.rule.sphinx"),
+        MapObjectKind.WitchHut => Texts.Line("browse.rule.witch-hut"),
+        MapObjectKind.Shrine => Texts.Line("browse.rule.shrine", ("level", d.Amount)),
+        MapObjectKind.SkillSchool => Texts.Line("browse.rule.skill-school"),
+        MapObjectKind.Obelisk => Texts.Line("browse.rule.obelisk"),
+        MapObjectKind.CombatPlace => Texts.Line("browse.rule.combat-place"),
+        MapObjectKind.MagiWindow => Texts.Line("browse.rule.magi-window"),
+        MapObjectKind.MagiEye => Texts.Line("browse.rule.magi-eye"),
+        MapObjectKind.KeymasterTent => Texts.Line("browse.rule.keymaster-tent"),
+        MapObjectKind.BorderPost => d.Stays ? Texts.Line("browse.rule.border-stays") : Texts.Line("browse.rule.border-goes"),
+        MapObjectKind.MapTavern => Texts.Line("browse.rule.map-tavern"),
+        MapObjectKind.Garrison => Texts.Line("browse.rule.garrison"),
+        MapObjectKind.AstrologersTower => Texts.Line("browse.rule.astrologer"),
+        MapObjectKind.PandorasBox => Texts.Line("browse.rule.box"),
+        MapObjectKind.SeerHut => Texts.Line("browse.rule.seer-hut"),
+        MapObjectKind.QuestGuard => Texts.Line("browse.rule.quest-guard"),
+        MapObjectKind.QuestGate => Texts.Line("browse.rule.quest-gate"),
         _ => "",
     };
 
-    private static string Faction(CreatureDefinition creature) => creature.Town is { } town ? BuiltInMapObjects.TownName(town) : "Neutral";
+    private static string Faction(CreatureDefinition creature) => creature.Town is { } town ? BuiltInMapObjects.TownName(town) : Texts.Line("browse.group.neutral");
 
     /// <summary>The search words of an entry: its category's and group's names and <paramref name="more"/>, as single lower-case words.</summary>
     private static IReadOnlyList<string> Words(BrowserCategory category, string group, params string[] more) =>
+        Split([.. more, NameOf(category), group]);
+
+    private static IReadOnlyList<string> Split(IEnumerable<string> words) =>
     [
-        .. more.Append(NameOf(category)).Append(group)
-            .SelectMany(w => w.ToLowerInvariant().Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries))
+        .. words.SelectMany(w => w.ToLowerInvariant().Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries))
             .Where(w => w != "and")
             .Distinct(StringComparer.Ordinal),
     ];
 
-    private static string Lower<T>(T value)
-        where T : struct, Enum => Spaced(value.ToString()).ToLowerInvariant();
-
     /// <summary><c>dead-tree</c> → <c>Dead tree</c>.</summary>
     private static string Pretty(string id) => id.Length == 0 ? id : char.ToUpperInvariant(id[0]) + id[1..].Replace('-', ' ');
-
-    /// <summary><c>ResourcePile</c> → <c>Resource Pile</c>.</summary>
-    private static string Spaced(string name) => string.Concat(name.Select((c, i) => i > 0 && char.IsUpper(c) ? $" {c}" : c.ToString()));
 }

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using Godot;
 using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
@@ -13,7 +14,7 @@ internal sealed record PreviewedMap(MapTemplate Template, int Size, ulong Seed, 
     /// <summary>" (attempt 2)" when the generator needed more than one attempt, else nothing.</summary>
     public static string Attempt(EditorMap map) => Attempt(map.Generation.Attempt);
 
-    public static string Attempt(int attempt) => attempt == 0 ? "" : $" (attempt {attempt})";
+    public static string Attempt(int attempt) => attempt == 0 ? "" : " " + Texts.Line("editor.generate.attempt", ("attempt", attempt));
 
     /// <summary>
     /// The advisory gaps the template's rules keep the map with (ADR-550) and how many changes the fairness repairs made (ADR-551), each as a
@@ -30,8 +31,8 @@ internal sealed record PreviewedMap(MapTemplate Template, int Size, ulong Seed, 
 public static class GenerationNotes
 {
     public static string Of(EditorMap map) =>
-        (map.Generation.Advisories.Count == 0 ? "" : $" Advisory, kept by the template's fairness rules: {string.Join(" ", map.Generation.Advisories)}") +
-        (map.Generation.Repairs.Count == 0 ? "" : $" Fairness repairs: {map.Generation.Repairs.Count}.");
+        (map.Generation.Advisories.Count == 0 ? "" : " " + Texts.Line("editor.generate.advisory", ("notes", string.Join(" ", map.Generation.Advisories)))) +
+        (map.Generation.Repairs.Count == 0 ? "" : " " + Texts.Line("editor.generate.repairs", ("repairs", map.Generation.Repairs.Count)));
 }
 
 /// <summary>
@@ -136,14 +137,14 @@ internal sealed partial class TemplateViews : TabContainer
         AddChild(preview);
         var row = new HBoxContainer();
         preview.AddChild(row);
-        _open = ToolButton(row, "Open in map editor", "Edit this map in the map editor, as a new map", OpenPreview);
+        _open = ToolButton(row, Texts.Line("template.views.open"), Texts.Line("template.views.open-tip"), OpenPreview);
         _open.Disabled = true;
-        _previewLevel.AddItem("Surface");
-        _previewLevel.AddItem("Underground");
+        _previewLevel.AddItem(Texts.Line("template.views.surface"));
+        _previewLevel.AddItem(Texts.Line("template.views.underground"));
         _previewLevel.ItemSelected += level => _preview.Show(_preview.Picture, (int)level);
         row.AddChild(_previewLevel);
         row.AddChild(_previewInfo);
-        _previewInfo.Text = "Generate shows the map here: the zones outlined and named.";
+        _previewInfo.Text = Texts.Key("template.views.preview-tip");
         preview.AddChild(_preview);
 
         AddChild(_seeds);
@@ -153,6 +154,9 @@ internal sealed partial class TemplateViews : TabContainer
             CurrentTab = PreviewTab;
         });
 
+        SetTabTitle(GraphTab, Texts.Key("template.views.graph"));
+        SetTabTitle(PreviewTab, Texts.Key("template.views.preview"));
+        SetTabTitle(SeedsTab, Texts.Key("template.views.seeds"));
         this.WithTabIcon(GraphTab, UiIcon.Arrange);
         this.WithTabIcon(PreviewTab, UiIcon.Generate);
         this.WithTabIcon(SeedsTab, UiIcon.Generate);
@@ -197,7 +201,7 @@ internal sealed partial class TemplateViews : TabContainer
         var content = _host.Content;
         _pending++;
         _inbox.Wake();
-        _say($"Generating {template.Name} {size}×{size}, seed {seed}…");
+        _say(Texts.Line("template.views.generating", ("template", template.Name), ("size", $"{size}×{size}"), ("seed", seed)));
         Task.Run(() =>
         {
             // Nothing may escape the task: the message would say "Generating" for ever.
@@ -216,7 +220,7 @@ internal sealed partial class TemplateViews : TabContainer
             }
             catch (Exception e)
             {
-                failure = e is ArgumentException ? e.Message : $"The generator failed: {e.Message}";
+                failure = e is ArgumentException ? e.Message : Texts.Line("template.views.failed", ("error", e.Message));
             }
 
             _inbox.Post(() =>
@@ -246,8 +250,9 @@ internal sealed partial class TemplateViews : TabContainer
             CurrentTab = PreviewTab;
         }
 
-        var problems = shown.Map.Problems.Count == 0 ? "" : $" Generator problems: {string.Join(" ", shown.Map.Problems)}";
-        _say($"Generated {shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}: in the preview.{problems}{PreviewedMap.Notes(shown.Map)}");
+        var problems = shown.Map.Problems.Count == 0 ? "" : " " + Texts.Line("editor.generate.problems", ("problems", string.Join(" ", shown.Map.Problems)));
+        _say(Texts.Line("template.views.generated", ("template", shown.Template.Name), ("size", $"{shown.Size}×{shown.Size}"), ("seed", shown.Seed),
+            ("attempt", PreviewedMap.Attempt(shown.Map))) + problems + PreviewedMap.Notes(shown.Map));
     }
 
     private void ShowPreview(PreviewedMap shown, ZonePicture picture)
@@ -268,9 +273,10 @@ internal sealed partial class TemplateViews : TabContainer
             return;
         }
 
-        var issues = shown.Map.Issues.Count == 0 ? "" : $", {shown.Map.Issues.Count} validator issue(s)";
-        var stale = ReferenceEquals(shown.Template, _session.Template) ? "" : " The template changed since: Generate again.";
-        _previewInfo.Text = $"{shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed}{PreviewedMap.Attempt(shown.Map)}{issues}.{stale}";
+        var issues = shown.Map.Issues.Count == 0 ? "" : ", " + Texts.Plural("template.views.issues", shown.Map.Issues.Count);
+        var stale = ReferenceEquals(shown.Template, _session.Template) ? "" : " " + Texts.Line("template.views.stale");
+        _previewInfo.Text = Texts.Line("template.views.shown", ("template", shown.Template.Name), ("size", $"{shown.Size}×{shown.Size}"),
+            ("seed", shown.Seed)) + $"{PreviewedMap.Attempt(shown.Map)}{issues}.{stale}";
     }
 
     /// <summary>
@@ -294,7 +300,7 @@ internal sealed partial class TemplateViews : TabContainer
         _open.Disabled = true;
         _pending++;
         _inbox.Wake();
-        _say($"Generating {shown.Template.Name} {shown.Size}×{shown.Size}, seed {shown.Seed} again to open it…");
+        _say(Texts.Line("template.views.generating-again", ("template", shown.Template.Name), ("size", $"{shown.Size}×{shown.Size}"), ("seed", shown.Seed)));
         Task.Run(() =>
         {
             // Nothing may escape the task: the button would stay off for ever.
@@ -306,7 +312,7 @@ internal sealed partial class TemplateViews : TabContainer
             }
             catch (Exception e)
             {
-                failure = e is ArgumentException ? e.Message : $"The generator failed: {e.Message}";
+                failure = e is ArgumentException ? e.Message : Texts.Line("template.views.failed", ("error", e.Message));
             }
 
             _inbox.Post(() =>

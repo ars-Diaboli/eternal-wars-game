@@ -3,6 +3,7 @@ using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Core.Events;
@@ -72,7 +73,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     public IReadOnlyList<PausedPlayer> PausedWaiting { get; private set; } = [];
 
     /// <summary>Why the game is paused (a colour has nobody to play it, ADR-195); null while it goes on.</summary>
-    public string? Paused { get; private set; }
+    public KeyedLine? Paused { get; private set; }
 
     /// <summary>The host's turn clock (ADR-198), the one clock of the game; null until the host has sent one (no turn timer).</summary>
     public TurnClock? Clock { get; private set; }
@@ -116,13 +117,13 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     {
         if (Failure is not null)
         {
-            answered(null, $"The game is cut off from the host: {Failure}");
+            answered(null, Texts.Line("refusal.lan.cut-off", ("why", Failure)));
             return;
         }
 
         if (Session is null)
         {
-            answered(null, "The game has not started yet.");
+            answered(null, Texts.Line("refusal.session.not-started"));
             return;
         }
 
@@ -140,7 +141,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
 
         if (Failure is null && connection.IsClosed)
         {
-            Fail(connection.CloseReason ?? "The connection closed.");
+            Fail(connection.CloseReason ?? KeyedLine.Of("lan.closed.connection"));
         }
     }
 
@@ -149,17 +150,17 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     {
         if (Failure is not null)
         {
-            return CommandResult.Rejected($"The game is cut off from the host: {Failure}");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.cut-off", ("why", Failure)));
         }
 
         if (command.Player != Seat)
         {
-            return CommandResult.Rejected($"{_session!.State.GetPlayer(command.Player).Name} plays on another computer.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.plays-elsewhere", ("player", _session!.State.GetPlayer(command.Player).Name)));
         }
 
         if (Paused is not null)
         {
-            return CommandResult.Rejected("The game is paused.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.paused"));
         }
 
         connection.Send(new SendCommand(++_sequence, command));
@@ -173,11 +174,12 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             _session.Route = null;
         }
 
-        connection.Close("The player has left the game.");
+        connection.Close(KeyedLine.Of("lan.closed.player-left"));
     }
 
     private void Handle(NetMessage message)
     {
+        var lines = new HostLines(); // one allowance for all that the message says
         switch (message)
         {
             case JoinAccepted accepted when _session is null:
@@ -194,38 +196,65 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 Start(again);
                 break;
             case JoinRefused refused:
-                Fail(refused.Reason ?? "The host turned this computer away.");
+                Fail(lines.Known(refused.Line) ?? (refused.Reason is { } words ? KeyedLine.Written(words) : KeyedLine.Of("lan.refused.no-reason")));
                 break;
             case ViewUpdate update when _mirror is not null:
                 Apply(update);
                 break;
             case CommandRefused refused:
-                CommandRefused?.Invoke(refused.Error ?? "");
+                CommandRefused?.Invoke((lines.Known(refused.Reason) ?? KeyedLine.Of("refusal.lan.no-reason")).Text);
                 break;
             case LobbyUpdate { Lobby: null or { Seats: null } or { Settings: null } or { Waiting: null } }:
-                Fail("The host sent a lobby without its colours or settings.");
+                Fail(KeyedLine.Of("lan.fail.lobby"));
                 break;
             case LobbyUpdate lobby when _session is null:
-                (Lobby, LobbySeat, _lobbyRevision) = (lobby.Lobby, lobby.Seat, lobby.Revision);
+                (Lobby, LobbySeat, _lobbyRevision) = (Shown(lobby.Lobby, lines), lobby.Seat, lobby.Revision);
                 LobbyChanged?.Invoke();
                 break;
             case ChatLine line:
                 ChatReceived?.Invoke(line.From ?? "", line.Text ?? ""); // a name a leniently read map left out
                 break;
+            case ChatNotice notice:
+                if (lines.Known(notice.Line) is { } known)
+                {
+                    ChatReceived?.Invoke("", ChatText.Of(known));
+                }
+
+                break;
             case RecordSent sent when _records.Remove(sent.Request, out var answered):
-                answered(sent.Record, sent.Record is null ? sent.Error ?? "The host sent no record." : null);
+                answered(sent.Record, sent.Record is null ? (lines.Known(sent.Error) ?? KeyedLine.Of("refusal.lan.no-record-sent")).Text : null);
                 break;
             case ClockUpdate clock:
                 Clock = clock.Clock;
                 break;
             case GamePaused paused when _session is not null:
-                (Paused, PausedWaiting) = (paused.Reason, paused.Waiting ?? []);
+                Pause(paused, lines);
                 PauseChanged?.Invoke();
                 break;
             default:
-                Fail($"The client did not expect {message.GetType().Name} now.");
+                Fail(KeyedLine.Of("lan.closed.unexpected-by-client", ("message", message.GetType().Name)));
                 break;
         }
+    }
+
+    /// <summary>The pause as the host tells it; what it left out of a reason does not hide the pause.</summary>
+    private void Pause(GamePaused paused, HostLines lines)
+    {
+        var plain = KeyedLine.Of("refusal.lan.paused");
+        Paused = paused.Reason is null ? null : lines.Known(paused.Reason) ?? plain;
+        PausedWaiting = [.. (paused.Waiting ?? []).Where(w => w is not null).Select(w => w with { Reason = lines.Known(w.Reason) ?? plain })];
+    }
+
+    /// <summary>The lobby as this computer can show it: what cannot be read of it is left out, the rest stays.</summary>
+    private static LobbyState Shown(LobbyState lobby, HostLines lines)
+    {
+        var nothing = KeyedLine.Written("");
+        return lobby with
+        {
+            Game = lines.Known(lobby.Game) ?? nothing,
+            Settings = [.. lobby.Settings.Select(lines.Known).OfType<KeyedLine>()],
+            Seats = [.. lobby.Seats.Where(s => s is not null).Select(s => s with { Details = lines.Known(s.Details) ?? nothing })],
+        };
     }
 
     private void Start(JoinAccepted accepted)
@@ -249,7 +278,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
         }
         catch (Exception e) when (StateCodec.IsShapeMismatch(e)) // nothing listens yet: whatever fails here is what the host sent
         {
-            Fail($"This computer cannot show the host's game (another version or other content tables): {e.Message}");
+            Fail(KeyedLine.Of("lan.fail.cannot-show", ("error", e.Message)));
         }
     }
 
@@ -257,7 +286,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     {
         if (update.Sequence != _updates + 1)
         {
-            Fail($"The host sent update {update.Sequence}, but this computer has {_updates}.");
+            Fail(KeyedLine.Of("lan.fail.update", ("sent", update.Sequence), ("have", _updates)));
             return;
         }
 
@@ -267,7 +296,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
         }
         catch (Exception e) when (CannotFollow(e))
         {
-            Fail($"This computer could not follow the host's update {update.Sequence}: {(e is AggregateException all ? all.InnerExceptions[0] : e).Message}");
+            Fail(KeyedLine.Of("lan.fail.cannot-follow", ("update", update.Sequence), ("error", (e is AggregateException all ? all.InnerExceptions[0] : e).Message)));
             return;
         }
 
@@ -289,10 +318,10 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     private static GameState EmptyCatalogs(ContentCatalogs? content) =>
         new(new Domain.Map.AdventureMap(1, 1), [new Player(new PlayerId(0), "", true)], [], content: content);
 
-    private void Fail(string reason)
+    private void Fail(KeyedLine reason)
     {
-        Failure = reason;
+        var why = Failure = reason.Text;
         connection.Close(reason);
-        Disconnected?.Invoke(reason);
+        Disconnected?.Invoke(why);
     }
 }

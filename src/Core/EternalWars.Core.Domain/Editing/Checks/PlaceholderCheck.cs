@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -14,11 +15,13 @@ internal sealed class PlaceholderCheck : IMapCheck
         {
             if (monster.RandomTier is < 0 or > Creatures.CreatureDefinition.MaxTier)
             {
-                yield return new(IssueSeverity.Error, $"A random monster has the tier {monster.RandomTier}; tiers go from 1 to {Creatures.CreatureDefinition.MaxTier} (0 = any).", monster.Position);
+                yield return new(IssueSeverity.Error, Texts.Line("check.monster.random-tier", ("tier", monster.RandomTier),
+                    ("max", Creatures.CreatureDefinition.MaxTier)), monster.Position);
             }
             else if (PlaceholderRules.MonsterCandidates(scenario.Creatures, monster.RandomTier!.Value).Count == 0)
             {
-                yield return new(IssueSeverity.Warning, $"No creature of tier {monster.RandomTier} can be drawn for the random monster; it stays {monster.Creature}.", monster.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.monster.no-creature-of-tier", ("tier", monster.RandomTier),
+                    ("creature", monster.Creature)), monster.Position);
             }
         }
     }

@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Objects;
 
@@ -71,7 +72,7 @@ internal sealed class MapObjectRewardVisits(
     {
         if (box.IsGuarded && hero.Army.IsEmpty)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, box.Id, $"{hero.Name} has no army to face what may guard the box."));
+            Events.Publish(new MapObjectRefused(hero.Id, box.Id, KeyedLine.Of("refusal.box.no-army", ("hero", hero.Name))));
         }
         else
         {
@@ -176,7 +177,7 @@ internal sealed class MapObjectRewardVisits(
                 progression.GrantExperience(hero, TrainingRules.LearningStoneExperience);
                 return;
             case TrainingRule.LibraryOfEnlightenment when hero.Level < TrainingRules.LibraryLevel:
-                Events.Publish(new MapObjectRefused(hero.Id, site.Id, $"Only heroes of level {TrainingRules.LibraryLevel} or more may study here."));
+                Events.Publish(new MapObjectRefused(hero.Id, site.Id, KeyedLine.Of("refusal.library.level", ("level", TrainingRules.LibraryLevel))));
                 return;
             case TrainingRule.LibraryOfEnlightenment:
                 context.TryCollect(hero, site);
@@ -200,7 +201,7 @@ internal sealed class MapObjectRewardVisits(
         var options = TrainingRules.Options(site.Rule, State.GetPlayer(hero.Owner).Resources);
         if (options.Count == 0)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, site.Id, "Not enough resources to pay."));
+            Events.Publish(new MapObjectRefused(hero.Id, site.Id, KeyedLine.Of("refusal.not-enough-to-pay")));
             return;
         }
 
@@ -241,7 +242,8 @@ internal sealed class MapObjectRewardVisits(
     {
         if (!State.GetPlayer(hero.Owner).Resources.CanAfford(deposit.Price))
         {
-            Events.Publish(new MapObjectRefused(hero.Id, deposit.Id, $"Opening the {deposit.Definition.Name.ToLowerInvariant()} costs {ResourceProviderRules.Describe(deposit.Price)}."));
+            Events.Publish(new MapObjectRefused(hero.Id, deposit.Id, KeyedLine.Of("refusal.deposit.price",
+                ("deposit", deposit.Definition.Name.ToLowerInvariant()), ("price", ResourceProviderRules.Line(deposit.Price)))));
             return;
         }
 
@@ -252,7 +254,7 @@ internal sealed class MapObjectRewardVisits(
     {
         if (cartographer.Level >= State.Map.Levels)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, cartographer.Id, "This map has no underground to chart."));
+            Events.Publish(new MapObjectRefused(hero.Id, cartographer.Id, KeyedLine.Of("refusal.cartographer.no-underground")));
         }
         else if (cartographer.Buyers.Contains(hero.Owner))
         {
@@ -260,7 +262,7 @@ internal sealed class MapObjectRewardVisits(
         }
         else if (!State.GetPlayer(hero.Owner).Resources.CanAfford(new ResourceSet(Gold: Cartographer.Price)))
         {
-            Events.Publish(new MapObjectRefused(hero.Id, cartographer.Id, $"The cartographer's map costs {Cartographer.Price} gold."));
+            Events.Publish(new MapObjectRefused(hero.Id, cartographer.Id, KeyedLine.Of("refusal.cartographer.price", ("gold", Cartographer.Price))));
         }
         else
         {
@@ -300,8 +302,9 @@ internal sealed class MapObjectRewardVisits(
 
         if (!Magic.MagicRules.CanLearn(hero, spell))
         {
-            var why = hero.HasSpellBook ? $"{hero.Name} needs the {BuiltInSkills.Get(Magic.MagicRules.MagicSkill(spell.School)).Name} skill at level {spell.Level} to learn {spell.Name}."
-                : $"{hero.Name} needs a spell book to learn {spell.Name}.";
+            var why = hero.HasSpellBook ? KeyedLine.Of("refusal.shrine.needs-skill", ("hero", hero.Name),
+                ("skill", BuiltInSkills.Get(Magic.MagicRules.MagicSkill(spell.School)).Name), ("level", spell.Level), ("spell", spell.Name))
+                : KeyedLine.Of("refusal.shrine.needs-book", ("hero", hero.Name), ("spell", spell.Name));
             Events.Publish(new MapObjectRefused(hero.Id, shrine.Id, why));
             return;
         }
@@ -315,11 +318,11 @@ internal sealed class MapObjectRewardVisits(
         var options = WitchHutRules.Options(hero, hut, State.Rules.Bans);
         if (hero.WitchHutLevel == hero.Level)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, hut.Id, $"{hero.Name} learned at a witch hut at this level already."));
+            Events.Publish(new MapObjectRefused(hero.Id, hut.Id, KeyedLine.Of("refusal.witch.learned", ("hero", hero.Name))));
         }
         else if (options.Count == 0)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, hut.Id, $"The witch has nothing to teach {hero.Name}."));
+            Events.Publish(new MapObjectRefused(hero.Id, hut.Id, KeyedLine.Of("refusal.witch.nothing", ("hero", hero.Name))));
         }
         else
         {
@@ -342,7 +345,8 @@ internal sealed class MapObjectRewardVisits(
 
         if (lessons.Count == 0)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, school.Id, $"The {school.Definition.Name.ToLowerInvariant()} has nothing to teach {hero.Name}."));
+            Events.Publish(new MapObjectRefused(hero.Id, school.Id, KeyedLine.Of("refusal.school.nothing",
+                ("school", school.Definition.Name.ToLowerInvariant()), ("hero", hero.Name))));
         }
     }
 }

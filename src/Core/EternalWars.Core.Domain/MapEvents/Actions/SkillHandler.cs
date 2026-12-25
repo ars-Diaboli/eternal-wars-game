@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -22,11 +23,12 @@ internal sealed class SkillHandler : HeroActionHandler<SkillAction>
         }
     }
 
-    protected override string Describe(GameState state, SkillAction action) =>
-        $"{(BuiltInSkills.Contains(action.Skill) ? BuiltInSkills.Get(action.Skill).Name : action.Skill)} ({action.Level})";
+    protected override KeyedLine Describe(GameState state, SkillAction action) =>
+        KeyedLine.Of("event.gain.skill", ("skill", NameOf(action)), ("level", action.Level));
 
-    protected override string Line(SkillAction action, GameState? state) =>
-        $"Raise {(BuiltInSkills.Contains(action.Skill) ? BuiltInSkills.Get(action.Skill).Name : action.Skill)} to {action.Level}";
+    protected override string Line(SkillAction action, GameState? state) => Texts.Line("event.do.skill", ("skill", NameOf(action)), ("level", action.Level));
+
+    private static string NameOf(SkillAction action) => BuiltInSkills.Contains(action.Skill) ? BuiltInSkills.Get(action.Skill).Name : action.Skill.Value;
 
     protected override EventWorth Worth(IMapEventValuer valuer, SkillAction action) =>
         valuer.Hero is { } hero && BuiltInSkills.Contains(action.Skill) && BuiltInSkills.Resolve(action.Skill) is var id && hero.Skills.CanRaise(id)

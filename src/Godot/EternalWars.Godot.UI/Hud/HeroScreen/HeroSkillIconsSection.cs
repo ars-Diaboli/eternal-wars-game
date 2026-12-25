@@ -43,7 +43,7 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
         Rows.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
         Rows.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         var rows = HeroSkillTable.Of(hero);
-        _heading.Text = rows.Count == 0 ? Texts.Line("hero.no-skills") : Texts.Line("hero.skills");
+        _heading.Text = rows.Count == 0 ? Texts.Key("hero.no-skills") : Texts.Key("hero.skills");
         foreach (var row in rows)
         {
             foreach (var cell in row.Skills)
@@ -59,7 +59,8 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
         var skill = cell.Skill;
         var icon = Tile(hero, skill, iconSize);
         // Include the group's points in the tooltip, including for a skill the hero has yet to learn.
-        icon.TooltipText = (cell.Known ? icon.TooltipText : $"{skill.Name}: not learned\n{skill.Description}") + $"\n{row.Group.Name} {row.Points}/{SkillGroup.Points}";
+        icon.TooltipText = (cell.Known ? icon.TooltipText : Texts.Line("hero.skill-icons.not-learned", ("skill", skill.Name),
+            ("description", skill.Description))) + $"\n{row.Group.Name} {row.Points}/{SkillGroup.Points}";
         icon.Modulate = cell.Known ? Colors.White : UiTheme.DimmedDisabled;
         return icon;
     }
@@ -83,7 +84,8 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
             Icon = HeroIcons.Skill(id, iconSize), IconAlignment = HorizontalAlignment.Center,
             SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
         };
-        tile.TooltipText = $"{skill.Name}: {level} of {skill.MaxLevel}" + (added > 0 ? $" (learned {learned}, +{added} from artifacts)" : "") + $"\n{skill.Description}";
+        tile.TooltipText = Texts.Line("hero.skill-icons.level", ("skill", skill.Name), ("level", level), ("max", skill.MaxLevel)) + (added > 0
+            ? " " + Texts.Line("hero.skill-icons.from-artifacts", ("learned", learned), ("added", added)) : "") + $"\n{skill.Description}";
         tile.SetMeta(AutoInput.LabelMeta, skill.Name);
 
         if (tile.Icon is null)

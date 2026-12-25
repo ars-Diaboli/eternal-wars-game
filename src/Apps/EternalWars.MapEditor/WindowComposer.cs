@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Editor.Help;
@@ -18,13 +19,14 @@ internal sealed class WindowComposer(EditorParts parts)
     /// <summary>Preferences and the command palette.</summary>
     public void Register()
     {
-        parts.Command("edit.preferences", "Preferences", OpenPreferences, UiIcon.Settings, new(Key.Comma, Ctrl: true));
-        parts.Command("view.palette", "Command palette", OpenPalette, shortcut: new(Key.P, Ctrl: true, Shift: true), icon: UiIcon.CommandPalette);
+        parts.Command("edit.preferences", Texts.Line("editor.window.preferences"), OpenPreferences, UiIcon.Settings, new(Key.Comma, Ctrl: true));
+        parts.Command("view.palette", Texts.Line("editor.window.command-palette"), OpenPalette, shortcut: new(Key.P, Ctrl: true, Shift: true),
+            icon: UiIcon.CommandPalette);
     }
 
     /// <summary>The help, after the other commands that need no panel (the order the palette and the preferences list).</summary>
     public void RegisterHelp() =>
-        parts.Command("help.help", "Help", () => OpenHelp(null), shortcut: new(Key.F1), icon: UiIcon.Help);
+        parts.Command("help.help", Texts.Line("editor.window.help"), () => OpenHelp(null), shortcut: new(Key.F1), icon: UiIcon.Help);
 
     /// <summary>
     /// The preferences take effect: the UI's scale and contrast (ADR-277), the autosave interval and the camera's speeds (a new map reads its
@@ -99,7 +101,7 @@ internal sealed class WindowComposer(EditorParts parts)
             ShortcutStore.Write(parts.Settings, parts.Commands.Defaults, keys);
             ApplyPreferences();
             UseShortcuts();
-            parts.Say("Preferences kept");
+            parts.Say(Texts.Line("editor.window.preferences-kept"));
         });
     }
 }

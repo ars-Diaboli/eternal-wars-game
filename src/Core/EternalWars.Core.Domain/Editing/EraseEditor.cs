@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -57,7 +58,7 @@ public sealed class EraseEditor
     public int Erase(IEnumerable<MapPosition> tiles, EraseKinds kinds)
     {
         var where = tiles.Where(Scenario.Map.Contains).ToHashSet();
-        return Erase("Erase", where, [], [], [], kinds);
+        return Erase(Texts.Line("edit.erase"), where, [], [], [], kinds);
     }
 
     /// <summary>
@@ -67,7 +68,7 @@ public sealed class EraseEditor
     public int EraseSelection(EraseKinds kinds)
     {
         var selection = _context.Selection;
-        return Erase("Erase in the selection", [.. selection.Tiles], [.. selection.Objects], [.. selection.Heroes], [.. selection.Events], kinds);
+        return Erase(Texts.Line("edit.erase-selection"), [.. selection.Tiles], [.. selection.Objects], [.. selection.Heroes], [.. selection.Events], kinds);
     }
 
     private int Erase(

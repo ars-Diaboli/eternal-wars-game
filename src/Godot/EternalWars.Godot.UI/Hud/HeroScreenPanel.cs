@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
@@ -75,7 +76,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
     public event Action? Closed;
 
     /// <summary>The close button's name and keys on the status bar; the button stands on the resources' bar (ADR-463).</summary>
-    public static string CloseLabel => $"Close ({HeroScreenKeys.All[HeroKey.Close].Key}, Escape)";
+    public static string CloseLabel => Texts.Line("hero.screen.close", ("key", HeroScreenKeys.All[HeroKey.Close].Key));
 
     /// <summary>
     /// An adventure spell that is aimed at a cell was picked for the hero (Dimension Door, Distant Vision, Eavesdrop, Town Portal from rank II):
@@ -170,7 +171,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             .On<HeroDefeated>(session.Events)
             .On<HeroDismissed>(session.Events);
         this.SubscribeWhileInTree<RelicReady>(session.Events, e =>
-            ((IHeroSectionHost)this).ShowStatus($"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Join to assemble it."));
+            ((IHeroSectionHost)this).ShowStatus(Texts.Line("exchange.screen.pieces-worn", ("relic", _session.State.Artifacts.Get(e.Relic).Name))));
         foreach (var section in _sections)
         {
             section.Watch(session.Events);
@@ -424,7 +425,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             var result = _session.Execute(command);
             if (!result.IsAccepted)
             {
-                ((IHeroSectionHost)this).ShowStatus($"Refused: {result.Error}");
+                ((IHeroSectionHost)this).ShowStatus(Texts.Line("common.refused", ("reason", result.Error)));
                 return false;
             }
         }
@@ -521,7 +522,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
         army.AddThemeConstantOverride("separation", UiSpacing.Cell);
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        header.AddChild(Heading("Army"));
+        header.AddChild(Heading(Texts.Key("hero.screen.army")));
         _army.Strip.SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkEnd;
         header.AddChild(_army.Strip);
         army.AddChild(header);

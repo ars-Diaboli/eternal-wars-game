@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud.ExchangeScreen;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
@@ -13,7 +14,7 @@ public partial class ExchangeScreenPanel
     private readonly Label _leftName = DirectionLabel();
     private readonly Label _rightName = DirectionLabel();
     private readonly Label _transferHeading = new() { HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly Button _reverse = new() { Text = Texts.Line("exchange.reverse") };
+    private readonly Button _reverse = new() { Text = Texts.Key("exchange.reverse") };
     private readonly List<(Button Button, Texture2D Right, Texture2D Left)> _directional = [];
     private readonly Label _allScope = new()
     {
@@ -26,7 +27,7 @@ public partial class ExchangeScreenPanel
         AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Height(46),
         MaxLinesVisible = 2, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Stop,
     };
-    private readonly Button _splitAcross = new() { Text = Texts.Line("exchange.split") };
+    private readonly Button _splitAcross = new() { Text = Texts.Key("exchange.split") };
     private readonly Dictionary<Transfer, Button> _buttons = [];
     private bool _rightward = true;
 
@@ -68,16 +69,16 @@ public partial class ExchangeScreenPanel
 
         _splitAcross.Pressed += SplitAcross;
         AddGroup(_selected, Row(
-            MoveButton(Transfer.Selected, Texts.Line("exchange.selected"), UiIcon.TransferSelected),
+            MoveButton(Transfer.Selected, Texts.Key("exchange.selected"), UiIcon.TransferSelected),
             IconButton(_splitAcross, UiIcon.SplitSend)));
         AddGroup(_transferHeading, Row(
-            MoveButton(Transfer.GiveArmy, Texts.Line("exchange.army"), UiIcon.TransferArmy),
-            MoveButton(Transfer.GiveArtifacts, Texts.Line("exchange.artifacts"), UiIcon.TransferArtifacts),
-            MoveButton(Transfer.GiveMachines, Texts.Line("exchange.machines"), UiIcon.TransferMachines),
-            MoveButton(Transfer.GiveAll, Texts.Line("exchange.all"))));
-        AddGroup(new Label { Text = Texts.Line("exchange.swap") + " ⇄", HorizontalAlignment = HorizontalAlignment.Center }, Row(
-            MoveButton(Transfer.SwapArmies, Texts.Line("exchange.swap-army"), UiIcon.SwapArmies),
-            MoveButton(Transfer.SwapWorn, Texts.Line("exchange.swap-gear"), UiIcon.SwapGear)));
+            MoveButton(Transfer.GiveArmy, Texts.Key("exchange.army"), UiIcon.TransferArmy),
+            MoveButton(Transfer.GiveArtifacts, Texts.Key("exchange.artifacts"), UiIcon.TransferArtifacts),
+            MoveButton(Transfer.GiveMachines, Texts.Key("exchange.machines"), UiIcon.TransferMachines),
+            MoveButton(Transfer.GiveAll, Texts.Key("exchange.all"))));
+        AddGroup(new Label { HorizontalAlignment = HorizontalAlignment.Center }.Rewritten(h => h.Text = Texts.Line("exchange.swap") + " ⇄"), Row(
+            MoveButton(Transfer.SwapArmies, Texts.Key("exchange.swap-army"), UiIcon.SwapArmies),
+            MoveButton(Transfer.SwapWorn, Texts.Key("exchange.swap-gear"), UiIcon.SwapGear)));
         return HeroScreenPanel.Frame(box);
 
         static HBoxContainer Row(params Control[] controls)
@@ -255,13 +256,13 @@ public partial class ExchangeScreenPanel
                 _ => _rightward ? $"{_selected.Text} → {receiver}" : $"{receiver} ← {_selected.Text}",
             };
             button.TooltipText = reason ?? (hint + (plan?.Note is { } note ? $"\n{note}" : ""));
-            button.SetMeta(UiIcons.StatusLabelMeta, button.AccessibilityName + shortcut);
+            button.SetMeta(UiIcons.StatusLabelMeta, Texts.Shown(button.AccessibilityName) + shortcut);
         }
 
         _allScope.Modulate = _buttons[Transfer.GiveAll].Disabled ? UiTheme.Dimmed : Colors.White;
         var selected = _buttons[Transfer.Selected];
         _splitAcross.Disabled = selected.Disabled || stack is not { Count: > 1 };
-        _splitAcross.TooltipText = _splitAcross.Disabled ? Texts.Line("exchange.split-disabled") : Texts.Line("exchange.hint-split");
+        _splitAcross.TooltipText = _splitAcross.Disabled ? Texts.Key("exchange.split-disabled") : Texts.Key("exchange.hint-split");
         var undo = RevertRefusal();
         _revert.Disabled = undo is not null;
         _revert.TooltipText = undo ?? Texts.Line("exchange.hint-undo");

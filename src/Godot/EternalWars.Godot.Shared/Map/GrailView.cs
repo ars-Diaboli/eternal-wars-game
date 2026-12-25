@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
@@ -67,7 +68,7 @@ public partial class GrailView : Node3D
             });
             AddChild(new Label3D
             {
-                Text = "Grail",
+                Text = Texts.Key("map.grail.grail"),
                 Position = at + (Vector3.Up * 0.6f),
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 PixelSize = 0.005f,

@@ -54,7 +54,7 @@ public sealed class GameScreens(Node owner, Func<bool> playing)
         Menu = new GameMenuPanel();
         layer.AddChild(Menu);
         Menu.VisibilityChanged += () => _battleHud?.SetMenuOpen(Menu.Visible);
-        _menuButton = new Button { Text = AdventureHotkeys.Of(AdventureAction.Menu).Hint }.WithIcon(UiIcon.Menu, UiIcons.StatusBarSize);
+        _menuButton = new Button().WithIcon(UiIcon.Menu, UiIcons.StatusBarSize).WithLabel(() => AdventureHotkeys.Of(AdventureAction.Menu).Hint);
         _menuButton.Pressed += Menu.Toggle;
         layer.AddChild(_menuButton);
         PlaceMenuButton();

@@ -1367,7 +1367,6 @@ object GenerationInfo
   seed: UInt64
   size: Int32
   template: String
-  versionWarning: String
 object GiveArtifactCommand
   artifact: String
   fromHero: HeroId

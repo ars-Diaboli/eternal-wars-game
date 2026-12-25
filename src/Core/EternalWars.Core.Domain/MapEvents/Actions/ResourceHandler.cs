@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -20,7 +21,8 @@ internal sealed class ResourceHandler : MapEventActionHandler<ResourceAction>
     protected override EventAction Fix(MapEventActionContext context, ResourceAction action) =>
         action with { Amount = new NumberExpr(context.Evaluate(action.Amount)) };
 
-    protected override string Describe(GameState state, ResourceAction action) => $"{Signed(Amount(action.Amount))} {action.Resource}";
+    protected override KeyedLine Describe(GameState state, ResourceAction action) =>
+        KeyedLine.Of("event.gain.resource", ("amount", Signed(Amount(action.Amount))), ("resource", action.Resource));
 
     private static void Give(MapEventActionContext context, PlayerId player, ResourceType resource, int amount)
     {
@@ -36,7 +38,8 @@ internal sealed class ResourceHandler : MapEventActionHandler<ResourceAction>
 
     protected override IEnumerable<EventExpr> Expressions(ResourceAction action) => [action.Amount];
 
-    protected override string Line(ResourceAction action, GameState? state) => Gain(action.Amount, action.Resource.ToString());
+    protected override string Line(ResourceAction action, GameState? state) =>
+        Gain(action.Amount, Texts.Key("event.do.give"), Texts.Key("event.do.take"), ("what", action.Resource));
 
     /// <summary>What is taken counts only down to what the player has.</summary>
     protected override EventWorth Worth(IMapEventValuer valuer, ResourceAction action)

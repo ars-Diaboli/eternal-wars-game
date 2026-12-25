@@ -143,7 +143,7 @@ internal static class ViewMembers
         ["Decisions.HeroExchangeDecision"] = "Other Town Opened",
         ["Decisions.LevelUpDecision"] = "Level Options Stat",
         ["Decisions.MapEventArmyDecision"] = "Stacks",
-        ["Decisions.MapEventDecision"] = "Event Text Lines Answers Place Dialogue Hint",
+        ["Decisions.MapEventDecision"] = "Event Text Lines Answers Place Dialogue Hint CompletesQuest",
         ["Decisions.PandorasBoxDecision"] = "Box",
         ["Decisions.PendingDecision"] = "Hero",
         ["Decisions.SphinxDecision"] = "Sphinx Question Options",
@@ -418,6 +418,8 @@ internal static class ViewMembers
         ["Magic.SummonOptions"] = "Creatures Rooted Stays Kinds",
         ["Magic.TownIntel"] = "Town Name TownType Owner Buildings Available Garrison GarrisonHero VisitingHero",
         ["Magic.ZoneEffect"] = "Enter Start Leave Beside Heal BlocksMovement BlocksShots OwnUndeadPass DimsShots",
+        ["Localisation.KeyedLine"] = "Key Arguments Count InSentence", // Text is written out in the reader's own language.
+        ["Localisation.LineArgument"] = "Name Text Number Line",
         ["Map.CornerArea"] = "Left Top Right Bottom",
         ["Map.ZoneAtmosphere"] = "Preset Intensity Blend FollowWeek Variation Wind Particles Sound",
         ["MapEvents.DialogueLine"] = "Speaker Text",

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Magic.AdventureSpells;
 
@@ -21,7 +22,7 @@ internal interface IAdventureSpellHandler
     /// Why the hero cannot cast the spell at <paramref name="rank"/> now (aimed at <paramref name="target"/>), or null; the aim is not checked when
     /// <paramref name="aimed"/> is false.
     /// </summary>
-    string? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed);
+    KeyedLine? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed);
 
     /// <summary>What the status line asks for while the spell waits for its cell, or null for the default prompt.</summary>
     string? Aim(int rank);

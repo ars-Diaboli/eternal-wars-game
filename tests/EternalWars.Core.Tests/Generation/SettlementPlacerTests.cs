@@ -220,7 +220,7 @@ public class SettlementPlacerTests
         var zone = Index(crowded, "reserve-1");
         var placed = map.Objects.OfType<Mine>().Count(m => ZoneOf(map, m) == zone && m.Resource == ResourceType.Gold);
         Assert.InRange(placed, 1, 1000);
-        Assert.Equal(asked - placed, map.Problems.Count(p => p == "Zone 'reserve-1': no room for a Gold mine."));
+        Assert.Equal(asked - placed, map.Problems.Count(p => p == "Zone 'reserve-1': no room for a mine (Gold)."));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Generation;
@@ -46,46 +47,48 @@ public static class TemplateLimits
     /// <summary>The strongest guard of a connection (the shipped templates go to 9,000).</summary>
     public const int MaxGuardValue = 100_000;
 
-    /// <summary>The zone's counts and values over their ceilings, each as an error named <paramref name="name"/>.</summary>
+    /// <summary>The zone's counts and values over their ceilings, each as an error naming the zone <paramref name="name"/>.</summary>
     internal static void CheckZone(TemplateZone zone, string name, Action<string> error)
     {
         if (zone.Size > MaxZoneSize)
         {
-            error($"{name} has a size of {zone.Size}; the most is {MaxZoneSize}.");
+            error(Texts.Line("template.check.zone.size-most", ("zone", name), ("size", zone.Size), ("most", MaxZoneSize)));
         }
 
         if (zone.PlayerTowns.Max > MaxTowns || zone.NeutralTowns.Max > MaxTowns)
         {
-            error($"{name} asks for up to {zone.PlayerTowns.Max} player towns and {zone.NeutralTowns.Max} neutral towns; the most of each is {MaxTowns}.");
+            error(Texts.Line("template.check.zone.towns-most", ("zone", name), ("towns", zone.PlayerTowns.Max), ("neutral", zone.NeutralTowns.Max),
+                ("most", MaxTowns)));
         }
 
         foreach (var (resource, count) in zone.Mines.Where(m => m.Value > MaxMines))
         {
-            error($"{name} wants {count} {resource} mines; the most is {MaxMines}.");
+            error(Texts.Line("template.check.zone.mines-most", ("zone", name), ("mines", count), ("resource", resource.NameInSentence()), ("most", MaxMines)));
         }
 
         if (zone.ExtraPiles > MaxExtraPiles)
         {
-            error($"{name} has {zone.ExtraPiles} extra piles; the most is {MaxExtraPiles}.");
+            error(Texts.Line("template.check.zone.piles-most", ("zone", name), ("piles", zone.ExtraPiles), ("most", MaxExtraPiles)));
         }
 
         if (zone.Treasure.Count > MaxTreasureBands)
         {
-            error($"{name} has {zone.Treasure.Count} treasure bands; the most is {MaxTreasureBands}.");
+            error(Texts.Line("template.check.zone.bands-most", ("zone", name), ("bands", zone.Treasure.Count), ("most", MaxTreasureBands)));
         }
 
         foreach (var band in zone.Treasure.Where(b => b.MaxValue > MaxTreasureValue || b.Count > MaxTreasurePiles || b.Density > MaxTreasureDensity))
         {
-            error($"{name} has a treasure band {band.MinValue}–{band.MaxValue} over the ceilings: values up to {MaxTreasureValue}, up to {MaxTreasurePiles} piles or a density up to {MaxTreasureDensity}.");
+            error(Texts.Line("template.check.zone.band-most", ("zone", name), ("low", band.MinValue), ("high", band.MaxValue),
+                ("value", MaxTreasureValue), ("piles", MaxTreasurePiles), ("density", MaxTreasureDensity)));
         }
     }
 
-    /// <summary>The connection's guard over its ceiling, as an error named <paramref name="name"/>.</summary>
+    /// <summary>The connection's guard over its ceiling, as an error naming the connection <paramref name="name"/>.</summary>
     internal static void CheckConnection(TemplateConnection connection, string name, Action<string> error)
     {
         if (connection.GuardValue > MaxGuardValue)
         {
-            error($"{name} has a guard value of {connection.GuardValue}; the most is {MaxGuardValue}.");
+            error(Texts.Line("template.check.connection.guard-most", ("connection", name), ("value", connection.GuardValue), ("most", MaxGuardValue)));
         }
     }
 }

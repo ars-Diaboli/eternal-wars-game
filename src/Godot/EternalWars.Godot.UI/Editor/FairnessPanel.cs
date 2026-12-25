@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -60,12 +61,12 @@ public partial class FairnessPanel : VBoxContainer
         _snapshot = snapshot;
         AddChild(new Label
         {
-            Text = "Each start's distances, treasure and guards; a warning where a start is far from the others.",
+            Text = Texts.Key("editor.fairness.tip"),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
         AddChild(_summary);
         AddChild(_table);
-        AddChild(new Label { Text = "Warnings", ThemeTypeVariation = "HeaderSmall" });
+        AddChild(new Label { Text = Texts.Key("editor.fairness.warnings"), ThemeTypeVariation = "HeaderSmall" });
         AddChild(_warnings);
         AddChild(new Label { Text = MapReport.Legend, AutowrapMode = TextServer.AutowrapMode.WordSmart, ThemeTypeVariation = UiTheme.QuietLabel });
         AddChild(_timer);
@@ -186,7 +187,7 @@ public partial class FairnessPanel : VBoxContainer
         {
             // A state the analysis cannot take (in the middle of editing): said so, and tried again after the next edit or when shown again.
             _stale = true;
-            _summary.Text = $"The numbers could not be computed: {result.Error}";
+            _summary.Text = Texts.Line("editor.fairness.not-computed", ("error", result.Error));
             return;
         }
 
@@ -222,15 +223,15 @@ public partial class FairnessPanel : VBoxContainer
             }
 
             item.SetMetadata(0, index);
-            item.SetTooltipText(0, "Select to show the start on the map");
+            item.SetTooltipText(0, Texts.Line("editor.fairness.show-start"));
             _starts.Add(Analysis.Starts[index].Start);
         }
 
         _summary.Text = Analysis.Starts.Count switch
         {
-            0 => "The map has no start: no player has a town or a hero on it.",
-            1 => "One start: there is nothing to compare it with.",
-            var n => $"{n} starts, {Analysis.Warnings.Count} warning(s).",
+            0 => Texts.Line("editor.fairness.no-start"),
+            1 => Texts.Line("editor.fairness.one-start"),
+            var n => Texts.Plural("editor.fairness.starts", Analysis.Warnings.Count, ("starts", n)),
         };
 
         foreach (var child in _warnings.GetChildren())
@@ -240,7 +241,7 @@ public partial class FairnessPanel : VBoxContainer
         }
 
         var warnings = Analysis.Warnings.Count > 0 ? Analysis.Warnings
-            : Analysis.Starts.Count > 1 ? [$"None: no start is more than {MapAnalysis.WarningPercent} % from the starts' mean."] : ["None."];
+            : Analysis.Starts.Count > 1 ? [Texts.Line("editor.fairness.no-warning", ("percent", MapAnalysis.WarningPercent))] : [Texts.Line("editor.fairness.none")];
         foreach (var warning in warnings)
         {
             var label = new Label { Text = warning, AutowrapMode = TextServer.AutowrapMode.WordSmart };

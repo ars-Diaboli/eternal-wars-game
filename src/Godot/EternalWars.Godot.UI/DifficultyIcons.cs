@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 using EternalWars.Godot.Shared.Art;
 
@@ -33,7 +34,7 @@ public static class DifficultyIcons
     /// <summary>The level's piece before its name (the leaderboard's cell), in <paramref name="color"/>; just the name when the piece is missing.</summary>
     public static Control Titled(Difficulty level, Color? color = null)
     {
-        var label = new Label { Text = level.ToString(), VerticalAlignment = VerticalAlignment.Center, TooltipText = DifficultyText.Describe(level) };
+        var label = new Label { Text = level.Name(), VerticalAlignment = VerticalAlignment.Center, TooltipText = DifficultyText.Describe(level) };
         label.MouseFilter = Control.MouseFilterEnum.Pass;
         if (color is { } font)
         {
@@ -58,7 +59,7 @@ public static class DifficultyIcons
         var tip = DifficultyText.Describe(level);
         if (Get(level, size) is not { } texture)
         {
-            return new Label { Text = level.ToString(), TooltipText = tip, MouseFilter = Control.MouseFilterEnum.Pass };
+            return new Label { Text = level.Name(), TooltipText = tip, MouseFilter = Control.MouseFilterEnum.Pass };
         }
 
         return new TextureRect

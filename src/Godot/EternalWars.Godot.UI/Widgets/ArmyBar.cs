@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
@@ -53,7 +54,7 @@ public sealed class ArmyBarGroup
     /// <summary>Whether stacks can be dismissed here (not in an exchange, whose open question refuses it).</summary>
     public bool Dismisses { get; init; } = true;
 
-    /// <summary>Why stacks are not dismissed here, written on the status line when Delete is pressed on a picked stack; null says nothing.</summary>
+    /// <summary>The key of why stacks are not dismissed here, a line for the status line when Delete is pressed on a picked stack; null says nothing.</summary>
     public string? NoDismissal { get; init; }
 
     /// <summary>Writes a line on the screen's status line: a refusal the bars found before sending, or what an arrangement left behind.</summary>
@@ -119,7 +120,7 @@ public sealed class ArmyBarGroup
 
         var player = state.CurrentPlayer.Id;
         var plan = ArmyArrangementPreview.Of(state, player, army, at.Slot, arrangement, other, count);
-        return new ArmyOffer(new ArrangeArmyCommand(player, army, at.Slot, arrangement, other, count), plan.Refusal, plan.StayedNote);
+        return new ArmyOffer(new ArrangeArmyCommand(player, army, at.Slot, arrangement, other, count), plan.Refusal?.Text, plan.StayedNote?.Text);
     }
 
     /// <summary>Dismissing the stack at <paramref name="at"/> for good (ADR-296), with <see cref="StackDismissal"/>'s refusal; null where stacks are not dismissed.</summary>
@@ -140,16 +141,16 @@ public sealed class ArmyBarGroup
 
             if (army.Which == TownArmy.Garrison)
             {
-                return new ArmyOffer(new DismissStackCommand(player, at.Slot, Town: town.Id), StackDismissal.Check(state, player, town, at.Slot));
+                return new ArmyOffer(new DismissStackCommand(player, at.Slot, Town: town.Id), StackDismissal.Check(state, player, town, at.Slot)?.Text);
             }
 
             return TownRules.VisitingHero(state, town) is { } visitor
-                ? new ArmyOffer(new DismissStackCommand(player, at.Slot, Hero: visitor.Id), StackDismissal.Check(state, player, visitor, at.Slot))
+                ? new ArmyOffer(new DismissStackCommand(player, at.Slot, Hero: visitor.Id), StackDismissal.Check(state, player, visitor, at.Slot)?.Text)
                 : null;
         }
 
         return state.FindHero(army.Hero!.Value) is { } hero
-            ? new ArmyOffer(new DismissStackCommand(player, at.Slot, Hero: hero.Id), StackDismissal.Check(state, player, hero, at.Slot))
+            ? new ArmyOffer(new DismissStackCommand(player, at.Slot, Hero: hero.Id), StackDismissal.Check(state, player, hero, at.Slot)?.Text)
             : null;
     }
 
@@ -184,7 +185,7 @@ public sealed class ArmyBarGroup
 
         if (offer.Refusal is { } refusal)
         {
-            Status?.Invoke($"Refused: {refusal}"); // the stack stays picked, to try something else with it
+            Status?.Invoke(Texts.Line("common.refused", ("reason", refusal))); // the stack stays picked, to try something else with it
             return;
         }
 
@@ -203,13 +204,13 @@ public sealed class ArmyBarGroup
     {
         var quick = new List<SliderQuick>
         {
-            new("1", "Split off one creature", Value: 1),
-            new("Half", $"Split off {count / 2}", Value: count / 2),
-            new("All but one", "Leave one creature behind", Value: count - 1),
+            new("1", Texts.Line("widget.army-bar.one-tip"), Value: 1),
+            new(Texts.Line("widget.army-bar.half"), Texts.Line("widget.army-bar.half-tip", ("count", count / 2)), Value: count / 2),
+            new(Texts.Line("widget.army-bar.all-but-one"), Texts.Line("widget.army-bar.all-but-one-tip"), Value: count - 1),
         };
         if (Arrange(from, ArmyArrangement.Spread) is { } spread)
         {
-            quick.Add(new SliderQuick("Even", spread.Refusal ?? "Spread the stack evenly over the army's free slots (Alt + click)", Act: () => Send(spread))
+            quick.Add(new SliderQuick(Texts.Line("widget.army-bar.even"), spread.Refusal ?? Texts.Line("widget.army-bar.even-tip"), Act: () => Send(spread))
             {
                 Enabled = spread.Refusal is null,
             });
@@ -217,7 +218,8 @@ public sealed class ArmyBarGroup
 
         string Describe(int n) => !Equals(from.Army, to.Army) && SplitPreview is { } preview
             ? preview(from, to, n) : $"{count - n} · {n}";
-        var dialog = SliderDialog.Open(anchor, new SliderRequest($"Split {count} {name}", 1, count - 1, count / 2, "Split", Describe: Describe)
+        var dialog = SliderDialog.Open(anchor, new SliderRequest(Texts.Line("widget.army-bar.split-title", ("count", count), ("creature", name)), 1,
+            count - 1, count / 2, Texts.Line("widget.army-bar.split"), Describe: Describe)
         {
             Quick = quick,
         }, n =>
@@ -244,7 +246,7 @@ public sealed class ArmyBarGroup
         {
             if (count < 2 || Arrange(at, ArmyArrangement.SendStack, count - 1)?.Refusal is not null)
             {
-                Status?.Invoke($"Refused: {whole}");
+                Status?.Invoke(Texts.Line("common.refused", ("reason", whole)));
                 return;
             }
 
@@ -252,14 +254,15 @@ public sealed class ArmyBarGroup
         }
 
         var half = Math.Max(1, count / 2);
-        var dialog = SliderDialog.Open(anchor, new SliderRequest($"Send {name} to {to}", 1, most, most, "Send",
+        var dialog = SliderDialog.Open(anchor, new SliderRequest(Texts.Line("widget.army-bar.send-title", ("creature", name), ("to", to)), 1, most,
+            most, Texts.Line("widget.army-bar.send"),
             Describe: n => SplitPreview?.Invoke(at, null, n) ?? $"{count - n} · {n}")
         {
             Quick =
             [
-                new SliderQuick("1", "Send one creature", Value: 1),
-                new SliderQuick("Half", $"Send {half}", Value: half),
-                new SliderQuick("All but one", "Keep one creature", Value: Math.Max(1, count - 1)),
+                new SliderQuick("1", Texts.Line("widget.army-bar.send-one-tip"), Value: 1),
+                new SliderQuick(Texts.Line("widget.army-bar.half"), Texts.Line("widget.army-bar.send-half-tip", ("count", half)), Value: half),
+                new SliderQuick(Texts.Line("widget.army-bar.all-but-one"), Texts.Line("widget.army-bar.send-all-but-one-tip"), Value: Math.Max(1, count - 1)),
             ],
         }, n => Send(Arrange(at, ArmyArrangement.SendStack, n)));
         if (SplitClosed is { } closed)
@@ -467,9 +470,9 @@ public partial class ArmyBar : HBoxContainer
         }, LayoutPreset.FullRect, inset: hero is null ? 14 : 3));
 
         // The scripts name the frame by its label ("Hero Orrin").
-        _hero.TooltipText = hero is null ? "No hero"
-            : OpensHero && _group.OpenHero is not null ? $"{hero.Name}: click to open the hero screen; drag onto the other row to swap the heroes"
-            : $"{hero.Name}: drag onto the other row to swap the heroes";
+        _hero.TooltipText = hero is null ? Texts.Line("widget.army-bar.no-hero")
+            : OpensHero && _group.OpenHero is not null ? Texts.Line("widget.army-bar.hero-tip-open", ("hero", hero.Name))
+            : Texts.Line("widget.army-bar.hero-tip", ("hero", hero.Name));
         _hero.SetMeta(AutoInput.LabelMeta, hero is null ? "No hero" : $"Hero {hero.Name}");
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
@@ -557,7 +560,8 @@ public partial class ArmyBar : HBoxContainer
         if (other is not null && _group.Arranges)
         {
             // Sends the whole stack across; Shift asks how many (ADR-407). Shown while the slot is hovered.
-            var send = SlotOverlay.Badge(other.Arrow, $"Send {stack.Count} {name} to {other.Name}\nShift+click: how many", UiTheme.TextComplete);
+            var send = SlotOverlay.Badge(other.Arrow, Texts.Line("widget.army-bar.send-tip", ("count", stack.Count), ("creature", name),
+                ("other", other.Name)), UiTheme.TextComplete);
             send.GuiInput += e =>
             {
                 if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
@@ -589,21 +593,21 @@ public partial class ArmyBar : HBoxContainer
     {
         if (ReadOnly)
         {
-            return "Right or double click: information";
+            return Texts.Line("widget.army-bar.info-tip");
         }
 
-        var lines = new List<string> { "Drag: move · Shift+drag: split · Ctrl+drag: one creature" };
+        var lines = new List<string> { Texts.Line("widget.army-bar.drag-tip") };
         if (_group.Arranges)
         {
-            lines.Add("Ctrl+click: split off one · Alt+click: spread");
-            lines.Add("Ctrl+Alt+click: singles · Shift+Alt+click: gather");
+            lines.Add(Texts.Line("widget.army-bar.click-tip"));
+            lines.Add(Texts.Line("widget.army-bar.click-more-tip"));
             if (other is not null)
             {
-                lines.Add($"Alt+drag onto {other.Name}'s row: send every {name}");
+                lines.Add(Texts.Line("widget.army-bar.send-every-tip", ("other", other.Name), ("creature", name)));
             }
         }
 
-        lines.Add("Right or double click: information");
+        lines.Add(Texts.Line("widget.army-bar.info-tip"));
         return string.Join('\n', lines);
     }
 

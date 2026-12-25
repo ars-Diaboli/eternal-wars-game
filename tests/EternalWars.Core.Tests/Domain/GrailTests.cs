@@ -181,7 +181,7 @@ public class GrailTests
         Assert.True(state.Grail.HasHole(new MapPosition(3, 2)));
         Assert.Contains("whole day", session.Execute(new DigCommand(Blue, A)).Error, StringComparison.Ordinal);
 
-        Assert.Contains("road", GrailRules.CheckGround(state, new MapPosition(1, 4)), StringComparison.Ordinal);
+        Assert.Contains("road", GrailRules.CheckGround(state, new MapPosition(1, 4))?.Text, StringComparison.Ordinal);
         Assert.NotNull(GrailRules.CheckGround(state, obelisk.Position));
         Assert.NotNull(GrailRules.CheckGround(state, obelisk.VisitPosition));
 
@@ -204,7 +204,7 @@ public class GrailTests
     {
         var state = Create(".........", ".........", ".........", ".........", ".........", ".........", ".........", "...A.....");
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
-        Assert.Contains("only around the Grail", TownRules.CheckBuild(state, town, BuiltInBuildings.Grail), StringComparison.Ordinal);
+        Assert.Contains("only around the Grail", TownRules.CheckBuild(state, town, BuiltInBuildings.Grail)?.Text, StringComparison.Ordinal);
         var line = TownRules.Lines(state, town)[0];
         var growth = TownRules.WeeklyGrowth(state, town, line);
         var income = TownRules.DailyIncome(state, town);

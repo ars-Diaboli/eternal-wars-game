@@ -127,7 +127,7 @@ public class ControlChangeTests
         var own = weak.Add(Attacker, Sturdy("own", 100), 1, 0, 0);
         var big = weak.Add(Defender, Sturdy("enemy", 100), 4, 20, 0);
         weak.StartWith(own);
-        Assert.Contains("too strong", BattleMagic.CastRefusal(weak.State, Attacker, "shadow.hypnotize", big.Id, null));
+        Assert.Contains("too strong", BattleMagic.CastRefusal(weak.State, Attacker, "shadow.hypnotize", big.Id, null)?.Text);
 
         var strong = Battle(10, ("shadow.hypnotize", 1));
         own = strong.Add(Attacker, Sturdy("own", 100), 1, 0, 0);

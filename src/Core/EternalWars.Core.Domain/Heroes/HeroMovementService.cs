@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Towns;
@@ -202,7 +203,8 @@ public sealed class HeroMovementService(
                     interactions.Meet(hero, other);
                     return MoveResult.Met;
                 case HeroEncounter.Enemy when Sanctuary.Protects(state, target):
-                    events.Publish(new MapObjectRefused(hero.Id, state.ObjectCellAt(target)!.Value.Object.Id, $"{other.Name} is safe in the sanctuary."));
+                    events.Publish(new MapObjectRefused(hero.Id, state.ObjectCellAt(target)!.Value.Object.Id,
+                        KeyedLine.Of("refusal.sanctuary", ("hero", other.Name))));
                     return MoveResult.Occupied;
                 case HeroEncounter.Enemy when hero.Army.IsEmpty:
                     return MoveResult.NoArmy;
@@ -217,7 +219,7 @@ public sealed class HeroMovementService(
         // Border guards and gates let only key holders onto their tile (ADR-071).
         if (BorderRules.Barring(state, hero.Owner, target) is { } post)
         {
-            events.Publish(new MapObjectRefused(hero.Id, post.Id, $"Only the holder of the {post.Colour.ToString().ToLowerInvariant()} key may pass."));
+            events.Publish(new MapObjectRefused(hero.Id, post.Id, KeyedLine.Of("refusal.key-holder", ("colour", KeyedLine.NameInSentence(post.Colour)))));
             return MoveResult.Blocked;
         }
 

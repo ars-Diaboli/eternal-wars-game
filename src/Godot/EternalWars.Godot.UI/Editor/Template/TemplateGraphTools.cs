@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using Godot;
 using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
@@ -12,7 +13,7 @@ internal sealed partial class TemplateGraphTools : HFlowContainer
 {
     private readonly CheckBox _snap = new()
     {
-        Text = "Snap to grid", ButtonPressed = true, TooltipText = "Dragged zones and aligned rows land on a grid of half a graph unit",
+        Text = Texts.Key("template.graph.snap"), ButtonPressed = true, TooltipText = Texts.Key("template.graph.snap-tip"),
     };
 
     private TemplateEditorSession _session = null!;
@@ -30,14 +31,16 @@ internal sealed partial class TemplateGraphTools : HFlowContainer
         _snap.Toggled += on => graph.SnapToGrid = on;
         AddChild(_snap);
         AddChild(new VSeparator());
-        _alignRow = ToolButton(this, "Align in a row", "The selected zones at one height", () => edits.Align(GraphLine.Row));
-        _alignColumn = ToolButton(this, "Align in a column", "The selected zones one above the other", () => edits.Align(GraphLine.Column));
-        _spreadRow = ToolButton(this, "Spread across", "The selected zones evenly from left to right, the outer two staying", () => edits.Spread(GraphLine.Row));
-        _spreadColumn = ToolButton(this, "Spread down", "The selected zones evenly from top to bottom, the outer two staying", () => edits.Spread(GraphLine.Column));
-        _mirror = ToolButton(this, "Mirror", "", () => say(edits.Mirror(graph.Selection.Zones)));
+        _alignRow = ToolButton(this, Texts.Line("template.graph.align-row"), Texts.Line("template.graph.align-row-tip"), () => edits.Align(GraphLine.Row));
+        _alignColumn = ToolButton(this, Texts.Line("template.graph.align-column"), Texts.Line("template.graph.align-column-tip"),
+            () => edits.Align(GraphLine.Column));
+        _spreadRow = ToolButton(this, Texts.Line("template.graph.spread-row"), Texts.Line("template.graph.spread-row-tip"), () => edits.Spread(GraphLine.Row));
+        _spreadColumn = ToolButton(this, Texts.Line("template.graph.spread-column"), Texts.Line("template.graph.spread-column-tip"),
+            () => edits.Spread(GraphLine.Column));
+        _mirror = ToolButton(this, Texts.Line("template.graph.mirror"), "", () => say(edits.Mirror(graph.Selection.Zones)));
         _mirror.WithIcon(UiIcon.MirrorVertical, keepText: true);
         AddChild(new VSeparator());
-        Button(this, "Arrange", () =>
+        Button(this, Texts.Line("template.graph.arrange"), () =>
         {
             graph.EndDrag();
             session.ArrangeGraph(all: true);
@@ -52,6 +55,6 @@ internal sealed partial class TemplateGraphTools : HFlowContainer
         _spreadRow.Disabled = _spreadColumn.Disabled = count < 3;
         var refusal = _session.MirrorRefusal(_graph.Selection.Zones);
         _mirror.Disabled = refusal is not null;
-        _mirror.TooltipText = refusal ?? $"Add the selected zones' images under the template's symmetry ({_session.Template.Symmetry}); an edit of one carries to its images";
+        _mirror.TooltipText = refusal ?? Texts.Line("template.graph.mirror-tip", ("symmetry", _session.Template.Symmetry));
     }
 }

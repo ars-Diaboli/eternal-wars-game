@@ -88,7 +88,7 @@ public class BattleNarratorTests
         Assert.Equal(
             $"Bravo intimidates the enemy: −1 morale, −20 % initiative for {PrimalFury.IntimidateRounds} rounds.",
             narrator.Line(new BattleWarcryUsed(BattleSide.Defender, Warcry.Intimidate, [])));
-        Assert.Equal("Alpha roars a terror cry: 1 enemy stack(s) will lose their next action.", narrator.Line(new BattleWarcryUsed(BattleSide.Attacker, Warcry.Terror, [familiars])));
+        Assert.Equal("Alpha roars a terror cry: 1 enemy stack will lose its next action.", narrator.Line(new BattleWarcryUsed(BattleSide.Attacker, Warcry.Terror, [familiars])));
         Assert.Equal(
             "Bravo deploys within 3 columns: drag a stack to where it should stand (or click it, then the cell); then start the battle.",
             narrator.Line(new BattleDeploymentStarted(BattleSide.Defender, 3)));
@@ -114,7 +114,7 @@ public class BattleNarratorTests
         Assert.Equal("Bless takes Bless off Familiar.", narrator.Line(new BattleSpellDispelled(familiars, Bless, Bless)));
         Assert.Equal("Bless: Familiar cannot act.", narrator.Line(new BattleUnitSpellbound(familiars, Bless)));
         Assert.Equal("Bless: Familiar will lose its next action.", narrator.Line(new BattleUnitStunned(familiars, Bless)));
-        Assert.Equal("Familiar cast Bless (2 cast(s) left).", narrator.Line(new BattleCreatureCast(familiars, Bless, null, null, 2)));
+        Assert.Equal("Familiar cast Bless (2 casts left).", narrator.Line(new BattleCreatureCast(familiars, Bless, null, null, 2)));
         Assert.Equal("Bless covers the field until round 4.", narrator.Line(new BattleZoneCreated(1, Bless, BattleSide.Attacker, new CellRect(0, 0, 1, 1), 4)));
         Assert.Equal("Bless fades.", narrator.Line(new BattleZoneExpired(1, Bless)));
         Assert.Equal("Bless takes Footman across the field.", narrator.Line(new BattleUnitTeleported(footmen, new CellPosition(0, 0), new CellPosition(5, 5), Bless)));
@@ -157,9 +157,9 @@ public class BattleNarratorTests
         narrator.Line(started with { Siege = new SiegeLayout(1, [gate, keep, wall], []) });
 
         Assert.Equal("The Footman misses the gate.", narrator.Line(new SiegeStructureShot(footmen, 7, false, 0, 20)));
-        Assert.Equal("The Footman hits the wall section: 5 hit point(s) left.", narrator.Line(new SiegeStructureShot(footmen, 9, true, 25, 5)));
+        Assert.Equal("The Footman hits the wall section: 5 hit points left.", narrator.Line(new SiegeStructureShot(footmen, 9, true, 25, 5)));
         Assert.Equal("The Footman destroys the keep.", narrator.Line(new SiegeStructureShot(footmen, 8, true, 50, 0)));
-        Assert.Equal("Footman hit the gate: 8 damage, 12 hit point(s) left.", narrator.Line(new SiegeStructureDamaged(7, footmen, null, 8, 12)));
+        Assert.Equal("Footman hit the gate: 8 damage, 12 hit points left.", narrator.Line(new SiegeStructureDamaged(7, footmen, null, 8, 12)));
         Assert.Equal("Bless destroy the wall section.", narrator.Line(new SiegeStructureDamaged(9, null, Bless, 5, 0)));
         Assert.Equal("The keep shoots Footman: 9 damage, 1 killed.", narrator.Line(new BattleUnitSiegeDamaged(footmen, SiegeDamageSource.Tower, 8, 9, 1, 9, 4)));
         Assert.Equal("The tower shoots Footman: 9 damage, 1 killed.", narrator.Line(new BattleUnitSiegeDamaged(footmen, SiegeDamageSource.Tower, 99, 9, 1, 9, 4)));

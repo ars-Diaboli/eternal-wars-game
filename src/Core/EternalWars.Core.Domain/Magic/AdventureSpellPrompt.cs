@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic.AdventureSpells;
 
 namespace EternalWars.Core.Domain.Magic;
@@ -14,6 +15,6 @@ public static class AdventureSpellPrompt
     public static string Aim(GameState state, HeroId hero, Common.SpellId spell)
     {
         var rank = AdventureMagic.RankOf(state, state.GetHero(hero), spell);
-        return AdventureSpellHandlers.Find(spell)?.Aim(rank) ?? "Town Portal: click an own town.";
+        return AdventureSpellHandlers.Find(spell)?.Aim(rank) ?? Texts.Line("aim.town-portal");
     }
 }

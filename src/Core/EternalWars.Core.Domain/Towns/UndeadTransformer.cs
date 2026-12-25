@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -35,7 +36,7 @@ public static class UndeadTransformer
     /// What <paramref name="count"/> of <paramref name="creature"/> become in <paramref name="town"/>, along <paramref name="line"/> for a creature
     /// without a class (ignored for the others); the refusal when it cannot be transformed.
     /// </summary>
-    public static (UndeadTransform? Transform, string? Refusal) Of(GameState state, Town town, Common.CreatureId creature, int count, CreatureCategory line = CreatureCategory.None)
+    public static (UndeadTransform? Transform, KeyedLine? Refusal) Of(GameState state, Town town, Common.CreatureId creature, int count, CreatureCategory line = CreatureCategory.None)
     {
         var definition = state.Creatures.Get(state.Creatures.BaseOf(creature));
         int tier;
@@ -47,18 +48,18 @@ public static class UndeadTransformer
         }
         else if (!IsLiving(definition))
         {
-            return (null, $"{definition.Name} cannot be transformed: only living creatures and the first two undead tiers can.");
+            return (null, KeyedLine.Of("refusal.transform.living-only", ("creature", definition.Name)));
         }
         else if (definition.Tier > 4)
         {
-            return (null, $"{definition.Name} is too mighty to be transformed.");
+            return (null, KeyedLine.Of("refusal.transform.mighty", ("creature", definition.Name)));
         }
         else
         {
             category = definition.Category != CreatureCategory.None ? definition.Category : line;
             if (category == CreatureCategory.None)
             {
-                return (null, $"Pick the line {definition.Name} becomes.");
+                return (null, KeyedLine.Of("refusal.transform.pick-line", ("creature", definition.Name)));
             }
 
             (tier, swap) = (definition.Tier <= 2 ? 1 : 2, false);
@@ -67,15 +68,16 @@ public static class UndeadTransformer
         var target = state.Creatures.BaseCreaturesOf(TownIds.Necropolis).FirstOrDefault(c => c.Tier == tier && c.Category == category);
         if (target is null)
         {
-            return (null, $"There is no undead line for {definition.Name}.");
+            return (null, KeyedLine.Of("refusal.transform.no-line", ("creature", definition.Name)));
         }
 
         var to = target.UpgradesTo is { } upgraded && town.DwellingLevel(target.Id) >= 2 ? upgraded : target.Id;
         var result = swap ? Math.Max(1, count * SwapPercent / 100) : count;
-        return to == creature ? (null, $"{definition.Name} is already of that line.") : (new UndeadTransform(creature, count, to, result), null);
+        return to == creature ? (null, KeyedLine.Of("refusal.transform.same-line", ("creature", definition.Name)))
+            : (new UndeadTransform(creature, count, to, result), null);
     }
 
     /// <summary>Why the town cannot transform now, or null.</summary>
-    public static string? CheckTown(Town town) =>
-        town.Level(Building) > 0 ? null : $"{town.Name} has no Undead Transformer.";
+    public static KeyedLine? CheckTown(Town town) =>
+        town.Level(Building) > 0 ? null : KeyedLine.Of("refusal.transform.no-building", ("town", town.Name));
 }

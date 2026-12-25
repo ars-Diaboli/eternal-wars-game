@@ -21,7 +21,7 @@ public partial class ChatPanel : VBoxContainer
         FocusMode = FocusModeEnum.None,
     };
 
-    private readonly LineEdit _line = new() { PlaceholderText = Texts.Line("lan.write"), MaxLength = 200 };
+    private readonly LineEdit _line = new() { PlaceholderText = Texts.Key("lan.write"), MaxLength = 200 };
     private int _lines;
 
     public ChatPanel()

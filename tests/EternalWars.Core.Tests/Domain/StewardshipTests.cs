@@ -143,7 +143,7 @@ public class StewardshipTests
         var logged = session.CommandLog.Count;
 
         Assert.Contains("already", session.Execute(new AppointGovernorCommand(Blue, town.Id, A)).Error);
-        Assert.Contains("already", StewardshipRules.CheckAppoint(session.State, town, session.State.GetHero(A)));
+        Assert.Contains("already", StewardshipRules.CheckAppoint(session.State, town, session.State.GetHero(A))?.Text);
         Assert.Equal(logged, session.CommandLog.Count);
     }
 

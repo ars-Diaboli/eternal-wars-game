@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -19,19 +20,20 @@ internal sealed class MoveHandler : SpellEffectHandler
     /// field, clear of obstacles and other stacks) somewhere else than it stands, within the spell's range (a straight line from where it stands,
     /// like a flyer's reach), and for <c>shadow</c> not next to an enemy stack.
     /// </summary>
-    public override string? AffectedRefusal(CastContext cast, BattleUnit unit)
+    public override KeyedLine? AffectedRefusal(CastContext cast, BattleUnit unit)
     {
         if (unit.IsRooted || unit.InKeep)
         {
-            return $"{unit.Creature.Name} cannot be moved.";
+            return KeyedLine.Of("refusal.cast.cannot-be-moved", ("creature", unit.Creature.Name));
         }
 
         if (cast.Cell is not { } at)
         {
-            return $"{cast.Known.Spell.Name} needs the cell {unit.Creature.Name} goes to.";
+            return KeyedLine.Of("refusal.cast.needs-destination", ("spell", cast.Known.Spell.Name), ("creature", unit.Creature.Name));
         }
 
-        return CanLand(cast.Battle, cast.Side, cast.Effect, unit, at) ? null : $"{unit.Creature.Name} cannot be moved to {at}.";
+        return CanLand(cast.Battle, cast.Side, cast.Effect, unit, at) ? null
+            : KeyedLine.Of("refusal.cast.cannot-be-moved-to", ("creature", unit.Creature.Name), ("cell", at));
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Economy;
 
@@ -22,15 +23,15 @@ public static class ResourceAmountText
             return Full(amount);
         }
 
-        var (unit, suffix) = magnitude switch
+        var (unit, line) = magnitude switch
         {
-            < 1_000_000 => (1_000L, "k"),
-            < 1_000_000_000 => (1_000_000L, "m"),
-            _ => (1_000_000_000L, "b"),
+            < 1_000_000 => (1_000L, Texts.Key("common.thousands")),
+            < 1_000_000_000 => (1_000_000L, Texts.Key("common.millions")),
+            _ => (1_000_000_000L, Texts.Key("common.billions")),
         };
         var tenths = magnitude / (unit / 10);
         var sign = amount < 0 ? "-" : "";
-        return string.Create(CultureInfo.InvariantCulture, $"{sign}{tenths / 10}.{tenths % 10}{suffix}");
+        return Texts.Line(line, ("number", string.Create(CultureInfo.InvariantCulture, $"{sign}{tenths / 10}.{tenths % 10}")));
     }
 
     /// <summary>Whether <see cref="Short"/> shortens the amount (a label then names the full amount in its tooltip).</summary>

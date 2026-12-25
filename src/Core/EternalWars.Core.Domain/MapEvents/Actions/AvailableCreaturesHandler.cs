@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
@@ -23,7 +24,8 @@ internal sealed class AvailableCreaturesHandler : MapEventActionHandler<Availabl
 
     protected override IEnumerable<EventExpr> Expressions(AvailableCreaturesAction action) => [action.Count];
 
-    protected override string Line(AvailableCreaturesAction action, GameState? state) => $"{Expr(action.Count)} more {CreatureName(state, action.Line)} to hire";
+    protected override string Line(AvailableCreaturesAction action, GameState? state) =>
+        Texts.Line("event.do.hire", ("amount", Expr(action.Count)), ("creature", CreatureName(state, action.Line)));
 
     protected override EventWorth Worth(IMapEventValuer valuer, AvailableCreaturesAction action) =>
         valuer.Town is null ? EventWorth.Nothing : EventWorth.Gain(0.4 * valuer.Average(action.Count) * CreatureValue(valuer.State, action.Line));

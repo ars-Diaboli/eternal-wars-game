@@ -60,7 +60,7 @@ public class MapReportTests
 
         var lines = markdown.Split('\n');
         Assert.StartsWith("# Map report: ", lines[0], StringComparison.Ordinal);
-        Assert.Contains("1 error(s), 1 warning(s).", lines);
+        Assert.Contains("1 error, 1 warning.", lines);
         var error = Array.IndexOf(lines, "- **Error** (Players): An error (1,2,L0) Fix: give the town at (1,2,L0) to Blue.");
         var warning = Array.IndexOf(lines, "- **Warning** (Objects): A warning over two lines");
         Assert.True(error > 0 && warning > error, markdown);

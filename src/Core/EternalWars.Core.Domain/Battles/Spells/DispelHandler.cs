@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -22,9 +23,9 @@ internal sealed class DispelHandler : StackByStackHandler
     /// <summary>A dispel of every spell (Dispel) is aimed at a stack of either side.</summary>
     public override bool EitherSide(SpellEffect effect) => effect.Dispels == DispelScope.Any;
 
-    public override string? AimRefusal(CastContext cast, BattleUnit unit) =>
+    public override KeyedLine? AimRefusal(CastContext cast, BattleUnit unit) =>
         BattleMagic.Dispelled(cast.Side, cast.Effect, unit).Count == 0 && Heals(cast, unit) == 0
-            ? $"{unit.Creature.Name} has no spells {cast.Known.Spell.Name} takes off."
+            ? KeyedLine.Of("refusal.cast.nothing-to-dispel", ("creature", unit.Creature.Name), ("spell", cast.Known.Spell.Name))
             : null;
 
     public override void Apply(CastContext cast, BattleSpellResolver resolver)

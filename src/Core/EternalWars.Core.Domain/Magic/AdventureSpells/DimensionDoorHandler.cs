@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Magic.AdventureSpells;
@@ -15,18 +16,19 @@ internal sealed class DimensionDoorHandler : AdventureSpellHandler
 
     public override bool NeedsTarget(GameState state, Hero hero) => true;
 
-    public override string? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed)
+    public override KeyedLine? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed)
     {
         if (hero.Statuses.FirstOrDefault(s => s.Source == Spell && s.Kind == HeroStatusKind.Cast) is { } used
             && used.Value >= AdventureMagic.DimensionDoorCasts(rank))
         {
-            return AdventureMagic.DimensionDoorCasts(rank) == 1 ? "Dimension Door works once a day." : $"Dimension Door works {AdventureMagic.DimensionDoorCasts(rank)} times a day.";
+            return KeyedLine.Plural("refusal.dimension-door.daily", AdventureMagic.DimensionDoorCasts(rank));
         }
 
         return aimed ? DoorRefusal(state, hero, target, AdventureMagic.DimensionDoorRange(rank)) : null;
     }
 
-    public override string Aim(int rank) => $"Dimension Door: click a tile up to {AdventureMagic.DimensionDoorRange(rank)} tiles away in a straight line.";
+    public override string Aim(int rank) =>
+        Texts.Line("aim.dimension-door", ("tiles", AdventureMagic.DimensionDoorRange(rank)));
 
     public override void Cast(AdventureCast cast)
     {
@@ -35,27 +37,27 @@ internal sealed class DimensionDoorHandler : AdventureSpellHandler
         cast.Mark(new HeroStatus(cast.Spell.Value, HeroStatusKind.Cast, used + 1, StatusExpiry.EndOfDay));
     }
 
-    private static string? DoorRefusal(GameState state, Hero hero, MapPosition? target, int range)
+    private static KeyedLine? DoorRefusal(GameState state, Hero hero, MapPosition? target, int range)
     {
         if (target is not { } to)
         {
-            return "Dimension Door needs a tile to go to.";
+            return KeyedLine.Of("refusal.dimension-door.needs-tile");
         }
 
         var (dx, dy) = (to.X - hero.Position.X, to.Y - hero.Position.Y);
         var distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
         if (to.Level != hero.Position.Level || distance == 0 || distance > range || (dx != 0 && dy != 0 && Math.Abs(dx) != Math.Abs(dy)))
         {
-            return $"Dimension Door goes up to {range} tiles in a straight line.";
+            return KeyedLine.Of("refusal.dimension-door.range", ("range", range));
         }
 
         if (!state.Map.Contains(to) || !state.Fog.IsExplored(hero.Owner, to))
         {
-            return "Dimension Door lands only on explored tiles.";
+            return KeyedLine.Of("refusal.dimension-door.explored");
         }
 
         return MovementRules.CheckTile(state, to) != MoveResult.Moved || state.HeroAt(to) is not null || state.ObjectCellAt(to) is not null || state.IsGuarded(to)
-            ? "Dimension Door needs a free, passable and unguarded tile."
+            ? KeyedLine.Of("refusal.dimension-door.free-tile")
             : null;
     }
 }

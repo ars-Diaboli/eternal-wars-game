@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
@@ -59,7 +60,7 @@ public sealed class ObjectEditor
         id = mapObject.Id;
         var ground = _heights.Under(mapObject); // levelled first, so the object's view is built on its ground
         _context.RunPlacement(
-            $"Place {definition.Name}",
+            Texts.Line("edit.object.place", ("object", definition.Name)),
             () =>
             {
                 ground?.Apply();
@@ -81,7 +82,8 @@ public sealed class ObjectEditor
     public EditResult Move(MapObjectId id, MapPosition topLeft) =>
         _context.Object<MapObject>(id) is not { } mapObject ? EditResult.InvalidTarget
         : topLeft.Level != mapObject.Position.Level ? EditResult.InvalidValue
-        : _mover.Move($"Move {mapObject.Definition.Name}", [mapObject], [], topLeft.X - mapObject.Position.X, topLeft.Y - mapObject.Position.Y);
+        : _mover.Move(Texts.Line("edit.object.move", ("object", mapObject.Definition.Name)), [mapObject], [], topLeft.X - mapObject.Position.X,
+            topLeft.Y - mapObject.Position.Y);
 
     /// <summary>
     /// Whether the pieces of scenery <paramref name="ids"/> can be turned a quarter turn clockwise (<paramref name="mirror"/>: mirrored
@@ -107,8 +109,14 @@ public sealed class ObjectEditor
             return EditResult.InvalidTarget;
         }
 
-        var verb = mirror ? "Mirror" : "Rotate";
-        return _turner.Turn(pieces.Count == 1 ? $"{verb} {pieces[0].Definition.Name}" : $"{verb} {pieces.Count} pieces of scenery", pieces, mirror);
+        var step = (pieces.Count, mirror) switch
+        {
+            (1, true) => Texts.Line("edit.scenery.mirror", ("object", pieces[0].Definition.Name)),
+            (1, false) => Texts.Line("edit.scenery.rotate", ("object", pieces[0].Definition.Name)),
+            (var count, true) => Texts.Plural("edit.scenery.mirror-many", count),
+            (var count, false) => Texts.Plural("edit.scenery.rotate-many", count),
+        };
+        return _turner.Turn(step, pieces, mirror);
     }
 
     /// <summary>The scenery of those ids in the scenario's order; null when there is none or an id is not scenery on the map.</summary>
@@ -136,7 +144,7 @@ public sealed class ObjectEditor
         var links = SnapshotLinks([id, .. dependents]);
         var index = -1;
         _context.Run(
-            $"Remove {mapObject.Definition.Name}",
+            Texts.Line("edit.object.remove", ("object", mapObject.Definition.Name)),
             () =>
             {
                 dependents.ForEach(d => SetLink(d, null));
@@ -173,7 +181,7 @@ public sealed class ObjectEditor
             next = null; // a town named as its definition has no name of its own
         }
 
-        _context.Edit($"Rename the {mapObject.Definition.Name}", () => mapObject.GivenName, value =>
+        _context.Edit(Texts.Line("edit.object.rename", ("object", mapObject.Definition.Name)), () => mapObject.GivenName, value =>
         {
             mapObject.Rename(value);
             _context.Publish(new MapObjectChanged(mapObject.Id));
@@ -190,7 +198,7 @@ public sealed class ObjectEditor
             return EditResult.InvalidTarget;
         }
 
-        _context.Edit("Set gate exit", () => entrance.Exit, value => SetLink(entrance.Id, value), exitId);
+        _context.Edit(Texts.Line("edit.object.gate-exit"), () => entrance.Exit, value => SetLink(entrance.Id, value), exitId);
         return EditResult.Ok;
     }
 
@@ -204,7 +212,7 @@ public sealed class ObjectEditor
 
         var links = SnapshotLinks(a.Id, b.Id, a.LinkedGate, b.LinkedGate);
         _context.Run(
-            "Link gates",
+            Texts.Line("edit.object.link-gates"),
             () =>
             {
                 foreach (var old in new[] { a.LinkedGate, b.LinkedGate })
@@ -238,7 +246,7 @@ public sealed class ObjectEditor
             return EditResult.UnknownPlayer;
         }
 
-        _context.Edit($"Set {OwnedName(flagged)} owner", () => flagged.Owner, value => GiveTo(flagged, value), owner);
+        _context.Edit(OwnerStep(flagged), () => flagged.Owner, value => GiveTo(flagged, value), owner);
         return EditResult.Ok;
     }
 
@@ -260,7 +268,7 @@ public sealed class ObjectEditor
             return EditResult.InvalidValue;
         }
 
-        _context.Edit("Set mine guard", () => mine.Guard, value =>
+        _context.Edit(Texts.Line("edit.object.mine-guard"), () => mine.Guard, value =>
         {
             mine.Guard = value;
             _context.Publish(new MapObjectChanged(mine.Id));
@@ -299,7 +307,8 @@ public sealed class ObjectEditor
             return EditResult.InvalidValue;
         }
 
-        _context.Edit<(Common.CreatureId Creature, PlayerId? Owner, int? Available)>("Edit dwelling", () => (dwelling.Creature, dwelling.Owner, dwelling.Available), value =>
+        _context.Edit<(Common.CreatureId Creature, PlayerId? Owner, int? Available)>(Texts.Line("edit.object.dwelling"),
+            () => (dwelling.Creature, dwelling.Owner, dwelling.Available), value =>
         {
             var before = dwelling.Owner;
             (dwelling.Creature, dwelling.Owner, dwelling.Available) = value;
@@ -324,14 +333,14 @@ public sealed class ObjectEditor
     }
 
     /// <summary>What an owner step is called in the undo history: "Set mine owner".</summary>
-    private static string OwnedName(IFlaggable flagged) => flagged switch
+    private static string OwnerStep(IFlaggable flagged) => flagged switch
     {
-        Towns.Town => "town",
-        Mine => "mine",
-        CreatureDwelling => "dwelling",
-        ResourceProvider => "provider",
-        MapGarrison => "garrison",
-        _ => "object",
+        Towns.Town => Texts.Line("edit.owner.town"),
+        Mine => Texts.Line("edit.owner.mine"),
+        CreatureDwelling => Texts.Line("edit.owner.dwelling"),
+        ResourceProvider => Texts.Line("edit.owner.provider"),
+        MapGarrison => Texts.Line("edit.owner.garrison"),
+        _ => Texts.Line("edit.owner.object"),
     };
 
     /// <summary>Sets a two-way gate's partner or a one-way entrance's exit.</summary>

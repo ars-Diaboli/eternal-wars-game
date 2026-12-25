@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Shell;
@@ -21,10 +22,10 @@ public partial class NameBox : Control
         _name.TextSubmitted += _ => Give();
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
-        var ok = new Button { Text = "OK", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+        var ok = new Button { Text = Texts.Key("common.ok"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         ok.Pressed += Give;
         buttons.AddChild(ok);
-        var cancel = new Button { Text = "Cancel", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+        var cancel = new Button { Text = Texts.Key("common.cancel"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         cancel.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(cancel);
         _name.CallDeferred(Control.MethodName.GrabFocus);

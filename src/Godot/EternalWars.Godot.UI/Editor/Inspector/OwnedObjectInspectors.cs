@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using Godot;
 
@@ -13,11 +14,11 @@ internal sealed class DwellingInspector : InspectorSection<CreatureDwelling>
         var row = new HBoxContainer();
         form.Box.AddChild(row);
         var lines = form.CreatureItems(c => !form.Scenario.Creatures.IsUpgrade(c.Id.Value));
-        form.Picker(row, "Creature", lines, ObjectProperties.DwellingCreature, dwellings, c => c.Value, k => new CreatureId(k));
+        form.Picker(row, Texts.Line("editor.object.creature"), lines, ObjectProperties.DwellingCreature, dwellings, c => c.Value, k => new CreatureId(k));
         form.Owner(row, ObjectProperties.DwellingOwner, dwellings);
         var amountRow = new HBoxContainer();
         form.In(InspectorPart.Contents).AddChild(amountRow);
-        form.Spin(amountRow, "Waiting (-1 = one week's growth)", -1, 9999, ObjectProperties.DwellingAvailable, dwellings, a => a ?? -1, n => n >= 0 ? n : null);
+        form.Spin(amountRow, Texts.Line("editor.object.waiting"), -1, 9999, ObjectProperties.DwellingAvailable, dwellings, a => a ?? -1, n => n >= 0 ? n : null);
     }
 }
 
@@ -44,12 +45,13 @@ internal sealed class MineInspector : InspectorSection<Mine>
         // A creature picked keeps each mine's own count; a count is set on the guarded mines.
         var guardRow = new HBoxContainer();
         form.In(InspectorPart.Guard).AddChild(guardRow);
-        form.Picker(guardRow, "Guard", [PickerItem.None("None"), .. form.CreatureItems()], ObjectProperties.MineGuardCreature, mines,
+        form.Picker(guardRow, Texts.Line("editor.object.guard"), [PickerItem.None(Texts.Line("editor.object.no-guard")), .. form.CreatureItems()],
+            ObjectProperties.MineGuardCreature, mines,
             c => c?.Value ?? "", k => k.Length > 0 ? new CreatureId(k) : (CreatureId?)null);
         if (mines.Any(m => m.Guard is not null))
         {
             var guarded = mines.Where(m => m.Guard is not null).ToList();
-            form.Spin(guardRow, "Count (0 = rolled)", 0, 999, ObjectProperties.MineGuardCount, guarded, c => c ?? 0, n => n > 0 ? n : null);
+            form.Spin(guardRow, Texts.Line("editor.object.count"), 0, 999, ObjectProperties.MineGuardCount, guarded, c => c ?? 0, n => n > 0 ? n : null);
         }
     }
 }
@@ -61,9 +63,9 @@ internal sealed class MapGarrisonInspector : InspectorSection<MapGarrison>
     {
         var row = new HBoxContainer();
         form.Box.AddChild(row);
-        form.Owner(row, ObjectProperties.GarrisonOwner, garrisons, noOwner: "Neutral");
+        form.Owner(row, ObjectProperties.GarrisonOwner, garrisons, noOwner: Texts.Line("editor.object.neutral"));
         form.In(InspectorPart.Guard);
-        if (form.Single(garrisons, "the troops") is { } garrison)
+        if (form.Single(garrisons, Texts.Line("editor.object.the-troops")) is { } garrison)
         {
             form.GarrisonRows(garrison.Id, garrison.Troops);
         }

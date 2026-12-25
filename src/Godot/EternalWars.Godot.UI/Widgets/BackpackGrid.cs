@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.UI.Widgets;
@@ -23,10 +24,12 @@ public partial class BackpackGrid : VBoxContainer
 
     private readonly Label _count = new();
     private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("inventory.search"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly OptionButton _sort = new() { TooltipText = "Sort the view: the backpack keeps its own order" };
-    private readonly OptionButton _filter = new() { TooltipText = "Show only one slot's artifacts" };
-    private readonly Button _previous = new Button { Text = "Previous page", TooltipText = "Previous page (wheel up)" }.WithIcon(UiIcon.ArrowLeft, UiIcons.ButtonSize);
-    private readonly Button _next = new Button { Text = "Next page", TooltipText = "Next page (wheel down)" }.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize);
+    private readonly OptionButton _sort = new() { TooltipText = Texts.Key("widget.backpack-grid.sort-tip") };
+    private readonly OptionButton _filter = new() { TooltipText = Texts.Key("widget.backpack-grid.filter-tip") };
+    private readonly Button _previous = new Button { Text = Texts.Key("widget.backpack-grid.previous-page"),
+        TooltipText = Texts.Key("widget.backpack-grid.previous-tip") }.WithIcon(UiIcon.ArrowLeft, UiIcons.ButtonSize);
+    private readonly Button _next = new Button { Text = Texts.Key("widget.backpack-grid.next-page"),
+        TooltipText = Texts.Key("widget.backpack-grid.next-tip") }.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize);
     private readonly Label _page = new();
     private readonly GridContainer _grid = new();
     private readonly ArtifactTile[] _tiles;
@@ -64,22 +67,22 @@ public partial class BackpackGrid : VBoxContainer
             header.AddChild(spacer);
         }
         var sortIcon = UiIcons.Get(UiIcon.Sort); // a drop-down shows its chosen item's icon, so every item has it
-        foreach (var sort in Sorts)
+        foreach (var _ in Sorts)
         {
-            if (sortIcon is null)
-            {
-                _sort.AddItem($"Sort: {sort}");
-            }
-            else
-            {
-                _sort.AddIconItem(sortIcon, $"Sort: {sort}");
-            }
+            _sort.AddIconItem(sortIcon, ""); // no icon when its file is missing
         }
 
-        _filter.AddItem("All slots");
+        _sort.Rewritten(sorts =>
+        {
+            for (var i = 0; i < Sorts.Length; i++)
+            {
+                sorts.SetItemText(i, Texts.Line("widget.backpack-grid.sort", ("sort", Sorts[i])));
+            }
+        });
+        _filter.AddItem(Texts.Key("widget.backpack-grid.all-slots"));
         foreach (var kind in Kinds)
         {
-            _filter.AddItem(kind.ToString());
+            _filter.AddItem(EnumNames.Key(kind));
         }
 
         _sort.ItemSelected += index =>
@@ -316,7 +319,8 @@ public partial class BackpackGrid : VBoxContainer
 
         var pages = PageCount(order.Count);
         _pageIndex = Math.Clamp(_pageIndex, 0, pages - 1);
-        _count.Text = $"Backpack {backpack.Count}/{ArtifactSlots.BackpackSize}" + (Filter is { } kind ? $" · {order.Count} {kind}" : "");
+        _count.Text = Texts.Line("widget.backpack-grid.count", ("count", backpack.Count),
+            ("size", ArtifactSlots.BackpackSize)) + (Filter is { } kind ? $" · {order.Count} {kind.Name()}" : "");
         _page.Text = $"{_pageIndex + 1}/{pages}";
         _previous.Disabled = _pageIndex == 0;
         _next.Disabled = _pageIndex >= pages - 1;

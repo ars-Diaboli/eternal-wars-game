@@ -346,7 +346,7 @@ public static partial class MapConverter
         };
         if (contents.Problem() is { } problem)
         {
-            throw new FormatException($"Pandora's Box {box.Id} {problem}");
+            throw new FormatException($"Pandora's Box {box.Id}: {problem}");
         }
 
         var guard = Stacks(box.Guard, "guard");

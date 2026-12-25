@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
@@ -163,24 +164,24 @@ public static class ScenarioAssembler
 
         if (template.MaxHumans is { } most && players.Count(p => p.IsHuman) > most)
         {
-            throw new ArgumentException($"{template.Name} allows at most {most} human player(s).", nameof(players));
+            throw new ArgumentException(Texts.Plural("refusal.setup.humans", most, ("template", template.Name)));
         }
 
         foreach (var setup in players)
         {
             if (!map.Towns.Any(t => t.Slot == setup.Slot))
             {
-                throw new ArgumentException($"Start slot {setup.Slot} has no town on this map.", nameof(players));
+                throw new ArgumentException(Texts.Line("refusal.setup.no-town", ("slot", setup.Slot)));
             }
 
             if (template.TeamsLocked && setup.Team is { } team && template.Zones.Any(z => z.Owner == setup.Slot && z.Team != team))
             {
-                throw new ArgumentException($"The template's teams are locked: start slot {setup.Slot} cannot change its team.", nameof(players));
+                throw new ArgumentException(Texts.Line("refusal.setup.locked-team", ("slot", setup.Slot)));
             }
 
             if (setup.IsHuman && template.Zones.Any(z => z.Owner == setup.Slot && z.Type == ZoneType.AiStart))
             {
-                throw new ArgumentException($"Start slot {setup.Slot} is for computer players only.", nameof(players));
+                throw new ArgumentException(Texts.Line("refusal.setup.computer-slot", ("slot", setup.Slot)));
             }
 
             if (!BuiltInMapObjects.PlayableTowns.Contains(setup.TownType))
@@ -201,7 +202,7 @@ public static class ScenarioAssembler
 
         if (players.Where(p => p.Hero is not null).GroupBy(p => p.Hero).Any(g => g.Count() > 1))
         {
-            throw new ArgumentException("Two players picked the same hero.", nameof(players));
+            throw new ArgumentException(Texts.Line("refusal.setup.hero-twice"));
         }
 
         CheckTeams(template, players);
@@ -216,13 +217,15 @@ public static class ScenarioAssembler
         var teams = Teams(template, players.OrderBy(p => p.Slot).ToList()).Distinct().Count();
         if (template.Tournament && (players.Count != 2 || teams != 2))
         {
-            throw new ArgumentException($"{template.Name} is a tournament: two players who are not allies.", nameof(players));
+            throw new ArgumentException(Texts.Line("refusal.setup.tournament", ("template", template.Name)));
         }
 
         if (teams < (template.MinTeams ?? 1) || teams > (template.MaxTeams ?? int.MaxValue))
         {
-            throw new ArgumentException(
-                $"{template.Name} is played by {(template.MinTeams == template.MaxTeams ? $"{template.MinTeams}" : $"{template.MinTeams ?? 2} to {template.MaxTeams ?? template.MaxPlayers}")} teams, not {teams}.", nameof(players));
+            throw new ArgumentException(template.MinTeams is { } exactly && exactly == template.MaxTeams
+                ? Texts.Line("refusal.setup.teams-exactly", ("template", template.Name), ("teams", exactly), ("asked", teams))
+                : Texts.Line("refusal.setup.teams", ("template", template.Name), ("fewest", template.MinTeams ?? 2),
+                    ("most", template.MaxTeams ?? template.MaxPlayers), ("asked", teams)));
         }
     }
 

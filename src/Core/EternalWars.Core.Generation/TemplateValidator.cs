@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -35,7 +36,7 @@ public static class TemplateValidator
 
         if (string.IsNullOrWhiteSpace(template.Name))
         {
-            Error("The template needs a name.");
+            Error(Texts.Line("template.check.no-name"));
         }
 
         Players(template, Error);
@@ -46,11 +47,11 @@ public static class TemplateValidator
         {
             if (string.IsNullOrWhiteSpace(zone.Id))
             {
-                Error("A zone needs an id.");
+                Error(Texts.Line("template.check.no-id"));
             }
             else if (!ids.Add(zone.Id))
             {
-                Error($"Zone id '{zone.Id}' is used twice.");
+                Error(Texts.Line("template.check.id-twice", ("zone", zone.Id)));
             }
 
             ValidateZone(template, zone, content, Error, Warn);
@@ -58,19 +59,19 @@ public static class TemplateValidator
 
         if (template.Zones.Count == 0)
         {
-            Error("The template has no zones.");
+            Error(Texts.Line("template.check.no-zones"));
         }
 
         if (template.Zones.Count > MaxZones)
         {
-            Error($"At most {MaxZones} zones.");
+            Error(Texts.Line("template.check.zones-most", ("most", MaxZones)));
         }
 
         for (var level = 0; level < template.Levels && template.Zones.Count > 0; level++)
         {
             if (!template.Zones.Any(z => z.Level == level))
             {
-                Error($"Level {level} has no zone: the map would be empty there.");
+                Error(Texts.Line("template.check.empty-level", ("level", level)));
             }
         }
 
@@ -89,32 +90,32 @@ public static class TemplateValidator
     {
         if (template.MinPlayers < 2 || template.MaxPlayers > Domain.Game.GameState.MaxPlayers || template.MinPlayers > template.MaxPlayers)
         {
-            error($"The player count must go from 2 up to {Domain.Game.GameState.MaxPlayers}, with the minimum not above the maximum.");
+            error(Texts.Line("template.check.players", ("most", Domain.Game.GameState.MaxPlayers)));
         }
 
         if (template.WeekEvents.ToSettings().Problem() is { } weekEvents)
         {
-            error(weekEvents);
+            error(weekEvents.Text);
         }
 
         if (template.MaxHeroes is < 1 or > ScenarioRules.HeroLimit)
         {
-            error($"MaxHeroes must be 1 to {ScenarioRules.HeroLimit}.");
+            error(Texts.Line("template.check.hero-limit", ("most", ScenarioRules.HeroLimit)));
         }
 
         if (template.MaxHumans is < 1)
         {
-            error("MaxHumans must be at least 1 (or left out).");
+            error(Texts.Line("template.check.most-humans"));
         }
 
         if (template.MinTeams is < 2 || template.MaxTeams is < 2 || template.MinTeams > template.MaxPlayers || template.MaxTeams > Domain.Game.GameState.MaxPlayers
             || template.MinTeams > template.MaxTeams)
         {
-            error($"The team counts go from 2 up to the player count ({template.MaxPlayers}), the fewest not above the most.");
+            error(Texts.Line("template.check.team-counts", ("players", template.MaxPlayers)));
         }
         else if (template.MinTeams > template.MinPlayers)
         {
-            error($"The template asks for at least {template.MinTeams} teams but may be played by {template.MinPlayers} players.");
+            error(Texts.Line("template.check.teams-over-players", ("teams", template.MinTeams), ("players", template.MinPlayers)));
         }
     }
 
@@ -122,75 +123,75 @@ public static class TemplateValidator
     {
         if (template.Sizes.Count == 0)
         {
-            error("The template needs at least one map size.");
+            error(Texts.Line("template.check.no-size"));
             return;
         }
 
         foreach (var size in template.Sizes.Where(s => !MapSizes.Standard.Contains(s)))
         {
-            error($"Map size {size} is not a standard size ({string.Join(", ", MapSizes.Standard)}).");
+            error(Texts.Line("template.check.size", ("size", size), ("sizes", string.Join(", ", MapSizes.Standard))));
         }
 
         var smallest = template.Sizes.Min();
         var perZone = (long)smallest * smallest * template.Levels / Math.Max(1, template.Zones.Count);
         if (template.Zones.Count > 0 && perZone < MinTilesPerZone)
         {
-            warn($"On a {smallest}×{smallest} map a zone averages {perZone} tiles: too small for a town, mines and treasure. Drop the small sizes or some zones.");
+            warn(Texts.Line("template.check.small-zones", ("size", smallest), ("tiles", perZone)));
         }
     }
 
     private static void ValidateZone(MapTemplate template, TemplateZone zone, ContentCatalogs content, Action<string> error, Action<string> warn)
     {
         var terrains = content.Terrains;
-        var name = $"Zone '{zone.Id}'";
+        var name = zone.Id;
         var isStart = zone.Type is ZoneType.PlayerStart or ZoneType.AiStart;
         if (zone.Atmosphere is { } air && !air.Valid())
         {
-            error($"{name} has invalid atmosphere settings.");
+            error(Texts.Line("template.check.zone.atmosphere", ("zone", name)));
         }
 
         if (zone.Size < 1)
         {
-            error($"{name} needs a size of at least 1.");
+            error(Texts.Line("template.check.zone.size", ("zone", name)));
         }
 
         if (zone.Level < 0 || zone.Level >= template.Levels)
         {
-            error($"{name} is on level {zone.Level}, but the map has {template.Levels} level(s).");
+            error(Texts.Plural("template.check.zone.level", template.Levels, ("zone", name), ("level", zone.Level)));
         }
 
         if (isStart && (zone.Owner is not { } owner || owner < 0 || owner >= template.MaxPlayers))
         {
-            error($"{name} is a start zone and needs an owner slot from 0 to {template.MaxPlayers - 1}.");
+            error(Texts.Line("template.check.zone.slot", ("zone", name), ("last", template.MaxPlayers - 1)));
         }
 
         if (!isStart && zone.Owner is not null)
         {
-            error($"{name} is not a start zone, so it has no owner.");
+            error(Texts.Line("template.check.zone.no-owner", ("zone", name)));
         }
 
         if (zone.Team is { } team && (!isStart || team < 0))
         {
-            error($"{name} has team {team}: only start zones have a team, numbered from 0.");
+            error(Texts.Line("template.check.zone.team", ("zone", name), ("team", team)));
         }
 
-        Range(zone.PlayerTowns, $"{name} player towns", error);
-        Range(zone.NeutralTowns, $"{name} neutral towns", error);
+        Range(zone.PlayerTowns, Texts.Key("template.check.zone.town-range"), name, error);
+        Range(zone.NeutralTowns, Texts.Key("template.check.zone.neutral-range"), name, error);
         if (isStart && zone.PlayerTowns.Min < 1)
         {
-            error($"{name} is a start zone and needs at least one player town.");
+            error(Texts.Line("template.check.zone.no-town", ("zone", name)));
         }
 
         if (!isStart && zone.PlayerTowns.Max > 0)
         {
-            error($"{name} is not a start zone, so it cannot have player towns.");
+            error(Texts.Line("template.check.zone.towns-elsewhere", ("zone", name)));
         }
 
         foreach (var town in zone.TownTypes ?? [])
         {
             if (!BuiltInMapObjects.PlayableTowns.Contains(town))
             {
-                error($"{name} allows the unknown town type '{town}'.");
+                error(Texts.Line("template.check.zone.unknown-town", ("zone", name), ("town", town)));
             }
         }
 
@@ -198,31 +199,35 @@ public static class TemplateValidator
         {
             if (count < 0)
             {
-                error($"{name} wants a negative number of {resource} mines.");
+                error(Texts.Line("template.check.zone.mines", ("zone", name), ("resource", resource.NameInSentence())));
             }
         }
 
         if (zone.ExtraPiles < 0)
         {
-            error($"{name} has a negative number of extra piles.");
+            error(Texts.Line("template.check.zone.piles", ("zone", name)));
         }
 
         if (zone.Obelisks is < 0 or > Domain.Objects.GrailRules.MaxObelisks)
         {
-            error($"{name} wants {zone.Obelisks} obelisks: 0 to {Domain.Objects.GrailRules.MaxObelisks}.");
+            error(Texts.Line("template.check.zone.obelisks", ("zone", name), ("obelisks", zone.Obelisks), ("most", Domain.Objects.GrailRules.MaxObelisks)));
         }
 
         foreach (var band in zone.Treasure)
         {
             if (band.MinValue < 1 || band.MaxValue < band.MinValue)
             {
-                error($"{name} has a treasure band {band.MinValue}–{band.MaxValue}: values start at 1 and the maximum is not below the minimum.");
+                error(Texts.Line("template.check.zone.band", ("zone", name), ("low", band.MinValue), ("high", band.MaxValue)));
             }
 
             // RMG-21 (ADR-418): a count or a density, exactly one, at least 1.
             if ((band.Count, band.Density) is not ((>= 1, null) or (null, >= 1)))
             {
-                error($"{name} has a treasure band {band.MinValue}–{band.MaxValue} with {(band.Count is null && band.Density is null ? "neither a count nor a density" : band.Count is not null && band.Density is not null ? "both a count and a density" : "a count or density below 1")}: it needs exactly one of them, at least 1.");
+                error(Texts.Line(
+                    band.Count is null && band.Density is null ? Texts.Key("template.check.zone.band-neither")
+                    : band.Count is not null && band.Density is not null ? Texts.Key("template.check.zone.band-both")
+                    : Texts.Key("template.check.zone.band-below"),
+                    ("zone", name), ("low", band.MinValue), ("high", band.MaxValue)));
             }
         }
 
@@ -230,7 +235,7 @@ public static class TemplateValidator
         {
             if (!Enum.IsDefined(terrain) || !terrains.IsPassable(terrain))
             {
-                error($"{name} lists {terrain}, which cannot be walked on.");
+                error(Texts.Line("template.check.zone.terrain", ("zone", name), ("terrain", terrain.NameInSentence())));
             }
         }
 
@@ -239,7 +244,7 @@ public static class TemplateValidator
 
         if (zone.Type == ZoneType.Junction && (zone.PlayerTowns.Max > 0 || zone.Treasure.Count > 0))
         {
-            warn($"{name} is a junction but holds towns or treasure.");
+            warn(Texts.Line("template.check.zone.junction", ("zone", name)));
         }
     }
 
@@ -248,40 +253,41 @@ public static class TemplateValidator
     {
         if (!isStart && (zone.StartBuildings is { Count: > 0 } || zone.StartDwellings is { Count: > 0 }))
         {
-            error($"{name} is not a start zone, so it has no start buildings.");
+            error(Texts.Line("template.check.zone.no-buildings", ("zone", name)));
         }
 
         foreach (var (building, level) in zone.StartBuildings ?? new Dictionary<string, int>())
         {
             if (building.StartsWith("dwelling-", StringComparison.Ordinal))
             {
-                error($"{name} lists '{building}' as a start building; dwellings go in the start dwellings (by tier).");
+                error(Texts.Line("template.check.zone.dwelling-listed", ("zone", name), ("building", building)));
             }
             else if (!buildings.Contains(building) || level < 1 || level > buildings.MaxLevel(building))
             {
-                error($"{name} starts with '{building}' at level {level}, which does not exist.");
+                error(Texts.Line("template.check.zone.building", ("zone", name), ("building", building), ("level", level)));
             }
         }
 
         var tiers = zone.StartDwellings ?? [];
         if (tiers.Any(t => t is < 1 or > 5))
         {
-            error($"{name} starts with a dwelling of a tier outside 1–5.");
+            error(Texts.Line("template.check.zone.tier", ("zone", name)));
         }
 
         var withTier1 = tiers.Contains(1) ? tiers : [.. tiers, 1]; // the tier-1 dwelling picked at setup
         if (withTier1.GroupBy(t => t).Any(g => g.Count() > (g.Key == 5 ? 1 : 2))
             || 5 - withTier1.Where(t => t is >= 1 and <= 5).Distinct().Count() > TownRules.MaxDwellings - withTier1.Count)
         {
-            error($"{name} starts with more dwellings than a town can build (two per tier 1–4, one of tier 5, seven in all with every tier left reachable).");
+            error(Texts.Line("template.check.zone.dwellings", ("zone", name)));
         }
     }
 
-    private static void Range(CountRange range, string what, Action<string> error)
+    /// <summary>The range's error is the line <paramref name="wrong"/>, which names the zone.</summary>
+    private static void Range(CountRange range, string wrong, string zone, Action<string> error)
     {
         if (range.Min < 0 || range.Max < range.Min)
         {
-            error($"{what}: the minimum is not below 0 and the maximum is not below the minimum.");
+            error(Texts.Line(wrong, ("zone", zone)));
         }
     }
 
@@ -290,25 +296,25 @@ public static class TemplateValidator
         var starts = template.Zones.Where(z => z.Type is ZoneType.PlayerStart or ZoneType.AiStart).ToList();
         if (starts.Count != template.MaxPlayers)
         {
-            error($"The template is for {template.MaxPlayers} players, so it needs {template.MaxPlayers} start zones, not {starts.Count}.");
+            error(Texts.Line("template.check.start-zones", ("players", template.MaxPlayers), ("zones", starts.Count)));
         }
 
         foreach (var slot in starts.Where(z => z.Owner is not null).GroupBy(z => z.Owner).Where(g => g.Count() > 1))
         {
-            error($"Player slot {slot.Key} owns more than one start zone.");
+            error(Texts.Line("template.check.slot-twice", ("slot", slot.Key)));
         }
 
         // With every slot taken, the start zones' teams must fit the team counts; locked, nothing at setup can fix them (ADR-117).
         var defaultTeams = ScenarioAssembler.Teams(template, starts.Where(z => z.Owner is not null).Select(z => new PlayerSetup(z.Owner!.Value, "", false, PlayerSetup.RandomTown)).ToList()).Distinct().Count();
         if (template.TeamsLocked && (defaultTeams < (template.MinTeams ?? 1) || defaultTeams > (template.MaxTeams ?? int.MaxValue)))
         {
-            error($"The start zones make {defaultTeams} teams, outside the template's team counts, and the teams are locked.");
+            error(Texts.Plural("template.check.locked-teams", defaultTeams));
         }
 
         var humanSlots = starts.Count(z => z.Type == ZoneType.PlayerStart);
         if (humanSlots < Math.Min(template.MinPlayers, template.MaxHumans ?? int.MaxValue))
         {
-            error("Too few player start zones: with the minimum number of players the humans would have no place to start.");
+            error(Texts.Line("template.check.human-starts"));
         }
     }
 
@@ -317,65 +323,65 @@ public static class TemplateValidator
         var pairs = new HashSet<(string, string)>();
         foreach (var c in template.Connections)
         {
-            var name = $"Connection {c.From} – {c.To}";
+            var name = $"{c.From} – {c.To}";
             if (template.Zone(c.From) is not { } from || template.Zone(c.To) is not { } to)
             {
-                error($"{name} names a zone that does not exist.");
+                error(Texts.Line("template.check.connection.no-zone", ("connection", name)));
                 continue;
             }
 
             if (c.From == c.To)
             {
-                error($"{name} joins a zone to itself.");
+                error(Texts.Line("template.check.connection.itself", ("connection", name)));
                 continue;
             }
 
             if (!pairs.Add(string.CompareOrdinal(c.From, c.To) < 0 ? (c.From, c.To) : (c.To, c.From)))
             {
-                error($"{name} is listed twice.");
+                error(Texts.Line("template.check.connection.twice", ("connection", name)));
             }
 
             if (c.Passages is < 1 or > MaxPassages)
             {
-                error($"{name} makes {c.Passages} passages; it makes from 1 to {MaxPassages}.");
+                error(Texts.Line("template.check.connection.passages", ("connection", name), ("passages", c.Passages), ("most", MaxPassages)));
             }
 
             if (c.GuardValue < 0)
             {
-                error($"{name} has a negative guard value.");
+                error(Texts.Line("template.check.connection.guard-value", ("connection", name)));
             }
 
             TemplateLimits.CheckConnection(c, name, error);
 
             if (c.Kind == ConnectionKind.Wide && c.GuardValue > 0)
             {
-                warn($"{name} is wide (unguarded): its guard value is ignored.");
+                warn(Texts.Line("template.check.connection.wide", ("connection", name)));
             }
 
             if (c.Kind is not (ConnectionKind.Gate or ConnectionKind.Portal) && from.Level != to.Level)
             {
-                error($"{name} joins two levels, which only a gate or a portal can do.");
+                error(Texts.Line("template.check.connection.levels", ("connection", name)));
             }
 
             if (c.Chance is < 1 or > 100)
             {
-                error($"{name} has a chance of {c.Chance} %; it goes from 1 to 100.");
+                error(Texts.Line("template.check.connection.chance", ("connection", name), ("chance", c.Chance)));
             }
 
             if (c.Guard is { } own && own != ConnectionGuard.Monsters && c.Kind != ConnectionKind.Normal)
             {
-                warn($"{name} is not a normal connection: only monsters guard it, so its {own} guard is ignored.");
+                warn(Texts.Line("template.check.connection.guard-kind", ("connection", name), ("guard", own.NameInSentence())));
             }
 
             var guard = template.GuardOf(c);
             if (c.Colour is not null && guard is not (ConnectionGuard.BorderGuard or ConnectionGuard.BorderGate))
             {
-                warn($"{name} has a Keymaster colour but no border guard or gate.");
+                warn(Texts.Line("template.check.connection.colour", ("connection", name)));
             }
 
             if (guard == ConnectionGuard.Garrison && c.GuardValue == 0)
             {
-                warn($"{name} is guarded by a garrison with no troops in it.");
+                warn(Texts.Line("template.check.connection.garrison", ("connection", name)));
             }
         }
 
@@ -383,13 +389,13 @@ public static class TemplateValidator
         {
             foreach (var zone in template.Zones.Where(z => !template.Connections.Any(c => c.From == z.Id || c.To == z.Id)))
             {
-                error($"Zone '{zone.Id}' has no connection.");
+                error(Texts.Line("template.check.zone.no-connection", ("zone", zone.Id)));
             }
 
             var unreachable = Unreachable(template);
             if (unreachable.Count > 0)
             {
-                error($"The zone graph is not connected: {string.Join(", ", unreachable)} cannot be reached from '{template.Zones[0].Id}'.");
+                error(Texts.Line("template.check.not-connected", ("zones", string.Join(", ", unreachable)), ("first", template.Zones[0].Id)));
             }
         }
     }
@@ -408,12 +414,12 @@ public static class TemplateValidator
 
         if (template.MinPlayers != 2 || template.MaxPlayers != 2)
         {
-            error("A tournament template is for exactly two players.");
+            error(Texts.Line("template.check.tournament.players"));
         }
 
         if (template.MaxHeroes != 1)
         {
-            warn($"A tournament allows one hero a player: the hero limit of {template.MaxHeroes} is ignored.");
+            warn(Texts.Line("template.check.tournament.heroes", ("heroes", template.MaxHeroes)));
         }
 
         var starts = template.Zones.Where(z => z.Type is ZoneType.PlayerStart or ZoneType.AiStart).ToList();
@@ -424,19 +430,20 @@ public static class TemplateValidator
 
         if (starts[0].Team is { } team && starts[1].Team == team)
         {
-            error($"Start zones '{starts[0].Id}' and '{starts[1].Id}' are on team {team}: the two players of a tournament cannot be allies.");
+            error(Texts.Line("template.check.tournament.allies", ("one", starts[0].Id), ("other", starts[1].Id), ("team", team)));
         }
 
         var parts = starts.Select(s => template.Reach(s.Id)).ToList();
         if (parts[0].Contains(starts[1].Id))
         {
-            error($"Start zones '{starts[0].Id}' and '{starts[1].Id}' are joined ({string.Join(" – ", Way(template, starts[0].Id, starts[1].Id))}): no connection, gate or portal may lead from one player's zones to the other's.");
+            error(Texts.Line("template.check.tournament.joined", ("one", starts[0].Id), ("other", starts[1].Id),
+                ("way", string.Join(" – ", Way(template, starts[0].Id, starts[1].Id)))));
             return;
         }
 
         foreach (var zone in template.Zones.Where(z => !parts[0].Contains(z.Id) && !parts[1].Contains(z.Id)))
         {
-            error($"Zone '{zone.Id}' is no player's: no connection leads to it from a start zone.");
+            error(Texts.Line("template.check.tournament.nobody", ("zone", zone.Id)));
         }
     }
 
@@ -482,7 +489,7 @@ public static class TemplateValidator
         {
             if (template.Zones.Any(z => z.Mirror is not null))
             {
-                error("Zones name mirrors, but the template has no symmetry.");
+                error(Texts.Line("template.check.mirror.no-symmetry"));
             }
 
             return;
@@ -492,19 +499,21 @@ public static class TemplateValidator
         var players = template.Symmetry == TemplateSymmetry.QuarterTurn ? new[] { 4, 8 } : [2];
         if (!players.Contains(template.MaxPlayers))
         {
-            error($"A template mirrored by {template.Symmetry} is for {string.Join(" or ", players)} players, not {template.MaxPlayers}.");
+            error(template.Symmetry == TemplateSymmetry.QuarterTurn
+                ? Texts.Line("template.check.mirror.quarter-players", ("symmetry", template.Symmetry), ("players", template.MaxPlayers))
+                : Texts.Line("template.check.mirror.two-players", ("symmetry", template.Symmetry), ("players", template.MaxPlayers)));
         }
 
         var ids = template.Zones.Select(z => z.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var zone in template.Zones.Where(z => z.Mirror is { } m && !ids.Contains(m)))
         {
-            error($"Zone '{zone.Id}' mirrors '{zone.Mirror}', which does not exist.");
+            error(Texts.Line("template.check.mirror.unknown", ("zone", zone.Id), ("mirror", zone.Mirror)));
         }
 
         var image = template.MirrorOf();
         if (image.Distinct().Count() != image.Length)
         {
-            error("Two zones name the same mirror: every zone must be the image of exactly one zone.");
+            error(Texts.Line("template.check.mirror.twice"));
             return;
         }
 
@@ -519,22 +528,22 @@ public static class TemplateValidator
 
             if (cycle != 1 && cycle != order)
             {
-                error($"Zone '{zone.Id}' is in a cycle of {cycle} mirrors; {template.Symmetry} needs {order} (or a zone that is its own image).");
+                error(Texts.Line("template.check.mirror.cycle", ("zone", zone.Id), ("cycle", cycle), ("symmetry", template.Symmetry), ("order", order)));
             }
 
             if (zone.Level != mirror.Level)
             {
-                error($"Zone '{zone.Id}' and its mirror '{mirror.Id}' are on different levels.");
+                error(Texts.Line("template.check.mirror.levels", ("zone", zone.Id), ("mirror", mirror.Id)));
             }
 
             if (!Alike(zone, mirror))
             {
-                error($"Zone '{zone.Id}' and its mirror '{mirror.Id}' differ (type, size, towns, mines, treasure, monsters or terrain).");
+                error(Texts.Line("template.check.mirror.differ", ("zone", zone.Id), ("mirror", mirror.Id)));
             }
 
             if (cycle == 1 && zone.Type is ZoneType.PlayerStart or ZoneType.AiStart)
             {
-                error($"Start zone '{zone.Id}' is its own image: every start needs a mirrored one.");
+                error(Texts.Line("template.check.mirror.own-start", ("zone", zone.Id)));
             }
         }
 
@@ -545,7 +554,7 @@ public static class TemplateValidator
             if (template.Connections.FirstOrDefault(o => (o.From == a && o.To == b) || (o.From == b && o.To == a)) is not { } match
                 || match with { From = c.From, To = c.To } != c)
             {
-                error($"Connection {c.From} – {c.To} has no mirrored connection {a} – {b} like it.");
+                error(Texts.Line("template.check.mirror.connection", ("from", c.From), ("to", c.To), ("image-from", a), ("image-to", b)));
             }
         }
     }
@@ -591,20 +600,20 @@ public static class TemplateValidator
         {
             if (other.Size != first.Size)
             {
-                warn($"Start zones '{first.Id}' and '{other.Id}' differ in size.");
+                warn(Texts.Line("template.check.fair.size", ("one", first.Id), ("other", other.Id)));
             }
 
             if (!SameMines(first, other) || first.ExtraPiles != other.ExtraPiles || TreasureValue(first) != TreasureValue(other)
                 || first.PlayerTowns != other.PlayerTowns || first.Monsters != other.Monsters)
             {
-                warn($"Start zones '{first.Id}' and '{other.Id}' differ in towns, mines, treasure or monsters.");
+                warn(Texts.Line("template.check.fair.contents", ("one", first.Id), ("other", other.Id)));
             }
         }
 
         var distances = starts.Select(z => (Zone: z, Others: Distances(template, z.Id, starts))).ToList();
         if (distances.Select(d => d.Others.Count == 0 ? 0 : d.Others.Min()).Distinct().Count() > 1)
         {
-            warn("Start zones are not the same number of connections away from their nearest rival.");
+            warn(Texts.Line("template.check.fair.distance"));
         }
     }
 

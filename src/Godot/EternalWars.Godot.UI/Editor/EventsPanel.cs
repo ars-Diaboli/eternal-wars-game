@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -164,7 +165,7 @@ public partial class EventsPanel : ScrollContainer
 
     private void ShowList(MapEventSet set)
     {
-        Heading("Events (they run in this order)");
+        Heading(Texts.Line("editor.events.list"));
         var list = new ItemList { CustomMinimumSize = UiSizes.Height(120), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _box.AddChild(list);
         foreach (var definition in set.Events)
@@ -184,7 +185,7 @@ public partial class EventsPanel : ScrollContainer
 
         if (set.Events.Count == 0)
         {
-            list.AddItem("No events yet: add one with New.");
+            list.AddItem(Texts.Line("editor.events.none-yet"));
         }
 
         list.ItemSelected += index =>
@@ -196,11 +197,13 @@ public partial class EventsPanel : ScrollContainer
         };
 
         var row = Row();
-        var add = Menu(row, "New ▾",
+        var add = Menu(row, Texts.Line("editor.events.new"),
         [
-            "Hero event (cells, boxes)", "Player event (turn start)", "Town event (turn start)", "Quest (quest objects)",
-            "Captured event (a town falls)", "Battle event (a battle won)", null,
-            "Timed event (form)…", "Event cell (form)…", "Town event (form)…", "Quest (form)…",
+            Texts.Line("editor.events.new-hero"), Texts.Line("editor.events.new-player"), Texts.Line("editor.events.new-town"),
+                Texts.Line("editor.events.new-quest"),
+            Texts.Line("editor.events.new-captured"), Texts.Line("editor.events.new-battle"), null,
+            Texts.Line("editor.events.new-timed-form"), Texts.Line("editor.events.new-cell-form"), Texts.Line("editor.events.new-town-form"),
+                Texts.Line("editor.events.new-quest-form"),
         ]);
         add.IdPressed += id =>
         {
@@ -221,9 +224,9 @@ public partial class EventsPanel : ScrollContainer
         };
         if (_selected is { } selected)
         {
-            Button(row, "Up", () => _editor.MapEvents.Move(selected, -1));
-            Button(row, "Down", () => _editor.MapEvents.Move(selected, 1));
-            Button(row, "Delete", () => _editor.MapEvents.Remove(selected));
+            Button(row, Texts.Key("common.up"), () => _editor.MapEvents.Move(selected, -1));
+            Button(row, Texts.Key("common.down"), () => _editor.MapEvents.Move(selected, 1));
+            Button(row, Texts.Key("common.delete"), () => _editor.MapEvents.Remove(selected));
         }
 
         // Beside the buttons, so the list does not move when a check starts or lands.
@@ -231,8 +234,8 @@ public partial class EventsPanel : ScrollContainer
         {
             row.AddChild(new Label
             {
-                Text = "Checking the map…",
-                TooltipText = "The problems marked here are the last check's, until this one is done.",
+                Text = Texts.Key("editor.events.checking-map"),
+                TooltipText = Texts.Key("editor.events.last-check-tip"),
                 MouseFilter = MouseFilterEnum.Pass,
                 Modulate = UiTheme.DimmedText,
             });
@@ -244,9 +247,9 @@ public partial class EventsPanel : ScrollContainer
     private void ShowEvent(MapEventDefinition definition)
     {
         var name = definition.Name;
-        Heading($"{definition.Kind} event '{name}'");
+        Heading(Texts.Line("editor.events.event-heading", ("kind", definition.Kind), ("event", name)));
         var row = Row();
-        row.AddChild(new Label { Text = "Name" });
+        row.AddChild(new Label { Text = Texts.Key("editor.events.name") });
         var rename = new LineEdit { Text = name, CustomMinimumSize = UiSizes.Width(UiSizes.EventNameWidth) };
         _typed.Keep($"name:{name}", rename);
         rename.TextSubmitted += text =>
@@ -258,7 +261,7 @@ public partial class EventsPanel : ScrollContainer
             }
         };
         row.AddChild(rename);
-        var enabled = new CheckBox { Text = "Enabled at the start", ButtonPressed = definition.Enabled };
+        var enabled = new CheckBox { Text = Texts.Key("editor.events.enabled-at-start"), ButtonPressed = definition.Enabled };
         enabled.Toggled += on => Check(_editor.MapEvents.Replace(name, definition with { Enabled = on }));
         row.AddChild(enabled);
 
@@ -271,13 +274,13 @@ public partial class EventsPanel : ScrollContainer
                 ShowTowns(definition);
                 break;
             case MapEventKind.Battle:
-                _box.AddChild(new Label { Text = "Runs for the winner of every battle on the map; which battle it was is a condition (an If: defeated by, the hero)." });
+                _box.AddChild(new Label { Text = Texts.Key("editor.events.battle-tip") });
                 break;
             case MapEventKind.Quest:
                 ShowQuestObjects(definition);
                 break;
             default:
-                _box.AddChild(new Label { Text = "Runs at the start of every player's turn; who it is for is a condition (an If)." });
+                _box.AddChild(new Label { Text = Texts.Key("editor.events.player-tip") });
                 break;
         }
 
@@ -288,7 +291,7 @@ public partial class EventsPanel : ScrollContainer
         {
             _box.AddChild(new Label
             {
-                Text = $"{(_checkingShown ? "Last check: " : "")}{issue.Severity}: {issue.Message}",
+                Text = $"{(_checkingShown ? Texts.Line("editor.events.last-check") + " " : "")}{issue.Severity.Name()}: {issue.Message}",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 Modulate = issue.Severity == IssueSeverity.Error ? ErrorColour : WarningColour,
             });
@@ -301,8 +304,9 @@ public partial class EventsPanel : ScrollContainer
         var cells = _editor.Scenario.MapEvents.Set.Cells.Where(c => c.Event == name).ToList();
         var boxes = _editor.Scenario.ObjectsOf<PandorasBox>().Where(b => b.Event == name).ToList();
         var row = Row();
-        row.AddChild(new Label { Text = $"Cells: {cells.Count}{(boxes.Count == 0 ? "" : $"; run by {boxes.Count} Pandora's box(es)")}" });
-        var place = new CheckButton { Text = "Place cells (click the map)", ButtonPressed = PlacingCells == name };
+        row.AddChild(new Label { Text = boxes.Count == 0 ? Texts.Line("editor.events.cells", ("cells", cells.Count))
+            : Texts.Plural("editor.events.cells-boxes", boxes.Count, ("cells", cells.Count)) });
+        var place = new CheckButton { Text = Texts.Key("editor.events.place-cells"), ButtonPressed = PlacingCells == name };
         place.Toggled += on =>
         {
             PlacingCells = on ? name : null;
@@ -312,7 +316,7 @@ public partial class EventsPanel : ScrollContainer
         if (cells.Count > 0)
         {
             var next = 0;
-            Button(row, "Show a cell", () => ShowRequested?.Invoke(cells[next++ % cells.Count].Position));
+            Button(row, Texts.Line("editor.events.show-cell"), () => ShowRequested?.Invoke(cells[next++ % cells.Count].Position));
         }
     }
 
@@ -321,8 +325,8 @@ public partial class EventsPanel : ScrollContainer
         _box.AddChild(new Label
         {
             Text = definition.Kind == MapEventKind.Captured
-                ? "Runs when one of these towns falls to a player, for its new owner and the hero that took it:"
-                : "Runs at the start of the owner's turn in these towns (neutral towns: at the start of the day):",
+                ? Texts.Key("editor.events.captured-tip")
+                : Texts.Key("editor.events.town-tip"),
         });
         var flow = new HFlowContainer();
         _box.AddChild(flow);
@@ -330,7 +334,7 @@ public partial class EventsPanel : ScrollContainer
         foreach (var town in towns)
         {
             var id = town.Id.Value;
-            var box = new CheckBox { Text = $"{town.Name} {town.VisitPosition}", ButtonPressed = definition.Towns.Contains(id) };
+            var box = new CheckBox { Text = $"{town.Name} {Texts.Position(town.VisitPosition)}", ButtonPressed = definition.Towns.Contains(id) };
             box.Toggled += on => Check(_editor.MapEvents.Replace(definition.Name, definition with
             {
                 Towns = on ? [.. definition.Towns, id] : [.. definition.Towns.Where(t => t != id)],
@@ -340,7 +344,7 @@ public partial class EventsPanel : ScrollContainer
 
         if (towns.Count == 0)
         {
-            flow.AddChild(new Label { Text = "(the map has no towns)" });
+            flow.AddChild(new Label { Text = Texts.Key("editor.events.no-towns") });
         }
     }
 
@@ -350,18 +354,20 @@ public partial class EventsPanel : ScrollContainer
         var row = Row();
         row.AddChild(new Label
         {
-            Text = sites.Count == 0 ? "No quest object runs it: pick it in a Seer's Hut's, Quest Guard's or Quest Gate's inspector." : $"The quest of the {sites[0].Definition.Name} at {sites[0].VisitPosition}",
+            Text = sites.Count == 0 ? Texts.Line("editor.events.no-quest-object")
+                : Texts.Line("editor.events.quest-of", ("object", sites[0].Definition.Name), ("position", sites[0].VisitPosition)),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         });
         if (sites.Count > 0)
         {
-            Button(row, "Show", () => ShowRequested?.Invoke(sites[0].VisitPosition));
+            Button(row, Texts.Line("editor.events.show"), () => ShowRequested?.Invoke(sites[0].VisitPosition));
         }
 
-        Button(row, "Add stage", () => _editor.MapEvents.Replace(definition.Name, definition with
+        Button(row, Texts.Line("editor.events.add-stage"), () => _editor.MapEvents.Replace(definition.Name, definition with
         {
-            Stages = [.. definition.Stages, QuestForms.Level(definition.Stages.Count + 2, $"Come back when you have reached level {definition.Stages.Count + 2}.")],
+            Stages = [.. definition.Stages, QuestForms.Level(definition.Stages.Count + 2,
+                Texts.Line("editor.events.come-back", ("level", definition.Stages.Count + 2)))],
         }));
     }
 
@@ -384,7 +390,7 @@ public partial class EventsPanel : ScrollContainer
 
         if (lists.Count == 0)
         {
-            Item(tree, root, "(no stages: add one)", new Node([], -1, null), ref selected);
+            Item(tree, root, Texts.Line("editor.events.no-stages"), new Node([], -1, null), ref selected);
         }
 
         selected?.Select(0);
@@ -400,11 +406,11 @@ public partial class EventsPanel : ScrollContainer
         var row = Row();
         var actions = MapEventTemplates.Actions(_editor.Scenario, _editor.Scenario.MapEvents.Set.Events.FirstOrDefault(e => e.Name != definition.Name && e.Kind != MapEventKind.Quest)?.Name,
             _editor.Scenario.MapEvents.Set.Variables.Keys.Order(StringComparer.Ordinal).FirstOrDefault());
-        var add = Menu(row, "Add action ▾", [.. actions.Select(a => a.Label)]);
+        var add = Menu(row, Texts.Line("editor.events.add-action"), [.. actions.Select(a => a.Label)]);
         add.IdPressed += id => AddAction(definition, actions[(int)id].Action);
-        Button(row, "Up", () => MoveNode(definition, -1));
-        Button(row, "Down", () => MoveNode(definition, 1));
-        Button(row, "Delete", () => DeleteNode(definition));
+        Button(row, Texts.Key("common.up"), () => MoveNode(definition, -1));
+        Button(row, Texts.Key("common.down"), () => MoveNode(definition, 1));
+        Button(row, Texts.Key("common.delete"), () => DeleteNode(definition));
     }
 
     private void AddActions(Tree tree, TreeItem parent, IReadOnlyList<EventStep> at, int list, IReadOnlyList<EventAction> actions, ref TreeItem? selected)
@@ -491,9 +497,9 @@ public partial class EventsPanel : ScrollContainer
         _text = new TextEdit { CustomMinimumSize = UiSizes.Height(170), WrapMode = TextEdit.LineWrappingMode.Boundary, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _box.AddChild(_text);
         var row = Row();
-        Button(row, "Apply", () => ApplyText(definition));
+        Button(row, Texts.Key("common.apply"), () => ApplyText(definition));
         var conditions = MapEventTemplates.Conditions(_editor.Scenario.MapEvents.Set.Variables.Keys.Order(StringComparer.Ordinal).FirstOrDefault());
-        var insert = Menu(row, "Insert condition ▾", [.. conditions.Select(c => c.Label)]);
+        var insert = Menu(row, Texts.Line("editor.events.insert-condition"), [.. conditions.Select(c => c.Label)]);
         insert.IdPressed += id => _text?.InsertTextAtCaret(_nodeText.Write(conditions[(int)id].Condition));
         _textError = new Label { Modulate = ErrorColour, AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         row.AddChild(_textError);
@@ -524,7 +530,7 @@ public partial class EventsPanel : ScrollContainer
             { Path: { } path } when MapEventTreeEdit.Get(definition, path) is { } action => (_nodeText.Write(action), true),
             { Parent.Count: 0, List: >= 0 } stage when definition.Kind == MapEventKind.Quest && stage.List < definition.Stages.Count =>
                 (_nodeText.Write(definition.Stages[stage.List]), true),
-            _ => ("Choose an action in the tree to edit it here (a quest's stage: its requirement and texts), or add one with \"Add action\".", false),
+            _ => (Texts.Line("editor.events.choose-action"), false),
         };
         _textShown = _text.Text;
         if (_text.Editable && _typed.Typed(TextKey()) is string typed)
@@ -561,29 +567,30 @@ public partial class EventsPanel : ScrollContainer
 
     private void ShowVariables(MapEventSet set)
     {
-        Heading("Map variables (whole numbers, with their starting values; campaign: kept for the next map, taken from the last map)");
+        Heading(Texts.Line("editor.events.variables"));
         foreach (var (name, value) in set.Variables.OrderBy(v => v.Key, StringComparer.Ordinal))
         {
             var row = Row();
             row.AddChild(new Label { Text = name, CustomMinimumSize = UiSizes.Width(UiSizes.EventVariableWidth) });
             var spin = row.AddSpin(null, value, int.MinValue / 2, int.MaxValue / 2);
             Inspector.InspectorForm.OnNumber(spin, false, v => Check(_editor.MapEvents.SetVariable(name, v)));
-            var kept = new CheckBox { Text = "Kept", ButtonPressed = set.IsKept(name), TooltipText = "Kept for the next map: a campaign carries its value at the end of this map on." };
-            var taken = new CheckBox { Text = "Taken", ButtonPressed = set.IsTaken(name), TooltipText = "Taken from the last map: in a campaign it starts with the value the last map kept." };
+            var kept = new CheckBox { Text = Texts.Key("editor.events.kept"), ButtonPressed = set.IsKept(name), TooltipText = Texts.Key("editor.events.kept-tip") };
+            var taken = new CheckBox { Text = Texts.Key("editor.events.taken"), ButtonPressed = set.IsTaken(name),
+                TooltipText = Texts.Key("editor.events.taken-tip") };
             row.AddChild(kept);
             row.AddChild(taken);
             kept.Toggled += on => Check(_editor.MapEvents.SetCampaignVariable(name, on, taken.ButtonPressed));
             taken.Toggled += on => Check(_editor.MapEvents.SetCampaignVariable(name, kept.ButtonPressed, on));
-            Button(row, "Remove", () => _editor.MapEvents.RemoveVariable(name));
+            Button(row, Texts.Line("editor.events.remove"), () => _editor.MapEvents.RemoveVariable(name));
         }
 
         var add = Row();
-        var newName = new LineEdit { PlaceholderText = "new variable", CustomMinimumSize = UiSizes.Width(UiSizes.EventVariableWidth) };
+        var newName = new LineEdit { PlaceholderText = Texts.Key("editor.events.new-variable"), CustomMinimumSize = UiSizes.Width(UiSizes.EventVariableWidth) };
         add.AddChild(newName);
         var start = add.AddSpin(null, 0, int.MinValue / 2, int.MaxValue / 2);
         _typed.Keep("variable", newName);
         _typed.Keep("variable-start", start);
-        Button(add, "Add", () =>
+        Button(add, Texts.Line("editor.events.add"), () =>
         {
             var result = _editor.MapEvents.SetVariable(newName.Text, (int)start.Value);
             if (result == EditResult.Ok)
@@ -630,7 +637,8 @@ public partial class EventsPanel : ScrollContainer
     private static void Button(Container row, string text, Action pressed)
     {
         var button = new global::Godot.Button { Text = text };
-        if (text switch { "Up" => UiIcon.ArrowUp, "Down" => UiIcon.ArrowDown, "Apply" => UiIcon.Confirm, "Delete" => UiIcon.Close, "Cancel" => UiIcon.Ban, _ => (UiIcon?)null } is { } icon)
+        if (text switch { "common.up" => UiIcon.ArrowUp, "common.down" => UiIcon.ArrowDown, "common.apply" => UiIcon.Confirm,
+            "common.delete" => UiIcon.Close, "common.cancel" => UiIcon.Ban, _ => (UiIcon?)null } is { } icon)
         {
             button.WithIcon(icon);
         }

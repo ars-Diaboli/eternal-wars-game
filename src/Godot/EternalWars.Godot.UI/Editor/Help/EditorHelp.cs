@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Help;
@@ -108,13 +109,16 @@ public static partial class EditorHelp
 
     private static string? Text(Node node, Vector2 position) => node switch
     {
-        TabBar bar => TabAt(bar, position) is >= 0 and var tab ? bar.GetTabTitle(tab) : null,
+        TabBar bar => TabAt(bar, position) is >= 0 and var tab ? English(bar.GetTabTitle(tab)) : null,
         TabContainer tabs => Text(tabs.GetTabBar(), position),
-        Button { Text.Length: > 0 } button => button.Text,
-        Control { TooltipText.Length: > 0 } tipped => TipName().Match(tipped.TooltipText).Value, // an icon button: its tooltip's name
-        Label label => label.Text,
+        Button { Text.Length: > 0 } button => English(button.Text),
+        Control { TooltipText.Length: > 0 } tipped => English(TipName().Match(English(tipped.TooltipText)).Value.Trim()), // an icon button: its tooltip's name
+        Label label => English(label.Text),
         _ => null,
     };
+
+    /// <summary>The help's pages are in English (the design documents): the English line of a control's key, or of a line shown in another language.</summary>
+    private static string English(string shown) => Texts.Catalog.EnglishOf(Texts.Language, shown);
 
     private static string Read(string name)
     {

@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
@@ -97,10 +98,10 @@ public class ScoreRulesTests
         var won = ResultSummary.Of(state, state.Outcome!);
         Assert.Equal(("Victory", state.GetPlayer(Blue).Name, "199 points"), (won.Result, won.Players, won.Metric));
 
-        var lost = ResultSummary.Of(state, new GameOutcome([Red], "Red wins.", new GameDate(3)));
+        var lost = ResultSummary.Of(state, new GameOutcome([Red], KeyedLine.Written("Red wins."), new GameDate(3)));
         Assert.Equal(("Defeat", state.GetPlayer(Blue).Name, "Day 3"), (lost.Result, lost.Players, lost.Metric));
         Assert.Contains(state.GetPlayer(Red).Name, lost.Detail);
-        var draw = ResultSummary.Of(state, new GameOutcome([], "Draw.", GameDate.First));
+        var draw = ResultSummary.Of(state, new GameOutcome([], KeyedLine.Written("Draw."), GameDate.First));
         Assert.Equal(("Draw", "Day 1"), (draw.Result, draw.Metric));
     }
 

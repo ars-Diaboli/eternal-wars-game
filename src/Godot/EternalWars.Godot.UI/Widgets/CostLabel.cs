@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -55,7 +56,7 @@ public partial class CostLabel : HBoxContainer
             var amount = ResourceIcons.AmountLabel(resource, cost[resource]);
             if (ResourceIcons.Get(resource, size) is null)
             {
-                amount.Text += $" {resource.ToString().ToLowerInvariant()}";
+                amount.Text += $" {resource.NameInSentence()}";
             }
 
             if (Lacking[resource] > 0)
@@ -68,10 +69,10 @@ public partial class CostLabel : HBoxContainer
 
         if (!any || suffix.Length > 0)
         {
-            AddChild(new Label { Text = any ? suffix.TrimStart() : "free" + suffix, MouseFilter = MouseFilterEnum.Ignore });
+            AddChild(new Label { Text = any ? suffix.TrimStart() : Texts.Line("common.free") + suffix, MouseFilter = MouseFilterEnum.Ignore });
         }
 
-        TooltipText = Lacking.IsEmpty ? "" : $"Lacking: {ResourceIcons.Describe(Lacking)}";
+        TooltipText = Lacking.IsEmpty ? "" : Texts.Line("common.lacking", ("resources", ResourceIcons.Describe(Lacking)));
     }
 
     /// <summary>What <paramref name="have"/> lacks to pay <paramref name="cost"/>, resource by resource.</summary>

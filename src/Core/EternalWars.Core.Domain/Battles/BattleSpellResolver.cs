@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Battles.Spells;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -16,7 +17,7 @@ internal sealed class BattleSpellResolver(BattleState battle, IEventPublisher ev
     /// The side's hero casts a spell (ADR-110): it pays the mana, then the spell works on every stack in its reach it affects, by id; a stack it
     /// does not affect is reported as resisting. Null on success, else why it was refused (nothing changed then).
     /// </summary>
-    public string? Cast(BattleSide side, Common.SpellId spellId, int? targetId, CellPosition? cell, int? second)
+    public KeyedLine? Cast(BattleSide side, Common.SpellId spellId, int? targetId, CellPosition? cell, int? second)
     {
         if (BattleMagic.CastRefusal(battle, side, spellId, targetId, cell, second) is { } refusal)
         {
@@ -88,7 +89,7 @@ internal sealed class BattleSpellResolver(BattleState battle, IEventPublisher ev
     /// (<see cref="BattleMagic.CreatureSpellPower"/>); one of its casts of it is used up. Null on success, else why it was refused (nothing
     /// changed then).
     /// </summary>
-    public string? CreatureCast(int? targetId, CellPosition? cell, string? spell = null)
+    public KeyedLine? CreatureCast(int? targetId, CellPosition? cell, string? spell = null)
     {
         var unit = battle.ActiveUnit!;
         if (BattleMagic.CreatureCastRefusal(battle, unit, targetId, cell, spell) is { } refusal)

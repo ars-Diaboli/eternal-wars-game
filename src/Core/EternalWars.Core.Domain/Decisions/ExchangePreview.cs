@@ -9,7 +9,10 @@ using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Decisions;
 
-/// <summary>Both sides after a proposed transfer. A refused move has no commands and leaves both sides intact.</summary>
+/// <summary>
+/// Both sides after a proposed transfer, with the refusal or the note as the screen writes it. A refused move has no commands and leaves both
+/// sides intact.
+/// </summary>
 public sealed record ExchangePlan(ExchangeSide From, ExchangeSide To, IReadOnlyList<GameCommand> Commands, string? Refusal = null, string? Note = null);
 
 /// <summary>Plans a transfer from the current inventories, including the town army led by a garrison hero. Never changes the game.</summary>
@@ -48,7 +51,7 @@ public sealed class ExchangePreview
         var plan = ArmyArrangementPreview.Of(_state, _player, from, slot, move, to, count);
         return plan.Refusal is { } reason ? Refused(reason)
             : new(From with { Army = plan.Army }, To with { Army = plan.Other ?? To.Army },
-                [new ArrangeArmyCommand(_player, from, slot, move, to, count)], Note: plan.StayedNote);
+                [new ArrangeArmyCommand(_player, from, slot, move, to, count)], Note: plan.StayedNote?.Text);
     }
 
     /// <summary>An explicit target may swap stacks. Check the same move on detached slot arrays, including the last-stack rule.</summary>
@@ -62,7 +65,7 @@ public sealed class ExchangePreview
         }
         catch (CommandRefusedException refusal)
         {
-            return Refused(refusal.Message);
+            return Refused(refusal.Reason);
         }
 
         GameCommand command = _exchange.Town is { } town
@@ -77,7 +80,7 @@ public sealed class ExchangePreview
         var source = (worn ? From.Worn : From.Backpack).ToList();
         if (!source.Remove(id))
         {
-            return Refused(Texts.Line("exchange.item-moved"));
+            return Refused(KeyedLine.Of("exchange.item-moved"));
         }
 
         var fit = ArtifactWearPreview.Of(_state, _to, id, fromOtherHero: true);
@@ -137,7 +140,7 @@ public sealed class ExchangePreview
         var parts = new[] { army, machines, artifacts };
         var commands = parts.SelectMany(p => p.Commands).ToList();
         var notes = string.Join(' ', parts.Select(p => p.Refusal ?? p.Note).OfType<string>());
-        return commands.Count == 0 ? Refused(notes)
+        return commands.Count == 0 ? new(From, To, [], notes)
             : new(artifacts.From with { Army = army.From.Army, Machines = machines.From.Machines },
                 artifacts.To with { Army = army.To.Army, Machines = machines.To.Machines },
                 commands, Note: notes.Length == 0 ? null : notes);
@@ -158,5 +161,5 @@ public sealed class ExchangePreview
         return To with { Worn = [.. after.AllWorn.Select(w => w.Id)], Backpack = pack };
     }
 
-    private ExchangePlan Refused(string reason) => new(From, To, [], reason);
+    private ExchangePlan Refused(KeyedLine reason) => new(From, To, [], reason.Text);
 }

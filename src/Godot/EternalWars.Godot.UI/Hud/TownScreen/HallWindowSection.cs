@@ -58,7 +58,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         BuildingTile Tile(BuildingNode node)
         {
             var tile = new BuildingTile(node.Name, BuildingIcons.For(node.Building.Value), node.Next is null ? node.Level : node.Level + 1,
-                node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal))
+                node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal?.Text))
             {
                 CustomMinimumSize = HallTileSize,
             };
@@ -234,7 +234,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
     private static void MarkClosing(HallView hall, string key)
     {
         var tile = hall.Tiles[key];
-        tile.TooltipText = hall.Tooltips[key] + "\nBuilding the selected dwelling closes this line for good.";
+        tile.TooltipText = hall.Tooltips[key] + "\n" + Texts.Line("town.hall-window.closes-line");
         hall.Crosses[key] = CrossOut(tile);
     }
 
@@ -260,7 +260,8 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         var block = new GridContainer { Columns = Math.Max(1, tiers.Count) };
         foreach (var tier in tiers)
         {
-            block.AddChild(new Label { Text = $"Tier {tier[0].Tier}", HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = UiTheme.QuietLabel });
+            block.AddChild(new Label { Text = Texts.Line("town.hall-window.tier", ("tier", tier[0].Tier)),
+                HorizontalAlignment = HorizontalAlignment.Center, ThemeTypeVariation = UiTheme.QuietLabel });
         }
 
         for (var i = 0; i < 2; i++)
@@ -278,7 +279,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
                 var next = TownRules.NextDwellingLevel(state, town, line);
                 var level = town.DwellingLevel(line.Id);
                 var key = TownOverview.DwellingPlot(line.Id);
-                var tooltip = TileTooltip(status, TownRules.CheckDwelling(state, town, line.Id));
+                var tooltip = TileTooltip(status, TownRules.CheckDwelling(state, town, line.Id)?.Text);
                 var tile = new BuildingTile(line.Name, BuildingIcons.Dwelling(line.Id.Value), next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
                     next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, tooltip) { CustomMinimumSize = HallTileSize };
                 var dwelling = line;
@@ -316,7 +317,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         card.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
         if (_hallSelected is null)
         {
-            card.AddChild(TownScreenPanel.Note("Select a building to see what it costs, needs and gives. Right-click any tile for its information."));
+            card.AddChild(TownScreenPanel.Note(Texts.Line("town.hall-window.nothing-selected")));
             return card;
         }
 
@@ -329,35 +330,39 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         }
 
         var next = line is null ? node!.Next : TownRules.NextDwellingLevel(state, town, line);
-        var refusal = line is null ? node!.Refusal : TownRules.CheckDwelling(state, town, line.Id);
+        var refusal = (line is null ? node!.Refusal : TownRules.CheckDwelling(state, town, line.Id))?.Text;
         var sheet = line is null ? InfoSheets.Building(state, town, node!.Building, false) : InfoSheets.Dwelling(state, town, line, false);
         var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         var title = line is null
-            ? next is null ? $"{node!.Name}: fully built" : Texts.Line("hall.level", ("building", next.Name), ("level", next.Level), ("max", node!.MaxLevel))
-            : next is null ? $"{line.Name} dwelling: fully built" : next.Level == 1 ? $"{line.Name} dwelling" : $"{line.Name} dwelling upgrade";
+            ? next is null ? Texts.Line("town.hall-window.complete", ("building", node!.Name))
+                : Texts.Line("hall.level", ("building", next.Name), ("level", next.Level), ("max", node!.MaxLevel))
+            : next is null ? Texts.Line("town.hall-window.dwelling-complete", ("creature", line.Name)) : next.Level == 1
+                ? Texts.Line("town.hall-window.dwelling", ("creature", line.Name)) : Texts.Line("town.hall-window.dwelling-upgrade", ("creature", line.Name));
         text.AddChild(new Label { Text = title, ThemeTypeVariation = UiTheme.HeadingLabel });
         if (next is not null)
         {
             var cost = new HBoxContainer();
-            cost.AddChild(new Label { Text = "Cost", ThemeTypeVariation = UiTheme.QuietLabel });
+            cost.AddChild(new Label { Text = Texts.Key("town.hall-window.cost"), ThemeTypeVariation = UiTheme.QuietLabel });
             var price = new CostLabel(TownRules.BuildCost(state, town, next), panel.Treasury);
             cost.AddChild(price);
             if (!price.Lacking.IsEmpty)
             {
-                cost.AddChild(TownScreenPanel.Note($"(you lack {ResourceIcons.Describe(price.Lacking)})", UiTheme.TextRefusal));
+                cost.AddChild(TownScreenPanel.Note(Texts.Line("town.hall-window.you-lack", ("lacking", ResourceIcons.Describe(price.Lacking))),
+                    UiTheme.TextRefusal));
             }
 
             text.AddChild(cost);
             if (next.Requires.Count > 0)
             {
                 var needs = new HFlowContainer();
-                needs.AddChild(new Label { Text = "Needs", ThemeTypeVariation = UiTheme.QuietLabel });
+                needs.AddChild(new Label { Text = Texts.Key("town.hall-window.needs"), ThemeTypeVariation = UiTheme.QuietLabel });
                 foreach (var requirement in next.Requires)
                 {
                     var met = TownRules.Level(state, town, requirement.Building) >= requirement.Level;
                     var target = KeysOf(town, requirement.Building.Value).FirstOrDefault();
                     var name = BuiltInBuildings.DwellingTier(requirement.Building) is { } tier
-                        ? $"a tier {tier} dwelling{(requirement.Level > 1 ? " upgraded" : "")}"
+                        ? Texts.Line(requirement.Level > 1 ? Texts.Key("town.hall-window.tier-upgraded")
+                            : Texts.Key("town.hall-window.tier-dwelling"), ("tier", tier))
                         : TownRules.Buildings(state, town).Get(requirement.Building, requirement.Level).Name;
                     var link = new Button { Text = $"{(met ? "✓" : "✗")} {name}", Flat = true, Disabled = target is null };
                     link.AddThemeColorOverride("font_color", met ? UiTheme.TextComplete : UiTheme.TextRefusal);
@@ -369,14 +374,15 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             }
         }
 
-        foreach (var info in sheet.Lines.Take(4))
+        foreach (var info in sheet.Text.Take(4))
         {
             text.AddChild(TownScreenPanel.Note(info));
         }
 
         if (choice is { ClosedLines.Count: > 0 })
         {
-            text.AddChild(TownScreenPanel.Note($"Building it closes for good: {string.Join(", ", choice.ClosedLines.Select(l => l.Name))} (7 of 9 dwellings).", UiTheme.TextCaution));
+            text.AddChild(TownScreenPanel.Note(Texts.Line("town.hall-window.closes",
+                ("dwellings", string.Join(", ", choice.ClosedLines.Select(l => l.Name)))), UiTheme.TextCaution));
         }
 
         if (refusal is not null && next is not null)
@@ -391,13 +397,14 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         {
             // "Show in town" (ADR-304): the Hall closes and a ghost of the next level stands on its plot (not on land that can never take it).
             var level = next.Level;
-            var show = new Button { Text = "Show in town", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, TooltipText = "Close the Hall and see where it would stand; Escape or a click puts it away" };
+            var show = new Button { Text = Texts.Key("town.hall-window.show-town"), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+                TooltipText = Texts.Key("town.hall-window.show-in-town-tip") };
             show.Pressed += () =>
             {
                 panel.CloseWindow();
                 if (scene.ShowGhost(plot, level))
                 {
-                    panel.Status.Text = $"{title}: where it would stand. Escape or a click puts it away.";
+                    panel.Status.Text = Texts.Line("town.hall-window.showing", ("building", title));
                 }
             };
             card.AddChild(show);
@@ -405,7 +412,8 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
         if (next is not null)
         {
-            var build = new Button { Text = next.Level > 1 && line is not null ? "Upgrade" : "Build", SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Disabled = refusal is not null, TooltipText = refusal ?? "" };
+            var build = new Button { Text = next.Level > 1 && line is not null ? Texts.Key("common.upgrade")
+                : Texts.Key("common.build"), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Disabled = refusal is not null, TooltipText = refusal ?? "" };
             var player = panel.Player;
             build.Pressed += () => panel.Run(line is null ? new BuildCommand(player, town.Id, node!.Building) : new BuildDwellingCommand(player, town.Id, line.Id));
             card.AddChild(build);
@@ -438,20 +446,20 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
     internal static string TileTooltip(BuildingStatus status, string? refusal) => status switch
     {
-        BuildingStatus.Available => "Select it, then Build.",
-        BuildingStatus.Complete => "Fully built.",
-        BuildingStatus.BuiltToday => "Built something today: tomorrow.",
-        BuildingStatus.Closed => $"Closed for good: {refusal}",
+        BuildingStatus.Available => Texts.Line("town.hall-window.select-then-build"),
+        BuildingStatus.Complete => Texts.Line("town.dwellings.complete"),
+        BuildingStatus.BuiltToday => Texts.Line("town.building-tree.built-today-refusal"),
+        BuildingStatus.Closed => Texts.Line("town.hall-window.closed", ("reason", refusal)),
         _ => refusal ?? "",
     };
 
     private static string KindName(BuildingKind kind) => kind switch
     {
-        BuildingKind.Core => "Core",
-        BuildingKind.Military => "Military",
-        BuildingKind.Magic => "Magic",
-        BuildingKind.Dwelling => $"Dwellings ({TownRules.MaxDwellings} of 9)",
-        _ => "Unique",
+        BuildingKind.Core => Texts.Line("town.hall-window.core"),
+        BuildingKind.Military => Texts.Line("town.hall-window.military"),
+        BuildingKind.Magic => Texts.Line("town.hall-window.magic"),
+        BuildingKind.Dwelling => Texts.Line("town.hall-window.dwellings", ("max", TownRules.MaxDwellings)),
+        _ => Texts.Line("town.hall-window.unique"),
     };
 }
 

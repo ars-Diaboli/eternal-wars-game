@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Battles.Spells;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -33,16 +34,16 @@ public static class BattleMagic
     /// needs the cell its stack goes to (<paramref name="cell"/>, the footprint's top-left); a drain may name the own stack it heals
     /// (<paramref name="second"/>).
     /// </summary>
-    public static string? CastRefusal(BattleState battle, BattleSide side, Common.SpellId spellId, int? target, CellPosition? cell, int? second = null)
+    public static KeyedLine? CastRefusal(BattleState battle, BattleSide side, Common.SpellId spellId, int? target, CellPosition? cell, int? second = null)
     {
         if (battle.Participant(side).Caster is not { } caster)
         {
-            return "The hero has no spell book.";
+            return KeyedLine.Of("refusal.cast.no-book");
         }
 
         if (caster.Find(spellId) is not { } known)
         {
-            return $"The hero does not know '{spellId}'.";
+            return KeyedLine.Of("refusal.cast.unknown-spell", ("spell", spellId));
         }
 
         return BookRefusal(battle, side, known) ?? TargetRefusal(battle, side, known, target, cell, second: second);
@@ -52,24 +53,24 @@ public static class BattleMagic
     /// Why the side's hero cannot cast a spell it knows now, whatever it is aimed at, or null: the spell book's greyed rows (ADR-314). It must
     /// work in battle and within the battle's spell level cap, and the hero must not have cast this round and have the mana.
     /// </summary>
-    public static string? BookRefusal(BattleState battle, BattleSide side, KnownSpell known)
+    public static KeyedLine? BookRefusal(BattleState battle, BattleSide side, KnownSpell known)
     {
         if (known.Effect is null)
         {
-            return $"{known.Spell.Name} cannot be cast in battle.";
+            return KeyedLine.Of("refusal.cast.not-in-battle", ("spell", known.Spell.Name));
         }
 
         if (SpellLevelCap(battle) is { } cap && known.Spell.Level > cap)
         {
-            return $"No spell above level {cap} can be cast in this battle.";
+            return KeyedLine.Of("refusal.cast.level-cap", ("level", cap));
         }
 
         if (battle.HasCastThisRound(side))
         {
-            return "The hero has already cast a spell this round.";
+            return KeyedLine.Of("refusal.cast.once-a-round");
         }
 
-        return battle.ManaOf(side) < Cost(battle, side, known) ? $"Not enough mana for {known.Spell.Name}." : null;
+        return battle.ManaOf(side) < Cost(battle, side, known) ? KeyedLine.Of("refusal.cast.no-mana", ("spell", known.Spell.Name)) : null;
     }
 
     /// <summary>
@@ -77,23 +78,24 @@ public static class BattleMagic
     /// ADR-514), or null: it needs a cast left of a spell that works in battle, within the battle's spell level cap, and a fitting target. Casting
     /// is its action; it costs no mana and is not the hero's spell of the round.
     /// </summary>
-    public static string? CreatureCastRefusal(BattleState battle, BattleUnit unit, int? target, CellPosition? cell, string? spell = null)
+    public static KeyedLine? CreatureCastRefusal(BattleState battle, BattleUnit unit, int? target, CellPosition? cell, string? spell = null)
     {
         if (CreatureSpell(battle, unit, spell) is not { } known)
         {
             return spell is null || !unit.CastsLeft.ContainsKey(spell)
-                ? $"{unit.Creature.Name} has no spell to cast now."
-                : $"{unit.Creature.Name} has no cast of {(battle.Spells.TryGet(spell, out var named) ? named.Name : spell)} left.";
+                ? KeyedLine.Of("refusal.cast.none-now", ("creature", unit.Creature.Name))
+                : KeyedLine.Of("refusal.cast.none-left", ("creature", unit.Creature.Name),
+                    ("spell", (battle.Spells.TryGet(spell, out var named) ? named.Name : spell)));
         }
 
         if (known.Effect is null)
         {
-            return $"{known.Spell.Name} cannot be cast in battle yet.";
+            return KeyedLine.Of("refusal.cast.not-yet", ("spell", known.Spell.Name));
         }
 
         if (SpellLevelCap(battle) is { } cap && known.Spell.Level > cap)
         {
-            return $"No spell above level {cap} can be cast in this battle.";
+            return KeyedLine.Of("refusal.cast.level-cap", ("level", cap));
         }
 
         return TargetRefusal(battle, unit.Side, known, target, cell, CreatureSpellPower(unit));
@@ -153,7 +155,7 @@ public static class BattleMagic
     /// Why the spell cannot be aimed at the stack or cell, or null: its kind's own checks (<see cref="ISpellEffectHandler"/>) around the checks
     /// every kind shares.
     /// </summary>
-    private static string? TargetRefusal(
+    private static KeyedLine? TargetRefusal(
         BattleState battle, BattleSide side, KnownSpell known, int? target, CellPosition? cell, int? creaturePower = null, int? second = null)
     {
         var effect = known.Effect!;
@@ -169,17 +171,18 @@ public static class BattleMagic
             case SpellReach.Stack:
                 if (target is not { } id || battle.FindUnit(id) is not { } unit || !(unit.IsAlive || IsFallen(battle, side, effect, unit)))
                 {
-                    return $"{known.Spell.Name} needs a living stack to aim at.";
+                    return KeyedLine.Of("refusal.cast.needs-living", ("spell", known.Spell.Name));
                 }
 
                 if (!handler.EitherSide(effect) && (unit.Side != side) != handler.IsHostile(effect))
                 {
-                    return handler.IsHostile(effect) ? $"{known.Spell.Name} is cast on enemy stacks." : $"{known.Spell.Name} is cast on own stacks.";
+                    return handler.IsHostile(effect) ? KeyedLine.Of("refusal.cast.on-enemies", ("spell", known.Spell.Name))
+                        : KeyedLine.Of("refusal.cast.on-own", ("spell", known.Spell.Name));
                 }
 
                 if (unit.Side != side && unit.Has(SpellStatus.Unseen))
                 {
-                    return $"{unit.Creature.Name} cannot be seen.";
+                    return KeyedLine.Of("refusal.cast.unseen", ("creature", unit.Creature.Name));
                 }
 
                 // The kind's own checks on the stack (a revive's, a dispel's, a curse's health limit), then on a stack it works on, then on the
@@ -191,17 +194,17 @@ public static class BattleMagic
 
                 if (!Affects(battle, side, known, unit))
                 {
-                    return $"{known.Spell.Name} has no effect on {unit.Creature.Name}.";
+                    return KeyedLine.Of("refusal.cast.no-effect", ("spell", known.Spell.Name), ("creature", unit.Creature.Name));
                 }
 
                 return handler.AffectedRefusal(cast, unit) ?? handler.SecondRefusal(cast, unit);
             case SpellReach.Area:
                 return cell is { } at && at.X >= 0 && at.Y >= 0 && at.X < battle.Width && at.Y < BattleState.Height
                     ? null
-                    : $"{known.Spell.Name} needs a cell on the battlefield.";
+                    : KeyedLine.Of("refusal.cast.needs-cell", ("spell", known.Spell.Name));
             default:
                 return effect.Filter == SpellFilter.Machine && !Reach(battle, side, known, null, null).Any(u => Affects(battle, side, known, u))
-                    ? $"{known.Spell.Name} needs a war machine of the side."
+                    ? KeyedLine.Of("refusal.cast.needs-machine", ("spell", known.Spell.Name))
                     : null;
         }
     }

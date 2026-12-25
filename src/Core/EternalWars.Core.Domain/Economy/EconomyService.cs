@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 
@@ -67,13 +68,13 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     }
 
     /// <summary>The usual refusal of <see cref="Spend"/>.</summary>
-    internal const string NotEnough = "Not enough resources.";
+    internal static KeyedLine NotEnough { get; } = KeyedLine.Of("refusal.not-enough-resources");
 
     /// <summary>
-    /// Pays <paramref name="cost"/> from the player's resources, or refuses with <paramref name="refusal"/> (and changes nothing) when
-    /// the player cannot afford it. Every command that buys something pays through here.
+    /// Pays <paramref name="cost"/> from the player's resources, or refuses with <paramref name="refusal"/> (<see cref="NotEnough"/> when none is
+    /// given) and changes nothing when the player cannot afford it. Every command that buys something pays through here.
     /// </summary>
-    internal void Spend(PlayerId playerId, ResourceSet cost, string refusal = NotEnough)
+    internal void Spend(PlayerId playerId, ResourceSet cost, KeyedLine? refusal = null)
     {
         CheckAfford(playerId, cost, refusal);
         var player = state.GetPlayer(playerId);
@@ -86,11 +87,11 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     /// Refuses with <paramref name="refusal"/> when the player cannot afford <paramref name="cost"/>; changes nothing. For an answer that pays after
     /// its decision is resolved (ADR-215): the price is checked with the answer, then paid through <see cref="Spend"/>.
     /// </summary>
-    internal void CheckAfford(PlayerId playerId, ResourceSet cost, string refusal = NotEnough)
+    internal void CheckAfford(PlayerId playerId, ResourceSet cost, KeyedLine? refusal = null)
     {
         if (!state.GetPlayer(playerId).Resources.CanAfford(cost))
         {
-            throw new CommandRefusedException(refusal);
+            throw new CommandRefusedException(refusal ?? NotEnough);
         }
     }
 
@@ -102,21 +103,22 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     {
         if (!MarketplaceRules.IsTradable(resource))
         {
-            throw new CommandRefusedException("Gold cannot be traded.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.gold"));
         }
 
         if (amount <= 0)
         {
-            throw new CommandRefusedException("Trade a positive amount.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.positive"));
         }
 
         MarketRate rate;
         if (mapMarketplace is { } id)
         {
-            var marketplace = state.FindObject(id) as Marketplace ?? throw new CommandRefusedException($"{id} is not a marketplace.");
+            var marketplace = state.FindObject(id) as Marketplace ?? throw new CommandRefusedException(KeyedLine.Of("refusal.trade.not-a-marketplace",
+                ("object", id)));
             if (state.HeroAt(marketplace.VisitPosition) is not { } hero || hero.Owner != playerId)
             {
-                throw new CommandRefusedException("Trading at a map marketplace needs one of your heroes on its entrance.");
+                throw new CommandRefusedException(KeyedLine.Of("refusal.trade.hero-at-entrance"));
             }
 
             rate = MarketplaceRules.MapRate(resource);
@@ -124,7 +126,7 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         else
         {
             rate = MarketplaceRules.TownRate(state, playerId, resource)
-                ?? throw new CommandRefusedException("Trading needs a town with a marketplace.");
+                ?? throw new CommandRefusedException(KeyedLine.Of("refusal.trade.needs-town"));
         }
 
         var player = state.GetPlayer(playerId);
@@ -133,12 +135,13 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
             ? amount > player.Resources.RoomFor(resource)
             : gold > player.Resources.RoomFor(ResourceType.Gold)))
         {
-            throw new CommandRefusedException("That trade is too large.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.too-large"));
         }
 
         if (direction == TradeDirection.Buy ? player.Resources.Gold < gold : player.Resources[resource] < amount)
         {
-            throw new CommandRefusedException(direction == TradeDirection.Buy ? "Not enough gold." : $"Not enough {resource}.");
+            throw new CommandRefusedException(direction == TradeDirection.Buy ? KeyedLine.Of("refusal.not-enough-gold")
+                : KeyedLine.Of("refusal.not-enough", ("resource", resource)));
         }
 
         var sign = direction == TradeDirection.Buy ? 1 : -1;
@@ -156,17 +159,17 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     {
         if (!MarketplaceRules.IsTradable(give) || !MarketplaceRules.IsTradable(get))
         {
-            throw new CommandRefusedException("Trade gold with the buy and sell trades.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.gold-by-trades"));
         }
 
         if (give == get)
         {
-            throw new CommandRefusedException("Pick two different resources.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.two-resources"));
         }
 
         if (amount <= 0)
         {
-            throw new CommandRefusedException("Trade a positive amount.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.positive"));
         }
 
         var (giveRate, getRate) = mapMarketplace is { } id ? (MapRateFor(playerId, id, give), MarketplaceRules.MapRate(get)) : (TownRateFor(playerId, give), TownRateFor(playerId, get));
@@ -174,12 +177,12 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         var player = state.GetPlayer(playerId);
         if (amount > player.Resources.RoomFor(get))
         {
-            throw new CommandRefusedException("That trade is too large.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.too-large"));
         }
 
         if (cost > player.Resources[give])
         {
-            throw new CommandRefusedException($"Not enough {give}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.not-enough", ("resource", give)));
         }
 
         var previous = player.Resources;
@@ -198,28 +201,28 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
 
         if (!state.Players.Any(p => p.Id == to) || !state.AreAllies(from, to))
         {
-            throw new CommandRefusedException("Resources go only to a teammate.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.gift.teammate"));
         }
 
         if (state.GetPlayer(to).IsDefeated)
         {
-            throw new CommandRefusedException($"{state.GetPlayer(to).Name} is out of the game.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.player-out", ("player", state.GetPlayer(to).Name)));
         }
 
         if (Enum.GetValues<ResourceType>().Any(t => amount[t] < 0) || amount == ResourceSet.Empty)
         {
-            throw new CommandRefusedException("Send a positive amount.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.gift.positive"));
         }
 
         if (!MarketplaceRules.CanTrade(state, from))
         {
-            throw new CommandRefusedException("Sending resources needs a town with a marketplace.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.gift.needs-town"));
         }
 
         var recipient = state.GetPlayer(to);
         if (Enum.GetValues<ResourceType>().Any(t => amount[t] > recipient.Resources.RoomFor(t)))
         {
-            throw new CommandRefusedException("That gift is too large.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.gift.too-large"));
         }
 
         Spend(from, amount);
@@ -228,14 +231,14 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     }
 
     private MarketRate TownRateFor(PlayerId playerId, ResourceType resource) =>
-        MarketplaceRules.TownRate(state, playerId, resource) ?? throw new CommandRefusedException("Trading needs a town with a marketplace.");
+        MarketplaceRules.TownRate(state, playerId, resource) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.trade.needs-town"));
 
     private MarketRate MapRateFor(PlayerId playerId, MapObjectId id, ResourceType resource)
     {
-        var marketplace = state.FindObject(id) as Marketplace ?? throw new CommandRefusedException($"{id} is not a marketplace.");
+        var marketplace = state.FindObject(id) as Marketplace ?? throw new CommandRefusedException(KeyedLine.Of("refusal.trade.not-a-marketplace", ("object", id)));
         if (state.HeroAt(marketplace.VisitPosition) is not { } hero || hero.Owner != playerId)
         {
-            throw new CommandRefusedException("Trading at a map marketplace needs one of your heroes on its entrance.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.trade.hero-at-entrance"));
         }
 
         return MarketplaceRules.MapRate(resource);

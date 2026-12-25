@@ -1,5 +1,5 @@
 using EternalWars.Core.Domain.Battles;
-using static System.FormattableString;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -20,28 +20,29 @@ public static class FortDefences
 
         var lines = new List<string>
         {
-            Invariant($"Four wall sections of {SiegeRules.WallHealth(fortLevel)} hit points each, and a gate of {SiegeRules.GateHealth(fortLevel)}"),
+            Texts.Line("town.fort.walls", ("wall", SiegeRules.WallHealth(fortLevel)), ("gate", SiegeRules.GateHealth(fortLevel))),
         };
         if (fortLevel >= 2)
         {
-            lines.Add(Invariant($"The keep ({SiegeRules.TowerHealth} hit points) shoots every round, and a moat stops and hurts the attackers"));
+            lines.Add(Texts.Line("town.fort.keep", ("health", SiegeRules.TowerHealth)));
         }
 
         if (fortLevel >= 3)
         {
-            lines.Add("Two towers shoot as well");
+            lines.Add(Texts.Line("town.fort.towers"));
         }
 
         var buildings = SiegeRules.Buildings(town);
-        var perShot = Invariant($"{SiegeRules.TowerBaseDamage} + {SiegeRules.TowerDamagePerBuilding} per building");
+        var perShot = Texts.Line("town.fort.per-shot", ("base", SiegeRules.TowerBaseDamage), ("each", SiegeRules.TowerDamagePerBuilding));
         if (fortLevel >= 2)
         {
-            lines.Add(Invariant($"The keep's shot deals {SiegeRules.KeepShotFactor} × ({perShot}): {SiegeRules.ShotDamage(SiegeStructureKind.Keep, buildings)} now"));
+            lines.Add(Texts.Line("town.fort.keep-shot", ("factor", SiegeRules.KeepShotFactor), ("shot", perShot),
+                ("damage", SiegeRules.ShotDamage(SiegeStructureKind.Keep, buildings))));
         }
 
         if (fortLevel >= 3)
         {
-            lines.Add(Invariant($"A tower's shot deals {perShot}: {SiegeRules.ShotDamage(SiegeStructureKind.Tower, buildings)} now"));
+            lines.Add(Texts.Line("town.fort.tower-shot", ("shot", perShot), ("damage", SiegeRules.ShotDamage(SiegeStructureKind.Tower, buildings))));
         }
 
         return lines;

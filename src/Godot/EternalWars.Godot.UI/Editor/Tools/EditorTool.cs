@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Tools;
@@ -7,6 +8,8 @@ namespace EternalWars.Godot.UI.Editor.Tools;
 /// <summary>A tool that does nothing until a subclass says otherwise: most tools answer one or two of the pointer's moves.</summary>
 public abstract class EditorTool(EditorToolContext context) : IEditorTool
 {
+    public abstract string Id { get; }
+
     public abstract string Name { get; }
 
     public virtual UiIcon? Icon => null;
@@ -181,7 +184,7 @@ public abstract class BrushTool(EditorToolContext context) : EditorTool(context)
             Context.Radius = (int)v;
             RefreshOutline();
         };
-        options.Labelled("Radius", radius);
+        options.Labelled(Texts.Line("editor.tool-options.radius"), radius);
     }
 
     /// <summary>The session's Auto height switch: painting terrain also gives the ground the new terrain's height.</summary>
@@ -189,9 +192,9 @@ public abstract class BrushTool(EditorToolContext context) : EditorTool(context)
     {
         var auto = new CheckBox
         {
-            Text = "Auto height",
+            Text = Texts.Key("editor.tool-options.auto-height"),
             ButtonPressed = Editor.Heights.AutoHeight,
-            TooltipText = "Painting terrain also gives the ground there the new terrain's height",
+            TooltipText = Texts.Key("editor.tool-options.auto-height-tip"),
         };
         auto.Toggled += on => Editor.Heights.AutoHeight = on;
         options.Add(auto);
@@ -214,15 +217,16 @@ public abstract class TileBrushTool(EditorToolContext context) : BrushTool(conte
         var size = new SpinBox
         {
             MinValue = 1, MaxValue = Brush.MaxSize, Value = Context.Brush.Size,
-            TooltipText = "The brush's size in tiles. Shift + click draws a line from the tile painted last",
+            TooltipText = Texts.Key("editor.tool-options.size-tip"),
         };
         size.ValueChanged += v =>
         {
             Context.Brush = Context.Brush with { Size = (int)v };
             RefreshOutline();
         };
-        options.Labelled("Size", size);
-        var round = new CheckBox { Text = "Round", ButtonPressed = Context.Brush.Shape == BrushShape.Round, TooltipText = "A round brush instead of a square one" };
+        options.Labelled(Texts.Line("editor.tool-options.size"), size);
+        var round = new CheckBox { Text = Texts.Key("editor.tool-options.round"), ButtonPressed = Context.Brush.Shape == BrushShape.Round,
+            TooltipText = Texts.Key("editor.tool-options.round-tip") };
         round.Icon = UiIcons.Get(round.ButtonPressed ? UiIcon.BrushRound : UiIcon.BrushSquare);
         round.Toggled += on =>
         {

@@ -45,10 +45,11 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         var arrived = new List<Hero>();
         var departed = new List<HeroId>();
         var remembered = new List<MapObjectId>();
-        var events = ReadEvents(update);
+        var lines = new HostLines(); // one allowance for all that the update says
+        var events = ReadEvents(update, lines);
         try
         {
-            Put(update, arrived, departed, remembered);
+            Put(update, lines, arrived, departed, remembered);
             // A poll can cover a whole walk, with the same tile entering and leaving sight.
             // Settle all changes before even the first HeroPlaced or memory notification.
             foreach (var e in events)
@@ -89,7 +90,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
     }
 
     // Validate the whole batch before changing the view. Fog renderers index their masks with these cells.
-    private List<IEvent> ReadEvents(ViewUpdate update)
+    private List<IEvent> ReadEvents(ViewUpdate update, HostLines lines)
     {
         CheckCells(update.Explored);
         if (update.Sight is { } snapshot)
@@ -100,7 +101,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
         var events = new List<IEvent>(update.Events.Count);
         foreach (var node in update.Events)
         {
-            var e = _codec.Read<IEvent>(node) ?? throw new InvalidDataException("The host sent an empty event.");
+            var e = _codec.Read<IEvent>(node, lines) ?? throw new InvalidDataException("The host sent an empty event.");
             if (e is SightChanged change)
             {
                 if (change.Player != viewer || update.Sight is not null || state.Fog.Mode != FogMode.ShroudWithRefog)
@@ -139,7 +140,7 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
     }
 
     /// <summary>Puts the update's pieces, explored tiles and sight into the view; the heroes that came and went and the memories changed are noted.</summary>
-    private void Put(ViewUpdate update, List<Hero> arrived, List<HeroId> departed, List<MapObjectId> remembered)
+    private void Put(ViewUpdate update, HostLines lines, List<Hero> arrived, List<HeroId> departed, List<MapObjectId> remembered)
     {
         foreach (var change in update.Changes)
         {
@@ -151,16 +152,16 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
             switch (change.Kind)
             {
                 case "game":
-                    sink.ShowGame(Required(_codec.Read<GameView>(change.Value), change));
+                    sink.ShowGame(Required(_codec.Read<GameView>(change.Value, lines), change));
                     break;
                 case "player":
-                    sink.ShowPlayer(new PlayerId(change.Id), Required(_codec.Read<PlayerView>(change.Value), change));
+                    sink.ShowPlayer(new PlayerId(change.Id), Required(_codec.Read<PlayerView>(change.Value, lines), change));
                     break;
                 case "hero":
-                    PutHero(new HeroId(change.Id), change.Value is null ? null : _codec.Read<Hero>(change.Value), arrived, departed);
+                    PutHero(new HeroId(change.Id), change.Value is null ? null : _codec.Read<Hero>(change.Value, lines), arrived, departed);
                     break;
                 case "object":
-                    PutObject(new MapObjectId(change.Id), change.Value is null ? null : _codec.Read<MapObject>(change.Value));
+                    PutObject(new MapObjectId(change.Id), change.Value is null ? null : _codec.Read<MapObject>(change.Value, lines));
                     break;
                 case "memory":
                     if (change.Value is null)
@@ -169,16 +170,16 @@ internal sealed class ViewMirror(GameState state, IViewSink sink, PlayerId viewe
                     }
                     else
                     {
-                        sink.Remember(viewer, Required(_codec.Read<KnownObject>(change.Value), change));
+                        sink.Remember(viewer, Required(_codec.Read<KnownObject>(change.Value, lines), change));
                     }
 
                     remembered.Add(new MapObjectId(change.Id));
                     break;
                 case "retired":
-                    sink.ReplaceRetiredHeroes(viewer, _codec.Read<List<Hero>>(change.Value) ?? []);
+                    sink.ReplaceRetiredHeroes(viewer, _codec.Read<List<Hero>>(change.Value, lines) ?? []);
                     break;
                 case "caravans":
-                    sink.ReplaceCaravans(viewer, _codec.Read<List<Caravan>>(change.Value) ?? []);
+                    sink.ReplaceCaravans(viewer, _codec.Read<List<Caravan>>(change.Value, lines) ?? []);
                     break;
                 default:
                     throw new InvalidDataException($"The host sent a piece of the game this computer does not know: {change.Kind}.");

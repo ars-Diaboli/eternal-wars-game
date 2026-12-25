@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 
@@ -60,7 +61,7 @@ public static class ArenaRules
         {
             return new(place?.Id, attacker?.Id, null, defender?.Id, null)
             {
-                Result = DecidingBattleResult.NoBattle, Reason = $"Nobody was left to fight the {DecidingBattles.Name(state.Rules)}.",
+                Result = DecidingBattleResult.NoBattle, Reason = KeyedLine.Of("end.nobody-left", ("battle", DecidingBattles.Name(state.Rules))),
             };
         }
 
@@ -69,11 +70,14 @@ public static class ArenaRules
         var plan = new DecidingBattle(place?.Id, attackerHero?.Owner ?? attacker.Id, attackerHero?.Id, defenderHero?.Owner ?? defender.Id, defenderHero?.Id)
         {
             Summary = attackerHero is null || defenderHero is null ? null
-                : $"{attackerHero.Name} ({state.GetPlayer(attackerHero.Owner).Name}) attacked {defenderHero.Name} ({state.GetPlayer(defenderHero.Owner).Name}).",
+                : KeyedLine.Of("end.attacked", ("attacker", attackerHero.Name), ("attacking-player", state.GetPlayer(attackerHero.Owner).Name),
+                    ("defender", defenderHero.Name), ("defending-player", state.GetPlayer(defenderHero.Owner).Name)),
         };
         var missing = new[] { (Hero: attackerHero, Player: attacker), (Hero: defenderHero, Player: defender) }.Where(s => s.Hero is null).Select(s => s.Player.Name).ToList();
         return missing.Count == 0
             ? plan
-            : plan with { Result = DecidingBattleResult.NoBattle, Reason = $"{string.Join(" and ", missing)} had no hero for the {DecidingBattles.Name(state.Rules)}." };
+            : plan with { Result = DecidingBattleResult.NoBattle, Reason = missing.Count == 1
+                ? KeyedLine.Of("end.no-hero-for", ("player", missing[0]), ("battle", DecidingBattles.Name(state.Rules)))
+                    : KeyedLine.Of("end.neither-hero-for", ("first", missing[0]), ("second", missing[1]), ("battle", DecidingBattles.Name(state.Rules))) };
     }
 }

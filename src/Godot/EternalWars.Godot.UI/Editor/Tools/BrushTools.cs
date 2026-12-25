@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
@@ -13,25 +14,28 @@ public sealed class TerrainTool(EditorToolContext context) : TileBrushTool(conte
     private TerrainType _terrain = TerrainType.Grass;
     private bool _fill;
 
-    public override string Name => "Terrain";
+    public override string Id => "terrain";
 
-    public override string ClickHint => _fill ? $"Terrain: a click fills the joined area with {_terrain}" : $"Terrain: drag over the map to paint {_terrain}";
+    public override string Name => Texts.Line("editor.tool.terrain");
+
+    public override string ClickHint => _fill ? Texts.Line("editor.brush.fill-hint", ("terrain", _terrain))
+        : Texts.Line("editor.brush.terrain-hint", ("terrain", _terrain));
 
     public override UiIcon? Icon => UiIcon.ToolTerrain;
 
     public override Key? Shortcut => Key.T;
 
-    protected override string StrokeDescription => $"Paint {_terrain}";
+    protected override string StrokeDescription => Texts.Line("editor.brush.paint-terrain", ("terrain", _terrain));
 
     public override void BuildOptions(ToolOptions options)
     {
         // Swatches in the map's colours, not names: the terrains by name take seven rows of the panel and leave the object browser under
         // them three, so a newcomer never sees its Towns. A swatch's name is its tooltip, and the picked one's stands after them.
         var group = new ButtonGroup();
-        var picked = new Label { Text = _terrain.ToString() };
+        var picked = new Label { Text = _terrain.Name() };
         foreach (var terrain in Enum.GetValues<TerrainType>())
         {
-            var name = terrain.ToString();
+            var name = terrain.Name();
             var swatch = new Button
             {
                 ToggleMode = true, ButtonGroup = group, ButtonPressed = terrain == _terrain, TooltipText = name,
@@ -55,8 +59,8 @@ public sealed class TerrainTool(EditorToolContext context) : TileBrushTool(conte
         BrushOptions(options);
         var fill = new CheckBox
         {
-            Text = "Fill", Icon = UiIcons.Get(UiIcon.ToolFill), ButtonPressed = _fill,
-            TooltipText = "A click fills the joined area of the terrain clicked (tiles side by side, not across corners)",
+            Text = Texts.Key("editor.brush.fill"), Icon = UiIcons.Get(UiIcon.ToolFill), ButtonPressed = _fill,
+            TooltipText = Texts.Key("editor.brush.fill-tip"),
         };
         fill.Toggled += on =>
         {
@@ -71,7 +75,7 @@ public sealed class TerrainTool(EditorToolContext context) : TileBrushTool(conte
     {
         if (_fill)
         {
-            Context.Say($"Filled {Editor.Terrain.Fill(tile, _terrain)} tile(s) with {_terrain}");
+            Context.Say(Texts.Plural("editor.brush.filled", Editor.Terrain.Fill(tile, _terrain), ("terrain", _terrain)));
         }
         else
         {
@@ -89,19 +93,21 @@ public sealed class RoadTool(EditorToolContext context) : TileBrushTool(context)
 {
     private RoadType _road = RoadType.Dirt;
 
-    public override string Name => "Road";
+    public override string Id => "road";
+
+    public override string Name => Texts.Line("editor.tool.road");
 
     public override Key? Shortcut => Key.R;
 
-    public override string ClickHint => "Road: drag over the map to lay the picked road";
+    public override string ClickHint => Texts.Line("editor.brush.road-hint");
 
     public override UiIcon? Icon => UiIcon.ToolRoad;
 
-    protected override string StrokeDescription => "Paint road";
+    protected override string StrokeDescription => Texts.Line("editor.brush.paint-road");
 
     public override void BuildOptions(ToolOptions options)
     {
-        options.Choice("Road", Enum.GetValues<RoadType>().Select(r => (r.ToString(), r)), _road, r => _road = r);
+        options.Choice(Texts.Line("editor.brush.road"), Enum.GetValues<RoadType>().Select(r => (r.Name(), r)), _road, r => _road = r);
         BrushOptions(options);
     }
 
@@ -113,19 +119,21 @@ public sealed class RiverTool(EditorToolContext context) : TileBrushTool(context
 {
     private RiverType _river = RiverType.Clear;
 
-    public override string Name => "River";
+    public override string Id => "river";
+
+    public override string Name => Texts.Line("editor.tool.river");
 
     public override Key? Shortcut => Key.I;
 
-    public override string ClickHint => "River: drag over the map to lay the picked river";
+    public override string ClickHint => Texts.Line("editor.brush.river-hint");
 
     public override UiIcon? Icon => UiIcon.ToolRiver;
 
-    protected override string StrokeDescription => "Paint river";
+    protected override string StrokeDescription => Texts.Line("editor.brush.paint-river");
 
     public override void BuildOptions(ToolOptions options)
     {
-        options.Choice("River", Enum.GetValues<RiverType>().Select(r => (r.ToString(), r)), _river, r => _river = r);
+        options.Choice(Texts.Line("editor.brush.river"), Enum.GetValues<RiverType>().Select(r => (r.Name(), r)), _river, r => _river = r);
         BrushOptions(options);
     }
 
@@ -138,24 +146,27 @@ public sealed class StartZoneTool(EditorToolContext context) : TileBrushTool(con
     /// <summary>Whose zone is painted; null erases.</summary>
     private PlayerId? _zone = context.Editor.Scenario.Players[0].Id;
 
-    public override string Name => "StartZone";
+    public override string Id => "startzone";
+
+    public override string Name => Texts.Line("editor.tool.startzone");
 
     public override Key? Shortcut => Key.Z;
 
     public override string ClickHint => _zone is null
-        ? "StartZone: drag over the map to erase start zones"
-        : "StartZone: drag over the map to paint the picked player's start zone";
+        ? Texts.Line("editor.brush.start-zone-erase-hint")
+        : Texts.Line("editor.brush.start-zone-hint");
 
     public override UiIcon? Icon => UiIcon.ToolStartZone;
 
-    protected override string StrokeDescription => _zone is null ? "Erase start zone" : "Paint start zone";
+    protected override string StrokeDescription => _zone is null ? Texts.Line("editor.brush.erase-start-zone") : Texts.Line("editor.brush.paint-start-zone");
 
     public override void BuildOptions(ToolOptions options)
     {
         options.Choice(
-            "Zone", Editor.Scenario.Players.Select(pl => (pl.Name, (PlayerId?)pl.Id)).Append(("Erase", (PlayerId?)null)), _zone, z => _zone = z);
+            Texts.Line("editor.brush.zone"), Editor.Scenario.Players.Select(pl => (pl.Name,
+                (PlayerId?)pl.Id)).Append((Texts.Line("editor.brush.erase"), (PlayerId?)null)), _zone, z => _zone = z);
         BrushOptions(options);
-        options.Hint("Where each player's day stays its own in a simultaneous first week; another player's hero entering it ends those days.");
+        options.Hint(Texts.Line("editor.brush.start-zone-tip"));
     }
 
     protected override void Paint(IEnumerable<MapPosition> tiles) => Editor.Terrain.PaintStartZone(tiles, _zone);
@@ -189,29 +200,32 @@ public sealed class HeightTool(EditorToolContext context) : BrushTool(context)
     /// <summary>Level's target: the ground's height (eighths) where the stroke started.</summary>
     private int _levelTo;
 
-    public override string Name => "Height";
+    public override string Id => "height";
+
+    public override string Name => Texts.Line("editor.tool.height");
 
     public override Key? Shortcut => Key.G;
 
     public override string ClickHint => _action == HeightAction.FromTerrain
-        ? "Height: drag over the map to give the ground its terrain's heights"
-        : $"Height: drag over the map to {StrokeDescription.ToLowerInvariant()}";
+        ? Texts.Line("editor.brush.height-terrain-hint")
+        : Texts.Line("editor.brush.height-hint", ("action", EnumNames.InSentence(StrokeDescription)));
 
     public override UiIcon? Icon => UiIcon.ToolHeight;
 
     protected override string StrokeDescription => _action switch
     {
-        HeightAction.Raise => "Raise ground",
-        HeightAction.Lower => "Lower ground",
-        HeightAction.Level => "Level ground",
-        HeightAction.Smooth => "Smooth ground",
-        _ => "Heights from terrain",
+        HeightAction.Raise => Texts.Line("editor.brush.raise"),
+        HeightAction.Lower => Texts.Line("editor.brush.lower"),
+        HeightAction.Level => Texts.Line("editor.brush.level"),
+        HeightAction.Smooth => Texts.Line("editor.brush.smooth"),
+        _ => Texts.Line("editor.brush.heights-from-terrain"),
     };
 
     public override void BuildOptions(ToolOptions options)
     {
         options.Choice(
-            "Do", Enum.GetValues<HeightAction>().Select(h => (h == HeightAction.FromTerrain ? "From terrain" : h.ToString(), h)), _action, h => _action = h,
+            Texts.Line("editor.brush.do"), Enum.GetValues<HeightAction>().Select(h => (h == HeightAction.FromTerrain
+                ? Texts.Line("editor.brush.from-terrain") : h.Name(), h)), _action, h => _action = h,
             h => h switch
             {
                 HeightAction.Raise => UiIcon.HeightRaise,
@@ -224,18 +238,18 @@ public sealed class HeightTool(EditorToolContext context) : BrushTool(context)
         var strength = new SpinBox
         {
             MinValue = 1, MaxValue = HeightEditor.MaxStrength, Value = _strength,
-            TooltipText = $"Eighths of a cell width per dab ({HeightEditor.MaxStrength} = a whole cell)",
+            TooltipText = Texts.Line("editor.brush.strength-tip", ("most", HeightEditor.MaxStrength)),
         };
         strength.ValueChanged += v => _strength = (int)v;
-        options.Labelled("Strength", strength);
+        options.Labelled(Texts.Line("editor.brush.strength"), strength);
         var falloff = new SpinBox
         {
             MinValue = 0, MaxValue = HeightEditor.MaxFalloff, Value = _falloff,
-            TooltipText = "Tiles past the brush over which its strength fades: 0 is a hard edge, more a softer slope (not for From terrain)",
+            TooltipText = Texts.Key("editor.brush.falloff-tip"),
         };
         falloff.ValueChanged += v => _falloff = (int)v;
-        options.Labelled("Falloff", falloff);
-        var whole = new Button { Text = "Heights from terrain", TooltipText = "The whole map, every level, takes its terrains' heights (one undo step)" };
+        options.Labelled(Texts.Line("editor.brush.falloff"), falloff);
+        var whole = new Button { Text = Texts.Key("editor.brush.heights-from-terrain"), TooltipText = Texts.Key("editor.brush.whole-map-tip") };
         whole.Pressed += () => Editor.Heights.FromTerrain();
         options.Add(whole);
         AutoHeight(options);

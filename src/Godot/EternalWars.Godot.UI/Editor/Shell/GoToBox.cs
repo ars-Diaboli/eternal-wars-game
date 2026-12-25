@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Shell;
@@ -12,13 +13,14 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// </summary>
 public partial class GoToBox : Control
 {
-    private readonly LineEdit _search = new() { PlaceholderText = "A tile (12, 7), a name or an id (#12)", CustomMinimumSize = UiSizes.Width(UiSizes.SearchFieldWidth) };
+    private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("editor.go-to-box.placeholder"),
+        CustomMinimumSize = UiSizes.Width(UiSizes.SearchFieldWidth) };
     private readonly Tree _list = new()
     {
         HideRoot = true, SelectMode = Tree.SelectModeEnum.Row, FocusMode = FocusModeEnum.None, CustomMinimumSize = UiSizes.Size(UiSizes.SearchListSize),
     };
 
-    private readonly Label _none = new() { Text = "Nothing on the map fits.", Visible = false };
+    private readonly Label _none = new() { Text = Texts.Key("editor.go-to-box.nothing-fits"), Visible = false };
     private readonly List<MapLink> _shown = [];
     private GameState _scenario = null!;
     private int _level;
@@ -35,10 +37,10 @@ public partial class GoToBox : Control
     {
         (_scenario, _level, _go, _kinds) = (scenario, level, go, find);
         var rows = EditorOverlay.Build(this, atTop: true);
-        rows.AddChild(new Label { Text = find ? "Find on the map" : "Go to" });
+        rows.AddChild(new Label { Text = find ? Texts.Key("editor.go-to-box.find-title") : Texts.Key("editor.go-to-box.title") });
         if (find)
         {
-            _search.PlaceholderText = "A kind (gold mine), a name, an id (#12) or a tile (12, 7)";
+            _search.PlaceholderText = Texts.Key("editor.go-to-box.find-placeholder");
         }
 
         _search.Text = query;

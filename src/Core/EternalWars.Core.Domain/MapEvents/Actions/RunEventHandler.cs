@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -24,7 +25,7 @@ internal sealed class RunEventHandler : MapEventActionHandler<RunEventAction>
         return true;
     }
 
-    protected override string Line(RunEventAction action, GameState? state) => $"Run the event '{action.Event}'";
+    protected override string Line(RunEventAction action, GameState? state) => Texts.Line("event.do.run", ("event", action.Event));
 
     protected override EventWorth Worth(IMapEventValuer valuer, RunEventAction action) =>
         valuer.State.MapEvents.Set.Find(action.Event) is { Kind: not MapEventKind.Quest } other && valuer.State.MapEvents.IsEnabled(other.Name)

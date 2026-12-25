@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Editor.Help;
 using Godot;
@@ -19,10 +20,11 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
     /// <summary>How long after the last change the map is checked, in seconds: a burst of edits is checked once.</summary>
     private const double Delay = 0.2;
 
-    private readonly Button _errors = new() { ToggleMode = true, ButtonPressed = true, TooltipText = "Show the errors" };
-    private readonly Button _warnings = new() { ToggleMode = true, ButtonPressed = true, TooltipText = "Show the warnings" };
-    private readonly OptionButton _kinds = new() { TooltipText = "Show one kind of problem" };
-    private readonly Button _fix = new() { Name = "Fix", Text = "Fix", Disabled = true, TooltipText = "Select a problem that has a fix" };
+    private readonly Button _errors = new() { ToggleMode = true, ButtonPressed = true, TooltipText = Texts.Key("editor.problems.show-errors") };
+    private readonly Button _warnings = new() { ToggleMode = true, ButtonPressed = true, TooltipText = Texts.Key("editor.problems.show-warnings") };
+    private readonly OptionButton _kinds = new() { TooltipText = Texts.Key("editor.problems.show-one-kind-problem") };
+    private readonly Button _fix = new() { Name = "Fix", Text = Texts.Key("editor.problems.fix"), Disabled = true,
+        TooltipText = Texts.Key("editor.problems.select-fixable") };
     private readonly ItemList _list = new() { SizeFlagsVertical = SizeFlags.ExpandFill, AllowSearch = false }; // a typed key is the app's, not a search
     private readonly global::Godot.Timer _timer = new() { OneShot = true, WaitTime = Delay };
     private readonly List<IssueKind?> _listedKinds = [];
@@ -36,7 +38,7 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
     /// <summary>The issues of the last finished check, in the validator's order.</summary>
     public IReadOnlyList<MapIssue> Issues { get; private set; } = [];
 
-    /// <summary>The help page of the problem row at <paramref name="position"/>: its kind's ("Hero problems"); null off the rows.</summary>
+    /// <summary>The help page of the problem row at <paramref name="position"/>: its kind's (its id, "Hero problems" being the page); null off the rows.</summary>
     public string? HelpTopicAt(Vector2 position)
     {
         if (!_list.GetGlobalRect().HasPoint(position))
@@ -47,13 +49,13 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
         var index = _list.GetItemAtPosition(_list.GetGlobalTransformWithCanvas().AffineInverse() * position, exact: true);
         return index >= 0 && index < _shown.Count ? _shown[index].Kind switch
         {
-            IssueKind.Heroes => "Hero problems",
-            IssueKind.Objects => "Object problems",
-            IssueKind.Ground => "Ground problems",
-            IssueKind.Players => "Player problems",
-            IssueKind.Rules => "Rule problems",
-            IssueKind.Content => "Content problems",
-            IssueKind.Events => "Event problems",
+            IssueKind.Heroes => "tools-hero-problems",
+            IssueKind.Objects => "tools-object-problems",
+            IssueKind.Ground => "tools-ground-problems",
+            IssueKind.Players => "tools-player-problems",
+            IssueKind.Rules => "tools-rule-problems",
+            IssueKind.Content => "tools-content-problems",
+            IssueKind.Events => "tools-event-problems",
             _ => null,
         } : null;
     }
@@ -186,7 +188,7 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
         }
         catch (Exception e)
         {
-            return [new MapIssue(IssueSeverity.Error, $"The map could not be checked: {e.Message}")];
+            return [new MapIssue(IssueSeverity.Error, Texts.Line("editor.problems.not-checked", ("error", e.Message)))];
         }
     }
 
@@ -216,13 +218,13 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
 
     private void ShowIssues()
     {
-        _errors.Text = $"Errors: {Errors}";
-        _warnings.Text = $"Warnings: {Warnings}";
+        _errors.Text = Texts.Line("editor.problems.errors", ("count", Errors));
+        _warnings.Text = Texts.Line("editor.problems.warnings", ("count", Warnings));
 
         // The kinds the map has problems of; the one picked stays listed while it has none, so the filter does not jump back by itself.
         _kinds.Clear();
         _listedKinds.Clear();
-        _kinds.AddItem($"All kinds ({Issues.Count})");
+        _kinds.AddItem(Texts.Line("editor.problems.all-kinds", ("count", Issues.Count)));
         _listedKinds.Add(null);
         foreach (var kind in Enum.GetValues<IssueKind>())
         {
@@ -232,7 +234,7 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
                 continue;
             }
 
-            _kinds.AddItem($"{kind} ({count})");
+            _kinds.AddItem($"{kind.Name()} ({count})");
             _listedKinds.Add(kind);
         }
 
@@ -251,14 +253,15 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
         ShowFix();
         if (_shown.Count == 0)
         {
-            _list.AddItem(Issues.Count == 0 ? "No problems found." : "No problems of the kinds shown.");
+            _list.AddItem(Issues.Count == 0 ? Texts.Line("editor.problems.none") : Texts.Line("editor.problems.none-of-kind"));
             return;
         }
 
         foreach (var issue in _shown)
         {
-            var index = _list.AddItem($"{issue.Severity}: {issue.Message}{(issue.Position is { } p ? $" {p}" : "")}"
-                + $"{(issue.Event is not null ? " (double click: open the event)" : "")}{(issue.Fix is { } fix ? $" (Fix: {fix.Text})" : "")}",
+            var index = _list.AddItem($"{issue.Severity.Name()}: {issue.Message}{(issue.Position is { } p ? $" {Texts.Position(p)}" : "")}"
+                + $"{(issue.Event is not null ? " " + Texts.Line("editor.problems.open-event") : "")}{(issue.Fix is { } fix
+                    ? " " + Texts.Line("editor.problems.fix-named", ("fix", fix.Text)) : "")}",
                 SeverityIcon(issue.Severity));
             _list.SetItemCustomFgColor(index, issue.Severity == IssueSeverity.Error ? UiTheme.IssueError : UiTheme.IssueWarning);
         }
@@ -275,7 +278,7 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
     {
         var fix = Selected?.Fix;
         _fix.Disabled = fix is null || IsChecking;
-        _fix.TooltipText = fix is null ? "Select a problem that has a fix" : IsChecking ? "Wait for the map to be checked" : fix.Text;
+        _fix.TooltipText = fix is null ? Texts.Line("editor.problems.select-fixable") : IsChecking ? Texts.Line("editor.problems.wait") : fix.Text;
     }
 
     /// <summary>Runs the selected issue's fix as one undo step; the map is checked again after it, as after any edit.</summary>
@@ -289,9 +292,9 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
         var result = _editor.Fix(fix);
         FixReported?.Invoke(result switch
         {
-            EditResult.Ok => $"Fixed: {fix.Text}",
-            EditResult.InvalidTarget => "Not fixed: the map changed since it was checked; the problems are checked again.",
-            _ => $"Not fixed: {fix.Text} was refused ({result}).",
+            EditResult.Ok => Texts.Line("editor.problems.fixed", ("fix", fix.Text)),
+            EditResult.InvalidTarget => Texts.Line("editor.problems.not-fixed-changed"),
+            _ => Texts.Line("editor.problems.not-fixed-refused", ("fix", fix.Text), ("reason", result)),
         });
         if (result != EditResult.Ok)
         {

@@ -136,7 +136,11 @@ public sealed class HelpBookTests
     {
         var page = Docs.Value.Find(kind)!;
         Assert.Equal("Problems", Docs.Value[page.Parent!]!.Title);
+        Assert.Equal($"tools-{kind.Replace(' ', '-').ToLowerInvariant()}", page.Id); // the id the "Problems" tab names it by, in any language
     }
+
+    [Fact]
+    public void TheEventsTab_HasThePageItNames() => Assert.NotNull(Docs.Value["tools-map-events"]);
 
     [Theory]
     [InlineData("Inspector", "tools.md")]

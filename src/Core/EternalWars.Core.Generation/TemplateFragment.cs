@@ -27,4 +27,20 @@ public sealed record TemplateFragment(IReadOnlyList<TemplateZone> Zones, IReadOn
 
     /// <summary>The middle of the zones' graph places (the box around them; a zone without a place counts as 0, 0).</summary>
     public (double X, double Y) Centre => TemplateGraph.Centre(Zones);
+
+    /// <summary>A new id for a copy of the zone <paramref name="id"/>: its stem and the next number not in <paramref name="taken"/>, which gets it.</summary>
+    internal static string NewId(string id, HashSet<string> taken)
+    {
+        var stem = Stem(id);
+        var newId = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{stem}-{n}").First(candidate => !taken.Contains(candidate));
+        taken.Add(newId);
+        return newId;
+    }
+
+    /// <summary>A zone id without its number: <c>treasure-2</c> → <c>treasure</c>; <c>middle</c> stays.</summary>
+    private static string Stem(string id)
+    {
+        var dash = id.LastIndexOf('-');
+        return dash > 0 && dash < id.Length - 1 && id[(dash + 1)..].All(char.IsAsciiDigit) ? id[..dash] : id;
+    }
 }

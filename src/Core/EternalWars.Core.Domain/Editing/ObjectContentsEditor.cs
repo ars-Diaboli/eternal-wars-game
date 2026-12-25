@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing;
@@ -31,7 +32,7 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(chest, "Set chest values", () => chest.FixedValues, value => chest.FixedValues = value, values);
+        Edit(chest, Texts.Line("edit.contents.chest"), () => chest.FixedValues, value => chest.FixedValues = value, values);
         return EditResult.Ok;
     }
 
@@ -48,7 +49,7 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(pickup, "Set artifact", () => pickup.Artifact, value => pickup.Artifact = value, artifact);
+        Edit(pickup, Texts.Line("edit.contents.artifact"), () => pickup.Artifact, value => pickup.Artifact = value, artifact);
         return EditResult.Ok;
     }
 
@@ -61,7 +62,7 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidTarget;
         }
 
-        Edit(sign, "Set sign message", () => sign.Message, value => sign.Message = value, message);
+        Edit(sign, Texts.Line("edit.contents.sign"), () => sign.Message, value => sign.Message = value, message);
         return EditResult.Ok;
     }
 
@@ -85,7 +86,7 @@ public sealed class ObjectContentsEditor
         }
 
         message = string.IsNullOrEmpty(message) ? null : message;
-        Edit(box, "Set Pandora's box", () => (box.Contents, box.Guard, box.Message), value => (box.Contents, box.Guard, box.Message) = value,
+        Edit(box, Texts.Line("edit.contents.box"), () => (box.Contents, box.Guard, box.Message), value => (box.Contents, box.Guard, box.Message) = value,
             (contents, guard, message));
         return EditResult.Ok;
     }
@@ -99,7 +100,7 @@ public sealed class ObjectContentsEditor
         }
 
         @event = string.IsNullOrWhiteSpace(@event) ? null : @event.Trim();
-        Edit(box, "Set Pandora's box event", () => box.Event, value => box.Event = value, @event);
+        Edit(box, Texts.Line("edit.contents.box-event"), () => box.Event, value => box.Event = value, @event);
         return EditResult.Ok;
     }
 
@@ -112,7 +113,7 @@ public sealed class ObjectContentsEditor
         }
 
         quest = string.IsNullOrWhiteSpace(quest) ? null : quest.Trim();
-        Edit(site, "Set quest", () => site.Quest, value => site.Quest = value, quest);
+        Edit(site, Texts.Line("edit.contents.quest"), () => site.Quest, value => site.Quest = value, quest);
         return EditResult.Ok;
     }
 
@@ -137,7 +138,7 @@ public sealed class ObjectContentsEditor
             }
         }
 
-        Edit(sphinx, "Set riddle", () => sphinx.Riddle, value => sphinx.Riddle = value, riddle);
+        Edit(sphinx, Texts.Line("edit.contents.riddle"), () => sphinx.Riddle, value => sphinx.Riddle = value, riddle);
         return EditResult.Ok;
     }
 
@@ -163,7 +164,7 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hut, "Set witch hut skills", () => hut.Skills, value => hut.Skills = value, resolved, EditorContext.SameItems<SkillId>);
+        Edit(hut, Texts.Line("edit.contents.witch-hut"), () => hut.Skills, value => hut.Skills = value, resolved, EditorContext.SameItems<SkillId>);
         return EditResult.Ok;
     }
 
@@ -180,7 +181,7 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(shrine, "Set shrine spell", () => shrine.Spell, value => shrine.Spell = value, spell);
+        Edit(shrine, Texts.Line("edit.contents.shrine"), () => shrine.Spell, value => shrine.Spell = value, spell);
         return EditResult.Ok;
     }
 
@@ -202,7 +203,7 @@ public sealed class ObjectContentsEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(prison, "Set prisoner", () => (prison.Hero, prison.Level), value => (prison.Hero, prison.Level) = value, (hero, level));
+        Edit(prison, Texts.Line("edit.contents.prisoner"), () => (prison.Hero, prison.Level), value => (prison.Hero, prison.Level) = value, (hero, level));
         return EditResult.Ok;
     }
 

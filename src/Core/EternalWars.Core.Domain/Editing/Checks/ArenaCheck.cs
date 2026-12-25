@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -24,7 +25,7 @@ internal sealed class ArenaCheck : IMapCheck
         {
             foreach (var place in places)
             {
-                yield return new(IssueSeverity.Warning, $"{place.Definition.Name} does nothing on a map that is not an arena (Conditions tab).", place.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.arena.place-unused", ("place", place.Definition.Name)), place.Position);
             }
 
             yield break;
@@ -32,24 +33,24 @@ internal sealed class ArenaCheck : IMapCheck
 
         if (places.Count == 0)
         {
-            yield return new(IssueSeverity.Error, "An arena map needs a combat place: the battle of day 2 is fought there.");
+            yield return new(IssueSeverity.Error, Texts.Line("check.arena.no-place"));
         }
 
         foreach (var place in places.Where(p => !scenario.Map.Contains(p.AttackCell) || !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(p.AttackCell))))
         {
-            yield return new(IssueSeverity.Error, $"{place.Definition.Name}: the attacker's cell is on impassable ground, where no battle can be fought.", place.Position);
+            yield return new(IssueSeverity.Error, Texts.Line("check.arena.attacker-ground", ("place", place.Definition.Name)), place.Position);
         }
 
         var rules = scenario.Rules;
         if (rules.Victory.Count + rules.Defeat.Count > 0)
         {
-            yield return new(IssueSeverity.Warning, "The arena ignores the victory and defeat conditions: the battle of day 2 decides the game.");
+            yield return new(IssueSeverity.Warning, Texts.Line("check.arena.conditions-ignored"));
         }
 
         var sides = scenario.Players.Where(p => scenario.HeroesOf(p.Id).Any() || scenario.ObjectsOf<Town>().Any(t => t.Owner == p.Id)).ToList();
         if (sides.Select(p => p.Team).Distinct().Count() < 2)
         {
-            yield return new(IssueSeverity.Warning, "Fewer than two teams start with a hero or a town: nobody can fight the arena battle.");
+            yield return new(IssueSeverity.Warning, Texts.Line("check.arena.fewer-than-two-teams"));
         }
 
         var reach = sides.ToDictionary(p => p.Id, p => DayOneReach(scenario, p.Id));
@@ -64,7 +65,7 @@ internal sealed class ArenaCheck : IMapCheck
                 if (common.Count > 0)
                 {
                     yield return new(IssueSeverity.Warning,
-                        $"{a.Name} and {b.Name} can meet on day 1, when movement is unlimited: keep them apart with impassable ground or objects.", common[0]);
+                        Texts.Line("check.arena.meet-on-day-one", ("a", a.Name), ("b", b.Name)), common[0]);
                 }
             }
         }
@@ -72,7 +73,7 @@ internal sealed class ArenaCheck : IMapCheck
         foreach (var definition in scenario.MapEvents.Set.Events.Where(e => MapEvents.MapEventChecks.RunsOnlyAfter(e, ArenaRules.PreparationDay)))
         {
             yield return new(IssueSeverity.Warning,
-                $"Event '{definition.Name}' does something only after day 1; an arena game ends with the battle at the start of day 2.", null, definition.Name);
+                Texts.Line("check.arena.late-event", ("event", definition.Name)), null, definition.Name);
         }
     }
 

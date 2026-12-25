@@ -77,12 +77,12 @@ internal sealed class CaravanSection(ITownSectionHost panel) : TownSection(panel
         var (route, refusal) = CaravanRules.PreviewOrder(State, town, dwelling);
         if (offer.Available == 0)
         {
-            refusal = Texts.Line("recruit.empty");
+            refusal = KeyedLine.Of("recruit.empty");
         }
         var title = Texts.Line("caravan.hire", ("name", creature.Name));
         var destination = RecruitControls.Garrison(town);
         var face = RecruitControls.Slot(creature, offer.Available, 64);
-        var hire = AddRow(PlaceName(State, dwelling), RecruitControls.Stock(offer), destination, route, title, offer.Each, refusal, face);
+        var hire = AddRow(PlaceName(State, dwelling), RecruitControls.Stock(offer), destination, route, title, offer.Each, refusal?.Text, face);
         var player = Player;
         void Choose()
         {
@@ -102,7 +102,7 @@ internal sealed class CaravanSection(ITownSectionHost panel) : TownSection(panel
         var goods = Texts.Line("caravan.stored", ("goods", ResourceProviderRules.Describe(provider.Stored)));
         var growth = Texts.Line("caravan.production", ("goods", ResourceProviderRules.DescribeWeek(provider.Definition, State.Date.NextMonday)));
         var fetch = AddRow(source, goods + "\n" + growth, destination, route, Texts.Key("caravan.fetch"),
-            CaravanRules.ResourceCaravanCost, refusal);
+            CaravanRules.ResourceCaravanCost, refusal?.Text);
         var player = Player;
         fetch.Pressed += () =>
         {
@@ -141,7 +141,7 @@ internal sealed class CaravanSection(ITownSectionHost panel) : TownSection(panel
             var destination = RecruitControls.Garrison(other);
             var face = RecruitControls.Slot(creature, stack.Count, 64);
             var send = AddRow(RecruitControls.Garrison(town), Texts.Line("recruit.stack", ("number", stack.Count), ("name", creature.Name)),
-                destination, route, title, ResourceSet.Empty, refusal, face);
+                destination, route, title, ResourceSet.Empty, refusal?.Text, face);
             void Choose()
             {
                 var request = RecruitControls.Quantity(State, creature, stack.Count, ResourceSet.Empty, title, Texts.Key("caravan.dispatch"),

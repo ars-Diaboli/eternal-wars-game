@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -58,13 +59,14 @@ public static class KingdomOverviews
 
         foreach (var mine in state.ObjectsById<Mine>().Where(m => m.Owner == player))
         {
-            rows.Add(new IncomeRow(IncomeSourceKind.Mine, mine.Definition.Name, $"at {mine.Position.X}, {mine.Position.Y}",
+            rows.Add(new IncomeRow(IncomeSourceKind.Mine, mine.Definition.Name, Texts.Line("income.at", ("x", mine.Position.X), ("y", mine.Position.Y)),
                 ResourceSet.Of(mine.Resource, mine.DailyYield), Object: mine.Id));
         }
 
         foreach (var provider in state.ObjectsById<ResourceProvider>().Where(p => p.Owner == player))
         {
-            rows.Add(new IncomeRow(IncomeSourceKind.Provider, provider.Definition.Name, $"{ResourceProviderRules.DescribeWeek(provider.Definition, state.Date)} a week",
+            rows.Add(new IncomeRow(IncomeSourceKind.Provider, provider.Definition.Name,
+                Texts.Line("income.a-week", ("income", ResourceProviderRules.DescribeWeek(provider.Definition, state.Date))),
                 ResourceSet.Empty, provider.Stored, provider.Id));
         }
 
@@ -72,10 +74,10 @@ public static class KingdomOverviews
         foreach (var hero in state.AllHeroesOf(player).OrderBy(h => h.Id.Value))
         {
             var treasury = new ResourceSet(Gold: SkillEffects.TreasuryGold(hero)) + HeroIncome.TreasuryInterest(hero, gold);
-            Add(hero, "Treasury", treasury);
-            Add(hero, "Prospecting", SkillEffects.Prospecting(hero.SkillLevelOf(BuiltInSkills.Prospecting)));
-            Add(hero, "Specialty", hero.Specialty?.DailyIncome ?? ResourceSet.Empty);
-            Add(hero, "Artifacts", hero.Bonus.Income);
+            Add(hero, Texts.Line("income.treasury"), treasury);
+            Add(hero, Texts.Line("income.prospecting"), SkillEffects.Prospecting(hero.SkillLevelOf(BuiltInSkills.Prospecting)));
+            Add(hero, Texts.Line("income.specialty"), hero.Specialty?.DailyIncome ?? ResourceSet.Empty);
+            Add(hero, Texts.Line("income.artifacts"), hero.Bonus.Income);
         }
 
         return new KingdomOverview(

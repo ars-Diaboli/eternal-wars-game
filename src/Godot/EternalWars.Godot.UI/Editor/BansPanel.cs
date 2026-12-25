@@ -2,6 +2,8 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -16,8 +18,8 @@ namespace EternalWars.Godot.UI.Editor;
 public partial class BansPanel : VBoxContainer
 {
     private readonly OptionButton _kind = new();
-    private readonly LineEdit _filter = new() { PlaceholderText = "Filter by name", ClearButtonEnabled = true };
-    private readonly CheckBox _bannedOnly = new() { Text = "Banned only" };
+    private readonly LineEdit _filter = new() { PlaceholderText = Texts.Key("editor.bans.filter"), ClearButtonEnabled = true };
+    private readonly CheckBox _bannedOnly = new() { Text = Texts.Key("editor.bans.banned-only") };
     private readonly VBoxContainer _list = new();
     private readonly Label _summary = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Dictionary<string, CheckBox> _boxes = new(StringComparer.Ordinal);
@@ -30,13 +32,19 @@ public partial class BansPanel : VBoxContainer
         _editor = editor;
         AddChild(new Label
         {
-            Text = "Banned from every pool and roll: taverns, prisons, placeholders, artifact rolls, guilds, shrines, level-ups, witch huts.",
+            Text = Texts.Key("editor.bans.tip"),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
         var row = new HBoxContainer();
         foreach (var kind in Enum.GetValues<MapBanKind>())
         {
-            _kind.AddItem(kind == MapBanKind.Hero ? "Heroes" : $"{kind}s", (int)kind);
+            _kind.AddItem(kind switch
+            {
+                MapBanKind.Hero => Texts.Key("editor.bans.heroes"),
+                MapBanKind.Artifact => Texts.Key("editor.bans.artifacts"),
+                MapBanKind.Spell => Texts.Key("editor.bans.spells"),
+                _ => Texts.Key("editor.bans.skills"),
+            }, (int)kind);
         }
 
         _kind.ItemSelected += _ => Rebuild();
@@ -47,7 +55,7 @@ public partial class BansPanel : VBoxContainer
         _bannedOnly.Toggled += _ => Rebuild();
         row.AddChild(_bannedOnly);
         AddChild(row);
-        var clear = new Button { Text = "Allow every one of this kind" };
+        var clear = new Button { Text = Texts.Key("editor.bans.allow-all") };
         clear.Pressed += () => Change(bans => bans.Of(Kind).Aggregate(bans, (b, id) => b.With(Kind, id, banned: false)));
         AddChild(clear);
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(360) }.KeepBarRoom(horizontal: true);
@@ -65,10 +73,11 @@ public partial class BansPanel : VBoxContainer
         var scenario = _editor.Scenario;
         return Kind switch
         {
-            MapBanKind.Hero => scenario.HeroRoster.All.Select(h => (h.Id.Value, $"{h.Name} ({h.Town}, {h.Class.DisplayName()})")),
-            MapBanKind.Artifact => scenario.Artifacts.All.Select(a => (a.Id.Value, $"{a.Name} ({a.Slot}, {a.Tier})")),
-            MapBanKind.Spell => scenario.Spells.All.Select(s => (s.Id.Value, $"{s.Name} (level {s.Level}, {s.School})")),
-            _ => BuiltInSkills.All.Select(s => (s.Id.Value, $"{s.Name} ({s.Group})")),
+            MapBanKind.Hero => scenario.HeroRoster.All.Select(h => (h.Id.Value, $"{h.Name} ({BuiltInMapObjects.TownName(h.Town)}, {h.Class.DisplayName()})")),
+            MapBanKind.Artifact => scenario.Artifacts.All.Select(a => (a.Id.Value, $"{a.Name} ({a.Slot.Name()}, {a.Tier.Name()})")),
+            MapBanKind.Spell => scenario.Spells.All.Select(s => (s.Id.Value,
+                Texts.Line("editor.bans.spell", ("spell", s.Name), ("level", s.Level), ("school", s.School)))),
+            _ => BuiltInSkills.All.Select(s => (s.Id.Value, $"{s.Name} ({BuiltInSkills.GetGroup(s.Group).Name})")),
         };
     }
 
@@ -120,9 +129,10 @@ public partial class BansPanel : VBoxContainer
     {
         var bans = _editor.Scenario.Rules.Bans;
         _summary.Text = bans.IsEmpty
-            ? "Nothing is banned."
-            : $"Banned: {bans.Heroes.Count} heroes, {bans.Artifacts.Count} artifacts, {bans.Spells.Count} spells, {bans.Skills.Count} skills. " +
-              "What is placed by hand stays; a pool the bans would empty is left whole.";
+            ? Texts.Line("editor.bans.none")
+            : Texts.Line("editor.bans.summary", ("heroes", Texts.Plural("editor.bans.count-heroes", bans.Heroes.Count)),
+                ("artifacts", Texts.Plural("editor.bans.count-artifacts", bans.Artifacts.Count)),
+                ("spells", Texts.Plural("editor.bans.count-spells", bans.Spells.Count)), ("skills", Texts.Plural("editor.bans.count-skills", bans.Skills.Count)));
     }
 
     private void Change(Func<MapBans, MapBans> change)

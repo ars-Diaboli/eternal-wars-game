@@ -9,6 +9,9 @@ namespace EternalWars.Godot.UI.Editor.Tools;
 /// </summary>
 public interface IEditorTool
 {
+    /// <summary>The tool's id, in its command's (<c>tool.terrain</c>): the same in every language.</summary>
+    string Id { get; }
+
     /// <summary>The tool's name on its button.</summary>
     string Name { get; }
 

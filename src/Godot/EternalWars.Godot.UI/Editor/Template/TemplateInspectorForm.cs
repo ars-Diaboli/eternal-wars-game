@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -49,6 +50,10 @@ internal sealed class TemplateInspectorForm(VBoxContainer box)
         Row(label).AddChild(spin);
     }
 
+    /// <summary>What a choice is called: what <paramref name="name"/> says, else an enum's value by its name in the text table, anything else as it is.</summary>
+    private static string NameOf<T>(T value, Func<T, string>? name) =>
+        name?.Invoke(value) ?? (value is Enum named ? EnumNames.Of(Texts.Catalog, Texts.Language, named) : value?.ToString() ?? "");
+
     /// <summary>A labelled list of <paramref name="values"/>; <paramref name="icon"/> gives an item its icon (null: none).</summary>
     public void Choice<T>(
         string label, IReadOnlyList<T> values, T current, Action<T> changed, Func<T, string>? name = null, Func<T, UiIcon?>? icon = null)
@@ -56,7 +61,7 @@ internal sealed class TemplateInspectorForm(VBoxContainer box)
         var option = new OptionButton();
         foreach (var value in values)
         {
-            var text = name?.Invoke(value) ?? value?.ToString() ?? "";
+            var text = NameOf(value, name);
             if (icon?.Invoke(value) is { } own && UiIcons.Get(own) is { } texture)
             {
                 option.AddIconItem(texture, text);
@@ -90,7 +95,7 @@ internal sealed class TemplateInspectorForm(VBoxContainer box)
         var boxes = new List<(T Value, CheckBox Box)>();
         foreach (var value in values)
         {
-            var tick = new CheckBox { Text = name?.Invoke(value) ?? value?.ToString() ?? "", ButtonPressed = on.Contains(value) };
+            var tick = new CheckBox { Text = NameOf(value, name), ButtonPressed = on.Contains(value) };
             if (value is string townType)
             {
                 tick.WithCrest(townType); // a faction with its crest (ADR-281); no crest for anything else

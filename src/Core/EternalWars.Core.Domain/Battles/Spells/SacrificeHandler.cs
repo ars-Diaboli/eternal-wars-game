@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -11,8 +12,8 @@ internal sealed class SacrificeHandler : StackByStackHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Sacrifice;
 
-    public override string? AffectedRefusal(CastContext cast, BattleUnit unit) =>
-        unit.IsCopy ? $"{cast.Known.Spell.Name} does not work on a copy." : null;
+    public override KeyedLine? AffectedRefusal(CastContext cast, BattleUnit unit) =>
+        unit.IsCopy ? KeyedLine.Of("refusal.cast.not-on-copy", ("spell", cast.Known.Spell.Name)) : null;
 
     protected override void ApplyTo(CastContext cast, BattleSpellResolver resolver, BattleUnit unit)
     {

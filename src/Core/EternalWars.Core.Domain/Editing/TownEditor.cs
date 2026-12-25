@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
@@ -28,7 +29,7 @@ public sealed class TownEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(town, "Rename town", () => town.Name, town.Rename, name.Trim());
+        Edit(town, Texts.Line("edit.town.rename"), () => town.Name, town.Rename, name.Trim());
         return EditResult.Ok;
     }
 
@@ -58,7 +59,8 @@ public sealed class TownEditor
             return EditResult.RequirementMissing;
         }
 
-        _context.Run($"Make {town.Name} a {townType} town", () => Swap(town, replacement), () => Swap(replacement, town));
+        _context.Run(Texts.Line("edit.town.faction", ("town", town.Name), ("faction", BuiltInMapObjects.TownName(townType))),
+            () => Swap(town, replacement), () => Swap(replacement, town));
         return EditResult.Ok;
 
         // The new town takes the old one's place in the object list, so retyping (and undoing it) keeps the order.
@@ -81,7 +83,8 @@ public sealed class TownEditor
             return EditResult.Ok;
         }
 
-        var description = random ? $"Make {town.Name} a random town" : $"Make {town.Name} a {town.TownType} town";
+        var description = random ? Texts.Line("edit.town.random", ("town", town.Name))
+            : Texts.Line("edit.town.faction", ("town", town.Name), ("faction", BuiltInMapObjects.TownName(town.TownType)));
         Edit(town, description, () => (town.IsRandom, town.FixedGuildSpells), value => (town.IsRandom, town.FixedGuildSpells) = value,
             (random, random ? [] : town.FixedGuildSpells));
         return EditResult.Ok;
@@ -109,7 +112,8 @@ public sealed class TownEditor
             return EditResult.RequirementMissing;
         }
 
-        Edit(town, $"Set {building} of {town.Name}", () => town.Level(building), value => town.SetLevel(building, value), level);
+        Edit(town, Texts.Line("edit.town.building", ("building", TownRules.Buildings(Scenario, town).Get(building, Math.Max(level, 1)).Name), ("town", town.Name)),
+            () => town.Level(building), value => town.SetLevel(building, value), level);
         return EditResult.Ok;
     }
 
@@ -141,7 +145,8 @@ public sealed class TownEditor
             return EditResult.RequirementMissing;
         }
 
-        Edit(town, $"Set {definition.Name} dwelling of {town.Name}", () => town.DwellingLevel(line), value => town.SetDwelling(line, value), level);
+        Edit(town, Texts.Line("edit.town.dwelling", ("creature", definition.Name), ("town", town.Name)), () => town.DwellingLevel(line),
+            value => town.SetDwelling(line, value), level);
         return EditResult.Ok;
     }
 
@@ -169,7 +174,7 @@ public sealed class TownEditor
             return EditResult.UnknownCreature;
         }
 
-        _context.Edit($"Edit garrison of {name}", () => troops[slot], value =>
+        _context.Edit(Texts.Line("edit.town.garrison", ("holder", name)), () => troops[slot], value =>
         {
             troops.Set(slot, value);
             _context.Publish(new GarrisonChanged(id, troops.Slots.ToList()));
@@ -194,7 +199,7 @@ public sealed class TownEditor
         }
 
         IReadOnlyList<Common.SpellId> next = [.. spells];
-        Edit(town, $"Set guild spells of {town.Name}", () => town.FixedGuildSpells, value => town.FixedGuildSpells = value, next,
+        Edit(town, Texts.Line("edit.town.guild-spells", ("town", town.Name)), () => town.FixedGuildSpells, value => town.FixedGuildSpells = value, next,
             EditorContext.SameItems<Common.SpellId>);
         return EditResult.Ok;
     }

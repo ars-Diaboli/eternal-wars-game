@@ -84,6 +84,7 @@
 | [745](#adr-745-project-skills-and-invariant-review-2026-12-21) | Project skills and invariant review (2026-12-21) | implemented |
 | [746](#adr-746-focused-project-context-and-verification-2026-12-21) | Focused project context and verification (2026-12-21) | implemented |
 | [753](#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
+| [756](#adr-756-the-screens-own-lines-are-all-in-the-text-tables-and-a-rule-gives-its-reason-as-a-key-adr-496-2026-12-24) | The screens' own lines are all in the text tables, and a rule gives its reason as a key (ADR-496) (2026-12-24) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1734,3 +1735,44 @@ Claude Code checklist. Links between the folders were rejected because Git on Wi
 Their Rules sections are the same. The documentation check fails on a missing or stale entry, on a skill only Claude Code has and on
 Rules that differ; an entry may add settings of its own to the front matter. The Commands sections are compared by hand. The
 reviewer's checklist runs that check for documents, memory and agent files.
+
+### ADR-756: The screens' own lines are all in the text tables, and a rule gives its reason as a key (ADR-496) (2026-12-24)
+
+**Status**: implemented
+
+ADR-496 moved the menus first and left the other screens to follow. About 1,100 of 5,000 lines were in the tables, so a translation
+would have covered a fifth of what the screens say, and a LAN client read refusals in its host's language.
+
+Every line the game's and the editor's screens write themselves is now in `en.csv`: the new-game, HUD, hero, town and battle screens,
+question cards, refusals, the lobby, the editor's steps, checks and reports, and what the map generator finds. `InfoSheets` returns
+lines made of parts, each number named by its `InfoStat`, so a window no longer reads words back to find an icon (ADR-471).
+
+- **A rule says why with a `KeyedLine`**: a key, its arguments and a count. Whoever shows it asks for its `Text`. Finished sentences in
+  exceptions and events were rejected: the rules would have to read the language, which they must not (ADR-496).
+- **On a LAN** the host sends the key and its arguments, for the lobby's map, settings and seats too, and each computer writes its own
+  language (protocol 13, so the host and its clients need the same build). A client that lacks a line says something plainer, or leaves
+  out a notice or a part of the lobby. A game's name in the list of LAN games stays in its host's language, for every version of the game
+  reads that answer. A line may hold other lines, so a client measures a message's lines before it keeps them, all against one
+  allowance: a hostile host could otherwise send one without end, or enough of them to stop the client.
+- **What is made only to be shown** (a sheet, a finding, a report) is written at once with `Texts.Line`. A line kept in a static field
+  or in the game's state would stay in the language it was made in. So a save no longer holds `versionWarning`, a finished line that no
+  build read: the format keeps its version, and saves load both ways.
+- **A control's text** without arguments is its key, which the engine writes again when the language changes. A label of more than one
+  key ("Wait [W]") on a control that stays is written again by `WithLabel` or `Rewritten`. The engine finds no key inside a longer text,
+  so a text read back from a control goes through `Texts.Shown` before more is joined to it.
+- **A language changed during a game** reaches a view that is never opened anew (the map's and the battle's HUD, the game menu) through a
+  refresh of its own; a window's lines change when it is next opened. Refreshing every view at once was rejected: a question card's
+  refresh takes the keyboard from the menu in which the language is chosen.
+- **An enum's values** are named by rows `name.<type>.<value>`, all of an enum or none. A value given as an argument is written by its
+  name.
+- **The state digest** writes a message's rewards in the built-in English whatever the language. New words in one of those rows change
+  the digest of a save that waits at such a message, and need a digest version of their own.
+- **English on purpose**: names and descriptions in the content tables, the shipped maps and campaigns, words kept in a map, a save or
+  the command log, the help pages cut from the design documents, the engine's names of keys and its file dialog, what is wrong with a
+  file or with an event's JSON, and reports for developers. `UiSourceScanTests` lists the files with their reasons. Why a simultaneous
+  day is played again is among them: the command log holds it, and a key there needs a record version.
+
+The scan for literal English covers the core as well as the UI. Three more scans find a control's plain line that is not its key, a key
+inside a longer text and a finished line in a static field. A smoke run fails when a control, a menu or a 3D label shows a key or an
+unfilled argument; it does not see text a control draws itself. Tests read refusals, question cards and a host's lines in the
+pseudo-language, and check that the digest and a generated map do not follow the language or the tables.

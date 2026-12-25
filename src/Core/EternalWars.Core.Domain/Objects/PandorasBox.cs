@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Objects;
 
@@ -55,35 +56,35 @@ public sealed record BoxContents
     };
 
     /// <summary>Why the contents are not valid map data (a loss, an unknown skill, a skill above its maximum, an empty stack), or null.</summary>
-    public string? Problem()
+    public KeyedLine? Problem()
     {
         if (Enum.GetValues<ResourceType>().Any(r => Resources[r] < 0)
             || new[] { Experience, Mana, Morale, Luck, Attack, Defense, SpellPower, Knowledge }.Any(v => v < 0))
         {
-            return "holds a loss; a box only gives.";
+            return KeyedLine.Of("check.box.loss");
         }
 
         if (Morale > PandorasBoxRules.MaxMoraleOrLuck || Luck > PandorasBoxRules.MaxMoraleOrLuck)
         {
-            return $"gives more than +{PandorasBoxRules.MaxMoraleOrLuck} morale or luck.";
+            return KeyedLine.Of("check.box.morale-or-luck", ("max", PandorasBoxRules.MaxMoraleOrLuck));
         }
 
         foreach (var (skill, level) in Skills)
         {
             if (!BuiltInSkills.Contains(skill))
             {
-                return $"names the unknown skill '{skill}'.";
+                return KeyedLine.Of("check.box.unknown-skill", ("skill", skill));
             }
 
             if (level < SkillLevel.Basic || level > BuiltInSkills.Get(skill).MaxLevel)
             {
-                return $"gives {BuiltInSkills.Get(skill).Name} at a level it does not have.";
+                return KeyedLine.Of("check.box.skill-level", ("skill", BuiltInSkills.Get(skill).Name));
             }
         }
 
         if (Creatures.Count > Army.SlotCount || Creatures.Any(s => s.Count < 1))
         {
-            return $"holds an empty stack or more than {Army.SlotCount} stacks.";
+            return KeyedLine.Plural("check.box.stacks", Army.SlotCount);
         }
 
         return null;

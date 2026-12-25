@@ -106,7 +106,10 @@ You do not edit files, commit, or rewrite pins. You may run read-only commands, 
 - Colours, font sizes, least sizes and spacing come from `UiTheme`, `UiFonts`, `UiSizes`, `UiSpacing` (`ThemeTokenTests`). *Review
   only:* a literal held in a constant, a stylebox or colour override in an editor panel.
 - Text a player reads is a key in the text tables (`Texts.Key`, `Texts.Line`, `Texts.Plural`), whole in one line, no plural made by
-  adding an "s" (ADR-471, ADR-496). A new English literal in a panel is a finding. *Review only.*
+  adding an "s" (ADR-471, ADR-496). A rule gives its reason as a `KeyedLine`, never as a sentence (ADR-756). `UiSourceScanTests` finds
+  phrases in the UI and the core, a control's plain line that is not its key, a key joined with other text and a finished line in a static
+  field. *Review only:* a single English word handed to a helper, a key that reaches a longer text through a variable, a finished line
+  kept in the game's state or on a control that stays, and a new entry on the scan's lists without a good reason.
 - Icons are registered in `IconPlaces` (`IconPlacesTests`).
 
 ### Performance

@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Localisation;
+
 namespace EternalWars.Core.Generation;
 
 /// <summary>A range a density measure should keep its mean in (<see cref="DensityTarget"/>); <see cref="Max"/> may be unbounded.</summary>
@@ -5,16 +7,21 @@ public readonly record struct TargetRange(double Min, double Max)
 {
     public bool Contains(double value) => value >= Min && value <= Max;
 
+    /// <summary>The range as people read it, in the language chosen: "at most 6", "at least 3", "2–4".</summary>
     public override string ToString() =>
-        Min <= 0 ? FormattableString.Invariant($"at most {Max:0.##}")
-        : double.IsPositiveInfinity(Max) ? FormattableString.Invariant($"at least {Min:0.##}")
-        : FormattableString.Invariant($"{Min:0.##}–{Max:0.##}");
+        Min <= 0 ? Texts.Line("template.target.most", ("value", Shown(Max)))
+        : double.IsPositiveInfinity(Max) ? Texts.Line("template.target.least", ("value", Shown(Min)))
+        : $"{Shown(Min)}–{Shown(Max)}";
+
+    /// <summary>A measure's number with up to two decimals, as the language chosen writes it.</summary>
+    internal static string Shown(double value) => value.ToString("0.##", TextCatalog.CultureOf(Texts.Language));
 }
 
 /// <summary>One zone's density measure off its target, as <see cref="DensityTarget.Check"/> finds it.</summary>
 public sealed record DensityMiss(string Zone, DensityMeasure Measure, double Mean, TargetRange Target)
 {
-    public override string ToString() => FormattableString.Invariant($"{Zone}: {DensityTarget.Name(Measure)} {Mean:0.##}, the target {Target}");
+    public override string ToString() => Texts.Line(
+        "template.target.missed", ("zone", Zone), ("measure", DensityTarget.Name(Measure)), ("mean", TargetRange.Shown(Mean)), ("target", Target));
 }
 
 /// <summary>The density measures with a target (<see cref="DensityTarget"/>).</summary>
@@ -129,10 +136,10 @@ public static class DensityTarget
     /// <summary>A measure's name in messages.</summary>
     public static string Name(DensityMeasure measure) => measure switch
     {
-        DensityMeasure.Scenery => "scenery %",
-        DensityMeasure.Objects => "objects per 100 tiles",
-        DensityMeasure.Guards => "guards per 100 tiles",
-        _ => "mean walk",
+        DensityMeasure.Scenery => Texts.Line("template.target.scenery"),
+        DensityMeasure.Objects => Texts.Line("template.target.objects"),
+        DensityMeasure.Guards => Texts.Line("template.target.guards"),
+        _ => Texts.Line("template.target.walk"),
     };
 
     private enum ZoneKind

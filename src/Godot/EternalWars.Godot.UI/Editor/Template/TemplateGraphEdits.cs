@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
 
@@ -18,10 +19,10 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
 
     /// <summary>Why Delete cannot run now; null when a zone or a connection is selected.</summary>
     public string? WhyNothingSelected() =>
-        graph.Selection.Zones.Count > 0 || graph.Selection.Connection is not null ? null : "No zone and no connection is selected";
+        graph.Selection.Zones.Count > 0 || graph.Selection.Connection is not null ? null : Texts.Line("template.edit.nothing-selected");
 
     /// <summary>Why Copy, Cut and Duplicate cannot run: they take zones.</summary>
-    public string? WhyNoZones() => graph.Selection.Zones.Count > 0 ? null : "No zone is selected";
+    public string? WhyNoZones() => graph.Selection.Zones.Count > 0 ? null : Texts.Line("template.edit.no-zone");
 
     /// <summary>A zone of <paramref name="type"/> on a free spot, selected; why not when every player slot has a start zone already.</summary>
     public string? Add(ZoneType type)
@@ -33,7 +34,7 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
             return null;
         }
 
-        return "Every player slot (8) has a start zone already.";
+        return Texts.Line("template.edit.no-slot");
     }
 
     /// <summary>The selected zones get their images (ADR-272), which join the selection. Returns what happened.</summary>
@@ -47,14 +48,14 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
 
         var images = session.MakeMirror(ids)!;
         graph.Select(GraphSelection.Of([.. ids, .. images]));
-        return $"Mirrored {Zones(ids.Count)} as {string.Join(", ", images)}; an edit of one carries to its images";
+        return Texts.Line("template.edit.mirrored", ("zones", Zones(ids.Count)), ("images", string.Join(", ", images)));
     }
 
     /// <summary>The zone's mirror cycle is unlinked: its zones are edited apart from now on.</summary>
     public string BreakMirror(string id)
     {
         graph.EndDrag();
-        return session.BreakMirror(id) ? $"The mirror of {id} is broken: its zones are edited apart" : $"Zone {id} has no mirror";
+        return session.BreakMirror(id) ? Texts.Line("template.edit.mirror-broken", ("zone", id)) : Texts.Line("template.edit.no-mirror", ("zone", id));
     }
 
     public void Align(GraphLine line)
@@ -75,7 +76,7 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
         graph.EndDrag();
         if (session.Copy(graph.Selection.Zones) is not { } fragment)
         {
-            return "No zone is selected";
+            return Texts.Line("template.edit.no-zone");
         }
 
         Clipboard = fragment;
@@ -85,7 +86,8 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
             graph.Select(GraphSelection.None);
         }
 
-        return $"{(cut ? "Cut" : "Copied")} {Zones(fragment.Zones.Count)} and {fragment.Connections.Count} connection(s) between them; Ctrl+V pastes";
+        return Texts.Line(cut ? Texts.Key("template.edit.cut") : Texts.Key("template.edit.copied"), ("zones", Zones(fragment.Zones.Count)),
+            ("connections", Texts.Plural("template.connections", fragment.Connections.Count)));
     }
 
     /// <summary>The clipboard's zones come in under the pointer (or in the middle of the view) with new ids, and are selected.</summary>
@@ -94,11 +96,11 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
         graph.EndDrag();
         if (Clipboard is not { } fragment)
         {
-            return "Nothing was copied";
+            return Texts.Line("editor.edit.nothing-copied");
         }
 
         var (x, y) = graph.PasteSpot(fragment);
-        return Placed(session.Paste(fragment, x, y), fragment, "Pasted");
+        return Placed(session.Paste(fragment, x, y), fragment, Texts.Key("template.edit.pasted"));
     }
 
     /// <summary>A copy of the selected zones beside them, selected.</summary>
@@ -107,21 +109,23 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
         graph.EndDrag();
         if (session.Copy(graph.Selection.Zones) is not { } fragment)
         {
-            return "No zone is selected";
+            return Texts.Line("template.edit.no-zone");
         }
 
-        return Placed(session.Duplicate(fragment.Zones.Select(z => z.Id), 1, 1.5), fragment, "Duplicated"); // below and right, clear of the cards
+        return Placed(session.Duplicate(fragment.Zones.Select(z => z.Id), 1, 1.5), fragment,
+            Texts.Key("template.edit.duplicated")); // below and right, clear of the cards
     }
 
-    private string Placed(IReadOnlyList<string>? ids, TemplateFragment fragment, string verb)
+    /// <summary>Selects the zones just placed; <paramref name="done"/> is the key of the line that says so.</summary>
+    private string Placed(IReadOnlyList<string>? ids, TemplateFragment fragment, string done)
     {
         if (ids is null)
         {
-            return $"No room: {fragment.StartZones} start zone(s) need a free player slot each, of 8";
+            return Texts.Plural("template.edit.no-room", fragment.StartZones);
         }
 
         graph.Select(GraphSelection.Of(ids));
-        return $"{verb} {Zones(ids.Count)}";
+        return Texts.Line(done, ("zones", Zones(ids.Count)));
     }
 
     /// <summary>Removes the selected zones (one step) or the selected connection.</summary>
@@ -132,10 +136,10 @@ internal sealed class TemplateGraphEdits(TemplateEditorSession session, Template
         graph.Select(GraphSelection.None);
         if (selection.Connection is { } index && session.Disconnect(index))
         {
-            return "Removed the connection";
+            return Texts.Line("template.edit.connection-removed");
         }
 
         var removed = session.RemoveZones(selection.Zones);
-        return removed == 0 ? "Nothing is selected" : $"Removed {Zones(removed)}";
+        return removed == 0 ? Texts.Line("editor.edit.nothing-selected") : Texts.Line("template.edit.removed", ("zones", Zones(removed)));
     }
 }

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -525,19 +526,19 @@ public sealed class BattleState
     internal Dictionary<BattleSide, int> WarcryRounds { get; } = [];
 
     /// <summary>Why the side cannot use the warcry now (not known, used before, or one already this round), or null (ADR-067).</summary>
-    public string? WarcryRefusal(BattleSide side, Warcry warcry)
+    public KeyedLine? WarcryRefusal(BattleSide side, Warcry warcry)
     {
         if (!PrimalFury.Knows(Participant(side).Bonus.Warcry, warcry))
         {
-            return $"The hero does not know {warcry}.";
+            return KeyedLine.Of("refusal.warcry.unknown", ("warcry", warcry));
         }
 
         if (UsedWarcries.Contains((side, warcry)))
         {
-            return $"{warcry} was already used in this battle.";
+            return KeyedLine.Of("refusal.warcry.used", ("warcry", warcry));
         }
 
-        return WarcryRounds.TryGetValue(side, out var round) && round == Round ? "Only one warcry a round." : null;
+        return WarcryRounds.TryGetValue(side, out var round) && round == Round ? KeyedLine.Of("refusal.warcry.once-a-round") : null;
     }
 
     private IEnumerable<BattleSideEffect> ActiveEffects(BattleSide side) => SideEffects.Where(e => e.Side == side && e.UntilRound >= Round);

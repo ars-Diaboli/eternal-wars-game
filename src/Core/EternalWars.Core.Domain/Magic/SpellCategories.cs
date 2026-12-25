@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Battles;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Magic;
 
@@ -25,13 +26,13 @@ public enum SpellCategory
 public static class SpellCategories
 {
     /// <summary>The categories in the book's order, with their tab titles.</summary>
-    public static IReadOnlyList<(SpellCategory Category, string Title)> All { get; } =
+    public static IReadOnlyList<(SpellCategory Category, string Title)> All =>
     [
-        (SpellCategory.WorldMap, "World map"),
-        (SpellCategory.Offensive, "Offensive"),
-        (SpellCategory.Buff, "Buffs"),
-        (SpellCategory.Debuff, "Debuffs"),
-        (SpellCategory.Summoning, "Summoning"),
+        (SpellCategory.WorldMap, Texts.Line("book.category.world-map")),
+        (SpellCategory.Offensive, Texts.Line("book.category.offensive")),
+        (SpellCategory.Buff, Texts.Line("book.category.buffs")),
+        (SpellCategory.Debuff, Texts.Line("book.category.debuffs")),
+        (SpellCategory.Summoning, Texts.Line("book.category.summoning")),
     ];
 
     /// <summary>The tab title of <paramref name="category"/>.</summary>

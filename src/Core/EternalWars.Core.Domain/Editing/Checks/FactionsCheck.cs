@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -21,7 +22,9 @@ internal sealed class FactionsCheck : IMapCheck
             {
                 yield return new(
                     IssueSeverity.Warning,
-                    $"Player {player.Name} may take only {string.Join(", ", allowed.Select(BuiltInMapObjects.TownName))}, but starts with {town.Name}, a {BuiltInMapObjects.TownName(town.TownType)} town.",
+                    Texts.Line("check.player.faction-not-allowed", ("player", player.Name),
+                        ("factions", string.Join(", ", allowed.Select(BuiltInMapObjects.TownName))), ("town", town.Name),
+                            ("faction", BuiltInMapObjects.TownName(town.TownType))),
                     town.VisitPosition);
             }
         }

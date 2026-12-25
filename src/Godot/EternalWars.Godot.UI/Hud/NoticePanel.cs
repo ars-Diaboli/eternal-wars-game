@@ -62,32 +62,36 @@ public partial class NoticePanel : PanelContainer
         Hide();
         VisibilityChanged += () => Callable.From(FocusContinue).CallDeferred();
         FollowRewards(session);
-        this.SubscribeWhileInTree<SignRead>(session.Events, e => Visit(e.Hero, $"The sign reads: \"{e.Message}\""));
-        this.SubscribeWhileInTree<MapObjectRefused>(session.Events, e => Visit(e.Hero, e.Reason));
-        this.SubscribeWhileInTree<HeroFreed>(session.Events, e => Visit(e.Hero, $"{State.GetHero(e.Hero).Name} (level {e.Level}) is free and joins you."));
+        this.SubscribeWhileInTree<SignRead>(session.Events, e => Visit(e.Hero, Texts.Line("hud.notice.sign", ("message", e.Message))));
+        this.SubscribeWhileInTree<MapObjectRefused>(session.Events, e => Visit(e.Hero, e.Reason.Text));
+        this.SubscribeWhileInTree<HeroFreed>(session.Events, e => Visit(e.Hero,
+            Texts.Line("hud.notice.hero-freed", ("hero", State.GetHero(e.Hero).Name), ("level", e.Level))));
         this.SubscribeWhileInTree<CreatureBankPlundered>(session.Events, e =>
-            Visit(e.Hero, $"The {NameOf(e.Bank)} is yours to plunder: {ResourceProviderRules.Describe(e.Resources)}"
-                         + (e.Artifact is { } artifact ? $" and {State.Artifacts.Get(artifact).Name}." : ".")));
+            Visit(e.Hero, Texts.Line(e.Artifact is null ? Texts.Key("hud.notice.bank")
+                : Texts.Key("hud.notice.bank-artifact"), ("bank", NameOf(e.Bank)), ("resources", ResourceProviderRules.Describe(e.Resources)),
+                    ("artifact", e.Artifact is { } artifact ? State.Artifacts.Get(artifact).Name : ""))));
         this.SubscribeWhileInTree<PandorasBoxOpened>(session.Events, e => Visit(e.Hero, NoticeText.Box(State, e), "q_pandoras-box"));
         this.SubscribeWhileInTree<AstrologerConsulted>(session.Events, e =>
             Visit(e.Hero, e.Next.Kind == Core.Domain.Turns.WeekEventKind.None
-                ? "The astrologer reads nothing unusual in the stars: next week will be an ordinary week."
-                : $"The astrologer reads the stars. Next week: {e.Next.Describe(State.Creatures)}"));
+                ? Texts.Line("hud.notice.stars-ordinary")
+                : Texts.Line("hud.notice.stars", ("event", e.Next.Describe(State.Creatures)))));
         this.SubscribeWhileInTree<ObeliskVisited>(session.Events, e =>
             Visit(e.Hero, NoticeText.Obelisk(State, e.Player), "q_cartographer"));
         this.SubscribeWhileInTree<HoleDug>(session.Events, e =>
-            Visit(e.Hero, e.Grail is { } grail ? $"{State.GetHero(e.Hero).Name} digs up the {State.Artifacts.Get(grail).Name}! Bring it into one of your towns."
+            Visit(e.Hero, e.Grail is { } grail ? Texts.Line("hud.notice.grail-found", ("hero", State.GetHero(e.Hero).Name),
+                ("grail", State.Artifacts.Get(grail).Name))
                 : GrailRules.SiteOf(State, State.GetHero(e.Hero).Owner) is { IsFound: false } site && site.Position == e.Position
-                    ? "Something lies here, but there is no room left to carry it."
-                : "Nothing here but earth and stones."));
+                    ? Texts.Line("hud.notice.grail-no-room")
+                : Texts.Line("hud.notice.nothing-dug-up")));
         this.SubscribeWhileInTree<GrailBuildingRaised>(session.Events, e =>
-            Visit(e.Hero, $"The Grail is laid to rest, and {e.Name} rises in {(State.FindObject(e.Town) is Core.Domain.Towns.Town raisedIn ? raisedIn.Name : "your town")}: +5000 gold a day, +50 % growth, and stronger defenders in a siege."));
+            Visit(e.Hero, Texts.Line("hud.notice.grail-raised", ("building", e.Name),
+                ("town", State.FindObject(e.Town) is Core.Domain.Towns.Town raisedIn ? raisedIn.Name : Texts.Line("hud.notice.your-town")))));
         this.SubscribeWhileInTree<UniqueBuildingVisited>(session.Events, e => Visit(e.Hero, NoticeText.Unique(State, e)));
         this.SubscribeWhileInTree<SphinxAnswered>(session.Events, e => Visit(e.Hero,
-            !e.Right ? $"Wrong. The sphinx's stare ends {State.GetHero(e.Hero).Name}'s day ({Sphinx.WrongMorale} morale for the next battle)."
-            : e.Artifact is { } prize ? $"Right. The sphinx gives {State.GetHero(e.Hero).Name} the {State.Artifacts.Get(prize).Name}."
-            : e.Experience > 0 ? $"Right. The sphinx's lesson gives {State.GetHero(e.Hero).Name} {e.Experience} experience."
-            : "Right, but there is no room left to carry the sphinx's prize.", "q_sphinx"));
+            !e.Right ? Texts.Line("hud.notice.sphinx-wrong", ("hero", State.GetHero(e.Hero).Name), ("wrong-morale", Sphinx.WrongMorale))
+            : e.Artifact is { } prize ? Texts.Line("hud.notice.sphinx-artifact", ("hero", State.GetHero(e.Hero).Name), ("artifact", State.Artifacts.Get(prize).Name))
+            : e.Experience > 0 ? Texts.Line("hud.notice.sphinx-experience", ("hero", State.GetHero(e.Hero).Name), ("experience", e.Experience))
+            : Texts.Line("hud.notice.sphinx-no-room"), "q_sphinx"));
         this.SubscribeWhileInTree<QuestStageCompleted>(session.Events, e =>
         {
             var stages = State.MapEvents.Set.Find(e.Quest)?.Stages.Count
@@ -103,7 +107,7 @@ public partial class NoticePanel : PanelContainer
         {
             foreach (var player in State.Players.Where(p => p.Id != e.Player && p.IsHuman && !p.IsDefeated))
             {
-                Tell(player.Id, $"{State.GetPlayer(e.Player).Name} is defeated: {e.Reason}");
+                Tell(player.Id, Texts.Line("hud.notice.defeated", ("player", State.GetPlayer(e.Player).Name), ("reason", e.Reason)));
             }
         });
         this.SubscribeWhileInTree<TurnStarted>(session.Events, e => StartTurn(e.Player));
@@ -239,7 +243,8 @@ public partial class NoticePanel : PanelContainer
 
         if (State.Date.IsFirstDayOfWeek && State.WeekEvent.Kind != Core.Domain.Turns.WeekEventKind.None)
         {
-            Tell(player, $"{(State.Date.Week == 1 ? "A new month" : "A new week")} begins. {State.WeekEvent.Describe(State.Creatures)}");
+            Tell(player, Texts.Line(State.Date.Week == 1 ? Texts.Key("hud.notice.new-month")
+                : Texts.Key("hud.notice.new-week"), ("event", State.WeekEvent.Describe(State.Creatures))));
         }
 
         if (TournamentRules.IsLastDay(State))

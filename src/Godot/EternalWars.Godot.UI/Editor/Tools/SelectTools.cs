@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Tools;
@@ -16,8 +17,9 @@ public class SelectTool(EditorToolContext context) : EditorTool(context)
 {
     private static readonly (string Text, SelectionFilter Kind)[] Kinds =
     [
-        ("Objects", SelectionFilter.Objects), ("Heroes", SelectionFilter.Heroes), ("Monsters", SelectionFilter.Monsters),
-        ("Scenery", SelectionFilter.Scenery), ("Events", SelectionFilter.Events),
+        (Texts.Key("editor.layers.objects"), SelectionFilter.Objects), (Texts.Key("editor.layers.heroes"), SelectionFilter.Heroes),
+            (Texts.Key("editor.layers.monsters"), SelectionFilter.Monsters),
+        (Texts.Key("editor.layers.scenery"), SelectionFilter.Scenery), (Texts.Key("editor.layers.events"), SelectionFilter.Events),
     ];
 
     /// <summary>Where the button went down; null when no drag is on.</summary>
@@ -32,9 +34,11 @@ public class SelectTool(EditorToolContext context) : EditorTool(context)
     private bool _add;
     private bool _remove;
 
-    public override string Name => "Select";
+    public override string Id => "select";
 
-    public override string ClickHint => "Select: click a thing or drag a rectangle";
+    public override string Name => Texts.Line("editor.tool.select");
+
+    public override string ClickHint => Texts.Line("editor.select.hint");
 
     public override UiIcon? Icon => UiIcon.ToolSelect;
 
@@ -44,14 +48,14 @@ public class SelectTool(EditorToolContext context) : EditorTool(context)
     protected virtual bool MovesUnselected => false;
 
     protected virtual string HintText =>
-        "Click a thing or drag a rectangle. Shift adds, Alt removes; a double click selects every object of that kind in view. "
-        + "Drag a selected thing to move the selection.";
+        Texts.Line("editor.select.help");
 
     public override void BuildOptions(ToolOptions options)
     {
         foreach (var (text, kind) in Kinds)
         {
-            var box = new CheckBox { Text = text, ButtonPressed = Context.Filter.HasFlag(kind), TooltipText = $"Whether clicks and rectangles pick {text.ToLowerInvariant()}" };
+            var box = new CheckBox { Text = text, ButtonPressed = Context.Filter.HasFlag(kind),
+                TooltipText = Texts.Line("editor.select.filter-tip", ("things", EnumNames.InSentence(Texts.Line(text)))) };
             box.Toggled += on => Context.Filter = on ? Context.Filter | kind : Context.Filter & ~kind;
             options.Add(box);
         }
@@ -186,9 +190,11 @@ public class SelectTool(EditorToolContext context) : EditorTool(context)
 /// </summary>
 public sealed class MoveTool(EditorToolContext context) : SelectTool(context)
 {
-    public override string Name => "Move";
+    public override string Id => "move";
 
-    public override string ClickHint => "Move: drag an object or a hero to move it";
+    public override string Name => Texts.Line("editor.tool.move");
+
+    public override string ClickHint => Texts.Line("editor.select.move-hint");
 
     public override UiIcon? Icon => UiIcon.ToolMove;
 
@@ -197,6 +203,5 @@ public sealed class MoveTool(EditorToolContext context) : SelectTool(context)
     protected override bool MovesUnselected => true;
 
     protected override string HintText =>
-        "Drag an object or a hero to move it; drag a selected one to move the whole selection. Red cells show where it does not fit. "
-        + "A drag over open ground selects a rectangle.";
+        Texts.Line("editor.select.move-help");
 }

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Armies;
 
@@ -34,21 +35,26 @@ public enum ArmyArrangement
 /// What an arrangement makes of the two armies: their slots afterwards (<see cref="Other"/> null for an arrangement within one army), and the stacks
 /// that stayed behind for want of room in the other army. <see cref="Refusal"/> says why nothing can be done instead.
 /// </summary>
-public sealed record ArrangedArmies(IReadOnlyList<CreatureStack?> Army, IReadOnlyList<CreatureStack?>? Other, IReadOnlyList<CreatureStack> Stayed, string? Refusal = null)
+public sealed record ArrangedArmies(IReadOnlyList<CreatureStack?> Army, IReadOnlyList<CreatureStack?>? Other, IReadOnlyList<CreatureStack> Stayed, KeyedLine? Refusal = null)
 {
-    private static readonly string[] Numbers = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+    /// <summary>The keys of the numbers from two on, in words; an army has seven slots.</summary>
+    private static readonly string[] Numbers =
+    [
+        Texts.Key("army.stayed.two"), Texts.Key("army.stayed.three"), Texts.Key("army.stayed.four"),
+        Texts.Key("army.stayed.five"), Texts.Key("army.stayed.six"), Texts.Key("army.stayed.seven"),
+    ];
 
     public bool IsRefused => Refusal is not null;
 
     /// <summary>What the status bar says of the stacks that stayed ("Two stacks stayed: no free slot."), or null when none did.</summary>
-    public string? StayedNote => Stayed.Count switch
+    public KeyedLine? StayedNote => Stayed.Count switch
     {
         0 => null,
-        1 => "One stack stayed: no free slot.",
-        var n => $"{(n < Numbers.Length ? Numbers[n] : n.ToString(System.Globalization.CultureInfo.InvariantCulture))} stacks stayed: no free slot.",
+        1 => KeyedLine.Of("army.stayed.one"),
+        var n => KeyedLine.Plural("army.stayed.many", n, ("number", n - 2 < Numbers.Length ? KeyedLine.Of(Numbers[n - 2]) : n)),
     };
 
-    internal static ArrangedArmies Refused(string refusal) => new([], null, [], refusal);
+    internal static ArrangedArmies Refused(KeyedLine refusal) => new([], null, [], refusal);
 }
 
 /// <summary>
@@ -75,18 +81,18 @@ public static class ArmyArrangements
         var between = arrangement is ArmyArrangement.SendStack or ArmyArrangement.SendKind or ArmyArrangement.GiveAll or ArmyArrangement.Swap;
         if (between && (other is null || other == army))
         {
-            return ArrangedArmies.Refused("There is no other army to trade with.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.no-other"));
         }
 
         if (count is not null && arrangement != ArmyArrangement.SendStack)
         {
-            return ArrangedArmies.Refused("Only sending a stack takes a number of creatures.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.only-sending-counts"));
         }
 
         var needsStack = arrangement is not (ArmyArrangement.GiveAll or ArmyArrangement.Swap);
         if (needsStack && (!Army.IsValidSlot(slot) || own[slot] is null))
         {
-            return ArrangedArmies.Refused("The slot is empty.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.slot-empty"));
         }
 
         var theirs = other?.Slots.ToArray();
@@ -109,13 +115,13 @@ public static class ArmyArrangements
         var stack = own[slot]!;
         if (stack.Count < 2)
         {
-            return ArrangedArmies.Refused("A single creature cannot be split.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.no-split"));
         }
 
         var free = Array.IndexOf(own, null);
         if (free < 0)
         {
-            return ArrangedArmies.Refused("The army has no free slot.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.full"));
         }
 
         own[slot] = new CreatureStack(stack.Creature, stack.Count - 1);
@@ -131,7 +137,7 @@ public static class ArmyArrangements
         var parts = Math.Min(empty.Count + 1, stack.Count);
         if (parts < 2)
         {
-            return ArrangedArmies.Refused(stack.Count < 2 ? "A single creature cannot be spread." : "The army has no free slot.");
+            return ArrangedArmies.Refused(stack.Count < 2 ? KeyedLine.Of("refusal.army.no-spread") : KeyedLine.Of("refusal.army.full"));
         }
 
         var share = stack.Count / parts;
@@ -151,7 +157,7 @@ public static class ArmyArrangements
         var singles = Math.Min(empty.Count, stack.Count - 1);
         if (singles < 1)
         {
-            return ArrangedArmies.Refused(stack.Count < 2 ? "A single creature cannot be split." : "The army has no free slot.");
+            return ArrangedArmies.Refused(stack.Count < 2 ? KeyedLine.Of("refusal.army.no-split") : KeyedLine.Of("refusal.army.full"));
         }
 
         foreach (var free in empty.Take(singles))
@@ -169,7 +175,7 @@ public static class ArmyArrangements
         var others = Enumerable.Range(0, Army.SlotCount).Where(s => s != slot && own[s]?.Creature == creature).ToList();
         if (others.Count == 0)
         {
-            return ArrangedArmies.Refused("There is no other stack of the creature to gather.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.nothing-to-gather"));
         }
 
         var total = own[slot]!.Count + others.Sum(s => own[s]!.Count);
@@ -187,7 +193,7 @@ public static class ArmyArrangements
         var stack = own[slot]!;
         if (count is { } asked && (asked < 1 || asked > stack.Count))
         {
-            return ArrangedArmies.Refused($"Cannot send {asked} of {stack.Count} creatures.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.cannot-send", ("asked", asked), ("held", stack.Count)));
         }
 
         var moving = count ?? stack.Count;
@@ -195,7 +201,7 @@ public static class ArmyArrangements
         {
             if (count is not null || stack.Count < 2)
             {
-                return ArrangedArmies.Refused("A hero must keep at least one stack.");
+                return ArrangedArmies.Refused(KeyedLine.Of("refusal.hero-last-stack"));
             }
 
             moving = stack.Count - 1; // the last stack leaves one creature behind
@@ -204,7 +210,7 @@ public static class ArmyArrangements
         var into = Receiver(theirs, stack.Creature);
         if (into < 0)
         {
-            return ArrangedArmies.Refused("The other army has no free slot.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.other-full"));
         }
 
         own[slot] = moving == stack.Count ? null : new CreatureStack(stack.Creature, stack.Count - moving);
@@ -220,13 +226,13 @@ public static class ArmyArrangements
         var keepOne = armyIsHero && kind.Count == Stacks(own);
         if (keepOne && total < 2)
         {
-            return ArrangedArmies.Refused("A hero must keep at least one stack.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.hero-last-stack"));
         }
 
         var into = Receiver(theirs, creature);
         if (into < 0)
         {
-            return ArrangedArmies.Refused("The other army has no free slot.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.other-full"));
         }
 
         foreach (var s in kind)
@@ -252,7 +258,7 @@ public static class ArmyArrangements
     {
         if (Stacks(own) == 0)
         {
-            return ArrangedArmies.Refused("There is no army to give.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.nothing-to-give"));
         }
 
         var (army, other, stayed) = Give(own, theirs, keep: null);
@@ -265,7 +271,7 @@ public static class ArmyArrangements
 
         if (other.SequenceEqual(theirs))
         {
-            return ArrangedArmies.Refused(armyIsHero && stayed.Count == 0 ? "A hero must keep at least one stack." : "The other army has no free slot.");
+            return ArrangedArmies.Refused(armyIsHero && stayed.Count == 0 ? KeyedLine.Of("refusal.hero-last-stack") : KeyedLine.Of("refusal.army.other-full"));
         }
 
         return new ArrangedArmies(army, other, stayed);
@@ -308,16 +314,16 @@ public static class ArmyArrangements
     {
         if (Stacks(own) == 0 && Stacks(theirs) == 0)
         {
-            return ArrangedArmies.Refused("Both armies are empty.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.army.both-empty"));
         }
 
         if ((armyIsHero && Stacks(theirs) == 0) || (otherIsHero && Stacks(own) == 0))
         {
-            return ArrangedArmies.Refused("A hero must keep at least one stack.");
+            return ArrangedArmies.Refused(KeyedLine.Of("refusal.hero-last-stack"));
         }
 
         // A swap that changes nothing is refused, so it is not logged (ADR-525).
-        return own.SequenceEqual(theirs) ? ArrangedArmies.Refused("The two armies are the same.") : new ArrangedArmies(theirs, own, []);
+        return own.SequenceEqual(theirs) ? ArrangedArmies.Refused(KeyedLine.Of("refusal.army.same")) : new ArrangedArmies(theirs, own, []);
     }
 
     private static ArrangedArmies Within(CreatureStack?[] own) => new(own, null, []);

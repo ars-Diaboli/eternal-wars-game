@@ -99,7 +99,7 @@ public partial class TownScreenPanel
     {
         if (TownRules.CheckExchange(State, town) is { } refusal)
         {
-            ShowStatus(refusal);
+            ShowStatus(refusal.Text);
             return;
         }
 
@@ -164,7 +164,7 @@ public partial class TownScreenPanel
         foreach (var (window, service) in TownService.Quick)
         {
             var button = GridButton(new Button { Text = TownScreenKeys.All[service.Key].Label }, service.Icon);
-            button.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(service.Key));
+            button.Rewritten(b => b.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(service.Key)));
             button.Pressed += () => ShowWindow(window);
             _quick[window] = button;
             _windowGrid.AddChild(button);
@@ -176,7 +176,7 @@ public partial class TownScreenPanel
         row.AddChild(_windowGrid);
         row.AddChild(new VSeparator());
         GridButton(_upgradeAll, UiIcon.UpgradeAll);
-        _upgradeAll.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.UpgradeAll));
+        _upgradeAll.Rewritten(b => b.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.UpgradeAll)));
         _upgradeAll.Pressed += () =>
         {
             if (Current is { } town)
@@ -218,7 +218,7 @@ public partial class TownScreenPanel
         var buttons = Grid(1);
         GridButton(_swap, UiIcon.Swap);
         GridButton(_exchange, UiIcon.Exchange);
-        _swap.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.SwapHeroes));
+        _swap.Rewritten(b => b.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.SwapHeroes)));
         _swap.Pressed += () =>
         {
             if (Current is { } town)
@@ -226,7 +226,7 @@ public partial class TownScreenPanel
                 Run(new SwapTownHeroesCommand(Player, town.Id));
             }
         };
-        _exchange.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.Exchange));
+        _exchange.Rewritten(b => b.SetMeta(UiIcons.StatusLabelMeta, TownScreenKeys.Hint(TownKey.Exchange)));
         _exchange.Pressed += () =>
         {
             if (Current is { } town)
@@ -266,10 +266,10 @@ public partial class TownScreenPanel
     {
         var overview = TownOverview.Of(State, town);
         _portrait.Texture = Heraldry.Crest(town.TownType, EmblemSize);
-        _governor.SetLabel(overview.Governor is { } who ? $"Governor: {who.Name}" : "No governor");
+        _governor.SetLabel(overview.Governor is { } who ? Texts.Line("town.screen.governor", ("hero", who.Name)) : Texts.Key("town.screen.no-governor"));
         _income.ClearChildren();
-        _income.AddChild(new Label { Text = "Income", ThemeTypeVariation = UiTheme.QuietLabel });
-        _income.AddChild(ResourceIcons.CostRow(overview.Income, " a day"));
+        _income.AddChild(new Label { Text = Texts.Key("town.screen.income"), ThemeTypeVariation = UiTheme.QuietLabel });
+        _income.AddChild(ResourceIcons.CostRow(overview.Income, " " + Texts.Line("town.income-a-day")));
     }
 
     /// <summary>The bottom bar's Swap, Exchange, Upgrade all and Recruit all: what the town's heroes and armies allow, and what the owner can pay.</summary>
@@ -279,12 +279,12 @@ public partial class TownScreenPanel
         var plan = TownPlans.Recruit(state, town);
         _recruitAll.Disabled = plan.IsEmpty;
         _recruitAll.TooltipText = _recruitmentSection.RecruitAllHint(plan);
-        var swap = TownRules.CheckSwapHeroes(state, town);
+        var swap = TownRules.CheckSwapHeroes(state, town)?.Text;
         _swap.Disabled = swap is not null;
-        _swap.TooltipText = swap ?? "The garrison hero and the visiting hero change places, each with its own troops.";
-        var exchange = TownRules.CheckExchange(state, town);
+        _swap.TooltipText = swap ?? Texts.Line("town.screen.swap-tip");
+        var exchange = TownRules.CheckExchange(state, town)?.Text;
         _exchange.Disabled = exchange is not null;
-        _exchange.TooltipText = exchange ?? "The garrison hero and the visiting hero trade troops, war machines and artifacts on the exchange screen.";
+        _exchange.TooltipText = exchange ?? Texts.Line("town.screen.exchange-tip");
         var upgrades = TownPlans.Upgrade(state, town);
         _upgradeAll.Disabled = upgrades.IsEmpty;
         _upgradeAll.TooltipText = upgrades.IsEmpty
@@ -412,9 +412,9 @@ public partial class TownScreenPanel
     {
         var built = plot.State switch
         {
-            PlotState.BuiltToday => "built today",
-            PlotState.Built => "built",
-            _ => "not built",
+            PlotState.BuiltToday => Texts.Line("town.screen.state-built-today"),
+            PlotState.Built => Texts.Line("town.screen.state-built"),
+            _ => Texts.Line("town.screen.state-not-built"),
         };
         if (Current is not { } town)
         {
@@ -426,13 +426,13 @@ public partial class TownScreenPanel
             : BuildingTree.For(State, town).FirstOrDefault(n => n.Building == plot.Building)?.Status ?? BuildingStatus.Complete;
         var next = status switch
         {
-            BuildingStatus.Available => plot.Level > 0 ? "can be upgraded" : "can be built",
-            BuildingStatus.CannotAfford => plot.Level > 0 ? "its upgrade costs more than you have" : "costs more than you have",
-            BuildingStatus.NeedsBuildings => plot.Level > 0 ? "its upgrade needs other buildings" : "needs other buildings",
-            BuildingStatus.BuiltToday when plot.State != PlotState.BuiltToday => "the town built today: tomorrow",
+            BuildingStatus.Available => plot.Level > 0 ? Texts.Line("town.screen.can-upgrade") : Texts.Line("town.screen.can-build"),
+            BuildingStatus.CannotAfford => plot.Level > 0 ? Texts.Line("town.screen.upgrade-too-dear") : Texts.Line("town.screen.too-dear"),
+            BuildingStatus.NeedsBuildings => plot.Level > 0 ? Texts.Line("town.screen.upgrade-needs") : Texts.Line("town.screen.needs"),
+            BuildingStatus.BuiltToday when plot.State != PlotState.BuiltToday => Texts.Line("town.screen.town-built-today"),
             _ => null,
         };
-        var click = plot.State == PlotState.NotBuilt ? " · click for the Hall" : "";
+        var click = plot.State == PlotState.NotBuilt ? " · " + Texts.Line("town.screen.click-for-hall") : "";
         return $"{built}{(next is null ? "" : $" · {next}")}{click}";
     }
 
@@ -472,20 +472,20 @@ public partial class TownScreenPanel
     private void ShowGrowth(TownOverview overview)
     {
         var built = overview.Lines.Where(l => l.DwellingLevel > 0).ToList();
-        _growth.Text = $"Growth: +{built.Sum(l => l.Week)} a week ▸";
+        _growth.Text = Texts.Line("town.screen.growth", ("growth", built.Sum(l => l.Week)));
         _growth.TooltipText = built.Count == 0
-            ? "No dwelling built yet."
+            ? Texts.Line("town.screen.no-dwelling")
             : string.Join('\n', built.Select(l => $"{l.Line.Name}: +{l.Week} ({string.Join(", ", l.Parts.Select(p => $"{GrowthName(p.Source)} {p.Amount:+0;−0;0}"))})"))
-              + "\nBefore next week's event, drawn on Monday.";
+              + "\n" + Texts.Line("town.screen.growth-before-event");
     }
 
     private static string GrowthName(GrowthSource source) => source switch
     {
-        GrowthSource.Base => "base",
-        GrowthSource.Fort => "fort",
-        GrowthSource.Artifacts => "artifacts",
-        GrowthSource.GrowthBuilding => "growth building",
-        _ => "Grail",
+        GrowthSource.Base => Texts.Line("town.screen.growth-from-base"),
+        GrowthSource.Fort => Texts.Line("town.screen.growth-from-fort"),
+        GrowthSource.Artifacts => Texts.Line("town.screen.growth-from-artifacts"),
+        GrowthSource.GrowthBuilding => Texts.Line("town.screen.growth-from-building"),
+        _ => Texts.Line("town.screen.growth-from-grail"),
     };
 
     /// <summary>
@@ -552,10 +552,10 @@ public partial class TownScreenPanel
         }
 
         var total = new HBoxContainer();
-        total.AddChild(new Label { Text = "Total", ThemeTypeVariation = UiTheme.QuietLabel });
+        total.AddChild(new Label { Text = Texts.Key("town.screen.total"), ThemeTypeVariation = UiTheme.QuietLabel });
         total.AddChild(new CostLabel(plan.Cost, Treasury));
         body.AddChild(total);
-        ConfirmDialog.Open(this, "Upgrade all", body, "Upgrade", () => Run(new UpgradeAllCommand(Player, town.Id)));
+        ConfirmDialog.Open(this, Texts.Line("town.screen.upgrade-all"), body, Texts.Line("common.upgrade"), () => Run(new UpgradeAllCommand(Player, town.Id)));
     }
 
     private void Switch(Town? from, int step)
@@ -747,7 +747,7 @@ public partial class TownScreenPanel
 
     /// <summary>A window's text for a building the town has not built yet.</summary>
     internal Label NotBuilt(Town town, BuildingId building) =>
-        Note($"{town.Name} has no {TownRules.Buildings(State, town).Get(building, 1).Name.ToLowerInvariant()} yet: build it in the Hall.");
+        Note(Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", TownRules.Buildings(State, town).Get(building, 1).Name.ToLowerInvariant())));
 
     private static Texture2D? Painting(TownTypeId townType)
     {

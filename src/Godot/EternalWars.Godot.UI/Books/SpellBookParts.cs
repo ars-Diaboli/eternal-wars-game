@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -297,7 +298,8 @@ internal sealed partial class PageCurl : BookButton
 
     private readonly bool _left;
 
-    public PageCurl(bool left) : base(left ? "Previous page" : "Next page", left ? "Previous page [←]" : "Next page [→]")
+    public PageCurl(bool left) : base(left ? Texts.Key("book.spell-book.previous-page") : Texts.Key("book.spell-book.next-page"), left
+        ? Texts.Key("book.spell-book.previous-tip") : Texts.Key("book.spell-book.next-tip"))
     {
         _left = left;
         Size = CurlSize;
@@ -333,7 +335,7 @@ internal sealed partial class BookSeal : BookButton
 {
     public static readonly Vector2 SealSize = new(68, 68);
 
-    public BookSeal() : base("Close book", "Close the spell book [Esc]")
+    public BookSeal() : base(Texts.Key("book.spell-book.close-book"), Texts.Key("book.spell-book.close-tip"))
     {
         Size = SealSize;
         FocusMode = FocusModeEnum.None;
@@ -431,7 +433,8 @@ internal sealed partial class ManaPlaque : Control
     public void Show(string mana, string? note)
     {
         _text.Text = mana;
-        TooltipText = note is null ? $"Mana: {mana}" : $"Mana: {mana}\n{note}";
+        TooltipText = note is null ? Texts.Line("book.spell-book.mana-line", ("mana", mana))
+            : Texts.Line("book.spell-book.mana-note", ("mana", mana), ("note", note));
     }
 
     public override void _Draw()

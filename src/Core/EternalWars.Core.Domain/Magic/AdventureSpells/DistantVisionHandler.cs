@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Magic.AdventureSpells;
 
@@ -12,11 +13,11 @@ internal sealed class DistantVisionHandler : AdventureSpellHandler
 
     public override bool NeedsTarget(GameState state, Hero hero) => true;
 
-    public override string? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed) =>
+    public override KeyedLine? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed) =>
         !aimed ? null
-        : target is { } cell && state.Map.Contains(cell) && state.Fog.IsInSight(hero.Owner, cell) ? null : "Distant Vision looks at a cell in sight.";
+        : target is { } cell && state.Map.Contains(cell) && state.Fog.IsInSight(hero.Owner, cell) ? null : KeyedLine.Of("refusal.distant-vision.in-sight");
 
-    public override string Aim(int rank) => "Distant Vision: click a cell in sight.";
+    public override string Aim(int rank) => Texts.Line("aim.distant-vision");
 
     public override void Cast(AdventureCast cast)
     {

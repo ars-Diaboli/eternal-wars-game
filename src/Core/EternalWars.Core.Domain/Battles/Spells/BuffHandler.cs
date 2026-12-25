@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -14,7 +15,7 @@ internal sealed class BuffHandler : EnchantHandler
 
     public override SpellSecondAim SecondAim(SpellEffect effect) => effect.Modifiers.MartyrPercent > 0 ? SpellSecondAim.Stack : SpellSecondAim.None;
 
-    public override string? SecondRefusal(CastContext cast, BattleUnit unit) =>
+    public override KeyedLine? SecondRefusal(CastContext cast, BattleUnit unit) =>
         cast.Effect.Modifiers.MartyrPercent > 0 ? MartyrRefusal(cast.Battle, cast.Side, cast.Known, unit, cast.Second) : null;
 
     /// <summary>
@@ -33,9 +34,9 @@ internal sealed class BuffHandler : EnchantHandler
     /// Why the stack cannot take the blows for the aimed one (Martyrdom, ADR-152), or null: it is another living own creature stack, not a copy,
     /// not in Stasis.
     /// </summary>
-    private static string? MartyrRefusal(BattleState battle, BattleSide side, KnownSpell known, BattleUnit guarded, int? martyr) =>
-        martyr is not { } id ? $"{known.Spell.Name} needs the own stack that takes the blows."
+    private static KeyedLine? MartyrRefusal(BattleState battle, BattleSide side, KnownSpell known, BattleUnit guarded, int? martyr) =>
+        martyr is not { } id ? KeyedLine.Of("refusal.cast.needs-martyr", ("spell", known.Spell.Name))
         : battle.FindUnit(id) is { IsAlive: true, IsMachine: false, IsCopy: false } unit && unit != guarded && unit.Side == side && !unit.Has(SpellStatus.Stasis)
             ? null
-            : $"{known.Spell.Name}'s martyr is another living own stack.";
+            : KeyedLine.Of("refusal.cast.wrong-martyr", ("spell", known.Spell.Name));
 }

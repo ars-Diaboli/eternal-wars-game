@@ -202,7 +202,7 @@ public class SpellRankTests
             var unit = battle.Add(Attacker, TestBattle.Fixed("own", 1), 1, 0, 0);
             var target = battle.Add(Defender, resistant, 1, 20, 0);
             battle.StartWith(unit);
-            return BattleMagic.CastRefusal(battle.State, Attacker, "arcana.magic-arrow", target.Id, null);
+            return BattleMagic.CastRefusal(battle.State, Attacker, "arcana.magic-arrow", target.Id, null)?.Text;
         }
 
         Assert.NotNull(Refusal(2));

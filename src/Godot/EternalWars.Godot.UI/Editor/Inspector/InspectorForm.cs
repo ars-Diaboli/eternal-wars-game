@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -90,8 +91,8 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
 
             var header = new Button
             {
-                Text = part.ToString(), Alignment = HorizontalAlignment.Left, ToggleMode = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                TooltipText = $"{part}: click to open or close",
+                Text = part.Name(), Alignment = HorizontalAlignment.Left, ToggleMode = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+                TooltipText = Texts.Line("editor.inspector.open-close", ("part", part)),
             };
             void Show()
             {
@@ -127,7 +128,8 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
             var go = new Button
             {
                 Text = link.Text, Alignment = HorizontalAlignment.Left, ClipText = true, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-                TooltipText = link.Object is null && link.Hero is null ? $"{link.Text}: shows the tile on the map" : $"{link.Text}: selects it and shows it on the map",
+                TooltipText = link.Object is null && link.Hero is null ? Texts.Line("editor.inspector.shows-tile", ("link", link.Text))
+                    : Texts.Line("editor.inspector.selects", ("link", link.Text)),
             };
             go.WithIcon(UiIcon.ArrowRight, UiIcons.ButtonSize, keepText: true);
             go.Pressed += () => jump(link);
@@ -191,9 +193,11 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
     }
 
     /// <summary>The objects' owner (no owner first); "—" while they differ.</summary>
-    public Choice<PlayerId?> Owner<TObject>(Container row, ObjectProperty<TObject, PlayerId?> property, IReadOnlyList<TObject> objects, string noOwner = "Unowned")
+    public Choice<PlayerId?> Owner<TObject>(Container row, ObjectProperty<TObject, PlayerId?> property, IReadOnlyList<TObject> objects,
+        string? noOwner = null)
         where TObject : MapObject =>
-        Choice(row, "Owner", new[] { (noOwner, (PlayerId?)null) }.Concat(Scenario.Players.Select(p => (p.Name, (PlayerId?)p.Id))), property, objects);
+        Choice(row, Texts.Line("common.owner"), new[] { (noOwner ?? Texts.Line("common.unowned"), (PlayerId?)null) }.Concat(Scenario.Players.Select(p => (p.Name, (PlayerId?)p.Id))),
+            property, objects);
 
     /// <summary>
     /// The objects' one field as a <see cref="PicturePicker"/> of <paramref name="items"/>, keyed by <paramref name="key"/> and read back
@@ -350,7 +354,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
             return objects[0];
         }
 
-        Box.AddChild(new Label { Text = $"{Capital(what)}: select one to edit", ThemeTypeVariation = UiTheme.QuietLabel });
+        Box.AddChild(new Label { Text = Texts.Line("editor.inspector.select-one", ("part", Capital(what))), ThemeTypeVariation = UiTheme.QuietLabel });
         return null;
     }
 
@@ -387,7 +391,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
 
         var row = new HBoxContainer();
         In(InspectorPart.Events).AddChild(row);
-        var items = new[] { ("— none —", "") }.Concat(names.Select(n => (n, n))).ToList();
+        var items = new[] { (Texts.Line("editor.inspector.none"), "") }.Concat(names.Select(n => (n, n))).ToList();
         if (shared.Differs)
         {
             items.Insert(0, (Differs, Differs));
@@ -401,12 +405,12 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
                 Edit(() => set(choice.Value().Length == 0 ? null : choice.Value()));
             }
         };
-        var create = new Button { Text = "New" }.WithIcon(UiIcon.Link, keepText: true);
+        var create = new Button { Text = Texts.Key("editor.inspector.new") }.WithIcon(UiIcon.Link, keepText: true);
         create.Pressed += () => Edit(() => NewEvent(kind, set));
         row.AddChild(create);
         if (current is not null)
         {
-            var open = new Button { Text = "Edit" }.WithIcon(UiIcon.Link, keepText: true);
+            var open = new Button { Text = Texts.Key("editor.inspector.edit") }.WithIcon(UiIcon.Link, keepText: true);
             open.Pressed += () => OpenEvent(current);
             row.AddChild(open);
         }
@@ -416,7 +420,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
     public EditResult NewEvent(MapEventKind kind, Func<string?, EditResult> use, IReadOnlyList<int>? towns = null)
     {
         var name = editor.MapEvents.UnusedName(kind.ToString().ToLowerInvariant());
-        editor.BeginStroke($"New {kind.ToString().ToLowerInvariant()} event");
+        editor.BeginStroke(Texts.Line("editor.inspector.new-event-step", ("kind", kind.NameInSentence())));
         try
         {
             var result = editor.MapEvents.Add(MapEventTemplates.Blank(name, kind, towns));
@@ -432,7 +436,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
     public void GarrisonRows(MapObjectId holder, Army troops)
     {
         var box = In(InspectorPart.Guard);
-        box.AddHeading("Garrison");
+        box.AddHeading(Texts.Line("editor.inspector.garrison"));
         var creatures = ArmyItems();
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
@@ -450,7 +454,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
     }
 
     /// <summary>The creatures for an army slot, "— empty —" first.</summary>
-    public List<PickerItem> ArmyItems() => [PickerItem.None("— empty —"), .. CreatureItems()];
+    public List<PickerItem> ArmyItems() => [PickerItem.None(Texts.Line("editor.inspector.empty")), .. CreatureItems()];
 
     /// <summary>
     /// Rows of creature stacks (a box's gifts or guard): one per stack and, while there are fewer than seven, an empty one to add another;
@@ -459,7 +463,7 @@ internal sealed class InspectorForm(VBoxContainer panel, MapEditorSession editor
     public List<(PicturePicker Creature, SpinBox Count)> StackRows(VBoxContainer panel, string title, IReadOnlyList<CreatureStack> stacks, Action changed)
     {
         panel.AddChild(new Label { Text = title });
-        List<PickerItem> items = [PickerItem.None("— none —"), .. CreatureItems()];
+        List<PickerItem> items = [PickerItem.None(Texts.Line("editor.inspector.none")), .. CreatureItems()];
         var shown = stacks.Count < Army.SlotCount ? stacks.Append(null) : stacks.Cast<CreatureStack?>();
         return shown.Select(stack =>
         {

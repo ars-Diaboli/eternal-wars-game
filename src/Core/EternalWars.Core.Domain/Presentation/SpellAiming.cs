@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Presentation;
 
@@ -70,16 +71,16 @@ public sealed class SpellAiming
         {
             if (battle.UnitAt(cell) is not { } unit)
             {
-                prompt($"{known.Spell.Name}: click a stack first (Esc cancels).");
+                prompt(Texts.Line("aim.battle.pick-stack", ("spell", known.Spell.Name)));
                 return true;
             }
 
             _firstAim = unit.Id;
             prompt(move
-                ? $"{known.Spell.Name}: click where {unit.Creature.Name} goes (Esc cancels)."
+                ? Texts.Line("aim.battle.pick-destination", ("spell", known.Spell.Name), ("creature", unit.Creature.Name))
                 : known.Effect.DrainPercent > 0
-                    ? $"{known.Spell.Name}: click the own stack that drinks the life (Esc cancels)."
-                    : $"{known.Spell.Name}: click the own stack that takes the blows meant for {unit.Creature.Name} (Esc cancels).");
+                    ? Texts.Line("aim.battle.pick-drinker", ("spell", known.Spell.Name))
+                    : Texts.Line("aim.battle.pick-martyr", ("spell", known.Spell.Name), ("creature", unit.Creature.Name)));
             return true;
         }
 

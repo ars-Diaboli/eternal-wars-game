@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Objects;
@@ -19,25 +20,26 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     /// <summary>A hero on a map dwelling's entrance buys creatures into its army, discounted by its own Stewardship (ADR-054).</summary>
     internal void RecruitAtDwelling(PlayerId player, MapObjectId dwellingId, int count)
     {
-        var dwelling = State.FindObject(dwellingId) as CreatureDwelling ?? throw new CommandRefusedException($"{dwellingId} is not a dwelling.");
+        var dwelling = State.FindObject(dwellingId) as CreatureDwelling ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a-dwelling",
+            ("object", dwellingId)));
         CommandGuard.NothingPending(State);
 
         var hero = State.HeroAt(dwelling.VisitPosition);
         if (hero is null || hero.Owner != player)
         {
-            throw new CommandRefusedException($"No own hero stands at the {dwelling.Definition.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-at", ("object", dwelling.Definition.Name)));
         }
 
         var available = dwelling.Available ?? 0;
         if (count < 1 || count > available)
         {
-            throw new CommandRefusedException($"Only {available} creatures wait here.");
+            throw new CommandRefusedException(KeyedLine.Plural("refusal.creatures-waiting", available));
         }
 
         var creature = State.Creatures.Get(dwelling.Creature);
         if (!hero.Army.CanAccept(creature.Id))
         {
-            throw new CommandRefusedException($"{hero.Name} has no free slot for {creature.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.no-slot-for", ("hero", hero.Name), ("creature", creature.Name)));
         }
 
         var price = RecruitmentOffer.AtDwelling(State, dwelling, hero).Each * count;
@@ -156,18 +158,18 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         var hero = context.HeroAt<SacrificialAltar>(player, altarId, out var altar);
         if (!SacrificeRules.For(ProgressionService.TownOf(State, hero)).HasFlag(SacrificeKind.Creatures))
         {
-            throw new CommandRefusedException($"{hero.Name} cannot sacrifice creatures.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.altar.no-creatures", ("hero", hero.Name)));
         }
 
-        var stack = (Army.IsValidSlot(slot) ? hero.Army[slot] : null) ?? throw new CommandRefusedException("The slot is empty.");
+        var stack = (Army.IsValidSlot(slot) ? hero.Army[slot] : null) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.slot-empty"));
         if (count < 1 || count > stack.Count)
         {
-            throw new CommandRefusedException($"The stack has {stack.Count} creatures.");
+            throw new CommandRefusedException(KeyedLine.Plural("refusal.stack-count", stack.Count));
         }
 
         if (count == hero.Army.Stacks.Sum(s => s.Stack.Count))
         {
-            throw new CommandRefusedException($"{hero.Name} must keep at least one creature.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.altar.keep-one", ("hero", hero.Name)));
         }
 
         hero.Army.Set(slot, count == stack.Count ? null : new CreatureStack(stack.Creature, stack.Count - count));
@@ -183,23 +185,23 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         var hero = context.HeroAt<SacrificialAltar>(player, altarId, out var altar);
         if (!SacrificeRules.For(ProgressionService.TownOf(State, hero)).HasFlag(SacrificeKind.Artifacts))
         {
-            throw new CommandRefusedException($"{hero.Name} cannot sacrifice artifacts.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.altar.no-artifacts", ("hero", hero.Name)));
         }
 
         if (!hero.Artifacts.Has(artifact))
         {
-            throw new CommandRefusedException($"{hero.Name} has no '{artifact}'.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.altar.has-no", ("hero", hero.Name), ("artifact", artifact)));
         }
 
         if (State.Artifacts.Get(artifact).IsGrail)
         {
-            throw new CommandRefusedException("The Grail is not given up on an altar.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.altar.grail"));
         }
 
         if (State.Artifacts.Get(artifact).IsAssembled)
         {
             // The altar takes pieces only (ADR-108, ADR-121).
-            throw new CommandRefusedException($"Take {State.Artifacts.Get(artifact).Name} apart first: the altar takes its pieces only.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.altar.apart-first", ("artifact", State.Artifacts.Get(artifact).Name)));
         }
 
         artifacts.Remove(hero, artifact);

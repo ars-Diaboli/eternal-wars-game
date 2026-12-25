@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -13,13 +14,15 @@ public partial class LayersPanel : VBoxContainer
 {
     private static readonly (string Text, MapLayer Layer)[] Rows =
     [
-        ("Terrain", MapLayer.Terrain), ("Roads", MapLayer.Roads), ("Rivers", MapLayer.Rivers), ("Objects", MapLayer.Objects),
-        ("Scenery", MapLayer.Scenery), ("Monsters", MapLayer.Monsters), ("Heroes", MapLayer.Heroes), ("Events", MapLayer.Events),
-        ("Start zones", MapLayer.StartZones),
+        (Texts.Key("editor.layers.terrain"), MapLayer.Terrain), (Texts.Key("editor.layers.roads"), MapLayer.Roads),
+            (Texts.Key("editor.layers.rivers"), MapLayer.Rivers), (Texts.Key("editor.layers.objects"), MapLayer.Objects),
+        (Texts.Key("editor.layers.scenery"), MapLayer.Scenery), (Texts.Key("editor.layers.monsters"), MapLayer.Monsters),
+            (Texts.Key("editor.layers.heroes"), MapLayer.Heroes), (Texts.Key("editor.layers.events"), MapLayer.Events),
+        (Texts.Key("editor.layers.start-zones"), MapLayer.StartZones),
     ];
 
     private readonly Dictionary<MapLayer, (CheckBox Shown, CheckBox? Locked)> _boxes = [];
-    private readonly CheckBox _grid = new() { Name = "Grid", Text = "Grid", TooltipText = "The tile grid over the ground" };
+    private readonly CheckBox _grid = new() { Name = "Grid", Text = Texts.Key("editor.layers.grid"), TooltipText = Texts.Key("editor.layers.grid-tip") };
     private MapLayers _layers = null!;
 
     /// <summary>The session's layers; <paramref name="showGrid"/> switches the grid, which <see cref="ShowGrid"/> then shows.</summary>
@@ -28,13 +31,14 @@ public partial class LayersPanel : VBoxContainer
         _layers = editor.Layers;
         AddChild(new Label
         {
-            Text = "A hidden or locked kind cannot be selected or erased.", AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            Text = Texts.Key("editor.layers.tip"), AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
         var table = new GridContainer { Columns = 2 };
         AddChild(table);
         foreach (var (text, layer) in Rows)
         {
-            var shown = new CheckBox { Name = $"Show{layer}", Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = $"Show {text.ToLowerInvariant()}" };
+            var shown = new CheckBox { Name = $"Show{layer}", Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                TooltipText = Texts.Line("editor.layers.show", ("layer", EnumNames.InSentence(Texts.Line(text)))) };
             shown.Toggled += on =>
             {
                 _layers.Show(layer, on);
@@ -44,7 +48,8 @@ public partial class LayersPanel : VBoxContainer
             CheckBox? locked = null;
             if ((MapLayers.Lockable & layer) != 0)
             {
-                locked = new CheckBox { Name = $"Lock{layer}", Text = "Locked", TooltipText = $"Lock {text.ToLowerInvariant()}: drawn, but not selected or erased" };
+                locked = new CheckBox { Name = $"Lock{layer}", Text = Texts.Key("editor.layers.locked"),
+                    TooltipText = Texts.Line("editor.layers.lock-tip", ("layer", EnumNames.InSentence(Texts.Line(text)))) };
                 locked.Toggled += on => _layers.Lock(layer, on);
                 table.AddChild(locked);
             }
@@ -62,7 +67,7 @@ public partial class LayersPanel : VBoxContainer
         table.AddChild(_grid);
         table.AddChild(new Control());
 
-        var reset = new Button { Text = "Show and unlock all", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        var reset = new Button { Text = Texts.Key("editor.layers.show-all"), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
         reset.Pressed += () =>
         {
             _layers.Show(MapLayer.All, true);

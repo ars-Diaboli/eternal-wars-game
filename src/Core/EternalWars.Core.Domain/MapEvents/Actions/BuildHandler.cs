@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
@@ -97,7 +98,9 @@ internal sealed class BuildHandler : MapEventActionHandler<BuildAction>
         return true;
     }
 
-    protected override string Line(BuildAction action, GameState? state) => $"Build {action.Building}{(action.Level > 1 ? $" up to level {action.Level}" : "")}";
+    protected override string Line(BuildAction action, GameState? state) => action.Level > 1
+        ? Texts.Line("event.do.build-to", ("building", action.Building), ("level", action.Level))
+        : Texts.Line("event.do.build", ("building", action.Building));
 
     protected override EventWorth Worth(IMapEventValuer valuer, BuildAction action) =>
         valuer.Town is { } town && town.Level(action.Building) < action.Level ? EventWorth.Gain(1000) : EventWorth.Nothing;

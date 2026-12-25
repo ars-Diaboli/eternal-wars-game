@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -14,7 +15,7 @@ public partial class RumoursPanel : VBoxContainer
 {
     private readonly TextEdit _text = new()
     {
-        PlaceholderText = "One rumour a line, for example:\nThey say the old bridge is guarded by something that does not sleep.",
+        PlaceholderText = Texts.Key("editor.rumours.example"),
         WrapMode = TextEdit.LineWrappingMode.Boundary,
         CustomMinimumSize = UiSizes.Height(320),
         SizeFlagsVertical = SizeFlags.ExpandFill,
@@ -31,11 +32,11 @@ public partial class RumoursPanel : VBoxContainer
         _editor = editor;
         AddChild(new Label
         {
-            Text = $"The taverns tell one rumour a week, in this order, starting over after the last (at most {ScenarioRules.MaxRumours}, each up to {ScenarioRules.RumourLength} characters).",
+            Text = Texts.Line("editor.rumours.tip", ("most", ScenarioRules.MaxRumours), ("length", ScenarioRules.RumourLength)),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
         AddChild(_text);
-        var apply = new Button { Text = "Apply rumours", SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        var apply = new Button { Text = Texts.Key("editor.rumours.apply"), SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
         apply.Pressed += Apply;
         AddChild(apply);
         AddChild(_status);
@@ -67,7 +68,7 @@ public partial class RumoursPanel : VBoxContainer
         _shown = before; // refused: the typed lines stay until applied
 
         _status.Text = result == EditResult.InvalidValue
-            ? $"Keep to {ScenarioRules.MaxRumours} rumours of at most {ScenarioRules.RumourLength} characters each."
+            ? Texts.Line("editor.rumours.too-many", ("most", ScenarioRules.MaxRumours), ("length", ScenarioRules.RumourLength))
             : GeneralSettingsPanel.RulesRefusal(result);
     }
 
@@ -84,9 +85,9 @@ public partial class RumoursPanel : VBoxContainer
 
         _status.Text = rumours.Count switch
         {
-            0 => "The map has no rumours.",
-            1 => "1 rumour.",
-            _ => $"{rumours.Count} rumours.",
+            0 => Texts.Line("editor.rumours.none"),
+            1 => Texts.Plural("editor.rumours.count", 1),
+            _ => Texts.Plural("editor.rumours.count", rumours.Count),
         };
     }
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Heroes;
 
@@ -22,8 +23,10 @@ public enum HeroFigure
 public static class HeroClassNames
 {
     /// <summary>Keep the original file identifiers independent of the hero type shown to players.</summary>
-    public static string DisplayName(this HeroClass type) =>
-        Localisation.Texts.Line(type == HeroClass.Warrior ? "hero.type.might" : "hero.type.magic");
+    public static string DisplayName(this HeroClass type) => type.Line().Text;
+
+    /// <summary><see cref="DisplayName"/> as a line, for a computer that may show another language.</summary>
+    public static KeyedLine Line(this HeroClass type) => KeyedLine.Of(type == HeroClass.Warrior ? "hero.type.might" : "hero.type.magic");
 }
 
 public enum SpecialtyKind
@@ -60,12 +63,14 @@ public sealed record HeroSpecialty(SpecialtyKind Kind, string Target, int Amount
     /// </summary>
     public string Describe(Magic.SpellCatalog? spells = null) => Kind switch
     {
-        SpecialtyKind.Resource => $"+{Amount.ToString(CultureInfo.InvariantCulture)} {Target} a day",
-        SpecialtyKind.Skill when Target == BuiltInSkills.Logistics && Amount > 0 => $"+{Amount.ToString(CultureInfo.InvariantCulture)} % movement, even without Logistics",
-        SpecialtyKind.Skill when Amount > 0 => $"+{Amount.ToString(CultureInfo.InvariantCulture)} Necromancy points (with {BuiltInSkills.Get(Target).Name})",
-        SpecialtyKind.Skill when Target == BuiltInSkills.Tactics => "Tactics: deploys 1 column deeper, 2 from hero level 10",
-        SpecialtyKind.Skill when BuiltInSkills.Contains(Target) => $"{BuiltInSkills.Get(Target).Name}: the skill's effect +{SkillEffects.SpecialtyPercentPerLevel} % a hero level",
-        SpecialtyKind.Spell => $"{(spells is not null && spells.TryGet(Target, out var spell) ? spell.Name : Target)}: +3 % a hero level",
+        SpecialtyKind.Resource => Texts.Line("specialty.resource", ("amount", Amount),
+            ("resource", Enum.TryParse<ResourceType>(Target, ignoreCase: true, out var resource) ? resource.NameInSentence() : Target)),
+        SpecialtyKind.Skill when Target == BuiltInSkills.Logistics && Amount > 0 => Texts.Line("specialty.movement", ("percent", Amount)),
+        SpecialtyKind.Skill when Amount > 0 => Texts.Line("specialty.necromancy", ("points", Amount), ("skill", BuiltInSkills.Get(Target).Name)),
+        SpecialtyKind.Skill when Target == BuiltInSkills.Tactics => Texts.Line("specialty.tactics"),
+        SpecialtyKind.Skill when BuiltInSkills.Contains(Target) =>
+            Texts.Line("specialty.skill", ("skill", BuiltInSkills.Get(Target).Name), ("percent", SkillEffects.SpecialtyPercentPerLevel)),
+        SpecialtyKind.Spell => Texts.Line("specialty.spell", ("spell", spells is not null && spells.TryGet(Target, out var spell) ? spell.Name : Target)),
         _ => ToString(),
     };
 

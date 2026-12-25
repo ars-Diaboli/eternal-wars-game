@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -16,9 +17,9 @@ internal sealed class StartCheck : IMapCheck
             .Select(player => scenario.ObjectsOf<Town>()
                     .Where(t => t.Owner is null && scenario.Map.Contains(t.VisitPosition) && scenario.Map.GetStartZone(t.VisitPosition) == player.Id)
                     .ToList() is [var town]
-                ? new MapIssue(IssueSeverity.Warning, $"Player {player.Name} has no starting hero or town.", town.VisitPosition)
+                ? new MapIssue(IssueSeverity.Warning, Texts.Line("check.player.no-start", ("player", player.Name)), town.VisitPosition)
                 {
-                    Fix = new OwnerFix($"Give {town.Name}, the neutral town in the start zone, to {player.Name}", town.Id, null, player.Id),
+                    Fix = new OwnerFix(Texts.Line("check.fix.start-zone-town", ("town", town.Name), ("player", player.Name)), town.Id, null, player.Id),
                 }
-                : new MapIssue(IssueSeverity.Warning, $"Player {player.Name} has no starting hero or town."));
+                : new MapIssue(IssueSeverity.Warning, Texts.Line("check.player.no-start", ("player", player.Name))));
 }

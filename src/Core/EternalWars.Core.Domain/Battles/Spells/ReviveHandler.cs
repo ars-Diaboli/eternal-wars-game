@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -11,8 +12,8 @@ internal sealed class ReviveHandler : StackByStackHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Revive;
 
-    public override string? AimRefusal(CastContext cast, BattleUnit unit) =>
-        BattleMagic.Missing(unit) == 0 ? $"{unit.Creature.Name} has nothing to revive." : null;
+    public override KeyedLine? AimRefusal(CastContext cast, BattleUnit unit) =>
+        BattleMagic.Missing(unit) == 0 ? KeyedLine.Of("refusal.cast.nothing-to-revive", ("creature", unit.Creature.Name)) : null;
 
     public override bool SpreadsTo(BattleUnit unit) => BattleMagic.Missing(unit) > 0;
 

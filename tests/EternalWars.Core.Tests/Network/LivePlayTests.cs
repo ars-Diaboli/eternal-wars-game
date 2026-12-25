@@ -77,7 +77,7 @@ public class LivePlayTests
         Assert.True(host.IsPaused);
         var (seat, reason) = Assert.Single(host.Waiting);
         Assert.Equal(Red, seat);
-        Assert.StartsWith("Bob (Red) left the game", reason);
+        Assert.StartsWith("Bob (Red) left the game", reason?.Text);
         Assert.Equal(host.PauseReason, cid.Paused);
         var waiting = Assert.Single(cid.PausedWaiting);
         Assert.Equal(Red, waiting.Seat);
@@ -172,7 +172,7 @@ public class LivePlayTests
 
         session.EndTurn();
 
-        Assert.Equal("Nobody plays Red yet.", Assert.Single(host.Waiting).Reason);
+        Assert.Equal("Nobody plays Red yet.", Assert.Single(host.Waiting).Reason.Text);
         host.HandToComputer(Red).ThrowIfRejected();
         Assert.False(host.IsPaused);
         Assert.True(new AdventureAi(session).PlayTurn());

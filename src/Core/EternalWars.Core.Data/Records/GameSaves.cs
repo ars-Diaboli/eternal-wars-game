@@ -2,6 +2,7 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -251,7 +252,7 @@ public static class GameSaves
             var version = label.FormatVersion ?? 1;
             if (version > GameRecordDocument.CurrentFormatVersion && label.Save is null && label.Replay is null && label.MapName is null)
             {
-                return new SaveEntry(file, null, $"Game record version {version} requires a newer game.", version);
+                return new SaveEntry(file, null, Texts.Line("save.needs-newer-game", ("version", version)), version);
             }
 
             var info = label.Save ?? new SaveInfo(

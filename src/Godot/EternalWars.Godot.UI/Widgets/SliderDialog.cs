@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -57,7 +58,7 @@ public partial class SliderDialog : CanvasLayer
     private int _choice;
     private readonly HSlider _slider = new() { CustomMinimumSize = UiSizes.Width(320), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Step = 1 };
     private readonly Label _count = new() { CustomMinimumSize = UiSizes.Width(120), HorizontalAlignment = HorizontalAlignment.Center };
-    private readonly SpinBox _typed = new() { Step = 1, Rounded = true, SelectAllOnFocus = true, TooltipText = "Type a number" };
+    private readonly SpinBox _typed = new() { Step = 1, Rounded = true, SelectAllOnFocus = true, TooltipText = Texts.Key("widget.slider-dialog.type-number") };
     private CostLabel? _total;
     private HBoxContainer? _after;
     private Button? _confirm;
@@ -110,9 +111,10 @@ public partial class SliderDialog : CanvasLayer
             frame.Content.AddChild(new HSeparator());
         }
 
-        var minus = new Button { Text = "−", TooltipText = "One fewer" }.WithIcon(UiIcon.Minus);
-        var plus = new Button { Text = "+", TooltipText = "One more" }.WithIcon(UiIcon.Plus);
-        var max = new Button { Text = "Max", TooltipText = _request.CostOfOne is null ? "All of them" : "As many as you can pay for" };
+        var minus = new Button { Text = "−", TooltipText = Texts.Key("widget.slider-dialog.one-fewer") }.WithIcon(UiIcon.Minus);
+        var plus = new Button { Text = "+", TooltipText = Texts.Key("widget.slider-dialog.one-more") }.WithIcon(UiIcon.Plus);
+        var max = new Button { Text = Texts.Key("widget.slider-dialog.max"), TooltipText = _request.CostOfOne is null
+            ? Texts.Key("widget.slider-dialog.all") : Texts.Key("widget.slider-dialog.all-affordable") };
         _slider.MinValue = _request.Min;
         _slider.MaxValue = _request.Max;
         _slider.Value = Math.Clamp(_request.Value, _request.Min, _request.Max);
@@ -213,15 +215,15 @@ public partial class SliderDialog : CanvasLayer
             _after = new HBoxContainer();
             if (!one.IsEmpty)
             {
-                frame.Content.AddChild(Line("Cost of one", new CostLabel(one, null)));
+                frame.Content.AddChild(Line(Texts.Line("widget.slider-dialog.cost-one"), new CostLabel(one, null)));
             }
-            frame.Content.AddChild(Line("Total", _total));
-            var balance = Line("After paying", _after);
+            frame.Content.AddChild(Line(Texts.Line("widget.slider-dialog.total"), _total));
+            var balance = Line(Texts.Line("widget.slider-dialog.after-paying"), _after);
             balance.Visible = !one.IsEmpty;
             frame.Content.AddChild(balance);
         }
 
-        var cancel = _cancel = new Button { Text = "Cancel" };
+        var cancel = _cancel = new Button { Text = Texts.Key("common.cancel") };
         cancel.Pressed += Cancel;
         var confirm = _confirm = new Button { Text = _request.Confirm };
         confirm.Pressed += Confirm;
@@ -292,7 +294,7 @@ public partial class SliderDialog : CanvasLayer
     {
         var value = Value;
         _typed.SetValueNoSignal(value);
-        _count.Text = _request.Describe?.Invoke(value) ?? $"{value} of {_request.Max}";
+        _count.Text = _request.Describe?.Invoke(value) ?? Texts.Line("widget.slider-dialog.value", ("value", value), ("max", _request.Max));
         if (_request.CostOfOne is not { } one || _total is null || _after is null)
         {
             return;

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -51,9 +52,10 @@ public static class PrimalFury
     /// <summary>What a warcry does, as the spell book says it (ADR-067, ADR-493).</summary>
     public static string Describe(Warcry warcry) => warcry switch
     {
-        Warcry.Rally => $"Own stacks get +{RallyMorale} morale for {RallyRounds} rounds.",
-        Warcry.Intimidate => $"Enemy stacks get {IntimidateMorale} morale and {IntimidateInitiativePercent} % initiative for {IntimidateRounds} rounds.",
-        _ => $"Each enemy stack loses its next action with {TerrorChancePercent} % chance.",
+        Warcry.Rally => Texts.Line("warcry.rally", ("morale", RallyMorale), ("rounds", RallyRounds)),
+        Warcry.Intimidate => Texts.Line("warcry.intimidate",
+            ("morale", IntimidateMorale), ("initiative", IntimidateInitiativePercent), ("rounds", IntimidateRounds)),
+        _ => Texts.Line("warcry.terror", ("chance", TerrorChancePercent)),
     };
 
     /// <summary>A warcry's level, 1 to 3: the Warcry skill level and the war lodge level it needs (ADR-067, ADR-071).</summary>

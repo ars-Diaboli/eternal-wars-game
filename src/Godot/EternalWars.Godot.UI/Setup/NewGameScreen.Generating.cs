@@ -129,7 +129,7 @@ public partial class NewGameScreen
         _status.Text = Texts.Line("generate.problems", (
             "problems", string.Join(" ", result.Problems)),
             ("advisory", advisory),
-            ("change", Texts.Key(GameOptionsForm.ShowsSeed ? "generate.change-seed" : "generate.change-settings")));
+            ("change", Texts.Line(GameOptionsForm.ShowsSeed ? "generate.change-seed" : "generate.change-settings")));
     }
 
     /// <summary>Gives up the map being made, if one is: its result is dropped when it comes.</summary>
@@ -142,7 +142,7 @@ public partial class NewGameScreen
 
         _generation.Cancel();
         HideGenerating();
-        _status.Text = Texts.Line("generate.cancelled");
+        _status.Text = Texts.Key("generate.cancelled");
     }
 
     /// <summary>The loading screen: what is being made, the seconds so far and Cancel (which has the focus, so Enter cancels too).</summary>
@@ -150,7 +150,7 @@ public partial class NewGameScreen
     {
         _generatingBox = new LoadingScreen();
         AddChild(_generatingBox);
-        _generatingBox.Begin(name, $"{size} × {size}   ·   {_options.Difficulty}", generating: true);
+        _generatingBox.Begin(name, $"{size} × {size}   ·   {_options.Difficulty.Name()}", generating: true);
         _generatingBox.Stage(Texts.Line("loading.land"), 1f / 34);
         var shield = new Control { AnchorRight = 1, AnchorBottom = 1 };
         _generatingBox.AddChild(shield);

@@ -25,19 +25,19 @@ internal sealed class HeroFormationSection : HeroSection
         : base(panel)
     {
         Row.AddChild(_diagram);
-        var choices = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, AccessibilityName = Texts.Line("hero.formation") };
+        var choices = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, AccessibilityName = Texts.Key("hero.formation") };
         Row.AddChild(choices);
         var group = new ButtonGroup { AllowUnpress = false };
         foreach (var formation in Enum.GetValues<ArmyFormation>())
         {
-            var name = Formations.Name(formation);
+            var name = Formations.NameKey(formation);
             var button = new Button
             {
                 Text = name,
                 AccessibilityName = name,
                 ToggleMode = true,
                 ButtonGroup = group,
-                TooltipText = Texts.Line(formation == ArmyFormation.Tight ? "hero.formation.tight" : "hero.formation.loose"),
+                TooltipText = formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight") : Texts.Key("hero.formation.loose"),
             }.WithIcon(Icon(formation), UiIcons.BarSize);
             button.Pressed += () => Choose(formation);
             button.MouseEntered += () => Preview(formation);

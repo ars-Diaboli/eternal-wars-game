@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Magic.AdventureSpells;
 
@@ -15,7 +16,7 @@ internal sealed class EavesdropHandler : AdventureSpellHandler
 
     public override bool NeedsTarget(GameState state, Hero hero) => true;
 
-    public override string? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed)
+    public override KeyedLine? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed)
     {
         if (!aimed)
         {
@@ -24,20 +25,20 @@ internal sealed class EavesdropHandler : AdventureSpellHandler
 
         if (AdventureMagic.EavesdropTown(state, target) is not { } town)
         {
-            return "Eavesdrop needs a town to listen to.";
+            return KeyedLine.Of("refusal.eavesdrop.needs-town");
         }
 
         if (town.Owner is { } owner && (owner == hero.Owner || state.AreAllies(owner, hero.Owner)))
         {
-            return "Eavesdrop listens only to enemy towns.";
+            return KeyedLine.Of("refusal.eavesdrop.enemy-only");
         }
 
         return rank >= 2
-            ? AdventureIntel.Explored(state, hero.Owner, town) ? null : "Eavesdrop needs a town the player has explored."
-            : AdventureIntel.InSight(state, hero.Owner, town) ? null : "Eavesdrop at rank I needs a town in sight.";
+            ? AdventureIntel.Explored(state, hero.Owner, town) ? null : KeyedLine.Of("refusal.eavesdrop.explored")
+            : AdventureIntel.InSight(state, hero.Owner, town) ? null : KeyedLine.Of("refusal.eavesdrop.in-sight");
     }
 
-    public override string Aim(int rank) => rank >= 2 ? "Eavesdrop: click an enemy town." : "Eavesdrop: click an enemy town in sight.";
+    public override string Aim(int rank) => Texts.Line(rank >= 2 ? Texts.Key("aim.eavesdrop") : Texts.Key("aim.eavesdrop-sight"));
 
     public override void Cast(AdventureCast cast)
     {

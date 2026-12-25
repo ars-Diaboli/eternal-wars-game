@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
 
@@ -17,6 +18,8 @@ internal sealed class NameCheck : IMapCheck
             .Select(g => g.OrderBy(o => o.Id.Value).ToList())
             .Select(same => new MapIssue(
                 IssueSeverity.Error,
-                $"{same.Count} objects are named \"{same[0].Name}\" ({string.Join(", ", same.Select(o => $"the {o.Definition.Name} at {o.VisitPosition.X}, {o.VisitPosition.Y}"))}); an object's name must be its own.",
+                Texts.Plural("check.name.used-twice", same.Count, ("name", same[0].Name),
+                    ("objects", string.Join(", ", same.Select(o => Texts.Line("condition.object-at", ("object", o.Definition.Name),
+                        ("x", o.VisitPosition.X), ("y", o.VisitPosition.Y)))))),
                 same[1].VisitPosition));
 }

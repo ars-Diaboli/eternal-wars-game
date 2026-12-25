@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Magic;
@@ -47,36 +48,36 @@ public static class MagicRules
     /// Why the spells a map fixes for a town's guild (<see cref="Town.FixedGuildSpells"/>, map v30) are wrong, or null: each must be a known spell of
     /// the town's school, of a level the guild has, listed once, and no level may list more than the guild offers there (3 / 3 / 2 / 2).
     /// </summary>
-    public static string? GuildSpellsProblem(SpellCatalog spells, TownTypeId townType, IReadOnlyList<Common.SpellId> fixedSpells)
+    public static KeyedLine? GuildSpellsProblem(SpellCatalog spells, TownTypeId townType, IReadOnlyList<Common.SpellId> fixedSpells)
     {
         foreach (var id in fixedSpells)
         {
             if (!spells.TryGet(id, out var spell))
             {
-                return $"'{id}' is not a spell.";
+                return KeyedLine.Of("refusal.guild.not-a-spell", ("spell", id));
             }
 
             if (spell.School != townType)
             {
-                return $"{spell.Name} is not a spell of the {townType} school.";
+                return KeyedLine.Of("refusal.guild.wrong-school", ("spell", spell.Name), ("town", townType));
             }
 
             if (spell.Level < 1 || spell.Level > GuildSpellsPerLevel.Count)
             {
-                return $"{spell.Name} is a level {spell.Level} spell; a guild teaches levels 1 to {GuildSpellsPerLevel.Count}.";
+                return KeyedLine.Of("refusal.guild.level", ("spell", spell.Name), ("level", spell.Level), ("levels", GuildSpellsPerLevel.Count));
             }
         }
 
         if (fixedSpells.GroupBy(s => s).FirstOrDefault(g => g.Count() > 1) is { } twice)
         {
-            return $"{spells.Get(twice.Key).Name} is listed twice.";
+            return KeyedLine.Of("refusal.guild.twice", ("spell", spells.Get(twice.Key).Name));
         }
 
         foreach (var level in fixedSpells.GroupBy(s => spells.Get(s).Level))
         {
             if (level.Count() > GuildSpellsPerLevel[level.Key - 1])
             {
-                return $"{level.Count()} level {level.Key} spells; the guild offers {GuildSpellsPerLevel[level.Key - 1]}.";
+                return KeyedLine.Of("refusal.guild.too-many", ("listed", level.Count()), ("level", level.Key), ("offered", GuildSpellsPerLevel[level.Key - 1]));
             }
         }
 
@@ -129,25 +130,25 @@ public static class MagicRules
         town.SchoolSpells.GetValueOrDefault(school) ?? [];
 
     /// <summary>Why the visiting hero cannot buy a spell book here, or null: it needs a mage guild, an own hero without a book, and 500 gold.</summary>
-    public static string? CheckBuySpellBook(GameState state, Town town)
+    public static KeyedLine? CheckBuySpellBook(GameState state, Town town)
     {
         if (town.Level(BuiltInBuildings.MageGuild) < 1)
         {
-            return $"{town.Name} has no mage guild.";
+            return KeyedLine.Of("refusal.book.no-guild", ("town", town.Name));
         }
 
         if (TownRules.VisitingHero(state, town) is not { } hero)
         {
-            return $"No own hero is visiting {town.Name}.";
+            return KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name));
         }
 
         if (hero.HasSpellBook)
         {
-            return $"{hero.Name} already has a spell book.";
+            return KeyedLine.Of("refusal.book.has-one", ("hero", hero.Name));
         }
 
         return town.Owner is { } owner && !state.GetPlayer(owner).Resources.CanAfford(SpellBookCost)
-            ? "Not enough gold for a spell book."
+            ? KeyedLine.Of("refusal.book.no-gold")
             : null;
     }
 }

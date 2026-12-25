@@ -1,5 +1,7 @@
+using System.Globalization;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
@@ -122,7 +124,8 @@ public static class MapOverlays
         }
 
         return new MapOverlay(OverlayKind.Passability, level,
-            [new("Entrance", new(TintKind.Entrance)), new("Blocked", new(TintKind.Blocked)), new("Guarded by a monster", new(TintKind.Guarded))],
+            [new(Texts.Line("overlay.entrance"), new(TintKind.Entrance)), new(Texts.Line("overlay.blocked"), new(TintKind.Blocked)),
+                new(Texts.Line("overlay.guarded"), new(TintKind.Guarded))],
             cells, [], "");
     }
 
@@ -147,9 +150,9 @@ public static class MapOverlays
 
         var owners = tinted.Where(t => t.Owner is not null).Select(t => t.Owner!.Value).Distinct().OrderBy(p => p.Value).ToList();
         var legend = owners.Select(p => new OverlayBand(Name(state, p), new(TintKind.Player, Colour(state, p)))).ToList();
-        legend.Add(new OverlayBand("Neutral", new(TintKind.Neutral)));
+        legend.Add(new OverlayBand(Texts.Line("overlay.neutral"), new(TintKind.Neutral)));
         var cells = tinted.Select(t => new OverlayCell(t.Tile, t.Owner is { } owner ? owners.IndexOf(owner) : owners.Count)).ToList();
-        return new MapOverlay(OverlayKind.Owners, level, legend, cells, [], tinted.Count == 0 ? "Nothing on this level can have an owner." : "");
+        return new MapOverlay(OverlayKind.Owners, level, legend, cells, [], tinted.Count == 0 ? Texts.Line("overlay.no-ownable") : "");
     }
 
     /// <summary>
@@ -164,14 +167,14 @@ public static class MapOverlays
         var guarded = state.Map.Positions(level).Select(t => (Tile: t, Power: analysis.GuardStrength(t))).Where(g => g.Power > 0).ToList();
         if (guarded.Count == 0)
         {
-            return new MapOverlay(OverlayKind.GuardStrength, level, [], [], [], "No monster guards this level.");
+            return new MapOverlay(OverlayKind.GuardStrength, level, [], [], [], Texts.Line("overlay.no-monster"));
         }
 
-        const string note = "Army power of the monsters around a cell: count × fight value; an open count as the middle of its range.";
+        var note = Texts.Line("overlay.power-note");
         var (weakest, strongest) = (guarded.Min(g => g.Power), guarded.Max(g => g.Power));
         if (weakest == strongest)
         {
-            return new MapOverlay(OverlayKind.GuardStrength, level, [new($"Power {weakest:N0}", new(TintKind.Heat, 100))],
+            return new MapOverlay(OverlayKind.GuardStrength, level, [new(Texts.Line("overlay.power", ("power", Power(weakest))), new(TintKind.Heat, 100))],
                 [.. guarded.Select(g => new OverlayCell(g.Tile, 0))], [], note);
         }
 
@@ -182,7 +185,8 @@ public static class MapOverlays
         var legend = new List<OverlayBand>();
         for (var band = 0; band < GuardBands; band++)
         {
-            legend.Add(new OverlayBand($"Power {Edge(band):N0} – {Edge(band + 1):N0}", new(TintKind.Heat, band * 100 / (GuardBands - 1))));
+            legend.Add(new OverlayBand(Texts.Line("overlay.power-range", ("from", Power(Edge(band))), ("to", Power(Edge(band + 1)))),
+                new(TintKind.Heat, band * 100 / (GuardBands - 1))));
         }
 
         return new MapOverlay(OverlayKind.GuardStrength, level, legend, [.. guarded.Select(g => new OverlayCell(g.Tile, Band(g.Power)))], [], note);
@@ -206,11 +210,12 @@ public static class MapOverlays
             }
         }
 
-        var legend = Enumerable.Range(1, ReachDays).Select(d => new OverlayBand(d == 1 ? "1 day" : $"{d} days", new(TintKind.Day, d))).ToList();
-        legend.Add(new OverlayBand($"More than {ReachDays} days", new(TintKind.Day, ReachDays + 1)));
-        var from = start.Tile.Level == level ? "" : $" The start is on the other level.";
+        var legend = Enumerable.Range(1, ReachDays).Select(d => new OverlayBand(Texts.Plural("overlay.days", d), new(TintKind.Day, d))).ToList();
+        legend.Add(new OverlayBand(Texts.Plural("overlay.more-days", ReachDays), new(TintKind.Day, ReachDays + 1)));
         return new MapOverlay(OverlayKind.Reach, level, legend, cells, [],
-            $"From {Name(state, start.Player)}'s start at {start.Tile.X}, {start.Tile.Y}, past guards and pickups.{from}");
+            start.Tile.Level == level
+                ? Texts.Line("overlay.reach", ("player", Name(state, start.Player)), ("x", start.Tile.X), ("y", start.Tile.Y))
+                : Texts.Line("overlay.reach-other-level", ("player", Name(state, start.Player)), ("x", start.Tile.X), ("y", start.Tile.Y)));
     }
 
     /// <summary>
@@ -232,9 +237,10 @@ public static class MapOverlays
         var owners = state.Map.StartZoneOwners.OrderBy(p => p.Value).ToList();
         var startCells = state.Map.Positions(level).Where(t => state.Map.GetStartZone(t) is not null)
             .Select(t => new OverlayCell(t, owners.IndexOf(state.Map.GetStartZone(t)!.Value))).ToList();
-        var legend = owners.Select(p => new OverlayBand($"Start zone of {Name(state, p)}", new(TintKind.Player, Colour(state, p)))).ToList();
-        var none = owners.Count == 0 ? "No start zone is painted. " : "";
-        return new MapOverlay(OverlayKind.Zones, level, legend, startCells, [], (none + note).Trim());
+        var legend = owners.Select(p => new OverlayBand(Texts.Line("overlay.start-zone", ("player", Name(state, p))),
+            new(TintKind.Player, Colour(state, p)))).ToList();
+        var none = owners.Count == 0 ? Texts.Line("overlay.no-start-zone") : "";
+        return new MapOverlay(OverlayKind.Zones, level, legend, startCells, [], $"{none} {note}".Trim());
     }
 
     /// <summary>
@@ -258,8 +264,8 @@ public static class MapOverlays
         string Cells(int eighths) => FormattableString.Invariant($"{eighths / (double)ReliefLimits.StepsPerCell:0.##}");
         OverlayBand[] legend =
         [
-            new($"Every {Cells(ContourStep)} cell of height", new(TintKind.Contour, 0)),
-            new("Every whole cell", new(TintKind.Contour, 1)),
+            new(Texts.Line("overlay.contour", ("cells", Cells(ContourStep))), new(TintKind.Contour, 0)),
+            new(Texts.Line("overlay.whole-contour"), new(TintKind.Contour, 1)),
         ];
         var lines = new List<OverlayLine>();
         // A line where some corner is below the height and some at or above it: the steps above the lowest corner, up to the highest.
@@ -268,7 +274,7 @@ public static class MapOverlays
             Trace(map, level, height, height % ReliefLimits.StepsPerCell == 0 ? 1 : 0, lines);
         }
 
-        var note = low == high ? $"The ground is flat at {Cells(low)} cells." : $"From {Cells(low)} to {Cells(high)} cells high.";
+        var note = low == high ? Texts.Line("overlay.flat", ("cells", Cells(low))) : Texts.Line("overlay.heights", ("low", Cells(low)), ("high", Cells(high)));
         return new MapOverlay(OverlayKind.Height, level, legend, [], lines, note);
     }
 
@@ -312,8 +318,10 @@ public static class MapOverlays
         }
     }
 
+    private static string Power(long power) => power.ToString("N0", CultureInfo.InvariantCulture);
+
     private static string Name(GameState state, PlayerId player) =>
-        state.HasPlayer(player) ? state.GetPlayer(player).Name : $"Player {player.Value + 1}";
+        state.HasPlayer(player) ? state.GetPlayer(player).Name : Texts.Line("editor.players.player-name", ("number", player.Value + 1));
 
     private static int Colour(GameState state, PlayerId player) => state.HasPlayer(player) ? state.GetPlayer(player).Colour : player.Value;
 }

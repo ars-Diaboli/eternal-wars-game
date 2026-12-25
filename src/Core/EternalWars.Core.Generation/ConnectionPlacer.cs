@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -146,7 +147,7 @@ public static class ConnectionPlacer
 
         if (made.Count < connection.Passages)
         {
-            map.Problem($"Connection {connection.From} - {connection.To}: room for {made.Count} of {connection.Passages} passages.");
+            map.Problem(Texts.Plural("gen.connection.passages", connection.Passages, ("from", connection.From), ("to", connection.To), ("made", made.Count)));
         }
     }
 
@@ -157,7 +158,7 @@ public static class ConnectionPlacer
         {
             if (strict)
             {
-                map.Problem($"Connection {connection.From} - {connection.To}: the zones have no wall between them to open.");
+                map.Problem(Texts.Line("gen.connection.no-wall", ("from", connection.From), ("to", connection.To)));
             }
 
             return;
@@ -351,7 +352,7 @@ public static class ConnectionPlacer
         var definition = map.Definition(BuiltInMapObjects.ColouredId(BuiltInMapObjects.KeymasterTent, colour));
         if (Spot(map, definition, a, template.Zones[a].Level, [], random) is not { } at)
         {
-            map.Problem($"Connection {connection.From} - {connection.To}: no room for the Keymaster's Tent.");
+            map.Problem(Texts.Line("gen.connection.no-tent", ("from", connection.From), ("to", connection.To)));
             return;
         }
 
@@ -443,7 +444,7 @@ public static class ConnectionPlacer
     {
         if (!map.IsFree(at))
         {
-            map.Problem($"A guard of {value} power found no free tile at {at}.");
+            map.Problem(Texts.Line("gen.guard.no-tile", ("power", value), ("at", at)));
             return;
         }
 
@@ -464,7 +465,7 @@ public static class ConnectionPlacer
         if (Spot(map, definition, a, template.Zones[a].Level, near, random) is not { } first
             || Spot(map, definition, b, template.Zones[b].Level, near, random, avoid: first) is not { } second)
         {
-            map.Problem($"Connection {connection.From} - {connection.To}: no room for a gate in each zone.");
+            map.Problem(Texts.Line("gen.connection.no-gate", ("from", connection.From), ("to", connection.To)));
             return;
         }
 
@@ -487,7 +488,7 @@ public static class ConnectionPlacer
                 }
                 else
                 {
-                    map.Problem($"A gate of {connection.From} - {connection.To} has no free tile in front of it for a guard.");
+                    map.Problem(Texts.Line("gen.connection.gate-guard", ("from", connection.From), ("to", connection.To)));
                 }
             }
         }

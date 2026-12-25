@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
@@ -111,7 +112,7 @@ public sealed class MapEditorSession : IUndoSession
     /// its ids and links. The selection is let go.
     /// </summary>
     public EditResult Resize(int width, int height, ResizeAnchor anchor = ResizeAnchor.TopLeft) =>
-        _resizer.Apply($"Resize to {width} × {height}", CheckResize(width, height, anchor));
+        _resizer.Apply(Localisation.Texts.Line("edit.map.resize", ("width", width), ("height", height)), CheckResize(width, height, anchor));
 
     /// <summary>
     /// What <see cref="Crop"/> would do: refused without selected tiles (<see cref="EditResult.InvalidTarget"/>) or when the box round
@@ -121,7 +122,7 @@ public sealed class MapEditorSession : IUndoSession
 
     /// <summary>Crops the map to the box round the selected tiles, as <see cref="Resize"/> cuts: one undo step.</summary>
     public EditResult Crop() => CheckCrop() is var check && check.Result == EditResult.Ok
-        ? _resizer.Apply($"Crop to {check.Width} × {check.Height}", check)
+        ? _resizer.Apply(Localisation.Texts.Line("edit.map.crop", ("width", check.Width), ("height", check.Height)), check)
         : check.Result;
 
     /// <summary>What <see cref="Shift"/> would do: refused (<see cref="EditResult.InvalidValue"/>) when the move is as long as the map.</summary>
@@ -131,7 +132,7 @@ public sealed class MapEditorSession : IUndoSession
     /// Moves everything on the map by (<paramref name="dx"/>, <paramref name="dy"/>) tiles on a map of the same size, as one undo step:
     /// what leaves on one side is cut as <see cref="Resize"/> cuts, and new ground comes in on the other.
     /// </summary>
-    public EditResult Shift(int dx, int dy) => _resizer.Apply($"Shift by {dx}, {dy}", CheckShift(dx, dy));
+    public EditResult Shift(int dx, int dy) => _resizer.Apply(Localisation.Texts.Line("edit.map.shift", ("dx", dx), ("dy", dy)), CheckShift(dx, dy));
 
     /// <summary>
     /// Runs <paramref name="edits"/> (calls of the editors) as one undo step named <paramref name="description"/>; inside an open stroke
@@ -172,7 +173,7 @@ public sealed class MapEditorSession : IUndoSession
         }
 
         var result = EditResult.Ok;
-        _context.AsOneStep($"Fix: {fix.Text}", () => result = fix.Apply(this));
+        _context.AsOneStep(Localisation.Texts.Line("edit.fix", ("fix", fix.Text)), () => result = fix.Apply(this));
         return result;
     }
 

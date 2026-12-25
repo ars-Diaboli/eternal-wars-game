@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -15,7 +16,7 @@ namespace EternalWars.Godot.UI.Editor;
 /// </summary>
 public partial class TextsPanel : VBoxContainer
 {
-    private readonly LineEdit _search = new() { PlaceholderText = "Search the texts", ClearButtonEnabled = true };
+    private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("editor.texts.search"), ClearButtonEnabled = true };
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly VBoxContainer _rows = new();
     private readonly List<Row> _shown = [];
@@ -26,7 +27,7 @@ public partial class TextsPanel : VBoxContainer
         _editor = editor;
         AddChild(new Label
         {
-            Text = "Every text of the map in one list, so it can be read through and later translated. A change here is the same edit as in its own panel.",
+            Text = Texts.Key("editor.texts.tip"),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
         _search.TextChanged += _ => Filter();
@@ -41,16 +42,16 @@ public partial class TextsPanel : VBoxContainer
     /// <summary>What a refused text has to be.</summary>
     public static string Refusal(MapText text) => text.Kind switch
     {
-        MapTextKind.MapName or MapTextKind.PlayerName => "A name cannot be blank.",
-        MapTextKind.HeroName => $"A hero's name has 1 to {Hero.NameLength} characters and is not only digits.",
-        MapTextKind.HeroBiography => $"A biography has at most {Hero.BiographyLength} characters.",
-        MapTextKind.ObjectName => $"An object's name has at most {MapObject.NameLength} characters and is not only digits.",
-        MapTextKind.Rumour => $"A rumour is one line of 1 to {ScenarioRules.RumourLength} characters; the Rumours tab removes one.",
+        MapTextKind.MapName or MapTextKind.PlayerName => Texts.Line("editor.texts.blank-name"),
+        MapTextKind.HeroName => Texts.Line("editor.texts.hero-name", ("length", Hero.NameLength)),
+        MapTextKind.HeroBiography => Texts.Line("editor.texts.biography", ("length", Hero.BiographyLength)),
+        MapTextKind.ObjectName => Texts.Line("editor.texts.object-name", ("length", MapObject.NameLength)),
+        MapTextKind.Rumour => Texts.Line("editor.texts.rumour", ("length", ScenarioRules.RumourLength)),
         MapTextKind.RiddleQuestion or MapTextKind.RiddleAnswer or MapTextKind.RiddleWrongAnswer =>
-            "A riddle's texts cannot be blank, and its three answers must differ.",
+            Texts.Line("editor.texts.riddle"),
         MapTextKind.EventMessage or MapTextKind.EventQuestion or MapTextKind.EventAnswer or MapTextKind.DialogueLine or MapTextKind.QuestProposal =>
-            "This text cannot be blank.",
-        _ => "The change was refused.",
+            Texts.Line("editor.texts.blank"),
+        _ => Texts.Line("editor.texts.refused"),
     };
 
     private void Rebuild()

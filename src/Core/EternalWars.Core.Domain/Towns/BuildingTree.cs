@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -52,7 +53,7 @@ public sealed record RequirementState(BuildingRequirement Requirement, string Na
 /// </summary>
 public sealed record BuildingNode(
     Common.BuildingId Building, string Name, int Level, int MaxLevel, BuildingLevel? Next, ResourceSet? Cost, IReadOnlyList<RequirementState> Requires,
-    BuildingStatus Status, string? Refusal, int Depth);
+    BuildingStatus Status, KeyedLine? Refusal, int Depth);
 
 /// <summary>A dwelling the town could still build, and the tiers that building it would leave without room (the 7-of-9 rule, ADR-030).</summary>
 public sealed record DwellingChoice(CreatureDefinition Line, IReadOnlyList<int> TiersLeftOut, IReadOnlyList<CreatureDefinition> ClosedLines);
@@ -85,10 +86,10 @@ public static class BuildingTree
     /// <summary>"Fort 2 (Citadel)" style name of a requirement; a dwelling requirement names the tier.</summary>
     private static string NameOf(BuildingCatalog catalog, BuildingRequirement requirement) =>
         BuiltInBuildings.DwellingTier(requirement.Building) is { } tier
-            ? requirement.Level == 1 ? $"a tier {tier} dwelling" : $"an upgraded tier {tier} dwelling"
+            ? requirement.Level == 1 ? Texts.Line("town.tree.dwelling", ("tier", tier)) : Texts.Line("town.tree.upgraded-dwelling", ("tier", tier))
             : catalog.Get(requirement.Building, requirement.Level).Name;
 
-    private static BuildingStatus Status(GameState state, Town town, BuildingLevel? next, IReadOnlyList<RequirementState> requires, string? refusal) =>
+    private static BuildingStatus Status(GameState state, Town town, BuildingLevel? next, IReadOnlyList<RequirementState> requires, KeyedLine? refusal) =>
         next is null ? BuildingStatus.Complete
         : refusal is null ? BuildingStatus.Available
         : next.Building == BuiltInBuildings.Grail ? BuildingStatus.Refused

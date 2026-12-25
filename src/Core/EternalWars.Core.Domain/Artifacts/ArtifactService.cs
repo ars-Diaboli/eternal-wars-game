@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Commands.CommandGuard;
@@ -273,12 +274,13 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var definition = RequireArtifact(relic);
         if (!definition.IsAssembled)
         {
-            throw new CommandRefusedException($"{definition.Name} is not an assembled relic.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.not-assembled", ("artifact", definition.Name)));
         }
 
         if (definition.Pieces.Where(p => !hero.Artifacts.IsWorn(p)).Select(p => (Common.ArtifactId?)p).FirstOrDefault() is { } missing)
         {
-            throw new CommandRefusedException($"{hero.Name} must wear {state.Artifacts.Get(missing).Name} to assemble {definition.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.wear-first", ("hero", hero.Name),
+                ("piece", state.Artifacts.Get(missing).Name), ("artifact", definition.Name)));
         }
 
         foreach (var piece in definition.Pieces)
@@ -301,7 +303,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var definition = RequireArtifact(relic);
         if (!definition.IsAssembled)
         {
-            throw new CommandRefusedException($"{definition.Name} is not an assembled relic.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.not-assembled", ("artifact", definition.Name)));
         }
 
         if (hero.Artifacts.IsWorn(relic))
@@ -319,12 +321,12 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
 
         if (!hero.Artifacts.Backpack.Contains(relic))
         {
-            throw new CommandRefusedException($"{hero.Name} has no {definition.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.missing", ("hero", hero.Name), ("artifact", definition.Name)));
         }
 
         if (hero.Artifacts.Backpack.Count - 1 + definition.Pieces.Count > ArtifactSlots.BackpackSize)
         {
-            throw new CommandRefusedException($"{hero.Name}'s backpack has no room for the pieces of {definition.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.no-room-for-pieces", ("hero", hero.Name), ("artifact", definition.Name)));
         }
 
         hero.Artifacts.RemoveFromBackpack(relic);
@@ -343,13 +345,14 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var definition = RequireArtifact(artifact);
         if (!hero.Artifacts.Backpack.Contains(artifact))
         {
-            throw new CommandRefusedException($"{hero.Name} does not carry '{definition.Name}'.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.not-carried", ("hero", hero.Name), ("artifact", definition.Name)));
         }
 
         var (blocks, swap) = Fit(hero, definition);
         if (swap && hero.Artifacts.Worn(definition.Slot)[0] == artifact)
         {
-            throw new CommandRefusedException($"{hero.Name} wears '{definition.Name}' there already."); // a swap with itself (ADR-525)
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.worn-there", ("hero", hero.Name),
+                ("artifact", definition.Name))); // a swap with itself (ADR-525)
         }
 
         hero.Artifacts.RemoveFromBackpack(artifact);
@@ -369,8 +372,8 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
                 .FirstOrDefault(g => hero.Artifacts.Free(g.Key) + (swap && g.Key == definition.Slot ? 1 : 0) < g.Count()) is { } full)
         {
             throw new CommandRefusedException(full.Key == definition.Slot && !swap
-                ? $"The {definition.Slot} slot is blocked by an assembled relic."
-                : $"{definition.Name} also needs a free {full.Key} slot.");
+                ? KeyedLine.Of("refusal.artifact.slot-blocked", ("slot", definition.Slot))
+                : KeyedLine.Of("refusal.artifact.needs-slot", ("artifact", definition.Name), ("slot", full.Key)));
         }
 
         return (blocks, swap);
@@ -407,12 +410,12 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var hero = Own(player, heroId, exchangeAllowed: true);
         if (!hero.Artifacts.IsWorn(artifact))
         {
-            throw new CommandRefusedException($"{hero.Name} does not wear '{artifact}'.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.not-worn", ("hero", hero.Name), ("artifact", artifact)));
         }
 
         if (hero.Artifacts.BackpackFull)
         {
-            throw new CommandRefusedException($"{hero.Name}'s backpack is full.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.backpack-full", ("hero", hero.Name)));
         }
 
         hero.Artifacts.RemoveWorn(artifact);
@@ -432,14 +435,15 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var carried = !worn && from.Artifacts.Backpack.Contains(artifact);
         if (!carried && !from.Artifacts.IsWorn(artifact))
         {
-            throw new CommandRefusedException(worn ? $"{from.Name} does not wear '{artifact}'." : $"{from.Name} does not have '{artifact}'.");
+            throw new CommandRefusedException(worn ? KeyedLine.Of("refusal.artifact.not-worn", ("hero", from.Name), ("artifact", artifact))
+                : KeyedLine.Of("refusal.artifact.not-had", ("hero", from.Name), ("artifact", artifact)));
         }
 
         var definition = RequireArtifact(artifact);
         var fit = wear ? Fit(to, definition) : default;
         if ((!wear || fit.Swap) && to.Artifacts.BackpackFull)
         {
-            throw new CommandRefusedException($"{to.Name}'s backpack is full.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.backpack-full", ("hero", to.Name)));
         }
 
         if (carried)
@@ -566,7 +570,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
     }
 
     private ArtifactDefinition RequireArtifact(Common.ArtifactId id) =>
-        state.Artifacts.TryGet(id, out var definition) ? definition : throw new CommandRefusedException($"Unknown artifact {id}.");
+        state.Artifacts.TryGet(id, out var definition) ? definition : throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.unknown", ("artifact", id)));
 
     /// <summary>Wears an artifact whose room the plan checked; one that does not fit then is a planning fault, not a refusal.</summary>
     private void WearPlanned(Hero hero, ArtifactDefinition definition)
@@ -584,7 +588,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var worn = hero.Artifacts.AllWorn.Select(w => w.Id).ToList();
         if (worn.Count == 0)
         {
-            throw new CommandRefusedException($"{hero.Name} wears nothing.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.artifact.wears-nothing", ("hero", hero.Name)));
         }
 
         CheckRoom(hero, worn.Count);
@@ -625,7 +629,7 @@ public sealed class ArtifactService(GameState state, IEventPublisher events)
         var hero = state.GetHero(id);
         if (hero.Owner != player)
         {
-            throw new CommandRefusedException($"{hero.Name} does not belong to {player}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-owned", ("hero", hero.Name), ("player", player)));
         }
 
         NothingPending(state, pending => exchangeAllowed && pending is HeroExchangeDecision);

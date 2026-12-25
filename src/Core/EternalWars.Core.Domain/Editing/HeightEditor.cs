@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -51,18 +52,18 @@ public sealed class HeightEditor
     /// past its full circle (0 … <see cref="MaxFalloff"/>).
     /// </summary>
     public int Raise(MapPosition center, int radius, int strength, int falloff = DefaultFalloff) =>
-        Brush("Raise ground", center, radius, strength, falloff, (height, step) => height + step);
+        Brush(Texts.Line("edit.ground.raise"), center, radius, strength, falloff, (height, step) => height + step);
 
     /// <summary>Lowers the ground under the brush by up to <paramref name="strength"/> eighths, with <paramref name="falloff"/> as <see cref="Raise"/>.</summary>
     public int Lower(MapPosition center, int radius, int strength, int falloff = DefaultFalloff) =>
-        Brush("Lower ground", center, radius, strength, falloff, (height, step) => height - step);
+        Brush(Texts.Line("edit.ground.lower"), center, radius, strength, falloff, (height, step) => height - step);
 
     /// <summary>
     /// Moves the ground under the brush towards <paramref name="target"/> eighths, by up to <paramref name="strength"/> a corner (the app passes
     /// <see cref="HeightAt"/> of the tile where a stroke started, so dragging spreads that height); <paramref name="falloff"/> as <see cref="Raise"/>.
     /// </summary>
     public int Level(MapPosition center, int radius, int strength, int target, int falloff = DefaultFalloff) =>
-        Brush("Level ground", center, radius, strength, falloff, (height, step) => height + Math.Clamp(target - height, -step, step));
+        Brush(Texts.Line("edit.ground.level"), center, radius, strength, falloff, (height, step) => height + Math.Clamp(target - height, -step, step));
 
     /// <summary>
     /// Moves each corner under the brush towards the mean of its (up to eight) neighbours, as they were before this dab: all the way at
@@ -77,7 +78,7 @@ public sealed class HeightEditor
         }
 
         var level = center.Level;
-        return Run("Smooth ground", () =>
+        return Run(Texts.Line("edit.ground.smooth"), () =>
         {
             var targets = Footprint(center, radius, falloff)
                 .Select(c => (c.X, c.Y, Height: (double)Map.GetCorner(level, c.X, c.Y) + ((Neighbours(level, c.X, c.Y) - Map.GetCorner(level, c.X, c.Y))
@@ -101,11 +102,11 @@ public sealed class HeightEditor
         }
 
         var area = new CornerArea(center.X - radius, center.Y - radius, center.X + 1 + radius, center.Y + 1 + radius);
-        return Run("Heights from terrain", () => Reshape(center.Level, area));
+        return Run(Texts.Line("edit.ground.from-terrain"), () => Reshape(center.Level, area));
     }
 
     /// <summary>Gives the whole map, every level, its terrains' height and levels every object again (<see cref="ReliefShaper.Shape"/>).</summary>
-    public int FromTerrain() => Run("Heights from terrain", () => ReliefShaper.Shape(Map, _context.Scenario.Objects));
+    public int FromTerrain() => Run(Texts.Line("edit.ground.from-terrain"), () => ReliefShaper.Shape(Map, _context.Scenario.Objects));
 
     /// <summary>
     /// The ground edit for a terrain paint while <see cref="AutoHeight"/> is on: the painted tiles' corners and <see cref="ReliefShaper.ShapeReach"/>

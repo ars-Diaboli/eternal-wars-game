@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Events;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Heroes;
 
@@ -147,13 +148,13 @@ public sealed class ProgressionService(GameState state, IEventPublisher events) 
 
     internal void Choose(SkillId skill)
     {
-        var decision = _steps.TakeDecision<LevelUpDecision>("No level-up is pending.");
+        var decision = _steps.TakeDecision<LevelUpDecision>(KeyedLine.Of("refusal.no-level-up"));
 
         // A replay recorded before the rework names the old id (ADR-072).
         skill = BuiltInSkills.Resolve(skill);
         if (!decision.Options.Contains(skill))
         {
-            throw new CommandRefusedException($"'{skill}' is not one of the offered skills.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.skill.not-an-offer", ("skill", skill)));
         }
 
         var hero = state.GetHero(decision.Hero);

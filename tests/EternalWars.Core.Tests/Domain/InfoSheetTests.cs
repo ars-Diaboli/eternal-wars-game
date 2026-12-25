@@ -29,9 +29,9 @@ public class InfoSheetTests
 
         Assert.Equal(footman.Name, plain.Title);
         Assert.StartsWith($"Creature, tier {footman.Tier}", plain.Kind, StringComparison.Ordinal);
-        Assert.Contains(plain.Lines, l => l.StartsWith($"Attack {footman.Attack}   Defense {footman.Defense}", StringComparison.Ordinal));
-        Assert.DoesNotContain(plain.Lines, l => l.StartsWith("Strength", StringComparison.Ordinal));
-        Assert.Contains(detailed.Lines, l => l.StartsWith($"Strength {footman.FightValue} a creature", StringComparison.Ordinal));
+        Assert.Contains(plain.Text, l => l.StartsWith($"Attack {footman.Attack}   Defense {footman.Defense}", StringComparison.Ordinal));
+        Assert.DoesNotContain(plain.Text, l => l.StartsWith("Strength", StringComparison.Ordinal));
+        Assert.Contains(detailed.Text, l => l.StartsWith($"Strength {footman.FightValue} a creature", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class InfoSheetTests
         Assert.Contains($"· {worn.Name}: worn", lines);
         Assert.Contains($"· {carried.Name}: carried", lines);
         Assert.Contains($"· {missing.Name}: missing", lines);
-        Assert.Equal(lines, InfoSheets.Artifact(state, worn.Id, detailed: false, hero).Lines.Skip(1).Take(lines.Count)); // the information window too (ADR-501)
+        Assert.Equal(lines, InfoSheets.Artifact(state, worn.Id, detailed: false, hero).Text.Skip(1).Take(lines.Count)); // the information window too (ADR-501)
         Assert.Equal($"A piece of {relic.Name}.", InfoSheets.ArtifactWhole(state, worn)[0]); // no hero: no progress
     }
 
@@ -101,12 +101,12 @@ public class InfoSheetTests
         var own = InfoSheets.MapCell(state, Blue, new MapPosition(0, 1), detailed: false)!;
 
         Assert.Equal(state.GetHero(B).Name, enemy.Title);
-        Assert.Contains("Scouting shows nothing more of this hero.", enemy.Lines);
-        Assert.Contains(enemy.Lines, l => l.StartsWith("Army: a pack (10–19)", StringComparison.Ordinal));
-        Assert.Contains("Artifacts: not seen.", enemy.Lines);
+        Assert.Contains("Scouting shows nothing more of this hero.", enemy.Text);
+        Assert.Contains(enemy.Text, l => l.StartsWith("Army: a pack (10–19)", StringComparison.Ordinal));
+        Assert.Contains("Artifacts: not seen.", enemy.Text);
 
-        Assert.Contains(own.Lines, l => l.StartsWith($"Attack {state.GetHero(A).TotalAttack}", StringComparison.Ordinal));
-        Assert.Contains(own.Lines, l => l == $"Army: 10 {state.Creatures.Get(BuiltInCreatures.Footman).Name}");
+        Assert.Contains(own.Text, l => l.StartsWith($"Attack {state.GetHero(A).TotalAttack}", StringComparison.Ordinal));
+        Assert.Contains(own.Text, l => l == $"Army: 10 {state.Creatures.Get(BuiltInCreatures.Footman).Name}");
         Assert.StartsWith($"Level {state.GetHero(A).Level}", own.Kind, StringComparison.Ordinal);
     }
 
@@ -124,9 +124,9 @@ public class InfoSheetTests
         var scouted = InfoSheets.MapCell(state, Blue, monster.Position, detailed: false)!;
 
         Assert.Equal("Neutral stack", unseen.Kind);
-        Assert.Equal("Count: a pack (10–19)", unseen.Lines[0]);
-        Assert.Equal($"Disposition: {monster.Disposition}", unseen.Lines[1]);
-        Assert.Equal("Count: 12", scouted.Lines[0]);
+        Assert.Equal("Count: a pack (10–19)", unseen.Text[0]);
+        Assert.Equal($"Disposition: {monster.Disposition}", unseen.Text[1]);
+        Assert.Equal("Count: 12", scouted.Text[0]);
     }
 
     [Fact]
@@ -153,9 +153,9 @@ public class InfoSheetTests
 
         var remembered = InfoSheets.MapCell(state, Blue, mine.Position, detailed: false)!;
 
-        Assert.Contains("Gives 1000 gold a day.", seen.Lines);
+        Assert.Contains("Gives 1000 gold a day.", seen.Text);
         Assert.Equal(mine.Definition.Name, remembered.Title);
-        Assert.Contains("Last seen on Day 1.", remembered.Lines);
+        Assert.Contains("Last seen on Day 1.", remembered.Text);
     }
 
     [Fact]
@@ -169,9 +169,9 @@ public class InfoSheetTests
         var sheet = InfoSheets.Building(state, town, BuiltInBuildings.Fort, detailed: false);
 
         Assert.Equal(catalog.Get(BuiltInBuildings.Fort, 1).Name, sheet.Title);
-        Assert.Equal($"Built: {catalog.Get(BuiltInBuildings.Fort, 1).Name} (1 of {catalog.MaxLevel(BuiltInBuildings.Fort)}).", sheet.Lines[0]);
-        Assert.StartsWith($"✓ {catalog.Get(BuiltInBuildings.Fort, 1).Name}", sheet.Lines[1], StringComparison.Ordinal);
-        Assert.StartsWith($"· {catalog.Get(BuiltInBuildings.Fort, 2).Name}", sheet.Lines[2], StringComparison.Ordinal);
+        Assert.Equal($"Built: {catalog.Get(BuiltInBuildings.Fort, 1).Name} (1 of {catalog.MaxLevel(BuiltInBuildings.Fort)}).", sheet.Text[0]);
+        Assert.StartsWith($"✓ {catalog.Get(BuiltInBuildings.Fort, 1).Name}", sheet.Text[1], StringComparison.Ordinal);
+        Assert.StartsWith($"· {catalog.Get(BuiltInBuildings.Fort, 2).Name}", sheet.Text[2], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -184,11 +184,11 @@ public class InfoSheetTests
         var plain = InfoSheets.Spell(state, "arcana.magic-arrow", 1, detailed: false, hero);
         var detailed = InfoSheets.Spell(state, "arcana.magic-arrow", 1, detailed: true, hero);
 
-        Assert.Equal("Spell, academy", plain.Kind);
-        Assert.DoesNotContain(plain.Lines, l => l.StartsWith("Rank I:", StringComparison.Ordinal));
+        Assert.Equal("Spell, Academy", plain.Kind);
+        Assert.DoesNotContain(plain.Text, l => l.StartsWith("Rank I:", StringComparison.Ordinal));
         var power = hero.TotalSpellPower;
-        Assert.Contains(detailed.Lines, l => l.StartsWith($"Rank I: Damage, amount 40 (×(10 + {power})/10 = {40 * (10 + power) / 10})", StringComparison.Ordinal));
-        Assert.Contains(detailed.Lines, l => l.StartsWith("Rank II: Damage, amount 60", StringComparison.Ordinal));
+        Assert.Contains(detailed.Text, l => l.StartsWith($"Rank I: Damage, amount 40 (×(10 + {power})/10 = {40 * (10 + power) / 10})", StringComparison.Ordinal));
+        Assert.Contains(detailed.Text, l => l.StartsWith("Rank II: Damage, amount 60", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -197,9 +197,9 @@ public class InfoSheetTests
         var sheet = InfoSheets.Skill(BuiltInSkills.Scouting, SkillLevel.Advanced, detailed: false, learned: SkillLevel.Basic);
 
         Assert.Equal(BuiltInSkills.Get(BuiltInSkills.Scouting).Name, sheet.Title);
-        Assert.StartsWith("Level: Advanced of", sheet.Lines[0], StringComparison.Ordinal);
-        Assert.Contains("(learned Basic, the rest from artifacts)", sheet.Lines[0], StringComparison.Ordinal);
-        Assert.Contains(BuiltInSkills.Get(BuiltInSkills.Scouting).Description, sheet.Lines);
+        Assert.StartsWith("Level: Advanced of", sheet.Text[0], StringComparison.Ordinal);
+        Assert.Contains("(learned Basic, the rest from artifacts)", sheet.Text[0], StringComparison.Ordinal);
+        Assert.Contains(BuiltInSkills.Get(BuiltInSkills.Scouting).Description, sheet.Text);
     }
 
     [Fact]
@@ -212,8 +212,8 @@ public class InfoSheetTests
         var sheet = InfoSheets.BattleStack(battle.State, footman, detailed: false);
 
         Assert.Equal(creature.Attack + BattleState.NativeAttack, DamageCalculator.AttackOf(battle.State, footman));
-        Assert.Equal($"Count: 7   Health of the top creature {creature.Health}/{creature.Health}", sheet.Lines[0]);
-        Assert.StartsWith($"Attack {creature.Attack + 1} ({creature.Attack} + 1)", sheet.Lines[1], StringComparison.Ordinal);
-        Assert.Contains("On its native terrain: +1 Attack, Defense and Speed.", sheet.Lines);
+        Assert.Equal($"Count: 7   Health of the top creature {creature.Health}/{creature.Health}", sheet.Text[0]);
+        Assert.StartsWith($"Attack {creature.Attack + 1} ({creature.Attack} + 1)", sheet.Text[1], StringComparison.Ordinal);
+        Assert.Contains("On its native terrain: +1 Attack, Defense and Speed.", sheet.Text);
     }
 }

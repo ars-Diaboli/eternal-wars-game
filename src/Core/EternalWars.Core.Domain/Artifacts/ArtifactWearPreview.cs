@@ -1,6 +1,7 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Artifacts;
 
@@ -14,7 +15,7 @@ public sealed record StatChange(HeroStat Stat, int Change);
 /// </summary>
 public sealed record ArtifactWearPreview(
     IReadOnlyList<StatChange> Changes, Common.ArtifactId? TakesOff, IReadOnlyList<string> SetsCompleted, IReadOnlyList<string> SetsBroken,
-    IReadOnlyList<Common.ArtifactId> RelicsReady, IReadOnlyList<Common.ArtifactId> RelicsNoLongerReady, string? Refusal = null)
+    IReadOnlyList<Common.ArtifactId> RelicsReady, IReadOnlyList<Common.ArtifactId> RelicsNoLongerReady, KeyedLine? Refusal = null)
 {
     private static readonly HeroStat[] Shown = Enum.GetValues<HeroStat>();
 
@@ -39,15 +40,15 @@ public sealed record ArtifactWearPreview(
         if (full is not null)
         {
             var refusal = full.Key == definition.Slot && takesOff is null
-                ? $"The {definition.Slot} slot is blocked by an assembled relic."
-                : $"{definition.Name} also needs a free {full.Key} slot.";
+                ? KeyedLine.Of("artifact.wear.blocked", ("slot", definition.Slot))
+                : KeyedLine.Of("artifact.wear.needs-slot", ("artifact", definition.Name), ("slot", full.Key));
             return new([], null, [], [], [], [], refusal);
         }
 
         // From the other hero of an exchange, what it takes off needs a place in the backpack (as GiveArtifactCommand with Wear does).
         if (fromOtherHero && takesOff is not null && worn.BackpackFull)
         {
-            return new([], null, [], [], [], [], $"{hero.Name}'s backpack is full.");
+            return new([], null, [], [], [], [], KeyedLine.Of("artifact.wear.backpack-full", ("hero", hero.Name)));
         }
 
         var after = new HeroArtifacts();
@@ -82,25 +83,25 @@ public sealed record ArtifactWearPreview(
         ArgumentNullException.ThrowIfNull(catalog);
         if (Refusal is not null)
         {
-            return Refusal;
+            return Refusal.Text;
         }
 
         var parts = new List<string>();
         if (Changes.Count > 0)
         {
-            parts.Add(string.Join(", ", Changes.Select(c => $"{Signed(c.Change)} {Name(c.Stat)}")));
+            parts.Add(string.Join(", ", Changes.Select(c => Texts.Line(LineOf(c.Stat), ("amount", Signed(c.Change))))));
         }
 
         if (TakesOff is { } off)
         {
-            parts.Add($"takes off {catalog.Get(off).Name}");
+            parts.Add(Texts.Line("artifact.wear.takes-off", ("artifact", catalog.Get(off).Name)));
         }
 
-        parts.AddRange(SetsCompleted.Select(set => $"completes {set}"));
-        parts.AddRange(SetsBroken.Select(set => $"breaks {set}"));
-        parts.AddRange(RelicsReady.Select(relic => $"{catalog.Get(relic).Name} can be assembled"));
-        parts.AddRange(RelicsNoLongerReady.Select(relic => $"{catalog.Get(relic).Name} can no longer be assembled"));
-        return parts.Count == 0 ? "No change" : string.Join("; ", parts);
+        parts.AddRange(SetsCompleted.Select(set => Texts.Line("artifact.wear.completes", ("set", set))));
+        parts.AddRange(SetsBroken.Select(set => Texts.Line("artifact.wear.breaks", ("set", set))));
+        parts.AddRange(RelicsReady.Select(relic => Texts.Line("artifact.wear.relic-ready", ("relic", catalog.Get(relic).Name))));
+        parts.AddRange(RelicsNoLongerReady.Select(relic => Texts.Line("artifact.wear.relic-lost", ("relic", catalog.Get(relic).Name))));
+        return parts.Count == 0 ? Texts.Line("artifact.wear.no-change") : string.Join("; ", parts);
     }
 
     private static int Value(GameState state, Hero hero, HeroStat stat, ArtifactBonuses bonus) => stat switch
@@ -124,13 +125,16 @@ public sealed record ArtifactWearPreview(
     private static string Signed(int value) =>
         value > 0 ? "+" + value.ToString(CultureInfo.InvariantCulture) : "−" + (-value).ToString(CultureInfo.InvariantCulture);
 
-    private static string Name(HeroStat stat) => stat switch
+    /// <summary>The line of a number and how much it changes: "+2 Attack".</summary>
+    private static string LineOf(HeroStat stat) => stat switch
     {
-        HeroStat.SpellPower => "Spell Power",
-        HeroStat.Movement => "movement",
-        HeroStat.Scouting => "scouting",
-        HeroStat.Morale => "morale",
-        HeroStat.Luck => "luck",
-        _ => stat.ToString(),
+        HeroStat.Attack => Texts.Key("bonus.attack"),
+        HeroStat.Defense => Texts.Key("bonus.defense"),
+        HeroStat.SpellPower => Texts.Key("bonus.spell-power"),
+        HeroStat.Knowledge => Texts.Key("bonus.knowledge"),
+        HeroStat.Morale => Texts.Key("bonus.morale"),
+        HeroStat.Luck => Texts.Key("bonus.luck"),
+        HeroStat.Movement => Texts.Key("artifact.wear.movement"),
+        _ => Texts.Key("artifact.wear.scouting"),
     };
 }

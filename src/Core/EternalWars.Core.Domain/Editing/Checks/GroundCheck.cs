@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -25,19 +26,17 @@ internal sealed class GroundCheck : IMapCheck
             {
                 if (!roads.Contains(position) && BadRoad(position))
                 {
-                    yield return Issue("Road", position, Stretch(roads, position, BadRoad));
+                    yield return new(IssueSeverity.Warning, Texts.Plural("check.ground.road", Stretch(roads, position, BadRoad)), position);
                 }
 
                 if (!rivers.Contains(position) && BadRiver(position))
                 {
-                    yield return Issue("River", position, Stretch(rivers, position, BadRiver));
+                    yield return new(IssueSeverity.Warning, Texts.Plural("check.ground.river", Stretch(rivers, position, BadRiver)), position);
                 }
             }
         }
     }
 
-    private static MapIssue Issue(string what, MapPosition first, int tiles) =>
-        new(IssueSeverity.Warning, tiles == 1 ? $"{what} on impassable terrain." : $"{what} on impassable terrain ({tiles} tiles).", first);
 
     /// <summary>Floods from <paramref name="start"/> over the touching tiles (diagonals too) that are <paramref name="bad"/> (false off the map); how many it reached.</summary>
     private static int Stretch(MapFlood flood, MapPosition start, Func<MapPosition, bool> bad)

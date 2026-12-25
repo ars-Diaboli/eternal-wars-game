@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Editor.Shell;
 using Godot;
 
@@ -15,9 +16,9 @@ namespace EternalWars.Godot.UI.Editor;
 public partial class PlayTestWindow : Control
 {
     private readonly SpinBox _day = new() { Name = "PlayTestDay", MinValue = 1, MaxValue = PlayTestArguments.MaxDay, Rounded = true, CustomMinimumSize = UiSizes.Width(UiSizes.NumberFieldWidth) };
-    private readonly CheckBox _reveal = new() { Name = "PlayTestReveal", Text = "Reveal the map" };
-    private readonly CheckBox _cheats = new() { Name = "PlayTestCheats", Text = "Cheat panel (resources, levels, creatures)" };
-    private readonly CheckBox _othersOff = new() { Name = "PlayTestOthersOff", Text = "The other players do nothing (off)" };
+    private readonly CheckBox _reveal = new() { Name = "PlayTestReveal", Text = Texts.Key("editor.play-test.reveal-map") };
+    private readonly CheckBox _cheats = new() { Name = "PlayTestCheats", Text = Texts.Key("editor.play-test.cheats") };
+    private readonly CheckBox _othersOff = new() { Name = "PlayTestOthersOff", Text = Texts.Key("editor.play-test.others-off") };
     private readonly Label _command = new() { Name = "PlayTestCommand", AutowrapMode = TextServer.AutowrapMode.Arbitrary, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Label _problem = new() { Name = "PlayTestProblem", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly List<(CheckBox Box, PlayerId Player)> _players = [];
@@ -39,9 +40,9 @@ public partial class PlayTestWindow : Control
         _errors = errors;
         var state = _state = editor.Scenario;
         var rows = EditorOverlay.Build(this);
-        rows.AddChild(new Label { Text = "Test the map", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("editor.play-test.title"), HorizontalAlignment = HorizontalAlignment.Center });
 
-        rows.AddChild(new Label { Text = "Play as", ThemeTypeVariation = "HeaderSmall" });
+        rows.AddChild(new Label { Text = Texts.Key("editor.play-test.play"), ThemeTypeVariation = "HeaderSmall" });
         var players = new ButtonGroup();
         var line = new HFlowContainer();
         rows.AddChild(line);
@@ -58,24 +59,25 @@ public partial class PlayTestWindow : Control
         rows.AddChild(_othersOff);
 
         // Where the hero starts: the map's own place, the selected hero (whose owner is then played), or the first selected cell.
-        rows.AddChild(new Label { Text = "Start", ThemeTypeVariation = "HeaderSmall" });
+        rows.AddChild(new Label { Text = Texts.Key("editor.play-test.start"), ThemeTypeVariation = "HeaderSmall" });
         var starts = new ButtonGroup();
-        AddStart(rows, starts, "Where the map puts the heroes", null, null, "PlayTestStartMap");
+        AddStart(rows, starts, Texts.Line("editor.play-test.start-map"), null, null, "PlayTestStartMap");
         if (editor.Selection.Heroes.Select(id => state.MapHero(id)).FirstOrDefault(h => h is not null) is { } hero)
         {
-            AddStart(rows, starts, $"At the selected hero, {hero.Name} {hero.Position}", hero.Position, hero.Owner, "PlayTestStartHero");
+            AddStart(rows, starts, Texts.Line("editor.play-test.start-hero", ("hero", hero.Name), ("position", hero.Position)), hero.Position,
+                hero.Owner, "PlayTestStartHero");
         }
 
         if (editor.Selection.Cells(state) is [var cell, ..] && editor.Selection.Tiles.Count > 0)
         {
-            AddStart(rows, starts, $"On the selected cell {cell}", cell, null, "PlayTestStartCell");
+            AddStart(rows, starts, Texts.Line("editor.play-test.start-cell", ("cell", cell)), cell, null, "PlayTestStartCell");
         }
 
         var start = _starts.FirstOrDefault(s => last?.Start is { } at && s.Start == at);
         (start.Box ?? _starts[0].Box).SetPressedNoSignal(true);
 
         var dayRow = new HBoxContainer();
-        dayRow.AddChild(new Label { Text = "Starting day" });
+        dayRow.AddChild(new Label { Text = Texts.Key("editor.play-test.starting-day") });
         dayRow.AddChild(_day);
         rows.AddChild(dayRow);
         rows.AddChild(_reveal);
@@ -90,13 +92,13 @@ public partial class PlayTestWindow : Control
         }
 
         _day.ValueChanged += _ => ShowCommand();
-        rows.AddChild(new Label { Text = "The game starts with", ThemeTypeVariation = "HeaderSmall" });
+        rows.AddChild(new Label { Text = Texts.Key("editor.play-test.command"), ThemeTypeVariation = "HeaderSmall" });
         rows.AddChild(_command);
         rows.AddChild(_problem);
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
-        _test = Button(buttons, "Test", () =>
+        _test = Button(buttons, Texts.Line("editor.play-test.test"), () =>
         {
             if (Chosen() is { } choices && EditorOverlay.Close(this))
             {
@@ -105,7 +107,7 @@ public partial class PlayTestWindow : Control
         });
         _test.Name = "PlayTestStart";
         _test.CallDeferred(Control.MethodName.GrabFocus);
-        Button(buttons, "Cancel", () => EditorOverlay.Close(this));
+        Button(buttons, Texts.Line("common.cancel"), () => EditorOverlay.Close(this));
         ShowCommand();
     }
 
@@ -157,15 +159,15 @@ public partial class PlayTestWindow : Control
     private void ShowCommand()
     {
         var choices = Chosen();
-        var (command, error) = choices is null ? (null, "The map has no player to play.") : _preview(choices);
+        var (command, error) = choices is null ? (null, Texts.Line("editor.play-test.no-player")) : _preview(choices);
         _command.Text = command?.Line ?? "—";
-        var why = (choices is null ? null : choices.WhyNot(_state)) ?? error
-            ?? (_errors > 0 ? $"The map has {_errors} error(s): fix them first (Problems)." : null);
+        var why = choices?.WhyNot(_state)?.Text ?? error
+            ?? (_errors > 0 ? Texts.Plural("editor.play-test.errors", _errors) : null);
         _problem.Text = why ?? "";
         _problem.Visible = why is not null;
         _problem.AddThemeColorOverride("font_color", UiTheme.IssueError);
         _test.Disabled = why is not null;
-        _test.TooltipText = why ?? "Save the map to a temporary file and start the game on it";
+        _test.TooltipText = why ?? Texts.Line("editor.play-test.test-tip");
     }
 
     /// <summary>Starts <paramref name="command"/> as a separate process, its arguments passed as they are; null, or why it could not start.</summary>

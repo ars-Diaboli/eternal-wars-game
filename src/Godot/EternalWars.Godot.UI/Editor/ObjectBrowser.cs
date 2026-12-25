@@ -25,9 +25,9 @@ public partial class ObjectBrowser : VBoxContainer
     private const string Section = "browser";
     private const string FavouritesKey = "favourites";
     private const string RecentKey = "recent";
-    private const string FavouritesHeader = "★ Favourites";
-    private const string RecentHeader = "⟲ Recent";
-    private const string StampsHeader = "Stamps";
+    private static string FavouritesHeader => Texts.Line("editor.object-browser.favourites");
+    private static string RecentHeader => Texts.Line("editor.object-browser.recent");
+    private static string StampsHeader => Texts.Line("editor.object-browser.stamps");
 
     /// <summary>A picture's side in the list, in pixels.</summary>
     private const int ListPicture = 18;
@@ -51,8 +51,9 @@ public partial class ObjectBrowser : VBoxContainer
     private readonly Dictionary<(string Section, string Id), Button> _buttons = [];
     private readonly HashSet<(string Section, string Id)> _used = [];
 
-    private readonly LineEdit _search = new() { PlaceholderText = "Search objects…", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly OptionButton _terrain = new() { TooltipText = Texts.Line("browser.terrain.tip"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly LineEdit _search = new() { PlaceholderText = Texts.Key("editor.object-browser.search"), ClearButtonEnabled = true,
+        SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly OptionButton _terrain = new() { TooltipText = Texts.Key("browser.terrain.tip"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly ThumbnailRenderer _thumbnails = new() { Name = "Thumbnails" };
     private readonly TextureRect _preview = new()
@@ -67,7 +68,7 @@ public partial class ObjectBrowser : VBoxContainer
     private BrowserEntry? _shown;
     private readonly Label _name = new() { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _detail = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-    private readonly Button _favourite = new() { Text = "★", ToggleMode = true, TooltipText = "Favourite: keeps the chosen entry under Favourites (also in an entry's right-click menu)" };
+    private readonly Button _favourite = new() { Text = "★", ToggleMode = true, TooltipText = Texts.Key("editor.object-browser.favourite-tip") };
 
     /// <summary>The headings that are open; the kept lists and the stamps are at the start.</summary>
     private readonly HashSet<string> _open = [FavouritesHeader, RecentHeader, StampsHeader];
@@ -116,12 +117,12 @@ public partial class ObjectBrowser : VBoxContainer
         AddChild(_typing);
         _search.TextChanged += _ => _typing.Start(); // from the start again at each letter
         _typing.Timeout += Rebuild;
-        _terrain.AddItem("Any terrain");
-        _terrain.AddItem("Terrain under the pointer");
+        _terrain.AddItem(Texts.Line("editor.object-browser.any-terrain"));
+        _terrain.AddItem(Texts.Line("editor.object-browser.terrain-pointed"));
         foreach (var terrain in catalog.Entries.SelectMany(e => e.Terrains).Concat(landscapes.SelectMany(s => s.Terrains)).Distinct().Order())
         {
             _terrains.Add(terrain);
-            _terrain.AddItem(Spaced(terrain.ToString()));
+            _terrain.AddItem(terrain.Name());
         }
 
         _terrain.ItemSelected += _ => Rebuild();
@@ -294,19 +295,19 @@ public partial class ObjectBrowser : VBoxContainer
 
             if (fitting.Count > MaxFound)
             {
-                _rows.Add(Quiet($"…and {fitting.Count - MaxFound} more: type more to narrow the list"));
+                _rows.Add(Quiet(Texts.Line("editor.object-browser.more", ("count", fitting.Count - MaxFound))));
             }
             else if (_rows.Count == 0)
             {
-                _rows.Add(Quiet("Nothing fits"));
+                _rows.Add(Quiet(Texts.Line("editor.object-browser.nothing-fits")));
             }
         }
         else
         {
             var suits = fitting.ToHashSet();
-            Heading(FavouritesHeader, Known(_favourites, suits), "right-click an entry to keep it here");
-            Heading(RecentHeader, Known(_recent, suits), "what was placed last shows here");
-            if (Header(StampsHeader, stamps.Count, "\"Save selection as stamp\" in the Edit menu keeps a piece of the map here"))
+            Heading(FavouritesHeader, Known(_favourites, suits), Texts.Line("editor.object-browser.favourites-empty"));
+            Heading(RecentHeader, Known(_recent, suits), Texts.Line("editor.object-browser.recent-empty"));
+            if (Header(StampsHeader, stamps.Count, Texts.Line("editor.object-browser.stamps-empty")))
             {
                 foreach (var stamp in stamps)
                 {
@@ -317,7 +318,8 @@ public partial class ObjectBrowser : VBoxContainer
             AddLandscapes([]);
             foreach (var category in Enum.GetValues<BrowserCategory>())
             {
-                Heading(BrowserCatalog.NameOf(category), [.. fitting.Where(e => e.Category == category)], "nothing here suits the terrain", grouped: true);
+                Heading(BrowserCatalog.NameOf(category), [.. fitting.Where(e => e.Category == category)],
+                    Texts.Line("editor.object-browser.no-suits"), grouped: true);
             }
         }
 
@@ -481,12 +483,12 @@ public partial class ObjectBrowser : VBoxContainer
 
         foreach (var stamp in choices)
         {
-            var terrainNames = string.Join(", ", stamp.Terrains.Select(t => Spaced(t.ToString())));
+            var terrainNames = string.Join(", ", stamp.Terrains.Select(t => t.Name()));
             var search = $"{title} {stamp.Title} {terrainNames} {stamp.Sites}";
             if (words.All(word => search.Contains(word, StringComparison.OrdinalIgnoreCase)))
             {
                 var button = new LandscapeButton();
-                button.Bind(stamp, Spaced(stamp.Terrains[0].ToString()));
+                button.Bind(stamp, stamp.Terrains[0].Name());
                 button.MouseEntered += () => ShowStamp(stamp.Title, button.Icon, button.TooltipText);
                 button.MouseExited += () => ShowCard(_choice.Entry);
                 _rows.Add(button);
@@ -499,12 +501,12 @@ public partial class ObjectBrowser : VBoxContainer
         var button = new Button
         {
             Text = name, Icon = PlaceholderIcons.Of(name, ListPicture), Alignment = HorizontalAlignment.Left, ClipText = true, Flat = true,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = $"Stamp \"{name}\": click the map where it goes",
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = Texts.Line("editor.object-browser.stamp-tip", ("stamp", name)),
         };
         button.AddThemeConstantOverride("icon_max_width", ListPicture);
         button.Pressed += () => _pasteStamp(name);
         button.MouseEntered += () => ShowStamp(name, PlaceholderIcons.Of(name, CardPicture),
-            "Stamp: a saved piece of the map. Click it, then click the map where it goes.");
+            Texts.Line("editor.object-browser.stamp-detail"));
         button.MouseExited += () => ShowCard(_choice.Entry);
         return button;
     }
@@ -535,15 +537,17 @@ public partial class ObjectBrowser : VBoxContainer
         ShowFavouriteIcon();
         if (entry is null)
         {
-            _name.Text = "Nothing chosen";
-            _detail.Text = "Click an entry, then click the map to place it.";
+            _name.Text = Texts.Key("editor.object-browser.nothing-chosen");
+            _detail.Text = Texts.Key("editor.object-browser.nothing-chosen-tip");
             return;
         }
 
         var footprint = entry.Footprint;
         var where = Where(entry);
-        var size = $"{footprint.Width} × {footprint.Height}" + (footprint.HasVisit && footprint.OccupiedCells.Count > 1 ? ", entered at the light cell" : "");
-        var terrains = entry.Terrains.Count > 0 ? $"\nFor {string.Join(", ", entry.Terrains.Select(t => Spaced(t.ToString()).ToLowerInvariant()))}." : "";
+        var size = $"{footprint.Width} × {footprint.Height}" + (footprint.HasVisit && footprint.OccupiedCells.Count > 1
+            ? ", " + Texts.Line("editor.object-browser.entered") : "");
+        var terrains = entry.Terrains.Count > 0 ? "\n" + Texts.Line("editor.object-browser.terrains",
+            ("terrains", string.Join(", ", entry.Terrains.Select(t => t.NameInSentence())))) : "";
         _name.Text = entry.Name;
         _detail.Text = $"{where} · {size}\n{entry.Rule}{terrains}";
     }
@@ -560,8 +564,6 @@ public partial class ObjectBrowser : VBoxContainer
         };
     }
 
-    /// <summary><c>ForestFloor</c> → <c>Forest floor</c>.</summary>
-    private static string Spaced(string name) => string.Concat(name.Select((c, i) => i > 0 && char.IsUpper(c) ? $" {char.ToLowerInvariant(c)}" : c.ToString()));
 
     /// <summary>A footprint drawn as its cells: the blocked ones dark, the entrance light, the free ones of its box only outlined.</summary>
     private sealed partial class FootprintPicture : Control

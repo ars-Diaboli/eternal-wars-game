@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Battles.Spells;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Battles.BattleValuation;
 using static EternalWars.Core.Domain.Battles.BattleAiCasting;
@@ -235,10 +236,10 @@ internal static partial class BattleAi
     {
         var unit = battle.ActiveUnit ?? throw new InvalidOperationException("No unit is active.");
         var enemies = battle.LivingUnitsOf(unit.Side.Opponent()).OrderBy(u => u.Id).ToList();
-        var options = new List<Func<string?>>();
+        var options = new List<Func<KeyedLine?>>();
         if (BattleGrid.CanShootNow(battle, unit))
         {
-            options.AddRange(enemies.Where(e => BattleGrid.CanShoot(battle, unit, e, out _)).Select(e => (Func<string?>)(() => engine.Shoot(e.Id))));
+            options.AddRange(enemies.Where(e => BattleGrid.CanShoot(battle, unit, e, out _)).Select(e => (Func<KeyedLine?>)(() => engine.Shoot(e.Id))));
         }
 
         var reach = BattleGrid.Reachable(battle, unit);

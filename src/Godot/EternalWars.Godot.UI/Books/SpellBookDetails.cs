@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
@@ -41,7 +42,7 @@ internal sealed partial class SpellBookDetails : Control
         _lines.ClearChildren(detach: true);
         if (entry is null)
         {
-            _title.Text = Texts.Line("book.details-prompt");
+            _title.Text = Texts.Key("book.details-prompt");
             _kind.Text = "";
             _detail.Text = "";
             AddLine(Texts.Line("book.details-hint"), SpellBookArt.InkFaded);
@@ -63,9 +64,9 @@ internal sealed partial class SpellBookDetails : Control
             return;
         }
 
-        foreach (var line in sheet.Lines.Where(line => !line.StartsWith("Mana ", StringComparison.Ordinal)))
+        foreach (var line in sheet.Lines.Where(line => line.Parts is not [{ Stat: InfoStat.Mana }])) // the page shows the cost itself
         {
-            AddLine(line, SpellBookArt.Ink);
+            AddLine(line.Text, SpellBookArt.Ink);
         }
     }
 

@@ -39,7 +39,7 @@ public class SimultaneousDayRewinderTests
         Assert.True(again.State.SimultaneousEnded);
         Assert.Equal(Blue, again.State.CurrentPlayer.Id);
         Assert.Equal(gold, again.State.GetPlayer(Blue).Resources.Gold); // the day's start, no second income
-        Assert.Equal($"{reason} The day is played again, turn by turn, and so is every day after it.", announcement);
+        Assert.Equal($"{reason} The day is played again, turn by turn, and so is every day after it.", announcement?.Text);
     }
 
     [Fact]

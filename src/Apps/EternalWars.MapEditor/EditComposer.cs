@@ -1,6 +1,7 @@
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Core.Data.Stamps;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Editor;
@@ -25,37 +26,48 @@ internal sealed class EditComposer(EditorParts parts)
 
     public void Register()
     {
-        parts.Command("edit.undo", "Undo", () => Undoable.Undo(), UiIcon.Undo, new(Key.Z, Ctrl: true), () => WhyNoHistory(Undoable.History.CanUndo, "undo"));
-        parts.Command("edit.redo", "Redo", () => Undoable.Redo(), UiIcon.Redo, new(Key.Y, Ctrl: true), () => WhyNoHistory(Undoable.History.CanRedo, "redo"));
-        parts.Command("edit.select-all", "Select all", () => parts.OnTab(parts.TemplatePanel.SelectAll, () =>
+        parts.Command("edit.undo", Texts.Line("editor.edit.undo"), () => Undoable.Undo(), UiIcon.Undo, new(Key.Z, Ctrl: true),
+            () => WhyNoHistory(Undoable.History.CanUndo, Texts.Key("editor.edit.nothing-to-undo")));
+        parts.Command("edit.redo", Texts.Line("editor.edit.redo"), () => Undoable.Redo(), UiIcon.Redo, new(Key.Y, Ctrl: true),
+            () => WhyNoHistory(Undoable.History.CanRedo, Texts.Key("editor.edit.nothing-to-redo")));
+        parts.Command("edit.select-all", Texts.Line("editor.edit.select-all"), () => parts.OnTab(parts.TemplatePanel.SelectAll, () =>
             {
                 Editor.Selecting.Set(Editor.Selecting.Everything(parts.Context.Level, parts.ToolContext.Filter));
                 parts.Say(EditorToolContext.Describe(Editor.Selection));
             }), shortcut: new(Key.A, Ctrl: true), whyNot: () => parts.OnTemplateTab ? null : parts.OnMapTab(), icon: UiIcon.SelectAll);
-        parts.Command("edit.deselect", "Deselect", () => parts.OnTab(parts.TemplatePanel.Deselect, Deselect), shortcut: new(Key.Escape),
+        parts.Command("edit.deselect", Texts.Line("editor.edit.deselect"), () => parts.OnTab(parts.TemplatePanel.Deselect, Deselect), shortcut: new(Key.Escape),
             whyNot: () => parts.OnTemplateTab ? parts.TemplatePanel.WhyNothingSelected()
-                : parts.OnMapTab() ?? (Editor.Selection.IsEmpty && Tools.Tool is SelectTool ? "Nothing is selected" : null), icon: UiIcon.Deselect);
-        parts.Command("edit.cut", "Cut", () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Copy(cut: true)), () => Copy(cut: true)), shortcut: new(Key.X, Ctrl: true),
+                : parts.OnMapTab() ?? (Editor.Selection.IsEmpty && Tools.Tool is SelectTool ? Texts.Line("editor.edit.nothing-selected") : null),
+                    icon: UiIcon.Deselect);
+        parts.Command("edit.cut", Texts.Line("editor.edit.cut"), () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Copy(cut: true)),
+            () => Copy(cut: true)), shortcut: new(Key.X, Ctrl: true),
             whyNot: () => parts.OnTemplateTab ? parts.TemplatePanel.WhyNoZones() : parts.OnMapTab() ?? NothingToCopy(), icon: UiIcon.Cut);
-        parts.Command("edit.copy", "Copy", () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Copy(cut: false)), () => Copy(cut: false)), shortcut: new(Key.C, Ctrl: true),
+        parts.Command("edit.copy", Texts.Line("editor.edit.copy"), () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Copy(cut: false)),
+            () => Copy(cut: false)), shortcut: new(Key.C, Ctrl: true),
             whyNot: () => parts.OnTemplateTab ? parts.TemplatePanel.WhyNoZones() : parts.OnMapTab() ?? NothingToCopy(), icon: UiIcon.Copy);
-        parts.Command("edit.paste", "Paste", () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Paste()), () => Paste(duplicate: false)), shortcut: new(Key.V, Ctrl: true),
-            whyNot: () => parts.OnTemplateTab ? (parts.TemplatePanel.Clipboard is null ? "Nothing was copied" : null)
-                : parts.OnMapTab() ?? (parts.Clipboard.Fragment is null ? "Nothing was copied" : null), icon: UiIcon.Paste);
-        parts.Command("edit.duplicate", "Duplicate", () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Duplicate()), () => Paste(duplicate: true)), shortcut: new(Key.D, Ctrl: true),
+        parts.Command("edit.paste", Texts.Line("editor.edit.paste"), () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Paste()),
+            () => Paste(duplicate: false)), shortcut: new(Key.V, Ctrl: true),
+            whyNot: () => parts.OnTemplateTab ? (parts.TemplatePanel.Clipboard is null ? Texts.Line("editor.edit.nothing-copied") : null)
+                : parts.OnMapTab() ?? (parts.Clipboard.Fragment is null ? Texts.Line("editor.edit.nothing-copied") : null), icon: UiIcon.Paste);
+        parts.Command("edit.duplicate", Texts.Line("editor.edit.duplicate"),
+            () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Duplicate()), () => Paste(duplicate: true)), shortcut: new(Key.D, Ctrl: true),
             whyNot: () => parts.OnTemplateTab ? parts.TemplatePanel.WhyNoZones() : parts.OnMapTab() ?? NothingToCopy(), icon: UiIcon.Duplicate);
-        parts.Command("edit.delete", "Delete", () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Delete()), () => parts.Say($"Deleted {Editor.Selecting.Delete()} thing(s)")),
+        parts.Command("edit.delete", Texts.Line("editor.edit.delete"), () => parts.OnTab(() => parts.Say(parts.TemplatePanel.Delete()),
+            () => parts.Say(Texts.Plural("editor.edit.deleted", Editor.Selecting.Delete()))),
             shortcut: new(Key.Delete),
-            whyNot: () => parts.OnTemplateTab ? parts.TemplatePanel.WhyNothingSelected() : parts.OnMapTab() ?? (Editor.Selection.HasThings ? null : "No object or hero is selected"),
+            whyNot: () => parts.OnTemplateTab ? parts.TemplatePanel.WhyNothingSelected()
+                : parts.OnMapTab() ?? (Editor.Selection.HasThings ? null : Texts.Line("editor.edit.no-thing-selected")),
             icon: UiIcon.Delete);
-        parts.Command("edit.save-stamp", "Save selection as stamp", SaveStamp, whyNot: NothingToCopy, onMap: true, icon: UiIcon.ToolStamp);
-        parts.Command("edit.rotate", "Rotate scenery", () => Turn(mirror: false), shortcut: new(Key.R, Ctrl: true), whyNot: NoScenery, onMap: true, icon: UiIcon.Rotate);
-        parts.Command("edit.mirror", "Mirror scenery", () => Turn(mirror: true), shortcut: new(Key.M, Ctrl: true), whyNot: NoScenery, onMap: true, icon: UiIcon.Mirror);
+        parts.Command("edit.save-stamp", Texts.Line("editor.edit.save-selection-stamp"), SaveStamp, whyNot: NothingToCopy, onMap: true, icon: UiIcon.ToolStamp);
+        parts.Command("edit.rotate", Texts.Line("editor.edit.rotate"), () => Turn(mirror: false), shortcut: new(Key.R, Ctrl: true), whyNot: NoScenery,
+            onMap: true, icon: UiIcon.Rotate);
+        parts.Command("edit.mirror", Texts.Line("editor.edit.mirror"), () => Turn(mirror: true), shortcut: new(Key.M, Ctrl: true), whyNot: NoScenery,
+            onMap: true, icon: UiIcon.Mirror);
     }
 
     /// <summary>Why Rotate and Mirror cannot run: only scenery turns, and none is selected.</summary>
     public string? NoScenery() =>
-        Editor.Selection.Objects.Any(id => Editor.Scenario.FindObject(id) is Scenery) ? null : "No scenery is selected";
+        Editor.Selection.Objects.Any(id => Editor.Scenario.FindObject(id) is Scenery) ? null : Texts.Line("editor.edit.no-scenery-selected");
 
     /// <summary>Keep the Object tool's choice across maps, resolving it in the new map's catalog.</summary>
     public BrowserCatalog BindBrowser(ObjectBrowser browser, EditorSettingsFile settings)
@@ -88,7 +100,7 @@ internal sealed class EditComposer(EditorParts parts)
         }
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException)
         {
-            parts.Say($"Could not read stamp {name}: {e.Message}");
+            parts.Say(Texts.Line("editor.edit.stamp-unread", ("stamp", name), ("error", e.Message)));
             return;
         }
 
@@ -101,7 +113,7 @@ internal sealed class EditComposer(EditorParts parts)
         tool.UseFragment(fragment);
         Tools.Use(tool);
         tool.Hover(parts.Context.Pointed);
-        parts.Say($"Stamp {name}: click where it goes; Escape ends");
+        parts.Say(Texts.Line("editor.edit.stamp-placing", ("stamp", name)));
     }
 
     /// <summary>Something was chosen in the browser: the Object tool comes in and shows it.</summary>
@@ -114,16 +126,16 @@ internal sealed class EditComposer(EditorParts parts)
         tool.Refresh();
         if (parts.Choice.Entry is { } entry)
         {
-            parts.Say($"{entry.Name}: click the map to place it");
+            parts.Say(Texts.Line("editor.edit.object-placing", ("object", entry.Name)));
         }
     }
 
-    /// <summary>Why Undo or Redo cannot run: nothing to <paramref name="what"/>.</summary>
-    private static string? WhyNoHistory(bool can, string what) => can ? null : $"Nothing to {what}";
+    /// <summary>Why Undo or Redo cannot run: the line of <paramref name="what"/>.</summary>
+    private static string? WhyNoHistory(bool can, string what) => can ? null : Texts.Line(what);
 
     /// <summary>Why Copy, Cut and Duplicate cannot run: a fragment holds tiles and objects, and none is selected.</summary>
     private string? NothingToCopy() =>
-        Editor.Selection.Tiles.Count + Editor.Selection.Objects.Count > 0 ? null : "No tile and no object is selected";
+        Editor.Selection.Tiles.Count + Editor.Selection.Objects.Count > 0 ? null : Texts.Line("editor.edit.nothing-to-copy");
 
     /// <summary>Rotate or Mirror: the selected scenery turns a quarter turn clockwise, or is mirrored left to right.</summary>
     private void Turn(bool mirror)
@@ -131,10 +143,10 @@ internal sealed class EditComposer(EditorParts parts)
         var pieces = Editor.Selection.Objects.Count(id => Editor.Scenario.FindObject(id) is Scenery);
         parts.Say((mirror ? Editor.Selecting.Mirror() : Editor.Selecting.Rotate()) switch
         {
-            EditResult.Ok => $"{(mirror ? "Mirrored" : "Rotated")} {pieces} piece(s) of scenery",
-            EditResult.Overlaps => "No room: turned, a piece would lie on another object or a hero",
-            EditResult.OutOfBounds => "No room: turned, a piece would reach off the map",
-            var refused => $"Refused: {refused}",
+            EditResult.Ok => Texts.Plural(mirror ? Texts.Key("editor.edit.mirrored-pieces") : Texts.Key("editor.edit.rotated-pieces"), pieces),
+            EditResult.Overlaps => Texts.Line("editor.edit.no-room-over"),
+            EditResult.OutOfBounds => Texts.Line("editor.edit.no-room-off-map"),
+            var refused => Texts.Line("common.refused", ("reason", refused)),
         });
     }
 
@@ -149,7 +161,10 @@ internal sealed class EditComposer(EditorParts parts)
         parts.Clipboard.Fragment = fragment;
         parts.Commands.NotifyStateChanged();
         Tools.Tool.Refresh();
-        parts.Say($"{(cut && fragment.Objects.Count > 0 ? "Cut" : "Copied")} {fragment.Tiles.Count} tile(s) and {fragment.Objects.Count} object(s); {(parts.Commands["edit.paste"].Shortcut is { } paste ? $"{paste.Text} pastes" : "Paste pastes")}");
+        parts.Say(Texts.Line(cut && fragment.Objects.Count > 0 ? Texts.Key("editor.edit.cut-done")
+            : Texts.Key("editor.edit.copy-done"), ("tiles", Texts.Plural("editor.tiles", fragment.Tiles.Count)),
+                ("objects", Texts.Plural("editor.objects", fragment.Objects.Count)),
+                    ("paste", parts.Commands["edit.paste"].Shortcut is { } paste ? paste.Text : Texts.Line("editor.edit.paste"))));
     }
 
     /// <summary>Paste or Duplicate: the Paste tool takes the clipboard or a copy of the selection, and every click puts it on the map.</summary>
@@ -167,7 +182,7 @@ internal sealed class EditComposer(EditorParts parts)
         }
 
         tool.Hover(parts.Context.Pointed); // the ghost shows at once, where the pointer is
-        parts.Say("Click where it goes; Escape ends");
+        parts.Say(Texts.Line("editor.edit.placing"));
     }
 
     /// <summary>
@@ -203,19 +218,19 @@ internal sealed class EditComposer(EditorParts parts)
         var box = new NameBox { Name = "StampName" };
         parts.Overlays.AddChild(box);
         var taken = StampFolder.Names(folder).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var free = Enumerable.Range(1, taken.Count + 1).Select(n => $"Stamp {n}").First(n => !taken.Contains(n));
-        box.Bind("Save selection as stamp", free, name =>
+        var free = Enumerable.Range(1, taken.Count + 1).Select(n => Texts.Line("editor.edit.stamp-name", ("number", n))).First(n => !taken.Contains(n));
+        box.Bind(Texts.Line("editor.edit.save-selection-stamp"), free, name =>
         {
             try
             {
                 var replaced = File.Exists(StampFolder.PathOf(folder, name));
                 var path = StampFolder.Save(folder, name, fragment);
-                parts.Say($"{(replaced ? "Replaced" : "Saved")} stamp {Path.GetFileName(path)}; the browser lists it under Stamps");
+                parts.Say(Texts.Line(replaced ? Texts.Key("editor.edit.stamp-replaced") : Texts.Key("editor.edit.stamp-saved"), ("stamp", Path.GetFileName(path))));
                 parts.Browser.RefreshStamps();
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                parts.Say($"Could not save the stamp: {e.Message}");
+                parts.Say(Texts.Line("editor.edit.stamp-not-saved", ("error", e.Message)));
             }
         });
     }

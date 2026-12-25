@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -31,7 +32,7 @@ public interface IMapFiles : IDocumentFiles<GameState> { }
 public partial class FileService : DocumentFileService<GameState>
 {
     private const string Section = "files";
-    private const string AppTitle = "Eternal Wars Map Editor";
+    private static string AppTitle => Texts.Line("editor.file.app-title");
 
     private FileServiceHost _host = null!;
     private IMapFiles _maps = null!;
@@ -42,7 +43,7 @@ public partial class FileService : DocumentFileService<GameState>
     private string _clean = "";
 
     /// <summary>For the status bar: "Not saved", "No changes", "Saved 12:05", or "Unsaved changes".</summary>
-    public string SaveState => _editor.IsDirty ? "Unsaved changes" : _clean;
+    public string SaveState => _editor.IsDirty ? Texts.Line("editor.file.unsaved") : _clean;
 
     /// <summary>
     /// With <paramref name="systemDialogs"/> the system's file dialog is used where Godot offers one (scripted runs use Godot's own,
@@ -72,7 +73,7 @@ public partial class FileService : DocumentFileService<GameState>
         }
 
         // Not marked safe while the autosave waits for an answer: a second crash, or Later and a proper close, still finds it.
-        Show(state, path, path is null ? "Not saved" : "No changes", markSafe: autosave is null);
+        Show(state, path, path is null ? Texts.Line("editor.file.not-saved") : Texts.Line("editor.file.no-changes"), markSafe: autosave is null);
         if (path is not null)
         {
             Remember(path);
@@ -84,20 +85,20 @@ public partial class FileService : DocumentFileService<GameState>
         }
 
         var made = _maps.AutosaveTime(autosave);
-        Ask("Restore the map?", $"The editor did not close properly last time. An autosave from {made:g} was found.",
-            new("Restore", () =>
+        Ask(Texts.Line("editor.file.restore-title"), Texts.Line("editor.file.restore-question", ("time", $"{made:g}")),
+            new(Texts.Line("editor.file.restore"), () =>
             {
                 _maps.OfferAnswered();
                 Restore(autosave);
             }),
-            new("Discard", MarkSafe),
-            new("Later")); // the last answer is Escape's: it leaves the autosave to the next start
+            new(Texts.Line("editor.file.discard"), MarkSafe),
+            new(Texts.Line("editor.file.later"))); // the last answer is Escape's: it leaves the autosave to the next start
     }
 
     /// <summary>A new map (blank or generated) replaces the one being edited, after the question over unsaved work; then <paramref name="opened"/> runs.</summary>
     public void OpenNew(GameState state, Action? opened = null) => WhenSafe(() =>
     {
-        Show(state, null, "Not saved");
+        Show(state, null, Texts.Line("editor.file.not-saved"));
         opened?.Invoke();
     });
 
@@ -129,7 +130,8 @@ public partial class FileService : DocumentFileService<GameState>
 
     /// <summary>The file dialog; <paramref name="picked"/> gets the chosen path (a map file's, whatever was typed).</summary>
     protected override void Pick(bool save, Action<string> picked) => ShowDialog(
-        save ? "Save the map as" : "Open a map", save, $"*{_maps.Extension};Eternal Wars maps", save ? MapTitle + _maps.Extension : null,
+        save ? Texts.Line("editor.file.save-title") : Texts.Line("editor.file.open-title"), save,
+            $"*{_maps.Extension};{Texts.Line("editor.file.maps-filter")}", save ? MapTitle + _maps.Extension : null,
         path => picked(save ? WithExtension(path) : path));
 
     /// <summary>
@@ -149,11 +151,11 @@ public partial class FileService : DocumentFileService<GameState>
 
     protected override GameState Document => _editor.Scenario;
     protected override bool Dirty => _editor.IsDirty;
-    protected override void Loaded(GameState document, string path) => Show(document, path, "No changes");
+    protected override void Loaded(GameState document, string path) => Show(document, path, Texts.Line("editor.file.no-changes"));
 
     protected override void MarkSaved()
     {
-        _clean = $"Saved {DateTime.Now:HH:mm}";
+        _clean = Texts.Line("editor.file.saved-at", ("time", $"{DateTime.Now:HH:mm}"));
         _editor.MarkSaved();
     }
 
@@ -161,11 +163,11 @@ public partial class FileService : DocumentFileService<GameState>
     {
         // The Problems panel's last check is of this map as saved (a save changes nothing). While a check runs its count is not known yet: the
         // message says so, and the status bar gives the count when the check lands.
-        _host.Say(_host.Errors is not { } errorsOf ? $"Saved {path}" : errorsOf() switch
+        _host.Say(_host.Errors is not { } errorsOf ? Texts.Line("editor.file.saved", ("file", path)) : errorsOf() switch
         {
-            null => $"Saved {path}; the map is still being checked: its errors show in the status bar",
-            0 => $"Saved {path}",
-            var errors => $"Saved {path} with {errors} error(s), see Problems",
+            null => Texts.Line("editor.file.saved-checking", ("file", path)),
+            0 => Texts.Line("editor.file.saved", ("file", path)),
+            { } errors => Texts.Plural("editor.file.saved-errors", errors, ("file", path)),
         });
         Notify();
     }
@@ -175,12 +177,12 @@ public partial class FileService : DocumentFileService<GameState>
         try
         {
             var state = _maps.Load(autosave);
-            Show(state, null, "Not saved", unsaved: true);
-            _host.Say($"Restored the autosave {autosave}: save it to keep it");
+            Show(state, null, Texts.Line("editor.file.not-saved"), unsaved: true);
+            _host.Say(Texts.Line("editor.file.restored", ("file", autosave)));
         }
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            _host.Say($"Cannot restore {autosave}: {e.Message}");
+            _host.Say(Texts.Line("editor.file.cannot-restore", ("file", autosave), ("error", e.Message)));
         }
     }
 
@@ -228,6 +230,6 @@ public partial class FileService : DocumentFileService<GameState>
 
     /// <summary>The map as the title and the questions name it: its file without the folder and the extension, or its own name.</summary>
     protected override string DisplayName =>
-        Path is not null ? FileTitle(Path) : _editor.Scenario.Map.Name is { Length: > 0 } name ? name : "Untitled";
+        Path is not null ? FileTitle(Path) : _editor.Scenario.Map.Name is { Length: > 0 } name ? name : Texts.Line("editor.file.untitled");
 
 }

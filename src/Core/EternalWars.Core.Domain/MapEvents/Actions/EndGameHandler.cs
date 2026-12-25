@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -21,8 +22,8 @@ internal sealed class EndGameHandler : MapEventActionHandler<EndGameAction>
     }
 
     protected override string Line(EndGameAction action, GameState? state) =>
-        (action.Won ? "The player wins the game" : "The player loses the game")
-        + (action.Text.Length > 0 ? $": \"{MapEventText.Short(action.Text)}\"" : "");
+        action.Text.Length == 0 ? Texts.Line(action.Won ? Texts.Key("event.do.win") : Texts.Key("event.do.lose"))
+        : Texts.Line(action.Won ? Texts.Key("event.do.win-text") : Texts.Key("event.do.lose-text"), ("text", MapEventText.Short(action.Text)));
 
     protected override EventWorth Worth(IMapEventValuer valuer, EndGameAction action) => EventWorth.Stop;
 }

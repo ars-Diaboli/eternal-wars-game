@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -15,11 +16,12 @@ internal sealed class SpellHandler : HeroActionHandler<SpellAction>
         }
     }
 
-    protected override string Describe(GameState state, SpellAction action) =>
-        $"+ {(state.Spells.TryGet(action.Spell, out var spell) ? spell.Name : action.Spell)}";
+    protected override KeyedLine Describe(GameState state, SpellAction action) => KeyedLine.Of("event.gain.spell", ("spell", NameOf(action, state)));
 
-    protected override string Line(SpellAction action, GameState? state) =>
-        $"Teach {(state is not null && state.Spells.TryGet(action.Spell, out var taught) ? taught.Name : action.Spell)}";
+    protected override string Line(SpellAction action, GameState? state) => Texts.Line("event.do.spell", ("spell", NameOf(action, state)));
+
+    private static string NameOf(SpellAction action, GameState? state) =>
+        state is not null && state.Spells.TryGet(action.Spell, out var spell) ? spell.Name : action.Spell.Value;
 
     protected override EventWorth Worth(IMapEventValuer valuer, SpellAction action) =>
         valuer.Hero is { HasSpellBook: true } hero && !hero.Spells.ContainsKey(action.Spell) && valuer.State.Spells.TryGet(action.Spell, out var taught)

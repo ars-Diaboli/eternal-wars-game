@@ -265,7 +265,7 @@ public class TwoClickSpellTests
     }
 
     private static string? Refusal(TestBattle battle, string spell, BattleUnit unit, CellPosition? to) =>
-        BattleMagic.CastRefusal(battle.State, Attacker, spell, unit.Id, to);
+        BattleMagic.CastRefusal(battle.State, Attacker, spell, unit.Id, to)?.Text;
 
     private static CreatureDefinition Sturdy(string id) => TestBattle.Fixed(id, 10, health: 1000);
 

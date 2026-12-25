@@ -1,11 +1,12 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
 
 /// <summary>A player is out of the game (ADR-057): its heroes are gone and its towns and mines are neutral.</summary>
 [SeenBy(Audience.Everyone)]
-public sealed record PlayerDefeated(PlayerId Player, string Reason) : IEvent;
+public sealed record PlayerDefeated(PlayerId Player, KeyedLine Reason) : IEvent;
 
 /// <summary>
 /// A player lost its last town (ADR-057). It is eliminated at the start of <see cref="DefeatDay"/> unless it owns a town
@@ -52,7 +53,7 @@ public sealed record ChampionsChosen(MapObjectId? CombatPlace, PlayerId Attacker
 
 /// <summary>The game is over; no command is accepted any more. <see cref="Winners"/> is empty when nobody won.</summary>
 [SeenBy(Audience.Everyone)]
-public sealed record GameEnded(IReadOnlyList<PlayerId> Winners, string Reason, GameDate Date) : IEvent;
+public sealed record GameEnded(IReadOnlyList<PlayerId> Winners, KeyedLine Reason, GameDate Date) : IEvent;
 
 /// <summary>
 /// An accepted command was applied, logged and settled (victory and defeat checked): the state is consistent with

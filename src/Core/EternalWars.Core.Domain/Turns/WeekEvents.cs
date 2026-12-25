@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Turns;
@@ -54,11 +55,11 @@ public sealed record WeekEvent(WeekEventKind Kind, Common.CreatureId? Creature =
         var name = Creature is { } id && creatures.TryGet(id, out var creature) ? creature.Name : Creature?.Value;
         return Kind switch
         {
-            WeekEventKind.WeekOfCreature => $"Week of the {name}: its growth doubles.",
-            WeekEventKind.MonthOfCreature => $"Month of the {name}: its growth doubles, and its stacks appear across the land.",
-            WeekEventKind.Plague => "Plague: no creature grows this week, and those waiting in the towns are halved.",
-            WeekEventKind.Starvation => "Starvation: no creature grows this week.",
-            _ => "An ordinary week.",
+            WeekEventKind.WeekOfCreature => Texts.Line("week.of-creature", ("creature", name)),
+            WeekEventKind.MonthOfCreature => Texts.Line("week.month-of-creature", ("creature", name)),
+            WeekEventKind.Plague => Texts.Line("week.plague"),
+            WeekEventKind.Starvation => Texts.Line("week.starvation"),
+            _ => Texts.Line("week.ordinary"),
         };
     }
 }
@@ -100,15 +101,15 @@ public sealed record WeekEventSettings(
     public bool IsDefault => Enabled && SkipWeeks == DefaultSkipWeeks && WeeklyFactions is null && MonthlyFactions is null;
 
     /// <summary>What is wrong with the settings, or null: the skip out of 0–8, or an unknown faction.</summary>
-    public string? Problem()
+    public KeyedLine? Problem()
     {
         if (SkipWeeks is < 0 or > MaxSkipWeeks)
         {
-            return $"Week events may start after 0 to {MaxSkipWeeks} weeks, not {SkipWeeks}.";
+            return KeyedLine.Of("check.week-events.skip", ("max", MaxSkipWeeks), ("weeks", SkipWeeks));
         }
 
         return (WeeklyFactions ?? []).Concat(MonthlyFactions ?? []).FirstOrDefault(f => !Factions.Contains(f)) is { } unknown
-            ? $"Week events name an unknown faction '{unknown}'."
+            ? KeyedLine.Of("check.week-events.unknown-faction", ("faction", unknown))
             : null;
     }
 

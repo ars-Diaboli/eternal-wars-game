@@ -107,11 +107,11 @@ public partial class MarketplacePanel : PanelContainer
         }
 
         Visible = true;
-        _title.Text = _mapMarketplace is null ? "Marketplace" : "Map marketplace";
+        _title.Text = _mapMarketplace is null ? Texts.Key("hud.marketplace.title") : Texts.Key("hud.marketplace.map-title");
         var gold = ResourceAmountText.Short(ResourceType.Gold, player.Resources.Gold);
         _info.Text = _mapMarketplace is null
-            ? $"Your marketplace towns set the rates (more towns, better rates; a governed town counts 1.5). {player.Name} has {gold} gold."
-            : $"A fixed rate, as if you had {MarketplaceRules.MapMarketplaceTowns} marketplace towns. {player.Name} has {gold} gold.";
+            ? Texts.Line("hud.marketplace.own-rates", ("player", player.Name), ("gold", gold))
+            : Texts.Line("hud.marketplace.fixed-rates", ("towns", MarketplaceRules.MapMarketplaceTowns), ("player", player.Name), ("gold", gold));
 
         _rows.ClearChildren();
         _market.Fill(_rows, state, _mapMarketplace, command =>

@@ -2,10 +2,14 @@ using System.Collections;
 using System.Reflection;
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
+using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -19,9 +23,11 @@ public class DecisionDigestTests
 {
     /// <summary>
     /// Fields the digest leaves out on purpose: the heroes as they stood when an exchange opened, which the replayed log rebuilds; two exchanges
-    /// are equal, and digested, by their heroes and town (ADR-407).
+    /// are equal, and digested, by their heroes and town (ADR-407). And whether a question is the game's own about completing a quest: that only
+    /// tells the screen whose words the text and the answers are, and both are digested (ADR-756).
     /// </summary>
-    private static readonly HashSet<string> LeftOut = [$"{nameof(HeroExchangeDecision)}.{nameof(HeroExchangeDecision.Opened)}"];
+    private static readonly HashSet<string> LeftOut =
+        [$"{nameof(HeroExchangeDecision)}.{nameof(HeroExchangeDecision.Opened)}", $"{nameof(MapEventDecision)}.{nameof(MapEventDecision.CompletesQuest)}"];
 
     public static TheoryData<string> DecisionTypes() =>
         [.. typeof(PendingDecision).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(PendingDecision)) && !t.IsAbstract).Select(t => t.Name).Order()];
@@ -55,7 +61,7 @@ public class DecisionDigestTests
             GameStateDigest.DecisionText(new SphinxDecision(hero, new MapObjectId(4), "Q?", ["x", "y", "z"], 2), 3));
         Assert.Equal(
             "MapEventDecision { Hero = Hero#1, Event = ev, Text = t, Place = (1,2,L0), Lines = l1 | l2, Answers = a1, Dialogue = s: t }",
-            GameStateDigest.DecisionText(new MapEventDecision(hero, "ev", "t", ["l1", "l2"], ["a1"]) { Place = new MapPosition(1, 2), Dialogue = [new("s", "t")], Hint = true }, 3));
+            GameStateDigest.DecisionText(new MapEventDecision(hero, "ev", "t", [KeyedLine.Written("l1"), KeyedLine.Written("l2")], ["a1"]) { Place = new MapPosition(1, 2), Dialogue = [new("s", "t")], Hint = true }, 3));
         Assert.Equal(
             "LevelUpDecision { Hero = Hero#1, Level = 2, Options = a | b, Stat = Knowledge }",
             GameStateDigest.DecisionText(new LevelUpDecision(hero, 2, new List<SkillId> { "a", "b" }, PrimaryStat.Knowledge), 4));
@@ -86,6 +92,46 @@ public class DecisionDigestTests
         GameReplay.Replay(record);
         GameReplay.Replay(third); // a save of version 3 loads as it did
         ReplayPlayer.Open(third);
+    }
+
+    /// <summary>
+    /// The digest writes a message's rewards in these English words, an enum value by its name in the code (ADR-756). Wording one of these rows of
+    /// the text table anew changes the digest of every save that waits at such a message: the digest then needs a version of its own.
+    /// </summary>
+    [Fact]
+    public void AMessagesRewards_KeepTheirWordsInTheDigest()
+    {
+        var state = Create("A..", "..B");
+        var artifact = new ArtifactId("centaurs-ax");
+        var spell = state.Spells.All.First();
+        state.Setup.SetMapEvents(new MapEventSet
+        {
+            Events = [new MapEventDefinition("gift", MapEventKind.Hero, [new MessageAction("A gift.")
+            {
+                Rewards =
+                [
+                    new ResourceAction(ResourceType.Gold, N(500)), new ExperienceAction(N(200)), new PrimaryStatAction(PrimaryStat.SpellPower, N(1)),
+                    new ManaAction(N(-5)), new MovementAction(N(300)), new MoraleAction(1, 0), new MoraleAction(0, -1), new MoraleAction(1, 2),
+                    new SkillAction(BuiltInSkills.Logistics, SkillLevel.Advanced), new ArtifactAction(artifact), new ArtifactAction(artifact, Take: true),
+                    new WarMachineAction(WarMachineSlot.Offensive), new WarMachineAction(WarMachineSlot.Cart, Take: true), new SpellBookAction(),
+                    new SpellAction(spell.Id), new CreaturesAction("haven.footman", N(3)),
+                ],
+            }])],
+            Cells = [new EventCell(1, 0, 0, "gift")],
+        });
+
+        var session = Start(state);
+        session.Step(A, Direction.East);
+
+        var name = state.Artifacts.Get(artifact).Name;
+        string[] words =
+        [
+            "+500 Gold", "+200 experience", "+1 SpellPower", "-5 mana", "+300 movement", "+1 morale", "-1 luck", "+1 morale, +2 luck", "Logistics (Advanced)",
+            $"+ {name}", $"− {name}", "+ Offensive", "− Cart", "+ spell book", $"+ {spell.Name}", "+3 Footman",
+        ];
+        Assert.Contains($", Lines = {string.Join(" | ", words)}, Answers = ", Text(session.State.PendingDecision!), StringComparison.Ordinal);
+
+        static NumberExpr N(int value) => new(value);
     }
 
     private static string Text(PendingDecision decision) => GameStateDigest.DecisionText(decision, GameStateDigest.CurrentVersion)!;
@@ -127,6 +173,11 @@ public class DecisionDigestTests
         if (type == typeof(bool))
         {
             return !first;
+        }
+
+        if (type == typeof(KeyedLine))
+        {
+            return KeyedLine.Written(first ? "a" : "b"); // its arguments may hold lines of their own, without end
         }
 
         if (type.IsEnum)

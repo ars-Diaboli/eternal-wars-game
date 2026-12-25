@@ -54,11 +54,12 @@ public sealed class LanAnnouncer : IDisposable
     /// <summary>
     /// What a host answers (ADR-194, ADR-222), from what it answered before (<paramref name="info"/>: its version, player and port): while it holds
     /// a <paramref name="lobby"/>, the lobby's game and its open colours, not started; while it hosts a game, the game's map
-    /// (<paramref name="gameName"/>) and the remote colours without a player that are still in the game, started; else no open colour.
+    /// (<paramref name="gameName"/>) and the remote colours without a player that are still in the game, started; else no open colour. The game's
+    /// name goes in this computer's language: every version of the game reads the answer.
     /// </summary>
     public static LanGameInfo Describe(LanGameInfo info, LobbyHost? lobby, GameHost? host, string? gameName) =>
         lobby is not null
-            ? info with { Game = lobby.Lobby.Game, OpenColours = lobby.OpenColours, Started = false }
+            ? info with { Game = lobby.Lobby.Game.Text, OpenColours = lobby.OpenColours, Started = false }
             : host is not null
                 ? info with
                 {

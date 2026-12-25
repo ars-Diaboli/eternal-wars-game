@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -62,7 +63,10 @@ public static class RoadPlacer
             var towns = map.Towns.Where(t => t.Zone == zone).ToList();
             foreach (var town in towns.Skip(1))
             {
-                Lay(map, roads.Type, search, town.Town.VisitPosition, hub, $"town in zone '{template.Zones[zone].Id}'");
+                if (!Lay(map, roads.Type, search, town.Town.VisitPosition, hub))
+                {
+                    map.Problem(Texts.Line("gen.road.town", ("zone", template.Zones[zone].Id), ("at", town.Town.VisitPosition)));
+                }
             }
 
             if (towns.Count == 0)
@@ -74,7 +78,10 @@ public static class RoadPlacer
             {
                 foreach (var gate in map.Objects.OfType<TwoWayGate>().Where(g => ZoneOf(map, g.VisitPosition) == zone))
                 {
-                    Lay(map, roads.Type, search, gate.VisitPosition, hub, $"gate in zone '{template.Zones[zone].Id}'");
+                    if (!Lay(map, roads.Type, search, gate.VisitPosition, hub))
+                    {
+                        map.Problem(Texts.Line("gen.road.gate", ("zone", template.Zones[zone].Id), ("at", gate.VisitPosition)));
+                    }
                 }
             }
 
@@ -82,9 +89,10 @@ public static class RoadPlacer
             {
                 var closest = map.Objects.OfType<Mine>().Where(m => m.Resource == resource && ZoneOf(map, m.VisitPosition) == zone)
                     .OrderBy(m => Distance(m.VisitPosition, hub)).ThenBy(m => m.Id.Value).FirstOrDefault();
-                if (closest is not null)
+                if (closest is not null && !Lay(map, roads.Type, search, closest.VisitPosition, hub))
                 {
-                    Lay(map, roads.Type, search, closest.VisitPosition, hub, $"{resource} mine in zone '{template.Zones[zone].Id}'");
+                    map.Problem(Texts.Line(
+                        "gen.road.mine", ("resource", resource.NameInSentence()), ("zone", template.Zones[zone].Id), ("at", closest.VisitPosition)));
                 }
             }
         }
@@ -93,9 +101,9 @@ public static class RoadPlacer
         {
             foreach (var zone in new[] { passage.ZoneA, passage.ZoneB })
             {
-                if (hubs[zone] is { } hub)
+                if (hubs[zone] is { } hub && !Lay(map, roads.Type, search, passage.Anchor, hub))
                 {
-                    Lay(map, roads.Type, search, passage.Anchor, hub, $"passage of connection {passage.Connection + 1}");
+                    map.Problem(Texts.Line("gen.road.passage", ("connection", passage.Connection + 1), ("at", passage.Anchor)));
                 }
             }
         }
@@ -127,19 +135,23 @@ public static class RoadPlacer
     private static bool Walkable(GeneratedMap map, HashSet<MapPosition> blocked, MapPosition p) =>
         map.Map.Contains(p) && map.Map.GetTerrain(p) != TerrainPainter.WallTerrain && map.Terrains.IsPassable(map.Map.GetTerrain(p)) && !blocked.Contains(p);
 
-    /// <summary>Paints a road along the cheapest way from <paramref name="from"/> to <paramref name="to"/> (both included), or lists a problem.</summary>
-    private static void Lay(GeneratedMap map, RoadType type, Search search, MapPosition from, MapPosition to, string what)
+    /// <summary>
+    /// Paints a road along the cheapest way from <paramref name="from"/> to <paramref name="to"/> (both included); false when there is no way,
+    /// which the caller lists as a problem.
+    /// </summary>
+    private static bool Lay(GeneratedMap map, RoadType type, Search search, MapPosition from, MapPosition to)
     {
         if (Way(search, from, to) is not { } way)
         {
-            map.Problem($"No road could reach the {what} at {from}.");
-            return;
+            return false;
         }
 
         foreach (var tile in way)
         {
             map.AddRoad(tile, type);
         }
+
+        return true;
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -125,7 +126,7 @@ public partial class ArmyStrip : HBoxContainer
                 _pictures[i].Texture = null;
                 count.Text = "";
                 button.Modulate = UiTheme.Dimmed;
-                button.SetMeta(UiIcons.StatusLabelMeta, "Empty slot");
+                button.SetMeta(UiIcons.StatusLabelMeta, Texts.Key("hud.army-strip.empty-slot"));
                 button.TooltipText = "";
                 continue;
             }
@@ -135,7 +136,7 @@ public partial class ArmyStrip : HBoxContainer
             count.Text = stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
             button.Modulate = Colors.White;
             button.SetMeta(UiIcons.StatusLabelMeta, $"{stack.Count} {name}");
-            button.TooltipText = refusal is null ? "Click: hero screen · right click: information" : $"{refusal} · right click: information";
+            button.TooltipText = refusal is null ? Texts.Line("hud.army-strip.tip") : Texts.Line("hud.army-strip.tip-refused", ("refusal", refusal));
         }
     }
 }

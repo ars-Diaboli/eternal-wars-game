@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -25,14 +26,16 @@ public enum MapSettingsTab
 /// </summary>
 public partial class MapSettingsWindow : Control
 {
-    private static readonly string[] Titles = ["General", "Players", "Victory and loss", "Bans", "Week events", "Rumours", "Texts"];
+    private static readonly string[] Titles = [Texts.Key("editor.map-settings.general"), Texts.Key("editor.map-settings.players"),
+        Texts.Key("editor.map-settings.conditions"), Texts.Key("editor.map-settings.bans"), Texts.Key("editor.map-settings.week-events"),
+            Texts.Key("editor.map-settings.rumours"), Texts.Key("editor.map-settings.texts")];
 
     /// <summary>The tab shown last, for the next opening (kept while the editor runs).</summary>
     private static MapSettingsTab _last = MapSettingsTab.General;
 
     private readonly TabContainer _tabs = new() { Name = "Tabs", CustomMinimumSize = UiSizes.Size(780, 520) };
-    private readonly Button _undo = new() { Text = "Undo", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
-    private readonly Button _redo = new() { Text = "Redo", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _undo = new() { Text = Texts.Key("editor.map-settings.undo"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+    private readonly Button _redo = new() { Text = Texts.Key("editor.map-settings.redo"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
     private MapEditorSession _editor = null!;
 
     /// <summary>The tab the window shows.</summary>
@@ -43,7 +46,7 @@ public partial class MapSettingsWindow : Control
     {
         _editor = editor;
         var rows = EditorOverlay.Build(this);
-        rows.AddChild(new Label { Text = "Map settings", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("editor.map-settings.title"), HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(_tabs);
         var general = Page(MapSettingsTab.General, new GeneralSettingsPanel());
         general.Bind(editor);
@@ -69,7 +72,7 @@ public partial class MapSettingsWindow : Control
         buttons.AddChild(_undo);
         _redo.Pressed += () => editor.Redo();
         buttons.AddChild(_redo);
-        var close = new Button { Text = "Close", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+        var close = new Button { Text = Texts.Key("common.close"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         close.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(close);
         ShowHistory();
@@ -113,8 +116,9 @@ public partial class MapSettingsWindow : Control
     private T Page<T>(MapSettingsTab tab, T panel)
         where T : Control
     {
-        var page = UiScroll.Vertical(Titles[(int)tab]);
+        var page = UiScroll.Vertical(tab.ToString());
         _tabs.AddChild(page);
+        _tabs.SetTabTitle(page.GetIndex(), Titles[(int)tab]);
         panel.Name = tab.ToString();
         panel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         page.AddChild(panel);
@@ -124,7 +128,7 @@ public partial class MapSettingsWindow : Control
     private void ShowHistory()
     {
         _undo.Disabled = !_editor.History.CanUndo;
-        _undo.TooltipText = _editor.History.UndoDescription ?? "Nothing to undo";
+        _undo.TooltipText = _editor.History.UndoDescription ?? Texts.Line("editor.map-settings.nothing-undo");
         _redo.Disabled = !_editor.History.CanRedo;
     }
 }

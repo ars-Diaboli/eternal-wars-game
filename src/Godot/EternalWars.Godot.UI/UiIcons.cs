@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 using EternalWars.Godot.Shared.Art;
+using EternalWars.Godot.Shared.Controls;
 
 namespace EternalWars.Godot.UI;
 
@@ -366,6 +367,11 @@ public static class UiIcons
             button.Text = label;
         }
     }
+
+    /// <summary>
+    /// <see cref="SetLabel"/> with a label that is more than one key of the text table ("Wait [W]"), written again whenever the language changes.
+    /// </summary>
+    public static T WithLabel<T>(this T button, Func<string> label) where T : Button => button.Rewritten(b => b.SetLabel(label()));
 
     /// <summary>What the status bar says while the pointer is over <paramref name="control"/>: an icon-only button's label, then its tooltip.</summary>
     public static string StatusText(Control control)

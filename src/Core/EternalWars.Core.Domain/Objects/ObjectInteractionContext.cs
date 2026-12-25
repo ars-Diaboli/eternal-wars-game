@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
 
@@ -74,10 +75,11 @@ public sealed class ObjectInteractionContext
     internal Hero HeroAt<T>(PlayerId player, MapObjectId id, out T mapObject)
         where T : MapObject
     {
-        mapObject = State.FindObject(id) as T ?? throw new CommandRefusedException($"{id} is not a {typeof(T).Name}.");
+        mapObject = State.FindObject(id) as T ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a", ("object", id), ("kind", typeof(T).Name)));
         CommandGuard.NothingPending(State);
 
         var hero = State.HeroAt(mapObject.VisitPosition);
-        return hero is not null && hero.Owner == player ? hero : throw new CommandRefusedException($"No own hero stands at the {mapObject.Definition.Name}.");
+        return hero is not null && hero.Owner == player ? hero : throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-at",
+            ("object", mapObject.Definition.Name)));
     }
 }

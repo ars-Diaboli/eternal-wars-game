@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -40,19 +41,19 @@ internal interface ISpellEffectHandler
     SpellSecondAim SecondAim(SpellEffect effect);
 
     /// <summary>Why the kind cannot be cast now whatever its aim (no room to summon, Raise Dead already working), or null.</summary>
-    string? CastRefusal(CastContext cast);
+    KeyedLine? CastRefusal(CastContext cast);
 
     /// <summary>
     /// Why the kind cannot be aimed at the stack, checked before whether the spell works on it (nothing to revive or dispel, a stack too strong to
     /// take), or null.
     /// </summary>
-    string? AimRefusal(CastContext cast, BattleUnit unit);
+    KeyedLine? AimRefusal(CastContext cast, BattleUnit unit);
 
     /// <summary>Why the kind cannot be aimed at a stack it works on (the move's cell, copies, a copy's room), or null.</summary>
-    string? AffectedRefusal(CastContext cast, BattleUnit unit);
+    KeyedLine? AffectedRefusal(CastContext cast, BattleUnit unit);
 
     /// <summary>Why the cast's second stack (<see cref="CastContext.Second"/>: a drain's drinker, a martyr) cannot be taken, checked last, or null.</summary>
-    string? SecondRefusal(CastContext cast, BattleUnit unit);
+    KeyedLine? SecondRefusal(CastContext cast, BattleUnit unit);
 
     /// <summary>
     /// The own stack the AI picks as the second aim of a cast at <paramref name="target"/> (a drain's drinker, a martyr), with what it adds to the

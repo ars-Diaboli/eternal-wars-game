@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
@@ -84,4 +85,5 @@ public sealed record CaravanReturned(int Caravan, MapObjectId Source, CreatureId
 
 /// <summary>A caravan's goods were lost: its destination was lost, or the way back had no room.</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record CaravanLost(int Caravan, MapObjectId Destination, CreatureId Creature, int Count, string Reason, ResourceSet? Cargo = null) : IEvent;
+public sealed record CaravanLost(
+    int Caravan, MapObjectId Destination, CreatureId Creature, int Count, KeyedLine Reason, ResourceSet? Cargo = null) : IEvent;

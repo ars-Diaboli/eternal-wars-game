@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -45,10 +46,10 @@ public static class ThievesGuild
     public const int FullTable = 4;
 
     /// <summary>Why the guild and the Den of Thieves tell nothing in a tournament (ADR-366): the players learn nothing of each other before the battle.</summary>
-    public const string TournamentRefusal = "The players of a tournament learn nothing of each other before the battle: the thieves have nothing to tell.";
+    public static KeyedLine TournamentRefusal { get; } = KeyedLine.Of("refusal.thieves.tournament");
 
     /// <summary>Why the table is closed in <paramref name="state"/>'s game (<see cref="TournamentRefusal"/>); null when it is open.</summary>
-    public static string? Closed(GameState state)
+    public static KeyedLine? Closed(GameState state)
     {
         ArgumentNullException.ThrowIfNull(state);
         return state.Rules.Tournament ? TournamentRefusal : null;

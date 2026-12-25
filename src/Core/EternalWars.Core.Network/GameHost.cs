@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Core.Events;
 
@@ -132,13 +133,13 @@ public sealed class GameHost : ICommandRoute, IDisposable
     /// The remote colours that hold the game up, with why: those whose player left, and one nobody has joined whose turn it is or that fights the
     /// battle. The game is paused while there is one.
     /// </summary>
-    public IReadOnlyList<(PlayerId Seat, string Reason)> Waiting => _pause.Waiting(_session.State);
+    public IReadOnlyList<(PlayerId Seat, KeyedLine Reason)> Waiting => _pause.Waiting(_session.State);
 
     /// <summary>Whether the game is paused for a colour without a player (<see cref="Waiting"/>).</summary>
     public bool IsPaused => Waiting.Count > 0;
 
-    /// <summary>Why the game is paused, in words, as the players see it; null while it goes on.</summary>
-    public string? PauseReason => _pause.Reason(_session.State);
+    /// <summary>Why the game is paused, as the players see it; null while it goes on.</summary>
+    public KeyedLine? PauseReason => _pause.Reason(_session.State);
 
     /// <summary>
     /// The computer plays <paramref name="seat"/>, a remote colour nobody plays now, from here on (ADR-195): it is no longer open to join, and the
@@ -148,19 +149,19 @@ public sealed class GameHost : ICommandRoute, IDisposable
     {
         if (!IsRemote(seat))
         {
-            return CommandResult.Rejected($"{_session.State.GetPlayer(seat).Name} is not played on another computer.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.not-remote", ("player", _session.State.GetPlayer(seat).Name)));
         }
 
         if (PlayerAt(seat) is { } name)
         {
-            return CommandResult.Rejected($"{name} plays {_session.State.GetPlayer(seat).Name}.");
+            return CommandResult.Rejected(Plays(name, seat));
         }
 
         var result = _pause.HandOver(() => _session.Execute(new HandToComputerCommand(seat)));
         if (result.IsAccepted)
         {
             _seats.HandToComputer(seat);
-            _chat.Announce($"The computer plays {_session.State.GetPlayer(seat).Name}.");
+            _chat.Announce(KeyedLine.Of("lan.chat.computer-plays", ("player", _session.State.GetPlayer(seat).Name)));
             _pause.Send(_session.State);
         }
 
@@ -244,7 +245,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
             if (peer.Connection.IsClosed && _seats.Forget(peer, _session.State) is { } left)
             {
                 _chat.Announce(left.Line);
-                Left?.Invoke(left.Seat, left.Name, left.Why);
+                Left?.Invoke(left.Seat, left.Name, left.Why.Text);
             }
         }
 
@@ -280,17 +281,17 @@ public sealed class GameHost : ICommandRoute, IDisposable
         ArgumentNullException.ThrowIfNull(next);
         if (!_session.State.IsOver)
         {
-            return CommandResult.Rejected("The game is not over.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.not-over"));
         }
 
         if (!next.State.IsStarted || _seats.RemoteSeats.Any(s => !next.State.HasPlayer(s) || !next.State.GetPlayer(s).IsHuman))
         {
-            return CommandResult.Rejected("The new game must be started, with the same colours played on other computers.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.new-game"));
         }
 
         SendViews();
         Replace(next);
-        _chat.Announce($"{HostName} starts the game again.");
+        _chat.Announce(KeyedLine.Of("lan.chat.again", ("host", HostName)));
         return CommandResult.Accepted();
     }
 
@@ -328,11 +329,11 @@ public sealed class GameHost : ICommandRoute, IDisposable
 
         if (command is AutoResolveBattleCommand && IsFoughtBetweenComputers(command.Player))
         {
-            return CommandResult.Rejected("A battle between players on two computers is fought by hand, each side by its own player.");
+            return CommandResult.Rejected(KeyedLine.Of("refusal.lan.fought-by-hand"));
         }
 
         return !_runningRemote && IsRemote(command.Player)
-            ? CommandResult.Rejected($"{_session.State.GetPlayer(command.Player).Name} plays on another computer.")
+            ? CommandResult.Rejected(KeyedLine.Of("refusal.lan.plays-elsewhere", ("player", _session.State.GetPlayer(command.Player).Name)))
             : null;
     }
 
@@ -349,7 +350,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
             _session.Route = null;
         }
 
-        _seats.CloseAll("The host has left the game.");
+        _seats.CloseAll(KeyedLine.Of("lan.closed.host-left"));
     }
 
     /// <summary>
@@ -367,7 +368,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
         }
         catch (Exception e) when (e is not OutOfMemoryException && !_executingClientCommand)
         {
-            peer.Connection.Close($"The host could not handle {message.GetType().Name}: {e.Message}");
+            peer.Connection.Close(KeyedLine.Of("lan.closed.unhandled", ("message", message.GetType().Name), ("error", e.Message)));
         }
     }
 
@@ -396,7 +397,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
                 break;
 
             default:
-                peer.Connection.Close($"The host did not expect {message.GetType().Name} now.");
+                peer.Connection.Close(KeyedLine.Of("lan.closed.unexpected-by-host", ("message", message.GetType().Name)));
                 break;
         }
     }
@@ -405,29 +406,31 @@ public sealed class GameHost : ICommandRoute, IDisposable
     {
         if (NetSerializer.VersionRefusal(request) is { } version)
         {
-            Refuse(peer, version);
+            NetLimits.Refuse(peer.Connection, version);
             return;
         }
 
         if (_seats.Choose(request, _session.State, out var taken) is { } refusal)
         {
-            Refuse(peer, refusal);
+            NetLimits.Refuse(peer.Connection, refusal);
             return;
         }
 
-        Seat(peer, taken, ChatText.Clean(request.Name) ?? "Player"); // as in the lobby: a seated player always has a name
+        Seat(peer, taken, ChatText.Clean(request.Name) ?? Texts.Line("lan.player")); // as in the lobby: a seated player always has a name
     }
+
+    /// <summary>Who plays a colour: the chat's line for a join, and why the computer cannot take that colour over.</summary>
+    private KeyedLine Plays(string name, PlayerId seat) => KeyedLine.Of("lan.chat.plays", ("name", name), ("player", _session.State.GetPlayer(seat).Name));
 
     /// <summary>Gives the client its colour, the game's ground and its first view.</summary>
     private void Seat(HostPeer peer, PlayerId taken, string name)
     {
-        var state = _session.State;
         peer.Name = name;
         _seats.IssueToken(taken);
         SendGame(peer, taken);
         _pause.TellJoined(peer); // the next Poll tells everyone when this join ends the pause
         _seats.Joined(taken);
-        _chat.Announce($"{name} plays {state.GetPlayer(taken).Name}.");
+        _chat.Announce(Plays(name, taken));
         Joined?.Invoke(taken, name);
     }
 
@@ -457,19 +460,19 @@ public sealed class GameHost : ICommandRoute, IDisposable
     {
         if (RecordOf is null)
         {
-            return new RecordSent(ask.Request, null, "The host keeps no record of this game.");
+            return new RecordSent(ask.Request, null, KeyedLine.Of("refusal.lan.no-record"));
         }
 
         if (!AllowLiveClientSaves && !_session.State.IsOver)
         {
-            return new RecordSent(ask.Request, null, "The host allows client saves only after the game ends.");
+            return new RecordSent(ask.Request, null, KeyedLine.Of("refusal.lan.saves-after"));
         }
 
         var now = Time.GetUtcNow();
         var seat = peer.Seat!.Value;
         if (_recordSent.TryGetValue(seat, out var last) && now - last < NetLimits.RecordInterval)
         {
-            return new RecordSent(ask.Request, null, $"The game was saved moments ago: wait {NetLimits.RecordInterval.TotalSeconds:0} seconds between saves.");
+            return new RecordSent(ask.Request, null, KeyedLine.Of("refusal.lan.saved-just-now", ("seconds", (int)NetLimits.RecordInterval.TotalSeconds)));
         }
 
         _recordSent[seat] = now;
@@ -477,17 +480,12 @@ public sealed class GameHost : ICommandRoute, IDisposable
         return new RecordSent(ask.Request, RecordOf(name), null);
     }
 
-    private static void Refuse(HostPeer peer, string reason)
-    {
-        peer.Connection.Send(new JoinRefused(reason));
-        peer.Connection.Close(reason);
-    }
 
     private void Run(HostPeer peer, PlayerId seat, SendCommand send)
     {
         if (send.Command.Player != seat)
         {
-            peer.Connection.Send(new CommandRefused(send.Sequence, $"You play {_session.State.GetPlayer(seat).Name}."));
+            peer.Connection.Send(new CommandRefused(send.Sequence, KeyedLine.Of("refusal.lan.you-play", ("player", _session.State.GetPlayer(seat).Name))));
             return;
         }
 
@@ -526,9 +524,9 @@ public sealed class GameHost : ICommandRoute, IDisposable
             }
         }
 
-        if (!result.IsAccepted)
+        if (result is { IsAccepted: false, Refusal: { } refusal })
         {
-            peer.Connection.Send(new CommandRefused(send.Sequence, result.Error ?? "Refused."));
+            peer.Connection.Send(new CommandRefused(send.Sequence, refusal));
         }
     }
 
@@ -536,11 +534,11 @@ public sealed class GameHost : ICommandRoute, IDisposable
     /// Why a client may not give <paramref name="command"/> even for its own colour: the session takes these for any colour, some at any time, and
     /// only the host's computer (or the replay viewer) gives them (ADR-525); null for the rest.
     /// </summary>
-    private static string? HostOnly(GameCommand command) => command switch
+    private static KeyedLine? HostOnly(GameCommand command) => command switch
     {
-        HandToComputerCommand => "Only the host lets the computer play a colour.",
-        HandToPersonCommand => "Only the replay viewer hands a computer's colour to a person.",
-        PlayTurnByTurnCommand => "Only the host has a day played again turn by turn.",
+        HandToComputerCommand => KeyedLine.Of("refusal.lan.host-hands-over"),
+        HandToPersonCommand => KeyedLine.Of("refusal.lan.viewer-hands-over"),
+        PlayTurnByTurnCommand => KeyedLine.Of("refusal.lan.host-rewinds"),
         _ => null,
     };
 
@@ -554,7 +552,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
         {
             // A person ended its turn of a day played at once while others still play it: everyone is told (ADR-366, TRN-6), the only news a
             // tournament's players get of each other. The last one's end opens the next day, which says so itself.
-            _chat.Announce($"{_session.State.GetPlayer(ended.Player).Name} has ended the day.");
+            _chat.Announce(KeyedLine.Of("lan.chat.ended-day", ("player", _session.State.GetPlayer(ended.Player).Name)));
         }
 
         // The sides are kept per turn, so a battle's last event, published once it is over, still reaches its sides.

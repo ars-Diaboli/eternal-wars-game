@@ -17,6 +17,9 @@ public sealed class Player(PlayerId id, string name, bool isHuman, TeamId? team 
     /// <summary>The colours' names, by colour; a player's default name is its number's colour's.</summary>
     public static IReadOnlyList<string> ColourNames { get; } = ["Blue", "Red", "Yellow", "Green", "Orange", "Purple", "Teal", "Pink"];
 
+    /// <summary>A colour's name as a control that picks it shows it. A player's default name stays that of <see cref="ColourNames"/>, which maps and saves hold.</summary>
+    public static string ColourName(int colour) => Localisation.Texts.Line($"setup.colour.{ColourNames[colour].ToLowerInvariant()}");
+
     /// <summary>
     /// The colour the player is drawn in (ADR-225): 0 … <see cref="ColourCount"/> − 1, by default its number's. Chosen on the new-game screen
     /// (<see cref="Game.GameOptions.Colours"/>) and set when the game is created; no rule reads it. A player named after its number's colour takes

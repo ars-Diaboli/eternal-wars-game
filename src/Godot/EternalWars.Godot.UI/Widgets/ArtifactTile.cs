@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Artifacts;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 using EternalWars.Godot.Shared.Art;
@@ -44,7 +45,7 @@ public static class ArtifactLook
     public static Color Colour(ArtifactDefinition artifact) => Colour(ArtifactRarities.Of(artifact));
 
     /// <summary>The rarity's display name in a tooltip.</summary>
-    public static string Name(ArtifactRarity rarity) => rarity == ArtifactRarity.SetPiece ? "Set piece" : rarity.ToString();
+    public static string Name(ArtifactRarity rarity) => rarity == ArtifactRarity.SetPiece ? Texts.Line("widget.artifact-tile.set-piece") : rarity.Name();
 
     /// <summary>The artifact's drawn icon (<c>icon_artifact_&lt;id&gt;.png</c>) at <paramref name="size"/> pixels, or null while it has none.</summary>
     /// <remarks>A written scroll shows its blank scroll's icon.</remarks>
@@ -287,12 +288,13 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         }
 
         _nameColour = colour;
-        var place = slot?.ToString() ?? "Backpack";
+        var place = slot?.Name() ?? Texts.Line("widget.artifact-tile.backpack");
         _details = artifact is not null ? details : null;
         TooltipText = artifact is not null ? $"{artifact.Name}\n{ArtifactLook.Name(rarity!.Value)}"
-            : HeldBy is not null ? $"{HeldBy.Name}\n{place}: held by {HeldBy.Name}"
-            : $"{place}: empty";
-        SetMeta(AutoInput.LabelMeta, artifact?.Name ?? (HeldBy is null ? $"{place}: —" : $"{place}: (held by {HeldBy.Name})"));
+            : HeldBy is not null ? Texts.Line("widget.artifact-tile.held", ("held-by", HeldBy.Name), ("place", place))
+            : Texts.Line("widget.artifact-tile.empty", ("place", place));
+        SetMeta(AutoInput.LabelMeta, artifact?.Name ?? (HeldBy is null ? $"{place}: —"
+            : Texts.Line("widget.artifact-tile.held-empty", ("place", place), ("held-by", HeldBy.Name))));
         SetBadge(null);
     }
 

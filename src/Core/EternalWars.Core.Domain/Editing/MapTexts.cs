@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -54,12 +55,12 @@ public sealed record MapText(string Id, MapTextKind Kind, string Group, string W
 /// </summary>
 public static class MapTexts
 {
-    public const string MapGroup = "Map";
-    public const string PlayersGroup = "Players";
-    public const string HeroesGroup = "Heroes";
-    public const string ObjectsGroup = "Objects";
-    public const string RumoursGroup = "Rumours";
-    public const string EventsGroup = "Events";
+    public static string MapGroup => Texts.Line("text.group.map");
+    public static string PlayersGroup => Texts.Line("text.group.players");
+    public static string HeroesGroup => Texts.Line("text.group.heroes");
+    public static string ObjectsGroup => Texts.Line("text.group.objects");
+    public static string RumoursGroup => Texts.Line("text.group.rumours");
+    public static string EventsGroup => Texts.Line("text.group.events");
 
     public static IReadOnlyList<MapText> List(GameState scenario)
     {
@@ -77,12 +78,12 @@ public static class MapTexts
     private static void Map(GameState scenario, List<MapText> texts)
     {
         var map = scenario.Map;
-        texts.Add(new MapText("map.name", MapTextKind.MapName, MapGroup, "Map name", map.Name, false)
+        texts.Add(new MapText("map.name", MapTextKind.MapName, MapGroup, Texts.Line("text.map-name"), map.Name, false)
         {
             Setter = (e, v) => string.IsNullOrWhiteSpace(v) ? EditResult.InvalidValue : Done(() => e.Map.SetProperties(v.Trim(), e.Scenario.Map.Description)),
             Kept = Trimmed,
         });
-        texts.Add(new MapText("map.description", MapTextKind.MapDescription, MapGroup, "Map description", map.Description, true)
+        texts.Add(new MapText("map.description", MapTextKind.MapDescription, MapGroup, Texts.Line("text.map-description"), map.Description, true)
         {
             Setter = (e, v) => Done(() => e.Map.SetProperties(e.Scenario.Map.Name, v)),
         });
@@ -93,7 +94,8 @@ public static class MapTexts
         foreach (var player in scenario.Players)
         {
             var id = player.Id;
-            texts.Add(new MapText($"player.{id.Value}.name", MapTextKind.PlayerName, PlayersGroup, $"Player {id.Value + 1}", player.Name, false)
+            texts.Add(new MapText($"player.{id.Value}.name", MapTextKind.PlayerName, PlayersGroup,
+                Texts.Line("editor.players.player-name", ("number", id.Value + 1)), player.Name, false)
             {
                 Setter = (e, v) => string.IsNullOrWhiteSpace(v) ? EditResult.InvalidValue : e.Players.Update(id, v.Trim(), e.Scenario.GetPlayer(id).IsHuman),
                 Kept = Trimmed,
@@ -106,13 +108,14 @@ public static class MapTexts
         foreach (var hero in scenario.Heroes)
         {
             var id = hero.Id;
-            var where = $"Hero #{id.Value} at {hero.Position.X}, {hero.Position.Y}";
-            texts.Add(new MapText($"hero.{id.Value}.name", MapTextKind.HeroName, HeroesGroup, $"{where}: name", hero.Name, false)
+            var where = Texts.Line("text.hero", ("id", id.Value), ("x", hero.Position.X), ("y", hero.Position.Y));
+            texts.Add(new MapText($"hero.{id.Value}.name", MapTextKind.HeroName, HeroesGroup, Texts.Line("text.name-of", ("where", where)), hero.Name, false)
             {
                 Setter = (e, v) => e.Heroes.SetName(id, v),
                 Kept = Trimmed,
             });
-            texts.Add(new MapText($"hero.{id.Value}.biography", MapTextKind.HeroBiography, HeroesGroup, $"{where}: biography", hero.Biography ?? "", true)
+            texts.Add(new MapText($"hero.{id.Value}.biography", MapTextKind.HeroBiography, HeroesGroup,
+                Texts.Line("text.biography-of", ("where", where)), hero.Biography ?? "", true)
             {
                 Setter = (e, v) => e.Heroes.SetBiography(id, v),
                 Kept = Trimmed,
@@ -126,10 +129,10 @@ public static class MapTexts
         {
             var id = mapObject.Id;
             var key = $"object.{id.Value}";
-            var where = $"{mapObject.Definition.Name} at {mapObject.VisitPosition.X}, {mapObject.VisitPosition.Y}";
+            var where = Texts.Line("text.object", ("object", mapObject.Definition.Name), ("x", mapObject.VisitPosition.X), ("y", mapObject.VisitPosition.Y));
             if (mapObject is Town || mapObject.GivenName is not null)
             {
-                texts.Add(new MapText($"{key}.name", MapTextKind.ObjectName, ObjectsGroup, $"{where}: name", mapObject.Name ?? "", false)
+                texts.Add(new MapText($"{key}.name", MapTextKind.ObjectName, ObjectsGroup, Texts.Line("text.name-of", ("where", where)), mapObject.Name ?? "", false)
                 {
                     Setter = (e, v) => e.Objects.SetName(id, v),
                     Kept = Trimmed,
@@ -139,13 +142,15 @@ public static class MapTexts
             switch (mapObject)
             {
                 case SignPost sign:
-                    texts.Add(new MapText($"{key}.message", MapTextKind.SignMessage, ObjectsGroup, $"{where}: message", sign.Message, true)
+                    texts.Add(new MapText($"{key}.message", MapTextKind.SignMessage, ObjectsGroup, Texts.Line("text.message-of", ("where", where)),
+                        sign.Message, true)
                     {
                         Setter = (e, v) => e.Contents.SetSignMessage(id, v),
                     });
                     break;
                 case PandorasBox box:
-                    texts.Add(new MapText($"{key}.message", MapTextKind.BoxMessage, ObjectsGroup, $"{where}: message", box.Message ?? "", true)
+                    texts.Add(new MapText($"{key}.message", MapTextKind.BoxMessage, ObjectsGroup, Texts.Line("text.message-of", ("where", where)),
+                        box.Message ?? "", true)
                     {
                         Setter = (e, v) => e.Scenario.FindObject(id) is PandorasBox now
                             ? e.Contents.SetPandorasBox(id, now.Contents, now.Guard, v)
@@ -153,18 +158,22 @@ public static class MapTexts
                     });
                     break;
                 case Sphinx { Riddle: { } riddle }:
-                    Riddle(texts, id, key, where, MapTextKind.RiddleQuestion, "question", riddle.Question, (r, v) => r with { Question = v });
-                    Riddle(texts, id, key, where, MapTextKind.RiddleAnswer, "answer", riddle.Answer, (r, v) => r with { Answer = v });
-                    Riddle(texts, id, key, where, MapTextKind.RiddleWrongAnswer, "wrong answer 1", riddle.Wrong1, (r, v) => r with { Wrong1 = v });
-                    Riddle(texts, id, key, where, MapTextKind.RiddleWrongAnswer, "wrong answer 2", riddle.Wrong2, (r, v) => r with { Wrong2 = v });
+                    Riddle(texts, id, $"{key}.riddle.question", MapTextKind.RiddleQuestion, Texts.Line("text.riddle.question", ("where", where)),
+                        riddle.Question, (r, v) => r with { Question = v });
+                    Riddle(texts, id, $"{key}.riddle.answer", MapTextKind.RiddleAnswer, Texts.Line("text.riddle.answer", ("where", where)),
+                        riddle.Answer, (r, v) => r with { Answer = v });
+                    Riddle(texts, id, $"{key}.riddle.wrong-answer-1", MapTextKind.RiddleWrongAnswer,
+                        Texts.Line("text.riddle.wrong-answer", ("where", where), ("number", 1)), riddle.Wrong1, (r, v) => r with { Wrong1 = v });
+                    Riddle(texts, id, $"{key}.riddle.wrong-answer-2", MapTextKind.RiddleWrongAnswer,
+                        Texts.Line("text.riddle.wrong-answer", ("where", where), ("number", 2)), riddle.Wrong2, (r, v) => r with { Wrong2 = v });
                     break;
             }
         }
     }
 
     private static void Riddle(
-        List<MapText> texts, Common.MapObjectId id, string key, string where, MapTextKind kind, string part, string text, Func<Riddle, string, Riddle> with) =>
-        texts.Add(new MapText($"{key}.riddle.{part.Replace(' ', '-')}", kind, ObjectsGroup, $"{where}: riddle {part}", text, false)
+        List<MapText> texts, Common.MapObjectId id, string key, MapTextKind kind, string where, string text, Func<Riddle, string, Riddle> with) =>
+        texts.Add(new MapText(key, kind, ObjectsGroup, where, text, false)
         {
             Setter = (e, v) => e.Scenario.FindObject(id) is Sphinx { Riddle: { } now }
                 ? e.Contents.SetSphinxRiddle(id, with(now, v))
@@ -178,7 +187,7 @@ public static class MapTexts
         for (var i = 0; i < rumours.Count; i++)
         {
             var index = i;
-            texts.Add(new MapText($"rumour.{i}", MapTextKind.Rumour, RumoursGroup, $"Rumour {i + 1}", rumours[i], false)
+            texts.Add(new MapText($"rumour.{i}", MapTextKind.Rumour, RumoursGroup, Texts.Line("text.rumour", ("number", i + 1)), rumours[i], false)
             {
                 Setter = (e, v) =>
                 {
@@ -201,16 +210,19 @@ public static class MapTexts
             for (var s = 0; s < definition.Stages.Count; s++)
             {
                 var stage = definition.Stages[s];
-                var where = $"Quest \"{name}\", stage {s + 1}";
-                Stage(texts, name, s, $"{key}.stage.{s}.proposal", MapTextKind.QuestProposal, $"{where}: proposal", stage.Proposal, true,
+                var where = Texts.Line("text.quest-stage", ("quest", name), ("stage", s + 1));
+                Stage(texts, name, s, $"{key}.stage.{s}.proposal", MapTextKind.QuestProposal, Texts.Line("text.proposal-of", ("where", where)), stage.Proposal, true,
                     (st, v) => st with { Proposal = v });
-                Stage(texts, name, s, $"{key}.stage.{s}.progress", MapTextKind.QuestProgress, $"{where}: progress", stage.Progress, false,
+                Stage(texts, name, s, $"{key}.stage.{s}.progress", MapTextKind.QuestProgress, Texts.Line("text.progress-of", ("where", where)),
+                    stage.Progress, false,
                     (st, v) => st with { Progress = v });
-                Stage(texts, name, s, $"{key}.stage.{s}.completion", MapTextKind.QuestCompletion, $"{where}: completion", stage.Completion, false,
+                Stage(texts, name, s, $"{key}.stage.{s}.completion", MapTextKind.QuestCompletion, Texts.Line("text.completion-of", ("where", where)),
+                    stage.Completion, false,
                     (st, v) => st with { Completion = v });
             }
 
-            Walk(scenario, texts, definition, MapEventTreeEdit.Lists(definition), MapEventTreeEdit.ListNames(definition), [], $"Event \"{name}\"");
+            Walk(scenario, texts, definition, MapEventTreeEdit.Lists(definition), MapEventTreeEdit.ListNames(definition), [],
+                Texts.Line("text.event", ("event", name)));
         }
     }
 
@@ -242,21 +254,24 @@ public static class MapTexts
             {
                 var action = lists[l][i];
                 IReadOnlyList<EventStep> path = [.. parent, new EventStep(l, i)];
-                var here = $"{where} › {listNames[l]} {i + 1}";
+                var here = Texts.Line("text.action", ("where", where), ("list", listNames[l]), ("number", i + 1));
                 var key = $"event.{definition.Name}.{string.Join('/', path.Select(p => $"{p.List}:{p.Index}"))}";
                 switch (action)
                 {
                     case MessageAction message:
-                        Action<MessageAction>(texts, definition.Name, path, $"{key}.text", MapTextKind.EventMessage, $"{here}: message", message.Text, true, true,
+                        Action<MessageAction>(texts, definition.Name, path, $"{key}.text", MapTextKind.EventMessage,
+                            Texts.Line("text.message-of", ("where", here)), message.Text, true, true,
                             (a, v) => a with { Text = v });
                         break;
                     case QuestionAction question:
-                        Action<QuestionAction>(texts, definition.Name, path, $"{key}.text", MapTextKind.EventQuestion, $"{here}: question", question.Text, true, true,
+                        Action<QuestionAction>(texts, definition.Name, path, $"{key}.text", MapTextKind.EventQuestion,
+                            Texts.Line("text.question-of", ("where", here)), question.Text, true, true,
                             (a, v) => a with { Text = v });
                         for (var k = 0; k < question.Answers.Count; k++)
                         {
                             var answer = k;
-                            Action<QuestionAction>(texts, definition.Name, path, $"{key}.answer.{k}", MapTextKind.EventAnswer, $"{here}: answer {k + 1}",
+                            Action<QuestionAction>(texts, definition.Name, path, $"{key}.answer.{k}", MapTextKind.EventAnswer,
+                                Texts.Line("text.answer-of", ("where", here), ("number", k + 1)),
                                 question.Answers[k].Text, false, true,
                                 (a, v) => answer < a.Answers.Count ? a with { Answers = [.. a.Answers.Select((x, n) => n == answer ? x with { Text = v } : x)] } : null);
                         }
@@ -270,19 +285,21 @@ public static class MapTexts
                             if (!string.IsNullOrWhiteSpace(said.Speaker) && !scenario.HeroRoster.Contains(said.Speaker)) // a roster hero's id shows its name; none is a narrator
                             {
                                 Action<DialogueAction>(texts, definition.Name, path, $"{key}.line.{k}.speaker", MapTextKind.DialogueSpeaker,
-                                    $"{here}: line {k + 1} speaker", said.Speaker, false, false,
+                                    Texts.Line("text.speaker-of", ("where", here), ("number", k + 1)), said.Speaker, false, false,
                                     (a, v) => line < a.Lines.Count ? a with { Lines = [.. a.Lines.Select((x, n) => n == line ? x with { Speaker = v.Trim() } : x)] } : null,
                                     trim: true);
                             }
 
-                            Action<DialogueAction>(texts, definition.Name, path, $"{key}.line.{k}.text", MapTextKind.DialogueLine, $"{here}: line {k + 1}",
+                            Action<DialogueAction>(texts, definition.Name, path, $"{key}.line.{k}.text", MapTextKind.DialogueLine,
+                                Texts.Line("text.line-of", ("where", here), ("number", k + 1)),
                                 said.Text, true, true,
                                 (a, v) => line < a.Lines.Count ? a with { Lines = [.. a.Lines.Select((x, n) => n == line ? x with { Text = v } : x)] } : null);
                         }
 
                         break;
                     case EndGameAction end:
-                        Action<EndGameAction>(texts, definition.Name, path, $"{key}.text", MapTextKind.EndGameText, $"{here}: end of the game", end.Text, true, false,
+                        Action<EndGameAction>(texts, definition.Name, path, $"{key}.text", MapTextKind.EndGameText,
+                            Texts.Line("text.end-of", ("where", here)), end.Text, true, false,
                             (a, v) => a with { Text = v });
                         break;
                 }

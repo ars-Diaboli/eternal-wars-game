@@ -1,8 +1,10 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Godot.Shared.Cameras;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Widgets;
@@ -85,8 +87,8 @@ internal sealed partial class AdventureMinimap : VBoxContainer
             caption.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         }
 
-        caption.AddChild(ZoomButton("Zoom in", UiIcon.ZoomIn, 1));
-        caption.AddChild(ZoomButton("Zoom out", UiIcon.ZoomOut, -1));
+        caption.AddChild(ZoomButton(Texts.Key("hud.minimap.zoom-in"), UiIcon.ZoomIn, 1));
+        caption.AddChild(ZoomButton(Texts.Key("hud.minimap.zoom-out"), UiIcon.ZoomOut, -1));
     }
 
     /// <summary>The level caption: the level shown, with its icon; a click switches to the next level.</summary>
@@ -94,17 +96,17 @@ internal sealed partial class AdventureMinimap : VBoxContainer
     {
         var level = new Button
         {
-            TooltipText = AdventureHotkeys.Of(AdventureAction.SwitchLevel).Hint, FocusMode = FocusModeEnum.None, Flat = true,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = HorizontalAlignment.Left,
+            FocusMode = FocusModeEnum.None, Flat = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = HorizontalAlignment.Left,
         };
         LevelCaption = level;
         void ShowLevel()
         {
             level.Text = MapLevels.Name(context.Level);
+            level.TooltipText = AdventureHotkeys.Of(AdventureAction.SwitchLevel).Hint;
             level.Icon = UiIcons.Get(context.Level == 0 ? UiIcon.LevelSurface : UiIcon.LevelUnderground, UiIcons.StatusBarSize);
         }
 
-        ShowLevel();
+        level.Rewritten(_ => ShowLevel());
         level.WhileInTree(() => context.LevelChanged += ShowLevel, () => context.LevelChanged -= ShowLevel);
         level.Pressed += () => context.SetLevel((context.Level + 1) % levels);
         return level;
@@ -113,7 +115,7 @@ internal sealed partial class AdventureMinimap : VBoxContainer
     /// <summary>A zoom button: the camera zooms by <paramref name="steps"/>, as the mouse wheel does.</summary>
     private Button ZoomButton(string text, UiIcon icon, int steps)
     {
-        var zoom = new Button { Text = text, TooltipText = "As the mouse wheel does", FocusMode = FocusModeEnum.None }
+        var zoom = new Button { Text = text, TooltipText = Texts.Key("hud.minimap.wheel"), FocusMode = FocusModeEnum.None }
             .WithIcon(icon, UiIcons.StatusBarSize);
         UiFrames.Bevel(zoom, BevelKind.Button);
         zoom.Pressed += () => _camera.Zoom(steps);

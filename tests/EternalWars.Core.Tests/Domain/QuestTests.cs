@@ -72,7 +72,7 @@ public class QuestTests
         Assert.Empty(session.State.MapEvents.QuestLog(Red));
         var objective = Assert.Single(QuestObjective.For(session.State, Blue));
         Assert.Equal(QuestStatus.Active, objective.Status);
-        Assert.Equal("the player's Gold ≥ 100000", objective.Requirement);
+        Assert.Equal("the player's gold ≥ 100000", objective.Requirement);
         Assert.Equal("-100000 Gold", objective.Cost);
         Assert.Equal("+5 Crystal", objective.Reward);
         Assert.Equal(site.VisitPosition, objective.Destination(session.State, Blue));
@@ -99,6 +99,9 @@ public class QuestTests
         var offer = Pending(session);
         Assert.True(offer.IsQuestion);
         Assert.Equal(["Complete", "Not now"], offer.Answers);
+        Assert.True(offer.CompletesQuest);
+        Assert.Equal("Bring me 100000 gold.\n\nComplete the quest?", DecisionText.MapEvent(offer));
+        Assert.Equal(offer.Answers, DecisionText.MapEventAnswers(offer));
         var effects = AdventureReport.AnswerEffects(session.State, Blue);
         Assert.Contains("-100000 Gold", effects[0]);
         Assert.Contains("+5 Crystal", effects[0]);

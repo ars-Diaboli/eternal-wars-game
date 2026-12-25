@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -21,9 +22,10 @@ internal sealed class TownHeaderSection(ITownSectionHost panel) : TownSection(pa
 
     public HBoxContainer Income { get; } = new();
 
-    public Button Trade { get; } = new Button { Text = "Marketplace", TooltipText = "Trade gold against resources" }.WithResourceIcon(ResourceType.Gold);
+    public Button Trade { get; } = new Button { Text = Texts.Key("town.header.marketplace"),
+        TooltipText = Texts.Key("town.header.trade-tip") }.WithResourceIcon(ResourceType.Gold);
 
-    public Button Guild { get; } = new Button { Text = "Thieves' guild", TooltipText = "How you rank against the other players; more taverns show more" }
+    public Button Guild { get; } = new Button { Text = Texts.Key("town.thieves-guild"), TooltipText = Texts.Key("town.thieves-guild.tip") }
         .WithIcon(UiIcon.ThievesGuild);
 
     protected override Node Anchor => Title;
@@ -32,11 +34,11 @@ internal sealed class TownHeaderSection(ITownSectionHost panel) : TownSection(pa
     {
         var state = State;
         Crest.Texture = Heraldry.Crest(town.TownType, Heraldry.TitleSize);
-        Crest.TooltipText = town.TownType.Value;
+        Crest.TooltipText = Heraldry.FactionName(town.TownType.Value);
         Crest.Visible = Crest.Texture is not null;
-        Title.Text = $"{town.Name} ({town.TownType}), {state.CurrentPlayer.Name}   income";
+        Title.Text = Texts.Line("town.header.title", ("town", town.Name), ("faction", town.TownType), ("player", state.CurrentPlayer.Name));
         Income.ClearChildren();
-        Income.AddChild(ResourceIcons.CostRow(TownRules.DailyIncome(state, town), " a day"));
+        Income.AddChild(ResourceIcons.CostRow(TownRules.DailyIncome(state, town), " " + Texts.Line("town.income-a-day")));
         Trade.Visible = town.Level(BuiltInBuildings.Marketplace) > 0;
         Guild.Visible = town.Level(BuiltInBuildings.Tavern) > 0;
     }

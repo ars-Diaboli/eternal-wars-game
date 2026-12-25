@@ -56,7 +56,8 @@ public partial class PreferencesWindow : Control
     private readonly OptionButton _scale = new();
     private Window? _window;
     private int _preferredUiScale = InterfaceSettings.MinUiScale;
-    private readonly CheckBox _contrast = new() { Text = "High contrast", TooltipText = "Opaque grounds, light frames and white text" };
+    private readonly CheckBox _contrast = new() { Text = Texts.Key("editor.preferences.high-contrast"),
+        TooltipText = Texts.Key("editor.preferences.high-contrast-tip") };
     private readonly SpinBox _autosave = Spin(EditorPreferences.MinAutosaveMinutes, EditorPreferences.MaxAutosaveMinutes);
     private readonly SpinBox _pan = Spin(EditorPreferences.MinPanSpeed, EditorPreferences.MaxPanSpeed);
     private readonly SpinBox _rotate = Spin(EditorPreferences.MinRotateSpeed, EditorPreferences.MaxRotateSpeed);
@@ -64,14 +65,14 @@ public partial class PreferencesWindow : Control
     private readonly SpinBox _mapSize = Spin(EditorPreferences.MinMapSize, EditorPreferences.MaxMapSize);
     private readonly LineEdit _game = new()
     {
-        Name = "GamePath", PlaceholderText = "The game project beside the editor's", CustomMinimumSize = UiSizes.Width(320),
-        TooltipText = "The game Test starts: an exported game's program, or the game's Godot project (its folder or project.godot)",
+        Name = "GamePath", PlaceholderText = Texts.Key("editor.preferences.game-placeholder"), CustomMinimumSize = UiSizes.Width(320),
+        TooltipText = Texts.Key("editor.preferences.game-tip"),
     };
 
     private readonly OptionButton _textures = new()
     {
         Name = "ModelTextures",
-        TooltipText = Texts.Line("editor.model-textures.hint"),
+        TooltipText = Texts.Key("editor.model-textures.hint"),
     };
 
     private readonly ShortcutEditor _shortcuts = new() { Name = "Shortcuts" };
@@ -84,13 +85,15 @@ public partial class PreferencesWindow : Control
     public void Bind(EditorPreferences current, CommandRegistry commands, Action<EditorPreferences, IReadOnlyDictionary<string, KeyChord?>> apply)
     {
         var rows = EditorOverlay.Build(this);
-        rows.AddChild(new Label { Text = "Preferences", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("editor.preferences.title"), HorizontalAlignment = HorizontalAlignment.Center });
         rows.AddChild(_tabs);
         var grid = new GridContainer { Name = "General", Columns = 2 }.Tag("Preferences"); // F1 (ADR-276): not the map settings' General
         grid.AddThemeConstantOverride("h_separation", UiSpacing.Section);
         grid.AddThemeConstantOverride("v_separation", UiSpacing.Row);
         _tabs.AddChild(grid);
+        _tabs.SetTabTitle(grid.GetIndex(), Texts.Key("editor.preferences.general"));
         _tabs.AddChild(_shortcuts.Tag("Shortcuts"));
+        _tabs.SetTabTitle(_shortcuts.GetIndex(), Texts.Key("editor.preferences.shortcuts"));
         _tabs.TabChanged += tab =>
         {
             _shortcuts.StopWaiting();
@@ -103,15 +106,15 @@ public partial class PreferencesWindow : Control
         _textures.AddItem(Texts.Line("editor.model-textures.high", ("size", ModelTextureSets.Full)), ModelTextureSets.Full);
         _textures.AddItem(Texts.Line("editor.model-textures.medium", ("size", ModelTextureSets.Light)), ModelTextureSets.Light);
 
-        Row(grid, "UI scale", _scale);
-        Row(grid, "Contrast", _contrast);
-        Row(grid, "Autosave every (minutes)", _autosave);
-        Row(grid, "Camera move speed (tiles a second)", _pan);
-        Row(grid, "Camera turn speed (degrees a second)", _rotate);
-        Row(grid, $"Camera zoom speed ({EditorPreferences.MinZoomSpeed} to {EditorPreferences.MaxZoomSpeed})", _zoom);
-        Row(grid, "New map's size (tiles a side)", _mapSize);
-        Row(grid, "Game (for Test, F5)", _game);
-        Row(grid, "Model textures", _textures);
+        Row(grid, Texts.Line("editor.preferences.ui-scale"), _scale);
+        Row(grid, Texts.Line("editor.preferences.contrast"), _contrast);
+        Row(grid, Texts.Line("editor.preferences.autosave"), _autosave);
+        Row(grid, Texts.Line("editor.preferences.move-speed"), _pan);
+        Row(grid, Texts.Line("editor.preferences.turn-speed"), _rotate);
+        Row(grid, Texts.Line("editor.preferences.zoom-speed", ("least", EditorPreferences.MinZoomSpeed), ("most", EditorPreferences.MaxZoomSpeed)), _zoom);
+        Row(grid, Texts.Line("editor.preferences.map-size"), _mapSize);
+        Row(grid, Texts.Line("editor.preferences.game"), _game);
+        Row(grid, Texts.Line("editor.preferences.model-textures"), _textures);
         Show(current);
         _window = GetWindow();
         _window.SizeChanged += OnWindowSizeChanged;
@@ -119,7 +122,7 @@ public partial class PreferencesWindow : Control
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
-        var ok = Button(buttons, "OK", () =>
+        var ok = Button(buttons, Texts.Line("common.ok"), () =>
         {
             var chosen = Chosen();
             var keys = new Dictionary<string, KeyChord?>(_shortcuts.Bindings);
@@ -132,12 +135,12 @@ public partial class PreferencesWindow : Control
         void Allow()
         {
             ok.Disabled = _shortcuts.Conflicts.Count > 0;
-            ok.TooltipText = ok.Disabled ? "Two commands share a key (the Shortcuts tab)" : "";
+            ok.TooltipText = ok.Disabled ? Texts.Key("editor.preferences.shared-key") : "";
         }
 
         _shortcuts.Changed += Allow;
         Allow();
-        Button(buttons, "Defaults", () =>
+        Button(buttons, Texts.Line("editor.preferences.defaults"), () =>
         {
             if (_tabs.CurrentTab == _shortcuts.GetIndex())
             {
@@ -147,8 +150,8 @@ public partial class PreferencesWindow : Control
             {
                 Show(new EditorPreferences());
             }
-        }).TooltipText = "A new installation's values in the tab shown";
-        Button(buttons, "Cancel", () => EditorOverlay.Close(this));
+        }).TooltipText = Texts.Key("editor.preferences.defaults-tip");
+        Button(buttons, Texts.Line("common.cancel"), () => EditorOverlay.Close(this));
     }
 
     public override void _Input(InputEvent @event)

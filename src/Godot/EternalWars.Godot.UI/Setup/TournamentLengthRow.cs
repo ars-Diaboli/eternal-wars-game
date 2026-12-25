@@ -46,7 +46,7 @@ internal sealed class TournamentLengthRow
     private void Show(int days)
     {
         Days = days;
-        _length.Text = TournamentRules.LengthText(days);
+        _length.Text = TournamentRules.Length(days).Text;
         _shorter.Disabled = days == TournamentRules.Lengths[0];
         _longer.Disabled = days == TournamentRules.Lengths[^1];
     }

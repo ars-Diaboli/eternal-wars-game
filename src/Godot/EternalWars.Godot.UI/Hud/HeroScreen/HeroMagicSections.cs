@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Books;
@@ -39,7 +40,7 @@ internal sealed class SpellBookSection(IHeroSectionHost panel) : HeroSection(pan
     private void Cast(GameCommand command)
     {
         var result = Panel.Session.Execute(command);
-        Book.ShowMessage(result.IsAccepted ? "" : $"Refused: {result.Error}");
+        Book.ShowMessage(result.IsAccepted ? "" : Texts.Line("common.refused", ("reason", result.Error)));
     }
 
     /// <summary>Mana, movement, statuses, the spells known and the artifacts decide what can be cast.</summary>

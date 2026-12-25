@@ -199,7 +199,7 @@ public class GameFlowTests
         session.MoveTo(A, town.VisitPosition);
 
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Contains("captured", state.Outcome.Reason);
+        Assert.Contains("captured", state.Outcome.Reason.Text);
         Assert.False(state.GetPlayer(Red).IsDefeated);
     }
 
@@ -227,7 +227,7 @@ public class GameFlowTests
         session.AutoResolve();
 
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Contains("Bravo", state.Outcome.Reason);
+        Assert.Contains("Bravo", state.Outcome.Reason.Text);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public class GameFlowTests
         Assert.True(state.GetPlayer(Red).IsDefeated);
         Assert.DoesNotContain(state.Heroes, h => h.Id == B);
         Assert.Equal(Blue, town.Owner);
-        Assert.Contains(events, e => e is PlayerDefeated { Player: var p, Reason: var reason } && p == Red && reason.StartsWith("Lost", StringComparison.Ordinal));
+        Assert.Contains(events, e => e is PlayerDefeated { Player: var p, Reason: var reason } && p == Red && reason.Text.StartsWith("Lost", StringComparison.Ordinal));
         Assert.Equal([Blue], state.Outcome!.Winners);
     }
 
@@ -478,7 +478,7 @@ public class GameFlowTests
         session.MoveTo(A, mine.VisitPosition);
 
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Contains("captured the Gold Mine", state.Outcome.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("captured the Gold Mine", state.Outcome.Reason.Text, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -493,7 +493,7 @@ public class GameFlowTests
         session.MoveTo(A, new MapPosition(1, 0));
 
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Contains(state.Artifacts.Get("rusted-blade").Name, state.Outcome.Reason, StringComparison.Ordinal);
+        Assert.Contains(state.Artifacts.Get("rusted-blade").Name, state.Outcome.Reason.Text, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -511,12 +511,12 @@ public class GameFlowTests
         state.Setup.SetRules(new ScenarioRules([ScenarioCondition.ReleaseHero(prison.Id)], []));
         var session = Start(state);
         var prisoner = state.HeroRoster.Get(prison.Hero!.Value).Name;
-        Assert.Equal($"Release {prisoner} from prison", ScenarioRules.Describe(state, state.Rules.Victory[0]));
+        Assert.Equal($"Release {prisoner} from prison", ScenarioRules.Describe(state, state.Rules.Victory[0]).Text);
 
         session.Step(A, Direction.North);
 
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Equal($"Blue released {prisoner}.", state.Outcome.Reason);
+        Assert.Equal($"Blue released {prisoner}.", state.Outcome.Reason.Text);
     }
 
     [Fact]
@@ -538,7 +538,7 @@ public class GameFlowTests
 
         Assert.True(state.GetPlayer(Red).IsDefeated); // Echo is still on the map, but the band went to the winner
         Assert.Contains(events, e => e is PlayerDefeated { Player: var p, Reason: var reason } && p == Red
-                                     && reason == $"Lost {state.Artifacts.Get("iron-band").Name}.");
+                                     && reason.Text == $"Lost {state.Artifacts.Get("iron-band").Name}.");
     }
 
     [Fact]
@@ -549,7 +549,7 @@ public class GameFlowTests
         state.Setup.SetRules(new ScenarioRules([condition], []));
         var session = Start(state);
         var events = Record(session);
-        Assert.Equal("Blue: Gather 1000000 gold by day 2", ScenarioRules.Describe(state, condition));
+        Assert.Equal("Blue: Gather 1000000 gold by day 2", ScenarioRules.Describe(state, condition).Text);
 
         session.EndTurn();
         session.EndTurn(); // day 2: still in time
@@ -558,7 +558,7 @@ public class GameFlowTests
         session.EndTurn(); // day 3
 
         Assert.True(state.GetPlayer(Blue).IsDefeated);
-        Assert.Contains(events, e => e is PlayerDefeated { Reason: "Missed the deadline: Gather 1000000 gold by day 2." });
+        Assert.Contains(events, e => e is PlayerDefeated { Reason.Text: "Missed the deadline: Gather 1000000 gold by day 2." });
         Assert.Equal([Red], state.Outcome!.Winners);
     }
 
@@ -730,9 +730,9 @@ public class GameFlowTests
     {
         var state = TownMap(Red, out var town);
 
-        Assert.Equal($"Blue: Capture {town.Name}", ScenarioRules.Describe(state, ScenarioCondition.CaptureTown(town.Id, Blue)));
-        Assert.Equal("Defeat Bravo", ScenarioRules.Describe(state, ScenarioCondition.DefeatHero(B)));
-        Assert.Equal("Gather 500 lumber", ScenarioRules.Describe(state, ScenarioCondition.GatherResources(ResourceType.Lumber, 500)));
-        Assert.Equal("Red: Fail to win by day 12", ScenarioRules.Describe(state, ScenarioCondition.TimeLimit(12, Red)));
+        Assert.Equal($"Blue: Capture {town.Name}", ScenarioRules.Describe(state, ScenarioCondition.CaptureTown(town.Id, Blue)).Text);
+        Assert.Equal("Defeat Bravo", ScenarioRules.Describe(state, ScenarioCondition.DefeatHero(B)).Text);
+        Assert.Equal("Gather 500 lumber", ScenarioRules.Describe(state, ScenarioCondition.GatherResources(ResourceType.Lumber, 500)).Text);
+        Assert.Equal("Red: Fail to win by day 12", ScenarioRules.Describe(state, ScenarioCondition.TimeLimit(12, Red)).Text);
     }
 }

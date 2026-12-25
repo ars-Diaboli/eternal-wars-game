@@ -67,7 +67,7 @@ public partial class NewGameScreen : PanelContainer
     };
     private readonly Label _playersHeading = new() { Text = Texts.Key("setup.players") };
     private readonly HSeparator _playersRule = new();
-    private readonly Button _start = new Button { Text = "Start" }.WithIcon(UiIcon.Confirm, keepText: true);
+    private readonly Button _start = new Button { Text = Texts.Key("common.start") }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
 
     private RandomMapResult? _generated;
@@ -123,7 +123,8 @@ public partial class NewGameScreen : PanelContainer
         var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         box.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(Lan is null ? box : WithChat(box));
-        var heading = new Label { Text = Lan is null ? "New game" : "LAN game: you host", HorizontalAlignment = HorizontalAlignment.Center };
+        var heading = new Label { Text = Lan is null ? Texts.Key("setup.new-game.new-game")
+            : Texts.Key("setup.new-game.lan-host"), HorizontalAlignment = HorizontalAlignment.Center };
         heading.ThemeTypeVariation = UiTheme.TitleLabel;
         box.AddChild(HeadingRow(heading));
 
@@ -170,7 +171,7 @@ public partial class NewGameScreen : PanelContainer
     private HBoxContainer HeadingRow(Label heading)
     {
         var row = new HBoxContainer();
-        var close = Hud.Screens.CloseButton(() => BackRequested?.Invoke(), "Close (Esc)");
+        var close = Hud.Screens.CloseButton(() => BackRequested?.Invoke(), Texts.Line("common.close-esc"));
         var balance = new Control { CustomMinimumSize = close.CustomMinimumSize, MouseFilter = MouseFilterEnum.Ignore }; // keeps the heading centred
         close.MinimumSizeChanged += () => balance.CustomMinimumSize = new Vector2(close.CustomMinimumSize.X, 0);
         row.AddChild(balance);
@@ -316,9 +317,11 @@ public partial class NewGameScreen : PanelContainer
             // The fairness measures the template does not enforce (ADR-550) follow its description.
             _description.Text = string.Join(" ", new[] { template.Description, template.Fairness }.Where(t => t.Length > 0));
             _description.Visible = _description.Text.Length > 0;
-            var players = template.MinPlayers == template.Slots.Count ? $"{template.MinPlayers}" : $"{template.MinPlayers} to {template.Slots.Count}";
-            _summary.Text = $"{(template.Tournament ? "Random tournament map" : "Random map")} · {players} players · sizes "
-                            + string.Join(", ", template.Sizes.Select(size => $"{size}×{size}")) + TeamCounts(template.MinTeams, template.MaxTeams);
+            var players = template.MinPlayers == template.Slots.Count ? $"{template.MinPlayers}"
+                : Texts.Line("setup.new-game.players-range", ("low", template.MinPlayers), ("high", template.Slots.Count));
+            _summary.Text = Texts.Line(template.Tournament ? Texts.Key("setup.new-game.random-tournament-summary")
+                : Texts.Key("setup.new-game.random-summary"), ("players", players),
+                    ("sizes", string.Join(", ", template.Sizes.Select(size => $"{size}×{size}")) + TeamCounts(template.MinTeams, template.MaxTeams)));
             _options.ShowDifficulty(Difficulty.Normal);
             _scenario.Clear();
             _random.Show(template);
@@ -351,9 +354,10 @@ public partial class NewGameScreen : PanelContainer
 
         _summary.Visible = true;
         ShowMapPreview(preview);
-        var levels = preview.Levels > 1 ? $", {preview.Levels} levels" : "";
+        var levels = preview.Levels > 1 ? ", " + Texts.Line("setup.new-game.levels", ("levels", preview.Levels)) : "";
         var people = preview.Players.Count(p => p.IsHuman);
-        _summary.Text = $"{preview.Width}×{preview.Height}{levels} · {preview.Players.Count} players, {people} played by people"
+        _summary.Text = Texts.Line("setup.new-game.map-summary", ("width", preview.Width), ("height", preview.Height), ("levels", levels),
+            ("players", preview.Players.Count), ("people", people))
                         + TeamCounts(preview.MinTeams, preview.MaxTeams);
         if (!preview.Arena && !preview.Tournament)
         {
@@ -421,10 +425,10 @@ public partial class NewGameScreen : PanelContainer
     private static string TeamCounts(int? min, int? max) => (min, max) switch
     {
         (null, null) => "",
-        ({ } a, { } b) when a == b => $" · {a} teams",
-        ({ } a, null) => $" · at least {a} teams",
-        (null, { } b) => $" · at most {b} teams",
-        ({ } a, { } b) => $" · {a} to {b} teams",
+        ({ } a, { } b) when a == b => " · " + Texts.Line("setup.new-game.teams", ("teams", a)),
+        ({ } a, null) => " · " + Texts.Line("setup.new-game.teams-least", ("teams", a)),
+        (null, { } b) => " · " + Texts.Line("setup.new-game.teams-most", ("teams", b)),
+        ({ } a, { } b) => " · " + Texts.Line("setup.new-game.teams-range", ("low", a), ("high", b)),
     };
 
     /// <summary>A setting changed: a map generated with the old ones (shown for its problems) is dropped, and the lobby is shown the change.</summary>
@@ -433,7 +437,7 @@ public partial class NewGameScreen : PanelContainer
         CancelGeneration(); // a map being made with the old settings is given up
         _generated = null;
         _openConfirmed = false;
-        _start.SetLabel("Start");
+        _start.SetLabel(Texts.Key("common.start"));
         LanSetupChanged();
     }
 
@@ -446,7 +450,7 @@ public partial class NewGameScreen : PanelContainer
 
         if (_options.Read() is not { } chosen)
         {
-            _status.Text = "Enter a numeric seed.";
+            _status.Text = Texts.Key("setup.new-game.numeric-seed");
             return;
         }
 
@@ -469,13 +473,13 @@ public partial class NewGameScreen : PanelContainer
 
         if (SelectedMap is not { } map)
         {
-            _status.Text = "Choose a map.";
+            _status.Text = Texts.Key("setup.new-game.choose-map");
             return;
         }
 
         try
         {
-            Loading?.Begin(map.Name, $"{map.Width} × {map.Height}   ·   {_options.Difficulty}");
+            Loading?.Begin(map.Name, $"{map.Width} × {map.Height}   ·   {_options.Difficulty.Name()}");
             Loading?.Stage(Texts.Line("loading.map"), 0.06f);
             var state = map.Create(options with { StartTowns = _scenario.ChosenTowns() });
             if (!state.TeamsLocked)
@@ -491,7 +495,7 @@ public partial class NewGameScreen : PanelContainer
             if (TournamentRules.WhyNot(state) is { } notATournament)
             {
                 Loading?.Clear();
-                _status.Text = notATournament; // the session would refuse it (ADR-366): two allies, a hero limit other than 1, ...
+                _status.Text = notATournament.Text; // the session would refuse it (ADR-366): two allies, a hero limit other than 1, ...
                 return;
             }
 

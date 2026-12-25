@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared;
@@ -116,7 +117,7 @@ internal sealed class EditorParts
     }
 
     /// <summary>Why a command that works on the map's view cannot run now; null on the Map tab.</summary>
-    public string? OnMapTab() => Workspace.Page == EditorWorkspace.MapPage ? null : "Only on the Map tab";
+    public string? OnMapTab() => Workspace.Page == EditorWorkspace.MapPage ? null : Texts.Line("editor.only-map-tab");
 
     /// <summary>Runs <paramref name="template"/> on the Template tab, else <paramref name="map"/>.</summary>
     public void OnTab(Action template, Action map)

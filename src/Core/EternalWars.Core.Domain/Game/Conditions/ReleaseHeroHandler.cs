@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Objects;
 
@@ -14,7 +15,8 @@ internal sealed class ReleaseHeroHandler : ScenarioConditionHandler
 
     public override bool IsVictory => true;
 
-    public override string Describe(GameState state, ScenarioCondition condition) => $"Release {PrisonerName(state, condition.Target)} from prison";
+    public override KeyedLine Describe(GameState state, ScenarioCondition condition) => KeyedLine.Of("condition.release",
+        ("hero", PrisonerName(state, condition.Target)));
 
     /// <summary>
     /// Who sits in the prison, while it stands: freeing the hero removes it, and a prisoner the map left open is drawn after the game begins
@@ -34,9 +36,10 @@ internal sealed class ReleaseHeroHandler : ScenarioConditionHandler
     public override string? HeroName(GameState state, ScenarioCondition condition) =>
         condition.Target is { } id && state.Tracking.Prisoners.TryGetValue(id, out var hero) && state.HeroRoster.Contains(hero) ? state.HeroRoster.Get(hero).Name : null;
 
-    public override string Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
-        $"{player.Name} released {heroName ?? "the prisoner"}.";
+    public override KeyedLine Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
+        KeyedLine.Of("end.released", ("player", player.Name), ("hero", heroName ?? (object)ThePrisoner));
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name) =>
-        (condition.Target is { } targetId ? scenario.FindObject(targetId) : null) is not Prison ? Missing(condition, "points at a prison that does not exist") : null;
+        (condition.Target is { } targetId ? scenario.FindObject(targetId) : null) is not Prison
+            ? new(IssueSeverity.Error, Texts.Line("check.condition.no-prison", ("condition", name))) : null;
 }

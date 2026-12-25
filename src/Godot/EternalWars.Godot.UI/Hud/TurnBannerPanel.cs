@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Turns;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI.Widgets;
@@ -63,6 +64,7 @@ public partial class TurnBannerPanel : PanelContainer
         this.SubscribeWhileInTree<GameEnded>(session.Events, _ => Refresh(started: false));
         this.SubscribeWhileInTree<PlayerHandedToComputer>(session.Events, _ => Refresh(started: false)); // fewer people: brief, not lasting
         this.SubscribeWhileInTree<PlayerHandedToPerson>(session.Events, _ => Refresh(started: false));
+        this.WhenLanguageChanges(() => Refresh(started: false));
     }
 
     /// <summary>Shows the banner of the turn under way; <paramref name="started"/>: a turn has just begun, so a brief banner shows again.</summary>

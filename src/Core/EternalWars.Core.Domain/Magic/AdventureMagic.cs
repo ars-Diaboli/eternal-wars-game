@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic.AdventureSpells;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
@@ -161,31 +162,32 @@ public static class AdventureMagic
     /// explored (from rank II). In a tournament no spell is aimed outside the player's own zone, and Town Portal goes only to towns inside it
     /// (ADR-366, <see cref="TournamentRules.Reaches"/>).
     /// </summary>
-    public static string? Refusal(GameState state, Hero hero, Common.SpellId spell, MapPosition? target, bool aimed = true)
+    public static KeyedLine? Refusal(GameState state, Hero hero, Common.SpellId spell, MapPosition? target, bool aimed = true)
     {
         if (!hero.HasSpellBook)
         {
-            return $"{hero.Name} has no spell book.";
+            return KeyedLine.Of("refusal.spell.no-book", ("hero", hero.Name));
         }
 
         if (!state.Spells.TryGet(spell, out var definition) || MagicRules.Known(hero, state.Spells).All(k => k.Spell.Id != spell))
         {
-            return $"{hero.Name} does not know that spell.";
+            return KeyedLine.Of("refusal.spell.unknown", ("hero", hero.Name));
         }
 
         if (!definition.IsAdventure || !Built.Contains(spell))
         {
-            return $"{definition.Name} cannot be cast on the map{(definition.IsAdventure ? " yet" : string.Empty)}.";
+            return KeyedLine.Of(definition.IsAdventure ? Texts.Key("refusal.spell.not-on-the-map-yet")
+                : Texts.Key("refusal.spell.not-on-the-map"), ("spell", definition.Name));
         }
 
         if (hero.Mana < Cost(state, hero, spell))
         {
-            return $"Not enough mana for {definition.Name}.";
+            return KeyedLine.Of("refusal.cast.no-mana", ("spell", definition.Name));
         }
 
         if (hero.MovementPoints < MovementCost)
         {
-            return $"Casting {definition.Name} needs {MovementCost} movement points.";
+            return KeyedLine.Of("refusal.spell.movement", ("spell", definition.Name), ("points", MovementCost));
         }
 
         if (aimed && target is { } cell && state.Map.Contains(cell) && !TournamentRules.Reaches(state, hero.Owner, cell))
@@ -197,7 +199,7 @@ public static class AdventureMagic
     }
 
     /// <summary>Why a spell aimed outside a tournament player's zone is refused.</summary>
-    public const string OutsideZoneRefusal = "In a tournament, spells reach only the player's own zone.";
+    public static KeyedLine OutsideZoneRefusal { get; } = KeyedLine.Of("refusal.spell.tournament-zone");
 
     /// <summary>The town an aimed Eavesdrop listens to, or null.</summary>
     public static Town? EavesdropTown(GameState state, MapPosition? target) => target is { } cell ? AdventureIntel.TownAt(state, cell) : null;
@@ -214,7 +216,8 @@ internal sealed class AdventureMagicService(GameState state, IEventPublisher eve
 
     internal void Cast(PlayerId player, HeroId heroId, Common.SpellId spell, MapPosition? target)
     {
-        var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own : null) ?? throw new CommandRefusedException($"{heroId} is not an own hero on the map.");
+        var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own
+            : null) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-own-on-map", ("hero", heroId)));
         CommandGuard.Refuse(AdventureMagic.Refusal(state, hero, spell, target));
 
         var rank = AdventureMagic.RankOf(state, hero, spell);

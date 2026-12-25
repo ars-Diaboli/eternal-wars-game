@@ -98,7 +98,7 @@ public partial class InfoWindow : CanvasLayer
         foreach (var line in sheet.Lines)
         {
             _lines.AddChild(HeroIcons.StatLine(line, StatIconSize)
-                ?? new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+                ?? new Label { Text = line.Text, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         }
 
         Shown = sheet;

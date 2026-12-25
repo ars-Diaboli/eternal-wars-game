@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using static EternalWars.Core.Domain.Battles.BattleSide;
 
@@ -25,7 +26,7 @@ public class BattleSpellBookTests
             book.Spells.Select(s => s.Known.Spell.Id.Value));
         Assert.Equal(["Light", "Light", "Light", "Arcana"], book.Spells.Select(s => s.SchoolName));
         Assert.Equal([7, 11, 18, 7], book.Spells.Select(s => s.Cost)); // +2 the enemy's Interference
-        Assert.Equal([null, null, "Not enough mana for Smite.", null], book.Spells.Select(s => s.Refusal));
+        Assert.Equal([null, null, "Not enough mana for Smite.", null], book.Spells.Select(s => s.Refusal?.Text));
         Assert.Empty(book.Warcries);
     }
 
@@ -40,7 +41,7 @@ public class BattleSpellBookTests
 
         var book = BattleSpellBook.Of(battle.State, Attacker)!;
 
-        Assert.All(book.Spells, s => Assert.Equal("The hero has already cast a spell this round.", s.Refusal));
+        Assert.All(book.Spells, s => Assert.Equal("The hero has already cast a spell this round.", s.Refusal?.Text));
         Assert.Equal(book.Spells[1].Refusal, BattleMagic.CastRefusal(battle.State, Attacker, "arcana.magic-arrow", foe.Id, null));
     }
 
@@ -59,8 +60,8 @@ public class BattleSpellBookTests
         Assert.Null(battle.Engine.UseWarcry(Attacker, Warcry.Rally));
 
         Assert.Equal(
-            [new SpellBookWarcry(Warcry.Rally, "Rally was already used in this battle."), new SpellBookWarcry(Warcry.Intimidate, "Only one warcry a round.")],
-            BattleSpellBook.Of(battle.State, Attacker)!.Warcries);
+            [(Warcry.Rally, "Rally was already used in this battle."), (Warcry.Intimidate, "Only one warcry a round.")],
+            BattleSpellBook.Of(battle.State, Attacker)!.Warcries.Select(w => (w.Warcry, w.Refusal?.Text)));
     }
 
     [Fact]
@@ -72,7 +73,7 @@ public class BattleSpellBookTests
 
         Assert.Equal(
             [null, "No spell above level 2 can be cast in this battle."],
-            BattleSpellBook.Of(battle.State, Attacker)!.Spells.Select(s => s.Refusal));
+            BattleSpellBook.Of(battle.State, Attacker)!.Spells.Select(s => s.Refusal?.Text));
     }
 
     [Fact]

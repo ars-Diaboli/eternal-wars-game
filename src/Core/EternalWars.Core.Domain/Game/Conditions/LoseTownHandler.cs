@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
 
@@ -11,18 +12,19 @@ internal sealed class LoseTownHandler : ScenarioConditionHandler
 
     public override bool IsVictory => false;
 
-    public override string Describe(GameState state, ScenarioCondition condition) => $"Lose {TownName(state, condition.Town)}";
+    public override KeyedLine Describe(GameState state, ScenarioCondition condition) => KeyedLine.Of("condition.lose", ("what", TownName(state, condition.Town)));
 
     public override bool LostBy(GameState state, ScenarioCondition condition, Player player) =>
         condition.Town is { } id && state.FindObject(id) is Town town && town.Owner != player.Id;
 
-    public override string Lost(GameState state, ScenarioCondition condition, string? heroName) => $"Lost {TownName(state, condition.Town)}.";
+    public override KeyedLine Lost(GameState state, ScenarioCondition condition, string? heroName) => KeyedLine.Of("end.lost",
+        ("what", TownName(state, condition.Town)));
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name)
     {
         if ((condition.Town is { } townId ? scenario.FindObject(townId) as Town : null) is not { } town)
         {
-            return Missing(condition, "points at a town that does not exist");
+            return new(IssueSeverity.Error, Texts.Line("check.condition.no-town", ("condition", name)));
         }
 
         if (condition.Player is null)
@@ -31,7 +33,7 @@ internal sealed class LoseTownHandler : ScenarioConditionHandler
         }
 
         return town.Owner != condition.Player
-            ? new(IssueSeverity.Warning, $"'{name}': the player does not own the town at the start, so it would lose at once.", town.Position)
+            ? new(IssueSeverity.Warning, Texts.Line("check.condition.town-not-owned", ("condition", name)), town.Position)
             : null;
     }
 }

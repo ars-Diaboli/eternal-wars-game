@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -18,19 +19,20 @@ internal sealed class ColourCheck : IMapCheck
             var eyes = scenario.ObjectsOf<MagiEye>().Count(e => e.Colour == colour);
             if (eyes > MagiWindow.MaxEyes)
             {
-                yield return new(IssueSeverity.Error, $"{eyes} {colour.ToString().ToLowerInvariant()} Eyes of the Magi; a colour has at most {MagiWindow.MaxEyes}.");
+                yield return new(IssueSeverity.Error, Texts.Plural("check.colour.too-many-eyes", eyes, ("colour", colour.NameInSentence()),
+                    ("max", MagiWindow.MaxEyes)));
             }
 
             foreach (var window in scenario.ObjectsOf<MagiWindow>().Where(w => w.Colour == colour && eyes == 0))
             {
-                yield return new(IssueSeverity.Warning, $"{window.Definition.Name} has no Eye of its colour to look through.", window.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.colour.window-without-eye", ("window", window.Definition.Name)), window.Position);
             }
 
             if (!scenario.ObjectsOf<KeymasterTent>().Any(t => t.Colour == colour))
             {
                 foreach (var post in scenario.ObjectsOf<BorderPost>().Where(p => p.Colour == colour))
                 {
-                    yield return new(IssueSeverity.Warning, $"{post.Definition.Name} has no Keymaster's Tent of its colour: nobody can pass.", post.Position);
+                    yield return new(IssueSeverity.Warning, Texts.Line("check.colour.post-without-tent", ("post", post.Definition.Name)), post.Position);
                 }
             }
         }

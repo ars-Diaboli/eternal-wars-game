@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Objects;
@@ -210,7 +211,7 @@ public sealed class GuardService(GameState state, IEventPublisher events, Battle
     /// <summary>Accept the offer (join / let them go), or decline it and fight.</summary>
     internal void Respond(bool accept)
     {
-        var decision = _steps.TakeDecision<GuardEncounterDecision>("No guard is waiting for an answer.");
+        var decision = _steps.TakeDecision<GuardEncounterDecision>(KeyedLine.Of("refusal.none-waiting.guard"));
         var hero = state.GetHero(decision.Hero);
         var monster = (MonsterGuard)state.GetObject(decision.Guard);
         _steps.Resolve(decision);

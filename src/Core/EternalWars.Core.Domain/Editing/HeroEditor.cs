@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Players;
 
@@ -30,7 +31,7 @@ public sealed class HeroEditor
 
         var hero = new Hero(Scenario.NextHeroId(), name, owner, position);
         id = hero.Id;
-        _context.RunPlacement($"Place hero {name}", () => _context.AddHero(hero), () => _context.RemoveHero(hero));
+        _context.RunPlacement(Texts.Line("edit.hero.place", ("hero", name)), () => _context.AddHero(hero), () => _context.RemoveHero(hero));
         return EditResult.Ok;
     }
 
@@ -56,7 +57,7 @@ public sealed class HeroEditor
     public EditResult Move(HeroId id, MapPosition position) =>
         _context.Hero(id) is not { } hero ? EditResult.InvalidTarget
         : position.Level != hero.Position.Level ? EditResult.InvalidValue
-        : _mover.Move($"Move hero {hero.Name}", [], [hero], position.X - hero.Position.X, position.Y - hero.Position.Y);
+        : _mover.Move(Texts.Line("edit.hero.move", ("hero", hero.Name)), [], [hero], position.X - hero.Position.X, position.Y - hero.Position.Y);
 
     public EditResult Remove(HeroId id)
     {
@@ -66,7 +67,7 @@ public sealed class HeroEditor
         }
 
         var index = -1;
-        _context.Run($"Remove hero {hero.Name}", () => index = _context.RemoveHero(hero), () => _context.AddHero(hero, index));
+        _context.Run(Texts.Line("edit.hero.remove", ("hero", hero.Name)), () => index = _context.RemoveHero(hero), () => _context.AddHero(hero, index));
         return EditResult.Ok;
     }
 
@@ -83,7 +84,7 @@ public sealed class HeroEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hero, $"Edit {hero.Name}", () => (hero.Attack, hero.Defense, hero.Tactics, hero.SpellPower, hero.Knowledge),
+        Edit(hero, Texts.Line("edit.hero.edit", ("hero", hero.Name)), () => (hero.Attack, hero.Defense, hero.Tactics, hero.SpellPower, hero.Knowledge),
             value => (hero.Attack, hero.Defense, hero.Tactics, hero.SpellPower, hero.Knowledge) = value,
             (attack, defense, tactics, spellPower ?? hero.SpellPower, knowledge ?? hero.Knowledge));
         return EditResult.Ok;
@@ -102,7 +103,7 @@ public sealed class HeroEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hero, $"Rename {hero.Name}", () => hero.Name, value => hero.Name = value, name.Trim());
+        Edit(hero, Texts.Line("edit.hero.rename", ("hero", hero.Name)), () => hero.Name, value => hero.Name = value, name.Trim());
         return EditResult.Ok;
     }
 
@@ -120,7 +121,7 @@ public sealed class HeroEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hero, $"Edit {hero.Name}'s biography", () => hero.Biography, value => hero.Biography = value, next);
+        Edit(hero, Texts.Line("edit.hero.biography", ("hero", hero.Name)), () => hero.Biography, value => hero.Biography = value, next);
         return EditResult.Ok;
     }
 
@@ -137,7 +138,7 @@ public sealed class HeroEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hero, $"Set {hero.Name}'s portrait", () => hero.Portrait, value => hero.Portrait = value, rosterHero);
+        Edit(hero, Texts.Line("edit.hero.portrait", ("hero", hero.Name)), () => hero.Portrait, value => hero.Portrait = value, rosterHero);
         return EditResult.Ok;
     }
 
@@ -164,7 +165,8 @@ public sealed class HeroEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hero, $"Set {hero.Name}'s {BuiltInSkills.Get(skill).Name}", () => hero.Skills.Level(skill), value => hero.Skills.Set(skill, value), level);
+        Edit(hero, Texts.Line("edit.hero.skill", ("hero", hero.Name), ("skill", BuiltInSkills.Get(skill).Name)), () => hero.Skills.Level(skill),
+            value => hero.Skills.Set(skill, value), level);
         return EditResult.Ok;
     }
 
@@ -182,7 +184,7 @@ public sealed class HeroEditor
         }
 
         IReadOnlyList<WarMachineSlot> next = machines.ToList();
-        Edit(hero, $"Edit {hero.Name}'s war machines", () => hero.WarMachines.ToList(), value => hero.SetWarMachines(value), next,
+        Edit(hero, Texts.Line("edit.hero.war-machines", ("hero", hero.Name)), () => hero.WarMachines.ToList(), value => hero.SetWarMachines(value), next,
             EditorContext.SameItems<WarMachineSlot>);
         return EditResult.Ok;
     }
@@ -205,7 +207,7 @@ public sealed class HeroEditor
         }
 
         _context.Edit(
-            $"Edit {hero.Name}'s artifacts",
+            Texts.Line("edit.hero.artifacts", ("hero", hero.Name)),
             () => (Worn: hero.Artifacts.AllWorn.Select(w => w.Id).ToList(), Backpack: hero.Artifacts.Backpack.ToList()),
             set =>
             {
@@ -230,7 +232,8 @@ public sealed class HeroEditor
             return EditResult.InvalidValue;
         }
 
-        Edit(hero, $"Edit {hero.Name}'s morale and luck", () => (hero.Morale, hero.Luck), value => (hero.Morale, hero.Luck) = value, (morale, luck));
+        Edit(hero, Texts.Line("edit.hero.morale-luck", ("hero", hero.Name)), () => (hero.Morale, hero.Luck),
+            value => (hero.Morale, hero.Luck) = value, (morale, luck));
         return EditResult.Ok;
     }
 
@@ -251,7 +254,8 @@ public sealed class HeroEditor
         }
 
         var before = Snapshot(hero);
-        _context.Run($"Make {hero.Name} {type?.Value ?? "custom"}", () => Apply(type), () => Restore(before));
+        _context.Run(type is { } made ? Texts.Line("edit.hero.type", ("hero", hero.Name), ("type", Scenario.HeroRoster.Get(made).Name))
+            : Texts.Line("edit.hero.custom", ("hero", hero.Name)), () => Apply(type), () => Restore(before));
         return EditResult.Ok;
 
         void Apply(HeroTypeId? newType)
@@ -299,7 +303,7 @@ public sealed class HeroEditor
             return EditResult.InvalidTarget;
         }
 
-        var description = placeholder ? $"Make {hero.Name} a hero placeholder" : $"Make {hero.Name} a hero of its own";
+        var description = placeholder ? Texts.Line("edit.hero.placeholder", ("hero", hero.Name)) : Texts.Line("edit.hero.own", ("hero", hero.Name));
         Edit(hero, description, () => hero.IsPlaceholder, value => hero.IsPlaceholder = value, placeholder);
         return EditResult.Ok;
     }
@@ -322,7 +326,7 @@ public sealed class HeroEditor
             return EditResult.UnknownCreature;
         }
 
-        _context.Edit($"Edit army of {hero.Name}", () => hero.Army[slot], value =>
+        _context.Edit(Texts.Line("edit.hero.army", ("hero", hero.Name)), () => hero.Army[slot], value =>
         {
             hero.Army.Set(slot, value);
             _context.Publish(ArmyChanged.Of(hero));
@@ -344,7 +348,7 @@ public sealed class HeroEditor
         }
 
         _context.Edit(
-            $"Edit {hero.Name}'s spells",
+            Texts.Line("edit.hero.spells", ("hero", hero.Name)),
             () => (Book: hero.HasSpellBook, Spells: hero.Spells.Keys.ToList()),
             set =>
             {

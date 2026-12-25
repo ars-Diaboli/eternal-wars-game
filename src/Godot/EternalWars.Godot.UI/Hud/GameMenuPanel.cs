@@ -27,6 +27,7 @@ public partial class GameMenuPanel : CenterContainer
     private readonly Button _mainMenu = new() { Text = Texts.Key("game-menu.main-menu"), TooltipText = Texts.Key("game-menu.main-menu.tip"), Visible = false };
     private readonly HBoxContainer _autoCombatRow = new() { Visible = false };
     private readonly Label _autoCombatLabel = new();
+    private string? _autoCombatFor;
     private readonly OptionButton _autoCombat = new();
     private readonly OptionButton _ownSpeed = SpeedButton(withHidden: false);
     private readonly OptionButton _computerSpeed = SpeedButton(withHidden: true);
@@ -259,6 +260,14 @@ public partial class GameMenuPanel : CenterContainer
         _autoCombatRow.AddChild(_autoCombatLabel);
         _autoCombatRow.AddChild(_autoCombat);
         battle.AddChild(_autoCombatRow);
+        this.WhenLanguageChanges(() => // it is chosen in this menu, which stays open
+        {
+            WriteLines();
+            if (_returnFromPreferences is null)
+            {
+                SavesChanged();
+            }
+        });
         var explanation = new Label { Text = Texts.Key("battle.settings.control"), AutowrapMode = TextServer.AutowrapMode.WordSmart };
         battle.AddChild(explanation);
         battle.AddChild(new HSeparator());
@@ -450,8 +459,24 @@ public partial class GameMenuPanel : CenterContainer
     public void ShowAutoCombat(string? player, int mode)
     {
         _autoCombatRow.Visible = player is not null;
-        _autoCombatLabel.Text = Texts.Line("settings.auto-combat", ("player", player));
+        _autoCombatFor = player;
+        WriteLines();
         _autoCombat.Selected = mode;
+    }
+
+    /// <summary>The lines with an argument; the engine writes the others, which are keys, again itself.</summary>
+    private void WriteLines()
+    {
+        _autoCombatLabel.Text = Texts.Line("settings.auto-combat", ("player", _autoCombatFor));
+        for (var i = 0; i < _fpsLimit.ItemCount; i++)
+        {
+            if (_fpsLimit.GetItemId(i) is > 0 and var limit)
+            {
+                _fpsLimit.SetItemText(i, Texts.Line("settings.fps-limit.value", ("fps", limit)));
+            }
+        }
+
+        UpdatePreviews();
     }
 
     /// <summary>Shows the speed settings read from the settings file.</summary>

@@ -58,22 +58,24 @@ public partial class BattleHud : Control
     private readonly BattleStackPanel _stackPanel = new();
     private readonly BattleTimeline _timeline = new();
     private readonly GridContainer _actions = new() { Name = "Actions", Columns = 4 };
-    private readonly PanelContainer _logPanel = new() { Name = "Log", MouseFilter = MouseFilterEnum.Stop, TooltipText = "The battle's log" };
+    private readonly PanelContainer _logPanel = new() { Name = "Log", MouseFilter = MouseFilterEnum.Stop, TooltipText = Texts.Key("battle.hud.battles-log") };
     private readonly Label _log = new() { VerticalAlignment = VerticalAlignment.Bottom, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
     private BevelFrame _logFrame = null!;
     private bool _logOpen;
-    private readonly Button _wait = ActionButton(UiIcon.Wait, Hint(BattleHotkeyAction.Wait));
-    private readonly Button _defend = ActionButton(UiIcon.Defend, Hint(BattleHotkeyAction.Defend));
-    private readonly Button _quick = ActionButton(UiIcon.QuickCombat, Hint(BattleHotkeyAction.QuickCombat));
-    private readonly Button _settings = ActionButton(UiIcon.Settings, "Combat settings");
+    private readonly Button _wait = ActionButton(UiIcon.Wait, BattleHotkeyAction.Wait);
+    private readonly Button _defend = ActionButton(UiIcon.Defend, BattleHotkeyAction.Defend);
+    private readonly Button _quick = ActionButton(UiIcon.QuickCombat, BattleHotkeyAction.QuickCombat);
+    private readonly Button _settings = ActionButton(UiIcon.Settings, Texts.Key("battle.hud.combat-settings"));
     /// <summary>The active creature caster's own spells, one button each (ADR-120, ADR-514), with a spacer under each in the grid's second row.</summary>
-    private readonly Button[] _creature = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => ActionButton(UiIcon.Cast, "The stack's own spell"))];
+    private readonly Button[] _creature = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => ActionButton(UiIcon.Cast,
+        Texts.Key("battle.hud.stacks-own-spell")))];
     private readonly Control[] _creatureSpacer = [.. Enumerable.Range(0, MaxCreatureSpells).Select(_ => new Control { MouseFilter = MouseFilterEnum.Ignore })];
-    private readonly Button _retreat = ActionButton(UiIcon.Retreat, Hint(BattleHotkeyAction.Retreat));
+    private readonly Button _retreat = ActionButton(UiIcon.Retreat, BattleHotkeyAction.Retreat);
     private readonly Button _surrender = ActionButton(UiIcon.Surrender, Texts.Key("battle.surrender"));
-    private readonly Button _book = ActionButton(UiIcon.SpellBook, Hint(BattleHotkeyAction.SpellBook));
-    private readonly Button _menu = ActionButton(UiIcon.Menu, Hint(BattleHotkeyAction.Menu));
-    private readonly Button _start = new Button { Text = BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs("Start battle"), Visible = false }.WithIcon(UiIcon.Confirm, keepText: true);
+    private readonly Button _book = ActionButton(UiIcon.SpellBook, BattleHotkeyAction.SpellBook);
+    private readonly Button _menu = ActionButton(UiIcon.Menu, BattleHotkeyAction.Menu);
+    private readonly Button _start = new Button { Visible = false }.WithIcon(UiIcon.Confirm, keepText: true)
+        .WithLabel(() => BattleHotkeys.Of(BattleHotkeyAction.Confirm).HintAs(Texts.Line("battle.hud.start-battle")));
     private readonly BattleSpellBookWindow _spellBook = new();
     private readonly DimmedCenter _resultLayer = new() { Name = "Result", Visible = false };
     private readonly BattleReport _result = new();
@@ -227,7 +229,7 @@ public partial class BattleHud : Control
         // The log above the action grid: its last lines, see-through; the pointer over it grows it upwards to the last 20 (ADR-314).
         _logFrame = UiFrames.Bevel(_logPanel, BevelKind.Panel, padding: UiSpacing.Padding);
         _logFrame.OwnOpacity = LogOpacity;
-        _logPanel.SetMeta(UiIcons.StatusLabelMeta, "Combat log");
+        _logPanel.SetMeta(UiIcons.StatusLabelMeta, Texts.Key("battle.hud.combat-log"));
         _logPanel.AddChild(_log);
         _logPanel.MouseEntered += () => OpenLog(true);
         _logPanel.MouseExited += () => OpenLog(false);
@@ -293,6 +295,7 @@ public partial class BattleHud : Control
             Refresh();
         };
         view.Idle += Refresh;
+        this.WhenLanguageChanges(Refresh);
         FitWidth(); // already as wide as the screen: Resized comes only with a change
         view.Narrated += line =>
         {
@@ -358,7 +361,7 @@ public partial class BattleHud : Control
     {
         if (!result.IsAccepted)
         {
-            Bar.Message.Text = $"Refused: {result.Error}";
+            Bar.Message.Text = Texts.Line("battle.hud.refused", ("error", result.Error));
         }
         else
         {
@@ -447,8 +450,6 @@ public partial class BattleHud : Control
     public bool? ArmedSpellIsArea => _aim.ArmedSpellIsArea;
     private readonly Core.Domain.Presentation.SpellAiming _aim = new();
 
-    private static string Hint(BattleHotkeyAction action) => BattleHotkeys.Of(action).Hint;
-
     public bool TryCastAt(CellPosition cell) => _aim.TryCastAt(_session.State.Battle, cell, Act, SetPrompt);
 
     /// <summary>
@@ -464,7 +465,7 @@ public partial class BattleHud : Control
         }
 
         _aim.Arm(known, true, _session.State.Battle?.ActiveUnit?.Id);
-        SetPrompt($"{known.Spell.Name} (the stack's own spell): click a target (Esc cancels).");
+        SetPrompt(Texts.Line("battle.hud.aim-own-spell", ("spell", known.Spell.Name)));
     }
 
     /// <summary>Drops the armed spell (Escape).</summary>
@@ -484,11 +485,16 @@ public partial class BattleHud : Control
 
         _aim.Arm(known, false, _session.State.Battle?.ActiveUnit?.Id);
         SetPrompt(known.Effect.TwoClicks
-            ? $"{known.Spell.Name}: click the stack, then {(!known.Effect.SecondIsStack ? "where it goes" : known.Effect.DrainPercent > 0 ? "the own stack it heals" : "the own stack that takes its blows")} (Esc cancels)."
-            : $"{known.Spell.Name}: click a target (Esc cancels).");
+            ? Texts.Line(!known.Effect.SecondIsStack ? Texts.Key("battle.hud.aim-place") : known.Effect.DrainPercent > 0
+                ? Texts.Key("battle.hud.aim-heal") : Texts.Key("battle.hud.aim-shield"), ("spell", known.Spell.Name))
+            : Texts.Line("battle.hud.aim", ("spell", known.Spell.Name)));
     }
 
-    /// <summary>A square icon button of the action grid (ADR-314): its <paramref name="label"/> ("Wait [W]") and reasons on the status bar.</summary>
+    /// <summary>The action grid's button of <paramref name="action"/>, labelled with its key ("Wait [W]").</summary>
+    private static Button ActionButton(UiIcon icon, BattleHotkeyAction action) =>
+        ActionButton(icon, "").WithLabel(() => BattleHotkeys.Of(action).Hint);
+
+    /// <summary>A square icon button of the action grid (ADR-314): its <paramref name="label"/> and reasons on the status bar.</summary>
     private static Button ActionButton(UiIcon icon, string label)
     {
         var button = new Button { Text = label, FocusMode = FocusModeEnum.None }.WithIcon(icon, ActionIconSize);
@@ -527,9 +533,9 @@ public partial class BattleHud : Control
 
     /// <summary>Why nothing in <paramref name="side"/>'s book can be used now (another stack's turn, deployment, the result), or null.</summary>
     private string? BookNotNow(BattleState battle, BattleSide side) =>
-        _view.Result is not null ? "The battle is over"
-        : battle.Phase == BattlePhase.Deploying ? "Not during the deployment"
-        : _view.Commander is null || battle.ActiveUnit?.Side != side ? "Wait for one of your stacks to act"
+        _view.Result is not null ? Texts.Line("battle.hud.battle-over")
+        : battle.Phase == BattlePhase.Deploying ? Texts.Line("battle.hud.not-during-deployment")
+        : _view.Commander is null || battle.ActiveUnit?.Side != side ? Texts.Line("battle.hud.no-active-stack")
         : null;
 
     /// <summary>The hero of <paramref name="side"/> in its information window: one's own in full, the opponent's by the viewer's Scouting (ADR-314).</summary>
@@ -572,13 +578,14 @@ public partial class BattleHud : Control
             _aim.Disarm(); // the turn moved on: the spell was armed for another stack
         }
 
-        Enable(_wait, commander is null ? "Wait for one of your stacks to act" : null, "The stack acts later this round");
-        Enable(_defend, commander is null ? "Wait for one of your stacks to act" : null, "The stack skips its turn and defends until its next");
-        var retreatRefusal = commander is null || battle?.ActiveUnit is not { } active ? "Wait for one of your stacks to act" : SurrenderRules.CheckRetreat(battle, active.Side);
+        Enable(_wait, commander is null ? Texts.Line("battle.hud.no-active-stack") : null, Texts.Line("battle.hud.wait-effect"));
+        Enable(_defend, commander is null ? Texts.Line("battle.hud.no-active-stack") : null, Texts.Line("battle.hud.defend-effect"));
+        var retreatRefusal = commander is null || battle?.ActiveUnit is not { } active ? Texts.Line("battle.hud.no-active-stack")
+            : SurrenderRules.CheckRetreat(battle, active.Side)?.Text;
         Enable(_retreat, retreatRefusal, Texts.Line("battle.retreat.effect"));
         RefreshSurrender(battle, commander);
         Enable(_quick, battle is null || _view.QuickCombatPlayer is null
-            ? _view.PlaysHere is not null && _view.Result is null ? "A battle between players on two computers is fought by hand." : "Not now"
+            ? _view.PlaysHere is not null && _view.Result is null ? Texts.Line("battle.hud.no-quick-combat") : Texts.Line("battle.hud.not-now")
             : null, Texts.Line("battle.quick.effect"));
         RefreshCreature(battle, commander);
         RefreshBook(battle);
@@ -598,17 +605,18 @@ public partial class BattleHud : Control
             return;
         }
 
-        _round.Text = battle.Phase == BattlePhase.Deploying ? "Deployment" : $"Round {battle.Round}";
+        _round.Text = battle.Phase == BattlePhase.Deploying ? Texts.Line("battle.hud.deployment") : Texts.Line("battle.hud.round", ("round", battle.Round));
         _attackerPlate.Show(_session.State, battle, _view.SideName(BattleSide.Attacker), _view.SideColor(BattleSide.Attacker));
         _defenderPlate.Show(_session.State, battle, _view.SideName(BattleSide.Defender), _view.SideColor(BattleSide.Defender));
         SetPrompt(deployer is { } placing
-            ? $"{_session.State.GetPlayer(placing).Name}: place your stacks within the first {battle.DeploymentColumns} columns (drag a stack, or click it and then a cell), then start the battle."
+            ? Texts.Line("battle.hud.place-stacks", ("player", _session.State.GetPlayer(placing).Name), ("columns", battle.DeploymentColumns))
             : ArmedSpell is { } armed && _session.State.Spells.TryGet(armed, out var spell)
-                ? $"{spell.Name}: click {(_aim.SecondAim(battle) ? "its second aim" : "a target")} (Esc cancels)."
+                ? Texts.Line(_aim.SecondAim(battle) ? Texts.Key("battle.hud.aim-second") : Texts.Key("battle.hud.aim"), ("spell", spell.Name))
             : commander is not null && battle.ActiveUnit is { } acting
-                ? $"{_session.State.GetPlayer(commander.Value).Name}: {acting.Creature.Name} to act. Click to move, attack or shoot.{LeavingNote(battle)}"
+                ? Texts.Line("battle.hud.to-act", ("player", _session.State.GetPlayer(commander.Value).Name), ("creature", acting.Creature.Name),
+                    ("note", LeavingNote(battle)))
             : _view.WaitingFor is { } other
-                ? $"{_session.State.GetPlayer(other).Name} plays on another computer: waiting for their move."
+                ? Texts.Line("battle.hud.other-computer", ("player", _session.State.GetPlayer(other).Name))
                 : string.Empty);
 
         _timeline.Show(battle, _view.SideColor);
@@ -683,11 +691,11 @@ public partial class BattleHud : Control
         if (battle?.ActiveUnit is not { } active || commander is null)
         {
             _surrender.SetLabel(Texts.Key("battle.surrender"));
-            Enable(_surrender, "Wait for one of your stacks to act", "");
+            Enable(_surrender, Texts.Line("battle.hud.no-active-stack"), "");
             return;
         }
 
-        var refusal = SurrenderRules.Check(_session.State, battle, active.Side);
+        var refusal = SurrenderRules.Check(_session.State, battle, active.Side)?.Text;
         _surrender.SetLabel(Texts.Line("battle.surrender.price", ("price", SurrenderRules.Price(battle, active.Side))));
         Enable(_surrender, refusal, Texts.Line("battle.surrender.effect"));
     }
@@ -713,8 +721,9 @@ public partial class BattleHud : Control
 
             var spell = _creatureSpells[i];
             _creature[i].Icon = SpellIcons.Get(spell.Spell.Id, ActionIconSize) ?? UiIcons.Get(UiIcon.Cast, ActionIconSize);
-            _creature[i].SetLabel($"{caster.Creature.Name}: {spell.Spell.Name} ({caster.CastsLeft[spell.Spell.Id.Value]} left)");
-            _creature[i].TooltipText = $"The stack casts it as its action. {spell.Spell.Notes}";
+            _creature[i].SetLabel(Texts.Line("battle.hud.caster-spell", ("creature", caster.Creature.Name), ("spell", spell.Spell.Name),
+                ("casts", caster.CastsLeft[spell.Spell.Id.Value])));
+            _creature[i].TooltipText = Texts.Line("battle.hud.creature-cast", ("notes", spell.Spell.Notes));
         }
     }
 
@@ -722,9 +731,9 @@ public partial class BattleHud : Control
     private void RefreshBook(BattleState? battle)
     {
         var side = battle is null ? null : BookSide(battle);
-        var refusal = _view.Watching ? "Not while watching a replay" : side is null ? "No hero here has a spell book or a warcry" : null;
+        var refusal = _view.Watching ? Texts.Line("battle.hud.not-while-watching-replay") : side is null ? Texts.Line("battle.hud.no-hero-here-has-spell") : null;
         _bookRefusal = refusal;
-        Enable(_book, refusal, "The battle spells and warcries");
+        Enable(_book, refusal, Texts.Line("battle.hud.battle-spells-warcries"));
         _attackerPlate.ShowBook(side == BattleSide.Attacker, null);
         _defenderPlate.ShowBook(side == BattleSide.Defender, null);
         if (_spellBook.IsOpen)

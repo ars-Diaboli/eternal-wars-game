@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -12,9 +13,9 @@ internal sealed class SummonHandler : SpellEffectHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Summon;
 
-    public override string? CastRefusal(CastContext cast) =>
+    public override KeyedLine? CastRefusal(CastContext cast) =>
         BattleMagic.SummonPlacement(cast.Battle, cast.Side, cast.Known, cast.CreaturePower) is null
-            ? $"There is no room to call {cast.Known.Spell.Name}'s creatures."
+            ? KeyedLine.Of("refusal.cast.no-room-to-call", ("spell", cast.Known.Spell.Name))
             : null;
 
     /// <summary>

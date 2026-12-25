@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Magic.AdventureSpells;
 
@@ -14,11 +15,11 @@ internal sealed class TownPortalHandler : AdventureSpellHandler
 
     public override bool NeedsTarget(GameState state, Hero hero) => AdventureMagic.RankOf(state, hero, Spell) >= 2;
 
-    public override string? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed)
+    public override KeyedLine? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed)
     {
         if (AdventureMagic.PortalTown(state, hero) is null)
         {
-            return "There is no own town to return to.";
+            return KeyedLine.Of("refusal.town-portal.no-town");
         }
 
         if (!aimed || target is null)
@@ -28,13 +29,13 @@ internal sealed class TownPortalHandler : AdventureSpellHandler
 
         if (rank < 2)
         {
-            return AdventureMagic.PortalTown(state, hero, target) == AdventureMagic.PortalTown(state, hero) ? null : "Town Portal goes only to the nearest own town at rank I.";
+            return AdventureMagic.PortalTown(state, hero, target) == AdventureMagic.PortalTown(state, hero) ? null : KeyedLine.Of("refusal.town-portal.nearest");
         }
 
-        return AdventureMagic.PortalTown(state, hero, target) is null ? "Town Portal needs an own town with a free entrance." : null;
+        return AdventureMagic.PortalTown(state, hero, target) is null ? KeyedLine.Of("refusal.town-portal.entrance") : null;
     }
 
-    public override string Aim(int rank) => "Town Portal: click an own town.";
+    public override string Aim(int rank) => Texts.Line("aim.town-portal");
 
     public override void Cast(AdventureCast cast)
     {

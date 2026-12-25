@@ -84,7 +84,7 @@ internal static class EventPreview
             EndGameAction end => Texts.Line(end.Won ? "quests.win" : "quests.lose"),
             QuestionAction or IfAction or RepeatAction or WhileAction or RunEventAction => Texts.Line("quests.conditional"),
             GiveHeroAction or BuildAction or AvailableCreaturesAction => handler.Line(action, state),
-            _ => handler.Describe(state, action),
+            _ => handler.Describe(state, action)?.Text,
         };
     }
 }

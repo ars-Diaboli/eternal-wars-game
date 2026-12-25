@@ -7,6 +7,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents.Actions;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -164,7 +165,7 @@ public sealed class MapEventService(
         WriteLog(hero.Owner, new QuestLogEntry(site.Id, quest.Name, site.Stage, Done: false));
         IReadOnlyList<EventAction> actions = met
             ? [new QuestionAction(
-                string.IsNullOrWhiteSpace(stage.Completion) ? $"{stage.Proposal}\n\nComplete the quest?" : stage.Completion,
+                string.IsNullOrWhiteSpace(stage.Completion) ? stage.Proposal + MapEventDecision.CompleteQuestion : stage.Completion,
                 [new EventAnswer("Complete", [.. stage.Actions, new AdvanceQuestAction(site.Id, site.Stage)]), new EventAnswer("Not now", [])])]
             : [new MessageAction(seen && !string.IsNullOrWhiteSpace(stage.Progress) ? stage.Progress : stage.Proposal)];
         Data.Runs.Enqueue(new MapEventRun(quest, hero.Owner, hero.Id, null, null, startOfTurn: false, actions));
@@ -295,13 +296,14 @@ public sealed class MapEventService(
     /// <summary>Answers the pending message or question (<see cref="MapEventDecision"/>) and goes on (the steps of ADR-215).</summary>
     internal void Answer(int option)
     {
-        const string refusal = "No map event is waiting for an answer.";
+        var refusal = KeyedLine.Of("refusal.none-waiting.map-event");
         var decision = Steps.TakeDecision<MapEventDecision>(refusal);
         var run = WaitingRun(refusal);
 
         if (option < 0 || option >= Math.Max(1, decision.Answers.Count))
         {
-            throw new CommandRefusedException(decision.IsQuestion ? $"Answer 0 to {decision.Answers.Count - 1}." : "A message is closed with 0.");
+            throw new CommandRefusedException(decision.IsQuestion
+                ? KeyedLine.Of("refusal.map-event.answers", ("last", decision.Answers.Count - 1)) : KeyedLine.Of("refusal.map-event.message"));
         }
 
         run.Waiting = MapEventWaiting.None;
@@ -318,13 +320,13 @@ public sealed class MapEventService(
     /// <summary>Keeps the chosen stacks of a full army and its newcomers (<see cref="MapEventArmyDecision"/>), then goes on (the steps of ADR-215).</summary>
     internal void ChooseArmy(IReadOnlyList<int> keep)
     {
-        const string refusal = "No map event is waiting for an army choice.";
+        var refusal = KeyedLine.Of("refusal.none-waiting.map-event-army");
         var decision = Steps.TakeDecision<MapEventArmyDecision>(refusal);
         var run = WaitingRun(refusal);
 
         if (keep.Count is < 1 or > Army.SlotCount || keep.Distinct().Count() != keep.Count || keep.Any(i => i < 0 || i >= decision.Stacks.Count))
         {
-            throw new CommandRefusedException($"Keep one to {Army.SlotCount} different stacks of the {decision.Stacks.Count}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.map-event.keep", ("most", Army.SlotCount), ("stacks", decision.Stacks.Count)));
         }
 
         var hero = State.GetHero(decision.Hero);
@@ -336,7 +338,7 @@ public sealed class MapEventService(
     }
 
     /// <summary>The run waiting for the pending decision's answer; otherwise the answer is refused with <paramref name="refusal"/>.</summary>
-    private MapEventRun WaitingRun(string refusal) =>
+    private MapEventRun WaitingRun(KeyedLine refusal) =>
         Data.Current is { Waiting: MapEventWaiting.Decision } run ? run : throw new CommandRefusedException(refusal);
 
     // Actions -------------------------------------------------------------------------------------------------------

@@ -294,7 +294,7 @@ public static class GameStateDigest
         Decisions.SphinxDecision sphinx =>
             $"SphinxDecision {{ Hero = {sphinx.Hero}, Sphinx = {sphinx.Sphinx}, Question = {sphinx.Question}, Options = {string.Join(" | ", sphinx.Options)} }}",
         Decisions.MapEventDecision e =>
-            $"MapEventDecision {{ Hero = {e.Hero}, Event = {e.Event}, Text = {e.Text}, Place = {e.Place}, Lines = {string.Join(" | ", e.Lines)}, Answers = {string.Join(" | ", e.Answers)}, Dialogue = {string.Join(" | ", e.Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))} }}",
+            $"MapEventDecision {{ Hero = {e.Hero}, Event = {e.Event}, Text = {e.Text}, Place = {e.Place}, Lines = {string.Join(" | ", e.Lines.Select(l => l.Canonical))}, Answers = {string.Join(" | ", e.Answers)}, Dialogue = {string.Join(" | ", e.Dialogue.Select(l => $"{l.Speaker}: {l.Text}"))} }}",
         _ => decision?.ToString(),
     };
 

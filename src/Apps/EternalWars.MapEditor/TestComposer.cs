@@ -1,6 +1,7 @@
 using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Editor;
 using EternalWars.Godot.UI.Editor.Shell;
@@ -36,7 +37,7 @@ internal sealed class TestComposer(EditorParts parts)
     }
 
     public void Register() =>
-        parts.Command("test.play", "Test the map…", Open, shortcut: new(Key.F5), onMap: true, icon: UiIcon.Play);
+        parts.Command("test.play", Texts.Line("editor.test.test"), Open, shortcut: new(Key.F5), onMap: true, icon: UiIcon.Play);
 
     private void Open()
     {
@@ -60,7 +61,7 @@ internal sealed class TestComposer(EditorParts parts)
         _last = test;
         if (CommandFor(test) is not ({ } command, _))
         {
-            parts.Say($"Cannot test the map: {CommandFor(test).Error}");
+            parts.Say(Texts.Line("editor.test.cannot-test", ("error", CommandFor(test).Error)));
             return;
         }
 
@@ -70,10 +71,11 @@ internal sealed class TestComposer(EditorParts parts)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException)
         {
-            parts.Say($"Could not save the map for the test: {e.Message}");
+            parts.Say(Texts.Line("editor.test.map-not-saved", ("error", e.Message)));
             return;
         }
 
-        parts.Say(PlayTestWindow.Start(command) is { } error ? $"Could not start the test: {error}" : $"Testing the map as player {test.Player}: {command.Line}");
+        parts.Say(PlayTestWindow.Start(command) is { } error ? Texts.Line("editor.test.not-started", ("error", error))
+            : Texts.Line("editor.test.testing", ("player", test.Player), ("command", command.Line)));
     }
 }

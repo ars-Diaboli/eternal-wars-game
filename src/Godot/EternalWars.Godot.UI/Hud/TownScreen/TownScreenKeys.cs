@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.TownScreen;
@@ -41,28 +42,28 @@ public static class TownScreenKeys
     /// <summary>Each key's action, default key and label.</summary>
     public static readonly IReadOnlyDictionary<TownKey, (string Action, Key Key, string Label)> All = new Dictionary<TownKey, (string, Key, string)>
     {
-        [TownKey.Hall] = ("town_hall", Key.B, "Hall"),
-        [TownKey.Recruitment] = ("town_recruitment", Key.R, "Recruitment"),
-        [TownKey.Guild] = ("town_guild", Key.G, "Mage guild"),
-        [TownKey.Tavern] = ("town_tavern", Key.V, "Tavern"),
-        [TownKey.Marketplace] = ("town_marketplace", Key.M, "Marketplace"),
-        [TownKey.Blacksmith] = ("town_blacksmith", Key.S, "Blacksmith"),
-        [TownKey.Fort] = ("town_fort", Key.F, "Fort"),
-        [TownKey.Caravan] = ("town_caravan", Key.C, "Caravan"),
-        [TownKey.UpgradeAll] = ("town_upgrade_all", Key.U, "Upgrade all"),
-        [TownKey.PreviousTown] = ("town_previous", Key.Bracketleft, "Previous town"),
-        [TownKey.NextTown] = ("town_next", Key.Bracketright, "Next town"),
-        [TownKey.Hero] = ("town_hero", Key.H, "Hero screen"),
-        [TownKey.SwapHeroes] = ("town_swap_heroes", Key.Space, "Swap the heroes"),
-        [TownKey.Exchange] = ("town_exchange", Key.X, "Exchange"),
-        [TownKey.Back] = ("town_back", Key.Escape, "Back"),
-        [TownKey.TurnLeft] = ("town_turn_left", Key.Q, "Turn left"),
-        [TownKey.TurnRight] = ("town_turn_right", Key.E, "Turn right"),
-        [TownKey.ZoomIn] = ("town_zoom_in", Key.Equal, "Zoom in"),
-        [TownKey.ZoomOut] = ("town_zoom_out", Key.Minus, "Zoom out"),
-        [TownKey.RingLeft] = ("town_ring_left", Key.Left, "Previous building"),
-        [TownKey.RingRight] = ("town_ring_right", Key.Right, "Next building"),
-        [TownKey.RingOpen] = ("town_ring_open", Key.Enter, "Open the building"),
+        [TownKey.Hall] = ("town_hall", Key.B, Texts.Key("town.keys.hall")),
+        [TownKey.Recruitment] = ("town_recruitment", Key.R, Texts.Key("town.keys.recruitment")),
+        [TownKey.Guild] = ("town_guild", Key.G, Texts.Key("town.keys.mage-guild")),
+        [TownKey.Tavern] = ("town_tavern", Key.V, Texts.Key("town.keys.tavern")),
+        [TownKey.Marketplace] = ("town_marketplace", Key.M, Texts.Key("town.keys.marketplace")),
+        [TownKey.Blacksmith] = ("town_blacksmith", Key.S, Texts.Key("town.keys.blacksmith")),
+        [TownKey.Fort] = ("town_fort", Key.F, Texts.Key("town.keys.fort")),
+        [TownKey.Caravan] = ("town_caravan", Key.C, Texts.Key("town.keys.caravan")),
+        [TownKey.UpgradeAll] = ("town_upgrade_all", Key.U, Texts.Key("town.keys.upgrade-all")),
+        [TownKey.PreviousTown] = ("town_previous", Key.Bracketleft, Texts.Key("town.keys.previous-town")),
+        [TownKey.NextTown] = ("town_next", Key.Bracketright, Texts.Key("town.keys.next-town")),
+        [TownKey.Hero] = ("town_hero", Key.H, Texts.Key("town.keys.hero-screen")),
+        [TownKey.SwapHeroes] = ("town_swap_heroes", Key.Space, Texts.Key("town.keys.swap-heroes")),
+        [TownKey.Exchange] = ("town_exchange", Key.X, Texts.Key("town.keys.exchange")),
+        [TownKey.Back] = ("town_back", Key.Escape, Texts.Key("common.back")),
+        [TownKey.TurnLeft] = ("town_turn_left", Key.Q, Texts.Key("town.keys.turn-left")),
+        [TownKey.TurnRight] = ("town_turn_right", Key.E, Texts.Key("town.keys.turn-right")),
+        [TownKey.ZoomIn] = ("town_zoom_in", Key.Equal, Texts.Key("town.keys.zoom-in")),
+        [TownKey.ZoomOut] = ("town_zoom_out", Key.Minus, Texts.Key("town.keys.zoom-out")),
+        [TownKey.RingLeft] = ("town_ring_left", Key.Left, Texts.Key("town.keys.previous-building")),
+        [TownKey.RingRight] = ("town_ring_right", Key.Right, Texts.Key("town.keys.next-building")),
+        [TownKey.RingOpen] = ("town_ring_open", Key.Enter, Texts.Key("town.keys.open-building")),
     };
 
     /// <summary>The controller's button for a key, where it has one (ADR-304).</summary>
@@ -102,7 +103,7 @@ public static class TownScreenKeys
     }
 
     /// <summary>The label with its key, as the status bar shows it: "Hall (B)".</summary>
-    public static string Hint(TownKey key) => $"{All[key].Label} ({KeyName(All[key].Key)})";
+    public static string Hint(TownKey key) => $"{Texts.Line(All[key].Label)} ({KeyName(All[key].Key)})";
 
     /// <summary>Whether <paramref name="event"/> presses <paramref name="key"/>: its action, or its default key without the action.</summary>
     public static bool Pressed(InputEvent @event, TownKey key)

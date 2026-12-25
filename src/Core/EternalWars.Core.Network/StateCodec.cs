@@ -9,6 +9,7 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 
@@ -82,13 +83,18 @@ internal sealed partial class StateCodec(GameState catalogs)
     /// <summary>
     /// Reads a <typeparamref name="T"/> written by <see cref="Write{T}"/>. JSON of another shape (an array where an object belongs, a string for a
     /// number, a missing value, a reference to nothing, a value its field cannot hold) throws <see cref="InvalidDataException"/> and nothing else:
-    /// what the host sent cannot be shown, and the client drops the link.
+    /// what the host sent cannot be shown, and the client drops the link. So do lines of text without end (<see cref="HostLines.CanBeWritten"/>):
+    /// <paramref name="lines"/> is what those of the piece's message may still take, an allowance of the piece's own when null.
     /// </summary>
-    public T? Read<T>(JsonNode? node)
+    public T? Read<T>(JsonNode? node, HostLines? lines = null)
     {
         try
         {
-            return (T?)new Reader(catalogs).Read(node, typeof(T));
+            var reader = new Reader(catalogs);
+            var piece = (T?)reader.Read(node, typeof(T));
+            return (lines ?? new HostLines()).CanBeWritten(reader.Lines)
+                ? piece
+                : throw new InvalidDataException($"The host sent a {typeof(T).Name} whose lines cannot be written out.");
         }
         catch (Exception e) when (e is not InvalidDataException && IsShapeMismatch(e))
         {
@@ -519,6 +525,9 @@ internal sealed partial class StateCodec(GameState catalogs)
     {
         private readonly List<object> _seen = [];
 
+        /// <summary>Every line in the piece, once for each place that shows it: a reference shows its line again.</summary>
+        public List<KeyedLine> Lines { get; } = [];
+
         public object? Read(JsonNode? node, Type declared)
         {
             if (node is null)
@@ -540,7 +549,7 @@ internal sealed partial class StateCodec(GameState catalogs)
 
             if (node is JsonObject reference && reference.TryGetPropertyValue(RefKey, out var index) && reference.Count == 1)
             {
-                return _seen[index!.GetValue<int>()];
+                return Again(index!.GetValue<int>());
             }
 
             if (node is JsonObject definition && definition.TryGetPropertyValue(DefinitionKey, out var id) && definition.Count == 1)
@@ -635,7 +644,26 @@ internal sealed partial class StateCodec(GameState catalogs)
             return value;
         }
 
-        private void Remember(object value) => _seen.Add(value);
+        private void Remember(object value)
+        {
+            _seen.Add(value);
+            NoteLine(value);
+        }
+
+        /// <summary>The object at <paramref name="index"/>, written before; or being read, when the host refers to what holds the reference.</summary>
+        private object Again(int index)
+        {
+            NoteLine(_seen[index]);
+            return _seen[index];
+        }
+
+        private void NoteLine(object value)
+        {
+            if (value is KeyedLine line)
+            {
+                Lines.Add(line);
+            }
+        }
 
         /// <summary>The node as the JSON a <paramref name="type"/> is written as (an array, an object); another throws <see cref="InvalidDataException"/>.</summary>
         private static TNode Expect<TNode>(JsonNode? node, Type type)
@@ -644,8 +672,7 @@ internal sealed partial class StateCodec(GameState catalogs)
             ?? throw new InvalidDataException(
                 $"The host sent {(node is null ? "nothing" : node.GetValueKind().ToString())} where a {type.Name} belongs.");
 
-        private static InvalidDataException Unknown(string definition) =>
-            new($"The host's game has a {definition} this computer's game does not know: use the same version of the game and its content.");
+        private static InvalidDataException Unknown(string definition) => new(Texts.Line("lan.fail.unknown-content", ("definition", definition)));
 
         private static object Scalar(JsonNode node, Shape shape)
         {

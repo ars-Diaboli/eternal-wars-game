@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -25,7 +26,7 @@ internal sealed class BattleHandler : MapEventActionHandler<BattleAction>
     }
 
     protected override string Line(BattleAction action, GameState? state) =>
-        $"Fight {string.Join(", ", action.Army.Select(s => $"{s.Count} {CreatureName(state, s.Creature)}"))}";
+        Texts.Line("event.do.fight", ("army", string.Join(", ", action.Army.Select(s => $"{s.Count} {CreatureName(state, s.Creature)}"))));
 
     /// <summary>A hero without an army, or an empty battle, ends the event; otherwise the AI's estimate of the fight.</summary>
     protected override EventWorth Worth(IMapEventValuer valuer, BattleAction action) => valuer.Hero switch

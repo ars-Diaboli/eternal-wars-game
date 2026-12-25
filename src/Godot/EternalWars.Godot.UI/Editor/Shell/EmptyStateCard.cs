@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -22,21 +23,21 @@ public partial class EmptyStateCard : PanelContainer
 
         var top = new HBoxContainer();
         rows.AddChild(top);
-        top.AddChild(new Label { Text = "Start with a template, or paint a terrain.", SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        var close = new Button { Text = "×", TooltipText = "Close", Flat = true };
+        top.AddChild(new Label { Text = Texts.Key("editor.empty-state.start"), SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var close = new Button { Text = "×", TooltipText = Texts.Key("common.close"), Flat = true };
         close.Pressed += QueueFree;
         top.AddChild(close);
 
         var buttons = new HBoxContainer();
         rows.AddChild(buttons);
-        var wizard = new Button { Text = "New map…", TooltipText = "The new-map wizard: size, ground, players and a template (File > New)" };
+        var wizard = new Button { Text = Texts.Key("editor.file.new-map"), TooltipText = Texts.Key("editor.empty-state.new-map-tip") };
         wizard.Pressed += newMap;
         buttons.AddChild(wizard);
-        var opening = new Button { Text = "Open…" };
+        var opening = new Button { Text = Texts.Key("editor.empty-state.open") };
         opening.Pressed += open;
         buttons.AddChild(opening);
 
-        rows.AddChild(UiIcons.IconLabel(UiIcon.SampleMaps, "Sample maps:"));
+        rows.AddChild(UiIcons.IconLabel(UiIcon.SampleMaps, Texts.Line("editor.empty-state.sample-maps")));
         var list = new HFlowContainer();
         rows.AddChild(list);
         foreach (var sample in samples)

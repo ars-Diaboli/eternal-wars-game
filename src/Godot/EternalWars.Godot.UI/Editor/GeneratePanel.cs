@@ -30,7 +30,7 @@ public sealed record GenerateRequest(
 /// </summary>
 public partial class GeneratePanel : VBoxContainer
 {
-    private const string Random = "Random";
+    private static string Random => Texts.Line("common.random");
 
     private readonly OptionButton _template = new();
     private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) };
@@ -38,13 +38,12 @@ public partial class GeneratePanel : VBoxContainer
     private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(UiSizes.SeedFieldWidth) };
     private readonly SpinBox _players = new() { MinValue = 1, MaxValue = 8, Step = 1 };
     private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = 8, Step = 1, Format = Texts.Line("number.heroes", ("value", "%d")), CustomMinimumSize = UiSizes.Width(260) };
-    private readonly OptionButton _monsters = new() { TooltipText = "The map's monster strength (as in HoMM3): weak halves every guard, strong makes it half as strong again." };
+    private readonly OptionButton _monsters = new() { TooltipText = Texts.Key("editor.generate.monsters-tip") };
     private readonly GridContainer _towns = new() { Columns = 2 };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) };
     private readonly List<OptionButton> _townChoices = [];
-    private readonly Button _button = new Button { Text = "Generate" }.WithIcon(UiIcon.Generate, keepText: true);
-    // Finished lines, not keys: the editor puts no translation in the engine.
-    private readonly Button _cancel = new Button { Text = Texts.Line("generate.cancel"), TooltipText = Texts.Line("generate.cancel.tip"), Visible = false }
+    private readonly Button _button = new Button { Text = Texts.Key("editor.panel.generate") }.WithIcon(UiIcon.Generate, keepText: true);
+    private readonly Button _cancel = new Button { Text = Texts.Key("generate.cancel"), TooltipText = Texts.Key("generate.cancel.tip"), Visible = false }
         .WithIcon(UiIcon.Close, keepText: true);
 
     /// <summary>The map being made, and its inbox.</summary>
@@ -70,7 +69,8 @@ public partial class GeneratePanel : VBoxContainer
     {
         _templates = templates;
         (_prepare, _open) = (prepare, open);
-        AddChild(new Label { Text = "Generate a new map from a template. It replaces the open map (save it first).", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) });
+        AddChild(new Label { Text = Texts.Key("editor.generate.tip"), AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            CustomMinimumSize = UiSizes.Width(UiSizes.GenerateTextWidth) });
         foreach (var template in templates)
         {
             _template.AddItem(template.Name);
@@ -81,24 +81,24 @@ public partial class GeneratePanel : VBoxContainer
             _humans = null; // the wizard's kinds were for its template
             ShowTemplate(null);
         };
-        Row("Template", _template);
+        Row(Texts.Line("editor.generate.template"), _template);
         AddChild(_description);
-        Row("Size", _size);
+        Row(Texts.Line("editor.generate.size"), _size);
         _seed.Text = (last?.Seed ?? (ulong)System.Random.Shared.NextInt64()).ToString(CultureInfo.InvariantCulture);
-        var reroll = new Button { Text = "New seed" }.WithIcon(UiIcon.NewSeed, keepText: true);
+        var reroll = new Button { Text = Texts.Key("editor.generate.new-seed") }.WithIcon(UiIcon.NewSeed, keepText: true);
         reroll.Pressed += () => _seed.Text = ((ulong)System.Random.Shared.NextInt64()).ToString(CultureInfo.InvariantCulture);
-        Row("Seed", _seed, reroll);
+        Row(Texts.Line("editor.generate.seed"), _seed, reroll);
         _players.ValueChanged += _ => ShowTowns(null);
-        Row("Players", _players);
-        Row("Hero limit", _maxHeroes);
+        Row(Texts.Line("editor.generate.players"), _players);
+        Row(Texts.Line("editor.generate.hero-limit"), _maxHeroes);
         foreach (var strength in MapMonsters.Choices)
         {
-            _monsters.AddItem(strength.ToString(), (int)strength);
+            _monsters.AddItem(strength.Name(), (int)strength);
         }
 
         _monsters.Select(_monsters.GetItemIndex((int)(last?.Monsters ?? MapMonsterStrength.Normal)));
-        Row("Monsters", _monsters);
-        AddChild(new Label { Text = "Towns (a start zone is painted in its town's terrain):" });
+        Row(Texts.Line("editor.generate.monsters"), _monsters);
+        AddChild(new Label { Text = Texts.Key("editor.generate.towns") });
         AddChild(_towns);
         _button.Pressed += Generate;
         _cancel.Pressed += Cancel;
@@ -131,7 +131,7 @@ public partial class GeneratePanel : VBoxContainer
         _humans = humans;
         var seed = ulong.TryParse(_seed.Text.Trim(), CultureInfo.InvariantCulture, out var kept) ? kept : 0;
         ShowTemplate(new GenerateRequest(template, size, seed, players, new Dictionary<int, string>(), null, humans));
-        _message.Text = "Set by the new-map wizard: press Generate.";
+        _message.Text = Texts.Key("editor.generate.from-wizard");
     }
 
     /// <summary>Shows a message under the button (the app's report on the last generation).</summary>
@@ -190,18 +190,19 @@ public partial class GeneratePanel : VBoxContainer
         for (var slot = 0; slot < (int)_players.Value; slot++)
         {
             var computer = _humans is { } humans && slot < humans.Count && !humans[slot];
-            _towns.AddChild(new Label { Text = template.SlotNames[slot] + (computer ? " (computer)" : ""), CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
+            _towns.AddChild(new Label { Text = template.SlotNames[slot] + (computer ? " " + Texts.Line("editor.generate.computer") : ""),
+                CustomMinimumSize = UiSizes.Width(UiSizes.FormLabelWidth) });
             var town = new OptionButton();
             town.AddItem(Random);
             foreach (var type in BuiltInMapObjects.PlayableTowns)
             {
                 if (Heraldry.Crest(type, UiIcons.ButtonSize) is { } crest)
                 {
-                    town.AddIconItem(crest, type.Value); // each faction with its crest, as the town inspector shows them (ADR-281)
+                    town.AddIconItem(crest, BuiltInMapObjects.TownName(type)); // each faction with its crest, as the town inspector shows them (ADR-281)
                 }
                 else
                 {
-                    town.AddItem(type.Value);
+                    town.AddItem(BuiltInMapObjects.TownName(type));
                 }
             }
 
@@ -221,7 +222,7 @@ public partial class GeneratePanel : VBoxContainer
 
         if (!ulong.TryParse(_seed.Text.Trim(), CultureInfo.InvariantCulture, out var seed))
         {
-            _message.Text = "Enter a numeric seed.";
+            _message.Text = Texts.Key("editor.generate.enter-seed");
             return;
         }
 
@@ -296,7 +297,7 @@ public partial class GeneratePanel : VBoxContainer
         _job.Cancel();
         _making = null;
         ShowMaking();
-        _message.Text = Texts.Line("generate.cancelled");
+        _message.Text = Texts.Key("generate.cancelled");
     }
 
     /// <summary>Generate off and Cancel shown while a map is made; the frames read the inbox only then.</summary>

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Turns;
 
@@ -24,8 +25,8 @@ public static class EndTurnCheck
         return names.Count switch
         {
             0 => null,
-            1 => $"{names[0]} can still move. End the turn?",
-            _ => $"{string.Join(", ", names[..^1])} and {names[^1]} can still move. End the turn?",
+            1 => Texts.Line("turn.can-still-move", ("heroes", names[0])),
+            _ => Texts.Line("turn.can-still-move", ("heroes", Texts.Line("income.and", ("first", string.Join(", ", names[..^1])), ("second", names[^1])))),
         };
     }
 }

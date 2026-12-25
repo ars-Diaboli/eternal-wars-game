@@ -1,4 +1,5 @@
 using EternalWars.Core.Data.Settings;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared;
@@ -113,7 +114,7 @@ internal sealed class SettingsComposer(GameParts parts, HudComposer hud)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            parts.Menu.SetMessage($"Could not keep the settings: {e.Message}");
+            parts.Menu.SetMessage(Texts.Line("game.settings.not-kept", ("error", e.Message)));
         }
     }
 

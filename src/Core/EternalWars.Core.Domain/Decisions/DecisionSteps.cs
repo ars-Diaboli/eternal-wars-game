@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 
@@ -32,7 +33,7 @@ internal sealed class DecisionSteps(GameState state, IEventPublisher events)
     }
 
     /// <summary>The pending decision when it is a <typeparamref name="T"/>; otherwise the command is refused with <paramref name="refusal"/>.</summary>
-    internal T TakeDecision<T>(string refusal)
+    internal T TakeDecision<T>(KeyedLine refusal)
         where T : PendingDecision =>
         state.PendingDecision as T ?? throw new CommandRefusedException(refusal);
 

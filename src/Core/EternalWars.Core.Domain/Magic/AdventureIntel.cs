@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -56,12 +57,14 @@ public sealed record TownIntel(
 public static partial class AdventureIntel
 {
     /// <summary>
-    /// The amount words and where each starts (ADR-125): a few 1–4, several 5–9, a pack 10–19, lots 20–49, a horde 50–99, a throng 100–249,
-    /// a swarm 250–499, zounds 500–999, a legion 1000+.
+    /// The amount words' keys and where each starts (ADR-125): a few 1–4, several 5–9, a pack 10–19, lots 20–49, a horde 50–99, a throng
+    /// 100–249, a swarm 250–499, zounds 500–999, a legion 1000+.
     /// </summary>
     private static readonly (int From, string Word)[] Amounts =
     [
-        (1, "a few"), (5, "several"), (10, "a pack"), (20, "lots"), (50, "a horde"), (100, "a throng"), (250, "a swarm"), (500, "zounds"), (1000, "a legion"),
+        (1, Texts.Key("amount.few")), (5, Texts.Key("amount.several")), (10, Texts.Key("amount.pack")), (20, Texts.Key("amount.lots")),
+        (50, Texts.Key("amount.horde")), (100, Texts.Key("amount.throng")), (250, Texts.Key("amount.swarm")), (500, Texts.Key("amount.zounds")),
+        (1000, Texts.Key("amount.legion")),
     ];
 
     private static int AmountIndex(int count)
@@ -76,7 +79,7 @@ public static partial class AdventureIntel
     }
 
     /// <summary>The word for a stack's size when its count is hidden: "a few" … "a legion".</summary>
-    public static string AmountWord(int count) => Amounts[AmountIndex(count)].Word;
+    public static string AmountWord(int count) => Texts.Line(Amounts[AmountIndex(count)].Word);
 
     /// <summary>The range of the word a count falls in: (10, 19) for a pack, (1000, null) for a legion.</summary>
     public static (int Min, int? Max) AmountRange(int count)
@@ -199,32 +202,33 @@ public static partial class AdventureIntel
         string Creature(Common.CreatureId id) => state.Creatures.TryGet(id, out var creature) ? creature.Name : id.Value;
         string Artifact(Common.ArtifactId id) => state.Artifacts.TryGet(id, out var artifact) ? artifact.Name : id.Value;
         string Stack(CreatureStack s) => string.Create(CultureInfo.InvariantCulture, $"{s.Count} {Creature(s.Creature)}");
-        string Guard(IEnumerable<CreatureStack> stacks) => $"guard: {string.Join(", ", stacks.Select(Stack))}";
+        string Guard(IEnumerable<CreatureStack> stacks) => Texts.Line("contents.guard", ("army", string.Join(", ", stacks.Select(Stack))));
+        string GuardOf(GuardStack guard) => Texts.Line("contents.guard", ("army", $"{(guard.Count is { } count ? $"{count} " : "")}{Creature(guard.Creature)}"));
         var lines = new List<string>();
         switch (mapObject)
         {
             case TreasureChest chest:
                 lines.Add(chest.FixedValues is { } values
-                    ? string.Create(CultureInfo.InvariantCulture, $"{values.Gold} gold or {values.Experience} experience")
-                    : "gold or experience, or a Minor artifact (rolled when opened)");
+                    ? Texts.Line("contents.chest", ("gold", values.Gold), ("experience", values.Experience))
+                    : Texts.Line("contents.chest-rolled"));
                 break;
             case ArtifactPickup pickup when pickup.Artifact is { } artifact:
                 lines.Add(Artifact(artifact));
                 break;
             case ResourcePile pile when pile.Amount is { } amount:
-                lines.Add(string.Create(CultureInfo.InvariantCulture, $"{amount} {pile.Resource.ToString().ToLowerInvariant()}"));
+                lines.Add(Texts.Line("info.amount-of", ("amount", amount), ("resource", pile.Resource.NameInSentence())));
                 break;
             case CreatureBank bank when bank.IsGuarded:
                 lines.Add(Guard(bank.Guard));
                 if (bankRewards)
                 {
-                    lines.Add($"reward: {Resources(bank.Reward)}"
-                        + string.Concat(new[] { bank.RewardArtifact }.OfType<Artifacts.ArtifactTier>().Concat(bank.MoreArtifacts).Select(t => $", a {t} artifact")));
+                    lines.Add(Texts.Line("contents.reward", ("things", string.Join(", ", new[] { bank.RewardArtifact }.OfType<Artifacts.ArtifactTier>().Concat(bank.MoreArtifacts)
+                        .Select(t => Texts.Line("contents.artifact-of-tier", ("tier", t.Name()))).Prepend(Resources(bank.Reward))))));
                 }
 
                 break;
             case CreatureBank:
-                lines.Add("plundered");
+                lines.Add(Texts.Line("contents.plundered"));
                 break;
             case PandorasBox box:
                 if (box.IsGuarded)
@@ -235,27 +239,29 @@ public static partial class AdventureIntel
                 lines.AddRange(BoxLines(box.Contents, Artifact, Stack));
                 break;
             case Shrine shrine when shrine.Spell is { } spell:
-                lines.Add($"teaches {(state.Spells.TryGet(spell, out var definition) ? definition.Name : spell)}");
+                lines.Add(Texts.Line("contents.teaches", ("lesson", state.Spells.TryGet(spell, out var definition) ? definition.Name : spell.Value)));
                 break;
             case WitchHut hut when hut.Skills.Count > 0:
-                lines.Add($"teaches {string.Join(" or ", hut.Skills.Select(s => BuiltInSkills.Contains(s) ? BuiltInSkills.Get(s).Name : s))}");
+                lines.Add(Texts.Line("contents.teaches", ("lesson", hut.Skills.Select(s => BuiltInSkills.Contains(s) ? BuiltInSkills.Get(s).Name : s.Value)
+                    .Aggregate((all, next) => Texts.Line("income.either", ("first", all), ("second", next))))));
                 break;
             case Prison prison when prison.Hero is { } prisoner:
-                lines.Add($"{(state.HeroRoster.Contains(prisoner) ? state.HeroRoster.Get(prisoner).Name : prisoner)}, level {prison.Level ?? 1}");
+                lines.Add(Texts.Line("contents.prisoner", ("hero", state.HeroRoster.Contains(prisoner) ? state.HeroRoster.Get(prisoner).Name : prisoner.Value),
+                    ("level", prison.Level ?? 1)));
                 break;
             case Mine { Guard: { } guard }:
-                lines.Add($"guard: {(guard.Count is { } count ? $"{count} " : "")}{Creature(guard.Creature)}");
+                lines.Add(GuardOf(guard));
                 break;
             case CreatureDwelling dwelling:
                 if (dwelling.Guard is { } dwellingGuard)
                 {
-                    lines.Add($"guard: {(dwellingGuard.Count is { } guarding ? $"{guarding} " : "")}{Creature(dwellingGuard.Creature)}");
+                    lines.Add(GuardOf(dwellingGuard));
                 }
 
-                lines.Add(string.Create(CultureInfo.InvariantCulture, $"{dwelling.Available ?? 0} {Creature(dwelling.Creature)} to recruit"));
+                lines.Add(Texts.Line("contents.to-recruit", ("count", dwelling.Available ?? 0), ("creature", Creature(dwelling.Creature))));
                 break;
             case MapGarrison garrison when !garrison.Troops.IsEmpty:
-                lines.Add($"troops: {string.Join(", ", garrison.Troops.Stacks.Select(s => Stack(s.Stack)))}");
+                lines.Add(Texts.Line("contents.troops", ("army", string.Join(", ", garrison.Troops.Stacks.Select(s => Stack(s.Stack))))));
                 break;
         }
 
@@ -282,15 +288,15 @@ public static partial class AdventureIntel
                 var lines = new List<string>();
                 if (!string.IsNullOrWhiteSpace(stage.Proposal))
                 {
-                    lines.Add($"quest: {stage.Proposal.ReplaceLineEndings(" ")}");
+                    lines.Add(Texts.Line("contents.quest", ("proposal", stage.Proposal.ReplaceLineEndings(" "))));
                 }
 
-                lines.Add($"wants: {MapEvents.MapEventText.Describe(stage.Requirement, state)}");
+                lines.Add(Texts.Line("contents.wants", ("things", MapEvents.MapEventText.Describe(stage.Requirement, state))));
                 var then = MapEvents.MapEventTree.Actions(stage.Actions).Where(IsReward).Select(a => MapEvents.MapEventText.Describe(a, state)).ToList();
-                lines.Add($"then: {(then.Count == 0 ? "nothing" : string.Join(", ", then))}");
+                lines.Add(Texts.Line("contents.then", ("things", then.Count == 0 ? Texts.Line("income.nothing") : string.Join(", ", then))));
                 return lines;
             case QuestSite:
-                return ["no quest"];
+                return [Texts.Line("contents.no-quest")];
             default:
                 return [];
         }
@@ -302,7 +308,7 @@ public static partial class AdventureIntel
     {
         if (contents.IsEmpty)
         {
-            yield return "nothing";
+            yield return Texts.Line("income.nothing");
             yield break;
         }
 
@@ -311,18 +317,20 @@ public static partial class AdventureIntel
             yield return Resources(contents.Resources);
         }
 
-        foreach (var (name, value) in new[]
+        foreach (var (line, value) in new[]
                  {
-                     ("experience", contents.Experience), ("mana", contents.Mana), ("morale", contents.Morale), ("luck", contents.Luck),
-                     ("Attack", contents.Attack), ("Defense", contents.Defense), ("Spell Power", contents.SpellPower), ("Knowledge", contents.Knowledge),
+                     (Texts.Key("contents.experience"), contents.Experience), (Texts.Key("contents.mana"), contents.Mana),
+                     (Texts.Key("bonus.morale"), contents.Morale), (Texts.Key("bonus.luck"), contents.Luck),
+                     (Texts.Key("bonus.attack"), contents.Attack), (Texts.Key("bonus.defense"), contents.Defense),
+                     (Texts.Key("bonus.spell-power"), contents.SpellPower), (Texts.Key("bonus.knowledge"), contents.Knowledge),
                  }.Where(v => v.Item2 != 0))
         {
-            yield return string.Create(CultureInfo.InvariantCulture, $"+{value} {name}");
+            yield return Texts.Line(line, ("amount", string.Create(CultureInfo.InvariantCulture, $"+{value}")));
         }
 
         foreach (var (skill, level) in contents.Skills.OrderBy(s => s.Key))
         {
-            yield return $"{(BuiltInSkills.Contains(skill) ? BuiltInSkills.Get(skill).Name : skill)} ({level})";
+            yield return Texts.Line("contents.skill", ("skill", BuiltInSkills.Contains(skill) ? BuiltInSkills.Get(skill).Name : skill.Value), ("level", level.Name()));
         }
 
         foreach (var id in contents.Artifacts)
@@ -332,7 +340,7 @@ public static partial class AdventureIntel
 
         if (contents.Creatures.Count > 0)
         {
-            yield return $"creatures: {string.Join(", ", contents.Creatures.Select(stack))}";
+            yield return Texts.Line("contents.creatures", ("army", string.Join(", ", contents.Creatures.Select(stack))));
         }
     }
 
@@ -340,8 +348,8 @@ public static partial class AdventureIntel
     public static string Resources(ResourceSet resources)
     {
         var parts = Enum.GetValues<ResourceType>().Where(r => resources[r] != 0)
-            .Select(r => string.Create(CultureInfo.InvariantCulture, $"{resources[r]} {r.ToString().ToLowerInvariant()}")).ToList();
-        return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
+            .Select(r => Texts.Line("info.amount-of", ("amount", resources[r]), ("resource", r.NameInSentence()))).ToList();
+        return parts.Count == 0 ? Texts.Line("income.nothing") : string.Join(", ", parts);
     }
 
     /// <summary>The town a cell belongs to: any cell of its footprint (its entrance too).</summary>

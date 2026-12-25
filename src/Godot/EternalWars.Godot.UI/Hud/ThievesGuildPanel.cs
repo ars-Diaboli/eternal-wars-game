@@ -67,7 +67,7 @@ public partial class ThievesGuildPanel : PanelContainer
         _title.Text = taverns is { } count ? Texts.Line("guild.title.tavern", ("count", count)) : Texts.Key("guild.title.den");
         if (ThievesGuild.Closed(state) is { } closed)
         {
-            ShowMessage(closed);
+            ShowMessage(closed.Text);
             _table.Clear();
             _table.Visible = false;
             Visible = true;

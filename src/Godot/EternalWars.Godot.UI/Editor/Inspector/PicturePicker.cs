@@ -1,7 +1,9 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
+using EternalWars.Core.Domain.Turns;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Editor.Shell;
 using Godot;
@@ -31,18 +33,19 @@ internal static class PickerItems
     public static List<PickerItem> Creatures(GameState scenario, Func<CreatureDefinition, bool>? where = null) =>
     [
         .. scenario.Creatures.All.Where(c => where?.Invoke(c) ?? true).OrderBy(c => c.Town?.Value ?? "~").ThenBy(c => c.Tier)
-            .Select(c => PickerItem.Of(c.Id.Value, $"{c.Name} (T{c.Tier})", Capital(c.Town?.Value ?? "neutral"))),
+            .Select(c => PickerItem.Of(c.Id.Value, Texts.Line("common.creature-and-tier", ("creature", c.Name), ("tier", c.Tier)),
+                Heraldry.FactionName(c.Town?.Value ?? WeekEventSettings.Neutral))),
     ];
 
     /// <summary>The roster's heroes by town.</summary>
     public static List<PickerItem> Heroes(GameState scenario) =>
-        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id.Value, h.Name, $"{Capital(h.Town.Value)}, {h.Class.DisplayName()}"))];
+        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id.Value, h.Name, $"{Heraldry.FactionName(h.Town.Value)}, {h.Class.DisplayName()}"))];
 
     /// <summary>The artifacts by slot, else by tier.</summary>
     public static List<PickerItem> Artifacts(GameState scenario, bool bySlot = false) =>
     [
         .. scenario.Artifacts.All.OrderBy(a => bySlot ? (int)a.Slot : (int)a.Tier).ThenBy(a => a.Name)
-            .Select(a => PickerItem.Of(a.Id.Value, a.Name, bySlot ? $"{a.Slot}" : $"{a.Tier}")),
+            .Select(a => PickerItem.Of(a.Id.Value, a.Name, bySlot ? a.Slot.Name() : a.Tier.Name())),
     ];
 
     /// <summary><paramref name="spells"/> by level and school.</summary>
@@ -50,8 +53,8 @@ internal static class PickerItems
     [
         .. spells.OrderBy(s => s.Level).ThenBy(s => s.School.Value).ThenBy(s => s.Name).Select(s =>
             SpellIcons.Get(s.Id, PickerItem.PictureSize) is { } icon
-                ? new PickerItem(s.Id.Value, s.Name, $"Level {s.Level}, {s.School}", icon)
-                : PickerItem.Of(s.Id.Value, s.Name, $"Level {s.Level}, {s.School}")),
+                ? new PickerItem(s.Id.Value, s.Name, Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)), icon)
+                : PickerItem.Of(s.Id.Value, s.Name, Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)))),
     ];
 
     /// <summary>The secondary skills by group.</summary>
@@ -152,7 +155,7 @@ internal sealed partial class PicturePicker : Button
         var item = key is null ? null : _items.FirstOrDefault(i => i.Key == key);
         Text = key is null ? "—" : _items.Count == 0 && key.Length == 0 ? _empty : item?.Text ?? key; // a key the list lacks still shows, by its own text
         Icon = item?.Picture;
-        TooltipText = key is null ? "The selected objects differ: pick one to set it on all of them" : $"{Text}: click to choose another";
+        TooltipText = key is null ? Texts.Line("editor.picture-picker.differ") : Texts.Line("editor.picture-picker.choose", ("choice", Text));
     }
 
     private void Toggle()
@@ -178,13 +181,14 @@ internal sealed partial class PicturePicker : Button
         }
 
         _grid = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var search = new LineEdit { PlaceholderText = "Search…", ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        var search = new LineEdit { PlaceholderText = Texts.Key("editor.picture-picker.search"), ClearButtonEnabled = true,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         var panel = new PanelContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, ThemeTypeVariation = UiTheme.TilePanel };
         var inner = new VBoxContainer();
         var top = new HBoxContainer();
         top.AddChild(search);
-        var close = new Button { Text = "Close", TooltipText = "Close without choosing" };
+        var close = new Button { Text = Texts.Key("common.close"), TooltipText = Texts.Key("editor.picture-picker.close-tip") };
         close.Pressed += Close;
         top.AddChild(close);
         inner.AddChild(top);
@@ -258,11 +262,11 @@ internal sealed partial class PicturePicker : Button
 
         if (found.Count > MaxShown)
         {
-            list.AddChild(new Label { Text = $"{found.Count - MaxShown} more: type to narrow the list", ThemeTypeVariation = UiTheme.QuietLabel });
+            list.AddChild(new Label { Text = Texts.Line("editor.picture-picker.more", ("count", found.Count - MaxShown)), ThemeTypeVariation = UiTheme.QuietLabel });
         }
         else if (found.Count == 0)
         {
-            list.AddChild(new Label { Text = "Nothing found", ThemeTypeVariation = UiTheme.QuietLabel });
+            list.AddChild(new Label { Text = Texts.Key("editor.picture-picker.nothing-found"), ThemeTypeVariation = UiTheme.QuietLabel });
         }
     }
 

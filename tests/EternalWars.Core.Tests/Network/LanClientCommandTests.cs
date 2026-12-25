@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using EternalWars.Core.Network;
 using EternalWars.Core.Tests.Domain;
@@ -108,7 +109,7 @@ public class LanClientCommandTests
 
         Assert.Equal(logged + NetLimits.Commands, session.CommandLog.Count);
         Assert.Equal(5, refusals.Count);
-        Assert.All(refusals, r => Assert.Equal(NetLimits.TooManyCommands, r));
+        Assert.All(refusals, r => Assert.Equal(NetLimits.TooManyCommands.Text, r));
 
         time.Advance(NetLimits.CommandWindow);
         link.Send(new SendCommand(0, new SetAutoCombatCommand(Red, AutoCombatMode.Always)));
@@ -179,17 +180,17 @@ public class LanClientCommandTests
         host.ChatReceived += (_, text) => lines.Add(text);
         var left = new List<string>();
         host.Left += (_, _, why) => left.Add(why);
-        link.Close(reason);
+        link.Close(KeyedLine.Written(reason));
         host.Poll();
 
         using var lobby = new LobbyHost("Ann");
-        lobby.SetGame("Two Towns", [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, "")]);
+        lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var (lobbyEnd, carolEnd) = LoopbackConnection.Pair();
         lobby.Accept(lobbyEnd);
         new GameClient(carolEnd).Join("Carol");
         lobby.Poll();
         lobby.ChatReceived += (_, text) => lines.Add(text);
-        carolEnd.Close(reason);
+        carolEnd.Close(KeyedLine.Written(reason));
         lobby.Poll();
 
         Assert.Equal(2, lines.Count);

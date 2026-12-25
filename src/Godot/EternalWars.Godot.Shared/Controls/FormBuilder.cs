@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 using Godot;
 
@@ -69,8 +70,8 @@ public static class FormBuilder
     /// each of <paramref name="players"/> by name, with <paramref name="selected"/> picked.
     /// </summary>
     public static Choice<PlayerId?> AddOwnerChoice(
-        this Container row, IEnumerable<Player> players, PlayerId? selected, string noOwner = "Unowned", string label = "Owner") =>
-        row.AddChoice(label, new[] { (noOwner, (PlayerId?)null) }.Concat(players.Select(p => (p.Name, (PlayerId?)p.Id))), selected);
+        this Container row, IEnumerable<Player> players, PlayerId? selected, string? noOwner = null, string? label = null) =>
+        row.AddChoice(label ?? Texts.Key("common.owner"), new[] { (noOwner ?? Texts.Key("common.unowned"), (PlayerId?)null) }.Concat(players.Select(p => (p.Name, (PlayerId?)p.Id))), selected);
 
     /// <summary>
     /// Frees every child of <paramref name="node"/>. With <paramref name="detach"/> they leave it at once, so its size and child list are the new

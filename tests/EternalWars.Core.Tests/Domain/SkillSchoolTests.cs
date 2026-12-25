@@ -167,7 +167,7 @@ public class SkillSchoolTests
 
         session.Step(A, Direction.North);
 
-        Assert.Contains("nothing to teach", Assert.Single(refused).Reason, StringComparison.Ordinal);
+        Assert.Contains("nothing to teach", Assert.Single(refused).Reason.Text, StringComparison.Ordinal);
     }
 
     [Fact]

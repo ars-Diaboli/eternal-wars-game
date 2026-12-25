@@ -240,7 +240,7 @@ public class MapContentTests
         Assert.Equal(EditResult.Ok, editor.Objects.SetName(town, "Brightwater"));
         Assert.StartsWith($"monster The pack (#{wolves.Value}) ", MapEventText.Describe(beaten, editor.Scenario), StringComparison.Ordinal);
         Assert.StartsWith($"town Brightwater (#{town.Value}) ", MapEventText.Describe(new TownOwnerCondition(town.Value, null), editor.Scenario), StringComparison.Ordinal);
-        Assert.Contains("The pack", ScenarioRules.Describe(editor.Scenario, ScenarioCondition.CaptureObject(wolves)), StringComparison.Ordinal);
+        Assert.Contains("The pack", ScenarioRules.Describe(editor.Scenario, ScenarioCondition.CaptureObject(wolves)).Text, StringComparison.Ordinal);
     }
 
     // Custom heroes -----------------------------------------------------------------------------------

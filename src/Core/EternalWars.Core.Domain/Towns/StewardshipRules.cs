@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -41,19 +42,19 @@ public static class StewardshipRules
     public static ResourceSet DiscountCreatures(ResourceSet cost, SkillLevel level) => Discount(cost, CreatureDiscountPercent(level));
 
     /// <summary>Why the hero cannot govern the town, or null.</summary>
-    public static string? CheckAppoint(GameState state, Town town, Hero hero)
+    public static KeyedLine? CheckAppoint(GameState state, Town town, Hero hero)
     {
         if (town.Owner != hero.Owner)
         {
-            return $"{hero.Name} cannot govern {town.Name}: it is not the hero's own town.";
+            return KeyedLine.Of("refusal.governor.not-own-town", ("hero", hero.Name), ("town", town.Name));
         }
 
         if (town.Governor == hero.Id)
         {
-            return $"{hero.Name} governs {town.Name} already.";
+            return KeyedLine.Of("refusal.governor.already", ("hero", hero.Name), ("town", town.Name));
         }
 
-        return hero.SkillLevelOf(BuiltInSkills.Stewardship) == SkillLevel.None ? $"{hero.Name} has no Stewardship." : null;
+        return hero.SkillLevelOf(BuiltInSkills.Stewardship) == SkillLevel.None ? KeyedLine.Of("refusal.governor.no-skill", ("hero", hero.Name)) : null;
     }
 
     /// <summary>Every resource reduced by the percentage, rounded up (a discount never makes something free).</summary>

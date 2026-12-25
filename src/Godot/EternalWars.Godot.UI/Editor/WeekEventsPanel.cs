@@ -16,7 +16,7 @@ namespace EternalWars.Godot.UI.Editor;
 /// </summary>
 public partial class WeekEventsPanel : VBoxContainer
 {
-    private readonly CheckBox _enabled = new() { Text = "Week and month events" };
+    private readonly CheckBox _enabled = new() { Text = Texts.Key("editor.week-events.week-month-events") };
     private readonly SpinBox _skipWeeks = new() { MinValue = 0, MaxValue = WeekEventSettings.MaxSkipWeeks, Step = 1, Format = Texts.Line("number.weeks", ("value", "%d")) };
     private readonly HFlowContainer _weeklyFactions = new();
     private readonly HFlowContainer _monthlyFactions = new();
@@ -30,9 +30,9 @@ public partial class WeekEventsPanel : VBoxContainer
         AddChild(_enabled);
         _skipWeeks.ValueChanged += v => Change(r => r with { WeekEvents = r.WeekEvents with { SkipWeeks = (int)v } });
         AddChild(_skipWeeks);
-        AddChild(new Label { Text = "Weekly events pick creatures of:" });
+        AddChild(new Label { Text = Texts.Key("editor.week-events.weekly") });
         AddChild(_weeklyFactions);
-        AddChild(new Label { Text = "Monthly events pick creatures of:" });
+        AddChild(new Label { Text = Texts.Key("editor.week-events.monthly") });
         AddChild(_monthlyFactions);
         foreach (var faction in WeekEventSettings.Factions)
         {
@@ -48,7 +48,7 @@ public partial class WeekEventsPanel : VBoxContainer
     /// <summary>A faction's tick box; ticking or unticking stores the whole list, in the order of <see cref="WeekEventSettings.Factions"/>.</summary>
     private CheckBox FactionBox(string faction, bool monthly)
     {
-        var box = new CheckBox { Text = faction }.WithCrest(faction, UiIcons.ButtonSize);
+        var box = new CheckBox { Text = Heraldry.FactionName(faction) }.WithCrest(faction, UiIcons.ButtonSize);
         box.SetMeta("faction", faction);
         box.Toggled += on => Change(r =>
         {

@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -23,7 +24,9 @@ internal sealed class RevealHandler : MapEventActionHandler<RevealAction>
     protected override MapPosition? Place(RevealAction action) => new MapPosition(action.X, action.Y, action.Level);
 
     protected override string Line(RevealAction action, GameState? state) =>
-        $"Reveal radius {action.Radius} around ({action.X}, {action.Y}{(action.Level > 0 ? $", level {action.Level + 1}" : "")})";
+        action.Level > 0
+            ? Texts.Line("event.do.reveal-level", ("radius", action.Radius), ("x", action.X), ("y", action.Y), ("level", action.Level + 1))
+            : Texts.Line("event.do.reveal", ("radius", action.Radius), ("x", action.X), ("y", action.Y));
 
     protected override EventWorth Worth(IMapEventValuer valuer, RevealAction action) =>
         valuer.Scope.Player is null ? EventWorth.Nothing : EventWorth.Gain(100);

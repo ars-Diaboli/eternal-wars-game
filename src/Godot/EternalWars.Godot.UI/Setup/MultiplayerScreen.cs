@@ -42,9 +42,9 @@ public partial class MultiplayerScreen : PanelContainer
         var rows = new VBoxContainer { CustomMinimumSize = UiSizes.Width(520) };
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        rows.AddChild(new Label { Text = Texts.Line("lan.title"), HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("lan.title"), HorizontalAlignment = HorizontalAlignment.Center });
         _name.Text = playerName;
-        rows.AddRow(Texts.Line("lan.name"), _name, 140);
+        rows.AddRow(Texts.Key("lan.name"), _name, 140);
 
         var groups = new HBoxContainer();
         groups.AddThemeConstantOverride("separation", UiSpacing.Section);
@@ -54,10 +54,10 @@ public partial class MultiplayerScreen : PanelContainer
         hostGroup.AddThemeConstantOverride("separation", UiSpacing.Gap);
         groups.AddChild(hostGroup);
         hostGroup.AddChild(new Label { Text = Texts.Key("lan.host.group"), ThemeTypeVariation = UiTheme.HeadingLabel });
-        var host = new Button { Text = Texts.Line("lan.host"), TooltipText = Texts.Line("lan.host.tip") }.WithIcon(UiIcon.Confirm, keepText: true);
+        var host = new Button { Text = Texts.Key("lan.host"), TooltipText = Texts.Key("lan.host.tip") }.WithIcon(UiIcon.Confirm, keepText: true);
         host.Pressed += () => HostRequested?.Invoke(PlayerName);
         hostGroup.AddChild(host);
-        var saved = new Button { Text = Texts.Line("lan.host.save"), TooltipText = Texts.Line("lan.host.save.tip") };
+        var saved = new Button { Text = Texts.Key("lan.host.save"), TooltipText = Texts.Key("lan.host.save.tip") };
         saved.Pressed += () => HostSavedRequested?.Invoke(PlayerName);
         hostGroup.AddChild(saved);
         var saves = new CheckBox { Text = Texts.Key("lan.live-saves") };
@@ -72,14 +72,14 @@ public partial class MultiplayerScreen : PanelContainer
         discoverGroup.AddChild(_gamesScroll);
         ShowGames([]);
 
-        var join = new Button { Text = Texts.Line("lan.join") };
+        var join = new Button { Text = Texts.Key("lan.join") };
         join.Pressed += JoinTyped;
         _address.TextSubmitted += _ => JoinTyped();
-        var addressRow = discoverGroup.AddRow(Texts.Line("lan.address"), _address, 140);
+        var addressRow = discoverGroup.AddRow(Texts.Key("lan.address"), _address, 140);
         addressRow.AddChild(join);
         discoverGroup.AddChild(_message);
 
-        var back = new Button { Text = Texts.Line("lan.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+        var back = new Button { Text = Texts.Key("lan.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         back.Pressed += () => BackRequested?.Invoke();
         rows.AddChild(Screens.ButtonRow(back));
         host.CallDeferred(Control.MethodName.GrabFocus);
@@ -93,7 +93,7 @@ public partial class MultiplayerScreen : PanelContainer
         _games.ClearChildren(detach: true);
         if (games.Count == 0)
         {
-            _games.AddChild(new Label { Text = Texts.Line("lan.search") });
+            _games.AddChild(new Label { Text = Texts.Key("lan.search") });
             return;
         }
 

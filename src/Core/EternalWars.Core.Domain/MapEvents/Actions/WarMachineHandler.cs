@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -19,9 +20,11 @@ internal sealed class WarMachineHandler : HeroActionHandler<WarMachineAction>
         }
     }
 
-    protected override string Describe(GameState state, WarMachineAction action) => $"{(action.Take ? "−" : "+")} {action.Slot}";
+    protected override KeyedLine Describe(GameState state, WarMachineAction action) =>
+        KeyedLine.Of(action.Take ? Texts.Key("event.gain.machine-taken") : Texts.Key("event.gain.machine"), ("machine", action.Slot));
 
-    protected override string Line(WarMachineAction action, GameState? state) => $"{(action.Take ? "Take" : "Give")} the {action.Slot}";
+    protected override string Line(WarMachineAction action, GameState? state) =>
+        Texts.Line(action.Take ? Texts.Key("event.do.take-machine") : Texts.Key("event.do.give-machine"), ("machine", action.Slot));
 
     protected override EventWorth Worth(IMapEventValuer valuer, WarMachineAction action) =>
         valuer.Hero is not { } hero ? EventWorth.Nothing

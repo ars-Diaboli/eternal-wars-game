@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
@@ -33,7 +34,7 @@ public partial class MinimapPanel : VBoxContainer
             camera.Centre(point, mapView.GetGlobalRect());
         };
         _minimap.ViewFrame = frame => Frame(camera, mapView, frame);
-        AddChild(UiIcons.IconLabel(UiIcon.Minimap, "Minimap"));
+        AddChild(UiIcons.IconLabel(UiIcon.Minimap, Texts.Line("editor.minimap.title")));
         AddChild(_minimap);
         _minimap.Bind(context);
         _minimap.FollowCamera(camera);
@@ -58,8 +59,8 @@ public partial class MinimapPanel : VBoxContainer
         {
             var ghost = new CheckBox
             {
-                Text = "Ghost the other level", ButtonPressed = context.GhostOtherLevel,
-                TooltipText = "The other level's terrain shows faintly through the shown one, here and on the map",
+                Text = Texts.Key("editor.view.ghost-other-level"), ButtonPressed = context.GhostOtherLevel,
+                TooltipText = Texts.Key("editor.minimap.ghost-tip"),
             };
             ghost.Toggled += on => context.GhostOtherLevel = on;
             AddChild(ghost);

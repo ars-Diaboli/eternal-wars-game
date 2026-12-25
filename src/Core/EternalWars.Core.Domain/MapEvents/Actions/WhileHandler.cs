@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -19,13 +20,13 @@ internal sealed class WhileHandler : MapEventActionHandler<WhileAction>
 
     protected override IReadOnlyList<IReadOnlyList<EventAction>> Lists(WhileAction action) => [action.Actions];
 
-    protected override IReadOnlyList<string> ListNames(WhileAction action) => ["Do"];
+    protected override IReadOnlyList<string> ListNames(WhileAction action) => [Texts.Line("event.branch.do")];
 
     protected override EventAction WithLists(WhileAction action, IReadOnlyList<IReadOnlyList<EventAction>> lists) => action with { Actions = lists[0] };
 
     protected override IEnumerable<EventCondition> Conditions(WhileAction action) => [action.Condition];
 
-    protected override string Line(WhileAction action, GameState? state) => $"While {MapEventText.Describe(action.Condition, state)}";
+    protected override string Line(WhileAction action, GameState? state) => Texts.Line("event.do.while", ("condition", MapEventText.Describe(action.Condition, state)));
 
     /// <summary>One round: what the round changes is not followed.</summary>
     protected override EventWorth Worth(IMapEventValuer valuer, WhileAction action) =>

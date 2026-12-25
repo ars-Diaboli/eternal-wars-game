@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -20,35 +21,35 @@ public static class SurrenderRules
     /// <summary>Whether a hero's artifact (the Shackles of War, ADR-111) keeps both sides on the field: no retreat, no surrender.</summary>
     public static bool IsLocked(BattleState battle) => battle.Attacker.Bonus.NoRetreat || battle.Defender.Bonus.NoRetreat;
 
-    public const string LockedRefusal = "Nobody may leave this battle.";
+    public static KeyedLine LockedRefusal { get; } = KeyedLine.Of("refusal.surrender.locked");
 
     /// <summary>Why nobody leaves a tournament's battle: the greyed buttons' hover text, and the battle's first prompt (ADR-366).</summary>
-    public const string TournamentRefusal = "No retreat or surrender in the tournament's battle.";
+    public static KeyedLine TournamentRefusal { get; } = KeyedLine.Of("refusal.surrender.tournament");
 
     /// <summary>Why the side cannot retreat now, or null when it can.</summary>
-    public static string? CheckRetreat(BattleState battle, BattleSide side) =>
-        battle.Participant(side).Hero is null ? "Only a hero can retreat."
+    public static KeyedLine? CheckRetreat(BattleState battle, BattleSide side) =>
+        battle.Participant(side).Hero is null ? KeyedLine.Of("refusal.retreat.hero-only")
         : IsGarrisonHero(battle.Participant(side)) ? GarrisonRefusal
         : battle.Siege is not null && side == BattleSide.Defender ? SiegeRefusal
         : battle.NoLeaving ? TournamentRefusal
         : IsLocked(battle) ? LockedRefusal
         : null;
 
-    public const string GarrisonRefusal = "A garrison hero does not leave its town.";
+    public static KeyedLine GarrisonRefusal { get; } = KeyedLine.Of("refusal.surrender.garrison");
 
     /// <summary>Why the defenders of a siege stay (ADR-464): a town under siege is held to the end, or surrendered.</summary>
-    public const string SiegeRefusal = "The defenders of a siege do not retreat.";
+    public static KeyedLine SiegeRefusal { get; } = KeyedLine.Of("refusal.retreat.siege");
 
     /// <summary>A town's garrison hero (ADR-112): a hero side that also holds the town; it neither retreats nor surrenders.</summary>
     public static bool IsGarrisonHero(BattleParticipant participant) => participant is { Hero: not null, Guard: not null };
 
     /// <summary>Why the side cannot surrender now, or null when it can.</summary>
-    public static string? Check(GameState state, BattleState battle, BattleSide side)
+    public static KeyedLine? Check(GameState state, BattleState battle, BattleSide side)
     {
         var participant = battle.Participant(side);
         if (participant.Hero is null || participant.Owner is not { } owner)
         {
-            return "Only a hero can surrender.";
+            return KeyedLine.Of("refusal.surrender.hero-only");
         }
 
         if (IsGarrisonHero(participant))
@@ -68,11 +69,11 @@ public static class SurrenderRules
 
         if (battle.Participant(side.Opponent()).Owner is null)
         {
-            return "Neutral creatures do not take surrenders.";
+            return KeyedLine.Of("refusal.surrender.neutral");
         }
 
         var price = Price(battle, side);
-        return state.GetPlayer(owner).Resources.Gold >= price ? null : $"Surrendering costs {price} gold.";
+        return state.GetPlayer(owner).Resources.Gold >= price ? null : KeyedLine.Of("refusal.surrender.price", ("gold", price));
     }
 
     /// <summary>

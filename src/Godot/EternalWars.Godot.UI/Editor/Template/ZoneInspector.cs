@@ -24,17 +24,17 @@ internal sealed class ZoneInspector(
     public void Show(string id)
     {
         var z = session.Template.Zone(id)!;
-        form.Heading($"Zone '{z.Id}'");
+        form.Heading(Texts.Line("template.zone.title", ("zone", z.Id)));
         ShowIdentity(id, z);
         ShowSettings(id, z);
         ShowAtmosphere(id, z);
         ShowMirror(id, z);
         ShowMines(id, z);
         ShowTreasure(id, z);
-        form.Heading("Terrains and towns (none ticked: any)");
+        form.Heading(Texts.Line("template.zone.terrains-towns"));
         var passable = Enum.GetValues<TerrainType>().Where(session.Content.Terrains.IsPassable).ToList();
-        form.Ticks("Terrains", passable, z.Terrains ?? [], v => Zone(id, x => x with { Terrains = v.Count == 0 ? null : v }));
-        form.Ticks("Neutral town types", [.. BuiltInMapObjects.PlayableTowns.Select(t => t.Value)], z.TownTypes ?? [],
+        form.Ticks(Texts.Line("template.zone.terrains"), passable, z.Terrains ?? [], v => Zone(id, x => x with { Terrains = v.Count == 0 ? null : v }));
+        form.Ticks(Texts.Line("template.zone.neutral-types"), [.. BuiltInMapObjects.PlayableTowns.Select(t => t.Value)], z.TownTypes ?? [],
             v => Zone(id, x => x with { TownTypes = v.Count == 0 ? null : v }), t => BuiltInMapObjects.TownName(t));
         if (z.Type is ZoneType.PlayerStart or ZoneType.AiStart)
         {
@@ -43,7 +43,7 @@ internal sealed class ZoneInspector(
         }
 
         ShowPresets(id);
-        Button(form.Box, "Remove zone (Del)", () => say(edits.Delete()));
+        Button(form.Box, Texts.Line("template.zone.remove"), () => say(edits.Delete()));
     }
 
     private void Zone(string id, Func<TemplateZone, TemplateZone> change)
@@ -57,14 +57,14 @@ internal sealed class ZoneInspector(
     /// <summary>The id (a rename keeps the zone selected), the type, and a start zone's slot, team and towns.</summary>
     private void ShowIdentity(string id, TemplateZone z)
     {
-        form.Text("Id", z.Id, v =>
+        form.Text(Texts.Line("template.zone.id"), z.Id, v =>
         {
             if (v.Trim() != id && session.RenameZone(id, v))
             {
                 graph.Select(GraphSelection.Of(v.Trim()));
             }
         });
-        form.Choice("Type", Enum.GetValues<ZoneType>(), z.Type, v =>
+        form.Choice(Texts.Line("template.zone.type"), Enum.GetValues<ZoneType>(), z.Type, v =>
         {
             Zone(id, x => v is ZoneType.PlayerStart or ZoneType.AiStart
                 ? x with { Type = v, Owner = x.Owner ?? FreeSlot(), PlayerTowns = x.PlayerTowns.Min < 1 ? CountRange.Exactly(1) : x.PlayerTowns }
@@ -73,10 +73,13 @@ internal sealed class ZoneInspector(
         }, icon: t => ZoneIcon(t));
         if (z.Type is ZoneType.PlayerStart or ZoneType.AiStart)
         {
-            form.Spin("Player slot", (z.Owner ?? 0) + 1, 1, 8, v => Zone(id, x => x with { Owner = v - 1 }));
-            form.Spin("Team", (z.Team ?? -1) + 1, 0, 8, v => Zone(id, x => x with { Team = v == 0 ? null : v - 1 }), tooltip: "0 = a team of its own");
-            form.Spin("Player towns from", z.PlayerTowns.Min, 1, 4, v => Zone(id, x => x with { PlayerTowns = new CountRange(v, Math.Max(v, x.PlayerTowns.Max)) }));
-            form.Spin("Player towns to", z.PlayerTowns.Max, 1, 4, v => Zone(id, x => x with { PlayerTowns = new CountRange(Math.Min(v, x.PlayerTowns.Min), v) }));
+            form.Spin(Texts.Line("template.zone.slot"), (z.Owner ?? 0) + 1, 1, 8, v => Zone(id, x => x with { Owner = v - 1 }));
+            form.Spin(Texts.Line("template.zone.team"), (z.Team ?? -1) + 1, 0, 8, v => Zone(id, x => x with { Team = v == 0 ? null : v - 1 }),
+                tooltip: Texts.Line("template.zone.team-tip"));
+            form.Spin(Texts.Line("template.zone.player-towns-from"), z.PlayerTowns.Min, 1, 4,
+                v => Zone(id, x => x with { PlayerTowns = new CountRange(v, Math.Max(v, x.PlayerTowns.Max)) }));
+            form.Spin(Texts.Line("template.zone.player-towns-to"), z.PlayerTowns.Max, 1, 4,
+                v => Zone(id, x => x with { PlayerTowns = new CountRange(Math.Min(v, x.PlayerTowns.Min), v) }));
         }
     }
 
@@ -109,13 +112,16 @@ internal sealed class ZoneInspector(
 
     private void ShowSettings(string id, TemplateZone z)
     {
-        form.Spin("Size (weight)", z.Size, 1, 20, v => Zone(id, x => x with { Size = v }));
-        form.Spin("Level", z.Level, 0, 1, v => Zone(id, x => x with { Level = v }), tooltip: "1 = underground (the template needs it on)");
-        form.Spin("Neutral towns from", z.NeutralTowns.Min, 0, 4, v => Zone(id, x => x with { NeutralTowns = new CountRange(v, Math.Max(v, x.NeutralTowns.Max)) }));
-        form.Spin("Neutral towns to", z.NeutralTowns.Max, 0, 4, v => Zone(id, x => x with { NeutralTowns = new CountRange(Math.Min(v, x.NeutralTowns.Min), v) }));
-        form.Choice("Monsters", Enum.GetValues<MonsterStrength>(), z.Monsters, v => Zone(id, x => x with { Monsters = v }), icon: m => StrengthIcon(m));
-        form.Choice("Mine guards", Enum.GetValues<MineGuarding>(), z.MineGuards, v => Zone(id, x => x with { MineGuards = v }));
-        form.Choice("Obstacles", Enum.GetValues<ObstacleDensity>(), z.Obstacles, v => Zone(id, x => x with { Obstacles = v }));
+        form.Spin(Texts.Line("template.zone.size"), z.Size, 1, 20, v => Zone(id, x => x with { Size = v }));
+        form.Spin(Texts.Line("template.zone.level"), z.Level, 0, 1, v => Zone(id, x => x with { Level = v }), tooltip: Texts.Line("template.zone.level-tip"));
+        form.Spin(Texts.Line("template.zone.neutral-towns-from"), z.NeutralTowns.Min, 0, 4,
+            v => Zone(id, x => x with { NeutralTowns = new CountRange(v, Math.Max(v, x.NeutralTowns.Max)) }));
+        form.Spin(Texts.Line("template.zone.neutral-towns-to"), z.NeutralTowns.Max, 0, 4,
+            v => Zone(id, x => x with { NeutralTowns = new CountRange(Math.Min(v, x.NeutralTowns.Min), v) }));
+        form.Choice(Texts.Line("template.zone.monsters"), Enum.GetValues<MonsterStrength>(), z.Monsters, v => Zone(id, x => x with { Monsters = v }),
+            icon: m => StrengthIcon(m));
+        form.Choice(Texts.Line("template.zone.mine-guards"), Enum.GetValues<MineGuarding>(), z.MineGuards, v => Zone(id, x => x with { MineGuards = v }));
+        form.Choice(Texts.Line("template.zone.obstacles"), Enum.GetValues<ObstacleDensity>(), z.Obstacles, v => Zone(id, x => x with { Obstacles = v }));
     }
 
     /// <summary>Which zone it mirrors, the zones in sync with it, and Break mirror or Make mirror image (ADR-272).</summary>
@@ -123,20 +129,22 @@ internal sealed class ZoneInspector(
     {
         var mirrors = new List<string?> { null };
         mirrors.AddRange(session.Template.Zones.Select(o => (string?)o.Id));
-        form.Choice("Mirror", mirrors, z.Mirror, v => Zone(id, x => x with { Mirror = v }), v => v ?? "(its own image)");
+        form.Choice(Texts.Line("template.zone.mirror"), mirrors, z.Mirror, v => Zone(id, x => x with { Mirror = v }),
+            v => v ?? Texts.Line("template.zone.own-image"));
         var mirrorRow = form.Row("");
         if (TemplateMirrors.Cycle(session.Template, id) is { } cycle)
         {
-            mirrorRow.AddChild(new Label { Text = $"In sync with {string.Join(", ", cycle.Skip(1))}" });
+            mirrorRow.AddChild(new Label { Text = Texts.Line("template.zone.in-sync", ("zones", string.Join(", ", cycle.Skip(1)))) });
         }
 
         if (!TemplateMirrors.IsOwnImage(z) || TemplateMirrors.IsNamed(session.Template, id))
         {
-            Button(mirrorRow, "Break mirror", () => say(edits.BreakMirror(id)));
+            Button(mirrorRow, Texts.Line("template.zone.break-mirror"), () => say(edits.BreakMirror(id)));
         }
         else
         {
-            var button = new Button { Text = "Make mirror image", Disabled = session.MirrorRefusal([id]) is not null, TooltipText = session.MirrorRefusal([id]) ?? "" };
+            var button = new Button { Text = Texts.Key("template.zone.make-mirror"), Disabled = session.MirrorRefusal([id]) is not null,
+                TooltipText = session.MirrorRefusal([id]) ?? "" };
             button.Pressed += () => say(edits.Mirror([id]));
             mirrorRow.AddChild(button);
         }
@@ -144,10 +152,10 @@ internal sealed class ZoneInspector(
 
     private void ShowMines(string id, TemplateZone z)
     {
-        form.Heading("Mines (at least)");
+        form.Heading(Texts.Line("template.zone.mines"));
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
-            form.Spin(resource.ToString(), z.Mines.GetValueOrDefault(resource), 0, 6, v => Zone(id, x =>
+            form.Spin(resource.Name(), z.Mines.GetValueOrDefault(resource), 0, 6, v => Zone(id, x =>
             {
                 var mines = x.Mines.ToDictionary(m => m.Key, m => m.Value);
                 if (v == 0)
@@ -163,14 +171,14 @@ internal sealed class ZoneInspector(
             }));
         }
 
-        form.Spin("Resource piles", z.ExtraPiles, 0, 20, v => Zone(id, x => x with { ExtraPiles = v }));
-        form.Spin("Obelisks (-1 = share of 25)", z.Obelisks ?? -1, -1, GrailRules.MaxObelisks, v => Zone(id, x => x with { Obelisks = v < 0 ? null : v }),
-            tooltip: "How many obelisks the zone gets (ADR-140). -1: the zones left unset share the map's 25.");
+        form.Spin(Texts.Line("template.zone.resource-piles"), z.ExtraPiles, 0, 20, v => Zone(id, x => x with { ExtraPiles = v }));
+        form.Spin(Texts.Line("template.zone.obelisks"), z.Obelisks ?? -1, -1, GrailRules.MaxObelisks, v => Zone(id, x => x with { Obelisks = v < 0 ? null : v }),
+            tooltip: Texts.Line("template.zone.obelisks-tip"));
     }
 
     private void ShowTreasure(string id, TemplateZone z)
     {
-        form.Heading("Treasure bands (piles; 0 = none)");
+        form.Heading(Texts.Line("template.zone.treasure"));
         for (var band = 0; band < 3; band++)
         {
             ShowTreasureBand(id, band, band < z.Treasure.Count ? z.Treasure[band] : null);
@@ -180,16 +188,16 @@ internal sealed class ZoneInspector(
     /// <summary>A treasure band's row: the least and most value, a count or a density (RMG-21, ADR-418), and how many piles.</summary>
     private void ShowTreasureBand(string id, int at, TreasureBand? current)
     {
-        var row = form.Row($"Band {at + 1}: value, piles");
+        var row = form.Row(Texts.Line("template.zone.band", ("band", at + 1)));
         var low = new SpinBox { MinValue = 100, MaxValue = 50000, Step = 100, Value = current?.MinValue ?? 500 };
         var high = new SpinBox { MinValue = 100, MaxValue = 50000, Step = 100, Value = current?.MaxValue ?? 1500 };
         // RMG-21 (ADR-418): a fixed count of piles, or a density: piles per 500 tiles of the zone, so bigger zones get more.
         var kind = new OptionButton
         {
-            TooltipText = $"Count: this many piles. Density: piles per {TreasurePlacer.DensityArea} tiles of the zone (HoMM3's), so a bigger zone gets more.",
+            TooltipText = Texts.Line("template.zone.band-tip", ("tiles", TreasurePlacer.DensityArea)),
         };
-        kind.AddItem("Count");
-        kind.AddItem("Density");
+        kind.AddItem(Texts.Line("template.zone.band-count"));
+        kind.AddItem(Texts.Line("template.zone.band-density"));
         kind.Select(current?.Density is not null ? 1 : 0);
         var amount = new SpinBox { MinValue = 0, MaxValue = 40, Value = current?.Count ?? current?.Density ?? 0 };
         void Apply()
@@ -222,14 +230,15 @@ internal sealed class ZoneInspector(
     /// <summary>A start zone's buildings besides the default start, each at a level (0: not built; ADR-030).</summary>
     private void ShowStartBuildings(string id, TemplateZone z)
     {
-        form.Heading("Start buildings besides the default (0: not built)");
+        form.Heading(Texts.Line("template.zone.start-buildings"));
         var catalog = session.Content.Buildings;
         var grid = new GridContainer { Columns = 4 };
         form.Box.AddChild(grid);
         foreach (var building in catalog.TownBuildings.Where(b => b.Value != BuiltInBuildings.Grail).OrderBy(b => b.Value, StringComparer.Ordinal))
         {
             var key = building.Value;
-            grid.AddChild(new Label { Text = catalog.Get(building, 1).Name, CustomMinimumSize = UiSizes.Width(120), ClipText = true, TooltipText = key });
+            var name = catalog.Get(building, 1).Name;
+            grid.AddChild(new Label { Text = name, CustomMinimumSize = UiSizes.Width(120), ClipText = true, TooltipText = name });
             var spin = new SpinBox { MinValue = 0, MaxValue = catalog.MaxLevel(building), Value = z.StartBuildings?.GetValueOrDefault(key) ?? 0 };
             spin.ValueChanged += v =>
             {
@@ -260,14 +269,15 @@ internal sealed class ZoneInspector(
     /// <summary>A start zone's dwellings by tier (ADR-030); without tier 1 the player picks one.</summary>
     private void ShowStartDwellings(string id, TemplateZone z)
     {
-        form.Heading("Start dwellings by tier (without tier 1, the player picks one)");
+        form.Heading(Texts.Line("template.zone.start-dwellings"));
         var tiers = new HBoxContainer();
         form.Box.AddChild(tiers);
         for (var tier = 1; tier <= 5; tier++)
         {
             var at = tier;
-            tiers.AddChild(new Label { Text = $"T{at}" });
-            var spin = new SpinBox { MinValue = 0, MaxValue = at == 5 ? 1 : 2, Value = z.StartDwellings?.Count(t => t == at) ?? 0, TooltipText = $"Tier-{at} dwellings built at the start" };
+            tiers.AddChild(new Label { Text = Texts.Line("common.tier-short", ("tier", at)) });
+            var spin = new SpinBox { MinValue = 0, MaxValue = at == 5 ? 1
+                : 2, Value = z.StartDwellings?.Count(t => t == at) ?? 0, TooltipText = Texts.Line("template.zone.start-dwellings-tip", ("tier", at)) };
             spin.ValueChanged += v =>
             {
                 if (form.Rebuilding)
@@ -288,14 +298,15 @@ internal sealed class ZoneInspector(
     /// <summary>Apply preset; with the user's presets kept, Save as preset and Delete preset.</summary>
     private void ShowPresets(string id)
     {
-        form.Heading("Presets");
+        form.Heading(Texts.Line("template.zone.presets"));
         var row = new HBoxContainer();
         form.Box.AddChild(row);
-        row.AddChild(presets.Menu("Apply preset", "Give this zone a preset's settings (its id, slot, team, mirror, level and place stay)", p => presets.Apply(id, p), userOnly: false));
+        row.AddChild(presets.Menu(Texts.Line("template.zone.apply-preset"), Texts.Line("template.zone.apply-preset-tip"), p => presets.Apply(id, p),
+            userOnly: false));
         if (presets.KeepsUserPresets)
         {
-            Button(row, "Save as preset…", () => presets.SaveAs(id));
-            row.AddChild(presets.Menu("Delete preset", "Forget one of your presets", presets.Delete, userOnly: true));
+            Button(row, Texts.Line("template.zone.save-preset"), () => presets.SaveAs(id));
+            row.AddChild(presets.Menu(Texts.Line("template.zone.delete-preset"), Texts.Line("template.zone.delete-preset-tip"), presets.Delete, userOnly: true));
         }
     }
 

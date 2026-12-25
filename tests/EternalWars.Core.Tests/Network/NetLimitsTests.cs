@@ -5,7 +5,10 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
@@ -43,7 +46,7 @@ public class NetLimitsTests
         raw.GetStream().Write(header);
 
         Until(() => accepted.IsClosed);
-        Assert.Contains("at most 65536", accepted.CloseReason);
+        Assert.Contains("at most 65536", accepted.CloseReason?.Text);
     }
 
     [Fact]
@@ -76,7 +79,7 @@ public class NetLimitsTests
             }
 
             Until(() => accepted.IsClosed);
-            Assert.Contains("More than 3 messages waiting", accepted.CloseReason);
+            Assert.Contains("More than 3 messages waiting", accepted.CloseReason?.Text);
         }
         finally
         {
@@ -190,7 +193,7 @@ public class NetLimitsTests
             host.GetStream().Write(flood); // the client never polls
 
             Until(() => client.IsClosed);
-            Assert.Contains($"More than {NetLimits.MaxHostMessagesWaiting} messages waiting", client.CloseReason);
+            Assert.Contains($"More than {NetLimits.MaxHostMessagesWaiting} messages waiting", client.CloseReason?.Text);
         }
         finally
         {
@@ -216,7 +219,7 @@ public class NetLimitsTests
                 raw.GetStream().Write(line);
                 var taken = 0;
                 Until(() => (taken += client.TryReceive(out _) ? 1 : 0) == 2);
-                Assert.False(client.IsClosed, client.CloseReason);
+                Assert.False(client.IsClosed, client.CloseReason?.Text);
             }
 
             for (var i = 0; i < 3; i++)
@@ -225,7 +228,7 @@ public class NetLimitsTests
             }
 
             Until(() => client.IsClosed);
-            Assert.Contains("More than 1000 bytes of messages waiting", client.CloseReason);
+            Assert.Contains("More than 1000 bytes of messages waiting", client.CloseReason?.Text);
         }
         finally
         {
@@ -262,7 +265,7 @@ public class NetLimitsTests
             Assert.False(host.IsClosed);
             clock.Expire(timeout);
             Until(() => host.IsClosed);
-            Assert.Contains("the other side stopped reading", host.CloseReason);
+            Assert.Contains("the other side stopped reading", host.CloseReason?.Text);
         }
         finally
         {
@@ -309,7 +312,7 @@ public class NetLimitsTests
 
             sender.Send(new ChatLine("", "second"));
             Until(() => client.TryReceive(out got) || sender.IsClosed);
-            Assert.False(sender.IsClosed, sender.CloseReason);
+            Assert.False(sender.IsClosed, sender.CloseReason?.Text);
             Assert.Equal(new ChatLine("", "second"), got);
         }
         finally
@@ -338,7 +341,7 @@ public class NetLimitsTests
             }
 
             Assert.True(host.IsClosed);
-            Assert.Contains("More than 100000 bytes wait to be sent", host.CloseReason);
+            Assert.Contains("More than 100000 bytes wait to be sent", host.CloseReason?.Text);
         }
         finally
         {
@@ -354,7 +357,7 @@ public class NetLimitsTests
         var host = Accept(listener);
 
         host.Send(new JoinRefused("No."));
-        host.Close("No.");
+        host.Close(KeyedLine.Written("No."));
 
         NetMessage? got = null;
         Until(() => client.TryReceive(out got));
@@ -379,7 +382,7 @@ public class NetLimitsTests
 
         Pump(host, bob);
         Assert.Equal(NetLimits.ChatLines, lines.Count);
-        Assert.Equal(1, heard.Count(h => h == ": " + ChatAllowance.TooFast));
+        Assert.Equal(1, heard.Count(h => h == ": " + Texts.Line("lan.chat.too-fast")));
 
         time.Advance(NetLimits.ChatWindow);
         bob.Say("again");
@@ -392,7 +395,7 @@ public class NetLimitsTests
     {
         var time = new ManualTime();
         using var lobby = new LobbyHost("Ann") { Time = time };
-        lobby.SetGame("Two Towns", [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, "")]);
+        lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var lines = new List<string>();
         lobby.ChatReceived += (from, _) => lines.Add(from);
         var (hostEnd, clientEnd) = LoopbackConnection.Pair();
@@ -414,7 +417,7 @@ public class NetLimitsTests
     public void TheLobby_TurnsAwayAJoiningPlayer_WhenNoColourIsOpenAndTooManyWait()
     {
         using var lobby = new LobbyHost("Ann") { Time = new ManualTime() };
-        lobby.SetGame("Two Towns", [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, "")]);
+        lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var clients = Enumerable.Range(0, NetLimits.MaxWaitingForColour + 2).Select(i => JoinLobby(lobby, $"P{i}")).ToList();
 
         Assert.Equal("P0", lobby.PlayerAt(Red));
@@ -443,7 +446,7 @@ public class NetLimitsTests
         Pump(host, bob);
         Assert.Null(Ask(host, bob).Error);
 
-        bobEnd.Close("Gone.");
+        bobEnd.Close(KeyedLine.Written("Gone."));
         host.Poll();
         var again = Join(host);
 
@@ -474,7 +477,7 @@ public class NetLimitsTests
     {
         var time = new ManualTime();
         using var lobby = new LobbyHost("Ann") { Time = time };
-        lobby.SetGame("Two Towns", [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, "")]);
+        lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var waiting = Enumerable.Range(0, NetLimits.MaxUnjoined).Select(_ => LoopbackConnection.Pair()).ToList();
         foreach (var (hostEnd, _) in waiting)
         {
@@ -597,7 +600,7 @@ public class NetLimitsTests
         Frame(raw, """{"type":"record","request":1,"record":{"this is":not json at all"""u8);
 
         Until(() => accepted.IsClosed);
-        Assert.Contains("A host's message (record) came from a client", accepted.CloseReason);
+        Assert.Contains("A host's message (record) came from a client", accepted.CloseReason?.Text);
         Assert.False(accepted.TryReceive(out _));
     }
 
@@ -733,6 +736,127 @@ public class NetLimitsTests
         other.Inject(new ViewUpdate(other.LastUpdate + 1, null!, [], null, []));
         carol.Poll();
         Assert.Contains("without its changes", carol.Failure);
+    }
+
+    /// <summary>
+    /// An event's line may hold another (ADR-756). One that holds itself, or lines that each write the one before twice, no memory can hold
+    /// written out: the link is dropped before a view that would show the event hears of it.
+    /// </summary>
+    [Fact]
+    public void AnEventWhoseLineHasNoEnd_DropsTheClientsLink_BeforeAnyEventIsPublished()
+    {
+        const string AroundIt = """{"$ref":1}"""; // the event is the first object of the message, its reason the second
+        Assert.Equal(["Red is lost. The prisoner stays."], Heard("""{"Key":"common.as-written","Arguments":[{"Name":"text","Text":"Red is lost.","Number":null,"Line":null}],"Count":null,"InSentence":false}"""));
+        Assert.Empty(Heard(AroundIt));
+        Assert.Empty(Heard(Doubling(16, at: 4)));
+
+        static List<string> Heard(string innerLine)
+        {
+            var (link, bob) = JoinedThroughInjection();
+            var heard = new List<string>();
+            bob.Session!.Events.Subscribe<PlayerDefeated>(e => heard.Add(e.Reason.Text));
+            var defeat = new StateCodec(bob.Session.State).Write<IEvent>(
+                new PlayerDefeated(Blue, KeyedLine.Of("refusal.prison.limit", ("why", KeyedLine.Of("refusal.town-gate.no-town")))))!;
+            defeat["$v"]!["Reason"]!["Arguments"]![0]!["Line"] = System.Text.Json.Nodes.JsonNode.Parse(innerLine);
+
+            link.Inject(new ViewUpdate(link.LastUpdate + 1, [], [], null, [defeat]));
+            bob.Poll();
+
+            Assert.Equal(heard.Count == 0, bob.Failure?.Contains("whose lines cannot be written out", StringComparison.Ordinal) == true);
+            Assert.Equal(heard.Count == 0, link.IsClosed);
+            return heard;
+        }
+
+        // A tile of two such lines, the second by a reference to the first: the object the client reads as its number `at + 3`.
+        static string Doubling(int lines, int at) => lines == 0
+            ? """{"Key":"common.as-written","Arguments":[{"Name":"text","Text":"laughter","Number":null,"Line":null}],"Count":null,"InSentence":false}"""
+            : $$$"""{"Key":"common.position","Arguments":[{"Name":"x","Text":null,"Number":null,"Line":{{{Doubling(lines - 1, at + 3)}}}},{"Name":"y","Text":null,"Number":null,"Line":{"$ref":{{{at + 3}}}}}],"Count":null,"InSentence":false}""";
+    }
+
+    /// <summary>
+    /// The lines of a message share one allowance (ADR-756): each of a hostile host's could be small enough, and all of them together still stop
+    /// the client that measures them. The update's third event says as much as the first two.
+    /// </summary>
+    [Fact]
+    public void TheLinesOfAMessage_ShareOneAllowance()
+    {
+        var story = KeyedLine.Written(new string('x', 100_000));
+        var waiting = new InjectingConnection(LoopbackConnection.Pair().Client);
+        using var carol = new GameClient(waiting);
+        waiting.Inject(new LobbyUpdate(new LobbyState("Ann", story, [story, story], [new(Red, "Red", SeatKind.Remote, "Carol", story)], []), Red));
+        carol.Poll();
+        Assert.Equal((story, 1, ""), (carol.Lobby!.Game, carol.Lobby.Settings.Count, Assert.Single(carol.Lobby.Seats).Details.Text));
+
+        var (link, bob) = JoinedThroughInjection();
+        link.Inject(new GamePaused(story) { Waiting = [new PausedPlayer(Red, "Red", story), new PausedPlayer(Blue, "Blue", story)] });
+        bob.Poll();
+        Assert.Equal([story, story, KeyedLine.Of("refusal.lan.paused")], bob.PausedWaiting.Select(w => w.Reason).Prepend(bob.Paused!));
+
+        var defeat = new StateCodec(bob.Session!.State).Write<IEvent>(new PlayerDefeated(Blue, story))!;
+        link.Inject(new ViewUpdate(link.LastUpdate + 1, [], [], null, [defeat, defeat]));
+        bob.Poll();
+        Assert.Null(bob.Failure);
+        link.Inject(new ViewUpdate(link.LastUpdate + 2, [], [], null, [defeat, defeat, defeat]));
+        bob.Poll();
+        Assert.Contains("whose lines cannot be written out", bob.Failure, StringComparison.Ordinal);
+    }
+
+    /// <summary>A line met again in a piece travels once, and each place still shows it: a short question could take all memory to show.</summary>
+    [Fact]
+    public void ALineMetAgainInAPiece_CountsAtEveryPlace()
+    {
+        var codec = new StateCodec(Create("..A.."));
+        var story = KeyedLine.Written(new string('x', 100_000));
+
+        Assert.Equal([story, story], Assert.IsType<MapEventDecision>(codec.Read<PendingDecision>(Asked(story, story))).Lines);
+
+        var short3 = Asked(story, story, story);
+        Assert.InRange(short3.ToJsonString().Length, 100_000, 110_000);
+        Assert.Throws<InvalidDataException>(() => codec.Read<PendingDecision>(short3));
+
+        System.Text.Json.Nodes.JsonNode Asked(params KeyedLine[] lines) =>
+            codec.Write<PendingDecision>(new MapEventDecision(new HeroId(1), "fair", "The fair is in town.", lines, []))!;
+    }
+
+    /// <summary>What a host left out of a message, or says with a line of another version, does not stop the client's screens.</summary>
+    [Fact]
+    public void ARefusalOrAPause_ThisComputerCannotWriteOut_SaysSomethingPlainer()
+    {
+        var (link, bob) = JoinedThroughInjection();
+        var refusals = new List<string>();
+        bob.CommandRefused += refusals.Add;
+        var unknown = new KeyedLine("refusal.of-another-build", []);
+
+        link.Inject(new CommandRefused(1, unknown));
+        link.Inject(new CommandRefused(2, null!));
+        link.Inject(new GamePaused(unknown) { Waiting = [null!, new PausedPlayer(Blue, "Blue", unknown)] });
+        bob.Poll();
+
+        Assert.Equal(["The host refused the command.", "The host refused the command."], refusals);
+        Assert.Equal("The game is paused.", bob.Paused?.Text);
+        Assert.Equal((Blue, "The game is paused."), Assert.Single(bob.PausedWaiting.Select(w => (w.Seat, w.Reason.Text))));
+        Assert.Null(bob.Failure);
+    }
+
+    /// <summary>The same in a lobby: a line this computer cannot write out is left out, a seat the host gave nothing for too, and the rest shows.</summary>
+    [Fact]
+    public void ALobbyWithLinesThisComputerLacks_StillShows()
+    {
+        var link = new InjectingConnection(LoopbackConnection.Pair().Client);
+        using var bob = new GameClient(link);
+        var green = new PlayerId(2);
+        var unknown = new KeyedLine("lan.of-another-build", []);
+        var fog = KeyedLine.Of("lan.fog", ("fog", KeyedLine.Of("setup.fog.refog")));
+        var seats = new LobbySeat[] { new(Red, "Red", SeatKind.Remote, "Bob", unknown), null!, new(green, "Green", SeatKind.Computer, null, null!) };
+
+        link.Inject(new LobbyUpdate(new LobbyState("Ann", unknown, [unknown, null!, fog], seats, []), Red));
+        bob.Poll();
+
+        Assert.Null(bob.Failure);
+        Assert.Equal("", bob.Lobby!.Game.Text);
+        Assert.Equal(["Fog of war: Refog"], bob.Lobby.Settings.Select(s => s.Text));
+        Assert.Equal([Red, green], bob.Lobby.Seats.Select(s => s.Id));
+        Assert.All(bob.Lobby.Seats, s => Assert.Equal("", s.Details.Text));
     }
 
     [Theory]
@@ -1027,7 +1151,7 @@ public class NetLimitsTests
 
         public bool IsClosed => inner.IsClosed;
 
-        public string? CloseReason => inner.CloseReason;
+        public KeyedLine? CloseReason => inner.CloseReason;
 
         public void Inject(NetMessage message) => _injected.Enqueue(message);
 
@@ -1049,7 +1173,7 @@ public class NetLimitsTests
             return true;
         }
 
-        public void Close(string reason) => inner.Close(reason);
+        public void Close(KeyedLine reason) => inner.Close(reason);
 
         public void Dispose() => inner.Dispose();
     }

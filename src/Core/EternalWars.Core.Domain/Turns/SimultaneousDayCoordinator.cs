@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Turns;
@@ -128,7 +129,7 @@ internal sealed class SimultaneousDayCoordinator
     {
         if (!_state.IsSimultaneous)
         {
-            throw new CommandRefusedException("Today is not played at once.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.day.not-at-once"));
         }
 
         using var host = _state.TurnSlots.Act(_state.TurnSlots.HostTurn(_state.Options.HostPlayer));
@@ -177,21 +178,21 @@ internal sealed class SimultaneousDayCoordinator
     // The commands (GameSession) ------------------------------------------------------------------------------
 
     /// <summary>Why every command but <see cref="PlayTurnByTurnCommand"/> is refused: the day's conflict, until the host plays it again turn by turn.</summary>
-    internal string? Stopped(GameCommand command) =>
-        _state.SimultaneousConflict is { } conflict && command is not PlayTurnByTurnCommand ? $"The day is played again turn by turn: {conflict}" : null;
+    internal KeyedLine? Stopped(GameCommand command) =>
+        _state.SimultaneousConflict is { } conflict && command is not PlayTurnByTurnCommand ? KeyedLine.Of("refusal.day.again", ("why", conflict)) : null;
 
     /// <summary>
     /// Why <paramref name="player"/> may not give a map command now: not its turn (or ended today); null when it may. On a simultaneous day nobody
     /// waits for another's battle or question: each turn has its own (ADR-366).
     /// </summary>
-    internal string? Refusal(PlayerId player) =>
+    internal KeyedLine? Refusal(PlayerId player) =>
         _state.IsTurnOf(player) ? null
-        : HasEnded(player) ? $"{_state.GetPlayer(player).Name} has ended the turn: the others still play today."
-        : $"It is not {player}'s turn.";
+        : HasEnded(player) ? KeyedLine.Of("refusal.day.turn-ended", ("player", _state.GetPlayer(player).Name))
+        : KeyedLine.Of("refusal.day.not-your-turn", ("player", player));
 
     /// <summary>Why a battle command of <paramref name="player"/> is refused before it runs: no battle is being fought (on a simultaneous day, none of its own).</summary>
-    internal string? BattleRefusal(PlayerId player) =>
-        (_state.IsSimultaneous ? _state.BattleOf(player) : _state.Battle) is null ? "No battle is being fought." : null;
+    internal KeyedLine? BattleRefusal(PlayerId player) =>
+        (_state.IsSimultaneous ? _state.BattleOf(player) : _state.Battle) is null ? KeyedLine.Of("refusal.battle.none") : null;
 
     /// <summary>
     /// The turn a command runs in until the returned scope is disposed (ADR-451): on a simultaneous day its own player's turn, with that turn's

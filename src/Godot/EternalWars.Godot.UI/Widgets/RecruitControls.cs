@@ -77,7 +77,7 @@ internal static class RecruitControls
         {
             Text = growth is { } n ? Texts.Line("recruit.stock", ("stock", available), ("growth", n))
                 : Texts.Line("recruit.available", ("stock", available)),
-            TooltipText = growth.HasValue ? Texts.Line("recruit.forecast") : "",
+            TooltipText = growth.HasValue ? Texts.Key("recruit.forecast") : "",
             ThemeTypeVariation = UiTheme.HeadingLabel,
         });
         if (destination is not null)

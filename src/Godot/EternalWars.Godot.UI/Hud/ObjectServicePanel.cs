@@ -282,7 +282,7 @@ public partial class ObjectServicePanel : PanelContainer
 
         foreach (var offer in MapTavernRules.Offers(state, tavern))
         {
-            var refusal = ObjectShopRules.CheckHire(state, hero, tavern, offer.Id);
+            var refusal = ObjectShopRules.CheckHire(state, hero, tavern, offer.Id)?.Text;
             var button = new Button
             {
                 Text = ObjectShopText.Offer(offer),
@@ -300,7 +300,7 @@ public partial class ObjectServicePanel : PanelContainer
         var state = _session.State;
         if (ObjectShopRules.CheckGarrisonOwner(garrison, player.Id) is { } notTheOwner)
         {
-            _rows.AddChild(new Label { Text = notTheOwner });
+            _rows.AddChild(new Label { Text = notTheOwner.Text });
             return;
         }
 

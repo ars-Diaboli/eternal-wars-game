@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -20,11 +21,14 @@ internal sealed class ArtifactHandler : HeroActionHandler<ArtifactAction>
         }
     }
 
-    protected override string Describe(GameState state, ArtifactAction action) =>
-        $"{(action.Take ? "−" : "+")} {(state.Artifacts.TryGet(action.Artifact, out var artifact) ? artifact.Name : action.Artifact)}";
+    protected override KeyedLine Describe(GameState state, ArtifactAction action) =>
+        KeyedLine.Of(action.Take ? Texts.Key("event.gain.artifact-taken") : Texts.Key("event.gain.artifact"), ("artifact", NameOf(action, state)));
 
     protected override string Line(ArtifactAction action, GameState? state) =>
-        $"{(action.Take ? "Take" : "Give")} {(state is not null && state.Artifacts.TryGet(action.Artifact, out var artifact) ? artifact.Name : action.Artifact)}";
+        Texts.Line(action.Take ? Texts.Key("event.do.take-artifact") : Texts.Key("event.do.give-artifact"), ("artifact", NameOf(action, state)));
+
+    private static string NameOf(ArtifactAction action, GameState? state) =>
+        state is not null && state.Artifacts.TryGet(action.Artifact, out var artifact) ? artifact.Name : action.Artifact.Value;
 
     /// <summary>Given, if the backpack has room; taken, if the hero has it.</summary>
     protected override EventWorth Worth(IMapEventValuer valuer, ArtifactAction action) => valuer.Hero switch

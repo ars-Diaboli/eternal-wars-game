@@ -84,7 +84,7 @@ public class MagiWindowAndBorderPostTests
 
         Assert.Equal(MoveResult.NoPath, session.MoveTo(C, new MapPosition(5, 5)).StopReason);
         Assert.Equal(MoveResult.Blocked, session.Step(C, Direction.South));
-        Assert.Contains("red key", Assert.Single(refused).Reason, StringComparison.Ordinal);
+        Assert.Contains("red key", Assert.Single(refused).Reason.Text, StringComparison.Ordinal);
 
         session.MoveTo(A, new MapPosition(3, 1));
         Assert.Contains(ObjectColour.Red, state.GetPlayer(Blue).Keys);

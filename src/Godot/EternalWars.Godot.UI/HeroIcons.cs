@@ -3,6 +3,8 @@ using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 using Godot;
 using EternalWars.Godot.Shared.Art;
@@ -70,43 +72,30 @@ public static class HeroIcons
     /// <summary>The icon of the stack panel's <paramref name="stat"/>, or null if its file is missing (the panel shows the number's short name).</summary>
     public static Texture2D? Stat(StackStatIcon stat, int size = StatSize) => Load(IconLibrary.Path(FileName(stat)), size);
 
-    /// <summary>
-    /// The icon of the hero or creature number the UI names <paramref name="name"/> ("Attack", "Spell Power", "Damage", "Initiative"), or null
-    /// for a name without one or a missing file.
-    /// </summary>
-    public static Texture2D? Stat(string name, int size = StatSize) => name switch
+    /// <summary>The icon of the information window's <paramref name="stat"/>, or null if its file is missing.</summary>
+    public static Texture2D? Stat(InfoStat stat, int size = StatSize) => stat switch
     {
-        "Attack" => Stat(HeroStatIcon.Attack, size),
-        "Defense" => Stat(HeroStatIcon.Defense, size),
-        "Spell Power" or "Power" => Stat(HeroStatIcon.SpellPower, size),
-        "Knowledge" => Stat(HeroStatIcon.Knowledge, size),
-        "Mana" => Stat(HeroStatIcon.Mana, size),
-        "Morale" => Stat(HeroStatIcon.Morale, size),
-        "Luck" => Stat(HeroStatIcon.Luck, size),
-        "Damage" => Stat(StackStatIcon.Damage, size),
-        "Health" => Stat(StackStatIcon.Health, size),
-        "Speed" => Stat(StackStatIcon.Speed, size),
-        "Initiative" => Stat(StackStatIcon.Initiative, size),
-        "Shots" => Stat(StackStatIcon.Shots, size),
-        _ => null,
+        InfoStat.Attack => Stat(HeroStatIcon.Attack, size),
+        InfoStat.Defense => Stat(HeroStatIcon.Defense, size),
+        InfoStat.SpellPower => Stat(HeroStatIcon.SpellPower, size),
+        InfoStat.Knowledge => Stat(HeroStatIcon.Knowledge, size),
+        InfoStat.Mana => Stat(HeroStatIcon.Mana, size),
+        InfoStat.Morale => Stat(HeroStatIcon.Morale, size),
+        InfoStat.Luck => Stat(HeroStatIcon.Luck, size),
+        InfoStat.Damage => Stat(StackStatIcon.Damage, size),
+        InfoStat.Health => Stat(StackStatIcon.Health, size),
+        InfoStat.Speed => Stat(StackStatIcon.Speed, size),
+        InfoStat.Initiative => Stat(StackStatIcon.Initiative, size),
+        _ => Stat(StackStatIcon.Shots, size),
     };
 
-    /// <summary>A part of a stat line: a name <see cref="Stat(string, int)"/> knows, a space and a number ("Damage 2–3", "Morale +1").</summary>
-    private static readonly System.Text.RegularExpressions.Regex StatPart =
-        new(@"^(Spell Power|Attack|Defense|Knowledge|Mana|Morale|Luck|Damage|Health|Speed|Initiative|Shots) ([-+−0-9∞].*)$");
-
     /// <summary>
-    /// A line of numbers in words, its parts three spaces apart ("Attack 3   Defense 2   Damage 1–2", as the information sheets write them),
-    /// with each stat's name shown as its icon before the value (ADR-435; the name as the tooltip) and the other parts in words; null when
-    /// no part has an icon, and the caller keeps the line as it is.
+    /// An information window's line with each number's name shown as its icon before the value (ADR-435; the name as the tooltip) and the other
+    /// parts in words; null when no part has an icon, and the caller shows the line in words.
     /// </summary>
-    public static Control? StatLine(string line, int size = StatSize)
+    public static Control? StatLine(InfoLine line, int size = StatSize)
     {
-        var parts = line.Split("   ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(p => (Text: p, Match: StatPart.Match(p)))
-            .Select(p => (p.Text, Name: p.Match.Success ? p.Match.Groups[1].Value : null, Value: p.Match.Success ? p.Match.Groups[2].Value : null,
-                Icon: p.Match.Success ? Stat(p.Match.Groups[1].Value, size) : null))
-            .ToList();
+        var parts = line.Parts.Select(p => (p.Text, p.Value, Name: p.Stat is { } named ? InfoPart.NameOf(named) : null, Icon: p.Stat is { } stat ? Stat(stat, size) : null)).ToList();
         if (parts.All(p => p.Icon is null))
         {
             return null;
@@ -197,14 +186,14 @@ public static class HeroIcons
     };
 
     /// <summary>
-    /// <paramref name="value"/> after <paramref name="stat"/>'s icon, with <paramref name="name"/> as the tooltip; "name value" in text when
-    /// the icon is missing.
+    /// <paramref name="value"/> after <paramref name="stat"/>'s icon, with <paramref name="name"/> (a key of the text table) as the tooltip;
+    /// "name value" in text when the icon is missing.
     /// </summary>
     public static Control StatBadge(HeroStatIcon stat, string name, string value)
     {
         if (Stat(stat) is not { } texture)
         {
-            return new Label { Text = $"{name} {value}" };
+            return new Label { Text = $"{Texts.Shown(name)} {value}" };
         }
 
         var row = new HBoxContainer { TooltipText = name, MouseFilter = Control.MouseFilterEnum.Pass };
@@ -229,7 +218,7 @@ public static class HeroIcons
         ArgumentNullException.ThrowIfNull(badge);
         if (badge is Label text)
         {
-            text.Text = $"{name} {value}";
+            text.Text = $"{Texts.Shown(name)} {value}";
             return;
         }
 

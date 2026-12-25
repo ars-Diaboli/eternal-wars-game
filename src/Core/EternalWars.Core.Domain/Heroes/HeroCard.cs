@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Heroes;
@@ -63,9 +64,9 @@ public sealed record HeroCard(
             return null;
         }
 
-        return ("Hero 1/1", state.Rules.Tournament
-            ? "A tournament allows one hero a player: this one fights the battle. If it falls, hire another in a town's tavern."
-            : "This map allows one hero a player.");
+        return (Texts.Line("hero.limit.one-of-one"), state.Rules.Tournament
+            ? Texts.Line("hero.limit.tournament")
+            : Texts.Line("hero.limit.one-a-player"));
     }
 
     /// <summary>Morale or luck as the card shows it beside its icon: "+2", "0", "−1" (a minus sign, not a hyphen).</summary>
@@ -113,10 +114,10 @@ public sealed record HeroCard(
         }
 
         var names = creature.UpgradesTo is { } upgrade && state.Creatures.TryGet(upgrade, out var upgraded)
-            ? $"{creature.Name} and {upgraded.Name}"
+            ? Texts.Line("card.and", ("first", creature.Name), ("second", upgraded.Name))
             : creature.Name;
-        return (creature.Id, $"Preferred creature: {names}: +{SkillEffects.PreferredAttack} Attack, +{SkillEffects.PreferredDefense} Defense, "
-            + $"+{SkillEffects.PreferredSpeed} speed in battle");
+        return (creature.Id, Texts.Line("hero.preferred-creature", ("creatures", names), ("attack", SkillEffects.PreferredAttack),
+            ("defense", SkillEffects.PreferredDefense), ("speed", SkillEffects.PreferredSpeed)));
     }
 }
 

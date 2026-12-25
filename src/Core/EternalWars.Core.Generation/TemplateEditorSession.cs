@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Generation;
@@ -181,7 +182,7 @@ public sealed class TemplateEditorSession : IUndoSession
         var changed = change(Template) with { Zones = Template.Zones, Connections = Template.Connections };
         if (changed != Template)
         {
-            Change("Change the template's settings", changed);
+            Change(Texts.Line("template.step.settings"), changed);
         }
     }
 
@@ -197,7 +198,7 @@ public sealed class TemplateEditorSession : IUndoSession
             Id = ZonePresets.PresetId, Type = type, Size = 2, Monsters = type == ZoneType.Junction ? MonsterStrength.Strong : MonsterStrength.Average,
             Treasure = type == ZoneType.Treasure ? [new TreasureBand(1500, 4000, 4)] : [], ExtraPiles = 2,
         },
-    }, x, y, "");
+    }, x, y, preset: null);
 
     /// <summary>
     /// Adds a zone with the preset's settings at a place in the graph (ADR-273), as <see cref="AddZone(ZoneType, double, double)"/> does: the
@@ -206,10 +207,10 @@ public sealed class TemplateEditorSession : IUndoSession
     public string? AddZone(ZonePreset preset, double x, double y)
     {
         ArgumentNullException.ThrowIfNull(preset);
-        return Add(ZonePresets.Settings(preset.Zone), x, y, $" ({preset.Name})");
+        return Add(ZonePresets.Settings(preset.Zone), x, y, preset.Name);
     }
 
-    private string? Add(TemplateZone settings, double x, double y, string note)
+    private string? Add(TemplateZone settings, double x, double y, string? preset)
     {
         var prefix = settings.Type switch { ZoneType.PlayerStart or ZoneType.AiStart => "start", ZoneType.Treasure => "treasure", _ => "junction" };
         var id = Enumerable.Range(1, 999).Select(n => $"{prefix}-{n}").First(candidate => Template.Zone(candidate) is null);
@@ -224,7 +225,8 @@ public sealed class TemplateEditorSession : IUndoSession
             zone = zone with { Owner = slot };
         }
 
-        ChangeSynced($"Add zone {id}{note}", Template with { Zones = [.. Template.Zones, zone] });
+        ChangeSynced(preset is null ? Texts.Line("template.step.add-zone", ("zone", id)) : Texts.Line("template.step.add-preset", ("zone", id), ("preset", preset)),
+            Template with { Zones = [.. Template.Zones, zone] });
         return id;
     }
 
@@ -248,14 +250,14 @@ public sealed class TemplateEditorSession : IUndoSession
             full = !slots.TryDequeue(out var slot);
             return slot;
         });
-        return !full && ReplaceZone(applied, $"Apply preset {preset.Name} to zone {id}");
+        return !full && ReplaceZone(applied, Texts.Line("template.step.apply-preset", ("preset", preset.Name), ("zone", id)));
     }
 
     /// <summary>Replaces the zone of the same id (its graph place is kept unless the new one has one).</summary>
     public bool UpdateZone(TemplateZone zone)
     {
         ArgumentNullException.ThrowIfNull(zone);
-        return ReplaceZone(zone, $"Change zone {zone.Id}");
+        return ReplaceZone(zone, Texts.Line("template.step.change-zone", ("zone", zone.Id)));
     }
 
     private bool ReplaceZone(TemplateZone zone, string description)
@@ -311,7 +313,7 @@ public sealed class TemplateEditorSession : IUndoSession
         }
 
         string Rename(string name) => name == id ? newId : name;
-        Change($"Rename zone {id} to {newId}", Template with
+        Change(Texts.Line("template.step.rename-zone", ("zone", id), ("name", newId)), Template with
         {
             Zones = [.. Template.Zones.Select(z => z with { Id = Rename(z.Id), Mirror = z.Mirror is { } m ? Rename(m) : null })],
             Connections = [.. Template.Connections.Select(c => c with { From = Rename(c.From), To = Rename(c.To) })],
@@ -327,7 +329,7 @@ public sealed class TemplateEditorSession : IUndoSession
             return false;
         }
 
-        return ReplaceZone(zone with { GraphX = x, GraphY = y }, $"Move zone {id}");
+        return ReplaceZone(zone with { GraphX = x, GraphY = y }, Texts.Line("template.step.move-zone", ("zone", id)));
     }
 
     /// <summary>
@@ -342,7 +344,8 @@ public sealed class TemplateEditorSession : IUndoSession
             return false;
         }
 
-        return ReplaceZones([.. places.Select(p => Template.Zone(p.Key)! with { GraphX = p.Value.X, GraphY = p.Value.Y })], Moved([.. places.Keys]));
+        return ReplaceZones([.. places.Select(p => Template.Zone(p.Key)! with { GraphX = p.Value.X, GraphY = p.Value.Y })],
+            Step(Texts.Key("template.step.move-zone"), Texts.Key("template.step.move-zones"), [.. places.Keys]));
     }
 
     /// <summary>
@@ -353,7 +356,8 @@ public sealed class TemplateEditorSession : IUndoSession
     {
         var zones = Known(ids);
         return zones.Count >= 2
-            && ReplaceZones(TemplateGraph.Align(zones, line, grid), $"Align {zones.Count} zones in a {(line == GraphLine.Row ? "row" : "column")}");
+            && ReplaceZones(TemplateGraph.Align(zones, line, grid),
+                Texts.Plural(line == GraphLine.Row ? Texts.Key("template.step.align-row") : Texts.Key("template.step.align-column"), zones.Count));
     }
 
     /// <summary>Spaces the zones evenly along a row or a column, the outer two staying (ADR-270). False for fewer than three known zones.</summary>
@@ -361,7 +365,8 @@ public sealed class TemplateEditorSession : IUndoSession
     {
         var zones = Known(ids);
         return zones.Count >= 3
-            && ReplaceZones(TemplateGraph.Spread(zones, line), $"Spread {zones.Count} zones {(line == GraphLine.Row ? "across" : "down")}");
+            && ReplaceZones(TemplateGraph.Spread(zones, line),
+                Texts.Plural(line == GraphLine.Row ? Texts.Key("template.step.spread-row") : Texts.Key("template.step.spread-column"), zones.Count));
     }
 
     /// <summary>The known zones of <paramref name="ids"/>, in the template's order, each once.</summary>
@@ -372,7 +377,9 @@ public sealed class TemplateEditorSession : IUndoSession
         return [.. Template.Zones.Where(z => wanted.Contains(z.Id))];
     }
 
-    private static string Moved(IReadOnlyCollection<string> ids) => ids.Count == 1 ? $"Move zone {ids.First()}" : $"Move {ids.Count} zones";
+    /// <summary>A step's name (keys of the text table): <paramref name="one"/> with the zone's id for a single zone, <paramref name="several"/> with their number.</summary>
+    private static string Step(string one, string several, IReadOnlyList<string> ids) =>
+        ids.Count == 1 ? Texts.Line(one, ("zone", ids[0])) : Texts.Plural(several, ids.Count);
 
     /// <summary>Replaces the zones of the same ids (graph places only change) as one step; true, also when nothing changed (no step then).</summary>
     private bool ReplaceZones(IReadOnlyList<TemplateZone> zones, string description)
@@ -388,13 +395,13 @@ public sealed class TemplateEditorSession : IUndoSession
     }
 
     /// <summary>Removes a zone, its connections and the mirrors that name it.</summary>
-    public bool RemoveZone(string id) => Template.Zone(id) is not null && RemoveAll([id], $"Remove zone {id}") > 0;
+    public bool RemoveZone(string id) => Template.Zone(id) is not null && RemoveAll([id], Texts.Line("template.step.remove-zone", ("zone", id))) > 0;
 
     /// <summary>Removes the zones (a selection), their connections and the mirrors that name them, as one step; returns how many were removed.</summary>
     public int RemoveZones(IEnumerable<string> ids)
     {
-        var zones = Known(ids);
-        return zones.Count == 0 ? 0 : RemoveAll(zones.Select(z => z.Id), zones.Count == 1 ? $"Remove zone {zones[0].Id}" : $"Remove {zones.Count} zones");
+        string[] zones = [.. Known(ids).Select(z => z.Id)];
+        return zones.Length == 0 ? 0 : RemoveAll(zones, Step(Texts.Key("template.step.remove-zone"), Texts.Key("template.step.remove-zones"), zones));
     }
 
     private int RemoveAll(IEnumerable<string> ids, string description)
@@ -417,7 +424,8 @@ public sealed class TemplateEditorSession : IUndoSession
     /// zone the lowest free player slot (its team kept); a mirror inside the fragment follows its zone, one outside is dropped. Returns the new
     /// ids, or null when the fragment is empty or the free player slots are too few for its start zones (nothing changes then).
     /// </summary>
-    public IReadOnlyList<string>? Paste(TemplateFragment fragment, double x, double y) => PasteAs(fragment, x, y, "Paste");
+    public IReadOnlyList<string>? Paste(TemplateFragment fragment, double x, double y) =>
+        PasteAs(fragment, x, y, Texts.Key("template.step.paste-zone"), Texts.Key("template.step.paste-zones"));
 
     /// <summary>Pastes a copy of the zones beside them (<paramref name="dx"/>, <paramref name="dy"/> graph units off), as <see cref="Paste"/> does, as one step "Duplicate N zones".</summary>
     public IReadOnlyList<string>? Duplicate(IEnumerable<string> ids, double dx = 1, double dy = 1)
@@ -428,10 +436,10 @@ public sealed class TemplateEditorSession : IUndoSession
         }
 
         var (cx, cy) = fragment.Centre;
-        return PasteAs(fragment, cx + dx, cy + dy, "Duplicate");
+        return PasteAs(fragment, cx + dx, cy + dy, Texts.Key("template.step.duplicate-zone"), Texts.Key("template.step.duplicate-zones"));
     }
 
-    private IReadOnlyList<string>? PasteAs(TemplateFragment fragment, double x, double y, string verb)
+    private IReadOnlyList<string>? PasteAs(TemplateFragment fragment, double x, double y, string one, string several)
     {
         ArgumentNullException.ThrowIfNull(fragment);
         var slots = FreeSlots(Template);
@@ -441,7 +449,7 @@ public sealed class TemplateEditorSession : IUndoSession
         }
 
         var taken = Template.Zones.Select(z => z.Id).ToHashSet();
-        var ids = fragment.Zones.ToDictionary(z => z.Id, z => NewId(z.Id, taken));
+        var ids = fragment.Zones.ToDictionary(z => z.Id, z => TemplateFragment.NewId(z.Id, taken));
 
         var (cx, cy) = fragment.Centre;
         var zones = fragment.Zones.Select(zone =>
@@ -459,21 +467,13 @@ public sealed class TemplateEditorSession : IUndoSession
         var connections = fragment.Connections
             .Where(c => ids.ContainsKey(c.From) && ids.ContainsKey(c.To))
             .Select(c => c with { From = ids[c.From], To = ids[c.To] });
-        ChangeSynced(zones.Count == 1 ? $"{verb} zone {zones[0].Id}" : $"{verb} {zones.Count} zones", Template with
+        string[] added = [.. zones.Select(z => z.Id)];
+        ChangeSynced(Step(one, several, added), Template with
         {
             Zones = [.. Template.Zones, .. zones],
             Connections = [.. Template.Connections, .. connections],
         });
-        return [.. zones.Select(z => z.Id)];
-    }
-
-    /// <summary>A new id for a copy of <paramref name="id"/>: its stem and the next number not in <paramref name="taken"/>, which gets it.</summary>
-    private static string NewId(string id, HashSet<string> taken)
-    {
-        var stem = Stem(id);
-        var newId = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{stem}-{n}").First(candidate => !taken.Contains(candidate));
-        taken.Add(newId);
-        return newId;
+        return added;
     }
 
     /// <summary>
@@ -485,22 +485,22 @@ public sealed class TemplateEditorSession : IUndoSession
         var zones = Known(ids);
         if (Template.Symmetry == TemplateSymmetry.None)
         {
-            return "The template has no symmetry: choose one in its settings first";
+            return Texts.Line("template.mirror.no-symmetry");
         }
 
         if (zones.Count == 0)
         {
-            return "No zone is selected";
+            return Texts.Line("template.edit.no-zone");
         }
 
         if (zones.FirstOrDefault(z => !TemplateMirrors.IsOwnImage(z) || TemplateMirrors.IsNamed(Template, z.Id)) is { } mirrored)
         {
-            return $"Zone {mirrored.Id} is mirrored already (break its mirror first)";
+            return Texts.Line("template.mirror.mirrored-already", ("zone", mirrored.Id));
         }
 
         var images = MapTemplate.Order(Template.Symmetry) - 1;
         var starts = zones.Count(z => z.Type is ZoneType.PlayerStart or ZoneType.AiStart) * images;
-        return starts > FreeSlots(Template).Count ? $"No room: the images need {starts} free player slot(s)" : null;
+        return starts > FreeSlots(Template).Count ? Texts.Plural("template.mirror.no-slots", starts) : null;
     }
 
     /// <summary>
@@ -534,7 +534,7 @@ public sealed class TemplateEditorSession : IUndoSession
         var image = new List<Dictionary<string, string>> { selected.ToDictionary(id => id, id => id) };
         for (var k = 1; k < order; k++)
         {
-            image.Add(zones.ToDictionary(z => z.Id, z => NewId(z.Id, taken)));
+            image.Add(zones.ToDictionary(z => z.Id, z => TemplateFragment.NewId(z.Id, taken)));
         }
 
         var added = new List<TemplateZone>();
@@ -581,7 +581,7 @@ public sealed class TemplateEditorSession : IUndoSession
         }
 
         var linked = Template.Zones.Select(z => selected.Contains(z.Id) ? z with { Mirror = image[1][z.Id] } : z);
-        ChangeSynced(zones.Count == 1 ? $"Mirror zone {zones[0].Id}" : $"Mirror {zones.Count} zones", Template with
+        ChangeSynced(Step(Texts.Key("template.step.mirror-zone"), Texts.Key("template.step.mirror-zones"), [.. selected]), Template with
         {
             Zones = [.. linked, .. added],
             Connections = connections,
@@ -601,7 +601,7 @@ public sealed class TemplateEditorSession : IUndoSession
         }
 
         var members = (TemplateMirrors.Cycle(Template, id) ?? [id]).ToHashSet();
-        Change($"Break the mirror of {id}", Template with
+        Change(Texts.Line("template.step.break-mirror", ("zone", id)), Template with
         {
             Zones = [.. Template.Zones.Select(z => members.Contains(z.Id) || (z.Mirror is { } m && members.Contains(m)) ? z with { Mirror = null } : z)],
         });
@@ -627,12 +627,6 @@ public sealed class TemplateEditorSession : IUndoSession
         return pairs;
     }
 
-    /// <summary>A zone id without its number: <c>treasure-2</c> → <c>treasure</c>; <c>middle</c> stays.</summary>
-    private static string Stem(string id)
-    {
-        var dash = id.LastIndexOf('-');
-        return dash > 0 && dash < id.Length - 1 && id[(dash + 1)..].All(char.IsAsciiDigit) ? id[..dash] : id;
-    }
 
     /// <summary>Joins two zones by a normal connection guarded by <paramref name="guardValue"/>; refused for a zone to itself or a pair already joined.</summary>
     public bool Connect(string from, string to, int guardValue = 1500)
@@ -646,7 +640,7 @@ public sealed class TemplateEditorSession : IUndoSession
         var levels = Template.Zone(from)!.Level != Template.Zone(to)!.Level;
         var connection = new TemplateConnection { From = from, To = to, GuardValue = guardValue, Kind = levels ? ConnectionKind.Gate : ConnectionKind.Normal };
         var images = ImagePairs(from, to).Where(p => TemplateMirrors.Find(Template, p.From, p.To) < 0).Select(p => connection with { From = p.From, To = p.To });
-        Change($"Connect {from} – {to}", Template with { Connections = [.. Template.Connections, connection, .. images] });
+        Change(Texts.Line("template.step.connect", ("from", from), ("to", to)), Template with { Connections = [.. Template.Connections, connection, .. images] });
         return true;
     }
 
@@ -666,7 +660,7 @@ public sealed class TemplateEditorSession : IUndoSession
             var images = old.From == connection.From && old.To == connection.To
                 ? ImagePairs(old.From, old.To).Select(p => TemplateMirrors.Find(Template, p.From, p.To)).Where(i => i >= 0 && i != index).ToHashSet()
                 : [];
-            Change($"Change connection {connection.From} – {connection.To}", Template with
+            Change(Texts.Line("template.step.change-connection", ("from", connection.From), ("to", connection.To)), Template with
             {
                 Connections = [.. Template.Connections.Select((c, i) => i == index ? connection : images.Contains(i) ? TemplateMirrors.Carry(old, connection, c) : c)],
             });
@@ -684,7 +678,8 @@ public sealed class TemplateEditorSession : IUndoSession
 
         var removed = Template.Connections[index];
         var gone = ImagePairs(removed.From, removed.To).Select(p => TemplateMirrors.Find(Template, p.From, p.To)).Append(index).ToHashSet();
-        Change($"Remove connection {removed.From} – {removed.To}", Template with { Connections = [.. Template.Connections.Where((_, i) => !gone.Contains(i))] });
+        Change(Texts.Line("template.step.remove-connection", ("from", removed.From), ("to", removed.To)),
+            Template with { Connections = [.. Template.Connections.Where((_, i) => !gone.Contains(i))] });
         return true;
     }
 
@@ -697,7 +692,7 @@ public sealed class TemplateEditorSession : IUndoSession
         var arranged = Arranged(Template, all);
         if (!arranged.Zones.SequenceEqual(Template.Zones))
         {
-            Change("Arrange the graph", arranged);
+            Change(Texts.Line("template.step.arrange"), arranged);
         }
     }
 

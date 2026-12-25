@@ -68,7 +68,7 @@ public class MapEventStoryTests
 
         Assert.True(session.State.IsOver);
         Assert.Equal([Blue], session.State.Outcome!.Winners);
-        Assert.Equal("The ford is held.", session.State.Outcome.Reason);
+        Assert.Equal("The ford is held.", session.State.Outcome.Reason.Text);
         Assert.Null(session.State.ScriptedEnd);
     }
 

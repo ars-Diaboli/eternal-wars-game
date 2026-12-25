@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -28,14 +29,15 @@ internal sealed class BuildingTreeSection(ITownSectionHost panel) : TownSection(
         var state = State;
         Buildings.ClearChildren();
         BuiltToday.Text = TownRules.HasBuiltToday(state, town)
-            ? $"Built today: {town.LastBuiltName ?? "a building"}. The next building can go up tomorrow."
-            : "Nothing built today yet.";
+            ? Texts.Line("town.building-tree.built-today", ("building", town.LastBuiltName?.Text ?? Texts.Line("town.building-tree.a-building")))
+            : Texts.Line("town.building-tree.none-today");
         var step = 0;
         foreach (var column in BuildingTree.For(state, town).GroupBy(n => n.Depth))
         {
             step++;
             var box = new VBoxContainer { CustomMinimumSize = UiSizes.Width(UiSizes.BuildingColumnWidth) };
-            box.AddChild(new Label { Text = column.Key == 0 ? "Needs nothing" : $"Then ({step})", Modulate = UiTheme.TextQuiet });
+            box.AddChild(new Label { Text = column.Key == 0 ? Texts.Line("town.building-tree.needs-nothing")
+                : Texts.Line("town.building-tree.then", ("step", step)), Modulate = UiTheme.TextQuiet });
             Buildings.AddChild(box);
             foreach (var node in column)
             {
@@ -74,31 +76,32 @@ internal sealed class BuildingTreeSection(ITownSectionHost panel) : TownSection(
     {
         if (node.Next is not { } next)
         {
-            return $"{node.Name}: fully built.";
+            return Texts.Line("town.building-tree.complete", ("building", node.Name));
         }
 
-        var lines = new List<string> { $"{next.Name} (level {next.Level} of {node.MaxLevel})", $"Cost: {Cost(node.Cost!.Value)}" };
-        lines.AddRange(node.Requires.Select(r => $"{(r.Met ? "✓" : "✗")} needs {r.Name}"));
+        var lines = new List<string> { Texts.Line("town.building-tree.level", ("building", next.Name), ("level", next.Level), ("max", node.MaxLevel)),
+            Texts.Line("town.building-tree.cost", ("cost", Cost(node.Cost!.Value))) };
+        lines.AddRange(node.Requires.Select(r => (r.Met ? "✓ " : "✗ ") + Texts.Line("town.building-tree.needs", ("building", r.Name))));
         if (!next.Income.IsEmpty)
         {
-            lines.Add($"Pays {Cost(next.Income)} a day");
+            lines.Add(Texts.Line("town.building-tree.income", ("income", Cost(next.Income))));
         }
 
         if (next.Growth is { } growth)
         {
-            lines.Add($"Every tier {growth.Tier} dwelling grows {growth.Amount} more a week");
+            lines.Add(Texts.Line("town.building-tree.growth", ("tier", growth.Tier), ("amount", growth.Amount)));
         }
 
         if (BuiltInBuildings.SchoolOf(next.Building) is { } school)
         {
-            lines.Add($"Adds one {school} spell per mage guild level");
+            lines.Add(Texts.Line("town.building-tree.school", ("school", school)));
         }
 
         lines.Add(node.Status switch
         {
-            BuildingStatus.Available => "Click to build.",
-            BuildingStatus.BuiltToday => "Built something today: tomorrow.",
-            _ => node.Refusal ?? "",
+            BuildingStatus.Available => Texts.Line("town.building-tree.click-to-build"),
+            BuildingStatus.BuiltToday => Texts.Line("town.building-tree.built-today-refusal"),
+            _ => node.Refusal?.Text ?? "",
         });
         return string.Join("\n", lines);
     }

@@ -22,7 +22,7 @@ public static class BlankScenario
         ArgumentNullException.ThrowIfNull(settings);
         if (settings.Problem() is { } problem)
         {
-            throw new ArgumentException(problem, nameof(settings));
+            throw new ArgumentException(problem.Text, nameof(settings));
         }
 
         return Build(settings.Width, settings.Height, settings.Levels, settings.Terrain, settings.Humans, content);

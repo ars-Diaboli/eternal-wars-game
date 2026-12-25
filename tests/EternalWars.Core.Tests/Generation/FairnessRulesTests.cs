@@ -3,6 +3,7 @@ using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Generation;
+using EternalWars.Tools.Sim.Commands;
 
 namespace EternalWars.Core.Tests.Generation;
 
@@ -99,6 +100,18 @@ public class FairnessRulesTests
         Assert.Contains(report.Problems, p => p.StartsWith("Unfair start 'start-1'", StringComparison.Ordinal) && p.Contains("treasure", StringComparison.Ordinal));
         Assert.Empty(report.Advisories);
         Assert.True(report.OnlyGaps);
+    }
+
+    [Fact]
+    public void TheSimulator_GroupsProblemsByTheirKind()
+    {
+        var report = MapFairness.Check(Duel(), Heaped(50000));
+        var unreached = report with { Problems = ["a place nobody reaches", .. report.Problems] };
+
+        Assert.Equal(
+            ["other: no room for a mine", "connectivity", .. report.Gaps.Select(_ => "unfair: treasure")],
+            FairnessCommand.Reasons(["no room for a mine", .. unreached.Problems], unreached));
+        Assert.Equal(["other: no room for a mine"], FairnessCommand.Reasons(["no room for a mine"], null));
     }
 
     [Fact]

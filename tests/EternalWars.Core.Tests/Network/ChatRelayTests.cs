@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -37,10 +38,29 @@ public class ChatRelayTests
     {
         var (chat, annEnd, _, heard) = Relay();
 
-        chat.Announce("Bob plays Red.");
+        chat.Announce(KeyedLine.Written("Bob plays Red."));
 
-        Assert.Equal([new ChatLine("", "Bob plays Red.")], Received(annEnd));
+        Assert.Equal([new ChatNotice(KeyedLine.Written("Bob plays Red."))], Received(annEnd));
         Assert.Equal([("", "Bob plays Red.")], heard);
+    }
+
+    [Fact]
+    public void AClient_ReadsTheGamesOwnLine_FromItsTables_AndLeavesOutOneTheyLack()
+    {
+        var (host, clientEnd) = LoopbackConnection.Pair();
+        var client = new GameClient(clientEnd);
+        var heard = new List<(string, string)>();
+        client.ChatReceived += (from, text) => heard.Add((from, text));
+
+        host.Send(new ChatNotice(KeyedLine.Of("lan.chat.plays", ("name", "Bob"), ("player", "Red"))));
+        host.Send(new ChatNotice(new KeyedLine("lan.chat.of-another-build", [])));
+        host.Send(new ChatNotice(KeyedLine.Written("Two\nlines" + new string('y', 500))));
+        client.Poll();
+
+        Assert.Null(client.Failure);
+        Assert.Equal(("", "Bob plays Red."), heard[0]);
+        Assert.Equal(("", "Twolines" + new string('y', ChatText.MaxLength - 8)), heard[1]); // cleaned and cut like a player's
+        Assert.Equal(2, heard.Count);
     }
 
     /// <summary>A chat with Ann seated in Blue with the game and Bob seated in Red from the lobby, still without it.</summary>

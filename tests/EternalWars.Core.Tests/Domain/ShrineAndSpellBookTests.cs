@@ -60,12 +60,12 @@ public class ShrineAndSpellBookTests
         session.Events.Subscribe<MapObjectRefused>(refused.Add);
 
         session.Visit(A, shrine);
-        Assert.Contains("spell book", refused[^1].Reason, StringComparison.Ordinal);
+        Assert.Contains("spell book", refused[^1].Reason.Text, StringComparison.Ordinal);
 
         hero.HasSpellBook = true;
         hero.Skills.Set(MagicRules.MagicSkill(spell.School), SkillLevel.Advanced); // level 2 only
         session.Revisit(A);
-        Assert.Contains("at level 3", refused[^1].Reason, StringComparison.Ordinal);
+        Assert.Contains("at level 3", refused[^1].Reason.Text, StringComparison.Ordinal);
         Assert.False(hero.Spells.ContainsKey(spell.Id));
     }
 

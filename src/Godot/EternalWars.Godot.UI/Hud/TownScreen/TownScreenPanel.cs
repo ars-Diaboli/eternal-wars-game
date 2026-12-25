@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -59,7 +60,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     /// <summary>Over the painting while the town's layout loads (ADR-558).</summary>
     private readonly TownLoadingPanel _loading = new();
     private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(EmblemSize) };
-    private readonly Button _governor = new() { TooltipText = "The governor: a hero with Stewardship makes building and recruiting cheaper here" };
+    private readonly Button _governor = new() { TooltipText = Texts.Key("town.screen.governor-tip") };
     /// <summary>The windows' quick buttons, the governor's, then the built buildings without a quick button, <see cref="GridRows"/> high.</summary>
     private readonly GridContainer _windowGrid = Grid(1);
     private readonly List<Button> _buildingButtons = [];
@@ -67,7 +68,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
     private Books.SpellBookView? _tavernBook; // a tavern hero's book over the screen (ADR-508), made when first opened: a node never in the tree is never freed
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
-    private readonly Button _upgradeAll = new() { Text = "Upgrade all" };
+    private readonly Button _upgradeAll = new() { Text = Texts.Key("town.screen.upgrade-all") };
     /// <summary>The quick recruitment row: a slot per line with how many wait (<see cref="RecruitmentWindowSection.ShowQuickRecruit"/>).</summary>
     private readonly HBoxContainer _quickRecruit = new();
 
@@ -79,9 +80,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     };
 
     /// <summary>Recruits the most of every line, top tier first, after its summary (as the recruitment window's Recruit all).</summary>
-    private readonly Button _recruitAll = new() { Text = "Recruit all" };
-    private readonly Button _swap = new() { Text = "Swap" };
-    private readonly Button _exchange = new() { Text = "Exchange" };
+    private readonly Button _recruitAll = new() { Text = Texts.Key("town.screen.recruit-all") };
+    private readonly Button _swap = new() { Text = Texts.Key("town.screen.swap") };
+    private readonly Button _exchange = new() { Text = Texts.Key("town.screen.exchange") };
     private readonly ColorRect _dim = new() { Color = UiTheme.WindowDim, MouseFilter = MouseFilterEnum.Stop, Visible = false };
     private readonly CenterContainer _windowHost = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Dictionary<TownWindow, Button> _quick = [];
@@ -151,7 +152,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     public event Action? Closed;
 
     /// <summary>The resource bar's close button over this screen: leaves the town. "Close", as the hero screen's, is what scripts press.</summary>
-    public static string CloseLabel => "Close the town (Escape, twice with a window open)";
+    public static string CloseLabel => Texts.Key("town.screen.close");
 
     /// <summary>The marketplace is a window of this screen: it never asks for another.</summary>
     event Action? ITownScreen.TradeRequested { add { } remove { } }
@@ -349,7 +350,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             var result = _session.Execute(command);
             if (!result.IsAccepted)
             {
-                ShowStatus($"Refused: {result.Error}");
+                ShowStatus(Texts.Line("common.refused", ("reason", result.Error)));
                 return false;
             }
         }
@@ -661,8 +662,8 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         var catalog = TownRules.Buildings(State, town);
         var known = needs.Where(b => catalog.Contains(b)).ToList();
         return known.Count == 0
-            ? $"{town.Name} cannot build a {TownScreenKeys.All[service.Key].Label.ToLowerInvariant()}."
-            : $"{town.Name} has no {catalog.Get(known[0], 1).Name.ToLowerInvariant()} yet: build it in the Hall.";
+            ? Texts.Line("town.screen.cannot-build", ("town", town.Name), ("building", EnumNames.InSentence(Texts.Line(TownScreenKeys.All[service.Key].Label))))
+            : Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", catalog.Get(known[0], 1).Name.ToLowerInvariant()));
     }
 
     /// <summary>Greys the quick buttons whose building <paramref name="town"/> has not built (ADR-435), the reason as their tooltip.</summary>
@@ -673,19 +674,20 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             var refusal = Unbuilt(town, TownService.Quick[window]);
             button.Disabled = refusal is not null;
             button.TooltipText = window == TownWindow.Tavern && refusal is null && TavernRules.Offers(State, Player, town) is [{ } nextHire, ..]
-                ? $"Next hire: {nextHire.Name}"
+                ? Texts.Line("town.screen.next-hire", ("hero", nextHire.Name))
                 : refusal ?? "";
         }
     }
 
     private string Title(Town town, TownWindow window) => window switch
     {
-        TownWindow.Dwelling when _dwelling is { } line && State.Creatures.TryGet(line, out var creature) => $"{creature.Name} dwelling",
+        TownWindow.Dwelling when _dwelling is { } line && State.Creatures.TryGet(line, out var creature) => Texts.Line("town.hall-window.dwelling",
+            ("creature", creature.Name)),
         TownWindow.Guild when town.Level(BuiltInBuildings.WarLodge) > 0 => BuildingName(town, BuiltInBuildings.WarLodge),
-        TownWindow.Governor => "Governor",
+        TownWindow.Governor => Texts.Line("town.screen.governor-title"),
         TownWindow.Transformer => BuildingName(town, UndeadTransformer.Building),
-        TownWindow.Dwelling => TownScreenKeys.All[TownKey.Recruitment].Label,
-        _ => TownScreenKeys.All[TownService.Quick[window].Key].Label,
+        TownWindow.Dwelling => Texts.Line(TownScreenKeys.All[TownKey.Recruitment].Label),
+        _ => Texts.Line(TownScreenKeys.All[TownService.Quick[window].Key].Label),
     };
 
     internal string BuildingName(Town town, BuildingId building) =>

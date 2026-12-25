@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -71,7 +72,7 @@ public partial class ConfirmDialog : CanvasLayer
         ScreenMotion.Enter(middle, 0.12, expand: true);
         ScreenMotion.Enter(backdrop, 0.12);
         frame.Content.AddChild(_body);
-        _cancel = new Button { Text = "Cancel" };
+        _cancel = new Button { Text = Texts.Key("common.cancel") };
         _cancel.Pressed += Cancel;
         _confirm = new Button { Text = _confirmText };
         _confirm.Pressed += Confirm;

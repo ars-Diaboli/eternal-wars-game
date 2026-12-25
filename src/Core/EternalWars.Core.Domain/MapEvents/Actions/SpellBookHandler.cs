@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -16,9 +17,9 @@ internal sealed class SpellBookHandler : HeroActionHandler<SpellBookAction>
         }
     }
 
-    protected override string Describe(GameState state, SpellBookAction action) => "+ spell book";
+    protected override KeyedLine Describe(GameState state, SpellBookAction action) => KeyedLine.Of("event.gain.spell-book");
 
-    protected override string Line(SpellBookAction action, GameState? state) => "Give a spell book";
+    protected override string Line(SpellBookAction action, GameState? state) => Texts.Line("event.do.spell-book");
 
     protected override EventWorth Worth(IMapEventValuer valuer, SpellBookAction action) =>
         valuer.Hero is { HasSpellBook: false } ? EventWorth.Gain(500) : EventWorth.Nothing;

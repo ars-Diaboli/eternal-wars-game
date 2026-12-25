@@ -88,28 +88,23 @@ public static class NoticeText
             gains.Add(Objects.ResourceProviderRules.Describe(c.Resources));
         }
 
-        foreach (var (amount, what) in new[] { (c.Experience, "experience"), (c.Mana, "mana"), (c.Attack, "Attack"), (c.Defense, "Defense"), (c.SpellPower, "Spell Power"), (c.Knowledge, "Knowledge") })
+        foreach (var (amount, line) in new[]
+                 {
+                     (c.Experience, Texts.Key("contents.experience")), (c.Mana, Texts.Key("contents.mana")), (c.Attack, Texts.Key("bonus.attack")),
+                     (c.Defense, Texts.Key("bonus.defense")), (c.SpellPower, Texts.Key("bonus.spell-power")), (c.Knowledge, Texts.Key("bonus.knowledge")),
+                     (c.Morale, Texts.Key("notice.morale-next")), (c.Luck, Texts.Key("notice.luck-next")),
+                 })
         {
             if (amount > 0)
             {
-                gains.Add($"{amount} {what}");
+                gains.Add(Texts.Line(line, ("amount", amount)));
             }
         }
 
-        if (c.Morale > 0)
-        {
-            gains.Add($"+{c.Morale} morale for the next battle");
-        }
-
-        if (c.Luck > 0)
-        {
-            gains.Add($"+{c.Luck} luck for the next battle");
-        }
-
-        gains.AddRange(c.Skills.Select(s => $"{Heroes.BuiltInSkills.Get(s.Key).Name} ({s.Value})"));
+        gains.AddRange(c.Skills.Select(s => Texts.Line("contents.skill", ("skill", Heroes.BuiltInSkills.Get(s.Key).Name), ("level", s.Value))));
         gains.AddRange(c.Artifacts.Select(a => state.Artifacts.TryGet(a, out var artifact) ? artifact.Name : a.Value));
         gains.AddRange(c.Creatures.Select(s => $"{s.Count} × {(state.Creatures.TryGet(s.Creature, out var creature) ? creature.Name : s.Creature)}"));
-        var found = gains.Count == 0 ? "The box is empty, or nothing in it was of use." : $"Inside: {string.Join(", ", gains)}.";
+        var found = gains.Count == 0 ? Texts.Line("notice.box-empty") : Texts.Line("notice.box-inside", ("things", string.Join(", ", gains)));
         return opened.Message is { } message ? $"{message}\n\n{found}" : found;
     }
 
@@ -122,15 +117,15 @@ public static class NoticeText
             : visited.Building;
         var gift = Towns.UniqueBuildings.Get(visited.Building)?.Bonus switch
         {
-            Towns.UniqueBonus.Stables => $"+{Objects.BuffRules.StablesMovement} movement today and every day until the week ends",
-            Towns.UniqueBonus.Attack => "+1 Attack",
-            Towns.UniqueBonus.Defense => "+1 Defense",
-            Towns.UniqueBonus.Knowledge => "+1 Knowledge",
-            Towns.UniqueBonus.SpellPower => "+1 Spell Power",
-            Towns.UniqueBonus.Experience => $"+{Towns.UniqueBuildings.ExperienceBonus} experience",
-            Towns.UniqueBonus.ManaSpring => $"mana {hero.Mana}/{hero.MaxMana}",
-            _ => "its blessing",
+            Towns.UniqueBonus.Stables => Texts.Line("notice.unique-stables", ("amount", Objects.BuffRules.StablesMovement)),
+            Towns.UniqueBonus.Attack => Texts.Line("bonus.attack", ("amount", "+1")),
+            Towns.UniqueBonus.Defense => Texts.Line("bonus.defense", ("amount", "+1")),
+            Towns.UniqueBonus.Knowledge => Texts.Line("bonus.knowledge", ("amount", "+1")),
+            Towns.UniqueBonus.SpellPower => Texts.Line("bonus.spell-power", ("amount", "+1")),
+            Towns.UniqueBonus.Experience => Texts.Line("contents.experience", ("amount", $"+{Towns.UniqueBuildings.ExperienceBonus}")),
+            Towns.UniqueBonus.ManaSpring => Texts.Line("notice.unique-mana", ("mana", hero.Mana), ("most", hero.MaxMana)),
+            _ => Texts.Line("notice.unique-blessing"),
         };
-        return $"{hero.Name} visits the {name}: {gift}.";
+        return Texts.Line("notice.unique", ("hero", hero.Name), ("building", name), ("gift", gift));
     }
 }

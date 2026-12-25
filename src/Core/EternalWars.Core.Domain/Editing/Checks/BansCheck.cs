@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -21,58 +22,64 @@ internal sealed class BansCheck : IMapCheck
             yield break;
         }
 
-        foreach (var (kind, ids, known) in new (string, IReadOnlyList<string>, Func<string, bool>)[]
+        foreach (var (message, ids, known) in new (Func<string, string>, IReadOnlyList<string>, Func<string, bool>)[]
                  {
-                     ("hero", bans.Heroes, id => scenario.HeroRoster.Contains(id)), ("artifact", bans.Artifacts, id => scenario.Artifacts.Contains(id)),
-                     ("spell", bans.Spells, id => scenario.Spells.TryGet(id, out _)), ("skill", bans.Skills, id => Heroes.BuiltInSkills.Contains(id)),
+                     (id => Texts.Line("check.bans.unknown-hero", ("id", id)), bans.Heroes, id => scenario.HeroRoster.Contains(id)),
+                     (id => Texts.Line("check.bans.unknown-artifact", ("id", id)), bans.Artifacts, id => scenario.Artifacts.Contains(id)),
+                     (id => Texts.Line("check.bans.unknown-spell", ("id", id)), bans.Spells, id => scenario.Spells.TryGet(id, out _)),
+                     (id => Texts.Line("check.bans.unknown-skill", ("id", id)), bans.Skills, id => Heroes.BuiltInSkills.Contains(id)),
                  })
         {
             foreach (var id in ids.Where(i => !known(i)))
             {
-                yield return new(IssueSeverity.Error, $"The bans name the unknown {kind} '{id}'.");
+                yield return new(IssueSeverity.Error, message(id));
             }
         }
 
-        const string Kept = "(placed by hand, so it stays)";
+        // What the author placed by hand stays.
         foreach (var hero in scenario.Heroes)
         {
             if (!hero.IsPlaceholder && hero.Definition is { } type && bans.BansHero(type))
             {
-                yield return new(IssueSeverity.Warning, $"Hero {hero.Name} is of a banned type {Kept}.", hero.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.bans.hero-type", ("hero", hero.Name)), hero.Position);
             }
 
             foreach (var artifact in hero.Artifacts.AllWorn.Select(w => w.Id).Concat(hero.Artifacts.Backpack).Where(bans.BansArtifact).Distinct())
             {
-                yield return new(IssueSeverity.Warning, $"Hero {hero.Name} carries the banned artifact '{artifact}' {Kept}.", hero.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.bans.hero-artifact", ("hero", hero.Name), ("artifact", artifact)), hero.Position);
             }
 
             foreach (var spell in hero.IsPlaceholder ? [] : hero.Spells.Keys.Where(bans.BansSpell))
             {
-                yield return new(IssueSeverity.Warning, $"Hero {hero.Name} knows the banned spell '{spell}' {Kept}.", hero.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.bans.hero-spell", ("hero", hero.Name), ("spell", spell)), hero.Position);
             }
 
             foreach (var skill in hero.IsPlaceholder ? [] : hero.Skills.Levels.Keys.Where(bans.BansSkill))
             {
-                yield return new(IssueSeverity.Warning, $"Hero {hero.Name} has the banned skill '{skill}': it keeps it, but it is never offered.", hero.Position);
+                yield return new(IssueSeverity.Warning, Texts.Line("check.bans.hero-skill", ("hero", hero.Name), ("skill", skill)), hero.Position);
             }
         }
 
         foreach (var mapObject in scenario.Objects)
         {
-            var name = mapObject.Definition.Name;
+            var name = (mapObject as Town)?.Name ?? mapObject.Definition.Name;
             var banned = mapObject switch
             {
-                Prison { Hero: { } prisoner } when bans.BansHero(prisoner) => $"holds the banned hero '{prisoner}'",
-                ArtifactPickup { Artifact: { } artifact } when bans.BansArtifact(artifact) => $"is the banned artifact '{artifact}'",
-                Shrine { Spell: { } spell } when bans.BansSpell(spell) => $"teaches the banned spell '{spell}'",
-                WitchHut hut when hut.Skills.Where(bans.BansSkill).Select(s => (Common.SkillId?)s).FirstOrDefault() is { } skill => $"teaches the banned skill '{skill}'",
-                Town town when town.FixedGuildSpells.Where(bans.BansSpell).Select(s => (Common.SpellId?)s).FirstOrDefault() is { } spell => $"has the banned spell '{spell}' fixed in its guild",
-                PandorasBox box when box.Contents.Artifacts.Where(bans.BansArtifact).Select(a => (Common.ArtifactId?)a).FirstOrDefault() is { } artifact => $"holds the banned artifact '{artifact}'",
+                Prison { Hero: { } prisoner } when bans.BansHero(prisoner) => Texts.Line("check.bans.holds-hero", ("object", name), ("hero", prisoner)),
+                ArtifactPickup { Artifact: { } artifact } when bans.BansArtifact(artifact) =>
+                    Texts.Line("check.bans.is-artifact", ("object", name), ("artifact", artifact)),
+                Shrine { Spell: { } spell } when bans.BansSpell(spell) => Texts.Line("check.bans.teaches-spell", ("object", name), ("spell", spell)),
+                WitchHut hut when hut.Skills.Where(bans.BansSkill).Select(s => (Common.SkillId?)s).FirstOrDefault() is { } skill =>
+                    Texts.Line("check.bans.teaches-skill", ("object", name), ("skill", skill)),
+                Town town when town.FixedGuildSpells.Where(bans.BansSpell).Select(s => (Common.SpellId?)s).FirstOrDefault() is { } spell =>
+                    Texts.Line("check.bans.guild-spell", ("object", name), ("spell", spell)),
+                PandorasBox box when box.Contents.Artifacts.Where(bans.BansArtifact).Select(a => (Common.ArtifactId?)a).FirstOrDefault() is { } artifact =>
+                    Texts.Line("check.bans.holds-artifact", ("object", name), ("artifact", artifact)),
                 _ => null,
             };
             if (banned is not null)
             {
-                yield return new(IssueSeverity.Warning, $"{(mapObject is Town t ? t.Name : name)} {banned} {Kept}.", mapObject.Position);
+                yield return new(IssueSeverity.Warning, banned, mapObject.Position);
             }
         }
     }

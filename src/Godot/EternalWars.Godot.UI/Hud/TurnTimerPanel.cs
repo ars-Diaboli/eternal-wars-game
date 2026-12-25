@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Widgets;
 using EternalWars.Core.Domain.Turns;
 using Godot;
@@ -26,7 +27,7 @@ public partial class TurnTimerPanel : VBoxContainer
     private double _warningLeft;
 
     /// <summary>What the clock last showed: it is redrawn only when the second, the state or the warning changes, not every frame.</summary>
-    private (double Seconds, bool Stopped, bool Up, string? Warning, bool Red)? _shown;
+    private (double Seconds, bool Stopped, bool Up, string? Warning, bool Red, string Language)? _shown;
 
     /// <summary>What the pill says now; empty while the clock is hidden.</summary>
     public string Pill => Visible ? _clock.Text : "";
@@ -81,7 +82,7 @@ public partial class TurnTimerPanel : VBoxContainer
         var seconds = Math.Ceiling(left);
         var warning = _warningLeft > 0 && !up ? _warning : null;
         var red = TurnClockText.IsRed(left, stopped, up);
-        var shown = (seconds, stopped, up, warning, red);
+        var shown = (seconds, stopped, up, warning, red, Texts.Language); // a stopped clock too follows the language
         if (_shown == shown)
         {
             return;

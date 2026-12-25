@@ -3,6 +3,7 @@ using EternalWars.Core.Data.Records;
 using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared;
@@ -78,8 +79,8 @@ internal static class NewGameChoices
             choices.Add(FromFile(path, content));
         }
 
-        choices.Add(Built("Demo Valley", content => DemoScenario.Create(content: content), MapKind.Scenario));
-        choices.Add(Built("Two Towns", TownsScenario.Create, MapKind.Scenario));
+        choices.Add(Built(Texts.Line("game.new-game-choices.demo-valley"), content => DemoScenario.Create(content: content), MapKind.Scenario));
+        choices.Add(Built(Texts.Line("game.new-game-choices.two-towns"), TownsScenario.Create, MapKind.Scenario));
         choices.Add(Built(EmberMarchScenario.Name, EmberMarchScenario.Create, MapKind.Scenario));
         choices.AddRange(ArenaScenarios.All.Select(arena => Built(arena.Name, content => arena.Create(content), MapKind.Arena)));
         return choices;

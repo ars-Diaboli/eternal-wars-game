@@ -141,7 +141,7 @@ public class HeroReadoutTests
         var preview = ArtifactWearPreview.Of(state, hero, "centaurs-ax", fromOtherHero: true); // carried by the other hero of an exchange
 
         Assert.False(preview.CanWear);
-        Assert.Equal($"{hero.Name}'s backpack is full.", preview.Refusal);
+        Assert.Equal($"{hero.Name}'s backpack is full.", preview.Refusal?.Text);
         Assert.True(ArtifactWearPreview.Of(state, hero, "centaurs-ax").CanWear); // from its own backpack it changes places
     }
 
@@ -151,7 +151,7 @@ public class HeroReadoutTests
         var (state, hero) = Dressed(worn: ["ring-of-the-magi"]);
         var preview = ArtifactWearPreview.Of(state, hero, "collar-of-conjuring");
         Assert.False(preview.CanWear);
-        Assert.Contains("blocked by an assembled relic", preview.Refusal);
+        Assert.Contains("blocked by an assembled relic", preview.Refusal?.Text);
         Assert.Empty(preview.Changes);
     }
 

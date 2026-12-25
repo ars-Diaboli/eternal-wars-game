@@ -84,7 +84,11 @@ What keeps the written rules true without a reviewer (ADR-469, ADR-521; the stru
     (`Text`, `TooltipText`, `PlaceholderText`, `Title`, a dialog's texts, a spin box's `Prefix` / `Suffix`) holding a word, or holding two
     words with a space wherever it is passed; not keys, patterns, paths, log lines, exceptions, attributes or node names, and not the
     developers' own screens (the timing probes, the budget overlay, the style sample, the 2D harness). A single word handed to a helper is
-    not seen. New text goes in the text table (`Texts.Key`, `Texts.Line`), and a file moved to it has its count lowered.
+    not seen. The same scan reads the core with a list of its own, `CoreEnglishFiles`: text kept in a save, a map or the command log, a
+    content file's faults, and what developers read (ADR-756). New text goes in the text table (`Texts.Key`, `Texts.Line`, a rule's
+    `KeyedLine`), and a file moved to it has its count lowered;
+  - how a line is handed on (ADR-756): a control's text without arguments is its key (`Texts.Key`), no key stands inside a longer text or
+    another line, and no static field keeps a finished line. A line that reaches a control through a helper is not seen.
 - **Pinned work** (`WorkCountPinTests`, `Tools/WorkCounts.*.txt`): every work counter and the state's digest of two short computer
   games (a duel of four weeks, in which the two meet, and four players for two). A change that makes the AI search more, or play differently, fails with the old and new numbers. When the change is meant
   (a rule, a creature's numbers, an AI weight), rewrite the files with `EW_UPDATE_PINNED=1 dotnet test …` and read the difference

@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Localisation;
+
 namespace EternalWars.Core.Network;
 
 /// <summary>
@@ -53,7 +55,7 @@ public static class NetLimits
     public const int MaxDiscoveryText = ChatText.MaxLength;
 
     /// <summary>Why a link is turned away when too many are joining at once.</summary>
-    internal const string TooManyJoining = "Too many players are joining this host at once: try again in a moment.";
+    internal static KeyedLine TooManyJoining { get; } = KeyedLine.Of("lan.refused.too-many");
 
     /// <summary>How long a new link has to send its <see cref="JoinRequest"/>.</summary>
     public static readonly TimeSpan JoinTimeout = TimeSpan.FromSeconds(10);
@@ -80,7 +82,7 @@ public static class NetLimits
     public static readonly TimeSpan CommandWindow = TimeSpan.FromSeconds(20);
 
     /// <summary>Why a client's command beyond <see cref="Commands"/> is refused.</summary>
-    internal const string TooManyCommands = "Too many commands at once: wait a moment.";
+    internal static KeyedLine TooManyCommands { get; } = KeyedLine.Of("refusal.lan.too-many-commands");
 
     /// <summary>The chat lines a player may write in <see cref="ChatWindow"/>; the lines beyond are dropped, the writer told once.</summary>
     public const int ChatLines = 5;
@@ -117,13 +119,14 @@ public static class NetLimits
     {
         if (now - arrived > JoinTimeout)
         {
-            Refuse(connection, $"No join request came within {JoinTimeout.TotalSeconds:0} seconds.");
+            Refuse(connection, KeyedLine.Of("lan.refused.late", ("seconds", (int)JoinTimeout.TotalSeconds)));
         }
     }
 
-    internal static void Refuse(INetConnection connection, string reason)
+    /// <summary>Turns a link away: tells it why and closes it.</summary>
+    internal static void Refuse(INetConnection connection, KeyedLine reason)
     {
-        connection.Send(new JoinRefused(reason));
+        connection.Send(JoinRefused.For(reason));
         connection.Close(reason);
     }
 }
@@ -154,8 +157,6 @@ internal sealed class CommandAllowance
 /// </summary>
 internal sealed class ChatAllowance
 {
-    public const string TooFast = "You write too fast: wait a moment.";
-
     private readonly Queue<DateTimeOffset> _written = new();
     private bool _told;
 
@@ -176,7 +177,7 @@ internal sealed class ChatAllowance
 
         if (!_told)
         {
-            writer.Send(new ChatLine("", TooFast));
+            writer.Send(new ChatNotice(KeyedLine.Of("lan.chat.too-fast")));
             _told = true;
         }
 

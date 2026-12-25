@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -16,7 +17,7 @@ internal sealed class SignPostInspector : InspectorSection<SignPost>
     {
         var row = new HBoxContainer();
         form.In(InspectorPart.Messages).AddChild(row);
-        form.Text(row, "Message", ObjectProperties.SignMessage, signs, "What the sign says", UiSizes.InspectorTextWidth);
+        form.Text(row, Texts.Line("editor.object.message"), ObjectProperties.SignMessage, signs, Texts.Line("editor.object.sign-tip"), UiSizes.InspectorTextWidth);
     }
 }
 
@@ -27,8 +28,9 @@ internal sealed class PrisonInspector : InspectorSection<Prison>
     {
         var row = new HBoxContainer();
         form.In(InspectorPart.Contents).AddChild(row);
-        form.Picker(row, "Prisoner", [PickerItem.None("Random (drawn at start)"), .. form.HeroItems()], ObjectProperties.PrisonHero, prisons, h => h?.Value ?? "", k => k.Length > 0 ? new HeroTypeId(k) : (HeroTypeId?)null);
-        form.Spin(row, "Level (0 = rolled)", 0, 75, ObjectProperties.PrisonLevel, prisons, l => l ?? 0, n => n == 0 ? null : n);
+        form.Picker(row, Texts.Line("editor.object.prisoner"), [PickerItem.None(Texts.Line("editor.object.random-start")), .. form.HeroItems()],
+            ObjectProperties.PrisonHero, prisons, h => h?.Value ?? "", k => k.Length > 0 ? new HeroTypeId(k) : (HeroTypeId?)null);
+        form.Spin(row, Texts.Line("editor.object.level"), 0, 75, ObjectProperties.PrisonLevel, prisons, l => l ?? 0, n => n == 0 ? null : n);
     }
 }
 
@@ -39,12 +41,14 @@ internal sealed class ArtifactPickupInspector : InspectorSection<ArtifactPickup>
     {
         var row = new HBoxContainer();
         form.In(InspectorPart.Contents).AddChild(row);
-        var random = pickups.Select(p => p.Definition.Name).Distinct().Count() == 1 ? $"Random ({pickups[0].Definition.Name}, drawn at start)" : "Random (drawn at start)";
+        var random = pickups.Select(p => p.Definition.Name).Distinct().Count() == 1
+            ? Texts.Line("editor.object.random-named", ("kind", pickups[0].Definition.Name)) : Texts.Line("editor.object.random-start");
 
         // A written scroll counts as its blank artifact here; the spell row below sets what is written on it.
         var artifact = new ObjectProperty<ArtifactPickup, ArtifactId?>(
-            ObjectProperties.PickupArtifact.Name, p => p.Artifact is { } current ? ArtifactCatalog.BaseOf(current) : (ArtifactId?)null, (e, p, v) => e.Contents.SetArtifactPickup(p.Id, v));
-        form.Picker(row, "Artifact", [PickerItem.None(random), .. form.ArtifactItems()], artifact, pickups, a => a?.Value ?? "", k => k.Length > 0 ? new ArtifactId(k) : (ArtifactId?)null);
+            ObjectProperties.PickupArtifact.Step, p => p.Artifact is { } current ? ArtifactCatalog.BaseOf(current) : (ArtifactId?)null, (e, p, v) => e.Contents.SetArtifactPickup(p.Id, v));
+        form.Picker(row, Texts.Line("editor.object.artifact"), [PickerItem.None(random), .. form.ArtifactItems()], artifact, pickups,
+            a => a?.Value ?? "", k => k.Length > 0 ? new ArtifactId(k) : (ArtifactId?)null);
 
         // A spell scroll (ADR-136): the spell written on it, or a random one of its level drawn at game start.
         var catalog = form.Scenario.Artifacts;
@@ -53,7 +57,8 @@ internal sealed class ArtifactPickupInspector : InspectorSection<ArtifactPickup>
             var spellRow = new HBoxContainer();
             form.Box.AddChild(spellRow);
             var spells = InspectorForm.SpellItems(catalog.ScrollSpells(level).Select(id => catalog.Spells.Get(id)));
-            var spell = PicturePicker.Add(spellRow, "Spell", [PickerItem.None($"Random level {level} spell (drawn at start)"), .. spells], scroll.Spell?.Value ?? "");
+            var spell = PicturePicker.Add(spellRow, Texts.Line("editor.object.spell"),
+                [PickerItem.None(Texts.Line("editor.object.random-spell", ("level", level))), .. spells], scroll.Spell?.Value ?? "");
             spell.Picked += written => form.Edit(() => form.Editor.Contents.SetArtifactPickup(pickups[0].Id,
                 written.Length > 0 ? ArtifactCatalog.WithSpell(chosen, new SpellId(written)) : ArtifactCatalog.BaseOf(chosen)));
         }
@@ -67,11 +72,11 @@ internal sealed class WitchHutInspector : InspectorSection<WitchHut>
     {
         var row = new HBoxContainer();
         form.In(InspectorPart.Contents).AddChild(row);
-        List<PickerItem> skills = [PickerItem.None("Rolled at start"), .. InspectorForm.SkillItems()];
+        List<PickerItem> skills = [PickerItem.None(Texts.Line("editor.object.rolled-start")), .. InspectorForm.SkillItems()];
         var shared = ObjectProperties.WitchHutSkills.Shared(huts);
-        var first = PicturePicker.Add(row, "Skills", skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(0).Value);
-        var second = PicturePicker.Add(row, "and", skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(1).Value);
-        form.Box.AddChild(new Label { Text = "Set both, or leave both rolled; the two must differ." });
+        var first = PicturePicker.Add(row, Texts.Line("editor.object.skills"), skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(0).Value);
+        var second = PicturePicker.Add(row, Texts.Line("editor.object.skills-and"), skills, shared.Differs ? null : shared.Value.ElementAtOrDefault(1).Value);
+        form.Box.AddChild(new Label { Text = Texts.Key("editor.object.skills-tip") });
         void ApplyHut()
         {
             // Both or neither: a half-set hut waits for its second skill.
@@ -95,12 +100,13 @@ internal sealed class ShrineInspector : InspectorSection<Shrine>
         form.In(InspectorPart.Contents).AddChild(row);
         if (shrines.Select(s => s.SpellLevel).Distinct().Count() > 1)
         {
-            row.AddChild(new Label { Text = "The shrines are of different levels: select shrines of one level to set their spell", ThemeTypeVariation = UiTheme.QuietLabel });
+            row.AddChild(new Label { Text = Texts.Key("editor.object.shrines-differ"), ThemeTypeVariation = UiTheme.QuietLabel });
             return;
         }
 
         var spells = InspectorForm.SpellItems(ShrineRules.Candidates(form.Scenario.Spells, shrines[0].SpellLevel));
-        form.Picker(row, "Spell", [PickerItem.None("Drawn at start"), .. spells], ObjectProperties.ShrineSpell, shrines, s => s?.Value ?? "", k => k.Length > 0 ? new SpellId(k) : (SpellId?)null);
+        form.Picker(row, Texts.Line("editor.object.spell"), [PickerItem.None(Texts.Line("editor.object.drawn-start")), .. spells],
+            ObjectProperties.ShrineSpell, shrines, s => s?.Value ?? "", k => k.Length > 0 ? new SpellId(k) : (SpellId?)null);
     }
 }
 
@@ -113,10 +119,11 @@ internal sealed class TreasureChestInspector : InspectorSection<TreasureChest>
         form.In(InspectorPart.Contents).AddChild(row);
         var shared = ObjectProperties.ChestValues.Shared(chests);
         var values = shared.Differs ? null : shared.Value;
-        var fixedValues = new CheckBox { Text = shared.Differs ? $"Fixed values (else rolled) ({InspectorForm.Differs})" : "Fixed values (else rolled)", ButtonPressed = values is not null };
+        var fixedValues = new CheckBox { Text = shared.Differs ? $"{Texts.Line("editor.object.fixed-values")} ({InspectorForm.Differs})"
+            : Texts.Line("editor.object.fixed-values"), ButtonPressed = values is not null };
         row.AddChild(fixedValues);
-        var gold = row.AddSpin("Gold", values?.Gold ?? 1000, 0, 100000);
-        var experience = row.AddSpin("XP", values?.Experience ?? 500, 0, 100000);
+        var gold = row.AddSpin(Texts.Line("editor.object.gold"), values?.Gold ?? 1000, 0, 100000);
+        var experience = row.AddSpin(Texts.Line("editor.object.xp"), values?.Experience ?? 500, 0, 100000);
         if (shared.Differs)
         {
             // The values are one value: they are set after "Fixed values" is ticked (which sets the shown defaults on every chest).
@@ -156,7 +163,7 @@ internal static class GateLink
         where T : MapObject
     {
         form.In(InspectorPart.Links);
-        if (form.Single(gates, "the link") is not { } gate)
+        if (form.Single(gates, Texts.Line("editor.object.the-link")) is not { } gate)
         {
             return;
         }
@@ -165,9 +172,9 @@ internal static class GateLink
         {
             Text = gate.TeleportTarget switch
             {
-                null => "Not linked (use the LinkGates tool)",
-                { } target when form.Scenario.FindObject(target) is null => $"Linked to #{target.Value}, which is not on the map (use the LinkGates tool)",
-                _ => "The LinkGates tool changes the link.",
+                null => Texts.Line("editor.object.not-linked"),
+                { } target when form.Scenario.FindObject(target) is null => Texts.Line("editor.object.linked-off-map", ("target", target.Value)),
+                _ => Texts.Line("editor.object.link-tip"),
             },
         });
     }
@@ -179,9 +186,10 @@ internal sealed class ResourcePileInspector : InspectorSection<ResourcePile>
     protected override void Show(InspectorForm form, IReadOnlyList<ResourcePile> piles)
     {
         form.In(InspectorPart.Contents);
-        if (form.Single(piles, "the amount") is { } pile)
+        if (form.Single(piles, Texts.Line("editor.object.the-amount")) is { } pile)
         {
-            form.Box.AddChild(new Label { Text = pile.Amount is { } fixedAmount ? $"{fixedAmount} {pile.Resource}" : $"{pile.Resource}, amount rolled at game start" });
+            form.Box.AddChild(new Label { Text = pile.Amount is { } fixedAmount ? $"{fixedAmount} {pile.Resource.Name()}"
+                : Texts.Line("editor.object.amount-rolled", ("resource", pile.Resource)) });
         }
     }
 }
@@ -191,16 +199,15 @@ internal sealed class CombatPlaceInspector : InspectorSection<CombatPlace>
 {
     protected override void Show(InspectorForm form, IReadOnlyList<CombatPlace> places)
     {
-        if (form.Single(places, "the arena") is not { } place)
+        if (form.Single(places, Texts.Line("editor.object.the-arena")) is not { } place)
         {
             return;
         }
 
         form.Box.AddChild(new Label
         {
-            Text = $"The arena battle of day 2 (ADR-097): the defender stands on the entrance {place.VisitPosition}, the attacker on "
-                   + $"{place.AttackCell}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end "
-                   + $"of day 1 makes its owner the defender.{(form.Scenario.Rules.Arena ? "" : " The map is not an arena yet (conditions tab).")}",
+            Text = Texts.Line(form.Scenario.Rules.Arena ? Texts.Key("editor.object.arena-battle")
+                : Texts.Key("editor.object.arena-battle-not-yet"), ("defender", place.VisitPosition), ("attacker", place.AttackCell)),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
         });
@@ -211,5 +218,6 @@ internal sealed class CombatPlaceInspector : InspectorSection<CombatPlace>
 internal sealed class QuestSiteInspector : InspectorSection<QuestSite>
 {
     protected override void Show(InspectorForm form, IReadOnlyList<QuestSite> sites) =>
-        form.EventChoice("Quest", MapEventKind.Quest, ObjectProperties.QuestSiteQuest.Shared(sites), name => ObjectProperties.QuestSiteQuest.Apply(form.Editor, sites, name));
+        form.EventChoice(Texts.Line("editor.object.quest"), MapEventKind.Quest, ObjectProperties.QuestSiteQuest.Shared(sites),
+            name => ObjectProperties.QuestSiteQuest.Apply(form.Editor, sites, name));
 }

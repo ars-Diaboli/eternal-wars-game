@@ -44,13 +44,13 @@ public class CartographerAndMerchantTests
         session.State.GetPlayer(Blue).Resources = new ResourceSet(Gold: 2999);
         session.Step(A, Direction.North);
         Assert.Null(session.State.PendingDecision);
-        Assert.Contains("3000 gold", Assert.Single(refused).Reason, StringComparison.Ordinal);
+        Assert.Contains("3000 gold", Assert.Single(refused).Reason.Text, StringComparison.Ordinal);
 
         var (deep, _) = World<Cartographer>(BuiltInMapObjects.UndergroundCartographer);
         var noUnderground = new List<MapObjectRefused>();
         deep.Events.Subscribe<MapObjectRefused>(noUnderground.Add);
         deep.Step(A, Direction.North);
-        Assert.Contains("no underground", Assert.Single(noUnderground).Reason, StringComparison.Ordinal);
+        Assert.Contains("no underground", Assert.Single(noUnderground).Reason.Text, StringComparison.Ordinal);
     }
 
     [Fact]

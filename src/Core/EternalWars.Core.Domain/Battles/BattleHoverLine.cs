@@ -1,4 +1,4 @@
-using System.Globalization;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -24,17 +24,17 @@ public sealed record BattleHoverLine(string Subject, string Detail)
 
         var detail = action switch
         {
-            MoveAction => "Move here",
-            AttackAction attack when battle.FindUnit(attack.Target) is { } target =>
-                $"Attack the {target.Creature.Name}: {Describe(AttackEstimate.Melee(battle, active, target), target, ranged: false)}",
+            MoveAction => Texts.Line("battle.hover.move"),
+            AttackAction attack when battle.FindUnit(attack.Target) is { } target => Texts.Line("battle.hover.attack",
+                ("creature", target.Creature.Name), ("estimate", Describe(AttackEstimate.Melee(battle, active, target), target, ranged: false))),
             ShootAction shot when battle.FindUnit(shot.Target) is { } target =>
                 AttackEstimate.Shot(battle, active, target) is { } estimate
-                    ? $"Shoot the {target.Creature.Name}: {Describe(estimate, target, ranged: true)}"
-                    : $"Shoot the {target.Creature.Name}",
+                    ? Texts.Line("battle.hover.shoot", ("creature", target.Creature.Name), ("estimate", Describe(estimate, target, ranged: true)))
+                    : Texts.Line("battle.hover.shoot-plain", ("creature", target.Creature.Name)),
             ShootStructureAction structure when battle.Siege?.Find(structure.Structure) is { } aimed =>
-                $"Fire at the {BattleNarrator.StructureName(aimed.Kind)}",
+                Texts.Line("battle.hover.fire-at", ("structure", BattleNarrator.StructureName(aimed.Kind))),
             AttackStructureAction structure when battle.Siege?.Find(structure.Structure) is { } hit =>
-                $"Attack the {BattleNarrator.StructureName(hit.Kind)}",
+                Texts.Line("battle.hover.attack-structure", ("structure", BattleNarrator.StructureName(hit.Kind))),
             _ => null,
         };
         return detail is null ? null : new BattleHoverLine(active.Creature.Name, detail);
@@ -65,7 +65,9 @@ public sealed record BattleHoverLine(string Subject, string Detail)
         {
             // A move's second aim is the cell it goes to; a drain's or a martyr's, the own stack there.
             return new BattleHoverLine(
-                known.Spell.Name, target is null || !effect.SecondIsStack ? "Second aim here" : $"Second aim: the {target.Creature.Name}");
+                known.Spell.Name, target is null || !effect.SecondIsStack
+                    ? Texts.Line("battle.hover.second-cell")
+                    : Texts.Line("battle.hover.second-stack", ("creature", target.Creature.Name)));
         }
 
         var refusal = effect.TwoClicks ? null
@@ -73,24 +75,27 @@ public sealed record BattleHoverLine(string Subject, string Detail)
             : BattleMagic.CastRefusal(battle, active.Side, known.Spell.Id, target?.Id, cell);
         if (refusal is not null)
         {
-            return new BattleHoverLine(known.Spell.Name, refusal);
+            return new BattleHoverLine(known.Spell.Name, refusal.Text);
         }
 
         if (target is null)
         {
-            return new BattleHoverLine(known.Spell.Name, "Cast here");
+            return new BattleHoverLine(known.Spell.Name, Texts.Line("battle.hover.cast-here"));
         }
 
         if (!target.IsAlive)
         {
-            return new BattleHoverLine(known.Spell.Name, $"Cast at the fallen {target.Creature.Name}");
+            return new BattleHoverLine(known.Spell.Name, Texts.Line("battle.hover.cast-fallen", ("creature", target.Creature.Name)));
         }
 
         var power = creature ? BattleMagic.CreatureSpellPower(active) : (int?)null;
         var estimate = AttackEstimate.Spell(battle, active.Side, known, target.Id, cell, target, power);
         return new BattleHoverLine(
             known.Spell.Name,
-            estimate is null ? $"Cast at the {target.Creature.Name}" : $"Cast at the {target.Creature.Name}: {Describe(estimate, target, ranged: false, spell: true)}");
+            estimate is null
+                ? Texts.Line("battle.hover.cast", ("creature", target.Creature.Name))
+                : Texts.Line("battle.hover.cast-damage",
+                    ("creature", target.Creature.Name), ("estimate", Describe(estimate, target, ranged: false, spell: true))));
     }
 
     /// <summary>
@@ -99,20 +104,20 @@ public sealed record BattleHoverLine(string Subject, string Detail)
     /// </summary>
     public static string Describe(AttackEstimate estimate, BattleUnit target, bool ranged, bool spell = false)
     {
-        var damage = estimate.MinDamage == estimate.MaxDamage ? Text(estimate.MinDamage) : $"{Text(estimate.MinDamage)}–{Text(estimate.MaxDamage)}";
-        var kills = estimate.MinKills == target.Count ? $"all {Text(target.Count)} die"
-            : estimate.MaxKills == 0 ? "none die"
-            : estimate.MinKills == estimate.MaxKills ? $"{Text(estimate.MaxKills)} {(estimate.MaxKills == 1 ? "dies" : "die")}"
-            : $"{Text(estimate.MinKills)}–{Text(estimate.MaxKills)} die";
-        var line = $"{damage} damage, {kills}";
+        var damage = estimate.MinDamage == estimate.MaxDamage
+            ? Texts.Line("battle.hover.damage", ("damage", estimate.MinDamage))
+            : Texts.Line("battle.hover.damage-range", ("min", estimate.MinDamage), ("max", estimate.MaxDamage));
+        var kills = estimate.MinKills == target.Count ? Texts.Line("battle.hover.all-die", ("count", target.Count))
+            : estimate.MaxKills == 0 ? Texts.Line("battle.hover.none-die")
+            : estimate.MinKills == estimate.MaxKills ? Texts.Plural("battle.hover.die", estimate.MaxKills)
+            : Texts.Line("battle.hover.die-range", ("min", estimate.MinKills), ("max", estimate.MaxKills));
         if (spell)
         {
-            return line;
+            return Texts.Line("battle.hover.spell-blow", ("damage", damage), ("kills", kills));
         }
 
-        var answer = !estimate.StrikesBack ? "no return blow" : ranged ? "they shoot back" : "they strike back";
-        return $"{line}; {answer}";
+        var answer = Texts.Line(!estimate.StrikesBack ? Texts.Key("battle.hover.no-answer")
+            : ranged ? Texts.Key("battle.hover.shoot-back") : Texts.Key("battle.hover.strike-back"));
+        return Texts.Line("battle.hover.blow", ("damage", damage), ("kills", kills), ("answer", answer));
     }
-
-    private static string Text(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

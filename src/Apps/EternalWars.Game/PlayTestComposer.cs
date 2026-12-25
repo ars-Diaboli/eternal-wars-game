@@ -26,7 +26,7 @@ internal sealed class PlayTestComposer(GameParts parts, IGameFlow flow)
         var path = LaunchArguments.MapPath;
         if (test is not null && path is null)
         {
-            error = "A play-test needs its map: --map=<file>.";
+            error = Texts.Line("game.play-test.needs-map");
         }
         else if (test is not null && path is not null)
         {
@@ -49,7 +49,7 @@ internal sealed class PlayTestComposer(GameParts parts, IGameFlow flow)
         {
             parts.Screens.Loading.Clear();
             flow.ShowMainMenu();
-            var alert = new AcceptDialog { Title = "The play-test could not start", DialogText = error ?? "" };
+            var alert = new AcceptDialog { Title = Texts.Key("game.play-test.not-started"), DialogText = error ?? "" };
             parts.Root.AddChild(alert);
             alert.PopupCentered();
             return;
@@ -65,6 +65,7 @@ internal sealed class PlayTestComposer(GameParts parts, IGameFlow flow)
             parts.MapInput.Select(hero.Id, focus: true);
         }
 
-        parts.Status.Text = $"Play-test of {state.Map.Name} as player {test.Player}{(test.Others == PlayTestOthers.Off ? ", the others off" : "")}; not ranked.";
+        parts.Status.Text = Texts.Line(test.Others == PlayTestOthers.Off ? Texts.Key("game.play-test.status-alone")
+            : Texts.Key("game.play-test.status"), ("map", state.Map.Name), ("player", test.Player));
     }
 }

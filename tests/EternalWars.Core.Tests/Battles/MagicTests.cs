@@ -161,7 +161,7 @@ public class MagicTests
         hero.Skills.Set(MagicRules.MagicSkill(TownIds.Haven), SkillLevel.Basic);
         session.Step(A, Direction.North);
 
-        Assert.Equal($"{town.Name} has no mage guild.", MagicRules.CheckBuySpellBook(state, town));
+        Assert.Equal($"{town.Name} has no mage guild.", MagicRules.CheckBuySpellBook(state, town)?.Text);
         town.SetLevel(BuiltInBuildings.MageGuild, 1);
         session.Execute(new BuySpellBookCommand(Blue, town.Id)).ThrowIfRejected();
 
@@ -274,7 +274,7 @@ public class MagicTests
         Assert.Equal(1000 - 60, enemy.TopHealth); // 40 × (10 + 5) / 10
         Assert.Equal(15, battle.State.ManaOf(Attacker));
         Assert.Same(unit, battle.State.ActiveUnit);
-        Assert.Equal("The hero has already cast a spell this round.", battle.Engine.Cast(Attacker, "arcana.magic-arrow", enemy.Id, null));
+        Assert.Equal("The hero has already cast a spell this round.", battle.Engine.Cast(Attacker, "arcana.magic-arrow", enemy.Id, null)?.Text);
         Assert.Single(battle.Events.OfType<BattleSpellCast>());
     }
 
@@ -286,11 +286,11 @@ public class MagicTests
         var enemy = battle.Add(Defender, TestBattle.Fixed("enemy", 1), 1, 20, 0);
         battle.StartWith(unit);
 
-        Assert.Equal("The hero has no spell book.", BattleMagic.CastRefusal(battle.State, Defender, "arcana.magic-arrow", unit.Id, null));
-        Assert.StartsWith("The hero does not know", battle.Engine.Cast(Attacker, "chaos.fireball", null, new CellPosition(20, 0)));
-        Assert.StartsWith("Not enough mana", battle.Engine.Cast(Attacker, "arcana.slow", enemy.Id, null));
-        Assert.Equal("Magic Arrow is cast on enemy stacks.", battle.Engine.Cast(Attacker, "arcana.magic-arrow", unit.Id, null));
-        Assert.Equal("Bless is cast on own stacks.", battle.Engine.Cast(Attacker, "light.bless", enemy.Id, null));
+        Assert.Equal("The hero has no spell book.", BattleMagic.CastRefusal(battle.State, Defender, "arcana.magic-arrow", unit.Id, null)?.Text);
+        Assert.StartsWith("The hero does not know", battle.Engine.Cast(Attacker, "chaos.fireball", null, new CellPosition(20, 0))?.Text);
+        Assert.StartsWith("Not enough mana", battle.Engine.Cast(Attacker, "arcana.slow", enemy.Id, null)?.Text);
+        Assert.Equal("Magic Arrow is cast on enemy stacks.", battle.Engine.Cast(Attacker, "arcana.magic-arrow", unit.Id, null)?.Text);
+        Assert.Equal("Bless is cast on own stacks.", battle.Engine.Cast(Attacker, "light.bless", enemy.Id, null)?.Text);
         Assert.Empty(battle.Events.OfType<BattleSpellCast>());
     }
 
@@ -336,7 +336,7 @@ public class MagicTests
             new CreatureCapability(CapabilityKind.SpellResistance, 1)), 1, 20, 20);
         battle.StartWith(unit);
 
-        Assert.Equal("Magic Arrow has no effect on warded.", BattleMagic.CastRefusal(battle.State, Attacker, "arcana.magic-arrow", resistant.Id, null));
+        Assert.Equal("Magic Arrow has no effect on warded.", BattleMagic.CastRefusal(battle.State, Attacker, "arcana.magic-arrow", resistant.Id, null)?.Text);
         Assert.Null(battle.Engine.Cast(Attacker, "chaos.fireball", null, new CellPosition(20, 10)));
         Assert.Equal(50, immune.TopHealth);
     }

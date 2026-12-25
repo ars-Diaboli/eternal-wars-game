@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
@@ -30,8 +31,8 @@ internal sealed class CreaturesHandler : MapEventActionHandler<CreaturesAction>
     protected override EventAction Fix(MapEventActionContext context, CreaturesAction action) =>
         action with { Count = new NumberExpr(context.Evaluate(action.Count)) };
 
-    protected override string Describe(GameState state, CreaturesAction action) =>
-        $"{Signed(Amount(action.Count))} {(state.Creatures.TryGet(action.Creature, out var c) ? c.Name : action.Creature.Value)}";
+    protected override KeyedLine Describe(GameState state, CreaturesAction action) =>
+        KeyedLine.Of("event.gain.creatures", ("amount", Signed(Amount(action.Count))), ("creature", CreatureName(state, action.Creature)));
 
     private static void GiveHero(MapEventActionContext context, Hero hero, Common.CreatureId creature, int count)
     {
@@ -105,7 +106,8 @@ internal sealed class CreaturesHandler : MapEventActionHandler<CreaturesAction>
 
     protected override IEnumerable<EventExpr> Expressions(CreaturesAction action) => [action.Count];
 
-    protected override string Line(CreaturesAction action, GameState? state) => Gain(action.Count, CreatureName(state, action.Creature));
+    protected override string Line(CreaturesAction action, GameState? state) => Gain(
+        action.Count, Texts.Key("event.do.give"), Texts.Key("event.do.take"), ("what", CreatureName(state, action.Creature)));
 
     /// <summary>A hero's, if its army takes them (taken: down to what it has); a garrison's, at a smaller share.</summary>
     protected override EventWorth Worth(IMapEventValuer valuer, CreaturesAction action)

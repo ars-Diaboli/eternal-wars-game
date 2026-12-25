@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Objects;
 
@@ -11,24 +12,24 @@ internal sealed class CaptureObjectHandler : ScenarioConditionHandler
 
     public override bool IsVictory => true;
 
-    public override string Describe(GameState state, ScenarioCondition condition) => $"Capture {ObjectName(state, condition.Target)}";
+    public override KeyedLine Describe(GameState state, ScenarioCondition condition) => KeyedLine.Of("condition.capture", ("what", ObjectName(state, condition.Target)));
 
     public override bool WonBy(GameState state, ScenarioCondition condition, Player player) =>
         condition.Target is { } id && state.FindObject(id) is IFlaggable { Owner: { } owner } && OwnTeam(state, owner, player);
 
-    public override string Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
-        $"{player.Name} captured {ObjectName(state, condition.Target)}.";
+    public override KeyedLine Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
+        KeyedLine.Of("end.captured", ("player", player.Name), ("what", ObjectName(state, condition.Target)));
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name)
     {
         var target = condition.Target is { } targetId ? scenario.FindObject(targetId) : null;
         if (target is not IFlaggable flagged)
         {
-            return Missing(condition, "points at no object a player can own (a mine, dwelling, provider, garrison or town)");
+            return new(IssueSeverity.Error, Texts.Line("check.condition.no-owned-object", ("condition", name)));
         }
 
         return flagged.Owner is { } owner && OwnedAtStart(scenario, condition, owner)
-            ? new(IssueSeverity.Warning, $"'{name}': the object is owned from the start, so the game would end at once.", target.Position)
+            ? new(IssueSeverity.Warning, Texts.Line("check.condition.object-owned", ("condition", name)), target.Position)
             : null;
     }
 }

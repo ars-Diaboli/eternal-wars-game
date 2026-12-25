@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Artifacts;
 
@@ -14,14 +15,14 @@ namespace EternalWars.Core.Domain.Artifacts;
 public static class ExchangeTransferPreview
 {
     /// <summary>Why <paramref name="player"/> cannot move <paramref name="kind"/> from <paramref name="from"/> to <paramref name="to"/> now, or null.</summary>
-    public static string? Artifacts(GameState state, PlayerId player, HeroId from, HeroId to, ArtifactTransfer kind)
+    public static KeyedLine? Artifacts(GameState state, PlayerId player, HeroId from, HeroId to, ArtifactTransfer kind)
     {
         ArgumentNullException.ThrowIfNull(state);
         return ArtifactPair(state, player, from, to) ?? Refusal(state.Artifacts, state.GetHero(from), state.GetHero(to), kind);
     }
 
     /// <summary>Why <paramref name="player"/> cannot give every machine <paramref name="to"/> lacks from <paramref name="from"/> now, or null.</summary>
-    public static string? Machines(GameState state, PlayerId player, HeroId from, HeroId to)
+    public static KeyedLine? Machines(GameState state, PlayerId player, HeroId from, HeroId to)
     {
         ArgumentNullException.ThrowIfNull(state);
         return MachinePair(state, player, from, to) ?? MachinesRefusal(state.GetHero(from), state.GetHero(to));
@@ -31,12 +32,12 @@ public static class ExchangeTransferPreview
     /// Two own heroes whose exchange is open may trade artifacts: a garrison hero too (ADR-112), in its town's exchange (HXS-6). Any other question
     /// stops them.
     /// </summary>
-    internal static string? ArtifactPair(GameState state, PlayerId player, HeroId fromId, HeroId toId)
+    internal static KeyedLine? ArtifactPair(GameState state, PlayerId player, HeroId fromId, HeroId toId)
     {
         var from = state.GetHero(fromId);
         if (from.Owner != player)
         {
-            return $"{from.Name} does not belong to {player}.";
+            return KeyedLine.Of("refusal.hero-not-owned", ("hero", from.Name), ("player", player));
         }
 
         if (state.PendingDecision is not null and not HeroExchangeDecision)
@@ -47,59 +48,62 @@ public static class ExchangeTransferPreview
         var to = state.GetHero(toId);
         if (to.Owner != player)
         {
-            return $"{to.Name} does not belong to {player}.";
+            return KeyedLine.Of("refusal.hero-not-owned", ("hero", to.Name), ("player", player));
         }
 
         if (from == to)
         {
-            return "A hero cannot give an artifact to itself.";
+            return KeyedLine.Of("refusal.artifact.to-itself");
         }
 
-        return IsOpen(state, from.Id, to.Id) ? null : "Artifacts change hands only while the exchange of the two heroes is open.";
+        return IsOpen(state, from.Id, to.Id) ? null : KeyedLine.Of("refusal.artifact.exchange-closed");
     }
 
     /// <summary>Two own heroes whose exchange is open may trade war machines (a garrison hero in its town's exchange too, HXS-6).</summary>
-    internal static string? MachinePair(GameState state, PlayerId player, HeroId fromId, HeroId toId)
+    internal static KeyedLine? MachinePair(GameState state, PlayerId player, HeroId fromId, HeroId toId)
     {
         var (from, to) = (state.GetHero(fromId), state.GetHero(toId));
         if (from.Owner != player || to.Owner != player)
         {
-            return "Both heroes must belong to the player.";
+            return KeyedLine.Of("refusal.heroes-not-own");
         }
 
-        return from != to && IsOpen(state, from.Id, to.Id) ? null : "War machines change hands only while the exchange of the two heroes is open.";
+        return from != to && IsOpen(state, from.Id, to.Id) ? null : KeyedLine.Of("refusal.machine.exchange-closed");
     }
 
     /// <summary>What the two heroes hold allows the transfer: something to move, and room in the receiver's backpack for what it carries.</summary>
-    internal static string? Refusal(ArtifactCatalog catalog, Hero from, Hero to, ArtifactTransfer kind)
+    internal static KeyedLine? Refusal(ArtifactCatalog catalog, Hero from, Hero to, ArtifactTransfer kind)
     {
         switch (kind)
         {
             case ArtifactTransfer.All:
                 var (wear, carry) = PlanGiveAll(catalog, from, to);
-                return wear.Count + carry.Count == 0 ? $"{from.Name} has no artifacts to give." : RoomRefusal(to, carry.Count);
+                return wear.Count + carry.Count == 0 ? KeyedLine.Of("refusal.artifact.none-to-give", ("hero", from.Name)) : RoomRefusal(to, carry.Count);
             case ArtifactTransfer.Backpack:
-                return from.Artifacts.Backpack.Count == 0 ? $"{from.Name} carries nothing." : RoomRefusal(to, from.Artifacts.Backpack.Count);
+                return from.Artifacts.Backpack.Count == 0 ? KeyedLine.Of("refusal.artifact.carries-nothing", ("hero", from.Name))
+                    : RoomRefusal(to, from.Artifacts.Backpack.Count);
             case ArtifactTransfer.SwapWorn:
-                return !from.Artifacts.AllWorn.Any() && !to.Artifacts.AllWorn.Any() ? $"Neither {from.Name} nor {to.Name} wears an artifact."
-                    : from.Artifacts.AllWorn.SequenceEqual(to.Artifacts.AllWorn) ? $"{from.Name} and {to.Name} wear the same artifacts." // ADR-525
+                return !from.Artifacts.AllWorn.Any() && !to.Artifacts.AllWorn.Any()
+                    ? KeyedLine.Of("refusal.artifact.neither-wears", ("first", from.Name), ("second", to.Name))
+                    : from.Artifacts.AllWorn.SequenceEqual(to.Artifacts.AllWorn)
+                        ? KeyedLine.Of("refusal.artifact.wear-the-same", ("first", from.Name), ("second", to.Name)) // ADR-525
                     : null;
             default:
-                return $"Unknown transfer {kind}.";
+                return KeyedLine.Of("refusal.artifact.unknown-transfer", ("kind", kind));
         }
     }
 
     /// <summary>The receiver has a machine of each slot the giver has.</summary>
-    internal static string? MachinesRefusal(Hero from, Hero to) =>
-        from.WarMachines.Count == 0 ? $"{from.Name} has no war machine."
-        : from.WarMachines.All(to.WarMachines.Contains) ? $"{to.Name} already has every machine {from.Name} has."
+    internal static KeyedLine? MachinesRefusal(Hero from, Hero to) =>
+        from.WarMachines.Count == 0 ? KeyedLine.Of("refusal.machine.has-none", ("hero", from.Name))
+        : from.WarMachines.All(to.WarMachines.Contains) ? KeyedLine.Of("refusal.machine.has-every", ("receiver", to.Name), ("giver", from.Name))
         : null;
 
     /// <summary>Whether <paramref name="hero"/>'s backpack takes <paramref name="count"/> more artifacts.</summary>
-    internal static string? RoomRefusal(Hero hero, int count)
+    internal static KeyedLine? RoomRefusal(Hero hero, int count)
     {
         var room = ArtifactSlots.BackpackSize - hero.Artifacts.Backpack.Count;
-        return count > room ? $"{hero.Name}'s backpack has room for {room} more artifact(s), not {count}." : null;
+        return count > room ? KeyedLine.Plural("refusal.artifact.backpack-room", room, ("hero", hero.Name), ("artifacts", count)) : null;
     }
 
     /// <summary>

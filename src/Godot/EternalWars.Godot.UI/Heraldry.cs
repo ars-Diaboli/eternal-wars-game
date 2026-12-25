@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Turns;
 using Godot;
 
 namespace EternalWars.Godot.UI;
@@ -25,6 +28,10 @@ public static class Heraldry
     /// <summary>The crest of the town type or group <paramref name="id"/> at <paramref name="size"/> pixels, or null.</summary>
     public static Texture2D? Crest(TownTypeId? id, int size = RowSize) => Load("crest_", id?.Value, size);
 
+    /// <summary>The name of a faction or, for <see cref="WeekEventSettings.Neutral"/>, of the creatures that belong to none.</summary>
+    public static string FactionName(string faction) =>
+        faction == WeekEventSettings.Neutral ? Texts.Line("browse.group.neutral") : BuiltInMapObjects.TownName(faction);
+
     /// <summary>The charge (the crest's figure alone) of <paramref name="id"/> at <paramref name="size"/> pixels, or null.</summary>
     public static Texture2D? Charge(string? id, int size = RowSize) => Load("charge_", id, size);
 
@@ -36,13 +43,13 @@ public static class Heraldry
     {
         if (Crest(townType, size) is not { } texture)
         {
-            return new Label { Text = townType.Value };
+            return new Label { Text = BuiltInMapObjects.TownName(townType) };
         }
 
         return new TextureRect
         {
             Texture = texture,
-            TooltipText = townType.Value,
+            TooltipText = BuiltInMapObjects.TownName(townType),
             MouseFilter = Control.MouseFilterEnum.Pass,
             StretchMode = TextureRect.StretchModeEnum.KeepCentered,
             CustomMinimumSize = new Vector2(size, size),
@@ -86,11 +93,11 @@ public static class Heraldry
     {
         if (Crest(townType, UiIcons.ButtonSize) is { } texture)
         {
-            choice.AddIconItem(texture, text ?? townType.Value);
+            choice.AddIconItem(texture, text ?? BuiltInMapObjects.TownName(townType));
         }
         else
         {
-            choice.AddItem(text ?? townType.Value);
+            choice.AddItem(text ?? BuiltInMapObjects.TownName(townType));
         }
     }
 

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using Godot;
 using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
@@ -67,27 +68,27 @@ internal sealed partial class TemplateInspector : VBoxContainer
     /// <summary>Several zones selected (ADR-271): which, and what can be done with all of them.</summary>
     private void ShowZones(IReadOnlyList<string> ids)
     {
-        _form.Heading($"{ids.Count} zones selected");
+        _form.Heading(Texts.Plural("template.inspector.zones-selected", ids.Count));
         AddChild(new Label { Text = string.Join(", ", ids), AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var inner = _session.Copy(ids)?.Connections.Count ?? 0;
-        AddChild(new Label { Text = $"{inner} connection(s) between them go with a copy." });
+        AddChild(new Label { Text = Texts.Plural("template.inspector.connections", inner) });
         var align = new HBoxContainer();
         AddChild(align);
-        Button(align, "Align in a row", () => _edits.Align(GraphLine.Row));
-        Button(align, "Align in a column", () => _edits.Align(GraphLine.Column));
+        Button(align, Texts.Line("template.graph.align-row"), () => _edits.Align(GraphLine.Row));
+        Button(align, Texts.Line("template.graph.align-column"), () => _edits.Align(GraphLine.Column));
         if (ids.Count >= 3)
         {
-            Button(align, "Spread across", () => _edits.Spread(GraphLine.Row));
-            Button(align, "Spread down", () => _edits.Spread(GraphLine.Column));
+            Button(align, Texts.Line("template.graph.spread-row"), () => _edits.Spread(GraphLine.Row));
+            Button(align, Texts.Line("template.graph.spread-column"), () => _edits.Spread(GraphLine.Column));
         }
 
         var edit = new HBoxContainer();
         AddChild(edit);
-        Button(edit, "Copy (Ctrl+C)", () => _say(_edits.Copy(cut: false)), UiIcon.Copy);
-        Button(edit, "Duplicate (Ctrl+D)", () => _say(_edits.Duplicate()), UiIcon.Duplicate);
-        Button(edit, "Remove zones (Del)", () => _say(_edits.Delete()), UiIcon.Delete);
+        Button(edit, Texts.Line("template.inspector.copy"), () => _say(_edits.Copy(cut: false)), UiIcon.Copy);
+        Button(edit, Texts.Line("template.inspector.duplicate"), () => _say(_edits.Duplicate()), UiIcon.Duplicate);
+        Button(edit, Texts.Line("template.inspector.remove"), () => _say(_edits.Delete()), UiIcon.Delete);
         var refusal = _session.MirrorRefusal(ids);
-        var mirror = new Button { Text = "Make mirror images", Disabled = refusal is not null, TooltipText = refusal ?? "" };
+        var mirror = new Button { Text = Texts.Key("template.inspector.mirror"), Disabled = refusal is not null, TooltipText = refusal ?? "" };
         mirror.Pressed += () => _say(_edits.Mirror(ids));
         AddChild(mirror);
     }

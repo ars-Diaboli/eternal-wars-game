@@ -26,7 +26,7 @@ internal sealed class HeroDismissSection : HeroSection
         Button.Pressed += Ask;
     }
 
-    public Button Button { get; } = new Button { Text = Texts.Line("hero.dismiss") }.WithIcon(UiIcon.DismissHero);
+    public Button Button { get; } = new Button { Text = Texts.Key("hero.dismiss") }.WithIcon(UiIcon.DismissHero);
 
     protected override Node Anchor => Button;
 
@@ -60,7 +60,7 @@ internal sealed class HeroDismissSection : HeroSection
         if (HeroDismissal.Check(State, player, hero) is { } reason)
         {
             Show(hero); // greyed now
-            Panel.ShowStatus(reason);
+            Panel.ShowStatus(reason.Text);
             return;
         }
 
@@ -69,7 +69,7 @@ internal sealed class HeroDismissSection : HeroSection
         var body = new VBoxContainer();
         if (question.Losses.Count > 0)
         {
-            body.AddChild(new Label { Text = Texts.Line("hero.dismiss-losses"), Modulate = UiTheme.TextCaution });
+            body.AddChild(new Label { Text = Texts.Key("hero.dismiss-losses"), Modulate = UiTheme.TextCaution });
             var lines = ConfirmDialog.Lines([.. question.Losses]);
             var scroll = HeroScreenPanel.Scrolled("LostPossessions", lines);
             scroll.CustomMinimumSize = UiSizes.Size(UiSizes.MessageWidth, 1);

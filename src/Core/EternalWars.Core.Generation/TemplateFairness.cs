@@ -61,9 +61,9 @@ public sealed record TemplateFairness
     /// <summary>A measure's name, for the template editor's rows.</summary>
     public static string NameOf(FairnessMeasure measure) => measure switch
     {
-        FairnessMeasure.MineDistance => "mines",
-        FairnessMeasure.TreasureValue => "treasure",
-        _ => "guard way",
+        FairnessMeasure.MineDistance => Texts.Line("template.measure.mines"),
+        FairnessMeasure.TreasureValue => Texts.Line("template.measure.treasure"),
+        _ => Texts.Line("template.measure.guard-way"),
     };
 
     /// <summary>Whether every rule is one the format defines (a number read from a file may not be); a method, so it is not written to the file.</summary>

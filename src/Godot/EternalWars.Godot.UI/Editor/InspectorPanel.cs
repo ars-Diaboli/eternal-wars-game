@@ -96,7 +96,7 @@ public partial class InspectorPanel : VBoxContainer
         }
         else
         {
-            AddChild(new Label { Text = Texts.Line("inspector.select") });
+            AddChild(new Label { Text = Texts.Key("inspector.select") });
         }
 
         _form.End();
@@ -111,14 +111,14 @@ public partial class InspectorPanel : VBoxContainer
     {
         var row = new HBoxContainer();
         identity.AddChild(row);
-        row.AddChild(new Label { Text = Texts.Line("inspector.name") });
+        row.AddChild(new Label { Text = Texts.Key("inspector.name") });
         var name = new LineEdit
         {
             Text = mapObject.Name ?? "",
-            PlaceholderText = Texts.Line("inspector.none"),
+            PlaceholderText = Texts.Key("inspector.none"),
             MaxLength = MapObject.NameLength,
             CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNameWidth),
-            TooltipText = Texts.Line("inspector.name.hint"),
+            TooltipText = Texts.Key("inspector.name.hint"),
         };
         // Applies only a change typed over the name shown, while the object still has it: a field freed after an undo must not apply again.
         var shown = mapObject.Name ?? "";

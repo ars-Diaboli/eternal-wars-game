@@ -7,11 +7,11 @@ using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
 
-/// <summary>A colour of a saved game: whether a person plays it (else the computer does, for good) and what it holds, in words.</summary>
-public sealed record SavedSeat(PlayerId Id, string Colour, bool IsPerson, string Details);
+/// <summary>A colour of a saved game: whether a person plays it (else the computer does, for good) and a line about what it holds.</summary>
+public sealed record SavedSeat(PlayerId Id, string Colour, bool IsPerson, KeyedLine Details);
 
 /// <summary>A saved game as loaded: its title (map and save), lines about it (date, whose turn) and its colours still in the game.</summary>
-public sealed record SavedGameView(string Title, IReadOnlyList<string> Lines, IReadOnlyList<SavedSeat> Seats);
+public sealed record SavedGameView(KeyedLine Title, IReadOnlyList<KeyedLine> Lines, IReadOnlyList<SavedSeat> Seats);
 
 /// <summary>
 /// A saved game with several people's colours, before it goes on (ADR-196): the save (a list of the saves), and for each colour a person plays
@@ -31,7 +31,7 @@ public partial class SavedGameScreen : PanelContainer
     private readonly GridContainer _seats = new() { Columns = 4 };
     private readonly Label _message = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
     private readonly Label _waiting = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.MessageWidth) };
-    private readonly Button _start = new Button { Text = Texts.Line("lan.start") }.WithIcon(UiIcon.Confirm, keepText: true);
+    private readonly Button _start = new Button { Text = Texts.Key("lan.start") }.WithIcon(UiIcon.Confirm, keepText: true);
     private readonly Dictionary<PlayerId, OptionButton> _controllers = [];
     private readonly Dictionary<PlayerId, Label> _joined = [];
     private readonly List<string> _paths = [];
@@ -72,7 +72,7 @@ public partial class SavedGameScreen : PanelContainer
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         columns.AddChild(rows);
 
-        rows.AddChild(new Label { Text = Lan is null ? Texts.Line("lan.load") : Texts.Line("lan.saved"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Lan is null ? Texts.Key("lan.load") : Texts.Key("lan.saved"), ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
         foreach (var save in saves.Where(s => s.Loadable))
         {
             _saves.AddItem(save.Label);
@@ -81,7 +81,7 @@ public partial class SavedGameScreen : PanelContainer
 
         _saves.Select(Math.Max(0, selected is null ? 0 : _paths.IndexOf(selected)));
         _saves.ItemSelected += _ => Choose();
-        rows.AddRow(Texts.Line("lan.save"), _saves, 80);
+        rows.AddRow(Texts.Key("lan.save"), _saves, 80);
         rows.AddChild(_title);
         rows.AddChild(_lines);
         _seats.AddThemeConstantOverride("h_separation", UiSpacing.Gap * 2);
@@ -99,7 +99,7 @@ public partial class SavedGameScreen : PanelContainer
         }
 
         rows.AddChild(_message);
-        var back = new Button { Text = Texts.Line("lan.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+        var back = new Button { Text = Texts.Key("lan.back") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
         back.Pressed += () => BackRequested?.Invoke();
         _start.Pressed += Start;
         rows.AddChild(Screens.ButtonRow(_start, back));
@@ -127,10 +127,10 @@ public partial class SavedGameScreen : PanelContainer
     {
         _game = game;
         _openConfirmed = false;
-        _start.SetLabel(Texts.Line("lan.start"));
+        _start.SetLabel(Texts.Key("lan.start"));
         _start.Disabled = game is null;
-        _title.Text = game?.Title ?? "";
-        _lines.Text = game is null ? "" : string.Join("\n", game.Lines);
+        _title.Text = game?.Title.Text ?? "";
+        _lines.Text = game is null ? "" : string.Join("\n", game.Lines.Select(l => l.Text));
         _message.Text = "";
         _seats.ClearChildren(detach: true);
         _controllers.Clear();
@@ -156,13 +156,13 @@ public partial class SavedGameScreen : PanelContainer
             }
             else
             {
-                _seats.AddChild(new Label { Text = Texts.Line("lan.computer") });
+                _seats.AddChild(new Label { Text = Texts.Key("lan.computer") });
             }
 
             var joined = new Label { CustomMinimumSize = UiSizes.Width(Lan is null ? 0 : UiSizes.JoinedWidth) };
             _joined[seat.Id] = joined;
             _seats.AddChild(joined);
-            _seats.AddChild(new Label { Text = seat.Details });
+            _seats.AddChild(new Label { Text = seat.Details.Text });
         }
 
         Changed();
@@ -186,7 +186,7 @@ public partial class SavedGameScreen : PanelContainer
 
     /// <summary>The game as set up now: how each colour is played, for the joined players.</summary>
     public LanSetup Describe() => new(
-        _game?.Title ?? "",
+        _game?.Title ?? KeyedLine.Written(""),
         _game?.Lines ?? [],
         _game is null ? [] : [.. _game.Seats.Select(s => new LanSeat(s.Id, s.Colour, KindOf(s.Id), s.Details))]);
 
@@ -205,16 +205,16 @@ public partial class SavedGameScreen : PanelContainer
         var controller = new OptionButton
         {
             TooltipText = Lan is null
-                ? Texts.Line("lan.here.tip")
-                : Texts.Line("lan.remote.tip"),
+                ? Texts.Key("lan.here.tip")
+                : Texts.Key("lan.remote.tip"),
         };
-        controller.AddItem(Texts.Line("lan.here"), Here);
+        controller.AddItem(Texts.Key("lan.here"), Here);
         if (Lan is not null)
         {
-            controller.AddItem(Texts.Line("lan.remote"), Remote);
+            controller.AddItem(Texts.Key("lan.remote"), Remote);
         }
 
-        controller.AddItem(Texts.Line("lan.computer"), Computer);
+        controller.AddItem(Texts.Key("lan.computer"), Computer);
         controller.Select(controller.GetItemIndex(selected));
         return controller;
     }
@@ -229,7 +229,7 @@ public partial class SavedGameScreen : PanelContainer
     private void Changed()
     {
         _openConfirmed = false;
-        _start.SetLabel(Texts.Line("lan.start"));
+        _start.SetLabel(Texts.Key("lan.start"));
         ShowJoined();
         LanChanged?.Invoke(Describe());
     }
@@ -268,7 +268,7 @@ public partial class SavedGameScreen : PanelContainer
         if (open.Count > 0 && !_openConfirmed)
         {
             _openConfirmed = true;
-            _start.SetLabel(Texts.Line("lan.anyway"));
+            _start.SetLabel(Texts.Key("lan.anyway"));
             ShowMessage(Texts.Line("lan.unclaimed", ("colours", string.Join(", ", open))));
             return;
         }

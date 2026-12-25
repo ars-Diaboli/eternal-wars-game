@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -355,7 +356,8 @@ public sealed class BattleStage(
                 }
 
                 var striker = e.Kind is BattleAttackKind.Melee or BattleAttackKind.Retaliation ? attacker : null;
-                var caption = e.Luck switch { HitLuck.Lucky => $"-{e.Killed} lucky!", HitLuck.Unlucky => $"-{e.Killed} unlucky", _ => $"-{e.Killed}" };
+                var caption = e.Luck switch { HitLuck.Lucky => Texts.Line("map.battle-stage.lucky", ("killed", e.Killed)),
+                    HitLuck.Unlucky => Texts.Line("map.battle-stage.unlucky", ("killed", e.Killed)), _ => $"-{e.Killed}" };
                 Animations.Hit(t, target, caption, to, direction, striker);
             },
             () =>
@@ -502,10 +504,10 @@ public sealed class BattleStage(
 
         var caption = e.Effect switch
         {
-            MoraleEffect.ExtraAction => "Morale!",
-            MoraleEffect.Haste => "Eager",
-            MoraleEffect.SkipTurn => "Freezes",
-            MoraleEffect.Slow => "Hesitant",
+            MoraleEffect.ExtraAction => Texts.Line("map.battle-stage.morale"),
+            MoraleEffect.Haste => Texts.Line("map.battle-stage.eager"),
+            MoraleEffect.SkipTurn => Texts.Line("map.battle-stage.freezes"),
+            MoraleEffect.Slow => Texts.Line("map.battle-stage.hesitant"),
             _ => string.Empty,
         };
         var line = Line(e);

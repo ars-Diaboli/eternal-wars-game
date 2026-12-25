@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Network;
 
@@ -18,7 +19,7 @@ public interface INetConnection : IDisposable
     bool IsClosed { get; }
 
     /// <summary>Why the link went down; null while it is up.</summary>
-    string? CloseReason { get; }
+    KeyedLine? CloseReason { get; }
 
     /// <summary>Sends a message without waiting for the other side; nothing happens once the link is down.</summary>
     void Send(NetMessage message);
@@ -27,7 +28,7 @@ public interface INetConnection : IDisposable
     bool TryReceive(out NetMessage message);
 
     /// <summary>Takes the link down for both ends; what was sent before still goes out, for a moment.</summary>
-    void Close(string reason);
+    void Close(KeyedLine reason);
 }
 
 /// <summary>
@@ -63,7 +64,7 @@ public sealed class TcpConnection : INetConnection
     private readonly long _maxBytesWaitingToSend;
     private readonly bool _fromClient;
     private long _bytesWaitingToSend;
-    private string? _closeReason;
+    private KeyedLine? _closeReason;
 
     /// <param name="client">The connected socket.</param>
     /// <param name="maxMessageBytes">The biggest message read; a longer one closes the link before anything is allocated for it.</param>
@@ -104,7 +105,7 @@ public sealed class TcpConnection : INetConnection
 
     public bool IsClosed => Volatile.Read(ref _closeReason) is not null;
 
-    public string? CloseReason => Volatile.Read(ref _closeReason);
+    public KeyedLine? CloseReason => Volatile.Read(ref _closeReason);
 
     /// <summary>
     /// Connects to a host, waiting for it (<see cref="ConnectAsync(string, int, TimeSpan, CancellationToken)"/>); throws <see cref="SocketException"/> or <see cref="TimeoutException"/>
@@ -137,7 +138,7 @@ public sealed class TcpConnection : INetConnection
             }
             catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
             {
-                throw new TimeoutException($"No host answered at {host}:{port} within {timeout.TotalSeconds:0} seconds.");
+                throw new TimeoutException(Texts.Line("lan.no-host", ("host", host), ("port", port), ("seconds", (int)Math.Round(timeout.TotalSeconds))));
             }
         }
         catch
@@ -160,7 +161,7 @@ public sealed class TcpConnection : INetConnection
         if (Interlocked.Add(ref _bytesWaitingToSend, frame.Count) > _maxBytesWaitingToSend)
         {
             Release(frame);
-            Drop($"More than {_maxBytesWaitingToSend} bytes wait to be sent: the other side stopped reading.");
+            Drop(KeyedLine.Of("lan.closed.waiting", ("bytes", _maxBytesWaitingToSend)));
             return;
         }
 
@@ -201,7 +202,7 @@ public sealed class TcpConnection : INetConnection
         }
     }
 
-    public void Close(string reason)
+    public void Close(KeyedLine reason)
     {
         if (!MarkClosed(reason))
         {
@@ -212,17 +213,17 @@ public sealed class TcpConnection : INetConnection
         _outgoing.CompleteAdding();
     }
 
-    public void Dispose() => Close("Closed.");
+    public void Dispose() => Close(KeyedLine.Of("lan.closed.connection"));
 
     /// <summary>Takes the link down at once, dropping what waits to be sent.</summary>
-    private void Drop(string reason)
+    private void Drop(KeyedLine reason)
     {
         MarkClosed(reason);
         _outgoing.CompleteAdding();
         _client.Dispose();
     }
 
-    private bool MarkClosed(string reason) => Interlocked.CompareExchange(ref _closeReason, reason, null) is null;
+    private bool MarkClosed(KeyedLine reason) => Interlocked.CompareExchange(ref _closeReason, reason, null) is null;
 
     private void Release(ArraySegment<byte> frame)
     {
@@ -278,11 +279,11 @@ public sealed class TcpConnection : INetConnection
         }
         catch (Exception e) when (e is OperationCanceledException or IOException { InnerException: SocketException { SocketErrorCode: SocketError.TimedOut } })
         {
-            Drop($"Nothing could be sent for {timeout.TotalSeconds:0.#} seconds: the other side stopped reading.");
+            Drop(KeyedLine.Of("lan.closed.not-sent", ("seconds", timeout.TotalSeconds)));
         }
         catch (Exception e)
         {
-            Drop(e.Message);
+            Drop(KeyedLine.Written(e.Message));
         }
         finally
         {
@@ -331,13 +332,13 @@ public sealed class TcpConnection : INetConnection
         }
         catch (EndOfStreamException)
         {
-            Close("The other side closed the connection.");
+            Close(KeyedLine.Of("lan.closed.other-side"));
         }
         catch (Exception e)
         {
             // Whatever a message did (a bad length, bad JSON, a record that refused its values), the link goes down: a reader that stopped
             // with the link still up would leave its seat taken by nobody.
-            Close(e.Message);
+            Close(KeyedLine.Written(e.Message));
         }
     }
 }
@@ -350,9 +351,6 @@ public sealed class TcpConnection : INetConnection
 public sealed class TcpGameListener : IDisposable
 {
     public const int DefaultPort = 47_820;
-
-    /// <summary>The refusal a link beyond the cap gets, framed once.</summary>
-    private static readonly byte[] TooMany = TcpConnection.Frame(new JoinRefused(NetLimits.TooManyJoining));
 
     private readonly TcpListener _listener;
     private readonly ConcurrentQueue<INetConnection> _accepted = new();
@@ -452,7 +450,7 @@ public sealed class TcpGameListener : IDisposable
         try
         {
             client.Client.Blocking = false;
-            client.Client.Send(TooMany);
+            client.Client.Send(TcpConnection.Frame(JoinRefused.For(NetLimits.TooManyJoining)));
         }
         catch (SocketException)
         {
@@ -472,7 +470,7 @@ public sealed class LoopbackConnection : INetConnection
 {
     private readonly ConcurrentQueue<NetMessage> _received = new();
     private LoopbackConnection _other = null!;
-    private volatile string? _closeReason;
+    private volatile KeyedLine? _closeReason;
     private readonly bool _fromClient;
 
     private LoopbackConnection(string remote, bool fromClient)
@@ -485,7 +483,7 @@ public sealed class LoopbackConnection : INetConnection
 
     public bool IsClosed => _closeReason is not null;
 
-    public string? CloseReason => _closeReason;
+    public KeyedLine? CloseReason => _closeReason;
 
     /// <summary>A host's end and a client's end.</summary>
     public static (LoopbackConnection Host, LoopbackConnection Client) Pair()
@@ -507,11 +505,11 @@ public sealed class LoopbackConnection : INetConnection
 
     public bool TryReceive(out NetMessage message) => _received.TryDequeue(out message!);
 
-    public void Close(string reason)
+    public void Close(KeyedLine reason)
     {
         _closeReason ??= reason;
         _other._closeReason ??= reason;
     }
 
-    public void Dispose() => Close("Closed.");
+    public void Dispose() => Close(KeyedLine.Of("lan.closed.connection"));
 }

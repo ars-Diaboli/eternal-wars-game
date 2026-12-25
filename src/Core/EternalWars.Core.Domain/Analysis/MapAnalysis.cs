@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Domain.Towns;
@@ -199,17 +200,18 @@ public sealed class MapAnalysis(GameState state)
         if (starts.Count > 1)
         {
             // Days are whole numbers: a start a day off is warned only when that day is also more than the share of the mean.
-            Compare(starts, "days to the nearest town", s => s.DaysToTown, 1, warnings);
+            Compare(starts, Texts.Line("analysis.measure.town"), s => s.DaysToTown, 1, warnings);
             foreach (var resource in starts.SelectMany(s => s.DaysToMine.Keys).Distinct().Order())
             {
-                Compare(starts, $"days to the nearest {resource.ToString().ToLowerInvariant()} mine", s => s.DaysToMine.GetValueOrDefault(resource), 1, warnings);
+                Compare(starts, Texts.Line("analysis.measure.mine", ("resource", resource.NameInSentence())),
+                    s => s.DaysToMine.GetValueOrDefault(resource), 1, warnings);
             }
 
-            Compare(starts, "days to the nearest resource provider", s => s.DaysToProvider, 1, warnings);
-            Compare(starts, $"treasure within {NearDays} days", s => s.TreasureWithin3, warnings);
-            Compare(starts, $"treasure within {FarDays} days", s => s.TreasureWithin7, warnings);
-            Compare(starts, $"guards within {NearDays} days", s => s.GuardsWithin3, warnings);
-            Compare(starts, $"guards within {FarDays} days", s => s.GuardsWithin7, warnings);
+            Compare(starts, Texts.Line("analysis.measure.provider"), s => s.DaysToProvider, 1, warnings);
+            Compare(starts, Texts.Plural("analysis.measure.treasure", NearDays), s => s.TreasureWithin3, warnings);
+            Compare(starts, Texts.Plural("analysis.measure.treasure", FarDays), s => s.TreasureWithin7, warnings);
+            Compare(starts, Texts.Plural("analysis.measure.guards", NearDays), s => s.GuardsWithin3, warnings);
+            Compare(starts, Texts.Plural("analysis.measure.guards", FarDays), s => s.GuardsWithin7, warnings);
         }
 
         return new FairnessAnalysis(starts, warnings);
@@ -270,7 +272,7 @@ public sealed class MapAnalysis(GameState state)
         var values = starts.Select(s => (Start: s, Value: measure(s))).ToList();
         foreach (var (start, _) in values.Where(v => v.Value is null && values.Any(o => o.Value is not null)))
         {
-            warnings.Add($"Player {start.Player.Value + 1}: {what}: none is reached, where another start reaches one.");
+            warnings.Add(Texts.Line("analysis.warning.none-reached", ("number", start.Player.Value + 1), ("measure", what)));
         }
 
         var known = values.Where(v => v.Value is not null).Select(v => (v.Start, Value: Convert.ToDouble(v.Value!.Value, System.Globalization.CultureInfo.InvariantCulture))).ToList();
@@ -282,8 +284,11 @@ public sealed class MapAnalysis(GameState state)
         var mean = known.Average(v => v.Value);
         foreach (var (start, value) in known.Where(v => Math.Abs(v.Value - mean) > Math.Max(mean * WarningPercent / 100, leastGap)))
         {
-            warnings.Add($"Player {start.Player.Value + 1}: {what} {value:0.#}, the starts' mean {mean:0.#} (more than {WarningPercent} % off).");
+            warnings.Add(Texts.Line("analysis.warning.off-mean", ("number", start.Player.Value + 1), ("measure", what), ("value", Tenths(value)),
+                ("mean", Tenths(mean)), ("percent", WarningPercent)));
         }
+
+        static double Tenths(double number) => Math.Round(number, 1, MidpointRounding.AwayFromZero);
     }
 
     private static void Compare(List<StartAnalysis> starts, string what, Func<StartAnalysis, long> measure, List<string> warnings) =>

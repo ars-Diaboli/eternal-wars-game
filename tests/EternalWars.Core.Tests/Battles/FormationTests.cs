@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -102,7 +103,7 @@ public class FormationTests
     [Fact]
     public void TheFormations_HaveANameAndWhatTheyDo()
     {
-        Assert.Equal(["Loose", "Tight"], Enum.GetValues<ArmyFormation>().Select(Formations.Name));
+        Assert.Equal(["Loose", "Tight"], Enum.GetValues<ArmyFormation>().Select(f => Texts.Line(Formations.NameKey(f))));
         Assert.All(Enum.GetValues<ArmyFormation>(), f => Assert.Contains("battle starts", Formations.Describe(f)));
     }
 

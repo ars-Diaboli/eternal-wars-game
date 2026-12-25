@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -37,9 +38,9 @@ public class QuestionPictureTests
         var state = Create("A....", ".....");
         Start(state);
 
-        Assert.Equal("q_event-reward", QuestionPictures.Of(state, new MapEventDecision(Hero, "e", "A gift.", ["+500 gold"], [])));
+        Assert.Equal("q_event-reward", QuestionPictures.Of(state, new MapEventDecision(Hero, "e", "A gift.", [KeyedLine.Written("+500 gold")], [])));
         Assert.Equal("q_event-message", QuestionPictures.Of(state, new MapEventDecision(Hero, "e", "Hello.", [], [])));
-        Assert.Equal("q_event-message", QuestionPictures.Of(state, new MapEventDecision(Hero, "e", "Pay?", ["+500 gold"], ["Yes", "No"])));
+        Assert.Equal("q_event-message", QuestionPictures.Of(state, new MapEventDecision(Hero, "e", "Pay?", [KeyedLine.Written("+500 gold")], ["Yes", "No"])));
     }
 
     [Fact]

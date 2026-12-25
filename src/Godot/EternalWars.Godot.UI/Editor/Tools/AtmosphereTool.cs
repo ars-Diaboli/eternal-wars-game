@@ -13,6 +13,8 @@ public sealed class AtmosphereTool(EditorToolContext context) : TileBrushTool(co
     private bool _fill;
     private bool _preview = true;
 
+    public override string Id => "atmosphere";
+
     public override string Name => Texts.Line("air.tool");
 
     public override string ClickHint => Texts.Line("air.hint");

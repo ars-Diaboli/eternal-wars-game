@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Editor.Shell;
 using EternalWars.Godot.UI.Editor.Tools;
@@ -22,10 +23,10 @@ internal sealed class ContextMenuComposer(EditorParts parts, EditComposer edit, 
         _panelCommands = panelCommands;
         var browser = parts.Browser;
         var choice = parts.Choice;
-        parts.Command("browser.favourite", "Favourite", browser.ToggleChosenFavourite, isOn: () => browser.ChosenIsFavourite,
-            whyNot: () => choice.Entry is null ? "Nothing is chosen in the browser" : null, icon: UiIcon.Favourite);
-        parts.Command("browser.find", "Find on the map", () => view.OpenGoTo(find: true, FindText(choice.Entry!)),
-            whyNot: () => choice.Entry is null ? "Nothing is chosen in the browser" : null, onMap: true, icon: UiIcon.Find);
+        parts.Command("browser.favourite", Texts.Line("editor.context-menu.favourite"), browser.ToggleChosenFavourite, isOn: () => browser.ChosenIsFavourite,
+            whyNot: () => choice.Entry is null ? Texts.Line("editor.context-menu.nothing-chosen") : null, icon: UiIcon.Favourite);
+        parts.Command("browser.find", Texts.Line("editor.context-menu.find-map"), () => view.OpenGoTo(find: true, FindText(choice.Entry!)),
+            whyNot: () => choice.Entry is null ? Texts.Line("editor.context-menu.nothing-chosen") : null, onMap: true, icon: UiIcon.Find);
         browser.EntryMenuRequested += (_, at) => Open(["tool.object", null, "browser.favourite", "browser.find"], at);
         parts.Workspace.PanelMenuRequested += (region, panel, at) => Open(PanelMenu(region, panel), at);
     }

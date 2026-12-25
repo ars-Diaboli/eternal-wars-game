@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Godot.Shared.Controls;
@@ -91,7 +92,7 @@ public partial class ColourPicker : Button
         {
             _colour = value;
             Paint(this, value);
-            TooltipText = $"Colour: {Player.ColourNames[value]}. Click to pick another; a colour another player has is swapped.";
+            TooltipText = Texts.Line("setup.setup-pickers.colour", ("colour", Player.ColourName(value)));
             SetMeta(AutoInput.LabelMeta, $"Colour {Player.ColourNames[value]}");
         }
     }
@@ -103,7 +104,7 @@ public partial class ColourPicker : Button
         for (var colour = 0; colour < Player.ColourCount; colour++)
         {
             var picked = colour;
-            var swatch = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = UiSizes.Square(32), TooltipText = Player.ColourNames[colour] };
+            var swatch = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = UiSizes.Square(32), TooltipText = Player.ColourName(colour) };
             swatch.SetMeta(AutoInput.LabelMeta, Player.ColourNames[colour]);
             Paint(swatch, colour, selected: colour == _colour);
             swatch.Pressed += () =>
@@ -171,11 +172,14 @@ public partial class CrestPicker : Button
             var crest = value is null ? null : Heraldry.Crest(value, RowCrest);
             Icon = crest;
             Text = crest is not null ? "" : value is null ? "?" : NameOf(value);
-            var name = value is null ? "Random" : NameOf(value);
-            TooltipText = $"Town: {name}. Click to choose.";
+            var name = LineOf(value).Text;
+            TooltipText = Texts.Line("setup.setup-pickers.town", ("town", name));
             SetMeta(AutoInput.LabelMeta, name);
         }
     }
+
+    /// <summary>A town chosen, by its name; "Random" for none.</summary>
+    public static KeyedLine LineOf(string? town) => town is null ? KeyedLine.Of("common.random") : KeyedLine.Written(NameOf(town));
 
     /// <summary>The town's name (the faction), or its id when the catalog does not know it.</summary>
     public static string NameOf(string town) =>
@@ -209,7 +213,9 @@ public partial class CrestPicker : Button
         }
 
         box.AddChild(grid);
-        var random = new Button { Text = "Random", FocusMode = FocusModeEnum.None, TooltipText = Towns.Count == BuiltInMapObjects.PlayableTowns.Count ? "A town drawn when the game starts." : "One of these towns, drawn when the game starts." };
+        var random = new Button { Text = Texts.Key("common.random"), FocusMode = FocusModeEnum.None,
+            TooltipText = Towns.Count == BuiltInMapObjects.PlayableTowns.Count ? Texts.Key("setup.setup-pickers.town-any")
+                : Texts.Key("setup.setup-pickers.town-some") };
         random.Pressed += () => Pick(random, null);
         box.AddChild(random);
         return box;
@@ -269,11 +275,11 @@ public partial class HeroPicker : Button
             CustomMinimumSize = UiSizes.Size(150, RowPortrait + (2 * UiIcons.IconPadding)),
             Alignment = HorizontalAlignment.Left,
             Icon = hero.Placeholder ? null : HeroIcons.PortraitOrPlaceholder(hero.Portrait, hero.Name, RowPortrait),
-            Text = hero.Placeholder ? "Random" : hero.Name,
+            Text = hero.Placeholder ? Texts.Line("common.random") : hero.Name,
             Modulate = UiTheme.DimmedDisabled,
             TooltipText = hero.Placeholder
-                ? "Hero: one of the town's, drawn when the game starts. The map does not let it be chosen."
-                : $"Hero: {hero.Name}. The map gives this player its hero; it cannot be changed.",
+                ? Texts.Line("setup.setup-pickers.hero-fixed-random")
+                : Texts.Line("setup.setup-pickers.hero-fixed", ("hero", hero.Name)),
         };
     }
 
@@ -296,8 +302,10 @@ public partial class HeroPicker : Button
         set => Show(_heroes.FirstOrDefault(h => h.Id.Value == value));
     }
 
-    /// <summary>The chosen hero in words: "Nymara (Magic)", or "random hero".</summary>
-    public string Description => _hero is { } hero ? $"{hero.Name} ({ClassName(hero)})" : "random hero";
+    /// <summary>The chosen hero: "Nymara (Magic)", or "random hero".</summary>
+    public KeyedLine Description => _hero is { } hero
+        ? KeyedLine.Of("setup.setup-pickers.hero-class", ("hero", hero.Name), ("class", hero.Class.Line()))
+        : KeyedLine.Of("setup.setup-pickers.random-hero");
 
     private static string ClassName(HeroDefinition hero) => hero.Class.DisplayName();
 
@@ -305,10 +313,10 @@ public partial class HeroPicker : Button
     {
         _hero = hero;
         Icon = hero is null ? null : HeroIcons.PortraitOrPlaceholder(hero.Id, hero.Name, RowPortrait);
-        Text = hero?.Name ?? "Random";
-        TooltipText = Disabled ? "Pick a town to choose its hero; otherwise one is drawn when the game starts."
-            : hero is null ? "Hero: one of the town's, drawn when the game starts. Click to choose."
-            : $"Hero: {Description}. Click to choose another.";
+        Text = hero?.Name ?? Texts.Line("common.random");
+        TooltipText = Disabled ? Texts.Line("setup.setup-pickers.hero-no-town")
+            : hero is null ? Texts.Line("setup.setup-pickers.hero-none")
+            : Texts.Line("setup.setup-pickers.hero", ("hero", Description));
     }
 
     private Control Choices()
@@ -349,7 +357,7 @@ public partial class HeroPicker : Button
             box.AddChild(grid);
         }
 
-        var random = new Button { Text = "Random", FocusMode = FocusModeEnum.None, TooltipText = "One of the town's heroes, drawn when the game starts." };
+        var random = new Button { Text = Texts.Key("common.random"), FocusMode = FocusModeEnum.None, TooltipText = Texts.Key("setup.setup-pickers.hero-random") };
         random.Pressed += () => Pick(random, null);
         box.AddChild(random);
         return box;
@@ -390,11 +398,11 @@ public partial class DifficultyRow : HBoxContainer
             }
             else
             {
-                button.Text = level.ToString();
+                button.Text = level.Name();
                 button.CustomMinimumSize = UiSizes.Width(76);
             }
 
-            button.SetMeta(AutoInput.LabelMeta, level.ToString());
+            button.SetMeta(AutoInput.LabelMeta, level.Name());
             button.Pressed += () => Changed?.Invoke();
             _buttons[level] = button;
             AddChild(button);

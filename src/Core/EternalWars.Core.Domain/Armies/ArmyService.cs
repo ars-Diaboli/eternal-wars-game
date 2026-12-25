@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Commands.CommandGuard;
 
@@ -22,12 +23,13 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
         var hero = state.GetHero(heroId);
         if (!Enum.IsDefined(formation))
         {
-            throw new CommandRefusedException($"Unknown formation {formation}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.unknown-formation", ("formation", formation)));
         }
 
         if (hero.Formation == formation)
         {
-            throw new CommandRefusedException($"{hero.Name}'s army already stands {Formations.Name(formation).ToLowerInvariant()}.");
+            throw new CommandRefusedException(KeyedLine.Of(formation == ArmyFormation.Tight ? Texts.Key("refusal.army.stands-tight")
+                : Texts.Key("refusal.army.stands-loose"), ("hero", hero.Name)));
         }
 
         hero.Formation = formation;
@@ -45,18 +47,18 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
         var to = state.GetHero(toHeroId);
         if (from.Owner != player || to.Owner != player)
         {
-            throw new CommandRefusedException("Both heroes must belong to the player.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.heroes-not-own"));
         }
 
         // A garrison hero's own army stays empty: its troops are the town's garrison, moved as the town's (ADR-112, HXS-6).
         if (!state.Heroes.Contains(from) || !state.Heroes.Contains(to))
         {
-            throw new CommandRefusedException("A garrison hero's troops are its town's garrison.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.garrison-hero"));
         }
 
         if (from != to && !(state.PendingDecision is HeroExchangeDecision exchange && IsBetween(exchange, from.Id, to.Id)))
         {
-            throw new CommandRefusedException("Stacks move between heroes only while their exchange is open.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.exchange-closed"));
         }
 
         if (from == to)
@@ -84,22 +86,22 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
         var to = state.GetHero(toHeroId);
         if (from.Owner != player || to.Owner != player)
         {
-            throw new CommandRefusedException("Both heroes must belong to the player.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.heroes-not-own"));
         }
 
         if (from == to || state.PendingDecision is not HeroExchangeDecision exchange || !IsBetween(exchange, from.Id, to.Id))
         {
-            throw new CommandRefusedException("War machines change hands only while the exchange of the two heroes is open.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.machine.exchange-closed"));
         }
 
         if (!from.WarMachines.Contains(slot))
         {
-            throw new CommandRefusedException($"{from.Name} has no {slot} machine.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.machine.none", ("hero", from.Name), ("machine", slot)));
         }
 
         if (to.WarMachines.Contains(slot))
         {
-            throw new CommandRefusedException($"{to.Name} already has a {slot} machine.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.machine.has-already", ("hero", to.Name), ("machine", slot)));
         }
 
         from.RemoveWarMachine(slot);
@@ -211,12 +213,12 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
     {
         if ((heroId is null) == (townId is null))
         {
-            throw new CommandRefusedException("Name either a hero or a town.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.hero-or-town"));
         }
 
         if (heroId is { } id)
         {
-            var hero = state.MapHero(id) ?? throw new CommandRefusedException($"{id} is not a hero on the map.");
+            var hero = state.MapHero(id) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-on-map", ("hero", id)));
             Refuse(StackDismissal.Check(state, player, hero, slot));
             var stack = hero.Army[slot]!;
             hero.Army.Set(slot, null);
@@ -225,7 +227,7 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
             return;
         }
 
-        var town = state.FindObject(townId!.Value) as Towns.Town ?? throw new CommandRefusedException($"{townId} is not a town.");
+        var town = state.FindObject(townId!.Value) as Towns.Town ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a-town", ("town", townId)));
         Refuse(StackDismissal.Check(state, player, town, slot));
         var dismissed = town.Garrison[slot]!;
         town.Garrison.Set(slot, null);
@@ -246,27 +248,27 @@ public sealed class ArmyService(GameState state, IEventPublisher events)
     {
         if (!Army.IsValidSlot(fromSlot) || !Army.IsValidSlot(toSlot) || (from == to && fromSlot == toSlot))
         {
-            throw new CommandRefusedException("Invalid army slot.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.invalid-slot"));
         }
 
-        var source = from[fromSlot] ?? throw new CommandRefusedException("The source slot is empty.");
+        var source = from[fromSlot] ?? throw new CommandRefusedException(KeyedLine.Of("refusal.army.source-empty"));
         var moving = count ?? source.Count;
         if (moving < 1 || moving > source.Count)
         {
-            throw new CommandRefusedException($"Cannot move {moving} of {source.Count} creatures.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.cannot-move", ("asked", moving), ("held", source.Count)));
         }
 
         var target = to[toSlot];
         var whole = moving == source.Count;
         if (target is not null && target.Creature != source.Creature && !whole)
         {
-            throw new CommandRefusedException("A split stack can only go to an empty slot or the same creature.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.split-target"));
         }
 
         var swap = target is not null && target.Creature != source.Creature;
         if (whole && !swap && keepOneStack && from.StackCount == 1)
         {
-            throw new CommandRefusedException("A hero must keep at least one stack.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.hero-last-stack"));
         }
 
         if (swap)

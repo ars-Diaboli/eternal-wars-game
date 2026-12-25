@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -41,7 +42,7 @@ public sealed class MapEventEditor
             return EditResult.InvalidValue;
         }
 
-        ChangeEvents($"Add event {definition.Name}", set with { Events = [.. set.Events, definition] });
+        ChangeEvents(Texts.Line("edit.event.add", ("event", definition.Name)), set with { Events = [.. set.Events, definition] });
         return EditResult.Ok;
     }
 
@@ -67,7 +68,7 @@ public sealed class MapEventEditor
         var events = set.Events.Select(e => e.Name == name ? definition : e);
         if (!renamed)
         {
-            ChangeEvents($"Edit event {name}", set with { Events = [.. events] });
+            ChangeEvents(Texts.Line("edit.event.edit", ("event", name)), set with { Events = [.. events] });
             return EditResult.Ok;
         }
 
@@ -83,7 +84,7 @@ public sealed class MapEventEditor
             Events = [.. events.Select(e => MapEventTreeEdit.Rewrite(e, Rename))],
             Cells = [.. set.Cells.Select(c => c.Event == name ? c with { Event = to } : c)],
         };
-        ChangeEvents($"Rename event {name} to {to}", next, [.. References(name).Select(o => (o, (string?)to))]);
+        ChangeEvents(Texts.Line("edit.event.rename", ("event", name), ("to", to)), next, [.. References(name).Select(o => (o, (string?)to))]);
         return EditResult.Ok;
     }
 
@@ -100,7 +101,7 @@ public sealed class MapEventEditor
         }
 
         var next = set with { Events = [.. set.Events.Where(e => e.Name != name)], Cells = [.. set.Cells.Where(c => c.Event != name)] };
-        ChangeEvents($"Remove event {name}", next, [.. References(name).Select(o => (o, (string?)null))]);
+        ChangeEvents(Texts.Line("edit.event.remove", ("event", name)), next, [.. References(name).Select(o => (o, (string?)null))]);
         return EditResult.Ok;
     }
 
@@ -121,7 +122,7 @@ public sealed class MapEventEditor
             var moved = events[from];
             events.RemoveAt(from);
             events.Insert(to, moved);
-            ChangeEvents($"Move event {name}", set with { Events = events });
+            ChangeEvents(Texts.Line("edit.event.move", ("event", name)), set with { Events = events });
         }
 
         return EditResult.Ok;
@@ -143,7 +144,7 @@ public sealed class MapEventEditor
         }
 
         var variables = new Dictionary<string, int>(set.Variables, StringComparer.Ordinal) { [name] = value };
-        ChangeEvents($"Set variable {name}", set with { Variables = variables });
+        ChangeEvents(Texts.Line("edit.variable.set", ("variable", name)), set with { Variables = variables });
         return EditResult.Ok;
     }
 
@@ -156,7 +157,7 @@ public sealed class MapEventEditor
             return EditResult.InvalidTarget;
         }
 
-        ChangeEvents($"Remove variable {name}", set with
+        ChangeEvents(Texts.Line("edit.variable.remove", ("variable", name)), set with
         {
             Variables = set.Variables.Where(v => v.Key != name).ToDictionary(StringComparer.Ordinal),
             KeptVariables = [.. set.KeptVariables.Where(v => v != name)],
@@ -184,7 +185,8 @@ public sealed class MapEventEditor
 
         static IReadOnlyList<string> Mark(IReadOnlyList<string> names, string name, bool on) =>
             [.. names.Where(v => v != name).Concat(on ? [name] : []).Order(StringComparer.Ordinal)];
-        ChangeEvents($"Campaign variable {name}", set with { KeptVariables = Mark(set.KeptVariables, name, kept), TakenVariables = Mark(set.TakenVariables, name, taken) });
+        ChangeEvents(Texts.Line("edit.variable.campaign", ("variable", name)),
+            set with { KeptVariables = Mark(set.KeptVariables, name, kept), TakenVariables = Mark(set.TakenVariables, name, taken) });
         return EditResult.Ok;
     }
 
@@ -203,7 +205,7 @@ public sealed class MapEventEditor
                 return EditResult.InvalidTarget;
             }
 
-            ChangeEvents("Remove event cell", set with { Cells = [.. set.Cells.Where(c => c != old)] });
+            ChangeEvents(Texts.Plural("edit.event.remove-cells", 1), set with { Cells = [.. set.Cells.Where(c => c != old)] });
             return EditResult.Ok;
         }
 
@@ -233,7 +235,7 @@ public sealed class MapEventEditor
         }
 
         var cell = new EventCell(position.X, position.Y, position.Level, @event);
-        ChangeEvents($"Place event cell of {@event}", set with { Cells = [.. set.Cells.Where(c => c != old), cell] });
+        ChangeEvents(Texts.Line("edit.event.place-cell", ("event", @event)), set with { Cells = [.. set.Cells.Where(c => c != old), cell] });
         return EditResult.Ok;
     }
 
@@ -251,7 +253,7 @@ public sealed class MapEventEditor
         var removed = set.Cells.Count(which);
         if (removed > 0)
         {
-            ChangeEvents(removed == 1 ? "Remove event cell" : $"Remove {removed} event cells", set with { Cells = [.. set.Cells.Where(c => !which(c))] });
+            ChangeEvents(Texts.Plural("edit.event.remove-cells", removed), set with { Cells = [.. set.Cells.Where(c => !which(c))] });
         }
 
         return removed;

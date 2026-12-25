@@ -69,7 +69,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
 
             if (candidate is not null)
             {
-                var refusal = StewardshipRules.CheckAppoint(state, town, candidate);
+                var refusal = StewardshipRules.CheckAppoint(state, town, candidate)?.Text;
                 var appoint = new Button
                 {
                     Text = Texts.Line("governor.appoint", ("name", candidate.Name)), Disabled = refusal is not null, TooltipText = refusal ?? "",
@@ -128,7 +128,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
         grid.AddChild(Value(Texts.Key("governor.current"), heading: true));
         grid.AddChild(Value(Texts.Key("governor.candidate"), heading: true));
         Add("", incumbent?.Name ?? Texts.Line("governor.empty"), candidate?.Name ?? "");
-        Add(Texts.Key("governor.stewardship"), current.Level.ToString(), next.Level.ToString());
+        Add(Texts.Key("governor.stewardship"), current.Level.Name(), next.Level.Name());
         Add(Texts.Key("governor.building"), $"{current.BuildingDiscount} %", $"{next.BuildingDiscount} %", next.BuildingDiscount - current.BuildingDiscount);
         Add(Texts.Key("governor.creature"), $"{current.CreatureDiscount} %", $"{next.CreatureDiscount} %", next.CreatureDiscount - current.CreatureDiscount);
         Add(Texts.Key("governor.limit"), $"{current.CaravanLimit}", $"{next.CaravanLimit}", next.CaravanLimit - current.CaravanLimit);

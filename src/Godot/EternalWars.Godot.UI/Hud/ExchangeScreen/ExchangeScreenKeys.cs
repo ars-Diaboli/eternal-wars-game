@@ -32,16 +32,17 @@ public static class ExchangeScreenKeys
     public static readonly IReadOnlyDictionary<ExchangeKey, (string Action, Key Key, KeyModifierMask Modifiers, string Label)> All =
         new Dictionary<ExchangeKey, (string, Key, KeyModifierMask, string)>
         {
-            [ExchangeKey.Back] = ("exchange_back", Key.Escape, 0, "Back"),
-            [ExchangeKey.SwapArmies] = ("exchange_swap_armies", Key.Space, 0, "Swap the armies"),
-            [ExchangeKey.SwapWorn] = ("exchange_swap_worn", Key.Space, KeyModifierMask.MaskCtrl, "Swap the worn artifacts"),
-            [ExchangeKey.GiveArmyRight] = ("exchange_army_right", Key.Right, KeyModifierMask.MaskAlt, "Give the whole army right"),
-            [ExchangeKey.GiveArmyLeft] = ("exchange_army_left", Key.Left, KeyModifierMask.MaskAlt, "Give the whole army left"),
-            [ExchangeKey.GiveArtifactsRight] = ("exchange_artifacts_right", Key.Right, KeyModifierMask.MaskShift, "Give every artifact right"),
-            [ExchangeKey.GiveArtifactsLeft] = ("exchange_artifacts_left", Key.Left, KeyModifierMask.MaskShift, "Give every artifact left"),
-            [ExchangeKey.GiveAllRight] = ("exchange_all_right", Key.Right, KeyModifierMask.MaskCtrl, "Give everything right"),
-            [ExchangeKey.GiveAllLeft] = ("exchange_all_left", Key.Left, KeyModifierMask.MaskCtrl, "Give everything left"),
-            [ExchangeKey.Revert] = ("exchange_revert", Key.Z, KeyModifierMask.MaskCtrl, Texts.Line("exchange.undo-all")),
+            [ExchangeKey.Back] = ("exchange_back", Key.Escape, 0, Texts.Key("common.back")),
+            [ExchangeKey.SwapArmies] = ("exchange_swap_armies", Key.Space, 0, Texts.Key("exchange.keys.swap-armies")),
+            [ExchangeKey.SwapWorn] = ("exchange_swap_worn", Key.Space, KeyModifierMask.MaskCtrl, Texts.Key("exchange.keys.swap-worn-artifacts")),
+            [ExchangeKey.GiveArmyRight] = ("exchange_army_right", Key.Right, KeyModifierMask.MaskAlt, Texts.Key("exchange.keys.give-whole-army-right")),
+            [ExchangeKey.GiveArmyLeft] = ("exchange_army_left", Key.Left, KeyModifierMask.MaskAlt, Texts.Key("exchange.keys.give-whole-army-left")),
+            [ExchangeKey.GiveArtifactsRight] = ("exchange_artifacts_right", Key.Right, KeyModifierMask.MaskShift,
+                Texts.Key("exchange.keys.give-every-artifact-right")),
+            [ExchangeKey.GiveArtifactsLeft] = ("exchange_artifacts_left", Key.Left, KeyModifierMask.MaskShift, Texts.Key("exchange.keys.give-every-artifact-left")),
+            [ExchangeKey.GiveAllRight] = ("exchange_all_right", Key.Right, KeyModifierMask.MaskCtrl, Texts.Key("exchange.keys.give-everything-right")),
+            [ExchangeKey.GiveAllLeft] = ("exchange_all_left", Key.Left, KeyModifierMask.MaskCtrl, Texts.Key("exchange.keys.give-everything-left")),
+            [ExchangeKey.Revert] = ("exchange_revert", Key.Z, KeyModifierMask.MaskCtrl, Texts.Key("exchange.undo-all")),
         };
 
     /// <summary>The controller's button for a key, where it has one (ADR-304).</summary>
@@ -73,7 +74,7 @@ public static class ExchangeScreenKeys
     }
 
     /// <summary>The label with its key, as the status bar shows it: "Give the whole army right (Alt+→)".</summary>
-    public static string Hint(ExchangeKey key) => $"{All[key].Label} ({KeyName(key)})";
+    public static string Hint(ExchangeKey key) => $"{Texts.Line(All[key].Label)} ({KeyName(key)})";
 
     /// <summary>The key alone: "Alt+→".</summary>
     public static string KeyName(ExchangeKey key)

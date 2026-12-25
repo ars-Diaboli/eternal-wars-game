@@ -39,10 +39,10 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         {
             if (town.Level(BuiltInBuildings.MageGuild) > 0)
             {
-                var refusal = MagicRules.CheckBuySpellBook(state, town);
+                var refusal = MagicRules.CheckBuySpellBook(state, town)?.Text;
                 var book = new Button
                 {
-                    Text = hero.HasSpellBook ? "Spell book (owned)" : "Buy a spell book",
+                    Text = hero.HasSpellBook ? Texts.Key("town.blacksmith.book-owned") : Texts.Key("town.blacksmith.buy-book"),
                     Disabled = refusal is not null,
                     TooltipText = refusal ?? "",
                 };
@@ -64,7 +64,7 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         var offered = MagicRules.Offered(state, town).Select(s => state.Spells.TryGet(s, out var spell) ? spell.Name : s).ToList();
         if (offered.Count > 0)
         {
-            Row.AddChild(new Label { Text = $"Mage guild: {string.Join(", ", offered)}" });
+            Row.AddChild(new Label { Text = Texts.Line("town.blacksmith.guild-spells", ("spells", string.Join(", ", offered))) });
         }
     }
 
@@ -97,7 +97,7 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         var kind = WarMachines.KindOf(slot, town.TownType);
         var machine = WarMachines.Definition(kind);
         var owned = hero is not null && TownRules.OwnsMachine(state, hero, slot, kind);
-        var refusal = TownRules.CheckBuyWarMachine(state, town, slot);
+        var refusal = TownRules.CheckBuyWarMachine(state, town, slot)?.Text;
         var card = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, CustomMinimumSize = UiSizes.Width(282) };
         var body = new VBoxContainer();
         card.AddChild(body);

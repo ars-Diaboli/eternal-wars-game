@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
@@ -77,7 +78,7 @@ public partial class BuildingTile : Button
         {
             box2.AddChild(new Label
             {
-                Text = $"Level {Math.Min(level, maxLevel)} of {maxLevel}",
+                Text = Texts.Line("widget.building-tile.level", ("level", Math.Min(level, maxLevel)), ("max", maxLevel)),
                 ThemeTypeVariation = UiTheme.QuietLabel,
                 MouseFilter = MouseFilterEnum.Ignore,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -110,12 +111,12 @@ public partial class BuildingTile : Button
     /// <summary>The symbol, the frame's colour and the words of a state.</summary>
     public static (string Symbol, Color Colour, string Caption) Look(BuildingStatus status) => status switch
     {
-        BuildingStatus.Complete => ("✓", new Color(0.35f, 0.7f, 0.35f), "built"),
-        BuildingStatus.Available => ("⚒", UiTheme.BorderBright, "can build"),
-        BuildingStatus.CannotAfford => ("¤", new Color(0.85f, 0.45f, 0.3f), "can't afford"),
-        BuildingStatus.NeedsBuildings => ("⛓", new Color(0.45f, 0.45f, 0.5f), "needs buildings"),
-        BuildingStatus.BuiltToday => ("⌛", new Color(0.4f, 0.6f, 0.85f), "built today"),
-        BuildingStatus.Closed => ("✗", new Color(0.55f, 0.2f, 0.2f), "closed for good"),
-        _ => ("✗", new Color(0.55f, 0.2f, 0.2f), "can't build"),
+        BuildingStatus.Complete => ("✓", new Color(0.35f, 0.7f, 0.35f), Texts.Line("widget.building-tile.built")),
+        BuildingStatus.Available => ("⚒", UiTheme.BorderBright, Texts.Line("widget.building-tile.can-build")),
+        BuildingStatus.CannotAfford => ("¤", new Color(0.85f, 0.45f, 0.3f), Texts.Line("widget.building-tile.cant-afford")),
+        BuildingStatus.NeedsBuildings => ("⛓", new Color(0.45f, 0.45f, 0.5f), Texts.Line("widget.building-tile.needs-buildings")),
+        BuildingStatus.BuiltToday => ("⌛", new Color(0.4f, 0.6f, 0.85f), Texts.Line("widget.building-tile.built-today")),
+        BuildingStatus.Closed => ("✗", new Color(0.55f, 0.2f, 0.2f), Texts.Line("widget.building-tile.closed-good")),
+        _ => ("✗", new Color(0.55f, 0.2f, 0.2f), Texts.Line("widget.building-tile.cant-build")),
     };
 }

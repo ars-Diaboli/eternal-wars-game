@@ -64,7 +64,7 @@ public class BattleHoverLineTests
         Assert.Equal(arrow.Spell.Name, line!.Subject);
         Assert.Equal($"Cast at the Wolves: {damage} damage, {damage / 15} {(damage / 15 == 1 ? "dies" : "die")}", line.Detail);
         var refused = BattleHoverLine.OfSpell(battle.State, own.Position, "arcana.magic-arrow", creature: false);
-        Assert.Equal(BattleMagic.CastRefusal(battle.State, Attacker, arrow.Spell.Id, own.Id, own.Position), refused!.Detail);
+        Assert.Equal(BattleMagic.CastRefusal(battle.State, Attacker, arrow.Spell.Id, own.Id, own.Position)?.Text, refused!.Detail);
         Assert.Null(BattleHoverLine.OfSpell(battle.State, own.Position, "light.bless", creature: false)); // not in the book
     }
 

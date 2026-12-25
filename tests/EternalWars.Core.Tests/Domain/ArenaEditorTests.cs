@@ -159,7 +159,7 @@ public class ArenaEditorTests
     public void OnTheDayOfPreparation_BoxesHutsShrinesAndQuestsShowWhatTheyHold()
     {
         var (state, box, hut, shrine, seer) = Objects(arena: true);
-        string Text(MapObject o) => string.Join(" | ", InfoSheets.MapObject(state, Blue, o, detailed: false).Lines);
+        string Text(MapObject o) => string.Join(" | ", InfoSheets.MapObject(state, Blue, o, detailed: false).Text);
 
         Assert.Contains("2500 gold", Text(box), StringComparison.Ordinal);
         Assert.Contains("+2 Attack", Text(box), StringComparison.Ordinal);
@@ -179,7 +179,7 @@ public class ArenaEditorTests
         foreach (var mapObject in new MapObject[] { box, hut, shrine, seer })
         {
             Assert.Empty(EternalWars.Core.Domain.Magic.AdventureIntel.ArenaContents(state, mapObject));
-            var text = string.Join(" | ", InfoSheets.MapObject(state, Blue, mapObject, detailed: false).Lines);
+            var text = string.Join(" | ", InfoSheets.MapObject(state, Blue, mapObject, detailed: false).Text);
             Assert.DoesNotContain("2500", text, StringComparison.Ordinal);
             Assert.DoesNotContain("Teaches", text, StringComparison.Ordinal);
             Assert.DoesNotContain("Wants", text, StringComparison.Ordinal);

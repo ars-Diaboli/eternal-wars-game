@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Scenarios;
@@ -61,9 +62,11 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         EternalWars.Godot.Shared.Cameras.CameraActions.InstallDefaults();
+        var interfaceSettings = SettingsFile.LoadInterface(EditorFolders.SettingsPath);
+        TextTranslation.Use(LaunchArguments.Language ?? interfaceSettings.Language); // before any panel makes a line (ADR-496)
         UiTheme.Apply(compact: true); // the look (ADR-191) and the spacing (ADR-163) in the compact variant for a tool (ADR-250)
         UiIcons.LabelsOnStatusBar = false; // the editor's status bar shows no hints: icon buttons name themselves in their tooltips (ADR-204)
-        WindowModes.Apply(SettingsFile.LoadInterface(EditorFolders.SettingsPath).Window, GetWindow());
+        WindowModes.Apply(interfaceSettings.Window, GetWindow());
         if (AutoInput.FromLaunchArguments() is { } autoInput)
         {
             AddChild(autoInput);
@@ -193,7 +196,7 @@ public partial class Main : Node3D
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _parts.Say($"Could not keep the window mode: {e.Message}");
+            _parts.Say(Texts.Line("editor.window-mode-not-kept", ("error", e.Message)));
         }
     }
 
@@ -293,7 +296,7 @@ public partial class Main : Node3D
             return; // the first map's UI is not built yet; it reads the state when it is
         }
 
-        _parts.Workspace.SetPageTitle(_parts.TemplatePage, _parts.Templates.IsDirty ? "Template*" : "Template");
+        _parts.Workspace.SetPageTitle(_parts.TemplatePage, _parts.Templates.IsDirty ? Texts.Line("editor.template-tab-unsaved") : Texts.Line("editor.template-tab"));
         _parts.Commands.NotifyStateChanged();
     }
 
@@ -453,8 +456,8 @@ public partial class Main : Node3D
     {
         var work = new[]
         {
-            _problems is { IsChecking: true } ? "Checking the map…" : null,
-            _fairness is { IsAnalysing: true } ? "Analysing fairness…" : null,
+            _problems is { IsChecking: true } ? Texts.Line("editor.checking") : null,
+            _fairness is { IsAnalysing: true } ? Texts.Line("editor.analysing") : null,
         }.OfType<string>().ToList();
         _parts.StatusBar.ShowWork(work.Count == 0 ? null : string.Join(" · ", work));
     }
@@ -510,13 +513,13 @@ public partial class Main : Node3D
         left.AddChild(tools);
         left.AddChild(new HSeparator());
         left.AddChild(browser);
-        workspace.AddTab(EditorRegion.Left, left, UiIcon.ToolPanel);
+        workspace.AddTab(EditorRegion.Left, left, Texts.Line("editor.panel.tools"), UiIcon.ToolPanel);
 
         // Right: the inspector, the events and Generate; the map's settings are a window of their own (F7).
         var inspector = new InspectorPanel { Name = "Inspector" };
-        workspace.AddTab(EditorRegion.Right, inspector, UiIcon.Inspector);
+        workspace.AddTab(EditorRegion.Right, inspector, Texts.Line("editor.panel.inspector"), UiIcon.Inspector);
         inspector.Bind(editor, settings);
-        inspector.Refused += result => _parts.Say(Core.Domain.Localisation.Texts.Line("editor.refused", ("reason", result.ToString())));
+        inspector.Refused += result => _parts.Say(Texts.Line("editor.refused", ("reason", result)));
         var toolContext = _parts.ToolContext = new EditorToolContext(editor, inspector, _parts.Say) {
             PreviewAtmosphere = PreviewAtmosphere,
             Marks = _parts.SelectionView, Route = _parts.World!.PathPreview, VisibleArea = _view.VisibleTiles, Clipboard = _parts.Clipboard, Choice = _parts.Choice,
@@ -527,22 +530,22 @@ public partial class Main : Node3D
 
         toolContext.Browser = _edit.BindBrowser(browser, settings);
         var layers = _parts.Layers = new LayersPanel { Name = "Layers" };
-        workspace.AddTab(EditorRegion.Right, layers, UiIcon.Layers);
+        workspace.AddTab(EditorRegion.Right, layers, Texts.Line("editor.panel.layers"), UiIcon.Layers);
         layers.Bind(editor, _parts.ShowGrid, _view.ShowGrid);
         var overlays = _parts.OverlayPanel = new OverlaysPanel { Name = "Overlays" };
-        workspace.AddTab(EditorRegion.Right, overlays, UiIcon.Overlays);
+        workspace.AddTab(EditorRegion.Right, overlays, Texts.Line("editor.panel.overlays"), UiIcon.Overlays);
         overlays.Bind(editor, state => GeneratedZones.Read(state, _generator.Offered, GameContent.All), workspace.MapView, StateOfSnapshot);
         var fairness = _fairness = new FairnessPanel { Name = "Fairness" };
-        workspace.AddTab(EditorRegion.Right, fairness, UiIcon.Fairness);
+        workspace.AddTab(EditorRegion.Right, fairness, Texts.Line("editor.panel.fairness"), UiIcon.Fairness);
         fairness.Changed += ShowWork;
         fairness.Bind(editor, StateOfSnapshot);
         fairness.StartSelected += _view.ShowTile;
-        var events = _parts.Events = new EventsPanel { Name = "Events" }.Tag("Map events"); // F1 (ADR-276): not the inspector's Events section
-        workspace.AddTab(EditorRegion.Right, events, UiIcon.Events);
+        var events = _parts.Events = new EventsPanel { Name = "Events" }.Tag("tools-map-events"); // F1 (ADR-276): not the inspector's Events section
+        workspace.AddTab(EditorRegion.Right, events, Texts.Line("editor.panel.events"), UiIcon.Events);
         events.Bind(editor, MapEventNodeJson.Instance);
-        events.Refused += result => _parts.Say(Core.Domain.Localisation.Texts.Line("editor.refused", ("reason", result.ToString())));
+        events.Refused += result => _parts.Say(Texts.Line("editor.refused", ("reason", result)));
         var generate = _parts.Generate = new GeneratePanel { Name = "Generate" }; // the new-map wizard ends in it with a template
-        workspace.AddTab(EditorRegion.Right, generate, UiIcon.Generate);
+        workspace.AddTab(EditorRegion.Right, generate, Texts.Line("editor.panel.generate"), UiIcon.Generate);
         _generator.Reload();
         generate.Bind(_generator.GeneratorTemplates(), _generator.Prepare, _generator.Open, _generator.LastRequest);
 
@@ -562,7 +565,7 @@ public partial class Main : Node3D
 
         // Bottom: the map's problems, the undo history and the editor's messages. Each scrolls by itself.
         var problems = _problems = new ProblemsPanel { Name = "Problems" };
-        workspace.AddTab(EditorRegion.Bottom, problems, UiIcon.Error, scroll: false);
+        workspace.AddTab(EditorRegion.Bottom, problems, Texts.Line("editor.panel.problems"), UiIcon.Error, scroll: false);
         problems.Changed += () =>
         {
             statusBar.ShowProblems(problems.Errors, problems.Warnings);
@@ -575,10 +578,10 @@ public partial class Main : Node3D
         problems.FixReported += _parts.Say;
         statusBar.ProblemsRequested += () => workspace.ShowTab(problems);
         var history = new HistoryPanel { Name = "History" };
-        workspace.AddTab(EditorRegion.Bottom, history, UiIcon.History, scroll: false);
+        workspace.AddTab(EditorRegion.Bottom, history, Texts.Line("editor.panel.history"), UiIcon.History, scroll: false);
         history.Bind(editor);
         var output = new OutputPanel { Name = "Output" };
-        workspace.AddTab(EditorRegion.Bottom, output, UiIcon.Output, scroll: false);
+        workspace.AddTab(EditorRegion.Bottom, output, Texts.Line("editor.panel.output"), UiIcon.Output, scroll: false);
         output.Bind(_parts.Log);
         events.SelectionChanged += name => _eventCells.Highlighted = name;
         events.ShowRequested += _view.ShowTile;
@@ -588,7 +591,7 @@ public partial class Main : Node3D
         // The template editor (ADR-117) is the workspace's Template tab (EDIT-3, ADR-250), the same one from map to map.
         var templateEditor = _parts.TemplateEditor;
         _parts.TemplateEditor ??= new TemplateEditorPanel { Name = "TemplateEditor" };
-        _parts.TemplatePage = workspace.AddPage("Template", _parts.TemplateEditor);
+        _parts.TemplatePage = workspace.AddPage(Texts.Line("editor.template-tab"), _parts.TemplateEditor);
         if (templateEditor is null)
         {
             _parts.TemplateEditor.Bind(
@@ -596,19 +599,19 @@ public partial class Main : Node3D
                 new TemplateEditorHost(_parts.TemplateFiles, GameContent.All, _generator.OpenGenerated, new ZonePresetFiles(EditorFolders.TemplatePresets)));
         }
 
-        workspace.SetPageTitle(_parts.TemplatePage, _parts.Templates.IsDirty ? "Template*" : "Template");
+        workspace.SetPageTitle(_parts.TemplatePage, _parts.Templates.IsDirty ? Texts.Line("editor.template-tab-unsaved") : Texts.Line("editor.template-tab"));
         workspace.PageChanged += ShowPage;
 
         // The panels and the tools exist: the commands that open them, then the menus and the toolbar built from the registry.
         var panelCommands = _view.RegisterPanels(
-            ("map.events", "Events", UiIcon.Events, events),
-            ("view.problems", "Problems", UiIcon.Error, problems),
-            ("view.history", "History", UiIcon.History, history),
-            ("view.output", "Output", UiIcon.Output, output),
-            ("view.inspector", "Inspector", UiIcon.Inspector, inspector),
-            ("view.layers", "Layers", UiIcon.Layers, layers),
-            ("view.overlays", "Overlays", UiIcon.Overlays, overlays),
-            ("view.fairness", "Fairness", UiIcon.Fairness, fairness));
+            ("map.events", Texts.Line("editor.panel.events"), UiIcon.Events, events),
+            ("view.problems", Texts.Line("editor.panel.problems"), UiIcon.Error, problems),
+            ("view.history", Texts.Line("editor.panel.history"), UiIcon.History, history),
+            ("view.output", Texts.Line("editor.panel.output"), UiIcon.Output, output),
+            ("view.inspector", Texts.Line("editor.panel.inspector"), UiIcon.Inspector, inspector),
+            ("view.layers", Texts.Line("editor.panel.layers"), UiIcon.Layers, layers),
+            ("view.overlays", Texts.Line("editor.panel.overlays"), UiIcon.Overlays, overlays),
+            ("view.fairness", Texts.Line("editor.panel.fairness"), UiIcon.Fairness, fairness));
         _menus.RegisterTools();
         _contextMenus.Bind(panelCommands);
         _windows.UseShortcuts();

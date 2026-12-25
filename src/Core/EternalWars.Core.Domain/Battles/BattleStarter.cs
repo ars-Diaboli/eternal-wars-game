@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
@@ -253,7 +254,7 @@ internal sealed class BattleStarter(GameState state, IEventPublisher events, Art
     {
         if (state.Battle is not null)
         {
-            throw new CommandRefusedException("A battle is already being fought.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.already"));
         }
 
         state.Battle = battle;

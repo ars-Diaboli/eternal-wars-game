@@ -62,14 +62,14 @@ public partial class BattleSpellBookWindow : Control
             spell.Known.Spell,
             spell.Known.Rank,
             spell.Cost,
-            notNow ?? spell.Refusal,
+            notNow ?? spell.Refusal?.Text,
             "",
             () =>
             {
                 Close();
                 SpellPicked?.Invoke(spell.Known);
             }))).ToList();
-        entries.AddRange(book.Warcries.Select(w => ((TownTypeId?)null, HeroSpellBook.WarcryLine(w.Warcry, notNow ?? w.Refusal, () =>
+        entries.AddRange(book.Warcries.Select(w => ((TownTypeId?)null, HeroSpellBook.WarcryLine(w.Warcry, notNow ?? w.Refusal?.Text, () =>
         {
             Close();
             WarcryPicked?.Invoke(w.Warcry);

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -29,12 +30,13 @@ public partial class ReplayControlBar : PanelContainer
     /// <summary>The height the bar takes at the bottom of the screen, edge included; the HUDs keep it free.</summary>
     public const float ReservedHeight = 156; // two button rows, status line and screen margins
 
-    private readonly Button _play = new() { Text = "Play (Space)" };
-    private readonly OptionButton _speed = new() { TooltipText = "How fast heroes walk and battles play" };
+    private readonly Button _play = new() { Text = Texts.Key("hud.replay-control-bar.play") };
+    private readonly OptionButton _speed = new() { TooltipText = Texts.Key("hud.replay-control-bar.speed-tip") };
     private readonly Button _previous = new() { Text = Texts.Key("replay.previous-event") };
     private readonly Button _next = new() { Text = Texts.Key("replay.next-event") };
-    private readonly Button _nextTurn = new() { Text = "Next turn", TooltipText = "Jump to the start of the next turn" };
-    private readonly Button _nextDay = new() { Text = "Next day", TooltipText = "Jump to the start of the next day" };
+    private readonly Button _nextTurn = new() { Text = Texts.Key("hud.replay-control-bar.next-turn"),
+        TooltipText = Texts.Key("hud.replay-control-bar.next-turn-tip") };
+    private readonly Button _nextDay = new() { Text = Texts.Key("hud.replay-control-bar.next-day"), TooltipText = Texts.Key("hud.replay-control-bar.next-day-tip") };
     private readonly HSlider _day = new()
     {
         Name = "DaySlider", MinValue = 1, MaxValue = 1, Step = 1, Scrollable = false, CustomMinimumSize = UiSizes.Width(220), SizeFlagsVertical = SizeFlags.ShrinkCenter,
@@ -43,11 +45,11 @@ public partial class ReplayControlBar : PanelContainer
     };
     private readonly Label _dayText = new() { Name = "DayText", VerticalAlignment = VerticalAlignment.Center };
     private bool _dragging;
-    private readonly OptionButton _viewer = new() { TooltipText = "Whose eyes the map is seen through" };
-    private readonly Button _skip = new() { Text = "Skip to the result", Visible = false };
-    private readonly Button _takeOver = new() { Text = "Play from here" };
-    private readonly Button _leave = new() { Text = "Main menu" };
-    private readonly Button _back = new() { Text = "Back to the replay", Visible = false };
+    private readonly OptionButton _viewer = new() { TooltipText = Texts.Key("hud.replay-control-bar.viewer-tip") };
+    private readonly Button _skip = new() { Text = Texts.Key("hud.replay-control-bar.skip"), Visible = false };
+    private readonly Button _takeOver = new() { Text = Texts.Key("hud.replay-control-bar.play-from-here") };
+    private readonly Button _leave = new() { Text = Texts.Key("common.main-menu") };
+    private readonly Button _back = new() { Text = Texts.Key("hud.replay-control-bar.back"), Visible = false };
     private readonly Label _status = new() { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _branchNote = new()
     {
@@ -122,18 +124,25 @@ public partial class ReplayControlBar : PanelContainer
         rows.AddChild(_branch);
         rows.AddChild(_status);
 
-        foreach (var label in new[] { "Slow", "Normal", "Fast", "Instant" })
+        foreach (var label in new[] { Texts.Key("hud.replay-control-bar.slow"), Texts.Key("hud.replay-control-bar.normal"),
+            Texts.Key("hud.replay-control-bar.fast"), Texts.Key("hud.replay-control-bar.instant") })
         {
             _speed.AddItem(label);
         }
 
         _speed.Selected = (int)speed;
-        _viewer.AddItem("Whole map");
+        _viewer.AddItem(Texts.Key("hud.replay-control-bar.whole-map"));
         foreach (var player in players)
         {
-            _viewer.AddItem($"{player}'s eyes");
+            _viewer.AddItem(player);
         }
 
+        WriteViews();
+        this.WhenLanguageChanges(() =>
+        {
+            WriteViews();
+            ShowDay((int)_day.Value);
+        });
         _viewer.Selected = Math.Clamp(viewer, 0, players.Count);
         _play.WithIcon(UiIcon.Play, UiIcons.WindowSize);
         _previous.WithIcon(UiIcon.ArrowLeft, UiIcons.WindowSize);
@@ -185,12 +194,21 @@ public partial class ReplayControlBar : PanelContainer
         _takeOver.Pressed += () => TakeOverRequested?.Invoke();
         _leave.Pressed += () => LeaveRequested?.Invoke();
         _back.Pressed += () => BackRequested?.Invoke();
+
+        void WriteViews()
+        {
+            for (var i = 0; i < players.Count; i++)
+            {
+                _viewer.SetItemText(i + 1, Texts.Line("hud.replay-control-bar.eyes", ("player", players[i])));
+            }
+        }
     }
 
     /// <summary>Shows where the replay is and what may be done now.</summary>
     public void Display(ReplayBarState state)
     {
-        _play.SetLabel(state.AtEnd ? "Ended" : state.Playing ? "Pause (Space)" : "Play (Space)");
+        _play.SetLabel(state.AtEnd ? Texts.Key("hud.replay-control-bar.ended") : state.Playing ? Texts.Key("hud.replay-control-bar.pause")
+            : Texts.Key("hud.replay-control-bar.play"));
         if (_play.Icon is not null && UiIcons.Get(state.Playing && !state.AtEnd ? UiIcon.Pause : UiIcon.Play, UiIcons.WindowSize) is { } icon)
         {
             _play.Icon = icon; // the one toggle shows what pressing it does
@@ -221,18 +239,18 @@ public partial class ReplayControlBar : PanelContainer
         _takeOver.TooltipText = (state.InBattle, state.CanTakeOver) switch
         {
             (true, true) when state.FromTheStart =>
-                "Play this battle again from its start, commanding the attacker, as a separate game that is not ranked; the replay stays as it is",
-            (true, true) => "Play this battle on by hand, as a separate game that is not ranked; the replay stays as it is",
-            (true, false) => "This battle cannot be played from this point (a battlefield width still to choose).",
-            (false, true) => "Play the game on from here as your own game, like a loaded save; the replay stays as it is",
-            _ => "Only a game that is not over, with a person still in it, can be played on.",
+                Texts.Key("hud.replay-control-bar.replay-battle-tip"),
+            (true, true) => Texts.Key("hud.replay-control-bar.battle-tip"),
+            (true, false) => Texts.Key("hud.replay-control-bar.battle-refused"),
+            (false, true) => Texts.Key("hud.replay-control-bar.game-tip"),
+            _ => Texts.Key("hud.replay-control-bar.game-refused"),
         };
         _status.Text = state.Status;
     }
 
     private int _lastDay;
 
-    private void ShowDay(int day) => _dayText.Text = $"Day {day} / {Math.Max(1, (int)_day.MaxValue)}";
+    private void ShowDay(int day) => _dayText.Text = Texts.Line("hud.replay-control-bar.day", ("day", day), ("last", Math.Max(1, (int)_day.MaxValue)));
 
     /// <summary>Day ticks when there is room, with longer marks on the first day of each week.</summary>
     private void DrawWeekMarks()

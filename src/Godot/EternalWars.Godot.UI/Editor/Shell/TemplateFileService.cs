@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
@@ -43,7 +44,7 @@ public partial class TemplateFileService : DocumentFileService<MapTemplate>
     public IReadOnlyList<MapTemplate> Shipped => _files.Shipped;
 
     /// <summary>The template as the tab and the editor name it: its file without the extension, or its own name; an asterisk over unsaved work.</summary>
-    public string Title => $"{(_session.IsDirty ? "*" : "")}{DisplayName}{(IsShipped ? " (shipped, read-only)" : "")}";
+    public string Title => $"{(_session.IsDirty ? "*" : "")}{DisplayName}{(IsShipped ? " " + Texts.Line("editor.template-file.shipped") : "")}";
 
 
     /// <summary>Another template was put in the editor (new, opened, restored): the views start on it afresh.</summary>
@@ -93,29 +94,29 @@ public partial class TemplateFileService : DocumentFileService<MapTemplate>
         }
 
         _recoverable = null;
-        WhenSafe(() => Ask("Restore the template?",
-            $"The editor did not close properly last time. A template autosave from {_files.AutosaveTime(autosave):g} was found.",
-            new("Restore", () =>
+        WhenSafe(() => Ask(Texts.Line("editor.template-file.restore-title"),
+            Texts.Line("editor.template-file.restore-question", ("time", $"{_files.AutosaveTime(autosave):g}")),
+            new(Texts.Line("editor.file.restore"), () =>
             {
                 _files.OfferAnswered();
                 Restore(autosave);
             }),
-            new("Discard", MarkSafe),
-            new("Later"))); // the last answer is Escape's: it leaves the autosave to the next start
+            new(Texts.Line("editor.file.discard"), MarkSafe),
+            new(Texts.Line("editor.file.later")))); // the last answer is Escape's: it leaves the autosave to the next start
     }
 
     /// <summary>A new template (<see cref="TemplateEditorSession.Blank"/>), after the question over unsaved work.</summary>
     public void New() => WhenSafe(() =>
     {
         Show(TemplateEditorSession.Blank(), null, shipped: false);
-        _say("New template");
+        _say(Texts.Line("editor.template-file.new"));
     });
 
     /// <summary>Opens a shipped template read-only, after the question over unsaved work.</summary>
     public void OpenShipped(MapTemplate template) => WhenSafe(() =>
     {
         Show(template, null, shipped: true);
-        _say($"Opened the shipped template {template.Name}: Save keeps a copy in your templates folder");
+        _say(Texts.Line("editor.template-file.opened-shipped", ("template", template.Name)));
     });
 
     /// <summary>The editor closes properly: the next start offers no template autosave.</summary>
@@ -134,7 +135,8 @@ public partial class TemplateFileService : DocumentFileService<MapTemplate>
     protected override void Pick(bool save, Action<string> picked)
     {
         var file = save ? (Path is null ? EditorFileDialog.SafeName(_session.Template.Name) : FileTitle(Path)) + _files.Extension : null;
-        ShowDialog(save ? "Save the template as" : "Open a template", save, $"*{_files.Extension};Eternal Wars templates", file,
+        ShowDialog(save ? Texts.Line("editor.template-file.save-title")
+            : Texts.Line("editor.template-file.open-title"), save, $"*{_files.Extension};{Texts.Line("editor.template-file.filter")}", file,
             path => picked(save ? WithExtension(path) : path));
     }
 
@@ -152,7 +154,7 @@ public partial class TemplateFileService : DocumentFileService<MapTemplate>
     protected override void ReportSaved(string path)
     {
         var errors = _session.Issues.Count(i => i.Severity == IssueSeverity.Error);
-        _say(errors == 0 ? $"Saved {path}" : $"Saved {path} with {errors} error(s): it cannot generate until they are fixed");
+        _say(errors == 0 ? Texts.Line("editor.file.saved", ("file", path)) : Texts.Plural("editor.template-file.saved-errors", errors, ("file", path)));
     }
 
     private void Restore(string autosave)
@@ -160,11 +162,11 @@ public partial class TemplateFileService : DocumentFileService<MapTemplate>
         try
         {
             Show(_files.Load(autosave), null, shipped: false, unsaved: true);
-            _say($"Restored the template autosave {autosave}: save it to keep it");
+            _say(Texts.Line("editor.template-file.restored", ("file", autosave)));
         }
         catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            _say($"Cannot restore {autosave}: {e.Message}");
+            _say(Texts.Line("editor.file.cannot-restore", ("file", autosave), ("error", e.Message)));
         }
     }
 
@@ -193,6 +195,6 @@ public partial class TemplateFileService : DocumentFileService<MapTemplate>
 
     /// <summary>The template as the questions name it: its file without the folder and the extension, or its own name.</summary>
     protected override string DisplayName =>
-        Path is not null ? FileTitle(Path) : _session.Template.Name is { Length: > 0 } name ? name : "Untitled";
+        Path is not null ? FileTitle(Path) : _session.Template.Name is { Length: > 0 } name ? name : Texts.Line("editor.file.untitled");
 
 }

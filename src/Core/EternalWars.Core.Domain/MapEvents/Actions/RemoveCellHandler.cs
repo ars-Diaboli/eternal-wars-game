@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -18,5 +19,5 @@ internal sealed class RemoveCellHandler : MapEventActionHandler<RemoveCellAction
         return true;
     }
 
-    protected override string Line(RemoveCellAction action, GameState? state) => "Remove this cell";
+    protected override string Line(RemoveCellAction action, GameState? state) => Texts.Line("event.do.remove-cell");
 }

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Godot.Shared.Controls;
@@ -83,7 +84,8 @@ internal sealed class TownArmiesSection : TownSection
             return null;
         }
 
-        return which == TownArmy.Garrison ? new OtherArmy(TownArmy.VisitingHero, "↓", visitor.Name) : new OtherArmy(TownArmy.Garrison, "↑", "the garrison");
+        return which == TownArmy.Garrison ? new OtherArmy(TownArmy.VisitingHero, "↓", visitor.Name)
+            : new OtherArmy(TownArmy.Garrison, "↑", Texts.Line("town.armies.garrison"));
     }
 
     /// <summary>The army of <paramref name="which"/> in the town, or null (no visiting hero).</summary>
@@ -109,7 +111,8 @@ internal sealed class TownArmiesSection : TownSection
         var cost = TownRules.UpgradeCost(state, town, line!, stack.Count);
         var upgraded = state.Creatures.Get(line!.UpgradesTo!.Value).Name;
         var lacking = CostLabel.Shortfall(cost, state.CurrentPlayer.Resources);
-        var tooltip = $"Upgrade to {upgraded}: {ResourceIcons.Describe(cost)}" + (lacking.IsEmpty ? "" : $"\nLacking: {ResourceIcons.Describe(lacking)}");
+        var tooltip = Texts.Line("town.armies.upgrade", ("upgraded", upgraded), ("cost", ResourceIcons.Describe(cost))) + (lacking.IsEmpty ? ""
+            : "\n" + Texts.Line("common.lacking", ("resources", ResourceIcons.Describe(lacking))));
         return (new UpgradeStackCommand(state.CurrentPlayer.Id, town.Id, which, slot), tooltip);
     }
 
@@ -142,22 +145,23 @@ internal sealed class TownArmiesSection : TownSection
 
         if (town.GarrisonHero is { } alone)
         {
-            var refusal = TownRules.CheckLeaveGarrison(state, town);
+            var refusal = TownRules.CheckLeaveGarrison(state, town)?.Text;
             var leave = TownScreenPanel.GridButton(
-                new Button { Text = $"Lead {alone.Name} out", Disabled = refusal is not null, TooltipText = refusal ?? "The garrison becomes its army." },
+                new Button { Text = Texts.Line("town.armies.lead-out", ("hero", alone.Name)), Disabled = refusal is not null,
+                    TooltipText = refusal ?? Texts.Line("town.armies.lead-out-tip") },
                 UiIcon.GarrisonLeave);
             leave.Pressed += () => Run(new LeaveGarrisonCommand(player, town.Id));
             _heroRow.AddChild(leave);
         }
         else if (visitor is not null)
         {
-            var refusal = TownRules.CheckEnterGarrison(state, town);
+            var refusal = TownRules.CheckEnterGarrison(state, town)?.Text;
             var enter = TownScreenPanel.GridButton(
                 new Button
                 {
-                    Text = $"{visitor.Name} into the garrison",
+                    Text = Texts.Line("town.armies.into-garrison", ("hero", visitor.Name)),
                     Disabled = refusal is not null,
-                    TooltipText = refusal ?? "Its army joins the garrison; it defends the town with its skills and war machines.",
+                    TooltipText = refusal ?? Texts.Line("town.armies.into-garrison-tip"),
                 },
                 UiIcon.GarrisonEnter);
             enter.Pressed += () => Run(new EnterGarrisonCommand(player, town.Id));

@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Localisation;
+
 namespace EternalWars.Core.Domain.Heroes;
 
 /// <summary>
@@ -10,18 +12,12 @@ public enum ArmyFormation
     Tight,
 }
 
-/// <summary>The formations' names and what they do, for the hero screen's buttons (ADR-462).</summary>
+/// <summary>The formations' names (as keys, for their buttons) and what they do, for the hero screen (ADR-462).</summary>
 public static class Formations
 {
-    public static string Name(ArmyFormation formation) => formation switch
-    {
-        ArmyFormation.Tight => "Tight",
-        _ => "Loose",
-    };
+    public static string NameKey(ArmyFormation formation) =>
+        formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight-name") : Texts.Key("hero.formation.loose-name");
 
-    public static string Describe(ArmyFormation formation) => formation switch
-    {
-        ArmyFormation.Tight => "Tight formation: the stacks stand together in the middle of their columns when a battle starts",
-        _ => "Loose formation: the stacks spread over the whole height of their columns when a battle starts",
-    };
+    public static string Describe(ArmyFormation formation) =>
+        Texts.Line(formation == ArmyFormation.Tight ? Texts.Key("hero.formation.tight-about") : Texts.Key("hero.formation.loose-about"));
 }

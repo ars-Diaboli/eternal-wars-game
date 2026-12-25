@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -50,12 +51,12 @@ internal sealed class BattleEngine
         rounds.NextTurn();
     }
 
-    public string? Move(CellPosition to)
+    public KeyedLine? Move(CellPosition to)
     {
         var unit = battle.ActiveUnit!;
         if (to == unit.Position || !BattleGrid.Reachable(battle, unit).ContainsKey(to))
         {
-            return $"{unit.Creature.Name} cannot move to {to}.";
+            return KeyedLine.Of("refusal.battle.cannot-move", ("creature", unit.Creature.Name), ("cell", to));
         }
 
         MoveUnit(unit, to);
@@ -63,24 +64,26 @@ internal sealed class BattleEngine
         return null;
     }
 
-    public string? Attack(int targetId, CellPosition? from)
+    public KeyedLine? Attack(int targetId, CellPosition? from)
     {
         var unit = battle.ActiveUnit!;
         if (battle.FindUnit(targetId) is not { IsAlive: true } target || !BattleGrid.IsFoe(unit, target))
         {
-            return "Not a living enemy.";
+            return KeyedLine.Of("refusal.battle.not-an-enemy");
         }
 
         if (unit.IsMachine)
         {
-            return $"The {unit.Creature.Name} cannot fight in melee.";
+            return KeyedLine.Of("refusal.battle.no-melee", ("creature", unit.Creature.Name));
         }
 
         var positions = BattleGrid.AttackPositions(battle, unit, target);
         var position = from ?? (positions.Count > 0 ? positions[0] : (CellPosition?)null);
         if (position is not { } stand || !positions.Contains(stand))
         {
-            return $"{unit.Creature.Name} cannot reach {target.Creature.Name}" + (from is null ? "." : $" from {from}.");
+            return from is null
+                ? KeyedLine.Of("refusal.battle.cannot-reach", ("creature", unit.Creature.Name), ("target", target.Creature.Name))
+                : KeyedLine.Of("refusal.battle.cannot-reach-from", ("creature", unit.Creature.Name), ("target", target.Creature.Name), ("cell", from));
         }
 
         if (stand != unit.Position)
@@ -115,12 +118,12 @@ internal sealed class BattleEngine
         return null;
     }
 
-    public string? Shoot(int targetId)
+    public KeyedLine? Shoot(int targetId)
     {
         var unit = battle.ActiveUnit!;
         if (battle.FindUnit(targetId) is not { } target || !BattleGrid.CanShoot(battle, unit, target, out var penalty))
         {
-            return $"{unit.Creature.Name} cannot shoot that target.";
+            return KeyedLine.Of("refusal.battle.cannot-shoot", ("creature", unit.Creature.Name));
         }
 
         Fire(unit, target, penalty);
@@ -144,7 +147,7 @@ internal sealed class BattleEngine
     /// The siege engine fires at a structure (ADR-063, ADR-106): 2 hits in 3 (all from Expert), 1–2 hit points a hit (2–3 at Master); from Advanced
     /// a shot that destroys a structure is followed by one more at the next automatic target.
     /// </summary>
-    public string? ShootStructure(int structureId)
+    public KeyedLine? ShootStructure(int structureId)
     {
         var unit = battle.ActiveUnit!;
         if (SiegeRules.ShotRefusal(battle, unit, structureId) is { } refusal)
@@ -179,7 +182,7 @@ internal sealed class BattleEngine
     /// The active stack hits the gate (ADR-120): it walks next to it if needed (the closest placement, or <paramref name="from"/>), then takes
     /// <see cref="SiegeRules.GateDamage"/> off it. Nothing hits back.
     /// </summary>
-    public string? AttackStructure(int structureId, CellPosition? from)
+    public KeyedLine? AttackStructure(int structureId, CellPosition? from)
     {
         var unit = battle.ActiveUnit!;
         if (SiegeRules.StructureAttackRefusal(battle, unit, structureId) is { } refusal)
@@ -192,7 +195,9 @@ internal sealed class BattleEngine
         var position = from ?? (positions.Count > 0 ? positions[0] : (CellPosition?)null);
         if (position is not { } stand || !positions.Contains(stand))
         {
-            return $"{unit.Creature.Name} cannot reach the gate" + (from is null ? "." : $" from {from}.");
+            return from is null
+                ? KeyedLine.Of("refusal.battle.cannot-reach-gate", ("creature", unit.Creature.Name))
+                : KeyedLine.Of("refusal.battle.cannot-reach-gate-from", ("creature", unit.Creature.Name), ("cell", from));
         }
 
         if (stand != unit.Position)
@@ -258,12 +263,12 @@ internal sealed class BattleEngine
         Strike(defender, attacker, BattleAttackKind.Retaliation);
     }
 
-    public string? Wait()
+    public KeyedLine? Wait()
     {
         var unit = battle.ActiveUnit!;
         if (!battle.WaitedThisRound.Add(unit.Id))
         {
-            return $"{unit.Creature.Name} has already waited this round.";
+            return KeyedLine.Of("refusal.battle.waited", ("creature", unit.Creature.Name));
         }
 
         battle.MutableWaiting.Add(unit.Id);
@@ -273,7 +278,7 @@ internal sealed class BattleEngine
         return null;
     }
 
-    public string? Defend()
+    public KeyedLine? Defend()
     {
         var unit = battle.ActiveUnit!;
         unit.IsDefending = true;
@@ -371,7 +376,7 @@ internal sealed class BattleEngine
     /// A hero's warcry (ADR-067): no mana, no action of the active unit. A side uses at most one warcry a round and each warcry once per
     /// battle; the Warcry skill level says which it knows. Null on success, else why it was refused.
     /// </summary>
-    public string? UseWarcry(BattleSide side, Warcry warcry)
+    public KeyedLine? UseWarcry(BattleSide side, Warcry warcry)
     {
         if (battle.WarcryRefusal(side, warcry) is { } refusal)
         {
@@ -418,7 +423,7 @@ internal sealed class BattleEngine
     /// <summary>
     /// The side's hero casts a spell (ADR-110, <see cref="BattleSpellResolver.Cast"/>). The active unit keeps its action, unless the spell killed it.
     /// </summary>
-    public string? Cast(BattleSide side, Common.SpellId spellId, int? targetId, CellPosition? cell, int? second = null)
+    public KeyedLine? Cast(BattleSide side, Common.SpellId spellId, int? targetId, CellPosition? cell, int? second = null)
     {
         if (spells.Cast(side, spellId, targetId, cell, second) is { } refusal)
         {
@@ -437,7 +442,7 @@ internal sealed class BattleEngine
     /// The active creature caster casts <paramref name="spell"/>, its first spell when null (ADR-120, ADR-514,
     /// <see cref="BattleSpellResolver.CreatureCast"/>): its action for the turn.
     /// </summary>
-    public string? CreatureCast(int? targetId, CellPosition? cell, string? spell = null)
+    public KeyedLine? CreatureCast(int? targetId, CellPosition? cell, string? spell = null)
     {
         if (spells.CreatureCast(targetId, cell, spell) is { } refusal)
         {

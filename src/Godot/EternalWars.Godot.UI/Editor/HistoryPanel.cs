@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -15,13 +16,13 @@ namespace EternalWars.Godot.UI.Editor;
 public partial class HistoryPanel : ItemList
 {
     private IUndoSession _session = null!;
-    private string _thing = "map";
+    private string _startTip = Texts.Key("editor.history.start-tip");
 
-    /// <summary>The history of <paramref name="session"/>; <paramref name="thing"/> names what it edits ("map", "template") in the tooltips.</summary>
-    public void Bind(IUndoSession session, string thing = "map")
+    /// <summary>The history of <paramref name="session"/>; <paramref name="startTip"/> is the first row's tooltip, the map's when not given.</summary>
+    public void Bind(IUndoSession session, string? startTip = null)
     {
         _session = session;
-        _thing = thing;
+        _startTip = startTip ?? _startTip;
         AllowSearch = false;
         FocusMode = FocusModeEnum.None;
         ItemClicked += (index, _, button) =>
@@ -41,15 +42,15 @@ public partial class HistoryPanel : ItemList
         Clear();
         var history = _session.History;
         var steps = history.Steps;
-        AddItem("Start");
-        SetItemTooltip(0, $"The {_thing} before the first step the history keeps");
+        AddItem(Texts.Line("editor.history.start"));
+        SetItemTooltip(0, Texts.Line(_startTip));
         for (var i = 0; i < steps.Count; i++)
         {
             var index = AddItem($"{i + 1}. {steps[i]}");
             if (i >= history.Position)
             {
                 SetItemCustomFgColor(index, UiTheme.TextDone);
-                SetItemTooltip(index, "Undone: a click redoes up to here");
+                SetItemTooltip(index, Texts.Line("editor.history.undone"));
             }
         }
 

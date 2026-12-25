@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using EternalWars.Godot.UI.Widgets;
@@ -115,7 +116,7 @@ public partial class BattleTimeline : PanelContainer
     }
 
     private static EntryLook Look(BattleUnit unit, Color side, bool isActive, bool waiting) =>
-        new(unit.Id, unit.Creature.Name, unit.Count, unit.Side, side, isActive, waiting, CreatureIcons.Of(unit, PictureSize));
+        new(unit.Id, unit.Creature.Name, unit.Count, unit.Side, side, isActive, waiting ? Texts.Line("battle.timeline.waiting") : null, CreatureIcons.Of(unit, PictureSize));
 
     /// <summary>
     /// The entries made anew for the order last asked for, at the end of the frame (before it is drawn). The battle view's idle comes after
@@ -153,7 +154,7 @@ public partial class BattleTimeline : PanelContainer
         var divided = false;
         foreach (var look in looks)
         {
-            if (look.Waiting && !divided)
+            if (look.Waiting is not null && !divided)
             {
                 divided = true;
                 // A groove of the bevel shader's (ADR-310) with a bronze rim.
@@ -201,7 +202,7 @@ public partial class BattleTimeline : PanelContainer
 
     private Control Entry(BattleState battle, EntryLook look)
     {
-        var (isActive, waiting, side) = (look.Active, look.Waiting, look.Colour);
+        var (isActive, waiting, side) = (look.Active, look.Waiting is not null, look.Colour);
         var entry = new PanelContainer
         {
             ClipContents = true,
@@ -218,9 +219,10 @@ public partial class BattleTimeline : PanelContainer
             frame.Selected = true;
         }
 
-        var label = $"{look.Name} ×{look.Count}{(waiting ? " (waiting)" : string.Empty)}";
+        var label = $"{look.Name} ×{look.Count}{(waiting ? " " + look.Waiting : string.Empty)}";
         entry.SetMeta(UiIcons.StatusLabelMeta, label);
-        entry.TooltipText = isActive ? "Acts now" : waiting ? "Waits: acts at the end of the round" : "Acts later this round";
+        entry.TooltipText = isActive ? Texts.Key("battle.timeline.acts-now") : waiting ? Texts.Key("battle.timeline.waits-acts-end-round")
+            : Texts.Key("battle.timeline.acts-later-round");
         var portrait = look.Portrait;
         if (portrait is not null)
         {
@@ -264,6 +266,9 @@ public partial class BattleTimeline : PanelContainer
         return entry;
     }
 
-    /// <summary>What an entry shows: its stack, the name and count, the side (its colour, the portrait's facing), its place in the round, the portrait.</summary>
-    private readonly record struct EntryLook(int Unit, string Name, int Count, BattleSide Side, Color Colour, bool Active, bool Waiting, Texture2D? Portrait);
+    /// <summary>
+    /// What an entry shows: its stack, the name and count, the side (its colour, the portrait's facing), its place in the round (a waiting
+    /// stack's in words, so that a new language is a new look), the portrait.
+    /// </summary>
+    private readonly record struct EntryLook(int Unit, string Name, int Count, BattleSide Side, Color Colour, bool Active, string? Waiting, Texture2D? Portrait);
 }

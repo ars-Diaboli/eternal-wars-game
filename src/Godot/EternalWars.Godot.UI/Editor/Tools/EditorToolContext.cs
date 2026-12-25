@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Map;
 
@@ -72,16 +73,16 @@ public sealed class EditorToolContext(MapEditorSession editor, InspectorPanel in
     public SelectionFilter Filter { get; set; } = SelectionFilter.All;
 
     /// <summary>What is selected, for the status line: "3 objects, 1 hero selected".</summary>
-    public static string Describe(MapSelection selection)
+    public static string Describe(MapSelection selection, bool pasted = false)
     {
-        var parts = new[]
-        {
-            Count(selection.Objects.Count, "object"), Count(selection.Heroes.Count, "hero", "heroes"),
-            Count(selection.Events.Count, "event"), Count(selection.Tiles.Count, "tile"),
-        }.Where(p => p.Length > 0).ToList();
-        return parts.Count == 0 ? "Nothing selected" : $"{string.Join(", ", parts)} selected";
-
-        static string Count(int count, string one, string? many = null) => count == 0 ? "" : count == 1 ? $"1 {one}" : $"{count} {many ?? one + "s"}";
+        (int Count, string Line)[] counts =
+        [
+            (selection.Objects.Count, Texts.Key("editor.objects")), (selection.Heroes.Count, Texts.Key("editor.heroes")),
+            (selection.Events.Count, Texts.Key("editor.events-count")), (selection.Tiles.Count, Texts.Key("editor.tiles")),
+        ];
+        var parts = counts.Where(c => c.Count > 0).Select(c => Texts.Plural(c.Line, c.Count)).ToList();
+        return parts.Count == 0 ? Texts.Line("editor.tool-context.nothing-selected")
+            : Texts.Line(pasted ? Texts.Key("editor.tool-context.pasted") : Texts.Key("editor.tool-context.selected"), ("things", string.Join(", ", parts)));
     }
 
     /// <summary>The height brushes' radius in tiles.</summary>
@@ -108,21 +109,25 @@ public sealed class EditorToolContext(MapEditorSession editor, InspectorPanel in
     /// <summary>Clears the status line when the edit was made, else says why it was refused. True when it was made.</summary>
     public bool Report(EditResult result)
     {
-        status(result == EditResult.Ok ? "" : $"Refused: {result}");
+        status(result == EditResult.Ok ? "" : Texts.Line("common.refused", ("reason", result)));
         return result == EditResult.Ok;
     }
 
     public void Inspect(HeroId hero)
     {
         inspector.InspectHero(hero);
-        status($"Inspecting {Editor.Scenario.GetHero(hero).Name}");
+        status(Texts.Line("editor.tool-context.inspecting", ("thing", Editor.Scenario.GetHero(hero).Name)));
     }
 
     public void Inspect(MapObject mapObject)
     {
         inspector.InspectObject(mapObject.Id);
-        status($"Inspecting {mapObject}");
+        status(Texts.Line("editor.tool-context.inspecting", ("thing", NameOf(mapObject))));
     }
+
+    /// <summary>An object as the inspector names it: "Portal #1 at (13,17,L0)".</summary>
+    public static string NameOf(MapObject mapObject) =>
+        Texts.Line("inspector.identity", ("name", mapObject.Definition.Name), ("id", mapObject.Id.Value), ("position", mapObject.Position));
 
     /// <summary>Several objects in the inspector: of one kind they are edited together (ADR-255). The status line stays as it is.</summary>
     public void Inspect(IReadOnlyCollection<MapObjectId> objects) => inspector.InspectObjects(objects);

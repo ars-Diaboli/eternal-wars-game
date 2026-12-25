@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles.Spells;
@@ -11,8 +12,8 @@ internal sealed class RaiseHandler : SpellEffectHandler
 {
     public override SpellEffectKind Kind => SpellEffectKind.Raise;
 
-    public override string? CastRefusal(CastContext cast) =>
-        cast.Battle.Raising.ContainsKey(cast.Side) ? $"{cast.Known.Spell.Name} already works in this battle." : null;
+    public override KeyedLine? CastRefusal(CastContext cast) =>
+        cast.Battle.Raising.ContainsKey(cast.Side) ? KeyedLine.Of("refusal.cast.already-works", ("spell", cast.Known.Spell.Name)) : null;
 
     public override void Apply(CastContext cast, BattleSpellResolver resolver)
     {

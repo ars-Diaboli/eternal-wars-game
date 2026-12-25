@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 
 namespace EternalWars.Core.Domain.Game.Conditions;
@@ -30,7 +31,7 @@ internal interface IScenarioConditionHandler
     ScenarioTracking Track(GameState state, ScenarioCondition condition, ScenarioTracking tracking);
 
     /// <summary>The condition in a few words, without its player or deadline.</summary>
-    string Describe(GameState state, ScenarioCondition condition);
+    KeyedLine Describe(GameState state, ScenarioCondition condition);
 
     /// <summary>Whether the victory condition holds for the player now.</summary>
     bool WonBy(GameState state, ScenarioCondition condition, Player player);
@@ -42,10 +43,10 @@ internal interface IScenarioConditionHandler
     string? HeroName(GameState state, ScenarioCondition condition);
 
     /// <summary>What the player achieved: the reason a game ended.</summary>
-    string Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName);
+    KeyedLine Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName);
 
     /// <summary>Why the defeat condition eliminated its player.</summary>
-    string Lost(GameState state, ScenarioCondition condition, string? heroName);
+    KeyedLine Lost(GameState state, ScenarioCondition condition, string? heroName);
 
     /// <summary>
     /// The validator's issue with what the condition points at, or null; <paramref name="name"/> is its description. The player and the deadline

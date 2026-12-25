@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents.Actions;
 
 namespace EternalWars.Core.Domain.MapEvents;
@@ -20,7 +21,8 @@ public static class MapEventTreeEdit
         definition.Kind == MapEventKind.Quest ? [.. definition.Stages.Select(s => s.Actions)] : [definition.Actions];
 
     public static IReadOnlyList<string> ListNames(MapEventDefinition definition) =>
-        definition.Kind == MapEventKind.Quest ? [.. definition.Stages.Select((_, i) => $"Stage {i + 1}")] : ["Actions"];
+        definition.Kind == MapEventKind.Quest ? [.. definition.Stages.Select((_, i) => Texts.Line("event.branch.stage", ("number", i + 1)))]
+            : [Texts.Line("event.branch.actions")];
 
     /// <summary>The action lists an action holds (none for most).</summary>
     public static IReadOnlyList<IReadOnlyList<EventAction>> Lists(EventAction action) => MapEventActionHandlers.For(action).Lists(action);

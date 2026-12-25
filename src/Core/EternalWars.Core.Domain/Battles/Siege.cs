@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -232,38 +233,38 @@ public static class SiegeRules
         IsSiegeEngine(battle, unit) && WarMachines.FiresAutomatically(battle.Participant(unit.Side).Bonus.Ballistics);
 
     /// <summary>Why the active unit may not fire at the structure, or null.</summary>
-    public static string? ShotRefusal(BattleState battle, BattleUnit unit, int structure)
+    public static KeyedLine? ShotRefusal(BattleState battle, BattleUnit unit, int structure)
     {
         if (!IsSiegeEngine(battle, unit))
         {
-            return "Only the attacker's offensive machine fires at the fortifications.";
+            return KeyedLine.Of("refusal.siege.machine-only");
         }
 
-        return battle.Siege!.Find(structure) is { IsStanding: true } ? null : "That structure is not standing.";
+        return battle.Siege!.Find(structure) is { IsStanding: true } ? null : KeyedLine.Of("refusal.siege.not-standing");
     }
 
     /// <summary>
     /// Why the active unit may not hit the structure in melee (ADR-120), or null: only the attackers' troops (not war machines) hit, only the
     /// standing gate (wall sections need a war machine or Earthquake).
     /// </summary>
-    public static string? StructureAttackRefusal(BattleState battle, BattleUnit unit, int structure)
+    public static KeyedLine? StructureAttackRefusal(BattleState battle, BattleUnit unit, int structure)
     {
         if (battle.Siege is not { } siege || siege.Find(structure) is not { } target)
         {
-            return "There is no such structure.";
+            return KeyedLine.Of("refusal.siege.no-structure");
         }
 
         if (unit.Side != BattleSide.Attacker || unit.IsMachine)
         {
-            return "Only the attackers' troops break the gate.";
+            return KeyedLine.Of("refusal.siege.attackers-only");
         }
 
         if (target.Kind != SiegeStructureKind.Gate)
         {
-            return "Troops can only break the gate; the walls need a war machine.";
+            return KeyedLine.Of("refusal.siege.troops-gate-only");
         }
 
-        return target.IsStanding ? null : "The gate is already broken.";
+        return target.IsStanding ? null : KeyedLine.Of("refusal.siege.gate-broken");
     }
 
     /// <summary>

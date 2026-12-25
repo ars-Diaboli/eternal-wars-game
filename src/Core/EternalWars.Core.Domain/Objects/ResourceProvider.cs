@@ -1,6 +1,7 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Objects;
 
@@ -106,19 +107,23 @@ public static class ResourceProviderRules
         {
             ProviderRule.WaterWheel => Describe(new ResourceSet(Gold: date.AbsoluteWeek == 1 ? WaterWheelFirstWeek : WaterWheelGold)),
             ProviderRule.Warehouse when definition.Resource is ResourceType.Gold => Describe(new ResourceSet(Gold: definition.Amount)),
-            ProviderRule.Warehouse => $"{Describe(ResourceSet.Of(definition.Resource!.Value, definition.Amount))} or {Describe(new ResourceSet(Gold: WarehouseGold))}",
-            ProviderRule.Windmill => string.Create(CultureInfo.InvariantCulture, $"{WindmillMin}–{WindmillMax} of a resource other than gold"),
-            ProviderRule.MysticalGarden => string.Create(CultureInfo.InvariantCulture, $"{GardenGold} gold or {GardenMagic} of a magic resource"),
-            _ => "nothing",
+            ProviderRule.Warehouse => Texts.Line("income.either", ("first", Describe(ResourceSet.Of(definition.Resource!.Value, definition.Amount))),
+                ("second", Describe(new ResourceSet(Gold: WarehouseGold)))),
+            ProviderRule.Windmill => Texts.Line("income.windmill", ("min", WindmillMin), ("max", WindmillMax)),
+            ProviderRule.MysticalGarden => Texts.Line("income.garden", ("gold", GardenGold), ("magic", GardenMagic)),
+            _ => Texts.Line("income.nothing"),
         };
     }
 
     /// <summary>"8 lumber", "500 gold", "2 crystal and 3 ore" for prompts and logs.</summary>
-    public static string Describe(ResourceSet resources)
+    public static string Describe(ResourceSet resources) => Line(resources).Text;
+
+    /// <summary>"100 gold and 5 lumber", not written out yet: what a rule puts into its own line.</summary>
+    internal static KeyedLine Line(ResourceSet resources)
     {
         var parts = Enum.GetValues<ResourceType>().Where(r => resources[r] != 0)
-            .Select(r => string.Create(CultureInfo.InvariantCulture, $"{resources[r]} {r.ToString().ToLowerInvariant()}"))
+            .Select(r => KeyedLine.Of("info.amount-of", ("amount", resources[r]), ("resource", KeyedLine.NameInSentence(r))))
             .ToList();
-        return parts.Count == 0 ? "nothing" : string.Join(" and ", parts);
+        return parts.Count == 0 ? KeyedLine.Of("income.nothing") : parts.Aggregate((all, next) => KeyedLine.Of("income.and", ("first", all), ("second", next)));
     }
 }

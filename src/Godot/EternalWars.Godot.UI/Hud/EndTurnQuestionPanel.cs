@@ -27,13 +27,13 @@ internal sealed partial class EndTurnQuestionPanel : PanelContainer
         AddChild(box);
         box.AddChild(_text);
         box.AddChild(_heroes);
-        var confirm = new Button { Text = "End the turn" }.WithIcon(UiIcon.EndTurn, keepText: true);
+        var confirm = new Button { Text = Texts.Key("hud.end-turn-question.end-turn") }.WithIcon(UiIcon.EndTurn, keepText: true);
         confirm.Pressed += () =>
         {
             Visible = false;
             Confirmed?.Invoke();
         };
-        var cancel = new Button { Text = "Cancel" }.WithIcon(UiIcon.Close, keepText: true);
+        var cancel = new Button { Text = Texts.Key("common.cancel") }.WithIcon(UiIcon.Close, keepText: true);
         cancel.Pressed += () => Visible = false;
         box.AddChild(Screens.ButtonRow(cancel, confirm));
     }

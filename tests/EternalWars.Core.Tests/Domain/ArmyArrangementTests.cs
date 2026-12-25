@@ -61,8 +61,8 @@ public class ArmyArrangementTests
 
         Assert.Equal([S(Footman, 4), S(Footman, 1), S(Archer, 2), null, null, null, null], plan.Army);
         Assert.Null(plan.Other);
-        Assert.Contains("single creature", ArmyArrangements.Plan(Of(S(Footman, 1)), 0, ArmyArrangement.SplitOne).Refusal);
-        Assert.Contains("no free slot", ArmyArrangements.Plan(Full(Footman), 0, ArmyArrangement.SplitOne).Refusal);
+        Assert.Contains("single creature", ArmyArrangements.Plan(Of(S(Footman, 1)), 0, ArmyArrangement.SplitOne).Refusal?.Text);
+        Assert.Contains("no free slot", ArmyArrangements.Plan(Full(Footman), 0, ArmyArrangement.SplitOne).Refusal?.Text);
     }
 
     [Fact]
@@ -74,9 +74,9 @@ public class ArmyArrangementTests
         Assert.Equal([S(Footman, 8), S(Archer, 2), S(Footman, 3), S(Footman, 3), S(Footman, 3), S(Footman, 3), S(Footman, 3)],
             ArmyArrangements.Plan(army, 0, ArmyArrangement.Spread).Army);
         Assert.Equal([S(Footman, 23), S(Archer, 1), S(Archer, 1), null, null, null, null], ArmyArrangements.Plan(army, 1, ArmyArrangement.Spread).Army);
-        Assert.Contains("empty", ArmyArrangements.Plan(army, 4, ArmyArrangement.Spread).Refusal);
-        Assert.Contains("single creature", ArmyArrangements.Plan(Of(S(Footman, 1)), 0, ArmyArrangement.Spread).Refusal);
-        Assert.Contains("no free slot", ArmyArrangements.Plan(Full(Footman), 0, ArmyArrangement.Spread).Refusal);
+        Assert.Contains("empty", ArmyArrangements.Plan(army, 4, ArmyArrangement.Spread).Refusal?.Text);
+        Assert.Contains("single creature", ArmyArrangements.Plan(Of(S(Footman, 1)), 0, ArmyArrangement.Spread).Refusal?.Text);
+        Assert.Contains("no free slot", ArmyArrangements.Plan(Full(Footman), 0, ArmyArrangement.Spread).Refusal?.Text);
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class ArmyArrangementTests
         var plan = ArmyArrangements.Plan(Of(S(Footman, 2), S(Archer, 3), S(Footman, 4), null, S(Footman, 1)), 2, ArmyArrangement.Gather);
 
         Assert.Equal([null, S(Archer, 3), S(Footman, 7), null, null, null, null], plan.Army);
-        Assert.Contains("no other stack", ArmyArrangements.Plan(Of(S(Footman, 2), S(Archer, 3)), 0, ArmyArrangement.Gather).Refusal);
+        Assert.Contains("no other stack", ArmyArrangements.Plan(Of(S(Footman, 2), S(Archer, 3)), 0, ArmyArrangement.Gather).Refusal?.Text);
     }
 
     [Fact]
@@ -116,12 +116,12 @@ public class ArmyArrangementTests
         Assert.Equal(S(Footman, 1), last.Army[0]);
         Assert.Equal(S(Footman, 6), last.Other![2]);
 
-        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Footman, 1)), 0, ArmyArrangement.SendStack, other, armyIsHero: true).Refusal);
-        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack, other, armyIsHero: true, count: 5).Refusal);
+        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Footman, 1)), 0, ArmyArrangement.SendStack, other, armyIsHero: true).Refusal?.Text);
+        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack, other, armyIsHero: true, count: 5).Refusal?.Text);
         Assert.Null(ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack, other).Army[0]); // a garrison may empty
-        Assert.Contains("no free slot", ArmyArrangements.Plan(Of(S(Imp, 2), S(Imp, 1)), 0, ArmyArrangement.SendStack, Full(Footman)).Refusal);
-        Assert.Contains("Cannot send 6", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack, other, count: 6).Refusal);
-        Assert.Contains("no other army", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack).Refusal);
+        Assert.Contains("no free slot", ArmyArrangements.Plan(Of(S(Imp, 2), S(Imp, 1)), 0, ArmyArrangement.SendStack, Full(Footman)).Refusal?.Text);
+        Assert.Contains("Cannot send 6", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack, other, count: 6).Refusal?.Text);
+        Assert.Contains("no other army", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.SendStack).Refusal?.Text);
     }
 
     [Fact]
@@ -160,9 +160,9 @@ public class ArmyArrangementTests
         Assert.Equal(S(Archer, 5), partial.Other![0]);
         Assert.Equal(S(Devil, 2), partial.Other[6]);
 
-        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Imp, 1)), 0, ArmyArrangement.GiveAll, Of(), armyIsHero: true, tier: Tier).Refusal);
-        Assert.Contains("no free slot", ArmyArrangements.Plan(Of(S(Imp, 1)), 0, ArmyArrangement.GiveAll, Full(Footman), tier: Tier).Refusal);
-        Assert.Contains("no army", ArmyArrangements.Plan(Of(), 0, ArmyArrangement.GiveAll, Of(S(Imp, 1)), tier: Tier).Refusal);
+        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Imp, 1)), 0, ArmyArrangement.GiveAll, Of(), armyIsHero: true, tier: Tier).Refusal?.Text);
+        Assert.Contains("no free slot", ArmyArrangements.Plan(Of(S(Imp, 1)), 0, ArmyArrangement.GiveAll, Full(Footman), tier: Tier).Refusal?.Text);
+        Assert.Contains("no army", ArmyArrangements.Plan(Of(), 0, ArmyArrangement.GiveAll, Of(S(Imp, 1)), tier: Tier).Refusal?.Text);
     }
 
     [Fact]
@@ -181,9 +181,9 @@ public class ArmyArrangementTests
 
         Assert.Equal(Of(null, S(Imp, 3)).Slots, plan.Army);
         Assert.Equal(Of(S(Footman, 2)).Slots, plan.Other);
-        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Footman, 2)), 0, ArmyArrangement.Swap, Of(), armyIsHero: true).Refusal);
+        Assert.Contains("keep at least one", ArmyArrangements.Plan(Of(S(Footman, 2)), 0, ArmyArrangement.Swap, Of(), armyIsHero: true).Refusal?.Text);
         Assert.False(ArmyArrangements.Plan(Of(S(Footman, 2)), 0, ArmyArrangement.Swap, Of()).IsRefused); // a garrison may end empty
-        Assert.Contains("Both armies are empty", ArmyArrangements.Plan(Of(), 0, ArmyArrangement.Swap, Of()).Refusal);
+        Assert.Contains("Both armies are empty", ArmyArrangements.Plan(Of(), 0, ArmyArrangement.Swap, Of()).Refusal?.Text);
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public class ArmyArrangementTests
     [Fact]
     public void OnlySendingAStack_TakesACount()
     {
-        Assert.Contains("number of creatures", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.Spread, count: 2).Refusal);
+        Assert.Contains("number of creatures", ArmyArrangements.Plan(Of(S(Footman, 5)), 0, ArmyArrangement.Spread, count: 2).Refusal?.Text);
     }
 
     // The command ----------------------------------------------------------------------------------------------
@@ -356,7 +356,7 @@ public class ArmyArrangementTests
         Set(c.Army, S(Archer, 1), S(Archer, 1), S(Archer, 1), S(Archer, 1), S(Archer, 1), S(Archer, 1));
         var session = Start(state);
         var (army, other) = (ArmyRef.OfHero(A), ArmyRef.OfHero(C));
-        Assert.Contains("exchange is open", ArmyArrangementPreview.Of(state, Blue, army, 0, ArmyArrangement.GiveAll, other).Refusal);
+        Assert.Contains("exchange is open", ArmyArrangementPreview.Of(state, Blue, army, 0, ArmyArrangement.GiveAll, other).Refusal?.Text);
         session.Step(A, Direction.East);
         var changed = new List<ArmyChanged>();
         session.Events.Subscribe<ArmyChanged>(changed.Add);
@@ -366,7 +366,7 @@ public class ArmyArrangementTests
 
         Assert.Null(preview.Refusal);
         Assert.Equal([S(Imp, 4), S(Devil, 1)], preview.Stayed);
-        Assert.Equal("Two stacks stayed: no free slot.", preview.StayedNote);
+        Assert.Equal("Two stacks stayed: no free slot.", preview.StayedNote?.Text);
         Assert.Equal(digest, GameStateDigest.Describe(state));
         Assert.Empty(changed);
 
@@ -401,11 +401,11 @@ public class ArmyArrangementTests
         {
             var refusal = ArmyArrangementPreview.Of(state, Blue, command.Army, command.Slot, command.Arrangement, command.Other, command.Count).Refusal;
             Assert.NotNull(refusal);
-            Assert.Equal(session.Execute(command).Error, refusal);
+            Assert.Equal(session.Execute(command).Error, refusal?.Text);
         }
 
         state.PendingDecision = new TreasureChestDecision(A, new MapObjectId(999), 1000, 500);
-        Assert.Equal("Resolve the pending decision first.", ArmyArrangementPreview.Of(state, Blue, garrison, 0, ArmyArrangement.Spread).Refusal);
+        Assert.Equal("Resolve the pending decision first.", ArmyArrangementPreview.Of(state, Blue, garrison, 0, ArmyArrangement.Spread).Refusal?.Text);
     }
 
     /// <summary>
@@ -438,7 +438,7 @@ public class ArmyArrangementTests
                             var before = refs.Select(r => ArmyOf(state, r)?.Slots.ToList()).ToList();
                             var result = session.Execute(new ArrangeArmyCommand(Blue, army, slot, arrangement, other, count));
                             var what = $"{situation}: {arrangement} of {army} slot {slot} to {other?.ToString() ?? "none"} count {count}";
-                            Assert.True(preview.Refusal == result.Error, $"{what}: the preview says '{preview.Refusal}', the command '{result.Error}'");
+                            Assert.True(preview.Refusal?.Text == result.Error, $"{what}: the preview says '{preview.Refusal}', the command '{result.Error}'");
                             if (result.IsAccepted)
                             {
                                 Assert.Equal(preview.Army, ArmyOf(state, army)!.Slots);
@@ -531,8 +531,8 @@ public class ArmyArrangementTests
     public void TheStayedNote_CountsTheStacksInWords()
     {
         Assert.Null(new ArrangedArmies([], null, []).StayedNote);
-        Assert.Equal("One stack stayed: no free slot.", new ArrangedArmies([], null, [S(Imp, 1)]).StayedNote);
-        Assert.Equal("Three stacks stayed: no free slot.", new ArrangedArmies([], null, [S(Imp, 1), S(Imp, 2), S(Devil, 1)]).StayedNote);
+        Assert.Equal("One stack stayed: no free slot.", new ArrangedArmies([], null, [S(Imp, 1)]).StayedNote?.Text);
+        Assert.Equal("Three stacks stayed: no free slot.", new ArrangedArmies([], null, [S(Imp, 1), S(Imp, 2), S(Devil, 1)]).StayedNote?.Text);
     }
 
     [Fact]

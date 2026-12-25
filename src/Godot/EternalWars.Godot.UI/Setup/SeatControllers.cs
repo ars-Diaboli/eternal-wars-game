@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
@@ -17,11 +18,11 @@ internal static class SeatControllers
     {
         var controller = new OptionButton
         {
-            TooltipText = "Here: played on this computer. LAN player: a player who joins from another computer. Computer: the computer plays it.",
+            TooltipText = Texts.Key("setup.seat-controllers.tip"),
         };
-        controller.AddItem("Here", Here);
-        controller.AddItem("LAN player", Remote);
-        controller.AddItem("Computer", Computer);
+        controller.AddItem(Texts.Key("setup.seat-controllers.here"), Here);
+        controller.AddItem(Texts.Key("setup.seat-controllers.lan-player"), Remote);
+        controller.AddItem(Texts.Key("common.computer"), Computer);
         controller.SetItemDisabled(0, !humanAllowed);
         controller.SetItemDisabled(1, !humanAllowed);
         controller.Select(controller.GetItemIndex(humanAllowed ? selected : Computer));
@@ -32,8 +33,8 @@ internal static class SeatControllers
     public static OptionButton HumanOrComputer(bool human, bool humanAllowed)
     {
         var controller = new OptionButton();
-        controller.AddItem("Human", Here);
-        controller.AddItem("Computer", Computer);
+        controller.AddItem(Texts.Key("common.human"), Here);
+        controller.AddItem(Texts.Key("common.computer"), Computer);
         controller.SetItemDisabled(0, !humanAllowed);
         controller.Select(human && humanAllowed ? 0 : 1);
         return controller;

@@ -28,7 +28,7 @@ internal static class HeroSpellBook
     public const int EmblemSize = 40;
 
     /// <summary>The book's last chapter, after the six schools.</summary>
-    public const string WarcriesTitle = "Warcries";
+    public static string WarcriesTitle => Texts.Line("book.hero-spell-book.warcries");
 
     /// <summary>Without actions the book is for inspection during an exchange.</summary>
     public static SpellBookContent Of(GameState state, Hero hero, HeroBookActions? actions)
@@ -44,7 +44,7 @@ internal static class HeroSpellBook
                 spell,
                 rank,
                 cost,
-                actions is null ? Texts.Line("book.exchange") : AdventureMagic.Refusal(state, hero, id, null, aimed: false),
+                actions is null ? Texts.Line("book.exchange") : AdventureMagic.Refusal(state, hero, id, null, aimed: false)?.Text,
                 "",
                 actions is null ? null : () =>
                 {
@@ -63,13 +63,15 @@ internal static class HeroSpellBook
         // The week-long ranks III read again, beside their spells, whether or not the spell is still known (one lent by an artifact taken off).
         if (actions is not null && AdventureMagic.ReadsLedger(hero) && state.Spells.TryGet(AdventureMagic.LedgerOfAges, out var ledger))
         {
-            entries.Add((ledger.School, Again(ledger, "Read the Ledger of Ages again", "Its rank III lasts the week: read it again at no cost.", actions.Ledger)));
+            entries.Add((ledger.School, Again(ledger, Texts.Line("book.hero-spell-book.ledger-again"), Texts.Line("book.hero-spell-book.ledger-tip"),
+                actions.Ledger)));
         }
 
         if (actions is not null && AdventureMagic.ListensTo(hero) is { } town && state.FindObject(town) is Town listened && state.Spells.TryGet(AdventureMagic.Eavesdrop, out var eavesdrop))
         {
             entries.Add((eavesdrop.School, Again(
-                eavesdrop, $"Listen at {listened.Name} again", "Eavesdrop III lasts the week: listen again at no cost.", () => actions.Eavesdrop(town), listened.Name)));
+                eavesdrop, Texts.Line("book.hero-spell-book.listen-label", ("town", listened.Name)), Texts.Line("book.hero-spell-book.listen-tip"),
+                    () => actions.Eavesdrop(town), listened.Name)));
         }
 
         foreach (var (spell, rank) in MagicRules.Known(hero, state.Spells).Where(k => !k.Spell.IsAdventure))
@@ -79,7 +81,7 @@ internal static class HeroSpellBook
         }
 
         entries.AddRange(PrimalFury.KnownBy(hero).Select(w => ((TownTypeId?)null, WarcryLine(w, null, null))));
-        var note = string.Join('\n', new[] { $"At most {hero.MaxMana}.", Lent(hero, state.Spells) }.OfType<string>());
+        var note = string.Join('\n', new[] { Texts.Line("book.hero-spell-book.mana-limit", ("mana", hero.MaxMana)), Lent(hero, state.Spells) }.OfType<string>());
         return new SpellBookContent(hero.Name, $"{hero.Mana}", [.. SpellCategories.All.Select(c => c.Category)], Chapters(entries), note);
     }
 
@@ -91,15 +93,15 @@ internal static class HeroSpellBook
         GameState state, SpellDefinition spell, int rank, int cost, string? refusal, string tipEnd, Action? picked, Hero? hero = null)
     {
         var id = spell.Id;
-        var ranked = rank > 1 ? $" · Rank {Numeral(rank)}" : "";
         return new SpellBookEntry(
             spell.Name,
-            $"{MagicRules.NameAtRank(spell, rank)} ({cost} mana)",
+            Texts.Line("book.hero-spell-book.spell-name", ("spell", MagicRules.NameAtRank(spell, rank)), ("mana", cost)),
             SpellCategories.Of(spell),
             SpellIcons.Get(id, IconSize),
-            $"Level {spell.Level}{ranked} · {cost} mana",
+            rank > 1 ? Texts.Line("book.hero-spell-book.ranked-line", ("level", spell.Level), ("rank", Numeral(rank)), ("mana", cost))
+                : Texts.Line("book.hero-spell-book.line", ("level", spell.Level), ("mana", cost)),
             refusal,
-            $"{spell.Name}, rank {Numeral(rank)}: {spell.Notes}{tipEnd}",
+            Texts.Line("book.hero-spell-book.spell-tip", ("spell", spell.Name), ("rank", Numeral(rank)), ("notes", spell.Notes), ("end", tipEnd)),
             picked,
             detailed => InfoSheets.Spell(state, id, rank, detailed, hero),
             Emblem(spell.School, IconSize),
@@ -109,13 +111,13 @@ internal static class HeroSpellBook
 
     /// <summary>A warcry's line, in the warcries' chapter under its category (<see cref="SpellCategories.Of(Warcry)"/>).</summary>
     public static SpellBookEntry WarcryLine(Warcry warcry, string? refusal, Action? picked) => new(
-        warcry.ToString(),
-        $"{warcry} (warcry)",
+        warcry.Name(),
+        Texts.Line("book.hero-spell-book.warcry", ("warcry", warcry)),
         SpellCategories.Of(warcry),
         UiIcons.Get(UiIcon.Warcry, IconSize),
-        $"Warcry level {PrimalFury.LevelOf(warcry)} · the whole army",
+        Texts.Line("book.hero-spell-book.warcry-line", ("level", PrimalFury.LevelOf(warcry))),
         refusal,
-        $"{warcry}: {PrimalFury.Describe(warcry)} Cried at once, for the whole army; one warcry a round.",
+        Texts.Line("book.hero-spell-book.warcry-tip", ("warcry", warcry), ("effect", PrimalFury.Describe(warcry))),
         picked,
         null,
         Tier: PrimalFury.LevelOf(warcry));
@@ -155,16 +157,16 @@ internal static class HeroSpellBook
     private static string? Lent(Hero hero, SpellCatalog spells)
     {
         var lent = MagicRules.Known(hero, spells).Count() - hero.Spells.Count;
-        return lent > 0 ? $"{lent} of its spells are lent while its artifacts are worn." : null;
+        return lent > 0 ? Texts.Line("book.hero-spell-book.lent", ("lent", lent)) : null;
     }
 
     /// <summary>A week-long rank III used again at no cost, beside its spell.</summary>
     private static SpellBookEntry Again(SpellDefinition spell, string label, string tip, Action picked, string? at = null) => new(
-        at is null ? $"{spell.Name} again" : $"Listen at {at}",
+        at is null ? Texts.Line("book.hero-spell-book.again", ("spell", spell.Name)) : Texts.Line("book.hero-spell-book.listen", ("town", at)),
         label,
         SpellCategory.WorldMap,
         SpellIcons.Get(spell.Id, IconSize),
-        "Again, at no cost",
+        Texts.Line("book.hero-spell-book.no-cost"),
         null,
         tip,
         picked,

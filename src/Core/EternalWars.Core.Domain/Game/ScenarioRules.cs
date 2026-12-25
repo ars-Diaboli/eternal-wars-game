@@ -2,6 +2,7 @@ using System.Globalization;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game.Conditions;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 
 namespace EternalWars.Core.Domain.Game;
@@ -173,35 +174,37 @@ public sealed record ScenarioRules(
     public bool CanBeWon => Arena || Tournament || StandardVictory || Victory.Count > 0;
 
     /// <summary>A short sentence for a condition, for the editor and the game's result screen.</summary>
-    public static string Describe(GameState state, ScenarioCondition condition)
+    public static KeyedLine Describe(GameState state, ScenarioCondition condition)
     {
-        var what = ScenarioConditionHandlers.Find(condition.Kind)?.Describe(state, condition) ?? condition.Kind.ToString();
+        var what = ScenarioConditionHandlers.Find(condition.Kind)?.Describe(state, condition) ?? KeyedLine.Written(condition.Kind.ToString());
         if (condition.Deadline is { } deadline)
         {
-            what += $" by day {deadline.ToString(CultureInfo.InvariantCulture)}";
+            what = KeyedLine.Of("condition.by-day", ("what", what), ("day", deadline));
         }
 
-        return condition.Player is { } player && state.HasPlayer(player) ? $"{state.GetPlayer(player).Name}: {what}" : what;
+        return condition.Player is { } player && state.HasPlayer(player)
+            ? KeyedLine.Of("condition.for-player", ("player", state.GetPlayer(player).Name), ("what", what))
+            : what;
     }
 
     /// <summary>What a player achieved with a victory condition: the reason a game ended.</summary>
-    internal static string Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
+    internal static KeyedLine Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
         ScenarioConditionHandlers.Find(condition.Kind)?.Achieved(state, player, condition, heroName) ?? ScenarioConditionHandler.Survived(player, condition);
 
     /// <summary>Why a defeat condition eliminated its player.</summary>
-    internal static string Lost(GameState state, ScenarioCondition condition, string? heroName) =>
+    internal static KeyedLine Lost(GameState state, ScenarioCondition condition, string? heroName) =>
         ScenarioConditionHandlers.Find(condition.Kind)?.Lost(state, condition, heroName) ?? ScenarioConditionHandler.OutOfTime(condition);
 
     /// <summary>Why a missed deadline eliminated a player (ADR-073).</summary>
-    internal static string Missed(GameState state, ScenarioCondition condition) =>
-        $"Missed the deadline: {Describe(state, condition with { Player = null })}.";
+    internal static KeyedLine Missed(GameState state, ScenarioCondition condition) =>
+        KeyedLine.Of("end.missed-deadline", ("what", Describe(state, condition with { Player = null })));
 }
 
 /// <summary>How a game ended (<see cref="GameState.Outcome"/>).</summary>
 /// <param name="Winners">The surviving players of the winning team; empty when nobody won.</param>
-/// <param name="Reason">What decided it, in words.</param>
+/// <param name="Reason">What decided it.</param>
 /// <param name="Date">The day it ended.</param>
-public sealed record GameOutcome(IReadOnlyList<PlayerId> Winners, string Reason, GameDate Date)
+public sealed record GameOutcome(IReadOnlyList<PlayerId> Winners, KeyedLine Reason, GameDate Date)
 {
     public bool HasWinner => Winners.Count > 0;
 

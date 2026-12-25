@@ -264,7 +264,7 @@ public class TournamentTests
     public void ALengthThatIsNotOffered_DoesNotStart(int days)
     {
         var state = Tournament(GameOptions.Default with { TournamentDays = days });
-        Assert.Contains($"{days} days is neither", TournamentRules.WhyNot(state), StringComparison.Ordinal);
+        Assert.Contains($"{days} days is neither", TournamentRules.WhyNot(state)?.Text, StringComparison.Ordinal);
         Assert.Throws<InvalidOperationException>(() => new GameSession(state).Start());
     }
 
@@ -272,7 +272,7 @@ public class TournamentTests
     public void ALength_OnAMapThatIsNoTournament_DoesNotStart_AndAnOrdinaryMapHasNoTournamentProblems()
     {
         var ordinary = Create(GameOptions.Default with { TournamentDays = 14 }, "A.#..", "..#.B");
-        Assert.Equal("Only a tournament has a length.", TournamentRules.WhyNot(ordinary));
+        Assert.Equal("Only a tournament has a length.", TournamentRules.WhyNot(ordinary)?.Text);
         Assert.Throws<InvalidOperationException>(() => new GameSession(ordinary).Start());
 
         Assert.Empty(TournamentRules.MapProblems(Create("A.#..", "..#.B")));
@@ -343,7 +343,7 @@ public class TournamentTests
 
         Assert.Equal((DecidingBattleResult.Won, Blue), (state.DecidingBattle!.Result, state.DecidingBattle.Winner));
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Equal("Blue won the tournament battle.", state.Outcome.Reason);
+        Assert.Equal("Blue won the tournament battle.", state.Outcome.Reason.Text);
         Assert.Equal(0, state.GetHero(A).Experience);
         Assert.False(ScoreRules.IsRanked(state));
     }
@@ -364,7 +364,7 @@ public class TournamentTests
         EndDay(session);
         Assert.True(state.IsOver);
         Assert.Equal([Blue], state.Outcome!.Winners); // Red, without a hero, loses without a battle
-        Assert.Equal("Blue won the tournament battle. Red had no hero.", state.Outcome.Reason);
+        Assert.Equal("Blue won the tournament battle. Red had no hero.", state.Outcome.Reason.Text);
     }
 
     [Fact]
@@ -477,7 +477,7 @@ public class TournamentTests
     {
         var state = Tournament(Lasting(2));
         Assert.Null(new PlayTestArguments(1, Day: 2).WhyNot(state));
-        Assert.Equal("A tournament's battle is on day 3: the play-test starts before it.", new PlayTestArguments(1, Day: 3).WhyNot(state));
+        Assert.Equal("A tournament's battle is on day 3: the play-test starts before it.", new PlayTestArguments(1, Day: 3).WhyNot(state)?.Text);
     }
 
     /// <summary>
@@ -516,7 +516,7 @@ public class TournamentTests
         Assert.Equal(AtTheBattle(5).DecidingBattle!.Attacker, AtTheBattle(5).DecidingBattle!.Attacker);
 
         var plan = AtTheBattle(3).DecidingBattle!;
-        Assert.Matches(@"^(Alpha \(Blue\)|Bravo \(Red\)) won the coin toss and attacked (Alpha \(Blue\)|Bravo \(Red\))\.$", plan.Summary);
+        Assert.Matches(@"^(Alpha \(Blue\)|Bravo \(Red\)) won the coin toss and attacked (Alpha \(Blue\)|Bravo \(Red\))\.$", plan.Summary?.Text);
     }
 
     [Fact]
@@ -566,8 +566,8 @@ public class TournamentTests
         var session = Start(state);
         EndDay(session);
 
-        Assert.Equal(SurrenderRules.TournamentRefusal, session.Execute(new BattleRetreatCommand(Red)).Error);
-        Assert.Equal(SurrenderRules.TournamentRefusal, session.Execute(new BattleSurrenderCommand(Blue)).Error);
+        Assert.Equal(SurrenderRules.TournamentRefusal.Text, session.Execute(new BattleRetreatCommand(Red)).Error);
+        Assert.Equal(SurrenderRules.TournamentRefusal.Text, session.Execute(new BattleSurrenderCommand(Blue)).Error);
         Assert.Equal(DecidingBattleResult.Fighting, state.DecidingBattle!.Result);
     }
 
@@ -585,7 +585,7 @@ public class TournamentTests
             {
                 Assert.Null(s.Battle);
                 Assert.Equal([Blue], s.Outcome!.Winners);
-                Assert.Equal($"Blue won the tournament battle. {reason}", s.Outcome.Reason);
+                Assert.Equal($"Blue won the tournament battle. {reason}", s.Outcome.Reason.Text);
             });
         }
     }
@@ -600,7 +600,7 @@ public class TournamentTests
         });
         Assert.Equal(DecidingBattleResult.Draw, none.DecidingBattle!.Result);
         Assert.Empty(none.Outcome!.Winners);
-        Assert.Matches(@"^The tournament battle ended in a draw\. Neither (Blue nor Red|Red nor Blue) had a hero\.$", none.Outcome.Reason);
+        Assert.Matches(@"^The tournament battle ended in a draw\. Neither (Blue nor Red|Red nor Blue) had a hero\.$", none.Outcome.Reason.Text);
 
         var empty = AtTheBattle(started: s =>
         {
@@ -609,7 +609,7 @@ public class TournamentTests
         });
         Assert.Equal(DecidingBattleResult.Draw, empty.DecidingBattle!.Result);
         Assert.Empty(empty.Outcome!.Winners);
-        Assert.Equal("The tournament battle ended in a draw. Red had no hero, and Alpha (Blue) no army.", empty.Outcome.Reason);
+        Assert.Equal("The tournament battle ended in a draw. Red had no hero, and Alpha (Blue) no army.", empty.Outcome.Reason.Text);
         Assert.False(ScoreRules.IsRanked(empty));
     }
 
@@ -657,7 +657,7 @@ public class TournamentTests
         var session = Start(state);
         CommandResult Cast(string spell, MapPosition? target = null) => session.Execute(new CastAdventureSpellCommand(Blue, A, spell, target));
 
-        Assert.Equal(AdventureMagic.OutsideZoneRefusal, Cast(AdventureMagic.DimensionDoor, new MapPosition(19, 7)).Error);
+        Assert.Equal(AdventureMagic.OutsideZoneRefusal.Text, Cast(AdventureMagic.DimensionDoor, new MapPosition(19, 7)).Error);
         Assert.Equal(new MapPosition(13, 7), hero.Position);
         Assert.True(Cast(AdventureMagic.DimensionDoor, new MapPosition(15, 7)).IsAccepted); // inside the zone it works
         Assert.Equal(new MapPosition(15, 7), hero.Position);
@@ -776,7 +776,7 @@ public class TournamentTests
     public void ThePlayers_CannotTrade()
     {
         var session = Start(Tournament());
-        Assert.Equal(TournamentRules.NoTradingRefusal, session.Execute(new SendResourcesCommand(Blue, Red, new ResourceSet(Gold: 100))).Error);
+        Assert.Equal(TournamentRules.NoTradingRefusal.Text, session.Execute(new SendResourcesCommand(Blue, Red, new ResourceSet(Gold: 100))).Error);
     }
 
     [Fact]

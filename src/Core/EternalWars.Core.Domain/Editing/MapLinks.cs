@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -33,23 +34,23 @@ public static class MapLinks
         var links = new List<MapLink>();
         if (mapObject.TeleportTarget is { } target && scenario.FindObject(target) is { } exit)
         {
-            links.Add(To("Leads to", exit));
+            links.Add(To(exit, Texts.Line("editor.link.leads-to", ("object", NameOf(exit)), ("place", exit.VisitPosition))));
         }
 
         links.AddRange(scenario.Objects
             .Where(o => o.TeleportTarget == mapObject.Id && o.Id != mapObject.TeleportTarget && o.Id != mapObject.Id)
             .OrderBy(o => o.Id.Value)
-            .Select(o => To("Entered from", o)));
+            .Select(o => To(o, Texts.Line("editor.link.entered-from", ("object", NameOf(o)), ("place", o.VisitPosition)))));
 
         var events = scenario.MapEvents.Set;
         if (mapObject is QuestSite { Quest: { } quest } && events.Find(quest) is { } definition)
         {
-            links.AddRange(Named(scenario, definition, "Quest names", mapObject.Id));
+            links.AddRange(Named(scenario, definition, mapObject.Id));
         }
 
         if (mapObject is PandorasBox { Event: { } run })
         {
-            links.AddRange(events.Cells.Where(c => c.Event == run).Select(c => new MapLink($"Also run by the cell at {c.Position}", c.Position)));
+            links.AddRange(events.Cells.Where(c => c.Event == run).Select(c => new MapLink(Texts.Line("editor.link.box-cell", ("place", c.Position)), c.Position)));
         }
 
         links.AddRange(NamedBy(scenario, c => c switch
@@ -69,14 +70,18 @@ public static class MapLinks
         return NamedBy(scenario, c => c is HeroDefeatedCondition beaten && beaten.Hero == hero.Id.Value, except: null);
     }
 
-    private static MapLink To(string what, MapObject mapObject) =>
-        new($"{what} {mapObject.Definition.Name}{(mapObject.GivenName is { } name ? $" \"{name}\"" : "")} #{mapObject.Id.Value} at {mapObject.VisitPosition}", mapObject.VisitPosition, mapObject.Id);
+    private static MapLink To(MapObject mapObject, string text) => new(text, mapObject.VisitPosition, mapObject.Id);
+
+    /// <summary>What a link calls the object: its kind, the name its author gave it and its id.</summary>
+    private static string NameOf(MapObject mapObject) => mapObject.GivenName is { } name
+        ? Texts.Line("editor.link.named-object", ("object", mapObject.Definition.Name), ("name", name), ("id", mapObject.Id.Value))
+        : Texts.Line("editor.link.object", ("object", mapObject.Definition.Name), ("id", mapObject.Id.Value));
 
     /// <summary>
-    /// The monsters, heroes and towns the event's conditions name, each once, in the order they are named; an id that is not a monster
+    /// The monsters, heroes and towns the quest's conditions name, each once, in the order they are named; an id that is not a monster
     /// (or not a town) on the map, or is <paramref name="self"/>, gives no link.
     /// </summary>
-    private static List<MapLink> Named(GameState scenario, MapEventDefinition definition, string what, MapObjectId self)
+    private static List<MapLink> Named(GameState scenario, MapEventDefinition definition, MapObjectId self)
     {
         var links = new List<MapLink>();
         foreach (var condition in MapEventTree.Conditions(definition))
@@ -84,10 +89,10 @@ public static class MapLinks
             var link = condition switch
             {
                 MonsterDefeatedCondition monster when monster.Monster != self.Value && scenario.FindObject(new MapObjectId(monster.Monster)) is MonsterGuard found =>
-                    To(what + ":", found),
-                TownOwnerCondition town when town.Town != self.Value && scenario.FindObject(new MapObjectId(town.Town)) is Town found => To(what + ":", found),
+                    Quest(found),
+                TownOwnerCondition town when town.Town != self.Value && scenario.FindObject(new MapObjectId(town.Town)) is Town found => Quest(found),
                 HeroDefeatedCondition beaten when scenario.Heroes.FirstOrDefault(h => h.Id.Value == beaten.Hero) is { } hero =>
-                    new MapLink($"{what}: {hero.Name} at {hero.Position}", hero.Position, Hero: hero.Id),
+                    new MapLink(Texts.Line("editor.link.quest-hero", ("hero", hero.Name), ("place", hero.Position)), hero.Position, Hero: hero.Id),
                 _ => null,
             };
             if (link is not null && !links.Contains(link))
@@ -97,6 +102,8 @@ public static class MapLinks
         }
 
         return links;
+
+        static MapLink Quest(MapObject named) => To(named, Texts.Line("editor.link.quest-object", ("object", NameOf(named)), ("place", named.VisitPosition)));
     }
 
     /// <summary>What runs the events with a condition that <paramref name="names"/> the thing: quest objects, boxes and cells.</summary>
@@ -109,9 +116,9 @@ public static class MapLinks
             links.AddRange(scenario.Objects
                 .Where(o => o.Id != except && (o is QuestSite site ? site.Quest == name : o is PandorasBox box && box.Event == name))
                 .OrderBy(o => o.Id.Value)
-                .Select(o => To($"Named by \"{name}\" of", o)));
+                .Select(o => To(o, Texts.Line("editor.link.named-by", ("event", name), ("object", NameOf(o)), ("place", o.VisitPosition)))));
             links.AddRange(scenario.MapEvents.Set.Cells.Where(c => c.Event == name)
-                .Select(c => new MapLink($"Named by \"{name}\", run by the cell at {c.Position}", c.Position)));
+                .Select(c => new MapLink(Texts.Line("editor.link.named-by-cell", ("event", name), ("place", c.Position)), c.Position)));
         }
 
         return links;

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Shell;
@@ -25,12 +26,12 @@ public static class ShortcutStore
 /// </summary>
 public partial class ShortcutEditor : VBoxContainer
 {
-    private const string Waiting = "Press a key…";
+    private static string Waiting => Texts.Line("editor.shortcut-editor.waiting");
 
     private readonly Dictionary<string, KeyChord?> _bindings = [];
     private readonly Dictionary<string, Row> _rows = [];
     private readonly Label _conflicts = new() { Name = "Conflicts", AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(UiSizes.DialogTextWidth) };
-    private readonly LineEdit _filter = new() { Name = "Filter", PlaceholderText = "Find a command or a key", ClearButtonEnabled = true };
+    private readonly LineEdit _filter = new() { Name = "Filter", PlaceholderText = Texts.Key("editor.shortcut-editor.find"), ClearButtonEnabled = true };
     private IReadOnlyDictionary<string, KeyChord?> _defaults = new Dictionary<string, KeyChord?>();
     private string? _waitingFor;
 
@@ -69,8 +70,9 @@ public partial class ShortcutEditor : VBoxContainer
             var row = new Row(
                 new Label { Text = name, SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true },
                 new Button { Name = $"Key {id}", CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth) },
-                new Button { Text = "None", TooltipText = "No key runs the command" },
-                new Button { Text = "Default", TooltipText = defaults.GetValueOrDefault(id) is { } chord ? $"Back to {chord.Text}" : "Back to no key" });
+                new Button { Text = Texts.Key("editor.shortcut-editor.none"), TooltipText = Texts.Key("editor.shortcut-editor.none-tip") },
+                new Button { Text = Texts.Key("editor.shortcut-editor.default"), TooltipText = defaults.GetValueOrDefault(id) is { } chord
+                    ? Texts.Line("editor.shortcut-editor.default-tip", ("key", Shown(chord))) : Texts.Line("editor.shortcut-editor.default-tip-none") });
             row.Key.Pressed += () => Wait(id);
             row.None.Pressed += () => Set(id, null);
             row.Default.Pressed += () => Set(id, _defaults.GetValueOrDefault(id));
@@ -172,10 +174,11 @@ public partial class ShortcutEditor : VBoxContainer
         foreach (var (id, row) in _rows)
         {
             var chord = _bindings[id];
-            row.Key.Text = id == _waitingFor ? Waiting : chord?.Text ?? "—";
-            row.Key.TooltipText = id == _waitingFor ? "Press the key, with its modifiers; Escape gives up"
-                : sharing.TryGetValue(id, out var others) ? $"Also the key of {string.Join(", ", others.Where(o => o != id).Select(o => names[o]))}"
-                : "Click, then press the key";
+            row.Key.Text = id == _waitingFor ? Waiting : chord is { } key ? Shown(key) : "—";
+            row.Key.TooltipText = id == _waitingFor ? Texts.Line("editor.shortcut-editor.waiting-tip")
+                : sharing.TryGetValue(id, out var others) ? Texts.Line("editor.shortcut-editor.also-key",
+                    ("commands", string.Join(", ", others.Where(o => o != id).Select(o => names[o]))))
+                : Texts.Line("editor.shortcut-editor.key-tip");
             if (sharing.ContainsKey(id))
             {
                 row.Key.AddThemeColorOverride("font_color", UiTheme.IssueError);
@@ -192,8 +195,9 @@ public partial class ShortcutEditor : VBoxContainer
         }
 
         _conflicts.Text = conflicts.Count == 0
-            ? "No two commands share a key."
-            : string.Join("\n", conflicts.Select(c => $"{c.Chord.Text} is the key of {string.Join(" and ", c.Commands.Select(id => names[id]))}: give all but one another key."));
+            ? Texts.Line("editor.shortcut-editor.no-conflict")
+            : string.Join("\n", conflicts.Select(c => Texts.Line("editor.shortcut-editor.conflict", ("key", Shown(c.Chord)),
+                ("commands", string.Join($" {Texts.Line("editor.shortcut-editor.and")} ", c.Commands.Select(id => names[id]))))));
         if (conflicts.Count == 0)
         {
             _conflicts.RemoveThemeColorOverride("font_color");
@@ -207,6 +211,9 @@ public partial class ShortcutEditor : VBoxContainer
         Changed?.Invoke();
     }
 
+    /// <summary>A chord as the menus show it; one whose key is none of the engine's as it is kept.</summary>
+    private static string Shown(KeyChord chord) => CommandShortcut.Of(chord)?.Text ?? chord.Text;
+
     /// <summary>Shows the commands whose name or key holds the filter's text (the one waiting for a key always).</summary>
     private void Filter()
     {
@@ -215,7 +222,7 @@ public partial class ShortcutEditor : VBoxContainer
         {
             var shown = text.Length == 0 || id == _waitingFor
                 || row.Name.Text.Contains(text, StringComparison.OrdinalIgnoreCase)
-                || (_bindings[id]?.Text.Contains(text, StringComparison.OrdinalIgnoreCase) ?? false);
+                || (_bindings[id] is { } chord && Shown(chord).Contains(text, StringComparison.OrdinalIgnoreCase));
             row.Name.Visible = row.Key.Visible = row.None.Visible = row.Default.Visible = shown;
         }
     }

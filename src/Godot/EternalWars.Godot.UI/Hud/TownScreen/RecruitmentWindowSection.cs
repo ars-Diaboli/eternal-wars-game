@@ -77,7 +77,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             var waiting = town.AvailableOf(line.Id);
             var slot = RecruitControls.Slot(shown, waiting, QuickPortraitSize);
             slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling");
-            slot.TooltipText = $"{waiting} {shown.Name} waiting (click: recruit them)";
+            slot.TooltipText = Texts.Line("town.recruitment-window.waiting-tip", ("count", waiting), ("creature", shown.Name));
             var dwelling = line;
             slot.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
             slot.Pressed += () => panel.ShowDwelling(dwelling.Id);
@@ -118,7 +118,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var lines = TownRules.Lines(state, town);
         if (lines.Count == 0)
         {
-            body.AddChild(TownScreenPanel.Note("This town has no dwellings."));
+            body.AddChild(TownScreenPanel.Note(Texts.Line("town.recruitment-window.none")));
             return;
         }
 
@@ -211,7 +211,8 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var slot = RecruitControls.Slot(face, level > 0 ? waiting : null, RecruitIconSize);
         slot.ToggleMode = true;
         slot.ButtonGroup = group;
-        slot.TooltipText = level == 0 ? $"{face.Name}: not built (build the dwelling in the Hall)" : $"{face.Name}: {waiting} waiting";
+        slot.TooltipText = level == 0 ? Texts.Line("town.recruitment-window.slot-unbuilt", ("creature", face.Name))
+            : Texts.Line("town.recruitment-window.slot", ("creature", face.Name), ("count", waiting));
         slot.SetMeta(AutoInput.LabelMeta, line.Name);
         if (level == 0)
         {
@@ -258,12 +259,12 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             if (level == 0)
             {
                 button.Disabled = true;
-                button.TooltipText = "Not built: build the dwelling in the Hall.";
+                button.TooltipText = Texts.Key("town.recruitment-window.not-built");
             }
             else if (creature != line && level < 2)
             {
                 button.Disabled = true;
-                button.TooltipText = $"Upgrade the dwelling to recruit {creature.Name}.";
+                button.TooltipText = Texts.Line("town.recruitment-window.upgrade-first", ("creature", creature.Name));
             }
 
             recruit.AddChild(button);
@@ -292,7 +293,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var state = panel.State;
         if (panel.Dwelling is not { } id || TownRules.Lines(state, town).FirstOrDefault(l => l.Id == id) is not { } line)
         {
-            body.AddChild(TownScreenPanel.Note("This town has no such dwelling."));
+            body.AddChild(TownScreenPanel.Note(Texts.Line("town.recruitment-window.no-such-dwelling")));
             return;
         }
 
@@ -304,8 +305,9 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         var level = town.DwellingLevel(line.Id);
         var status = BuildingTree.DwellingStatus(state, town, line);
         var next = TownRules.NextDwellingLevel(state, town, line);
-        var refusal = TownRules.CheckDwelling(state, town, line.Id);
-        var tile = new BuildingTile($"{line.Name} dwelling", BuildingIcons.Dwelling(line.Id.Value), next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
+        var refusal = TownRules.CheckDwelling(state, town, line.Id)?.Text;
+        var tile = new BuildingTile(Texts.Line("town.hall-window.dwelling", ("creature", line.Name)), BuildingIcons.Dwelling(line.Id.Value),
+            next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
             next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, HallWindowSection.TileTooltip(status, refusal));
         tile.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, line, detailed));
         side.AddChild(tile);
@@ -322,7 +324,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         {
             var build = new Button
             {
-                Text = level == 0 ? "Build the dwelling" : "Upgrade the dwelling",
+                Text = level == 0 ? Texts.Key("town.recruitment-window.build") : Texts.Key("town.recruitment-window.upgrade"),
                 Disabled = refusal is not null,
                 TooltipText = refusal ?? "",
             }.WithCost(TownRules.BuildCost(state, town, next), treasury: panel.Treasury);
@@ -344,7 +346,8 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         {
             Text = Texts.Line("recruit.title", ("name", creature.Name)),
             Disabled = waiting == 0 || !room,
-            TooltipText = waiting == 0 ? "Nobody waits: more come on Monday." : !room ? "Neither the garrison nor a visiting hero has room for them." : $"{waiting} waiting",
+            TooltipText = waiting == 0 ? Texts.Line("town.recruitment-window.nobody-waits") : !room ? Texts.Line("town.recruitment-window.no-room")
+                : Texts.Line("town.recruitment-window.waiting", ("count", waiting)),
         };
         button.Pressed += () => RecruitControls.InTown(button, panel, town, creature);
         return button;
@@ -376,7 +379,7 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             var offer = RecruitmentOffer.InTown(state, town, state.Creatures.Get(order.Creature));
             var into = order.Hero is null ? RecruitControls.Garrison(town) : hero!.Name;
             rows.AddChild(RecruitControls.Stack(offer.Creature, order.Count));
-            rows.AddChild(new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Line("recruit.forecast") });
+            rows.AddChild(new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Key("recruit.forecast") });
             rows.AddChild(new Label { Text = Texts.Line("recruit.into", ("destination", into)) });
         }
 

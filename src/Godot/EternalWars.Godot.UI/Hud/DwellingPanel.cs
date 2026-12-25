@@ -111,7 +111,7 @@ public partial class DwellingPanel : PanelContainer
         face.WithInfo(detailed => InfoSheets.Creature(state, creature.Id, detailed));
         row.AddChild(face);
         var details = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-        details.AddChild(new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Line("recruit.forecast") });
+        details.AddChild(new Label { Text = RecruitControls.Stock(offer), TooltipText = Texts.Key("recruit.forecast") });
         details.AddChild(new Label { Text = Texts.Line("recruit.into", ("destination", hero.Name)) });
         details.AddChild(new Label { Text = Texts.Key("recruit.now") });
         var price = new HBoxContainer();

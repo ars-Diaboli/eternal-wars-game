@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Pathfinding;
 
 namespace EternalWars.Core.Domain.Cursors;
@@ -33,16 +34,16 @@ public static class AdventureActionGrid
     {
         if (hero is null)
         {
-            return "Select a hero first";
+            return Texts.Line("hud.move.select-hero");
         }
 
         if (route is null || route.Hero != hero.Id || route.Steps.Count == 0)
         {
-            return "Click a cell to plan a route first";
+            return Texts.Line("hud.move.plan-route");
         }
 
         return route.Steps[0].Day > 0 || !HeroMovementService.CanAffordStep(hero.MovementPoints)
-            ? $"{hero.Name} has no movement left today"
+            ? Texts.Line("hud.move.no-movement", ("hero", hero.Name))
             : null;
     }
 }

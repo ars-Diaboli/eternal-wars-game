@@ -64,7 +64,7 @@ public class DepositTests
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 4999, Ore: 10);
         session.Revisit(A);
         Assert.Null(state.PendingDecision);
-        Assert.Contains("5000 gold", Assert.Single(refused).Reason, StringComparison.Ordinal);
+        Assert.Contains("5000 gold", Assert.Single(refused).Reason.Text, StringComparison.Ordinal);
     }
 
     [Fact]

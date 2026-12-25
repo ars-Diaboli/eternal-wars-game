@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Game;
@@ -13,7 +14,7 @@ namespace EternalWars.Core.Domain.Game;
 public static class TournamentRules
 {
     /// <summary>Why a player of a tournament cannot send the other resources (ADR-366): the two never trade.</summary>
-    public const string NoTradingRefusal = "There is no trading between the players of a tournament.";
+    public static KeyedLine NoTradingRefusal { get; } = KeyedLine.Of("refusal.trade.tournament");
 
     /// <summary>
     /// Whether a screen shows <paramref name="battle"/> (ADR-366): in a tournament only a battle a person fights, so the computer's fights in its
@@ -70,18 +71,16 @@ public static class TournamentRules
         return Lengths[Math.Clamp(from + steps, 0, Lengths.Count - 1)];
     }
 
-    /// <summary>A length in words, as the new-game screen shows it: "1 day", "9 days", "14 days (2 weeks)", "21 days (3 weeks)".</summary>
-    public static string LengthText(int days)
+    /// <summary>A length as the new-game screen shows it: "1 day", "9 days", "14 days (2 weeks)", "21 days (3 weeks)".</summary>
+    public static KeyedLine Length(int days)
     {
-        var text = days == 1 ? "1 day" : $"{days} days";
+        var length = KeyedLine.Plural("tournament.days", days);
         var weeks = days / GameDate.DaysPerWeek;
-        return days % GameDate.DaysPerWeek != 0 || weeks == 0 ? text : $"{text} ({weeks} {(weeks == 1 ? "week" : "weeks")})";
+        return days % GameDate.DaysPerWeek != 0 || weeks == 0 ? length : KeyedLine.Plural("tournament.days-weeks", weeks, ("days", length));
     }
 
     /// <summary>What the last building day's notice says to each person when its turn starts.</summary>
-    public const string LastDayNotice =
-        "The last day before the battle. Tomorrow your hero fights with its own army only, not the garrison it stands by: gather your troops "
-        + "into it today.";
+    public static string LastDayNotice => Texts.Line("tournament.last-day-notice");
 
     /// <summary>
     /// The calendar's countdown in a tournament (ADR-366): "Battle in 5 days", "Last day before the battle" on the last building day; null on a
@@ -97,8 +96,8 @@ public static class TournamentRules
 
         return (BattleDay(state.Options) - state.Date.AbsoluteDay) switch
         {
-            1 => "Last day before the battle",
-            > 1 and var left => $"Battle in {left} days",
+            1 => Texts.Line("tournament.last-day"),
+            > 1 and var left => Texts.Plural("tournament.countdown", left),
             _ => null,
         };
     }
@@ -111,9 +110,9 @@ public static class TournamentRules
     {
         ArgumentNullException.ThrowIfNull(state);
         var name = state.GetPlayer(player).Name;
-        var day = $"Day {state.Date.AbsoluteDay}" + (Countdown(state) is { } countdown ? $" · {countdown}" : "");
-        return ($"{name}'s turn", day, $"Hand the screen to {name}. Everyone else looks away: each player sees only their own zone.",
-            $"Start {name}'s turn");
+        var day = Texts.Line("result.end-day", ("day", state.Date.AbsoluteDay)) + (Countdown(state) is { } countdown ? $" · {countdown}" : "");
+        return (Texts.Line("turn.player", ("player", name)), day, Texts.Line("tournament.hand-over", ("player", name)),
+            Texts.Line("tournament.start-turn", ("player", name)));
     }
 
     /// <summary>Whether today is a tournament's last building day, when each person's turn opens with <see cref="LastDayNotice"/>.</summary>
@@ -165,7 +164,7 @@ public static class TournamentRules
         var players = state.Players.Where(p => p.TookPart && !p.IsDefeated).ToList();
         if (players.Count < 2)
         {
-            return new(null, null, null, null, null) { Result = DecidingBattleResult.NoBattle, Reason = $"Nobody was left to fight the {name}." };
+            return new(null, null, null, null, null) { Result = DecidingBattleResult.NoBattle, Reason = KeyedLine.Of("end.nobody-left", ("battle", name)) };
         }
 
         var (attacker, defender) = state.Random.Next(2) == 0 ? (players[0], players[1]) : (players[1], players[0]);
@@ -174,11 +173,13 @@ public static class TournamentRules
         var plan = new DecidingBattle(null, attacker.Id, attackerHero?.Id, defender.Id, defenderHero?.Id)
         {
             Summary = attackerHero is null || defenderHero is null ? null
-                : $"{attackerHero.Name} ({attacker.Name}) won the coin toss and attacked {defenderHero.Name} ({defender.Name}).",
+                : KeyedLine.Of("end.coin-toss", ("attacker", attackerHero.Name), ("attacking-player", attacker.Name), ("defender", defenderHero.Name),
+                    ("defending-player", defender.Name)),
         };
         return (attackerHero, defenderHero) switch
         {
-            (null, null) => plan with { Result = DecidingBattleResult.Draw, Reason = $"Neither {attacker.Name} nor {defender.Name} had a hero." },
+            (null, null) => plan with { Result = DecidingBattleResult.Draw,
+                Reason = KeyedLine.Of("end.neither-hero", ("first", attacker.Name), ("second", defender.Name)) },
             (null, { } hero) => NoHero(plan, attacker.Name, hero, defender.Id),
             ({ } hero, null) => NoHero(plan, defender.Name, hero, attacker.Id),
             _ => plan,
@@ -186,8 +187,9 @@ public static class TournamentRules
 
         DecidingBattle NoHero(DecidingBattle plan, string without, Hero other, PlayerId otherPlayer) =>
             DecidingBattles.ArmyOf(state, other).IsEmpty
-                ? plan with { Result = DecidingBattleResult.Draw, Reason = $"{without} had no hero, and {other.Name} ({state.GetPlayer(otherPlayer).Name}) no army." }
-                : plan with { Result = DecidingBattleResult.Won, Winner = otherPlayer, Reason = $"{without} had no hero." };
+                ? plan with { Result = DecidingBattleResult.Draw, Reason = KeyedLine.Of("end.no-hero-no-army", ("player", without),
+                    ("hero", other.Name), ("other", state.GetPlayer(otherPlayer).Name)) }
+                : plan with { Result = DecidingBattleResult.Won, Winner = otherPlayer, Reason = KeyedLine.Of("end.no-hero", ("player", without)) };
     }
 
     /// <summary>
@@ -218,7 +220,7 @@ public static class TournamentRules
     /// What keeps the map of <paramref name="scenario"/> from being a tournament, in order (none when it is one, or is no tournament): an arena
     /// too, not exactly two players, the two allied, or a player allowed other than one hero. The editor's validator lists them as errors.
     /// </summary>
-    public static IEnumerable<string> MapProblems(GameState scenario)
+    public static IEnumerable<KeyedLine> MapProblems(GameState scenario)
     {
         ArgumentNullException.ThrowIfNull(scenario);
         if (!scenario.Rules.Tournament)
@@ -228,21 +230,21 @@ public static class TournamentRules
 
         if (scenario.Rules.Arena)
         {
-            yield return "A map cannot be an arena and a tournament at once.";
+            yield return KeyedLine.Of("refusal.tournament.arena-too");
         }
 
         if (scenario.Players.Count != 2)
         {
-            yield return $"A tournament is for exactly two players; the map has {scenario.Players.Count}.";
+            yield return KeyedLine.Of("refusal.tournament.two-players", ("players", scenario.Players.Count));
         }
         else if (scenario.Players[0].Team == scenario.Players[1].Team)
         {
-            yield return "The two players of a tournament cannot be allies.";
+            yield return KeyedLine.Of("refusal.tournament.allies");
         }
 
         foreach (var player in scenario.Players.Where(p => scenario.HeroLimit(p.Id) != 1))
         {
-            yield return $"A tournament allows one hero a player; {player.Name} may have {scenario.HeroLimit(player.Id)}.";
+            yield return KeyedLine.Of("refusal.tournament.one-hero", ("player", player.Name), ("heroes", scenario.HeroLimit(player.Id)));
         }
     }
 
@@ -250,19 +252,19 @@ public static class TournamentRules
     /// Why the game of <paramref name="state"/> (its map and options, teams as set up) cannot start; null when it can. A length on a map that is no
     /// tournament, a length that is not offered (<see cref="IsLength"/>), or the first of <see cref="MapProblems"/>.
     /// </summary>
-    public static string? WhyNot(GameState state)
+    public static KeyedLine? WhyNot(GameState state)
     {
         ArgumentNullException.ThrowIfNull(state);
         if (state.Options.TournamentDays is { } days)
         {
             if (!state.Rules.Tournament)
             {
-                return "Only a tournament has a length.";
+                return KeyedLine.Of("refusal.tournament.no-length");
             }
 
             if (!IsLength(days))
             {
-                return $"A tournament lasts 1 to {MaxDailyDays} days, or {MinWeeks} to {MaxWeeks} whole weeks; {days} days is neither.";
+                return KeyedLine.Of("refusal.tournament.length", ("days", MaxDailyDays), ("least", MinWeeks), ("most", MaxWeeks), ("asked", days));
             }
         }
 

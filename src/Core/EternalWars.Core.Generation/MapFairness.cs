@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -21,7 +22,7 @@ public sealed record StartMeasure(int Slot, string Zone, int MineDistance, int T
 /// template's <see cref="TemplateFairness"/> (ADR-550).
 /// </summary>
 /// <param name="Measure">The measure.</param>
-/// <param name="Team">The team as the message names it: "team 2" or a lone start zone's id in quotes.</param>
+/// <param name="Team">The team as the messages name it, in the language chosen: "team 2" or a lone start zone's id in quotes.</param>
 /// <param name="Slots">The team's start slots.</param>
 /// <param name="Value">The team's number (its members' average distance or guard power, or their treasure added up).</param>
 /// <param name="Average">The group's average.</param>
@@ -38,15 +39,14 @@ public sealed record FairnessGap(
     /// <summary>How far beyond the allowed band the number is.</summary>
     public double Excess => Math.Abs(Value - Average) - Allowed;
 
-    public string Message => Measure switch
-    {
-        FairnessMeasure.MineDistance => Text("its mines are", "tiles away"),
-        FairnessMeasure.TreasureValue => Text("the treasure nearest to it is", "worth"),
-        _ => Text("the way to its nearest rival is", "guarded by"),
-    };
-
-    private string Text(string what, string unit) =>
-        $"Unfair start {Team}: {what} {unit} {Value}, the alike starts {Math.Round(Average)} on average (allowed ±{Math.Round(Allowed)}).";
+    public string Message => Texts.Line(
+        Measure switch
+        {
+            FairnessMeasure.MineDistance => Texts.Key("gen.unfair.mines"),
+            FairnessMeasure.TreasureValue => Texts.Key("gen.unfair.treasure"),
+            _ => Texts.Key("gen.unfair.guard-way"),
+        },
+        ("start", Team), ("value", Value), ("average", (long)Math.Round(Average)), ("allowed", (long)Math.Round(Allowed)));
 }
 
 /// <summary>
@@ -152,11 +152,11 @@ public static partial class MapFairness
                 var reached = i != j && walk.At(distances[i], starts[j].Town.VisitPosition) != Unreached;
                 if (i != j && !reached && !template.Tournament)
                 {
-                    problems.Add($"The start town of slot {starts[i].Slot} cannot walk to the start town of slot {starts[j].Slot}.");
+                    problems.Add(Texts.Line("gen.fairness.apart", ("slot", starts[i].Slot), ("other", starts[j].Slot)));
                 }
                 else if (reached && template.Tournament)
                 {
-                    problems.Add($"The start town of slot {starts[i].Slot} can walk to the start town of slot {starts[j].Slot}: a tournament's players stay apart.");
+                    problems.Add(Texts.Line("gen.fairness.joined", ("slot", starts[i].Slot), ("other", starts[j].Slot)));
                 }
             }
         }
@@ -166,7 +166,7 @@ public static partial class MapFairness
         var reachable = places.Concat(map.Objects.Where(o => o.Kind is MapObjectKind.Obelisk or MapObjectKind.Sign)).ToList();
         foreach (var place in starts.Count == 0 ? [] : reachable.Where(p => distances.All(d => walk.At(d, p.VisitPosition) == Unreached)))
         {
-            problems.Add($"The {place.Definition.Name} at {place.VisitPosition} cannot be walked to from any start town.");
+            problems.Add(Texts.Line("gen.fairness.unreached", ("place", place.Definition.Name), ("at", place.VisitPosition)));
         }
 
         if (template.Tournament)
@@ -179,7 +179,8 @@ public static partial class MapFairness
                 {
                     if (!parts[i].Contains(zone) && walk.At(distances[i], place.VisitPosition) != Unreached)
                     {
-                        problems.Add($"The {place.Definition.Name} at {place.VisitPosition} in zone {zone} can be walked to from the start town of slot {starts[i].Slot}, whose part of the tournament it is not in.");
+                        problems.Add(Texts.Line("gen.fairness.other-part", ("place", place.Definition.Name), ("at", place.VisitPosition),
+                            ("zone", zone), ("slot", starts[i].Slot)));
                     }
                 }
             }
@@ -190,8 +191,8 @@ public static partial class MapFairness
 
         // Teams are compared, not players: allies share what lies between them (a player without a team is a team of one). Teams compare when their
         // start zones are alike: per team the average distance and guard power, and the treasure added up.
-        var teams = measures.GroupBy(m => template.Zone(m.Zone)!.Team is { } team ? $"team {team}" : $"'{m.Zone}'").Select(g => (
-            Name: g.Key,
+        var teams = measures.GroupBy(m => TeamKey(template.Zone(m.Zone)!)).Select(g => (
+            Name: template.Zone(g.First().Zone)!.Team is { } team ? Texts.Line("gen.team", ("team", team)) : g.Key,
             Slots: (IReadOnlyList<int>)[.. g.Select(m => m.Slot)],
             Signature: string.Join("+", g.Select(m => Signature(template.Zone(m.Zone)!)).Order(StringComparer.Ordinal)),
             Mines: (int)Math.Round(g.Average(m => m.MineDistance)),
@@ -299,12 +300,15 @@ public static partial class MapFairness
     internal static List<List<int[]>> Groups(MapTemplate template, IReadOnlyList<GeneratedTown> starts) =>
     [
         .. Enumerable.Range(0, starts.Count)
-            .GroupBy(i => template.Zones[starts[i].Zone] is { Team: { } team } ? $"team {team}" : $"'{template.Zones[starts[i].Zone].Id}'")
+            .GroupBy(i => TeamKey(template.Zones[starts[i].Zone]))
             .Select(g => (Members: g.ToArray(), Signature: string.Join("+", g.Select(i => Signature(template.Zones[starts[i].Zone])).Order(StringComparer.Ordinal))))
             .GroupBy(t => t.Signature)
             .Where(g => g.Count() > 1)
             .Select(g => g.Select(t => t.Members).ToList()),
     ];
+
+    /// <summary>What a start's team is told apart by, in every language: its number, or for a start without a team its zone (a team of one).</summary>
+    private static string TeamKey(TemplateZone zone) => zone.Team is { } team ? $"team {team}" : $"'{zone.Id}'";
 
     /// <summary>How far, added up, the teams' numbers lie beyond the band the check allows around their average (0 when every one is inside).</summary>
     internal static double Excess(IReadOnlyList<int> values, int slack)

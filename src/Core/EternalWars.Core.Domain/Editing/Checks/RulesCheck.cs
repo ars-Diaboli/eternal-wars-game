@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Game.Conditions;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -14,28 +15,28 @@ internal sealed class RulesCheck : IMapCheck
         var rules = scenario.Rules;
         if (rules.WeekEvents.Problem() is { } weekEvents)
         {
-            yield return new(IssueSeverity.Error, weekEvents);
+            yield return new(IssueSeverity.Error, weekEvents.Text);
         }
         else if (rules.WeekEvents.Enabled)
         {
             // Without creatures to pick, a week or month of a creature quietly becomes an ordinary week.
             if (Turns.WeekEventRules.Candidates(scenario.Creatures, rules.WeekEvents.Weekly).Count == 0)
             {
-                yield return new(IssueSeverity.Warning, "No faction is chosen for the weekly events: there will be no week of a creature.");
+                yield return new(IssueSeverity.Warning, Texts.Line("check.rules.no-weekly-faction"));
             }
 
             if (Turns.WeekEventRules.Candidates(scenario.Creatures, rules.WeekEvents.Monthly).Count == 0)
             {
-                yield return new(IssueSeverity.Warning, "No faction is chosen for the monthly events: there will be no month of a creature.");
+                yield return new(IssueSeverity.Warning, Texts.Line("check.rules.no-monthly-faction"));
             }
         }
 
         foreach (var condition in rules.Victory.Concat(rules.Defeat))
         {
-            var name = ScenarioRules.Describe(scenario, condition);
+            var name = ScenarioRules.Describe(scenario, condition).Text;
             if (condition.Player is { } player && !scenario.HasPlayer(player))
             {
-                yield return new(IssueSeverity.Error, $"Condition '{condition.Kind}' belongs to a missing player.");
+                yield return new(IssueSeverity.Error, Texts.Line("check.condition.no-player", ("condition", name)));
                 continue;
             }
 
@@ -43,11 +44,11 @@ internal sealed class RulesCheck : IMapCheck
             {
                 if (!condition.CanHaveDeadline)
                 {
-                    yield return new(IssueSeverity.Error, $"'{name}': only a victory condition other than surviving may have a deadline.");
+                    yield return new(IssueSeverity.Error, Texts.Line("check.condition.no-deadline", ("condition", name)));
                 }
                 else if (deadline < 2)
                 {
-                    yield return new(IssueSeverity.Error, $"'{name}': a deadline needs a day after the first.");
+                    yield return new(IssueSeverity.Error, Texts.Line("check.condition.early-deadline", ("condition", name)));
                 }
             }
 
@@ -59,24 +60,24 @@ internal sealed class RulesCheck : IMapCheck
 
         if (!rules.CanBeWon)
         {
-            yield return new(IssueSeverity.Warning, "Nobody can win this scenario: the standard victory is off and there is no victory condition.");
+            yield return new(IssueSeverity.Warning, Texts.Line("check.rules.cannot-be-won"));
         }
         else if (!DecidingBattles.Decides(rules) && rules.StandardVictory && rules.Victory.Count == 0
                  && scenario.Players.Where(p => scenario.HeroesOf(p.Id).Any() || scenario.ObjectsOf<Town>().Any(t => t.Owner == p.Id)).Select(p => p.Team).Distinct().Count() < 2)
         {
-            yield return new(IssueSeverity.Warning, "Fewer than two teams start with a hero or a town, so the game cannot end by defeating enemies.");
+            yield return new(IssueSeverity.Warning, Texts.Line("check.rules.fewer-than-two-teams"));
         }
 
         // Team counts (ADR-117): the default teams must fit them, and with locked teams nothing at setup can fix them.
         var teams = scenario.Players.Select(p => p.Team).Distinct().Count();
         if (scenario.TeamCountProblem(teams) is { } problem)
         {
-            yield return new(scenario.TeamsLocked ? IssueSeverity.Error : IssueSeverity.Warning, $"The default teams do not fit the team counts: {problem}");
+            yield return new(scenario.TeamsLocked ? IssueSeverity.Error : IssueSeverity.Warning, Texts.Line("check.rules.default-teams", ("problem", problem)));
         }
 
-        if (scenario.MinTeams > scenario.Players.Count)
+        if (scenario.MinTeams is { } fewest && fewest > scenario.Players.Count)
         {
-            yield return new(IssueSeverity.Error, $"The map asks for at least {scenario.MinTeams} teams but has {scenario.Players.Count} players.");
+            yield return new(IssueSeverity.Error, Texts.Plural("check.rules.min-teams", fewest, ("players", scenario.Players.Count)));
         }
     }
 }

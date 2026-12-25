@@ -28,7 +28,7 @@ internal sealed class SetupComposer(
         var menu = new MainMenuScreen();
         parts.Screens.ShowSetup(menu, back: null);
         var latest = GameSaves.List(parts.SettledSaveFolder()).FirstOrDefault(e => e.Info is not null);
-        menu.ShowContinue(SaveSlotText.Continue(latest));
+        menu.ShowContinue(() => SaveSlotText.Continue(latest));
         menu.ContinueRequested += saves.Continue;
         menu.NewGameRequested += ShowNewGame;
         menu.LoadRequested += parts.Menu.Open;

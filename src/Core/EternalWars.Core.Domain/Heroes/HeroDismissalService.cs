@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 
@@ -18,7 +19,7 @@ internal sealed class HeroDismissalService(GameState state, IEventPublisher even
     /// </summary>
     internal void Dismiss(PlayerId player, HeroId heroId)
     {
-        var hero = state.FindHero(heroId) ?? throw new CommandRefusedException($"Unknown hero {heroId}.");
+        var hero = state.FindHero(heroId) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.unknown-hero", ("hero", heroId.Value)));
         CommandGuard.Refuse(HeroDismissal.Check(state, player, hero));
 
         var governed = state.ObjectsOf<Town>().Where(t => t.Governor == hero.Id).ToList();

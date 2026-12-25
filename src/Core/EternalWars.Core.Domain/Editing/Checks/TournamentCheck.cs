@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Analysis;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
@@ -24,7 +25,7 @@ internal sealed class TournamentCheck : IMapCheck
     {
         foreach (var problem in TournamentRules.MapProblems(scenario))
         {
-            yield return new(IssueSeverity.Error, problem);
+            yield return new(IssueSeverity.Error, problem.Text);
         }
 
         if (!scenario.Rules.Tournament)
@@ -36,9 +37,9 @@ internal sealed class TournamentCheck : IMapCheck
         var zoned = scenario.Players.Where(p => map.StartZoneOwners.Contains(p.Id)).ToList();
         foreach (var player in scenario.Players.Where(p => !map.StartZoneOwners.Contains(p.Id)))
         {
-            yield return new(IssueSeverity.Error, $"{player.Name} has no start zone: each player of a tournament builds up in a zone of its own.")
+            yield return new(IssueSeverity.Error, Texts.Line("check.tournament.no-zone", ("player", player.Name)))
             {
-                Fix = MissingZone(scenario, player.Id) is not null ? new StartZoneFix($"Paint {player.Name}'s start zone over the ground it reaches", player.Id) : null,
+                Fix = MissingZone(scenario, player.Id) is not null ? new StartZoneFix(Texts.Line("check.fix.paint-zone", ("player", player.Name)), player.Id) : null,
             };
         }
 
@@ -51,7 +52,7 @@ internal sealed class TournamentCheck : IMapCheck
         if ((Joined(scenario, a.Id, b.Id) ?? Joined(scenario, b.Id, a.Id)) is { } at) // a one-way portal joins them one way only
         {
             yield return new(IssueSeverity.Error,
-                $"{a.Name}'s and {b.Name}'s start zones are joined: a hero can walk, or go through a gate, portal or teleporter, from one into the other.", at);
+                Texts.Line("check.tournament.zones-joined", ("a", a.Name), ("b", b.Name)), at);
         }
 
         foreach (var warning in Richer(scenario, a, b).Concat(Richer(scenario, b, a)))
@@ -180,11 +181,11 @@ internal sealed class TournamentCheck : IMapCheck
     private static IEnumerable<string> Richer(GameState scenario, Player rich, Player poor)
     {
         var (richer, poorer) = (Contents(scenario, rich.Id), Contents(scenario, poor.Id));
-        var lead = $"{rich.Name}'s start zone is much richer than {poor.Name}'s";
+
         var (towns, fewer) = (richer.OfType<Town>().Count(), poorer.OfType<Town>().Count());
         if (towns > fewer)
         {
-            yield return $"{lead}: {Many(towns, "town")} against {fewer}.";
+            yield return Texts.Plural("check.tournament.richer-towns", towns, ("rich", rich.Name), ("poor", poor.Name), ("fewer", fewer));
         }
 
         foreach (var resource in Enum.GetValues<ResourceType>())
@@ -192,7 +193,8 @@ internal sealed class TournamentCheck : IMapCheck
             var (more, less) = (Mines(richer, resource), Mines(poorer, resource));
             if (more > less)
             {
-                yield return $"{lead}: {Many(more, $"{resource.ToString().ToLowerInvariant()} mine")} against {less}.";
+                yield return Texts.Plural("check.tournament.richer-mines", more, ("rich", rich.Name), ("poor", poor.Name),
+                    ("resource", resource.NameInSentence()), ("fewer", less));
             }
         }
 
@@ -200,12 +202,11 @@ internal sealed class TournamentCheck : IMapCheck
         var allowed = Math.Max((gold + against) / 2.0 * MapAnalysis.AlikePercent / 100, MapAnalysis.AlikeTreasureSlack);
         if (gold - against > 2 * allowed)
         {
-            yield return $"{lead}: treasure worth {gold} gold against {against} (the generator lets alike starts be {MapAnalysis.AlikePercent} % off "
-                + $"their mean, at least {MapAnalysis.AlikeTreasureSlack} gold).";
+            yield return Texts.Line("check.tournament.richer-treasure", ("rich", rich.Name), ("poor", poor.Name), ("gold", gold), ("fewer", against),
+                ("percent", MapAnalysis.AlikePercent), ("slack", MapAnalysis.AlikeTreasureSlack));
         }
 
         static int Mines(List<MapObject> contents, ResourceType resource) => contents.OfType<Mine>().Count(m => m.Resource == resource);
-        static string Many(int count, string what) => count == 1 ? $"1 {what}" : $"{count} {what}s";
     }
 
     private static List<MapObject> Contents(GameState scenario, PlayerId player) =>

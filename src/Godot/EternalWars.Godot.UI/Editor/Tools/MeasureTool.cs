@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Analysis;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Tools;
@@ -20,13 +21,15 @@ public sealed class MeasureTool(EditorToolContext context) : EditorTool(context)
     /// <summary>Whether the second click kept the route: the pointer no longer moves its end.</summary>
     private bool _kept;
 
-    public override string Name => "Measure";
+    public override string Id => "measure";
+
+    public override string Name => Texts.Line("editor.tool.measure");
 
     public override UiIcon? Icon => UiIcon.ToolMeasure;
 
     public override Key? Shortcut => Key.U;
 
-    public override string ClickHint => "Measure: click where a hero starts, then where it goes: the route, its steps and days";
+    public override string ClickHint => Texts.Line("editor.measure.hint");
 
     /// <summary>The player whose hero walks: the picked one, or the first when that player has left the map.</summary>
     private PlayerId Player => Editor.Scenario.HasPlayer(_player) ? _player : Editor.Scenario.Players[0].Id;
@@ -36,15 +39,15 @@ public sealed class MeasureTool(EditorToolContext context) : EditorTool(context)
         var points = new SpinBox
         {
             MinValue = MapMeasure.MinPoints, MaxValue = MapMeasure.MaxPoints, Step = 50, Value = _points,
-            TooltipText = $"The hero's movement points a day ({MovementAllowance.NoArmyBase} with no army; 2000 with the fastest)",
+            TooltipText = Texts.Line("editor.measure.points-tip", ("points", MovementAllowance.NoArmyBase)),
         };
         points.ValueChanged += v =>
         {
             _points = (int)v;
             Show(say: true);
         };
-        options.Labelled("Points a day", points);
-        options.Choice("Player", Editor.Scenario.Players.Select(p => (p.Name, p.Id)), Player, p =>
+        options.Labelled(Texts.Line("editor.measure.points-day"), points);
+        options.Choice(Texts.Line("editor.measure.player"), Editor.Scenario.Players.Select(p => (p.Name, p.Id)), Player, p =>
         {
             _player = p;
             Show(say: true);
@@ -66,7 +69,7 @@ public sealed class MeasureTool(EditorToolContext context) : EditorTool(context)
         {
             (_from, _to, _kept) = (tile, null, false);
             Show(say: false);
-            Context.Say("Measure: now point at where the hero goes, and click to keep the route");
+            Context.Say(Texts.Line("editor.measure.point-now"));
             return;
         }
 
@@ -92,7 +95,7 @@ public sealed class MeasureTool(EditorToolContext context) : EditorTool(context)
     public override void Abort()
     {
         Cancel();
-        Context.Say("Measure dropped");
+        Context.Say(Texts.Line("editor.measure.dropped"));
     }
 
     public override void Cancel()
@@ -130,7 +133,8 @@ public sealed class MeasureTool(EditorToolContext context) : EditorTool(context)
 
     /// <summary>"Measure 3, 4 → 15, 4: 12 steps, 1500 points, 1 day at 1500 a day".</summary>
     private static string Describe(MapPosition from, MapPosition to, MeasuredRoute? route) =>
-        $"Measure {from.X}, {from.Y} → {to.X}, {to.Y}: " + (route is null
-            ? "no route a hero can walk"
-            : $"{route.Steps} step{(route.Steps == 1 ? "" : "s")}, {route.Cost} points, {route.Days} day{(route.Days == 1 ? "" : "s")} at {route.DailyPoints} a day");
+        Texts.Line("editor.measure.from-to", ("from", $"{from.X}, {from.Y}"), ("to", $"{to.X}, {to.Y}")) + " " + (route is null
+            ? Texts.Line("editor.measure.no-route")
+            : Texts.Line("editor.measure.route", ("steps", Texts.Plural("editor.measure.steps", route.Steps)), ("points", route.Cost),
+                ("days", Texts.Plural("editor.measure.days", route.Days)), ("daily", route.DailyPoints)));
 }

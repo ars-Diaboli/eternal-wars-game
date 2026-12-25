@@ -65,7 +65,7 @@ public class TournamentScreenTests
     [InlineData(9, "9 days")]
     [InlineData(14, "14 days (2 weeks)")]
     [InlineData(84, "84 days (12 weeks)")]
-    public void TheLength_IsShownInDays_AndInWeeksWhenWhole(int days, string shown) => Assert.Equal(shown, TournamentRules.LengthText(days));
+    public void TheLength_IsShownInDays_AndInWeeksWhenWhole(int days, string shown) => Assert.Equal(shown, TournamentRules.Length(days).Text);
 
     [Theory]
     [InlineData(1, "Battle in 9 days", false)]
@@ -132,7 +132,7 @@ public class TournamentScreenTests
 
         Assert.Equal(
             $"A tournament allows one hero a player, and Blue has {state.GetHero(A).Name}. Another may be hired only once it has fallen.", refusal);
-        Assert.Equal(refusal, TavernRules.CheckHire(state, town, TavernRules.Offers(state, Blue, town)[0].Id));
+        Assert.Equal(refusal, TavernRules.CheckHire(state, town, TavernRules.Offers(state, Blue, town)[0].Id)?.Text);
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class TournamentScreenTests
 
         var refusal = session.Execute(new HireAtMapTavernCommand(Blue, tavern.Id, MapTavernRules.Offers(state, tavern)[0].Id)).Error;
 
-        Assert.Equal(TavernRules.LimitRefusal(state, Blue), refusal);
+        Assert.Equal(TavernRules.LimitRefusal(state, Blue)?.Text, refusal);
         Assert.StartsWith("A tournament allows one hero a player", refusal, StringComparison.Ordinal);
         Assert.Single(state.HeroesOf(Blue));
     }
@@ -201,7 +201,7 @@ public class TournamentScreenTests
         var state = Create("A....", "....B");
         state.Setup.SetRules(ScenarioRules.Default with { MaxHeroes = limit });
 
-        Assert.Equal(refusal, TavernRules.LimitRefusal(state, Blue));
+        Assert.Equal(refusal, TavernRules.LimitRefusal(state, Blue)?.Text);
     }
 
     [Fact]
@@ -216,8 +216,8 @@ public class TournamentScreenTests
         session.Step(A, Direction.NorthEast);
 
         var reason = Assert.Single(refused).Reason;
-        Assert.StartsWith("A tournament allows one hero a player", reason, StringComparison.Ordinal);
-        Assert.EndsWith("The prisoner stays.", reason, StringComparison.Ordinal);
+        Assert.StartsWith("A tournament allows one hero a player", reason?.Text, StringComparison.Ordinal);
+        Assert.EndsWith("The prisoner stays.", reason?.Text, StringComparison.Ordinal);
         Assert.Single(state.HeroesOf(Blue));
     }
 

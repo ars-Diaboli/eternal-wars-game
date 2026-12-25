@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Pathfinding;
 
 namespace EternalWars.Core.Domain.Heroes;
@@ -7,37 +8,40 @@ namespace EternalWars.Core.Domain.Heroes;
 public static class MoveOutcomeText
 {
     /// <summary>What a map command did: its outcome described, or the refusal.</summary>
-    public static string Of(CommandResult result) => result.IsAccepted ? Describe(result.Outcome) : $"Refused: {result.Error}";
+    public static string Of(CommandResult result) => result.IsAccepted ? Describe(result.Outcome) : Texts.Line("common.refused", ("reason", result.Error));
 
     /// <summary>A step's or a move's result (a <see cref="MovementOutcome"/> or a <see cref="MoveResult"/>); empty for none.</summary>
     public static string Describe(object? outcome) => outcome switch
     {
-        MovementOutcome move => move.Arrived ? $"Arrived ({move.StepsTaken} steps)." : $"{Describe(move.StopReason)} ({move.StepsTaken} steps).",
+        MovementOutcome move => move.Arrived
+            ? Texts.Plural("move.arrived", move.StepsTaken)
+            : Texts.Plural("move.stopped", move.StepsTaken, ("reason", Describe(move.StopReason))),
         MoveResult reason => reason switch
         {
-            MoveResult.Moved => "Moved.",
-            MoveResult.NotYourTurn => "Not your turn.",
-            MoveResult.DecisionPending => "Answer the open question first.",
-            MoveResult.OutOfBounds => "The edge of the map.",
-            MoveResult.Impassable => "Impassable ground.",
-            MoveResult.Blocked => "The way is blocked.",
-            MoveResult.Occupied => "An allied hero stands there.",
-            MoveResult.NotEnoughMovementPoints => "No movement left today.",
-            MoveResult.NoPath => "No path there.",
-            MoveResult.Interrupted => "The way changed: stopped.",
-            MoveResult.Met => "Meeting.",
-            MoveResult.BattleStarted => "Battle!",
-            MoveResult.EnemySpotted => "An enemy hero comes into sight: stopped.",
-            MoveResult.GuardEncountered => "Guards bar the way.",
-            MoveResult.CollectedFromAdjacent => "Picked up from beside the guards.",
-            MoveResult.NoArmy => "A hero without an army cannot attack.",
-            MoveResult.QuestVisited => "A quest.",
-            _ => reason.ToString(),
+            MoveResult.Moved => Texts.Line("move.moved"),
+            MoveResult.NotYourTurn => Texts.Line("move.not-your-turn"),
+            MoveResult.DecisionPending => Texts.Line("move.decision-pending"),
+            MoveResult.OutOfBounds => Texts.Line("move.out-of-bounds"),
+            MoveResult.Impassable => Texts.Line("move.impassable"),
+            MoveResult.Blocked => Texts.Line("move.blocked"),
+            MoveResult.Occupied => Texts.Line("move.occupied"),
+            MoveResult.NotEnoughMovementPoints => Texts.Line("move.no-movement"),
+            MoveResult.NoPath => Texts.Line("move.no-path"),
+            MoveResult.Interrupted => Texts.Line("move.interrupted"),
+            MoveResult.Met => Texts.Line("move.met"),
+            MoveResult.BattleStarted => Texts.Line("move.battle"),
+            MoveResult.EnemySpotted => Texts.Line("move.enemy-spotted"),
+            MoveResult.GuardEncountered => Texts.Line("move.guards"),
+            MoveResult.CollectedFromAdjacent => Texts.Line("move.picked-up"),
+            MoveResult.NoArmy => Texts.Line("move.no-army"),
+            MoveResult.QuestVisited => Texts.Line("move.quest"),
+            _ => reason.Name(),
         },
         null => "",
         _ => outcome.ToString() ?? "",
     };
 
     /// <summary>A previewed route: its length and the days it takes.</summary>
-    public static string Route(HeroPath path) => $"{path.Steps.Count} steps, {path.Turns} day(s). Click again to go.";
+    public static string Route(HeroPath path) => Texts.Line("move.route",
+        ("steps", Texts.Plural("move.steps", path.Steps.Count)), ("days", Texts.Plural("move.days", path.Turns)));
 }

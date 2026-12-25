@@ -66,13 +66,13 @@ public class BuildingTreeTests
 
         session.Execute(new BuildCommand(Blue, town.Id, BuiltInBuildings.MageGuild)).ThrowIfRejected();
 
-        Assert.Equal("Mage Guild", town.LastBuiltName);
+        Assert.Equal("Mage Guild", town.LastBuiltName?.Text);
         Assert.Equal(BuildingStatus.BuiltToday, Node(session, town, BuiltInBuildings.Blacksmith).Status);
         Assert.Equal(BuildingStatus.NeedsBuildings, Node(session, town, BuiltInBuildings.Caravan).Status); // missing buildings say so first
         Assert.Equal((BuildingStatus.BuiltToday, 1, "Mage Guild 2"), (Node(session, town, BuiltInBuildings.MageGuild).Status, Node(session, town, BuiltInBuildings.MageGuild).Level, Node(session, town, BuiltInBuildings.MageGuild).Name));
 
         session.Execute(new BuildDwellingCommand(Blue, town.Id, "haven.footman"));
-        Assert.Equal("Mage Guild", town.LastBuiltName); // refused: one a day
+        Assert.Equal("Mage Guild", town.LastBuiltName?.Text); // refused: one a day
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public class BuildingTreeTests
     {
         var (session, town) = Haven(Rich);
         session.Execute(new BuildDwellingCommand(Blue, town.Id, "haven.footman")).ThrowIfRejected();
-        Assert.Equal("Footman dwelling", town.LastBuiltName);
+        Assert.Equal("Footman dwelling", town.LastBuiltName?.Text);
 
         session.State.GetPlayer(Blue).Resources = new(Gold: 10);
         town.LastBuilt = null;

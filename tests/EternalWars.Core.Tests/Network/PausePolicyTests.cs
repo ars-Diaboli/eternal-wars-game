@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -32,9 +33,9 @@ public class PausePolicyTests
         Assert.Empty(red.Waiting(state));
 
         var blue = new PausePolicy(new SeatManager(state, [Blue]));
-        Assert.Equal([(Blue, "Nobody plays Blue yet.")], blue.Waiting(state));
-        Assert.Equal("Nobody plays Blue yet. The game waits for a player to join Blue, or for the host to let the computer play it.", blue.Reason(state));
-        Assert.Equal(CommandResult.Rejected("The game is paused: waiting for Blue."), blue.Refusal(state));
+        Assert.Equal([(Blue, "Nobody plays Blue yet.")], blue.Waiting(state).Select(w => (w.Seat, w.Reason.Text)));
+        Assert.Equal("Nobody plays Blue yet. The game waits for a player to join Blue, or for the host to let the computer play it.", blue.Reason(state)?.Text);
+        Assert.Equal("The game is paused: waiting for Blue.", blue.Refusal(state)?.Error);
     }
 
     [Fact]
@@ -46,10 +47,10 @@ public class PausePolicyTests
         var bob = Seat(seats, state, Red, "Bob");
         Assert.Empty(pause.Waiting(state));
 
-        bob.Connection.Close("Cable pulled.");
+        bob.Connection.Close(KeyedLine.Written("Cable pulled."));
         seats.Forget(bob, state);
 
-        Assert.Equal([(Red, "Bob (Red) left the game: Cable pulled.")], pause.Waiting(state));
+        Assert.Equal([(Red, "Bob (Red) left the game: Cable pulled.")], pause.Waiting(state).Select(w => (w.Seat, w.Reason.Text)));
     }
 
     [Fact]
@@ -71,7 +72,7 @@ public class PausePolicyTests
         var waiting = Assert.Single(paused.Waiting);
         Assert.Equal(Blue, waiting.Seat);
         Assert.Equal(state.GetPlayer(Blue).Name, waiting.Player);
-        Assert.Equal("Nobody plays Blue yet.", waiting.Reason);
+        Assert.Equal("Nobody plays Blue yet.", waiting.Reason.Text);
 
         // A client that gets the game while paused is told so; the next Send tells everyone that its join ends the pause.
         var ann = Seat(seats, state, Blue, "Ann", out var annEnd);

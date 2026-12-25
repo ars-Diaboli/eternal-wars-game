@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Generation;
@@ -15,22 +16,22 @@ public static class ZonePresets
     /// <summary>The id a preset's zone carries (a preset is not a zone of any template).</summary>
     public const string PresetId = "preset";
 
-    /// <summary>Rich treasure, mine junction, guarded start.</summary>
-    public static IReadOnlyList<ZonePreset> BuiltIn { get; } =
+    /// <summary>Rich treasure, mine junction, guarded start; made at each call, as their names are in the language chosen (ADR-496).</summary>
+    public static IReadOnlyList<ZonePreset> BuiltIn =>
     [
-        new("Rich treasure", new TemplateZone
+        new(Texts.Line("template.preset.rich-treasure"), new TemplateZone
         {
             Id = PresetId, Type = ZoneType.Treasure, Size = 3, NeutralTowns = new CountRange(0, 1), Monsters = MonsterStrength.Strong,
             Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = 1, [ResourceType.Crystal] = 1, [ResourceType.Mercury] = 1, [ResourceType.Sulfur] = 1 },
             ExtraPiles = 4, Treasure = [new TreasureBand(3000, 6000, 4), new TreasureBand(6000, 10000, 2)],
         }, BuiltIn: true),
-        new("Mine junction", new TemplateZone
+        new(Texts.Line("template.preset.mine-junction"), new TemplateZone
         {
             Id = PresetId, Type = ZoneType.Junction, Size = 2, Monsters = MonsterStrength.Strong, Obstacles = ObstacleDensity.Normal,
             Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = 1, [ResourceType.Lumber] = 1, [ResourceType.Ore] = 1 },
             MineGuards = MineGuarding.Always, ExtraPiles = 2,
         }, BuiltIn: true),
-        new("Guarded start", new TemplateZone
+        new(Texts.Line("template.preset.guarded-start"), new TemplateZone
         {
             Id = PresetId, Type = ZoneType.PlayerStart, Size = 3, PlayerTowns = CountRange.Exactly(1), Monsters = MonsterStrength.Weak,
             Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = 1, [ResourceType.Lumber] = 1, [ResourceType.Ore] = 1 },

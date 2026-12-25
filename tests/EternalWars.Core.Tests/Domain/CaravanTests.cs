@@ -255,8 +255,8 @@ public class CaravanTests
         state.GetHero(B).Position = new MapPosition(12, 5); // an enemy in the gap
 
         Assert.Equal([dwelling], CaravanRules.Dwellings(state, town)); // the hero does not matter for the list, the rock does
-        Assert.Contains("No open route", CaravanRules.CheckOrder(state, town, dwelling, 1));
-        Assert.Contains("beyond the reach", CaravanRules.CheckOrder(state, town, closedIn, 1));
+        Assert.Contains("No open route", CaravanRules.CheckOrder(state, town, dwelling, 1)?.Text);
+        Assert.Contains("beyond the reach", CaravanRules.CheckOrder(state, town, closedIn, 1)?.Text);
     }
 
     [Fact]
@@ -715,7 +715,7 @@ public class CaravanTests
             var route = CaravanRules.RouteBetween(state, dwelling, town, out var refusal);
             Assert.Equal(Within(open), route?.Cost);
             Assert.Equal(route is null ? null : Math.Max(1, (open!.Value + 2499) / 2500), route?.Days);
-            Assert.Equal(raw[dwelling] > CaravanRules.MaxReach, refusal?.Contains("beyond the reach") ?? false);
+            Assert.Equal(raw[dwelling] > CaravanRules.MaxReach, refusal?.Text.Contains("beyond the reach") ?? false);
         }
 
         foreach (var from in tiles.Where(p => p.Y is 1 or 9 or 21 && (p.X % 4 == 0 || Math.Abs(p.X - entrance.X) is >= 70 and <= 78)))

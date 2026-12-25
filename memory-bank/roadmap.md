@@ -174,7 +174,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Battle deployment, field and siege. Keep the initiative display, active stack and action group in consistent positions. Lighten reachable cell highlights so terrain stays readable. Use distinct outlines and symbols for attack, move, retaliation, gate and blocked cells.
 - [ ] Open the battle scene when the hero reaches the enemy, like [every other window](../docs/design/presentation/camera-and-ui.md#camera-and-ui) (ADR-754).
       `BattleView3D` builds the field from the live battle and plays its events as they come, so both must wait for the walk.
-- [ ] Shorten the other tooltips that say too much or repeat the status bar, as the owner marked them on 2026-12-25 (ADR-755). The move of the screens' texts to the text tables changes the same lines and comes first.
+- [ ] Shorten the other tooltips that say too much or repeat the status bar, as the owner marked them on 2026-12-25 (ADR-755).
 - [ ] Test the [Move study](../docs/papers/game-ui-review-2026-12-20.md#move-reference) and alternative map level selector separately.
 - [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576, ADR-691) as the screen proposals are approved.
 - [ ] The rest of that art: the Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials
@@ -226,8 +226,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Look-dev spike: one terrain biome + one creature + lighting setup, to lock the visual target and budget
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [ ] Audio files: the effects, the moods' music and the ambient loops (`audio/README.md`); faction town themes
-- [ ] Move the other screens' lines to the text tables, screen by screen (the new-game and setup screens, the HUD, town, hero and
-      battle screens, the editor), then `InfoSheets`, the refusals and the prompts (ADR-471, ADR-496)
+- [ ] Before a second language: names and descriptions in the content tables, a player's default name (its colour's), the shipped maps
+      and campaigns and the editor's help pages are in English only (ADR-756)
 - [ ] Look into the first balance run's findings (ADR-495): Necropolis weak (21 % of decided games on duel), the second seat's edge
 - [ ] The rest of ADR-507: tier 5 (×1.3–1.45); the seven ability upgrades over ×1.15; slow tier-3 walkers in same-tier fights
 - [ ] Re-measure fight values and growth for ADR-513's new roles (`sim worth`, ADR-507); the owner's own spells for the placeholders
@@ -250,9 +250,6 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/reviews.md)
 
-- [ ] From the review, never planned: `InfoSheets` returning structured lines, not English text: with the move of the screens to the
-      text tables (ADR-471, ADR-496)
-
 ## Code health, third review ([plan](../docs/papers/code-health-plan-2026-11-29.md))
 
 [Delivery history](completed/reviews.md)
@@ -262,13 +259,11 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 [Delivery history](completed/reviews.md)
 
 - [ ] Measure whether changing the town layout cache justifies the cost in play and in the editor.
-- [ ] Continue the UI text ratchet, editor cancellation and long-operation work. Probe scheduling remains an owner choice.
+- [ ] Continue editor cancellation and long-operation work. Probe scheduling remains an owner choice.
 
 ## Code health, fifth review ([report](../docs/papers/code-review-2026-12-18.md))
 
 [Delivery history](completed/reviews.md)
-
-- [ ] Rendering (R1–R3), editor performance (M5, R4), Godot in CI (Q1, Q2), structure (A1, A3, A4)
 
 ## The owner's answers and notes of 2026-12-12
 

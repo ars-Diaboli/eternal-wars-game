@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -88,7 +89,7 @@ public static class SettlementPlacer
             if ((Find(map, definition, tiles, random, centre, true, visits, 12, preferSite: true)
                 ?? Find(map, definition, tiles, random, centre, true, visits, 12, margin: false, preferSite: true)) is not { } spot)
             {
-                map.Problem($"Zone '{spec.Id}': no room for player town {i + 1} of {count}.");
+                map.Problem(Texts.Line("gen.zone.player-town", ("zone", spec.Id), ("number", i + 1), ("towns", count)));
                 return;
             }
 
@@ -109,7 +110,7 @@ public static class SettlementPlacer
             if ((Find(map, definition, tiles, random, null, false, visits, 12, preferSite: true)
                 ?? Find(map, definition, tiles, random, null, false, visits, 8, margin: false, preferSite: true)) is not { } spot)
             {
-                map.Problem($"Zone '{spec.Id}': no room for neutral town {i + 1} of {count}.");
+                map.Problem(Texts.Line("gen.zone.neutral-town", ("zone", spec.Id), ("number", i + 1), ("towns", count)));
                 return;
             }
 
@@ -172,7 +173,7 @@ public static class SettlementPlacer
                     // reported without the two zone scans (ADR-527), so the problem count that picks the best attempt stays the same.
                     for (; i < wanted; i++)
                     {
-                        map.Problem($"Zone '{spec.Id}': no room for a {resource} mine.");
+                        map.Problem(Texts.Line("gen.zone.mine", ("zone", spec.Id), ("resource", resource)));
                     }
 
                     break;
@@ -348,7 +349,7 @@ public static class SettlementPlacer
             var definition = map.Definition(BuiltInMapObjects.PileId(resource));
             if (Find(map, definition, tiles, random, null, closest: false, avoid: placed, spacing: 3) is not { } spot)
             {
-                map.Problem($"Zone '{spec.Id}': no room for resource pile {i + 1} of {spec.ExtraPiles}.");
+                map.Problem(Texts.Line("gen.zone.pile", ("zone", spec.Id), ("number", i + 1), ("piles", spec.ExtraPiles)));
                 return;
             }
 
@@ -496,7 +497,7 @@ public static class SettlementPlacer
 
         foreach (var entrance in entrances.Where(e => !seen[map.TileIndex(e)]))
         {
-            map.Problem($"Zone '{spec.Id}': the entrance at {entrance} cannot be reached from the zone's first object.");
+            map.Problem(Texts.Line("gen.zone.entrance", ("zone", spec.Id), ("entrance", entrance)));
         }
     }
 }

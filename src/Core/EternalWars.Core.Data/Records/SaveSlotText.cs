@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
+using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Data.Records;
@@ -16,7 +18,7 @@ public sealed record SaveSlotLine(string Path, string Label, string? Name, bool 
 public sealed record RecordDetails(string Title, string Map, string Player, string Day, string Time, string Compatibility, string Preview);
 
 /// <summary>Saved games and replays in words (ADR-058, ADR-101, ADR-679): the save menu's and the replay list's lines, the main menu's "Continue".</summary>
-public static class SaveSlotText
+public static partial class SaveSlotText
 {
     /// <summary>
     /// The lines for a folder's files (<see cref="GameSaves.List"/> or <see cref="GameSaves.ListReplays"/>), in their order; the save times in
@@ -26,12 +28,13 @@ public static class SaveSlotText
         .Select(e => e.Info is { } info
             ? new SaveSlotLine(e.Path, string.IsNullOrEmpty(info.Date)
                 ? $"{info.Name}   {info.Map}   ({LocalTime(info.SavedAt, zone)})" // a replay: no save label
-                : $"{Title(e.Path, info)}   {info.Map}, {info.Date}, {info.Player}'s turn{(info.InBattle ? ", in battle" : string.Empty)}   ({LocalTime(info.SavedAt, zone)})",
+                : Texts.Line(info.InBattle ? Texts.Key("save.line-battle") : Texts.Key("save.line"), ("name", Title(e.Path, info)), ("map", info.Map),
+                    ("date", Day(info.Date)), ("player", info.Player), ("time", LocalTime(info.SavedAt, zone))),
                 GameSaves.SlotOf(e.Path) is null ? info.Name : null,
                 e.FormatVersion is null or >= 1 and <= GameRecordDocument.CurrentFormatVersion,
                 e.FormatVersion,
                 GameSaves.SlotOf(e.Path) is null)
-            : new SaveSlotLine(e.Path, $"{Path.GetFileName(e.Path)}   unreadable: {e.Error}", null, false, e.FormatVersion, GameSaves.SlotOf(e.Path) is null))
+            : new SaveSlotLine(e.Path, Texts.Line("save.line-unreadable", ("file", Path.GetFileName(e.Path)), ("error", e.Error)), null, false, e.FormatVersion, GameSaves.SlotOf(e.Path) is null))
         .ToList();
 
     /// <summary>Old replays may lack a day and player. A supported header still requires full playback verification.</summary>
@@ -55,7 +58,7 @@ public static class SaveSlotText
         };
         var map = string.IsNullOrWhiteSpace(info.Map) ? unknown : info.Map;
         var player = string.IsNullOrWhiteSpace(info.Player) ? unknown : info.Player;
-        var day = string.IsNullOrWhiteSpace(info.Date) ? unknown : info.Date;
+        var day = string.IsNullOrWhiteSpace(info.Date) ? unknown : Day(info.Date);
         var time = string.IsNullOrWhiteSpace(info.SavedAt) ? unknown : LocalTime(info.SavedAt, zone);
         var header = entry.FormatVersion switch
         {
@@ -78,19 +81,36 @@ public static class SaveSlotText
 
     /// <summary>The main menu's "Continue" line for the latest readable save; null when there is none.</summary>
     public static string? Continue(SaveEntry? latest, TimeZoneInfo? zone = null) =>
-        latest?.Info is { } info ? $"{Title(latest.Path, info)}, {info.Map}, {info.Date} ({LocalTime(info.SavedAt, zone)})" : null;
+        latest?.Info is { } info ? $"{Title(latest.Path, info)}, {info.Map}, {Day(info.Date)} ({LocalTime(info.SavedAt, zone)})" : null;
 
     /// <summary>What Continue says of the newer saves it passed over (ADR-232): each one's title and why it did not load; empty for none.</summary>
     public static string Skipped(IReadOnlyList<SkippedSave> skipped) => string.Join(" ", skipped.Select(s =>
-        $"'{(s.Entry.Info is { } info ? Title(s.Entry.Path, info) : Path.GetFileName(s.Entry.Path))}' did not load: {s.Error}"));
+        Texts.Line("save.skipped", ("name", s.Entry.Info is { } info ? Title(s.Entry.Path, info) : Path.GetFileName(s.Entry.Path)), ("error", s.Error))));
 
     /// <summary>A save's title: what an autosave slot holds, else the name it was saved under.</summary>
     public static string Title(string path, SaveInfo info) => GameSaves.SlotOf(path) switch
     {
-        AutosaveSlot.Current => "Autosave: start of the latest turn",
-        AutosaveSlot.Previous => "Autosave: start of the turn before",
+        AutosaveSlot.Current => Texts.Line("save.autosave-current"),
+        AutosaveSlot.Previous => Texts.Line("save.autosave-previous"),
         _ => info.Name,
     };
+
+    /// <summary>A header's day in the language chosen: it is kept in the words of <see cref="GameDate.ToString"/>, and other words stay as they are.</summary>
+    private static string Day(string kept)
+    {
+        if (KeptDay().Match(kept) is not { Success: true } day)
+        {
+            return kept;
+        }
+
+        var (month, week) = (Number(1), Number(2));
+        return Texts.Date(new GameDate(((((month - 1) * GameDate.WeeksPerMonth) + week - 1) * GameDate.DaysPerWeek) + Number(3)));
+
+        int Number(int group) => int.Parse(day.Groups[group].ValueSpan, CultureInfo.InvariantCulture);
+    }
+
+    [GeneratedRegex("^Month ([1-9][0-9]{0,5}), Week ([1-4]), Day ([1-7])$")]
+    private static partial Regex KeptDay();
 
     /// <summary>An ISO 8601 time as <c>yyyy-MM-dd HH:mm</c> in <paramref name="zone"/> (null: the computer's); the text as it is when it does not parse.</summary>
     public static string LocalTime(string iso, TimeZoneInfo? zone = null) =>
@@ -99,7 +119,12 @@ public static class SaveSlotText
             : iso;
 
     /// <summary>The status line after loading <paramref name="path"/>: the save's name, and for a random map its template, size and seed.</summary>
-    public static string Loaded(string path, GameRecordDocument record) =>
-        $"Loaded '{record.Save?.Name ?? Path.GetFileNameWithoutExtension(path)}'." +
-        (record.Generated is { } generated ? $" {generated.Template} {generated.Size}×{generated.Size}, seed {generated.Seed}. {generated.VersionWarning}" : "");
+    public static string Loaded(string path, GameRecordDocument record)
+    {
+        var name = record.Save?.Name ?? Path.GetFileNameWithoutExtension(path);
+        return record.Generated is { } generated
+            ? Texts.Line("save.loaded-random", ("name", name), ("template", generated.Template), ("size", generated.Size), ("seed", generated.Seed),
+                ("warning", generated.VersionWarning()))
+            : Texts.Line("save.loaded", ("name", name));
+    }
 }

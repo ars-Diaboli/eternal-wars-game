@@ -2,6 +2,7 @@ using System.Globalization;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Common;
 
@@ -131,7 +132,7 @@ public sealed class HeroArtifacts
     internal static bool CanEquip(IEnumerable<Common.ArtifactId> worn, IEnumerable<Common.ArtifactId> backpack, ArtifactCatalog catalog) =>
         Prepare(worn, backpack, catalog, out _) is null;
 
-    private readonly record struct LoadoutIssue(string Reason, bool Unknown = false);
+    private readonly record struct LoadoutIssue(KeyedLine Reason, bool Unknown = false);
 
     private static LoadoutIssue? Prepare(IEnumerable<Common.ArtifactId> worn, IEnumerable<Common.ArtifactId> backpack,
         ArtifactCatalog catalog, out HeroArtifacts next)
@@ -141,12 +142,12 @@ public sealed class HeroArtifacts
         {
             if (!catalog.TryGet(id, out var item))
             {
-                return new LoadoutIssue($"Unknown artifact '{id}'.", Unknown: true);
+                return new LoadoutIssue(KeyedLine.Of("refusal.loadout.unknown", ("artifact", id)), Unknown: true);
             }
 
             if (!next.Wear(item, catalog.BlockedSlots(item)))
             {
-                return new LoadoutIssue($"No free {item.Slot} slot for '{id}'.");
+                return new LoadoutIssue(KeyedLine.Of("refusal.loadout.no-slot", ("slot", item.Slot), ("artifact", id)));
             }
         }
 
@@ -154,12 +155,12 @@ public sealed class HeroArtifacts
         {
             if (!catalog.Contains(id))
             {
-                return new LoadoutIssue($"Unknown artifact '{id}'.", Unknown: true);
+                return new LoadoutIssue(KeyedLine.Of("refusal.loadout.unknown", ("artifact", id)), Unknown: true);
             }
 
             if (!next.AddToBackpack(id))
             {
-                return new LoadoutIssue($"The backpack holds at most {ArtifactSlots.BackpackSize} artifacts.");
+                return new LoadoutIssue(KeyedLine.Of("refusal.loadout.backpack", ("size", ArtifactSlots.BackpackSize)));
             }
         }
 
@@ -175,7 +176,7 @@ public sealed class HeroArtifacts
     {
         if (Prepare(worn, backpack, catalog, out var next) is { } problem)
         {
-            throw problem.Unknown ? new KeyNotFoundException(problem.Reason) : new CommandRefusedException(problem.Reason);
+            throw problem.Unknown ? new KeyNotFoundException(problem.Reason.Text) : new CommandRefusedException(problem.Reason);
         }
 
         _worn.Clear();
@@ -405,78 +406,77 @@ public sealed record ArtifactBonuses
     public string Describe(Magic.SpellCatalog? spells = null)
     {
         var parts = new List<string>();
-        void Add(int value, string what)
+        void Add(int value, string line, params (string Name, object? Value)[] more)
         {
             if (value != 0)
             {
-                parts.Add($"{(value > 0 ? "+" : string.Empty)}{value.ToString(CultureInfo.InvariantCulture)} {what}");
+                parts.Add(Texts.Line(line, [("amount", value > 0 ? $"+{value.ToString(CultureInfo.InvariantCulture)}" : value.ToString(CultureInfo.InvariantCulture)), .. more]));
             }
         }
 
-        Add(Attack, "Attack");
-        Add(Defense, "Defense");
-        Add(SpellPower, "Spell Power");
-        Add(Knowledge, "Knowledge");
-        Add(Morale, "morale");
-        Add(Luck, "luck");
-        Add(MovementPercent, "% movement");
-        Add(MovementFlat, "movement points");
-        Add(BattleSpeed, "battle speed");
-        Add(MeleePercent, "% melee damage");
-        Add(RangedPercent, "% ranged damage");
-        Add(DamageTakenReductionPercent, "% less damage taken");
-        Add(RangedDamageTakenReductionPercent, "% less ranged damage taken");
-        Add(Income.Gold, "gold a day");
-        foreach (var resource in Enum.GetValues<ResourceType>().Where(r => r != ResourceType.Gold))
+        Add(Attack, Texts.Key("bonus.attack"));
+        Add(Defense, Texts.Key("bonus.defense"));
+        Add(SpellPower, Texts.Key("bonus.spell-power"));
+        Add(Knowledge, Texts.Key("bonus.knowledge"));
+        Add(Morale, Texts.Key("bonus.morale"));
+        Add(Luck, Texts.Key("bonus.luck"));
+        Add(MovementPercent, Texts.Key("bonus.movement"));
+        Add(MovementFlat, Texts.Key("bonus.movement-points"));
+        Add(BattleSpeed, Texts.Key("bonus.battle-speed"));
+        Add(MeleePercent, Texts.Key("bonus.melee-damage"));
+        Add(RangedPercent, Texts.Key("bonus.ranged-damage"));
+        Add(DamageTakenReductionPercent, Texts.Key("bonus.damage-taken"));
+        Add(RangedDamageTakenReductionPercent, Texts.Key("bonus.ranged-damage-taken"));
+        foreach (var resource in Enum.GetValues<ResourceType>().OrderByDescending(r => r == ResourceType.Gold))
         {
-            Add(Income[resource], $"{resource.ToString().ToLowerInvariant()} a day");
+            Add(Income[resource], Texts.Key("bonus.income"), ("resource", resource.NameInSentence()));
         }
 
-        Add(AllSkills, "to every skill");
-        Add(BestMagicSkill, "to the best magic skill");
-        Add(Sight, "sight radius");
-        Add(ManaADay, "mana a day");
-        Add(ManaMax, "maximum mana");
-        Add(CreatureHealthPercent, "% creature health");
-        Add(NecromancyPercent, "% Necromancy");
-        Add(GrowthPercent, "% creature growth");
+        Add(AllSkills, Texts.Key("bonus.every-skill"));
+        Add(BestMagicSkill, Texts.Key("bonus.best-magic-skill"));
+        Add(Sight, Texts.Key("bonus.sight"));
+        Add(ManaADay, Texts.Key("bonus.mana-a-day"));
+        Add(ManaMax, Texts.Key("bonus.maximum-mana"));
+        Add(CreatureHealthPercent, Texts.Key("bonus.creature-health"));
+        Add(NecromancyPercent, Texts.Key("bonus.necromancy"));
+        Add(GrowthPercent, Texts.Key("bonus.growth"));
         foreach (var (element, percent) in ElementPercent.OrderBy(e => e.Key, StringComparer.Ordinal))
         {
-            Add(percent, $"% {element} spells");
+            Add(percent, Texts.Key("bonus.element-spells"), ("element", element));
         }
 
-        parts.AddRange(Immunities.Order(StringComparer.Ordinal).Select(tag => $"immune to {tag} spells"));
+        parts.AddRange(Immunities.Order(StringComparer.Ordinal).Select(tag => Texts.Line("bonus.immune", ("tag", tag))));
         if (SpellLevels.Count > 0)
         {
-            parts.Add($"knows every level {SpellLevels.Min()}–{SpellLevels.Max()} spell");
+            parts.Add(Texts.Line("bonus.knows-spells", ("low", SpellLevels.Min()), ("high", SpellLevels.Max())));
         }
 
         if (ScrollSpells.Count > 0)
         {
             var names = ScrollSpells.Order().Select(id => spells is not null && spells.TryGet(id, out var spell) ? spell.Name : id.Value);
-            parts.Add($"casts {string.Join(", ", names)} from a scroll");
+            parts.Add(Texts.Line("bonus.scroll", ("spells", string.Join(", ", names))));
         }
 
         if (SpellLevelCap is { } cap)
         {
-            parts.Add($"no spells above level {cap} in its battles");
+            parts.Add(Texts.Line("bonus.spell-cap", ("level", cap)));
         }
 
         if (NoRetreat)
         {
-            parts.Add("no retreat or surrender in its battles");
+            parts.Add(Texts.Line("bonus.no-retreat"));
         }
 
         if (FullMana)
         {
-            parts.Add("full mana every day");
+            parts.Add(Texts.Line("bonus.full-mana"));
         }
 
         if (NoFactionPenalty)
         {
-            parts.Add("no morale loss for mixed factions");
+            parts.Add(Texts.Line("bonus.mixed-factions"));
         }
 
-        return parts.Count == 0 ? "no bonuses" : string.Join(", ", parts);
+        return parts.Count == 0 ? Texts.Line("bonus.none") : string.Join(", ", parts);
     }
 }

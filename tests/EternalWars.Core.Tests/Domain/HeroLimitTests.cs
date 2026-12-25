@@ -152,7 +152,7 @@ public class HeroLimitTests
         var limited = duel with { MaxHeroes = 2 };
         var restored = TemplateSerializer.Deserialize(TemplateSerializer.Serialize(limited));
         Assert.Equal(2, restored.MaxHeroes);
-        Assert.Contains(TemplateValidator.Validate(duel with { MaxHeroes = 0 }), i => i.Severity == IssueSeverity.Error && i.Message.Contains("MaxHeroes", StringComparison.Ordinal));
+        Assert.Contains(TemplateValidator.Validate(duel with { MaxHeroes = 0 }), i => i.Severity == IssueSeverity.Error && i.Message.Contains("hero limit", StringComparison.Ordinal));
 
         Assert.Equal(2, EditorMapGenerator.Generate(limited, 72, 5).Scenario.Rules.MaxHeroes);
         Assert.Equal(6, EditorMapGenerator.Generate(limited, 72, 5, maxHeroes: 6).Scenario.Rules.MaxHeroes);

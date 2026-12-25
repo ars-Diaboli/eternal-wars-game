@@ -29,19 +29,20 @@ internal sealed class MapEventBuilder : DecisionBuilder<MapEventDecision>
         }
 
         _dialogue = null;
-        card.Prompt = message.Text;
+        card.Prompt = DecisionText.MapEventWords(message);
         foreach (var line in message.Lines)
         {
-            card.Effect(line);
+            card.Effect(line.Text);
         }
 
         if (message.IsQuestion)
         {
             var effects = AdventureReport.AnswerEffects(card.State, card.Player);
-            for (var i = 0; i < message.Answers.Count; i++)
+            var answers = DecisionText.MapEventAnswers(message);
+            for (var i = 0; i < answers.Count; i++)
             {
                 var effect = effects.ElementAtOrDefault(i) ?? Texts.Line("card.unknown");
-                card.Button(message.Answers[i], new AnswerMapEventCommand(card.Player, i),
+                card.Button(answers[i], new AnswerMapEventCommand(card.Player, i),
                     effect: effect.Length == 0 ? Texts.Line("card.unchanged") : effect);
             }
         }

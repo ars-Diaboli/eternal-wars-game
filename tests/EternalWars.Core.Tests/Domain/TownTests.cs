@@ -108,16 +108,16 @@ public class TownTests
         }
 
         // Six built with tiers 4 and 5 still empty would leave one dwelling for two tiers.
-        Assert.Contains("tier 4", TownRules.CheckDwelling(s, town, BuiltInCreatures.Griffin));
+        Assert.Contains("tier 4", TownRules.CheckDwelling(s, town, BuiltInCreatures.Griffin)?.Text);
         Assert.Null(TownRules.CheckDwelling(s, town, BuiltInCreatures.Lancer));
 
         town.SetDwelling(BuiltInCreatures.Lancer, 1);
         town.SetDwelling(BuiltInCreatures.RadiantSpirit, 1);
 
-        Assert.Contains("at most 7", TownRules.CheckDwelling(s, town, BuiltInCreatures.Paladin));
+        Assert.Contains("at most 7", TownRules.CheckDwelling(s, town, BuiltInCreatures.Paladin)?.Text);
         Assert.Contains("at most 7", session.Execute(new BuildDwellingCommand(Blue, town.Id, BuiltInCreatures.Griffin)).Error);
         Assert.Null(TownRules.CheckDwelling(s, town, BuiltInCreatures.Lancer)); // upgrades are still open
-        Assert.Contains("no dwelling", TownRules.CheckDwelling(s, town, "inferno.imp"));
+        Assert.Contains("no dwelling", TownRules.CheckDwelling(s, town, "inferno.imp")?.Text);
     }
 
     [Fact]

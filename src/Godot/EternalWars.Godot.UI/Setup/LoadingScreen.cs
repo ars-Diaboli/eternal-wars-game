@@ -9,12 +9,7 @@ public partial class LoadingScreen : CanvasLayer
 {
     private const string WarCouncil = "res://shared/textures/ui/backgrounds/bg_war_council.png";
     private const string Necropolis = "res://shared/textures/ui/backgrounds/bg_necropolis.png";
-    private static readonly string[] Tips =
-    [
-        Texts.Line("loading.tip-roads"),
-        Texts.Line("loading.tip-wood"),
-        Texts.Line("loading.tip-hero"),
-    ];
+    private static readonly string[] Tips = [Texts.Key("loading.tip-roads"), Texts.Key("loading.tip-wood"), Texts.Key("loading.tip-hero")];
 
     private readonly Control _surface = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
     private Rid _painting;
@@ -164,6 +159,6 @@ public partial class LoadingScreen : CanvasLayer
         }
 
         Line(_stage, y + 36, _body, UiFonts.PanelTitleSize, ivory);
-        Line(Tips[_tip], size.Y - 26, _body, UiFonts.EmphasisSize, gold);
+        Line(Texts.Line(Tips[_tip]), size.Y - 26, _body, UiFonts.EmphasisSize, gold); // drawn, so nothing translates it
     }
 }

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Scenarios;
@@ -21,11 +22,11 @@ public sealed record NewMapSettings(int Width, int Height, int Levels, TerrainTy
     public static NewMapSettings Default(int size) => new(size, size, 1, TerrainType.Grass, [true, true]);
 
     /// <summary>What is wrong with the settings, or null when a map can be made of them.</summary>
-    public string? Problem() =>
+    public KeyedLine? Problem() =>
         Width is < MapSizes.MinDimension or > MapSizes.MaxDimension || Height is < MapSizes.MinDimension or > MapSizes.MaxDimension
-            ? $"A map is {MapSizes.MinDimension} to {MapSizes.MaxDimension} tiles a side."
-        : Levels is < 1 or > MaxLevels ? $"A new map has 1 to {MaxLevels} levels."
-        : !Terrains.Contains(Terrain) ? "A new map's ground is a terrain a hero can walk on."
-        : Humans.Count is < 1 or > GameState.MaxPlayers ? $"A map has 1 to {GameState.MaxPlayers} players."
+            ? KeyedLine.Of("check.new-map.size", ("min", MapSizes.MinDimension), ("max", MapSizes.MaxDimension))
+        : Levels is < 1 or > MaxLevels ? KeyedLine.Of("check.new-map.levels", ("max", MaxLevels))
+        : !Terrains.Contains(Terrain) ? KeyedLine.Of("check.new-map.terrain")
+        : Humans.Count is < 1 or > GameState.MaxPlayers ? KeyedLine.Of("check.new-map.players", ("max", GameState.MaxPlayers))
         : null;
 }

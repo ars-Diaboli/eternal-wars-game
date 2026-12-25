@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Towns;
 
@@ -210,16 +211,16 @@ public static class GrailRules
         or MapObjectKind.QuestGuard);
 
     /// <summary>Whether a hero could dig at <paramref name="position"/> (ignoring its movement): passable ground, no road, no object cell, no hole.</summary>
-    public static string? CheckGround(GameState state, MapPosition position) =>
-        !state.Map.Contains(position) || !state.Terrains.IsPassable(state.Map.GetTerrain(position)) ? "There is nothing to dig here."
-        : state.Map.GetRoad(position) != RoadType.None ? "Nobody digs up a road."
-        : state.ObjectCellAt(position) is not null ? "Something stands here; dig on open ground."
-        : state.Grail.HasHole(position) ? "This hole has been dug already."
+    public static KeyedLine? CheckGround(GameState state, MapPosition position) =>
+        !state.Map.Contains(position) || !state.Terrains.IsPassable(state.Map.GetTerrain(position)) ? KeyedLine.Of("refusal.dig.nothing")
+        : state.Map.GetRoad(position) != RoadType.None ? KeyedLine.Of("refusal.dig.road")
+        : state.ObjectCellAt(position) is not null ? KeyedLine.Of("refusal.dig.object")
+        : state.Grail.HasHole(position) ? KeyedLine.Of("refusal.dig.hole")
         : null;
 
     /// <summary>Why <paramref name="hero"/> cannot dig where it stands, or null.</summary>
-    public static string? CheckDig(GameState state, Hero hero) =>
-        hero.MovementPoints < hero.MaxMovementPoints ? $"{hero.Name} needs a whole day's movement to dig." : CheckGround(state, hero.Position);
+    public static KeyedLine? CheckDig(GameState state, Hero hero) =>
+        hero.MovementPoints < hero.MaxMovementPoints ? KeyedLine.Of("refusal.dig.movement", ("hero", hero.Name)) : CheckGround(state, hero.Position);
 
     /// <summary>Whether the hero carries the Grail.</summary>
     public static bool Carries(GameState state, Hero hero) =>

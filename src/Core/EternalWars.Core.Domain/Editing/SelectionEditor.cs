@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 
@@ -149,7 +150,7 @@ public sealed class SelectionEditor
             return 0;
         }
 
-        _context.BeginStroke($"Delete {objects.Count + heroes.Count} things");
+        _context.BeginStroke(Texts.Plural("edit.selection.delete", objects.Count + heroes.Count));
         Remove(new SelectionItems([], objects, heroes, [])); // out of the selection at once: one change, not one for each thing
         try
         {
@@ -178,9 +179,9 @@ public sealed class SelectionEditor
             return EditResult.InvalidTarget;
         }
 
-        var description = count > 1 ? $"Move {count} things"
-            : objects.Count == 1 ? $"Move {objects[0].Definition.Name}"
-            : $"Move hero {heroes[0].Name}";
+        var description = count > 1 ? Texts.Plural("edit.selection.move", count)
+            : objects.Count == 1 ? Texts.Line("edit.object.move", ("object", objects[0].Definition.Name))
+            : Texts.Line("edit.hero.move", ("hero", heroes[0].Name));
         var result = _mover.Move(description, objects, heroes, dx, dy);
         if (result == EditResult.Ok && (dx != 0 || dy != 0))
         {

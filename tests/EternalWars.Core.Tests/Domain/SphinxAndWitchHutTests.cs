@@ -92,7 +92,7 @@ public class SphinxAndWitchHutTests
         var refused = new List<MapObjectRefused>();
         session.Events.Subscribe<MapObjectRefused>(refused.Add);
         session.Revisit(A);
-        Assert.Contains("at this level already", Assert.Single(refused).Reason, StringComparison.Ordinal);
+        Assert.Contains("at this level already", Assert.Single(refused).Reason.Text, StringComparison.Ordinal);
 
         hero.Level = 2;
         session.Revisit(A);

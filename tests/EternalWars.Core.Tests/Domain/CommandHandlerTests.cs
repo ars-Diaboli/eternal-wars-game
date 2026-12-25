@@ -69,9 +69,9 @@ public class CommandHandlerTests
         var session = Start(Create("A..B"));
         var unknown = new HeroId(99);
 
-        Assert.Equal($"Unknown hero {unknown}.", session.Execute(new StepHeroCommand(Blue, unknown, Direction.East)).Error);
-        Assert.Equal($"{B} does not belong to {Blue}.", session.Execute(new DigCommand(Blue, B)).Error);
-        Assert.Equal($"{B} does not belong to {Blue}.", session.Execute(new MoveStackCommand(Blue, B, 0, A, 1)).Error);
-        Assert.Equal($"Unknown hero {unknown}.", session.Execute(new MoveStackCommand(Blue, A, 0, unknown, 1)).Error);
+        Assert.Equal("Unknown hero 99.", session.Execute(new StepHeroCommand(Blue, unknown, Direction.East)).Error);
+        Assert.Equal($"Hero {B.Value} does not belong to Player 1.", session.Execute(new DigCommand(Blue, B)).Error);
+        Assert.Equal($"Hero {B.Value} does not belong to Player 1.", session.Execute(new MoveStackCommand(Blue, B, 0, A, 1)).Error);
+        Assert.Equal("Unknown hero 99.", session.Execute(new MoveStackCommand(Blue, A, 0, unknown, 1)).Error);
     }
 }

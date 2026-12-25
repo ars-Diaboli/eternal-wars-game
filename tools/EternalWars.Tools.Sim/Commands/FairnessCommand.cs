@@ -57,10 +57,9 @@ internal sealed class FairnessCommand : SimCommand
                         repaired += single.Repairs.Count > 0 ? 1 : 0;
                         mended += single.Repairs.Count > 0 && single.Problems.Count == 0 ? 1 : 0;
                         advisories += single.Advisories.Count;
-                        foreach (var problem in single.Problems)
+                        foreach (var reason in Reasons(single.Problems, single.Fairness))
                         {
-                            var key = Reason(problem);
-                            reasons[key] = reasons.GetValueOrDefault(key) + 1;
+                            reasons[reason] = reasons.GetValueOrDefault(reason) + 1;
                         }
 
                         if (verbose)
@@ -90,10 +89,21 @@ internal sealed class FairnessCommand : SimCommand
         return failedSeeds == 0 ? 0 : 1;
     }
 
-    /// <summary>A problem's kind: the measure an unfair start failed on, unreachable, or the problem itself.</summary>
-    private static string Reason(string problem) =>
-        problem.StartsWith("Unfair", StringComparison.Ordinal) ? "unfair: " + string.Concat(problem[(problem.IndexOf(':') + 2)..].TakeWhile(c => !char.IsDigit(c))).Trim()
-        : problem.Contains("walked to", StringComparison.Ordinal) || problem.Contains("cannot walk", StringComparison.Ordinal) ? "unreachable" : "other: " + problem;
+    /// <summary>
+    /// The kind of each of an attempt's problems, told by where it comes from and never by its words (they are a text table's, ADR-756): a stage's
+    /// own problem as it is written, then those of the whole-map check, which a map lists last: its connectivity and the measures unfair starts failed on.
+    /// </summary>
+    internal static IReadOnlyList<string> Reasons(IReadOnlyList<string> problems, FairnessReport? check)
+    {
+        var gaps = check?.Gaps.Where(g => !g.Advisory).ToList() ?? [];
+        var found = check?.Problems.Count ?? 0;
+        return
+        [
+            .. problems.SkipLast(found).Select(p => $"other: {p}"),
+            .. Enumerable.Repeat("connectivity", found - gaps.Count),
+            .. gaps.Select(g => $"unfair: {TemplateFairness.NameOf(g.Measure)}"),
+        ];
+    }
 
     /// <summary>
     /// The map analysis's numbers (EDIT-9, ADR-263) for the game of <paramref name="seed"/> with every slot taken (built as the new-game

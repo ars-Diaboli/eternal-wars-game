@@ -13,10 +13,8 @@ namespace EternalWars.Godot.UI.Setup;
 /// </summary>
 internal sealed class ScenarioForm(PlayerTable table)
 {
-    private const string Random = "Random";
-
     private readonly Dictionary<PlayerId, SpinBox> _teams = [];
-    private readonly Dictionary<PlayerId, Control> _towns = [];
+    private readonly Dictionary<PlayerId, TownTypeId> _mapTowns = [];
     private readonly Dictionary<int, CrestPicker> _startTowns = [];
 
     /// <summary>The map shown is an arena map (ADR-097).</summary>
@@ -37,7 +35,7 @@ internal sealed class ScenarioForm(PlayerTable table)
     public void Clear()
     {
         _teams.Clear();
-        _towns.Clear();
+        _mapTowns.Clear();
         _startTowns.Clear();
         ZoneOwners = null;
         Arena = Tournament = false;
@@ -61,9 +59,7 @@ internal sealed class ScenarioForm(PlayerTable table)
         foreach (var player in preview.Players)
         {
             table.AddPlayer(player.Id, player.Name, player.Colour, Controller(player, player.Id == firstHuman, everyone));
-            var town = TownChoice(player);
-            table.Grid.AddChild(town);
-            _towns[player.Id] = town;
+            table.Grid.AddChild(TownChoice(player));
             table.Grid.AddChild(player.Hero is { } hero ? HeroPicker.Fixed(hero) : new Label { Text = "—" });
             var team = new SpinBox { MinValue = 0, MaxValue = GameState.MaxPlayers - 1, Value = player.Team.Value, Editable = !preview.TeamsLocked };
             team.ValueChanged += _ => SeatChanged?.Invoke();
@@ -72,16 +68,13 @@ internal sealed class ScenarioForm(PlayerTable table)
         }
     }
 
-    /// <summary>The town and team of a player, in words (a LAN lobby's colour).</summary>
-    public string Details(PlayerId id)
+    /// <summary>The town and team of a player (a LAN lobby's colour): the town picked, or the one the map gives.</summary>
+    public KeyedLine Details(PlayerId id)
     {
-        var town = _towns.GetValueOrDefault(id) switch
-        {
-            CrestPicker choice => $"{(choice.Town is { } chosen ? CrestPicker.NameOf(chosen) : Random)} town",
-            Label { Text: not "—" } label => $"{label.Text} town",
-            _ => Texts.Key("setup.no-town"),
-        };
-        return town + (_teams.TryGetValue(id, out var spin) ? $", team {(int)spin.Value}" : "");
+        var town = _startTowns.TryGetValue(id.Value, out var choice) ? KeyedLine.Of("setup.scenario.town", ("town", CrestPicker.LineOf(choice.Town)))
+            : _mapTowns.TryGetValue(id, out var type) ? KeyedLine.Of("setup.scenario.town", ("town", type))
+            : KeyedLine.Of("setup.no-town");
+        return _teams.TryGetValue(id, out var spin) ? KeyedLine.Of("setup.seat-team", ("details", town), ("team", (int)spin.Value)) : town;
     }
 
     /// <summary>The teams as set.</summary>
@@ -103,7 +96,7 @@ internal sealed class ScenarioForm(PlayerTable table)
             : null;
         if (controller is null)
         {
-            return new Label { Text = player.IsHuman ? "Human" : "Computer" };
+            return new Label { Text = player.IsHuman ? Texts.Key("common.human") : Texts.Key("common.computer") };
         }
 
         controller.ItemSelected += _ => SeatChanged?.Invoke();
@@ -118,7 +111,13 @@ internal sealed class ScenarioForm(PlayerTable table)
     {
         if (!player.TownOpen)
         {
-            return player.TownType is { } type ? Heraldry.Titled(type, type.Value) : new Label { Text = "—" };
+            if (player.TownType is not { } type)
+            {
+                return new Label { Text = "—" };
+            }
+
+            _mapTowns[player.Id] = type;
+            return Heraldry.Titled(type, Heraldry.FactionName(type.Value));
         }
 
         var choice = new CrestPicker { Towns = [.. player.Factions.Select(f => f.Value)] };

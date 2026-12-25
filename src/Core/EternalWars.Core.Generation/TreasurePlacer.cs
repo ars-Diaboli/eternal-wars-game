@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -230,7 +231,8 @@ public static partial class TreasurePlacer
 
                     if (placed == PileShape.None)
                     {
-                        map.Problem($"Zone '{spec.Id}': no room for treasure {i + 1} of {counts[b]} ({band.MinValue}-{band.MaxValue}).");
+                        map.Problem(Texts.Line("gen.zone.treasure", ("zone", spec.Id), ("number", i + 1), ("piles", counts[b]),
+                            ("low", band.MinValue), ("high", band.MaxValue)));
                         break;
                     }
                 }
@@ -364,7 +366,7 @@ public static partial class TreasurePlacer
                 {
                     if (template.Zones[zone].Obelisks is not null)
                     {
-                        map.Problem($"Zone '{template.Zones[zone].Id}': no room for obelisk {i + 1} of {counts[zone]}.");
+                        map.Problem(Texts.Line("gen.zone.obelisk", ("zone", template.Zones[zone].Id), ("number", i + 1), ("obelisks", counts[zone])));
                     }
 
                     break;

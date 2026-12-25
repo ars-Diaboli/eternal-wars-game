@@ -10,6 +10,7 @@ using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
@@ -38,7 +39,7 @@ public class CorrectnessReviewTests
         var bus = new EventBus();
         var session = new GameSession(Create(".A..B"), bus);
         session.Start();
-        using var sub = bus.Subscribe<HeroMoved>(_ => throw new CommandRefusedException("late"));
+        using var sub = bus.Subscribe<HeroMoved>(_ => throw new CommandRefusedException(KeyedLine.Written("late")));
         var error = Assert.Throws<InvalidOperationException>(() => session.Execute(new StepHeroCommand(Blue, A, Direction.West)));
         Assert.IsType<CommandRefusedException>(error.InnerException);
     }

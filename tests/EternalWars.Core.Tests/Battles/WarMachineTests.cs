@@ -201,9 +201,9 @@ public class WarMachineTests
         state.GetPlayer(Blue).Resources = new(Gold: 2000);
         var hero = state.GetHero(A);
 
-        Assert.Equal($"{town.Name} has no blacksmith.", TownRules.CheckBuyWarMachine(state, town, WarMachineSlot.Tent));
+        Assert.Equal($"{town.Name} has no blacksmith.", TownRules.CheckBuyWarMachine(state, town, WarMachineSlot.Tent)?.Text);
         town.SetLevel(BuiltInBuildings.Blacksmith, 1);
-        Assert.StartsWith("No own hero", TownRules.CheckBuyWarMachine(state, town, WarMachineSlot.Tent));
+        Assert.StartsWith("No own hero", TownRules.CheckBuyWarMachine(state, town, WarMachineSlot.Tent)?.Text);
 
         session.Step(A, Direction.North); // onto the entrance
         Assert.False(session.Execute(new BuyWarMachineCommand(Blue, town.Id, WarMachineSlot.Offensive)).IsAccepted); // owned already

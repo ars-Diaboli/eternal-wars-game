@@ -25,7 +25,8 @@ namespace EternalWars.Godot.Shared.Controls;
 /// frame on while a visible label, text field or button holds those words (work off the main thread, such as a random map being made, ADR-540):
 /// its frames do not count, so the entries after it keep their places after the work, however long it takes (an error after
 /// <see cref="MaxWait"/> frames). Points are the UI's, whatever its
-/// scale. Events go through Godot's normal input pipeline, so they hit the same handlers as a real mouse and keyboard. Does nothing
+/// scale. Events go through Godot's normal input pipeline, so they hit the same handlers as a real mouse and keyboard. While a movie is
+/// recorded (a smoke run), a raw key of the text tables on a screen is an error too (<see cref="ShownKeys"/>). Does nothing
 /// without the argument.
 /// </summary>
 public partial class AutoInput : Node
@@ -33,6 +34,7 @@ public partial class AutoInput : Node
     private readonly HashSet<InputEvent> _cameraKeys = [];
     private readonly List<(int Frame, InputEvent Event)> _script = [];
     private readonly List<(int Frame, string Kind, string Argument)> _lookups = [];
+    private readonly ShownKeys? _shownKeys = OS.HasFeature("movie") ? new ShownKeys() : null;
     private int _frame;
     private Vector2? _lastMove;
 
@@ -193,6 +195,8 @@ public partial class AutoInput : Node
         CheckFocus();
 
         CheckCaptions();
+
+        _shownKeys?.Look(GetTree().Root, _frame);
 
         foreach (var (_, kind, argument) in _lookups.Where(l => l.Frame == _frame && l.Kind is "press" or "dump").ToList())
         {

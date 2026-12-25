@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -32,25 +33,28 @@ internal sealed class EventCheck : IMapCheck
 
         foreach (var definition in set.Events)
         {
-            var places = new List<(string What, MapPosition Place)>();
+            var places = new List<(bool Reveals, MapPosition Place)>();
             MapEvents.MapEventTreeEdit.Rewrite(definition, action =>
             {
                 switch (action)
                 {
                     case MapEvents.RevealAction reveal:
-                        places.Add(("reveals the map round", new MapPosition(reveal.X, reveal.Y, reveal.Level)));
+                        places.Add((true, new MapPosition(reveal.X, reveal.Y, reveal.Level)));
                         break;
                     case MapEvents.GiveHeroAction { X: { } x, Y: { } y } give:
-                        places.Add(("gives a hero at", new MapPosition(x, y, give.Level)));
+                        places.Add((false, new MapPosition(x, y, give.Level)));
                         break;
                 }
 
                 return action;
             });
-            foreach (var (what, place) in places.Where(p => !scenario.Map.Contains(p.Place)).Distinct())
+            foreach (var (reveals, place) in places.Where(p => !scenario.Map.Contains(p.Place)).Distinct())
             {
                 yield return new(
-                    IssueSeverity.Warning, $"Event '{definition.Name}' {what} {place.X}, {place.Y} (level {place.Level}), which is off the map.",
+                    IssueSeverity.Warning,
+                    reveals
+                        ? Texts.Line("check.event.reveals-off-map", ("event", definition.Name), ("x", place.X), ("y", place.Y), ("level", place.Level))
+                        : Texts.Line("check.event.hero-off-map", ("event", definition.Name), ("x", place.X), ("y", place.Y), ("level", place.Level)),
                     Where(new MapEvents.MapEventProblem("", definition.Name)), definition.Name);
             }
         }

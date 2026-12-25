@@ -404,7 +404,7 @@ public class SiegeTests
         Assert.False(SurrenderRules.ShouldRetreat(battle, Defender)); // nor does the battle AI try
         Assert.Null(SurrenderRules.CheckRetreat(battle, Attacker));
         Assert.NotEqual(SurrenderRules.SiegeRefusal, SurrenderRules.Check(session.State, battle, Defender)); // only the price may stand in the way
-        Assert.Contains(SurrenderRules.SiegeRefusal, session.Execute(new BattleRetreatCommand(Red)).Error);
+        Assert.Contains(SurrenderRules.SiegeRefusal.Text, session.Execute(new BattleRetreatCommand(Red)).Error);
     }
 
     [Fact]

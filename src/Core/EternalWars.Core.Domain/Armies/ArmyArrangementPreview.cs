@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Armies;
@@ -36,7 +37,7 @@ public static class ArmyArrangementPreview
         {
             if (otherRef is null)
             {
-                return PlannedArrangement.Refused("Name the army that receives.");
+                return PlannedArrangement.Refused(KeyedLine.Of("refusal.army.name-receiver"));
             }
 
             if ((Resolve(state, player, otherRef, out other) ?? CheckBetween(state, army!, other!)) is { } pairRefusal)
@@ -57,24 +58,24 @@ public static class ArmyArrangementPreview
         int Tier(CreatureId creature) => state.Creatures.TryGet(creature, out var definition) ? definition.Tier : 0;
     }
 
-    private static string? Resolve(GameState state, PlayerId player, ArmyRef reference, out ArrangedArmy? army)
+    private static KeyedLine? Resolve(GameState state, PlayerId player, ArmyRef reference, out ArrangedArmy? army)
     {
         army = null;
         if ((reference.Hero is null) == (reference.Town is null))
         {
-            return "Name either a hero or a town's army.";
+            return KeyedLine.Of("refusal.army.hero-or-town-army");
         }
 
         if (reference.Hero is { } heroId)
         {
             if (state.MapHero(heroId) is not { } hero)
             {
-                return $"Unknown hero {heroId}.";
+                return KeyedLine.Of("refusal.unknown-hero", ("hero", heroId.Value));
             }
 
             if (hero.Owner != player)
             {
-                return $"{hero.Name} does not belong to {player}.";
+                return KeyedLine.Of("refusal.hero-not-owned", ("hero", hero.Name), ("player", player));
             }
 
             army = new ArrangedArmy(hero.Army, hero, null, default);
@@ -83,12 +84,12 @@ public static class ArmyArrangementPreview
 
         if (state.FindObject(reference.Town!.Value) is not Town town)
         {
-            return $"{reference.Town} is not a town.";
+            return KeyedLine.Of("refusal.not-a-town", ("town", reference.Town));
         }
 
         if (town.Owner != player)
         {
-            return $"{town.Name} does not belong to {player}.";
+            return KeyedLine.Of("refusal.town-not-owned", ("town", town.Name), ("player", player));
         }
 
         // The town's own exchange (HXS-6) lets its garrison and its visitor trade; any other question waits.
@@ -105,7 +106,7 @@ public static class ArmyArrangementPreview
 
         if (TownRules.VisitingHero(state, town) is not { } visitor)
         {
-            return $"No own hero is visiting {town.Name}.";
+            return KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name));
         }
 
         army = new ArrangedArmy(visitor.Army, visitor, town, reference.Which);
@@ -113,17 +114,17 @@ public static class ArmyArrangementPreview
     }
 
     /// <summary>Two heroes whose exchange is open, or the garrison and the visiting hero of one town.</summary>
-    private static string? CheckBetween(GameState state, ArrangedArmy army, ArrangedArmy other)
+    private static KeyedLine? CheckBetween(GameState state, ArrangedArmy army, ArrangedArmy other)
     {
         if (army.Town is not null || other.Town is not null)
         {
-            return army.Town != other.Town || army.Which == other.Which ? "A town's stacks move only between its garrison and its visiting hero." : null;
+            return army.Town != other.Town || army.Which == other.Which ? KeyedLine.Of("refusal.army.town-stacks") : null;
         }
 
         var (a, b) = (army.Hero!.Id, other.Hero!.Id);
         return a == b || state.PendingDecision is not HeroExchangeDecision exchange
                       || !((exchange.Hero == a && exchange.Other == b) || (exchange.Hero == b && exchange.Other == a))
-            ? "Stacks move between heroes only while their exchange is open."
+            ? KeyedLine.Of("refusal.army.exchange-closed")
             : null;
     }
 }
@@ -134,5 +135,5 @@ internal sealed record ArrangedArmy(Army Army, Hero? Hero, Town? Town, TownArmy 
 /// <summary>An arrangement's plan, with the armies it was made on.</summary>
 internal sealed record PlannedArrangement(ArrangedArmies Plan, ArrangedArmy? Army, ArrangedArmy? Other)
 {
-    internal static PlannedArrangement Refused(string refusal) => new(ArrangedArmies.Refused(refusal), null, null);
+    internal static PlannedArrangement Refused(KeyedLine refusal) => new(ArrangedArmies.Refused(refusal), null, null);
 }

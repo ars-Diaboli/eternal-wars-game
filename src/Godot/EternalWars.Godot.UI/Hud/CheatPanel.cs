@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -29,12 +30,12 @@ public partial class CheatPanel : PanelContainer
         Name = "Cheats";
         var rows = new VBoxContainer();
         AddChild(rows);
-        rows.AddChild(new Label { Text = "Cheats (play-test)", ThemeTypeVariation = "HeaderSmall" });
-        Add(rows, "CheatResources", "Resources", "10 000 gold, 20 lumber and ore, 10 of each other resource", () =>
+        rows.AddChild(new Label { Text = Texts.Key("hud.cheat.title"), ThemeTypeVariation = "HeaderSmall" });
+        Add(rows, "CheatResources", Texts.Key("hud.cheat.resources"), Texts.Key("hud.cheat.resources-tip"), () =>
             new CheatResourcesCommand(Player, Resources));
-        Add(rows, "CheatLevel", "+1 level", "The selected hero's experience for one more level", () =>
+        Add(rows, "CheatLevel", Texts.Key("hud.cheat.level"), Texts.Key("hud.cheat.level-tip"), () =>
             _hero() is { } hero ? new CheatLevelsCommand(Player, hero, 1) : null);
-        Add(rows, "CheatCreatures", "+10 creatures", "Ten more of the selected hero's first creature", () =>
+        Add(rows, "CheatCreatures", Texts.Key("hud.cheat.creatures"), Texts.Key("hud.cheat.creatures-tip"), () =>
             _hero() is { } hero && _session.State.GetHero(hero).Army.Stacks.FirstOrDefault() is { } first
                 ? new CheatCreaturesCommand(Player, hero, first.Stack.Creature, 10)
                 : null);
@@ -42,19 +43,19 @@ public partial class CheatPanel : PanelContainer
 
     private PlayerId Player => _session.State.CurrentPlayer.Id;
 
-    private void Add(VBoxContainer rows, string name, string text, string tip, Func<GameCommand?> command)
+    private void Add(VBoxContainer rows, string name, string key, string tip, Func<GameCommand?> command)
     {
-        var button = new Button { Name = name, Text = text, TooltipText = tip, FocusMode = FocusModeEnum.None };
+        var button = new Button { Name = name, Text = key, TooltipText = tip, FocusMode = FocusModeEnum.None };
         button.Pressed += () =>
         {
             if (command() is not { } chosen)
             {
-                _tell("Select a hero with an army first.");
+                _tell(Texts.Line("hud.cheat.no-army"));
                 return;
             }
 
             var result = _session.Execute(chosen);
-            _tell(result.IsAccepted ? $"Cheat: {text}." : $"Cheat refused: {result.Error}");
+            _tell(result.IsAccepted ? Texts.Line("hud.cheat.done", ("cheat", Texts.Shown(key))) : Texts.Line("hud.cheat.refused", ("error", result.Error)));
         };
         rows.AddChild(button);
     }

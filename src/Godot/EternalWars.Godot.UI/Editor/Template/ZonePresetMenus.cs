@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.UI.Editor.Shell;
 using Godot;
@@ -38,12 +39,12 @@ internal sealed class ZonePresetMenus(
                     popup.AddSeparator();
                 }
 
-                popup.AddItem(shown[i].BuiltIn ? shown[i].Name : $"{shown[i].Name} (yours)", i);
+                popup.AddItem(shown[i].BuiltIn ? shown[i].Name : Texts.Line("template.preset.yours", ("preset", shown[i].Name)), i);
             }
 
             if (shown.Count == 0)
             {
-                popup.AddItem("(no presets of yours yet: Save as preset in a zone's inspector)", int.MaxValue); // not -1: Godot numbers that by index
+                popup.AddItem(Texts.Line("template.preset.none-yet"), int.MaxValue); // not -1: Godot numbers that by index
                 popup.SetItemDisabled(0, true);
             }
         };
@@ -65,11 +66,11 @@ internal sealed class ZonePresetMenus(
         if (session.AddZone(preset, x, y) is { } id)
         {
             graph.Select(GraphSelection.Of(id));
-            say($"Added {id} as {preset.Name}");
+            say(Texts.Line("template.preset.added", ("zone", id), ("preset", preset.Name)));
         }
         else
         {
-            say("Every player slot (8) has a start zone already.");
+            say(Texts.Line("template.edit.no-slot"));
         }
     }
 
@@ -78,8 +79,8 @@ internal sealed class ZonePresetMenus(
     {
         graph.EndDrag();
         say(session.ApplyPreset(id, preset)
-            ? $"Zone {id} has the settings of {preset.Name}"
-            : $"No room: {preset.Name} makes start zones of {id} and its mirror images, and too few of the 8 player slots are free");
+            ? Texts.Line("template.preset.applied", ("zone", id), ("preset", preset.Name))
+            : Texts.Line("template.preset.no-room", ("preset", preset.Name), ("zone", id)));
         showInspector();
     }
 
@@ -94,18 +95,18 @@ internal sealed class ZonePresetMenus(
         var box = new NameBox { Name = "PresetName" };
         owner.AddChild(box);
         var taken = UserPresets().Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var proposal = Enumerable.Range(1, taken.Count + 1).Select(n => $"My zone {n}").First(n => !taken.Contains(n));
-        box.Bind($"Save the settings of zone {id} as a preset", proposal, name =>
+        var proposal = Enumerable.Range(1, taken.Count + 1).Select(n => Texts.Line("template.preset.default-name", ("number", n))).First(n => !taken.Contains(n));
+        box.Bind(Texts.Line("template.preset.save-title", ("zone", id)), proposal, name =>
         {
             try
             {
                 var replaced = kept.Exists(name);
                 kept.Save(ZonePresets.Of(name, zone));
-                say($"{(replaced ? "Replaced" : "Saved")} preset {name}; + Preset and Apply preset list it");
+                say(Texts.Line(replaced ? Texts.Key("template.preset.replaced") : Texts.Key("template.preset.saved"), ("preset", name)));
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                say($"Could not save the preset: {e.Message}");
+                say(Texts.Line("template.preset.not-saved", ("error", e.Message)));
             }
         });
     }
@@ -115,11 +116,12 @@ internal sealed class ZonePresetMenus(
     {
         try
         {
-            say(files?.Delete(preset.Name) == true ? $"Deleted preset {preset.Name}" : $"No preset {preset.Name} to delete");
+            say(files?.Delete(preset.Name) == true ? Texts.Line("template.preset.deleted", ("preset", preset.Name))
+                : Texts.Line("template.preset.not-there", ("preset", preset.Name)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            say($"Could not delete the preset: {e.Message}");
+            say(Texts.Line("template.preset.not-deleted", ("error", e.Message)));
         }
     }
 }

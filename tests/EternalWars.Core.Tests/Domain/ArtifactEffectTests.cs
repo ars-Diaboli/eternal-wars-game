@@ -112,7 +112,7 @@ public class ArtifactEffectTests
         while (!(state.Date.IsFirstDayOfWeek && state.CurrentPlayerIndex == 0));
 
         Assert.Equal(before + shown, town.AvailableOf(line.Id));
-        Assert.Contains($"+{shown} a week", sheet.Lines[1], StringComparison.Ordinal);
+        Assert.Contains($"+{shown} a week", sheet.Text[1], StringComparison.Ordinal);
         Assert.Equal(shown, overview);
     }
 
@@ -151,7 +151,7 @@ public class ArtifactEffectTests
         var enemy = battle.Add(Defender, TestBattle.Fixed("enemy", 1, health: 1000), 1, 20, 0);
         battle.StartWith(unit);
 
-        Assert.Equal("Sorrow has no effect on enemy.", battle.Engine.Cast(Attacker, "death.sorrow", enemy.Id, null));
+        Assert.Equal("Sorrow has no effect on enemy.", battle.Engine.Cast(Attacker, "death.sorrow", enemy.Id, null)?.Text);
         Assert.Null(battle.Engine.Cast(Attacker, "chaos.firebolt", enemy.Id, null));
     }
 
@@ -164,7 +164,7 @@ public class ArtifactEffectTests
         var enemy = battle.Add(Defender, TestBattle.Fixed("enemy", 1, health: 1000), 1, 20, 0);
         battle.StartWith(unit);
 
-        Assert.Equal("No spell above level 2 can be cast in this battle.", battle.Engine.Cast(Attacker, "light.smite", enemy.Id, null));
+        Assert.Equal("No spell above level 2 can be cast in this battle.", battle.Engine.Cast(Attacker, "light.smite", enemy.Id, null)?.Text);
         Assert.Null(battle.Engine.Cast(Attacker, "chaos.firebolt", enemy.Id, null));
     }
 

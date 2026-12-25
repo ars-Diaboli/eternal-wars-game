@@ -103,7 +103,7 @@ public class TemplateTests
         Assert.Contains(Errors(Duel() with { MinPlayers = 1 }), e => e.Contains("player count"));
         Assert.Contains(Errors(Duel() with { MinPlayers = 3 }), e => e.Contains("player count"));
         Assert.Contains(Errors(Duel() with { MaxPlayers = 9 }), e => e.Contains("player count"));
-        Assert.Contains(Errors(Duel() with { MaxHumans = 0 }), e => e.Contains("MaxHumans"));
+        Assert.Contains(Errors(Duel() with { MaxHumans = 0 }), e => e.Contains("most humans"));
         Assert.Contains(Errors(Duel() with { Sizes = [] }), e => e.Contains("at least one map size"));
         Assert.Contains(Errors(Duel() with { Sizes = [100] }), e => e.Contains("not a standard size"));
         Assert.Contains(Errors(Duel() with { Zones = [] }), e => e.Contains("no zones"));
@@ -134,11 +134,11 @@ public class TemplateTests
         Assert.Contains(Errors(Duel() with { Zones = [.. zones.Take(2), zones[2] with { PlayerTowns = CountRange.Exactly(1) }] }), e => e.Contains("cannot have player towns"));
         Assert.Contains(Errors(Duel() with { Zones = [a with { NeutralTowns = new CountRange(3, 1) }, .. zones.Skip(1)] }), e => e.Contains("neutral towns"));
         Assert.Contains(Errors(Duel() with { Zones = [a with { TownTypes = ["atlantis"] }, .. zones.Skip(1)] }), e => e.Contains("unknown town type"));
-        Assert.Contains(Errors(Duel() with { Zones = [a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Ore] = -1 } }, .. zones.Skip(1)] }), e => e.Contains("negative number of Ore"));
+        Assert.Contains(Errors(Duel() with { Zones = [a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Ore] = -1 } }, .. zones.Skip(1)] }), e => e.Contains("negative number of ore"));
         Assert.Contains(Errors(Duel() with { Zones = [a with { ExtraPiles = -1 }, .. zones.Skip(1)] }), e => e.Contains("extra piles"));
         Assert.Contains(Errors(Duel() with { Zones = [a with { Treasure = [new TreasureBand(500, 100, 1)] }, .. zones.Skip(1)] }), e => e.Contains("treasure band"));
         Assert.Contains(Errors(Duel() with { Zones = [a with { Treasure = [new TreasureBand(100, 500, 0)] }, .. zones.Skip(1)] }), e => e.Contains("treasure band"));
-        Assert.Contains(Errors(Duel() with { Zones = [a with { Terrains = [TerrainType.Lava, TerrainType.Rock] }, .. zones.Skip(1)] }), e => e.Contains("Rock") && e.Contains("cannot be walked on"));
+        Assert.Contains(Errors(Duel() with { Zones = [a with { Terrains = [TerrainType.Lava, TerrainType.Rock] }, .. zones.Skip(1)] }), e => e.Contains("rock") && e.Contains("cannot be walked on"));
     }
 
     /// <summary>
@@ -153,8 +153,8 @@ public class TemplateTests
         var connections = Duel().Connections;
         IEnumerable<string> ErrorsWith(TemplateZone zone) => Errors(Duel() with { Zones = [zone, .. zones.Skip(1)] });
 
-        Assert.Contains(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = int.MaxValue } }), e => e.Contains("Gold mines"));
-        Assert.Contains(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = TemplateLimits.MaxMines + 1 } }), e => e.Contains("Gold mines"));
+        Assert.Contains(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = int.MaxValue } }), e => e.Contains("gold mines"));
+        Assert.Contains(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = TemplateLimits.MaxMines + 1 } }), e => e.Contains("gold mines"));
         Assert.Empty(ErrorsWith(a with { Mines = new Dictionary<ResourceType, int> { [ResourceType.Gold] = TemplateLimits.MaxMines } }));
         Assert.Contains(ErrorsWith(a with { ExtraPiles = int.MaxValue }), e => e.Contains("extra piles"));
         Assert.Contains(ErrorsWith(a with { Size = int.MaxValue }), e => e.Contains("size"));

@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
@@ -20,13 +21,13 @@ public partial class OverlaysPanel : VBoxContainer
 {
     private static readonly (string Text, OverlayKind? Kind, string Tip)[] Choices =
     [
-        ("None", null, "No overlay"),
-        ("Passability", OverlayKind.Passability, "Blocked cells, entrances, and the cells around a monster"),
-        ("Owners", OverlayKind.Owners, "Every owned or ownable thing in its owner's colour"),
-        ("Guard strength", OverlayKind.GuardStrength, "The army power guarding each cell, as a heat map"),
-        ("Reach", OverlayKind.Reach, "How many days a hero needs from a chosen start to every tile"),
-        ("Zones", OverlayKind.Zones, "The zones of a generated map, else the start zones"),
-        ("Height contours", OverlayKind.Height, "Contour lines of the ground every half a cell of height"),
+        (Texts.Key("editor.overlays.none"), null, Texts.Key("editor.overlays.none-tip")),
+        (Texts.Key("editor.overlays.passability"), OverlayKind.Passability, Texts.Key("editor.overlays.passability-tip")),
+        (Texts.Key("editor.overlays.owners"), OverlayKind.Owners, Texts.Key("editor.overlays.owners-tip")),
+        (Texts.Key("editor.overlays.guard-strength"), OverlayKind.GuardStrength, Texts.Key("editor.overlays.guard-strength-tip")),
+        (Texts.Key("editor.overlays.reach"), OverlayKind.Reach, Texts.Key("editor.overlays.reach-tip")),
+        (Texts.Key("editor.overlays.zones"), OverlayKind.Zones, Texts.Key("editor.overlays.zones-tip")),
+        (Texts.Key("editor.overlays.height"), OverlayKind.Height, Texts.Key("editor.overlays.height-tip")),
     ];
 
     /// <summary>The choices by name, None first (the View menu lists them).</summary>
@@ -73,7 +74,7 @@ public partial class OverlaysPanel : VBoxContainer
         _snapshot = snapshot;
         _editor = editor;
         _zones = zones;
-        AddChild(new Label { Text = "One overlay at a time over the map, with its legend.", AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        AddChild(new Label { Text = Texts.Key("editor.overlays.tip"), AutowrapMode = TextServer.AutowrapMode.WordSmart });
         var group = new ButtonGroup();
         foreach (var (text, kind, tip) in Choices)
         {
@@ -250,7 +251,7 @@ public partial class OverlaysPanel : VBoxContainer
 
         _view.Show(overlay);
         var title = Choices.First(c => c.Kind == Kind).Text;
-        _legend.Show(overlay, title, error ?? (Kind == OverlayKind.Reach && overlay is null ? "No start: no player has a town or a hero on the map. Select a cell and choose \"The selected cell\"." : null));
+        _legend.Show(overlay, title, error ?? (Kind == OverlayKind.Reach && overlay is null ? Texts.Line("editor.overlays.no-start") : null));
     }
 
     private MapOverlay ZonesOverlay(GameState state, int level, (int X, int Y) offset)
@@ -269,7 +270,7 @@ public partial class OverlaysPanel : VBoxContainer
 
         var (dx, dy) = offset;
         var moved = zones with { ZoneAt = t => zones.ZoneAt(new MapPosition(t.X - dx, t.Y - dy, t.Level)) };
-        return MapOverlays.Zones(state, level, moved, $"{reading.Note} The map's content moved by {dx}, {dy} since: the zones moved with it.");
+        return MapOverlays.Zones(state, level, moved, $"{reading.Note} " + Texts.Line("editor.overlays.zones-moved", ("dx", dx), ("dy", dy)));
     }
 
     /// <summary>
@@ -303,24 +304,26 @@ public partial class OverlaysPanel : VBoxContainer
             child.QueueFree();
         }
 
-        _from.AddChild(new Label { Text = "Reach from:" });
+        _from.AddChild(new Label { Text = Texts.Key("editor.overlays.reach-from") });
         var group = new ButtonGroup();
         var state = _editor.Scenario;
         foreach (var start in starts)
         {
             var name = state.GetPlayer(start.Player).Name;
-            AddFrom($"{name}'s start ({start.Tile.X}, {start.Tile.Y})", start.Player == _fromPlayer && FromTile is null, () => (_fromPlayer, FromTile) = (start.Player, null));
+            AddFrom(Texts.Line("editor.overlays.start-of", ("player", name), ("x", start.Tile.X), ("y", start.Tile.Y)),
+                start.Player == _fromPlayer && FromTile is null, () => (_fromPlayer, FromTile) = (start.Player, null));
         }
 
         var selected = _editor.Selection.Cells(state) is [var first, ..] ? first : default;
-        var tileText = FromTile is { } tile && _fromPlayer is null ? $"The chosen cell ({tile.X}, {tile.Y})" : "The selected cell";
+        var tileText = FromTile is { } tile && _fromPlayer is null ? Texts.Line("editor.overlays.chosen-cell", ("x", tile.X), ("y", tile.Y))
+            : Texts.Line("editor.overlays.selected-cell");
         AddFrom(tileText, _fromPlayer is null && FromTile is not null, () =>
         {
             if (_editor.Selection.Cells(_editor.Scenario).Count > 0)
             {
                 (_fromPlayer, FromTile) = (null, _editor.Selection.Cells(_editor.Scenario)[0]);
             }
-        }, tooltip: selected is { } s ? $"From ({s.X}, {s.Y}), the first selected cell, for the first player" : "Select a cell first");
+        }, tooltip: selected is { } s ? Texts.Line("editor.overlays.from-selected", ("x", s.X), ("y", s.Y)) : Texts.Line("editor.overlays.select-cell"));
 
         void AddFrom(string text, bool pressed, Action choose, string? tooltip = null)
         {

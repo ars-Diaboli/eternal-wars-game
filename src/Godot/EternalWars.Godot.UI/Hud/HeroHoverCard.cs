@@ -1,5 +1,6 @@
 using EternalWars.Godot.UI.Widgets;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -57,21 +58,26 @@ public partial class HeroHoverCard : PanelContainer
             child.QueueFree();
         }
 
-        var name = new Label { Text = $"{card.Name}, level {card.Level}", MouseFilter = MouseFilterEnum.Ignore };
+        var name = new Label { Text = Texts.Line("hud.hero-hover-card.name", ("hero", card.Name), ("level", card.Level)), MouseFilter = MouseFilterEnum.Ignore };
         name.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
         _rows.AddChild(name);
         _rows.AddChild(new Label
         {
-            Text = $"Movement {card.Movement.Value} / {card.Movement.Max}    Mana {card.Mana.Value} / {card.Mana.Max}",
+            Text = Texts.Line("hud.hero-hover-card.movement-mana", ("movement", card.Movement.Value), ("most", card.Movement.Max),
+                ("mana", card.Mana.Value), ("full", card.Mana.Max)),
             MouseFilter = MouseFilterEnum.Ignore,
         });
 
         var stats = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         stats.AddThemeConstantOverride("separation", UiSpacing.Section);
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Attack, "Attack", card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture))));
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Defense, "Defence", card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture))));
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.SpellPower, "Spell power", card.SpellPower.ToString(System.Globalization.CultureInfo.InvariantCulture))));
-        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Knowledge, "Knowledge", card.Knowledge.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Attack, Texts.Key("stat.attack"),
+            card.Attack.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Defense, Texts.Key("stat.defense"),
+            card.Defense.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.SpellPower, Texts.Key("stat.spell-power"),
+            card.SpellPower.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+        stats.AddChild(Ignore(HeroIcons.StatBadge(HeroStatIcon.Knowledge, Texts.Key("stat.knowledge"),
+            card.Knowledge.ToString(System.Globalization.CultureInfo.InvariantCulture))));
         _rows.AddChild(stats);
 
         var army = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };

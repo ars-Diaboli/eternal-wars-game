@@ -138,8 +138,8 @@ internal sealed class RandomMapForm(PlayerTable table)
     /// <summary>Forgets the players' rows (the table is cleared with them).</summary>
     public void Clear() => _rows.Clear();
 
-    /// <summary>The town, hero and team of the player in row <paramref name="index"/> in words; null past the rows.</summary>
-    public string? Details(int index) => index < _rows.Count ? _rows[index].Details : null;
+    /// <summary>The town, hero and team of the player in row <paramref name="index"/>; null past the rows.</summary>
+    public KeyedLine? Details(int index) => index < _rows.Count ? _rows[index].Details : null;
 
     /// <summary>What the generator is asked for with <paramref name="options"/>; the hero limit only when it is not the template's.</summary>
     public RandomMapRequest Request(RandomMapChoice template, GameOptions options)

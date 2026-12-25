@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
@@ -17,9 +18,9 @@ public partial class PlayersPanel : VBoxContainer
 {
     private readonly GridContainer _rows = new() { Columns = 5 };
     private readonly Label _status = new();
-    private readonly CheckBox _teamsLocked = new() { Text = "Teams locked (setup cannot change them)" };
-    private readonly SpinBox _minTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = "The fewest teams a game of this map may have; 0 or 1 = no limit." };
-    private readonly SpinBox _maxTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = "The most teams a game of this map may have; 0 or 1 = no limit." };
+    private readonly CheckBox _teamsLocked = new() { Text = Texts.Key("editor.players.teams-locked") };
+    private readonly SpinBox _minTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = Texts.Key("editor.players.fewest-teams") };
+    private readonly SpinBox _maxTeams = new() { MinValue = 0, MaxValue = 8, Step = 1, TooltipText = Texts.Key("editor.players.most-teams") };
     private readonly List<PlayerRow> _built = [];
     private MapEditorSession _editor = null!;
 
@@ -27,17 +28,18 @@ public partial class PlayersPanel : VBoxContainer
     {
         _editor = editor;
         AddChild(_rows);
-        _rows.AddChild(new Label { Text = "Name" });
-        _rows.AddChild(new Label { Text = "Human" });
-        _rows.AddChild(new Label { Text = "Team" });
-        _rows.AddChild(new Label { Text = "Max heroes (0 = map's)" });
-        _rows.AddChild(new Label { Text = "Factions" });
+        _rows.AddChild(new Label { Text = Texts.Key("editor.players.name") });
+        _rows.AddChild(new Label { Text = Texts.Key("common.human") });
+        _rows.AddChild(new Label { Text = Texts.Key("editor.players.team") });
+        _rows.AddChild(new Label { Text = Texts.Key("editor.players.max-heroes") });
+        _rows.AddChild(new Label { Text = Texts.Key("editor.players.factions") });
         var buttons = new HBoxContainer();
         AddChild(buttons);
-        var add = new Button { Text = "Add player" }.WithIcon(UiIcon.Plus);
-        add.Pressed += () => Report(_editor.Players.Add($"Player {_editor.Scenario.Players.Count + 1}", isHuman: false, out _));
+        var add = new Button { Text = Texts.Key("editor.players.add-player") }.WithIcon(UiIcon.Plus);
+        add.Pressed += () => Report(_editor.Players.Add(Texts.Line("editor.players.player-name", ("number", _editor.Scenario.Players.Count + 1)),
+            isHuman: false, out _));
         buttons.AddChild(add);
-        var remove = new Button { Text = "Remove last" }.WithIcon(UiIcon.Minus);
+        var remove = new Button { Text = Texts.Key("editor.players.remove-last") }.WithIcon(UiIcon.Minus);
         remove.Pressed += () => Report(_editor.Players.RemoveLast());
         buttons.AddChild(remove);
         AddChild(_status);
@@ -47,11 +49,11 @@ public partial class PlayersPanel : VBoxContainer
 
         // Team counts (ADR-117): 0 = no limit; a generated map starts with the template's, which this overrides.
         var counts = new HBoxContainer();
-        counts.AddChild(new Label { Text = "Teams from" });
+        counts.AddChild(new Label { Text = Texts.Key("editor.players.teams-from") });
         counts.AddChild(_minTeams);
-        counts.AddChild(new Label { Text = "to" });
+        counts.AddChild(new Label { Text = Texts.Key("editor.players.teams-to") });
         counts.AddChild(_maxTeams);
-        counts.AddChild(new Label { Text = "(0 = any)" });
+        counts.AddChild(new Label { Text = Texts.Key("editor.players.zero-any") });
         _minTeams.ValueChanged += _ => ApplyTeamCounts();
         _maxTeams.ValueChanged += _ => ApplyTeamCounts();
         AddChild(counts);
@@ -155,11 +157,11 @@ public partial class PlayersPanel : VBoxContainer
         var button = new MenuButton
         {
             Flat = false,
-            TooltipText = "The factions this player may take on the new-game screen.",
+            TooltipText = Texts.Key("editor.players.factions-tip"),
             CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth),
         };
         var menu = button.GetPopup();
-        menu.AddItem("Any faction", towns.Count);
+        menu.AddItem(Texts.Line("editor.players.any-faction"), towns.Count);
         menu.AddSeparator();
         for (var i = 0; i < towns.Count; i++)
         {
@@ -183,7 +185,7 @@ public partial class PlayersPanel : VBoxContainer
             var town = towns[(int)pressed];
             var now = PlayerFactions.Allowed(_editor.Scenario.GetPlayer(id));
             var result = _editor.Players.SetFactions(id, now.Contains(town) ? [.. now.Where(t => t != town)] : [.. now, town]);
-            _status.Text = result == EditResult.InvalidValue ? "A player needs at least one faction it may take." : result == EditResult.Ok ? "" : result.ToString();
+            _status.Text = result == EditResult.InvalidValue ? Texts.Line("editor.players.one-faction") : result == EditResult.Ok ? "" : result.Name();
         };
         return button;
     }
@@ -193,7 +195,7 @@ public partial class PlayersPanel : VBoxContainer
     {
         var allowed = PlayerFactions.Allowed(player);
         var towns = BuiltInMapObjects.PlayableTowns;
-        button.Text = player.Factions is null ? "Any faction" : string.Join(", ", allowed.Select(BuiltInMapObjects.TownName));
+        button.Text = player.Factions is null ? Texts.Line("editor.players.any-faction") : string.Join(", ", allowed.Select(BuiltInMapObjects.TownName));
         var menu = button.GetPopup();
         for (var i = 0; i < towns.Count; i++)
         {
@@ -210,7 +212,7 @@ public partial class PlayersPanel : VBoxContainer
         }
     }
 
-    private void Report(EditResult result) => _status.Text = result == EditResult.Ok ? "" : result.ToString();
+    private void Report(EditResult result) => _status.Text = result == EditResult.Ok ? "" : result.Name();
 
     /// <summary>The controls of one player's row.</summary>
     private static void ShowName(PlayerRow row, string name)

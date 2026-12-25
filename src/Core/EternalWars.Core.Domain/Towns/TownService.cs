@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Commands.CommandGuard;
 
@@ -35,7 +36,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         var level = TownRules.NextLevel(state, town, building)!;
         economy.Spend(player, TownRules.BuildCost(state, town, level));
         town.LastBuilt = state.Date;
-        town.LastBuiltName = level.Name;
+        town.LastBuiltName = KeyedLine.Written(level.Name);
         town.LastBuiltPlot = building.Value;
         _construction.Raise(town, building, level.Level);
     }
@@ -49,7 +50,8 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         var level = TownRules.NextDwellingLevel(state, town, definition)!;
         economy.Spend(player, TownRules.BuildCost(state, town, level));
         town.LastBuilt = state.Date;
-        town.LastBuiltName = level.Level == 1 ? $"{definition.Name} dwelling" : $"{definition.Name} dwelling upgrade";
+        town.LastBuiltName = KeyedLine.Of(level.Level == 1 ? Texts.Key("town.built.dwelling") : Texts.Key("town.built.dwelling-upgrade"),
+            ("creature", definition.Name));
         town.LastBuiltPlot = TownOverview.DwellingPlot(line);
         _construction.RaiseDwelling(town, definition, level.Level);
     }
@@ -61,7 +63,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         Refuse(TownRules.CheckName(name));
         if (name.Trim() == town.Name)
         {
-            throw new CommandRefusedException($"{town.Name} has that name already.", changesNothing: true); // nothing to log (ADR-525)
+            throw new CommandRefusedException(KeyedLine.Of("refusal.town-name.same", ("town", town.Name)), changesNothing: true); // nothing to log (ADR-525)
         }
 
         town.Rename(name);
@@ -171,7 +173,8 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     internal void AppointGovernor(PlayerId player, MapObjectId townId, HeroId heroId)
     {
         var town = OwnTown(state, player, townId);
-        var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own : null) ?? throw new CommandRefusedException($"{heroId} is not an own hero.");
+        var hero = (state.MapHero(heroId) is { } own && own.Owner == player ? own
+            : null) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-own", ("hero", heroId)));
         Refuse(StewardshipRules.CheckAppoint(state, town, hero));
         visits.SetGovernor(town, hero);
     }
@@ -182,7 +185,7 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
         var town = OwnTown(state, player, townId);
         if (StewardshipRules.GovernorOf(state, town) is null)
         {
-            throw new CommandRefusedException($"{town.Name} has no governor.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.governor.none", ("town", town.Name)));
         }
 
         visits.SetGovernor(town, null);
@@ -210,12 +213,12 @@ public sealed class TownService(GameState state, IEventPublisher events, Economy
     {
         if (state.FindObject(townId) is not Town town)
         {
-            throw new CommandRefusedException($"{townId} is not a town.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.not-a-town", ("town", townId)));
         }
 
         if (town.Owner != player)
         {
-            throw new CommandRefusedException($"{town.Name} does not belong to {player}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.town-not-owned", ("town", town.Name), ("player", player)));
         }
 
         NothingPending(state, pending => exchangeAllowed && pending is HeroExchangeDecision exchange && exchange.Town == town.Id);

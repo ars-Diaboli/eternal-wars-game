@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -20,12 +21,12 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
         var battle = flow.Current(BattlePhase.ChoosingWidth);
         if (battle.WidthChooser is not { } chooser || flow.Commander(chooser) != player)
         {
-            throw new CommandRefusedException("Only the side with the better Tactics chooses the width.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.width-chooser"));
         }
 
         if (!battle.WidthOptions.Contains(width))
         {
-            throw new CommandRefusedException($"Width {width} is not one of {string.Join(", ", battle.WidthOptions)}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.width-options", ("width", width), ("options", string.Join(", ", battle.WidthOptions))));
         }
 
         flow.Deploy(battle, width);
@@ -38,11 +39,12 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     public void Redeploy(PlayerId player, int unitId, CellPosition to)
     {
         var battle = Deploying(player);
-        var unit = battle.FindUnit(unitId) ?? throw new CommandRefusedException($"No unit {unitId}.");
+        var unit = battle.FindUnit(unitId) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.no-unit", ("unit", unitId)));
         CommandGuard.Refuse(BattleSetup.DeploymentRefusal(battle, unit, to));
         if (to == unit.Position)
         {
-            throw new CommandRefusedException($"{unit.Creature.Name} stands at {to} already.", changesNothing: true); // nothing to log (ADR-525)
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.stands-there", ("creature", unit.Creature.Name), ("cell", to)),
+                changesNothing: true); // nothing to log (ADR-525)
         }
 
         var from = unit.Position;
@@ -58,7 +60,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
         var battle = flow.Current(BattlePhase.Deploying);
         if (flow.Commander(battle.Deployer!.Value) != player)
         {
-            throw new CommandRefusedException("Only the side with the higher Tactics deploys.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.deploys"));
         }
 
         return battle;
@@ -67,10 +69,10 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     public void Act(PlayerId player, BattleAction action)
     {
         var battle = flow.Current(BattlePhase.Fighting);
-        var unit = battle.ActiveUnit ?? throw new CommandRefusedException("No unit is active.");
+        var unit = battle.ActiveUnit ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.no-active-unit"));
         if (flow.Commander(unit.Side) != player)
         {
-            throw new CommandRefusedException($"{unit.Creature.Name} is not under {player}'s command.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.not-commanded", ("creature", unit.Creature.Name), ("player", player)));
         }
 
         var refusal = action switch
@@ -82,7 +84,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
             CreatureCastAction cast => flow.Engine(battle).CreatureCast(cast.Target, cast.Cell, cast.Spell),
             ShootStructureAction structure => WarMachines.IsControlled(battle.Participant(unit.Side).Bonus.Ballistics)
                 ? flow.Engine(battle).ShootStructure(structure.Structure)
-                : $"Without Ballistics the {unit.Creature.Name} fires by itself.",
+                : KeyedLine.Of("refusal.battle.ballistics", ("machine", unit.Creature.Name)),
             WaitAction => flow.Engine(battle).Wait(),
             DefendAction => flow.Engine(battle).Defend(),
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
@@ -101,15 +103,15 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     public void UseWarcry(PlayerId player, Warcry warcry)
     {
         var battle = flow.Current(BattlePhase.Fighting);
-        var unit = battle.ActiveUnit ?? throw new CommandRefusedException("No unit is active.");
+        var unit = battle.ActiveUnit ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.no-active-unit"));
         if (flow.Commander(unit.Side) != player)
         {
-            throw new CommandRefusedException($"{unit.Creature.Name} is not under {player}'s command.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.not-commanded", ("creature", unit.Creature.Name), ("player", player)));
         }
 
         if (battle.Participant(unit.Side).Hero is null)
         {
-            throw new CommandRefusedException("Only a hero uses warcries.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.warcry-hero-only"));
         }
 
         CommandGuard.Refuse(flow.Engine(battle).UseWarcry(unit.Side, warcry));
@@ -122,10 +124,10 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     public void Cast(PlayerId player, Common.SpellId spell, int? target, CellPosition? cell, int? second = null)
     {
         var battle = flow.Current(BattlePhase.Fighting);
-        var unit = battle.ActiveUnit ?? throw new CommandRefusedException("No unit is active.");
+        var unit = battle.ActiveUnit ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.no-active-unit"));
         if (flow.Commander(unit.Side) != player)
         {
-            throw new CommandRefusedException($"{unit.Creature.Name} is not under {player}'s command.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.not-commanded", ("creature", unit.Creature.Name), ("player", player)));
         }
 
         CommandGuard.Refuse(flow.Engine(battle).Cast(unit.Side, spell, target, cell, second));
@@ -137,7 +139,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     public void Retreat(PlayerId player)
     {
         var battle = flow.Current(BattlePhase.Fighting);
-        var side = SideOf(battle, player) ?? throw new CommandRefusedException($"{player} does not fight in this battle.");
+        var side = SideOf(battle, player) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.not-a-side", ("player", player)));
         CommandGuard.Refuse(SurrenderRules.CheckRetreat(battle, side));
 
         flow.Engine(battle).Retreat(side);
@@ -151,12 +153,12 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     public void Surrender(PlayerId player)
     {
         var battle = flow.Current(BattlePhase.Fighting);
-        var side = SideOf(battle, player) ?? throw new CommandRefusedException($"{player} does not fight in this battle.");
+        var side = SideOf(battle, player) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.not-a-side", ("player", player)));
         CommandGuard.Refuse(SurrenderRules.Check(state, battle, side));
 
         var price = SurrenderRules.Price(battle, side);
         var winner = battle.Participant(side.Opponent()).Owner!.Value;
-        economy.Spend(player, new Economy.ResourceSet(Gold: price), $"Surrendering costs {price} gold.");
+        economy.Spend(player, new Economy.ResourceSet(Gold: price), KeyedLine.Of("refusal.surrender.price", ("gold", price)));
 
         economy.Grant(winner, new Economy.ResourceSet(Gold: price));
         events.Publish(new HeroSurrendered(battle.Participant(side).Hero!.Value, player, winner, price));
@@ -201,10 +203,10 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     /// <summary>Quick combat: the AI fights both sides to the end (either participant may ask, ADR-038).</summary>
     public void AutoResolve(PlayerId player)
     {
-        var battle = state.Battle ?? throw new CommandRefusedException("No battle is being fought.");
+        var battle = state.Battle ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.none"));
         if (SideOf(battle, player) is null)
         {
-            throw new CommandRefusedException($"{player} does not fight in this battle.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.not-a-side", ("player", player)));
         }
 
         battle.AutoResolve = true;
@@ -247,7 +249,7 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
     // Capture every live input on the game thread. The worker only owns its battle copy and private bus.
     internal Func<BattleState> PreparePreview()
     {
-        var battle = (state.Battle ?? throw new CommandRefusedException("No battle is being fought.")).Copy();
+        var battle = (state.Battle ?? throw new CommandRefusedException(KeyedLine.Of("refusal.battle.none"))).Copy();
         var levels = flow.AiLevels;
         var mayRetreat = !aftermath.IsDecidingBattle;
         battle.AutoResolve = true;
@@ -283,13 +285,13 @@ internal sealed class BattleCommandHandler(GameState state, IEventPublisher even
         var who = state.GetPlayer(player);
         if (!who.IsHuman)
         {
-            throw new CommandRefusedException("Only a human player sets auto combat.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.auto-human-only"));
         }
 
         // Refused, so a setting that changes nothing is not logged (ADR-525).
         if (who.AutoCombat == mode)
         {
-            throw new CommandRefusedException($"Auto combat is {mode} already.", changesNothing: true);
+            throw new CommandRefusedException(KeyedLine.Of("refusal.battle.auto-already", ("mode", mode)), changesNothing: true);
         }
 
         who.AutoCombat = mode;

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Editor.Template;
@@ -27,7 +28,7 @@ public partial class TemplateEditorPanel : PanelContainer
     private readonly TemplateInspector _inspector = new();
     private readonly ItemList _issues = new()
     {
-        Name = "Issues", TooltipText = "Errors make the template unusable; warnings point at what will likely play badly",
+        Name = "Issues", TooltipText = Texts.Key("template.editor.issues-tip"),
     };
 
     private readonly HistoryPanel _history = new() { Name = "History" };
@@ -67,10 +68,12 @@ public partial class TemplateEditorPanel : PanelContainer
         var below = new TabContainer { CustomMinimumSize = UiSizes.Height(120), SizeFlagsVertical = SizeFlags.ExpandFill };
         under.AddChild(below);
         below.AddChild(_issues);
+        below.SetTabTitle(0, Texts.Key("template.editor.issues"));
         below.WithTabIcon(0, UiIcon.Error);
         below.AddChild(_history);
+        below.SetTabTitle(1, Texts.Key("template.editor.history"));
         below.WithTabIcon(1, UiIcon.History);
-        _history.Bind(session, "template");
+        _history.Bind(session, Texts.Key("editor.history.start-tip-template"));
         under.AddChild(_message);
         var scroll = new ScrollContainer { CustomMinimumSize = UiSizes.Width(450) }.KeepBarRoom();
         body.AddChild(scroll);
@@ -162,13 +165,14 @@ public partial class TemplateEditorPanel : PanelContainer
         _issues.Clear();
         foreach (var issue in issues)
         {
-            var index = _issues.AddItem($"{(issue.Severity == IssueSeverity.Error ? "Error" : "Warning")}: {issue.Message}", ProblemsPanel.SeverityIcon(issue.Severity));
+            var index = _issues.AddItem($"{(issue.Severity == IssueSeverity.Error ? Texts.Line("template.editor.error")
+                : Texts.Line("template.editor.warning"))}: {issue.Message}", ProblemsPanel.SeverityIcon(issue.Severity));
             _issues.SetItemCustomFgColor(index, issue.Severity == IssueSeverity.Error ? UiTheme.IssueError : UiTheme.IssueWarning);
         }
 
         if (issues.Count == 0)
         {
-            _issues.AddItem("No issues.");
+            _issues.AddItem(Texts.Line("template.editor.no-issues"));
         }
     }
 }

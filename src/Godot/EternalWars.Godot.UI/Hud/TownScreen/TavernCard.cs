@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
@@ -88,7 +89,8 @@ internal static class TavernCard
                 ToggleMode = true,
                 ButtonGroup = group,
                 CustomMinimumSize = UiSizes.Width(PortraitSize + (2 * UiSpacing.Gap)),
-                TooltipText = $"{offer.Name}: {offer.Class.DisplayName()}, {BuiltInMapObjects.TownName(offer.Town)}{(returning is null ? "" : $", returns at level {returning.Level}")}",
+                TooltipText = $"{offer.Name}: {offer.Class.DisplayName()}, {BuiltInMapObjects.TownName(offer.Town)}{(returning is null ? ""
+                    : ", " + Texts.Line("town.tavern-card.returns", ("level", returning.Level)))}",
             }.WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
             UiFrames.Bevel(portrait, BevelKind.Slot).SelectedTint = Palette.ForPlayer(state, player); // the hero list's rim, in the player's colour
             portrait.SetPressedNoSignal(offer == shown);
@@ -149,12 +151,12 @@ internal static class TavernCard
         if (returning is not null)
         {
             // Under Hire, so the sheet keeps its height.
-            hiring.AddChild(Text($"◆ Returns at level {returning.Level} with what it kept: skills, spells, artifacts and army", Returns));
+            hiring.AddChild(Text(Texts.Line("town.tavern-card.returns-with", ("level", returning.Level)), Returns));
         }
 
         // Right of the card: the skills, as on the hero screen each group the hero has as a row of its three skills, the ones not learned dimmed;
         // SkillRows rows show, more scroll.
-        box = Section(columns, "Skills");
+        box = Section(columns, Texts.Line("town.tavern-card.skills"));
         box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
         // The bar's room on the left of the tiles, which stand at the right edge while nothing scrolls.
         skillScroll.CustomMinimumSize = new Vector2(skillsWidth + scrollBar, SkillRows * Tile72 + (SkillRows - 1) * UiSpacing.Cell);
@@ -175,10 +177,10 @@ internal static class TavernCard
         box.AddChild(skillScroll);
 
         // The army as the town's rows show one, under the card and the skills.
-        Section(page, "Army").AddChild(ArmyRow(session, hero));
+        Section(page, Texts.Line("town.tavern-card.army")).AddChild(ArmyRow(session, hero));
 
         // The artifacts in one row as wide as the army's, scrolling sideways when they do not fit; the row's height keeps room for the bar.
-        var artifacts = Section(page, "Artifacts");
+        var artifacts = Section(page, Texts.Line("town.tavern-card.artifacts"));
         var gearScroll = new ScrollContainer
         {
             HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
@@ -193,7 +195,7 @@ internal static class TavernCard
         if (hero.HasSpellBook)
         {
             // A click opens the book as the hero screen's does (ADR-508).
-            var book = Tile(UiIcons.Get(UiIcon.SpellBook, TileIconSize), "Spell book", "Spell book: click to open it");
+            var book = Tile(UiIcons.Get(UiIcon.SpellBook, TileIconSize), Texts.Line("town.tavern-card.spell-book"), Texts.Line("town.tavern-card.spell-book-tip"));
             book.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
             book.GuiInput += e =>
             {
@@ -221,15 +223,15 @@ internal static class TavernCard
 
         if (gear.GetChildCount() == 0)
         {
-            gear.AddChild(Text("None."));
+            gear.AddChild(Text(Texts.Line("town.tavern-card.none")));
         }
 
-        var refusal = TavernRules.CheckHire(state, town, offer.Id);
+        var refusal = TavernRules.CheckHire(state, town, offer.Id)?.Text;
         var hire = new Button
             {
-                Text = "Hire",
+                Text = Texts.Key("town.tavern-card.hire"),
                 Disabled = refusal is not null,
-                TooltipText = refusal ?? $"{offer.Name} appears at the town's entrance.",
+                TooltipText = refusal ?? Texts.Line("town.tavern-card.appears", ("hero", offer.Name)),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             }
             .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources)
@@ -237,7 +239,7 @@ internal static class TavernCard
         hire.Pressed += () =>
         {
             var result = session.Execute(new HireHeroCommand(session.State.CurrentPlayer.Id, town.Id, offer.Id));
-            status(result.IsAccepted ? $"{offer.Name} joins you." : $"Refused: {result.Error}");
+            status(result.IsAccepted ? Texts.Line("town.tavern-card.joins", ("hero", offer.Name)) : Texts.Line("common.refused", ("reason", result.Error)));
         };
         hiring.AddChild(hire);
         if (refusal is not null)

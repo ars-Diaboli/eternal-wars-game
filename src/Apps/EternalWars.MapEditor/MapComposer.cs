@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI;
 using EternalWars.Godot.UI.Editor;
 using EternalWars.Godot.UI.Editor.Shell;
@@ -10,17 +11,17 @@ internal sealed class MapComposer(EditorParts parts)
 {
     public void Register()
     {
-        parts.Command("map.settings", "Map settings", () => OpenSettings(null), UiIcon.Settings, new(Key.F7));
-        parts.Command("map.general", "Name, difficulty and arena", () => OpenSettings(MapSettingsTab.General), UiIcon.Map);
-        parts.Command("map.players", "Players and teams", () => OpenSettings(MapSettingsTab.Players), UiIcon.Players);
-        parts.Command("map.conditions", "Victory and loss", () => OpenSettings(MapSettingsTab.VictoryAndLoss), UiIcon.Conditions);
-        parts.Command("map.bans", "Bans", () => OpenSettings(MapSettingsTab.Bans), UiIcon.Ban);
-        parts.Command("map.week-events", "Week events", () => OpenSettings(MapSettingsTab.WeekEvents), UiIcon.WeekEvents);
-        parts.Command("map.rumours", "Rumours", () => OpenSettings(MapSettingsTab.Rumours), UiIcon.Rumours);
-        parts.Command("map.texts", "Texts", () => OpenSettings(MapSettingsTab.Texts), UiIcon.Texts);
-        parts.Command("map.resize", "Resize map", OpenResize, onMap: true, icon: UiIcon.Resize);
-        parts.Command("map.crop", "Crop to selection", Crop,
-            whyNot: () => parts.Editor.Selection.Tiles.Count > 0 ? null : "No tile is selected", onMap: true, icon: UiIcon.Crop);
+        parts.Command("map.settings", Texts.Line("editor.map.map-settings"), () => OpenSettings(null), UiIcon.Settings, new(Key.F7));
+        parts.Command("map.general", Texts.Line("editor.map.general"), () => OpenSettings(MapSettingsTab.General), UiIcon.Map);
+        parts.Command("map.players", Texts.Line("editor.map.players"), () => OpenSettings(MapSettingsTab.Players), UiIcon.Players);
+        parts.Command("map.conditions", Texts.Line("editor.map.conditions"), () => OpenSettings(MapSettingsTab.VictoryAndLoss), UiIcon.Conditions);
+        parts.Command("map.bans", Texts.Line("editor.map.bans"), () => OpenSettings(MapSettingsTab.Bans), UiIcon.Ban);
+        parts.Command("map.week-events", Texts.Line("editor.map.week-events"), () => OpenSettings(MapSettingsTab.WeekEvents), UiIcon.WeekEvents);
+        parts.Command("map.rumours", Texts.Line("editor.map.rumours"), () => OpenSettings(MapSettingsTab.Rumours), UiIcon.Rumours);
+        parts.Command("map.texts", Texts.Line("editor.map.texts"), () => OpenSettings(MapSettingsTab.Texts), UiIcon.Texts);
+        parts.Command("map.resize", Texts.Line("editor.map.resize"), OpenResize, onMap: true, icon: UiIcon.Resize);
+        parts.Command("map.crop", Texts.Line("editor.map.crop"), Crop,
+            whyNot: () => parts.Editor.Selection.Tiles.Count > 0 ? null : Texts.Line("editor.map.no-tile-selected"), onMap: true, icon: UiIcon.Crop);
     }
 
     private void OpenResize()

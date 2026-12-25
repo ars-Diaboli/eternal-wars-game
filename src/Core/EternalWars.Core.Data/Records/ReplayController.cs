@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Data.Records;
@@ -188,8 +189,8 @@ public sealed class ReplayController(ReplayPlayer player, AnimationSpeed speed =
         }
 
         TakeOverStatus = attacker is { } person
-            ? $"Playing the computer's battle from its start as {session.State.GetPlayer(person).Name}: a separate game, not ranked; the replay stays as it is."
-            : "Playing the battle on from the replay: a separate game, not ranked; the replay stays as it is.";
+            ? Texts.Line("replay.take-over-computer", ("player", session.State.GetPlayer(person).Name))
+            : Texts.Line("replay.take-over");
         (IsTakingOver, _playing) = (true, false);
         return session;
     }
@@ -210,10 +211,12 @@ public sealed class ReplayController(ReplayPlayer player, AnimationSpeed speed =
     public string Status()
     {
         var state = Player.Session.State;
-        var end = !Player.IsAtEnd ? string.Empty
-            : state.Outcome is { } outcome ? $"   ·   The game is over: {outcome.Reason}"
-            : Player.Record.Save is not null ? "   ·   The end of the save"
-            : "   ·   The end of the replay";
-        return $"{state.Date}, {state.CurrentPlayer.Name}'s turn   ·   command {Player.Position} of {Player.Count}{end}";
+        var turn = Texts.Line("save.turn", ("date", state.Date), ("player", state.CurrentPlayer.Name));
+        var command = Texts.Line("replay.command", ("position", Player.Position), ("count", Player.Count));
+        var end = !Player.IsAtEnd ? null
+            : state.Outcome is { } outcome ? Texts.Line("replay.game-over", ("reason", outcome.Reason))
+            : Player.Record.Save is not null ? Texts.Line("replay.end-of-save")
+            : Texts.Line("replay.end");
+        return string.Join("   ·   ", new[] { turn, command, end }.OfType<string>());
     }
 }

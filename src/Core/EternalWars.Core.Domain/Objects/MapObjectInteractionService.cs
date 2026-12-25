@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Objects;
@@ -227,7 +228,7 @@ public sealed class MapObjectInteractionService
             .ToList();
         if (towns.Count == 0)
         {
-            Events.Publish(new MapObjectRefused(hero.Id, gate.Id, "You have no town to go to."));
+            Events.Publish(new MapObjectRefused(hero.Id, gate.Id, KeyedLine.Of("refusal.town-gate.no-town")));
             return;
         }
 
@@ -239,13 +240,13 @@ public sealed class MapObjectInteractionService
     {
         if (State.HeroLimitReached(hero.Owner))
         {
-            Events.Publish(new MapObjectRefused(hero.Id, prison.Id, $"{TavernRules.LimitRefusal(State, hero.Owner)} The prisoner stays."));
+            Events.Publish(new MapObjectRefused(hero.Id, prison.Id, KeyedLine.Of("refusal.prison.limit", ("why", TavernRules.LimitRefusal(State, hero.Owner)))));
             return;
         }
 
         if (prison.Hero is not { } heroId || !State.HeroRoster.Contains(heroId))
         {
-            Events.Publish(new MapObjectRefused(hero.Id, prison.Id, "The prison is empty."));
+            Events.Publish(new MapObjectRefused(hero.Id, prison.Id, KeyedLine.Of("refusal.prison.empty")));
             return;
         }
 

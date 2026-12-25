@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -255,26 +256,26 @@ public static class TavernRules
     /// Why <paramref name="owner"/> may take no other hero now that it has all it may (<see cref="GameState.HeroLimitReached"/>), for a tavern, a map
     /// tavern and a prison: in a tournament its one hero (ADR-366), who may be replaced only once fallen; elsewhere the map's limit.
     /// </summary>
-    public static string LimitRefusal(GameState state, PlayerId owner)
+    public static KeyedLine LimitRefusal(GameState state, PlayerId owner)
     {
         ArgumentNullException.ThrowIfNull(state);
         var name = state.GetPlayer(owner).Name;
         var limit = state.HeroLimit(owner);
         if (state.Rules.Tournament)
         {
-            var hero = state.AllHeroesOf(owner).FirstOrDefault()?.Name ?? "a hero";
-            return $"A tournament allows one hero a player, and {name} has {hero}. Another may be hired only once it has fallen.";
+            var hero = state.AllHeroesOf(owner).FirstOrDefault()?.Name ?? (object)KeyedLine.Of("condition.a-hero");
+            return KeyedLine.Of("refusal.hero-limit.tournament", ("player", name), ("hero", hero));
         }
 
-        return limit == 1 ? $"{name} may have only one hero on this map." : $"{name} may have at most {limit} heroes on this map.";
+        return limit == 1 ? KeyedLine.Of("refusal.hero-limit.one", ("player", name)) : KeyedLine.Of("refusal.hero-limit.many", ("player", name), ("limit", limit));
     }
 
     /// <summary>Why <paramref name="hero"/> cannot be hired in the town now, or null when it can.</summary>
-    public static string? CheckHire(GameState state, Town town, HeroTypeId hero)
+    public static KeyedLine? CheckHire(GameState state, Town town, HeroTypeId hero)
     {
         if (town.Level(BuiltInBuildings.Tavern) < 1)
         {
-            return $"{town.Name} has no tavern.";
+            return KeyedLine.Of("refusal.tavern.none", ("town", town.Name));
         }
 
         var owner = town.Owner ?? throw new InvalidOperationException("A town without an owner has no tavern customers.");
@@ -285,14 +286,14 @@ public static class TavernRules
 
         if (state.HeroAt(town.VisitPosition) is { } standing)
         {
-            return $"{standing.Name} stands at the entrance; a new hero needs the place.";
+            return KeyedLine.Of("refusal.tavern.entrance", ("hero", standing.Name));
         }
 
         if (Offers(state, owner, town).All(h => h.Id != hero))
         {
-            return "That hero is not offered here.";
+            return KeyedLine.Of("refusal.tavern.not-offered");
         }
 
-        return state.GetPlayer(owner).Resources.CanAfford(HeroCost) ? null : "Not enough gold to hire a hero.";
+        return state.GetPlayer(owner).Resources.CanAfford(HeroCost) ? null : KeyedLine.Of("refusal.tavern.no-gold");
     }
 }

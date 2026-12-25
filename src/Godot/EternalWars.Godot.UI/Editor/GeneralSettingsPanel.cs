@@ -23,21 +23,19 @@ public partial class GeneralSettingsPanel : VBoxContainer
 
     private readonly LineEdit _name = new();
     private readonly TextEdit _description = new() { CustomMinimumSize = UiSizes.Height(90), WrapMode = TextEdit.LineWrappingMode.Boundary };
-    private readonly OptionButton _difficulty = new() { TooltipText = "What a game with \"Map default\" complexity counts as in the ranking" };
+    private readonly OptionButton _difficulty = new() { TooltipText = Texts.Key("editor.general-settings.difficulty-tip") };
     private readonly SpinBox _maxHeroes = new() { MinValue = 1, MaxValue = ScenarioRules.HeroLimit, Step = 1, Format = Texts.Line("number.heroes", ("value", "%d")) };
 
     private readonly CheckBox _arena = new()
     {
-        Text = "Arena: a day to prepare, then one battle decides the game",
-        TooltipText = "Day 1: unlimited movement and building. Day 2 starts with the battle of the two sides' strongest heroes at a combat place; "
-                      + "its winner wins the game. The map needs a combat place.",
+        Text = Texts.Key("editor.general-settings.arena"),
+        TooltipText = Texts.Key("editor.general-settings.arena-tip"),
     };
 
     private readonly CheckBox _tournament = new()
     {
-        Text = "Tournament: two players build up apart, then their heroes fight one battle",
-        TooltipText = "Each player builds up in its own start zone, cut off from the other's, for the length chosen when the game is created; "
-                      + "then the two heroes meet in one battle with no retreat, and its winner wins the game. One hero a player.",
+        Text = Texts.Key("editor.general-settings.tournament"),
+        TooltipText = Texts.Key("editor.general-settings.tournament-tip"),
     };
 
     private readonly Label _status = new();
@@ -46,19 +44,19 @@ public partial class GeneralSettingsPanel : VBoxContainer
     public void Bind(MapEditorSession editor)
     {
         _editor = editor;
-        AddChild(new Label { Text = "Name" });
+        AddChild(new Label { Text = Texts.Key("editor.general-settings.name") });
         AddChild(_name);
-        AddChild(new Label { Text = "Description" });
+        AddChild(new Label { Text = Texts.Key("editor.general-settings.description") });
         AddChild(_description);
-        var apply = new Button { Text = "Apply name and description" };
+        var apply = new Button { Text = Texts.Key("editor.general-settings.apply") };
         apply.Pressed += () => _editor.Map.SetProperties(_name.Text.Trim(), _description.Text);
         AddChild(apply);
         AddChild(new HSeparator());
 
-        _difficulty.AddItem("Difficulty: not set (Normal)", DifficultyNotSet);
+        _difficulty.AddItem(Texts.Line("editor.general-settings.difficulty-not-set"), DifficultyNotSet);
         foreach (var level in Enum.GetValues<Difficulty>())
         {
-            _difficulty.AddItem($"Difficulty: {level}", (int)level);
+            _difficulty.AddItem(Texts.Line("editor.general-settings.difficulty", ("level", level)), (int)level);
         }
 
         _difficulty.ItemSelected += index => Change(r => r with
@@ -95,7 +93,7 @@ public partial class GeneralSettingsPanel : VBoxContainer
         _difficulty.Selected = _difficulty.GetItemIndex(rules.Difficulty is { } difficulty ? (int)difficulty : DifficultyNotSet);
         _maxHeroes.SetValueNoSignal(rules.MaxHeroes);
         _maxHeroes.Editable = !rules.Tournament;
-        _maxHeroes.TooltipText = rules.Tournament ? "A tournament allows one hero a player." : "";
+        _maxHeroes.TooltipText = rules.Tournament ? Texts.Key("editor.general-settings.tournament-one-hero") : "";
         _arena.SetPressedNoSignal(rules.Arena);
         _arena.Visible = !rules.Tournament || rules.Arena; // a loaded map with both shows the arena that Problems names
         _tournament.SetPressedNoSignal(rules.Tournament);
@@ -116,7 +114,7 @@ public partial class GeneralSettingsPanel : VBoxContainer
     internal static string RulesRefusal(EditResult result) => result switch
     {
         EditResult.Ok => "",
-        EditResult.HeroLimit => "A player already has more heroes than the hero limit allows.",
-        _ => result.ToString(),
+        EditResult.HeroLimit => Texts.Line("editor.general-settings.too-many-heroes"),
+        _ => result.Name(),
     };
 }

@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Network;
 
@@ -14,7 +15,7 @@ internal sealed class SeatManager
     private readonly List<HostPeer> _peers = [];
 
     /// <summary>The colours whose player left during the game, with why, until a player joins them again or the computer takes them over.</summary>
-    private readonly Dictionary<PlayerId, string> _dropped = [];
+    private readonly Dictionary<PlayerId, KeyedLine> _dropped = [];
 
     /// <param name="state">The game, started or about to start.</param>
     /// <param name="remoteSeats">The human colours played on other computers.</param>
@@ -49,7 +50,7 @@ internal sealed class SeatManager
     public string? PlayerAt(PlayerId seat) => _peers.FirstOrDefault(p => p.Seat == seat)?.Name;
 
     /// <summary>Why the player of <paramref name="seat"/> left, while nobody has joined it since; null otherwise.</summary>
-    public string? LeftReason(PlayerId seat) => _dropped.GetValueOrDefault(seat);
+    public KeyedLine? LeftReason(PlayerId seat) => _dropped.GetValueOrDefault(seat);
 
     /// <summary>Takes a new link, which must join; turned away while <see cref="NetLimits.MaxUnjoined"/> other links wait to join.</summary>
     public void Accept(INetConnection connection, DateTimeOffset now)
@@ -75,7 +76,7 @@ internal sealed class SeatManager
     /// The colour a joining client gets: the one it asks for if free, else the first free one, a colour whose player left first (the game waits
     /// for it). Returns why the client is turned away, null when <paramref name="seat"/> is its colour.
     /// </summary>
-    public string? Choose(JoinRequest request, GameState state, out PlayerId seat)
+    public KeyedLine? Choose(JoinRequest request, GameState state, out PlayerId seat)
     {
         if (request.RejoinToken is { Length: 64 } token)
         {
@@ -88,7 +89,7 @@ internal sealed class SeatManager
 
                 if (_peers.FirstOrDefault(p => p.Seat == id) is { } stale)
                 {
-                    stale.Connection.Close("Rejoined on another link.");
+                    stale.Connection.Close(KeyedLine.Of("lan.closed.rejoined"));
                     stale.Seat = null;
                     stale.Feed = null;
                 }
@@ -111,8 +112,8 @@ internal sealed class SeatManager
 
         seat = default;
         return request.Seat is { } asked && state.HasPlayer(asked)
-            ? $"{state.GetPlayer(asked).Name} is not a free colour in this game."
-            : "Every colour of this game is taken.";
+            ? KeyedLine.Of("lan.refused.not-free", ("player", state.GetPlayer(asked).Name))
+            : KeyedLine.Of("lan.refused.all-taken");
     }
 
     /// <summary>A player joined <paramref name="seat"/>: it no longer waits for one.</summary>
@@ -137,8 +138,8 @@ internal sealed class SeatManager
         }
 
         // A reason may hold what the other side sent (a message that could not be read): cleaned and cut as a chat line, so it starts no line of its own.
-        var why = ChatText.Clean(peer.Connection.CloseReason) ?? "The connection closed.";
-        var line = ChatText.Clean($"{peer.Name} ({state.GetPlayer(seat).Name}) left the game: {why.TrimEnd('.')}.")!;
+        var why = ChatText.Clean(peer.Connection.CloseReason) ?? KeyedLine.Of("lan.closed.connection");
+        var line = KeyedLine.Of("lan.chat.left-game", ("name", peer.Name), ("player", state.GetPlayer(seat).Name), ("why", why));
         _dropped[seat] = line;
         return new Departure(seat, peer.Name, why, line);
     }
@@ -151,7 +152,7 @@ internal sealed class SeatManager
     }
 
     /// <summary>Closes every link, telling the clients why, and forgets them.</summary>
-    public void CloseAll(string reason)
+    public void CloseAll(KeyedLine reason)
     {
         foreach (var peer in _peers)
         {
@@ -162,7 +163,7 @@ internal sealed class SeatManager
     }
 
     /// <summary>A seated client whose link went down: its colour, its player's name, why, and the chat's line for it.</summary>
-    public readonly record struct Departure(PlayerId Seat, string Name, string Why, string Line);
+    public readonly record struct Departure(PlayerId Seat, string Name, KeyedLine Why, KeyedLine Line);
 }
 
 /// <summary>A link to a client on the host: the colour it plays and its player's view once it has the game.</summary>

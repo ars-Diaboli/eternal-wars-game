@@ -13,14 +13,14 @@ namespace EternalWars.Godot.UI.Widgets;
 public partial class ArmyActionStrip : GridContainer
 {
     private readonly ArmyBarGroup _group;
-    private readonly Button _split = new() { Text = Texts.Line("stack.split") };
-    private readonly Button _one = new() { Text = Texts.Line("stack.one") };
-    private readonly Button _spread = new() { Text = Texts.Line("stack.spread") };
-    private readonly Button _singles = new() { Text = Texts.Line("stack.singles") };
-    private readonly Button _gather = new() { Text = Texts.Line("stack.gather") };
-    private readonly Button _send = new() { Text = Texts.Line("stack.send") };
-    private readonly Button _sendKind = new() { Text = Texts.Line("stack.send-all") };
-    private readonly Button _dismiss = new() { Text = Texts.Line("stack.dismiss") };
+    private readonly Button _split = new() { Text = Texts.Key("stack.split") };
+    private readonly Button _one = new() { Text = Texts.Key("stack.one") };
+    private readonly Button _spread = new() { Text = Texts.Key("stack.spread") };
+    private readonly Button _singles = new() { Text = Texts.Key("stack.singles") };
+    private readonly Button _gather = new() { Text = Texts.Key("stack.gather") };
+    private readonly Button _send = new() { Text = Texts.Key("stack.send") };
+    private readonly Button _sendKind = new() { Text = Texts.Key("stack.send-all") };
+    private readonly Button _dismiss = new() { Text = Texts.Key("stack.dismiss") };
 
     private readonly bool _separateTransfer;
     private readonly int _iconSize;
@@ -141,7 +141,7 @@ public partial class ArmyActionStrip : GridContainer
         }
         else if (!_group.Dismisses && _group.NoDismissal is { } why)
         {
-            _group.Status?.Invoke(why);
+            _group.Status?.Invoke(Texts.Line(why));
             GetViewport().SetInputAsHandled();
         }
     }

@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Localisation;
+
 namespace EternalWars.Core.Domain.Cursors;
 
 /// <summary>What a key or an action button does on the adventure map (ADR-309).</summary>
@@ -18,9 +20,12 @@ public enum AdventureAction
     EndTurn,
 }
 
-/// <summary>One adventure-map hotkey: the action, its key (a Godot key name: "Tab", "Space", "F10", "Z") and the action's name.</summary>
-public sealed record AdventureHotkey(AdventureAction Action, string Key, string Name)
+/// <summary>One adventure-map hotkey: the action, its key (a Godot key name: "Tab", "Space", "F10", "Z") and the key of the action's name in the text table.</summary>
+public sealed record AdventureHotkey(AdventureAction Action, string Key, string Caption)
 {
+    /// <summary>The action's name in the language chosen.</summary>
+    public string Name => Texts.Line(Caption);
+
     /// <summary>The status bar's hint: "Dig [G]".</summary>
     public string Hint => $"{Name} [{Key}]";
 }
@@ -35,19 +40,19 @@ public static class AdventureHotkeys
     /// <summary>Every hotkey, in the order the plan lists them.</summary>
     public static IReadOnlyList<AdventureHotkey> All { get; } =
     [
-        new(AdventureAction.NextHero, "Tab", "Next hero"),
-        new(AdventureAction.NextTown, "T", "Next town"),
-        new(AdventureAction.HeroScreen, "H", "Hero screen"),
-        new(AdventureAction.SpellBook, "C", "Spell book"),
-        new(AdventureAction.Kingdom, "K", "Kingdom"),
-        new(AdventureAction.Quests, "Q", "Quests"),
-        new(AdventureAction.PuzzleMap, "P", "Puzzle map"),
-        new(AdventureAction.Dig, "G", "Dig"),
-        new(AdventureAction.SwitchLevel, "L", "Switch level"),
-        new(AdventureAction.Menu, "F10", "Menu"),
-        new(AdventureAction.Marketplace, "M", "Marketplace"),
-        new(AdventureAction.Move, "Space", "Move"),
-        new(AdventureAction.EndTurn, "Z", "End turn"),
+        new(AdventureAction.NextHero, "Tab", Texts.Key("hotkey.next-hero")),
+        new(AdventureAction.NextTown, "T", Texts.Key("hotkey.next-town")),
+        new(AdventureAction.HeroScreen, "H", Texts.Key("hotkey.hero-screen")),
+        new(AdventureAction.SpellBook, "C", Texts.Key("hotkey.spell-book")),
+        new(AdventureAction.Kingdom, "K", Texts.Key("hotkey.kingdom")),
+        new(AdventureAction.Quests, "Q", Texts.Key("hotkey.quests")),
+        new(AdventureAction.PuzzleMap, "P", Texts.Key("hotkey.puzzle-map")),
+        new(AdventureAction.Dig, "G", Texts.Key("hotkey.dig")),
+        new(AdventureAction.SwitchLevel, "L", Texts.Key("hotkey.switch-level")),
+        new(AdventureAction.Menu, "F10", Texts.Key("hotkey.menu")),
+        new(AdventureAction.Marketplace, "M", Texts.Key("hotkey.marketplace")),
+        new(AdventureAction.Move, "Space", Texts.Key("hotkey.move")),
+        new(AdventureAction.EndTurn, "Z", Texts.Key("hotkey.end-turn")),
     ];
 
     private static readonly Dictionary<AdventureAction, AdventureHotkey> ByAction = All.ToDictionary(h => h.Action);

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Armies;
@@ -13,13 +14,13 @@ namespace EternalWars.Core.Domain.Armies;
 public static class StackDismissal
 {
     /// <summary>Why the player cannot dismiss the stack in <paramref name="slot"/> of its hero <paramref name="hero"/>, or null.</summary>
-    public static string? Check(GameState state, PlayerId player, Hero hero, int slot)
+    public static KeyedLine? Check(GameState state, PlayerId player, Hero hero, int slot)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hero);
         if (hero.Owner != player || !state.Heroes.Contains(hero))
         {
-            return $"{hero.Name} is not one of your heroes on the map.";
+            return KeyedLine.Of("refusal.hero-not-yours", ("hero", hero.Name));
         }
 
         if (CheckSlot(state, hero.Army, slot) is { } refusal)
@@ -27,24 +28,24 @@ public static class StackDismissal
             return refusal;
         }
 
-        return hero.Army.Stacks.Count() <= 1 ? $"{hero.Name} cannot dismiss its last stack." : null;
+        return hero.Army.Stacks.Count() <= 1 ? KeyedLine.Of("refusal.dismiss.last-stack", ("hero", hero.Name)) : null;
     }
 
     /// <summary>Why the player cannot dismiss the stack in <paramref name="slot"/> of its town <paramref name="town"/>'s garrison, or null.</summary>
-    public static string? Check(GameState state, PlayerId player, Town town, int slot)
+    public static KeyedLine? Check(GameState state, PlayerId player, Town town, int slot)
     {
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(town);
-        return town.Owner != player ? $"{town.Name} does not belong to {player}." : CheckSlot(state, town.Garrison, slot);
+        return town.Owner != player ? KeyedLine.Of("refusal.town-not-owned", ("town", town.Name), ("player", player)) : CheckSlot(state, town.Garrison, slot);
     }
 
-    private static string? CheckSlot(GameState state, Army army, int slot)
+    private static KeyedLine? CheckSlot(GameState state, Army army, int slot)
     {
         if (state.PendingDecision is not null)
         {
             return CommandGuard.DecisionPending;
         }
 
-        return !Army.IsValidSlot(slot) || army[slot] is null ? "The slot is empty." : null;
+        return !Army.IsValidSlot(slot) || army[slot] is null ? KeyedLine.Of("refusal.slot-empty") : null;
     }
 }

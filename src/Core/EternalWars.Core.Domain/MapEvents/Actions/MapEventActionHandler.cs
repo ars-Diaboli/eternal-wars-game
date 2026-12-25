@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -18,7 +19,7 @@ internal abstract class MapEventActionHandler<TAction> : IMapEventActionHandler
 
     public EventAction Fix(MapEventActionContext context, EventAction action) => Fix(context, (TAction)action);
 
-    public string? Describe(GameState state, EventAction action) => Describe(state, (TAction)action);
+    public KeyedLine? Describe(GameState state, EventAction action) => Describe(state, (TAction)action);
 
     public MapPosition? Place(EventAction action) => Place((TAction)action);
 
@@ -41,7 +42,7 @@ internal abstract class MapEventActionHandler<TAction> : IMapEventActionHandler
 
     protected virtual EventAction Fix(MapEventActionContext context, TAction action) => action;
 
-    protected virtual string? Describe(GameState state, TAction action) => null;
+    protected virtual KeyedLine? Describe(GameState state, TAction action) => null;
 
     protected virtual MapPosition? Place(TAction action) => null;
 
@@ -63,9 +64,11 @@ internal abstract class MapEventActionHandler<TAction> : IMapEventActionHandler
     /// <summary>An expression as the editor shows it.</summary>
     protected static string Expr(EventExpr expr) => MapEventText.Describe(expr);
 
-    /// <summary>"Give 5 what", or "Take 5 what" for a negative number.</summary>
-    protected static string Gain(EventExpr amount, string what) =>
-        amount is NumberExpr { Value: < 0 } taken ? $"Take {-taken.Value} {what}" : $"Give {Expr(amount)} {what}";
+    /// <summary>The line <paramref name="give"/>, or <paramref name="take"/> for a negative number: both with the amount as {amount} and with <paramref name="what"/>.</summary>
+    protected static string Gain(EventExpr amount, string give, string take, params (string Name, object? Value)[] what) =>
+        amount is NumberExpr { Value: < 0 } taken
+            ? Texts.Line(take, [("amount", -taken.Value), .. what])
+            : Texts.Line(give, [("amount", Expr(amount)), .. what]);
 
     /// <summary>A creature's name, its id without a state or when unknown.</summary>
     protected static string CreatureName(GameState? state, Common.CreatureId id) => state is not null && state.Creatures.TryGet(id, out var creature) ? creature.Name : id.Value;

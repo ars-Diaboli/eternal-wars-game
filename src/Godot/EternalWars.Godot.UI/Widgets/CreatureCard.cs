@@ -24,6 +24,8 @@ public partial class CreatureCard : PanelContainer
 
     private const int PortraitSize = 96;
 
+    private const int StatIconSize = 20;
+
     private readonly GameState _state;
     private readonly CreatureDefinition _line;
     private readonly Town? _town;
@@ -80,15 +82,17 @@ public partial class CreatureCard : PanelContainer
         title.AddChild(new Label { Text = creature.Name, ThemeTypeVariation = UiTheme.HeadingLabel, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         if (_tier)
         {
-            title.AddChild(new Label { Text = $"Tier {N(creature.Tier)}", ThemeTypeVariation = UiTheme.QuietLabel });
+            title.AddChild(new Label { Text = Texts.Line("widget.creature-card.tier", ("tier", N(creature.Tier))), ThemeTypeVariation = UiTheme.QuietLabel });
         }
 
         if (_line.UpgradesTo is { } upgrade)
         {
             var toggle = new HBoxContainer();
             var group = new ButtonGroup();
-            var basic = new Button { Text = "Base", ToggleMode = true, ButtonGroup = group, ButtonPressed = !Upgraded, TooltipText = _line.Name };
-            var upgradedButton = new Button { Text = "Upgraded", ToggleMode = true, ButtonGroup = group, ButtonPressed = Upgraded, TooltipText = _state.Creatures.Get(upgrade).Name };
+            var basic = new Button { Text = Texts.Key("widget.creature-card.base"), ToggleMode = true, ButtonGroup = group, ButtonPressed = !Upgraded,
+                TooltipText = _line.Name };
+            var upgradedButton = new Button { Text = Texts.Key("widget.creature-card.upgraded"), ToggleMode = true, ButtonGroup = group,
+                ButtonPressed = Upgraded, TooltipText = _state.Creatures.Get(upgrade).Name };
             var colour = SlotOverlay.SelectionColour(_state, _town?.Owner);
             basic.AddThemeColorOverride(UiTheme.SelectionColor, colour);
             upgradedButton.AddThemeColorOverride(UiTheme.SelectionColor, colour);
@@ -110,15 +114,15 @@ public partial class CreatureCard : PanelContainer
         _body.AddChild(top);
 
         var stats = new GridContainer { Columns = 4 };
-        AddStat(stats, "Attack", N(creature.Attack));
-        AddStat(stats, "Defense", N(creature.Defense));
-        AddStat(stats, "Damage", $"{N(creature.MinDamage)}–{N(creature.MaxDamage)}");
-        AddStat(stats, "Health", N(creature.Health));
-        AddStat(stats, "Speed", N(creature.Speed));
-        AddStat(stats, "Initiative", N(creature.Initiative));
+        AddStat(stats, HeroIcons.Stat(HeroStatIcon.Attack, StatIconSize), Texts.Key("stat.attack"), N(creature.Attack));
+        AddStat(stats, HeroIcons.Stat(HeroStatIcon.Defense, StatIconSize), Texts.Key("stat.defense"), N(creature.Defense));
+        AddStat(stats, HeroIcons.Stat(StackStatIcon.Damage, StatIconSize), Texts.Key("stat.damage"), $"{N(creature.MinDamage)}–{N(creature.MaxDamage)}");
+        AddStat(stats, HeroIcons.Stat(StackStatIcon.Health, StatIconSize), Texts.Key("stat.health"), N(creature.Health));
+        AddStat(stats, HeroIcons.Stat(StackStatIcon.Speed, StatIconSize), Texts.Key("stat.speed"), N(creature.Speed));
+        AddStat(stats, HeroIcons.Stat(StackStatIcon.Initiative, StatIconSize), Texts.Key("stat.initiative"), N(creature.Initiative));
         if (creature.IsRanged)
         {
-            AddStat(stats, "Shots", N(creature.Shots));
+            AddStat(stats, HeroIcons.Stat(StackStatIcon.Shots, StatIconSize), Texts.Key("stat.shots"), N(creature.Shots));
         }
 
         _body.AddChild(stats);
@@ -128,7 +132,7 @@ public partial class CreatureCard : PanelContainer
             foreach (var capability in creature.Capabilities)
             {
                 var badge = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, TooltipText = InfoSheets.Capability(capability, _state.Spells), MouseFilter = MouseFilterEnum.Pass };
-                badge.AddChild(new Label { Text = Words(capability.Kind.ToString()), MouseFilter = MouseFilterEnum.Ignore });
+                badge.AddChild(new Label { Text = capability.Kind.Name(), MouseFilter = MouseFilterEnum.Ignore });
                 abilities.AddChild(badge);
             }
 
@@ -141,16 +145,16 @@ public partial class CreatureCard : PanelContainer
             _body.AddChild(new HSeparator());
             _body.AddChild(new Label
             {
-                Text = RecruitControls.Stock(offer), TooltipText = Texts.Line("recruit.forecast"),
+                Text = RecruitControls.Stock(offer), TooltipText = Texts.Key("recruit.forecast"),
             });
             var cost = new HBoxContainer();
-            cost.AddChild(new Label { Text = "Each", ThemeTypeVariation = UiTheme.QuietLabel });
+            cost.AddChild(new Label { Text = Texts.Key("widget.creature-card.each"), ThemeTypeVariation = UiTheme.QuietLabel });
             cost.AddChild(new CostLabel(offer.Each, _treasury));
             _body.AddChild(cost);
         }
         else
         {
-            _body.AddChild(new CostLabel(creature.Cost, _treasury, " each"));
+            _body.AddChild(new CostLabel(creature.Cost, _treasury, " " + Texts.Line("town.cost-each")));
         }
     }
 
@@ -166,9 +170,9 @@ public partial class CreatureCard : PanelContainer
     }
 
     /// <summary>The number after its icon (ADR-435), its name as the tooltip; the name in words while the icon's file is missing.</summary>
-    private static void AddStat(GridContainer grid, string name, string value)
+    private static void AddStat(GridContainer grid, Texture2D? icon, string name, string value)
     {
-        if (HeroIcons.Stat(name, 20) is { } texture)
+        if (icon is { } texture)
         {
             grid.AddChild(new TextureRect { Texture = texture, TooltipText = name, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = MouseFilterEnum.Pass });
         }
@@ -181,11 +185,4 @@ public partial class CreatureCard : PanelContainer
     }
 
     private static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
-
-    /// <summary>"NoEnemyRetaliation" as "No enemy retaliation".</summary>
-    private static string Words(string kind)
-    {
-        var words = Regex.Replace(kind, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
-        return char.ToUpperInvariant(words[0]) + words[1..];
-    }
 }

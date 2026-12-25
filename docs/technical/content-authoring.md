@@ -11,14 +11,35 @@ columns, ids and references; other tests check balance rules (e.g. nine upgradea
 stronger, no copy-pasted stat lines).
 
 ### Text tables
-The lines the screens show (ADR-496) are in `src/Core/data/text/<language>.csv`, one table per language, embedded at build time:
-columns `key` and `other`, plus `zero`, `one`, `two`, `few`, `many` where the language's plural needs them; `#` rows are comments. A key
-is lower-case words joined by dots (`menu.new-game`), and a line's arguments are written `{name}` (`{{` for a brace); every language keeps
-English's arguments. Code names a key through `Texts.Key("…")` (a control's text, which Godot's translation shows and redraws) or
-`Texts.Line("…", ("name", value))` / `Texts.Plural("…", count, …)` (a finished line). A key a table lacks falls back to English. A new
-language is a new CSV with `language.name` in its own words; it appears in the game menu's Language setting. `LocalisationTests` checks
-that every key the code names is in `en.csv` and that every table's arguments match; `--language=pseudo` (or the `game-pseudo` smoke
-scenario) shows which lines are keyed. To try an edit without rebuilding, pass `--texts=<folder>`.
+Every line the game's and the editor's screens write themselves (ADR-496, ADR-756) is in `src/Core/data/text/<language>.csv`, one table
+per language, embedded at build time: columns `key` and `other`, plus `zero`, `one`, `two`, `few`, `many` where the language's plural
+needs them; `#` rows are comments. A key is lower-case words joined by dots (`menu.new-game`), and a line's arguments are written `{name}`
+(`{{` for a brace); every language keeps English's arguments. A sentence stays whole in one line, and a line with a form for `one` says
+`{count}` in `other`.
+
+| In code | For |
+|---|---|
+| `Texts.Key("…")` | A control's text, tooltip or placeholder without arguments: the key and nothing else. Godot's translation shows it and redraws it when the language changes |
+| `Texts.Line("…", ("name", value))`, `Texts.Plural("…", count, …)` | A finished line, made where it is shown. Never keep one in a static field or in the game's state |
+| `button.WithLabel(() => …)`, `node.Rewritten(n => …)` | A text of more than one key ("Wait [W]") on a control that stays while screens come and go: written again when the language changes |
+| `scheduler.OnLanguage()`, `node.WhenLanguageChanges(…)` | A view that is never opened anew (the map's and the battle's HUD, the game menu) and holds finished lines: it refreshes when the language changes. A window does without, its lines change when it is next opened |
+| `Texts.Shown(text)` | A text read back from a control to be joined with more: the line of a key, any other text as it is |
+| `KeyedLine.Of("…", …)`, `KeyedLine.Plural("…", count, …)` | What a rule says (a refusal, how a game ended) or a LAN host sends. The screen asks for its `Text` |
+
+Give an enum's value as the argument itself: its name is the row `name.<type>.<value>` (`name.terrain-type.forest-floor`), and the table
+names all of an enum's values or none. `NameInSentence` gives the name as it stands inside a sentence ("gold"). A date, a tile and the id
+of a player, hero or map object are given as they are too: each has its row.
+
+Not in the tables: names and descriptions in the content tables, the shipped maps and campaigns, words kept in a map, a save or the
+command log, the editor's help pages, the engine's names of keys and its file dialog, what is wrong with a file or with an event's JSON,
+and what only developers read. `UiSourceScanTests` lists the files that hold such English, each with its reason. A game's name in the list
+of LAN games comes in its host's language, for every version of the game reads that answer. The state digest writes the rewards an
+event's message shows in English, so new words in those rows need a digest version of their own (`DecisionDigestTests` holds the words).
+
+A key a table lacks falls back to English. A new language is a new CSV with `language.name` in its own words; it appears in the game
+menu's Language setting. `LocalisationTests` checks that every key the code names is in `en.csv` and that every table's arguments match;
+`--language=pseudo` (or the `game-pseudo` smoke scenario) shows which lines are keyed. To try an edit without rebuilding, pass
+`--texts=<folder>`.
 
 ### Editing creature stats
 `creatures.csv` (ADR-044), one row per creature.

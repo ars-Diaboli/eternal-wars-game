@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -25,39 +26,40 @@ public static class MapEventChecks
             var name = definition.Name;
             if (Cycle(set, name) is { } cycle)
             {
-                warnings.Add(new($"Event '{name}' runs itself ({string.Join(" → ", cycle)}); runs deeper than {MapEventService.MaxRunDepth} are skipped.", name));
+                warnings.Add(new(Texts.Line("event.check.runs-itself", ("event", name), ("way", string.Join(" → ", cycle)),
+                    ("most", MapEventService.MaxRunDepth)), name));
             }
 
             var unused = definition.Kind switch
             {
                 MapEventKind.Hero when !run.Contains(name) && !set.Cells.Any(c => c.Event == name) && !state.ObjectsOf<PandorasBox>().Any(b => b.Event == name) =>
-                    "is never run: no event cell, Pandora's box or other event runs it.",
-                MapEventKind.Quest when !state.ObjectsOf<QuestSite>().Any(q => q.Quest == name) => "is not the quest of any Seer's Hut, Quest Guard or Quest Gate.",
-                MapEventKind.Town or MapEventKind.Captured when definition.Towns.Count == 0 && !run.Contains(name) => "names no town, so it never runs.",
+                    Texts.Line("event.check.never-run", ("event", name)),
+                MapEventKind.Quest when !state.ObjectsOf<QuestSite>().Any(q => q.Quest == name) => Texts.Line("event.check.quest-unused", ("event", name)),
+                MapEventKind.Town or MapEventKind.Captured when definition.Towns.Count == 0 && !run.Contains(name) => Texts.Line("event.check.no-town", ("event", name)),
                 _ => null,
             };
             if (unused is not null)
             {
-                warnings.Add(new($"Event '{name}' {unused}", name));
+                warnings.Add(new(unused, name));
             }
 
             if (!definition.Enabled && !enabled.Contains(name))
             {
-                warnings.Add(new($"Event '{name}' starts disabled and no event enables it.", name));
+                warnings.Add(new(Texts.Line("event.check.stays-disabled", ("event", name)), name));
             }
 
             if (MapEventTree.Actions(definition).OfType<MessageAction>().Any(m => string.IsNullOrWhiteSpace(m.Text)))
             {
-                warnings.Add(new($"Event '{name}' shows a message without text.", name));
+                warnings.Add(new(Texts.Line("event.check.empty-message", ("event", name)), name));
             }
 
-            warnings.AddRange(SkippedBuilds(state, definition).Select(skipped => new MapEventProblem($"Event '{name}' {skipped}", name)));
+            warnings.AddRange(SkippedBuilds(state, definition).Select(skipped => new MapEventProblem(skipped, name)));
 
             for (var i = 0; i < definition.Stages.Count; i++)
             {
                 if (definition.Kind == MapEventKind.Quest && Impossible(state, definition.Stages[i].Requirement) is { } reason)
                 {
-                    warnings.Add(new($"Quest '{name}', stage {i + 1} cannot be met: {reason}", name));
+                    warnings.Add(new(Texts.Line("event.check.stage-impossible", ("quest", name), ("stage", i + 1), ("reason", reason)), name));
                 }
             }
         }
@@ -66,12 +68,12 @@ public static class MapEventChecks
         var read = set.Events.SelectMany(MapEventTree.Expressions).OfType<VariableExpr>().Select(v => v.Name).ToHashSet(StringComparer.Ordinal);
         foreach (var variable in set.Variables.Keys.Where(v => !read.Contains(v) && !set.IsKept(v)).Order(StringComparer.Ordinal))
         {
-            warnings.Add(new($"The variable '{variable}' is never read."));
+            warnings.Add(new(Texts.Line("event.check.unread-variable", ("variable", variable))));
         }
 
         if (FavoursPeople(set) is { } favouring)
         {
-            warnings.Add(new($"Event '{favouring}' gives something only to people, not to computer players: games on this map are not ranked (ADR-101).", favouring));
+            warnings.Add(new(Texts.Line("event.check.favours-people", ("event", favouring)), favouring));
         }
 
         return warnings;
@@ -181,7 +183,7 @@ public static class MapEventChecks
                 }
                 else
                 {
-                    yield return $"builds the {line.Name} dwelling in {town.Name}, a line its other dwellings close (seven of nine, a tier for each): it will be skipped.";
+                    yield return Texts.Line("event.check.closed-dwelling", ("event", definition.Name), ("dwelling", line.Name), ("town", town.Name));
                 }
             }
         }
@@ -279,14 +281,15 @@ public static class MapEventChecks
         AllCondition all => all.Conditions.Select(c => Impossible(state, c)).FirstOrDefault(r => r is not null),
         AnyCondition any when any.Conditions.Count > 0 && any.Conditions.Select(c => Impossible(state, c)).ToList() is var reasons && reasons.All(r => r is not null) =>
             string.Join(" ", reasons),
-        HeroIsCondition hero when !state.HeroRoster.Contains(hero.Hero) => $"there is no hero '{hero.Hero}'.",
-        PlayerIsCondition player when player.Player < 0 || player.Player >= state.Players.Count => $"the map has no player {player.Player + 1}.",
-        MonsterDefeatedCondition monster when state.FindObject(new MapObjectId(monster.Monster)) is not MonsterGuard => $"object {monster.Monster} is not a monster.",
-        HeroDefeatedCondition beaten when !state.Heroes.Any(h => h.Id.Value == beaten.Hero) => $"there is no hero {beaten.Hero} on the map.",
-        TownOwnerCondition owner when state.FindObject(new MapObjectId(owner.Town)) is not Town => $"object {owner.Town} is not a town.",
+        HeroIsCondition hero when !state.HeroRoster.Contains(hero.Hero) => Texts.Line("event.check.no-hero", ("hero", hero.Hero)),
+        PlayerIsCondition player when player.Player < 0 || player.Player >= state.Players.Count => Texts.Line("event.check.no-player",
+            ("number", player.Player + 1)),
+        MonsterDefeatedCondition monster when state.FindObject(new MapObjectId(monster.Monster)) is not MonsterGuard => Texts.Line("event.check.not-a-monster", ("object", monster.Monster)),
+        HeroDefeatedCondition beaten when !state.Heroes.Any(h => h.Id.Value == beaten.Hero) => Texts.Line("event.check.hero-not-there", ("hero", beaten.Hero)),
+        TownOwnerCondition owner when state.FindObject(new MapObjectId(owner.Town)) is not Town => Texts.Line("event.check.not-a-town", ("object", owner.Town)),
         CompareCondition { Left: QuantityExpr quantity, Op: CompareOp.GreaterOrEqual or CompareOp.Greater or CompareOp.Equal, Right: NumberExpr { Value: > 0 } number } =>
             Unknown(state, quantity) ?? (quantity.Quantity == Quantity.HeroLevel && number.Value > ExperienceTable.LevelFor(int.MaxValue)
-                ? $"heroes stop at level {ExperienceTable.LevelFor(int.MaxValue)}."
+                ? Texts.Line("event.check.level-cap", ("level", ExperienceTable.LevelFor(int.MaxValue)))
                 : null),
         _ => null,
     };
@@ -294,10 +297,11 @@ public static class MapEventChecks
     /// <summary>A quantity of something that does not exist (which no hero or player ever has).</summary>
     private static string? Unknown(GameState state, QuantityExpr quantity) => quantity.Quantity switch
     {
-        Quantity.Artifacts when quantity.Id is not { } id || !state.Artifacts.Contains(id) => $"there is no artifact '{quantity.Id}'.",
-        Quantity.Creatures when quantity.Id is not { } id || !state.Creatures.Contains(id) => $"there is no creature '{quantity.Id}'.",
-        Quantity.Resource when !Enum.TryParse<ResourceType>(quantity.Id, ignoreCase: true, out _) => $"there is no resource '{quantity.Id}'.",
-        Quantity.SkillLevel when quantity.Id is not { } id || !BuiltInSkills.Contains(id) => $"there is no skill '{quantity.Id}'.",
+        Quantity.Artifacts when quantity.Id is not { } id || !state.Artifacts.Contains(id) => Texts.Line("event.check.no-artifact", ("artifact", quantity.Id)),
+        Quantity.Creatures when quantity.Id is not { } id || !state.Creatures.Contains(id) => Texts.Line("event.check.no-creature", ("creature", quantity.Id)),
+        Quantity.Resource when !Enum.TryParse<ResourceType>(quantity.Id, ignoreCase: true, out _) => Texts.Line("event.check.no-resource",
+            ("resource", quantity.Id)),
+        Quantity.SkillLevel when quantity.Id is not { } id || !BuiltInSkills.Contains(id) => Texts.Line("event.check.no-skill", ("skill", quantity.Id)),
         _ => null,
     };
 }

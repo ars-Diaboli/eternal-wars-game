@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -250,7 +251,7 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
     {
         if (id is not { } hero || _session.State.HeroesOf(_session.State.CurrentPlayer.Id).All(h => h.Id != hero))
         {
-            _announce("Select a hero first.");
+            _announce(Texts.Line("hud.screen-layer.no-hero"));
             return;
         }
 
@@ -263,7 +264,7 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         var towns = TownListPanel.TownsOf(_session.State, _context.ListedPlayer);
         if (towns.Count == 0)
         {
-            _announce("You have no town.");
+            _announce(Texts.Line("hud.screen-layer.no-town"));
             return;
         }
 
@@ -286,13 +287,13 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
 
         if (hero is null)
         {
-            _announce("Select a hero first.");
+            _announce(Texts.Line("hud.screen-layer.no-hero"));
             return;
         }
 
         if (!hero.HasSpellBook)
         {
-            _announce($"{hero.Name} has no spell book.");
+            _announce(Texts.Line("hud.screen-layer.has-no-spell-book", ("hero", hero.Name)));
             return;
         }
 

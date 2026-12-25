@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Editing.Checks;
@@ -23,10 +24,10 @@ internal sealed class GracePeriodCheck : IMapCheck
         foreach (var player in townless)
         {
             yield return new(IssueSeverity.Warning,
-                $"Player {player.Name} starts without a town and loses after {scenario.Rules.GraceDays} days; for a map without towns set the grace period to 0 and add a 'lose a hero' condition.")
+                Texts.Plural("check.player.no-town", scenario.Rules.GraceDays, ("player", player.Name)))
             {
                 Fix = NearestTown(scenario, player.Id, townless.Select(p => p.Id)) is { } town
-                    ? new OwnerFix($"Give {town.Name}, the nearest neutral town, to {player.Name}", town.Id, null, player.Id)
+                    ? new OwnerFix(Texts.Line("check.fix.nearest-town", ("town", town.Name), ("player", player.Name)), town.Id, null, player.Id)
                     : null,
             };
         }

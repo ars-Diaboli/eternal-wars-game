@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -83,8 +84,9 @@ public partial class ResourceTopBar : PanelContainer
     /// Shows a close button at the bar's far end that runs <paramref name="close"/>, with <paramref name="label"/> (its keys) on the status bar;
     /// null takes it away.
     /// </summary>
-    public void ShowClose(Action? close, string label = "Close")
+    public void ShowClose(Action? close, string? label = null)
     {
+        label ??= Texts.Key("common.close");
         _closeAction = close;
         _close.Visible = close is not null;
         _close.SetMeta(UiIcons.StatusLabelMeta, label);

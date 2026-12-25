@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
@@ -90,16 +91,17 @@ internal sealed partial class AdventureActionButtons : GridContainer
     /// <summary>The tooltip of a button that is never greyed; <see cref="Refresh"/> gives the others theirs.</summary>
     private static string Tooltip(AdventureAction action) => action switch
     {
-        AdventureAction.Kingdom => "Every source of income and the totals",
-        AdventureAction.Quests => "The quests your heroes were shown",
-        AdventureAction.PuzzleMap => "The ground around the Grail, as your obelisks show it",
-        AdventureAction.Menu => "Save, load, settings",
+        AdventureAction.Kingdom => Texts.Key("hud.action-buttons.kingdom"),
+        AdventureAction.Quests => Texts.Key("hud.action-buttons.quests"),
+        AdventureAction.PuzzleMap => Texts.Key("hud.action-buttons.puzzle-map"),
+        AdventureAction.Menu => Texts.Key("hud.action-buttons.menu"),
         _ => "",
     };
 
     private Button AddAction(AdventureAction action, UiIcon icon, Action pressed, string tooltip)
     {
-        var button = new Button { Text = AdventureHotkeys.Of(action).Hint, TooltipText = tooltip, FocusMode = FocusModeEnum.None }.WithIcon(icon, ActionIconSize);
+        var button = new Button { TooltipText = tooltip, FocusMode = FocusModeEnum.None }.WithIcon(icon, ActionIconSize)
+            .WithLabel(() => AdventureHotkeys.Of(action).Hint);
         var side = ActionIconSize + (2 * UiIcons.IconPadding);
         button.CustomMinimumSize = new Vector2(side, side); // square (ADR-310)
         button.SizeFlagsHorizontal = SizeFlags.Fill;
@@ -113,14 +115,15 @@ internal sealed partial class AdventureActionButtons : GridContainer
     public void Refresh()
     {
         var hero = _hero();
-        var noHero = hero is null ? "Select a hero first" : null;
-        Enable(_moveButton, _playing ? AdventureActionGrid.MoveRefusal(hero, _world.PathPreview.Path) : "Not while watching a replay",
-            "The selected hero walks the route shown on the map");
-        Enable(_bookButton, !_playing ? "Not while watching a replay" : noHero ?? (hero!.HasSpellBook ? null : $"{hero.Name} has no spell book"));
-        Enable(_digButton, _playing ? noHero : "Not while watching a replay", "The selected hero digs where it stands, with a whole day's movement");
+        var noHero = hero is null ? Texts.Line("hud.action-buttons.no-hero") : null;
+        Enable(_moveButton, _playing ? AdventureActionGrid.MoveRefusal(hero, _world.PathPreview.Path) : Texts.Line("hud.not-in-replay"),
+            Texts.Line("hud.action-buttons.move"));
+        Enable(_bookButton, !_playing ? Texts.Line("hud.not-in-replay")
+            : noHero ?? (hero!.HasSpellBook ? null : Texts.Line("hud.action-buttons.no-spell-book", ("hero", hero.Name))));
+        Enable(_digButton, _playing ? noHero : Texts.Line("hud.not-in-replay"), Texts.Line("hud.action-buttons.dig"));
         Enable(_marketButton,
-            !_playing ? "Not while watching a replay" : MarketplacePanel.CanOpenFromTowns(_session.State) ? null : "Build a marketplace in a town to trade",
-            "Trade gold against resources");
+            !_playing ? Texts.Line("hud.not-in-replay") : MarketplacePanel.CanOpenFromTowns(_session.State) ? null : Texts.Line("hud.action-buttons.no-marketplace"),
+            Texts.Line("hud.action-buttons.trade"));
     }
 
     private static void Enable(Button button, string? refusal, string tooltip = "")

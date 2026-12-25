@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -52,7 +53,7 @@ internal sealed class GiveHeroHandler : MapEventActionHandler<GiveHeroAction>
             .FirstOrDefault(p => MovementRules.CheckTile(state, p!.Value) == MoveResult.Moved && state.HeroAt(p.Value) is null && state.ObjectCellAt(p.Value) is null);
 
     protected override string Line(GiveHeroAction action, GameState? state) =>
-        $"Give the hero {(state is not null && state.HeroRoster.Contains(action.Hero) ? state.HeroRoster.Get(action.Hero).Name : action.Hero)}";
+        Texts.Line("event.do.hero", ("hero", state is not null && state.HeroRoster.Contains(action.Hero) ? state.HeroRoster.Get(action.Hero).Name : action.Hero));
 
     protected override EventWorth Worth(IMapEventValuer valuer, GiveHeroAction action) =>
         valuer.Scope.Player is { } owner && valuer.State.HeroRoster.Contains(action.Hero) && !valuer.State.HeroLimitReached(owner)

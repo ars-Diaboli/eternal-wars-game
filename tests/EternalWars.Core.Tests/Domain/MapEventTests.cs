@@ -78,7 +78,7 @@ public class MapEventTests
         Assert.Equal(MoveResult.DecisionPending, outcome.StopReason);
         Assert.Equal(new MapPosition(2, 1), hero.Position);
         var decision = Assert.IsType<MapEventDecision>(session.State.PendingDecision);
-        Assert.Equal(["+500 Gold", "+200 experience"], decision.Lines);
+        Assert.Equal(["+500 Gold", "+200 experience"], decision.Lines.Select(l => l.Text));
         Assert.False(decision.IsQuestion);
         Assert.Equal(gold, Gold(session, Blue));
 

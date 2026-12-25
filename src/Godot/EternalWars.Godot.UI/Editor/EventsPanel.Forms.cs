@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -24,19 +25,19 @@ public partial class EventsPanel
         var scenario = _editor.Scenario;
         Heading(form switch
         {
-            "timed" => "New timed event (a player event)",
-            "cell" => "New event cell (a hero event; click the map to place its cells afterwards)",
-            "town" => "New town event",
-            _ => "New quest (give it to a quest object in that object's inspector)",
+            "timed" => Texts.Line("editor.events.form-timed"),
+            "cell" => Texts.Line("editor.events.form-cell"),
+            "town" => Texts.Line("editor.events.form-town"),
+            _ => Texts.Line("editor.events.form-quest"),
         });
         var row = Row();
-        row.AddChild(new Label { Text = "Name" });
+        row.AddChild(new Label { Text = Texts.Key("editor.events.name") });
         var name = new LineEdit { Text = _editor.MapEvents.UnusedName(form), CustomMinimumSize = UiSizes.Width(UiSizes.EventNameWidth) };
         row.AddChild(name);
 
         var message = new TextEdit
         {
-            PlaceholderText = form == "quest" ? "What the quest asks (its proposal)" : "Message (empty: none; the rewards are given anyway)",
+            PlaceholderText = form == "quest" ? Texts.Key("editor.events.quest-proposal") : Texts.Key("editor.events.message"),
             CustomMinimumSize = UiSizes.Height(60),
             WrapMode = TextEdit.LineWrappingMode.Boundary,
         };
@@ -46,9 +47,9 @@ public partial class EventsPanel
         if (form is "timed" or "town")
         {
             var days = Row();
-            days.AddChild(new Label { Text = "First day" });
+            days.AddChild(new Label { Text = Texts.Key("editor.events.first-day") });
             first = days.AddSpin(null, 1, 1, 9999);
-            days.AddChild(new Label { Text = "then every (days, 0 = once)" });
+            days.AddChild(new Label { Text = Texts.Key("editor.events.then-every") });
             every = days.AddSpin(null, 0, 0, 999);
         }
 
@@ -58,16 +59,16 @@ public partial class EventsPanel
         {
             var who = new HFlowContainer();
             _box.AddChild(who);
-            who.AddChild(new Label { Text = "For (none ticked: every player)" });
+            who.AddChild(new Label { Text = Texts.Key("editor.events.for-players") });
             players = [.. scenario.Players.Select(p => new CheckBox { Text = p.Name })];
             players.ForEach(p => who.AddChild(p));
-            people = new CheckBox { Text = "people", ButtonPressed = true };
-            computers = new CheckBox { Text = "computers", ButtonPressed = form == "town" };
+            people = new CheckBox { Text = Texts.Key("editor.events.people"), ButtonPressed = true };
+            computers = new CheckBox { Text = Texts.Key("editor.events.computers"), ButtonPressed = form == "town" };
             who.AddChild(people);
             who.AddChild(computers);
             if (form == "cell")
             {
-                once = new CheckBox { Text = "only once", ButtonPressed = true };
+                once = new CheckBox { Text = Texts.Key("editor.events.only-once"), ButtonPressed = true };
                 who.AddChild(once);
             }
         }
@@ -81,7 +82,7 @@ public partial class EventsPanel
         {
             var flow = new HFlowContainer();
             _box.AddChild(flow);
-            flow.AddChild(new Label { Text = "Towns" });
+            flow.AddChild(new Label { Text = Texts.Key("editor.events.towns") });
             foreach (var town in scenario.ObjectsOf<Town>().OrderBy(t => t.Id.Value))
             {
                 var box = new CheckBox { Text = town.Name };
@@ -90,11 +91,11 @@ public partial class EventsPanel
             }
 
             var build = Row();
-            build.AddChild(new Label { Text = "Build (ids, comma-separated)" });
-            buildings = new LineEdit { PlaceholderText = "tavern, marketplace", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            build.AddChild(new Label { Text = Texts.Key("editor.events.build") });
+            buildings = new LineEdit { PlaceholderText = Texts.Key("editor.events.build-example"), SizeFlagsHorizontal = SizeFlags.ExpandFill };
             build.AddChild(buildings);
             var hire = Row();
-            hire.AddChild(new Label { Text = "More to hire" });
+            hire.AddChild(new Label { Text = Texts.Key("editor.events.more-hire") });
             line = Inspector.PicturePicker.Add(hire, null, Inspector.PickerItems.Creatures(scenario, c => !scenario.Creatures.IsUpgrade(c.Id)), lines.FirstOrDefault()?.Id.Value ?? "");
             growth = hire.AddSpin(null, 0, -999, 999);
         }
@@ -102,40 +103,42 @@ public partial class EventsPanel
         OptionButton? questKind = null;
         SpinBox? amount = null;
         LineEdit? questId = null;
-        var questKinds = (string[])["Reach a level", "Bring gold", "Bring creatures (id, count)", "Bring an artifact (id)", "Beat a monster (name or object id)",
-            "Beat a hero (name or hero id)", "Be the roster hero (id)", "Be a player (slot 1…)"];
+        var questKinds = (string[])[Texts.Line("editor.events.quest-level"), Texts.Line("editor.events.quest-gold"),
+            Texts.Line("editor.events.quest-creatures"), Texts.Line("editor.events.quest-artifact"), Texts.Line("editor.events.quest-monster"),
+            Texts.Line("editor.events.quest-hero"), Texts.Line("editor.events.quest-be-hero"), Texts.Line("editor.events.quest-be-player")];
         if (form == "quest")
         {
             var ask = Row();
-            ask.AddChild(new Label { Text = "Asks" });
+            ask.AddChild(new Label { Text = Texts.Key("editor.events.asks") });
             questKind = ask.AddOptions(questKinds);
             amount = ask.AddSpin(null, 5, 0, 999_999);
-            questId = new LineEdit { PlaceholderText = "id or name", CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth) };
+            questId = new LineEdit { PlaceholderText = Texts.Key("editor.events.id-name"), CustomMinimumSize = UiSizes.Width(UiSizes.FormPickerWidth) };
             ask.AddChild(questId);
         }
 
-        _box.AddChild(new Label { Text = form == "quest" ? "Rewards for completing it" : "Rewards (negative resources and creatures take)" });
+        _box.AddChild(new Label { Text = form == "quest" ? Texts.Key("editor.events.rewards-quest") : Texts.Key("editor.events.rewards") });
         var rewards = new GridContainer { Columns = 6 };
         _box.AddChild(rewards);
-        var resources = Enum.GetValues<ResourceType>().Select(r => (r, rewards.AddSpin(r.ToString(), 0, -99_999, 99_999))).ToList();
-        var experience = rewards.AddSpin("Experience", 0, 0, 999_999);
-        var attack = rewards.AddSpin("Attack", 0, 0, 99);
-        var defense = rewards.AddSpin("Defense", 0, 0, 99);
-        var power = rewards.AddSpin("Power", 0, 0, 99);
-        var knowledge = rewards.AddSpin("Knowledge", 0, 0, 99);
-        var morale = rewards.AddSpin("Morale", 0, -3, 3);
-        var luck = rewards.AddSpin("Luck", 0, -3, 3);
+        var resources = Enum.GetValues<ResourceType>().Select(r => (r, rewards.AddSpin(r.Name(), 0, -99_999, 99_999))).ToList();
+        var experience = rewards.AddSpin(Texts.Line("stat.experience"), 0, 0, 999_999);
+        var attack = rewards.AddSpin(Texts.Line("stat.attack"), 0, 0, 99);
+        var defense = rewards.AddSpin(Texts.Line("stat.defense"), 0, 0, 99);
+        var power = rewards.AddSpin(Texts.Line("stat.spell-power"), 0, 0, 99);
+        var knowledge = rewards.AddSpin(Texts.Line("stat.knowledge"), 0, 0, 99);
+        var morale = rewards.AddSpin(Texts.Line("stat.morale"), 0, -3, 3);
+        var luck = rewards.AddSpin(Texts.Line("stat.luck"), 0, -3, 3);
         var creatureRow = Row();
-        creatureRow.AddChild(new Label { Text = "Creatures" });
+        creatureRow.AddChild(new Label { Text = Texts.Key("editor.events.creatures") });
         var creatureItems = Inspector.PickerItems.Creatures(scenario);
         var creature = Inspector.PicturePicker.Add(creatureRow, null, creatureItems, creatureItems.FirstOrDefault()?.Key ?? "");
         var count = creatureRow.AddSpin(null, 0, -9999, 9999);
-        creatureRow.AddChild(new Label { Text = "Artifact" });
-        var artifact = Inspector.PicturePicker.Add(creatureRow, null, [Inspector.PickerItem.None("— none —"), .. Inspector.PickerItems.Artifacts(scenario)], "");
+        creatureRow.AddChild(new Label { Text = Texts.Key("editor.events.artifact") });
+        var artifact = Inspector.PicturePicker.Add(creatureRow, null, [Inspector.PickerItem.None(Texts.Line("editor.events.no-artifact")),
+            .. Inspector.PickerItems.Artifacts(scenario)], "");
 
         var buttons = Row();
         var problem = new Label { Modulate = ErrorColour };
-        Button(buttons, "Create", () =>
+        Button(buttons, Texts.Line("editor.events.create"), () =>
         {
             var reward = new SimpleRewards
             {
@@ -178,7 +181,7 @@ public partial class EventsPanel
 
             if (_editor.MapEvents.Add(definition) is not EditResult.Ok)
             {
-                problem.Text = "The name is empty or another event has it.";
+                problem.Text = Texts.Key("editor.events.name-taken");
                 return;
             }
 
@@ -186,7 +189,7 @@ public partial class EventsPanel
             PlacingCells = form == "cell" ? eventName : null;
             Select(eventName);
         });
-        Button(buttons, "Cancel", () =>
+        Button(buttons, Texts.Key("common.cancel"), () =>
         {
             _form = null;
             Later();
@@ -197,7 +200,7 @@ public partial class EventsPanel
     /// <summary>The quest form's stage (<see cref="QuestForms"/>): what it asks, the proposal and the rewards.</summary>
     private static QuestStage Quest(GameState scenario, int kind, int amount, string id, string proposal, SimpleRewards rewards)
     {
-        proposal = string.IsNullOrWhiteSpace(proposal) ? "Help me, traveller." : proposal;
+        proposal = string.IsNullOrWhiteSpace(proposal) ? Texts.Line("editor.events.quest-proposal-default") : proposal;
         var given = rewards.Actions().ToArray();
         // A monster or a hero may be given by its name (ADR-257); the quest keeps the id.
         int Monster() => ObjectNames.Find(scenario, id) is MonsterGuard monster ? monster.Id.Value

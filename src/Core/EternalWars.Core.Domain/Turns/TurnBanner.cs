@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
 
@@ -31,11 +32,11 @@ public sealed record TurnBanner(string Text, PlayerId? Player, TownTypeId? Crest
         var lasting = state.Players.Count(p => p.IsHuman && !p.IsDefeated) > 1;
         if (state.IsSimultaneous)
         {
-            return new TurnBanner("Everyone's turn", null, null, lasting);
+            return new TurnBanner(Texts.Line("turn.everyone"), null, null, lasting);
         }
 
         var player = state.CurrentPlayer;
-        return !lasting && !player.IsHuman ? null : new TurnBanner($"{player.Name}'s turn", player.Id, CrestOf(state, player), lasting);
+        return !lasting && !player.IsHuman ? null : new TurnBanner(Texts.Line("turn.player", ("player", player.Name)), player.Id, CrestOf(state, player), lasting);
     }
 
     /// <summary>The town type of <paramref name="player"/>'s crest: its first town's (<see cref="Player.StartTown"/>), else its first town now.</summary>
@@ -66,8 +67,8 @@ public static class TurnClockText
 
     /// <summary>What the pill says: the time left; while a battle stops the clock, so; once the time is up, that the turn ends.</summary>
     public static string Pill(double secondsLeft, bool stopped, bool up) =>
-        up ? "Time is up: the turn ends as soon as it can"
-        : stopped ? $"{Time(secondsLeft)} stopped during the battle"
+        up ? Texts.Line("turn.time-up")
+        : stopped ? Texts.Line("turn.clock-stopped", ("time", Time(secondsLeft)))
         : Time(secondsLeft);
 
     /// <summary>The pill is red: the last minute running, or the time up.</summary>
@@ -76,6 +77,6 @@ public static class TurnClockText
     /// <summary>The ribbon's warning at <paramref name="secondsLeft"/> left: "1 minute left!", "30 seconds left!".</summary>
     public static string Warning(int secondsLeft) =>
         secondsLeft % 60 == 0 && secondsLeft > 0
-            ? secondsLeft == 60 ? "1 minute left!" : $"{secondsLeft / 60} minutes left!"
-            : secondsLeft == 1 ? "1 second left!" : $"{secondsLeft} seconds left!";
+            ? Texts.Plural("turn.minutes-left", secondsLeft / 60)
+            : Texts.Plural("turn.seconds-left", secondsLeft);
 }

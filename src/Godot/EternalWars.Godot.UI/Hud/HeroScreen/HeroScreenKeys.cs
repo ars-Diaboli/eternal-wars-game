@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud.HeroScreen;
@@ -29,12 +30,12 @@ public static class HeroScreenKeys
     public static readonly IReadOnlyDictionary<HeroKey, (string Action, Key Key, bool Ctrl, string Label)> All =
         new Dictionary<HeroKey, (string, Key, bool, string)>
         {
-            [HeroKey.Back] = ("hero_back", Key.Escape, false, "Back"),
-            [HeroKey.Close] = ("hero_close", Key.H, false, "Close"),
-            [HeroKey.PreviousHero] = ("hero_previous", Key.Bracketleft, false, "Previous hero"),
-            [HeroKey.NextHero] = ("hero_next", Key.Bracketright, false, "Next hero"),
-            [HeroKey.NextTab] = ("hero_next_tab", Key.Tab, true, "Spell book"),
-            [HeroKey.ActionMenu] = ("hero_action_menu", Key.Menu, false, "Actions"),
+            [HeroKey.Back] = ("hero_back", Key.Escape, false, Texts.Key("common.back")),
+            [HeroKey.Close] = ("hero_close", Key.H, false, Texts.Key("common.close")),
+            [HeroKey.PreviousHero] = ("hero_previous", Key.Bracketleft, false, Texts.Key("hero.keys.previous-hero")),
+            [HeroKey.NextHero] = ("hero_next", Key.Bracketright, false, Texts.Key("hero.keys.next-hero")),
+            [HeroKey.NextTab] = ("hero_next_tab", Key.Tab, true, Texts.Key("hero.keys.spell-book")),
+            [HeroKey.ActionMenu] = ("hero_action_menu", Key.Menu, false, Texts.Key("hero.keys.actions")),
         };
 
     /// <summary>The controller's button for a key, where it has one (ADR-304).</summary>
@@ -67,7 +68,7 @@ public static class HeroScreenKeys
     }
 
     /// <summary>The label with its key, as the status bar shows it: "Previous hero ([)".</summary>
-    public static string Hint(HeroKey key) => $"{All[key].Label} ({KeyName(key)})";
+    public static string Hint(HeroKey key) => $"{Texts.Line(All[key].Label)} ({KeyName(key)})";
 
     /// <summary>Whether <paramref name="event"/> presses <paramref name="key"/>: its action, or its default key without the action.</summary>
     public static bool Pressed(InputEvent @event, HeroKey key)

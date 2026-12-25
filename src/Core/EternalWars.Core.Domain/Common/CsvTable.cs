@@ -6,8 +6,9 @@ namespace EternalWars.Core.Domain.Common;
 /// <summary>
 /// The spreadsheet-friendly CSV shared by the content tables (<c>CreatureTable</c>, <c>HeroTable</c>, ADR-044):
 /// the delimiter comes from the header row (comma, semicolon or tab; a leading <c>sep=;</c> line wins), quotes follow
-/// RFC 4180, columns are matched by header name case-insensitively (unknown columns are ignored), empty rows and rows
-/// whose first cell starts with <c>#</c> are skipped, and list cells separate items with <c>;</c> or <c>|</c>.
+/// RFC 4180, a line break inside a quoted cell is one <c>\n</c> however the file ends its lines, columns are matched by
+/// header name case-insensitively (unknown columns are ignored), empty rows and rows whose first cell starts with <c>#</c>
+/// are skipped, and list cells separate items with <c>;</c> or <c>|</c>.
 /// </summary>
 public sealed class CsvTable
 {
@@ -117,7 +118,7 @@ public sealed class CsvTable
                 {
                     quoted = false;
                 }
-                else
+                else if (c != '\r' || i + 1 >= body.Length || body[i + 1] != '\n')
                 {
                     line += c == '\n' ? 1 : 0;
                     cell.Append(c);

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Editing;
@@ -30,7 +31,7 @@ public static partial class MapGoTo
         var results = new List<MapLink>();
         if (Tile(state.Map, query, level) is { } tile)
         {
-            results.Add(new MapLink($"Tile {Where(state.Map, tile)}", tile));
+            results.Add(new MapLink(Texts.Line("editor.goto.tile", ("place", Where(state.Map, tile))), tile));
         }
 
         results.AddRange(ById(state, query));
@@ -56,7 +57,8 @@ public static partial class MapGoTo
             foreach (var found in byKind[index].OrderBy(o => o.Id.Value))
             {
                 var name = found.Name is { } own && own != found.Definition.Name ? $"{own} ({found.Definition.Name})" : found.Definition.Name;
-                yield return new MapLink($"{name} at {Where(map, found.VisitPosition)}", found.VisitPosition, found.Id);
+                yield return new MapLink(Texts.Line("editor.goto.object", ("object", name), ("place", Where(map, found.VisitPosition))),
+                    found.VisitPosition, found.Id);
             }
         }
     }
@@ -91,12 +93,14 @@ public static partial class MapGoTo
         var map = state.Map;
         if (state.Objects.FirstOrDefault(o => o.Id.Value == id) is { } found)
         {
-            yield return new MapLink($"#{id}: {found.Name ?? found.Definition.Name} at {Where(map, found.VisitPosition)}", found.VisitPosition, found.Id);
+            yield return new MapLink(Texts.Line("editor.goto.id-object", ("id", id), ("object", found.Name ?? found.Definition.Name),
+                ("place", Where(map, found.VisitPosition))), found.VisitPosition, found.Id);
         }
 
         if (state.Heroes.FirstOrDefault(h => h.Id.Value == id) is { } hero)
         {
-            yield return new MapLink($"#{id}: {hero.Name}, hero at {Where(map, hero.Position)}", hero.Position, Hero: hero.Id);
+            yield return new MapLink(Texts.Line("editor.goto.id-hero", ("id", id), ("hero", hero.Name), ("place", Where(map, hero.Position))),
+                hero.Position, Hero: hero.Id);
         }
     }
 
@@ -105,16 +109,19 @@ public static partial class MapGoTo
     {
         var map = state.Map;
         var named = new List<(string Name, MapLink Link)>();
-        named.AddRange(state.Heroes.Select(h => (h.Name, new MapLink($"{h.Name}: hero at {Where(map, h.Position)}", h.Position, Hero: h.Id))));
+        named.AddRange(state.Heroes.Select(h => (h.Name, new MapLink(Texts.Line("editor.goto.hero", ("hero", h.Name),
+            ("place", Where(map, h.Position))), h.Position, Hero: h.Id))));
         named.AddRange(state.Objects
             .Where(o => o.Name is not null)
-            .Select(o => (o.Name!, new MapLink($"{o.Name}: {o.Definition.Name} at {Where(map, o.VisitPosition)}", o.VisitPosition, o.Id))));
+            .Select(o => (o.Name!, new MapLink(Texts.Line("editor.goto.named-object", ("name", o.Name), ("object", o.Definition.Name),
+                ("place", Where(map, o.VisitPosition))), o.VisitPosition, o.Id))));
         var cells = state.MapEvents.Set.Cells;
         foreach (var definition in state.MapEvents.Set.Events)
         {
             if (cells.FirstOrDefault(c => c.Event == definition.Name) is { } cell)
             {
-                named.Add((definition.Name, new MapLink($"{definition.Name}: event at {Where(map, cell.Position)}", cell.Position)));
+                named.Add((definition.Name, new MapLink(Texts.Line("editor.goto.event", ("event", definition.Name),
+                    ("place", Where(map, cell.Position))), cell.Position)));
             }
         }
 
@@ -123,7 +130,9 @@ public static partial class MapGoTo
 
     /// <summary>"12, 7", and "underground" on a map's second level.</summary>
     private static string Where(AdventureMap map, MapPosition position) =>
-        $"{position.X}, {position.Y}{(map.Levels > 1 ? position.Level == 0 ? " on the surface" : " underground" : "")}";
+        map.Levels == 1 ? Texts.Line("editor.place.tile", ("x", position.X), ("y", position.Y))
+        : position.Level == 0 ? Texts.Line("editor.place.on-surface", ("x", position.X), ("y", position.Y))
+        : Texts.Line("editor.place.underground", ("x", position.X), ("y", position.Y));
 
     // ASCII digits only: \d also takes other scripts' digits, which int.Parse refuses.
     [GeneratedRegex(@"^\s*([0-9]{1,3})\s*[,\s]\s*([0-9]{1,3})(?:\s*[,\s]\s*([0-9]))?\s*$")]

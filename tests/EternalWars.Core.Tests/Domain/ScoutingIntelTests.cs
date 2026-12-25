@@ -109,13 +109,13 @@ public class ScoutingIntelTests
         Assert.NotNull(AdventureIntel.ScoutBattleHero(state, battle, BattleSide.Attacker, Blue)!.Details!.Skills); // its own hero in full
 
         var sheet = InfoSheets.BattleHero(state, battle, BattleSide.Defender, Blue, detailed: false)!;
-        Assert.StartsWith("Attack ", sheet.Lines[0]);
-        Assert.DoesNotContain(sheet.Lines, l => l.StartsWith("Army:", StringComparison.Ordinal)); // the army stands on the field
+        Assert.StartsWith("Attack ", sheet.Text[0]);
+        Assert.DoesNotContain(sheet.Text, l => l.StartsWith("Army:", StringComparison.Ordinal)); // the army stands on the field
 
         var own = InfoSheets.BattleHero(state, battle, BattleSide.Attacker, Blue, detailed: false)!;
-        Assert.Contains(own.Lines, l => l.Contains($"Mana {battle.ManaOf(BattleSide.Attacker)}/", StringComparison.Ordinal) && !l.Contains("Movement", StringComparison.Ordinal));
-        Assert.DoesNotContain(own.Lines, l => l.StartsWith("Army:", StringComparison.Ordinal));
-        Assert.Contains(InfoSheets.Hero(state, state.GetHero(A), Blue, false).Lines, l => l.StartsWith("Army:", StringComparison.Ordinal)); // on the map it has one
+        Assert.Contains(own.Text, l => l.Contains($"Mana {battle.ManaOf(BattleSide.Attacker)}/", StringComparison.Ordinal) && !l.Contains("Movement", StringComparison.Ordinal));
+        Assert.DoesNotContain(own.Text, l => l.StartsWith("Army:", StringComparison.Ordinal));
+        Assert.Contains(InfoSheets.Hero(state, state.GetHero(A), Blue, false).Text, l => l.StartsWith("Army:", StringComparison.Ordinal)); // on the map it has one
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class ScoutingIntelTests
         var battle = state.Battle!;
 
         Assert.True(AdventureIntel.ScoutBattleHero(state, battle, BattleSide.Defender, Blue)!.Veiled);
-        Assert.Contains("Veiled.", InfoSheets.BattleHero(state, battle, BattleSide.Defender, Blue, detailed: false)!.Lines);
+        Assert.Contains("Veiled.", InfoSheets.BattleHero(state, battle, BattleSide.Defender, Blue, detailed: false)!.Text);
 
         Assert.Equal(SkillLevel.None, AdventureIntel.ScoutingInBattle(state, battle, new PlayerId(7))); // a player only watching
 

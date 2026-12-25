@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Network;
 
@@ -11,7 +12,7 @@ namespace EternalWars.Core.Network;
 internal sealed class PausePolicy(SeatManager seats)
 {
     /// <summary>The pause as the clients were last told it.</summary>
-    private string? _sent;
+    private KeyedLine? _sent;
 
     private IReadOnlyList<PausedPlayer> _sentWaiting = [];
 
@@ -25,7 +26,7 @@ internal sealed class PausePolicy(SeatManager seats)
     /// The remote colours that hold the game up, with why: those whose player left, and one nobody has joined whose turn it is or that fights the
     /// battle. Nothing holds up a game not started or over.
     /// </summary>
-    public IReadOnlyList<(PlayerId Seat, string Reason)> Waiting(GameState state)
+    public IReadOnlyList<(PlayerId Seat, KeyedLine Reason)> Waiting(GameState state)
     {
         if (!state.IsStarted || state.IsOver)
         {
@@ -34,7 +35,7 @@ internal sealed class PausePolicy(SeatManager seats)
 
         // Every open battle's: on a simultaneous day each person may fight one (ADR-366).
         var sides = state.OpenBattles.SelectMany(b => new[] { b.Attacker, b.Defender }).Where(p => !p.IsComputer).Select(p => p.Owner).ToList();
-        var waiting = new List<(PlayerId, string)>();
+        var waiting = new List<(PlayerId, KeyedLine)>();
         foreach (var seat in seats.RemoteSeats.Where(s => seats.PlayerAt(s) is null && !state.GetPlayer(s).IsDefeated))
         {
             if (seats.LeftReason(seat) is { } left)
@@ -43,24 +44,28 @@ internal sealed class PausePolicy(SeatManager seats)
             }
             else if (state.CurrentPlayer.Id == seat || sides.Contains(seat))
             {
-                waiting.Add((seat, $"Nobody plays {state.GetPlayer(seat).Name} yet."));
+                waiting.Add((seat, KeyedLine.Of("lan.pause.nobody", ("player", state.GetPlayer(seat).Name))));
             }
         }
 
         return waiting;
     }
 
-    /// <summary>Why the game is paused, in words, as the players see it; null while it goes on.</summary>
-    public string? Reason(GameState state) => Reason(Waiting(state), state);
+    /// <summary>Why the game is paused, as the players see it; null while it goes on.</summary>
+    public KeyedLine? Reason(GameState state) => Reason(Waiting(state), state);
 
-    private static string? Reason(IReadOnlyList<(PlayerId Seat, string Reason)> waiting, GameState state) => waiting is { Count: > 0 }
-        ? $"{string.Join(" ", waiting.Select(w => w.Reason))} The game waits for a player to join "
-          + $"{string.Join(", ", waiting.Select(w => state.GetPlayer(w.Seat).Name))}, or for the host to let the computer play it."
+    private static KeyedLine? Reason(IReadOnlyList<(PlayerId Seat, KeyedLine Reason)> waiting, GameState state) => waiting is { Count: > 0 }
+        ? KeyedLine.Of("lan.pause.reason",
+            ("reasons", waiting.Select(w => w.Reason).Aggregate((all, next) => KeyedLine.Of("common.two-sentences", ("first", all), ("second", next)))),
+            ("players", Names(waiting, state)))
         : null;
+
+    private static string Names(IEnumerable<(PlayerId Seat, KeyedLine Reason)> waiting, GameState state) =>
+        string.Join(", ", waiting.Select(w => state.GetPlayer(w.Seat).Name));
 
     /// <summary>The refusal of every command while the game is paused; null while it goes on.</summary>
     public CommandResult? Refusal(GameState state) => Waiting(state) is { Count: > 0 } waiting
-        ? CommandResult.Rejected($"The game is paused: waiting for {string.Join(", ", waiting.Select(w => state.GetPlayer(w.Seat).Name))}.")
+        ? CommandResult.Rejected(KeyedLine.Of("refusal.lan.paused-for", ("players", Names(waiting, state))))
         : null;
 
     /// <summary>Runs the host's command that lets the computer play a colour, through the pause (<see cref="IsHandingOver"/>).</summary>

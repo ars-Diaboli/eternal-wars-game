@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Players;
 
 namespace EternalWars.Core.Domain.Game.Conditions;
@@ -10,23 +11,24 @@ internal sealed class ObtainArtifactHandler : ScenarioConditionHandler
 
     public override bool IsVictory => true;
 
-    public override string Describe(GameState state, ScenarioCondition condition) => $"Obtain {ArtifactName(state, condition.Artifact)}";
+    public override KeyedLine Describe(GameState state, ScenarioCondition condition) => KeyedLine.Of("condition.obtain",
+        ("artifact", ArtifactName(state, condition.Artifact)));
 
     public override bool WonBy(GameState state, ScenarioCondition condition, Player player) =>
         condition.Artifact is { } artifact && state.Heroes.Concat(state.GarrisonHeroes).Any(h => h.Artifacts.Has(artifact) && OwnTeam(state, h.Owner, player));
 
-    public override string Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
-        $"{player.Name} obtained {ArtifactName(state, condition.Artifact)}.";
+    public override KeyedLine Achieved(GameState state, Player player, ScenarioCondition condition, string? heroName) =>
+        KeyedLine.Of("end.obtained", ("player", player.Name), ("artifact", ArtifactName(state, condition.Artifact)));
 
     public override MapIssue? Problem(GameState scenario, ScenarioCondition condition, string name)
     {
         if (condition.Artifact is not { } artifact || !scenario.Artifacts.Contains(artifact))
         {
-            return Missing(condition, "names an unknown artifact");
+            return new(IssueSeverity.Error, Texts.Line("check.condition.no-artifact", ("condition", name)));
         }
 
         return scenario.Heroes.Any(h => h.Artifacts.Has(artifact) && OwnedAtStart(scenario, condition, h.Owner))
-            ? new(IssueSeverity.Warning, $"'{name}': a hero carries it from the start, so the game would end at once.")
+            ? new(IssueSeverity.Warning, Texts.Line("check.condition.artifact-carried", ("condition", name)))
             : null;
     }
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Generation;
 using Godot;
@@ -14,7 +15,7 @@ namespace EternalWars.Godot.UI.Editor.Template;
 internal sealed partial class TemplateTopRow : HFlowContainer
 {
     private readonly Label _title = new() { CustomMinimumSize = UiSizes.Width(180), ClipText = true };
-    private readonly OptionButton _shipped = new() { TooltipText = "Open a shipped template, read-only: Save keeps a copy in your templates folder" };
+    private readonly OptionButton _shipped = new() { TooltipText = Texts.Key("template.top.shipped-tip") };
     private readonly OptionButton _size = new();
     private readonly LineEdit _seed = new() { CustomMinimumSize = UiSizes.Width(170) };
     private TemplateEditorSession _session = null!;
@@ -27,9 +28,9 @@ internal sealed partial class TemplateTopRow : HFlowContainer
     {
         (_session, _host, _say) = (session, host, say);
         AddChild(_title);
-        Button(this, "New", () => _host.Files.New(), UiIcon.New);
-        Button(this, "Open…", () => _host.Files.Open(), UiIcon.Load);
-        _shipped.AddItem("Shipped…");
+        Button(this, Texts.Line("template.top.new"), () => _host.Files.New(), UiIcon.New);
+        Button(this, Texts.Line("template.top.open"), () => _host.Files.Open(), UiIcon.Load);
+        _shipped.AddItem(Texts.Line("template.top.shipped"));
         foreach (var template in _host.Files.Shipped)
         {
             _shipped.AddItem(template.Name);
@@ -44,19 +45,19 @@ internal sealed partial class TemplateTopRow : HFlowContainer
             }
         };
         AddChild(_shipped);
-        Button(this, "Save", () => _host.Files.Save());
-        Button(this, "Save as", () => _host.Files.SaveAs(), UiIcon.SaveAs);
+        Button(this, Texts.Key("common.save"), () => _host.Files.Save());
+        Button(this, Texts.Line("template.top.save-as"), () => _host.Files.SaveAs(), UiIcon.SaveAs);
         AddChild(new VSeparator());
-        AddZone("+ Start", ZoneType.PlayerStart);
-        AddZone("+ AI start", ZoneType.AiStart);
-        AddZone("+ Treasure", ZoneType.Treasure);
-        AddZone("+ Junction", ZoneType.Junction);
-        AddChild(presets.Menu("+ Preset", "Add a zone with a preset's settings", presets.Add, userOnly: false));
+        AddZone(Texts.Line("template.top.add-start"), ZoneType.PlayerStart);
+        AddZone(Texts.Line("template.top.add-ai-start"), ZoneType.AiStart);
+        AddZone(Texts.Line("template.top.add-treasure"), ZoneType.Treasure);
+        AddZone(Texts.Line("template.top.add-junction"), ZoneType.Junction);
+        AddChild(presets.Menu(Texts.Line("template.top.add-preset"), Texts.Line("template.top.add-preset-tip"), presets.Add, userOnly: false));
         AddChild(new VSeparator());
         AddChild(_size);
         _seed.Text = ((ulong)System.Random.Shared.NextInt64()).ToString(CultureInfo.InvariantCulture);
         AddChild(_seed);
-        Button(this, "Generate", generate, UiIcon.Generate);
+        Button(this, Texts.Line("template.top.generate"), generate, UiIcon.Generate);
 
         void AddZone(string text, ZoneType type) => Button(this, text, () =>
         {
@@ -90,13 +91,13 @@ internal sealed partial class TemplateTopRow : HFlowContainer
     {
         if (!ulong.TryParse(_seed.Text.Trim(), CultureInfo.InvariantCulture, out var seed))
         {
-            _say("Enter a numeric seed.");
+            _say(Texts.Line("editor.generate.enter-seed"));
             return null;
         }
 
         if (!TemplateValidator.IsValid(_session.Template, _host.Content))
         {
-            _say("Fix the errors first.");
+            _say(Texts.Line("template.top.fix-first"));
             return null;
         }
 

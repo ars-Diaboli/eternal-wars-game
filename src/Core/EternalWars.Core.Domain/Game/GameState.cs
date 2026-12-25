@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -316,7 +317,7 @@ public sealed class GameState
     internal int CurrentPlayerPlace => OpenTurnIn is { } open ? IndexOf(open) : CurrentPlayerIndex;
 
     /// <summary>The player; an unknown id refuses the command that names it (<see cref="CommandRefusedException"/>).</summary>
-    public Player GetPlayer(PlayerId id) => FindPlayer(id) ?? throw new CommandRefusedException($"Unknown player {id}.");
+    public Player GetPlayer(PlayerId id) => FindPlayer(id) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.unknown-player", ("player", id.Value + 1)));
 
     /// <summary>The player with the id, or null; a loop over the few players (it runs inside the AI's loops, ADR-436).</summary>
     private Player? FindPlayer(PlayerId id)
@@ -335,7 +336,7 @@ public sealed class GameState
     public bool HasPlayer(PlayerId id) => _players.Any(p => p.Id == id);
 
     /// <summary>A hero on the map or in a town's garrison (ADR-112); an unknown id refuses the command that names it.</summary>
-    public Hero GetHero(HeroId id) => FindHero(id) ?? throw new CommandRefusedException($"Unknown hero {id}.");
+    public Hero GetHero(HeroId id) => FindHero(id) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.unknown-hero", ("hero", id.Value)));
 
     /// <summary>A hero on the map or in a town's garrison; null when there is none (a hero defeated and gone).</summary>
     public Hero? FindHero(HeroId id) => _index.HeroById(id) ?? GarrisonHero(id);
@@ -407,9 +408,10 @@ public sealed class GameState
     public int? MaxTeams { get; internal set; }
 
     /// <summary>Why <paramref name="teams"/> teams are not allowed on this map, or null when they are.</summary>
-    public string? TeamCountProblem(int teams) =>
+    public KeyedLine? TeamCountProblem(int teams) =>
         teams < (MinTeams ?? 1) || teams > (MaxTeams ?? MaxPlayers)
-            ? $"This map is played by {(MinTeams == MaxTeams ? $"{MinTeams}" : $"{MinTeams ?? 1} to {MaxTeams ?? MaxPlayers}")} teams, not {teams}."
+            ? MinTeams == MaxTeams ? KeyedLine.Of("refusal.teams.exact", ("teams", MinTeams), ("asked", teams))
+                : KeyedLine.Of("refusal.teams.range", ("least", MinTeams ?? 1), ("most", MaxTeams ?? MaxPlayers), ("asked", teams))
             : null;
 
     /// <summary>The map events (ADR-115): the author's events and what changed while the game ran.</summary>
@@ -431,7 +433,7 @@ public sealed class GameState
     public bool IsGuarded(MapPosition position) => _index.IsGuarded(position);
 
     /// <summary>The map object; an unknown id refuses the command that names it (<see cref="CommandRefusedException"/>).</summary>
-    public MapObject GetObject(MapObjectId id) => FindObject(id) ?? throw new CommandRefusedException($"Unknown map object {id}.");
+    public MapObject GetObject(MapObjectId id) => FindObject(id) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.unknown-object", ("object", id.Value)));
 
     public MapObject? FindObject(MapObjectId id) => _index.ObjectById(id);
 

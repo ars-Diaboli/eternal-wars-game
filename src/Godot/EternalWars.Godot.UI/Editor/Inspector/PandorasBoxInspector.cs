@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.Shared.Controls;
@@ -19,12 +20,13 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
     protected override void Show(InspectorForm form, IReadOnlyList<PandorasBox> boxes)
     {
         form.In(InspectorPart.Contents);
-        if (form.Single(boxes, "the contents, guard and message") is { } box)
+        if (form.Single(boxes, Texts.Line("editor.pandora.the-contents")) is { } box)
         {
             ShowContents(form, box);
         }
 
-        form.EventChoice("Runs the hero event", MapEventKind.Hero, ObjectProperties.BoxEvent.Shared(boxes), name => ObjectProperties.BoxEvent.Apply(form.Editor, boxes, name));
+        form.EventChoice(Texts.Line("editor.pandora.event"), MapEventKind.Hero, ObjectProperties.BoxEvent.Shared(boxes),
+            name => ObjectProperties.BoxEvent.Apply(form.Editor, boxes, name));
     }
 
     private static void ShowContents(InspectorForm form, PandorasBox box)
@@ -32,45 +34,45 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
         var panel = form.In(InspectorPart.Contents);
         var c = box.Contents;
         var changed = new List<Action<Action>>();
-        panel.AddHeading("Gives (hidden from the players until opened; an empty box is an error)");
+        panel.AddHeading(Texts.Line("editor.pandora.gives"));
         var resourceRow = new HFlowContainer();
         panel.AddChild(resourceRow);
-        var resources = Enum.GetValues<ResourceType>().Select(r => (Resource: r, Spin: resourceRow.AddSpin(r.ToString(), c.Resources[r], 0, 1000000))).ToList();
+        var resources = Enum.GetValues<ResourceType>().Select(r => (Resource: r, Spin: resourceRow.AddSpin(r.Name(), c.Resources[r], 0, 1000000))).ToList();
         var heroRow = new HFlowContainer();
         panel.AddChild(heroRow);
-        var experience = heroRow.AddSpin("XP", c.Experience, 0, 1000000);
-        var mana = heroRow.AddSpin("Mana", c.Mana, 0, 999);
-        var morale = heroRow.AddSpin("Morale (next battle)", c.Morale, 0, PandorasBoxRules.MaxMoraleOrLuck);
-        var luck = heroRow.AddSpin("Luck (next battle)", c.Luck, 0, PandorasBoxRules.MaxMoraleOrLuck);
+        var experience = heroRow.AddSpin(Texts.Line("editor.object.xp"), c.Experience, 0, 1000000);
+        var mana = heroRow.AddSpin(Texts.Line("stat.mana"), c.Mana, 0, 999);
+        var morale = heroRow.AddSpin(Texts.Line("editor.pandora.morale"), c.Morale, 0, PandorasBoxRules.MaxMoraleOrLuck);
+        var luck = heroRow.AddSpin(Texts.Line("editor.pandora.luck"), c.Luck, 0, PandorasBoxRules.MaxMoraleOrLuck);
         var statRow = new HFlowContainer();
         panel.AddChild(statRow);
-        var stats = Enum.GetValues<PrimaryStat>().Select(s => (Stat: s, Spin: statRow.AddSpin(s.ToString(), c.Stat(s), 0, 99))).ToList();
+        var stats = Enum.GetValues<PrimaryStat>().Select(s => (Stat: s, Spin: statRow.AddSpin(s.Name(), c.Stat(s), 0, 99))).ToList();
         foreach (var spin in resources.Select(r => r.Spin).Concat(stats.Select(s => s.Spin)).Concat([experience, mana, morale, luck]))
         {
             changed.Add(apply => InspectorForm.OnNumber(spin, false, _ => apply()));
         }
 
-        panel.AddHeading("Skills (raised to at least this level)");
-        List<PickerItem> skillItems = [PickerItem.None("— none —"), .. InspectorForm.SkillItems()];
-        var levelItems = Enum.GetValues<SkillLevel>().Where(l => l > SkillLevel.None).Select(l => (l.ToString(), l)).ToList();
+        panel.AddHeading(Texts.Line("editor.pandora.skills"));
+        List<PickerItem> skillItems = [PickerItem.None(Texts.Line("editor.inspector.none")), .. InspectorForm.SkillItems()];
+        var levelItems = Enum.GetValues<SkillLevel>().Where(l => l > SkillLevel.None).Select(l => (l.Name(), l)).ToList();
         var skills = c.Skills.OrderBy(s => s.Key).Select(s => (s.Key.Value, s.Value)).Append(("", SkillLevel.Basic)).Select(entry =>
         {
             var row = new HBoxContainer();
             panel.AddChild(row);
-            var skill = PicturePicker.Add(row, "Skill", skillItems, entry.Item1);
+            var skill = PicturePicker.Add(row, Texts.Line("editor.pandora.skill"), skillItems, entry.Item1);
             var level = row.AddChoice("at", levelItems, entry.Item2);
             changed.Add(apply => skill.Picked += _ => apply());
             changed.Add(apply => level.Button.ItemSelected += _ => apply());
             return (Skill: skill, Level: level);
         }).ToList();
 
-        panel.AddHeading("Artifacts");
-        List<PickerItem> artifactItems = [PickerItem.None("— none —"), .. form.ArtifactItems()];
+        panel.AddHeading(Texts.Line("editor.pandora.artifacts"));
+        List<PickerItem> artifactItems = [PickerItem.None(Texts.Line("editor.inspector.none")), .. form.ArtifactItems()];
         var artifacts = c.Artifacts.Select(a => a.Value).Append("").Select(id =>
         {
             var row = new HBoxContainer();
             panel.AddChild(row);
-            var artifact = PicturePicker.Add(row, "Artifact", artifactItems, id);
+            var artifact = PicturePicker.Add(row, Texts.Line("editor.object.artifact"), artifactItems, id);
             changed.Add(apply => artifact.Picked += _ => apply());
             return artifact;
         }).ToList();
@@ -78,14 +80,15 @@ internal sealed class PandorasBoxInspector : InspectorSection<PandorasBox>
         var messages = form.In(InspectorPart.Messages);
         var messageRow = new HBoxContainer();
         messages.AddChild(messageRow);
-        messageRow.AddChild(new Label { Text = "Message" });
-        var message = new LineEdit { Text = box.Message ?? "", CustomMinimumSize = UiSizes.Width(UiSizes.InspectorTextWidth), PlaceholderText = "Shown when the box opens (optional)" };
+        messageRow.AddChild(new Label { Text = Texts.Key("editor.object.message") });
+        var message = new LineEdit { Text = box.Message ?? "", CustomMinimumSize = UiSizes.Width(UiSizes.InspectorTextWidth),
+            PlaceholderText = Texts.Key("editor.pandora.message-tip") };
         messageRow.AddChild(message);
 
         List<(PicturePicker Creature, SpinBox Count)>? joining = null, guard = null;
         void Changed() => Apply();
-        joining = form.StackRows(panel, "Creatures that join the hero", c.Creatures, Changed);
-        guard = form.StackRows(form.In(InspectorPart.Guard), "Fought after \"open?\"; none = unguarded", box.Guard, Changed);
+        joining = form.StackRows(panel, Texts.Line("editor.pandora.joining"), c.Creatures, Changed);
+        guard = form.StackRows(form.In(InspectorPart.Guard), Texts.Line("editor.pandora.guards"), box.Guard, Changed);
 
         void Apply() => form.Edit(() => form.Editor.Contents.SetPandorasBox(
             box.Id,

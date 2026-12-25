@@ -2,6 +2,8 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using Godot;
 
@@ -23,7 +25,7 @@ internal static class HeroInspector
         var heroes = form.Editor.Heroes;
         var row = new HBoxContainer();
         panel.AddChild(row);
-        row.AddChild(new Label { Text = "Name" });
+        row.AddChild(new Label { Text = Texts.Key("editor.hero.name") });
         var name = new LineEdit { Text = hero.Name, MaxLength = Hero.NameLength, CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNameWidth) };
         // A field applies only a change typed over the value shown, while the hero still has it: one freed after an undo must not apply again.
         var shownName = hero.Name;
@@ -39,13 +41,14 @@ internal static class HeroInspector
         name.TextSubmitted += _ => ApplyName();
         name.FocusExited += ApplyName;
         row.AddChild(name);
-        var portrait = PicturePicker.Add(row, "Portrait", [PickerItem.None("(its own)"), .. form.HeroItems()], hero.Portrait?.Value ?? "");
+        var portrait = PicturePicker.Add(row, Texts.Line("editor.hero.portrait"),
+            [PickerItem.None(Texts.Line("editor.hero.own-portrait")), .. form.HeroItems()], hero.Portrait?.Value ?? "");
         portrait.Picked += picked => form.Edit(() => heroes.SetPortrait(hero.Id, picked.Length > 0 ? new HeroTypeId(picked) : (HeroTypeId?)null));
 
         var biography = new TextEdit
         {
             Text = hero.Biography ?? "",
-            PlaceholderText = "Biography (shown on the hero screen)",
+            PlaceholderText = Texts.Key("editor.hero.biography"),
             WrapMode = TextEdit.LineWrappingMode.Boundary,
             CustomMinimumSize = UiSizes.Size(UiSizes.InspectorNoteWidth, 72),
         };
@@ -62,15 +65,16 @@ internal static class HeroInspector
 
         var skills = new HFlowContainer();
         panel.AddChild(skills);
-        skills.AddChild(new Label { Text = "Skills" });
+        skills.AddChild(new Label { Text = Texts.Key("editor.hero.skills") });
         foreach (var (skill, level) in hero.Skills.Levels.Where(s => s.Key != BuiltInSkills.Tactics).OrderBy(s => BuiltInSkills.Get(s.Key).Name, StringComparer.Ordinal))
         {
             var definition = BuiltInSkills.Get(skill);
-            var choice = skills.AddChoice(definition.Name, Enum.GetValues<SkillLevel>().Where(l => l <= definition.MaxLevel).Select(l => (l == SkillLevel.None ? "(remove)" : l.ToString(), l)), level);
+            var choice = skills.AddChoice(definition.Name, Enum.GetValues<SkillLevel>().Where(l => l <= definition.MaxLevel).Select(l => (l == SkillLevel.None ? Texts.Line("editor.hero.remove-skill") : l.Name(), l)), level);
             choice.Button.ItemSelected += _ => form.Edit(() => heroes.SetSkill(hero.Id, skill, choice.Value()));
         }
 
-        var add = PicturePicker.Add(skills, null, [PickerItem.None("Add a skill…"), .. InspectorForm.SkillItems().Where(i => i.Key != BuiltInSkills.Tactics && !hero.Skills.Levels.ContainsKey(i.Key))], "");
+        var add = PicturePicker.Add(skills, null, [PickerItem.None(Texts.Line("editor.hero.add-skill")),
+            .. InspectorForm.SkillItems().Where(i => i.Key != BuiltInSkills.Tactics && !hero.Skills.Levels.ContainsKey(i.Key))], "");
         add.Picked += picked =>
         {
             if (picked.Length > 0)
@@ -85,37 +89,46 @@ internal static class HeroInspector
         var panel = form.In(InspectorPart.Identity);
         var scenario = form.Scenario;
         var heroes = form.Editor.Heroes;
-        panel.AddChild(new Label { Text = $"{hero.Name} ({scenario.GetPlayer(hero.Owner).Name}) at {hero.Position}" });
+        panel.AddChild(new Label { Text = Texts.Line("editor.hero.where", ("hero", hero.Name), ("player", scenario.GetPlayer(hero.Owner).Name),
+            ("position", hero.Position)) });
         Custom(form, panel, hero);
         var identity = new HBoxContainer();
         panel.AddChild(identity);
-        var type = PicturePicker.Add(identity, "Hero", [PickerItem.None("(custom)"), .. form.HeroItems()], hero.Definition?.Value ?? "");
+        var type = PicturePicker.Add(identity, Texts.Line("editor.hero.hero"), [PickerItem.None(Texts.Line("editor.hero.custom")), .. form.HeroItems()], hero.Definition?.Value ?? "");
         type.Picked += picked => form.Edit(() => heroes.SetType(hero.Id, picked.Length > 0 ? new HeroTypeId(picked) : (HeroTypeId?)null));
         var placeholder = new CheckBox
         {
-            Text = "Placeholder",
+            Text = Texts.Key("editor.hero.placeholder"),
             ButtonPressed = hero.IsPlaceholder,
-            TooltipText = "Becomes a random roster hero of its owner's faction when the game starts (ADR-126); its place, army and artifacts stay.",
+            TooltipText = Texts.Key("editor.hero.placeholder-tip"),
         };
         placeholder.Toggled += on => form.Edit(() => heroes.SetPlaceholder(hero.Id, on));
         identity.AddChild(placeholder);
         if (hero.IsPlaceholder)
         {
-            panel.AddChild(new Label { Text = "Placeholder: a random hero of the owner's faction replaces its type, stats, skills and spells at game start." });
+            panel.AddChild(new Label { Text = Texts.Key("editor.hero.placeholder-note") });
         }
 
         if (hero.Definition is not null)
         {
-            panel.AddChild(new Label { Text = $"{hero.Class.DisplayName()}; prefers {hero.PreferredCreature}; specialty {hero.Specialty}; skills {hero.Skills}" });
+            var creature = hero.PreferredCreature is { } line && scenario.Creatures.TryGet(line, out var known) ? known.Name : hero.PreferredCreature?.Value;
+            panel.AddChild(new Label
+            {
+                Text = Texts.Line("editor.hero.definition", ("class", hero.Class.DisplayName()), ("creature", creature),
+                    ("specialty", hero.Specialty?.Describe(scenario.Spells)), ("skills", InfoSheets.SkillsText(hero.Skills.Levels) ?? Texts.Line("inspector.none"))),
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
+            });
         }
 
         var stats = new HBoxContainer();
         panel.AddChild(stats);
-        var attack = stats.AddSpin("Attack", hero.Attack, 0, 99);
-        var defense = stats.AddSpin("Defense", hero.Defense, 0, 99);
-        var spellPower = stats.AddSpin("Power", hero.SpellPower, 0, 99);
-        var knowledge = stats.AddSpin("Knowledge", hero.Knowledge, 0, 99);
-        var tactics = stats.AddChoice("Tactics", Enum.GetValues<SkillLevel>().Where(s => s <= SkillLevel.Expert).Select(s => (s.ToString(), s)), hero.Tactics);
+        var attack = stats.AddSpin(Texts.Line("stat.attack"), hero.Attack, 0, 99);
+        var defense = stats.AddSpin(Texts.Line("stat.defense"), hero.Defense, 0, 99);
+        var spellPower = stats.AddSpin(Texts.Line("stat.spell-power"), hero.SpellPower, 0, 99);
+        var knowledge = stats.AddSpin(Texts.Line("stat.knowledge"), hero.Knowledge, 0, 99);
+        var tactics = stats.AddChoice(Texts.Line("editor.hero.tactics"),
+            Enum.GetValues<SkillLevel>().Where(s => s <= SkillLevel.Expert).Select(s => (s.Name(), s)), hero.Tactics);
         void ApplyStats() => form.Edit(() => heroes.SetStats(
             hero.Id, (int)attack.Value, (int)defense.Value, tactics.Value(), (int)spellPower.Value, (int)knowledge.Value));
         InspectorForm.OnNumber(attack, false, _ => ApplyStats());
@@ -126,8 +139,8 @@ internal static class HeroInspector
 
         var spirit = new HBoxContainer();
         panel.AddChild(spirit);
-        var morale = spirit.AddSpin("Morale", hero.Morale, -5, 5);
-        var luck = spirit.AddSpin("Luck", hero.Luck, -5, 5);
+        var morale = spirit.AddSpin(Texts.Line("stat.morale"), hero.Morale, -5, 5);
+        var luck = spirit.AddSpin(Texts.Line("stat.luck"), hero.Luck, -5, 5);
         void ApplySpirit() => form.Edit(() => heroes.SetMoraleAndLuck(hero.Id, (int)morale.Value, (int)luck.Value));
         InspectorForm.OnNumber(morale, false, _ => ApplySpirit());
         InspectorForm.OnNumber(luck, false, _ => ApplySpirit());
@@ -135,10 +148,10 @@ internal static class HeroInspector
         panel = form.In(InspectorPart.Contents);
         var machines = new HBoxContainer();
         panel.AddChild(machines);
-        machines.AddChild(new Label { Text = "War machines" });
+        machines.AddChild(new Label { Text = Texts.Key("editor.hero.war-machines") });
         var boxes = Enum.GetValues<WarMachineSlot>().Select(slot =>
         {
-            var box = new CheckBox { Text = slot.ToString(), ButtonPressed = hero.WarMachines.Contains(slot) };
+            var box = new CheckBox { Text = slot.Name(), ButtonPressed = hero.WarMachines.Contains(slot) };
             machines.AddChild(box);
             return (Slot: slot, Box: box);
         }).ToList();
@@ -147,7 +160,7 @@ internal static class HeroInspector
             box.Toggled += _ => form.Edit(() => heroes.SetWarMachines(hero.Id, boxes.Where(b => b.Box.ButtonPressed).Select(b => b.Slot).ToHashSet()));
         }
 
-        panel.AddHeading("Army");
+        panel.AddHeading(Texts.Line("editor.hero.army"));
         var creatures = form.ArmyItems();
         for (var slot = 0; slot < Army.SlotCount; slot++)
         {
@@ -170,9 +183,9 @@ internal static class HeroInspector
     /// <summary>The hero's spell book and the spells in it (ADR-120): a book box, one row per spell and an empty row to add another.</summary>
     private static void ShowSpells(InspectorForm form, Hero hero)
     {
-        var book = new CheckBox { Text = "Spell book", ButtonPressed = hero.HasSpellBook };
+        var book = new CheckBox { Text = Texts.Key("editor.hero.spell-book"), ButtonPressed = hero.HasSpellBook };
         form.Box.AddChild(book);
-        List<PickerItem> items = [PickerItem.None("— none —"), .. InspectorForm.SpellItems(form.Scenario.Spells.All)];
+        List<PickerItem> items = [PickerItem.None(Texts.Line("editor.inspector.none")), .. InspectorForm.SpellItems(form.Scenario.Spells.All)];
         var rows = new HFlowContainer();
         form.Box.AddChild(rows);
         var choices = hero.Spells.Keys.Select(k => k.Value).Append("").Select(id => PicturePicker.Add(rows, null, items, id)).ToList();
@@ -193,12 +206,12 @@ internal static class HeroInspector
     private static void ShowArtifacts(InspectorForm form, Hero hero)
     {
         var scenario = form.Scenario;
-        List<PickerItem> items = [PickerItem.None("— none —"), .. form.ArtifactItems(bySlot: true)];
+        List<PickerItem> items = [PickerItem.None(Texts.Line("editor.inspector.none")), .. form.ArtifactItems(bySlot: true)];
 
         // Written scrolls the hero has (ADR-136) are not catalog rows; list them so an edit keeps them. A blank scroll gets its spell at game start.
         foreach (var id in hero.Artifacts.AllWorn.Select(w => w.Id).Concat(hero.Artifacts.Backpack).Select(a => a.Value).Where(id => items.All(i => i.Key != id)).Distinct())
         {
-            items.Add(scenario.Artifacts.TryGet(id, out var written) ? PickerItem.Of(id, written.Name, $"{written.Slot}") : PickerItem.Of(id, id, ""));
+            items.Add(scenario.Artifacts.TryGet(id, out var written) ? PickerItem.Of(id, written.Name, written.Slot.Name()) : PickerItem.Of(id, id, ""));
         }
 
         var changed = new List<PicturePicker>();
@@ -215,8 +228,8 @@ internal static class HeroInspector
             }).ToList();
         }
 
-        var worn = Rows("Worn artifacts", hero.Artifacts.AllWorn.Select(w => w.Id.Value));
-        var backpack = Rows("Backpack", hero.Artifacts.Backpack.Select(a => a.Value));
+        var worn = Rows(Texts.Line("editor.hero.worn"), hero.Artifacts.AllWorn.Select(w => w.Id.Value));
+        var backpack = Rows(Texts.Line("editor.hero.backpack"), hero.Artifacts.Backpack.Select(a => a.Value));
         void Apply() => form.Edit(() => form.Editor.Heroes.SetArtifacts(
             hero.Id,
             [.. worn.Select(w => w.Value()).Where(a => a.Length > 0)],

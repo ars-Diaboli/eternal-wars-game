@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -45,9 +46,10 @@ public class LanRulesTests
     [Fact]
     public void ALobbysColour_SaysWhoPlaysIt_AndOnlyAnOpenRemoteOneCanBeTaken()
     {
-        var host = new LobbySeat(Blue, "Blue", SeatKind.Host, "Ann", "");
-        var computer = new LobbySeat(Red, "Red", SeatKind.Computer, null, "");
-        var open = new LobbySeat(new PlayerId(2), "Green", SeatKind.Remote, null, "");
+        var details = KeyedLine.Written("");
+        var host = new LobbySeat(Blue, "Blue", SeatKind.Host, "Ann", details);
+        var computer = new LobbySeat(Red, "Red", SeatKind.Computer, null, details);
+        var open = new LobbySeat(new PlayerId(2), "Green", SeatKind.Remote, null, details);
         var taken = open with { Player = "Bob" };
 
         Assert.Equal(["Ann (host)", "computer", "open", "Bob"], new[] { host, computer, open, taken }.Select(LanListing.WhoPlays));
@@ -66,6 +68,6 @@ public class LanRulesTests
         LanAccept.Route(nowhere, null, null);
         Assert.True(nowhere.IsClosed);
         Assert.True(client.TryReceive(out var message));
-        Assert.Equal(new JoinRefused(LanAccept.NoGameYet), message);
+        Assert.Equal(JoinRefused.For(LanAccept.NoGameYet), message);
     }
 }

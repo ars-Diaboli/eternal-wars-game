@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using Godot;
 
@@ -18,15 +19,17 @@ public sealed class ScatterTool(EditorToolContext context) : TileBrushTool(conte
     private bool _keepPathsOpen = true;
     private bool _marking;
 
-    public override string Name => "Scatter";
+    public override string Id => "scatter";
+
+    public override string Name => Texts.Line("editor.tool.scatter");
 
     public override Key? Shortcut => Key.C;
 
-    public override string ClickHint => "Scatter: drag over the map to scatter scenery that suits the terrain";
+    public override string ClickHint => Texts.Line("editor.scatter.hint");
 
     public override UiIcon? Icon => UiIcon.ToolScatter;
 
-    protected override string StrokeDescription => "Scatter scenery";
+    protected override string StrokeDescription => Texts.Line("editor.scatter.scatter-scenery");
 
     private ScatterOptions Options => new(_density, _kinds, _keepPathsOpen);
 
@@ -35,14 +38,14 @@ public sealed class ScatterTool(EditorToolContext context) : TileBrushTool(conte
         var density = new SpinBox
         {
             MinValue = 1, MaxValue = 100, Value = _density, Format = "%d %%",
-            TooltipText = "How many of the free tiles under the brush get scenery",
+            TooltipText = Texts.Key("editor.scatter.density-tip"),
         };
         density.ValueChanged += v => _density = (int)v;
-        options.Labelled("Density", density);
+        options.Labelled(Texts.Line("editor.scatter.density"), density);
         var keep = new CheckBox
         {
-            Text = "Keep paths open", ButtonPressed = _keepPathsOpen,
-            TooltipText = "Leaves a piece out where it would close a way between the tiles round it, or to an entrance",
+            Text = Texts.Key("editor.scatter.keep-paths"), ButtonPressed = _keepPathsOpen,
+            TooltipText = Texts.Key("editor.scatter.keep-paths-tip"),
         };
         keep.Toggled += on => _keepPathsOpen = on;
         options.Add(keep);
@@ -55,30 +58,28 @@ public sealed class ScatterTool(EditorToolContext context) : TileBrushTool(conte
             var box = new CheckBox
             {
                 Text = char.ToUpperInvariant(text[0]) + text[1..], ButtonPressed = _kinds.Contains(kind),
-                TooltipText = $"Whether {text} scenery is scattered",
+                TooltipText = Texts.Line("editor.scatter.kind-tip", ("kind", text)),
             };
             box.Toggled += on => _ = on ? _kinds.Add(kind) : _kinds.Remove(kind);
             options.Add(box);
             boxes.Add((kind, box));
         }
 
-        var all = new Button { Text = "All", TooltipText = "Ticks every kind" };
+        var all = new Button { Text = Texts.Key("editor.scatter.all"), TooltipText = Texts.Key("editor.scatter.all-tip") };
         all.Pressed += () => boxes.ForEach(b => b.Box.ButtonPressed = true);
         options.Add(all);
-        var none = new Button { Text = "None", TooltipText = "Unticks every kind" };
+        var none = new Button { Text = Texts.Key("editor.scatter.none"), TooltipText = Texts.Key("editor.scatter.none-tip") };
         none.Pressed += () => boxes.ForEach(b => b.Box.ButtonPressed = false);
         options.Add(none);
 
-        var selection = new Button { Text = "Scatter in selection", TooltipText = "Scatters over the selected tiles (one undo step)" };
+        var selection = new Button { Text = Texts.Key("editor.scatter.selection"), TooltipText = Texts.Key("editor.scatter.selection-tip") };
         selection.Pressed += () => Context.Say(
             Editor.Selection.Tiles.Count == 0
-                ? "Select the tiles first (the Select tool's rectangle)"
+                ? Texts.Line("editor.scatter.select-first")
                 : Said(ScatterEditor.ScatterSelection(Editor, Options)));
         options.Add(selection);
         options.Hint(
-            "Drag over the map to mark tiles; on release the ticked kinds of scenery that suit the terrain are scattered there. Roads, rivers, " +
-            "objects and event cells stay free. " +
-            "Undo, then the same stroke, gives the same scenery.");
+            Texts.Line("editor.scatter.help"));
     }
 
     public override void Release()
@@ -115,5 +116,5 @@ public sealed class ScatterTool(EditorToolContext context) : TileBrushTool(conte
     /// <summary>While the button is held: every tile the stroke has marked, with the brush where it is now.</summary>
     protected override IEnumerable<MapPosition> Outline(MapPosition tile) => _marking ? _marked.Union(base.Outline(tile)) : base.Outline(tile);
 
-    private static string Said(int placed) => placed == 0 ? "No scenery fits there" : $"Scattered {placed} piece(s) of scenery";
+    private static string Said(int placed) => placed == 0 ? Texts.Line("editor.scatter.nothing-fits") : Texts.Plural("editor.scatter.scattered", placed);
 }

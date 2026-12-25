@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Domain.Commands.CommandGuard;
 
@@ -39,7 +40,7 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
         var town = TownService.OwnTown(state, player, townId);
         if (orders.Count == 0)
         {
-            throw new CommandRefusedException("Nothing to recruit.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.recruit.nothing"));
         }
 
         var garrison = new Army(town.Garrison.Slots);
@@ -83,27 +84,29 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
     /// </summary>
     private Creatures.CreatureDefinition CheckRecruit(Town town, Common.CreatureId creature, int count, IReadOnlyDictionary<Common.CreatureId, int> waiting, Army army)
     {
-        var line = TownRules.LineOf(state, town, creature) ?? throw new CommandRefusedException($"{town.Name} does not recruit '{creature}'.");
+        var line = TownRules.LineOf(state, town, creature) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.recruit.not-here",
+            ("town", town.Name), ("creature", creature)));
         var upgraded = creature != line.Id;
         if (town.DwellingLevel(line.Id) < (upgraded ? 2 : 1))
         {
-            throw new CommandRefusedException(upgraded ? $"The {line.Name} dwelling is not upgraded." : $"{town.Name} has no {line.Name} dwelling.");
+            throw new CommandRefusedException(upgraded ? KeyedLine.Of("refusal.recruit.not-upgraded", ("creature", line.Name))
+                : KeyedLine.Of("refusal.recruit.no-dwelling", ("town", town.Name), ("creature", line.Name)));
         }
 
         var left = waiting.GetValueOrDefault(line.Id);
         if (count < 1 || count > left)
         {
-            throw new CommandRefusedException($"Only {left} {line.Name} can be recruited.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.recruit.only-left", ("left", left), ("creature", line.Name)));
         }
 
-        return army.CanAccept(creature) ? line : throw new CommandRefusedException("There is no free slot for the recruits.");
+        return army.CanAccept(creature) ? line : throw new CommandRefusedException(KeyedLine.Of("refusal.recruit.no-slot"));
     }
 
     internal void UpgradeStack(PlayerId player, MapObjectId townId, TownArmy which, int slot)
     {
         var town = TownService.OwnTown(state, player, townId);
         var (army, hero) = ArmyOf(town, which, null);
-        var stack = (Army.IsValidSlot(slot) ? army[slot] : null) ?? throw new CommandRefusedException("The slot is empty.");
+        var stack = (Army.IsValidSlot(slot) ? army[slot] : null) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.slot-empty"));
         Refuse(TownRules.CheckUpgradeLine(state, town, stack.Creature, out var found));
         var line = found!;
 
@@ -120,7 +123,7 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
         var plan = TownPlans.Upgrade(state, town);
         if (plan.IsEmpty)
         {
-            throw new CommandRefusedException($"Nothing in {town.Name} can be upgraded that you can pay for.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.upgrade.nothing", ("town", town.Name)));
         }
 
         economy.Spend(player, plan.Cost);
@@ -157,13 +160,13 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
         Refuse(UndeadTransformer.CheckTown(town));
         if (orders.Count == 0 || orders.DistinctBy(o => (o.Army, o.Slot)).Count() != orders.Count)
         {
-            throw new CommandRefusedException("Pick each stack to transform once.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.transform.once"));
         }
 
         var planned = orders.Select(order =>
         {
             var (army, hero) = ArmyOf(town, order.Army, null);
-            var stack = (Army.IsValidSlot(order.Slot) ? army[order.Slot] : null) ?? throw new CommandRefusedException("The slot is empty.");
+            var stack = (Army.IsValidSlot(order.Slot) ? army[order.Slot] : null) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.slot-empty"));
             var (transform, refusal) = UndeadTransformer.Of(state, town, stack.Creature, stack.Count, order.Line);
             Refuse(refusal);
             return (Army: army, Hero: hero, order.Slot, Transform: transform!);
@@ -225,7 +228,7 @@ internal sealed class TownArmyService(GameState state, IEventPublisher events, E
         var hero = TownRules.VisitingHero(state, town);
         if (hero is null || (expected is { } id && hero.Id != id))
         {
-            throw new CommandRefusedException($"No own hero is visiting {town.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.town.no-visitor", ("town", town.Name)));
         }
 
         return (hero.Army, hero);

@@ -117,9 +117,9 @@ public class TownScreenFoundationTests
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
         var footman = state.Creatures.Get(BuiltInCreatures.Footman);
 
-        Assert.Contains("cannot upgrade", TownRules.CheckUpgradeLine(state, town, "inferno.imp", out _)); // another town's creature
-        Assert.Contains("cannot upgrade", TownRules.CheckUpgradeLine(state, town, footman.UpgradesTo!.Value, out _)); // upgraded already
-        Assert.Contains("not upgraded", TownRules.CheckUpgradeLine(state, town, footman.Id, out _));
+        Assert.Contains("cannot upgrade", TownRules.CheckUpgradeLine(state, town, "inferno.imp", out _)?.Text); // another town's creature
+        Assert.Contains("cannot upgrade", TownRules.CheckUpgradeLine(state, town, footman.UpgradesTo!.Value, out _)?.Text); // upgraded already
+        Assert.Contains("not upgraded", TownRules.CheckUpgradeLine(state, town, footman.Id, out _)?.Text);
 
         town.SetDwelling(footman.Id, 2);
         Assert.Null(TownRules.CheckUpgradeLine(state, town, footman.Id, out var line));

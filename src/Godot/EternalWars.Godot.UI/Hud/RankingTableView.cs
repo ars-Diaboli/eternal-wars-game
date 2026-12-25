@@ -39,7 +39,7 @@ public partial class RankingTableView : VBoxContainer
         var lead = view.Rows.FirstOrDefault(row => row.Highlight) ?? (view.Rows.Count > 0 ? view.Rows[0] : null);
         if (lead is null)
         {
-            _lead.Text = Texts.Line("ranking.empty");
+            _lead.Text = Texts.Key("ranking.empty");
             return;
         }
 

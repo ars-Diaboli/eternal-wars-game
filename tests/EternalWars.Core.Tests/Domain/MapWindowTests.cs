@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
@@ -274,7 +275,7 @@ public class MapWindowTests
             new ArtifactGained(A, "rusted-blade", ArtifactSource.Pickup),
             new LootFound(A, wheel.Id, new ResourceSet(Gold: 1000), "rusted-blade"),
             new SignRead(A, wheel.Id, "Beware"),
-            new MapObjectRefused(A, wheel.Id, "Not enough resources to pay."),
+            new MapObjectRefused(A, wheel.Id, KeyedLine.Written("Not enough resources to pay.")),
             new HeroPrimaryStatRaised(A, PrimaryStat.Attack, 1, 2),
             new CreatureBankPlundered(wheel.Id, A, new ResourceSet(Gold: 1000), null),
         ];

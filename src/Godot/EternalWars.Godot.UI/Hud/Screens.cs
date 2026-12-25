@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Widgets;
 using Godot;
 
@@ -74,9 +75,9 @@ public static class Screens
     /// so its top and bottom line up with theirs (a text button's height in a row without one: a window's title), its "×" in the same
     /// proportion as the other icons. It follows the row as its buttons change.
     /// </summary>
-    public static Button CloseButton(Action close, string label = "Close")
+    public static Button CloseButton(Action close, string? label = null)
     {
-        var button = new Button { Text = label }.WithIcon(UiIcon.Close);
+        var button = new Button { Text = label ?? Texts.Key("common.close") }.WithIcon(UiIcon.Close);
         button.Pressed += close;
         button.TreeEntered += () =>
         {

@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Core.Generation;
 using Godot;
@@ -11,7 +12,7 @@ internal static class TemplateEditorControls
     public static void Button(Container parent, string text, Action pressed, UiIcon? icon = null)
     {
         var button = new Button { Text = text };
-        if (text == "Save")
+        if (text == Texts.Key("common.save"))
         {
             button.WithIcon(UiIcon.Save);
         }
@@ -34,7 +35,7 @@ internal static class TemplateEditorControls
     }
 
     /// <summary>"1 zone", "3 zones".</summary>
-    public static string Zones(int count) => count == 1 ? "1 zone" : $"{count} zones";
+    public static string Zones(int count) => Texts.Plural("template.zones", count);
 
     public static UiIcon ZoneIcon(ZoneType type) => type switch
     {

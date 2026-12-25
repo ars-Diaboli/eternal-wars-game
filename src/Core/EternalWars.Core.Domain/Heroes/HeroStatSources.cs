@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Heroes;
 
@@ -34,12 +35,12 @@ public sealed record StatSource(string Source, int Amount);
 /// </summary>
 public static class HeroStatSources
 {
-    public const string Base = "Base";
-    public const string LevelsAndVisits = "Levels and visits";
-    public const string Own = "Hero";
-    public const string NoArmy = "No army";
-    public const string SlowestCreature = "Slowest creature";
-    public const string PreparationDay = "Preparation day";
+    public static string Base => Texts.Line("hero.source.base");
+    public static string LevelsAndVisits => Texts.Line("hero.source.levels");
+    public static string Own => Texts.Line("hero.source.own");
+    public static string NoArmy => Texts.Line("hero.source.no-army");
+    public static string SlowestCreature => Texts.Line("hero.source.slowest");
+    public static string PreparationDay => Texts.Line("hero.source.preparation");
 
     /// <summary>The lines of <paramref name="stat"/>, the first one the hero's own.</summary>
     public static IReadOnlyList<StatSource> Of(GameState state, Hero hero, HeroStat stat)
@@ -131,7 +132,7 @@ public static class HeroStatSources
         {
             new(Own, hero.MovementBonusPercent),
             new(logistics, SkillEffects.WithSpecialty(hero, BuiltInSkills.Logistics, SkillEffects.MovementPercent(hero.SkillLevelOf(BuiltInSkills.Logistics)))),
-            new($"{logistics} specialty", SkillEffects.FlatSpecialty(hero, BuiltInSkills.Logistics)),
+            new(Texts.Line("hero.source.specialty", ("skill", logistics)), SkillEffects.FlatSpecialty(hero, BuiltInSkills.Logistics)),
         };
         percents.AddRange(Worn(state, hero).Select(w => new StatSource(w.Name, w.Bonus.MovementPercent)));
         var percentTotal = percents.Sum(p => p.Amount);

@@ -297,6 +297,8 @@
       play (`--pipelines` measures it)
 - [x] Localisation pipeline (ADR-496): keyed text tables in Core per language, Godot's `TranslationServer` fed from them, a Language
       setting, the pseudo-language; the main menu, the game menu, the end screen, the leaderboard and the achievements moved
+- [x] The other screens' lines in the text tables (ADR-756): the new-game, HUD, hero, town and battle screens, the information sheets,
+      refusals, question cards, LAN notices, the editor and the map generator's findings; a rule gives its reason as a key
 - [x] Automated AI-vs-AI balance (ADR-495): `sim balance` plays every faction pairing from both seats; win rates with 95 % intervals
 - [x] Creature worth by fights to the end (ADR-507): tiers 1–3 of the playable towns scaled down to tier 4 at 2.5 per tier, upgrades ×1.15 (never below their base), growth in range, the Inferno tier-4 lines swapped; `sim worth`
 - [x] Tier-4 growth 2 and 2.5 with a half growth (ADR-509), the lines and upgrades tuned to ADR-507

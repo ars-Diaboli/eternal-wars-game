@@ -167,7 +167,8 @@ public partial class SpellBookView : Control
         _content = content;
         _chapterList =
         [
-            new SpellBookChapter("All spells", SpellBookArt.AllChapters, UiIcons.Get(UiIcon.Spells, HeroSpellBook.EmblemSize), [.. content.Chapters.Where(c => c.Spells).SelectMany(c => c.Entries)]),
+            new SpellBookChapter(Texts.Line("book.spell-book.all-spells"), SpellBookArt.AllChapters,
+                UiIcons.Get(UiIcon.Spells, HeroSpellBook.EmblemSize), [.. content.Chapters.Where(c => c.Spells).SelectMany(c => c.Entries)]),
             .. content.Chapters,
         ];
         if (owner)
@@ -304,7 +305,7 @@ public partial class SpellBookView : Control
             return;
         }
 
-        var titles = content.Categories.Select(SpellCategories.Title).Prepend("All").ToList();
+        var titles = content.Categories.Select(SpellCategories.Title).Prepend(Texts.Line("book.spell-book.all")).ToList();
         var left = (BookSize.X - (titles.Count * TabStep) + (TabStep - TabWidth)) / 2;
         for (var i = 0; i < titles.Count; i++)
         {
@@ -313,7 +314,7 @@ public partial class SpellBookView : Control
             var tab = new Button
             {
                 Text = titles[i],
-                TooltipText = i == 0 ? "Every kind of spell" : $"{titles[i]} only",
+                TooltipText = i == 0 ? Texts.Line("book.spell-book.every-kind") : Texts.Line("book.spell-book.only", ("kind", titles[i])),
                 FocusMode = FocusModeEnum.None,
                 MouseDefaultCursorShape = CursorShape.PointingHand,
             };
@@ -471,7 +472,7 @@ public partial class SpellBookView : Control
         _spread = Math.Clamp(_spread, 0, last);
         var left = new Rect2(Sheet.Position.X + 54, Sheet.Position.Y + 36, (Sheet.Size.X / 2) - 98, Sheet.Size.Y - 72);
         var right = new Rect2(Sheet.Position.X + (Sheet.Size.X / 2) + 44, left.Position.Y, left.Size.X, left.Size.Y);
-        var kind = Category is { } category ? SpellCategories.Title(category) : "All kinds";
+        var kind = Category is { } category ? SpellCategories.Title(category) : Texts.Line("book.spell-book.all-kinds");
         var pageEntries = entries.Skip(_spread * PerPage).Take(PerPage).ToList();
         var details = new SpellBookDetails(new Vector2(right.Size.X - 24, right.Size.Y - 92))
         {
@@ -507,17 +508,19 @@ public partial class SpellBookView : Control
     {
         var what = Category switch
         {
-            null => "spells",
-            SpellCategory.Buff => "buffs",
-            SpellCategory.Debuff => "debuffs",
-            { } category => $"{SpellCategories.Title(category).ToLowerInvariant()} spells",
+            null => Texts.Line("book.spell-book.kind-any"),
+            SpellCategory.Buff => Texts.Line("book.spell-book.kind-buffs"),
+            SpellCategory.Debuff => Texts.Line("book.spell-book.kind-debuffs"),
+            { } category => Texts.Line("book.spell-book.kind-spells", ("kind", EnumNames.InSentence(SpellCategories.Title(category)))),
         };
         if (!chapter.Spells)
         {
-            return Category is { } kind ? $"No warcries among the {SpellCategories.Title(kind).ToLowerInvariant()}." : "No warcries known.";
+            return Category is { } kind ? Texts.Line("book.spell-book.no-warcries-kind", ("kind", EnumNames.InSentence(SpellCategories.Title(kind))))
+                : Texts.Line("book.spell-book.no-warcries");
         }
 
-        return _chapter == 0 ? $"No {what} in this book yet." : $"No {what} of {chapter.Title} in this book.";
+        return _chapter == 0 ? Texts.Line("book.spell-book.no-spells", ("kind", what))
+            : Texts.Line("book.spell-book.no-spells-chapter", ("kind", what), ("chapter", chapter.Title));
     }
 
     /// <summary>A page: its heading over a flourish, up to six spells in two columns of three, its number at its foot.</summary>

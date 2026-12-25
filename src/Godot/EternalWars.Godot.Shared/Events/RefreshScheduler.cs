@@ -1,4 +1,5 @@
 using EternalWars.Core.Events;
+using EternalWars.Godot.Shared.Controls;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Events;
@@ -45,6 +46,13 @@ public sealed class RefreshScheduler(Node node, Action refresh)
                 Request();
             }
         });
+        return this;
+    }
+
+    /// <summary>Requests a refresh when the language changes too, while the node is in the tree: for a view that is never opened anew (the map's HUD).</summary>
+    public RefreshScheduler OnLanguage()
+    {
+        node.WhenLanguageChanges(Request);
         return this;
     }
 

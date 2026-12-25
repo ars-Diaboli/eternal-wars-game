@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
@@ -22,7 +23,7 @@ public sealed record MapDescription(string Name, string? Holder, string? Status)
     public IReadOnlyList<string> CardLines => Holder is { } holder ? [Name, OwnerLine(holder)] : [];
 
     /// <summary>How the card and the status bar name another player as the owner.</summary>
-    internal static string OwnerLine(string holder) => $"Owner: {holder}";
+    internal static string OwnerLine(string holder) => Texts.Line("info.owner", ("player", holder));
 }
 
 /// <summary>The <see cref="MapDescription"/>s of map cells, as the viewing player may know them (the information window's rules, ADR-154).</summary>
@@ -41,16 +42,16 @@ public static class MapDescriptions
                 return null;
             case { Hero: { } hero }:
                 return new MapDescription(hero.Name, null,
-                    hero.Owner == viewer ? "Your hero" : MapDescription.OwnerLine(state.GetPlayer(hero.Owner).Name));
+                    hero.Owner == viewer ? Texts.Line("map.your-hero") : MapDescription.OwnerLine(state.GetPlayer(hero.Owner).Name));
             case { Live: { } live }:
                 return Of(state, viewer, live);
             case { Remembered: { } known }:
                 return new MapDescription(Presentation.MapCaptions.Name(known, state.Creatures),
                     known.Owner is { } then && then != viewer ? state.GetPlayer(then).Name : null,
-                    known.LastSeenDay is { } day ? Localisation.Texts.Line("map.last-seen", ("day", day)) : "Last seen here; it may have changed since.");
+                    known.LastSeenDay is { } day ? Texts.Line("map.last-seen", ("day", day)) : Texts.Line("info.last-seen-here"));
             default:
                 var ground = MapCell(state, viewer, cell, detailed: false)!;
-                return new MapDescription(ground.Title, null, (ground.Lines is [var first, ..] ? first : null));
+                return new MapDescription(ground.Title, null, (ground.Lines is [var first, ..] ? first.Text : null));
         }
     }
 
@@ -62,22 +63,22 @@ public static class MapDescriptions
         if (mapObject is not IFlaggable flaggable)
         {
             var sheet = MapObject(state, viewer, mapObject, detailed: false);
-            return new MapDescription(sheet.Title, null, (sheet.Lines is [var first, ..] ? first : null));
+            return new MapDescription(sheet.Title, null, (sheet.Lines is [var first, ..] ? first.Text : null));
         }
 
         var name = mapObject is Town town ? town.Name : mapObject.Definition.Name;
         var gives = mapObject switch
         {
-            Mine mine => $"+{N(mine.DailyYield)} {mine.Resource.ToString().ToLowerInvariant()} a day",
+            Mine mine => Texts.Line("map.mine", ("amount", mine.DailyYield), ("resource", mine.Resource.NameInSentence())),
             CreatureDwelling dwelling => Recruits(state, viewer, dwelling),
-            ResourceProvider => $"This week: {ResourceProviderRules.DescribeWeek(mapObject.Definition, state.Date)}",
+            ResourceProvider => Texts.Line("map.this-week", ("income", ResourceProviderRules.DescribeWeek(mapObject.Definition, state.Date))),
             _ => null,
         };
 
         return flaggable.Owner switch
         {
-            null => new MapDescription(name, null, gives ?? "Yours when captured"),
-            { } own when own == viewer => new MapDescription(name, null, gives is null ? "Yours" : $"Yours: {gives}"),
+            null => new MapDescription(name, null, gives ?? Texts.Line("map.unowned")),
+            { } own when own == viewer => new MapDescription(name, null, gives is null ? Texts.Line("map.yours") : Texts.Line("map.yours-gives", ("gives", gives))),
             { } other when gives is null => new MapDescription(name, null, MapDescription.OwnerLine(state.GetPlayer(other).Name)),
             { } other => new MapDescription(name, state.GetPlayer(other).Name, gives),
         };
@@ -87,6 +88,8 @@ public static class MapDescriptions
     private static string Recruits(GameState state, PlayerId viewer, CreatureDwelling dwelling)
     {
         var creature = state.Creatures.Get(dwelling.Creature).Name;
-        return dwelling.Owner == viewer ? $"{N(dwelling.Available ?? 0)} {creature} waiting" : $"Recruits {creature}";
+        return dwelling.Owner == viewer
+            ? Texts.Line("map.dwelling-waiting", ("count", dwelling.Available ?? 0), ("creature", creature))
+            : Texts.Line("map.dwelling", ("creature", creature));
     }
 }

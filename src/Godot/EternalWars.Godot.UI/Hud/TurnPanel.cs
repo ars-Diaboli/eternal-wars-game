@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.Shared.Map;
 using Godot;
@@ -51,8 +52,8 @@ public partial class TurnPanel : BoxContainer
         _session = session;
         _mine = mine ?? (() => true);
         _listed = listed ?? (() => session.State.CurrentPlayer.Id);
-        _endTurn = new Button { Text = AdventureHotkeys.Of(AdventureAction.EndTurn).Hint, Visible = endTurn, FocusMode = FocusModeEnum.None }
-            .WithIcon(UiIcon.EndTurn, HourglassSize);
+        _endTurn = new Button { Visible = endTurn, FocusMode = FocusModeEnum.None }
+            .WithIcon(UiIcon.EndTurn, HourglassSize).WithLabel(() => AdventureHotkeys.Of(AdventureAction.EndTurn).Hint);
         _endTurn.SizeFlagsHorizontal = SizeFlags.Fill;
         _endTurn.SizeFlagsVertical = SizeFlags.ExpandFill;
         _endTurn.CustomMinimumSize = new Vector2(WeekDots.Side, WeekDots.Side); // room for the ring round the hourglass
@@ -88,7 +89,8 @@ public partial class TurnPanel : BoxContainer
             .On<SimultaneousDayStarted>(session.Events)
             .On<SimultaneousDaysEnded>(session.Events)
             .On<PlayerHandedToComputer>(session.Events)
-            .On<PlayerHandedToPerson>(session.Events);
+            .On<PlayerHandedToPerson>(session.Events)
+            .OnLanguage();
     }
 
     /// <summary>Ends the current player's turn.</summary>
@@ -111,8 +113,8 @@ public partial class TurnPanel : BoxContainer
         if (_endTurn is not null)
         {
             _endTurn.Disabled = !_mine();
-            _endTurn.TooltipText = (_endTurn.Disabled ? "Not your turn" : "Ends the turn; asks first while a hero can still move")
-                + $" (day {_session.State.Date.Day} of the week)";
+            _endTurn.TooltipText = (_endTurn.Disabled ? Texts.Line("hud.turn.not-yours") : Texts.Line("hud.turn.end-tip"))
+                + " " + Texts.Line("hud.turn.day-of-week", ("day", _session.State.Date.Day));
             if (_endTurn.IsHovered())
             {
                 HoverTextChanged?.Invoke(_endTurn);

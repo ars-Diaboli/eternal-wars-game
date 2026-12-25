@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Generation;
@@ -62,7 +63,7 @@ public static class MapGenerator
         var present = ConnectionPlacer.Present(template, seed);
         foreach (var (from, to) in layout.UnmetConnections.Where(u => template.Connections.Where((c, i) => present[i]).Any(c => (c.From, c.To) == u || (c.To, c.From) == u)))
         {
-            map.Problem($"Zones {from} and {to} do not touch.");
+            map.Problem(Texts.Line("gen.zones-apart", ("from", from), ("to", to)));
         }
 
         // Each stage in turn, timed when a profile collects; false once the attempt is to stop.

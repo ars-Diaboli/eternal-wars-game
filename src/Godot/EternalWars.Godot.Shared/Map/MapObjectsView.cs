@@ -191,6 +191,7 @@ public partial class MapObjectsView : Node3D
                 context.ObjectLabelsChanged -= RefreshCaptions;
                 ArtifactColours.Changed -= RefreshArtifacts;
             });
+        Controls.TextTranslation.WhenLanguageChanges(this, RefreshCaptions);
         var events = context.Events;
         this.SubscribeWhileInTree<TilesRevealed>(events, EntrancesRevealed);
         _yards.FollowYards(events);

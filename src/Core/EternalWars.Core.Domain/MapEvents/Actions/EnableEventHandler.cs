@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -21,5 +22,6 @@ internal sealed class EnableEventHandler : MapEventActionHandler<EnableEventActi
     }
 
     protected override string Line(EnableEventAction action, GameState? state) =>
-        $"{(action.Enabled ? "Enable" : "Disable")} {(action.Event is null ? "this event" : $"the event '{action.Event}'")}";
+        action.Event is null ? Texts.Line(action.Enabled ? Texts.Key("event.do.enable-this") : Texts.Key("event.do.disable-this"))
+        : Texts.Line(action.Enabled ? Texts.Key("event.do.enable") : Texts.Key("event.do.disable"), ("event", action.Event));
 }

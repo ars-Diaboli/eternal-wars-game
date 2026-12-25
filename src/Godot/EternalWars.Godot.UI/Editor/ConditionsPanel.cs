@@ -23,26 +23,26 @@ public partial class ConditionsPanel : VBoxContainer
 {
     private static readonly (ConditionKind Kind, string Label)[] Kinds =
     [
-        (ConditionKind.CaptureTown, "Victory: capture a town"),
-        (ConditionKind.DefeatHero, "Victory: defeat a hero"),
-        (ConditionKind.GatherResources, "Victory: gather resources"),
-        (ConditionKind.SurviveUntilDay, "Victory: survive until a day"),
-        (ConditionKind.CaptureObject, "Victory: capture a map object"),
-        (ConditionKind.ObtainArtifact, "Victory: obtain an artifact"),
-        (ConditionKind.ReleaseHero, "Victory: release a prisoner"),
-        (ConditionKind.LoseTown, "Defeat: lose a town"),
-        (ConditionKind.LoseHero, "Defeat: lose a hero"),
-        (ConditionKind.LoseArtifact, "Defeat: lose an artifact"),
-        (ConditionKind.TimeLimit, "Defeat: time limit"),
+        (ConditionKind.CaptureTown, Texts.Key("editor.conditions.capture-town")),
+        (ConditionKind.DefeatHero, Texts.Key("editor.conditions.defeat-hero")),
+        (ConditionKind.GatherResources, Texts.Key("editor.conditions.gather-resources")),
+        (ConditionKind.SurviveUntilDay, Texts.Key("editor.conditions.survive-until-day")),
+        (ConditionKind.CaptureObject, Texts.Key("editor.conditions.capture-object")),
+        (ConditionKind.ObtainArtifact, Texts.Key("editor.conditions.obtain-artifact")),
+        (ConditionKind.ReleaseHero, Texts.Key("editor.conditions.release-prisoner")),
+        (ConditionKind.LoseTown, Texts.Key("editor.conditions.lose-town")),
+        (ConditionKind.LoseHero, Texts.Key("editor.conditions.lose-hero")),
+        (ConditionKind.LoseArtifact, Texts.Key("editor.conditions.lose-artifact")),
+        (ConditionKind.TimeLimit, Texts.Key("editor.conditions.time-limit")),
     ];
 
     /// <summary>The "Any player" item's id: not -1, which <see cref="OptionButton.AddItem"/> takes as "number it by its index" (player 0's id).</summary>
     private const int AnyPlayer = int.MaxValue;
 
     private readonly Label _decidingNote = new();
-    private readonly Button _add = new() { Text = "Add condition" };
-    private readonly CheckBox _standard = new() { Text = "Last team standing wins (defeat every enemy)" };
-    private readonly CheckBox _elimination = new() { Text = "No towns and no heroes means defeat" };
+    private readonly Button _add = new() { Text = Texts.Key("editor.conditions.add") };
+    private readonly CheckBox _standard = new() { Text = Texts.Key("editor.conditions.last-team-standing") };
+    private readonly CheckBox _elimination = new() { Text = Texts.Key("editor.conditions.nothing-left") };
     private readonly SpinBox _grace = new() { MinValue = 0, MaxValue = 99, Step = 1, Format = Texts.Line("number.town-grace", ("value", "%d")) };
     private readonly VBoxContainer _list = new();
     private readonly OptionButton _kind = new();
@@ -85,19 +85,19 @@ public partial class ConditionsPanel : VBoxContainer
 
         _kind.ItemSelected += _ => ShowFields();
         AddChild(_kind);
-        this.AddRow("Player", _player, 70, fill: true);
-        this.AddRow("Town", _town, 70, fill: true);
-        _hero = PicturePicker.Add(this.AddRow("Hero", labelWidth: 70), null, [], ""); // the map's heroes, filled by Refresh
+        this.AddRow(Texts.Line("editor.conditions.player"), _player, 70, fill: true);
+        this.AddRow(Texts.Line("editor.conditions.town"), _town, 70, fill: true);
+        _hero = PicturePicker.Add(this.AddRow(Texts.Line("editor.conditions.hero"), labelWidth: 70), null, [], ""); // the map's heroes, filled by Refresh
         foreach (var resource in Enum.GetValues<ResourceType>())
         {
-            _resource.AddItem(resource.ToString(), (int)resource);
+            _resource.AddItem(resource.Name(), (int)resource);
         }
 
-        this.AddRow("Resource", _resource, 70, fill: true);
-        this.AddRow("Object", _object, 70, fill: true);
-        this.AddRow("Prison", _prison, 70, fill: true);
+        this.AddRow(Texts.Line("editor.conditions.resource"), _resource, 70, fill: true);
+        this.AddRow(Texts.Line("editor.conditions.object"), _object, 70, fill: true);
+        this.AddRow(Texts.Line("editor.conditions.prison"), _prison, 70, fill: true);
         var artifacts = PickerItems.Artifacts(Scenario);
-        _artifact = PicturePicker.Add(this.AddRow("Artifact", labelWidth: 70), null, artifacts, artifacts.FirstOrDefault()?.Key ?? "");
+        _artifact = PicturePicker.Add(this.AddRow(Texts.Line("editor.conditions.artifact"), labelWidth: 70), null, artifacts, artifacts.FirstOrDefault()?.Key ?? "");
         AddChild(_amount);
         AddChild(_day);
         AddChild(_deadline);
@@ -137,7 +137,7 @@ public partial class ConditionsPanel : VBoxContainer
         var rules = Scenario.Rules;
         var deciding = DecidingBattles.Decides(rules);
         _decidingNote.Visible = deciding;
-        _decidingNote.Text = $"This map is {(rules.Tournament ? "a tournament" : "an arena")} (General tab): it ignores the victory and defeat conditions below.";
+        _decidingNote.Text = rules.Tournament ? Texts.Key("editor.conditions.ignored-tournament") : Texts.Key("editor.conditions.ignored-arena");
         _standard.Disabled = deciding;
         _elimination.Disabled = deciding;
         _add.Disabled = deciding;
@@ -148,42 +148,43 @@ public partial class ConditionsPanel : VBoxContainer
 
         // The conditions' rows are made again only when a condition or what it says changed: an edit of anything else keeps them.
         List<(ScenarioCondition Condition, string Text)> Rows(IEnumerable<ScenarioCondition> conditions) =>
-            [.. conditions.Select(c => (c, ScenarioRules.Describe(Scenario, c)))];
+            [.. conditions.Select(c => (c, ScenarioRules.Describe(Scenario, c).Text))];
         var victory = Rows(rules.Victory);
         var defeat = Rows(rules.Defeat);
         if (_shownRows is not { } shown || !shown.Victory.SequenceEqual(victory) || !shown.Defeat.SequenceEqual(defeat) || shown.CanBeWon != rules.CanBeWon)
         {
             _shownRows = (victory, defeat, rules.CanBeWon);
             _list.ClearChildren(detach: true);
-            AddRows("Victory", victory, (r, c) => r with { Victory = r.Victory.Where(x => x != c).ToList() });
-            AddRows("Defeat", defeat, (r, c) => r with { Defeat = r.Defeat.Where(x => x != c).ToList() });
+            AddRows(Texts.Line("editor.conditions.victory"), victory, (r, c) => r with { Victory = r.Victory.Where(x => x != c).ToList() });
+            AddRows(Texts.Line("editor.conditions.defeat"), defeat, (r, c) => r with { Defeat = r.Defeat.Where(x => x != c).ToList() });
             if (!rules.CanBeWon)
             {
-                _list.AddChild(new Label { Text = "Nobody can win this scenario." });
+                _list.AddChild(new Label { Text = Texts.Key("editor.conditions.nobody-can-win") });
             }
         }
 
-        Fill(_player, [(AnyPlayer, "Any player"), .. Scenario.Players.Select(p => (p.Id.Value, p.Name))]);
+        Fill(_player, [(AnyPlayer, Texts.Line("editor.conditions.any-player")), .. Scenario.Players.Select(p => (p.Id.Value, p.Name))]);
         Fill(_town, Scenario.ObjectsOf<Town>().Select(t => (t.Id.Value, t.Name)));
         _hero.SetItems([.. Scenario.Heroes.Select(h => PickerItem.Of(
             h.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), h.Name,
-            Scenario.HasPlayer(h.Owner) ? Scenario.GetPlayer(h.Owner).Name : ""))], "No heroes on this map");
+            Scenario.HasPlayer(h.Owner) ? Scenario.GetPlayer(h.Owner).Name : ""))], Texts.Line("editor.conditions.no-heroes"));
         // Towns have their own kind; the other objects with a flag: mines, dwellings, providers, garrisons (ADR-073).
         Fill(_object, Scenario.Objects.Where(o => o is IFlaggable and not Town)
             .Select(o => (o.Id.Value, $"{(o.Name is { } name ? $"{name}, " : "")}{o.Definition.Name} ({o.Position.X}, {o.Position.Y})")));
         Fill(_prison, Scenario.ObjectsOf<Prison>()
-            .Select(p => (p.Id.Value, $"{(p.Hero is { } h && Scenario.HeroRoster.Contains(h) ? Scenario.HeroRoster.Get(h).Name : "Drawn prisoner")} ({p.Position.X}, {p.Position.Y})")));
+            .Select(p => (p.Id.Value, $"{(p.Hero is { } h && Scenario.HeroRoster.Contains(h) ? Scenario.HeroRoster.Get(h).Name
+                : Texts.Line("editor.conditions.drawn-prisoner"))} ({p.Position.X}, {p.Position.Y})")));
     }
 
     private void AddRows(
         string heading, IReadOnlyList<(ScenarioCondition Condition, string Text)> conditions, Func<ScenarioRules, ScenarioCondition, ScenarioRules> remove)
     {
-        _list.AddChild(new Label { Text = conditions.Count == 0 ? $"{heading}: none" : $"{heading}:" });
+        _list.AddChild(new Label { Text = conditions.Count == 0 ? Texts.Line("editor.conditions.none", ("heading", heading)) : $"{heading}:" });
         foreach (var (condition, text) in conditions)
         {
             var row = new HBoxContainer();
             row.AddChild(new Label { Text = text, SizeFlagsHorizontal = SizeFlags.ExpandFill });
-            var delete = new Button { Text = "Remove" }.WithIcon(UiIcon.Minus);
+            var delete = new Button { Text = Texts.Key("editor.conditions.remove") }.WithIcon(UiIcon.Minus);
             var captured = condition;
             delete.Pressed += () => Change(r => remove(r, captured));
             row.AddChild(delete);
@@ -240,7 +241,7 @@ public partial class ConditionsPanel : VBoxContainer
         };
         if (condition is null)
         {
-            _status.Text = "Pick what the condition is about (and a player who loses, for a town, hero or artifact without an owner).";
+            _status.Text = Texts.Key("editor.conditions.pick-subject");
             return;
         }
 

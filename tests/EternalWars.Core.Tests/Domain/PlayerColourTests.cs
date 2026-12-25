@@ -20,6 +20,7 @@ public class PlayerColourTests
         Assert.Equal(0, state.GetPlayer(Blue).Colour);
         Assert.Equal(1, state.GetPlayer(Red).Colour);
         Assert.Equal(Player.ColourCount, Player.ColourNames.Count);
+        Assert.Equal(Player.ColourNames, Enumerable.Range(0, Player.ColourCount).Select(Player.ColourName)); // the picker's names have their rows
     }
 
     [Fact]

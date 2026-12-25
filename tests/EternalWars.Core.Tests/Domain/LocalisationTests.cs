@@ -12,7 +12,7 @@ namespace EternalWars.Core.Tests.Domain;
 
 /// <summary>
 /// The localisation pipeline (ADR-496): the text tables and their checks, the plural rules, the fallbacks, the pseudo-language, and that every
-/// key the code names is in the English table. The tests read the catalog directly; none sets <see cref="Texts.Language"/>.
+/// key the code names is in the English table. The tests read the catalog directly; <see cref="ShownLanguageTests"/> sets the language.
 /// </summary>
 [Trait("Category", "Guard")]
 public sealed partial class LocalisationTests
@@ -37,7 +37,7 @@ public sealed partial class LocalisationTests
             }
         }
 
-        Assert.True(named > 100, $"only {named} keys found in the sources");
+        Assert.True(named > 3_000, $"only {named} keys found in the sources");
         Assert.Empty(missing);
     }
 
@@ -195,8 +195,11 @@ public sealed partial class LocalisationTests
         Assert.Equal("en", SettingsFile.ReadInterface("{\"interface\": {\"language\": \" \"}}").Language);
     }
 
-    /// <summary>A call naming a key: <c>Texts.Key("…")</c>, <c>Texts.Line("…"</c> or <c>Texts.Plural("…"</c>, with a literal key.</summary>
-    [GeneratedRegex(@"Texts\.(?:Key|Line|Plural)\(\s*""(?<key>[^""]+)""")]
+    /// <summary>
+    /// A call naming a key, with a literal one: <c>Texts.Key("…"</c>, <c>Texts.Line("…"</c>, <c>Texts.Plural("…"</c>, <c>KeyedLine.Of("…"</c> or
+    /// <c>KeyedLine.Plural("…"</c>.
+    /// </summary>
+    [GeneratedRegex(@"(?:Texts\.(?:Key|Line|Plural)|KeyedLine\.(?:Of|Plural))\(\s*""(?<key>[^""]+)""")]
     private static partial Regex KeyCall();
 
     private static IEnumerable<string> Sources()

@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -19,13 +20,13 @@ internal sealed class RepeatHandler : MapEventActionHandler<RepeatAction>
 
     protected override IReadOnlyList<IReadOnlyList<EventAction>> Lists(RepeatAction action) => [action.Actions];
 
-    protected override IReadOnlyList<string> ListNames(RepeatAction action) => ["Do"];
+    protected override IReadOnlyList<string> ListNames(RepeatAction action) => [Texts.Line("event.branch.do")];
 
     protected override EventAction WithLists(RepeatAction action, IReadOnlyList<IReadOnlyList<EventAction>> lists) => action with { Actions = lists[0] };
 
     protected override IEnumerable<EventExpr> Expressions(RepeatAction action) => [action.Times];
 
-    protected override string Line(RepeatAction action, GameState? state) => $"Repeat {Expr(action.Times)} times";
+    protected override string Line(RepeatAction action, GameState? state) => Texts.Line("event.do.repeat", ("times", Expr(action.Times)));
 
     protected override EventWorth Worth(IMapEventValuer valuer, RepeatAction action)
     {

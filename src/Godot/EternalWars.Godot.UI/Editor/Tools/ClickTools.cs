@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Godot.UI.Editor.Inspector;
 using Godot;
@@ -25,11 +26,14 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
     /// <summary>Whether the entrance is moved onto or beside a road near the pointer (ADR-286).</summary>
     private bool _snapToRoad;
 
-    public override string Name => "Object";
+    public override string Id => "object";
+
+    public override string Name => Texts.Line("editor.tool.object");
 
     public override string ClickHint => Entry is { } entry
-        ? $"Object: a click places {(RandomVariant ? $"a random variant of {entry.Name}" : entry.Name)}{(_snapToRoad ? ", its entrance by a road" : "")}"
-        : "Object: pick what to place in the browser";
+        ? Texts.Line(_snapToRoad ? Texts.Key("editor.click.object-hint-road")
+            : Texts.Key("editor.click.object-hint"), ("object", RandomVariant ? Texts.Line("editor.click.random-variant-of", ("object", entry.Name)) : entry.Name))
+        : Texts.Line("editor.click.object-pick-hint");
 
     public override UiIcon? Icon => UiIcon.ToolObject;
 
@@ -62,7 +66,7 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
 
         if (entry.Placement == BrowserPlacement.Hero)
         {
-            options.Choice("Owner", Editor.Scenario.Players.Select(p => (p.Name, p.Id)), Owner, p =>
+            options.Choice(Texts.Line("common.owner"), Editor.Scenario.Players.Select(p => (p.Name, p.Id)), Owner, p =>
             {
                 _owner = p;
                 ShowGhost(_hovered);
@@ -72,7 +76,7 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
         else if (EntryEditor.HasOwner(entry))
         {
             options.Choice(
-                "Owner", Editor.Scenario.Players.Select(p => (p.Name, (PlayerId?)p.Id)).Prepend(("Neutral", null)),
+                Texts.Line("common.owner"), Editor.Scenario.Players.Select(p => (p.Name, (PlayerId?)p.Id)).Prepend((Texts.Line("editor.click.neutral"), null)),
                 OwnerOf(entry), p => _thingOwner = p);
         }
 
@@ -80,8 +84,8 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
         {
             var random = new CheckBox
             {
-                Text = "Random variant", ButtonPressed = _randomVariant,
-                TooltipText = $"Each click places one of the {count} of {entry.Group} like it, drawn at random among those that fit",
+                Text = Texts.Key("editor.click.random-variant"), ButtonPressed = _randomVariant,
+                TooltipText = Texts.Line("editor.click.random-variant-tip", ("count", count), ("group", entry.Group)),
             };
             random.Toggled += on =>
             {
@@ -96,8 +100,8 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
         {
             var snap = new CheckBox
             {
-                Text = "Snap entrance to a road", ButtonPressed = _snapToRoad,
-                TooltipText = $"Moves the object up to {EntryEditor.SnapReach} tiles so its entrance is on a road or beside one; where no road is near, it stays",
+                Text = Texts.Key("editor.click.snap"), ButtonPressed = _snapToRoad,
+                TooltipText = Texts.Line("editor.click.snap-tip", ("tiles", EntryEditor.SnapReach)),
             };
             snap.Toggled += on =>
             {
@@ -123,7 +127,7 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
     {
         if (Entry is not { } entry)
         {
-            Context.Say("Pick what to place in the browser first.");
+            Context.Say(Texts.Line("editor.click.pick-first"));
             return;
         }
 
@@ -132,7 +136,7 @@ public sealed class ObjectTool(EditorToolContext context) : EditorTool(context)
             Context.Choice.NotePlaced(entry); // the chosen entry goes to Recent, not the variant drawn
             if (chosen != entry)
             {
-                Context.Say($"Placed {chosen!.Name}");
+                Context.Say(Texts.Line("editor.click.placed", ("object", chosen!.Name)));
             }
 
             if (placed.Hero is { } hero)
@@ -167,25 +171,28 @@ public sealed class MonsterTool(EditorToolContext context) : EditorTool(context)
     private int? _count;
     private GuardDisposition _disposition = GuardDisposition.Aggressive;
 
-    public override string Name => "Monster";
+    public override string Id => "monster";
+
+    public override string Name => Texts.Line("editor.tool.monster");
 
     public override Key? Shortcut => Key.N;
 
-    public override string ClickHint => "Monster: a click places the picked monster";
+    public override string ClickHint => Texts.Line("editor.click.monster-hint");
 
     public override UiIcon? Icon => UiIcon.ToolMonster;
 
     public override void BuildOptions(ToolOptions options)
     {
-        options.Picker("Creature", PickerItems.Creatures(Editor.Scenario), _creature, c =>
+        options.Picker(Texts.Line("editor.click.creature"), PickerItems.Creatures(Editor.Scenario), _creature, c =>
         {
             _creature = c;
             ShowGhost(_hovered);
         });
-        var count = new SpinBox { MinValue = 0, MaxValue = 999, Value = _count ?? 0, TooltipText = "0 = rolled from the tier at game start" };
+        var count = new SpinBox { MinValue = 0, MaxValue = 999, Value = _count ?? 0, TooltipText = Texts.Key("editor.click.count-tip") };
         count.ValueChanged += v => _count = v > 0 ? (int)v : null;
-        options.Labelled("Count", count);
-        options.Choice("Disposition", Enum.GetValues<GuardDisposition>().Select(d => (d.ToString(), d)), _disposition, d => _disposition = d);
+        options.Labelled(Texts.Line("editor.click.count"), count);
+        options.Choice(Texts.Line("editor.click.disposition"), Enum.GetValues<GuardDisposition>().Select(d => (d.Name(), d)), _disposition,
+            d => _disposition = d);
     }
 
     public override void Hover(MapPosition? tile)
@@ -224,11 +231,13 @@ public sealed class HeroTool(EditorToolContext context) : EditorTool(context)
     private PlayerId _owner = context.Editor.Scenario.Players[0].Id;
     private MapPosition? _hovered;
 
-    public override string Name => "Hero";
+    public override string Id => "hero";
+
+    public override string Name => Texts.Line("editor.tool.hero");
 
     public override Key? Shortcut => Key.H;
 
-    public override string ClickHint => "Hero: a click places a hero for the picked player";
+    public override string ClickHint => Texts.Line("editor.click.hero-hint");
 
     public override UiIcon? Icon => UiIcon.Hero;
 
@@ -236,7 +245,7 @@ public sealed class HeroTool(EditorToolContext context) : EditorTool(context)
     private PlayerId Owner => Editor.Scenario.HasPlayer(_owner) ? _owner : Editor.Scenario.Players[0].Id;
 
     public override void BuildOptions(ToolOptions options) =>
-        options.Choice("Owner", Editor.Scenario.Players.Select(p => (p.Name, p.Id)), Owner, p =>
+        options.Choice(Texts.Line("common.owner"), Editor.Scenario.Players.Select(p => (p.Name, p.Id)), Owner, p =>
         {
             _owner = p;
             ShowGhost(_hovered);
@@ -252,7 +261,7 @@ public sealed class HeroTool(EditorToolContext context) : EditorTool(context)
 
     public override void Press(MapPosition tile)
     {
-        if (Context.Report(Editor.Heroes.Place(Owner, tile, $"Hero {Editor.Scenario.NextHeroId().Value}", out var placed)))
+        if (Context.Report(Editor.Heroes.Place(Owner, tile, Texts.Line("editor.click.hero-name", ("number", Editor.Scenario.NextHeroId().Value)), out var placed)))
         {
             Context.Inspect(placed);
         }
@@ -281,18 +290,20 @@ public sealed class LinkGatesTool(EditorToolContext context) : EditorTool(contex
 {
     private MapObjectId? _from;
 
-    public override string Name => "LinkGates";
+    public override string Id => "linkgates";
+
+    public override string Name => Texts.Line("editor.tool.linkgates");
 
     public override Key? Shortcut => Key.K;
 
-    public override string ClickHint => "LinkGates: click a gate, then its partner";
+    public override string ClickHint => Texts.Line("editor.click.link-hint");
 
     public override UiIcon? Icon => UiIcon.ToolLinkGates;
 
     /// <summary>Whether a gate is picked and waits for its partner: Escape drops it first (ADR-290).</summary>
     public override bool IsBusy => _from is not null;
 
-    public override void BuildOptions(ToolOptions options) => options.Hint("Click a gate (or one-way entrance), then its partner (or exit).");
+    public override void BuildOptions(ToolOptions options) => options.Hint(Texts.Line("editor.click.link-tip"));
 
     public override void Activate() => Context.Marks?.ShowLinks(true);
 
@@ -319,7 +330,7 @@ public sealed class LinkGatesTool(EditorToolContext context) : EditorTool(contex
     public override void Abort()
     {
         Drop();
-        Context.Say("Linking dropped");
+        Context.Say(Texts.Line("editor.click.linking-dropped"));
     }
 
     private void Drop()
@@ -337,11 +348,11 @@ public sealed class LinkGatesTool(EditorToolContext context) : EditorTool(contex
             {
                 _from = clicked.Id;
                 Context.Marks?.ShowBrush([.. clicked.OccupiedCells().Select(c => c.Position)]);
-                Context.Say($"Linking {clicked}: now click its partner (or exit).");
+                Context.Say(Texts.Line("editor.click.linking", ("gate", EditorToolContext.NameOf(clicked))));
             }
             else
             {
-                Context.Say("Click a two-way gate or a one-way entrance first.");
+                Context.Say(Texts.Line("editor.click.link-first"));
             }
 
             return;
@@ -358,17 +369,18 @@ public sealed class LinkGatesTool(EditorToolContext context) : EditorTool(contex
 /// <summary>Buries the Grail where clicked, or takes it away when its cell is clicked again (ADR-140).</summary>
 public sealed class GrailTool(EditorToolContext context) : EditorTool(context)
 {
-    public override string Name => "Grail";
+    public override string Id => "grail";
+
+    public override string Name => Texts.Line("editor.tool.grail");
 
     public override Key? Shortcut => Key.B;
 
-    public override string ClickHint => "Grail: a click on open ground buries the Grail; a click on it takes it away";
+    public override string ClickHint => Texts.Line("editor.click.grail-hint");
 
     public override UiIcon? Icon => UiIcon.ToolGrail;
 
     public override void BuildOptions(ToolOptions options) => options.Hint(
-        "Click open ground at least 10 cells from the edges to bury the Grail; click it again to take it away "
-        + "(left unset, it is drawn at game start on maps with obelisks; at most 25 obelisks a map).");
+        Texts.Line("editor.click.grail-tip"));
 
     public override void Press(MapPosition tile) => Context.Report(Editor.Map.SetGrail(Editor.Scenario.Grail.Position == tile ? null : tile));
 }

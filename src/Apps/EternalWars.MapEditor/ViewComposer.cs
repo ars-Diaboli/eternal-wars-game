@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Map;
 using EternalWars.Godot.UI;
@@ -27,39 +28,44 @@ internal sealed class ViewComposer(EditorParts parts)
     /// <summary>The commands that need no panel.</summary>
     public void Register()
     {
-        parts.Command("view.map-tab", "Map tab", () => Workspace.ShowPage(EditorWorkspace.MapPage),
+        parts.Command("view.map-tab", Texts.Line("editor.view.map-tab"), () => Workspace.ShowPage(EditorWorkspace.MapPage),
             isOn: () => Workspace.Page == EditorWorkspace.MapPage, isChoice: true, icon: UiIcon.MapTab);
-        parts.Command("templates.editor", "Template tab", () => Workspace.ShowPage(parts.TemplatePage),
+        parts.Command("templates.editor", Texts.Line("editor.view.template-tab"), () => Workspace.ShowPage(parts.TemplatePage),
             isOn: () => Workspace.Page == parts.TemplatePage, isChoice: true, icon: UiIcon.TemplateTab);
-        parts.Command("view.level", "Switch level", SwitchLevel, UiIcon.SwitchLevel, new(Key.L),
-            () => Editor.Scenario.Map.Levels > 1 ? null : "The map has one level", onMap: true);
-        parts.Command("view.ghost-level", "Ghost the other level", () => Context.GhostOtherLevel = !Context.GhostOtherLevel, isOn: () => Context.GhostLevel is not null,
-            whyNot: () => Editor.Scenario.Map.Levels > 1 ? null : "The map has one level", onMap: true, icon: UiIcon.SwitchLevel);
-        parts.Command("view.grid", "Grid", () => ShowGrid(!parts.ShowGrid), isOn: () => parts.ShowGrid, onMap: true, icon: UiIcon.Grid);
-        parts.Command("view.clutter", "Ground clutter", ShowClutter, isOn: () => parts.GroundClutter, onMap: true, icon: UiIcon.ToolTerrain);
-        parts.Command("view.top-down", "Top-down view", () => Camera.TopDown = !Camera.TopDown, isOn: () => Camera.TopDown, onMap: true, icon: UiIcon.TopDown);
-        parts.Command("view.focus", "Focus the selection", FocusSelection, shortcut: new(Key.F),
-            whyNot: () => Editor.Selection.Cells(Editor.Scenario).Count > 0 ? null : "Nothing is selected", onMap: true, icon: UiIcon.Focus);
-        parts.Command("view.whole-map", "Whole map", ShowWholeMap, shortcut: new(Key.Home), onMap: true, icon: UiIcon.WholeMap);
-        parts.Command("view.go-to", "Go to…", () => OpenGoTo(find: false), shortcut: new(Key.G, Ctrl: true), onMap: true, icon: UiIcon.GoTo);
-        parts.Command("edit.find", "Find on the map…", () => OpenGoTo(find: true), shortcut: new(Key.F, Ctrl: true), onMap: true, icon: UiIcon.Find); // Go to's box that also finds objects by kind (ADR-282)
+        parts.Command("view.level", Texts.Line("editor.view.switch-level"), SwitchLevel, UiIcon.SwitchLevel, new(Key.L),
+            () => Editor.Scenario.Map.Levels > 1 ? null : Texts.Line("editor.view.one-level"), onMap: true);
+        parts.Command("view.ghost-level", Texts.Line("editor.view.ghost-other-level"), () => Context.GhostOtherLevel = !Context.GhostOtherLevel,
+            isOn: () => Context.GhostLevel is not null,
+            whyNot: () => Editor.Scenario.Map.Levels > 1 ? null : Texts.Line("editor.view.one-level"), onMap: true, icon: UiIcon.SwitchLevel);
+        parts.Command("view.grid", Texts.Line("editor.view.grid"), () => ShowGrid(!parts.ShowGrid), isOn: () => parts.ShowGrid, onMap: true, icon: UiIcon.Grid);
+        parts.Command("view.clutter", Texts.Line("editor.view.ground-clutter"), ShowClutter, isOn: () => parts.GroundClutter, onMap: true, icon: UiIcon.ToolTerrain);
+        parts.Command("view.top-down", Texts.Line("editor.view.top-down-view"), () => Camera.TopDown = !Camera.TopDown, isOn: () => Camera.TopDown,
+            onMap: true, icon: UiIcon.TopDown);
+        parts.Command("view.focus", Texts.Line("editor.view.focus-selection"), FocusSelection, shortcut: new(Key.F),
+            whyNot: () => Editor.Selection.Cells(Editor.Scenario).Count > 0 ? null : Texts.Line("editor.view.nothing-selected"), onMap: true, icon: UiIcon.Focus);
+        parts.Command("view.whole-map", Texts.Line("editor.view.whole-map"), ShowWholeMap, shortcut: new(Key.Home), onMap: true, icon: UiIcon.WholeMap);
+        parts.Command("view.go-to", Texts.Line("editor.view.go"), () => OpenGoTo(find: false), shortcut: new(Key.G, Ctrl: true), onMap: true, icon: UiIcon.GoTo);
+        parts.Command("edit.find", Texts.Line("editor.view.find-map"), () => OpenGoTo(find: true), shortcut: new(Key.F, Ctrl: true), onMap: true,
+            icon: UiIcon.Find); // Go to's box that also finds objects by kind (ADR-282)
         for (var slot = CameraBookmarks.First; slot <= CameraBookmarks.Last; slot++)
         {
             var n = slot;
-            parts.Command($"view.store-bookmark-{n}", $"Store bookmark {n}", () => StoreBookmark(n), shortcut: new(Key.Key0 + n, Ctrl: true), onMap: true, icon: UiIcon.Bookmark);
-            parts.Command($"view.bookmark-{n}", $"Go to bookmark {n}", () => GoToBookmark(n), shortcut: new(Key.Key0 + n),
+            parts.Command($"view.store-bookmark-{n}", Texts.Line("editor.view.store-bookmark", ("number", n)), () => StoreBookmark(n),
+                shortcut: new(Key.Key0 + n, Ctrl: true), onMap: true, icon: UiIcon.Bookmark);
+            parts.Command($"view.bookmark-{n}", Texts.Line("editor.view.go-to-bookmark", ("number", n)), () => GoToBookmark(n), shortcut: new(Key.Key0 + n),
                 whyNot: () => parts.Bookmarks[n] is null
-                    ? $"Bookmark {n} is not stored: {StoreBookmarkKey(n)} the view"
+                    ? Texts.Line("editor.view.bookmark-not-stored", ("number", n), ("command", StoreBookmarkKey(n)))
                     : null, onMap: true, icon: UiIcon.Bookmark);
         }
 
-        parts.Command("view.left", "Left panel", () => Workspace.SetOpen(EditorRegion.Left, !Workspace.IsShown(EditorRegion.Left)),
+        parts.Command("view.left", Texts.Line("editor.view.left-panel"), () => Workspace.SetOpen(EditorRegion.Left, !Workspace.IsShown(EditorRegion.Left)),
             isOn: () => Workspace.IsShown(EditorRegion.Left), onMap: true, icon: UiIcon.PanelLeft);
-        parts.Command("view.bottom", "Bottom panel", () => Workspace.SetOpen(EditorRegion.Bottom, !Workspace.IsShown(EditorRegion.Bottom)),
+        parts.Command("view.bottom", Texts.Line("editor.view.bottom-panel"), () => Workspace.SetOpen(EditorRegion.Bottom, !Workspace.IsShown(EditorRegion.Bottom)),
             isOn: () => Workspace.IsShown(EditorRegion.Bottom), onMap: true, icon: UiIcon.PanelBottom);
-        parts.Command("view.right", "Right panel", () => Workspace.SetOpen(EditorRegion.Right, !Workspace.IsShown(EditorRegion.Right)),
+        parts.Command("view.right", Texts.Line("editor.view.right-panel"), () => Workspace.SetOpen(EditorRegion.Right, !Workspace.IsShown(EditorRegion.Right)),
             isOn: () => Workspace.IsShown(EditorRegion.Right), onMap: true, icon: UiIcon.PanelRight);
-        parts.Command("view.panels", "Hide all panels", Workspace.ToggleAll, shortcut: new(Key.F11), isOn: () => Workspace.AllHidden, onMap: true, icon: UiIcon.PanelsHide);
+        parts.Command("view.panels", Texts.Line("editor.view.hide-panels"), Workspace.ToggleAll, shortcut: new(Key.F11),
+            isOn: () => Workspace.AllHidden, onMap: true, icon: UiIcon.PanelsHide);
     }
 
     /// <summary>
@@ -119,7 +125,7 @@ internal sealed class ViewComposer(EditorParts parts)
         }
         else if (Editor.Scenario.ObjectCellAt(position)?.Object is { } culprit)
         {
-            Jump(new MapLink(culprit.ToString() ?? "", position, culprit.Id));
+            Jump(new MapLink(EditorToolContext.NameOf(culprit), position, culprit.Id));
         }
         else
         {
@@ -158,7 +164,7 @@ internal sealed class ViewComposer(EditorParts parts)
         var layer = link.Object is { } linked && Editor.Scenario.FindObject(linked) is { } found ? MapLayers.Of(found) : MapLayer.Heroes;
         if (target && !Editor.Layers.IsEditable(layer))
         {
-            parts.Say($"{link.Text}: shown, not selected, as its layer is hidden or locked");
+            parts.Say(Texts.Line("editor.view.shown-not-selected", ("thing", link.Text)));
         }
         else if (link.Object is { } id && Editor.Scenario.FindObject(id) is { } mapObject)
         {
@@ -256,7 +262,7 @@ internal sealed class ViewComposer(EditorParts parts)
     {
         parts.Bookmarks.Store(slot, new CameraBookmark(Camera.View, Context.Level));
         parts.Commands.NotifyStateChanged();
-        parts.Say($"Stored the view as bookmark {slot}; {slot} returns to it");
+        parts.Say(Texts.Line("editor.view.bookmark-stored", ("number", slot)));
     }
 
     /// <summary>1 … 9 (ADR-260): the view of bookmark <paramref name="slot"/> again, on its level.</summary>
@@ -269,7 +275,7 @@ internal sealed class ViewComposer(EditorParts parts)
 
         if (bookmark.Level >= Editor.Scenario.Map.Levels)
         {
-            parts.Say($"Bookmark {slot} shows a level the map no longer has");
+            parts.Say(Texts.Line("editor.view.bookmark-level-gone", ("number", slot)));
             return;
         }
 
@@ -279,5 +285,5 @@ internal sealed class ViewComposer(EditorParts parts)
 
     /// <summary>What stores bookmark <paramref name="n"/>, as a hint says it: its key (the user may rebind it, ADR-275).</summary>
     private string StoreBookmarkKey(int n) =>
-        parts.Commands[$"view.store-bookmark-{n}"].Shortcut is { } key ? $"{key.Text} stores" : $"Store bookmark {n} stores";
+        parts.Commands[$"view.store-bookmark-{n}"].Shortcut is { } key ? key.Text : Texts.Line("editor.view.store-bookmark", ("number", n));
 }

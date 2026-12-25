@@ -22,6 +22,7 @@
 - [x] Skills, roster heroes and town types as typed ids too (the pattern of ADR-243; ADR-468)
 - [x] Small (ADR-232): the views hold the game's `GameDirector`; the map chat's place as `UiTheme` tokens; a prison tracked by the
       "release hero" handler (`Track`); `IScenarioConditionHandler`'s comment
+- [x] `InfoSheets` returns structured lines, each number named by its `InfoStat`, from the text tables (ADR-471, ADR-756)
 
 ## Code health, third review ([plan](../../docs/papers/code-health-plan-2026-11-29.md))
 - [x] Phase 0 bugs B1, B2, B3, B5 (ADR-431): a defeated player's garrison heroes leave; undoing a hero type keeps its spells; the battle
@@ -96,6 +97,7 @@
 - [x] Preserve remembered gate links on LAN join and verify unseen exits remain hidden (ADR-570).
 - [x] Verify quest routes and stages under fog (ADR-686). See the [review register](../../docs/papers/code-health-plan-2026-12-11.md#quest-routes-under-fog).
 - [x] Evaluate [full terrain materials](../../docs/papers/map-detail-2026-12-21.md#terrain-materials) and retain live shading (ADR-734).
+- [x] The UI text ratchet finished: every line the screens write is in the text tables, and the scan covers the core too (ADR-756).
 ## Code health, fifth review ([report](../../docs/papers/code-review-2026-12-18.md))
 - [x] LAN liveness, client saves and visibility, discovery and quick load (B1–B3, B7, B10, ADR-638)
 - [x] LAN browser identity: collapse this computer's replies by game port without merging same-name remote games.
@@ -104,3 +106,4 @@
 - [x] Editor gestures and the fourteen smaller correctness gaps (B12)
 - [x] Path search on gated maps and hover from a cost map (C1, ADR-655), map video memory on leaving a game (M1, ADR-660)
 - [x] Per-viewer projections and incremental view updates (A2, C2, ADR-666, ADR-690)
+- [x] Rendering (R1–R3) and editor performance (M5, R4) (ADR-660, ADR-663), Godot in CI (Q1, Q2, ADR-652) and structure (A1, A3, A4, ADR-640)

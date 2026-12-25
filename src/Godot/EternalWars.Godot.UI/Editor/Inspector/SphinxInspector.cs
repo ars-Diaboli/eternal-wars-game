@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using Godot;
 
@@ -17,7 +18,7 @@ internal sealed class SphinxInspector : InspectorSection<Sphinx>
         var riddle = shared.Differs ? null : shared.Value;
         var own = new CheckBox
         {
-            Text = shared.Differs ? $"Author's riddle (else drawn from the riddle table) ({InspectorForm.Differs})" : "Author's riddle (else drawn from the riddle table)",
+            Text = shared.Differs ? $"{Texts.Line("editor.sphinx.own-riddle")} ({InspectorForm.Differs})" : Texts.Line("editor.sphinx.own-riddle"),
             ButtonPressed = riddle is not null,
         };
         form.Box.AddChild(own);
@@ -35,10 +36,10 @@ internal sealed class SphinxInspector : InspectorSection<Sphinx>
             return edit;
         }
 
-        var question = Field("Question", riddle?.Question ?? "", "What the sphinx asks");
-        var answer = Field("Answer", riddle?.Answer ?? "", "The right answer");
-        var wrong1 = Field("Wrong", riddle?.Wrong1 ?? "", "A wrong answer");
-        var wrong2 = Field("Wrong", riddle?.Wrong2 ?? "", "Another wrong answer");
+        var question = Field(Texts.Line("editor.sphinx.question"), riddle?.Question ?? "", Texts.Line("editor.sphinx.question-tip"));
+        var answer = Field(Texts.Line("editor.sphinx.answer"), riddle?.Answer ?? "", Texts.Line("editor.sphinx.answer-tip"));
+        var wrong1 = Field(Texts.Line("editor.sphinx.wrong"), riddle?.Wrong1 ?? "", Texts.Line("editor.sphinx.wrong-tip"));
+        var wrong2 = Field(Texts.Line("editor.sphinx.wrong"), riddle?.Wrong2 ?? "", Texts.Line("editor.sphinx.wrong-tip-2"));
         LineEdit[] fields = [question, answer, wrong1, wrong2];
 
         // Unticking sets the table's riddle; a written riddle is set once all four fields are filled. Nothing is set when nothing

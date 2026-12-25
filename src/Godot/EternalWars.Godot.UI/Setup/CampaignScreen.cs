@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Campaigns;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.UI.Hud;
 using Godot;
@@ -19,8 +20,8 @@ public partial class CampaignScreen : PanelContainer
     private readonly Label _description = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(460) };
     private readonly Label _maps = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly DifficultyRow _difficulty = new();
-    private readonly Button _start = new Button { Text = "Start", Disabled = true }.WithIcon(UiIcon.Confirm, keepText: true);
-    private readonly Button _back = new Button { Text = "Back (Esc)" }.WithIcon(UiIcon.ArrowLeft, keepText: true);
+    private readonly Button _start = new Button { Text = Texts.Key("common.start"), Disabled = true }.WithIcon(UiIcon.Confirm, keepText: true);
+    private readonly Button _back = new Button { Text = Texts.Key("common.back-esc") }.WithIcon(UiIcon.ArrowLeft, keepText: true);
     private CampaignChoice? _chosen;
 
     /// <summary>Start: the chosen campaign at the difficulty pressed.</summary>
@@ -34,7 +35,8 @@ public partial class CampaignScreen : PanelContainer
         var rows = new VBoxContainer();
         rows.AddThemeConstantOverride("separation", UiSpacing.Gap);
         AddChild(rows);
-        rows.AddChild(new Label { Text = "Campaign", ThemeTypeVariation = UiTheme.TitleLabel, HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("setup.campaign.campaign"), ThemeTypeVariation = UiTheme.TitleLabel,
+            HorizontalAlignment = HorizontalAlignment.Center });
 
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
@@ -47,7 +49,7 @@ public partial class CampaignScreen : PanelContainer
         details.AddChild(_maps);
         var difficulty = new HBoxContainer();
         difficulty.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        difficulty.AddChild(new Label { Text = "Difficulty", VerticalAlignment = VerticalAlignment.Center });
+        difficulty.AddChild(new Label { Text = Texts.Key("setup.campaign.difficulty"), VerticalAlignment = VerticalAlignment.Center });
         difficulty.AddChild(_difficulty);
         details.AddChild(difficulty);
 
@@ -76,8 +78,8 @@ public partial class CampaignScreen : PanelContainer
 
         if (campaigns.Count == 0)
         {
-            _list.AddChild(new Label { Text = "No campaigns", ThemeTypeVariation = UiTheme.HeadingLabel });
-            _description.Text = "Put campaign files (*.ewcampaign.json) next to their maps in the map editor's maps folder, or in the game's campaigns folder.";
+            _list.AddChild(new Label { Text = Texts.Key("setup.campaign.no-campaigns"), ThemeTypeVariation = UiTheme.HeadingLabel });
+            _description.Text = Texts.Key("setup.campaign.folder");
             _back.CallDeferred(Control.MethodName.GrabFocus);
             return;
         }
@@ -116,7 +118,7 @@ public partial class CampaignStoryScreen : PanelContainer
         heading.ThemeTypeVariation = UiTheme.TitleLabel;
         rows.AddChild(heading);
         rows.AddChild(new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart });
-        var menu = new Button { Text = "Main menu" };
+        var menu = new Button { Text = Texts.Key("setup.campaign.main-menu") };
         menu.Pressed += () => MainMenuRequested?.Invoke();
         var next = new Button { Text = go }.WithIcon(UiIcon.Confirm, keepText: true);
         next.Pressed += () => ContinueRequested?.Invoke();

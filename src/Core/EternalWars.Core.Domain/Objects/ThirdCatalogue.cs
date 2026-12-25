@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Objects;
@@ -213,10 +214,10 @@ public static class ShrineRules
     }
 
     /// <summary>Why the map's spell does not fit the shrine, or null: a known spell of the shrine's level (none = drawn at start).</summary>
-    public static string? SpellRefusal(Magic.SpellCatalog spells, int level, Common.SpellId? spell) =>
+    public static KeyedLine? SpellRefusal(Magic.SpellCatalog spells, int level, Common.SpellId? spell) =>
         spell is null ? null
-        : !spells.TryGet(spell.Value, out var definition) ? $"'{spell}' is not a spell."
-        : definition.Level != level ? $"{definition.Name} is a level {definition.Level} spell, not level {level}."
+        : !spells.TryGet(spell.Value, out var definition) ? KeyedLine.Of("check.shrine.not-a-spell", ("spell", spell))
+        : definition.Level != level ? KeyedLine.Of("check.shrine.spell-level", ("spell", definition.Name), ("level", definition.Level), ("needed", level))
         : null;
 }
 

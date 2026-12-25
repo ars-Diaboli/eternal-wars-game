@@ -3,6 +3,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game.Conditions;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Towns;
@@ -45,17 +46,17 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         var who = state.GetPlayer(player);
         if (!who.IsHuman)
         {
-            throw new CommandRefusedException($"The computer already plays {who.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.play.computer-already", ("player", who.Name)));
         }
 
         if (who.IsDefeated)
         {
-            throw new CommandRefusedException($"{who.Name} is out of the game.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.player-out", ("player", who.Name)));
         }
 
         if (!state.Players.Any(p => p.Id != player && p.IsHuman && !p.IsDefeated))
         {
-            throw new CommandRefusedException("A person must play at least one player.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.play.one-person"));
         }
 
         who.IsHuman = false;
@@ -68,12 +69,12 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         var who = state.GetPlayer(player);
         if (who.IsHuman)
         {
-            throw new CommandRefusedException($"A person already plays {who.Name}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.play.person-already", ("player", who.Name)));
         }
 
         if (who.IsDefeated)
         {
-            throw new CommandRefusedException($"{who.Name} is out of the game.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.player-out", ("player", who.Name)));
         }
 
         who.IsHuman = true;
@@ -136,13 +137,13 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
             var by = state.GetPlayer(scripted.Player);
             if (scripted.Won && !by.IsDefeated)
             {
-                End(by.Team, scripted.Reason.Length > 0 ? scripted.Reason : $"{by.Name} achieved the map's goal.");
+                End(by.Team, scripted.Reason.Length > 0 ? KeyedLine.Written(scripted.Reason) : KeyedLine.Of("end.goal-achieved", ("player", by.Name)));
                 return;
             }
 
             if (!scripted.Won && !by.IsDefeated)
             {
-                Defeat(by, scripted.Reason.Length > 0 ? scripted.Reason : $"{by.Name} failed the map's goal.");
+                Defeat(by, scripted.Reason.Length > 0 ? KeyedLine.Written(scripted.Reason) : KeyedLine.Of("end.goal-failed", ("player", by.Name)));
             }
         }
 
@@ -167,11 +168,11 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         var left = InGame().ToList();
         if (left.Count == 0)
         {
-            End(null, "Every player was defeated.");
+            End(null, KeyedLine.Of("end.all-defeated"));
         }
         else if (rules.StandardVictory && state.Tracking.TeamsAtStart > 1 && left.Select(p => p.Team).Distinct().Count() == 1)
         {
-            End(left[0].Team, "Every enemy was defeated.");
+            End(left[0].Team, KeyedLine.Of("end.enemies-defeated"));
         }
     }
 
@@ -188,13 +189,14 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
         {
             case { Result: DecidingBattleResult.Won, Winner: { } winner, Reason: var why }:
                 var player = state.GetPlayer(winner);
-                End(player.Team, why is null ? $"{player.Name} won the {name}." : $"{player.Name} won the {name}. {why}");
+                End(player.Team, why is null ? KeyedLine.Of("end.won", ("player", player.Name), ("battle", name))
+                    : KeyedLine.Of("end.won-because", ("player", player.Name), ("battle", name), ("why", why)));
                 break;
             case { Result: DecidingBattleResult.Draw, Reason: var why }:
-                End(null, why is null ? $"The {name} ended in a draw: both armies fell." : $"The {name} ended in a draw. {why}");
+                End(null, why is null ? KeyedLine.Of("end.draw", ("battle", name)) : KeyedLine.Of("end.draw-because", ("battle", name), ("why", why)));
                 break;
             case { Result: DecidingBattleResult.NoBattle, Reason: var reason }:
-                End(null, reason ?? $"No {name} was fought.");
+                End(null, reason ?? KeyedLine.Of("end.not-fought", ("battle", name)));
                 break;
         }
     }
@@ -202,7 +204,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
     /// <summary>Whether the victory condition holds for the player (its kind's handler, <see cref="ScenarioConditionHandlers"/>).</summary>
     private bool HoldsFor(ScenarioCondition c, Player player) => ScenarioConditionHandlers.Find(c.Kind)?.WonBy(state, c, player) ?? false;
 
-    private string? DefeatReason(Player player)
+    private KeyedLine? DefeatReason(Player player)
     {
         foreach (var c in state.Rules.Defeat)
         {
@@ -227,11 +229,11 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
 
         if (!state.HeroesOf(player.Id).Any() && !OwnsTown(player))
         {
-            return "Lost every town and hero.";
+            return KeyedLine.Of("end.lost-everything");
         }
 
         return player.TownlessSince is { } since && state.Rules.GraceDays > 0 && state.Date.AbsoluteDay >= since.AbsoluteDay + state.Rules.GraceDays
-            ? $"Held no town for {state.Rules.GraceDays} days."
+            ? KeyedLine.Plural("end.no-town", state.Rules.GraceDays)
             : null;
     }
 
@@ -275,7 +277,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
     }
 
     /// <summary>A defeated player leaves: its heroes, on the map and in garrisons, are removed, its towns and mines turn neutral.</summary>
-    private void Defeat(Player player, string reason)
+    private void Defeat(Player player, KeyedLine reason)
     {
         player.IsDefeated = true;
         foreach (var hero in state.AllHeroesOf(player.Id).ToList())
@@ -332,7 +334,7 @@ public sealed class GameFlowService(GameState state, IEventPublisher events)
     /// Ends the game for the team's players still in it. While one of its human players survives, the team's eliminated human players share the
     /// win (ADR-073); eliminated computer players never do, and a computer ally's survival alone wins nothing for eliminated humans.
     /// </summary>
-    private void End(TeamId? winningTeam, string reason)
+    private void End(TeamId? winningTeam, KeyedLine reason)
     {
         IReadOnlyList<PlayerId> winners = winningTeam is { } team
             ? state.Players.Where(p => p.TookPart && p.Team == team)

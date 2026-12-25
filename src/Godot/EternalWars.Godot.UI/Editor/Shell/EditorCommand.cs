@@ -6,8 +6,8 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// <summary>A key with its modifiers, as a command's shortcut.</summary>
 public readonly record struct CommandShortcut(Key Key, bool Ctrl = false, bool Shift = false, bool Alt = false)
 {
-    /// <summary>The shortcut as menus and tooltips show it: "Ctrl+Shift+S".</summary>
-    public string Text => Chord.Text;
+    /// <summary>The shortcut as menus and tooltips show it, the key by the engine's word for it: "Ctrl+Shift+S", "Ctrl+1" (kept as "Ctrl+Key1").</summary>
+    public string Text => (Chord with { Key = OS.GetKeycodeString(Key) }).Text;
 
     /// <summary>The shortcut as the editor settings keep it (ADR-275).</summary>
     public KeyChord Chord => new(Key.ToString(), Ctrl, Shift, Alt);

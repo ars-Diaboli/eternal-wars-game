@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
@@ -56,5 +57,6 @@ internal sealed class AdvanceQuestHandler : MapEventActionHandler<MapEventServic
         }
     }
 
-    protected override string Line(MapEventService.AdvanceQuestAction action, GameState? state) => $"Move quest {action.Site.Value} past stage {action.Stage + 1}";
+    protected override string Line(MapEventService.AdvanceQuestAction action, GameState? state) =>
+        Texts.Line("event.do.advance-quest", ("quest", action.Site.Value), ("stage", action.Stage + 1));
 }

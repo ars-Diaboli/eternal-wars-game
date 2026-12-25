@@ -52,7 +52,7 @@ public partial class TownListPanel : BoxContainer
         // Once a frame, on a change to a listed town, and only while the list shows: the adventure map's behind the town screen and the town
         // screen's own while it is closed wait until they show (ADR-545).
         var events = session.Events;
-        new RefreshScheduler(this, Refresh).OnlyWhileShown()
+        new RefreshScheduler(this, Refresh).OnlyWhileShown().OnLanguage()
             .On<TurnStarted>(events)
             .On<ObjectOwnerChanged>(events, e => e.Kind == MapObjectKind.Town)
             .On<GovernorChanged>(events, e => IsListed(e.Town))

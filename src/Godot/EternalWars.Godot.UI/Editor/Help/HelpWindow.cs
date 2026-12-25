@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using EternalWars.Core.Domain.Editing;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Editor.Shell;
 using Godot;
 
@@ -12,7 +13,7 @@ namespace EternalWars.Godot.UI.Editor.Help;
 /// </summary>
 public partial class HelpWindow : Control
 {
-    private readonly LineEdit _search = new() { Name = "Search", PlaceholderText = "Find a page", ClearButtonEnabled = true };
+    private readonly LineEdit _search = new() { Name = "Search", PlaceholderText = Texts.Key("editor.help.find-page"), ClearButtonEnabled = true };
     private readonly Tree _pages = new() { Name = "Pages", HideRoot = true, CustomMinimumSize = UiSizes.Size(260, 460) };
     private readonly RichTextLabel _page = new()
     {
@@ -31,7 +32,7 @@ public partial class HelpWindow : Control
     {
         _book = book;
         var rows = EditorOverlay.Build(this);
-        rows.AddChild(new Label { Text = "Help", HorizontalAlignment = HorizontalAlignment.Center });
+        rows.AddChild(new Label { Text = Texts.Key("editor.help.help"), HorizontalAlignment = HorizontalAlignment.Center });
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Section);
         rows.AddChild(columns);
@@ -58,7 +59,7 @@ public partial class HelpWindow : Control
 
         var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         rows.AddChild(buttons);
-        var close = new Button { Text = "Close", CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
+        var close = new Button { Text = Texts.Key("common.close"), CustomMinimumSize = UiSizes.Width(UiSizes.DialogButtonWidth) };
         close.Pressed += () => EditorOverlay.Close(this);
         buttons.AddChild(close);
 
@@ -144,15 +145,15 @@ public partial class HelpWindow : Control
         var text = $"[font_size=20][b]{Escape(page.Title)}[/b][/font_size]\n\n{Rich(page.Text)}";
         if (page.Children.Count > 0)
         {
-            text += "\n\n[b]More:[/b] " + string.Join(", ", page.Children.Select(id => Link(id, _book[id]!.Title)));
+            text += "\n\n[b]" + Texts.Line("editor.help.more") + "[/b] " + string.Join(", ", page.Children.Select(id => Link(id, _book[id]!.Title)));
         }
 
         if (page.Parent is { } parent)
         {
-            text += $"\n\n[b]Part of:[/b] {Link(parent, _book[parent]!.Title)}";
+            text += "\n\n[b]" + Texts.Line("editor.help.part-of") + $"[/b] {Link(parent, _book[parent]!.Title)}";
         }
 
-        return text + $"\n\n[color=#999999]From {page.Source}[/color]";
+        return text + "\n\n[color=#999999]" + Texts.Line("editor.help.from", ("source", page.Source)) + "[/color]";
     }
 
     /// <summary>The documents' markdown as rich text: bold, code, links to pages (other links as their words), tables as lines.</summary>

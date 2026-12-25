@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Turns;
@@ -465,7 +466,7 @@ public partial class AdventureHud : CanvasLayer
         {
             RefreshHero();
             _actions.Refresh();
-        }).OnHeroDisplay(_session.Events);
+        }).OnHeroDisplay(_session.Events).OnLanguage();
 
         // End turn's question goes at once when the turn or the heroes change under it.
         this.SubscribeWhileInTree<TurnStarted>(_session.Events, _ => _endTurnQuestion.Visible = false);
@@ -524,8 +525,8 @@ public partial class AdventureHud : CanvasLayer
         }
 
         var card = Core.Domain.Heroes.HeroCard.Of(hero);
-        var refusal = !_playing ? "Not while watching a replay"
-            : hero.Owner != _session.State.CurrentPlayer.Id ? "Not in another player's turn" : null;
+        var refusal = !_playing ? Texts.Line("hud.not-in-replay")
+            : hero.Owner != _session.State.CurrentPlayer.Id ? Texts.Line("hud.other-players-turn") : null;
         HeroCard.Show(card, refusal, Core.Domain.Heroes.HeroCard.Limit(_session.State, hero.Owner));
         ArmyStrip.Show(_session.State, card, refusal);
     }

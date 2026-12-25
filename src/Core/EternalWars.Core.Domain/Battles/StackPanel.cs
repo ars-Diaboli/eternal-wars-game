@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Magic;
 
 namespace EternalWars.Core.Domain.Battles;
@@ -81,23 +82,24 @@ public sealed record StackPanel(
         var marks = new List<StackMark>();
         if (unit.IsDefending)
         {
-            marks.Add(new StackMark(StackMarkKind.Defending, "Defending: more Defense until its next turn"));
+            marks.Add(new StackMark(StackMarkKind.Defending, Texts.Line("battle.mark.defending")));
         }
 
         if (battle.IsNative(unit))
         {
             marks.Add(new StackMark(
                 StackMarkKind.NativeTerrain,
-                $"Native terrain: +{BattleState.NativeAttack} Attack, +{BattleState.NativeDefense} Defense, +{BattleState.NativeSpeed} Speed"));
+                Texts.Line("battle.mark.native",
+                    ("attack", BattleState.NativeAttack), ("defense", BattleState.NativeDefense), ("speed", BattleState.NativeSpeed))));
         }
 
         foreach (var spell in unit.Spells)
         {
             var name = spells.TryGet(spell.Spell, out var definition) ? definition.Name : spell.Spell.Value;
             var lasts = spell.TurnsLeft is { } turns
-                ? $"{turns} more turn{(turns == 1 ? string.Empty : "s")}"
-                : $"until the end of round {spell.UntilRound}";
-            marks.Add(new StackMark(StackMarkKind.Spell, $"{name}: {lasts}", spell.Spell, Friendly: spell.Caster == unit.Owner));
+                ? Texts.Plural("battle.mark.spell-turns", turns, ("spell", name))
+                : Texts.Line("battle.mark.spell-round", ("spell", name), ("round", spell.UntilRound));
+            marks.Add(new StackMark(StackMarkKind.Spell, lasts, spell.Spell, Friendly: spell.Caster == unit.Owner));
         }
 
         return marks;

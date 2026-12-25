@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Players;
 
@@ -48,12 +49,12 @@ public sealed class ScenarioSetup
         var after = _state.Players.Select(p => teams.TryGetValue(p.Id, out var team) ? team : p.Team).Distinct().Count();
         if (_state.TeamCountProblem(after) is { } problem)
         {
-            throw new InvalidOperationException(problem);
+            throw new InvalidOperationException(problem.Text);
         }
 
         if (_state.Rules.Tournament && after < 2)
         {
-            throw new InvalidOperationException("The two players of a tournament cannot be allies.");
+            throw new InvalidOperationException(Texts.Line("refusal.tournament.allies"));
         }
 
         foreach (var (player, team) in teams)
@@ -77,7 +78,7 @@ public sealed class ScenarioSetup
 
         if (!_state.Players.Any(p => humans.TryGetValue(p.Id, out var human) ? human : p.IsHuman))
         {
-            throw new InvalidOperationException("At least one player must be played by a person.");
+            throw new InvalidOperationException(Texts.Line("refusal.setup.no-person"));
         }
 
         foreach (var (player, human) in humans)

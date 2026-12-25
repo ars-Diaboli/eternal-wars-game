@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -84,6 +85,6 @@ public class ObjectShopTextTests
     public void TheStatus_IsEmptyForADoneCommand_AndTheRefusalOtherwise()
     {
         Assert.Equal("", ObjectShopText.Status(CommandResult.Accepted()));
-        Assert.Equal("Refused: Not enough gold.", ObjectShopText.Status(CommandResult.Rejected("Not enough gold.")));
+        Assert.Equal("Refused: Not enough gold.", ObjectShopText.Status(CommandResult.Rejected(KeyedLine.Written("Not enough gold."))));
     }
 }

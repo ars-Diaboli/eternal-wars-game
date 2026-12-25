@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Battles;
 
@@ -36,29 +37,29 @@ public static class BattleSetup
     };
 
     /// <summary>Why the deployer may not put the unit at <paramref name="to"/>, or null (ADR-072, ADR-073).</summary>
-    public static string? DeploymentRefusal(BattleState battle, BattleUnit unit, CellPosition to)
+    public static KeyedLine? DeploymentRefusal(BattleState battle, BattleUnit unit, CellPosition to)
     {
         if (battle.Phase != BattlePhase.Deploying || unit.Side != battle.Deployer)
         {
-            return "Only the deploying side places its stacks before the battle.";
+            return KeyedLine.Of("refusal.deploy.side");
         }
 
         if (unit.IsMachine || !unit.IsAlive)
         {
-            return "War machines keep their column.";
+            return KeyedLine.Of("refusal.deploy.machines");
         }
 
         if (unit.InKeep)
         {
-            return $"{unit.Creature.Name} stays in the keep.";
+            return KeyedLine.Of("refusal.deploy.keep", ("creature", unit.Creature.Name));
         }
 
         if (!battle.IsInDeploymentZone(unit.RectAt(to)))
         {
-            return $"{unit.Creature.Name} must stand within the first {battle.DeploymentColumns} columns.";
+            return KeyedLine.Of("refusal.deploy.columns", ("creature", unit.Creature.Name), ("columns", battle.DeploymentColumns));
         }
 
-        return BattleGrid.IsFree(battle, unit, to) ? null : $"{unit.Creature.Name} does not fit at {to}.";
+        return BattleGrid.IsFree(battle, unit, to) ? null : KeyedLine.Of("refusal.deploy.no-fit", ("creature", unit.Creature.Name), ("cell", to));
     }
 
     /// <summary>

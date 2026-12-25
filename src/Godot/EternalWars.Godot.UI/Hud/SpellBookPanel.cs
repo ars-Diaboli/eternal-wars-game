@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Books;
 using Godot;
@@ -113,6 +114,6 @@ public partial class SpellBookPanel : Control
     private void Run(GameCommand command)
     {
         var result = _session.Execute(command);
-        _book.ShowMessage(result.IsAccepted ? "" : $"Refused: {result.Error}");
+        _book.ShowMessage(result.IsAccepted ? "" : Texts.Line("common.refused", ("reason", result.Error)));
     }
 }

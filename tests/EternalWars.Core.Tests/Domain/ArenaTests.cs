@@ -134,7 +134,7 @@ public class ArenaTests
         Assert.Equal((DecidingBattleResult.Won, Blue), (state.DecidingBattle!.Result, state.DecidingBattle.Winner));
         Assert.True(state.IsOver);
         Assert.Equal([Blue], state.Outcome!.Winners);
-        Assert.Equal("Blue won the arena battle.", state.Outcome.Reason);
+        Assert.Equal("Blue won the arena battle.", state.Outcome.Reason.Text);
         Assert.Equal(0, state.GetHero(A).Experience);
         Assert.False(ScoreRules.IsRanked(state));
         Assert.False(session.Execute(new EndTurnCommand(Blue)).IsAccepted);
@@ -230,7 +230,7 @@ public class ArenaTests
         Assert.Null(state.Battle);
         Assert.True(state.IsOver);
         Assert.Empty(state.Outcome!.Winners);
-        Assert.Equal("Nobody was left to fight the arena battle.", state.Outcome.Reason); // Red never took part
+        Assert.Equal("Nobody was left to fight the arena battle.", state.Outcome.Reason.Text); // Red never took part
     }
 
     [Fact]

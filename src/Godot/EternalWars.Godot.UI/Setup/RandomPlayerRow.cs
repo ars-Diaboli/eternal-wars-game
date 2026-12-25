@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Setup;
@@ -11,7 +12,7 @@ internal sealed record RandomPlayerChoice(int Controller, string? Town, string? 
 /// <summary>The controls of one player of a random map.</summary>
 internal sealed class RandomPlayerRow
 {
-    private const string Random = "Random";
+    private static string Random => Texts.Line("common.random");
 
     private readonly int _slot;
     private readonly bool _teamsLocked;
@@ -28,7 +29,7 @@ internal sealed class RandomPlayerRow
             : SeatControllers.HumanOrComputer(setup.HumanByDefault, setup.HumanAllowed);
         if (!setup.HumanAllowed)
         {
-            Control.TooltipText = "This start is for computer players only.";
+            Control.TooltipText = Texts.Key("setup.random-player.computer-only");
         }
 
         Dwelling.AddItem(Random);
@@ -63,10 +64,15 @@ internal sealed class RandomPlayerRow
 
     private bool IsHuman => Control.GetSelectedId() != SeatControllers.Computer;
 
-    /// <summary>The town, hero and team chosen, in words (a LAN lobby's colour).</summary>
-    public string Details =>
-        $"{(SelectedTown is { } town ? CrestPicker.NameOf(town) : Random)} town, {Hero.Description}"
-        + (_teamsLocked ? "" : $", team {(int)Team.Value}");
+    /// <summary>The town, hero and team chosen (a LAN lobby's colour); no team where the template locks them.</summary>
+    public KeyedLine Details
+    {
+        get
+        {
+            var chosen = KeyedLine.Of("setup.random-player.details", ("town", CrestPicker.LineOf(SelectedTown)), ("hero", Hero.Description));
+            return _teamsLocked ? chosen : KeyedLine.Of("setup.seat-team", ("details", chosen), ("team", (int)Team.Value));
+        }
+    }
 
     /// <summary>The row's choices, with the player's <paramref name="colour"/>.</summary>
     public RandomPlayerChoice Choice(int colour) => new(
@@ -119,10 +125,10 @@ internal sealed class RandomPlayerRow
     }
 
     private string DwellingTip() =>
-        !_picksDwelling ? "This start town already has its tier-1 dwelling."
-        : !IsHuman ? "A computer player's tier-1 dwelling is drawn at random."
-        : SelectedTown is null ? "Pick a town to choose its tier-1 dwelling."
-        : "The tier-1 dwelling the start town begins with.";
+        !_picksDwelling ? Texts.Line("setup.random-player.dwelling-has")
+        : !IsHuman ? Texts.Line("setup.random-player.dwelling-computer")
+        : SelectedTown is null ? Texts.Line("setup.random-player.dwelling-no-town")
+        : Texts.Line("setup.random-player.dwelling");
 
     /// <summary>The hero choice follows the town: its heroes' portraits, or Random (<see cref="HeroPicker"/>); a random town leaves only a random hero.</summary>
     public void ShowHeroes(Func<string, IReadOnlyList<HeroDefinition>> heroesOf) =>

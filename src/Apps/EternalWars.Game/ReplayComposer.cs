@@ -299,7 +299,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
         else if (problem is not null)
         {
             GD.PushWarning($"Replay viewer: {problem}");
-            parts.ReplayBar?.SetStatus($"This battle cannot be played: {problem}");
+            parts.ReplayBar?.SetStatus(Texts.Line("game.replay.battle-refused", ("problem", problem)));
         }
     }
 
@@ -326,7 +326,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
             parts.MapInput.Select(parts.Focus.FirstHeroOf(person), focus: true);
         }
 
-        parts.Status.Text = $"Playing on from the replay, {state.Date}: your own game now; the replay stays as it is.";
+        parts.Status.Text = Texts.Line("game.replay.taken-over", ("date", state.Date));
     }
 
     /// <summary>Leaves the battle played on and shows the replay again where it was, paused.</summary>

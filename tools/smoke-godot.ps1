@@ -900,7 +900,7 @@ $scenarios = @(
     # Bans and placeholders (ADR-126) on the placeholders map: the map settings window's Bans tab, ban the first hero, undo it, close; Select,
     # the Inspector, the random town.
     @{ Name = 'editor-bans'; App = 'EternalWars.MapEditor'; Frames = 36; Map = $placeholdersMap
-       Input = '3:key:F7;6:click:@Bans;10:click:@Agathe Sorrel (haven, Magic);14:click:@Undo;17:key:Escape;21:click:@Select;27:click:420,300' },
+       Input = '3:key:F7;6:click:@Bans;10:click:@Agathe Sorrel (Haven, Magic);14:click:@Undo;17:key:Escape;21:click:@Select;27:click:420,300' },
     # The arena switch (ARN-2) on the arena map: the map settings window's Victory and loss tab (the arena note, the victory rows off), the
     # General tab, untick the switch, close: Problems, in the bottom region, says the combat place now does nothing.
     @{ Name = 'editor-arena'; App = 'EternalWars.MapEditor'; Frames = 26; Map = $arenaMap

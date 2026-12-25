@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Generation;
 using Godot;
 using static EternalWars.Godot.UI.Editor.Template.TemplateEditorControls;
@@ -13,16 +14,31 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
 {
     /// <summary>The density columns: the zone, its obstacle setting, then the measures' means over the batch (smallest and largest in the tooltip).</summary>
     private static readonly string[] DensityColumns =
-        ["Zone", "Obstacles", "Tiles", "Fillable", "Scenery", "Pieces", "Objects", "Per 100", "Obelisks", "Guards", "Per 100", "Walk"];
+    [
+        Texts.Key("template.seeds.column-zone"), Texts.Key("template.seeds.column-obstacles"), Texts.Key("template.seeds.column-tiles"),
+        Texts.Key("template.seeds.column-fillable"), Texts.Key("template.seeds.column-scenery"), Texts.Key("template.seeds.column-pieces"),
+        Texts.Key("template.seeds.column-objects"), Texts.Key("template.seeds.column-per-100"), Texts.Key("template.seeds.column-obelisks"),
+        Texts.Key("template.seeds.column-guards"), Texts.Key("template.seeds.column-per-100"), Texts.Key("template.seeds.column-walk"),
+    ];
 
     /// <summary>What each density column's tooltip calls its number.</summary>
     private static readonly string[] DensityNames =
-        ["", "", "Tiles", "Fillable ground (%)", "Scenery (% of the fillable)", "Scenery pieces", "Objects", "Objects per 100 tiles", "Obelisks",
-         "Guards", "Guards per 100 tiles", "Mean walk"];
+    [
+        "", "", Texts.Key("template.seeds.column-tiles"), Texts.Key("template.seeds.fillable"), Texts.Key("template.seeds.scenery"),
+        Texts.Key("template.seeds.pieces"), Texts.Key("template.seeds.column-objects"), Texts.Key("template.seeds.objects-per-100"),
+        Texts.Key("template.seeds.column-obelisks"), Texts.Key("template.seeds.column-guards"), Texts.Key("template.seeds.guards-per-100"),
+        Texts.Key("template.seeds.walk"),
+    ];
+
+    /// <summary>What each density column measures against its target (ADR-422); null for the columns without one.</summary>
+    private static readonly DensityMeasure?[] DensityTargets =
+    [
+        null, null, null, null, DensityMeasure.Scenery, null, null, DensityMeasure.Objects, null, null, DensityMeasure.Guards, DensityMeasure.Walk,
+    ];
 
     private readonly SpinBox _count = new()
     {
-        MinValue = 1, MaxValue = TemplateBatch.MaxCount, Value = TemplateBatch.DefaultCount, TooltipText = "How many seeds, from the seed in the top row up",
+        MinValue = 1, MaxValue = TemplateBatch.MaxCount, Value = TemplateBatch.DefaultCount, TooltipText = Texts.Key("template.seeds.count-tip"),
     };
 
     private readonly Label _batchInfo = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -46,7 +62,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     private CancellationTokenSource? _batch;
     private (MapTemplate Template, int Size, ulong First, int Count)? _batchOf;
 
-    /// <summary>How the last batch stopped early ("Cancelled", "Failed"); null while it runs or when it ran to the end.</summary>
+    /// <summary>The key of the line that says how the last batch stopped early; null while it runs or when it ran to the end.</summary>
     private string? _batchStopped;
 
     /// <summary>Whether the numbers shown say the template changed since the batch; null before any are shown.</summary>
@@ -71,13 +87,13 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         (_session, _host, _request, _say, _inbox, _showSeed, _preview) = (session, host, request, say, inbox, showSeed, preview);
         var top = new HBoxContainer();
         AddChild(top);
-        top.AddChild(new Label { Text = "Maps" });
+        top.AddChild(new Label { Text = Texts.Key("template.seeds.maps") });
         top.AddChild(_count);
-        _runBatch = ToolButton(top, "Generate many", "Generate and check that many seeds from the top row's, at its size", GenerateMany);
-        _cancelBatch = ToolButton(top, "Cancel", "Stop the batch; the maps checked stay", () => _batch?.Cancel());
+        _runBatch = ToolButton(top, Texts.Line("template.seeds.run"), Texts.Line("template.seeds.run-tip"), GenerateMany);
+        _cancelBatch = ToolButton(top, Texts.Line("common.cancel"), Texts.Line("template.seeds.cancel-tip"), () => _batch?.Cancel());
         _cancelBatch.Disabled = true;
         AddChild(_batchInfo);
-        _batchInfo.Text = "Generate many checks the template for many seeds, as sim maps does: problems, the same map twice, starts reachable, and how fair the starts are.";
+        _batchInfo.Text = Texts.Key("template.seeds.tip");
         AddChild(_density);
         for (var column = 0; column < DensityColumns.Length; column++)
         {
@@ -86,12 +102,12 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             _density.SetColumnCustomMinimumWidth(column, column == 0 ? 120 : 64);
         }
 
-        _density.SetColumnTitleTooltipText(3, "The ground scenery may stand on (not under another object, a guard or a road), in percent of the zone's tiles");
-        _density.SetColumnTitleTooltipText(4, "The fillable ground under scenery, in percent of it");
-        _density.SetColumnTitleTooltipText(6, "Objects other than scenery, guards and obelisks");
-        _density.SetColumnTitleTooltipText(7, "Objects per 100 tiles of the zone");
-        _density.SetColumnTitleTooltipText(10, "Guards per 100 tiles of the zone");
-        _density.SetColumnTitleTooltipText(11, "The mean walk in tiles from an open tile to the nearest object");
+        _density.SetColumnTitleTooltipText(3, Texts.Line("template.seeds.fillable-tip"));
+        _density.SetColumnTitleTooltipText(4, Texts.Line("template.seeds.scenery-tip"));
+        _density.SetColumnTitleTooltipText(6, Texts.Line("template.seeds.objects-tip"));
+        _density.SetColumnTitleTooltipText(7, Texts.Line("template.seeds.objects-per-100-tip"));
+        _density.SetColumnTitleTooltipText(10, Texts.Line("template.seeds.guards-per-100-tip"));
+        _density.SetColumnTitleTooltipText(11, Texts.Line("template.seeds.walk-tip"));
         var scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill }.KeepBarRoom();
         AddChild(scroll);
         scroll.AddChild(_gallery);
@@ -163,12 +179,12 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     {
         _batch?.Dispose();
         _batch = null;
-        _batchStopped = task.IsCanceled ? "Cancelled" : task.IsFaulted ? "Failed" : null;
+        _batchStopped = task.IsCanceled ? Texts.Key("template.seeds.cancelled-after") : task.IsFaulted ? Texts.Key("template.seeds.failed-after") : null;
         _runBatch.Disabled = false;
         _cancelBatch.Disabled = true;
         if (task.IsFaulted && task.Exception?.InnerException is { } error and not OperationCanceledException)
         {
-            _say(error is ArgumentException ? error.Message : $"The batch failed: {error.Message}");
+            _say(error is ArgumentException ? error.Message : Texts.Line("template.seeds.failed", ("error", error.Message)));
         }
 
         ShowBatchInfo();
@@ -198,19 +214,20 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
 
         var summary = TemplateBatch.Summarize(_batchMaps);
         var misses = ShowDensity(template, summary.Density);
-        var state = _batch is not null ? $"{summary.Maps} of {count} maps checked"
-            : _batchStopped is { } stopped ? $"{stopped} after {summary.Maps} of {count} maps"
-            : $"{count} maps";
-        var stale = ReferenceEquals(template, _session.Template) ? "" : " The template changed since: Generate many again.";
-        var mended = summary.Repaired == 0 ? "" : $" {summary.Repaired} repaired.";
-        var advised = summary.Advised == 0 ? "" : $" {summary.Advised} with advisory notes.";
+        var state = _batch is not null ? Texts.Line("template.seeds.checked", ("maps", summary.Maps), ("count", count))
+            : _batchStopped is { } stopped ? Texts.Line(stopped, ("maps", summary.Maps), ("count", count))
+            : Texts.Plural("template.seeds.all-maps", count);
+        var stale = ReferenceEquals(template, _session.Template) ? "" : " " + Texts.Line("template.seeds.stale");
+        var mended = summary.Repaired == 0 ? "" : " " + Texts.Line("template.seeds.repaired", ("maps", summary.Repaired));
+        var advised = summary.Advised == 0 ? "" : " " + Texts.Line("template.seeds.advised", ("maps", summary.Advised));
         var rules = template.Fairness.Describe() is { Length: > 0 } loose ? $" {loose}" : "";
-        var lines = new List<string> { $"{template.Name} {size}×{size}: {state}, {summary.Passed} passed.{mended}{advised}{rules}{stale}" };
+        var lines = new List<string> { Texts.Line("template.seeds.summary", ("template", template.Name), ("size", $"{size}×{size}"), ("state", state),
+            ("passed", summary.Passed)) + mended + advised + rules + stale };
         if (summary.Maps > 0)
         {
-            lines.Add($"Attempts {Range(summary.Attempts, "")}. How far apart the starts are (smallest, mean, largest over the maps): " +
-                string.Join(", ", summary.Imbalance.Select(m => $"{MeasureName(m.Key)} {(template.Fairness.Of(m.Key) == FairnessRule.Off ? "off" : Range(m.Value, "%"))}")) + ".");
-            lines.Add(misses.Count == 0 ? "Every zone is on the density target." : $"Off the density target: {string.Join("; ", misses)}.");
+            lines.Add(Texts.Line("template.seeds.attempts", ("attempts", Range(summary.Attempts, ""))) + " " +
+                string.Join(", ", summary.Imbalance.Select(m => $"{MeasureName(m.Key)} {(template.Fairness.Of(m.Key) == FairnessRule.Off ? Texts.Line("template.seeds.off") : Range(m.Value, "%"))}")) + ".");
+            lines.Add(misses.Count == 0 ? Texts.Line("template.seeds.on-target") : Texts.Line("template.seeds.off-target", ("zones", string.Join("; ", misses))));
         }
 
         _batchInfo.Text = string.Join("\n", lines);
@@ -237,7 +254,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
     /// <summary>A zone's row of the density table, or the whole map's (<paramref name="whole"/>).</summary>
     private static void ShowDensityRow(MapTemplate template, ZoneDensitySpread zone, bool whole, IReadOnlyList<DensityMiss> misses, TreeItem row)
     {
-        var obstacles = whole ? "" : template.Zone(zone.Zone)?.Obstacles.ToString().ToLowerInvariant() ?? "";
+        var obstacles = whole ? "" : template.Zone(zone.Zone)?.Obstacles.NameInSentence() ?? "";
         string[] cells =
         [
             zone.Zone, obstacles, $"{zone.Tiles.Mean:0}", $"{zone.FillableShare.Mean:0}%", $"{zone.SceneryShare.Mean:0.0}%", $"{zone.SceneryPieces.Mean:0}",
@@ -259,34 +276,27 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
 
             row.SetTextAlignment(column, HorizontalAlignment.Right);
             var maps = column == DensityColumns.Length - 1 ? zone.WalkMaps : zone.Maps;
-            var target = whole || TargetMeasure(column) is not { } measure || template.Zone(zone.Zone) is not { } templateZone
+            var target = whole || DensityTargets[column] is not { } measure || template.Zone(zone.Zone) is not { } templateZone
                 ? null : DensityTarget.For(templateZone, measure);
-            row.SetTooltipText(column, $"{DensityNames[column]} over {maps} maps (smallest / mean / largest): {spread.Min:0.##} / {spread.Mean:0.##} / {spread.Max:0.##}" +
-                (target is { } range ? $"\nTarget: {range}" : ""));
-            if (!whole && misses.Any(m => m.Zone == zone.Zone && m.Measure == TargetMeasure(column)))
+            row.SetTooltipText(column, Texts.Line("template.seeds.spread", ("measure", Texts.Line(DensityNames[column])), ("maps", Texts.Plural("template.seeds.all-maps", maps)),
+                ("low", $"{spread.Min:0.##}"), ("mean", $"{spread.Mean:0.##}"), ("high", $"{spread.Max:0.##}")) +
+                (target is { } range ? "\n" + Texts.Line("template.seeds.target", ("range", range)) : ""));
+            if (!whole && misses.Any(m => m.Zone == zone.Zone && m.Measure == DensityTargets[column]))
             {
                 row.SetCustomColor(column, UiTheme.IssueWarning);
             }
         }
     }
 
-    /// <summary>The target measure a density column shows, if it has one.</summary>
-    private static DensityMeasure? TargetMeasure(int column) => DensityColumns[column] switch
-    {
-        "Scenery" => DensityMeasure.Scenery,
-        "Walk" => DensityMeasure.Walk,
-        "Per 100" => column == Array.IndexOf(DensityColumns, "Objects") + 1 ? DensityMeasure.Objects : DensityMeasure.Guards,
-        _ => null,
-    };
 
     private static string Range(Spread spread, string unit) =>
         $"{spread.Min:0}{unit} / {spread.Mean:0.#}{unit} / {spread.Max:0}{unit}";
 
     private static string MeasureName(FairnessMeasure measure) => measure switch
     {
-        FairnessMeasure.MineDistance => "mine distance",
-        FairnessMeasure.TreasureValue => "treasure",
-        _ => "guards",
+        FairnessMeasure.MineDistance => Texts.Line("template.seeds.mine-distance"),
+        FairnessMeasure.TreasureValue => Texts.Line("template.seeds.treasure"),
+        _ => Texts.Line("template.seeds.monsters"),
     };
 
     /// <summary>A seed's thumbnail and numbers; pressed, the map goes to the preview and its seed to the top row.</summary>
@@ -296,8 +306,10 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         {
             CustomMinimumSize = UiSizes.Size(168, 266),
             ClipContents = true,
-            TooltipText = (map.Passed ? $"Seed {map.Seed}: every check passed" : $"Seed {map.Seed}:\n{string.Join("\n", map.Failures)}")
-                + string.Concat(map.Advisories.Select(a => $"\nadvisory (kept): {a}")) + string.Concat(map.Repairs.Select(r => $"\nrepaired: {r}")),
+            TooltipText = (map.Passed ? Texts.Line("template.seeds.seed-passed", ("seed", map.Seed))
+                : Texts.Line("template.seeds.seed", ("seed", map.Seed)) + ":\n" + string.Join("\n", map.Failures))
+                + string.Concat(map.Advisories.Select(a => "\n" + Texts.Line("template.seeds.advisory",
+                    ("note", a)))) + string.Concat(map.Repairs.Select(r => "\n" + Texts.Line("template.seeds.repair", ("repair", r)))),
         };
         var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         rows.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 4);
@@ -305,17 +317,20 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         var picture = new ZonePictureView { CustomMinimumSize = UiSizes.Square(160), Resolution = 160, MouseFilter = MouseFilterEnum.Ignore };
         rows.AddChild(picture);
         picture.ShowThumbnail(thumbnail);
-        var verdict = !map.Passed ? map.Failures.Count == 1 ? "1 failure" : $"{map.Failures.Count} failures"
-            : map.Advisories.Count > 0 ? $"ok, {map.Advisories.Count} advisory" : map.Repairs.Count > 0 ? "ok, repaired" : "ok";
+        var verdict = !map.Passed ? Texts.Plural("template.seeds.failures", map.Failures.Count)
+            : map.Advisories.Count > 0 ? Texts.Plural("template.seeds.ok-advisory", map.Advisories.Count)
+            : map.Repairs.Count > 0 ? Texts.Line("template.seeds.ok-repaired") : Texts.Line("template.seeds.ok");
         var fairness = _batchOf?.Template.Fairness ?? new TemplateFairness();
         var density = MapDensity.Total(map.Density);
-        card.TooltipText += $"\nScenery {density.SceneryShare:0.0}% of the fillable ground, {density.ObjectsPer100:0.00} objects and {density.GuardsPer100:0.00} guards per 100 tiles";
+        card.TooltipText += "\n" + Texts.Line("template.seeds.density", ("scenery", $"{density.SceneryShare:0.0}"),
+            ("objects", $"{density.ObjectsPer100:0.00}"), ("guards", $"{density.GuardsPer100:0.00}"));
         var text = new Label
         {
-            Text = $"Seed {map.Seed}\n{verdict}{PreviewedMap.Attempt(map.Attempt)}\n" +
+            Text = Texts.Line("template.seeds.seed", ("seed", map.Seed)) + $"\n{verdict}{PreviewedMap.Attempt(map.Attempt)}\n" +
                 string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m =>
-                    $"{MeasureName(m)[0..1].ToUpperInvariant()} {(fairness.Of(m) == FairnessRule.Off ? "off" : $"{map.Imbalance(m):0}%")}")) +
-                $"\nS {density.SceneryShare:0.0}%  O {density.ObjectsPer100:0.00}  G {density.GuardsPer100:0.00}",
+                    $"{MeasureName(m)[0..1].ToUpperInvariant()} {(fairness.Of(m) == FairnessRule.Off ? Texts.Line("template.seeds.off") : $"{map.Imbalance(m):0}%")}")) +
+                "\n" + Texts.Line("template.seeds.density-short", ("scenery", $"{density.SceneryShare:0.0}"),
+                    ("objects", $"{density.ObjectsPer100:0.00}"), ("guards", $"{density.GuardsPer100:0.00}")),
             MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Center,
             ClipText = true,

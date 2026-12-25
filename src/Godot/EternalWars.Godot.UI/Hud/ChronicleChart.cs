@@ -160,10 +160,10 @@ public partial class ChronicleChart : Control
     /// <summary>A value in few characters: 950, 12k, 3.4M.</summary>
     public static string Short(long value) => value switch
     {
-        >= 10_000_000 => Text(value / 1_000_000) + "M",
-        >= 1_000_000 => Text(value / 1_000_000.0) + "M",
-        >= 10_000 => Text(value / 1000) + "k",
-        >= 1000 => Text(value / 1000.0) + "k",
+        >= 10_000_000 => Texts.Line("chronicle.millions", ("number", Text(value / 1_000_000))),
+        >= 1_000_000 => Texts.Line("chronicle.millions", ("number", Text(value / 1_000_000.0))),
+        >= 10_000 => Texts.Line("common.thousands", ("number", Text(value / 1000))),
+        >= 1000 => Texts.Line("common.thousands", ("number", Text(value / 1000.0))),
         _ => Text(value),
     };
 

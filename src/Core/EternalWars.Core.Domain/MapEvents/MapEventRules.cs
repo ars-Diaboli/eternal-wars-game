@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 
@@ -27,40 +28,41 @@ public static class MapEventRules
         {
             if (string.IsNullOrWhiteSpace(definition.Name) || !names.Add(definition.Name))
             {
-                problems.Add(new($"Event '{definition.Name}' needs a name of its own.", definition.Name));
+                problems.Add(new(Texts.Line("event.check.own-name", ("event", definition.Name)), definition.Name));
             }
 
             if (definition.Kind is not (MapEventKind.Town or MapEventKind.Captured) && definition.Towns.Count > 0)
             {
-                problems.Add(new($"Only a town or captured event names towns ('{definition.Name}').", definition.Name));
+                problems.Add(new(Texts.Line("event.check.names-towns", ("event", definition.Name)), definition.Name));
             }
 
             foreach (var town in definition.Towns.Where(t => state.FindObject(new Common.MapObjectId(t)) is not Town))
             {
-                problems.Add(new($"Event '{definition.Name}' names object {town}, which is not a town.", definition.Name));
+                problems.Add(new(Texts.Line("event.check.names-no-town", ("event", definition.Name), ("object", town)), definition.Name));
             }
 
-            problems.AddRange(Check(state, set, definition).Select(p => new MapEventProblem($"Event '{definition.Name}': {p}", definition.Name)));
+            problems.AddRange(Check(state, set, definition).Select(p => new MapEventProblem(Texts.Line("event.check.of", ("event", definition.Name),
+                ("problem", p)), definition.Name)));
         }
 
         var quests = new HashSet<string>(StringComparer.Ordinal);
         foreach (var site in state.ObjectsById<QuestSite>().Where(s => s.Quest is not null))
         {
-            var at = $"The {site.Definition.Name.ToLowerInvariant()} {site.Id.Value}";
+            var at = Texts.Line("event.check.site", ("site", site.Definition.Name.ToLowerInvariant()), ("id", site.Id.Value));
             if (set.Find(site.Quest!) is not { Kind: MapEventKind.Quest } quest)
             {
-                problems.Add(new($"{at} names '{site.Quest}', which is not a quest.", null, site.Position));
+                problems.Add(new(Texts.Line("event.check.site-no-quest", ("site", at), ("quest", site.Quest)), null, site.Position));
                 continue;
             }
 
             if (!quests.Add(quest.Name))
             {
-                problems.Add(new($"{at} shares the quest '{quest.Name}'; every quest object has its own.", quest.Name, site.Position));
+                problems.Add(new(Texts.Line("event.check.site-shares", ("site", at), ("quest", quest.Name)), quest.Name, site.Position));
             }
 
             if (site.Kind == MapObjectKind.QuestGate && (quest.Stages.Count != 1 || quest.Stages[0].Actions.Count > 0))
             {
-                problems.Add(new($"{at}: a gate's quest has one stage that takes and gives nothing.", quest.Name, site.Position));
+                problems.Add(new(Texts.Line("event.check.gate-stages", ("site", at)), quest.Name, site.Position));
             }
         }
 
@@ -68,33 +70,33 @@ public static class MapEventRules
         {
             if (set.Find(box.Event!) is not { Kind: MapEventKind.Hero })
             {
-                problems.Add(new($"The Pandora's box {box.Id.Value} names '{box.Event}', which is not a hero event.", null, box.Position));
+                problems.Add(new(Texts.Line("event.check.box-event", ("box", box.Id.Value), ("event", box.Event)), null, box.Position));
             }
         }
 
         var cells = new HashSet<Common.MapPosition>();
         foreach (var cell in set.Cells)
         {
-            var at = $"The event cell at {cell.Position}";
+            var at = Texts.Line("event.check.cell", ("at", cell.Position));
             if (set.Find(cell.Event) is not { Kind: MapEventKind.Hero })
             {
-                problems.Add(new($"{at} names '{cell.Event}', which is not a hero event.", null, cell.Position));
+                problems.Add(new(Texts.Line("event.check.cell-event", ("cell", at), ("event", cell.Event)), null, cell.Position));
             }
 
             if (!cells.Add(cell.Position))
             {
-                problems.Add(new($"{at} is there twice.", cell.Event, cell.Position));
+                problems.Add(new(Texts.Line("event.check.cell-twice", ("cell", at)), cell.Event, cell.Position));
             }
 
             if (!state.Map.Contains(cell.Position) || !state.Terrains.IsPassable(state.Map.GetTerrain(cell.Position)) || state.ObjectCellAt(cell.Position) is not null)
             {
-                problems.Add(new($"{at} must be on free, passable ground.", cell.Event, cell.Position));
+                problems.Add(new(Texts.Line("event.check.cell-blocked", ("cell", at)), cell.Event, cell.Position));
             }
         }
 
         foreach (var name in set.KeptVariables.Concat(set.TakenVariables).Where(v => !set.Variables.ContainsKey(v)).Distinct(StringComparer.Ordinal))
         {
-            problems.Add(new($"The campaign variable '{name}' is not declared."));
+            problems.Add(new(Texts.Line("event.check.campaign-variable", ("variable", name))));
         }
 
         return problems;
@@ -106,34 +108,34 @@ public static class MapEventRules
         {
             if (definition.Actions.Count > 0 || definition.Stages.Count == 0)
             {
-                yield return "a quest has stages and no actions of its own.";
+                yield return Texts.Line("event.check.quest-stages");
             }
 
             if (definition.Stages.Any(s => string.IsNullOrWhiteSpace(s.Proposal)))
             {
-                yield return "every quest stage tells what it asks (its proposal).";
+                yield return Texts.Line("event.check.quest-proposal");
             }
 
             if (definition.Stages.SelectMany(MapEventTree.RequirementExpressions).OfType<RandomExpr>().Any())
             {
-                yield return "a quest's requirement draws no random numbers.";
+                yield return Texts.Line("event.check.quest-random");
             }
         }
         else if (definition.Stages.Count > 0)
         {
-            yield return "only a quest has stages.";
+            yield return Texts.Line("event.check.stages-elsewhere");
         }
 
         foreach (var name in MapEventTree.Expressions(definition).OfType<VariableExpr>().Select(v => v.Name)
                      .Concat(MapEventTree.Actions(definition).OfType<SetVariableAction>().Select(a => a.Variable))
                      .Where(n => !set.Variables.ContainsKey(n)).Distinct())
         {
-            yield return $"the variable '{name}' is not declared.";
+            yield return Texts.Line("event.check.variable", ("variable", name));
         }
 
         foreach (var random in MapEventTree.Expressions(definition).OfType<RandomExpr>().Where(r => r.Min > r.Max))
         {
-            yield return $"a random number from {random.Min} to {random.Max}.";
+            yield return Texts.Line("event.check.random-range", ("min", random.Min), ("max", random.Max));
         }
 
         foreach (var action in MapEventTree.Actions(definition))
@@ -147,23 +149,25 @@ public static class MapEventRules
 
     private static string? Problem(GameState state, MapEventSet set, MapEventDefinition definition, EventAction action) => action switch
     {
-        QuestionAction { Answers.Count: < 2 or > 3 } => "a question needs two or three answers.",
-        EnableEventAction { Event: { } other } when set.Find(other) is null => $"there is no event '{other}'.",
-        RunEventAction run when set.Find(run.Event) is null => $"there is no event '{run.Event}'.",
-        RunEventAction run when set.Find(run.Event) is { Kind: MapEventKind.Quest } => $"'{run.Event}' is a quest, which has no actions to run.",
-        RemoveCellAction when definition.Kind != MapEventKind.Hero => "only a hero event has a cell to remove.",
-        SkillAction skill when !BuiltInSkills.Contains(skill.Skill) => $"unknown skill '{skill.Skill}'.",
-        SkillAction { Level: SkillLevel.None } => "a skill is given at Basic or higher.",
-        ArtifactAction artifact when !state.Artifacts.TryGet(artifact.Artifact, out _) => $"unknown artifact '{artifact.Artifact}'.",
-        SpellAction spell when !state.Spells.Contains(spell.Spell) => $"unknown spell '{spell.Spell}'.",
-        CreaturesAction creatures when !state.Creatures.Contains(creatures.Creature) => $"unknown creature '{creatures.Creature}'.",
-        AvailableCreaturesAction available when !state.Creatures.Contains(available.Line) => $"unknown creature '{available.Line}'.",
-        GiveHeroAction give when !state.HeroRoster.Contains(give.Hero) => $"unknown hero '{give.Hero}'.",
+        QuestionAction { Answers.Count: < 2 or > 3 } => Texts.Line("event.check.answers"),
+        EnableEventAction { Event: { } other } when set.Find(other) is null => Texts.Line("event.check.no-event", ("event", other)),
+        RunEventAction run when set.Find(run.Event) is null => Texts.Line("event.check.no-event", ("event", run.Event)),
+        RunEventAction run when set.Find(run.Event) is { Kind: MapEventKind.Quest } => Texts.Line("event.check.runs-quest", ("event", run.Event)),
+        RemoveCellAction when definition.Kind != MapEventKind.Hero => Texts.Line("event.check.no-cell"),
+        SkillAction skill when !BuiltInSkills.Contains(skill.Skill) => Texts.Line("event.check.unknown-skill", ("skill", skill.Skill)),
+        SkillAction { Level: SkillLevel.None } => Texts.Line("event.check.skill-level"),
+        ArtifactAction artifact when !state.Artifacts.TryGet(artifact.Artifact, out _) => Texts.Line("event.check.unknown-artifact",
+            ("artifact", artifact.Artifact)),
+        SpellAction spell when !state.Spells.Contains(spell.Spell) => Texts.Line("event.check.unknown-spell", ("spell", spell.Spell)),
+        CreaturesAction creatures when !state.Creatures.Contains(creatures.Creature) => Texts.Line("event.check.unknown-creature", ("creature", creatures.Creature)),
+        AvailableCreaturesAction available when !state.Creatures.Contains(available.Line) => Texts.Line("event.check.unknown-creature",
+            ("creature", available.Line)),
+        GiveHeroAction give when !state.HeroRoster.Contains(give.Hero) => Texts.Line("event.check.unknown-hero", ("hero", give.Hero)),
         MoraleAction morale when Math.Abs(morale.Morale) > MapEventService.MaxMoraleOrLuck || Math.Abs(morale.Luck) > MapEventService.MaxMoraleOrLuck =>
-            $"morale and luck go from −{MapEventService.MaxMoraleOrLuck} to +{MapEventService.MaxMoraleOrLuck}.",
+            Texts.Line("event.check.morale", ("most", MapEventService.MaxMoraleOrLuck)),
         BattleAction battle when battle.Army.Count is < 1 or > Army.SlotCount || battle.Army.Any(s => s.Count < 1 || !state.Creatures.Contains(s.Creature)) =>
-            $"a battle needs one to {Army.SlotCount} stacks of known creatures.",
-        BattleAction when definition.Kind is not (MapEventKind.Hero or MapEventKind.Quest) => "only a hero event or a quest fights.",
+            Texts.Line("event.check.battle-army", ("slots", Army.SlotCount)),
+        BattleAction when definition.Kind is not (MapEventKind.Hero or MapEventKind.Quest) => Texts.Line("event.check.battle-kind"),
         _ => null,
     };
 }

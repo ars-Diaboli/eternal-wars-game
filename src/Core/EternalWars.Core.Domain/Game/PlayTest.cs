@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Visibility;
 using EternalWars.Core.Events;
 
@@ -161,7 +162,7 @@ public sealed record PlayTestArguments(int Player, PlayTestOthers Others = PlayT
     {
         if (WhyNot(state) is { } why)
         {
-            throw new InvalidOperationException(why);
+            throw new InvalidOperationException(why.Text);
         }
 
         state.Setup.AssignControllers(state.Players.ToDictionary(p => p.Id, p => p.Id == PlayerId));
@@ -172,17 +173,17 @@ public sealed record PlayTestArguments(int Player, PlayTestOthers Others = PlayT
     /// map has no such player, the start tile is off the map, not walkable or taken (by anything but a hero of the play-tester), or an arena
     /// map would not start on day 1 (its battle is on day 2), or a tournament could not start (<see cref="TournamentRules.WhyNot"/>).
     /// </summary>
-    public string? WhyNot(GameState state)
+    public KeyedLine? WhyNot(GameState state)
     {
         ArgumentNullException.ThrowIfNull(state);
         if (!state.HasPlayer(PlayerId))
         {
-            return $"The map has no player {Player}: it has {state.Players.Count}.";
+            return KeyedLine.Of("refusal.playtest.no-player", ("player", Player), ("players", state.Players.Count));
         }
 
         if (Start is { } start && PlayTestService.WhyNotStart(state, PlayerId, start) is { } why)
         {
-            return $"The start {start} cannot be used: {why}.";
+            return KeyedLine.Of("refusal.playtest.bad-start", ("start", start), ("why", why));
         }
 
         if (TournamentRules.WhyNot(state) is { } notATournament)
@@ -192,11 +193,11 @@ public sealed record PlayTestArguments(int Player, PlayTestOthers Others = PlayT
 
         if (state.Rules.Arena && Day != 1)
         {
-            return "An arena map starts on day 1: its battle is on day 2.";
+            return KeyedLine.Of("refusal.playtest.arena-day");
         }
 
         return state.Rules.Tournament && Day >= TournamentRules.BattleDay(state.Options)
-            ? $"A tournament's battle is on day {TournamentRules.BattleDay(state.Options)}: the play-test starts before it."
+            ? KeyedLine.Of("refusal.playtest.tournament-day", ("day", TournamentRules.BattleDay(state.Options)))
             : null;
     }
 }
@@ -212,24 +213,24 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
     private PlayTestRules? Rules => state.Options.PlayTest;
 
     /// <summary>Why a hero of <paramref name="player"/> cannot start on <paramref name="tile"/>; null when it can.</summary>
-    internal static string? WhyNotStart(GameState state, PlayerId player, MapPosition tile)
+    internal static KeyedLine? WhyNotStart(GameState state, PlayerId player, MapPosition tile)
     {
         if (!state.Map.Contains(tile))
         {
-            return "it is not on the map";
+            return KeyedLine.Of("refusal.start.off-map");
         }
 
         if (state.Heroes.FirstOrDefault(h => h.Position == tile) is { } hero)
         {
-            return hero.Owner == player ? null : "another player's hero stands there";
+            return hero.Owner == player ? null : KeyedLine.Of("refusal.start.other-hero");
         }
 
         if (!state.Terrains.IsPassable(state.Map.GetTerrain(tile)))
         {
-            return "a hero cannot stand on its terrain";
+            return KeyedLine.Of("refusal.start.terrain");
         }
 
-        return state.ObjectCellAt(tile) is not null ? "an object stands there" : null;
+        return state.ObjectCellAt(tile) is not null ? KeyedLine.Of("refusal.start.object") : null;
     }
 
     /// <summary>Before the first turn: the starting day, and the first person's first hero on the start tile (unless one of theirs is there).</summary>
@@ -277,7 +278,7 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
         var amount = command.Amount;
         if (Enum.GetValues<ResourceType>().Any(r => amount[r] < 0) || amount.IsEmpty)
         {
-            throw new CommandRefusedException("A cheat gives resources: no amount may be negative, and one must be more than none.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.cheat.resources"));
         }
 
         economy.Grant(command.Player, amount);
@@ -288,7 +289,7 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
         Allowed();
         if (command.Levels is < 1 or > MaxLevels)
         {
-            throw new CommandRefusedException($"A cheat gives 1 to {MaxLevels} levels.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.cheat.levels", ("levels", MaxLevels)));
         }
 
         var hero = state.GetHero(command.Hero);
@@ -296,7 +297,7 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
         var needed = ExperienceTable.For(reached + command.Levels) - hero.Experience;
         if (needed <= 0)
         {
-            throw new CommandRefusedException($"{hero.Name} is at the highest level.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.cheat.highest-level", ("hero", hero.Name)));
         }
 
         progression.GrantExperience(hero, needed);
@@ -307,18 +308,18 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
         Allowed();
         if (command.Count is < 1 or > MaxCreatures)
         {
-            throw new CommandRefusedException($"A cheat gives 1 to {MaxCreatures} creatures.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.cheat.creatures", ("creatures", MaxCreatures)));
         }
 
         if (!state.Creatures.TryGet(command.Creature, out _))
         {
-            throw new CommandRefusedException($"Unknown creature {command.Creature}.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.unknown-creature", ("creature", command.Creature)));
         }
 
         var hero = state.GetHero(command.Hero);
         if (!hero.Army.TryAdd(new CreatureStack(command.Creature, command.Count)))
         {
-            throw new CommandRefusedException($"{hero.Name}'s army has no room for another kind of creature.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.army.no-room-for-kind", ("hero", hero.Name)));
         }
 
         events.Publish(ArmyChanged.Of(hero));
@@ -328,13 +329,13 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
     {
         if (Rules is not { Cheats: true })
         {
-            throw new CommandRefusedException("Cheats are allowed only in a play-test started with --cheats.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.cheat.not-allowed"));
         }
 
         // A battle rewrites the armies from its units when it ends, and a question decides what comes next: a cheat waits for both.
         if (state.Battle is not null || state.PendingDecision is not null)
         {
-            throw new CommandRefusedException("A cheat waits until the battle or the question is over.");
+            throw new CommandRefusedException(KeyedLine.Of("refusal.cheat.waits"));
         }
     }
 }

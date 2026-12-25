@@ -6,6 +6,7 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Turns;
 
 namespace EternalWars.Core.Network;
@@ -63,7 +64,15 @@ public sealed record ViewUpdate(
 public sealed record ViewChange(string Kind, int Id, JsonNode? Value);
 
 /// <summary>The host turns the client away; the connection closes after it.</summary>
-public sealed record JoinRefused(string Reason) : NetMessage;
+/// <param name="Reason">Why, in the host's words, which a client of any version can show.</param>
+public sealed record JoinRefused(string Reason) : NetMessage
+{
+    /// <summary>The same reason as a line, for a client whose tables have it to read in its own language.</summary>
+    public KeyedLine? Line { get; init; }
+
+    /// <summary>The refusal that says <paramref name="reason"/> both ways.</summary>
+    internal static JoinRefused For(KeyedLine reason) => new(reason.Text) { Line = reason };
+}
 
 /// <summary>How a colour of a LAN game is played, as the host sets it in the lobby (ADR-194).</summary>
 public enum SeatKind
@@ -80,21 +89,21 @@ public enum SeatKind
 
 /// <summary>
 /// A colour of the game in the lobby (ADR-194): how it is played, the name of whoever plays it (the host's player, the client that took it; null
-/// for an open colour or the computer) and what the host chose for it (town, hero, team), in words.
+/// for an open colour or the computer) and what the host chose for it (town, hero, team), which each computer reads in its own language.
 /// </summary>
 /// <param name="Id">The colour.</param>
 /// <param name="Colour">Its name ("Red").</param>
 /// <param name="Kind">How it is played.</param>
 /// <param name="Player">Who plays it; null while open, and for the computer.</param>
-/// <param name="Details">The town, hero and team chosen for it, in words.</param>
-public sealed record LobbySeat(PlayerId Id, string Colour, SeatKind Kind, string? Player, string Details)
+/// <param name="Details">The town, hero and team chosen for it.</param>
+public sealed record LobbySeat(PlayerId Id, string Colour, SeatKind Kind, string? Player, KeyedLine Details)
 {
     /// <summary>Whether the joined player of this remote colour is ready for the current lobby revision.</summary>
     public bool Ready { get; init; }
 }
 
 /// <summary>
-/// The game a LAN host is setting up (ADR-194), as every computer in its lobby sees it: the map, its settings in words (the clients need no copy
+/// The game a LAN host is setting up (ADR-194), as every computer in its lobby sees it: the map, its settings as lines (the clients need no copy
 /// of the map or the template), its colours and the players who have joined without a colour yet.
 /// </summary>
 /// <param name="Host">The host's player.</param>
@@ -102,7 +111,7 @@ public sealed record LobbySeat(PlayerId Id, string Colour, SeatKind Kind, string
 /// <param name="Settings">One line per setting (size, fog, complexity, timer, ...).</param>
 /// <param name="Seats">The colours of the game, in order.</param>
 /// <param name="Waiting">The joined players who have no colour.</param>
-public sealed record LobbyState(string Host, string Game, IReadOnlyList<string> Settings, IReadOnlyList<LobbySeat> Seats, IReadOnlyList<string> Waiting)
+public sealed record LobbyState(string Host, KeyedLine Game, IReadOnlyList<KeyedLine> Settings, IReadOnlyList<LobbySeat> Seats, IReadOnlyList<string> Waiting)
 {
     /// <summary>The open colours: played on another computer, nobody has taken them yet.</summary>
     public IEnumerable<LobbySeat> Open => Seats.Where(LanListing.CanTake);
@@ -123,20 +132,23 @@ public sealed record LobbyReady(long Revision, bool Ready) : NetMessage;
 /// <summary>A player writes in the chat; the host passes it to everyone (<see cref="ChatLine"/>).</summary>
 public sealed record ChatSay(string Text) : NetMessage;
 
-/// <summary>A line of the chat, from a player (by name), or from the host's game itself when <paramref name="From"/> is empty (who joined, who left).</summary>
+/// <summary>A line of the chat a player wrote, by name.</summary>
 public sealed record ChatLine(string From, string Text) : NetMessage;
+
+/// <summary>A line the host's game itself writes in the chat (who joined, who left), which each computer reads in its own language.</summary>
+public sealed record ChatNotice(KeyedLine Line) : NetMessage;
 
 /// <summary>A client's command for its own colour; <paramref name="Sequence"/> numbers it, so a refusal can name it.</summary>
 public sealed record SendCommand(int Sequence, GameCommand Command) : NetMessage;
 
-/// <summary>The host refused the client's command number <paramref name="Sequence"/>; nothing changed.</summary>
-public sealed record CommandRefused(int Sequence, string Error) : NetMessage;
+/// <summary>The host refused the client's command number <paramref name="Sequence"/> for <paramref name="Reason"/>; nothing changed.</summary>
+public sealed record CommandRefused(int Sequence, KeyedLine Reason) : NetMessage;
 
 /// <summary>
-/// The game is paused for everyone while a colour played on another computer has nobody to play it (ADR-195): why, in words; null when the game
-/// goes on again.
+/// The game is paused for everyone while a colour played on another computer has nobody to play it (ADR-195): why; null when the game goes on
+/// again.
 /// </summary>
-public sealed record GamePaused(string? Reason) : NetMessage
+public sealed record GamePaused(KeyedLine? Reason) : NetMessage
 {
     /// <summary>The colour or colours holding up the game and why each waits for a player.</summary>
     public IReadOnlyList<PausedPlayer> Waiting { get; init; } = [];
@@ -146,7 +158,7 @@ public sealed record GamePaused(string? Reason) : NetMessage
 /// <param name="Seat">The colour.</param>
 /// <param name="Player">The in-game player name of that colour.</param>
 /// <param name="Reason">Why the colour waits for a player.</param>
-public sealed record PausedPlayer(PlayerId Seat, string Player, string Reason);
+public sealed record PausedPlayer(PlayerId Seat, string Player, KeyedLine Reason);
 
 /// <summary>
 /// A client asks for the game's whole record (ADR-196), to save it on its computer: labelled <paramref name="SaveName"/> for a save, without a
@@ -155,7 +167,7 @@ public sealed record PausedPlayer(PlayerId Seat, string Player, string Reason);
 public sealed record RecordRequest(int Request, string? SaveName) : NetMessage;
 
 /// <summary>The host's answer to <see cref="RecordRequest"/> number <paramref name="Request"/>: the record, or why there is none.</summary>
-public sealed record RecordSent(int Request, GameRecordDocument? Record, string? Error) : NetMessage;
+public sealed record RecordSent(int Request, GameRecordDocument? Record, KeyedLine? Error) : NetMessage;
 
 /// <summary>The host's turn timer as it shows now (ADR-198): the one clock of a LAN game, which the clients show; sent when it changes.</summary>
 public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
@@ -164,7 +176,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 12;
+    public const int ProtocolVersion = 13;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different
@@ -173,11 +185,11 @@ public static class NetSerializer
     public static string Schema => StateCodec.SchemaHash;
 
     /// <summary>Why a host turns <paramref name="request"/> away for its version: another protocol or another schema; null when they match.</summary>
-    internal static string? VersionRefusal(JoinRequest request) =>
+    internal static KeyedLine? VersionRefusal(JoinRequest request) =>
         request.Protocol != ProtocolVersion
-            ? $"The host plays protocol {ProtocolVersion}, this game {request.Protocol}: use the same version of the game."
+            ? KeyedLine.Of("lan.refused.protocol", ("host", ProtocolVersion), ("client", request.Protocol))
             : request.Schema != Schema
-                ? $"The host's game keeps its pieces differently (schema {Schema}, this game {request.Schema ?? "none"}): use the same build of the game."
+                ? KeyedLine.Of("lan.refused.schema", ("host", Schema), ("client", request.Schema ?? "?"))
                 : null;
 
     /// <summary>What a client sends its host, by the name in <c>"type"</c>; the host reads nothing else.</summary>
@@ -200,6 +212,7 @@ public static class NetSerializer
         (typeof(CommandRefused), "refused"),
         (typeof(LobbyUpdate), "lobby"),
         (typeof(ChatLine), "chat"),
+        (typeof(ChatNotice), "notice"),
         (typeof(GamePaused), "paused"),
         (typeof(RecordSent), "record"),
         (typeof(ClockUpdate), "clock"),
@@ -271,6 +284,17 @@ public static class NetSerializer
     {
         AddMessageTypes(info, messages);
         OptionalWhenNullable(info);
+        LeaveOutWrittenText(info);
+    }
+
+    /// <summary>A line goes as its key and arguments: what it says in the sender's language (<see cref="KeyedLine.Text"/>) stays behind.</summary>
+    private static void LeaveOutWrittenText(JsonTypeInfo info)
+    {
+        if (info.Type == typeof(KeyedLine)
+            && info.Properties.FirstOrDefault(p => string.Equals(p.Name, nameof(KeyedLine.Text), StringComparison.OrdinalIgnoreCase)) is { } written)
+        {
+            info.Properties.Remove(written);
+        }
     }
 
     /// <summary>A field that may be null is not written when it is, so it may be left out, default or not.</summary>

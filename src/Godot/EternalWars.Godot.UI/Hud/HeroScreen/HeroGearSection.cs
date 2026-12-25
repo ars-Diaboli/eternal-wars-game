@@ -31,7 +31,7 @@ namespace EternalWars.Godot.UI.Hud.HeroScreen;
 /// </summary>
 internal sealed class HeroGearSection : HeroSection
 {
-    private const string WaitingText = "A question waits: answer it first (a level-up: Open on the card).";
+    private static string WaitingText => Texts.Line("hero.gear.waiting");
 
     private Pick? _pick
     {
@@ -102,7 +102,7 @@ internal sealed class HeroGearSection : HeroSection
 
     public PaperDoll Doll { get; }
 
-    public Button BookButton { get; } = new Button { Text = Texts.Line("book.title") }.WithIcon(UiIcon.SpellBook);
+    public Button BookButton { get; } = new Button { Text = Texts.Key("book.title") }.WithIcon(UiIcon.SpellBook);
     private readonly Texture2D? _bookIcon;
     private readonly Texture2D? _disabledBookIcon;
 
@@ -153,7 +153,7 @@ internal sealed class HeroGearSection : HeroSection
     private readonly Label _relicName = new() { HorizontalAlignment = HorizontalAlignment.Center, ClipText = true, Visible = false };
 
     /// <summary>Takes off everything worn into the backpack (<see cref="UnequipAllCommand"/>).</summary>
-    public Button TakeOffAll { get; } = new Button { Text = "Take off all" }.WithIcon(UiIcon.TakeOffAll, keepText: true);
+    public Button TakeOffAll { get; } = new Button { Text = Texts.Key("hero.gear.take-off-all") }.WithIcon(UiIcon.TakeOffAll, keepText: true);
 
     /// <summary>The exchange's other hero's gear (ADR-407): picks and drags cross to it, and the hover badges give to it. Null on the hero screen.</summary>
     public HeroGearSection? Partner { get; set; }
@@ -203,7 +203,7 @@ internal sealed class HeroGearSection : HeroSection
         ShowRelics(hero);
         var worn = hero.Artifacts.AllWorn.Count();
         TakeOffAll.Disabled = worn == 0;
-        TakeOffAll.TooltipText = worn == 0 ? $"{hero.Name} wears nothing." : $"Take off all {worn} worn artifacts into the backpack";
+        TakeOffAll.TooltipText = worn == 0 ? Texts.Line("hero.gear.wears-nothing", ("hero", hero.Name)) : Texts.Line("hero.gear.take-off-all-tip", ("worn", worn));
     }
 
     /// <summary>Drops what is picked on this side; whether something was.</summary>
@@ -235,13 +235,14 @@ internal sealed class HeroGearSection : HeroSection
 
         var id = held.Item.Id;
         var refusal = Waiting ? WaitingText
-            : worn ? (hero.Artifacts.BackpackFull ? "The backpack is full." : null)
-            : ArtifactWearPreview.Of(State, hero, id).Refusal;
-        var actions = new List<MenuAction> { new(worn ? "Take off" : "Put on", refusal, () => Drop(held.Item, toDoll: !worn)) };
+            : worn ? (hero.Artifacts.BackpackFull ? Texts.Line("hero.gear.backpack-full") : null)
+            : ArtifactWearPreview.Of(State, hero, id).Refusal?.Text;
+        var actions = new List<MenuAction> { new(worn ? Texts.Line("hero.gear.take-off")
+            : Texts.Line("hero.gear.put-on"), refusal, () => Drop(held.Item, toDoll: !worn)) };
         if (Other is { } other)
         {
             var (from, to) = (hero.Id, other.Id);
-            actions.Add(new MenuAction($"Give to {other.Name}", Waiting ? WaitingText : null, () =>
+            actions.Add(new MenuAction(Texts.Line("hero.gear.give", ("other", other.Name)), Waiting ? WaitingText : null, () =>
             {
                 Unpick();
                 Partner?.Unpick();
@@ -402,7 +403,7 @@ internal sealed class HeroGearSection : HeroSection
         Partner?.Unpick();
         _clicked = null;
         Backpack.Filter = Backpack.Filter == place.Slot ? null : place.Slot;
-        Panel.ShowStatus(Backpack.Filter is { } slot ? $"The backpack shows the {slot} artifacts: click the slot again for all." : "The backpack shows every artifact.");
+        Panel.ShowStatus(Backpack.Filter is { } slot ? Texts.Line("hero.gear.filtered", ("slot", slot)) : Texts.Line("hero.gear.unfiltered"));
     }
 
     /// <summary>
@@ -453,10 +454,10 @@ internal sealed class HeroGearSection : HeroSection
         _pick = pick;
         ShowMarks(pick.Item);
         Partner?.ShowMarks(pick.Item);
-        var across = Other is { } other ? $", or a place of {other.Name}'s to give it" : "";
         Panel.ShowStatus(pick.Item.Worn
-            ? $"{artifact.Name} picked: click the backpack to take it off, or double click it{across}."
-            : $"{artifact.Name} picked: click a ringed slot to put it on, or double click it{across}.");
+            ? Texts.Line(Other is null ? Texts.Key("hero.gear.picked-worn")
+                : Texts.Key("hero.gear.picked-worn-give"), ("artifact", artifact.Name), ("other", Other?.Name))
+            : Texts.Line(Other is null ? Texts.Key("hero.gear.picked") : Texts.Key("hero.gear.picked-give"), ("artifact", artifact.Name), ("other", Other?.Name)));
     }
 
     /// <summary>
@@ -539,7 +540,7 @@ internal sealed class HeroGearSection : HeroSection
         }
 
         var (from, to, id) = (hero.Id, other.Id, artifact.Id);
-        tile.SetBadge(Arrow, $"Give it to {other.Name}: worn where the slot is free, else carried (Shift: into the backpack)", shift =>
+        tile.SetBadge(Arrow, Texts.Line("hero.gear.give-tip", ("other", other.Name)), shift =>
         {
             Unpick();
             Partner?.Unpick();
@@ -557,17 +558,17 @@ internal sealed class HeroGearSection : HeroSection
     private string Details(Hero hero, ArtifactDefinition artifact, bool carried)
     {
         var artifacts = State.Artifacts;
-        var lines = new List<string> { $"{artifact.Slot}: {ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells)}" };
+        var lines = new List<string> { $"{artifact.Slot.Name()}: {ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells)}" };
         if (artifact.IsAssembled)
         {
-            lines.Add($"Pieces: {string.Join(", ", artifact.Pieces.Select(p => artifacts.Get(p).Name))}");
+            lines.Add(Texts.Line("hero.gear.pieces", ("pieces", string.Join(", ", artifact.Pieces.Select(p => artifacts.Get(p).Name)))));
         }
 
         lines.AddRange(InfoSheets.ArtifactWhole(State, artifact, hero));
 
         if (carried)
         {
-            lines.Add($"Put on: {ArtifactWearPreview.Of(State, hero, artifact.Id).Describe(artifacts)}");
+            lines.Add(Texts.Line("hero.gear.put-on-result", ("effect", ArtifactWearPreview.Of(State, hero, artifact.Id).Describe(artifacts))));
         }
 
         return string.Join('\n', lines);
@@ -592,7 +593,8 @@ internal sealed class HeroGearSection : HeroSection
             var bonus = ArtifactBonuses.Of(artifacts.EffectsOf(relic)).Describe(state.Spells);
             if (has.Contains(id))
             {
-                var apart = new Button { Text = "Take apart", TooltipText = $"Take {relic.Name} apart into its pieces" }.WithIcon(UiIcon.TakeApart, keepText: true);
+                var apart = new Button { Text = Texts.Key("hero.gear.take-apart"),
+                    TooltipText = Texts.Line("hero.gear.take-apart-tip", ("relic", relic.Name)) }.WithIcon(UiIcon.TakeApart, keepText: true);
                 apart.Pressed += () =>
                 {
                     Unpick(); // the backpack's places move
@@ -602,7 +604,8 @@ internal sealed class HeroGearSection : HeroSection
             }
             else if (ready.Contains(id))
             {
-                var join = new Button { Text = "Join", TooltipText = $"Assemble {relic.Name} from its worn pieces" }.WithIcon(UiIcon.Join, keepText: true);
+                var join = new Button { Text = Texts.Key("hero.gear.join"),
+                    TooltipText = Texts.Line("hero.gear.join-tip", ("relic", relic.Name)) }.WithIcon(UiIcon.Join, keepText: true);
                 join.Pressed += () =>
                 {
                     Unpick(); // the pieces leave their places

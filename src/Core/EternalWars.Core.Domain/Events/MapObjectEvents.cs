@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Economy;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Events;
@@ -21,7 +22,7 @@ public sealed record MapObjectFoundEmpty(HeroId Hero, MapObjectId Object) : IEve
 
 /// <summary>A map object turned the hero away, with a reason to show (Library below level 10, a price the player cannot pay; ADR-068).</summary>
 [SeenBy(Audience.Witnesses)]
-public sealed record MapObjectRefused(HeroId Hero, MapObjectId Object, string Reason) : IEvent;
+public sealed record MapObjectRefused(HeroId Hero, MapObjectId Object, KeyedLine Reason) : IEvent;
 
 /// <summary>A hero read a sign (ADR-068).</summary>
 [SeenBy(Audience.Witnesses)]

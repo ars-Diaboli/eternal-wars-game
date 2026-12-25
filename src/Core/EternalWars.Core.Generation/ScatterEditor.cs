@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -73,7 +74,7 @@ public static class ScatterEditor
         }
 
         var placed = 0;
-        session.AsOneStep("Scatter scenery", random =>
+        session.AsOneStep(Texts.Line("editor.scatter.scatter-scenery"), random =>
         {
             var near = new SceneryNeighbourhood(); // like grows by like, as on a random map (ADR-555)
             var wanted = free.Where(_ => random.Next(100) < options.Density).ToHashSet();

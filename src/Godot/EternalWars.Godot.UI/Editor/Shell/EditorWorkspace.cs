@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Editor.Help;
 using Godot;
 
@@ -120,7 +121,7 @@ public partial class EditorWorkspace : Control
         bar.AddChild(TopBar);
         TopBar.AddChild(MenuRow);
         MenuRow.AddChild(_pageTabs);
-        _pageTabs.AddTab("Map");
+        _pageTabs.AddTab(Texts.Line("editor.workspace.map-tab"));
         _pageTabs.TabChanged += index => ShowPage((int)index);
         rows.AddChild(_body);
 
@@ -178,11 +179,11 @@ public partial class EditorWorkspace : Control
     }
 
     /// <summary>
-    /// Adds <paramref name="panel"/> as a tab of <paramref name="region"/>, titled with its node name. The tab that was open when the layout
-    /// was last kept opens again. With <paramref name="scroll"/> a panel larger than its region scrolls, so it never widens the region; pass
+    /// Adds <paramref name="panel"/> as a tab of <paramref name="region"/>, titled <paramref name="title"/>. The tab that was open when the layout
+    /// was last kept (by its node name) opens again. With <paramref name="scroll"/> a panel larger than its region scrolls, so it never widens the region; pass
     /// false for a panel that scrolls by itself (a list).
     /// </summary>
-    public void AddTab(EditorRegion region, Control panel, UiIcon? icon = null, bool scroll = true)
+    public void AddTab(EditorRegion region, Control panel, string title, UiIcon? icon = null, bool scroll = true)
     {
         var tabs = _regions[region];
         var tab = panel;
@@ -207,8 +208,8 @@ public partial class EditorWorkspace : Control
             tabs.CurrentTab = tab.GetIndex();
         }
 
-        var picture = (icon is { } own ? UiIcons.Get(own, SideIconSize) : null) ?? PlaceholderIcons.Of(panel.Name.ToString(), SideIconSize);
-        var button = SideButton(panel.Name.ToString(), picture);
+        var picture = (icon is { } own ? UiIcons.Get(own, SideIconSize) : null) ?? PlaceholderIcons.Of(title, SideIconSize);
+        var button = SideButton(panel.Name.ToString(), title, picture);
         button.Pressed += () => Toggle(region, tab);
         button.GuiInput += input => AskMenu(input, region, panel);
         _sideGroups[region].AddChild(button);
@@ -248,11 +249,11 @@ public partial class EditorWorkspace : Control
     }
 
     /// <summary>A side bar's button: the icon over the name, lit while its panel shows.</summary>
-    private static Button SideButton(string title, Texture2D icon)
+    private static Button SideButton(string name, string title, Texture2D icon)
     {
         var button = new Button
         {
-            Name = title + "Button",
+            Name = name + "Button",
             Text = title,
             Icon = icon,
             ToggleMode = true,
@@ -262,7 +263,7 @@ public partial class EditorWorkspace : Control
             ClipText = true,
             TextOverrunBehavior = TextServer.OverrunBehavior.TrimChar,
             CustomMinimumSize = UiSizes.Size(SideBarWidth, 44),
-            TooltipText = $"{title}: show it, or hide it when it shows",
+            TooltipText = Texts.Line("editor.workspace.show-hide", ("panel", title)),
         };
         button.AddThemeFontSizeOverride("font_size", UiFonts.TinySize);
         button.AddThemeConstantOverride("h_separation", 1);
@@ -306,8 +307,9 @@ public partial class EditorWorkspace : Control
         foreach (var (region, (_, icon, title)) in _headers)
         {
             var current = _regions[region].GetCurrentTabControl();
-            title.Text = current?.Name.ToString() ?? "";
-            icon.Texture = current is not null && _sideButtons.TryGetValue(current, out var side) ? side.Icon : null;
+            var side = current is not null && _sideButtons.TryGetValue(current, out var found) ? found : default;
+            title.Text = side.Button?.Text ?? "";
+            icon.Texture = side.Icon;
         }
     }
 
@@ -449,8 +451,8 @@ public partial class EditorWorkspace : Control
         var title = new Label { SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
         var hide = new Button
         {
-            Text = "Hide", Flat = true, FocusMode = FocusModeEnum.None,
-            TooltipText = "Hide this region; its panels' buttons on the side bar show it again",
+            Text = Texts.Key("editor.workspace.hide"), Flat = true, FocusMode = FocusModeEnum.None,
+            TooltipText = Texts.Key("editor.workspace.hide-tip"),
         }.WithIcon(UiIcon.Minus, UiIcons.ButtonSize);
         hide.Pressed += () => SetOpen(region, false);
         header.MouseFilter = MouseFilterEnum.Stop;

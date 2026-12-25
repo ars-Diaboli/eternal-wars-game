@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.MapEvents.Actions;
 
@@ -30,7 +31,7 @@ internal interface IMapEventActionHandler
     EventAction Fix(MapEventActionContext context, EventAction action);
 
     /// <summary>The message's line for the reward (amounts already drawn), or null when it shows nothing.</summary>
-    string? Describe(GameState state, EventAction action);
+    KeyedLine? Describe(GameState state, EventAction action);
 
     /// <summary>The place a turn-start message's reward names, for the camera (EVT-2 f), or null.</summary>
     MapPosition? Place(EventAction action);

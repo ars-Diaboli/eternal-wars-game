@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
@@ -88,7 +89,8 @@ public sealed class FragmentEditor
         var cut = fragment.Objects.Select(o => o.Id).ToList();
         if (cut.Count > 0)
         {
-            _context.AsOneStep(cut.Count == 1 ? $"Cut {fragment.Objects[0].Definition.Name}" : $"Cut {cut.Count} objects", () =>
+            _context.AsOneStep(cut.Count == 1 ? Texts.Line("edit.object.cut", ("object", fragment.Objects[0].Definition.Name))
+                : Texts.Plural("edit.objects.cut", cut.Count), () =>
             {
                 _selecting.Remove(SelectionItems.Empty with { Objects = cut }); // out of the selection at once: one change, not one for each
                 cut.ForEach(id => _objects.Remove(id));
@@ -155,11 +157,11 @@ public sealed class FragmentEditor
     /// pasted is selected.
     /// </summary>
     public EditResult Paste(MapFragment fragment, MapPosition origin, FragmentLayers layers = FragmentLayers.All) =>
-        PasteAs(fragment, origin, layers, "Paste");
+        PasteAs(fragment, origin, layers, Texts.Line("edit.paste"));
 
     /// <summary>Pastes a copy of the selection (<see cref="Copy"/>) at <paramref name="origin"/>, as one undo step, without a clipboard.</summary>
     public EditResult DuplicateAt(MapPosition origin, FragmentLayers layers = FragmentLayers.All) =>
-        Copy() is { } fragment ? PasteAs(fragment, origin, layers, "Duplicate") : EditResult.InvalidTarget;
+        Copy() is { } fragment ? PasteAs(fragment, origin, layers, Texts.Line("edit.duplicate")) : EditResult.InvalidTarget;
 
     /// <summary>The roads and rivers when their layers are hidden or locked (ADR-262): a paste leaves them, a copy does not take them.</summary>
     private FragmentLayers Locked() =>
@@ -276,14 +278,14 @@ public sealed class FragmentEditor
             ground?.Apply();
             if (ground is { Count: > 0 })
             {
-                _context.Done(new DelegateCommand("Paste heights", ground.Apply, ground.Revert, () => ground.Bytes));
+                _context.Done(new DelegateCommand(Texts.Line("edit.paste-heights"), ground.Apply, ground.Revert, () => ground.Bytes));
             }
 
             return;
         }
 
         _context.RunPlacement(
-            pasted.Count == 1 ? $"Paste {pasted[0].Definition.Name}" : $"Paste {pasted.Count} objects",
+            pasted.Count == 1 ? Texts.Line("edit.object.paste", ("object", pasted[0].Definition.Name)) : Texts.Plural("edit.objects.paste", pasted.Count),
             () =>
             {
                 ground?.Apply(); // the ground first, so the objects' views are built on it

@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
 using static EternalWars.Core.Tests.TestWorld;
@@ -80,7 +81,7 @@ public class DecisionTextTests
         Start(state);
 
         Assert.Equal("Hello.", DecisionText.MapEvent(new MapEventDecision(Hero, "e", "Hello.", [], [])));
-        Assert.Equal("A gift.\n\n+500 gold\n+1 Attack", DecisionText.MapEvent(new MapEventDecision(Hero, "e", "A gift.", ["+500 gold", "+1 Attack"], [])));
+        Assert.Equal("A gift.\n\n+500 gold\n+1 Attack", DecisionText.MapEvent(new MapEventDecision(Hero, "e", "A gift.", [KeyedLine.Written("+500 gold"), KeyedLine.Written("+1 Attack")], [])));
         var dialogue = new MapEventDecision(Hero, "e", "", [], []) { Dialogue = [new DialogueLine("Scout", "Riders."), new DialogueLine("", "They wait.")] };
         Assert.Equal("Scout:\nRiders.\n\n(1 / 2)", DecisionText.DialogueLine(dialogue, 0));
         Assert.Equal("They wait.\n\n(2 / 2)", DecisionText.DialogueLine(dialogue, 1));

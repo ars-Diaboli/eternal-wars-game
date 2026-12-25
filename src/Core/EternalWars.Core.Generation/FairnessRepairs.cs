@@ -1,4 +1,6 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Objects;
 
 namespace EternalWars.Core.Generation;
@@ -159,7 +161,7 @@ public static class FairnessRepairs
 
         if (changed > 0)
         {
-            map.Repaired($"Treasure near start {gap.Team}: {changed} piles and chests worth {(moved > 0 ? "+" : "")}{moved} in all.");
+            map.Repaired(Texts.Plural("gen.repair.treasure", changed, ("start", gap.Team), ("worth", HeroCard.Signed(moved))));
         }
 
         return changed;
@@ -290,7 +292,8 @@ public static class FairnessRepairs
             }
 
             var (one, other) = (mines[at[chosen.A]], mines[at[chosen.B]]);
-            swaps.Add($"Mines: the {one.Definition.Name} at {mines[chosen.A].VisitPosition} and the {other.Definition.Name} at {mines[chosen.B].VisitPosition} swapped.");
+            swaps.Add(Texts.Line("gen.repair.mines", ("mine", one.Definition.Name), ("at", mines[chosen.A].VisitPosition),
+                ("other", other.Definition.Name), ("other-at", mines[chosen.B].VisitPosition)));
             (at[chosen.A], at[chosen.B]) = (at[chosen.B], at[chosen.A]);
             score = chosen.Score;
         }
@@ -357,7 +360,8 @@ public static class FairnessRepairs
 
                 map.Exchange(guard, new MonsterGuard(guard.Id, guard.Definition, guard.Position, guard.Creature, now, guard.Disposition, guard.NeverFlees, guard.Mode, guard.RandomTier));
                 touched.Add(guard.Id);
-                map.Repaired($"Guard way of start {gap.Team}: the {creatures.Get(guard.Creature).Name} at {guard.Position} {count} to {now}.");
+                map.Repaired(Texts.Line("gen.repair.guards", ("start", gap.Team), ("creature", creatures.Get(guard.Creature).Name),
+                    ("at", guard.Position), ("before", count), ("now", now)));
                 changed++;
             }
         }

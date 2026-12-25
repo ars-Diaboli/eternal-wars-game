@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 
@@ -49,7 +50,8 @@ public sealed class MonsterEditor
 
         var monster = new MonsterGuard(Scenario.NextObjectId(), definition, position, creature, count, disposition, neverFlees);
         id = monster.Id;
-        _context.RunPlacement($"Place {Scenario.Creatures.Get(creature).Name}", () => _context.AddObject(monster), () => _context.RemoveObject(monster));
+        _context.RunPlacement(Texts.Line("edit.object.place", ("object", Scenario.Creatures.Get(creature).Name)), () => _context.AddObject(monster),
+            () => _context.RemoveObject(monster));
         return EditResult.Ok;
     }
 
@@ -83,7 +85,7 @@ public sealed class MonsterEditor
             return EditResult.InvalidValue;
         }
 
-        _context.Edit("Edit monster", () => (monster.Creature, monster.Count, monster.Disposition, monster.NeverFlees), value =>
+        _context.Edit(Texts.Line("edit.monster.edit"), () => (monster.Creature, monster.Count, monster.Disposition, monster.NeverFlees), value =>
         {
             (monster.Creature, monster.Count, monster.Disposition, monster.NeverFlees) = value;
             _context.Publish(new MapObjectChanged(monster.Id));
@@ -108,7 +110,8 @@ public sealed class MonsterEditor
         }
 
         var shown = tier is > 0 and var t ? (Game.PlaceholderRules.MonsterCandidates(Scenario.Creatures, t) is [var first, ..] ? first : null)?.Id ?? monster.Creature : monster.Creature;
-        _context.Edit<(int?, Common.CreatureId)>(tier is null ? "Make the monster fixed" : "Make the monster random", () => (monster.RandomTier, monster.Creature), value =>
+        _context.Edit<(int?, Common.CreatureId)>(tier is null ? Texts.Line("edit.monster.fixed")
+            : Texts.Line("edit.monster.random"), () => (monster.RandomTier, monster.Creature), value =>
         {
             (monster.RandomTier, monster.Creature) = value;
             _context.Publish(new MapObjectChanged(monster.Id));
@@ -132,7 +135,7 @@ public sealed class MonsterEditor
             return EditResult.InvalidValue;
         }
 
-        _context.Edit($"Guard mode {mode}", () => monster.Mode, value =>
+        _context.Edit(Texts.Line("edit.monster.guard-mode", ("mode", mode)), () => monster.Mode, value =>
         {
             monster.Mode = value;
             _context.Publish(new MapObjectChanged(monster.Id));

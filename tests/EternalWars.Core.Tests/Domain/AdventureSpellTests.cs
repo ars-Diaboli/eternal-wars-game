@@ -48,7 +48,7 @@ public class AdventureSpellTests
         Assert.False(Cast(session, AdventureMagic.TownPortal).IsAccepted); // not in its book
         hero.HasSpellBook = false;
         Assert.Contains("spell book", Cast(session, AdventureMagic.ViewTerrain).Error);
-        Assert.Contains("cannot be cast on the map", AdventureMagic.Refusal(state, Mage(state, "light.bless"), "light.bless", null));
+        Assert.Contains("cannot be cast on the map", AdventureMagic.Refusal(state, Mage(state, "light.bless"), "light.bless", null)?.Text);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class AdventureSpellTests
 
         // Before anything is explored (a game not started): the tile is under the fog.
         var fogged = Create("A..................", "................B.");
-        Assert.Contains("explored", AdventureMagic.Refusal(fogged, Mage(fogged, AdventureMagic.DimensionDoor), AdventureMagic.DimensionDoor, new MapPosition(6, 0)));
+        Assert.Contains("explored", AdventureMagic.Refusal(fogged, Mage(fogged, AdventureMagic.DimensionDoor), AdventureMagic.DimensionDoor, new MapPosition(6, 0))?.Text);
     }
 
     [Fact]

@@ -8,6 +8,7 @@ using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Towns;
+using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Books;
 using EternalWars.Godot.UI.Hud.ExchangeScreen;
@@ -105,7 +106,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
             ArmyOf = key => HeroOf(key) is { } hero ? ArmyOf(hero) : null,
             Other = key => Across(key),
             Dismisses = false, // the exchange's question refuses it, and a revert would bring the stack back
-            NoDismissal = "No stack is dismissed during an exchange: end it first.",
+            NoDismissal = Texts.Key("exchange.screen.no-dismissal"),
             Status = ShowStatus,
             SplitPreview = PreviewSplit,
             SplitClosed = RefreshTransfers,
@@ -175,7 +176,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         // A revert announces the armies and the artifacts, not the machines: both panels are shown anew (their machines and cards too).
         new RefreshScheduler(this, Refresh).On<ExchangeReverted>(session.Events);
         this.SubscribeWhileInTree<RelicReady>(session.Events, e =>
-            ShowStatus($"All pieces of {_session.State.Artifacts.Get(e.Relic).Name} are worn: press Join to assemble it."));
+            ShowStatus(Texts.Line("exchange.screen.pieces-worn", ("relic", _session.State.Artifacts.Get(e.Relic).Name))));
         Refresh();
     }
 
@@ -345,7 +346,7 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
             var result = _session.Execute(command);
             if (!result.IsAccepted)
             {
-                ShowStatus($"Refused: {result.Error}");
+                ShowStatus(Texts.Line("common.refused", ("reason", result.Error)));
                 return false;
             }
         }
@@ -538,12 +539,12 @@ public partial class ExchangeScreenPanel : PanelContainer, IExchangeScreenHost
         _details.Toggled += _ => FitPanels();
         row.AddChild(_details);
         _revert.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        _revert.SetMeta(UiIcons.StatusLabelMeta, ExchangeScreenKeys.Hint(ExchangeKey.Revert));
+        _revert.Rewritten(b => b.SetMeta(UiIcons.StatusLabelMeta, ExchangeScreenKeys.Hint(ExchangeKey.Revert)));
         _revert.Pressed += Revert;
         row.AddChild(_revert);
         var close = new Button { Text = Texts.Key("exchange.done") };
         close.Pressed += Close;
-        close.SetMeta(UiIcons.StatusLabelMeta, $"End the exchange ({ExchangeScreenKeys.KeyName(ExchangeKey.Back)})");
+        close.Rewritten(b => b.SetMeta(UiIcons.StatusLabelMeta, Texts.Line("exchange.screen.end", ("key", ExchangeScreenKeys.KeyName(ExchangeKey.Back)))));
         row.AddChild(close);
         return row;
     }

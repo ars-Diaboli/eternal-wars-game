@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Turns;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
@@ -89,9 +90,12 @@ public class LanSeatsTests
     {
         var info = new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "", 0, 47820, Started: false);
         using var lobby = new LobbyHost("Ann");
-        lobby.SetGame("Two Towns", [], [new LobbySeat(Blue, "Blue", SeatKind.Host, "Ann", ""), new LobbySeat(Red, "Red", SeatKind.Remote, null, "")]);
+        var details = KeyedLine.Written("");
+        lobby.SetGame(KeyedLine.Of("lan.random", ("map", "Two Towns")), [],
+            [new LobbySeat(Blue, "Blue", SeatKind.Host, "Ann", details), new LobbySeat(Red, "Red", SeatKind.Remote, null, details)]);
 
-        Assert.Equal(info with { Game = "Two Towns", OpenColours = 1 }, LanAnnouncer.Describe(info, lobby, null, "ignored"));
+        // Written out: every version of the game reads this answer.
+        Assert.Equal(info with { Game = "Random map: Two Towns", OpenColours = 1 }, LanAnnouncer.Describe(info, lobby, null, "ignored"));
 
         var (_, host) = HostGame(Create("A...", "...B"), remote: [Red]);
         var started = LanAnnouncer.Describe(info, null, host, "Two Towns");

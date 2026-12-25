@@ -1,8 +1,9 @@
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Scenarios;
 
-/// <summary>A shipped map the editor offers to open as a start (ADR-259): its name, a line about it and how it is made.</summary>
+/// <summary>A shipped map the editor offers to open as a start (ADR-259): its name, a line about it (its key in the text tables) and how it is made.</summary>
 public sealed record SampleMap(string Name, string About, Func<ContentCatalogs?, GameState> Create);
 
 /// <summary>
@@ -13,10 +14,10 @@ public static class SampleMaps
 {
     public static IReadOnlyList<SampleMap> All { get; } =
     [
-        new(EmberMarchScenario.Name, "Two players, Haven against Inferno, a ridge with one road and a guarded pass.", EmberMarchScenario.Create),
-        new(TownsScenario.Name, "Two players with a town each and a neutral town between them.", TownsScenario.Create),
-        new(ProvingGroundsScenario.Name, "An arena: a day to prepare, then one battle.", ProvingGroundsScenario.Create),
-        new(FrostfangPassScenario.Name, "An arena: snow against wasteland across a ridge.", FrostfangPassScenario.Create),
-        new(FourBannersScenario.Name, "An arena for four players.", FourBannersScenario.Create),
+        new(EmberMarchScenario.Name, Texts.Key("editor.sample.ember-march"), EmberMarchScenario.Create),
+        new(TownsScenario.Name, Texts.Key("editor.sample.towns"), TownsScenario.Create),
+        new(ProvingGroundsScenario.Name, Texts.Key("editor.sample.proving-grounds"), ProvingGroundsScenario.Create),
+        new(FrostfangPassScenario.Name, Texts.Key("editor.sample.frostfang-pass"), FrostfangPassScenario.Create),
+        new(FourBannersScenario.Name, Texts.Key("editor.sample.four-banners"), FourBannersScenario.Create),
     ];
 }

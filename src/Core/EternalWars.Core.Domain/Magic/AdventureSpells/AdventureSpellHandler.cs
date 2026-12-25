@@ -1,6 +1,7 @@
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Magic.AdventureSpells;
 
@@ -11,7 +12,7 @@ internal abstract class AdventureSpellHandler : IAdventureSpellHandler
 
     public virtual bool NeedsTarget(GameState state, Hero hero) => false;
 
-    public virtual string? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed) => null;
+    public virtual KeyedLine? Refusal(GameState state, Hero hero, int rank, MapPosition? target, bool aimed) => null;
 
     public virtual string? Aim(int rank) => null;
 
