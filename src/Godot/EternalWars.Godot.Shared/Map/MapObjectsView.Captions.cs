@@ -15,27 +15,24 @@ public partial class MapObjectsView
             SetCaption(known);
         }
 
-        ShowPointedCaption();
+        ShowPointedObject();
     }
 
     // An entrance can become explored without any change to the remembered object.
     private void EntrancesRevealed(TilesRevealed change)
     {
-        if (!_context.ShowObjectLabels || change.Player != _context.Viewer)
-        {
-            return;
-        }
+        if (change.Player != _context.Viewer) return;
 
-        foreach (var tile in change.Positions)
+        if (_context.ShowObjectLabels)
         {
-            if (tile.Level == _level)
+            foreach (var tile in change.Positions)
             {
+                if (tile.Level != _level) continue;
                 Refresh(_objectsAt.At(tile), tile);
                 Refresh(_objectsAt.CoveredEntrance(tile), tile);
             }
         }
-
-        ShowPointedCaption();
+        ShowPointedObject();
 
         void Refresh(MapObjectId? id, MapPosition tile)
         {
@@ -119,12 +116,12 @@ public partial class MapObjectsView
         _spareCaptions.Push(label);
     }
 
-    /// <summary>The caption of the object under the pointer shows from any distance; the one that was there goes back to showing only nearby.</summary>
-    private void ShowPointedCaption()
+    private readonly EntranceHighlight _entrance = new();
+    private void ShowPointedObject()
     {
-        var pointed = _context.Pointed is { } tile && tile.Level == _level && _objectsAt.At(tile) is { } id && _captions.TryGetValue(id, out var caption)
-            ? caption.Label
-            : null;
+        var id = _context.Pointed is { } tile && tile.Level == _level ? _objectsAt.At(tile) : null;
+        _entrance.Show(this, _context, id is { } site ? _drawn.GetValueOrDefault(site) : null);
+        var pointed = id is { } key && _captions.TryGetValue(key, out var caption) ? caption.Label : null;
         if (pointed == _pointedCaption)
         {
             return;

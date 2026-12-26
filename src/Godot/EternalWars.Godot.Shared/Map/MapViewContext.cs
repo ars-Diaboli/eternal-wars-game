@@ -359,6 +359,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
         if (viewer != Viewer)
         {
             Viewer = viewer;
+            Point(null);
             HandlerTimes.Raise(ViewerChanged, nameof(ViewerChanged));
         }
     }
@@ -378,6 +379,7 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
         if (level != Level)
         {
             Level = level;
+            Point(null);
             HandlerTimes.Raise(LevelChanged, nameof(LevelChanged));
         }
     }

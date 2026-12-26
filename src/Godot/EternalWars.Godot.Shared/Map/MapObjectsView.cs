@@ -176,7 +176,7 @@ public partial class MapObjectsView : Node3D
                 context.AnnotationsHiddenChanged += Sites.HideCues;
                 Sites.HideCues(context.AnnotationsHidden);
                 context.HiddenChanged += _yards.RefreshYards;
-                context.PointedChanged += ShowPointedCaption;
+                context.PointedChanged += ShowPointedObject;
                 context.ObjectLabelsChanged += RefreshCaptions;
                 ArtifactColours.Changed += RefreshArtifacts;
             },
@@ -187,7 +187,7 @@ public partial class MapObjectsView : Node3D
                 context.HiddenChanged -= ShowLayers;
                 context.AnnotationsHiddenChanged -= Sites.HideCues;
                 context.HiddenChanged -= _yards.RefreshYards;
-                context.PointedChanged -= ShowPointedCaption;
+                context.PointedChanged -= ShowPointedObject;
                 context.ObjectLabelsChanged -= RefreshCaptions;
                 ArtifactColours.Changed -= RefreshArtifacts;
             });
@@ -351,7 +351,7 @@ public partial class MapObjectsView : Node3D
         }
 
         LastRebuild = (redrawn, kept);
-        ShowPointedCaption();
+        ShowPointedObject();
     }
 
     private void RefreshArtifacts()
@@ -370,7 +370,7 @@ public partial class MapObjectsView : Node3D
             Add(known);
         }
 
-        ShowPointedCaption();
+        ShowPointedObject();
     }
 
     private void Remove(MapObjectId id)

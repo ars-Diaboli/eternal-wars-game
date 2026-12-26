@@ -182,7 +182,7 @@ public sealed partial class AdventureInputController(
     private void ShowHover(Vector2 pointer)
     {
         var cell = MapSpace.PickTile(camera, pointer, session.State.Map, context.Level);
-        context.Point(cell);
+        context.Point(hud.IsHeld || _aimedSpell is not null ? null : cell);
         if (cell != _cursorCell || hud.IsHeld != _cursorHeld)
         {
             (_cursorCell, _cursorHeld) = (cell, hud.IsHeld);

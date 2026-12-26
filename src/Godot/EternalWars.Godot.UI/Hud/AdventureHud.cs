@@ -36,6 +36,7 @@ public partial class AdventureHud : CanvasLayer
 
     private GameSession _session = null!;
     private MapViewContext _context = null!;
+    private Callable _clearPointOverHud;
     private readonly UnreadNews _news = new();
     private StrategyCamera _camera = null!;
     private AdventureHudLayout _layout = null!;
@@ -201,6 +202,7 @@ public partial class AdventureHud : CanvasLayer
         GameSession session, MapViewContext context, AdventureWorldView world, StrategyCamera camera, bool playing, LayoutSettings layout, Node screens)
     {
         (_session, _context, _camera, _playing) = (session, context, camera, playing);
+        _clearPointOverHud = Callable.From(ClearPointOverHud);
 
         // The side panel's parts (ADR-191), on the side the "Layout" tab's mirror picks (ADR-309): the info block, the minimap, the lists and the action panel.
         _layout = new AdventureHudLayout();
@@ -411,6 +413,7 @@ public partial class AdventureHud : CanvasLayer
 
         if (_dim.Visible)
         {
+            _context.Point(null);
             HoverCard.Leave();
         }
 
@@ -595,12 +598,23 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>Enter answers End turn's question while it shows, before a focused button takes the key.</summary>
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventMouseMotion && _context?.Pointed is not null)
+        {
+            // GUI picking runs after _Input. A control can consume the motion before the map sees it.
+            _clearPointOverHud.CallDeferred();
+        }
+
         if (_endTurnQuestion?.IsVisibleInTree() == true && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter }
             && !IsScreenOpen && _session.State.PendingDecision is null && GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit))
         {
             GetViewport().SetInputAsHandled();
             RequestEndTurn();
         }
+    }
+
+    private void ClearPointOverHud()
+    {
+        if (IsInsideTree() && GetViewport().GuiGetHoveredControl() is not null) _context.Point(null);
     }
 
     /// <summary>An action button was pressed (ADR-309); trading belongs to the player, not a hero: the Marketplace button (ADR-067).</summary>

@@ -934,9 +934,9 @@ $scenarios = @(
     # Cancel first, retain the two named armies and their selections, then explicitly convert.
     @{ Name = 'game-transform-720p'; App = 'EternalWars.Game'; Frames = 76; Map = $uniqueMap; Resolution = '1280x720'
        Input = '3:key:Enter;10:key:Up;20:press:Undead Transformer;25:press:12 Pikeman;29:press:20 Footman;34:press:Transform;41:expect:Hero · Orrin;42:key:Enter;47:expect:Selected stacks · 2;49:press:Transform;55:expect:This conversion is permanent;56:press:Convert;63:expect:Selected stacks · 0;68:key:Escape;72:key:Escape' },
-    # Click the University's left wing to preview a route to the entrance, then its right wing to visit.
-    @{ Name = 'game-site-route'; App = 'EternalWars.Game'; Frames = 45; Map = $sitesMap
-       Input = '3:key:Enter;8:press:Ulric;14:move:758,386;20:click:758,386;24:expect:Travel days;28:click:842,386;43:expect:The magic schools' },
+    # Hover the University's left wing, leave for the HUD, then return. The entrance outline should frame the route sign.
+    @{ Name = 'game-site-route'; App = 'EternalWars.Game'; Frames = 55; Map = $sitesMap
+       Input = '3:key:Enter;8:press:Ulric;14:move:758,386;19:move:55,204;24:move:758,386;30:click:758,386;34:expect:Travel days;38:click:842,386;53:expect:The magic schools' },
     # Map sites (ADR-079, ADR-080, ADR-082, ADR-105, ADR-139): each hero steps north onto its site: the University's lessons, the War
     # Academy's, the Arena's choice, Pandora's Box, the Witch Hut, the Sphinx (the map's riddle, answered wrong: a right answer's 5000 experience would bring level-ups), the Sacrificial Altar, the Artifact Merchant.
     # At the Witch Hut, information windows on a decision prompt (ADR-178), in the middle of the screen (ADR-186): right-click the prompt
