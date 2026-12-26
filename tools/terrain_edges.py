@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from farm_scenery import bark, blade, export as timber_export, leaf, radial, straw, vec
-from landscape_finish import Landscape, spray
+from landscape_finish import Landscape, sky_access, spray
 from rock_weathering import weather
 from rural_vehicles import beam, dark, iron, oak, rope, turned
 from scenery_parts import unit, up
@@ -52,41 +52,107 @@ def log_stack(p, x, z, count, colour, base):
             p.stem((x-.335, y, dz), (x+.335, y, dz), .052, colour, 7, cap=True)
 
 
+def drift(p, x, z, width, depth, h, base=0):
+    # Long, low lee slopes, with a higher lip on the windward side.
+    for i in range(3):
+        p.tuft(vec([x+width*(i-1)*.52, base, z+depth*.18*sin(x*5+i)]),
+               vec([width*.62, h*(.63+.32*i), depth*(.92-.13*i)]),
+               white*(.83+.047*i), 11, 5, .065)
+
+
+def scrub(p, centre, h):
+    # Low, wind-trained birch. Dark scars mark joints in the pale bark.
+    for i in range(5):
+        d = radial(i*2.4)
+        foot = centre+d*.106
+        bend = foot+(up*.37+d*.134)*h
+        tip = bend+(up*p.rng.uniform(.22, .58)+d*.24+radial(-.6)*.37)*h
+        colour = white*p.rng.uniform(.39, .76)
+        p.stem(foot, bend, .037, colour, 6, .024)
+        p.stem(bend, tip, .023, colour, 6, .009)
+        p.stem(bend, bend+(tip-bend)*.08, .026, dark, 6, .023)
+        for k in range(4):
+            fork = bend+(tip-bend)*(.17+.22*k)
+            a = radial(i*1.7+k*2.4)*.142+up*p.rng.uniform(.08, .23)
+            end = fork+(a+radial(-.6)*.19)*h
+            p.stem(fork, end, .013, bark, 4, .005)
+            p.stem(end, end+(up*.16+radial(-.6)*.18)*h, .006, dark, 4, .002)
+            p.stem(end, end+a*.6*h, .006, dark, 4, .002)
+
+
 def winter(p, kind):
+    p.colours = np.array([[.079, .148, .183], [.212, .327, .384], [.48, .614, .66]])
+    rng = p.rng
     if kind == "brush":
-        p.rock(0, 0, .39, .283, .093, "block")
-        for i in range(3):
-            reeds(p, (i-1)*.177, .086*sin(i*4), .48-i*.08, frost, 8)
+        drift(p, 0, 0, .344, .285, .11)
+        for i in range(46):
+            a = radial(i*2.4)
+            foot = a*rng.uniform(.037, .28)
+            bend = foot+up*rng.uniform(.095, .274)+a*.062
+            tip = bend+up*rng.uniform(-.041, .254)+a*.074+radial(-.41)*.074
+            p.stem(foot, bend, .012, bark, 4, .008)
+            p.stem(bend, tip, .009, rope, 4, .003)
+            if i%3 == 0:
+                p.stem(tip, tip+(tip-bend)*.38, .016, straw*.53, 5, .011)
+                p.stem(bend, tip+up*.019, .007, white, 4, .004)
     elif kind == "slab":
-        for i in range(4):
-            p.rock(.11*(i-2), .145*(i-1.6), .368, .204, .164+i*.067, "block", .141, -.29)
+        for i in range(7):
+            p.rock(.035*(i-3), .083*(i-3), rng.uniform(.194, .409), .142,
+                   .081+.038*i, "block", .092, -.46, sides=8)
+        for i in range(14):
+            p.rock(.279*sin(i), .28*cos(i), .086, .071, rng.uniform(.043, .181),
+                   "fin", .049, -.64, sides=5)
+        drift(p, -.11, -.131, .222, .156, .105)
     elif kind == "blister":
-        p.rock(0, 0, .37, .392, .384, "round", sides=16)
-        p.ring(11, "fin", .351, .115, .138)
+        # A frost heave torn along an oblique seam.
+        for i in range(9):
+            a = tau*i/9
+            p.rock(.169*cos(a), .137*sin(a), .214, .146, .264+.078*sin(a*2),
+                   "round", -.12, -a, sides=8)
+        for i in range(10):
+            p.rock(.314*cos(i), .283*sin(i), .118, .096, rng.uniform(.048, .175),
+                   "block", .034, i, sides=6)
+        drift(p, .096, .211, .219, .142, .093)
     elif kind == "mushrooms":
+        p.colours = np.array([char, slate*.54, slate])
         for x, z, h in ((-.17, -.168, .494), (.18, -.07, .32), (-.114, .183, .227)):
-            p.rock(x, z, .159, .143, h, "mushroom")
-            p.tuft(vec([x, h, z]), vec([.206, .116, .183]), white, 8, 4)
+            p.rock(x, z, .184, .163, h, "round", -.042, sides=9)
+            drift(p, x-.047, z, .163, .166, .076, h*.87)
+        drift(p, .108, .165, .215, .137, .091)
     elif kind == "brine":
-        p.ring(9, "fin", .103, .091, .318)
-        p.rock(0, 0, .11, .131, .477, "fang")
+        for j in range(5):
+            foot = radial(j*2.4)*(.071+j*.037)
+            p.rock(foot[0], foot[2], .143, .124, .102, "block", sides=6)
+            for i in range(7):
+                axis = unit(up*rng.uniform(.28, 1.37)+radial(i*2.4))
+                h = rng.uniform(.124, .29)*(1-j*.098)
+                turned(p, foot+up*.05, axis, [(0, .016), (h*.68, .035), (h, .004)],
+                       frost*rng.uniform(.52, 1.03), 5)
     elif kind == "birch":
-        snag(p, -.093, .05, .69, white*.77, white)
-        reeds(p, -.18, .16, .27, bark)
+        scrub(p, vec([-.108, 0, .054]), .681)
+        drift(p, .013, .045, .363, .227, .121)
     elif kind == "pressure":
-        for j in range(2):
-            for i in range(9):
-                p.rock((i-4)*.183, .187*j-.116, .166, .128, p.rng.uniform(.21, .614)-j*.111,
-                       "fin", .149, .62-j*.71, sides=7)
+        for i in range(21):
+            x = (i-10)*.077
+            z = .083*sin(x*6)+rng.uniform(-.106, .079)
+            h = (.56-.31*abs(x))*rng.uniform(.5, 1.31)
+            p.rock(x, z, .167, .089, h, "pillar", -.48*h, .53+.29*sin(i), sides=6)
+            p.rock(x, z+.186, .114, .097, h*.36, "block", .059, -.17, sides=5)
+        drift(p, -.123, .212, .651, .134, .092)
+        drift(p, .344, -.161, .396, .174, .148)
     elif kind == "fence":
         for i in range(5):
             x = (i-2)*.354
             beam(p, (x, 0, -.207), (x, .512, .129), .056, .064, bark)
             beam(p, (x, 0, .237), (x, .469, .102), .056, .064, oak)
+            for j in range(4):
+                p.hoop(vec([x, .414+j*.019, .089]), .061, .012, rope, 7)
         for i in range(5):
-            p.box(0, .064+i*.089, -.144+i*.059, 1.652, .063, .045, oak)
-        for i in range(9):
-            p.tuft(vec([.18*(i-4), .026, .174]), vec([.245, .109+.079*sin(i), .151]), white)
+            y, z = .064+i*.089, -.144+i*.059
+            beam(p, (-.818, y, z), (.139, y-.024, z), .045, .062, oak)
+            beam(p, (.151, y-.028, z), (.822, y-.046*(i%3), z), .046, .059, bark)
+        drift(p, -.106, .201, .697, .165, .257)
+        drift(p, .311, -.194, .477, .167, .134)
     elif kind == "sledge":
         for i in range(2):
             p.hoop(vec([.452, .17+.053*i, .016]), .139, .032, rope)
@@ -97,11 +163,19 @@ def winter(p, kind):
             p.box(-.05, .231, z, 1.106, .052, .044, oak)
         for i in range(10):
             p.box(-.542+i*.11, .096, 0, .098, .049, .502, oak)
-        for x in (-.332, .081, .336):
-            p.tuft(vec([x, .265, 0]), vec([.26, .174, .214]), rope if x < 0 else frost*.59)
-            p.tuft(vec([x, .391, 0]), vec([.217, .076, .179]), white)
-            for z in (-.167, .167):
-                beam(p, (x, .129, z), (x, .412, z*.74), .041, .04, dark)
+        for i in range(5):
+            p.box(-.256, .146+i*.059, 0, .524, .056, .361, oak*(.77+.08*i))
+        for x in (-.448, -.094):
+            for z in (-.19, .19):
+                p.box(x, .136, z, .044, .318, .025, iron)
+            p.box(x, .438, 0, .044, .016, .412, iron)
+        for i in range(4):
+            p.tuft((.209, .231+i*.041, .086*sin(i)), [.182, .096, .128], rope*.68, 9, 4)
+        drift(p, -.262, -.076, .237, .161, .057, .451)
+        drift(p, -.187, .208, .518, .135, .111)
+        for sign in (-1, 1):
+            for i in range(4):
+                p.hoop(vec([.31, .178+i*.014, sign*.178]), .041, .009, rope, 7)
     elif kind == "cutters":
         for i in range(3):
             for j in range(3-i):
@@ -113,31 +187,78 @@ def winter(p, kind):
             p.stem((.543, 0, z), (.543, .803, z), .046, oak, cap=True)
         beam(p, (.543, .772, -.548), (.543, .772, .388), .081, .063, bark)
         for i in range(5):
-            p.box(.537, .201, -.319+i*.121, .051, .535, .063, iron)
+            x = .537+.041*sin(i)
+            beam(p, (x, .052, -.319+i*.121), (.537, .73, -.319+i*.121), .032, .044, iron)
+            for j in range(9):
+                p.box(x+.024, .077+j*.038, -.319+i*.121, .025, .019, .023, iron)
             p.box(.537, .727, -.319+i*.121, .174, .056, .055, oak)
+        drift(p, -.312, -.517, .456, .171, .134)
+        drift(p, .641, .162, .162, .432, .148)
+        for i in range(24):
+            p.rock(rng.uniform(-.793, .295), rng.uniform(-.136, .187), .082, .065,
+                   rng.uniform(.048, .159), "block", .039, i, sides=6)
     elif kind == "icefall":
         for j in range(3):
-            for i in range(6):
-                x, z = (i-2.5)*.242, .423*(j-1)
-                h = 1.256-.418*j+.118*cos(i)
-                p.rock(x, z, .223, .285, h, "pillar", -.046)
-                for k in range(3):
-                    a = vec([x+.081*(k-1), h*.947, z+.205])
-                    p.stem(a, a-up*p.rng.uniform(.219, .446), .074, frost, 6, .015)
+            for i in range(7):
+                x, z = (i-3)*.204, .368*(j-1)+.094*sin(i*1.72)
+                h = (1.194-.357*j)*(.87+.16*cos(i*1.7+j)+.21*x)
+                p.rock(x, z, .207, .263, h, "pillar", -.136*h, -.33, sides=8)
+                for k in range(6):
+                    a = vec([x-.132*h+.041*(k-2), h*.913, z+.192])
+                    r = rng.uniform(.021, .057)
+                    p.stem(a, a-up*rng.uniform(.161, min(h*.87, .556)), r, frost, 6, .006)
+        for i in range(16):
+            p.rock(.092*(i-8), .596+.089*sin(i), .161, .157,
+                   rng.uniform(.093, .284), "block", .059, i, sides=6)
+        drift(p, .184, .645, .565, .178, .134)
     elif kind == "tower":
+        courses = [7, 8, 4, 2, 1, 3, 5, 5, 8, 9, 7, 5, 3, 6]
         for j in range(9):
             for i in range(14):
-                if j >= [7, 8, 4, 2, 1, 3, 5, 5, 8, 9, 7, 5, 3, 6][i]:
+                if j >= courses[i]:
                     continue
                 a = (i+.5*(j%2))*tau/14
                 block(p, .554*cos(a), j*.147, .554*sin(a), .249, .148, .191,
                       slate if j%4 else ashlar, tau/4-a)
         curtain(p, [4, 3, 2, 2], .711, -.171, .18, .154, .223, slate)
-        for i in range(12):
-            p.tuft(radial(i*tau/12)*.628+up*.05, vec([.441, .168, .249]), white)
+        for i in range(7):
+            a = i*tau/7
+            drift(p, .642*cos(a), .632*sin(a), .365, .244, rng.uniform(.097, .284))
+        for i in range(6):
+            beam(p, (-.318+.094*i, .047, .491-.153*i),
+                 (.396*cos(i*2.7), .389+.11*i, -.407+.125*sin(i)),
+                 .082, .076, bark)
+        for i in range(19):
+            block(p, rng.uniform(-.347, .347), .046*(i%3), rng.uniform(.097, .713),
+                  .242, .139, .144, slate, i, .086)
+        for j in (0, 1, 8, 9, 10, 13):
+            a = (j+.13)*tau/14
+            ledge = .147*courses[j]
+            p.tuft((.554*cos(a), ledge, .554*sin(a)), [.161, .048, .129], white, 8, 4)
+        for i in range(28):
+            a = (i%2*4.6)+rng.uniform(-.191, .268)
+            foot = radial(a)*.624+up*(.891+.081*sin(i))
+            p.stem(foot, foot-up*rng.uniform(.106, .436), .027, frost, 5, .004)
         debris(p, -.83, .197, .347, 24)
     else:
         raise ValueError(kind)
+
+
+def rime(p):
+    points, normals, uv, tint = map(np.array, zip(*p.vertices))
+    x, y, z = points.T
+    sky = sky_access(points, p.faces)
+    wind = np.sin(12*z+3*x+.43*np.sin(23*x))
+    cold = tint[:, 2] >= tint[:, 0]*.98
+    # Keep blue in the thickness of fractured ice and off the fresh snow.
+    tint[cold] = tint[cold]*[.59, .643, .681]+[.026, .046, .062]
+    deposit = np.clip((normals[:, 1]-.46)*2+wind*.21, 0, 1)*sky
+    deposit *= np.where(cold, 1., .39)
+    tint += deposit[:, None]*([.818, .862, .887]-tint)
+    tint *= (.62+.33*sky+.053*wind)[:, None]
+    tint *= (.71+.29*np.clip(y*11, 0, 1))[:, None]
+    p.vertices = list(zip(points, normals, uv, tint))
+
 
 def staging(p, x, z, count, length, y=.206):
     for i in range(count):
@@ -579,6 +700,8 @@ def assemble(folder, family=None):
                 p = Formation("arete" if kind == "mushrooms" else bed, False)
                 p.rng.seed(name)
                 build(p, kind)
+                if prefix == "winter":
+                    rime(p)
                 if prefix == "cinder":
                     # Shattered crust gathers in short runs at the foot of the formation.
                     cap = 10000 if w == 3 else 1500*w*h

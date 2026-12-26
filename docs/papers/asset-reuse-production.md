@@ -470,12 +470,12 @@ without recording a new faction, changing an object ID or moving an entrance.
 
 | Models | Count | Full triangles | Middle band | Far band |
 |---|---:|---:|---:|---:|
-| Ore mines and sawmills | 32 | 255,488 | 229,523 | 154,147 |
-| Workshops | 8 | 12,954 | 12,376 | 11,382 |
-| Ice and snow | 12 | 11,454 | 8,944 | 6,999 |
+| Ore mines and sawmills | 32 | 264,964 | 238,061 | 159,166 |
+| Workshops | 8 | 23,044 | 22,322 | 19,043 |
+| Ice and snow | 12 | 25,854 | 20,050 | 14,546 |
 | Shores and wetlands | 16 | 32,108 | 31,066 | 23,540 |
 | Volcanic ground | 12 | 28,622 | 22,844 | 15,839 |
-| Total | 80 | 340,626 | 304,753 | 211,907 |
+| Total | 80 | 374,592 | 334,343 | 232,134 |
 
 These are sums over one copy of each mesh, independent of placement frequency. Check both
 switches from three angles per model. The [assembly tests](../../tools/test_model_parts.py)
@@ -584,6 +584,42 @@ Against the earlier 133,304 full and 96,473 far triangles, these counts increase
 117% and 89% respectively. Measure dense maps with repeated plantings and landforms
 before drawing conclusions about frame time from those totals.
 
+#### Winter, industry and ruins
+
+Use the [winter and industry brief](#industrial-districts-and-terrain-edges) and
+[masonry brief](#forest-idols-fallen-castles-and-landforms) at 15 m, 2560 × 1440.
+Retain the 2 px² threshold, fitted dimensions and lower audit limits. Reuse chalk
+scree for snow, tilted slate for carvings and masonry, and the existing yard and
+mine finishes for industrial sites. Vary ice thickness and exposed ground, slope
+the snow around supports and leave sheltered cracks visible. Preserve the mine
+approach, working machinery and abandoned silhouettes. Keep fallen gates impassable.
+
+The [winter pieces](../../tools/terrain_edges.py) use the same sky exposure calculation
+as the farm and forest kits. Snow settles on the upper faces while deep joints keep
+the blue of the ice. Keep birch tips and rush heads thin against snow. Place shattered
+slabs in uneven runs with clear gaps at crossings.
+
+The [workshop canopy](../../tools/industrial_parts.py) and the [secondary roof](../../tools/mine-models.py)
+use the same faction profile. Shape the second roof after choosing the shingles so
+the pattern of missing tiles and the moving equipment stay aligned with the neutral
+yard. Keep the anvil, bench tools and stock visible at the front. Under dense cover,
+give the [carvings](../../tools/stone_scenery.py) a clearing to show the antler tips,
+split crowns and shadowed brows. A continuous sill carries each pointed window over
+the missing courses of the hall. Preserve the buried approach to the barred gate.
+
+| Fitted models | Count | Full triangles | Middle band | Far band |
+|---|---:|---:|---:|---:|
+| Winter, workshops and industrial districts | 52 | 313,862 | 280,433 | 192,755 |
+| Forest idols and castle remnants | 9 | 38,692 | 32,551 | 23,766 |
+| Total | 61 | 352,554 | 312,984 | 216,521 |
+
+These are sums for one of each. The earlier totals were 300,623 up close and
+186,451 at distance. All 61 meet their intake caps and pass 366 comparisons at
+the two switch sizes. The brine flowers and the Dungeon, Inferno and Bestiary
+workshops retain the near mesh through the middle band. The other 57 have two
+reductions. The mesh files use 36,444,360 bytes and the level resources use
+4,227,490 bytes before import. Shared textures are excluded.
+
 #### Remaining families
 
 Compare neutral renders at the same angle, then check the silhouette and material response
@@ -591,12 +627,9 @@ on the intended terrain at 7 m and 15 m. The [art direction](../design/presentat
 calls for worn, physically convincing materials and restrained colour. A darker exposure
 can hide the same problems as a bright one, particularly in caves.
 
-| Priority | Earlier families reviewed | What needs work |
-|---|---|---|
-| 1 | Ice and snow (12) | Fracture the pressure ridges, vary drift depth and break up the regular needles. Keep transparent edges readable on snow. |
-| 2 | Workshops and industrial districts (40) | Differentiate factions through framing, roof pitch and construction. Break the repeated courtyard outline. Sink wall bases, stain eaves and place tools at working height. Preserve animated parts and mine approaches. |
-| 3 | Idols and castle remnants (9) | Tone down carved faces and repeated bright stone courses. Add split end grain, missing voussoirs, fallen material below breaches and local damp staining. |
-| 4 | Carts, fishing gear, log jam and stilt house (7) | Keep the open basket weave and visible chassis. Add load sag, chipped rims, nonuniform ropes and a waterline on the piles. |
+Seven earlier pieces remain across carts, fishing gear, the log jam and the stilt
+house. Keep the open basket weave and visible chassis. Add load sag, chipped rims,
+uneven ropes and a waterline on the piles.
 
 Within the landscape kit, the exposed root arch and split trunk still have regular
 cross sections. The mushroom caps and hanging flax need more variation at close range.

@@ -440,10 +440,31 @@ blade, bevel, sash, band, shaving = "b9c9d2", "f7f5eb", "c49255", "4b4540", "ffd
 saw_parts = {blade, bevel, sash, band, shaving}
 
 
-def saw_bench(ruin):
+def side_roof(x, z, width, depth, y, rise, colours, ruin, faction):
+    """Shape the secondary shed without changing the random stream for the yard."""
+    first = len(faces)
+    roof(x, z, width, depth, y, rise, colours, ruin, lean=True)
+    if not faction:
+        return
+    import industrial_parts
+    style = industrial_parts.STYLES[faction]
+    crown = np.array(industrial_parts.profile(style.crown))
+    paint = industrial_parts.paint(style.roof)
+    for i in range(first, len(faces)):
+        points, tint, finish = faces[i]
+        points = np.array(points, dtype=float)
+        u = 2*(points[:, 0]-x)/width
+        # A low transverse vault spans the side bays, supported at the two eaves.
+        points[:, 1] += .43*np.interp(u, crown[:, 0], crown[:, 1])
+        if finish not in woods or finish in colours:
+            tint = .34*tint+.66*paint
+        faces[i] = points, tint, finish
+
+
+def saw_bench(ruin, faction=None):
     """West bay. Keep the eave behind the blade so the cut is visible from above."""
     x = -1.006
-    roof(x, -.289, .918, 1.073, 1.098, .203, roof_oak, ruin, lean=True)
+    side_roof(x, -.289, .918, 1.073, 1.098, .203, roof_oak, ruin, faction)
     for s in (-1, 1):
         a = x+s*.358
         for z in (-.731, .43):
@@ -685,7 +706,7 @@ def ore_track(ruin):
             air("dust", .242*s, .159, .584, 4, .11*s)
 
 
-def ore_workshop(ruin):
+def ore_workshop(ruin, faction=None):
     wall(1.304, -.064, .911, 4, True, ruin=ruin)
     wall(-1.324, -.083, .931, 2, True, ruin=ruin)
     for i in (-1, 1):
@@ -696,7 +717,7 @@ def ore_workshop(ruin):
         box(a, .29, -.081, .119, .34, .031, post)
     beam((-.976, .318, .186), (-.736, .329, .377), .024, plank)
     box(-.744, .319, .384, .112, .039, .048, iron)
-    roof(-.923, .082, .857, .776, .539, .213, slate, ruin, lean=True)
+    side_roof(-.923, .082, .857, .776, .539, .213, slate, ruin, faction)
     barrel(-.809, .694)
 
 
@@ -1110,8 +1131,8 @@ def mine(kind, stage, faction=None):
         deposit(kind)
     else:
         for part in WORKS[kind]:
-            if faction and part is saw_shed:
-                saw_shed(ruined, faction)
+            if faction and part in (saw_shed, saw_bench, ore_workshop):
+                part(ruined, faction)
             else:
                 part(ruined)
             if faction and part is ore_portal:
@@ -1252,6 +1273,21 @@ def export(folder, name, faction=None):
             uv[wood_mask] = np.stack([(points * direction[:, None, :]).sum(2) for direction in (u, v)], axis=2)
             colors[wood_mask] *= 1.28
             colors[finishes == "timber"] *= 1.52
+        if faction:
+            # Dust in saw cuts and dark runoff below the working floor. Keep the
+            # product, moving parts and particle channels independent of the finish.
+            x, y, z = np.moveaxis(p[structure], 2, 0)
+            streaks = np.sin(21*x+14*z+np.sin(8*z))*np.cos(8*y+5*x)
+            value = colors[structure] @ [.213, .715, .072]
+            weathered = .67*colors[structure]+.33*value[:, :, None]
+            age = .71 if "_abandoned_" in name else .89
+            weathered *= (age+.13*streaks-.213*np.clip(1-y*4, 0, 1))[:, :, None]
+            colors[structure] = weathered
+            # Cut ends remain lighter than the bark. Reduce yellow clipping on the
+            # sunlit planks without changing their stock material or placement.
+            lumber = finishes == "timber"
+            boards = colors[lumber]
+            colors[lumber] = (.72*boards+.28*boards.mean(axis=2, keepdims=True))*[.49, .46, .42]
     stem = name+"_"+faction if faction else name
     doc = dict(asset={"version": "2.0", "generator": "Eternal Wars mine-models"}, nodes=[dict(mesh=0, name=stem)],
                scenes=[dict(nodes=[0])], scene=0, accessors=[], bufferViews=[], materials=[], meshes=[dict(primitives=[])],

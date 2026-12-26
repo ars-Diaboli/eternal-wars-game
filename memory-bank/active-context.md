@@ -18,7 +18,8 @@
   Use the [assembly tools](../docs/technical/geometry.md#reusable-assemblies) for new variants and
   keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
   Review [natural forms and weathering](../docs/papers/asset-reuse-production.md#natural-forms-and-weathering)
-  at travel zoom. Next review the [winter and industrial families](../docs/papers/asset-reuse-production.md#remaining-families).
+  and [winter, industry and ruins](../docs/papers/asset-reuse-production.md#winter-industry-and-ruins)
+  at travel zoom. Next review the [remaining seven pieces](../docs/papers/asset-reuse-production.md#remaining-families).
 - **Battle reports** (ADR-760). A battle no person fights opens only [where the player sees it](../docs/design/presentation/battle.md#battle-screen).
   A smoke script that ends a turn needs an Enter only for a computer's battle in sight.
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)

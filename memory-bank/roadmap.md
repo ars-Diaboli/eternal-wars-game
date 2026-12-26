@@ -118,8 +118,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Balance the arenas after a play-test (ADR-180, ADR-758): the computer's Haven wins every game on Frostfang Pass, and the west wins about
   seven in ten on Four Banners. See the [game counts](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
 - [ ] Play the [sixteen shipped map files](../docs/content/shipped-maps.md#map-files) with people (ADR-759): pacing, the strength of the guards and the quests.
-- [ ] Rework the [remaining scenery families](../docs/papers/asset-reuse-production.md#remaining-families),
-  starting with ice and snow, then workshops and industrial districts.
+- [ ] Rework the [remaining carts, fishing gear, log jam and stilt house](../docs/papers/asset-reuse-production.md#remaining-families).
 - [x] Apply [preset video memory and integrated performance targets](../docs/technical/performance.md#game-timing) and shorten integrated checks (ADR-748).
 - [x] Use [native mip sampling and shadows](../docs/technical/geometry.md#map-pilot-levels), full Medium textures and preset scene budgets (ADR-750).
 - [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).

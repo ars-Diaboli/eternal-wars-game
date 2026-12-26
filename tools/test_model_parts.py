@@ -171,7 +171,7 @@ class ModelPartsTests(unittest.TestCase):
 
     def test_landscape_atlas_islands(self):
         # A triangle crossing a quadrant boundary paints wood grain on soil or leaves.
-        for prefix in (*landscape_details.FAMILIES, "farm", "tidal", "village"):
+        for prefix in (*landscape_details.FAMILIES, "farm", "tidal", "village", "workshop"):
             for path in (MODELS / "nature").glob(prefix+"_*.glb"):
                 with self.subTest(model=path.stem):
                     doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
@@ -216,6 +216,9 @@ class ModelPartsTests(unittest.TestCase):
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())
+                    if path.stem.startswith(("winter_", "remnant_", "workshop_")):
+                        self.assertAlmostEqual(float(vertices[:, 1].min()), 0., places=5,
+                                               msg="dry scenery must sit on its footprint")
                     if path.stem == "tidal_raft":
                         self.assertLess(abs(vertices[:, 1].min()), .04, "raft must sit at the surface")
                     elif path.stem.startswith("tidal_") or path.stem == "village_swamp_bestiary":

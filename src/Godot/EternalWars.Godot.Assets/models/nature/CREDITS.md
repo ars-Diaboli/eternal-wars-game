@@ -8,7 +8,8 @@ atlas for grain, fine surfaces and cracked earth or stone.
 The eight workshops and forty winter, wetland and volcanic pieces are original assemblies
 from [industrial_parts.py](../../../../../tools/industrial_parts.py) and
 [terrain_edges.py](../../../../../tools/terrain_edges.py). They reuse the farm and stone textures.
-The wetland and farm surfaces share the landscape finish. Volcanic ground and the
+Wetland, workshop and farm surfaces share the landscape finish. Winter drifts and
+castle masonry use the same sky exposure calculation. Volcanic ground and the
 outcrop and peak pairs use [rock_weathering.py](../../../../../tools/rock_weathering.py)
 for geometric wear and mineral colouring.
 

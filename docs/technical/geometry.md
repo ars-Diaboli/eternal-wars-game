@@ -729,6 +729,9 @@ command to isolate one group. Check submerged supports and the floating raft
 against shallow water before accepting shoreline changes.
 Keep the matching neutral mine's structural material bindings. Check the original
 motion channels and reimport all three apps before verifying the level resources.
+After a canopy profile change, regenerate both the workshops and all regional mine
+variants. The auxiliary shed also follows that profile. Check the workshop atlas
+and dry footprints with the [assembly tests](../../tools/test_model_parts.py).
 
 The [vehicle recipes](../papers/asset-reuse-production.md#modular-vehicles) accept logs,
 ale or canvas. A swap uses the chassis filename. Keep alternate exports separate, review

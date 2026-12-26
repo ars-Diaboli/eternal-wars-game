@@ -2,6 +2,9 @@
 
 ## Phase 5: Content and polish
 
+- [x] Rework [ice and snow, workshops, industrial districts, forest idols and ruins](../../docs/papers/asset-reuse-production.md#winter-industry-and-ruins)
+  while preserving mine approaches and equipment motion (ADR-554, ADR-752).
+
 - [x] Rework [fields, shores, volcanic ground, landforms and faction hamlets](../../docs/papers/asset-reuse-production.md#natural-forms-and-weathering)
   and [roadside, cave and woodland scenery](../../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges)
   for natural silhouettes, weathered materials and ground contact (ADR-554, ADR-752).
