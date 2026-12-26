@@ -116,6 +116,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Balance the arenas after a play-test (ADR-180, ADR-758): the computer's Haven wins every game on Frostfang Pass, and the west wins about
   seven in ten on Four Banners. See the [game counts](../docs/papers/asset-reuse-production.md#checking-a-shipped-map).
 - [ ] Play the [sixteen shipped map files](../docs/content/shipped-maps.md#map-files) with people (ADR-759): pacing, the strength of the guards and the quests.
+- [ ] Rework the [remaining scenery families](../docs/papers/asset-reuse-production.md#remaining-families),
+  starting with ice and snow, then workshops and industrial districts.
 - [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))

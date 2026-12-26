@@ -5,9 +5,11 @@ from pathlib import Path
 
 import numpy as np
 
-from farm_scenery import bark, leaf, radial, straw, vec
+from farm_scenery import bark, blade, export as timber_export, leaf, radial, straw, vec
+from landscape_finish import Landscape, spray
+from rock_weathering import weather
 from rural_vehicles import beam, dark, iron, oak, rope, turned
-from scenery_parts import up
+from scenery_parts import unit, up
 from stone_scenery import ashlar, block, bone, curtain, debris, export, slate
 from terrain_formations import Formation, basalt, coal, ice, snow
 
@@ -147,60 +149,116 @@ def staging(p, x, z, count, length, y=.206):
             p.stem((u, -.332, v), (u, y+.184, v), .047, bark, 7, cap=True)
 
 
+def rushes(p, x, z, height, colour, count=10):
+    for i in range(count):
+        d = radial(i*2.4)
+        foot = vec([x, -.147, z])+d*p.rng.uniform(.016, .129)
+        tip = foot+d*height*.267+up*(height*p.rng.uniform(.49, 1.21)+.147)
+        tint = colour*p.rng.uniform(.42, 1.09)
+        p.stem(foot, tip, .011, tint, 4, .005)
+        for j in range(3):
+            start = foot+up*(.106+.052*j)
+            end = .36*start+.64*tip+radial(i+j*2.4)*height*.33
+            blade(p, start, end, .014, tint, 1.8)
+        if i%4 == 0:
+            p.stem(tip-up*.073, tip+up*.032, .019, bark, 5, .012, True)
+
+
 def tidal(p, kind):
+    p.colours = np.array([[.079, .066, .047], [.183, .157, .109], [.163, .191, .078]])
+    rng = p.rng
     if kind in ("arrowhead", "lotus"):
-        for i in range(8):
-            foot = radial(i*2.4)*(.143+.124*sin(i))
-            tip = foot+up*(.288+.139*cos(i*3))
-            p.stem(foot-up*.177, tip, .013, leaf, 4)
+        for i in range(9):
+            foot = radial(i*2.4)*(.172+.132*sin(i))
+            tip = foot+up*(.243+.124*cos(i*3))+radial(i)*.055
+            p.stem(foot-up*.177, tip, .009, leaf, 5)
             if kind == "lotus":
-                p.tuft(foot+up*.039, vec([.136, .031, .142]), rush, 12, 3, .044)
-                turned(p, tip, up, [(0, .018), (.086, .071), (.098, .062)], rope, 6, True)
-                if i%2 == 0:
-                    p.hoop(tip+up*.091, .065, .011, straw, 16)
+                # V-shaped cleft in the pads, with the rim curled above the water.
+                centre = foot+up*(.036+.018*sin(i))
+                size = rng.uniform(.097, .172)
+                for j in range(15):
+                    arc = [centre+(radial(i+k*tau/16)+up*(.067+.073*sin(k*2)))*size for k in (j, j+1)]
+                    p.face([centre, arc[1], arc[0]], leaf*rng.uniform(.51, .87))
+                if i%3:
+                    for j in range(14):
+                        d = radial(j*2.4)
+                        blade(p, tip, tip+d*(.086-.003*j)+up*(.021+.006*j),
+                              .025, bone*vec([.95, .717, .793]), .54)
+                    p.tuft(tip+up*.04, vec([.034, .032, .033]), straw*.69, 6, 3)
+                else:
+                    turned(p, tip, up, [(0, .014), (.053, .046), (.062, .037)], rope*.58, 8, True)
             else:
-                for j in range(3):
-                    d = radial(i+j*tau/3)
-                    a = tip-up*.131
-                    b = a+d*.072
-                    p.stem(a, b+up*.122, .036, rush, 4, .061)
-                    p.stem(b+up*.122, b+d*.064+up*.246, .061, leaf*1.6, 4, .003)
+                for j in range(5):
+                    d = radial(i+j*tau/5)
+                    side = np.cross(d, up)
+                    root = tip-up*.136
+                    end = tip+d*.127+up*rng.uniform(.051, .214)
+                    for sign in (-1, 1):
+                        lobe = root+sign*.058*side+d*.036
+                        p.face([root, lobe-up*.057, lobe+up*.061, end], leaf*rng.uniform(.51, 1.21))
+                if i%3 == 0:
+                    rushes(p, foot[0], foot[2], .366, rush, 6)
     elif kind == "pollard":
-        snag(p, -.053, .061, .803, bark, leaf)
+        snag(p, -.053, .061, .803, bark, None)
+        for i in range(6):
+            d = radial(i*2.4)
+            base = vec([.029, .605+.069*sin(i), .01])+d*.169
+            for j in range(4):
+                spray(p, base, radial(i*2.4+.68*j)+up*(1.67-.67*j), rng.uniform(.163, .363),
+                      leaf*rng.uniform(.45, 1.21), 11)
         p.rock(0., 0., .272, .269, .091, "block")
+        rushes(p, -.164, .071, .338, rush)
     elif kind in ("bar", "midden"):
         bank = kind == "bar"
         p.rock(0., 0., .426, .216 if bank else .348, .093 if bank else .242, "round")
-        for i in range(19):
+        for i in range(34):
             a = i*2.4
-            r = p.rng.uniform(0, 1)
-            h = (.115 if bank else .281)*(1-.59*r*r)
-            foot = vec([.37*r*cos(a), h, (.19 if bank else .31)*r*sin(a)])
-            p.tuft(foot, vec([.085, .064, .071]), bone if i%4 else slate, 8, 3)
-        if not bank:
-            for i in range(3):
-                p.hoop(vec([.043, .319+i*.021, .049]), .095-i*.024, .023, bone, 16)
-            reeds(p, -.137, -.126, .42, straw, 6)
+            r = rng.uniform(0, 1)
+            h = (.091 if bank else .242)*(1-.68*r*r)
+            foot = vec([.373*r*cos(a), h, (.19 if bank else .31)*r*sin(a)])
+            size = rng.uniform(.023, .079)
+            p.tuft(foot, vec([1., .48, .72])*size, slate*rng.uniform(.44, 1.45), 6, 3, .22)
+            if not bank or i%3 == 0:
+                for j in range(6):
+                    d = radial(a+j*.39)
+                    edge = foot+size*d
+                    p.face([foot+up*.016, edge, edge+size*.39*np.cross(d, up)], bone*rng.uniform(.49, .85))
+        rushes(p, -.117, -.126, .338, rush, 8)
     elif kind == "silt":
-        for i in range(6):
-            p.rock(.239*(i-2.5), 0, .268, .327-.035*i, .184-.021*i, "round")
-            reeds(p, .216*(i-2.5), -.043, .584-.063*i, rush)
+        for i in range(7):
+            x = .212*(i-3)
+            z = .086*sin(i)
+            p.rock(x, z, .227, .251-.019*i, .157-.016*i, "round", -.062)
+            rushes(p, x, z-.059, rng.uniform(.18, .576), rush, 14)
     elif kind == "kerb":
         for i in range(7):
             x = .248*(i-3)
             for j in range(2):
-                block(p, x, -.186, j*.217-.125, .243, .289-.017*i, .215, ashlar, .026*i)
+                block(p, x, -.186, j*.217-.125+.037*sin(i), .238, .289-.017*i, .215, ashlar*.63, .057*i)
             block(p, x, -.169, -.254, .239, .39-.027*i, .094, slate, -.05)
-        reeds(p, -.444, -.283, .449, rush)
+        rushes(p, -.444, -.283, .449, rush)
+        for i in range(11):
+            x = .148*(i-5)
+            p.rock(x, .214, .135, .111, .071+.034*cos(i), "shale", .033, i, sides=6)
     elif kind == "raft":
         for i in range(3):
             p.hoop(vec([.487, .191+i*.053, .049]), .139, .033, bark)
         for i in range(9):
             z = (i-4)*.066
-            p.stem((-.724, .066, z), (.727, .066, z), .055, rope, 7, cap=True)
+            p.stem((-.724+.058*sin(i), .066, z), (.727+.076*cos(i), .066, z), .044,
+                   oak*p.rng.uniform(.63, 1.26), 7, .041, True)
         for x in (-.468, .444):
             p.box(x, .106, 0, .059, .051, .679, bark)
-        log_stack(p, -.117, .051, 4, straw*.73, .108)
+        for x in (-.511, -.424, .412, .489):
+            for i in range(9):
+                z = (i-4)*.066
+                p.hoop(vec([x, .11, z]), .039, .009, rope, 8)
+        log_stack(p, -.117, .051, 4, straw*.43, .108)
+        for x in (-.43, .196):
+            for j in range(2):
+                beam(p, (x+.03*j, .088, -.207), (x+.03*j, .381, -.097), .021, .018, dark)
+                beam(p, (x+.03*j, .381, -.097), (x+.03*j, .381, .167), .021, .018, dark)
+                beam(p, (x+.03*j, .381, .167), (x+.03*j, .088, .269), .021, .018, dark)
         beam(p, (-.239, .131, -.287), (.874, .536, -.183), .038, .046, oak)
     elif kind == "ladders":
         for x in (-.756, 0, .756):
@@ -212,8 +270,10 @@ def tidal(p, kind):
             p.box(0, .238+i*.143, .143-i*.036, 1.612, .032, .046, rope)
         for i in range(16):
             x = (i-7.5)*.093
-            beam(p, (x, .69, .082), (x+.055, p.rng.uniform(.136, .478), .233), .037, .059,
-                 leaf*p.rng.uniform(.44, 1.27))
+            start = vec([x, .69, .082])
+            for j in range(3):
+                blade(p, start, start+vec([.086*sin(i+j), -rng.uniform(.24, .611), .139]),
+                      .021, leaf*rng.uniform(.34, .86), 2.1)
     elif kind == "pier":
         staging(p, -.399, 0, 6, 1.164)
         for i in range(3):
@@ -221,6 +281,9 @@ def tidal(p, kind):
         for j in (-.41, .399):
             beam(p, (-.506, .157, j), (.701, -.084, j), .096, .116, dark)
             p.stem((.725, -.341, j), (.842, .566, j-.129), .064, bark, 7, cap=True)
+        for z in (-.51, .483):
+            rushes(p, .193, z, .378, rush, 17)
+            beam(p, (-.737, .27, z), (-.09, .559, z), .041, .063, dark)
         for i in (0, 1, 3, 5):
             p.box(.071+i*.134, .127-i*.031, .043*sin(i), .121, .059, .964, oak)
     elif kind == "weir":
@@ -233,6 +296,13 @@ def tidal(p, kind):
         for i in range(4):
             turned(p, vec([0., .159, .424+i*.108]), vec([0., 0., 1.]),
                    [(0, .271-i*.024), (.031, .271-i*.024)], bark, 14)
+        for i in range(23):
+            d = radial(i*tau/23)
+            a = vec([d[0]*.115, .159+d[2]*.115, .212])
+            b = vec([d[0]*.253, .159+d[2]*.253, .472])
+            p.stem(a, b, .011, bark, 4)
+            p.stem(b, vec([d[0]*.161, .159+d[2]*.161, .831]), .011, bark, 4)
+        rushes(p, -.677, -.546, .457, rush)
     elif kind == "kiln":
         for j in range(5):
             for i in range(15):
@@ -241,13 +311,16 @@ def tidal(p, kind):
                     continue
                 block(p, .598*cos(a), -.207+j*.147, .598*sin(a), .249, .148, .224,
                       rust, tau/4-a)
-        reeds(p, .287, .312, .671, rush, 19)
+        for i in range(14):
+            block(p, rng.uniform(-.347, .256), -.061, rng.uniform(.259, .679),
+                  .197, .146, .143, rust*.57, rng.random()*tau, .063)
+        rushes(p, .287, .312, .671, rush, 19)
         p.rock(-.523, .309, .299, .29, .136, "round")
     elif kind == "rice":
         for i in range(4):
             p.rock((i-1.5)*.384, 0, .095, .846, .112, "block")
             for j in range(6):
-                reeds(p, (i-1.5)*.384, .225*(j-2.5), .332, rush, 6)
+                rushes(p, (i-1.5)*.384+.052*sin(j), .225*(j-2.5), rng.uniform(.214, .441), rush, 8)
         p.fence((-.739, -.199, -.744), (.742, -.199, -.744), .599)
     elif kind == "peat":
         staging(p, -.284, 0, 8, 1.301)
@@ -258,7 +331,7 @@ def tidal(p, kind):
                           dark*(.83+.14*k))
         for i in range(4):
             p.rock(.582, i*.321-.481, .257, .242, .197, "block")
-            reeds(p, .683, i*.315-.447, .687, straw)
+            rushes(p, .683, i*.315-.447, .687, straw)
     elif kind == "keel":
         beam(p, (-1.229, .072, 0), (1.163, .072, 0), .143, .166, dark)
         for i in range(10):
@@ -270,8 +343,15 @@ def tidal(p, kind):
                 beam(p, knee, (x, .574 if i%3 else .282, w*sign), .072, .077, bark)
                 if i < 9:
                     beam(p, knee, (x+.237, .174, (.643-.286*(x+.237)**2)*sign*.66), .065, .139, oak)
+        for i in range(8):
+            x = (i-4.5)*.237
+            for j in range(3 if i < 4 else 1):
+                a, b = [vec([u, .211+j*.098, -(.643-.286*u*u)*(.673+.081*j)]) for u in (x, x+.237)]
+                beam(p, a, b, .051, .088, oak*rng.uniform(.67, 1.12))
+            if i%3 == 0:
+                rushes(p, x, -.082, .369, rush, 12)
         beam(p, (1.04, .056, 0), (1.387, .916, 0), .129, .142, bark)
-        reeds(p, -.821, .336, .597, rush, 19)
+        rushes(p, -.821, .336, .597, rush, 19)
     elif kind == "house":
         staging(p, -.384, 0, 12, 1.362)
         staging(p, .807, .201, 5, .744)
@@ -282,55 +362,125 @@ def tidal(p, kind):
                 x = -1.213+i*.081
                 beam(p, (x, 1.346, -.176), (x, .821, -.176+sign*.611), .086, .108,
                      rope*p.rng.uniform(.68, 1.136))
+        for x in (-1.077, -.701, -.302, .087, .361):
+            p.box(x, .237, .226, .061, .661, .054, dark)
+        for x in (-.897, -.122):
+            p.box(x, .493, .223, .239, .231, .052, dark*.43)
+            for i in range(4):
+                p.box(x+(i-1.5)*.054, .488, .25, .026, .236, .023, bark)
+        for s in (-1, 1):
+            for j in range(4):
+                p.box(-.393, .871+.107*j, -.178+s*(.557-.128*j), 1.686, .05, .047, dark)
+            for i in range(46):
+                x = rng.uniform(-1.211, .425)
+                p.stem((x, .966, -.176+s*.467), (x+.027, rng.uniform(.697, .808), -.176+s*.637),
+                       .019, rope*rng.uniform(.51, .83), 4, .005)
         p.box(-.817, .246, -.387, .231, 1.227, .243, rust)
         p.box(-.817, 1.457, -.387, .276, .085, .284, slate)
         log_stack(p, -.621, .443, 4, bark, .26)
-        reeds(p, .887, -.562, .683, rush, 19)
+        rushes(p, .887, -.562, .683, rush, 19)
     else:
         raise ValueError(kind)
 
+
+def burnt_stump(p, x, z, height, thickness):
+    """Split, fire-killed stems with a broken crown and exposed root flares."""
+    rng = p.rng
+    foot = vec([x, 0, z])
+    lean = radial(rng.random()*tau)*height*.21
+    fork = foot+lean*.49+up*height*.44
+    stump = fork+lean+up*height*.51
+    p.stem(foot, fork, thickness*1.52, char, 8, thickness)
+    p.stem(fork, stump, thickness, char*.81, 7, thickness*.55, True)
+    for i in range(6):
+        direction = radial(i*2.4+x)
+        knee = foot+direction*thickness*1.72+up*height*rng.uniform(.09, .24)
+        p.stem(fork, knee, thickness*.46, char*1.37, 5, thickness*.57)
+        p.stem(knee, foot+direction*thickness*rng.uniform(2.4, 4.2),
+               thickness*.58, char, 5, thickness*.14)
+    for i in range(rng.randint(3, 5)):
+        direction = radial(i*2.4+z)
+        start = fork+(stump-fork)*rng.uniform(.02, .87)
+        bend = start+(direction*.19+up*rng.uniform(.02, .34))*height
+        end = bend+(direction*.16+up*rng.uniform(-.12, .29))*height
+        p.stem(start, bend, thickness*.56, char, 5, thickness*.31)
+        p.stem(bend, end, thickness*.33, char*1.32, 4, .006, True)
+        if i%2 == 0:
+            p.stem(bend, bend+(radial(i*2.4+1)*.14+up*.18)*height,
+                   thickness*.23, char, 4, .004)
+
+
 def cinder(p, kind):
+    p.colours = np.array([char*1.25, [.216, .071, .035], [.166, .154, .143]])
     if kind == "clinker":
-        for i in range(5):
-            p.rock(.139*(i-2), 0, .14, .283, .243+.073*sin(i), "block", .12, -.283)
+        for i in range(17):
+            x, z = (i%5-2)*.141, (i//5-1.25)*.151
+            lift = .062+.21*max(0, 1-abs(x+.71*z)*3.9)
+            p.rock(x, z, p.rng.uniform(.092, .166), .158, lift*p.rng.uniform(.69, 1.21),
+                   "block", -.42*lift, -.76+.31*sin(i), sides=7)
     elif kind == "sulfur":
-        p.colours[2] = [.914, .636, .042]
-        p.ring(11, "block", .277, .119, .151, .48)
-        debris(p, -.073, .246, .176, 12, straw)
+        p.colours[2] = [.419, .352, .083]
+        for i in range(19):
+            a = i*5.64/19+1.98
+            r = p.rng.uniform(.18, .32)
+            p.rock(cos(a)*r, sin(a)*r*.83, .123, .113, p.rng.uniform(.083, .213),
+                   "round", -.057, a, sides=6)
+        debris(p, -.073, .246, .176, 12, straw*.47)
     elif kind == "cast":
-        snag(p, -.07, 0, .529, char, None)
-        p.ring(5, "round", .223, .136, .127)
+        burnt_stump(p, -.056, 0, .643, .097)
+        p.ring(8, "round", .223, .106, .094)
     elif kind == "vent":
         p.rock(0, 0, .34, .289, .159, "strata", sides=11)
         for i in range(5):
             foot = radial(i*2.4)*(.143+.079*sin(i))
-            h = .46+.154*cos(i*4)
-            turned(p, foot, up, [(0, .157), (h*.76, .079), (h, .096), (h, .051), (h*.66, .032)],
-                   rust if i%2 else clinker, 8)
+            h = .376+.241*cos(i*4)
+            axis = unit(up+radial(i*2.7)*.227)
+            turned(p, foot, axis, [(0, .139), (h*.39, .104), (h*.76, .064), (h, .082),
+                                  (h, .049), (h*.74, .027)], rust*.51 if i%2 else clinker, 9)
+            for k in range(7):
+                d = radial(k*tau/7)
+                p.stem(foot+d*.105, foot+axis*h*p.rng.uniform(.62, 1.02)+d*.069,
+                       .028, clinker*p.rng.uniform(.68, 1.32), 5, .012)
     elif kind == "teeth":
-        for i in range(4):
-            x = (i-1.5)*.177
-            block(p, x, 0, .036*sin(i), .174, .148, .243, clinker)
-            p.rock(x, 0, .081, .085, .483-.103*i, "fang", .126, sides=6, base=.116)
+        # A buckled portcullis. Leave the straps attached to both snapped bars.
+        for y in (.083, .198):
+            beam(p, (-.38, y+.052, 0), (.391, y-.048, 0), .072, .057, iron)
+        for i, h in enumerate((.526, .387, .474, .251, .328)):
+            x = (i-2)*.146
+            block(p, x, 0, .036*sin(i), .146, .107, .213, clinker)
+            bend = vec([x, .205-.13*x, 0])
+            end = vec([x+.065*sin(i+1), h, .065*cos(i*4)])
+            beam(p, (x, .044, 0), bend, .047, .057, iron)
+            beam(p, bend, end, .046, .051, iron)
+            if i%2 == 0:
+                turned(p, end, unit(end-bend), [(0, .026), (.041, .063), (.153, .003)], iron, 4)
+            for y in (.083, .198):
+                p.stem((x, y-.13*x, .032), (x, y-.13*x, .056), .018, rust*.64, 6, .013, True)
         debris(p, -.057, .184, .191, 8, char)
     elif kind == "glass":
         p.colours = np.array([coal, (.096, .064, .129), (.183, .175, .236)])
-        for i in range(14):
-            p.rock(.111*(i-6.5), .141*cos(i*3), .142, .161, .436+.246*sin(i*1.3),
-                   "fin", .143, .46, sides=6)
+        for i in range(31):
+            x = p.rng.uniform(-.764, .719)
+            z = p.rng.uniform(-.179, .169)
+            rise = (.52-.32*z-.28*abs(x))*p.rng.uniform(.37, 1.41)
+            p.rock(x, z, p.rng.uniform(.061, .148), .115, rise,
+                   "fin", rise*.34, -.72+.25*cos(i), sides=6)
     elif kind == "hedge":
-        for i in range(5):
-            snag(p, .326*(i-2), .046*sin(i), .45+.061*i, char, None)
-            p.rock(.326*(i-2), 0, .221, .253, .224, "round")
+        for i, h in enumerate((.513, .762, .394, .547, .712)):
+            x = .326*(i-2)
+            burnt_stump(p, x, .115*sin(i*4), h, .055+.018*cos(i))
+            p.rock(x, 0, .221, .253, .143+.064*sin(i), "round")
     elif kind == "tube":
-        for j in range(4):
-            for i in range(9):
-                if j == 3 and i in (3, 4, 5):
+        # A splintered roof over a hollow throat. Open one side onto the talus.
+        for j in range(5):
+            for i in range(11):
+                if j >= 3 and abs(i-5) <= j-2:
                     continue
-                a = i*tau/16
-                foot = vec([.493*cos(a), .493*sin(a), .368*(j-1.5)])
-                p.tuft(foot, vec([.239, .239, .326]), clinker*p.rng.uniform(.68, 1.24), 8, 4, .21)
-        debris(p, .319, .517, .34, 24, rust)
+                a = i*tau/20
+                x, z = .493*cos(a), .286*(j-2)
+                p.rock(x, z, .184, .242, .279, "block", .111*cos(a), .33*i, sides=6,
+                       base=.456*sin(a)-.071)
+        debris(p, .319, .517, .34, 24, rust*.57)
     elif kind == "dome":
         for j in range(6):
             r = .607-.014*j*j
@@ -339,6 +489,9 @@ def cinder(p, kind):
                 if sin(a) > .839 or (j >= 3 and cos(a) > .06):
                     continue
                 block(p, r*cos(a), j*.129, r*sin(a), r*.46, .134, .221, rust, tau/4-a)
+        for i in range(13):
+            block(p, .392+.254*sin(i), .051*(i%3), .396*cos(i*2.4), .216, .126, .176,
+                  rust*.52, i, .093)
         debris(p, .421, .238, .427, 29, clinker)
     elif kind == "dryer":
         for j in range(6):
@@ -346,6 +499,8 @@ def cinder(p, kind):
         for z in (-.552, .552):
             for x in (-.594, .594):
                 p.box(x, 0, z, .093, .868, .093, char)
+        for s in (-1, 1):
+            beam(p, (-.594, .079, s*.55), (.594, .826, s*.55), .039, .057, iron)
         for j in range(3):
             y = .199+.252*j
             p.box(0, y, 0, 1.325, .067, 1.209, iron)
@@ -356,8 +511,13 @@ def cinder(p, kind):
     elif kind == "wall":
         curtain(p, [8, 7, 5, 5, 2, 1], -1.196, -.279, .21, .134, .342, clinker, -.36, .033)
         curtain(p, [2, 3, 5, 6, 5, 7], .117, .123, .21, .134, .342, rust*.57, .342, -.046)
-        for i in range(6):
-            p.rock(.39*(i-2.5), .33, .238, .274, .379, "fin", -.16)
+        for i in range(8):
+            x = .293*(i-3.5)
+            p.rock(x, .337+.086*cos(i), .241, .264, .269+.151*sin(i), "fin", -.16)
+            block(p, x, .047, .493, .216, .161, .211, clinker, i, .064)
+        for x in (-1.048, .91):
+            for j in range(6):
+                block(p, x, j*.139, .009, .334-.023*j, .139, .547-.026*j, clinker, -.21, .049)
         debris(p, -.655, .345, .417, 31, clinker)
     elif kind == "casting":
         for i in range(4):
@@ -365,6 +525,8 @@ def cinder(p, kind):
         turned(p, vec([-.846, .746, -.076]), up,
                [(0, .347), (.433, .269), (.452, .183), (.084, .112)], rust, 14)
         for j in (-1, 1):
+            for i in range(7):
+                p.box(.231*i-.473, .435-.066*i, -.076+j*.136, .043, .235, .164, clinker)
             beam(p, (-.536, .578, -.076+j*.136), (.937, .146, -.076+j*.136), .114, .183, iron)
         beam(p, (-.523, .496, -.076), (.934, .062, -.076), .237, .089, rust)
         for i in range(6):
@@ -400,24 +562,39 @@ FAMILIES = {
 }
 
 
-def assemble(folder):
+def assemble(folder, family=None):
     folder.mkdir(exist_ok=True, parents=True)
     for prefix, (build, bed, texture, groups) in FAMILIES.items():
+        if family and family != prefix:
+            continue
         for (w, h), kinds in groups.items():
             for kind in kinds.split():
                 name = prefix+"_"+kind
+                if prefix == "tidal":
+                    p = Landscape(bed, name)
+                    build(p, kind)
+                    p.finish(p.footprint_scale(w, h)*.973)
+                    timber_export(p, folder, name, 10000 if w == 3 else 1500*w*h)
+                    continue
                 p = Formation("arete" if kind == "mushrooms" else bed, False)
                 p.rng.seed(name)
                 build(p, kind)
+                if prefix == "cinder":
+                    # Shattered crust gathers in short runs at the foot of the formation.
+                    cap = 10000 if w == 3 else 1500*w*h
+                    for i in range(7*w*h):
+                        if len(p.faces)+48 > cap:
+                            break
+                        x = p.rng.uniform(-.347, .347)*w
+                        z = (.217+.073*sin(7*x)+p.rng.uniform(-.128, .082))*h
+                        r = p.rng.uniform(.049, .137)
+                        p.rock(x, z, r, r*.86, r*p.rng.uniform(.57, 1.36), "block", -.048, i, sides=5)
+                    weather(p, volcanic=True)
                 scale = p.footprint_scale(w, h)
                 for i, (point, normal, uv, tint) in enumerate(p.vertices):
                     point = point*scale
                     if not p.tidal:
                         point[1] = max(0., point[1])
-                    if prefix == "cinder":
-                        # Ash settles on ledges. Keep vertical fractures dark under the lava light.
-                        ash = max(0., normal[1])**2
-                        tint = tint*(1.22-.38*ash)+vec([.38, .346, .315])*ash
                     p.vertices[i] = point, normal, uv, tint
                 export(p, folder, name, 10000 if w == 3 else 1500*w*h, texture)
 
@@ -425,4 +602,6 @@ def assemble(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    assemble(parser.parse_args().folder)
+    parser.add_argument("--family", choices=FAMILIES)
+    args = parser.parse_args()
+    assemble(args.folder, args.family)

@@ -4,6 +4,7 @@ from math import cos, sin, tau
 from pathlib import Path
 
 from farm_scenery import Plot, bark, dark, export, iron, leaf, oak, radial, red, rope, straw, vec
+from landscape_finish import Landscape, grass, scree, spray
 from rural_vehicles import beam, turned, up
 from site_architecture import STYLES
 
@@ -51,10 +52,12 @@ def gable(p, y, roof, wall, timber):
         p.face([(-s*.453, y, s*.35), (s*.453, y, s*.35), (0, y+.393, s*.35)], wall)
         for row in range(4):
             a = vec([s*.546*(1-row/4), y-.044+row*.112, 0])
-            b = a+vec([-s*.158, .118, 0])
+            b = a+vec([-s*.169, .139, 0])
             for i in range(6):
                 z = (i-2.5)*.148
-                beam(p, a+[0, 0, z], b+[0, 0, z], .146, .039, roof*p.rng.uniform(.76, 1.25))
+                lip = a+vec([s*.016, -.026, z])
+                beam(p, lip, b+[0, 0, z], .146, .039, roof*p.rng.uniform(.63, 1.26))
+                beam(p, lip-[0, 0, .073], lip+[0, 0, .073], .023, .017, roof*.62)
         for end in (-1, 1):
             beam(p, (s*.555, y-.057, .446*end), (0, y+.412, .446*end), .038, .046, timber)
         beam(p, (0, y+.054, s*.365), (0, y+.365, s*.365), .043, .056, timber)
@@ -69,7 +72,7 @@ def square_house(p, style, tall):
     wall, trim, foot, roof = map(paint, style[:4])
     kind = style.crown
     courses(p, 0, 0, 0, w+.05, d+.05, .176, foot, 2)
-    courses(p, 0, 0, .17, w, d, y-.17, wall, 4)
+    courses(p, 0, 0, .17, w, d, y-.17, wall*(.73 if kind == "dome" else .91), 4)
     door(p, d/2, .052, bark if kind == "slate" else trim, kind == "needle")
     for s in (-1, 1):
         x = .285*s
@@ -85,12 +88,12 @@ def square_house(p, style, tall):
             p.stem((.423*s, .062, .36), (s*.51, y+.25, .36), .103, trim, 5, .008)
     p.box(0, y-.055, 0, w+.081, .068, d+.076, bark if kind == "slate" else trim)
     if kind == "slate":
-        gable(p, y, roof if tall else vec([.492, .119, .052]), wall, oak)
+        gable(p, y, roof if tall else vec([.259, .081, .046]), wall, oak)
     elif kind == "dome":
         p.box(0, y, 0, .98, .094, .82, wall)
         profile = [(0, .39), (.12, .38), (.24, .317), (.345, .2), (.391, .059)]
         origin = vec([0, y+.092, 0])
-        turned(p, origin, up, profile, vec([.067, .363, .313]), 16, True)
+        turned(p, origin, up, profile, vec([.061, .197, .181]), 16, True)
         for i in range(8):
             d = radial(i*tau/8)
             for (a, r), (b, q) in zip(profile, profile[1:]):
@@ -128,7 +131,7 @@ def round_house(p, style, tall):
     base = .255 if wet else .118 if kind == "leaf" else .053
     h = base+(.524 if tall else .391)
     skin = paint(style.wall)
-    roof = {"leaf": vec([.117, .273, .062]), "reed": straw*.692, "hide": paint(style.roof)}[kind]
+    roof = {"leaf": vec([.077, .168, .053]), "reed": straw*.398, "hide": paint(style.roof)}[kind]
     if wet:
         for i in range(9):
             p.box((i-4)*.11, base-.081, .05, .105, .083, 1.02, oak*p.rng.uniform(.71, 1.16))
@@ -216,7 +219,9 @@ def workyard(p, style):
         for s in (-1, 1):
             p.stem((.316*s, 0, .482), (.343*s, .37, .482), .036, bark, 6)
             for i in range(5):
-                p.tuft((s*(.612+.117*i), .135, .898), [.129, .168, .18], leaf, 7, 4)
+                root = vec([s*(.612+.117*i), .026, .898])
+                for j in range(4):
+                    spray(p, root, radial(j*2.4)+up*1.41, p.rng.uniform(.116, .247), leaf)
     elif kind == "needle":
         p.box(0, .03, .633, .53, .197, .456, dark)
         for i in range(9):
@@ -233,19 +238,126 @@ def workyard(p, style):
         p.box(.64, 0, .996, .311, .385, .18, paint(style.wall))
 
 
+# (anchor x, depth, scale, facing angle). Keep a usable yard on the south side.
+YARDS = {
+    "slate": ((-.17, -.57, 1.16, -.09), (-.83, .23, .68, .59), (.737, .156, .82, -.42)),
+    "dome": ((.036, -.58, 1.183, 0), (-.793, .292, .72, .386), (.798, .292, .72, -.386)),
+    "steeple": ((-.42, -.518, 1.27, .01), (.658, -.548, .761, -.09), (.714, .283, .64, -.4)),
+    "vent": ((.31, -.54, 1.18, -.07), (-.707, -.431, .78, .074), (-.78, .36, .614, .481)),
+    "needle": ((-.181, -.529, 1.14, -.146), (-.754, .326, .572, .43), (.684, .161, .844, -.571)),
+    "leaf": ((-.278, -.564, 1.17, .18), (.828, -.194, .716, -.63), (-.834, .336, .673, .316)),
+    "hide": ((.023, -.566, 1.217, .101), (-.842, .066, .739, .771), (.833, .173, .712, -.816)),
+    "reed": ((.338, -.544, 1.021, -.109), (-.676, -.252, .806, .174), (.711, .426, .644, -.641)),
+}
+
+
+def details(p, style, tall):
+    """Regional roof structures, eaves, downbraces and recessed side openings."""
+    kind = style.crown
+    y = .69 if tall else .56
+    trim, stone, roof = map(paint, (style.trim, style.foot, style.roof))
+    if kind in ("reed", "leaf", "hide"):
+        base = .255 if kind == "reed" else .118 if kind == "leaf" else .053
+        y = base+(.524 if tall else .391)
+        for i in range(16):
+            d = radial(i*tau/16)
+            if kind == "leaf":
+                tip = d*.721+up*(y+.057*sin(i))
+                knee = d*.394+up*(y+.213)
+                p.stem(knee, tip, .031, bark, 5, .012)
+                spray(p, tip, d-up*.71, .174, leaf, 10)
+                p.stem(d*.361+up*.37, d*.564, .046, dark, 6, .018)
+            elif kind == "reed":
+                for j in range(4):
+                    a = radial((i+j*.25)*tau/16)
+                    p.stem(a*.384+up*(y+.125), a*.608+up*(y-p.rng.uniform(.049, .167)),
+                           .02, straw*p.rng.uniform(.26, .63), 4, .013)
+                p.stem(d*.487-up*.228, d*.412+up*.389, .038, dark, 6, .027)
+            else:
+                p.stem(d*.589+up*(y+.016), d*.691, .014, rope*.49, 4)
+                p.stem(d*.686, d*.669+up*.138, .031, bark, 5, .016, True)
+                p.stem(d*.565+up*y, d*.121+up*(y+.373), .019, dark, 5, .009)
+        if kind == "hide":
+            for i in range(3):
+                p.hoop(up*(y-.094-.053*i), .428, .023, bark, 16)
+        return
+    for s in (-1, 1):
+        for j in range(3):
+            z = (j-1)*.201
+            p.box(.459*s, .267, z, .026, .193, .098, shade)
+            p.box(.482*s, .247, z, .055, .029, .146, stone)
+            if kind == "slate":
+                beam(p, (s*.451, y-.184, z), (s*.546, y-.031, z), .041, .047, bark)
+            else:
+                for side in (-1, 1):
+                    beam(p, (s*.471, .449, z+side*.063), (s*.471, .523, z), .026, .035, trim)
+        if kind == "slate":
+            beam(p, (s*.332, y, .363), (0, y+.279, .363), .036, .037, bark)
+            beam(p, (s*.286, .178, .379), (s*.417, y-.083, .379), .052, .045, bark)
+            for i in range(5):
+                p.box(s*.519, y-.076, (i-2)*.191, .123, .052, .041, dark)
+        elif kind == "steeple":
+            for z in (-.267, .267):
+                for i in range(4):
+                    p.box(s*(.539-i*.021), .164*i, z, .156-i*.019, .167, .166, stone)
+                p.stem((s*.488, .649, z), (s*.476, 1.058, z), .092, roof, 5, .012)
+        elif kind == "dome":
+            for j in range(4):
+                z = (j-1.5)*.216
+                p.stem((s*.503, .053, z), (s*.503, y, z), .029, trim, 7, .021)
+                p.box(s*.503, y-.083, z, .094, .066, .094, stone)
+            if tall:
+                tower = vec([s*.456, 0., -.322])
+                turned(p, tower, up, [(0, .119), (.769, .09), (.799, .127),
+                                       (.853, .089), (1.091, .019)], stone, 8, True)
+        elif kind == "vent":
+            # Cast-iron hoods with soot-dark throats.
+            centre = vec([.292*s, y+.092, -.214])
+            h = .411 if tall else .227
+            turned(p, centre, up, [(0, .116), (h, .079), (h+.027, .107),
+                                    (h+.091, .103), (h+.091, .068), (h-.061, .057)], iron, 8)
+            for j in range(3):
+                p.hoop(centre+up*(.039+.062*j), .106, .014, brass*.53, 10)
+        elif kind == "needle":
+            for z in (-.223, .223):
+                a = vec([s*.593, 0., z])
+                b = vec([s*.532, y*.86, z])
+                p.stem(a, b, .077, stone, 6, .041)
+                p.stem(b, vec([s*.31, y+.197, z]), .049, trim, 6, .029)
+    if kind == "steeple" and tall:
+        # A steep lantern with a capped, unlit belfry.
+        for s in (-1, 1):
+            for z in (-.117, .117):
+                p.box(.117*s, y+.254, z, .057, .294, .057, stone)
+        p.box(0, y+.526, 0, .377, .067, .377, trim)
+        turned(p, up*(y+.563), up, [(0, .299), (.193, .137), (.579, .009)], roof, 4, True)
+
+
 def assemble(folder):
     folder.mkdir(exist_ok=True, parents=True)
     for kind in ("haven", "inferno", "academy", "stronghold", "sylvan", "swamp-bestiary", "dungeon", "necropolis"):
         style = STYLES[kind]
         name = "village_"+kind.replace("-", "_")
-        plot = Plot(name)
+        plot = Landscape("fen" if style.crown == "reed" else "roots", name)
         build = round_house if style.crown in ("leaf", "hide", "reed") else square_house
-        for i, (x, z, scale, turn) in enumerate(((0, -.62, 1.116, 0), (-.763, .182, .807, .285),
-                                                  (.768, .198, .749, -.356))):
+        for i, (x, z, scale, turn) in enumerate(YARDS[style.crown]):
             house = Plot(name+str(i))
             build(house, style, i == 0)
+            details(house, style, i == 0)
             plot.add(house, vec([x, 0, z]), scale, turn)
         workyard(plot, style)
+        for i in range(12):
+            if len(plot.faces)+90 > 10000:
+                break
+            pos = radial(i*2.4)*plot.rng.uniform(.844, 1.119)
+            grass(plot, pos, plot.rng.uniform(.083, .229))
+            if style.crown != "reed":
+                scree(plot, pos, .114, 5)
+        plot.finish(1)
+        # Villages can rotate 15 degrees either way at the largest editor size.
+        limit = max(max(abs(x)+.259*abs(z), abs(z)+.259*abs(x)) for (x, _, z), *_ in plot.vertices)
+        scale = 1.342/limit
+        plot.vertices = [(point*scale, n, uv, tint) for point, n, uv, tint in plot.vertices]
         export(plot, folder, name, 10000)
 
 

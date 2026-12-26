@@ -355,9 +355,11 @@ version 40 pool to preserve shared seeds. Shipped scenarios need explicit placem
 
 The [two assembly tools](../technical/geometry.md#reusable-assemblies) share the wagon
 grain maps and bake local colours into one opaque surface per piece. The faction
-recipes read the existing architecture styles. Each mesh has two index reductions.
-The first reduced wheat field uses 6,102 triangles, down from 6,636. The apple tree
-keeps most of its branches and leaves at both switches (2,784 → 2,780 → 2,764).
+recipes read the existing architecture styles. Each faction has a separate yard layout.
+Buttresses and a belfry identify Necropolis, soot-darkened hoods mark Inferno and
+pole braces support Stronghold hides. The fieldwork atlas separates grain, soil and
+fine fibres. The wheat field uses 8,112 → 7,948 → 5,394 triangles. The apple tree
+preserves its open crown at both switches (5,738 → 5,738 → 5,573).
 Check both switches from three headings per model with `geometry-pairs.gd`.
 
 ## Forest idols, fallen castles and landforms
@@ -466,14 +468,14 @@ without recording a new faction, changing an object ID or moving an entrance.
 
 ### Geometry checks
 
-| Models | Count | Full triangles | First reduction | Second reduction |
+| Models | Count | Full triangles | Middle band | Far band |
 |---|---:|---:|---:|---:|
 | Ore mines and sawmills | 32 | 255,488 | 229,523 | 154,147 |
 | Workshops | 8 | 12,954 | 12,376 | 11,382 |
 | Ice and snow | 12 | 11,454 | 8,944 | 6,999 |
-| Shores and wetlands | 16 | 17,964 | 16,474 | 13,777 |
-| Volcanic ground | 12 | 15,521 | 13,155 | 10,019 |
-| Total | 80 | 313,381 | 280,472 | 196,324 |
+| Shores and wetlands | 16 | 32,108 | 31,066 | 23,540 |
+| Volcanic ground | 12 | 28,622 | 22,844 | 15,839 |
+| Total | 80 | 340,626 | 304,753 | 211,907 |
 
 These are sums over one copy of each mesh, independent of placement frequency. Check both
 switches from three angles per model. The [assembly tests](../../tools/test_model_parts.py)
@@ -497,8 +499,14 @@ Use low regrowth and exposed soil to distinguish animal burrows from cave entran
 | Plots, machinery and forest groups | 2 × 2 | 93 × 89 | 3,200 | 6,000 |
 | Larger work sites and woodland openings | 3 × 2 | 145 × 98 | 6,400 | 10,000 |
 
-Reuse the fieldwork grain and wagon parts from the farm plots and the cut stone, rock profiles
-and mineral finishes from the castle and terrain kits. The catalog already has a fern nurse log,
+Use the wagon atlas by material. Orient grain along timber, reserve the cracked surface
+for mineral deposits and keep smooth fabric and irregular soil clear of timber grain.
+Work within the caps above. Prioritise broken silhouettes, branching stems, undercut
+banks, moss and iron staining, recessed joints and believable contact with the ground.
+Keep muted olive, peat, bone, weathered oak and cold grey-blue in the shade. Check the
+forms without scene grading as well as against the rider at travel zoom.
+Reuse wagon parts from the farm plots and cut stone and rock profiles from the castle
+and terrain kits. The catalog already has a fern nurse log,
 a torn root plate, a rockfall chute and a dripstone cathedral. Add the surrounding processes,
 such as regrowth, drainage, mineral deposition and material sorting, at smaller scales.
 
@@ -521,20 +529,102 @@ blocked cells. They have no effect on water simulation or road connectivity.
 ### Geometry and reuse
 
 The [landscape assembly tool](../../tools/landscape_details.py) reads fitted footprints from the
-catalog. Each piece uses one surface with the existing timber grain or tilted slate maps.
+catalog. Each piece uses one surface with the timber wagon atlas. The
+[finish pass](../../tools/landscape_finish.py) separates grain, fine texture and cracked
+mineral regions, shades recesses from upper-hemisphere samples and varies wear by height.
+The images, object identifiers, footprints and placement rules stay shared across tiers.
 The [level selection rules](../technical/geometry.md#lod-targets-for-future-models) retain
-two reductions for 31 pieces, one for 12 and a common mesh across all bands for nine.
+two reductions for 47 pieces and one for five.
 
 | Family | Models | Full triangles | Middle band | Far band |
 |---|---:|---:|---:|---:|
-| Roads and agriculture | 16 | 19,668 | 18,253 | 14,138 |
-| Caves and mining | 20 | 28,527 | 25,827 | 19,759 |
-| Forest ecosystems | 16 | 24,367 | 22,338 | 18,885 |
-| Total | 52 | 72,562 | 66,418 | 52,782 |
+| Roads and agriculture | 16 | 38,413 | 35,162 | 23,496 |
+| Caves and mining | 20 | 57,273 | 46,563 | 30,671 |
+| Forest ecosystems | 16 | 49,893 | 43,063 | 33,560 |
+| Total | 52 | 145,579 | 124,788 | 87,727 |
 
 These are totals for one instance of each model. All 52 meet the intake caps. The 312
 silhouette comparisons cover both switch sizes from three headings. The meshes take
-4,640,452 bytes and the level resources 746,376 bytes on disk, excluding import caches.
+11,558,604 bytes and the level resources 1,780,452 bytes on disk, excluding import caches.
+
+### Visual review priorities
+
+#### Natural forms and weathering
+
+Use the fitted sizes and near caps in [cultivated land](#cultivated-land-and-regional-hamlets),
+[landforms](#forest-idols-fallen-castles-and-landforms) and [terrain edges](#industrial-districts-and-terrain-edges)
+at 15 m, 2560 × 1440. Apply the 2 px² threshold and the lower audit cap where applicable.
+Keep the 11 farms, 16 tidal pieces, 12 volcanic pieces, 38 landforms and eight hamlets
+decorative with their existing blocked cells and no approach. Preserve tidal skirts below
+the waterline, the walkable corner of peaks, crop wind and settlement orientation.
+Reuse the fieldwork atlas and the rock finishes, the open foliage and crevice shading
+from the landscape kit, and the existing faction roof and yard recipes. Spend geometry
+on irregular branch silhouettes, split shorelines, fractured rock and working eaves.
+
+The [rock finish](../../tools/rock_weathering.py) follows bedding planes and shades
+recesses. Apply snow and ash according to exposure and slope. Cluster broken stone
+along the downhill edge. The [landscape finish](../../tools/landscape_finish.py)
+keeps wood grain off the leaves and darkens the splash line on partially submerged posts.
+
+| Fitted scenery | Count | Full triangles | Middle band | Far band |
+|---|---:|---:|---:|---:|
+| Fields and orchards | 11 | 46,222 | 45,071 | 36,373 |
+| Shores and wetlands | 16 | 32,108 | 31,066 | 23,540 |
+| Volcanic ground | 12 | 28,622 | 22,844 | 15,839 |
+| Outcrops | 19 | 51,786 | 40,056 | 27,103 |
+| Peaks | 19 | 74,741 | 60,105 | 41,795 |
+| Faction hamlets | 8 | 56,068 | 52,508 | 37,310 |
+| Total | 85 | 289,547 | 251,650 | 181,960 |
+
+These are sums for one of each piece. All 85 meet their geometry caps and pass the
+510 silhouette checks. Of those, 69 have two reductions and 14 have one. The hayfork rack
+and arrowhead clump retain full geometry throughout under the [optional cut rules](../technical/geometry.md#lod-targets-for-future-models).
+The meshes occupy 29,956,104 bytes and their level resources 3,503,710 bytes before import.
+Against the earlier 133,304 full and 96,473 far triangles, these counts increase by
+117% and 89% respectively. Measure dense maps with repeated plantings and landforms
+before drawing conclusions about frame time from those totals.
+
+#### Remaining families
+
+Compare neutral renders at the same angle, then check the silhouette and material response
+on the intended terrain at 7 m and 15 m. The [art direction](../design/presentation/art-direction.md)
+calls for worn, physically convincing materials and restrained colour. A darker exposure
+can hide the same problems as a bright one, particularly in caves.
+
+| Priority | Earlier families reviewed | What needs work |
+|---|---|---|
+| 1 | Ice and snow (12) | Fracture the pressure ridges, vary drift depth and break up the regular needles. Keep transparent edges readable on snow. |
+| 2 | Workshops and industrial districts (40) | Differentiate factions through framing, roof pitch and construction. Break the repeated courtyard outline. Sink wall bases, stain eaves and place tools at working height. Preserve animated parts and mine approaches. |
+| 3 | Idols and castle remnants (9) | Tone down carved faces and repeated bright stone courses. Add split end grain, missing voussoirs, fallen material below breaches and local damp staining. |
+| 4 | Carts, fishing gear, log jam and stilt house (7) | Keep the open basket weave and visible chassis. Add load sag, chipped rims, nonuniform ropes and a waterline on the piles. |
+
+Within the landscape kit, the exposed root arch and split trunk still have regular
+cross sections. The mushroom caps and hanging flax need more variation at close range.
+Test a dedicated bark, leaf and organic-litter finish on one representative asset
+before applying it broadly. Verify texture cost and readability on Low.
+
+## Desert, cursed and northern landscapes
+
+### Generation brief
+
+Author decorative obstacles for normal 15 m travel at 2560 × 1440. Use the
+[2 px² threshold and intake limits](../technical/geometry.md#authoring-limits).
+Take the smaller of the audit cap and each full mesh cap below. Keep all geometry within
+the rotated footprint at maximum placement scale. Provide no visit tiles. Close gates,
+cover wells and keep survey instruments, funerary stone and seasonal camps unflagged.
+
+| Decorative role | Footprint | Estimated fit in pixels | Travel target | Full mesh cap |
+|---|---|---:|---:|---:|
+| Plants, grave fragments and frost patterns | 1 × 1 | 42 × 38 | 720 | 1,500 |
+| Roadside works, buried walls and turf strips | 2 × 1 | 93 × 47 | 1,600 | 3,000 |
+| Courtyards, camps and eroded ground | 2 × 2 | 93 × 89 | 3,200 | 6,000 |
+| Citadel, hall and larger settlement remains | 3 × 2 | 145 × 98 | 6,400 | 10,000 |
+
+Use the existing fieldwork grain and tilted slate finishes. Reuse the irrigation channel,
+arches, tree and rock profiles and the fieldwork footprint fitter. The library already
+contains date palms, a mesa, leaning graves, a survey village and a frost-shattered tor.
+Give the new groups distinct silhouettes through water collection and shifting sand,
+subsiding foundations, seasonal shelter and frost sorting.
 
 ## Proving Grounds
 

@@ -695,11 +695,15 @@ of the open corner at the largest size, including intermediate turns.
 
 For [road margins, mining scenery and woodland](../papers/asset-reuse-production.md#roads-working-caves-and-forest-edges),
 use the obstacle pass. Add `--family verge`, `--family delve` or `--family woodlot` to
-the landscape assembly command to build a single group. Check the footprint sweep and
-retained levels before import into the other apps.
+the landscape assembly command to build a single group. Run `python tools/test_model_parts.py`
+to check byte reproduction, swept footprints and the atlas margin on every triangle.
+Verify retained levels before import into the other apps.
 
 For [industrial districts and terrain edges](../papers/asset-reuse-production.md#industrial-districts-and-terrain-edges),
 use the obstacle pass for edges and workshops and the mine pass for districts.
+Use `--family tidal`, `--family cinder` or `--family winter` on the terrain edge
+command to isolate one group. Check submerged supports and the floating raft
+against shallow water before accepting shoreline changes.
 Keep the matching neutral mine's structural material bindings. Check the original
 motion channels and reimport all three apps before verifying the level resources.
 

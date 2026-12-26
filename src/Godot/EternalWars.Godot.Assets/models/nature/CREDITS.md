@@ -1,12 +1,16 @@
 # Nature models
 
 The 52 roadside, farm, cave, mining and woodland models are original assemblies from
-[landscape_details.py](../../../../../tools/landscape_details.py). They share the timber wagon
-and tilted slate texture sets.
+[landscape_details.py](../../../../../tools/landscape_details.py) and
+[landscape_finish.py](../../../../../tools/landscape_finish.py). They use the timber wagon
+atlas for grain, fine surfaces and cracked earth or stone.
 
 The eight workshops and forty winter, wetland and volcanic pieces are original assemblies
 from [industrial_parts.py](../../../../../tools/industrial_parts.py) and
 [terrain_edges.py](../../../../../tools/terrain_edges.py). They reuse the farm and stone textures.
+The wetland and farm surfaces share the landscape finish. Volcanic ground and the
+outcrop and peak pairs use [rock_weathering.py](../../../../../tools/rock_weathering.py)
+for geometric wear and mineral colouring.
 
 The forest idols, castle fragments and landforms use original procedural meshes from
 [`stone_scenery.py`](../../../../../tools/stone_scenery.py) and

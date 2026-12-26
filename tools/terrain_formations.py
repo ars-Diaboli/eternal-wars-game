@@ -224,15 +224,73 @@ class Formation(Plot):
         else:
             raise ValueError(kind)
 
-        # Low apron of loose scree at the contact line.
-        for i in range(39 if big else 21):
-            x, _, z = radial(i*2.4)*self.rng.uniform(.727, 1.048)
-            r = self.rng.uniform(.048, .174)
-            self.tuft((x, .024, z), [r, r*.623, r*.826], self.colours[0]*self.rng.uniform(.731, 1.413), 5, 2, .206)
-        if kind in ("pasture", "roots", "fen"):
-            for i in range(16):
-                pos = radial(i*2.4)*self.rng.uniform(.531, .76)
-                self.tuft(pos+up*.1, [.178, .185, .168], leaf*self.rng.uniform(.714, 1.424), 6, 3, .249)
+
+class Landform(Formation):
+    """Eroded faces on the two sizes of standalone scenery. Other kits use Formation."""
+    def rock(self, x, z, width, depth, height, shape, lean=0, angle=0, *, sides=9, base=0):
+        self.split_faces = max(width, depth, height) >= .389
+        self.exposure = self.rng.uniform(.71, 1.09)
+        super().rock(x, z, width, depth, height, shape, lean, angle, sides=sides, base=base)
+
+    def facet(self, a, b, c, tint):
+        # Midpoints on coincident edges receive identical displacement in the finish pass.
+        # Keep joints intact across adjacent faces and split the broad walls only.
+        tone = tint*.51+self.colours[0]*.49
+        if self.kind in ("caldera", "cavern", "fang"):
+            tone = tint*.29+self.colours[0]*.71
+        tone *= self.exposure
+        if self.split_faces:
+            ab, bc, ca = (a+b)*.5, (b+c)*.5, (c+a)*.5
+            for tri in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)):
+                super().facet(*tri, tone)
+        else:
+            super().facet(a, b, c, tone)
+
+    def ring(self, count, shape, radius, width, height, opening=0):
+        # Group around one scarp with a lower, breached margin on the downhill side.
+        for i in range(count):
+            angle = tau*(i+self.rng.uniform(-.17, .37))/count
+            if abs(angle-tau/4) < opening:
+                continue
+            r = radius*self.rng.uniform(.78, 1.18)
+            w = width*self.rng.uniform(.77, 1.21)
+            h = height*(.83-.36*sin(angle+.47))*self.rng.uniform(.57, 1.19)
+            self.rock(cos(angle)*r, sin(angle)*r*.83, w, width*.83, h, shape,
+                      width*self.rng.uniform(-.42, .53), tau/2-angle, sides=6)
+
+    def ridge(self, count, shape, width, depth, lean, height, angle=0):
+        for i in range(count):
+            u = i/(count-1)-.5
+            h = height*(1-abs(u+.118)*.94)*self.rng.uniform(.69, 1.29)
+            self.rock(u*1.453, self.rng.uniform(-.26, .21)-u*.38,
+                      width*self.rng.uniform(.71, 1.27), depth, h, shape,
+                      lean*self.rng.uniform(.54, 1.19), angle+.153*sin(i))
+
+    def apron(self):
+        # Gravity sorts a run of fractured stone below the main bedding plane.
+        from landscape_finish import grass
+        cap = 9600 if self.peak else 5700
+        heading = self.rng.uniform(.33, 2.71)
+        for i in range(34 if self.peak else 21):
+            if len(self.faces)+162 > cap:
+                break
+            a = heading+self.rng.uniform(-1.27, 1.27)
+            distance = self.rng.uniform(.463, 1.022)
+            v = radial(a)*distance
+            r = (.43-.312*distance)*self.rng.uniform(.55, 1.24)
+            h = r*self.rng.uniform(.62, 1.26)
+            shape = "fin" if self.kind in ("serac", "tilted", "granite", "seam") else "block"
+            self.rock(v[0], v[2], r, r*.78, h, shape, -.37*r, heading+.37*sin(i), sides=5)
+        for i in range(51 if self.peak else 33):
+            if len(self.faces)+44 > cap:
+                break
+            a = self.rng.uniform(0, tau)
+            pos = radial(a)*self.rng.uniform(.714, 1.097)
+            r = self.rng.uniform(.018, .112)
+            self.tuft(pos+up*.017, vec([1.37, .649, .89])*r, self.colours[0]*
+                      self.rng.uniform(.637, 1.238), 5, 2, .34)
+            if self.kind in ("pasture", "roots", "fen", "gully") and i%2 == 0:
+                grass(self, pos, self.rng.uniform(.108, .293))
 
 
 def fit(p):
@@ -258,11 +316,14 @@ def fit(p):
 
 
 def assemble(folder):
+    from rock_weathering import weather
     folder.mkdir(exist_ok=True, parents=True)
     for kind in BEDS:
         for big in (False, True):
-            p = Formation(kind, big)
+            p = Landform(kind, big)
             p.build()
+            p.apron()
+            weather(p)
             fit(p)
             name = ("peak_" if big else "tor_")+kind
             texture = "chalk_scree" if kind in ("chalk", "arete", "serac", "frost") else (

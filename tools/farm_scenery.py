@@ -76,40 +76,64 @@ class Plot(Part):
                     beam(self, u, u+b-a, .035, .043, oak)
 
 
+def blade(p, start, end, width, tint, droop=.15):
+    """Fold a leaf along its midrib. Leave open sky between adjacent sprays."""
+    axis = end-start
+    across = unit(np.cross(axis, up))*width
+    middle = start+.46*axis+up*(width*droop)
+    for sign in (-1, 1):
+        wing = middle+sign*across-up*.32*width
+        p.face([start, wing, end, middle], tint*(1+.19*sign))
+
+
 def fruit_tree(plot, x, z, scale, blossom=False):
     tree = Plot(plot.rng.random())
     rng = tree.rng
-    fork = vec([-.06, .48, .016])
-    tree.stem((0, 0, 0), fork, .104, bark, 8, .065)
-    for i in range(5):
-        d = radial(tau*i/5)
-        tree.stem((0, .16, 0), d*.23+up*.02, .07, bark, 5, .012)
     grouped = scale < .9
-    for i in range(8 if grouped else 9):
+    fork = vec([-.072, .391, .036])
+    tree.stem((0, 0, 0), fork, .104, bark, 9, .063)
+    for i in range(7):
+        d = radial(tau*i/7)
+        tree.stem(fork*.47, d*rng.uniform(.17, .289), .052, dark, 5, .012)
+    for i in range(7 if grouped else 9):
         d = radial(i*2.4)
-        height = rng.uniform(.73, .86)+i*.064
-        tip = d*(.435 if i < 6 else .19)+up*height
-        elbow = fork*.54+tip*.46-up*.071
-        tree.stem(fork, elbow, .05, bark, 6, .036)
-        tree.stem(elbow, tip, .038, bark, 5, .018)
-        crown = vec([.65, .235, .299]) if blossom else leaf
-        tree.tuft(tip, [.33, .29, .32], crown*rng.uniform(.63, 1.18), 8, 4, .24)
-        for j in range(6):
-            angle = tau*j/6
-            spray = tip+radial(angle)*.245+up*rng.uniform(-.13, .22)
-            tint = vec([1., .49, .56])*rng.uniform(.61, 1.31) if blossom else leaf*rng.uniform(.7, 1.42)
-            tree.tuft(spray, [.171, .132, .179], tint, 5 if grouped else 6, 3, .31)
+        section = rng.uniform(.38, .56) if i < 6 else .14
+        tip = d*section+up*(rng.uniform(.644, .892)+i*.052)
+        elbow = fork*.54+tip*.46-up*.091+radial(i)*.068
+        tree.stem(fork, elbow, .048, bark, 6, .031)
+        tree.stem(elbow, tip, .033, bark, 6, .009)
+        for j in range(5 if grouped else 7):
+            spur = radial(j*2.4+i)
+            origin = tip-(tip-elbow)*rng.uniform(.0, .61)
+            end = origin+spur*rng.uniform(.106, .236)+up*rng.uniform(.07, .261)
+            tree.stem(origin, end, .014, bark, 4, .005)
+            tone = leaf*rng.uniform(.39, 1.05)
+            for k in range(8 if grouped or blossom else 10):
+                branch = end+(origin-end)*(k%5)*.136
+                direction = radial(k*2.4+j)+up*rng.uniform(-.62, .83)
+                length = rng.uniform(.093, .179)
+                # Elliptical blades with a rounded shoulder and a downturned point.
+                width = np.cross(direction, up)*length*.328
+                mid = branch+direction*length*.46+up*length*.126
+                tint = tone*rng.uniform(.68, 1.53)
+                for sign in (-1, 1):
+                    a = branch+direction*length*.24+sign*width
+                    b = branch+direction*length*.672+sign*width*.81
+                    tree.face([branch, a, b, mid], tint*(1+.14*sign))
+                    tree.face([mid, b, branch+direction*length-up*length*.134], tint)
             if blossom:
-                for k in range(2):
-                    tree.tuft(spray+radial(k*2.1)*.111+up*.095, [.071, .052, .071],
-                              vec([1., .735, .75]), 5, 2, .22)
-            if not blossom and j % 3:
-                pos = tip+radial(angle)*.339+up*rng.uniform(-.115, .085)
-                tree.tuft(pos, [.055, .061, .055], red*rng.uniform(.74, 1.34), 5, 2 if grouped else 3)
+                for k in range(4):
+                    pos = end+radial(k*2.4)*.068+up*rng.uniform(-.043, .075)
+                    tree.tuft(pos, vec([.052, .037, .049]), vec([.841, .461, .432])*
+                              rng.uniform(.54, 1.24), 4, 2, .38)
+            elif (j+2*i)%3 == 0:
+                pos = end+spur*.091-up*.056
+                tree.stem(end, pos, .004, bark, 3)
+                tree.tuft(pos, vec([.052, .056, .049]), red*rng.uniform(.61, 1.14), 6, 3)
     if not blossom:
-        beam(tree, (.48, 0, .08), (.36, .76, .01), .036, .036, oak)
-        for i in range(6):
-            tree.tuft(radial(i)*rng.uniform(.3, .62)+up*.069, [.045]*3, red, 5, 2)
+        beam(tree, (.482, 0, .08), (.306, .694, .01), .036, .036, oak)
+        for i in range(4):
+            tree.tuft(radial(i)*rng.uniform(.24, .51)+up*.036, [.033]*3, red*.52, 5, 2)
     plot.add(tree, vec([x, 0, z]), scale, rng.uniform(-.56, .56))
 
 
@@ -119,102 +143,127 @@ def orchard(p):
     p.fence((-.98, 0, .72), (.81, 0, .72), .21)
 
 
+def bed(p, x, depth, width, height):
+    """Taper a ragged ridge to ground at the ends of the run."""
+    last = []
+    for i in range(13):
+        row = []
+        for j in range(-2, 3):
+            y = height*min(1, i, 12-i)*(1-(j/2)**2)
+            row.append(vec([x+width*(j*.25+p.rng.uniform(-.067, .067)),
+                            y*p.rng.uniform(.78, 1.36), depth*((i-6)/12+p.rng.uniform(-.039, .039))]))
+        if last:
+            for j in range(4):
+                p.face([last[j], row[j], row[j+1], last[j+1]], soil*p.rng.uniform(.79, 1.66))
+        last = row
+
+
 def garden(p):
     for z in (-.77, .77):
         p.fence((-.77, 0, z), (.77, 0, z), .225, 7, True)
     for x in (-.77, .77):
         p.fence((x, 0, -.77), (x, 0, .77), .225, 7, True)
-    for col, x in enumerate((-.49, 0, .49)):
-        p.box(x, 0, 0, .375, .107, 1.39, soil)
-        for s in (-1, 1):
-            p.box(x+s*.19, 0, 0, .023, .128, 1.4, oak)
+    for col, x in enumerate((-.472, 0, .472)):
+        bed(p, x, 1.386, .422, .089)
         for i in range(6):
-            z = (i-2.5)*.229
+            pos = vec([x+p.rng.uniform(-.053, .053), .061, (i-2.5)*.212])
             if col == 0:
-                p.tuft((x, .205, z), [.134, .111, .123], vec([.33, .59, .08]), 6, 3)
-                for k in range(6):
-                    d = radial(k*tau/6)
-                    p.tuft((x+d[0]*.1, .17, z+d[2]*.1), [.075, .076, .075], leaf, 5, 2)
+                for j in range(18):
+                    d = radial(j*2.4)
+                    blade(p, pos, pos+d*(.058+.006*j)+up*(.191-.006*j),
+                          .063, leaf*p.rng.uniform(.61, 1.62), .84)
             elif col == 1:
-                for s in (-1, 1):
-                    p.stem((x+s*.165, 0, z), (x-s*.025, .742, z), .012, oak, 5)
-                    for j in range(4):
-                        p.tuft((x+s*(.11-j*.03), .2+j*.125, z), [.082, .1, .086],
-                               leaf*p.rng.uniform(.55, 1.25), 5, 2)
+                for j in range(11):
+                    d = radial(j*2.4)
+                    blade(p, pos, pos+d*.125+up*p.rng.uniform(.113, .419),
+                          .024, leaf*p.rng.uniform(.57, 1.38))
             else:
-                for s in (-1, 1):
-                    p.tuft((x+s*.084, .226, z), [.105, .135, .12], leaf*.7, 6, 3)
-                    for j in range(2):
-                        p.tuft((x+s*.134, .255+j*.043, z-.045+.09*j), [.037]*3, red, 5, 2)
-    beam(p, (0, .697, -.7), (0, .697, .7), .035, .035, bark)
-    turned(p, (0, .656, 0), up, [(0, .059), (.041, .064), (.084, .054)], rope, 24, True)
+                p.stem(pos, pos+up*.59, .018, bark, 5, .012, True)
+                for j in range(15):
+                    start = pos+up*(.071+j*.027)
+                    end = start+radial(j*2.4)*.166+up*.053
+                    blade(p, start, end, .047, leaf*p.rng.uniform(.48, 1.28))
+                    if j%4 == 0:
+                        p.tuft(end-up*.037, [.036]*3, red*.48, 5, 2)
 
 
-def stook(p, x, z, scale):
-    for j in range(9):
-        d = radial(tau*j/9)
-        a = vec([x, 0, z])+d*.223*scale
-        b = vec([x, .475*scale, z])+d*.07*scale
-        tint = straw*p.rng.uniform(.63, 1.03)
-        p.stem(a, b, .077*scale, tint, 6, .027*scale)
-        p.stem(b, b+(.15*up+.047*d)*scale, .037*scale, tint, 6, .052*scale, True)
-    tied = vec([x, .422*scale, z])
-    turned(p, tied, up, [(0, .127*scale), (.047*scale, .127*scale)], dark, 20)
-    p.tuft(tied+up*.149*scale, vec([.093, .115, .093])*scale, straw, 8, 4)
+def sheaf(p, x, z, scale):
+    tie = vec([x+.051, .347*scale, z-.036])
+    for i in range(39):
+        d = radial(i*2.4)
+        root = vec([x, 0., z])+d*scale*p.rng.uniform(.092, .202)
+        bend = tie+d*.067*scale
+        top = bend+(up*p.rng.uniform(.133, .284)+d*.076)*scale
+        tint = straw*p.rng.uniform(.28, .74)
+        p.stem(root, bend, .018*scale, tint, 4, .011*scale)
+        p.stem(bend, top, .011*scale, tint, 3, .017*scale)
+    p.hoop(tie, .082*scale, .022*scale, bark, 13)
 
 
 def wheat(p, cut):
     rng = p.rng
-    p.box(0, 0, 0, 2.45, .076, 1.45, soil*1.52)
     for i in range(12):
         x = (i-5.5)*.198
-        p.box(x, .065, 0, .184, .032, 1.4, bark)
-        for j in range(9):
-            z = (j-4)*.154
+        bed(p, x, 1.473, .286, .065)
+        for j in range(10):
+            z = (j-4.5)*.14
             tall = not cut or j <= (i%4)//3
-            h = rng.uniform(.33, .46) if tall else rng.uniform(.098, .137)
-            tint = straw*rng.uniform(.75, 1.13)
-            p.tuft((x, h*.49, z), [.129, h*.56, .109], tint*.74, 5, 3, .17)
-            for k in range(5 if tall else 3):
-                a = vec([x+rng.uniform(-.085, .085), .088, z+rng.uniform(-.067, .067)])
-                b = a+vec([rng.uniform(-.035, .069), h+rng.uniform(-.054, .081), .015])
-                for d in (vec([.016, 0, 0]), vec([0, 0, .014])):
-                    p.face([a-d, b-.27*d, b+.27*d, a+d], tint)
+            # Ripe stems lean together, with lodged grain at the outer edges.
+            angle = -.72+.65*sin(i*.8+j*.44)
+            h = rng.uniform(.293, .49) if tall else rng.uniform(.07, .112)
+            for k in range(7):
+                root = vec([x+rng.uniform(-.104, .104), .034, z+rng.uniform(-.089, .089)])
+                d = radial(angle+rng.uniform(-.93, .93))
+                height = h*rng.uniform(.72, 1.11)
+                tip = root+height*(up+d*(.41 if i in (0, 11) else .19))
+                side = np.cross(d, up)*.011
+                tint = straw*rng.uniform(.76, 1.33)
+                p.face([root-side, tip-side*.45, tip+side*.45, root+side], tint*.72)
                 if tall:
-                    ear = vec([.028, .05, .02])
-                    for d in (vec([.016, 0, 0]), vec([0, 0, .016])):
-                        p.face([b-up*.055, b-d, b+ear, b+d], tint*1.29)
+                    # Heavy ripe heads bend outwards. Two sloping upper faces catch
+                    # the low sun from either side of the ridge of kernels.
+                    mid = tip+up*.046+d*.059
+                    top = tip+up*.018+d*.133
+                    for sign in (-1, 1):
+                        wing = mid+side*2.37*sign-up*.024
+                        ear = [tip, wing, top, mid]
+                        p.face(ear if sign > 0 else ear[::-1], tint*1.46)
+                    if k%2 == 0:
+                        blade(p, (tip+root)*.5, tip-d*.119, .018, tint*.63)
     if cut:
         for i in range(4):
-            stook(p, -.92+i*.59, .03+(-1)**i*.26, .8)
+            sheaf(p, -.92+i*.59, .03+(-1)**i*.26, .8)
 
 
 def sunflowers(p):
     rng = p.rng
-    for i in range(11):
-        x, z = (i-5)*.143, (-1)**i*.155
-        h = rng.uniform(.61, .8)-z*.49
+    for i in range(12):
+        x = (i-5.5)*.129+rng.uniform(-.042, .042)
+        z = (-1)**i*.127+rng.uniform(-.049, .049)
+        h = rng.uniform(.393, .761)-z*.49
         base = vec([x, 0, z])
-        head = vec([x+.028, h, z+.04])
-        p.stem(base, head, .017, leaf, 6, .012)
-        for j in range(6):
+        bend = base+up*h*.78+radial(i*2.4)*.053
+        head = bend+vec([.038*sin(i), h*.22, .051])
+        p.stem(base, bend, .017, leaf*.61, 6, .012)
+        p.stem(bend, head, .012, leaf, 5, .009)
+        for j in range(9):
             d = radial(i+j*2.4)
-            r = np.cross(d, up)
-            a = base+(head-base)*(.25+.091*j)
-            b = a+.098*d+up*.045
-            p.face([a, b+.056*r, a+d*.18-up*.015, b-.056*r], leaf*(.6+j*.11))
-        yaw = rng.uniform(-.53, .53)
-        n = unit(vec([sin(yaw), .76, cos(yaw)]))
+            a = base+(bend-base)*(.223+.091*j)
+            blade(p, a, a+d*rng.uniform(.114, .216)-up*.047, .057, leaf*rng.uniform(.49, .96), 1.57)
+        yaw = rng.uniform(-.83, .91)
+        n = unit(vec([sin(yaw), rng.uniform(.14, 1.09), cos(yaw)]))
         u = unit(np.cross(up, n))
         v = np.cross(n, u)
-        for j in range(14):
-            angle = j*tau/14
+        size = rng.uniform(.68, 1.14)
+        for j in range(19):
+            angle = j*tau/19
             d = cos(angle)*u+sin(angle)*v
             r = np.cross(n, d)
-            a, b = head+.045*d, head+.081*d
-            p.face([a, b-.023*r, head+d*rng.uniform(.113, .134)-.013*n, b+.023*r],
-                   vec([1., rng.uniform(.505, .85), .014]))
-        turned(p, head, n, [(-.019, .064), (.016, .061)], vec([.126, .052, .009]), 12, True)
+            a, b = head+.042*d*size, head+.073*d*size
+            p.face([a, b-.013*r, head+size*d*rng.uniform(.082, .121)-rng.uniform(.004, .041)*n,
+                    b+.013*r], vec([1.23, rng.uniform(.471, .836), .038]))
+        turned(p, head, n, [(-.039, .017), (-.015, .068*size), (0, .057*size)], leaf*.64, 10)
+        turned(p, head, n, [(-.009, .062*size), (.012, .051*size)], dark*.69, 12, True)
 
 
 def plough(p):
@@ -261,12 +310,12 @@ def tools(p):
         for k in range(-1, 2):
             p.stem((x+.05, .612, .04), (x+.066*k+.068, .725, 0), .014, bark, 5)
             p.stem((x+.066*k+.068, .725, 0), (x+.066*k+.058, .845, -.073), .014, dark, 5, .004)
-    stook(p, -.395, -.153, .67)
+    sheaf(p, -.395, -.153, .67)
 
 
 def sheaves(p):
     for i in (-1, 0, 1):
-        stook(p, i*.51, (-1)**i*.079, .97-.12*abs(i))
+        sheaf(p, i*.51, (-1)**i*.079, .97-.12*abs(i))
 
 
 FARMS = {
@@ -292,11 +341,24 @@ def export(p, folder, name, cap):
 
 
 def assemble(folder):
+    from landscape_finish import Landscape, grass, scree
+
     folder.mkdir(exist_ok=True, parents=True)
     for kind, (draw, cap) in FARMS.items():
         name = "farm_"+kind
-        p = Plot(name)
+        p = Landscape("roots", name)
         draw(p)
+        w, h = {3000: (2, 1), 6000: (2, 2), 10000: (3, 2)}[cap]
+        if kind not in ("wheat", "stubble"):
+            for i in range(12):
+                if len(p.faces)+89 > cap:
+                    break
+                d = radial(i*2.4)
+                root = d*vec([w*.347, 0., h*.293])*p.rng.uniform(.53, 1.03)
+                grass(p, root, p.rng.uniform(.073, .186))
+                if i%2 == 0:
+                    scree(p, root, .118, 5)
+        p.finish(.979*p.footprint_scale(w, h))
         export(p, folder, name, cap)
 
 

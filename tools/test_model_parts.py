@@ -169,6 +169,27 @@ class ModelPartsTests(unittest.TestCase):
     def test_roads_caves_and_woodland(self):
         self.check_assemblies([landscape_details], 52)
 
+    def test_landscape_atlas_islands(self):
+        # A triangle crossing a quadrant boundary paints wood grain on soil or leaves.
+        for prefix in (*landscape_details.FAMILIES, "farm", "tidal", "village"):
+            for path in (MODELS / "nature").glob(prefix+"_*.glb"):
+                with self.subTest(model=path.stem):
+                    doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
+                    primitive = doc["meshes"][0]["primitives"][0]
+
+                    def read(index, dtype, width):
+                        attr = doc["accessors"][index]
+                        start = doc["bufferViews"][attr["bufferView"]]["byteOffset"]
+                        return np.frombuffer(binary, dtype, attr["count"]*width, start)
+
+                    uv = read(primitive["attributes"]["TEXCOORD_0"], "<f4", 2).reshape(-1, 2)
+                    faces = read(primitive["indices"], "<u2", 1).reshape(-1, 3)
+                    self.assertTrue(((uv >= .02) & (uv <= .98)).all())
+                    self.assertGreaterEqual(abs(uv-.5).min(), .02)
+                    self.assertFalse(np.ptp(np.floor(uv[faces]*2), axis=1).any())
+                    self.assertIn("textures/rural_timber_wagon_fields_albedo.png",
+                                  [i["uri"] for i in doc["images"]])
+
     def check_assemblies(self, recipes, expected):
         data = TOOLS.parent / "src/Core/data"
         with (data / "scenery.csv").open(encoding="utf-8-sig") as source:
@@ -195,6 +216,11 @@ class ModelPartsTests(unittest.TestCase):
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())
+                    if path.stem == "tidal_raft":
+                        self.assertLess(abs(vertices[:, 1].min()), .04, "raft must sit at the surface")
+                    elif path.stem.startswith("tidal_") or path.stem == "village_swamp_bestiary":
+                        self.assertLess(vertices[:, 1].min(), 0, "missing submerged geometry")
+                        self.assertGreater(vertices[:, 1].max(), 0, "no visible geometry above water")
                     if path.stem.startswith("peak_"):
                         self.assertEqual(shape, ["BBB", "BBB", "BB."])
                         self.assertEqual(row["facing"], "front")

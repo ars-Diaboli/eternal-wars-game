@@ -2,6 +2,10 @@
 
 ## Phase 5: Content and polish
 
+- [x] Rework [fields, shores, volcanic ground, landforms and faction hamlets](../../docs/papers/asset-reuse-production.md#natural-forms-and-weathering)
+  and [roadside, cave and woodland scenery](../../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges)
+  for natural silhouettes, weathered materials and ground contact (ADR-554, ADR-752).
+
 - [x] [Roadside agriculture, mining and cave scenery, and forest ecosystems](../../docs/papers/asset-reuse-production.md#roads-working-caves-and-forest-edges)
   for authored maps and editor scatter (ADR-554, ADR-752).
 
