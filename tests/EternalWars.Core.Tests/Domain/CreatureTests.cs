@@ -51,6 +51,20 @@ public class CreatureTests
     }
 
     [Fact]
+    public void TheBaseOfAnUpgradeTwoLinesShare_IsTheFirstById_WhicheverRowComesFirst()
+    {
+        var first = new CreatureDefinition("x.a", "A", 2, CreatureSize.Small)
+        {
+            Health = 10, MinDamage = 1, MaxDamage = 2, Speed = 5, MapSpeed = 5, Initiative = 5, UpgradesTo = "x.up",
+        };
+        var second = first with { Id = "x.b" };
+        var upgrade = first with { Id = "x.up", UpgradesTo = null };
+
+        Assert.Equal(first.Id, new CreatureCatalog([first, second, upgrade]).BaseOf(upgrade.Id));
+        Assert.Equal(first.Id, new CreatureCatalog([second, first, upgrade]).BaseOf(upgrade.Id));
+    }
+
+    [Fact]
     public void ATownsLines_AreWorkedOutOnce_ReadOnly_AndALayeredCatalogHasItsOwn()
     {
         var catalog = CreatureCatalog.Default;

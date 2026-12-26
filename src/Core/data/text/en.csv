@@ -3197,6 +3197,7 @@ lan.refused.all-taken,Every colour of this game is taken.
 lan.refused.started,The game started without a colour for you.
 lan.refused.protocol,"The host plays protocol {host}, this game {client}: use the same version of the game."
 lan.refused.schema,"The host's game keeps its pieces differently (schema {host}, this game {client}): use the same build of the game."
+lan.refused.content,"The host's game has other content tables, such as prices or creatures (tables {host}, this game {client}): use the same build of the game and the same table files."
 lan.refused.no-reason,The host turned this computer away.
 lan.closed.connection,The connection closed.
 lan.closed.other-side,The other side closed the connection.

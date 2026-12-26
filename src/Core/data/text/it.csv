@@ -3191,6 +3191,7 @@ lan.refused.all-taken,Tutti i colori di questa partita sono presi.
 lan.refused.started,La partita è iniziata senza un colore per te.
 lan.refused.protocol,"L'host usa il protocollo {host}, questo gioco {client}: usate la stessa versione del gioco."
 lan.refused.schema,"La partita dell'host conserva i dati in modo diverso (schema {host}, questo gioco {client}): usate la stessa build del gioco."
+lan.refused.content,"La partita dell'host ha altre tabelle dei contenuti, come prezzi o creature (tabelle {host}, questo gioco {client}): usate la stessa build del gioco e gli stessi file delle tabelle."
 lan.refused.no-reason,L'host ha respinto questo computer.
 lan.closed.connection,La connessione si è chiusa.
 lan.closed.other-side,L'altra parte ha chiuso la connessione.

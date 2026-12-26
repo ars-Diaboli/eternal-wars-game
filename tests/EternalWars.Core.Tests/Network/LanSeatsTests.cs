@@ -89,7 +89,7 @@ public class LanSeatsTests
     public void TheHostAnnounces_ItsLobby_ThenItsGame_ThenNoOpenColour()
     {
         var info = new LanGameInfo(NetSerializer.ProtocolVersion, "Ann", "", 0, 47820, Started: false);
-        using var lobby = new LobbyHost("Ann");
+        using var lobby = new LobbyHost("Ann", ContentCatalogs.Default);
         var details = KeyedLine.Written("");
         lobby.SetGame(KeyedLine.Of("lan.random", ("map", "Two Towns")), [],
             [new LobbySeat(Blue, "Blue", SeatKind.Host, "Ann", details), new LobbySeat(Red, "Red", SeatKind.Remote, null, details)]);

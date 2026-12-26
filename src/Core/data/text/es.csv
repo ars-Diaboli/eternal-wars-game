@@ -3191,6 +3191,7 @@ lan.refused.all-taken,Todos los colores de esta partida están ocupados.
 lan.refused.started,La partida empezó sin un color para ti.
 lan.refused.protocol,"El anfitrión usa el protocolo {host}; este juego, el {client}: hace falta la misma versión del juego."
 lan.refused.schema,"La partida del anfitrión guarda sus datos de otro modo (esquema {host}; este juego, {client}): hace falta la misma compilación del juego."
+lan.refused.content,"La partida del anfitrión tiene otras tablas de contenido, como precios o criaturas (tablas {host}; este juego, {client}): hacen falta la misma compilación del juego y los mismos archivos de tablas."
 lan.refused.no-reason,El anfitrión rechazó este PC.
 lan.closed.connection,La conexión se cerró.
 lan.closed.other-side,El otro lado cerró la conexión.

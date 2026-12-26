@@ -3191,6 +3191,7 @@ lan.refused.all-taken,Alle Farben dieser Partie sind vergeben.
 lan.refused.started,Die Partie begann ohne eine Farbe für Euch.
 lan.refused.protocol,"Der Gastgeber spielt Protokoll {host}, dieses Spiel {client}: Nutzt dieselbe Version des Spiels."
 lan.refused.schema,"Das Spiel des Gastgebers speichert seine Teile anders (Schema {host}, dieses Spiel {client}): Nutzt denselben Build des Spiels."
+lan.refused.content,"Das Spiel des Gastgebers hat andere Inhaltstabellen, etwa Preise oder Kreaturen (Tabellen {host}, dieses Spiel {client}): Nutzt denselben Build des Spiels und dieselben Tabellendateien."
 lan.refused.no-reason,Der Gastgeber hat diesen Computer abgewiesen.
 lan.closed.connection,Die Verbindung wurde geschlossen.
 lan.closed.other-side,Die Gegenseite hat die Verbindung geschlossen.

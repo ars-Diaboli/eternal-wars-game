@@ -25,7 +25,10 @@ public sealed record RoutePlanUpdate(HeroRoutePlan Plan) : NetMessage;
 /// <param name="Schema">
 /// The client's <see cref="NetSerializer.Schema"/>, the shape of the game's pieces its views carry; the host refuses another (ADR-218).
 /// </param>
-public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = null, string? Schema = null) : NetMessage
+/// <param name="Content">
+/// The <see cref="ContentDigest"/> of the tables the client plays with (prices, creatures, spells, map objects …); the host refuses another (ADR-780).
+/// </param>
+public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = null, string? Schema = null, string? Content = null) : NetMessage
 {
     public string? RejoinToken { get; init; }
 }
@@ -182,7 +185,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 15;
+    public const int ProtocolVersion = 16;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different
@@ -190,13 +193,18 @@ public static class NetSerializer
     /// </summary>
     public static string Schema => StateCodec.SchemaHash;
 
-    /// <summary>Why a host turns <paramref name="request"/> away for its version: another protocol or another schema; null when they match.</summary>
-    internal static KeyedLine? VersionRefusal(JoinRequest request) =>
+    /// <summary>
+    /// Why a host that plays with <paramref name="content"/> turns <paramref name="request"/> away for its version: another protocol, another
+    /// schema or other content tables; null when they match.
+    /// </summary>
+    internal static KeyedLine? VersionRefusal(JoinRequest request, ContentCatalogs content) =>
         request.Protocol != ProtocolVersion
             ? KeyedLine.Of("lan.refused.protocol", ("host", ProtocolVersion), ("client", request.Protocol))
             : request.Schema != Schema
                 ? KeyedLine.Of("lan.refused.schema", ("host", Schema), ("client", request.Schema ?? "?"))
-                : null;
+                : request.Content != ContentDigest.Of(content)
+                    ? KeyedLine.Of("lan.refused.content", ("host", ContentDigest.Of(content)), ("client", request.Content ?? "?"))
+                    : null;
 
     /// <summary>What a client sends its host, by the name in <c>"type"</c>; the host reads nothing else.</summary>
     private static readonly IReadOnlyList<(Type Type, string Name)> ClientToHost =

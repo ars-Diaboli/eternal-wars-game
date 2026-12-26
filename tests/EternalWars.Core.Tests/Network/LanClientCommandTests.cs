@@ -134,7 +134,7 @@ public class LanClientCommandTests
         var left = new List<string>();
         host.Left += (_, _, why) => left.Add(why);
 
-        Frame(raw, NetSerializer.Serialize(new JoinRequest(NetSerializer.ProtocolVersion, "Bob", null, NetSerializer.Schema)));
+        Frame(raw, NetSerializer.Serialize(new JoinRequest(NetSerializer.ProtocolVersion, "Bob", null, NetSerializer.Schema, ContentDigest.Of(ContentCatalogs.Default))));
         Until(() =>
         {
             host.Poll();
@@ -183,7 +183,7 @@ public class LanClientCommandTests
         link.Close(KeyedLine.Written(reason));
         host.Poll();
 
-        using var lobby = new LobbyHost("Ann");
+        using var lobby = new LobbyHost("Ann", ContentCatalogs.Default);
         lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var (lobbyEnd, carolEnd) = LoopbackConnection.Pair();
         lobby.Accept(lobbyEnd);

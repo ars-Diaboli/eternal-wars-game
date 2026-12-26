@@ -3191,6 +3191,7 @@ lan.refused.all-taken,Toutes les couleurs de cette partie sont prises.
 lan.refused.started,La partie a commencé sans couleur pour vous.
 lan.refused.protocol,"L'hôte utilise le protocole {host}, ce jeu {client} : prenez la même version du jeu."
 lan.refused.schema,"La partie de l'hôte range ses données autrement (schéma {host}, ce jeu {client}) : prenez la même version du jeu."
+lan.refused.content,"La partie de l'hôte a d'autres tables de contenu, comme les prix ou les créatures (tables {host}, ce jeu {client}) : prenez la même version du jeu et les mêmes fichiers de tables."
 lan.refused.no-reason,L'hôte a refusé cet ordinateur.
 lan.closed.connection,La connexion est coupée.
 lan.closed.other-side,L'autre côté a coupé la connexion.

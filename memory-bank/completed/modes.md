@@ -19,6 +19,7 @@
 - [x] The turn timer in multiplayer and in simultaneous days (ADR-198): one timer, the day ends when all have ended their turn (FLOW-3, MP-2)
 - [x] Arena maps in the lobby (ADR-199): day 1 hidden by each player's own view, turn by turn or simultaneous with start zones; the shipped
       arenas have start zones; "Play again" for all (ADR-100, ARN-1)
+- [x] Joining only with the same protocol, view schema and content tables (ADR-218, ADR-780)
 
 **Exit**: two players on two computers play a random map from the lobby to the end, save it and load it again.
 

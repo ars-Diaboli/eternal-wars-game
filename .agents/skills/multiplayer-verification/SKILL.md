@@ -4,7 +4,7 @@ description: Verify Eternal Wars LAN commands, view replication, hidden informat
 ---
 # Verify multiplayer behavior
 
-Read [LAN views](../../../docs/technical/architecture.md#lan-views), [event ordering](../../../docs/technical/event-system.md) and the relevant multiplayer decision. Record both build revisions, schema, map, seed, seat ownership, fog and pending choice. Start with matching builds. Check compatibility expectations before testing mixed versions.
+Read [LAN views](../../../docs/technical/architecture.md#lan-views), [event ordering](../../../docs/technical/event-system.md) and the relevant multiplayer decision. Record both build revisions, schema, content digest, map, seed, seat ownership, fog and pending choice. Start with matching builds. Check compatibility expectations before testing mixed versions.
 
 Use tests/EternalWars.Core.Tests/Network and the [focused test commands](../../../docs/technical/testing.md#choosing-checks). Choose cases for the affected boundary.
 
@@ -12,7 +12,7 @@ Use tests/EternalWars.Core.Tests/Network and the [focused test commands](../../.
 |---|---|---|
 | Visibility | FogInvarianceTests, PlayerViewFeedTests, LanGameTests.Quests.cs | same public state under two hidden worlds, including target lists, refusals and remembered data |
 | Commands | LanClientCommandTests, LanRulesTests | authorized action once, wrong seat refused with unchanged state, pending decision ownership |
-| Connection | LanGameTests, LanSeatsTests | initial view, incremental changes, supported rejoin or documented refusal, seat reassignment |
+| Connection | LanGameTests, LanSeatsTests, NetworkAccessTests | refusal of another protocol, schema or content table, initial view, incremental changes, supported rejoin or documented refusal, seat reassignment |
 | Persistence | LanSavesTests, ReplayTests | save/load, next command and digest on equivalent authoritative sessions |
 | Battles | LanSimultaneousBattleTests, LanArenaTests | active player, opponent and spectator permissions, return to map |
 

@@ -181,7 +181,7 @@ In priority order:
   visits and whether shared rewards are still available. Only the player facing a sphinx receives the question and
   choices. The host checks the answer (ADR-690). **Lobby**: Multiplayer lists the games found on the
   network (or an address is typed); the host sets the game up on the new-game screen, each colour played here, by a LAN player or by the
-  computer; a joined player takes an open colour; the host's choices, never the seed, are shown to all; a colour nobody has joined at the
+  computer; a joined player takes an open colour; a player whose game is another version, or has other prices, creatures or other content than the host's, is turned away and told why (ADR-780); the host's choices, never the seed, are shown to all; a colour nobody has joined at the
   start waits for a player during the game; the chat stays over the map and the battle. The multiplayer browser groups hosting apart from game
   discovery. The lobby shows connection status, host, seats and readiness, marks the local seat and names players waiting because no colour is
   open. **Ready** is a separate, advisory action from **Leave**: it applies only to the lobby setup revision the client saw, and setup or seat

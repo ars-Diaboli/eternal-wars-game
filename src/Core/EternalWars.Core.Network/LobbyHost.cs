@@ -14,7 +14,9 @@ namespace EternalWars.Core.Network;
 /// the computer) leaves its player waiting, who takes the next open colour there is. At most <see cref="NetLimits.MaxWaitingForColour"/> wait
 /// so; one more joining is turned away. Everything happens on the caller's thread in <see cref="Poll"/>.
 /// </remarks>
-public sealed class LobbyHost(string hostName) : IDisposable
+/// <param name="hostName">The host's player.</param>
+/// <param name="content">The tables the game will be built from: a client that plays with others is turned away (ADR-780).</param>
+public sealed class LobbyHost(string hostName, ContentCatalogs content) : IDisposable
 {
     private readonly List<Peer> _peers = [];
     private KeyedLine _game = KeyedLine.Written("");
@@ -160,9 +162,15 @@ public sealed class LobbyHost(string hostName) : IDisposable
     /// Starts the LAN game: a <see cref="GameHost"/> for <paramref name="session"/> (built from the setup, not started yet), whose remote colours
     /// are the setup's; each seated player gets the game once it has started, a player without a colour is turned away. The lobby is done.
     /// </summary>
+    /// <exception cref="ArgumentException">The game plays with other tables than the lobby let its players in with (ADR-780).</exception>
     public GameHost StartGame(GameSession session)
     {
         ObjectDisposedException.ThrowIf(_done, this);
+        if (ContentDigest.Of(session.State.Content) != ContentDigest.Of(content))
+        {
+            throw new ArgumentException("The game plays with other content tables than its lobby.", nameof(session));
+        }
+
         var host = new GameHost(session, _seats.Where(s => s.Kind == SeatKind.Remote).Select(s => s.Id), HostName) { Time = Time };
         foreach (var peer in _peers.Where(p => !p.Connection.IsClosed))
         {
@@ -233,7 +241,7 @@ public sealed class LobbyHost(string hostName) : IDisposable
 
     private bool Join(Peer peer, JoinRequest request)
     {
-        if (NetSerializer.VersionRefusal(request) is { } reason)
+        if (NetSerializer.VersionRefusal(request, content) is { } reason)
         {
             NetLimits.Refuse(peer.Connection, reason);
             return false;

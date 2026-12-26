@@ -394,7 +394,7 @@ public class NetLimitsTests
     public void TheLobbysChat_HasTheSameAllowance()
     {
         var time = new ManualTime();
-        using var lobby = new LobbyHost("Ann") { Time = time };
+        using var lobby = new LobbyHost("Ann", ContentCatalogs.Default) { Time = time };
         lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var lines = new List<string>();
         lobby.ChatReceived += (from, _) => lines.Add(from);
@@ -416,7 +416,7 @@ public class NetLimitsTests
     [Fact]
     public void TheLobby_TurnsAwayAJoiningPlayer_WhenNoColourIsOpenAndTooManyWait()
     {
-        using var lobby = new LobbyHost("Ann") { Time = new ManualTime() };
+        using var lobby = new LobbyHost("Ann", ContentCatalogs.Default) { Time = new ManualTime() };
         lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var clients = Enumerable.Range(0, NetLimits.MaxWaitingForColour + 2).Select(i => JoinLobby(lobby, $"P{i}")).ToList();
 
@@ -476,7 +476,7 @@ public class NetLimitsTests
     public void TheLobby_TurnsAwayALinkThatDoesNotJoin_AndTooManyWaiting()
     {
         var time = new ManualTime();
-        using var lobby = new LobbyHost("Ann") { Time = time };
+        using var lobby = new LobbyHost("Ann", ContentCatalogs.Default) { Time = time };
         lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
         var waiting = Enumerable.Range(0, NetLimits.MaxUnjoined).Select(_ => LoopbackConnection.Pair()).ToList();
         foreach (var (hostEnd, _) in waiting)
@@ -506,7 +506,7 @@ public class NetLimitsTests
         var (hostEnd, _) = LoopbackConnection.Pair();
         var nameless = new InjectingConnection(hostEnd);
         host.Accept(nameless);
-        nameless.Inject(new JoinRequest(NetSerializer.ProtocolVersion, null!, null, NetSerializer.Schema));
+        nameless.Inject(new JoinRequest(NetSerializer.ProtocolVersion, null!, null, NetSerializer.Schema, ContentDigest.Of(ContentCatalogs.Default)));
         host.Poll();
 
         Assert.Equal("Player", host.PlayerAt(Red));

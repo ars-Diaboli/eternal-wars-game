@@ -245,6 +245,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/modes.md)
 
+- [ ] A game between two computers since the join also compares the content tables (ADR-780): the same build joins, another table file is refused
+
 ## Tournament mode (ADR-366; [plan](../docs/papers/tournament-plan.md#plan), TRN-1 … TRN-9 answered)
 
 [Delivery history](completed/modes.md)

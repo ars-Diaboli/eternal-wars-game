@@ -407,7 +407,7 @@ public sealed class GameHost : ICommandRoute, IDisposable
 
     private void Join(HostPeer peer, JoinRequest request)
     {
-        if (NetSerializer.VersionRefusal(request) is { } version)
+        if (NetSerializer.VersionRefusal(request, _session.State.Content) is { } version)
         {
             NetLimits.Refuse(peer.Connection, version);
             return;

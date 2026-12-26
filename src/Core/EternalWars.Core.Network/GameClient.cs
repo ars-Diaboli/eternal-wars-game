@@ -80,7 +80,9 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     public TurnClock? Clock { get; private set; }
 
     /// <summary>Asks the host for <paramref name="seat"/>, or for any free colour.</summary>
-    public void Join(string name, PlayerId? seat = null, string? rejoinToken = null) => connection.Send(new JoinRequest(NetSerializer.ProtocolVersion, name, seat, NetSerializer.Schema) { RejoinToken = rejoinToken });
+    public void Join(string name, PlayerId? seat = null, string? rejoinToken = null) =>
+        connection.Send(new JoinRequest(
+            NetSerializer.ProtocolVersion, name, seat, NetSerializer.Schema, ContentDigest.Of(content ?? ContentCatalogs.Default)) { RejoinToken = rejoinToken });
 
     /// <summary>Asks for an open colour of the lobby in place of the one the client has.</summary>
     public void TakeSeat(PlayerId seat)

@@ -301,7 +301,7 @@ public class LobbyTests
 
     private static LobbyHost Lobby(params LobbySeat[] seats)
     {
-        var lobby = new LobbyHost("Ann");
+        var lobby = new LobbyHost("Ann", ContentCatalogs.Default);
         Set(lobby, seats);
         return lobby;
     }

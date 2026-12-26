@@ -116,7 +116,7 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             GD.PushWarning($"LAN discovery is off: {e.Message}"); // players can still type the address
         }
 
-        var lobby = new LobbyHost(_playerName);
+        var lobby = new LobbyHost(_playerName, GameContent.All);
         _lobby = lobby;
         var addresses = LanAnnouncer.LocalAddresses();
         var port = _listener.Port == TcpGameListener.DefaultPort ? "" : $":{_listener.Port}";

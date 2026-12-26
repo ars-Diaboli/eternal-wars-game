@@ -5,7 +5,7 @@
 
 ## Current work
 
-- [Per-hero route previews](../docs/design/adventure-map.md#movement) persist across stops, selection changes, turns and saves (ADR-771, ADR-772). Use matching LAN protocol 15 builds.
+- [Per-hero route previews](../docs/design/adventure-map.md#movement) persist across stops, selection changes, turns and saves (ADR-771, ADR-772).
 - [Manual travel stops](../docs/design/adventure-map.md#movement) (ADR-770). Movement commands record interrupted routes.
 - [Continuous flight and forward landings](../docs/design/adventure-map.md#movement) (ADR-768, ADR-769). Review guard bypass and movement savings during spell balancing.
 
@@ -60,7 +60,7 @@
   Let a new tooltip [add only what the screen does not show](../docs/design/presentation/controls-and-navigation.md#compact-controls) (ADR-757).
 - **Texts** (ADR-756, ADR-773). Put every new line of a screen in the [text tables](../docs/technical/content-authoring.md#text-tables)
   and give a rule's reason as a key. After adding or rewording a line, a name or a story, bring the
-  [five other languages](../docs/technical/content-authoring.md#languages) along. No reader of those languages has gone through them yet. A LAN host and its clients need the same build (protocol 14).
+  [five other languages](../docs/technical/content-authoring.md#languages) along. No reader of those languages has gone through them yet.
 - **Performance**. Keep the fully revealed dense stress case separate from
   [normal-sight targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets).
   See [review follow-ups](roadmap.md#code-health-fourth-review-plan-six-phases-delivered-follow-ups-below).
@@ -71,7 +71,9 @@
   seed in four (2, 4, 9, 12, 20 and 23 of the first 24).
   Border Watch's story remains provisional.
 - Human checks remain for Ember March, prologue lessons and the editor's 15-minute first-use test.
-- Use matching LAN builds for view schema changes. Keep remaining decisions in
+- LAN computers need the same build (protocol 16) and the same content tables; the host refuses others
+  ([LAN views](../docs/technical/architecture.md#lan-views), ADR-780).
+- Keep remaining decisions in
   [open questions](open-questions.md) and current rules in [docs](../docs/README.md).
 
 ## Agent workflow

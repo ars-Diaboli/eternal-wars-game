@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
@@ -9,7 +11,8 @@ namespace EternalWars.Core.Tests.Network;
 
 /// <summary>
 /// What the LAN code may do to a game (ADR-218): it sees the Domain's public surface only, a client changes its view through the session's
-/// <see cref="IViewSink"/>, and a host and a client play together only when their views carry the same fields (<see cref="NetSerializer.Schema"/>).
+/// <see cref="IViewSink"/>, and a host and a client play together only when their views carry the same fields (<see cref="NetSerializer.Schema"/>)
+/// and they play with the same tables (<see cref="ContentDigest"/>, ADR-780).
 /// </summary>
 public class NetworkAccessTests
 {
@@ -117,6 +120,108 @@ public class NetworkAccessTests
 
         Assert.True(clientEnd.TryReceive(out var answer));
         Assert.StartsWith("The host's game keeps its pieces differently", Assert.IsType<JoinRefused>(answer).Reason);
+    }
+
+    [Fact]
+    public void AClientWithOtherPrices_IsTurnedAway_FromARunningGame_AndFromTheLobby()
+    {
+        var (_, host) = Hosted();
+        var fromGame = JoinWith(DearerTavern(), host.Accept, host.Poll);
+
+        Assert.Null(fromGame.Session);
+        Assert.StartsWith("The host's game has other content tables, such as prices or creatures", fromGame.Failure);
+        Assert.Contains(ContentDigest.Of(ContentCatalogs.Default), fromGame.Failure);
+        Assert.Contains(ContentDigest.Of(DearerTavern()), fromGame.Failure);
+        Assert.Null(host.PlayerAt(Red));
+
+        using var lobby = OpenLobby(ContentCatalogs.Default);
+        var fromLobby = JoinWith(DearerTavern(), lobby.Accept, lobby.Poll);
+
+        Assert.Null(fromLobby.Lobby);
+        Assert.Equal(fromGame.Failure, fromLobby.Failure);
+        Assert.Null(lobby.PlayerAt(Red));
+    }
+
+    [Fact]
+    public void AHostWithATableOfItsOwn_TakesOnlyClientsWithTheSameOne()
+    {
+        using var lobby = OpenLobby(DearerTavern());
+        Assert.StartsWith("The host's game has other content tables", JoinWith(null, lobby.Accept, lobby.Poll).Failure);
+        var bob = JoinWith(DearerTavern(), lobby.Accept, lobby.Poll);
+        Assert.Null(bob.Failure);
+        Assert.Equal(Red, bob.LobbySeat);
+
+        var map = Create("A...B");
+        var session = new GameSession(new GameState(map.Map, map.Players, map.Heroes, content: DearerTavern()));
+        session.Start();
+        var host = new GameHost(session, [Red]);
+        Assert.StartsWith("The host's game has other content tables", JoinWith(null, host.Accept, host.Poll).Failure);
+        Assert.NotNull(JoinWith(DearerTavern(), host.Accept, host.Poll).Session);
+    }
+
+    /// <summary>The colour's own token does not let another table in: the player restarted the game with a designer's file.</summary>
+    [Fact]
+    public void ARejoin_WithOtherTables_IsTurnedAway_AndTheColourStaysWithItsPlayer()
+    {
+        var (_, host) = Hosted();
+        var bob = JoinWith(null, host.Accept, host.Poll);
+        Assert.NotNull(bob.RejoinToken);
+
+        var again = JoinWith(DearerTavern(), host.Accept, host.Poll, bob.RejoinToken);
+        Assert.StartsWith("The host's game has other content tables", again.Failure);
+        Assert.Equal("Bob", host.PlayerAt(Red));
+        Assert.Null(bob.Failure);
+
+        Assert.NotNull(JoinWith(null, host.Accept, host.Poll, bob.RejoinToken).Session);
+    }
+
+    [Fact]
+    public void ALobby_StartsOnlyAGameOfItsOwnTables()
+    {
+        using var lobby = OpenLobby(DearerTavern());
+        Assert.Throws<ArgumentException>(() => lobby.StartGame(new GameSession(Create("A...B"))));
+    }
+
+    /// <summary>A client of the right protocol and schema that says nothing of its tables.</summary>
+    [Fact]
+    public void AClientThatNamesNoTables_IsTurnedAway()
+    {
+        var (_, host) = Hosted();
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+        host.Accept(hostEnd);
+
+        clientEnd.Send(new JoinRequest(NetSerializer.ProtocolVersion, "Other", null, NetSerializer.Schema));
+        host.Poll();
+
+        Assert.True(clientEnd.TryReceive(out var answer));
+        Assert.StartsWith("The host's game has other content tables", Assert.IsType<JoinRefused>(answer).Reason);
+    }
+
+    /// <summary>The shipped tables with a tavern that costs 5 gold more; new catalogs each time, as on another computer.</summary>
+    private static ContentCatalogs DearerTavern() => new(buildings: new BuildingCatalog(
+        BuildingTable.Parse(BuiltInBuildings.EmbeddedTable())
+            .Select(l => l.Building == BuiltInBuildings.Tavern ? l with { Cost = l.Cost with { Gold = l.Cost.Gold + 5 } } : l)));
+
+    private static LobbyHost OpenLobby(ContentCatalogs content)
+    {
+        var lobby = new LobbyHost("Ann", content);
+        lobby.SetGame(KeyedLine.Written("Two Towns"), [], [new LobbySeat(Red, "Red", SeatKind.Remote, null, KeyedLine.Written(""))]);
+        return lobby;
+    }
+
+    private static GameClient JoinWith(ContentCatalogs? content, Action<INetConnection> accept, Action poll, string? rejoinToken = null)
+    {
+        var (hostEnd, clientEnd) = LoopbackConnection.Pair();
+        accept(hostEnd);
+        var client = new GameClient(clientEnd, content);
+        client.Join("Bob", rejoinToken: rejoinToken);
+        for (var i = 0; i < 4; i++)
+        {
+            poll();
+            client.Poll();
+        }
+
+        return client;
     }
 
     private static (GameSession Session, GameHost Host) Hosted()

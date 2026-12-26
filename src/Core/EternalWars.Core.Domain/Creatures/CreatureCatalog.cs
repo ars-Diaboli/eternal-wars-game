@@ -32,7 +32,8 @@ public sealed class CreatureCatalog
             }
         }
 
-        foreach (var definition in _definitions.Values.Where(d => d.UpgradesTo is not null))
+        // By id, so the base of an upgrade two lines share does not depend on the order of the rows.
+        foreach (var definition in _definitions.Values.Where(d => d.UpgradesTo is not null).OrderBy(d => d.Id))
         {
             if (!_definitions.TryGetValue(definition.UpgradesTo!.Value, out var upgrade))
             {

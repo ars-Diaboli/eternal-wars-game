@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Network;
 using static EternalWars.Core.Tests.TestWorld;
@@ -59,7 +60,7 @@ public class LanRulesTests
     [Fact]
     public void ANewConnection_GoesToTheLobby_ElseTheGame_ElseIsTurnedAway()
     {
-        using var lobby = new LobbyHost("Ann");
+        using var lobby = new LobbyHost("Ann", ContentCatalogs.Default);
         var (toLobby, _) = LoopbackConnection.Pair();
         LanAccept.Route(toLobby, lobby, null);
         Assert.False(toLobby.IsClosed);

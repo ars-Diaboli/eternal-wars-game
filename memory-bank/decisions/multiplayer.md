@@ -27,6 +27,7 @@
 | [638](#adr-638-lan-reconnection-and-client-saves-2026-12-18) | LAN reconnection and client saves (2026-12-18) | implemented |
 | [677](#adr-677-lan-readiness-waiting-and-chat-continuity-2026-12-20) | LAN readiness, waiting and chat continuity (2026-12-20) | implemented; rendered review open |
 | [690](#adr-690-lan-sight-deltas-and-private-site-visits-2026-12-20) | LAN sight deltas and private site visits (2026-12-20) | implemented |
+| [780](#adr-780-a-lan-host-refuses-a-client-that-plays-with-other-content-tables-adr-071-adr-218-2026-12-26) | A LAN host refuses a client that plays with other content tables (ADR-071, ADR-218, 2026-12-26) | implemented |
 
 
 ### ADR-098: LAN multiplayer: a host that hides the fog, saves, a simultaneous first week (MP-1, MP-2, 2026-10-29)
@@ -362,7 +363,8 @@ change; no protocol change.
   `A0F1FADCC6D8DEE4`, sim self-test `82AE941CD62212E2`).
 
 ### ADR-218: The LAN code changes a client's game through a view sink; a schema hash guards the join (ADR-193, ADR-203, 2026-11-18)
-**Status**: implemented; extended by ADR-229 (the hash leaves out the runtime's fields and carries enum numbers). LAN protocol 7
+**Status**: implemented; extended by ADR-229 (the hash leaves out the runtime's fields and carries enum numbers) and ADR-780 (the content
+tables guard the join too). LAN protocol 7
 (`JoinRequest.Schema`); no rule, save or map format change.
 
 - **Why**: Domain declared `InternalsVisibleTo` for Core.Network, so the client's `ViewMirror` set the game's date, players, heroes, objects,
@@ -535,3 +537,26 @@ Earlier clients would miss these updates, so both peers must use the same protoc
 An object in sight can still contain private information. Project site histories for the viewer, preserve the
 availability of shared rewards, and keep the sphinx's answer key on the host. The wire contract excludes the key
 from both the pending decision and the event that announces it. See [LAN views](../../docs/technical/architecture.md#lan-views).
+
+### ADR-780: A LAN host refuses a client that plays with other content tables (ADR-071, ADR-218, 2026-12-26)
+**Status**: implemented. Extends ADR-218. LAN protocol 16 (`JoinRequest.Content`); no rule, save or map format change.
+
+- **Why**: a client works out prices, damage previews and refusals from its own tables, and the host decides with its own. The protocol and the
+  schema say nothing of the numbers: two builds that differ only in a price, or a designer's `--buildings=` file on one computer, joined and then
+  disagreed about what a building costs. A creature or map object only the host knows closed the link when it came into view.
+- **Digest**: `ContentDigest.Of(ContentCatalogs)` (Domain) hashes what the game plays with, so a designer's file counts as the shipped table does.
+  It writes every settable property of every definition: creatures, heroes, each town's building list, artifacts and sets, spells, map objects and
+  terrains. A new column counts from the day it is added, unless it is named in `ContentDigest.LeftOut`: shown texts and looks (a hero's costume,
+  how scenery is dressed, a building's column in the Hall). The order of the rows is left out too. It orders lists on the screens; draws sort
+  by id, and so now does the base of an upgrade two creature lines share.
+- **Join**: the client sends its digest; `NetSerializer.VersionRefusal` compares it after the protocol and the schema, for the lobby and for a
+  running game, a rejoin included. The refusal names both digests and asks for the same build and the same table files. `LobbyHost` takes the
+  tables as a required argument, because the lobby opens before there is a game to ask, and starts only a game that plays with them.
+- **Alternatives**: a hash of the embedded files misses the designer's files and refuses over a note or a line end. A build number refuses builds
+  that differ in a picture. Sending the host's tables to the client would need every definition to be read back from a message, for a case
+  that the same build on both sides already settles.
+- **Left**: riddles are drawn and checked by the host and rumours are only read, so neither counts. Rules written in code, such as what a campfire or a bank gives, are in no table.
+  The list of games found on the network still marks another protocol only; other tables show on joining.
+- **Checked**: `ContentDigestTests` (one value changed in each table, every field of the definitions written or named as left out, line ends, row
+  order, the computer's language), `NetworkAccessTests` (refused by the lobby, a running game and at a rejoin; a designer's table on both sides
+  joins) and three copies of the game on one computer: a host's lobby took the one with its tables and refused the one with a dearer tavern.
