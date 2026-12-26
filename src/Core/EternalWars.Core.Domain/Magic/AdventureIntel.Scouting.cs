@@ -5,7 +5,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
-using EternalWars.Core.Domain.Visibility;
+
 
 namespace EternalWars.Core.Domain.Magic;
 
@@ -32,7 +32,7 @@ public static partial class AdventureIntel
     /// </summary>
     public static SkillLevel ScoutingAt(GameState state, PlayerId viewer, IReadOnlyCollection<MapPosition> cells) =>
         state.HeroesOf(viewer)
-            .Where(h => cells.Any(c => FogOfWar.IsWithinRadius(h.Position, c, h.ScoutingRadius)))
+            .Where(h => cells.Any(c => state.Fog.CanSee(h.Position, c, h.ScoutingRadius)))
             .Select(h => h.SkillLevelOf(BuiltInSkills.Scouting))
             .DefaultIfEmpty(SkillLevel.None).Max();
 

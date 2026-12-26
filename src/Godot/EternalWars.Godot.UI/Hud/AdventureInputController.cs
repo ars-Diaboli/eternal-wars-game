@@ -16,17 +16,39 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The mouse and keys on the adventure map for the player whose turn it is, and the selected hero. Click an own hero to select it, click a tile
 /// to preview the route (markers coloured by day), click the same tile again to go. A hero under way (<see cref="HeroWalks"/>, ADR-761) stops
-/// for a new destination: the first click plans the route from the tile it is stepping onto. An armed adventure spell casts on the next clicked cell.
+/// on a map click or Escape and keeps its destination (ADR-770). An armed adventure spell casts on the next clicked cell.
 /// Right click clears the preview (and the armed spell) and opens the information window of what is there (ADR-154). Keys: arrows/numpad
 /// step, and the hotkey table's (<see cref="AdventureHotkeys"/>): Tab next hero, T next town, H hero screen, C spell book, K kingdom, Q quest
 /// log, P puzzle map, G dig, L switch level, M marketplace, Space move along the route, Z end turn (Z answers its question, as Enter does). Results, and the name of what the pointer
 /// is over, go to the HUD's status line.
 /// </summary>
-public sealed class AdventureInputController(
+public sealed partial class AdventureInputController(
     GameSession session, MapViewContext context, AdventureWorldView world, StrategyCamera camera, AdventureHud hud, InfoWindow info, HeroWalks walks)
 {
-    /// <summary>Where the hero stood when the route shown was planned, and whose screen it was when a hero was last sent.</summary>
-    private MapPosition _plannedFrom;
+    private HeroRoutePlans Plans => session.RoutePlans;
+
+    public HeroId? PlannedHero(PlayerId player) => Plans.ForTurn(player);
+
+    public void RefreshRoute()
+    {
+        var player = session.State.CurrentPlayer.Id;
+        if (_travel is not null || SelectedHero is not { } hero || walks.DestinationOf(hero) is not null || !world.Visible
+            || context.Viewer != player || !context.PlaysHere(player)
+            || Plans.Destination(player, hero) is null) return;
+
+        if (Plans.Remaining(player, hero) is { } path)
+        {
+            world.PathPreview.Show(path, AdventureCursors.RouteEndOf(session.State, player, path));
+        }
+        else if (Plans.Destination(player, hero) is { } blocked)
+        {
+            world.PathPreview.ShowBlocked(blocked);
+        }
+        else
+        {
+            world.PathPreview.Clear();
+        }
+    }
 
     private PlayerId? _sentBy;
 
@@ -75,6 +97,9 @@ public sealed class AdventureInputController(
             return false; // a question or a card is open, or the hero is on the way to it (ADR-754)
         }
 
+        if ((_travel is not null || _pending is not null) && @event is InputEventKey { Pressed: true } pressed
+            && ActionOf(pressed) != AdventureAction.EndTurn) return true;
+
         switch (@event)
         {
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click:
@@ -86,6 +111,7 @@ public sealed class AdventureInputController(
                 break;
             case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } rightClick:
                 world.PathPreview.Clear();
+                if (SelectedHero is { } cancelled) Plans.Forget(session.State.CurrentPlayer.Id, cancelled);
                 _aimedSpell = null;
                 RefreshCursor();
                 if (MapSpace.PickTile(camera, rightClick.Position, session.State.Map, context.Level) is { } pointed
@@ -220,6 +246,11 @@ public sealed class AdventureInputController(
         world.Select(hero);
         world.PathPreview.Clear();
         hud.ShowSelected(hero);
+        if (hero is { } selected && context.Viewer is { } viewer)
+        {
+            Plans.Select(viewer, selected);
+            RefreshRoute();
+        }
         if (hero is { } id && focus)
         {
             var position = session.State.GetHero(id).Position;
@@ -303,13 +334,12 @@ public sealed class AdventureInputController(
     private bool Plan(HeroId hero, MapPosition tile)
     {
         var state = session.State;
-        if (session.Queries.FindPath(hero, tile) is not { } path)
+        if (Plans.Plan(state.CurrentPlayer.Id, hero, tile) is not { } path)
         {
             return false;
         }
 
         walks.CallOff(hero);
-        _plannedFrom = state.GetHero(hero).Position;
         world.PathPreview.Show(path, path.Steps.Count == 0 ? RouteEnd.None : AdventureCursors.RouteEndOf(state, state.CurrentPlayer.Id, path));
         hud.Status.Text = path.MovementOnArrival is { } remaining
             ? Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining))
@@ -323,25 +353,20 @@ public sealed class AdventureInputController(
         world.PathPreview.Clear();
         RefreshHover();
         _sentBy = context.Viewer;
-        walks.Walk(session.State.CurrentPlayer.Id, hero, destination);
-    }
-
-    /// <summary>
-    /// A command has been carried out, on a LAN client by the host. A route planned while the hero's last step was on its way to the host starts
-    /// where that step took it.
-    /// </summary>
-    public void Executed(GameCommand command)
-    {
-        walks.Executed(command);
-        if (world.PathPreview.Path is { } path && session.State.MapHero(path.Hero) is { } hero && hero.Position != _plannedFrom && !Plan(hero.Id, path.Destination))
+        if (session.State.GetHero(hero).IsFlying && session.Queries.FindPath(hero, destination) is { } path)
         {
-            world.PathPreview.Clear();
+            Travel(path);
+        }
+        else
+        {
+            walks.Walk(session.State.CurrentPlayer.Id, hero, destination);
         }
     }
 
     /// <summary>Move (the button, Space): the selected hero walks the route shown on the map; the status line says why not.</summary>
     public void MoveAlongRoute()
     {
+        if (_travel is not null || _pending is not null || Moving) return;
         var hero = SelectedHero is { } id ? session.State.HeroesOf(session.State.CurrentPlayer.Id).FirstOrDefault(h => h.Id == id) : null;
         var route = world.PathPreview.Path;
         if (AdventureActionGrid.MoveRefusal(hero, route) is { } refusal)

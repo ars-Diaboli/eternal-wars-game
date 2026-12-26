@@ -45,8 +45,17 @@ internal sealed class HudComposer(GameParts parts)
         context.WalksOn = walks.GoesOn;
         context.Advanced += walks.Advance;
         var mapInput = parts.MapInput = new AdventureInputController(session, context, parts.World, parts.Camera, hud, parts.Info, walks);
-        walks.Ended += (_, result) => mapInput.ShowOutcome(result);
-        hud.SubscribeWhileInTree<CommandExecuted>(session.Events, e => mapInput.Executed(e.Command));
+        walks.Ended += (_, result) =>
+        {
+            mapInput.ShowOutcome(result);
+            mapInput.RefreshRoute();
+        };
+        hud.SubscribeWhileInTree<CommandExecuted>(session.Events, mapInput.OnExecuted);
+        hud.SubscribeWhileInTree<TurnEnded>(session.Events, e =>
+        {
+            if (parts.Context.Viewer == e.Player) parts.World.PathPreview.Clear();
+        });
+        parts.World.VisibilityChanged += mapInput.RefreshRoute;
         hud.HeroSelected += hero => parts.MapInput.Select(hero, focus: true);
         hud.DigRequested += mapInput.Dig;
         hud.MoveRequested += mapInput.MoveAlongRoute;

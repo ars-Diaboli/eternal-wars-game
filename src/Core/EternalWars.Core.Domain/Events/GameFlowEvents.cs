@@ -61,7 +61,7 @@ public sealed record GameEnded(IReadOnlyList<PlayerId> Winners, KeyedLine Reason
 /// such as <see cref="TurnStarted"/>, come before it.
 /// </summary>
 [SeenBy(Audience.Special)]
-public sealed record CommandExecuted(Commands.GameCommand Command) : IEvent;
+public sealed record CommandExecuted(Commands.GameCommand Command, bool ContinueRoute = false) : IEvent;
 
 /// <summary>The editor changed the scenario's victory and defeat conditions. Views re-read <c>GameState.Rules</c>.</summary>
 [SeenBy(Audience.Nobody)]

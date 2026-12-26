@@ -28,6 +28,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     private long _lobbyRevision;
     private ViewMirror? _mirror;
     private GameSession? _session;
+    private IReadOnlyList<HeroRoutePlan>? _savedRoutes;
 
     /// <summary>The host took the client in and its view is in place: <see cref="Session"/> and <see cref="Seat"/> are set.</summary>
     public event Action? Joined;
@@ -171,6 +172,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
     {
         if (_session is not null && ReferenceEquals(_session.Route, this))
         {
+            _session.RoutePlans.Changed -= SendPlan;
             _session.Route = null;
         }
 
@@ -189,6 +191,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
                 // The host played a simultaneous day again from its start (ADR-197): a new view of the new game, joined again at its first update.
                 if (ReferenceEquals(_session!.Route, this))
                 {
+                    _session.RoutePlans.Changed -= SendPlan;
                     _session.Route = null;
                 }
 
@@ -257,6 +260,11 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
         };
     }
 
+    private void SendPlan(HeroRoutePlan plan)
+    {
+        if (Failure is null && plan.Player == Seat) connection.Send(new RoutePlanUpdate(plan));
+    }
+
     private void Start(JoinAccepted accepted)
     {
         try
@@ -273,6 +281,7 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
             _session = GameSession.FollowingHost(state, bus);
             _session.Route = this;
             _mirror = new ViewMirror(state, _session.ViewSink!, accepted.Seat, bus);
+            _savedRoutes = accepted.Routes;
             RejoinToken = accepted.RejoinToken;
             (Seat, Ground) = (accepted.Seat, accepted.Ground);
         }
@@ -302,6 +311,12 @@ public sealed class GameClient(INetConnection connection, ContentCatalogs? conte
 
         if (++_updates == 1)
         {
+            foreach (var plan in _savedRoutes ?? [])
+            {
+                if (plan.Player == Seat) _session!.RoutePlans.Restore(plan);
+            }
+            _savedRoutes = null;
+            _session!.RoutePlans.Changed += SendPlan;
             Joined?.Invoke();
         }
     }

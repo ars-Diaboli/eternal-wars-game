@@ -68,6 +68,7 @@ public sealed class GameSession
     {
         State = state ?? throw new ArgumentNullException(nameof(state));
         Queries = new SessionQueries(this);
+        RoutePlans = new HeroRoutePlans(this);
         Bus = bus ?? new EventBus();
         FollowsHost = followsHost;
         if (followsHost)
@@ -197,6 +198,9 @@ public sealed class GameSession
     public GameState State { get; }
 
     public SessionQueries Queries { get; }
+
+    /// <summary>Map input saved separately from commands and simulation state (ADR-772).</summary>
+    public HeroRoutePlans RoutePlans { get; }
 
     /// <summary>Battle AI levels for simulator comparisons.</summary>
     public (BattleAiLevel Attacker, BattleAiLevel Defender) BattleAiLevels
@@ -449,7 +453,9 @@ public sealed class GameSession
         }
 
         Days.Executed(_log.Count);
-        Bus.Publish(new CommandExecuted(command));
+        var onward = command is MoveHeroCommand { StopAfter: not null }
+            && outcome is MovementOutcome { StepsTaken: > 0, StopReason: MoveResult.Moved, Arrived: false };
+        Bus.Publish(new CommandExecuted(command, onward));
         return CommandResult.Accepted(outcome);
     }
 

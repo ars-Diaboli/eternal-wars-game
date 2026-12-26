@@ -125,7 +125,8 @@ internal sealed class SessionComposer(
                 OpenHandOver(director);
             }
 
-            parts.MapInput.Select(parts.Focus.FirstHeroOf(parts.Context.Viewer ?? state.CurrentPlayer.Id), focus: true);
+            var player = parts.Context.Viewer ?? state.CurrentPlayer.Id;
+            parts.MapInput.Select(parts.MapInput.PlannedHero(player) ?? parts.Focus.FirstHeroOf(player), focus: true);
             parts.Battle.Restore();
             if (playing)
             {

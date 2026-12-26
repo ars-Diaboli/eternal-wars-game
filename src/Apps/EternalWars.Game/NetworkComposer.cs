@@ -275,14 +275,14 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             }
             else
             {
-                parts.Hud?.Walks?.Refused();
+                parts.MapInput?.Refused();
                 parts.Tell(Texts.Line("lan.lost", ("reason", why)));
                 AddChat("", Texts.Line("lan.lost", ("reason", why)));
             }
         };
         client.CommandRefused += why =>
         {
-            parts.Hud?.Walks?.Refused();
+            parts.MapInput?.Refused();
             parts.Tell(why);
         };
         client.PauseChanged += ShowPause;

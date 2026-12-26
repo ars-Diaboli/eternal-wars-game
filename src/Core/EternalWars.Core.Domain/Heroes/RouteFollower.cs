@@ -34,6 +34,8 @@ internal sealed class RouteFollower
     private int _next;
 
     private int _taken;
+    internal int Index => _next;
+    internal HashSet<HeroId>? KnownEnemies => _knownEnemies;
 
     /// <summary>Where the route has brought the hero: anything else that moves it (a spell) ends the walk.</summary>
     private MapPosition _at;
@@ -96,12 +98,12 @@ internal sealed class RouteFollower
         }
 
         var passing = _next < _path.Steps.Count - 1;
-        _visitEnds = passing && RouteRules.After(RouteMap.Live(_state), hero, step.Position, teleported: false).Onward == Onward.Visit;
+        _visitEnds = !hero.IsFlying && passing && RouteRules.After(RouteMap.Live(_state), hero, step.Position, teleported: false).Onward == Onward.Visit;
         return new RouteStep(direction, passing);
     }
 
     /// <summary>The step given by <see cref="Next"/> was tried, with this <paramref name="result"/>.</summary>
-    public void Took(MoveResult result)
+    public void Took(MoveResult result, int distance = 1)
     {
         if (result != MoveResult.Moved)
         {
@@ -109,9 +111,10 @@ internal sealed class RouteFollower
             return;
         }
 
-        _taken++;
-        _next++;
-        if (_state.FindHero(_path.Hero) is { } hero)
+        _taken += distance;
+        _next += distance;
+        var hero = _state.FindHero(_path.Hero);
+        if (hero is not null)
         {
             _at = hero.Position;
             SkipJumps(hero);
@@ -125,7 +128,7 @@ internal sealed class RouteFollower
         {
             End(MoveResult.Interrupted);
         }
-        else if (_knownEnemies is not null && SpottedEnemy(_knownEnemies))
+        else if (_knownEnemies is not null && !(hero is { IsFlying: true } && _next == _path.Steps.Count) && SpottedEnemy(_knownEnemies))
         {
             End(MoveResult.EnemySpotted);
         }

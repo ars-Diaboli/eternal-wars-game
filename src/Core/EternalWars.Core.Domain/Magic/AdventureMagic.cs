@@ -14,8 +14,8 @@ namespace EternalWars.Core.Domain.Magic;
 
 /// <summary>
 /// Adventure spells (ADR-071, ADR-073, ADR-120; [spells.md](../content/spells.md#adventure-spells)): cast from the spell book on the map for the
-/// spell's mana and a fixed <see cref="MovementCost"/> movement points; a hero with fewer left cannot cast. All eleven are built, with their
-/// ranks (the per-rank numbers are the constants and functions below, not columns of spells.csv): Town Portal, Dimension Door, View Terrain,
+/// spell's mana and a fixed <see cref="MovementCost"/> movement points; a hero with fewer left cannot cast. All twelve are built, with their
+/// ranks (the per-rank numbers are the constants and functions below, not columns of spells.csv): Town Portal, Dimension Door, Fly, View Terrain,
 /// Pathfinder's Call, Ashwalk, and the spells that show something (Distant Vision, Detect Magic, Grave Whisper, Ledger of Ages, Veil, Eavesdrop),
 /// whose events carry what they show (<see cref="AdventureIntel"/>).
 /// </summary>
@@ -25,6 +25,7 @@ public static class AdventureMagic
     public const int MovementCost = 500;
 
     public const string TownPortal = "arcana.town-portal";
+    public const string Fly = "nature.fly";
     public const string DimensionDoor = "shadow.dimension-door";
     public const string ViewTerrain = "nature.view-terrain";
     public const string PathfindersCall = "nature.pathfinders-call";

@@ -1,5 +1,10 @@
 # Adventure map delivery history
 
+- [x] Save and restore plans for every player and hero (ADR-772).
+- [x] Keep a destination per hero and resume the remaining route across turns (ADR-771).
+- [x] Click the map or press Escape to stop walking or land ahead during Fly (ADR-770).
+- [x] Impassable rock blocks local sight and Dimension Door (ADR-765).
+
 ## Phase 1: Adventure map ✅
 Pathfinding with day markers, click-to-move, data-driven map objects, resources and mines, pending decisions, fog of war with refog
 (ADR-031), minimap, `MapEditorSession` with undo and `MapValidator`, two levels, meeting heroes and teams (ADR-027, ADR-032), terrains,

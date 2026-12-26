@@ -37,7 +37,24 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
     make terrains native (ADR-061). Applied in `MovementRules.StepCost`, shared by routes and steps.
 - **Roads** (ADR-024, ADR-032): a layer over terrain, painted in the editor or laid by the [generator](random-maps.md#pipeline). **Dirt 50,
   gravel 65, cobblestone 75**; replaces the terrain cost and ignores native penalties, only for a step **from a road tile to a road tile**.
-- **Last step**: a hero with any movement points left may make one more step, whatever it costs, and ends with 0.
+- **Last step**: a walking hero with any movement points left may make one more step, whatever it costs, and ends with 0.
+- **Stop moving** (ADR-770) with a left or right click anywhere on the map or press Escape. The hero
+  finishes the current walking step and keeps unused movement. The input only stops travel.
+- **Resume travel** (ADR-771) with Space, Move or another click on the original destination.
+  Each hero keeps a destination across interruptions, hero and town switches, turns and save/load (ADR-772).
+  Loading restores the selected hero if they had a plan. Movement waits for the player's input.
+  The preview updates from the hero's current position. If the destination becomes unreachable, a blocked
+  marker replaces the route until a path is available. Right-click while stationary to cancel the plan.
+- **Fly** (ADR-767, ADR-768, ADR-769) applies to ordinary routes and directional movement until the end of the day. Each tile costs
+  100 movement points (141 diagonally), with road discounts and no terrain or river penalty. The hero must pay
+  the full cost to land. A route may cross explored water and blocked scenery, but never impassable rock.
+  The hero stays airborne throughout the move and scouts along the route. Passing over clear ground, a pickup
+  or a guard zone does not trigger a visit or a fight. A direction key over an obstacle continues straight to
+  the first landing. Using a gate requires landing at its entrance.
+  On a manual stop or sighting an enemy under refog, the hero lands on the current tile if possible, otherwise on
+  the first passable tile ahead on the route. If only the destination allows landing, the move finishes normally.
+  A guard covering the landing tile intercepts the hero there.
+  Tomorrow's route uses walking rules.
 - **Daily movement points** = base from the **slowest creature's map speed** (`MapSpeed`, HoMM3 scale, separate from battlefield Speed,
   ADR-037): ≤3: 1500, 4: 1560, 5: 1630, 6: 1700, 7: 1760, 8: 1830, 9: 1900, 10: 1960, ≥11: 2000; × (100 % + skill bonus, e.g. Logistics) +
   flat artifact bonus. Recomputed at the owner's turn start; 1500 without an army.
@@ -75,7 +92,7 @@ exit or past a level's stairs, which need not have been in sight when the route 
 
 A player's hero walks one tile at a time (ADR-761). Movement is spent, ground is revealed and a visit takes place as the hero takes that
 step, so a pile is collected when the hero stands next to it, never on the click. A
-[new destination](presentation/controls-and-navigation.md#moving-a-hero) stops the hero on the way. What it has walked stays walked.
+[map click](presentation/controls-and-navigation.md#moving-a-hero) stops the hero on the way. What it has walked stays walked.
 
 ## Map objects
 Objects have a footprint and are entered only through their entrance tile, usually from below.
@@ -163,13 +180,18 @@ ADR-017, ADR-031. Two modes, chosen at game creation (`GameOptions.FogMode`):
    figure and caption, a town's name, a dwelling's creature as they were seen, ADR-541; a monster beaten out of sight still stands
    there until its place is seen again, and the player's routes plan with it, ADR-542; a monster's caption names its creature, never its
    count, which only the editor shows); other
-   players' heroes show only on tiles **in sight**: within an observer's radius, dropping out only beyond radius + **refog margin**
+   players' heroes show only on tiles **in sight**: within an observer's radius, dropping out when blocked or beyond radius + **refog margin**
    (default 2; set only by the tools, ADR-225). **What a reveal shows, the player has seen at that moment**: an Observatory, a Magi
    window's eye, the Crypt, a Cartographer, View Terrain or a map event's reveal explores its area without putting it in sight, and every
    object with a cell there is remembered as it then is (one gone from there is forgotten), so the map draws it and routes plan with it;
    what changes there afterwards stays unseen until the place is in sight or shown again.
    The status bar and the information window show the day the player last saw a remembered object (ADR-636, ADR-755).
    Losing sight of its last visible cell or seeing it through another reveal dates the memory, even if the object was unchanged.
+
+Impassable rock blocks local reveals and live sight, including Scouting detail and the refog margin (ADR-765).
+Trace from the observer or reveal centre to the target tile centre. A rock tile is visible itself but hides
+tiles beyond it. Touching only its corner leaves sight clear. Another observer with a clear line can still
+see the target. Water, rocky ground and scenery do not block sight. Cartographer maps cover the whole level.
 
 Observers: heroes radius 5; owned towns radius 10 from the town's centre cell (7 past its walls, ADR-141), an Academy with the Observatory
 24 (ADR-143); owned mines, providers, map dwellings and garrisons radius 2 from their entrance. Scouting adds 2 / 4 / 6 to a hero's radius,

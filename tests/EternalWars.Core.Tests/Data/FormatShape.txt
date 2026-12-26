@@ -774,7 +774,7 @@ object ZoneAtmosphere
   variation: Int32
   wind: Int32
 
-# Saves and replays (*.ewsave.json, *.ewreplay.json), format v10
+# Saves and replays (*.ewsave.json, *.ewreplay.json), format v11
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -1327,6 +1327,7 @@ object GameRecordDocument
   map: MapDocument (required)
   options: GameOptions (required)
   replay: ReplayInfo
+  routes: IReadOnlyList<HeroRoutePlan>
   save: SaveInfo
 object GarrisonDocument
   definition: String (required)
@@ -1432,6 +1433,11 @@ object HeroPlacementDocument
   warMachines: IReadOnlyList<WarMachineSlot>
   x: Int32
   y: Int32
+object HeroRoutePlan
+  hero: HeroId
+  player: PlayerId
+  selected: Boolean
+  target: MapPosition?
 object HillFortDocument
   definition: String (required)
   id: Int32 (required)
@@ -1635,6 +1641,7 @@ object MoveGarrisonStackCommand
 object MoveHeroCommand
   hero: HeroId
   player: PlayerId
+  stopAfter: Int32?
   target: MapPosition
 object MoveStackCommand
   count: Int32?

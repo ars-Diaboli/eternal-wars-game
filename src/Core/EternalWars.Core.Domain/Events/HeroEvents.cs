@@ -8,7 +8,7 @@ namespace EternalWars.Core.Domain.Events;
 /// hero means to walk on past <paramref name="To"/>, maybe with a later command (ADR-761).
 /// </summary>
 [SeenBy(Audience.Special)]
-public sealed record HeroMoved(HeroId Hero, MapPosition From, MapPosition To, int RemainingMovementPoints, bool Passing = false) : IEvent;
+public sealed record HeroMoved(HeroId Hero, MapPosition From, MapPosition To, int RemainingMovementPoints, bool Passing = false, IReadOnlyList<MapPosition>? FlightPath = null) : IEvent;
 
 [SeenBy(Audience.Special)]
 public sealed record HeroTeleported(HeroId Hero, MapPosition From, MapPosition To) : IEvent;

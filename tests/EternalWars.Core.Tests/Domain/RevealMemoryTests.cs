@@ -36,11 +36,12 @@ public class RevealMemoryTests
     /// A 40×9 field: Blue's A at (3, 2) below the revealer's entrance (3, 1); a monster at (16, 1) guarding rows 0–2 and a wall on (16, 3..5), both
     /// beyond A's sight (5) and within the Observatory's reach (20); Red's B, five Seraphs, in the far corner. Red has scouted everything before.
     /// </summary>
-    private static World Field(GameOptions options, string revealer)
+    private static World Field(GameOptions options, string revealer, bool rock = false)
     {
         var rows = Enumerable.Repeat(new string('.', 40), 9).Select(r => r.ToCharArray()).ToArray();
         rows[2][3] = 'A';
         rows[8][36] = 'B';
+        if (rock) rows[1][12] = '#';
         var state = Create(options, [.. rows.Select(r => new string(r))]);
         var site = Add<MapObject>(state, revealer, 2, 0);
         var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 16, 1);
@@ -62,6 +63,18 @@ public class RevealMemoryTests
         Assert.Null(state.Memory.Get(Blue, monster.Id));
         Assert.Null(state.Memory.Get(Blue, wall.Id));
         return new World(session, monster, wall, site);
+    }
+
+    [Theory]
+    [InlineData(BuiltInMapObjects.Observatory, false)]
+    [InlineData(BuiltInMapObjects.SurfaceCartographer, true)]
+    public void OnlyThePurchasedMapShowsTheMonsterBehindRock(string revealer, bool shown)
+    {
+        var world = Field(Refog, revealer, rock: true);
+        Reveal(world);
+        Assert.True(world.State.Fog.IsExplored(Blue, new MapPosition(12, 1)));
+        Assert.Equal(shown, world.State.Fog.IsExplored(Blue, new MapPosition(16, 1)));
+        Assert.Equal(shown, world.State.Memory.Get(Blue, world.Monster.Id) is not null);
     }
 
     /// <summary>A visits the revealer (buying the Cartographer's map).</summary>

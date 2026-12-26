@@ -75,7 +75,19 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
 
     // Reveal around the event's position, not the hero's current one: when a move is made from inside
     // another handler these events are queued and delivered after the hero has already walked on.
-    public void Handle(HeroMoved @event) => OnHeroRelocated(state.GetHero(@event.Hero), @event.To);
+    public void Handle(HeroMoved @event)
+    {
+        var hero = state.GetHero(@event.Hero);
+        if (@event.FlightPath is { } flight)
+        {
+            foreach (var tile in flight)
+            {
+                OnHeroRelocated(hero, tile);
+            }
+        }
+
+        OnHeroRelocated(hero, @event.To);
+    }
 
     public void Handle(HeroTeleported @event) => OnHeroRelocated(state.GetHero(@event.Hero), @event.To);
 
@@ -121,13 +133,13 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     // An observatory, a cartographer, View Terrain or a map event shows an area for good (explored, like any revealed terrain; ADR-068, ADR-214).
     // What it shows the player has seen at that moment: under refog its tiles are explored and not in sight, so the objects on them are noticed
     // here (ObjectMemory.Shown) and kept as seen once; under PermanentReveal explored is in sight, and the refresh notices them.
-    public void RevealArea(PlayerId player, MapPosition center, int radius)
+    public void RevealArea(PlayerId player, MapPosition center, int radius, bool wholeLevel = false)
     {
-        Reveal(player, center, radius);
+        Reveal(player, center, radius, wholeLevel);
         var changed = state.Memory.Refresh(state, player);
         if (state.Options.FogMode == FogMode.ShroudWithRefog)
         {
-            var shown = state.Memory.Shown(state, player, state.Fog.Area(player, center, radius));
+            var shown = state.Memory.Shown(state, player, state.Fog.Area(player, center, radius, wholeLevel));
             changed = shown.Count == 0 ? changed : [.. changed.Union(shown)];
         }
 
@@ -224,13 +236,13 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
             return;
         }
 
-        var entered = UpdateSight(hero.Owner);
+        var entered = UpdateSight(hero.Owner, hero, at);
         Publish(hero.Owner, state.Memory.Refresh(state, hero.Owner, revealed, entered));
     }
 
-    private IReadOnlyList<MapPosition> Reveal(PlayerId player, MapPosition center, int radius)
+    private IReadOnlyList<MapPosition> Reveal(PlayerId player, MapPosition center, int radius, bool wholeLevel = false)
     {
-        var revealed = state.Fog.Reveal(player, center, radius);
+        var revealed = state.Fog.Reveal(player, center, radius, wholeLevel);
         if (revealed.Count > 0)
         {
             events.Publish(new TilesRevealed(player, revealed));
@@ -252,7 +264,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
     }
 
     /// <summary>Sight is a pure function of current observers, so recomputing from state is always correct. Returns the tiles that came into sight.</summary>
-    private IReadOnlyList<MapPosition> UpdateSight(PlayerId player)
+    private IReadOnlyList<MapPosition> UpdateSight(PlayerId player, Hero? moving = null, MapPosition at = default)
     {
         if (state.Options.FogMode != FogMode.ShroudWithRefog)
         {
@@ -262,7 +274,7 @@ public sealed class VisibilityService(GameState state, IEventPublisher events)
         var observers = new List<(MapPosition, int)>();
         foreach (var hero in state.HeroesOf(player))
         {
-            observers.Add((hero.Position, hero.ScoutingRadius));
+            observers.Add((hero == moving ? at : hero.Position, hero.ScoutingRadius));
         }
 
         foreach (var flagged in state.Flaggables)

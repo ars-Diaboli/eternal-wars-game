@@ -618,7 +618,7 @@ public class TournamentTests
     {
         GameState Played(bool tournament)
         {
-            var state = Create(new GameOptions(FogMode.ShroudWithRefog), ".....#.......", "....A#......B", ".....#.......");
+            var state = Create(new GameOptions(FogMode.ShroudWithRefog), ".....~.......", "....A~......B", ".....~.......");
             if (tournament)
             {
                 state.Setup.SetRules(Rules);
@@ -688,7 +688,7 @@ public class TournamentTests
     /// </summary>
     private static (GameState State, Town Home, Town Away) Casting(bool tournament)
     {
-        string[] rows = [.. Enumerable.Range(0, 8).Select(y => y == 7 ? ".............A...#.......B" : ".................#........")];
+        string[] rows = [.. Enumerable.Range(0, 8).Select(y => y == 7 ? ".............A...~.......B" : ".................#........")];
         var state = Create(rows);
         if (tournament)
         {

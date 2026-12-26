@@ -34,7 +34,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 ## Phase 1: Adventure map ✅
 
-[Delivery history](completed/adventure-map.md)
+[Delivery history](completed/adventure-map.md) · [Stopping, saving and resuming travel](../docs/design/adventure-map.md#movement) (ADR-770, ADR-771, ADR-772) · [Rock and sight](../docs/design/adventure-map.md#fog-of-war) (ADR-765)
 
 ## Phase 2: Armies and combat ✅
 
@@ -132,7 +132,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 [Delivery history](completed/content.md)
 
-- [ ] Spell table: final numbers after the visuals
+- [ ] Spell table: final numbers after the visuals, including continuous flight and guarded landings (ADR-767, ADR-768, ADR-769)
 
 ### Combat additions
 

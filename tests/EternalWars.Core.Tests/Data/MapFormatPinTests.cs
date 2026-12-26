@@ -105,6 +105,34 @@ public class MapFormatPinTests
     }
 
     [Fact]
+    public void SavedRoutes_RestoreFromTheReplayedPositionAndOlderFilesHaveNone()
+    {
+        var (loaded, _) = GameSaves.Load(Path.Combine(Samples, "v11.ewsave.json"));
+        var route = Assert.Single(loaded.RoutePlans.Snapshot());
+        Assert.True(route.Selected);
+        Assert.Equal(2, loaded.RoutePlans.Remaining(route.Player, route.Hero)?.Steps.Count);
+        var (old, _) = GameSaves.Load(Path.Combine(Samples, "v10.ewreplay.json"));
+        Assert.Empty(old.RoutePlans.Snapshot());
+    }
+
+    [Fact]
+    public void ARecordedStop_EndsAtTheSameTileAsAnOlderShorterRoute()
+    {
+        var json = JsonNode.Parse(File.ReadAllText(Path.Combine(Samples, "v10.ewreplay.json")))!;
+        json["formatVersion"] = 9;
+        var move = json["commands"]![0]!.AsObject();
+        move.Remove("stopAfter");
+        move["target"]!["x"] = 2;
+        var older = GameReplay.Replay(GameRecordSerializer.Deserialize(json.ToJsonString()));
+        var stopped = GameReplay.Replay(GameRecordSerializer.Load(Path.Combine(Samples, "v10.ewreplay.json")));
+        var hero = older.State.GetHero(new(1));
+        Assert.Equal(2, hero.Position.X);
+        var replayed = stopped.State.GetHero(hero.Id);
+        Assert.Equal(hero.Position, replayed.Position);
+        Assert.Equal(hero.MovementPoints, replayed.MovementPoints);
+    }
+
+    [Fact]
     public void ASavedGamesOlderMap_IsUpgradedToo()
     {
         var state = MapConverter.ToGameState(MapSerializer.Load(SamplePath(12)));

@@ -267,7 +267,7 @@ internal sealed class PlayTestService(GameState state, IEventPublisher events, V
         {
             for (var level = 0; level < map.Levels; level++)
             {
-                visibility.RevealArea(person.Id, new MapPosition(map.Width / 2, map.Height / 2, level), map.Width + map.Height);
+                visibility.RevealArea(person.Id, new MapPosition(map.Width / 2, map.Height / 2, level), map.Width + map.Height, wholeLevel: true);
             }
         }
     }

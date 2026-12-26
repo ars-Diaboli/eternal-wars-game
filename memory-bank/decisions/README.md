@@ -2,19 +2,19 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-765**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-773**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 79 |
-| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 38 |
+| [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 42 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 34 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 24 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 11 |
-| [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
+| [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 16 |
 | [combat.md](combat.md) | The battlefield, turn order, damage and cover, morale and luck, capabilities, war machines, deployment, sieges, the 3D battle scene. | 25 |
 | [ai.md](ai.md) | The adventure AI and the battle AI: targets, cost maps, estimates, spells, trading, arenas, faction balance runs. | 17 |
 | [game-modes.md](game-modes.md) | Victory and defeat, saves, the turn timer, score, ranking and difficulty, the end-of-game summary, achievements and statistics, replays and the viewer, the main menu and new-game screen, the arena, the tournament. | 29 |
@@ -50,7 +50,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [014](architecture.md#adr-014-choices-are-pending-decisions-not-callbacks) | architecture | Choices are pending decisions, not callbacks | accepted |
 | [015](random-maps-and-editor.md#adr-015-editor-edits-are-undoable-commands-over-a-scenario-gamestate) | random-maps-and-editor | Editor edits are undoable commands over a scenario GameState | accepted |
 | [016](adventure-map.md#adr-016-fog-of-war-is-per-player-permanent-shroud-provisional) | adventure-map | Fog of war is per-player permanent shroud (provisional) | superseded |
-| [017](adventure-map.md#adr-017-fog-mode-is-chosen-per-game-refog-uses-hysteresis) | adventure-map | Fog mode is chosen per game; refog uses hysteresis | accepted |
+| [017](adventure-map.md#adr-017-fog-mode-is-chosen-per-game-refog-uses-hysteresis) | adventure-map | Fog mode is chosen per game; refog uses hysteresis | sight amended by ADR-765 |
 | [018](adventure-map.md#adr-018-homm3-movement-rules) | adventure-map | HoMM3 movement rules | accepted |
 | [019](towns-and-economy.md#adr-019-six-resources) | towns-and-economy | Six resources | accepted |
 | [020](adventure-map.md#adr-020-map-size-presets-up-to-256-max-8-players) | adventure-map | Map size presets up to 256, max 8 players | accepted |
@@ -153,7 +153,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [117](random-maps-and-editor.md#adr-117-phase-4-close-out-whole-map-fairness-teams-28-mirrored-templates-the-eight-player-template-the-template-editor-adr-064-adr-070-adr-071-adr-073-2026-11-03) | random-maps-and-editor | Phase 4 close-out: whole-map fairness, teams 2–8, mirrored templates, the eight-player template, the template editor (ADR-064, ADR-070, ADR-071, ADR-073, 2026-11-03) | implemented; "no undo" superseded by ADR-250 |
 | [118](project-and-scope.md#adr-118-answers-to-camp-1-ui-3-and-cmb-12-adr-116-2026-11-03) | project-and-scope | Answers to CAMP-1, UI-3 and CMB-12 (ADR-116, 2026-11-03) | accepted |
 | [119](ai.md#adr-119-the-adventure-ai-on-generated-maps-exploring-guards-garrison-heroes-keys-and-gates-adr-059-adr-071-adr-112-adr-114-2026-11-03) | ai | The adventure AI on generated maps: exploring, guards, garrison heroes, keys and gates (ADR-059, ADR-071, ADR-112, ADR-114, 2026-11-03) | implemented |
-| [120](magic.md#adr-120-phase-5-magic-and-sieges-summons-creature-casters-adventure-spells-shrines-spell-books-in-the-map-format-the-breakable-gate-the-keeps-shooter-earthquake-adr-071-adr-072-adr-073-adr-106-adr-109-adr-110-2026-11-03) | magic | Phase 5 magic and sieges: summons, creature casters, adventure spells, shrines, spell books in the map format; the breakable gate, the keep's shooter, Earthquake (ADR-071, ADR-072, ADR-073, ADR-106, ADR-109, ADR-110, 2026-11-03) | implemented |
+| [120](magic.md#adr-120-phase-5-magic-and-sieges-summons-creature-casters-adventure-spells-shrines-spell-books-in-the-map-format-the-breakable-gate-the-keeps-shooter-earthquake-adr-071-adr-072-adr-073-adr-106-adr-109-adr-110-2026-11-03) | magic | Phase 5 magic and sieges: summons, creature casters, adventure spells, shrines, spell books in the map format; the breakable gate, the keep's shooter, Earthquake (ADR-071, ADR-072, ADR-073, ADR-106, ADR-109, ADR-110, 2026-11-03) | implemented, Dimension Door amended by ADR-765 |
 | [121](artifacts.md#adr-121-assembled-relics-the-full-mana-and-no-faction-penalty-effects-war-machine-tuning-adr-056-adr-061-adr-068-adr-100-adr-108-2026-11-03) | artifacts | Assembled relics, the full-mana and no-faction-penalty effects, war machine tuning (ADR-056, ADR-061, ADR-068, ADR-100, ADR-108, 2026-11-03) | implemented |
 | [122](magic.md#adr-122-spell-ranks-ii-and-iii-and-the-school-mastery-skill-adr-047-adr-072-adr-099-adr-110-mag-3-2026-11-03) | magic | Spell ranks II and III and the school Mastery skill (ADR-047, ADR-072, ADR-099, ADR-110, MAG-3, 2026-11-03) | implemented |
 | [123](magic.md#adr-123-the-rest-of-phase-5-magic-control-revival-and-most-battle-spells-the-ais-buffs-elements-guild-spells-fixed-by-the-map-v30-the-show-only-adventure-spells-and-the-adventure-spells-ranks-adr-099-adr-106-adr-110-adr-120-adr-122-2026-11-04) | magic | The rest of Phase 5 magic: control, revival and most battle spells, the AI's buffs, elements, guild spells fixed by the map (v30), the show-only adventure spells and the adventure spells' ranks (ADR-099, ADR-106, ADR-110, ADR-120, ADR-122, 2026-11-04) | implemented |
@@ -798,3 +798,11 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [762](presentation-interface.md#adr-762-a-lookouts-view-and-a-towns-gift-are-lines-on-the-status-bar-owner-2026-12-26) | presentation-interface | A lookout's view and a town's gift are lines on the status bar (owner, 2026-12-26) | implemented |
 | [763](presentation-rendering.md#adr-763-reviewed-geometry-exceptions-for-adventure-interactables-2026-12-22) | presentation-rendering | Reviewed geometry exceptions for adventure interactables (2026-12-22) | implemented |
 | [764](towns-and-economy.md#adr-764-town-building-prices-after-homm3-and-homm5-owner-adr-046-2026-12-26) | towns-and-economy | Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26) | implemented (2026-12-26). Supersedes ADR-046's prices; *(proposal)* marks the agent's fill-ins. |
+| [765](adventure-map.md#adr-765-impassable-rock-blocks-sight-and-dimension-door-2026-12-26) | adventure-map | Impassable rock blocks sight and Dimension Door (2026-12-26) | implemented |
+| [766](magic.md#adr-766-fly-crosses-water-and-obstacles-between-landings-2026-12-26) | magic | Fly crosses water and obstacles between landings (2026-12-26) | casting and movement superseded by ADR-767 |
+| [767](magic.md#adr-767-fly-grants-movement-until-the-end-of-the-day-2026-12-26) | magic | Fly grants movement until the end of the day (2026-12-26) | landing rules superseded by ADR-768 |
+| [768](magic.md#adr-768-continuous-flight-and-forced-landings-on-the-route-2026-12-26) | magic | Continuous flight and forced landings on the route (2026-12-26) | landing direction superseded by ADR-769 |
+| [769](magic.md#adr-769-interrupted-flights-land-only-ahead-on-the-route-2026-12-26) | magic | Interrupted flights land only ahead on the route (2026-12-26) | implemented |
+| [770](adventure-map.md#adr-770-interrupt-player-travel-from-the-map-2026-12-26) | adventure-map | Interrupt player travel from the map (2026-12-26) | implemented |
+| [771](adventure-map.md#adr-771-remember-routes-per-hero-2026-12-26) | adventure-map | Remember routes per hero (2026-12-26) | implemented |
+| [772](adventure-map.md#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | adventure-map | Save planned destinations for each hero (2026-12-26) | implemented |

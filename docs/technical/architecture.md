@@ -276,7 +276,14 @@ its estimate of where an enemy hero can go over the map as it is (`RouteView.Ful
 
 ### LAN views
 
-The host and client must both use protocol 14 and the same view schema (ADR-666, ADR-690, ADR-756, ADR-761). With refog, the first
+A continuous flight publishes one `HeroMoved` at touchdown. Its intermediate tiles drive scouting and animation,
+including travel to the first legal landing ahead after an interruption (ADR-768, ADR-769).
+A remote opponent receives the route only when all those tiles are in sight (ADR-767).
+
+The host keeps each seat's planned destinations for saves (ADR-772). A client sends changes for heroes
+it controls. Joining restores that seat's plans with the first view. Replay exports omit plans.
+
+The host and client must both use protocol 15 and the same view schema (ADR-666, ADR-690, ADR-756, ADR-761, ADR-772). With refog, the first
 `ViewUpdate` on each connection carries the player's full sight. Later updates carry changes in the player's ordered
 `SightChanged` events. `ViewMirror` applies all entries and exits through `IViewSink` before notifying subscribers,
 so even the first movement handler sees the final sight of the batch.

@@ -21,7 +21,9 @@ public static class SpellIcons
     {
         if (!Cache.TryGetValue((spell.Value, size), out var texture))
         {
-            texture = UiIcons.LoadNamed(spell.Value, size);
+            texture = spell == Core.Domain.Magic.AdventureMagic.Fly
+                ? UiIcons.LoadScaled("res://shared/textures/ui/cursors/colour/cursor_bat_fly.png", size)
+                : UiIcons.LoadNamed(spell.Value, size);
             Cache[(spell.Value, size)] = texture;
         }
 

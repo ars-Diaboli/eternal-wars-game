@@ -12,6 +12,7 @@ internal static class AdventureSpellHandlers
     [
         new TownPortalHandler(),
         new DimensionDoorHandler(),
+        new FlyHandler(),
         new ViewTerrainHandler(),
         new NativeWalkHandler(AdventureMagic.PathfindersCall, [Map.TerrainType.ForestFloor, Map.TerrainType.Grass, Map.TerrainType.Swamp]),
         new NativeWalkHandler(AdventureMagic.Ashwalk, [Map.TerrainType.Lava, Map.TerrainType.Wasteland, Map.TerrainType.CursedLands]),

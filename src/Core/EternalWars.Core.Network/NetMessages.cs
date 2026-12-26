@@ -7,12 +7,16 @@ using EternalWars.Core.Data.Records;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Turns;
 
 namespace EternalWars.Core.Network;
 
 /// <summary>What a LAN host and its clients send each other (ADR-192 to ADR-196): one JSON object per message, its kind in <c>"type"</c>.</summary>
 public abstract record NetMessage;
+
+/// <summary>Owner's map input for the host's next save. Never broadcasts or moves a hero.</summary>
+public sealed record RoutePlanUpdate(HeroRoutePlan Plan) : NetMessage;
 
 /// <summary>A client asks for a seat: the colour <paramref name="Seat"/>, or the first free one when null.</summary>
 /// <param name="Protocol">The client's <see cref="NetSerializer.ProtocolVersion"/>; the host refuses another.</param>
@@ -35,8 +39,10 @@ public sealed record JoinRequest(int Protocol, string Name, PlayerId? Seat = nul
 /// <param name="Ground">The map without its objects and heroes.</param>
 /// <param name="Players">Every player of the game, in its order.</param>
 /// <param name="Options">The game's <c>GameOptions</c> (<see cref="StateCodec"/>), its seed zeroed.</param>
+/// <param name="Routes">Only the joining seat's own unfinished routes.</param>
 /// <param name="Rules">The scenario's <c>ScenarioRules</c> (<see cref="StateCodec"/>).</param>
-public sealed record JoinAccepted(PlayerId Seat, MapDocument Ground, IReadOnlyList<PlayerSeat> Players, JsonNode Options, JsonNode Rules) : NetMessage
+public sealed record JoinAccepted(PlayerId Seat, MapDocument Ground, IReadOnlyList<PlayerSeat> Players, JsonNode Options, JsonNode Rules,
+    IReadOnlyList<HeroRoutePlan>? Routes = null) : NetMessage
 {
     public string? RejoinToken { get; init; }
 }
@@ -176,7 +182,7 @@ public sealed record ClockUpdate(TurnClock Clock) : NetMessage;
 public static class NetSerializer
 {
     /// <summary>Raised whenever a message changes shape; a host and a client of different versions do not play together.</summary>
-    public const int ProtocolVersion = 14;
+    public const int ProtocolVersion = 15;
 
     /// <summary>
     /// A hash of every field the views carry (<see cref="StateCodec.SchemaHash"/>, ADR-218): two builds whose game pieces differ have different
@@ -200,6 +206,7 @@ public static class NetSerializer
         (typeof(TakeSeat), "takeSeat"),
         (typeof(LobbyReady), "lobbyReady"),
         (typeof(ChatSay), "say"),
+        (typeof(RoutePlanUpdate), "routePlan"),
         (typeof(RecordRequest), "askRecord"),
     ];
 

@@ -90,6 +90,12 @@ public class AiMemoryTests
         state.GetPlayer(Red).IsHuman = true; // Red's turn played here, by commands
         state.GetHero(B).Army.Set(0, new CreatureStack(BuiltInCreatures.Footman, 200));
         var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 25, 1);
+        // Leave the guard visible from the corridor while the upper row remains impassable.
+        for (var x = 23; x <= 26; x++)
+        {
+            state.Map.SetTerrain(new MapPosition(x, 0), EternalWars.Core.Domain.Map.TerrainType.Water);
+        }
+
         var monster = Add<MonsterGuard>(state, BuiltInMapObjects.Monster, 26, 0); // guards (25..27, 1), the pile too
         (monster.Creature, monster.Count, monster.Mode) = (BuiltInCreatures.Footman, 40, GuardMode.Area);
         var session = Start(state);

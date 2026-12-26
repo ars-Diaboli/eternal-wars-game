@@ -277,6 +277,7 @@ public sealed partial class PathFinder
         private MapPosition _origin;
         private bool _passThrough;
         private bool? _canChangeLevel;
+        private int? _flightBudget;
         private int? _daily;
         private Dictionary<int, Arrival>? _arrivals;
 
@@ -316,7 +317,7 @@ public sealed partial class PathFinder
             }
 
             var (turns, left) = _arrivals[from];
-            if (step > 0 && !HeroMovementService.CanAffordStep(left))
+            if (step > 0 && (left <= 0 || (_flightBudget.HasValue && turns == 1 && left < step)))
             {
                 turns++;
                 left = _daily ??= MovementAllowance.Daily(State, Hero);
@@ -328,6 +329,7 @@ public sealed partial class PathFinder
         internal void Begin(PathFinder finder, Hero hero, MapPosition origin, bool respectFog, bool passThrough = false, List<int>? touched = null)
         {
             Begin(finder, hero, respectFog);
+            _flightBudget = hero.IsFlying ? hero.MovementPoints : null;
             Touched = touched;
             _origin = origin;
             _canChangeLevel = null;
@@ -354,6 +356,11 @@ public sealed partial class PathFinder
             foreach (var node in _touched)
             {
                 var (position, teleported) = Finder.Decode(node);
+                if (_flightBudget.HasValue && (Flight.Over(Known, Hero, position) || CostOf(node) > budget))
+                {
+                    continue;
+                }
+
                 reach.Add(position);
                 if (!teleported && !IsClosed(node) && RouteRules.After(Known, Hero, position, teleported: false) is (Onward.Teleport, { } gate)
                     && RouteRules.TeleportExit(Known, Hero, gate) is { } exit)
@@ -368,7 +375,10 @@ public sealed partial class PathFinder
                 if (_guardEnd[tile] < int.MaxValue
                     || (_bump[tile] < int.MaxValue && State.HeroAt(position) is not null))
                 {
-                    reach.Add(position);
+                    if (!_flightBudget.HasValue || Math.Min(_guardEnd[tile], _bump[tile]) <= budget)
+                    {
+                        reach.Add(position);
+                    }
                 }
             }
 
@@ -433,7 +443,10 @@ public sealed partial class PathFinder
             var (position, teleported) = Finder.Decode(node);
 
             // The origin is left freely; elsewhere the one rule says whether the route goes on (RouteRules.After).
-            var (onward, gate) = node == _start ? (Onward.Walk, null) : RouteRules.After(Known, Hero, position, teleported);
+            var airborne = _flightBudget.HasValue && Flight.Over(Known, Hero, position);
+            var (onward, gate) = node == _start || airborne ? (Onward.Walk, null)
+                : cost < _flightBudget ? Flight.After(Known, Hero, position, teleported)
+                : RouteRules.After(Known, Hero, position, teleported);
             if (onward == Onward.Guarded)
             {
                 // A guarded tile ends a route; only the step onto a monster guarding it goes on, to a route ending there (ADR-040).
@@ -475,18 +488,21 @@ public sealed partial class PathFinder
             foreach (var direction in DirectionExtensions.All)
             {
                 var next = position.Step(direction);
-                switch (Rule(next))
+                var crossing = _flightBudget.HasValue && Flight.Over(Known, Hero, next);
+                switch (crossing ? TileRule.Stands : Rule(next))
                 {
                     case TileRule.Stands:
                         var walk = Finder.Node(next, teleported: false);
-                        var step = StepCost(position, next, direction);
-                        if (Relax(walk, cost + step))
+                        var price = _flightBudget is { } budget
+                            ? Flight.Price(Known, Hero, position, next, direction, cost, budget, TerrainCosts, airborne, crossing)
+                            : StepCost(position, next, direction);
+                        if (price is { } step && Relax(walk, cost + step))
                         {
                             Arrive(node, walk, step);
                         }
 
                         break;
-                    case TileRule.InTheWay:
+                    case TileRule.InTheWay when !airborne:
                         End(node, _bump, next, cost + StepCost(position, next, direction));
                         break;
                 }
@@ -599,8 +615,9 @@ public sealed partial class PathFinder
                 return null;
             }
 
+            // Flight expires against a budget measured from the origin, which a reverse search cannot know.
             // A route could come back over an origin with a visit tile and then use it (a gate's jump), which a search from there cannot.
-            if (Known.CellAt(origin) is { Cell: FootprintCell.Visit })
+            if (Hero.IsFlying || Known.CellAt(origin) is { Cell: FootprintCell.Visit })
             {
                 return Finder.FindPath(Hero.Id, _target, RespectFog, origin)?.TotalCost;
             }

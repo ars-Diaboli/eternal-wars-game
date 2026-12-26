@@ -11,7 +11,7 @@
 | [012](#adr-012-map-objects--data-definitions--per-kind-instance-classes) | Map objects = data definitions + per-kind instance classes | accepted |
 | [013](#adr-013-visiting-is-mandatory-routes-end-at-entrances) | Visiting is mandatory; routes end at entrances | accepted |
 | [016](#adr-016-fog-of-war-is-per-player-permanent-shroud-provisional) | Fog of war is per-player permanent shroud (provisional) | superseded |
-| [017](#adr-017-fog-mode-is-chosen-per-game-refog-uses-hysteresis) | Fog mode is chosen per game; refog uses hysteresis | accepted |
+| [017](#adr-017-fog-mode-is-chosen-per-game-refog-uses-hysteresis) | Fog mode is chosen per game; refog uses hysteresis | sight amended by ADR-765 |
 | [018](#adr-018-homm3-movement-rules) | HoMM3 movement rules | accepted |
 | [020](#adr-020-map-size-presets-up-to-256-max-8-players) | Map size presets up to 256, max 8 players | accepted |
 | [024](#adr-024-terrain-classes-and-homm3-style-roads) | Terrain classes and HoMM3-style roads | accepted; superseded by ADR-045 |
@@ -44,6 +44,10 @@
 | [686](#adr-686-quest-stages-and-route-planning-under-fog-2026-12-20) | Quest stages and route planning under fog (2026-12-20) | implemented |
 | [758](#adr-758-the-shipped-maps-get-their-own-landscapes-with-equal-finds-for-every-start-adr-046-adr-114-adr-180-adr-554-2026-12-25) | The shipped maps get their own landscapes, with equal finds for every start (ADR-046, ADR-114, ADR-180, ADR-554, 2026-12-25) | implemented |
 | [759](#adr-759-sixteen-shipped-map-files-composed-from-recipes-adr-020-adr-201-adr-259-adr-758-2026-12-25) | Sixteen shipped map files, composed from recipes (ADR-020, ADR-201, ADR-259, ADR-758, 2026-12-25) | implemented |
+| [765](#adr-765-impassable-rock-blocks-sight-and-dimension-door-2026-12-26) | Impassable rock blocks sight and Dimension Door (2026-12-26) | implemented |
+| [770](#adr-770-interrupt-player-travel-from-the-map-2026-12-26) | Interrupt player travel from the map (2026-12-26) | implemented |
+| [771](#adr-771-remember-routes-per-hero-2026-12-26) | Remember routes per hero (2026-12-26) | implemented |
+| [772](#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | Save planned destinations for each hero (2026-12-26) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -78,7 +82,7 @@ Matches HoMM3. Stored in `GameState.Fog`, updated by `VisibilityService` reactin
 Re-fogging would add a "currently visible" layer computed from heroes, towns and mines.
 
 ### ADR-017: Fog mode is chosen per game; refog uses hysteresis
-**Status**: accepted (2026-10-15)
+**Status**: accepted (2026-10-15), sight amended by ADR-765
 `GameOptions.FogMode` is set at game creation and stored in `GameState` (it is a game rule, not
 map data). `PermanentReveal` = HoMM3. `ShroudWithRefog` keeps terrain and objects explored, but other
 players' units are only visible on tiles in sight. A tile enters sight within an observer's radius and
@@ -925,3 +929,55 @@ two to eight players. No rule, map format or LAN change.
 - **A new file is held to the rules by being there**: `ShippedMapFilesTests` checks the format, that saving changes nothing, the validator, the ways, the
   starts, and how full the land is.
 - **Left for play-testing**: pacing, the guards' strength and the quests.
+
+### ADR-765: Impassable rock blocks sight and Dimension Door (2026-12-26)
+
+**Status**: implemented
+
+Impassable rock separates regions even within a hero's scouting or spell range. Use the same centre-to-centre
+line for local reveals, live sight, Scouting detail and Dimension Door. A crossed rock tile blocks the line.
+The near face stays visible and a corner touch alone leaves the line open. This supersedes the radius-only
+sight rule in ADR-017 and the unrestricted crossing in ADR-120. Purchased maps and the playtest reveal have
+no observer and still show the whole level. Existing exploration remains known. Earlier replays can diverge
+when newly hidden targets change a route or an old Dimension Door command crosses rock.
+
+### ADR-770: Interrupt player travel from the map (2026-12-26)
+
+**Status**: implemented
+
+This supersedes the destination-click behavior of ADR-761. A click on the map or Escape stops the selected hero in transit. Waiting until a whole walk
+has resolved would leave the player paying for movement, visits and fights beyond the stop.
+Issue one bounded walk step at a time, continuing after playback only when the authoritative
+outcome allows it. Keep the original destination so passing a site still differs from visiting it.
+
+Play the airborne approach before resolving a flight. Record the step reached by a stop request
+and use the same forward landing search as ADR-769. Only the landing triggers a visit or interception.
+Record format 11 adds the optional stop to move commands. Older moves still run to their normal
+end. The LAN command acknowledgement tells the owner whether travel can continue.
+
+### ADR-771: Remember routes per hero (2026-12-26)
+
+**Status**: implemented
+
+Keep the destination per player and hero in the local map session. Rebuild the remaining route
+with the ordinary pathfinder after an interruption, a selection change or a new turn. Keeping
+the old steps could send a grounded hero across water after Fly expires. A blocked destination
+can become reachable again when conditions change. A right click while stationary cancels the plan.
+
+When a player's turn returns, prefer their last selected hero if that hero still has a plan.
+Otherwise use the first hero as before. Only the current viewer's selected hero shows a route.
+Plans are local input state. They neither issue movement automatically nor enter the command log.
+
+### ADR-772: Save planned destinations for each hero (2026-12-26)
+
+**Status**: implemented
+
+Extend ADR-771 across saves. Map plans can change without any movement command. Save a snapshot
+of unfinished destinations for all players and flag each player's selected hero when it has a plan.
+Restore after replay and digest verification. Discard invalid owners, missing heroes, reached targets
+and out-of-map positions. Keep temporarily blocked destinations so a later spell can reopen a route.
+Record format 11 makes the list optional. Older files open without plans and replay exports omit them.
+
+LAN protocol 15 carries each client's changes to the host. The host checks seat and hero ownership
+and returns only that seat's plans on join. The existing permission for whole-game saves also
+covers plans. No plan is a command or a source of simulation events.

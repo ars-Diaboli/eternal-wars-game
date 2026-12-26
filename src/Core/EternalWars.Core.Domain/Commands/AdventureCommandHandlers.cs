@@ -14,7 +14,7 @@ internal static class AdventureCommandHandlers
         AdventureMagicService magic, GrailService grail, HeroDismissalService dismissals)
     {
         handlers.AddWithOutcome<StepHeroCommand>(c => movement.TryStep(c.Hero, c.Direction, c.Passing));
-        handlers.AddWithOutcome<MoveHeroCommand>(c => movement.MoveTo(c.Hero, c.Target));
+        handlers.AddWithOutcome<MoveHeroCommand>(c => movement.MoveTo(c.Hero, c.Target, c.StopAfter));
         handlers.Add<EndTurnCommand>(_ => turns.EndTurn());
         handlers.Add<RespondToGuardCommand>(c => guards.Respond(c.Accept));
         handlers.Add<ChooseSkillCommand>(c => progression.Choose(c.Skill));

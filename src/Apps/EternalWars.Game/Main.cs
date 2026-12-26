@@ -223,6 +223,13 @@ public partial class Main : Node3D, IGameFlow
             return;
         }
 
+        if (parts.Playing && parts.Context is not null && !parts.Menu.Visible && !parts.Battle.IsOpen
+            && parts.MapInput.TryStop(@event))
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } && parts.Screens.GoBack())
         {
             GetViewport().SetInputAsHandled();

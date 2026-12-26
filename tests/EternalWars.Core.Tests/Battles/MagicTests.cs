@@ -20,14 +20,14 @@ public class MagicTests
     // The spell table ---------------------------------------------------------------------------
 
     [Fact]
-    public void TheSpellTable_HasSeventeenSpellsASchool_FiveFiveFourThreeByLevel()
+    public void TheSpellTable_HasOneExtraLevelFourSpellInNature()
     {
         var spells = SpellCatalog.Default;
 
-        Assert.Equal(102, spells.All.Count());
+        Assert.Equal(103, spells.All.Count());
         foreach (var school in BuiltInSkills.Schools.Keys)
         {
-            Assert.Equal([5, 5, 4, 3], Enumerable.Range(1, 4).Select(level => spells.Of(school, level).Count));
+            Assert.Equal([5, 5, 4, school == TownIds.Sylvan ? 4 : 3], Enumerable.Range(1, 4).Select(level => spells.Of(school, level).Count));
         }
     }
 

@@ -36,20 +36,36 @@ public class AdventureAiSpellTests
         session.CommandLog.OfType<CastAdventureSpellCommand>().Select(c => c.Spell.Value);
 
     [Fact]
-    public void DimensionDoor_JumpsAWallTheWalkAroundWouldTakeDaysFor()
+    public void Fly_CrossesWaterToReachThePile()
     {
-        // A pile behind a rock wall: on foot the long way round, through the door 6 tiles east.
+        var state = Create("A.~.......B", "..~........", "..~........", "..~........", "..~........",
+            "..~........", "..~........", "..~........", "..~........", "..~........", "...........");
+        var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 6, 0);
+        var hero = Mage(state, AdventureMagic.Fly);
+        var session = Start(state);
+        hero.Mana = 100;
+        var ai = Ai(session);
+        ai.PlayTurn();
+        Assert.Contains(AdventureMagic.Fly, Casts(session));
+        Assert.DoesNotContain(state.Objects, o => o == pile);
+        Assert.Equal(0, ai.Refused);
+    }
+
+    [Fact]
+    public void DimensionDoor_CrossesWaterTheWalkAroundWouldTakeDaysFor()
+    {
+        // A pile across water: on foot the long way round, through the door 6 tiles east.
         var state = Create(
-            "A....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
-            ".....#........................",
+            "A....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
+            ".....~........................",
             "............................B.");
         var pile = Add<ResourcePile>(state, BuiltInMapObjects.PileId(ResourceType.Gold), 8, 0);
         var hero = Mage(state, AdventureMagic.DimensionDoor);

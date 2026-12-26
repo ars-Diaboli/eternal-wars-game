@@ -392,6 +392,9 @@ public sealed class GameHost : ICommandRoute, IDisposable
             case TakeSeat:
                 break; // asked in the lobby just before the game started
 
+            case RoutePlanUpdate update when peer.Seat is { } owner:
+                if (update.Plan.Player == owner) _session.RoutePlans.Restore(update.Plan);
+                break;
             case RecordRequest ask when peer.Feed is not null:
                 peer.Connection.Send(RecordFor(peer, ask));
                 break;
@@ -447,7 +450,8 @@ public sealed class GameHost : ICommandRoute, IDisposable
             MapConverter.ToDocument(state.Map),
             [.. state.Players.Select(p => new PlayerSeat(p.Id, p.Name, p.IsHuman, p.Team))],
             codec.Write(state.Options with { Seed = 0 })!,
-            codec.Write(state.Rules)!) { RejoinToken = _seats.TokenFor(taken) });
+            codec.Write(state.Rules)!,
+            _session.RoutePlans.Snapshot(taken)) { RejoinToken = _seats.TokenFor(taken) });
         peer.Connection.Send(feed.First());
         if (_clockSent is { } clock)
         {

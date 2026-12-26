@@ -148,7 +148,7 @@ public static class GameSaves
             };
         }
 
-        GameRecordSerializer.Save(record with { Save = null, Replay = replay }, temp);
+        GameRecordSerializer.Save(record with { Save = null, Routes = null, Replay = replay }, temp);
         File.Move(temp, path, overwrite: true);
         return path;
     }
@@ -169,7 +169,9 @@ public static class GameSaves
     public static (GameSession Session, GameRecordDocument Record) Load(string path, ContentCatalogs? content = null)
     {
         var record = GameRecordSerializer.Load(path);
-        return (GameReplay.Replay(record, content), record);
+        var session = GameReplay.Replay(record, content);
+        foreach (var plan in record.Routes ?? []) session.RoutePlans.Restore(plan);
+        return (session, record);
     }
 
     /// <summary>Replays a save (<see cref="Load"/>); null and why when the file is damaged or its content has changed since.</summary>

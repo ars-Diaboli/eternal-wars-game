@@ -11,7 +11,7 @@ namespace EternalWars.Core.Domain.AI;
 
 /// <summary>
 /// The adventure spells the computer casts (ADR-184), each through <see cref="CastAdventureSpellCommand"/> like a player: Town Portal to a
-/// threatened town or to troops waiting far away, Dimension Door to shorten a long route, Pathfinder's Call and Ashwalk when today's route
+/// threatened town or to troops waiting far away, Dimension Door or Fly to shorten a long route, Pathfinder's Call and Ashwalk when today's route
 /// crosses enough of their terrain, View Terrain over unexplored ground, Grave Whisper for a necromancer, Veil on the main hero once an enemy
 /// hero is in sight. The spells that only show something (Distant Vision, Detect Magic, Ledger of Ages, Eavesdrop) are not cast: the AI reads
 /// what its player knows from the state (ADR-125), so they would tell it nothing new.
@@ -87,14 +87,27 @@ public sealed partial class AdventureAi
     }
 
     /// <summary>
-    /// The spells cast on the way to <paramref name="target"/>: Pathfinder's Call or Ashwalk when today's route crosses enough of their terrain,
-    /// then a Dimension Door when it shortens a route the hero cannot finish today. True when the hero moved (the target is still the goal).
+    /// Fly if the route to <paramref name="target"/> saves its casting cost. Otherwise consider native terrain spells
+    /// and Dimension Door. A change of movement rules invalidates the previous route.
     /// </summary>
     private bool CastForRoute(PlayerId player, Hero hero, MapPosition target)
     {
         if (_ai.Preparing)
         {
             return false;
+        }
+
+        if (hero.IsFlying)
+        {
+            return false;
+        }
+
+        if (CanCast(hero, AdventureMagic.Fly) && Spares(hero, AdventureMagic.Fly)
+            && new PathFinder(_state).Plan(hero, target, respectFog: true, from: null, hero.MovementPoints - AdventureMagic.MovementCost) is { } flight
+            && (_values.WalkCost(hero, target) is not { } walk || flight.TotalCost + AdventureMagic.MovementCost < walk)
+            && Cast(player, hero, AdventureMagic.Fly))
+        {
+            return true;
         }
 
         foreach (var spell in new[] { AdventureMagic.PathfindersCall, AdventureMagic.Ashwalk })
@@ -145,13 +158,14 @@ public sealed partial class AdventureAi
     }
 
     /// <summary>
-    /// Dimension Door towards <paramref name="target"/> when the hero cannot walk there today: the landing (a straight line in one of the eight
-    /// directions, safe from enemy heroes too strong for it) whose route to the target is cheapest, if it saves <see cref="AiWeights.DoorSaving"/> beyond
+    /// Dimension Door towards <paramref name="target"/> when the hero cannot walk there today: the landing (within range, in one of the eight
+    /// directions for Dimension Door, safe from enemy heroes too strong for it) whose route to the target is cheapest, if it saves <see cref="AiWeights.DoorSaving"/> beyond
     /// the cast's 500 movement points.
     /// </summary>
     private bool DoorTowards(PlayerId player, Hero hero, MapPosition target)
     {
-        if (!CanCast(hero, AdventureMagic.DimensionDoor) || _doorChecks.GetValueOrDefault(hero.Id) >= _weights.DoorChecksPerHero)
+        const string spell = AdventureMagic.DimensionDoor;
+        if (!CanCast(hero, spell) || _doorChecks.GetValueOrDefault(hero.Id) >= _weights.DoorChecksPerHero)
         {
             return false;
         }
@@ -163,31 +177,40 @@ public sealed partial class AdventureAi
             return false;
         }
 
-        var range = AdventureMagic.DimensionDoorRange(AdventureMagic.RankOf(_state, hero, AdventureMagic.DimensionDoor));
+        var rank = AdventureMagic.RankOf(_state, hero, spell);
         var bestCost = walk is { } w ? w - AdventureMagic.MovementCost - _weights.DoorSaving : int.MaxValue;
         MapPosition? best = null;
         PathFinder.ReverseCostMap? fromLandings = null;
-        foreach (var direction in DirectionExtensions.All)
+        foreach (var tile in Landings(hero.Position, rank))
         {
-            var landing = hero.Position;
-            for (var distance = 1; distance <= range; distance++)
+            if (AdventureMagic.Refusal(_state, hero, spell, tile) is not null
+                || !_threats.Holds(_ai.ArmyPower(hero.Army), _threats.Danger(hero.Owner, tile)))
             {
-                landing = landing.Step(direction);
-                if (AdventureMagic.Refusal(_state, hero, AdventureMagic.DimensionDoor, landing) is not null
-                    || !_threats.Holds(_ai.ArmyPower(hero.Army), _threats.Danger(hero.Owner, landing)))
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                fromLandings ??= _values.CostsTo(hero, target);
-                if (fromLandings.CostFrom(landing) is { } rest && rest < bestCost)
-                {
-                    (best, bestCost) = (landing, rest);
-                }
+            fromLandings ??= _values.CostsTo(hero, target);
+            if (fromLandings.CostFrom(tile) is { } costFromTile && costFromTile < bestCost)
+            {
+                (best, bestCost) = (tile, costFromTile);
             }
         }
 
-        return best is { } door && Cast(player, hero, AdventureMagic.DimensionDoor, door);
+        return best is { } destination && Cast(player, hero, spell, destination);
+    }
+
+    private static IEnumerable<MapPosition> Landings(MapPosition origin, int rank)
+    {
+        var range = AdventureMagic.DimensionDoorRange(rank);
+        foreach (var direction in DirectionExtensions.All)
+        {
+            var landing = origin;
+            for (var distance = 1; distance <= range; distance++)
+            {
+                landing = landing.Step(direction);
+                yield return landing;
+            }
+        }
     }
 
     /// <summary>

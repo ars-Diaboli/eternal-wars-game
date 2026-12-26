@@ -32,11 +32,9 @@ public sealed record CheatCreaturesCommand(PlayerId Player, HeroId Hero, Creatur
 /// </summary>
 public sealed record StepHeroCommand(PlayerId Player, HeroId Hero, Direction Direction, bool Passing = false) : GameCommand(Player), IHeroCommand;
 
-/// <summary>
-/// Plan a route to <paramref name="Target"/> and follow it as far as movement points allow, in one go: the computer's moves, and a player's at
-/// instant speed (ADR-761).
-/// </summary>
-public sealed record MoveHeroCommand(PlayerId Player, HeroId Hero, MapPosition Target) : GameCommand(Player), IHeroCommand;
+/// <summary>Plan a route to <paramref name="Target"/> and follow it as far as movement points allow.
+/// StopAfter requests a stop at that step or the next legal landing (ADR-770).</summary>
+public sealed record MoveHeroCommand(PlayerId Player, HeroId Hero, MapPosition Target, int? StopAfter = null) : GameCommand(Player), IHeroCommand;
 
 public sealed record EndTurnCommand(PlayerId Player) : GameCommand(Player);
 

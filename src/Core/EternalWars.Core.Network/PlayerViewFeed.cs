@@ -155,6 +155,13 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
 
         if (Shows(e, battleSides))
         {
+            // Seeing an endpoint does not reveal the route through hidden terrain.
+            if (e is HeroMoved { FlightPath: { } path } move && FindHero(move.Hero)?.Owner != viewer
+                && path.Any(tile => !state.Fog.IsInSight(viewer, tile)))
+            {
+                e = move with { FlightPath = null };
+            }
+
             _events.Add(_codec.Write<IEvent>(e)!);
         }
     }

@@ -5,6 +5,12 @@
 
 ## Current work
 
+- [Per-hero route previews](../docs/design/adventure-map.md#movement) persist across stops, selection changes, turns and saves (ADR-771, ADR-772). Use matching LAN protocol 15 builds.
+- [Manual travel stops](../docs/design/adventure-map.md#movement) (ADR-770). Movement commands record interrupted routes.
+- [Continuous flight and forward landings](../docs/design/adventure-map.md#movement) (ADR-768, ADR-769). Review guard bypass and movement savings during spell balancing.
+
+- [Rock and sight](../docs/design/adventure-map.md#fog-of-war) (ADR-765). Older replay commands and seeded AI choices can differ near rock.
+
 - **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

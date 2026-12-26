@@ -106,7 +106,7 @@ internal sealed class WorldComposer(GameParts parts)
         parts.World.PrepareViewers(upcoming);
     }
 
-    /// <summary>Hot-seat: the map is drawn through the eyes of whoever plays now, with their first hero selected.</summary>
+    /// <summary>Hot-seat: the map is drawn through the eyes of whoever plays now, with their planned hero or first hero selected.</summary>
     public void ShowTurn(PlayerId player)
     {
         if (!parts.Focus.StillTheTurnOf(player))
@@ -116,7 +116,7 @@ internal sealed class WorldComposer(GameParts parts)
 
         parts.Context.SetViewer(player);
         PrepareNext(player);
-        parts.MapInput.Select(parts.Focus.FirstHeroOf(player), focus: true);
+        parts.MapInput.Select(parts.MapInput.PlannedHero(player) ?? parts.Focus.FirstHeroOf(player), focus: true);
         FocusOnEventPlace(parts.Session.State.PendingDecision);
     }
 

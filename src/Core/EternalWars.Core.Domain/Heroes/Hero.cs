@@ -260,6 +260,8 @@ public sealed class Hero(
     /// <summary>Temporary effects from map objects, in the order they were gained (ADR-068).</summary>
     public IReadOnlyList<HeroStatus> Statuses => _statuses;
 
+    public bool IsFlying => _statuses.Exists(s => s.Kind == HeroStatusKind.Flight);
+
     /// <summary>The sum of the statuses of one kind.</summary>
     public int StatusTotal(HeroStatusKind kind) => _statuses.Where(s => s.Kind == kind).Sum(s => s.Value);
 

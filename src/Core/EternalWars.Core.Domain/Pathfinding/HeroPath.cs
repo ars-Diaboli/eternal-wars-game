@@ -8,6 +8,9 @@ public enum PathStepKind
 
     /// <summary>Instant transfer through a linked gate; costs nothing.</summary>
     Teleport,
+
+    /// <summary>Part of a continuous crossing. The hero cannot stop here.</summary>
+    FlyOver,
 }
 
 /// <summary>

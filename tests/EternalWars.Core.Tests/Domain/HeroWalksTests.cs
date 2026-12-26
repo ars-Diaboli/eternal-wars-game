@@ -262,6 +262,23 @@ public class HeroWalksTests
     // What waits for the walk ----------------------------------------------------------------------------------
 
     [Fact]
+    public void EndTurnWaitsForFlightAndItsFinalApproach()
+    {
+        var screen = new Screen(Create("A....", "....B"));
+        screen.Walks.BeginFlight();
+        var ended = false;
+        screen.Walks.WhenStill(() => ended = true);
+        screen.Play(1);
+        Assert.False(ended);
+        screen.Playback.Book(screen.Playback.Now, 1, computer: false);
+        screen.Walks.EndFlight();
+        screen.Play(0.5);
+        Assert.False(ended);
+        screen.Play(0.5);
+        Assert.True(ended);
+    }
+
+    [Fact]
     public void TheEndOfTheTurn_WaitsForTheHero_UnlessItIsSentElsewhere()
     {
         var screen = new Screen(Create("A....", "....B"));

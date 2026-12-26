@@ -12,7 +12,7 @@ rank I effect of the spells castable in battle so far (grammar in `SpellEffect.P
 and III (an empty column takes the rank below's; every shipped battle spell has all three, ADR-177).
 
 **Re-draft (ADR-099, MAG-1, 2026-10-29)**: the list is re-drafted to fit the lore, with the HoMM3, HoMM4, HoMM5 and Olden Era spell books as
-reference: **17 spells a school, 102 in all** (5 / 5 / 4 / 3 by level, adventure spells included), so a guild draws a selection and two towns
+reference: **103 spells** (5 / 5 / 4 / 3 by level per school, plus Fly at level 4 for Nature), so a guild draws a selection and two towns
 of one school can differ (MAG-13, ADR-106). The 24 spells of the first draft keep their ids (`data/heroes.csv` names them as hero specialties).
 Numbers are drafts; final tuning waits for decent visuals (the owner's answer). Each spell's line in the tables reads: base numbers, the
 rank II and III changes. **Review (ADR-106, MAG-13)**: the list stays as drafted, every spell has an element (below), and the summons call
@@ -48,7 +48,7 @@ town creatures (and Conflux elementals).
   by **(1 + SP / 10)**, rounded down, at least 1 round. The tables give the **base** numbers (at SP 0); "a + b·SP" is gone. A spell specialty
   adds +3 % of the spell's effect per hero level (MAG-6). An area spell has a fixed area; a big creature with any cell inside is hit once
   (MAG-11). Areas are in battlefield cells (the field is 30 × 20; a Small creature is one cell, ADR-070).
-- **Built in battle** (ADR-123, ADR-149, ADR-150, ADR-151, ADR-152): all 91 battle spells work (the 11 adventure spells are cast on the map).
+- **Built in battle** (ADR-123, ADR-149, ADR-150, ADR-151, ADR-152): all 91 battle spells work (the 12 adventure spells are cast on the map).
   `spells.csv` lists each rank's effect in the effect grammar (`SpellEffect` in `Spells.cs`), every rank change included (ADR-177).
 - **Rank III details** (ADR-177, *proposals* where marked): Heal II's cure takes the enemy's spells off the stack; Heal III's revival uses the
   health left after the top creature's wounds, for good, up to a quarter of the creatures lost (rounded down). Purge II's healing grows with Spell
@@ -152,6 +152,7 @@ calls beasts and storms, and makes its own stacks hard to kill.
 | 3 | **Oakheart** (`nature.oakheart`) | 15 | earth | – | an own stack +4 Defense and immune to `mind`, 3 rounds | +6 | all own stacks, +4 |
 | 4 | **Barkskin** (`nature.barkskin`) | 25 | earth | – | an own stack takes −30 % damage, 3 rounds | all own stacks | −40 %, melee attackers take 10 % of their damage back |
 | 4 | **Earthquake** (`nature.earthquake`) | 25 | earth | – | every stack on the ground takes 40 and loses 20 % initiative; in a siege, 2 wall sections take 1 damage each | flyers are spared | enemy stacks only; 3 wall sections |
+| 4 | **Fly** (`nature.fly`, adventure) | 25 | air | – | until day ends, fly over water and obstacles without terrain penalties. Rock blocks flight. Keep enough movement to land | same | same |
 | 4 | **Awaken the Grove** (`nature.awaken-grove`) | 30 | earth | summon | a stack of Sylvan Treants for the battle, 400 health worth; they root and cannot move | 550 | Ancient Treants, they can move |
 
 - *Entangle*: old-growth roots, tended for centuries and quick to grip.
@@ -270,7 +271,7 @@ and takes control; its damage spell ignores armour.
 | 3 | **Unseen** (`shadow.unseen`) | 15 | air | – | an own stack cannot be targeted by attacks or spells until it acts, 2 rounds | 3 rounds | it deals +25 % damage on its first attack out of hiding |
 | 4 | **Dark Bolt** (`shadow.dark-bolt`) | 25 | earth | – | 140 damage, ignores Defense | + 20 a round for 2 rounds | hits 2 stacks |
 | 4 | **Puppet Master** (`shadow.puppet-master`) | 30 | air | mind | an enemy stack fights for the caster for 2 rounds | 3 rounds | up to 600 health; the rest stays on its side |
-| 4 | **Dimension Door** (`shadow.dimension-door`, adventure) | 25 | air | – | the hero moves up to 6 cells in a straight line to an explored tile, ignoring terrain and objects; once a day | 9 cells | twice a day |
+| 4 | **Dimension Door** (`shadow.dimension-door`, adventure) | 25 | air | – | the hero moves up to 6 cells in a straight line to an explored tile, crossing obstacles except impassable rock; once a day | 9 cells | twice a day |
 
 - *Blind*: the Dungeon's oldest trick: the dark is not the absence of light, it is a thing that can be thrown.
 - *Despair*: a dark-elf commander does not need to kill a stack if the stack has already stopped believing.
@@ -310,14 +311,15 @@ Several are placeholders until the owner names the creatures' own spells (ADR-51
 ## Adventure spells
 
 Cast on the adventure map from the spell book, for mana and a fixed **500 movement points** (ADR-073, MAG-5; a hero with fewer left cannot
-cast). All eleven are built with their ranks (ADR-120; the per-rank numbers are constants in `AdventureMagic`, not columns of the table). The
+cast). All twelve are built with their ranks (ADR-120; the per-rank numbers are constants in `AdventureMagic`, not columns of the table). The
 spells aimed at a cell (Dimension Door, Distant Vision, Eavesdrop, Town Portal from rank II) arm the next map click from the hero screen; the
 spells that show something publish an event with what they show, and the game's information popup (`AdventureIntelPanel`) lists it.
 
 | Spell | Rank I | Rank II | Rank III |
 |---|---|---|---|
 | Town Portal | the nearest own town with a free entrance; the day's movement ends *(proposal)* | any own town (click one of its cells) | keeps the movement left after the 500 |
-| Dimension Door | up to 6 tiles in a straight line to an explored, free, unguarded tile, once a day | 9 tiles | twice a day |
+| Fly | grants [flying movement](../design/adventure-map.md#movement) until day ends, without a target | same | same |
+| Dimension Door | up to 6 tiles in a straight line to an explored, free, unguarded tile without crossing impassable rock, once a day | 9 tiles | twice a day |
 | View Terrain | reveals radius 12 (it stays explored at every rank) | radius 18 | (as II: the area already stays explored) |
 | Pathfinder's Call, Ashwalk | their three terrains native until the day ends | every terrain | also +10 % of the day's allowance as movement now |
 | Distant Vision | lists the other players' heroes (with their armies) and the neutral stacks within 10 of a cell in sight, on explored tiles | radius 14 | also under the fog |
@@ -332,7 +334,7 @@ Each school has two or three, at its levels:
 | School | Spells |
 |---|---|
 | Light | Distant Vision (1) |
-| Nature | Pathfinder's Call (1), View Terrain (2) |
+| Nature | Pathfinder's Call (1), View Terrain (2), Fly (4) |
 | Arcana | Detect Magic (1), Town Portal (4) |
 | Death | Grave Whisper (1), Ledger of Ages (2) |
 | Chaos | Ashwalk (1) |

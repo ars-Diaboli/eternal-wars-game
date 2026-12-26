@@ -56,6 +56,8 @@ internal sealed class DimensionDoorHandler : AdventureSpellHandler
             return KeyedLine.Of("refusal.dimension-door.explored");
         }
 
+        if (state.Map.RockBetween(hero.Position, to)) return KeyedLine.Of("refusal.dimension-door.rock");
+
         return MovementRules.CheckTile(state, to) != MoveResult.Moved || state.HeroAt(to) is not null || state.ObjectCellAt(to) is not null || state.IsGuarded(to)
             ? KeyedLine.Of("refusal.dimension-door.free-tile")
             : null;

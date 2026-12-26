@@ -103,6 +103,40 @@ public sealed class AdventureMap
 
     public TerrainType GetTerrain(MapPosition position) => _terrain[position.Level][Index(position)];
 
+    /// <summary>Does the segment between two tile centres cross the interior of a rock tile before its destination? (ADR-765)</summary>
+    internal bool RockBetween(MapPosition from, MapPosition to)
+    {
+        if (from.Level != to.Level)
+        {
+            return false;
+        }
+
+        var dx = Math.Abs(to.X - from.X);
+        var dy = Math.Abs(to.Y - from.Y);
+        var stepX = Math.Sign(to.X - from.X);
+        var stepY = Math.Sign(to.Y - from.Y);
+        // Compare the next vertical and horizontal boundary distances in common integer units.
+        // Equal distances cross a corner, so step along both axes.
+        var nextX = dy;
+        var nextY = dx;
+        var at = from;
+        while (at != to)
+        {
+            var crossX = nextX <= nextY;
+            var crossY = nextY <= nextX;
+            at = at.Offset(crossX ? stepX : 0, crossY ? stepY : 0);
+            if (at != to && Contains(at) && GetTerrain(at) == TerrainType.Rock)
+            {
+                return true;
+            }
+
+            if (crossX) nextX += 2 * dy;
+            if (crossY) nextY += 2 * dx;
+        }
+
+        return false;
+    }
+
     public void SetTerrain(MapPosition position, TerrainType terrain)
     {
         RequireEditable();

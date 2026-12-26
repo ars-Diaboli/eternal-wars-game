@@ -65,11 +65,11 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
     }
 
     /// <summary>Marks a circle explored and returns the tiles that were not explored before.</summary>
-    internal IReadOnlyList<MapPosition> Reveal(PlayerId player, MapPosition center, int radius)
+    internal IReadOnlyList<MapPosition> Reveal(PlayerId player, MapPosition center, int radius, bool wholeLevel = false)
     {
         var explored = ExploredLayer(player);
         var revealed = new List<MapPosition>();
-        foreach (var position in Circle(player, center, radius))
+        foreach (var position in Area(player, center, radius, wholeLevel))
         {
             ref var flag = ref explored[position.Level][Index(position)];
             if (!flag)
@@ -84,7 +84,8 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
     }
 
     /// <summary>The tiles a reveal of <paramref name="radius"/> round <paramref name="center"/> shows <paramref name="player"/>: the circle within its <see cref="Reach"/>.</summary>
-    internal IEnumerable<MapPosition> Area(PlayerId player, MapPosition center, int radius) => Circle(player, center, radius);
+    internal IEnumerable<MapPosition> Area(PlayerId player, MapPosition center, int radius, bool wholeLevel = false) =>
+        wholeLevel ? map.Positions(center.Level).Where(p => Reach is null || Reach(player, p)) : Circle(player, center, radius);
 
     internal IReadOnlyList<MapPosition> RevealAll(PlayerId player)
     {
@@ -146,7 +147,7 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
                 var inSight = false;
                 foreach (var (at, reach) in near)
                 {
-                    if (IsWithinRadius(at, position, reach) || (was && IsWithinRadius(at, position, reach + margin)))
+                    if (CanSee(at, position, was ? reach + margin : reach))
                     {
                         inSight = true;
                         break;
@@ -229,6 +230,9 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
     private static long Area(IEnumerable<(MapPosition Center, int Radius)> observers, int margin) =>
         observers.Sum(o => (long)((2 * (o.Radius + margin)) + 1) * ((2 * (o.Radius + margin)) + 1));
 
+    internal bool CanSee(MapPosition center, MapPosition position, int radius) =>
+        IsWithinRadius(center, position, radius) && !map.RockBetween(center, position);
+
     /// <summary>The tiles of the circle that <paramref name="player"/> may see (<see cref="Reach"/>).</summary>
     private IEnumerable<MapPosition> Circle(PlayerId player, MapPosition center, int radius)
     {
@@ -237,7 +241,7 @@ public sealed class FogOfWar(AdventureMap map, FogMode mode)
             for (var dx = -radius; dx <= radius; dx++)
             {
                 var position = center.Offset(dx, dy);
-                if (map.Contains(position) && IsWithinRadius(center, position, radius) && (Reach is null || Reach(player, position)))
+                if (map.Contains(position) && CanSee(center, position, radius) && (Reach is null || Reach(player, position)))
                 {
                     yield return position;
                 }

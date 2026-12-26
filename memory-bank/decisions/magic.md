@@ -9,7 +9,7 @@
 | [047](#adr-047-magic-structure) | Magic structure | accepted; partly superseded |
 | [106](#adr-106-siege-rules-guild-spell-draw-spell-elements-and-summons-cmb-11-mag-13-2026-10-30) | Siege rules; guild spell draw, spell elements and summons (CMB-11, MAG-13, 2026-10-30) | accepted |
 | [110](#adr-110-magic-first-slice-spell-table-guilds-spell-books-casting-in-battle-adr-047-adr-071-adr-072-adr-106-2026-10-30) | Magic, first slice: spell table, guilds, spell books, casting in battle (ADR-047, ADR-071, ADR-072, ADR-106, 2026-10-30) | accepted; partly superseded |
-| [120](#adr-120-phase-5-magic-and-sieges-summons-creature-casters-adventure-spells-shrines-spell-books-in-the-map-format-the-breakable-gate-the-keeps-shooter-earthquake-adr-071-adr-072-adr-073-adr-106-adr-109-adr-110-2026-11-03) | Phase 5 magic and sieges: summons, creature casters, adventure spells, shrines, spell books in the map format; the breakable gate, the keep's shooter, Earthquake (ADR-071, ADR-072, ADR-073, ADR-106, ADR-109, ADR-110, 2026-11-03) | implemented |
+| [120](#adr-120-phase-5-magic-and-sieges-summons-creature-casters-adventure-spells-shrines-spell-books-in-the-map-format-the-breakable-gate-the-keeps-shooter-earthquake-adr-071-adr-072-adr-073-adr-106-adr-109-adr-110-2026-11-03) | Phase 5 magic and sieges: summons, creature casters, adventure spells, shrines, spell books in the map format; the breakable gate, the keep's shooter, Earthquake (ADR-071, ADR-072, ADR-073, ADR-106, ADR-109, ADR-110, 2026-11-03) | implemented, Dimension Door amended by ADR-765 |
 | [122](#adr-122-spell-ranks-ii-and-iii-and-the-school-mastery-skill-adr-047-adr-072-adr-099-adr-110-mag-3-2026-11-03) | Spell ranks II and III and the school Mastery skill (ADR-047, ADR-072, ADR-099, ADR-110, MAG-3, 2026-11-03) | implemented |
 | [123](#adr-123-the-rest-of-phase-5-magic-control-revival-and-most-battle-spells-the-ais-buffs-elements-guild-spells-fixed-by-the-map-v30-the-show-only-adventure-spells-and-the-adventure-spells-ranks-adr-099-adr-106-adr-110-adr-120-adr-122-2026-11-04) | The rest of Phase 5 magic: control, revival and most battle spells, the AI's buffs, elements, guild spells fixed by the map (v30), the show-only adventure spells and the adventure spells' ranks (ADR-099, ADR-106, ADR-110, ADR-120, ADR-122, 2026-11-04) | implemented |
 | [136](#adr-136-spell-scrolls-built-adr-126-2026-11-05) | Spell scrolls built (ADR-126, 2026-11-05) | implemented |
@@ -18,6 +18,10 @@
 | [151](#adr-151-two-click-spells-teleport-shadow-step-drain-life-adr-099-adr-122-adr-149-2026-11-09) | Two-click spells: Teleport, Shadow Step, Drain Life (ADR-099, ADR-122, ADR-149, 2026-11-09) | — |
 | [152](#adr-152-the-last-battle-spells-martyrdom-mirror-image-clockwork-precision-raise-dead-blood-price-puppet-master-iii-adr-099-adr-122-adr-150-adr-151-2026-11-09) | The last battle spells: Martyrdom, Mirror Image, Clockwork Precision, Raise Dead, Blood Price, Puppet Master III (ADR-099, ADR-122, ADR-150, ADR-151, 2026-11-09) | implemented |
 | [177](#adr-177-the-last-rank-changes-heal-purge-meteor-shower-summon-demons-ashfall-bind-elemental-the-familiars-entangle-unravel-dispel-hellfire-inferno-sanctuary-unseen-adr-122-adr-123-2026-11-11) | The last rank changes: Heal, Purge, Meteor Shower, Summon Demons, Ashfall, Bind Elemental, the Familiars, Entangle, Unravel, Dispel, Hellfire, Inferno, Sanctuary, Unseen (ADR-122, ADR-123, 2026-11-11) | accepted |
+| [766](#adr-766-fly-crosses-water-and-obstacles-between-landings-2026-12-26) | Fly crosses water and obstacles between landings (2026-12-26) | casting and movement superseded by ADR-767 |
+| [767](#adr-767-fly-grants-movement-until-the-end-of-the-day-2026-12-26) | Fly grants movement until the end of the day (2026-12-26) | landing rules superseded by ADR-768 |
+| [768](#adr-768-continuous-flight-and-forced-landings-on-the-route-2026-12-26) | Continuous flight and forced landings on the route (2026-12-26) | landing direction superseded by ADR-769 |
+| [769](#adr-769-interrupted-flights-land-only-ahead-on-the-route-2026-12-26) | Interrupted flights land only ahead on the route (2026-12-26) | implemented |
 
 
 ### ADR-047: Magic structure
@@ -114,7 +118,7 @@ agent's choices where the earlier ADRs say nothing.
   spells in the map format; the AI's buffs; the orbs' element power (built since, ADR-111).
 
 ### ADR-120: Phase 5 magic and sieges: summons, creature casters, adventure spells, shrines, spell books in the map format; the breakable gate, the keep's shooter, Earthquake (ADR-071, ADR-072, ADR-073, ADR-106, ADR-109, ADR-110, 2026-11-03)
-**Status**: implemented (2026-11-03); the owner's gate note (ideas.md) is built as written, the rest are the agent's proposals *(proposal)*,
+**Status**: implemented (2026-11-03), Dimension Door amended by ADR-765; the owner's gate note (ideas.md) is built as written, the rest are the agent's proposals *(proposal)*,
 for play-testing. The 3D views are written but not run in Godot yet; the 2D harness has no creature casts.
 
 - **The gate** (owner's note): a hero can arrive without a war machine (never bought, or destroyed earlier), so the attackers' **troops
@@ -426,3 +430,47 @@ as [spells.md](../../docs/content/spells.md) words them. Every one of the 91 bat
   summoned kinds; rubble, the refund and the sapped Spell Power are not valued.
 - **Not changed**: the map format, the save format and the state digest. Old saves and replays whose heroes cast these spells at rank III,
   or fought with Familiars against a hero, may now play differently.
+
+### ADR-766: Fly crosses water and obstacles between landings (2026-12-26)
+
+**Status**: implemented, casting and movement superseded by ADR-767
+
+Fly is a targeted Nature adventure spell. One command moves the hero between legal landings, so a turn
+or interruption never strands the army on water or an obstacle. Reuse the rock barrier and destination
+checks from ADR-765. A shorter range in any direction distinguishes it from Dimension Door. Rank,
+mana and range are initial balance values. Nature gets a fourth level-four spell, amending ADR-099.
+The expanded guild pool can change seeded games and replay digests.
+
+### ADR-767: Fly grants movement until the end of the day (2026-12-26)
+
+**Status**: implemented, landing rules superseded by ADR-768
+
+The owner wants normal movement throughout the day. Replace ADR-766's targeted cast and range
+with an end-of-day hero status. Keep the Nature school, level and casting cost. All ranks grant
+the same movement. Price each airborne tile in the route and validate the whole crossing before
+the hero leaves land. Otherwise a last step, encounter or refog interruption could strand an army
+on an obstacle. Flight ends before tomorrow's movement and impassable rock remains a barrier.
+
+HeroMoved carries the intermediate flight tiles to draw turns around rock. Omit them from an opponent's
+LAN update if any are out of sight. LAN peers need matching view schemas. Old replay commands that
+aimed Fly at a tile are no longer legal.
+
+### ADR-768: Continuous flight and forced landings on the route (2026-12-26)
+
+**Status**: implemented, landing direction superseded by ADR-769
+
+Replace the intermediate landings of ADR-767 with one flight per continuous move. The hero observes
+the route from the air. Occupying every clear tile would trigger visits and guards in transit.
+When an enemy interrupts the flight under refog, use the closest affordable landing along the route,
+including the takeoff tile. Continue forward on ties and charge the actual route, including any return.
+Guarded ground is a valid landing and the guard reacts there. Keep the existing movement event and LAN
+visibility rules so the animation, sight and landing share the same sequence of tiles.
+
+### ADR-769: Interrupted flights land only ahead on the route (2026-12-26)
+
+**Status**: implemented
+
+Supersede the backward search in ADR-768. An interruption must preserve progress along the chosen route.
+Land on the current cell if possible, otherwise at the first legal cell ahead. If that cell is the destination,
+complete the move normally. The validated flight already includes the cost of reaching that cell. Guarded
+landings still trigger encounters. Old replays can diverge where a flight previously reversed course.

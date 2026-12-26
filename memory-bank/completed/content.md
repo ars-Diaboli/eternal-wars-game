@@ -1,5 +1,7 @@
 # Content delivery history
 
+- [x] Fly in the Nature spell book, AI travel and continuous flight with forward-only landings (ADR-766, ADR-767, ADR-768, ADR-769).
+
 ## Phase 5: Content and polish
 
 - [x] Rework the [carts, fishing gear, log jam and stilt house](../../docs/papers/asset-reuse-production.md#carts-and-fishing-settlements) (ADR-554, ADR-752).

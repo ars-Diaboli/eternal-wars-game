@@ -13,5 +13,5 @@ public interface IFogRevealer
     /// Explores the cells within <paramref name="radius"/> of <paramref name="center"/> for <paramref name="player"/> and refreshes what it
     /// remembers of the objects there; publishes <see cref="Events.TilesRevealed"/> and <see cref="Events.KnownObjectsChanged"/> for what changed.
     /// </summary>
-    void RevealArea(PlayerId player, MapPosition center, int radius);
+    void RevealArea(PlayerId player, MapPosition center, int radius, bool wholeLevel = false);
 }

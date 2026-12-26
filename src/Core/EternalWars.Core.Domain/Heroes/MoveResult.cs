@@ -104,19 +104,20 @@ internal static class MovementRules
     /// <paramref name="terrainCosts"/> (indexed by <see cref="TerrainType"/>, -1 = not worked out yet; <see cref="TerrainTypeCount"/> long). Valid
     /// while nothing about the hero changes, as during one path search.
     /// </summary>
-    public static int StepCost(GameState state, Hero hero, MapPosition from, MapPosition to, Direction direction, int[]? terrainCosts)
+    public static int StepCost(GameState state, Hero hero, MapPosition from, MapPosition to, Direction direction, int[]? terrainCosts, bool? flying = null)
     {
         var map = state.Map;
         var fromRoad = map.GetRoad(from);
         var baseCost = fromRoad != RoadType.None && map.GetRoad(to) != RoadType.None
             ? fromRoad.MovementCost()
+            : (flying ?? hero.IsFlying) ? TerrainCatalog.NativeCost
             : map.GetRiver(from) != RiverType.None
                 ? RiverRules.WithPenalty(TerrainCost(state, hero, map.GetTerrain(from), terrainCosts))
                 : TerrainCost(state, hero, map.GetTerrain(from), terrainCosts);
         return direction.IsDiagonal() ? DiagonalCost(baseCost) : baseCost;
     }
 
-    /// <summary>The length of a terrain cost table for <see cref="StepCost(GameState, Hero, MapPosition, MapPosition, Direction, int[])"/>.</summary>
+    /// <summary>The length of a terrain cost table for <see cref="StepCost(GameState, Hero, MapPosition, MapPosition, Direction, int[], bool?)"/>.</summary>
     public static readonly int TerrainTypeCount = Enum.GetValues<TerrainType>().Max(t => (int)t) + 1;
 
     private static int TerrainCost(GameState state, Hero hero, TerrainType terrain, int[]? remembered)

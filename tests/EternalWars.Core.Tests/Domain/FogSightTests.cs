@@ -11,6 +11,33 @@ namespace EternalWars.Core.Tests.Domain;
 /// </summary>
 public class FogSightTests
 {
+    [Theory]
+    [InlineData(FogMode.PermanentReveal)]
+    [InlineData(FogMode.ShroudWithRefog)]
+    public void AHeroSeesTheRockButNotThroughIt(FogMode mode)
+    {
+        var state = TestWorld.Create(new GameOptions(mode), "A#..B", ".....", ".....");
+        TestWorld.Start(state, revealAll: false);
+        Assert.True(state.Fog.IsExplored(TestWorld.Blue, new MapPosition(1, 0)));
+        Assert.True(state.Fog.IsInSight(TestWorld.Blue, new MapPosition(2, 2)));
+        Assert.False(state.Fog.IsExplored(TestWorld.Blue, new MapPosition(3, 1)));
+        Assert.False(state.Fog.IsInSight(TestWorld.Blue, new MapPosition(4, 0)));
+    }
+
+    [Fact]
+    public void RefogDropsSightWhenTheOnlyUnobstructedObserverLeaves()
+    {
+        var state = TestWorld.Create("A.#.B", ".....");
+        var fog = new FogOfWar(state.Map, FogMode.ShroudWithRefog);
+        var target = new MapPosition(4, 0);
+        var blocked = new MapPosition(0, 0);
+        fog.UpdateSight(Red, [(blocked, 5), (target, 1)], 2);
+        Assert.True(fog.IsInSight(Red, target));
+        var change = fog.UpdateSight(Red, [(blocked, 5)], 2);
+        Assert.Contains(target, change.Left);
+        Assert.False(fog.IsInSight(Red, target));
+    }
+
     private static readonly PlayerId Red = new(0);
 
     private static (int, int, int) Key(MapPosition p) => (p.Level, p.Y, p.X);

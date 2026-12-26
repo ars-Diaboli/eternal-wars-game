@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Map;
@@ -139,7 +140,12 @@ public partial class HeroView : Node3D
         {
             if (e.Hero == hero.Id)
             {
-                Enqueue(e.To, StepLength(e.To), goesOn: e.Passing && e.RemainingMovementPoints > 0);
+                var distance = (e.FlightPath?.Count ?? 0) + 1;
+                // An opponent's intermediate cells may have been withheld under fog.
+                var hidden = e.FlightPath is null && (System.Math.Abs(e.To.X - e.From.X) > 1 || System.Math.Abs(e.To.Y - e.From.Y) > 1);
+                var flown = Mathf.Min(distance, FlightProgress);
+                EndFlightPreview(restore: false);
+                Enqueue(e.To, hidden ? 0 : StepLength(e.To) * (distance - flown), e.Passing && e.RemainingMovementPoints > 0, e.FlightPath, flown);
             }
             else
             {
@@ -207,7 +213,7 @@ public partial class HeroView : Node3D
     }
 
     /// <summary>How long a walking step to <paramref name="to"/> takes; 0 = the hero jumps there.</summary>
-    private float StepLength(MapPosition to)
+    public float StepLength(MapPosition to)
     {
         if (_context is null)
         {
@@ -220,11 +226,46 @@ public partial class HeroView : Node3D
         return shown ? (float)SpeedSettings.Seconds(speeds.ForHeroOf(human), StepSeconds) : 0;
     }
 
+    public bool Moving => _strides.Count > 0;
+
+    private Tween? _flightPreview;
+    public float FlightProgress { get; private set; }
+
+    // Play the airborne part up to the final approach. The actual HeroMoved supplies
+    // the landing and continues from this fraction of the route (ADR-770).
+    public void BeginFlightPreview(MapPosition[] route, Action approach)
+    {
+        var from = _queuedPosition;
+        var through = route[..^1];
+        var step = MapSpace.ToWorld(route[0]) - MapSpace.ToWorld(from);
+        var heading = Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X));
+        var start = _body.RotationDegrees.Y;
+        _flightPreview = CreateTween();
+        _flightPreview.TweenMethod(Callable.From<float>(progress =>
+        {
+            FlightProgress = progress;
+            var lift = StepEasing.Smooth(Mathf.Min(1, progress));
+            var arc = Vector3.Up * (Mathf.Min(2.5f, route.Length * 0.9f) * lift);
+            Place(AirPosition(from, route[^1], through, progress / route.Length) + arc, from.Level);
+            _body.RotationDegrees = new Vector3(0, StepEasing.Turn(start, heading, lift), 0);
+        }), 0f, through.Length, StepLength(route[0]) * through.Length);
+        _flightPreview.TweenCallback(Callable.From(approach));
+    }
+
+    public void EndFlightPreview(bool restore = true)
+    {
+        if (_flightPreview is null) return;
+        if (_flightPreview.IsValid()) _flightPreview.Kill();
+        _flightPreview = null;
+        FlightProgress = 0;
+        if (restore) Place(OnGround(_queuedPosition), _queuedPosition.Level);
+    }
+
     /// <summary>
     /// The step to <paramref name="to"/> plays after those queued, and after other heroes' booked before it. <paramref name="goesOn"/>: the hero
     /// means to walk on after it, with a step that has not come yet.
     /// </summary>
-    private void Enqueue(MapPosition to, float seconds, bool goesOn = false)
+    private void Enqueue(MapPosition to, float seconds, bool goesOn = false, IReadOnlyList<MapPosition>? flight = null, float flown = 0)
     {
         var context = _context!;
         var start = context.Schedule(_hero, Math.Max(context.Now, _queueEnd), seconds);
@@ -233,7 +274,7 @@ public partial class HeroView : Node3D
         // A later step can reveal a place before this one plays. Capture the witness now.
         PlayerId? witness = seconds > 0 && context.Viewer is { } viewer && MapReactions.WitnessedStep(context.State, viewer, _hero, _queuedPosition, to)
             ? viewer : null;
-        _strides.Enqueue(new Stride(_queuedPosition, to, start, seconds, goesOn, witness));
+        _strides.Enqueue(new Stride(_queuedPosition, to, start, seconds, goesOn, witness) { Flight = flight, Flown = flown });
         _queuedPosition = to;
         SetProcess(true);
     }
@@ -300,7 +341,7 @@ public partial class HeroView : Node3D
         var step = MapSpace.ToWorld(stride.To) - MapSpace.ToWorld(stride.From);
         stride.TurnFrom = _body.RotationDegrees.Y;
         stride.TurnTo = step.LengthSquared() > 0.0001f ? Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)) : stride.TurnFrom; // the figure faces +X
-        if (stride.Witness is { } witness && context.Viewer == witness && Visible)
+        if (stride.Flight is null && stride.Witness is { } witness && context.Viewer == witness && Visible)
         {
             context.ShowTrail(stride.From, stride.To);
         }
@@ -312,8 +353,19 @@ public partial class HeroView : Node3D
     /// </summary>
     private void Pose(Stride stride, float t)
     {
-        Place(Between(stride.From, stride.To, StepEasing.Along(t, stride.First, stride.Last)), stride.To.Level);
         var turning = Math.Min(TurnSeconds, stride.Seconds / 2) / stride.Seconds;
+        if (stride.Flight is { } flight)
+        {
+            var tiles = flight.Count + 1;
+            var progress = Mathf.Lerp(stride.Flown, tiles, StepEasing.Smooth(t));
+            var lift = StepEasing.Smooth(Mathf.Min(1f, Mathf.Min(progress, tiles - progress)));
+            var arc = Vector3.Up * (Mathf.Min(2.5f, tiles * 0.9f) * lift);
+            Place(AirPosition(stride.From, stride.To, flight, progress / tiles) + arc, stride.To.Level);
+            _body.RotationDegrees = new Vector3(0, StepEasing.Turn(stride.TurnFrom, stride.TurnTo, StepEasing.Smooth(t / turning)), 0);
+            return;
+        }
+
+        Place(Between(stride.From, stride.To, StepEasing.Along(t, stride.First, stride.Last)), stride.To.Level);
         var lean = stride.First && !stride.Last ? 1f - t : !stride.First && stride.Last ? -t : 0f;
         _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
         _body.RotationDegrees = new Vector3(0, StepEasing.Turn(stride.TurnFrom, stride.TurnTo, StepEasing.Smooth(t / turning)), lean * -LeanDegrees);
@@ -331,11 +383,29 @@ public partial class HeroView : Node3D
         _selection.Transform = new Transform3D(new Basis(new Quaternion(Vector3.Up, normal)), normal * 0.065f);
     }
 
+    private Vector3 AirPosition(MapPosition from, MapPosition to, IReadOnlyList<MapPosition>? flight, float t)
+    {
+        if (flight is null)
+        {
+            return OnGround(from).Lerp(OnGround(to), t);
+        }
+
+        var progress = t * (flight.Count + 1);
+        var index = Mathf.Min(Mathf.FloorToInt(progress), flight.Count);
+        var a = index == 0 ? from : flight[index - 1];
+        var b = index == flight.Count ? to : flight[index];
+        var point = MapSpace.ToWorld(a).Lerp(MapSpace.ToWorld(b), progress - index);
+        point.Y = Mathf.Lerp(OnGround(from).Y, OnGround(to).Y, t);
+        return point;
+    }
+
     private Vector3 OnGround(MapPosition position) => MapSpace.ToGround(_context!.State.Map, position);
 
     /// <summary>One step in the queue: when it plays, and once it has begun its place in the walk and how the rider turns over it.</summary>
     private sealed class Stride(MapPosition from, MapPosition to, double start, float seconds, bool goesOn, PlayerId? witness)
     {
+        public IReadOnlyList<MapPosition>? Flight { get; init; }
+        public float Flown { get; init; }
         public MapPosition From => from;
 
         public MapPosition To => to;

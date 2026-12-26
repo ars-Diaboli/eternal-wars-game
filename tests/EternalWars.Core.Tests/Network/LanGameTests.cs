@@ -109,6 +109,47 @@ public partial class LanGameTests
     }
 
     [Fact]
+    public void Fly_TheOwnersRouteAndLandingAgreeWithTheHost()
+    {
+        var state = Create(Refog, "A~~..B");
+        var hero = state.GetHero(A);
+        hero.HasSpellBook = true;
+        hero.Knowledge = 10;
+        hero.Learn(EternalWars.Core.Domain.Magic.AdventureMagic.Fly);
+        var (session, host) = HostGame(state, remote: [Blue]);
+        var client = Join(host);
+        var view = client.Session!;
+        var target = new MapPosition(3, 0);
+        Assert.True(view.Execute(new CastAdventureSpellCommand(Blue, A, EternalWars.Core.Domain.Magic.AdventureMagic.Fly, null)).IsSent);
+        Pump(host, client);
+        Assert.True(view.State.GetHero(A).IsFlying);
+        Assert.Equal(300, view.Queries.FindPath(A, target)?.TotalCost);
+        var moves = Record<HeroMoved>(view);
+        Assert.True(view.Execute(new MoveHeroCommand(Blue, A, target)).IsSent);
+        Pump(host, client);
+        Assert.Equal(target, session.State.GetHero(A).Position);
+        Assert.Equal(target, view.State.GetHero(A).Position);
+        Assert.Equal([new MapPosition(1, 0), new MapPosition(2, 0)], Assert.Single(moves).FlightPath);
+    }
+
+    [Fact]
+    public void Fly_SeeingTheLandingDoesNotRevealTheRouteToAnOpponent()
+    {
+        var state = Create(Refog, "A~~~.....B");
+        var hero = state.GetHero(A);
+        hero.HasSpellBook = true;
+        hero.Knowledge = 10;
+        hero.Learn(EternalWars.Core.Domain.Magic.AdventureMagic.Fly);
+        var (session, host) = HostGame(state, remote: [Red]);
+        var client = Join(host);
+        var moves = Record<HeroMoved>(client.Session!);
+        session.Execute(new CastAdventureSpellCommand(Blue, A, EternalWars.Core.Domain.Magic.AdventureMagic.Fly, null)).ThrowIfRejected();
+        Assert.True(session.MoveTo(A, new MapPosition(4, 0)).Arrived);
+        Pump(host, client);
+        Assert.Null(Assert.Single(moves).FlightPath);
+    }
+
+    [Fact]
     public void AHeroMovedByTheHost_IsFoundOnItsNewTile_InTheClientsView()
     {
         var (session, host) = HostGame(Create("A...B"), remote: [Blue]);
@@ -789,7 +830,14 @@ public partial class LanGameTests
             Pump(host, client);
             return client.Session!.State.CurrentPlayer.Id == Red;
         });
-        client.Session!.Execute(new StepHeroCommand(Red, B, Direction.West));
+        var destination = new MapPosition(2, 0);
+        Assert.NotNull(client.Session!.RoutePlans.Plan(Red, B, destination));
+        Until(() =>
+        {
+            Pump(host, client);
+            return session.RoutePlans.Destination(Red, B) == destination;
+        });
+        client.Session.Execute(new StepHeroCommand(Red, B, Direction.West));
         Until(() =>
         {
             Pump(host, client);

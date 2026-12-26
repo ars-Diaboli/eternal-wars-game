@@ -26,6 +26,86 @@ public sealed class LanSavesTests : IDisposable
     }
 
     [Fact]
+    public void SaveAndAutosave_KeepEveryPlayersPlansWithoutChangingCommandsOrReplay()
+    {
+        var state = Create("A.....B", "C......");
+        var initial = MapConverter.ToDocument(state);
+        var session = new GameSession(state);
+        session.Start();
+        var plans = session.RoutePlans;
+        var target = new MapPosition(4, 0);
+        plans.Select(Blue, A);
+        Assert.NotNull(plans.Plan(Blue, A, target));
+        session.Execute(new MoveHeroCommand(Blue, A, target, StopAfter: 1)).ThrowIfRejected();
+        plans.Select(Blue, C);
+        Assert.NotNull(plans.Plan(Blue, C, new MapPosition(3, 1)));
+        session.EndTurn();
+        plans.Select(Red, B);
+        Assert.NotNull(plans.Plan(Red, B, new MapPosition(5, 0)));
+        var snapshot = AutosaveSnapshot.Take(initial, session);
+        var path = GameSaves.Save(_folder, "Plans", initial, session);
+        plans.Forget(Blue, A);
+        Assert.Equal(3, snapshot.Record.Routes!.Count);
+        Assert.Null(GameReplay.Record(initial, session).Routes);
+
+        var (loaded, record) = GameSaves.Load(path);
+        Assert.Equal(session.CommandLog.Count, loaded.CommandLog.Count);
+        Assert.Equal(GameStateDigest.Compute(session.State), GameStateDigest.Compute(loaded.State));
+        Assert.Equal(3, record.Routes!.Count);
+        Assert.Equal(B, loaded.RoutePlans.ForTurn(Red));
+        Assert.Equal(new MapPosition(5, 0), loaded.RoutePlans.Remaining(Red, B)?.Destination);
+        loaded.EndTurn();
+        Assert.Equal(C, loaded.RoutePlans.ForTurn(Blue));
+        Assert.Equal(new MapPosition(3, 1), loaded.RoutePlans.Remaining(Blue, C)?.Destination);
+        var remaining = loaded.RoutePlans.Remaining(Blue, A)!;
+        Assert.Equal(3, remaining.Steps.Count);
+        Assert.True(loaded.MoveTo(A, remaining.Destination).Arrived);
+        Assert.Equal(target, loaded.State.GetHero(A).Position);
+    }
+
+    [Fact]
+    public void RemotePlans_CannotChangeAnotherSeatsRouteOrStoreInvalidTargets()
+    {
+        var (session, host, _) = HostGame(remote: [Red]);
+        var destination = new MapPosition(0, 0);
+        Assert.NotNull(session.RoutePlans.Plan(Blue, A, destination));
+        var (server, connection) = LoopbackConnection.Pair();
+        host.Accept(server);
+        using var red = new GameClient(connection);
+        red.Join("Red", Red);
+        Pump(host, red);
+        Assert.NotNull(red.Session);
+        connection.Send(new RoutePlanUpdate(new(Blue, A, null, false)));
+        connection.Send(new RoutePlanUpdate(new(Red, A, new MapPosition(1, 0), true)));
+        connection.Send(new RoutePlanUpdate(new(Red, B, new MapPosition(-1, 0), true)));
+        Pump(host, red);
+        Assert.Equal(destination, Assert.Single(session.RoutePlans.Snapshot()).Target);
+    }
+
+    [Fact]
+    public void RemotePlans_ReachTheSaveAndReturnOnlyToTheirOwner()
+    {
+        var (session, host, _) = HostGame(remote: [Red]);
+        session.RoutePlans.Plan(Blue, A, new MapPosition(0, 0));
+        session.EndTurn();
+        using var red = Join(host, Red);
+        Assert.Empty(red.Session!.RoutePlans.Snapshot());
+        var target = new MapPosition(6, 0);
+        red.Session.RoutePlans.Select(Red, B);
+        Assert.NotNull(red.Session.RoutePlans.Plan(Red, B, target));
+        var record = Ask(host, red, "Both");
+        var (loaded, _) = GameSaves.Load(GameSaves.SaveRecord(_folder, "Both", record));
+        Assert.Equal(2, loaded.RoutePlans.Snapshot().Length);
+        using var resumed = new GameHost(loaded, [Red]);
+        using var joined = Join(resumed, Red);
+        Assert.Equal(B, joined.Session!.RoutePlans.ForTurn(Red));
+        Assert.Equal(target, Assert.Single(joined.Session.RoutePlans.Snapshot()).Target);
+        joined.Session.RoutePlans.Forget(Red, B);
+        Pump(resumed, joined);
+        Assert.Equal(A, Assert.Single(loaded.RoutePlans.Snapshot()).Hero);
+    }
+
+    [Fact]
     public void AClient_SavesTheHostsWholeRecord_WhichLoadsOnOneComputer()
     {
         var (session, host, initial) = HostGame(remote: [Red]);

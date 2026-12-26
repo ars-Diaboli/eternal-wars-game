@@ -101,7 +101,7 @@
 | | Eternal Wars | HoMM5 | Olden Era |
 |---|---|---|---|
 | Schools | Six, one a ring town (Light, Nature, Arcana, Death, Chaos, Shadow); Stronghold and Bestiary have warcries without mana ([magic](magic.md#schools)) | Four (Light, Dark, Destructive, Summoning), Fortress runes, Stronghold warcries | Four (Daylight, Nightshade, Primal, Arcane) and **neutral magic** (Town Portal, Dimension Door and others) opened by hero level, not by a school |
-| Levels and ranks | 4 levels, 17 spells a school; every spell 3 ranks by Mastery; an element across the schools | 5 levels; a school's mastery decides what can be learned | Levels I–IV, V planned; III and up need the school's skill |
+| Levels and ranks | 4 levels, 17 spells a school (18 for Nature); every spell 3 ranks by Mastery; an element across the schools | 5 levels; a school's mastery decides what can be learned | Levels I–IV, V planned; III and up need the school's skill |
 | Guilds | 4 levels, the town's own school, drawn at game start; two spell buildings for the neighbouring schools | 5 levels, spells of several schools | The player **researches a chosen spell** a day for resources; guilds differ by town |
 | Mana | 10 × Knowledge and more; daily regain and cost by Attunement ([mana](magic.md#mana)) | 10 × Knowledge | 10 × Knowledge |
 | Adventure spells | Each costs mana and 500 movement points; Town Portal and Dimension Door are level-4 spells of their schools | Town Portal and others | In neutral magic |

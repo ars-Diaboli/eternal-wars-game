@@ -22,11 +22,11 @@ namespace EternalWars.Core.Data.Records;
 /// names the options' <c>difficulty</c> HoMM3's way (was <c>complexity</c>, one step lower; ADR-225), version 6 adds <see cref="Campaign"/> and the
 /// options' carried heroes (ADR-241), version 7 the options' play-test rules and the cheat commands (ADR-267), version 8 the generated map's
 /// monster strength (<see cref="GenerationInfo.Monsters"/>, ADR-420), version 9 an optional <see cref="Replay"/> summary (ADR-679), and version 10
-/// a hero's step that passes over its tile (<see cref="StepHeroCommand.Passing"/>, ADR-761); older files still load.
+/// a hero's step that passes over its tile (<see cref="StepHeroCommand.Passing"/>, ADR-761). Version 11 adds movement stops and saved routes (ADR-772).
 /// </summary>
 public sealed record GameRecordDocument
 {
-    public const int CurrentFormatVersion = 10;
+    public const int CurrentFormatVersion = 11;
 
     /// <summary>The first version whose options name the difficulty <c>difficulty</c>, Easy … Master (ADR-225).</summary>
     internal const int DifficultyVersion = 5;
@@ -74,6 +74,10 @@ public sealed record GameRecordDocument
     /// <summary>What the save menu shows; present in saved games.</summary>
     [JsonPropertyOrder(-1)]
     public SaveInfo? Save { get; init; }
+
+    /// <summary>Unfinished plans, separate from the replayed commands and final digest.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<HeroRoutePlan>? Routes { get; init; }
 
     /// <summary>A replay's ending player, date and recorded time, kept apart from the save label; null in ordinary saves.</summary>
     [JsonPropertyOrder(-1)]
@@ -148,6 +152,7 @@ public static class GameReplay
             : null,
         Options = session.State.Options,
         Commands = session.CommandLog.ToList(),
+        Routes = saveName is not null && session.RoutePlans.Snapshot() is { Length: > 0 } plans ? plans : null,
         FinalDigest = GameStateDigest.Compute(session.State, session.RecordDigestVersion),
         DigestVersion = session.RecordDigestVersion,
         Save = saveName is null

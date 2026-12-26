@@ -12,7 +12,7 @@
   (no mana, ADR-067) and Interference, which weakens the enemy hero's spells and raises their cost. A hero knows a warcry
   once a **war lodge** ([building](../content/town-buildings.md)) of its level taught it (Rally 1, Intimidate 2, Terror 3; ADR-071, ADR-112),
   up to its Warcry skill.
-- **Four spell levels**; each school has **17 spells** (5 / 5 / 4 / 3 by level, ADR-099). Every spell has **three ranks**.
+- **Four spell levels**; schools have **17 spells** (5 / 5 / 4 / 3 by level) except Nature, with a fourth level-four spell (ADR-099, ADR-766). Every spell has **three ranks**.
 - **Elements** (ADR-106, MAG-13): every spell also has an element (air, earth, fire, water); the four elemental orbs raise their element's
   spells, whatever the school. Summons call town creatures (elementals: Conflux).
 - **School skills** (ADR-063, ADR-069): **Magic** (4 levels: spell levels 1–4), **Attunement** (4 levels: max mana, daily mana, spell cost;
@@ -56,7 +56,9 @@ ADR-071, ADR-072, ADR-106, ADR-110, ADR-114, ADR-122, ADR-123 (MAG-2, MAG-3, MAG
 
 ## Adventure spells
 Each cast costs mana plus a fixed **500 movement points** (fewer left: no cast; ADR-073). Town Portal and Dimension Door are level 4
-(MAG-5); Dimension Door lands only on explored tiles. List and ranks: [spells.md](../content/spells.md#adventure-spells) (ADR-120, ADR-123).
+(MAG-5); Dimension Door lands only on explored tiles and cannot cross impassable rock (ADR-765).
+Cast Fly without a target to change the hero's [movement](adventure-map.md#movement) until the end of the day.
+All three ranks grant the same ability (ADR-767). List and ranks: [spells.md](../content/spells.md#adventure-spells) (ADR-120, ADR-123).
 The AI casts Town Portal home, not yet the show-only spells.
 
 ## Necromancy

@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
@@ -9,7 +10,7 @@ using EternalWars.Core.Events;
 
 namespace EternalWars.Core.Domain.Heroes;
 
-public sealed class HeroMovementService(
+public sealed partial class HeroMovementService(
     GameState state, IEventPublisher events, MapObjectInteractionService interactions, MapEvents.MapEventService mapEvents, Func<long>? changes = null)
     : Turns.ITurnPhaseParticipant
 {
@@ -62,8 +63,13 @@ public sealed class HeroMovementService(
     }
 
     /// <summary>Plans and follows a route as far as movement points allow (click-to-move).</summary>
-    internal MovementOutcome MoveTo(HeroId heroId, MapPosition target)
+    internal MovementOutcome MoveTo(HeroId heroId, MapPosition target, int? stopAfter = null)
     {
+        if (stopAfter <= 0)
+        {
+            throw new CommandRefusedException(Localisation.KeyedLine.Of("refusal.route.stop"));
+        }
+
         var refusal = CheckCanAct(state.GetHero(heroId));
         if (refusal != MoveResult.Moved)
         {
@@ -71,7 +77,7 @@ public sealed class HeroMovementService(
         }
 
         return FindPath(heroId, target) is { } path
-            ? MoveAlong(path)
+            ? MoveAlong(path, stopAfter)
             : new MovementOutcome(0, MoveResult.NoPath, Arrived: false);
     }
 
@@ -81,12 +87,23 @@ public sealed class HeroMovementService(
     /// boundary), when a visit or meeting opens a decision, when a battle starts, or where the
     /// <see cref="RouteFollower"/> ends the walk. Every step is re-validated, so stale paths are safe.
     /// </summary>
-    internal MovementOutcome MoveAlong(HeroPath path)
+    internal MovementOutcome MoveAlong(HeroPath path, int? stopAfter = null)
     {
+        var hero = state.GetHero(path.Hero);
+        var steps = 0;
         var route = new RouteFollower(state, path);
         while (route.Next() is { } step)
         {
-            route.Took(TryStep(path.Hero, step.Direction, step.Passing));
+            var distance = 1;
+            var result = hero.IsFlying
+                ? FlyAlong(hero, path, step.Direction, route.KnownEnemies, stopAfter - steps, route.Index, out distance)
+                : TryStep(path.Hero, step.Direction, step.Passing);
+            route.Took(result, distance);
+            steps += distance;
+            if (steps >= stopAfter && route.Outcome is null)
+            {
+                return new MovementOutcome(steps, MoveResult.Moved, hero.Position == path.Destination);
+            }
         }
 
         return route.Outcome!;
@@ -107,17 +124,28 @@ public sealed class HeroMovementService(
         }
 
         var target = hero.Position.Step(direction);
+        if (hero.IsFlying && Flight.Over(RouteMap.Live(state), hero, target))
+        {
+            return FlyStraight(hero, direction);
+        }
+
         var tile = MovementRules.CheckTile(state, target);
         if (tile != MoveResult.Moved)
         {
             return tile;
         }
 
-        if (!CanAffordStep(hero.MovementPoints))
+        var cost = MovementRules.StepCost(state, hero, hero.Position, target, direction);
+        if (!CanAffordStep(hero.MovementPoints) || (hero.IsFlying && cost > hero.MovementPoints))
         {
             return MoveResult.NotEnoughMovementPoints;
         }
 
+        return Approach(hero, target, cost, passing);
+    }
+
+    private MoveResult Approach(Hero hero, MapPosition target, int cost, bool passing)
+    {
         if (state.HeroAt(target) is { } other)
         {
             switch (MovementRules.Classify(state, hero.Owner, other))
@@ -153,7 +181,6 @@ public sealed class HeroMovementService(
             return MoveResult.QuestVisited;
         }
 
-        var cost = MovementRules.StepCost(state, hero, hero.Position, target, direction);
         var entrance = state.ObjectCellAt(target) is { Cell: FootprintCell.Visit } cell ? cell.Object : null;
 
         // Monsters are attacked from where the hero stands; guards intercept anyone entering their area (ADR-040).
@@ -202,10 +229,22 @@ public sealed class HeroMovementService(
             return MoveResult.NoArmy;
         }
 
+        return Enter(hero, target, cost, passing);
+    }
+
+    private MoveResult Enter(Hero hero, MapPosition target, int cost, bool passing, IReadOnlyList<MapPosition>? flight = null)
+    {
         var from = hero.Position;
         hero.Position = target;
         hero.MovementPoints = Math.Max(0, hero.MovementPoints - cost);
-        events.Publish(new HeroMoved(hero.Id, from, target, hero.MovementPoints, passing));
+        events.Publish(new HeroMoved(hero.Id, from, target, hero.MovementPoints, passing, flight));
+
+        // Flight only meets guards at touchdown. Resolve from the actual landing, including a forced one.
+        if (flight is not null && FirstGuard(target).First is { } guard)
+        {
+            interactions.Visit(hero, guard);
+            return MoveResult.GuardEncountered;
+        }
 
         if (state.ObjectCellAt(target) is { Cell: FootprintCell.Visit } visit)
         {

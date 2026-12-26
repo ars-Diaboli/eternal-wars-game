@@ -57,6 +57,11 @@ public sealed partial class PathFinder(GameState state)
     public HeroPath? FindPathFor(Hero hero, MapPosition target, bool respectFog, MapPosition? from = null)
     {
         ArgumentNullException.ThrowIfNull(hero);
+        return Plan(hero, target, respectFog, from, hero.IsFlying ? hero.MovementPoints : null);
+    }
+
+    internal HeroPath? Plan(Hero hero, MapPosition target, bool respectFog, MapPosition? from, int? flightBudget)
+    {
         var started = WorkClock.Now();
         _counters = _counters with { Searches = _counters.Searches + 1 };
         var map = state.Map;
@@ -75,7 +80,7 @@ public sealed partial class PathFinder(GameState state)
         search.Begin(map.Levels * map.Width * map.Height * 2);
         try
         {
-            return Search(hero, origin, target, targetIsEncounter, known, search, started);
+            return Search(hero, origin, target, targetIsEncounter, known, search, started, flightBudget);
         }
         finally
         {
@@ -83,7 +88,7 @@ public sealed partial class PathFinder(GameState state)
         }
     }
 
-    private HeroPath? Search(Hero hero, MapPosition origin, MapPosition target, bool targetIsEncounter, RouteMap known, SearchBuffers search, long started)
+    private HeroPath? Search(Hero hero, MapPosition origin, MapPosition target, bool targetIsEncounter, RouteMap known, SearchBuffers search, long started, int? flightBudget)
     {
         var gates = search.Entrances;
         var legacy = state.LegacyTravel && state.HasTeleporters;
@@ -113,11 +118,14 @@ public sealed partial class PathFinder(GameState state)
             if (position == target)
             {
                 Count(expanded, found: true, started);
-                return BuildPath(hero, current, search);
+                return BuildPath(hero, current, search, known, flightBudget);
             }
 
             // The route's first tile is left freely; elsewhere the one rule says whether it goes on (RouteRules.After).
-            var (onward, gate) = current == start ? (Onward.Walk, null) : RouteRules.After(known, hero, position, teleported);
+            var airborne = flightBudget.HasValue && Flight.Over(known, hero, position);
+            var (onward, gate) = current == start || airborne ? (Onward.Walk, null)
+                : search.CostOf(current) < flightBudget ? Flight.After(known, hero, position, teleported)
+                : RouteRules.After(known, hero, position, teleported);
             if (onward == Onward.Guarded)
             {
                 // Entering a guarded tile starts an encounter, so a route can end there but never pass through (ADR-040), except towards the
@@ -148,9 +156,16 @@ public sealed partial class PathFinder(GameState state)
             foreach (var direction in DirectionExtensions.All)
             {
                 var next = position.Step(direction);
-                if (CanStandOn(next) || (targetIsEncounter && next == target))
+                var crossing = flightBudget.HasValue && Flight.Over(known, hero, next);
+                if (crossing || CanStandOn(next) || (targetIsEncounter && next == target))
                 {
-                    Relax(current, Node(next, teleported: false), MovementRules.StepCost(state, hero, position, next, direction, terrainCosts), next);
+                    var price = flightBudget is { } budget
+                        ? Flight.Price(known, hero, position, next, direction, search.CostOf(current), budget, terrainCosts, airborne, crossing)
+                        : MovementRules.StepCost(state, hero, position, next, direction, terrainCosts, flying: false);
+                    if (price is { } step)
+                    {
+                        Relax(current, Node(next, teleported: false), step, next);
+                    }
                 }
             }
         }
@@ -242,7 +257,7 @@ public sealed partial class PathFinder(GameState state)
         return (CheapestOrthogonal * Math.Max(dx, dy)) + (CheapestDiagonalExtra * Math.Min(dx, dy));
     }
 
-    private HeroPath BuildPath(Hero hero, int end, SearchBuffers search)
+    private HeroPath BuildPath(Hero hero, int end, SearchBuffers search, RouteMap known, int? flightBudget)
     {
         var nodes = new List<int>();
         for (var node = end; search.ParentOf(node) != -1; node = search.ParentOf(node))
@@ -253,7 +268,7 @@ public sealed partial class PathFinder(GameState state)
         nodes.Reverse();
 
         var steps = new List<PathStep>(nodes.Count);
-        var movementLeft = hero.MovementPoints;
+        var movementLeft = flightBudget ?? hero.MovementPoints;
         var day = 0;
         var previousCost = 0;
         foreach (var node in nodes)
@@ -264,14 +279,16 @@ public sealed partial class PathFinder(GameState state)
             previousCost = cost;
 
             // Teleports happen during the previous step's visit, so they never start a new day.
-            if (!teleported && !HeroMovementService.CanAffordStep(movementLeft))
+            if (!teleported && (movementLeft <= 0 || (flightBudget.HasValue && day == 0 && stepCost > movementLeft)))
             {
                 day++;
                 movementLeft = MovementAllowance.Daily(state, hero);
             }
 
             movementLeft = Math.Max(0, movementLeft - stepCost);
-            steps.Add(new PathStep(position, teleported ? PathStepKind.Teleport : PathStepKind.Walk, stepCost, cost, day));
+            var kind = teleported ? PathStepKind.Teleport
+                : flightBudget.HasValue && Flight.Over(known, hero, position) ? PathStepKind.FlyOver : PathStepKind.Walk;
+            steps.Add(new PathStep(position, kind, stepCost, cost, day));
         }
 
         return new HeroPath(hero.Id, steps) { MovementOnArrival = movementLeft };

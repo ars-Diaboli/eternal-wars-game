@@ -42,6 +42,17 @@ public sealed class HeroWalks(GameSession session, WalkPlayback playback)
     private (Action Run, GameDate Day)? _still;
 
     private bool _running;
+    private bool _inFlight;
+
+    // The flight preview starts before the landing command. Wait for both that
+    // command and its booked final approach before allowing the turn to end.
+    public void BeginFlight() => _inFlight = true;
+
+    public void EndFlight()
+    {
+        _inFlight = false;
+        _walked = Math.Max(_walked, playback.End);
+    }
 
     /// <summary>Whether something holds the map (a card, a question, a screen, a battle): no step starts until it is gone.</summary>
     public Func<bool> IsHeld { get; init; } = () => false;
@@ -53,7 +64,7 @@ public sealed class HeroWalks(GameSession session, WalkPlayback playback)
     public event Action<PlayerId, CommandResult>? Ended;
 
     /// <summary>Whether a hero is still walking, or about to.</summary>
-    public bool IsWalking => _order is not null || _sent is not null || _orders.Count > 0 || playback.Now < _walked;
+    public bool IsWalking => _inFlight || _order is not null || _sent is not null || _orders.Count > 0 || playback.Now < _walked;
 
     /// <summary>Where <paramref name="hero"/> is on its way to; null when it has no route.</summary>
     public MapPosition? DestinationOf(HeroId hero) => _order?.Hero == hero ? _order.Target : _orders.Find(o => o.Hero == hero)?.Target;
@@ -189,7 +200,7 @@ public sealed class HeroWalks(GameSession session, WalkPlayback playback)
         _running = true;
         try
         {
-            while (_sent is null && playback.Now + Math.Max(ahead, _delay) >= _walked && GoOn())
+            while (!_inFlight && _sent is null && playback.Now + Math.Max(ahead, _delay) >= _walked && GoOn())
             {
             }
         }

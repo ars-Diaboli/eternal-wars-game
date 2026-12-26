@@ -25,6 +25,9 @@ public enum HeroStatusKind
 
     /// <summary>Grave Whisper: the value is added, in percent, to the hero's Necromancy share in its next victory that raises undead.</summary>
     Necromancy,
+
+    /// <summary>Fly permits crossing obstacles with enough movement to land (ADR-767).</summary>
+    Flight,
 }
 
 /// <summary>When a temporary hero status ends (ADR-068).</summary>

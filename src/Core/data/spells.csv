@@ -32,6 +32,7 @@ nature.chain-lightning,Chain Lightning,sylvan,3,18,air,lightning,,damage 70 chai
 nature.oakheart,Oakheart,sylvan,3,15,earth,,,buff defense 4 ward-mind rounds 3,buff defense 6 ward-mind rounds 3,buff defense 4 ward-mind rounds 3 allies,"an own stack +4 Defense and immune to `mind`, 3 rounds"
 nature.barkskin,Barkskin,sylvan,4,25,earth,,,buff taken% -30 rounds 3,buff taken% -30 rounds 3 allies,buff taken% -40 thorns% 10 rounds 3 allies,"an own stack takes −30 % damage, 3 rounds"
 nature.earthquake,Earthquake,sylvan,4,25,earth,,,damage 40 all initiative% -20 rounds 2 walls 2,damage 40 all ground initiative% -20 rounds 2 walls 2,damage 40 enemies ground initiative% -20 rounds 2 walls 3,"every stack on the ground takes 40 and loses 20 % initiative; in a siege, 2 wall sections take 1 damage each"
+nature.fly,Fly,sylvan,4,25,air,,yes,,,,"until day ends, fly over water and obstacles without terrain penalties. Rock blocks flight. Keep enough movement to land"
 nature.awaken-grove,Awaken the Grove,sylvan,4,30,earth,summon,,summon sylvan.treant 400 rooted,summon sylvan.treant 550 rooted,summon sylvan.ancient-treant 550,"a stack of Sylvan Treants for the battle, 400 health worth; they root and cannot move"
 arcana.magic-arrow,Magic Arrow,academy,1,5,all,,,damage 40,damage 60,damage 60 targets 2,"40 damage to an enemy stack; never misses, ignores cover"
 arcana.slow,Slow,academy,1,6,earth,,,curse speed% -30 initiative% -30 rounds 3,curse speed% -40 initiative% -40 rounds 3,curse speed% -40 initiative% -40 rounds 3 targets 2,"an enemy stack −30 % speed and initiative, 3 rounds"
@@ -100,4 +101,4 @@ shadow.eclipse,Eclipse,dungeon,3,16,air,,,curse initiative% -20 luck -1 rounds 2
 shadow.unseen,Unseen,dungeon,3,15,air,,,buff unseen rounds 2,buff unseen rounds 3,buff unseen ambush% 25 rounds 3,"an own stack cannot be targeted by attacks or spells until it acts, 2 rounds"
 shadow.dark-bolt,Dark Bolt,dungeon,4,25,earth,,,damage 140,damage 140 burn 20 rounds 2,damage 140 burn 20 rounds 2 targets 2,"140 damage, ignores Defense"
 shadow.puppet-master,Puppet Master,dungeon,4,30,air,mind,,curse controlled rounds 2,curse controlled rounds 3,curse controlled rounds 3 health 600 split,an enemy stack fights for the caster for 2 rounds
-shadow.dimension-door,Dimension Door,dungeon,4,25,air,,yes,,,,"the hero moves up to 6 cells in a straight line to an explored tile, ignoring terrain and objects; once a day"
+shadow.dimension-door,Dimension Door,dungeon,4,25,air,,yes,,,,"the hero moves up to 6 cells in a straight line to an explored tile, crossing obstacles except impassable rock; once a day"

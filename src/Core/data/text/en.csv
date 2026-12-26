@@ -2935,6 +2935,10 @@ refusal.spell.tournament-zone,"In a tournament, spells reach only the player's o
 refusal.spell.not-on-the-map-yet,{spell} cannot be cast on the map yet.
 refusal.spell.not-on-the-map,{spell} cannot be cast on the map.
 refusal.dimension-door.needs-tile,Dimension Door needs a tile to go to.
+refusal.dimension-door.rock,Dimension Door is blocked by impassable rock.
+refusal.fly.active,Fly is already active today.
+refusal.fly.target,Fly does not take a target.
+refusal.route.stop,A route stop must be at least one step ahead.
 refusal.dimension-door.range,Dimension Door goes up to {range} tiles in a straight line.
 refusal.dimension-door.explored,Dimension Door lands only on explored tiles.
 refusal.dimension-door.free-tile,"Dimension Door needs a free, passable and unguarded tile."

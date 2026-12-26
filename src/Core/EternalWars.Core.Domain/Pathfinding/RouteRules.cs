@@ -199,6 +199,16 @@ internal static class RouteRules
         for (var i = next; i <= last; i++)
         {
             var step = steps[i];
+            if (step.Kind == PathStepKind.FlyOver)
+            {
+                if (!hero.IsFlying || i == last || !Flight.Over(map, hero, step.Position))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
             var teleported = step.Kind == PathStepKind.Teleport;
             if (i == last)
             {
@@ -210,10 +220,12 @@ internal static class RouteRules
                 return false;
             }
 
-            var onward = After(map, hero, step.Position, teleported).Onward;
+            var onward = (hero.IsFlying && steps[i + 1].Day == 0
+                ? Flight.After(map, hero, step.Position, teleported)
+                : After(map, hero, step.Position, teleported)).Onward;
             var fits = onward switch
             {
-                Onward.Walk => steps[i + 1].Kind == PathStepKind.Walk,
+                Onward.Walk => steps[i + 1].Kind != PathStepKind.Teleport,
                 Onward.Teleport => steps[i + 1].Kind == PathStepKind.Teleport,
                 Onward.Guarded => i + 1 == last && GuardEdge(map, step.Position, steps[last].Position) is not null,
                 _ => false,
