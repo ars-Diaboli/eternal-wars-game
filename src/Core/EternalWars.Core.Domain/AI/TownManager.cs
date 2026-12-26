@@ -17,10 +17,11 @@ namespace EternalWars.Core.Domain.AI;
 /// troops between the garrisons and the heroes. A garrison hero comes out once the town is safe without it. On an arena's preparation day,
 /// and in a tournament's last days once no week begins before its battle, it spends everything on the army that fights (ADR-160, ADR-366).
 /// </summary>
-internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
+internal sealed partial class TownManager(AiContext ai, ThreatMap threats, DecisionResponder decisions)
 {
     private readonly AiContext _ai = ai;
     private readonly ThreatMap _threats = threats;
+    private readonly DecisionResponder _decisions = decisions;
     private readonly GameSession _session = ai.Session;
     private readonly GameState _state = ai.State;
     private readonly AiWeights _weights = ai.Weights;
@@ -89,6 +90,17 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
     }
 
     /// <summary>
+    /// Gives a town's order and answers what it leads to, so the question does not refuse the orders after it: a hero hired where an Elder Grove
+    /// stands, or in the town when it is built, gains a level at once, and when the AI plays a person's seat (the simulator) its skill is asked for.
+    /// </summary>
+    private CommandResult Order(PlayerId player, GameCommand command)
+    {
+        var result = _ai.Execute(command);
+        _decisions.ResolvePending(player);
+        return result;
+    }
+
+    /// <summary>
     /// Builds the most wanted thing it can afford today, trading at the marketplace for it when that is worth it (ADR-189); returns the gold
     /// to keep for the one it is saving for (with the gold buying its missing resources would take).
     /// </summary>
@@ -108,7 +120,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             var command = wanted.Dwelling
                 ? (GameCommand)new BuildDwellingCommand(player, town.Id, wanted.Id)
                 : new BuildCommand(player, town.Id, wanted.Id);
-            _ai.Execute(command);
+            Order(player, command);
             return 0;
         }
 
@@ -264,7 +276,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             .FirstOrDefault(h => TavernRules.CheckHire(_state, town, h.Id) is null);
         if (offer is not null)
         {
-            _ai.Execute(new HireHeroCommand(player, town.Id, offer.Id));
+            Order(player, new HireHeroCommand(player, town.Id, offer.Id));
         }
     }
 
@@ -309,7 +321,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
 
         if (orders.Count > 0)
         {
-            _ai.Execute(new TransformCreaturesCommand(player, town.Id, orders));
+            Order(player, new TransformCreaturesCommand(player, town.Id, orders));
         }
     }
 
@@ -331,7 +343,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
                 var spare = _state.GetPlayer(player).Resources - new ResourceSet(Gold: reserve);
                 if (spare.CanAfford(cost))
                 {
-                    _ai.Execute(new UpgradeStackCommand(player, town.Id, army, slot));
+                    Order(player, new UpgradeStackCommand(player, town.Id, army, slot));
                 }
             }
         }
@@ -383,7 +395,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         var count = TownRules.MaxAffordable(spare, TownRules.CreatureCost(_state, town, _state.Creatures.Get(creature)), Math.Min(limit, town.AvailableOf(line.Id)));
         if (count > 0)
         {
-            _ai.Execute(new RecruitCommand(player, town.Id, creature, count, hero));
+            Order(player, new RecruitCommand(player, town.Id, creature, count, hero));
         }
     }
 
@@ -402,7 +414,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         {
             if (_ai.Active(player) && _state.PendingDecision is null && StewardshipRules.CheckAppoint(_state, town, hero) is null)
             {
-                _ai.Execute(new AppointGovernorCommand(player, town.Id, hero.Id));
+                Order(player, new AppointGovernorCommand(player, town.Id, hero.Id));
             }
         }
     }
@@ -434,7 +446,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             var spare = _state.GetPlayer(player).Resources.Gold - reserve - WarMachines.Cost(slot).Gold;
             if (_ai.Active(player) && spare >= _weights.WarMachineCushion && TownRules.CheckBuyWarMachine(_state, town, slot) is null)
             {
-                _ai.Execute(new BuyWarMachineCommand(player, town.Id, slot));
+                Order(player, new BuyWarMachineCommand(player, town.Id, slot));
             }
         }
     }
@@ -451,7 +463,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         var spare = _state.GetPlayer(player).Resources.Gold - reserve - Magic.MagicRules.SpellBookGold;
         if (_ai.Active(player) && spare >= _weights.WarMachineCushion && Magic.MagicRules.CheckBuySpellBook(_state, town) is null)
         {
-            _ai.Execute(new BuySpellBookCommand(player, town.Id));
+            Order(player, new BuySpellBookCommand(player, town.Id));
         }
     }
 
@@ -481,7 +493,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             var count = TownRules.MaxAffordable(spare, TownRules.CreatureCost(_state, town, creature), dwelling.Available!.Value);
             if (count > 0 && CaravanRules.CheckOrder(_state, town, dwelling, count) is null)
             {
-                _ai.Execute(new OrderCaravanCommand(player, town.Id, dwelling.Id, count));
+                Order(player, new OrderCaravanCommand(player, town.Id, dwelling.Id, count));
             }
         }
     }
@@ -508,7 +520,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
 
             if (CaravanRules.CheckFetch(_state, town, provider) is null)
             {
-                _ai.Execute(new FetchResourcesCommand(player, town.Id, provider.Id));
+                Order(player, new FetchResourcesCommand(player, town.Id, provider.Id));
             }
         }
     }
@@ -532,7 +544,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             var (slot, _) = source.Garrison.Stacks.OrderBy(s => _ai.Power(s.Stack)).ThenBy(s => s.Slot).First();
             if (CaravanRules.CheckSend(_state, source, slot, empty, null) is null)
             {
-                _ai.Execute(new SendTroopsCommand(player, source.Id, slot, empty.Id));
+                Order(player, new SendTroopsCommand(player, source.Id, slot, empty.Id));
             }
         }
     }
@@ -546,7 +558,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
         foreach (var town in _state.ObjectsById<Town>().Where(t => t.Owner == player && t.GarrisonHero is not null).ToList())
         {
             if (!_ai.Active(player) || _state.PendingDecision is not null || _threats.Danger(player, town.VisitPosition) > 0
-                || TownRules.CheckLeaveGarrison(_state, town) is not null || !_ai.Execute(new LeaveGarrisonCommand(player, town.Id)).IsAccepted)
+                || TownRules.CheckLeaveGarrison(_state, town) is not null || !Order(player, new LeaveGarrisonCommand(player, town.Id)).IsAccepted)
             {
                 continue;
             }
@@ -555,7 +567,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             if (hero.Army.StackCount >= 2)
             {
                 var (slot, _) = hero.Army.Stacks.OrderBy(s => _ai.Power(s.Stack)).ThenBy(s => s.Slot).First();
-                _ai.Execute(new MoveTownStackCommand(player, town.Id, TownArmy.VisitingHero, slot, TownArmy.Garrison, 0));
+                Order(player, new MoveTownStackCommand(player, town.Id, TownArmy.VisitingHero, slot, TownArmy.Garrison, 0));
             }
         }
     }
@@ -580,7 +592,7 @@ internal sealed partial class TownManager(AiContext ai, ThreatMap threats)
             to = to >= 0 ? to : Enumerable.Range(0, Army.SlotCount).FirstOrDefault(s => hero.Army[s] is null, -1);
             if (to >= 0)
             {
-                _ai.Execute(new MoveTownStackCommand(player, town.Id, TownArmy.Garrison, slot, TownArmy.VisitingHero, to));
+                Order(player, new MoveTownStackCommand(player, town.Id, TownArmy.Garrison, slot, TownArmy.VisitingHero, to));
             }
         }
     }

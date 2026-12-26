@@ -80,7 +80,7 @@ internal sealed partial class TownManager
 
             foreach (var resource in goods.Where(r => have[r] < cost[r]))
             {
-                if (!_ai.Execute(new TradeResourceCommand(player, resource, TradeDirection.Buy, cost[resource] - have[resource])).IsAccepted)
+                if (!Order(player, new TradeResourceCommand(player, resource, TradeDirection.Buy, cost[resource] - have[resource])).IsAccepted)
                 {
                     return false;
                 }
@@ -114,7 +114,7 @@ internal sealed partial class TownManager
 
         foreach (var (resource, units) in sales)
         {
-            if (!_ai.Execute(new TradeResourceCommand(player, resource, TradeDirection.Sell, units)).IsAccepted)
+            if (!Order(player, new TradeResourceCommand(player, resource, TradeDirection.Sell, units)).IsAccepted)
             {
                 return false;
             }

@@ -94,12 +94,14 @@ public class TournamentAiTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void OnTheLastDay_AHeroOutOfWalkingReach_CastsTownPortalHome(bool knowsTheSpell)
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)] // the Elder Grove gives the arriving hero a level, whose skill is chosen before the town's orders
+    public void OnTheLastDay_AHeroOutOfWalkingReach_CastsTownPortalHome(bool knowsTheSpell, bool elderGrove)
     {
         var state = Map(60, heroX: 45, days: 1); // 42 tiles from the town's entrance: three days' walk
-        var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
+        var town = AddTown(state, elderGrove ? TownIds.Sylvan : TownIds.Haven, 0, 0, Blue);
+        town.SetLevel(UniqueBuildings.ElderGrove, elderGrove ? 1 : 0);
         town.Garrison.Set(0, new CreatureStack(BuiltInCreatures.Pikeman, 20));
         var hero = state.GetHero(A);
         hero.HasSpellBook = true;
@@ -116,6 +118,7 @@ public class TournamentAiTests
 
         Assert.Equal(knowsTheSpell, town.Garrison.IsEmpty);
         Assert.Equal(knowsTheSpell, hero.Position == town.VisitPosition);
+        Assert.Equal(elderGrove, session.CommandLog.Any(c => c is ChooseSkillCommand));
         Assert.Equal(0, ai.Refused);
     }
 

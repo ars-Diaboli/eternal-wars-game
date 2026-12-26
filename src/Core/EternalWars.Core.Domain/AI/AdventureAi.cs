@@ -53,8 +53,8 @@ public sealed partial class AdventureAi
         _ai = new AiContext(session, _weights, controlHumanSlots);
         _threats = new ThreatMap(_ai);
         _values = new TargetValuer(_ai, _threats);
-        _towns = new TownManager(_ai, _threats);
         _decisions = new DecisionResponder(_ai, _values);
+        _towns = new TownManager(_ai, _threats, _decisions);
     }
 
     /// <summary>The numbers the AI weighs its choices with.</summary>

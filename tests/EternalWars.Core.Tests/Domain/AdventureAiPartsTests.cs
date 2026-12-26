@@ -6,8 +6,10 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Decisions;
 using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Scenarios;
+using EternalWars.Core.Domain.Towns;
 using static EternalWars.Core.Tests.TestWorld;
 
 namespace EternalWars.Core.Tests.Domain;
@@ -307,7 +309,7 @@ public class AdventureAiPartsTests
         var state = TownsScenario.Create();
         var session = Start(state);
         var ai = Context(session);
-        var towns = new TownManager(ai, new ThreatMap(ai));
+        var towns = Towns(ai);
 
         towns.ManageTowns(Blue);
 
@@ -316,6 +318,64 @@ public class AdventureAiPartsTests
         Assert.DoesNotContain(session.CommandLog, c => c is EndTurnCommand or MoveHeroCommand);
         Assert.Equal(Blue, state.CurrentPlayer.Id);
         Assert.Equal(0, ai.Refused);
+    }
+
+    [Fact]
+    public void TheTownManager_AnswersTheLevelOfAHeroItHires_AndGoesOnWithTheTown()
+    {
+        var state = SylvanTown(new MapPosition(9, 0), out var town);
+        town.SetLevel(UniqueBuildings.ElderGrove, 1); // 1000 experience to every hero who comes
+        town.SetLevel(BuiltInBuildings.Tavern, 1);
+        town.Garrison.Set(0, new CreatureStack("sylvan.sprite", 20));
+        town.Garrison.Set(1, new CreatureStack("sylvan.war-dancer", 20));
+        var session = Start(state);
+        var ai = Context(session);
+
+        Towns(ai).ManageTowns(Blue);
+
+        var log = session.CommandLog.ToList();
+        var hired = log.FindIndex(c => c is HireHeroCommand);
+        Assert.IsType<ChooseSkillCommand>(log[hired + 1]);
+        Assert.Contains(log.Skip(hired), c => c is MoveTownStackCommand); // the new hero takes the garrison along
+        Assert.Empty(ai.Refusals);
+        Assert.Null(state.PendingDecision);
+    }
+
+    [Fact]
+    public void TheTownManager_AnswersTheLevelOfTheHeroInTheTown_WhenItBuildsAnElderGrove()
+    {
+        var state = SylvanTown(null, out var town);
+        var session = Start(state);
+        var ai = Context(session);
+        for (var day = 0; day < 60 && town.Level(UniqueBuildings.ElderGrove) == 0; day++)
+        {
+            Towns(ai).ManageTowns(Blue);
+            session.EndTurn();
+            session.EndTurn();
+        }
+
+        Assert.Equal(1, town.Level(UniqueBuildings.ElderGrove));
+        Assert.Single(session.CommandLog, c => c is ChooseSkillCommand);
+        Assert.Empty(ai.Refusals);
+    }
+
+    /// <summary>
+    /// A rich Blue with a Sylvan town and one hero, at <paramref name="hero"/> or in the town. It is a person's seat, as the simulator plays one: a
+    /// person is asked for a new level's skill, while a computer's hero takes its own at once.
+    /// </summary>
+    private static GameState SylvanTown(MapPosition? hero, out Town town)
+    {
+        var state = Create("..........", "..........", "..........", "..........", "..........", "..........", "..........", ".........B");
+        town = AddTown(state, TownIds.Sylvan, 0, 0, Blue);
+        state.AddHero(new Hero(A, "Alpha", Blue, hero ?? town.VisitPosition, DefaultArmy()));
+        state.GetPlayer(Blue).Resources = new ResourceSet(1_000_000, 1000, 1000, 1000, 1000, 1000);
+        return state;
+    }
+
+    private static TownManager Towns(AiContext ai)
+    {
+        var threats = new ThreatMap(ai);
+        return new TownManager(ai, threats, new DecisionResponder(ai, new TargetValuer(ai, threats)));
     }
 
     // Decision responder -------------------------------------------------------------------------------

@@ -38,6 +38,10 @@ public sealed partial class AdventureAi
         if (_state.Rules.Tournament && !towns.Any(t => t.VisitPosition == champion.Position || WalksToday(champion, t.VisitPosition)))
         {
             PortalForBattle(player, champion);
+            if (!_decisions.ResolvePending(player))
+            {
+                return false;
+            }
         }
 
         foreach (var town in towns)

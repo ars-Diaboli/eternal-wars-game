@@ -59,7 +59,7 @@ internal sealed partial class TownManager
 
         var first = steps[0];
         var command = first.Dwelling ? (GameCommand)new BuildDwellingCommand(player, town.Id, first.Id) : new BuildCommand(player, town.Id, first.Id);
-        return _ai.Execute(command).IsAccepted;
+        return Order(player, command).IsAccepted;
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ internal sealed partial class TownManager
 
             if (to >= 0)
             {
-                _ai.Execute(new MoveTownStackCommand(player, town.Id, TownArmy.Garrison, slot, TownArmy.VisitingHero, to));
+                Order(player, new MoveTownStackCommand(player, town.Id, TownArmy.Garrison, slot, TownArmy.VisitingHero, to));
             }
         }
     }
