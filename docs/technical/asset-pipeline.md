@@ -17,7 +17,8 @@ Preserve UV2 (glTF `TEXCOORD_1`) on both texture tiers of the post windmill and 
 Fixed vertices carry zero. Each moving triangle carries its axle in local XY (sails) or YZ (wheel) on all
 three vertices. Keep the axle more than half a unit from the origin so `mill.gdshader` can distinguish it
 from compressed zeroes. After re-export, run `ModelTextureFilesTests` with LFS files and inspect `game-mills` in motion.
-Set the [screen-space triangle budget](geometry.md) in the brief at the shared 1440p reference.
+Record the [screen-space limit](geometry.md#authoring-limits) in the brief at the shared 1440p reference.
+Include the [provisional cell budget](geometry.md#cell-budget-trial) for families in the trial.
 Run the role-specific intake check on the finished GLBs and baked pack, then measure the imported LOD.
 This applies to every model family, including guards, sites and pickups.
 

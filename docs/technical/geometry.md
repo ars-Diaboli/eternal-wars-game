@@ -7,6 +7,9 @@ to prioritize nature obstacles and scenery.
 
 ## Authoring limits
 
+For adventure models other than guards and artifacts, include the [quarter-cell planning budget](#cell-budget-trial) alongside the
+enforced LOD0 limit in the brief. Use the screen-space limit below for pass/fail during tuning.
+
 Use **2560 × 1440 (1440p) for all adventure models** in future briefs and visual comparisons.
 At the adventure camera's default 15 m (75° vertical field of view, High, native 3D resolution),
 a world unit across screen centre spans about 63 px. Players can zoom from 7 to 28 m.
@@ -72,6 +75,71 @@ Example briefs for two props that each project to 32 × 28 px at 1440p travel zo
 
 For either brief, count projected triangle **area strictly below 2 px²** at travel zoom. Include this
 check in review and inspect the silhouette from above and from both turn limits.
+
+### Cell budget trial
+
+The [block settings](../../tools/geometry-budgets.json) guide planning only. Use the
+screen-space rules above for pass/fail. Keep the existing models, distance levels, triangle-area
+flags and reviewed exceptions while tuning. Guards and artifacts remain outside the trial.
+
+One block measures **1 × 1 × 0.25 map units**. Round fitted height up to the nearest quarter
+cell, counting at least one layer. Each occupied cell contributes one block per layer.
+Apply the following rates **independently in each occupied cell**. The first eight layers
+cover up to two map units of height. The 50% interactable bonus applies to both rates.
+
+| Model | Layers 1–8 | Layer 9 and above |
+|---|---:|---:|
+| Scenery and baked ground cover | 1,000 per block | 500 per block |
+| Pickups, sites, mines and towns | 1,500 per block | 750 per block |
+
+For `L` layers, the base allowance per occupied cell is
+`1,000 × min(L, 8) + 500 × max(L − 8, 0)`. Multiply by the occupied cell count and apply the
+role multiplier once. A 2.5-unit tree has ten layers, so its cell receives 8,000 triangles for
+the first eight and 1,000 for the last two.
+
+| Example | Occupied cells | Height | Layers | Blocks | LOD0 planning budget |
+|---|---:|---:|---:|---:|---:|
+| Grass patch | 1 | 0.20 | 1 | 1 | 1,000 |
+| Pickup | 1 | 0.50 | 2 | 2 | 3,000 |
+| Tree | 1 | 2.50 | 10 | 10 | 9,000 |
+| Two-cell obstacle | 2 | 2.50 | 10 | 20 | 18,000 |
+| Two-cell visitable site | 2 | 2.50 | 10 | 20 | 27,000 |
+| Rock formation | 6 | 1.50 | 6 | 36 | 36,000 |
+| Visitable site | 6 | 1.50 | 6 | 36 | 54,000 |
+
+- Count blocked and visit cells, skipping free corners and gaps. Count one cell for a wall
+  segment or a plant with no dedicated footprint. Mines share a yard between seven-cell
+  and six-cell placements.
+- Use the local Y extent after nominal scale, excluding lift, animation and placement jitter.
+  An exact layer boundary stays in that layer. For example, 0.25 uses one and 0.26 uses two.
+- Evaluate each use of a shared mesh and take the lowest allowance. Review projected detail
+  and frame cost before increasing geometry, especially for large footprints.
+
+Run [the review](#check-generation) with the default profile, or supply a copy of the JSON as
+the last argument to try different settings. Percentages are totals, so 150 means +50%.
+Block profiles use `BlockHeight` and `TrianglesPerBlock`. Set `FullRateLayers` and
+`TrianglesPerUpperBlock` together for a second rate, or omit both to compare a uniform rate.
+The earlier `TrianglesPerCell`, `TallHeight` and `TallPercent` profiles still work for flat-cell comparisons.
+
+```powershell
+Copy-Item tools/geometry-budgets.json .shots/geometry/trial.json
+# Edit the copy, then compare the results with travel.csv.
+dotnet run --file tools/geometry-audit.cs -- --review .shots/geometry/trial.csv .shots/geometry/trial.json
+```
+
+In the review CSV, skip blank trial fields for guards, artifacts and bake inputs.
+Compare `cap` and `over` against `cell_cap` and `cell_over`. Both report raw overages before
+exceptions. The trial's `cell_group`, `cell_placement`, `cells`, `fitted_height`, `layers` and
+`blocks` explain which placement supplied its budget. The `tall` flag applies only to
+flat-cell profiles.
+
+For the [model inventory](../papers/geometry-cell-trial.md#models-by-budget-use), compare
+the whole model's LOD0 triangle count with its quarter-cell allowance before any exceptions.
+Include a model when `triangles > cell_cap` or `2 × triangles < cell_cap`. Exactly 50% and
+100% stay in the middle group. Calculate the percentage only after selecting the rows.
+Use these lists to review [excess geometry](../papers/geometry-over-budget.md) and
+[models below half](../papers/geometry-below-half.md) at the game camera. Low use can also
+mean that the formula gives a large allowance to a wide or tall model.
 
 ## LOD targets for future models
 

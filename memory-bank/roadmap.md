@@ -124,6 +124,9 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Apply [preset video memory and integrated performance targets](../docs/technical/performance.md#game-timing) and shorten integrated checks (ADR-748).
 - [x] Use [native mip sampling and shadows](../docs/technical/geometry.md#map-pilot-levels), full Medium textures and preset scene budgets (ADR-750).
 - [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).
+- [x] Compare [quarter-cell block budgets with a reduced upper rate](../docs/technical/geometry.md#cell-budget-trial) with current intake limits in the geometry audit (ADR-774).
+- [x] List [models over budget or below 50%](../docs/papers/geometry-cell-trial.md#models-by-budget-use) by family (ADR-774).
+- [ ] Tune the [cell budget trial](../docs/papers/geometry-cell-trial.md) for repeated vegetation and large landmarks before deciding whether to enforce it. Defer guards and artifacts (ADR-774).
 - [x] Reassess [intake caps and projected triangle area](../docs/papers/geometry-intake-2026-12-22.md) under the integrated targets (ADR-643, ADR-648, ADR-748).
 - [x] Use [native resolution with adaptive fallback](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering) on integrated Auto and allow shared [geometry levels](../docs/technical/geometry.md#lod-targets-for-future-models) (ADR-752).
 - [ ] Reach the [editor painting target](../docs/technical/performance.md#editor-timing) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713, ADR-748).

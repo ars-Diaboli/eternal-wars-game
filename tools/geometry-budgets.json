@@ -1,0 +1,8 @@
+{
+  "TrianglesPerBlock": 1000,
+  "BlockHeight": 0.25,
+  "FullRateLayers": 8,
+  "TrianglesPerUpperBlock": 500,
+  "InteractablePercent": 150,
+  "CoverPercent": 100
+}

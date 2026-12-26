@@ -63,6 +63,7 @@
 | [750](#adr-750-native-map-sampling-and-shadows-with-preset-scene-budgets-2026-12-22) | Native map sampling and shadows with preset scene budgets (2026-12-22) | implemented |
 | [752](#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | Integrated map resolution and optional geometry reductions (2026-12-22) | implemented |
 | [763](#adr-763-reviewed-geometry-exceptions-for-adventure-interactables-2026-12-22) | Reviewed geometry exceptions for adventure interactables (2026-12-22) | implemented |
+| [774](#adr-774-adventure-model-budgets-by-occupied-cells-2026-12-26) | Adventure model budgets by occupied cells (2026-12-26) | planning trial |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -838,3 +839,13 @@ for visually important interactables. Bind each to the reviewed model and keep i
 unadjusted overage visible so permission cannot silently transfer to a replacement.
 The [mercury flask](../../docs/papers/mercury-flask-2026-12-22.md) tests the benefit
 of a distinctive silhouette and the cost of repeating an object many times.
+
+### ADR-774: Adventure model budgets by occupied cells (2026-12-26)
+
+**Status**: planning trial. Complements ADR-643, ADR-648 and ADR-763.
+
+Occupied cells give artists a starting budget before a model has a final silhouette.
+The owner wants the numbers tuned against the library while retaining the current pass/fail checks.
+Compare [footprint, role and height](../../docs/technical/geometry.md#cell-budget-trial) independently
+of projected size. Keep the [comparison](../../docs/papers/geometry-cell-trial.md) separate from
+the immutable overage inventory and model approvals. No model changes follow from the trial alone.

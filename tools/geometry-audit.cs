@@ -8,22 +8,27 @@ using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
 
-// Offline, engine-independent screen-space audit (ADR-643). Run from the repository root.
+// Offline, engine-independent footprint and screen-space audit. Run from the repository root.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 const string root = "src/Godot/EternalWars.Godot.Assets/models";
 const string baseline = "docs/papers/geometry-2026-12-19.csv";
+const string tuning = "tools/geometry-budgets.json";
 if (args is ["--self-test"])
 {
+    _ = CellBudgets.Read(tuning);
     Tests.Run();
     return 0;
 }
-if (args is not ([] or ["--report" or "--review", _]))
+if (args is not ([] or ["--report" or "--review", _] or ["--review", _, _]))
 {
-    Console.Error.WriteLine("dotnet run --file tools/geometry-audit.cs -- [--report output.csv | --review output.csv | --self-test]");
+    Console.Error.WriteLine("dotnet run --file tools/geometry-audit.cs -- [--report output.csv | --review output.csv [budgets.json] | --self-test]");
     return 2;
 }
 
-var review = args is ["--review", _];
+var review = args is ["--review", ..];
+var profile = args.Length == 3 ? args[2] : tuning;
+var trial = review ? CellBudgets.Read(profile) : null;
+var plans = new Dictionary<string, CellPlan>(StringComparer.Ordinal);
 var rows = new List<Result>();
 var copies = 0;
 var placements = new Placements();
@@ -42,9 +47,11 @@ foreach (var file in files)
     foreach (var mesh in Geometry.Read(file))
     {
         var key = path + (mesh.Part is null ? "" : "#" + mesh.Part);
-        // Budget a shared mesh at its smallest nominal placement. Never count its finishes as extra geometry.
-        var samples = placements.For(path, mesh).Select(p => Result.Measure(key, mesh, p, review));
-        rows.Add(samples.OrderBy(r => r.Side).ThenBy(r => r.Use, StringComparer.Ordinal).First());
+        // Keep intake at the smallest nominal projection. The cell trial can bind at a different placement.
+        var samples = placements.For(path, mesh).Select(p => Result.Measure(key, mesh, p, review))
+            .OrderBy(r => r.Side).ThenBy(r => r.Use, StringComparer.Ordinal).ToArray();
+        rows.Add(samples.First());
+        if (trial != null && CellBudgets.Includes(samples[0].Group)) plans.Add(key, trial.Strictest(samples));
     }
 }
 
@@ -74,19 +81,33 @@ foreach (var entry in approvals)
     }
     Console.WriteLine($"Reviewed exception: {row.Key}, {row.Triangles} triangles (cap {row.Cap}). {entry.Reason} See {entry.Evidence}.");
 }
-if (args is ["--report" or "--review", var report])
+if (args is ["--report" or "--review", var report, ..])
 {
-    if (Path.GetFullPath(report).StartsWith(Path.GetFullPath("docs/papers/geometry-"), StringComparison.OrdinalIgnoreCase))
-        throw new ArgumentException("Write the new report under .shots. Keep the dated survey intact.");
+    var destination = Path.GetFullPath(report);
+    if (destination.StartsWith(Path.GetFullPath("docs/papers/geometry-"), StringComparison.OrdinalIgnoreCase)
+        || destination.Equals(Path.GetFullPath(tuning), StringComparison.OrdinalIgnoreCase)
+        || destination.Equals(Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase))
+        throw new ArgumentException("Write the new report under .shots. Keep the survey and profiles intact.");
     using var output = new StreamWriter(report);
     output.WriteLine(review ? Result.ReviewHeader : Result.Header);
     foreach (var row in rows.OrderByDescending(r => r.Over).ThenByDescending(r => r.Travel.Tiny).ThenBy(r => r.Key, StringComparer.Ordinal))
-        output.WriteLine(review ? row.ReviewCsv(approved.GetValueOrDefault(row.Key)) : row.Csv());
+        output.WriteLine(review ? row.ReviewCsv(plans.GetValueOrDefault(row.Key), approved.GetValueOrDefault(row.Key)) : row.Csv());
     if (!review) return 0;
     var runtime = rows.Where(r => r.Cap > 0).ToArray();
     Console.WriteLine($"Travel review of {runtime.Length} runtime meshes at 15 m, 1440p. " +
         $"{runtime.Count(r => r.Over && r.Triangles <= r.PlayCap)} existing overages would fit the projected band. " +
-        $"{runtime.Count(r => r.Flag2)} flagged at 2 px², {runtime.Count(r => r.Flag1)} at 1 px². Intake unchanged.");
+        $"{runtime.Count(r => r.Flag2)} flagged at 2 px², {runtime.Count(r => r.Flag1)} at 1 px².");
+    var compared = runtime.Where(r => plans.ContainsKey(r.Key)).ToArray();
+    bool AbovePlan(Result r) => plans[r.Key].Over(r.Triangles);
+    var method = trial!.TrianglesPerBlock is int perBlock
+        ? $"{perBlock} triangles per {trial.BlockHeight}-high block"
+        : $"{trial.TrianglesPerCell} triangles per cell";
+    if (trial.FullRateLayers is int limit)
+        method += $", {trial.TrianglesPerUpperBlock} per block above layer {limit} in each cell";
+    Console.WriteLine($"Provisional budgets ({method}) for {compared.Length} meshes excluding guards and artifacts: " +
+        $"{compared.Count(AbovePlan)} above trial budgets, {compared.Count(r => r.Over)} above current limits, " +
+        $"{compared.Count(r => r.Over && !AbovePlan(r))} newly within budget, " +
+        $"{compared.Count(r => !r.Over && AbovePlan(r))} newly over. Intake unchanged.");
 }
 
 // The dated report is read-only debt. Never regenerate it to admit an asset.
@@ -113,6 +134,74 @@ record GeometryApproval(string Model, string Group, int Cap, int Maximum, string
         Convert.ToHexStringLower(SHA256.HashData(model)) == Sha256;
 }
 
+// Planning only. These values never participate in Budget.Accept or model-specific approvals.
+record CellPlan(string Group, string Use, int Cells, float Height, bool Tall, int Cap, int? Layers = null)
+{
+    public int? Blocks => checked(Cells * Layers);
+    public bool Over(int triangles) => Cap > 0 && triangles > Cap;
+}
+
+// Support saved flat-cell trials for comparisons. A profile uses either layers or a tall bonus.
+record CellBudgets(int InteractablePercent, int CoverPercent, int? TrianglesPerBlock = null, double? BlockHeight = null,
+    int? TrianglesPerCell = null, float? TallHeight = null, int? TallPercent = null,
+    int? FullRateLayers = null, int? TrianglesPerUpperBlock = null)
+{
+    // Out-of-scope families retain their usual intake checks and have blank trial columns.
+    public static bool Includes(string group) => group is not ("guard" or "artifact" or "source");
+
+    public static CellBudgets Read(string path)
+    {
+        var values = JsonSerializer.Deserialize<CellBudgets>(File.ReadAllText(path), new JsonSerializerOptions
+        {
+            UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+        });
+        if (values is null || !values.Valid)
+            throw new InvalidDataException($"Expected positive role percentages and either block or flat-cell settings in {path}. " +
+                "For a second block rate supply both FullRateLayers and TrianglesPerUpperBlock.");
+        return values;
+    }
+
+    public bool Valid => InteractablePercent > 0 && CoverPercent > 0 &&
+        (this is { TrianglesPerBlock: > 0, BlockHeight: > 0 and <= double.MaxValue,
+                   TrianglesPerCell: null, TallHeight: null, TallPercent: null }
+            ? (FullRateLayers, TrianglesPerUpperBlock) is (null, null) or (> 0, > 0)
+            : this is { TrianglesPerBlock: null, BlockHeight: null, TrianglesPerCell: > 0,
+                        TallHeight: > 0 and <= float.MaxValue, TallPercent: > 0,
+                        FullRateLayers: null, TrianglesPerUpperBlock: null });
+
+    private long PerCell(int layers)
+    {
+        // The first layers repeat in every footprint cell, even on wide models.
+        var lower = Math.Min(layers, FullRateLayers ?? layers);
+        return checked((long)lower * TrianglesPerBlock!.Value + (long)(layers - lower) * TrianglesPerUpperBlock.GetValueOrDefault());
+    }
+
+    // Samples already follow the intake order, so ties use the smallest projection.
+    public CellPlan Strictest(IEnumerable<Result> samples) =>
+        samples.Select(r => Estimate(r.Pose, r.FittedHeight)).MinBy(p => p.Cap)!;
+
+    public CellPlan Estimate(Pose pose, float height)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pose.Cells);
+        if (!float.IsFinite(height) || height < 0) throw new ArgumentOutOfRangeException(nameof(height));
+        var percent = pose.Group switch
+        {
+            "cover" => CoverPercent,
+            "tree" or "deadtree" or "shrub" or "obstacle" or "scenery" => 100,
+            "pickup" or "site" or "town" or "mine" => InteractablePercent,
+            _ => throw new InvalidDataException($"Choose a geometry role for {pose.Group}."),
+        };
+        // Charge every occupied cell for each started layer, including the first for a flat patch.
+        int? layers = BlockHeight is double step ? checked((int)Math.Max(1, Math.Ceiling(height / step))) : null;
+        var tall = layers is null && pose.Group != "cover" && height >= TallHeight;
+        var cap = layers is int count
+            ? checked((int)(PerCell(count) * pose.Cells * percent / 100))
+            : checked((int)((long)TrianglesPerCell!.Value * pose.Cells * percent * (tall ? TallPercent!.Value : 100) / 10000));
+        if (cap == 0) throw new InvalidDataException("A runtime cell budget must allow at least one triangle.");
+        return new(pose.Group, pose.Use, pose.Cells, height, tall, cap, layers);
+    }
+}
+
 static class Budget
 {
     // Equivalent side of the projected bounding rectangle at travel zoom, in pixels.
@@ -137,7 +226,7 @@ static class Budget
         count <= cap || (oldCap > 0 && previous > oldCap && cap >= oldCap && count <= previous);
 }
 
-record Pose(string Group, string Use, Vector3 Scale, float Yaw = 0, float Lift = 0)
+record Pose(string Group, string Use, Vector3 Scale, float Yaw = 0, float Lift = 0, int Cells = 1)
 {
     // Choose the reference camera by gameplay role before fitting the model into a size band.
     public (int Width, int Height) Target => Group switch
@@ -244,14 +333,15 @@ class Placements
                             _ => Math.Min(.5f, tiles * 1.05f / width),
                         };
                         if (model.Role != SceneryRole.Shrub) factor *= 1.18f;
-                        yield return new(model.Role.ToString().ToLowerInvariant(), variant, fit * factor, yaw);
+                        yield return new(model.Role.ToString().ToLowerInvariant(), variant, fit * factor, yaw,
+                            Cells: site?.Footprint.OccupiedCells.Count ?? 1);
                     }
                     else
                     {
                         var fp = site!.Footprint;
                         var factor = Math.Min(1, Math.Min(fp.Width / bounds.X, fp.Height / bounds.Z));
                         if (site.Id.StartsWith("scenery.mountain.", StringComparison.Ordinal)) fit.Y *= .52f;
-                        yield return new("scenery", variant, fit * factor, yaw);
+                        yield return new("scenery", variant, fit * factor, yaw, Cells: fp.OccupiedCells.Count);
                     }
                 }
                 break;
@@ -265,7 +355,8 @@ class Placements
         if (BuildingLayout.Applies(site))
         {
             var layout = BuildingLayout.Fit(fp, size.X, size.Z, 9);
-            return new(site.Town.HasValue ? "town" : "site", name, new(layout.Scale), -layout.Degrees);
+            return new(site.Town.HasValue ? "town" : "site", name, new(layout.Scale), -layout.Degrees,
+                Cells: fp.OccupiedCells.Count);
         }
         var mine = fp == BuiltInMapObjects.MineFootprint;
         var lumber = site.Id == "pile.lumber";
@@ -282,8 +373,11 @@ class Placements
             BuiltInMapObjects.PandorasBox or BuiltInMapObjects.SupplyCrates => 1.2f,
             "pile.gold" => 1.3f, "pile.lumber" => .8f, _ => 1,
         };
+        // Both normal and compact mine layouts use the same yard, with a different visit cell.
+        var cells = mine ? Math.Min(fp.OccupiedCells.Count, BuiltInMapObjects.CompactMineFootprint.OccupiedCells.Count)
+                         : fp.OccupiedCells.Count;
         return new(mine ? "mine" : site.ArtifactTier.HasValue ? "artifact" : "pickup", name, plan * factor, -degrees,
-            site.ArtifactTier.HasValue ? .13f : 0);
+            site.ArtifactTier.HasValue ? .13f : 0, cells);
     }
 }
 
@@ -437,7 +531,7 @@ record Sample(double Side, double Tiny, double Subpixel, double ScaledTiny)
         .5f * MathF.Abs((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X));
 }
 
-record Result(string Key, Pose Pose, int Triangles, int Surfaces, Sample Travel, Sample Close, Sample Far)
+record Result(string Key, Pose Pose, int Triangles, int Surfaces, float FittedHeight, Sample Travel, Sample Close, Sample Far)
 {
     public string Group => Pose.Group;
     public string Use => Pose.Use;
@@ -455,18 +549,21 @@ record Result(string Key, Pose Pose, int Triangles, int Surfaces, Sample Travel,
         var centre = pose.Group == "guard" ? Vector3.Zero : mesh.Min + mesh.Size * new Vector3(.5f, 0, .5f);
         var turn = Matrix4x4.CreateRotationY(pose.Yaw * MathF.PI / 180);
         var points = mesh.Points.Select(p => Vector3.Transform(p - centre, turn) * pose.Scale).ToArray();
-        return new(key, pose, mesh.Indices.Length / 3, mesh.Surfaces, Sample.Project(points, mesh.Indices, 16, pose),
+        return new(key, pose, mesh.Indices.Length / 3, mesh.Surfaces, mesh.Size.Y * pose.Scale.Y,
+            Sample.Project(points, mesh.Indices, 16, pose),
             Sample.Project(points, mesh.Indices, 6, pose), Sample.Project(points, mesh.Indices, 40, pose))
         {
             Play = review ? Sample.Project(points, mesh.Indices, 15, pose, playCamera: true) : null,
         };
     }
 
-    public const string ReviewHeader = "model,group,placement,triangles,cap,over,side_px,play_side_px,play_band_cap,play_under_2_pct,play_under_1_pct,play_720_under_2_pct,flag_2,flag_1,exception_limit";
-    public string ReviewCsv(int exceptionLimit = 0) =>
+    public const string ReviewHeader = "model,group,placement,triangles,cap,over,side_px,play_side_px,play_band_cap,play_under_2_pct,play_under_1_pct,play_720_under_2_pct,flag_2,flag_1,exception_limit,cell_group,cell_placement,cells,fitted_height,tall,cell_cap,cell_over,layers,blocks";
+    public string ReviewCsv(CellPlan? plan, int exceptionLimit = 0) =>
         $"{Key},{Group},{Use},{Triangles},{Cap},{(Over ? 1 : 0)},{Side:F2},{Review.Side:F2},{PlayCap}," +
         $"{100*Review.Tiny/Triangles:F2},{100*Review.Subpixel/Triangles:F2},{100*Review.ScaledTiny/Triangles:F2}," +
-        $"{(Flag2 ? 1 : 0)},{(Flag1 ? 1 : 0)},{exceptionLimit}";
+        $"{(Flag2 ? 1 : 0)},{(Flag1 ? 1 : 0)},{exceptionLimit}," +
+        (plan is null ? ",,,,,,,," :
+            $"{plan.Group},{plan.Use},{plan.Cells},{plan.Height:R},{(plan.Tall ? 1 : 0)},{plan.Cap},{(plan.Over(Triangles) ? 1 : 0)},{plan.Layers},{plan.Blocks}");
 
     public const string Header = "model,group,placement,triangles,cap,over,side_px,under_2_count,under_2_pct,under_1_pct,low_under_2_pct,close_under_2_pct,far_under_2_pct,surfaces,scale_x,scale_y,scale_z,yaw,lift,width,height";
     public string Csv() =>
@@ -504,7 +601,6 @@ static class Tests
         var peer = Result.Measure("test", m, reward.Pose, review: true);
         Check(review.Csv() == r.Csv() && review.Cap == r.Cap && r.Play is null);
         Check(review.Play == peer.Play && review.Play is { Tiny: 0, ScaledTiny: 1 });
-        Check(review.ReviewCsv().Split(',').Length == Result.ReviewHeader.Split(',').Length);
         var flagged = review with { Triangles = 1000, Play = new Sample(72, 900, 899, 999) };
         Check(flagged.Flag2 && !flagged.Flag1 && flagged.PlayCap == 999 && flagged.Cap == 256);
         // An exception leaves the raw cap and density flags intact, even on a reviewed model.
@@ -522,6 +618,47 @@ static class Tests
         Check(!(approval with { Evidence = "../other.md" }).Matches(pickup));
         var larger = Result.Measure("test", m, new("cover", "test", new(2)));
         Check(larger.Travel.Tiny == 0 && larger.Side > r.Side);
+
+        // Use a fixed test profile so editing the trial settings doesn't require changing tests.
+        var trial = new CellBudgets(150, 100, TrianglesPerBlock: 1000, BlockHeight: .25,
+            FullRateLayers: 8, TrianglesPerUpperBlock: 500);
+        CellPlan Plan(string group, int cells, float height) =>
+            trial.Estimate(new(group, "test", Vector3.One, Cells: cells), height);
+        Check(trial.Valid && !(trial with { TallPercent = 133 }).Valid && !(trial with { BlockHeight = 0 }).Valid);
+        Check(!(trial with { FullRateLayers = null }).Valid && !(trial with { TrianglesPerUpperBlock = null }).Valid);
+        Check(!(trial with { FullRateLayers = 0 }).Valid && !(trial with { TrianglesPerUpperBlock = -1 }).Valid);
+        Check(Plan("cover", 1, .2f) is { Blocks: 1, Cap: 1000 });
+        Check(Plan("tree", 1, 2f).Cap == 8000 && Plan("tree", 1, MathF.BitIncrement(2f)).Cap == 8500);
+        Check(Plan("tree", 1, 2.5f) is { Tall: false, Blocks: 10, Cap: 9000 });
+        Check(Plan("obstacle", 2, 2.5f) is { Layers: 10, Blocks: 20, Cap: 18000 });
+        Check(Plan("site", 2, 2.5f).Cap == 27000 && Plan("site", 1, 2.25f).Cap == 12750);
+        var uniform = trial with { FullRateLayers = null, TrianglesPerUpperBlock = null };
+        Check(uniform.Valid && uniform.Estimate(new("tree", "test", Vector3.One), 2.5f).Cap == 10000);
+        Check(Plan("pickup", 1, .25f).Cap == 1500 && Plan("pickup", 1, MathF.BitIncrement(.25f)).Cap == 3000);
+        Check(Plan("scenery", 6, 1.5f) is { Layers: 6, Blocks: 36, Cap: 36000 });
+        Check(Plan("site", 6, 1.5f).Cap == 54000 && Plan("town", 45, 4).Cap == 810000);
+        var flat = new CellBudgets(133, 20, TrianglesPerCell: 6000, TallHeight: 2.05f, TallPercent: 133);
+        Check(flat.Valid && !(flat with { FullRateLayers = 8, TrianglesPerUpperBlock = 500 }).Valid);
+        Check(flat.Estimate(new("site", "test", Vector3.One, Cells: 6), 2.05f)
+            is { Tall: true, Blocks: null, Cap: 63680 });
+        Check(CellBudgets.Includes("pickup") && !CellBudgets.Includes("guard")
+            && !CellBudgets.Includes("artifact") && !CellBudgets.Includes("source"));
+        var skipped = peer.ReviewCsv(null).Split(',');
+        Check(skipped.Length == Result.ReviewHeader.Split(',').Length && skipped[^9..].All(string.IsNullOrEmpty));
+        var placements = new Placements();
+        var building = new Geometry(null, [Vector3.Zero, new(1, 4, 0), new(0, 0, 1)], [0, 1, 2], 1);
+        var tree = Result.Measure("test", building, new("tree", "test", new(.4f), Lift: 2));
+        Check(trial.Strictest([tree]).Layers == 7 && tree.FittedHeight == 1.6f);
+        var yard = placements.For("objects/object_mine_gold.glb", building).Single();
+        Check(yard.Cells == 6 && trial.Estimate(yard, 1).Cap == 36000);
+        Check(placements.For("objects/object_town_haven.glb", building).Single().Cells == 45);
+        var wide = r with { Pose = r.Pose with { Cells = 2 } };
+        Check(trial.Strictest([wide, larger]).Cells == 1);
+        var plan = trial.Strictest([flagged]);
+        Check(flagged.Over && !plan.Over(flagged.Triangles) && plan.Over(1001) && !plan.Over(1000));
+        Check(review.ReviewCsv(plan).Split(',').Length == Result.ReviewHeader.Split(',').Length);
+        Check((trial with { TrianglesPerBlock = 750 }).Strictest([flagged]).Over(flagged.Triangles));
+        Check(flagged.Cap == 256 && approval.Matches(pickup));
         Console.WriteLine("Geometry checks passed.");
     }
 }

@@ -12,6 +12,8 @@
 - [Rock and sight](../docs/design/adventure-map.md#fog-of-war) (ADR-765). Older replay commands and seeded AI choices can differ near rock.
 
 - **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
+  Review [models over budget and below half](../docs/papers/geometry-cell-trial.md#models-by-budget-use) under the [quarter-cell rates](../docs/technical/geometry.md#cell-budget-trial)
+  before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep models and intake checks unchanged.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.
   Investigate [handover spikes and variable editor painting](../docs/papers/native-map-detail-2026-12-22.md#large-map).

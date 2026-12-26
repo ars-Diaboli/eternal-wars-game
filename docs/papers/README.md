@@ -56,6 +56,9 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [interactables-2026-12-26](interactables-2026-12-26.md) | Rendering | Active | ADR-763 |
 | [mercury-flask-2026-12-22](mercury-flask-2026-12-22.md) | Rendering | Historical | ADR-763 |
 | [geometry-intake-2026-12-22](geometry-intake-2026-12-22.md) | Rendering | Active | ADR-643, ADR-648 |
+| [geometry-cell-trial](geometry-cell-trial.md) | Rendering | Active | ADR-774 |
+| [geometry-over-budget](geometry-over-budget.md) | Rendering | Active | ADR-774 |
+| [geometry-below-half](geometry-below-half.md) | Rendering | Active | ADR-774 |
 | [integrated-map-detail-2026-12-22](integrated-map-detail-2026-12-22.md) | Rendering | Active | ADR-752 |
 | [native-map-detail-2026-12-22](native-map-detail-2026-12-22.md) | Rendering | Active | ADR-750 |
 | [geometry-targets-2026-12-19](geometry-targets-2026-12-19.md) | Rendering | Historical | — |
