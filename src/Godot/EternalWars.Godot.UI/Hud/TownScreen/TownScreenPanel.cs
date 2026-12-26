@@ -61,23 +61,15 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private readonly TownLoadingPanel _loading = new();
     private readonly TextureRect _portrait = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered, CustomMinimumSize = UiSizes.Square(EmblemSize) };
     private readonly Button _governor = new();
-    /// <summary>The windows' quick buttons, the governor's, then the built buildings without a quick button, <see cref="GridRows"/> high.</summary>
-    private readonly GridContainer _windowGrid = Grid(1);
-    private readonly List<Button> _buildingButtons = [];
+    // Eight services and the governor keep their positions in every town.
+    private readonly GridContainer _windowGrid = Grid(3);
+    private readonly Button _transformAction = new() { Visible = false };
     private readonly HBoxContainer _income = new();
     private readonly Label _growth = new() { MouseFilter = MouseFilterEnum.Pass };
     private Books.SpellBookView? _tavernBook; // a tavern hero's book over the screen (ADR-508), made when first opened: a node never in the tree is never freed
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Button _upgradeAll = new() { Text = Texts.Key("town.screen.upgrade-all") };
-    /// <summary>The quick recruitment row: a slot per line with how many wait (<see cref="RecruitmentWindowSection.ShowQuickRecruit"/>).</summary>
-    private readonly HBoxContainer _quickRecruit = new();
-
-    /// <summary>The room the quick recruitment row has on the bar; the row is fitted into it (<see cref="RecruitmentWindowSection.FitQuickRecruit"/>).</summary>
-    private readonly Control _quickRecruitFrame = new()
-    {
-        SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(32),
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
+    private readonly GridContainer _quickRecruit = new() { Columns = 4 };
 
     /// <summary>Recruits the most of every line, top tier first, after its summary (as the recruitment window's Recruit all).</summary>
     private readonly Button _recruitAll = new() { Text = Texts.Key("town.screen.recruit-all") };
@@ -104,6 +96,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private ScrollContainer? _windowScroll;
 
     private VBoxContainer? _windowBody;
+    private HBoxContainer? _tavernHeader;
 
     private readonly DefencesWindowSection _defencesSection;
     private readonly HallWindowSection _hallSection;
@@ -120,9 +113,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     internal CreatureId? Dwelling => _dwelling;
 
-    internal HBoxContainer QuickRecruit => _quickRecruit;
-
-    internal Control QuickRecruitFrame => _quickRecruitFrame;
+    internal GridContainer QuickRecruit => _quickRecruit;
 
     internal Books.SpellBookView? TavernBook { get => _tavernBook; set => _tavernBook = value; }
 
@@ -273,11 +264,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
             .On<DecisionResolved>(events)
             .On<TurnStarted>(events);
         var header = new TownScreenPart(this, _income, ShowHeader, (refresh, all) => refresh.OnBuildings(all, this));
-        var strip = new TownScreenPart(this, _windowGrid, town =>
-        {
-            ShowStrip(town);
-            ShowQuick(town); // the Tavern button's next hire
-        }, (refresh, all) => refresh.On<HeroHired>(all).On<HeroDismissed>(all).OnBuildings(all, this));
+        var strip = new TownScreenPart(this, _windowGrid, ShowQuick, (refresh, all) => refresh.OnBuildings(all, this));
         // Swap, Exchange, Upgrade all and Recruit all: recruitment's events (who waits, the armies' room, the visitor, the treasury).
         var buttons = new TownScreenPart(this, _upgradeAll, ShowTownButtons, (refresh, all) => _recruitmentSection.RecruitmentEvents(refresh.OnBuildings(all, this), all));
         // Growth counts the owner's heroes' artifacts (the Legion pieces, ADR-111): any hero coming, going or changing what it carries.
@@ -395,7 +382,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         {
             CustomMinimumSize = window switch
             {
-                TownWindow.Tavern => new Vector2(0, size.Y + UiSpacing.ScreenEdge * 2), // a little taller, for the sheet
+                TownWindow.Tavern => Vector2.Zero,
                 TownWindow.Recruitment => new Vector2(0, room.Y),
                 TownWindow.Dwelling => UiSizes.Size(800, 475).Min(room),
                 TownWindow.Blacksmith => UiSizes.Size(650, 460).Min(room),
@@ -415,9 +402,16 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _windowScroll.AddChild(_windowBody);
         _window.Content.AddChild(_windowScroll);
         _windowHost.AddChild(_window);
-        if (window == TownWindow.Caravan)
+        if (window == TownWindow.Tavern)
         {
-            ReportLayout.Fit(frame, _windowScroll, _windowBody, _windowHost);
+            _tavernHeader = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _tavernHeader.AddThemeConstantOverride("separation", UiSpacing.Section);
+            frame.AddToHeader(_tavernHeader);
+        }
+
+        if (window is TownWindow.Caravan or TownWindow.Tavern)
+        {
+            ReportLayout.Fit(frame, _windowScroll, _windowBody, _windowHost, fitColumns: window == TownWindow.Tavern);
         }
 
         _dim.Visible = true;
@@ -470,6 +464,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         _windowPart = null;
         _windowScroll = null;
         _windowBody = null;
+        _tavernHeader = null;
         _hallSection.Close();
         _dim.Visible = false;
     }
@@ -672,6 +667,12 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     /// <summary>Greys the quick buttons whose building <paramref name="town"/> has not built (ADR-435), the reason as their tooltip.</summary>
     private void ShowQuick(Town town)
     {
+        _transformAction.Visible = town.Level(UndeadTransformer.Building) > 0;
+        if (_transformAction.Visible)
+        {
+            _transformAction.SetLabel(BuildingName(town, UndeadTransformer.Building));
+        }
+
         foreach (var (window, button) in _quick)
         {
             var refusal = Unbuilt(town, TownService.Quick[window]);

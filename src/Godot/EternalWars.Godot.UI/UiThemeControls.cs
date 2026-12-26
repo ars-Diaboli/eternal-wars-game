@@ -53,7 +53,7 @@ public static partial class UiTheme
         }
 
         theme.SetTypeVariation(BarPanel, "PanelContainer");
-        theme.SetStylebox("panel", BarPanel, UiFrames.Themed(BevelKind.Panel, padding, flat: Box(Background, Border, padding)));
+        theme.SetStylebox("panel", BarPanel, UiFrames.Themed(BevelKind.Panel, UiSpacing.Cell, flat: Box(Background, Border, UiSpacing.Cell)));
 
         // Tabs: the chosen tab joins the panel below it.
         foreach (var type in new[] { "TabContainer", "TabBar" })

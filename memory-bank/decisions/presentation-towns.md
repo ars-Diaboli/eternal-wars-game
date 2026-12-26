@@ -17,16 +17,17 @@
 | [304](#adr-304-town-screen-step-3-tasks-5-and-6-the-bronze-outline-picking-unused-land-the-ring-of-plots-show-in-town-and-the-construction-scene-town-14-town-15-adr-090-adr-292-2026-11-23) | Town screen step 3, tasks 5 and 6: the bronze outline, picking unused land, the ring of plots, "Show in town" and the construction scene (TOWN-14, TOWN-15, ADR-090, ADR-292, 2026-11-23) | implemented |
 | [306](#adr-306-town-screen-step-3-task-7-the-fade-through-black-into-the-hero-shot-and-the-layout-loaded-ahead-town-23-adr-090-adr-292-2026-11-23) | Town screen step 3, task 7: the fade through black into the hero shot and the layout loaded ahead (TOWN-23, ADR-090, ADR-292, 2026-11-23) | implemented; partly superseded by ADR-558 |
 | [308](#adr-308-town-screen-step-3-task-8-the-budget-overlay-the-town-scenes-budget-set-and-a-layouts-resources-let-go-town-23-adr-294-adr-306-2026-11-23) | Town screen step 3, task 8: the budget overlay, the town scene's budget set and a layout's resources let go (TOWN-23, ADR-294, ADR-306, 2026-11-23) | implemented; partly superseded by ADR-558 |
-| [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | partly superseded by ADR-692 |
+| [481](#adr-481-the-taverns-portraits-and-the-picked-heros-sheet-the-hero-screens-formation-as-radio-buttons-owner-adr-296-adr-407-2026-12-05) | The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05) | partly superseded by ADR-692 and ADR-784 |
 | [497](#adr-497-towns-fill-their-7--7-footprint-a-cut-cornered-curtain-wall-a-set-back-gatehouse-a-citadel-a-landmark-per-faction-and-streets-drawn-at-93--so-no-piece-reaches-a-free-cell-owner-adr-492-2026-12-05) | Towns fill their 7 × 7 footprint: a cut-cornered curtain wall, a set-back gatehouse, a citadel, a landmark per faction and streets, drawn at 93 % so no piece reaches a free cell (owner, ADR-492, 2026-12-05) | implemented |
 | [500](#adr-500-the-taverns-sheet-is-the-hero-screens-card-the-hero-as-hiring-brings-it-its-skills-as-tiles-its-spells-artifacts-and-army-owner-adr-481-2026-12-06) | The tavern's sheet is the hero screen's card: the hero as hiring brings it, its skills as tiles, its spells, artifacts and army (owner, ADR-481, 2026-12-06) | implemented |
 | [504](#adr-504-the-town-screen-is-its-3d-scene-over-one-bottom-bar-of-icon-grids-the-emblem-the-heroes-buttons-the-armies-the-stacks-actions-the-windows-and-the-quick-recruitment-row-owner-adr-296-adr-407-2026-12-06) | The town screen is its 3D scene over one bottom bar of icon grids: the emblem, the heroes' buttons, the armies, the stacks' actions, the windows and the quick recruitment row (owner, ADR-296, ADR-407, 2026-12-06) | implemented |
-| [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | implemented |
-| [512](#adr-512-the-taverns-sheet-keeps-its-boxes-in-place-the-skills-beside-the-card-scrolling-up-and-down-under-them-the-army-under-it-the-artifacts-as-large-as-the-skills-scrolling-sideways-the-window-as-wide-as-its-content-owner-adr-508-2026-12-06) | The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06) | implemented |
+| [508](#adr-508-the-taverns-card-has-no-portrait-no-morale-luck-or-scouting-and-no-bars-experience-mana-and-movement-as-stats-the-tiles-under-them-owner-adr-500-2026-12-06) | The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06) | partly superseded by ADR-784 |
+| [512](#adr-512-the-taverns-sheet-keeps-its-boxes-in-place-the-skills-beside-the-card-scrolling-up-and-down-under-them-the-army-under-it-the-artifacts-as-large-as-the-skills-scrolling-sideways-the-window-as-wide-as-its-content-owner-adr-508-2026-12-06) | The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06) | partly superseded by ADR-784 |
 | [516](#adr-516-the-recruitment-window-as-three-columns-the-towns-creatures-by-tier-the-picked-ones-card-with-recruit-and-recruit-all-and-its-portrait-large-on-its-factions-backdrop-owner-adr-296-2026-12-06) | The recruitment window as three columns: the town's creatures by tier, the picked one's card with Recruit and Recruit all, and its portrait large on its faction's backdrop (owner, ADR-296, 2026-12-06) | implemented |
 | [545](#adr-545-the-town-screens-parts-take-the-towns-buildings-themselves-and-the-lists-wait-while-hidden-adr-308-adr-504-adr-521-2026-12-12) | The town screen's parts take the town's buildings themselves, and the lists wait while hidden (ADR-308, ADR-504, ADR-521, 2026-12-12) | implemented |
 | [688](#adr-688-town-service-previews-2026-12-20) | Town service previews (2026-12-20) | implemented |
 | [695](#adr-695-town-recruitment-and-bulk-action-buttons-2026-12-20) | Town recruitment and bulk action buttons (2026-12-20) | implemented |
+| [784](#adr-784-keep-tavern-hiring-visible-at-720p-2026-12-27) | Keep Tavern hiring visible at 720p (2026-12-27) | implemented |
 
 ### ADR-246: Town screen overhaul: a 3D town scene with full town windows, planned in six steps (owner, ADR-050, ADR-114, ADR-223, 2026-11-20)
 **Status**: accepted (the direction and the plan); nothing built. Supersedes ADR-050's "the town screen is 2D, also in the 3D game"
@@ -333,7 +334,7 @@ TOWN-15 is ADR-291. The plan's step-by-step implementation is in its [roadmap](.
 - Smokes `game-town-open` and `game-town-build` show the 3D scene (Haven's, since ADR-297); their descriptions say so.
 
 ### ADR-481: The tavern's portraits and the picked hero's sheet; the hero screen's formation as radio buttons (owner, ADR-296, ADR-407, 2026-12-05)
-**Status**: implemented (2026-12-05). ADR-692 supersedes the formation controls only.
+**Status**: implemented (2026-12-05). ADR-692 supersedes the formation controls. ADR-784 supersedes placement of Hire.
 
 - **Tavern window** (owner): the heroes for hire are large portraits (128 px) with only the name under them, two to a row; a click picks
   one, rimmed in the player's colour as in the hero list, and the window keeps the pick while it is built again. Beside them the picked
@@ -409,7 +410,7 @@ action grid, the towns listed as on the adventure map, a quick recruitment row l
 - Smoke `game-town-open`, `game-town-recruit` (the Pikeman's cell), `game-town-armies`, `game-town-exchange`, `game-town-tooltips`.
 
 ### ADR-508: The tavern's card has no portrait, no morale, luck or scouting and no bars: experience, mana and movement as stats, the tiles under them (owner, ADR-500, 2026-12-06)
-**Status**: implemented (2026-12-06). Changes ADR-500's card. The owner's note, on a screenshot of the tavern: drop the hero's portrait
+**Status**: implemented (2026-12-06). ADR-784 moves the trait tiles beneath artifacts. Changes ADR-500's card. The owner's note, on a screenshot of the tavern: drop the hero's portrait
 and the morale, luck and scouting row; show experience, mana and movement in their place the same way; the preferred creature and
 specialty below the stats.
 
@@ -426,7 +427,7 @@ specialty below the stats.
   Escape before the window. Smoke `game-tavern-book` (Ivo Varro's card, his book, the two Escapes).
 
 ### ADR-512: The tavern's sheet keeps its boxes in place: the skills beside the card scrolling up and down, under them the army, under it the artifacts as large as the skills scrolling sideways; the window as wide as its content (owner, ADR-508, 2026-12-06)
-**Status**: implemented (2026-12-06). Changes ADR-500's three columns and ADR-505's army under the right-hand columns. The owner's notes,
+**Status**: implemented (2026-12-06). ADR-784 supersedes artifact placement and scrolling. Changes ADR-500's three columns and ADR-505's army under the right-hand columns. The owner's notes,
 over three screenshots of the tavern: the army at the sheet's foot under the card; the artifact and unit icons the size of the skill
 icons; drop the empty space, the window narrower; the artifacts under the army, scrolling sideways from seven; the skills scrolling when
 the groups do not fit; nothing moving when the content changes (one skill group or two).
@@ -513,3 +514,16 @@ The owner accepted [finding 02](../../docs/papers/game-ui-review-2026-12-20.md#a
 Two sizes of the same pennant made browsing and bulk recruitment hard to distinguish. Different silhouettes
 let both bulk actions share the [town service grid's dimensions](../../docs/design/presentation.md#town-screen)
 while preserving the existing purchase preview and confirmation.
+
+### ADR-784: Keep Tavern hiring visible at 720p (2026-12-27)
+
+**Status**: implemented. Supersedes the Tavern placement in ADR-481, ADR-508 and ADR-512.
+
+With four offers the taller hero sheet pushed Hire below the visible town area. Use the available width
+for a third column, keep hiring outside the scrolling content and centre the town controls with equal
+vertical padding. Keep the service grid at 3×3 so additional buildings never shift the controls or crowd
+quick recruitment. Building plots retain their information and the Transformer sits beside the army actions.
+Use two rows of seven shortcuts in total so towns with nine built dwellings retain readable creature counts.
+Keep tier order stable as stock changes and leave the complete list in Recruitment.
+This preserves the portrait and army slot sizes at 1280 × 720. See the
+[town screen](../../docs/design/presentation/towns.md#town-screen).

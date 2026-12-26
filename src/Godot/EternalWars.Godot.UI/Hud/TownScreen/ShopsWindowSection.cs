@@ -208,7 +208,7 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
     /// <summary>The hero picked in the tavern window, kept while the window is built again (a hire, the treasury).</summary>
     private HeroTypeId? _tavernPick;
 
-    internal void FillTavern(Town town, VBoxContainer body)
+    internal void FillTavern(Town town, VBoxContainer body, HBoxContainer top)
     {
         var state = panel.State;
         if (town.Level(BuiltInBuildings.Tavern) < 1)
@@ -217,30 +217,31 @@ internal sealed class ShopsWindowSection(TownScreenPanel panel)
             return;
         }
 
-        // The guild and the week's rumour on one line above the offers (ADR-481).
-        var top = new HBoxContainer();
-        top.AddThemeConstantOverride("separation", UiSpacing.Section);
         var closed = ThievesGuild.Closed(state)?.Text;
         var guild = new Button
         {
             Text = Texts.Key("town.thieves-guild"),
             Disabled = closed is not null,
             TooltipText = closed ?? Texts.Line("town.thieves-guild.tip"),
-        }.WithIcon(UiIcon.ThievesGuild);
+        }.WithIcon(UiIcon.ThievesGuild, 28);
         guild.Pressed += () => panel.RequestGuild();
         top.AddChild(guild);
         if (TavernRules.Rumour(state, panel.Player) is { } rumour)
         {
             var note = TownScreenPanel.Note(Texts.Line("town.shops-window.rumour", ("rumour", rumour)));
             note.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            note.MaxLinesVisible = 2;
+            note.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            note.TooltipText = note.Text;
             top.AddChild(note);
         }
 
-        body.AddChild(top);
+        var hiring = new VBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        top.AddChild(hiring);
         var offers = TavernRules.Offers(state, panel.Player, town);
         body.AddChild(offers.Count == 0
             ? new Label { Text = Texts.Key("town.shops-window.nobody-for-hire") }
-            : TavernCard.Offers(panel.Session, town, offers, _tavernPick, hero => _tavernPick = hero, text => panel.Status.Text = text, OpenTavernBook));
+            : TavernCard.Offers(panel.Session, town, hiring, offers, _tavernPick, hero => _tavernPick = hero, text => panel.Status.Text = text, OpenTavernBook));
     }
 
     /// <summary>

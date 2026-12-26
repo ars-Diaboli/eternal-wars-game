@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Tavern and town controls](../docs/design/presentation/towns.md#town-screen) at minimum resolution (ADR-784). Check with `game-tavern-720p` and `game-tavern-book`.
+
 - [Per-hero route previews](../docs/design/adventure-map.md#movement) persist across stops, selection changes, turns and saves (ADR-771, ADR-772).
 - [Manual travel stops](../docs/design/adventure-map.md#movement) (ADR-770). Movement commands record interrupted routes.
 - [Continuous flight and forward landings](../docs/design/adventure-map.md#movement) (ADR-768, ADR-769). Review guard bypass and movement savings during spell balancing.

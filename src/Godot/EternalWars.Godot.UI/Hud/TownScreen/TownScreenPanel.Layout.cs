@@ -117,9 +117,6 @@ public partial class TownScreenPanel
     private static readonly int StripIconSize =
         ((((int)ArmyBar.SlotSize.Y * 2) + UiSpacing.Cell - (3 * UiSpacing.Cell)) / 4) - (2 * UiIcons.IconPadding);
 
-    /// <summary>The rows of the button grids: three squares are as tall as the two army rows.</summary>
-    private const int GridRows = 3;
-
     /// <summary>
     /// Town service and bulk action buttons use the same icon size, padding and hit area (ADR-695).
     /// The text becomes the status label and the name scripts press it by. It stays visible if the icon is missing.
@@ -151,12 +148,18 @@ public partial class TownScreenPanel
         _portrait.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _portrait.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
         _portrait.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-        void FitEmblem() => _portrait.CustomMinimumSize = UiSizes.Square(Size.X < 1440 ? 64 : EmblemSize);
+        void FitEmblem()
+        {
+            var compact = Size.X < 1440;
+            _portrait.CustomMinimumSize = UiSizes.Square(compact ? 64 : EmblemSize);
+            row.AddThemeConstantOverride("separation", compact ? 2 : UiSpacing.Row);
+        }
         Resized += FitEmblem;
         FitEmblem();
         row.AddChild(_portrait);
         row.AddChild(new VSeparator());
         row.AddChild(HeroButtons());
+        _armies.Rows.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(_armies.Rows);
         _actions.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         row.AddChild(_actions);
@@ -172,7 +175,7 @@ public partial class TownScreenPanel
 
         GridButton(_governor, UiIcon.Governor);
         _governor.Pressed += () => ShowWindow(TownWindow.Governor);
-        _windowGrid.AddChild(_governor); // before the buildings, which come and go with the town shown
+        _windowGrid.AddChild(_governor);
         row.AddChild(_windowGrid);
         row.AddChild(new VSeparator());
         GridButton(_upgradeAll, UiIcon.UpgradeAll);
@@ -192,22 +195,49 @@ public partial class TownScreenPanel
                 _recruitmentSection.RecruitAll(town);
             }
         };
-        // On the right: the income, the growth, Upgrade all and Recruit all over the status line, and the quick recruitment row filling the rest.
+        // Economy and bulk actions share the top line. The shortcuts below stay the size of service buttons.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        var info = new HFlowContainer();
-        info.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
-        info.AddChild(_income);
-        info.AddChild(_growth);
-        var all = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        right.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var info = new HBoxContainer();
+        info.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var economy = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        economy.AddThemeConstantOverride("separation", 0);
+        var daily = new ScrollContainer
+        {
+            VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
+        };
+        daily.AddChild(_income);
+        economy.AddChild(daily);
+        _growth.AddThemeFontSizeOverride("font_size", UiFonts.CaptionSize);
+        _growth.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        economy.AddChild(_growth);
+        info.AddChild(economy);
+        var all = new HBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
         all.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        GridButton(_transformAction, UiIcon.Transformer);
+        _transformAction.Pressed += () => ShowWindow(TownWindow.Transformer);
+        _transformAction.WithInfo(detailed => InfoSheets.Building(State, Current!, UndeadTransformer.Building, detailed));
+        all.AddChild(_transformAction);
         all.AddChild(_upgradeAll);
         all.AddChild(_recruitAll);
         info.AddChild(all);
         right.AddChild(info);
-        right.AddChild(_status);
-        _quickRecruitFrame.AddChild(_quickRecruit);
-        _quickRecruitFrame.Resized += _recruitmentSection.FitQuickRecruit;
-        right.AddChild(_quickRecruitFrame);
+        var lower = new HBoxContainer();
+        lower.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        _quickRecruit.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        _quickRecruit.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
+        lower.AddChild(_quickRecruit);
+        var message = new ScrollContainer
+        {
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        };
+        _status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _status.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
+        message.AddChild(_status);
+        lower.AddChild(message);
+        right.AddChild(lower);
         row.AddChild(right);
         return bar;
     }
@@ -268,9 +298,7 @@ public partial class TownScreenPanel
         _portrait.Texture = Heraldry.Crest(town.TownType, EmblemSize);
         _governor.SetLabel(overview.Governor is { } who ? Texts.Line("town.screen.governor", ("hero", who.Name)) : Texts.Key("town.screen.no-governor"));
         _governor.TooltipText = overview.Governor is null ? Texts.Key("town.screen.no-governor-tip") : Texts.Key("town.screen.governor-tip");
-        _income.ClearChildren();
-        _income.AddChild(new Label { Text = Texts.Key("town.screen.income"), ThemeTypeVariation = UiTheme.QuietLabel });
-        _income.AddChild(ResourceIcons.CostRow(overview.Income, " " + Texts.Line("town.income-a-day")));
+        TownHeaderSection.ShowBarIncome(_income, overview.Income);
     }
 
     /// <summary>The bottom bar's Swap, Exchange, Upgrade all and Recruit all: what the town's heroes and armies allow, and what the owner can pay.</summary>
@@ -434,7 +462,7 @@ public partial class TownScreenPanel
         };
     }
 
-    /// <summary>A building of the scene was clicked: its window, a dwelling's window, or its information, as its strip button does.</summary>
+    /// <summary>A building of the scene was clicked: its window, a dwelling's window, or its information.</summary>
     private void OpenPlot(PlotInfo plot)
     {
         if (Current is not { } town || ConfirmDialog.AnyOpen)
@@ -490,53 +518,6 @@ public partial class TownScreenPanel
         GrowthSource.GrowthBuilding => Texts.Line("town.screen.growth-from-building"),
         _ => Texts.Line("town.screen.growth-from-grail"),
     };
-
-    /// <summary>
-    /// The window grid's buildings after its quick buttons and the governor's: each built building whose window has no quick button (the
-    /// Undead Transformer) and the buildings that show their information. The quick buttons stand for the rest; the dwellings are the quick
-    /// recruitment row's. The grid takes as many columns as its buttons need in <see cref="GridRows"/> rows.
-    /// </summary>
-    private void ShowStrip(Town town)
-    {
-        var state = State;
-        foreach (var old in _buildingButtons)
-        {
-            _windowGrid.RemoveChild(old);
-            old.QueueFree();
-        }
-
-        _buildingButtons.Clear();
-        var catalog = TownRules.Buildings(state, town);
-        foreach (var building in catalog.TownBuildings.Where(b => town.Level(b) > 0))
-        {
-            var window = TownService.WindowOf(building);
-            if (window is { } quick && TownService.Quick.ContainsKey(quick))
-            {
-                continue;
-            }
-
-            var button = GridButton(new Button { Text = BuildingName(town, building) }, window == TownWindow.Transformer ? UiIcon.Transformer : UiIcon.BuildingInfo);
-            var id = building;
-            button.WithInfo(detailed => InfoSheets.Building(_session.State, town, id, detailed));
-            if (window is { } opens)
-            {
-                button.Pressed += () => ShowWindow(opens);
-            }
-            else
-            {
-                button.Pressed += () => InfoWindowExtensions.Inspect(button);
-            }
-
-            _buildingButtons.Add(button);
-        }
-
-        foreach (var button in _buildingButtons)
-        {
-            _windowGrid.AddChild(button);
-        }
-
-        _windowGrid.Columns = (_windowGrid.GetChildCount() + GridRows - 1) / GridRows;
-    }
 
     /// <summary>Upgrade all (U): what it upgrades and the total, then <see cref="UpgradeAllCommand"/> (ADR-296).</summary>
     private void UpgradeAll(Town town)
@@ -631,7 +612,8 @@ public partial class TownScreenPanel
                 _shopsSection.FillGuild(town, body);
                 break;
             case TownWindow.Tavern:
-                _shopsSection.FillTavern(town, body);
+                _tavernHeader!.ClearChildren(detach: true);
+                _shopsSection.FillTavern(town, body, _tavernHeader!);
                 break;
             case TownWindow.Marketplace:
                 _shopsSection.FillMarketplace(town, body);

@@ -176,12 +176,12 @@ public static class ResourceIcons
     /// button by its text with the cost in words on the last line (<see cref="AutoInput.LabelMeta"/>). With <paramref name="treasury"/> the cost is
     /// a <see cref="Widgets.CostLabel"/>: what the treasury lacks is marked, and the tooltip names it (ADR-294).
     /// </summary>
-    public static T WithCost<T>(this T button, ResourceSet cost, string suffix = "", ResourceSet? treasury = null) where T : Button
+    public static T WithCost<T>(this T button, ResourceSet cost, string suffix = "", ResourceSet? treasury = null, bool inline = false) where T : Button
     {
         // Joined with other text, a key (ADR-496) must be its line first: the engine translates only a text that is a key and nothing else.
         button.SetMeta(AutoInput.LabelMeta, (button.Text.Length > 0 ? button.Tr(button.Text) + "\n" : "") + Describe(cost) + suffix);
-        var content = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
-        content.AddThemeConstantOverride("separation", 0);
+        var content = new BoxContainer { Vertical = !inline, MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+        content.AddThemeConstantOverride("separation", inline ? UiSpacing.Gap : 0);
         if (button.Text.Length > 0)
         {
             content.AddChild(new Label { Text = button.Text, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore });

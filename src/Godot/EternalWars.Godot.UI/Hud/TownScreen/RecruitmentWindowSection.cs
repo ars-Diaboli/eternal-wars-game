@@ -31,56 +31,26 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             .OnHeroPresence(events, panel)
             .OnTreasury(events, panel);
 
-    /// <summary>The cells of the quick recruitment row, as an army's slots: the built lines from the left, the rest empty.</summary>
     private const int QuickCells = 7;
+    private const int QuickSide = 48;
 
-    /// <summary>The quick recruitment row's portraits, loaded at the army slots' size so the cells stay sharp at their largest.</summary>
-    private const int QuickPortraitSize = 60;
-
-    /// <summary>
-    /// The row as large as its frame lets it be: the cells share the frame's width, square, no taller than the frame and no larger than an
-    /// army slot (<see cref="ArmyBar.SlotSize"/>), at the frame's bottom.
-    /// </summary>
-    internal void FitQuickRecruit()
-    {
-        var count = panel.QuickRecruit.GetChildCount();
-        if (count == 0)
-        {
-            return;
-        }
-
-        var frame = panel.QuickRecruitFrame.Size;
-        var side = Mathf.Clamp(Mathf.Min(Mathf.Floor((frame.X - ((count - 1) * UiSpacing.Cell)) / count), frame.Y), 16, ArmyBar.SlotSize.Y);
-        foreach (var slot in panel.QuickRecruit.GetChildren().OfType<Control>())
-        {
-            slot.CustomMinimumSize = new Vector2(side, side);
-        }
-
-        panel.QuickRecruit.Size = Vector2.Zero; // shrinks to the cells
-        panel.QuickRecruit.Position = new Vector2(0, frame.Y - side);
-    }
-
-    /// <summary>
-    /// The bottom bar's quick recruitment row, as an army row of <see cref="QuickCells"/> cells: a built line's creature (the upgraded one once
-    /// the dwelling is) with how many wait, a click opening its dwelling window to recruit them; the cells after the built lines empty. It
-    /// changes with the dwellings and who waits only (Recruit all's state is the town buttons', ADR-545).
-    /// </summary>
+    /// <summary>Keep the first seven built lines in tier order, including depleted lines. Recruitment lists every line.</summary>
     internal void ShowQuickRecruit(Town town)
     {
         var state = panel.State;
-        panel.QuickRecruit.ClearChildren(detach: true); // the old cells out now, or FitQuickRecruit counts them too and halves the new ones
-        panel.QuickRecruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        var built = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).ToList();
+        panel.QuickRecruit.ClearChildren(detach: true);
+        var built = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).Take(QuickCells).ToList();
         foreach (var line in built)
         {
             var shown = town.DwellingLevel(line.Id) >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
             var waiting = town.AvailableOf(line.Id);
-            var slot = RecruitControls.Slot(shown, waiting, QuickPortraitSize);
+            var slot = RecruitControls.Slot(shown, waiting, QuickSide);
             slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling");
             slot.TooltipText = shown.Name;
             var dwelling = line;
             slot.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
             slot.Pressed += () => panel.ShowDwelling(dwelling.Id);
+            slot.CustomMinimumSize = UiSizes.Square(QuickSide);
             panel.QuickRecruit.AddChild(slot);
         }
 
@@ -88,10 +58,9 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
         {
             var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = Control.FocusModeEnum.None };
             slot.SetMeta(AutoInput.LabelMeta, "—");
+            slot.CustomMinimumSize = UiSizes.Square(QuickSide);
             panel.QuickRecruit.AddChild(slot);
         }
-
-        FitQuickRecruit();
     }
 
     /// <summary>The recruitment window's large picture of the picked creature, as the portraits are painted (ADR-516).</summary>

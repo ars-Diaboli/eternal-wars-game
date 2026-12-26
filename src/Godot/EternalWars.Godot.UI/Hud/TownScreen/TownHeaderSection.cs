@@ -28,6 +28,35 @@ internal sealed class TownHeaderSection(ITownSectionHost panel) : TownSection(pa
     public Button Guild { get; } = new Button { Text = Texts.Key("town.thieves-guild"), TooltipText = Texts.Key("town.thieves-guild.tip") }
         .WithIcon(UiIcon.ThievesGuild);
 
+    /// <summary>Keep resource amounts visible first in the town screen's narrow bottom bar.</summary>
+    internal static void ShowBarIncome(HBoxContainer income, ResourceSet amount)
+    {
+        income.ClearChildren(detach: true);
+        var caption = new Label { Text = Texts.Key("town.screen.income"), ThemeTypeVariation = UiTheme.QuietLabel };
+        var amounts = ResourceIcons.CostRow(amount, size: 20);
+        var period = new Label { Text = Texts.Key("town.income-a-day") };
+        income.AddChild(caption);
+        income.AddChild(amounts);
+        income.AddChild(period);
+        foreach (var label in amounts.GetChildren().OfType<Label>().Append(caption).Append(period))
+        {
+            label.AddThemeFontSizeOverride("font_size", UiFonts.CaptionSize);
+        }
+
+        var daily = income.GetParent<ScrollContainer>();
+        daily.TooltipText = $"{Texts.Line("town.screen.income")} {ResourceIcons.Describe(amount)} {Texts.Line("town.income-a-day")}";
+        void FitIncome()
+        {
+            var room = daily.Size.X - amounts.GetCombinedMinimumSize().X;
+            period.Visible = room >= period.GetCombinedMinimumSize().X + UiSpacing.Gap;
+            caption.Visible = room >= period.GetCombinedMinimumSize().X + caption.GetCombinedMinimumSize().X + 2 * UiSpacing.Gap;
+        }
+
+        daily.Resized += FitIncome;
+        caption.TreeExiting += () => daily.Resized -= FitIncome;
+        FitIncome();
+    }
+
     protected override Node Anchor => Title;
 
     public override void Show(Town town)

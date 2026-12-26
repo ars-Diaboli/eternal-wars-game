@@ -80,6 +80,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 
 ### Tavern ✅
 
+[Four-candidate hiring at 720p](../docs/design/presentation/towns.md#town-screen) (ADR-784) ✅
+
 [Delivery history](completed/towns-and-progression.md)
 
 ### Artifacts

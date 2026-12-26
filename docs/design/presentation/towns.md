@@ -27,11 +27,12 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   (the garrison hero and the visitor trade on the exchange screen, HXS-6) and the garrison hero's button (into the garrison or lead out)
   in a column; the garrison over the visiting hero (a click on the visitor's portrait opens the hero screen); the action strip two wide
   and four high (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack; Dismiss asks first); the windows'
-  quick buttons (greyed while their building is not built: the Hall and Recruitment always open, ADR-435), the governor's and the built
-  buildings without a window of their own, three high; then the daily income, next Monday's growth (its tooltip gives each line's, with the
+  eight quick buttons and the governor in a fixed 3×3 grid (unbuilt services are greyed, Hall and Recruitment always open, ADR-435).
+  Click a building without a window in the town scene for its information. The right side shows daily income, next Monday's growth (its tooltip gives each line's, with the
   parts where there is more than the base: fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first)
-  and Recruit all over the quick recruitment row: seven cells as an army's, a built dwelling's creature in each with how many wait, a click opening
-  its dwelling window. The date is the status bar's.
+  and Recruit all above seven quick recruitment slots arranged four over three. Show the first seven built dwellings
+  in tier order with their available counts, including zero. Click a creature to open its dwelling. Recruitment
+  lists all built dwellings. The date is in the status bar.
   - **Recruitment and bulk actions** (ADR-695). A single pennant opens Recruitment. Layered pennants with
     a plus open the Recruit all preview. Give Upgrade all and Recruit all the same button size, icon size and
     clickable area as the town service grid at every UI scale. Keep the plan and price visible before purchase.
@@ -60,15 +61,14 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   - **Mage guild**: a shelf per level, dark with what it needs until built; the spell buildings' spells framed in their school's colour;
     the visiting hero's known spells marked, those learned on this visit marked apart, those it cannot learn greyed with the reason; the
     spell book is bought here. The war lodge shows the warcries by level.
-  - **Tavern** (ADR-481): the Thieves' Guild and the week's rumour on one line; under them the heroes for hire as large portraits with
-    their names, two to a row, the picked one rimmed in the player's colour, and Hire for it under them; beside them the picked hero's
-    sheet (ADR-500), the hero as Hire brings it: the hero screen's card without the portrait, narrow (ADR-508; the crest, naming the
-    faction, beside the name in gold, level and class; the four stats, under them experience, mana and movement as icons over their
-    numbers, then the preferred creature, specialty and starting spell tiles); beside it its skills as the hero screen's tiles in a box
-    three groups tall that scrolls beyond them; under both its army as the town's army rows show one, only to look at (ADR-505), and under
-    that its artifacts as large as the skills in one row that scrolls sideways (ADR-512: the spell book, which a click opens as the hero
-    screen's book over the town screen, only to read, and the war machine it comes with; a returning hero's own). Every box keeps its
-    place from hero to hero; the window is as wide as the offers and the sheet.
+  - **Tavern** (ADR-784). Keep the Thieves' Guild, weekly rumour and Hire with its gold cost in the header.
+    Show up to four named 128 px portraits in two columns, with the selected hero rimmed in the player's colour.
+    The middle shows the hero as hired, including crest, name, level, class, primary stats, experience, mana and
+    movement. Show return and refusal details below those stats. Beside them, skills scroll by groups of three
+    with three rows visible. The seven read-only army slots span both sections. On the right, show the spell book,
+    war machines and artifacts in a three-column grid with vertical scrolling beyond nine slots. The book opens
+    for reading. Align the preferred creature, specialty and starting spell beneath the grid with the army row.
+    Keep the 72 px slots and the same layout when switching candidates.
   - **Marketplace** (ADR-697). Each side shows six resource pictures with stock counts. Name the resource and
     the side in the status bar on hover or focus. Keep the pair, rate, quantity slider, Max, resulting balances
     and Trade visible in the centre. Show the Resource Silo's income and allow sending to an ally when available.
@@ -81,7 +81,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   - **Blacksmith** cards keep machine stats, the visiting hero's ownership and price aligned, including on unavailable purchases.
     The **governor** window compares the current governor and the selected candidate on Stewardship, both discounts, incoming
     caravan capacity and the town's marketplace contribution. It names any other post the candidate would leave.
-  - The **Undead Transformer** pairs each input with its output and names the garrison or visiting hero in both the list and the
+  - The **Undead Transformer** has a button beside Upgrade all when built. It pairs each input with its output and names the garrison or visiting hero in both the list and the
     final review. Choose at most one result per stack. Cancel has initial focus and keeps the selections. Convert commits the
     reviewed stacks together after a permanent loss warning.
 - The 2D harness keeps the earlier one-screen town panel as a tool (TOWN-16).

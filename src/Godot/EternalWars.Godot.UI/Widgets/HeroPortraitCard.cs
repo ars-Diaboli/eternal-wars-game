@@ -18,7 +18,7 @@ namespace EternalWars.Godot.UI.Widgets;
 /// inside it ("0/1000"); and, while level-ups wait, a line with Open (none on the exchange screen, as the exchange is the question that waits).
 /// Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>).
 /// The tavern's prospect card (ADR-508) has no portrait (the offers show it), no morale, luck or scouting and no bars: under the stats the
-/// experience, mana and movement as icons over their numbers, and under those the preferred creature and specialty tiles.
+/// experience, mana and movement as icons over their numbers, with its traits placed separately by the Tavern.
 /// </summary>
 public partial class HeroPortraitCard : BoxContainer
 {
@@ -54,8 +54,9 @@ public partial class HeroPortraitCard : BoxContainer
 
     /// <param name="portrait">The portrait's side (the exchange screen's card is smaller); null: the hero screen's.</param>
     /// <param name="opensLevelUps">Whether waiting level-ups show Open (not on the exchange screen).</param>
-    /// <param name="prospect">The tavern's card (ADR-508): no portrait, the experience, mana and movement as stats, the tiles under them.</param>
-    public HeroPortraitCard(int? portrait = null, bool opensLevelUps = true, bool prospect = false)
+    /// <param name="prospect">The tavern's card (ADR-508): no portrait, the experience, mana and movement as stats, with separate trait tiles.</param>
+    /// <param name="traitRow">Optional destination for a prospect's creature, specialty and spell.</param>
+    public HeroPortraitCard(int? portrait = null, bool opensLevelUps = true, bool prospect = false, Control? traitRow = null)
     {
         Vertical = true;
         AddThemeConstantOverride("separation", UiSpacing.Gap);
@@ -92,7 +93,7 @@ public partial class HeroPortraitCard : BoxContainer
             AddChild(Header);
             AddChild(_stats);
             AddChild(_spirits);
-            AddChild(_beside);
+            (traitRow ?? this).AddChild(_beside);
 
             // The parts a prospect never shows stay the card's own, hidden: a node that never enters the tree is never freed.
             var unshown = new Control { Visible = false, MouseFilter = MouseFilterEnum.Ignore };

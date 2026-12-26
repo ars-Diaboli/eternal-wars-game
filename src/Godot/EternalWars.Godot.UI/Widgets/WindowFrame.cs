@@ -102,6 +102,11 @@ public partial class WindowFrame : PanelContainer
         _header.AddChild(control);
         if (_close is not null)
         {
+            if (control.SizeFlagsHorizontal.HasFlag(SizeFlags.Expand))
+            {
+                _header.GetChild<Control>(_close.GetIndex() - 1).Hide(); // this control fills the spacer's role
+            }
+
             _header.MoveChild(control, _close.GetIndex() - 1); // before the spacer and the ×
         }
     }

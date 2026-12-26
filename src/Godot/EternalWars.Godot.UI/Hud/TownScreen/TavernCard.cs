@@ -52,26 +52,20 @@ internal static class TavernCard
     /// a click on a portrait picks it and tells <paramref name="pick"/>, so the window keeps it when it is built again. <paramref name="status"/>
     /// gets what a hire did; a click on the spell book's tile asks <paramref name="openBook"/> to open the hero's book (ADR-508).
     /// </summary>
-    internal static Control Offers(GameSession session, Town town, IReadOnlyList<HeroDefinition> offers, HeroTypeId? picked, Action<HeroTypeId> pick,
+    internal static Control Offers(GameSession session, Town town, VBoxContainer hiring, IReadOnlyList<HeroDefinition> offers, HeroTypeId? picked, Action<HeroTypeId> pick,
         Action<string> status, Action<Hero> openBook)
     {
         var state = session.State;
         var player = state.CurrentPlayer.Id;
         var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
-        // The portraits, and under them, at the sheet's foot, Hire for the picked one.
-        var left = new VBoxContainer();
-        left.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        row.AddChild(left);
-        var grid = new GridContainer { Columns = 2 };
+        var grid = new GridContainer { Columns = 2, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
         grid.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
         grid.AddThemeConstantOverride("v_separation", UiSpacing.Gap);
-        left.AddChild(grid);
-        left.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = UiSizes.Height(UiSpacing.Section) });
-        var hiring = new VBoxContainer();
-        hiring.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        left.AddChild(hiring);
-        var sheet = new PanelContainer { ThemeTypeVariation = UiTheme.TilePanel, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddChild(grid);
+        row.AddChild(new VSeparator());
+        var sheet = new HBoxContainer();
+        sheet.AddThemeConstantOverride("separation", UiSpacing.Section);
         row.AddChild(sheet);
 
         var shown = offers.FirstOrDefault(o => o.Id == picked) ?? offers[0];
@@ -106,7 +100,7 @@ internal static class TavernCard
     }
 
     /// <summary>Puts <paramref name="offer"/>'s sheet in <paramref name="sheet"/> and its Hire in <paramref name="hiring"/>, in place of what they showed.</summary>
-    private static void Fill(PanelContainer sheet, VBoxContainer hiring, GameSession session, Town town, HeroDefinition offer, Action<string> status,
+    private static void Fill(HBoxContainer sheet, VBoxContainer hiring, GameSession session, Town town, HeroDefinition offer, Action<string> status,
         Action<Hero> openBook)
     {
         foreach (var child in sheet.GetChildren().Concat(hiring.GetChildren()))
@@ -119,15 +113,12 @@ internal static class TavernCard
         var player = state.CurrentPlayer.Id;
         var returning = TavernRules.Returning(state, player, offer.Id);
         var hero = TavernRules.Prospect(state, player, town, offer); // as hiring brings it (ADR-500)
-        // The hero screen's card beside the skills; under them the army, under it the artifacts (ADR-512). Every box keeps its size whatever the
-        // hero has, so nothing moves from one hero to the next: the skills scroll up and down, the artifacts sideways.
-        // The page in the middle of the sheet, so its padding is the same on both sides; the card's column takes what the army's width leaves
-        // beside the skills, so the skills' right edge is the army's last slot's (ADR-512).
         var page = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         page.AddThemeConstantOverride("separation", UiSpacing.Gap);
         sheet.AddChild(page);
         var columns = new HBoxContainer();
         columns.AddThemeConstantOverride("separation", UiSpacing.Section);
+        columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         page.AddChild(columns);
         var skillScroll = new ScrollContainer
         {
@@ -141,7 +132,8 @@ internal static class TavernCard
         box.CustomMinimumSize = new Vector2(armyWidth - UiSpacing.Section - skillsWidth - scrollBar, 0);
         box.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
 
-        var card = new HeroPortraitCard(prospect: true); // no portrait: the offers show it (ADR-508)
+        var traits = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkEnd };
+        var card = new HeroPortraitCard(prospect: true, traitRow: traits); // no portrait: the offers show it (ADR-508)
         var identity = new HeroIdentity();
         identity.Show(hero, offer.Town);
         card.Header!.AddChild(identity.Build());
@@ -149,8 +141,13 @@ internal static class TavernCard
         box.AddChild(card);
         if (returning is not null)
         {
-            // Under Hire, so the sheet keeps its height.
-            hiring.AddChild(Text(Texts.Line("town.tavern-card.returns-with", ("level", returning.Level)), Returns));
+            box.AddChild(Text(Texts.Line("town.tavern-card.returns-with", ("level", returning.Level)), Returns));
+        }
+
+        var refusal = TavernRules.CheckHire(state, town, offer.Id)?.Text;
+        if (refusal is not null)
+        {
+            box.AddChild(Text(refusal, UiTheme.TextRefusal));
         }
 
         // Right of the card: the skills, as on the hero screen each group the hero has as a row of its three skills, the ones not learned dimmed;
@@ -178,19 +175,23 @@ internal static class TavernCard
         // The army as the town's rows show one, under the card and the skills.
         Section(page, Texts.Line("town.tavern-card.army")).AddChild(ArmyRow(session, hero));
 
-        // The artifacts in one row as wide as the army's, scrolling sideways when they do not fit; the row's height keeps room for the bar.
-        var artifacts = Section(page, Texts.Line("town.tavern-card.artifacts"));
+        sheet.AddChild(new VSeparator());
+        var right = Column(sheet);
+        var artifacts = Section(right, Texts.Line("town.tavern-card.artifacts"));
+        artifacts.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         var gearScroll = new ScrollContainer
         {
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
-            VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            SizeFlagsHorizontal = Control.SizeFlags.Fill,
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            CustomMinimumSize = skillScroll.CustomMinimumSize,
+            FollowFocus = true,
         };
-        gearScroll.CustomMinimumSize = UiSizes.Height(Tile72) + new Vector2(0, gearScroll.GetHScrollBar().GetCombinedMinimumSize().Y);
-        var gear = new HBoxContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
-        gear.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var gear = new GridContainer { Columns = 3, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        gear.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
+        gear.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
         gearScroll.AddChild(gear);
         artifacts.AddChild(gearScroll);
+        right.AddChild(traits);
         if (hero.HasSpellBook)
         {
             // A click opens the book as the hero screen's does (ADR-508).
@@ -220,19 +221,20 @@ internal static class TavernCard
                 .WithInfo(detailed => InfoSheets.Artifact(session.State, id, detailed)));
         }
 
-        if (gear.GetChildCount() == 0)
+        while (gear.GetChildCount() < 9)
         {
-            gear.AddChild(Text(Texts.Line("town.tavern-card.none")));
+            gear.AddChild(Tile(null, "", ""));
         }
 
-        var refusal = TavernRules.CheckHire(state, town, offer.Id)?.Text;
         var hire = new Button
             {
                 Text = Texts.Key("town.tavern-card.hire"),
-                Disabled = refusal is not null, // the reason stands under it
+                Disabled = refusal is not null,
+                TooltipText = refusal ?? "",
+                CustomMinimumSize = UiSizes.Size(180, 40),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             }
-            .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources)
+            .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources, inline: true)
             .WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
         hire.Pressed += () =>
         {
@@ -240,13 +242,6 @@ internal static class TavernCard
             status(result.IsAccepted ? Texts.Line("town.tavern-card.joins", ("hero", offer.Name)) : Texts.Line("common.refused", ("reason", result.Error)));
         };
         hiring.AddChild(hire);
-        if (refusal is not null)
-        {
-            // As wide as the portraits above it, wrapping there.
-            var refused = new Label { Text = refusal, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = UiSizes.Width(1) };
-            refused.AddThemeColorOverride("font_color", UiTheme.TextRefusal);
-            hiring.AddChild(refused);
-        }
     }
 
     /// <summary>The army's seven slots as the town's garrison row shows them, only to look at: a right or double click opens a stack's information.</summary>
@@ -269,6 +264,11 @@ internal static class TavernCard
     private static PanelContainer Tile(Texture2D? icon, string name, string tooltip)
     {
         var tile = new PanelContainer { CustomMinimumSize = UiSizes.Square(TileIconSize + 8), MouseFilter = Control.MouseFilterEnum.Stop, TooltipText = tooltip };
+        if (name.Length == 0)
+        {
+            return tile;
+        }
+
         tile.SetMeta(AutoInput.LabelMeta, name);
         tile.AddThemeStyleboxOverride("panel", UiFrames.Themed(BevelKind.Slot, 4, flat: UiTheme.Box(UiTheme.Face, UiTheme.Border, 4)));
         tile.AddChild(icon is not null
