@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.MapEvents;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Players;
 using EternalWars.Core.Domain.Scenarios;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Generation;
@@ -44,6 +45,21 @@ public class ShippedMapFilesTests
         }
 
         Assert.Null(BuiltInMaps.Find("no such map"));
+    }
+
+    /// <summary>
+    /// Flags, towns and heroes are drawn in the player's colour, so a player called Yellow is yellow; and a name that is its number's colour's follows
+    /// the colour chosen for a new game (<see cref="Player.Colour"/>).
+    /// </summary>
+    [Fact]
+    public void APlayerNamedAfterAColour_IsDrawnInIt()
+    {
+        var maps = BuiltInMaps.All.Select(m => (m.Name, State: m.Create())).Concat(SampleMaps.All.Select(m => (m.Name, State: m.Create(null))))
+            .Concat(BorderWatchCampaign.Maps.Select(m => (Name: m, State: BorderWatchCampaign.CreateMap(m)))).Append((DemoScenario.Name, State: DemoScenario.Create()));
+        var wrong = maps.SelectMany(m => m.State.Players.Where(p => Player.ColourNames.Contains(p.Name) && Player.ColourNames[p.Colour] != p.Name)
+            .Select(p => $"{m.Name}: {p.Name} is {Player.ColourNames[p.Colour]}"));
+
+        Assert.Empty(wrong);
     }
 
     /// <summary>Written as the editor would write it, so that saving one there changes only what was changed.</summary>

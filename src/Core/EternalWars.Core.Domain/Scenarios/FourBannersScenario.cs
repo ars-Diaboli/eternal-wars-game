@@ -11,7 +11,7 @@ using EternalWars.Core.Domain.Players;
 namespace EternalWars.Core.Domain.Scenarios;
 
 /// <summary>
-/// The third shipped arena map (ADR-180, ADR-758): <b>Four Banners</b>, 41 × 24, two teams of two (Blue and Green in the west, Red and Yellow in
+/// The third shipped arena map (ADR-180, ADR-758): <b>Four Banners</b>, 41 × 24, two teams of two (Blue and Yellow in the west, Red and Green in
 /// the east), each player with a random town and hero of its faction. Allies share their half and may trade troops; each side's strongest hero
 /// fights. Each half has its own combat place: the first player in turn order with a hero standing on one defends there. The halves mirror each
 /// other in ground, sites and the cells the scenery takes, while each quarter has a landmark of its own.
@@ -57,7 +57,7 @@ public static class FourBannersScenario
         var sketch = new MapSketch(
             content ?? ContentCatalogs.Default,
             Name,
-            "Arena, two against two. Blue and Green hold the west, Red and Yellow the east, each with a realm of its choosing. Allies share their land and may hand each other troops; on the second day each side's strongest hero fights. Stand on your side's combat place to defend on your own ground.",
+            "Arena, two against two. Blue and Yellow hold the west, Red and Green the east, each with a realm of its choosing. Allies share their land and may hand each other troops; on the second day each side's strongest hero fights. Stand on your side's combat place to defend on your own ground.",
             MapSketch.MirroredX(West, Wall));
         var west = new TeamId(0);
         var east = new TeamId(1);
@@ -65,8 +65,8 @@ public static class FourBannersScenario
         {
             new Player(new PlayerId(0), "Blue", isHuman: true, west),
             new Player(new PlayerId(1), "Red", isHuman: false, east),
-            new Player(new PlayerId(2), "Green", isHuman: false, west),
-            new Player(new PlayerId(3), "Yellow", isHuman: false, east),
+            new Player(new PlayerId(2), "Yellow", isHuman: false, west),
+            new Player(new PlayerId(3), "Green", isHuman: false, east),
         };
         var heroes = new List<Hero>();
 
