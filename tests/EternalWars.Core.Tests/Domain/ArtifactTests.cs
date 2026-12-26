@@ -691,6 +691,84 @@ public class ArtifactTests
     }
 
     [Fact]
+    public void TheAi_WearsASecondCopy_InPlaceOfTheWorstWorn_AndItsOtherArtifactsToo()
+    {
+        // The rule swaps with the first one worn in a full slot and refuses its own copy (ADR-525): the worst one has to come off first.
+        var (worn, backpack, _) = DressedByTheAi(
+            worn: ["endless-pouch-of-ore", "dawn-banner", "war-drum", "spyglass"], backpack: ["endless-pouch-of-ore", "rusted-blade"]);
+
+        Assert.Equal(["dawn-banner", "endless-pouch-of-ore", "endless-pouch-of-ore", "rusted-blade", "war-drum"], worn);
+        Assert.Equal(["spyglass"], backpack);
+    }
+
+    [Fact]
+    public void TheAi_TakesOffOnlyTheWorstWorn()
+    {
+        var (worn, backpack, commands) = DressedByTheAi(worn: ["ring-of-reckoning", "ring-of-pale-fire"], backpack: ["iron-band"]);
+
+        Assert.Equal(["iron-band", "ring-of-reckoning"], worn);
+        Assert.Equal(["ring-of-pale-fire"], backpack);
+        Assert.Equal([new UnequipArtifactCommand(Blue, A, "ring-of-pale-fire"), new EquipArtifactCommand(Blue, A, "iron-band")], commands);
+        Assert.Empty(DressedByTheAi(worn: ["ring-of-reckoning", "iron-band"], backpack: ["ring-of-pale-fire"]).Commands); // and stays with it
+    }
+
+    [Fact]
+    public void TheAi_KeepsAWornPieceOfARelic_WhereverItIsWorn()
+    {
+        // The Ring of Conjuring, a piece of the Ring of the Magi, is the first one worn, which a swap would take off.
+        var (worn, backpack, _) = DressedByTheAi(worn: ["ring-of-conjuring", "iron-band"], backpack: ["ring-of-reckoning"]);
+
+        Assert.Equal(["ring-of-conjuring", "ring-of-reckoning"], worn);
+        Assert.Equal(["iron-band"], backpack);
+    }
+
+    [Fact]
+    public void TheAi_LeavesARelicWithoutRoom_AndWearsItsOtherArtifacts()
+    {
+        // The Shackles of War take two misc places, their own and one they block: one is free.
+        var (worn, backpack, _) = DressedByTheAi(worn: ["dawn-banner", "war-drum", "spyglass"], backpack: ["shackles-of-war", "rusted-blade"]);
+
+        Assert.Equal(["dawn-banner", "rusted-blade", "spyglass", "war-drum"], worn);
+        Assert.Equal(["shackles-of-war"], backpack);
+    }
+
+    [Fact]
+    public void TheAi_LeavesARingInTheBackpack_WhileAWornRelicBlocksBothRings()
+    {
+        var (worn, backpack, _) = DressedByTheAi(worn: ["elixir-of-life"], backpack: ["ring-of-reckoning", "rusted-blade"]);
+
+        Assert.Equal(["elixir-of-life", "rusted-blade"], worn);
+        Assert.Equal(["ring-of-reckoning"], backpack);
+    }
+
+    [Fact]
+    public void TheAi_WithAFullBackpack_SwapsOnlyTheFirstOneWorn()
+    {
+        // Taking one off needs a place in the backpack; the swap does not.
+        var full = Enumerable.Repeat<ArtifactId>("iron-band", ArtifactSlots.BackpackSize).ToArray();
+
+        Assert.Equal(["iron-band", "ring-of-pale-fire"], DressedByTheAi(worn: ["iron-band", "ring-of-pale-fire"], full).Worn);
+        Assert.Equal(["iron-band", "ring-of-reckoning"], DressedByTheAi(worn: ["ring-of-pale-fire", "ring-of-reckoning"], full).Worn);
+    }
+
+    /// <summary>What Blue's hero wears and carries (by id) after the AI's turn, and the commands that dressed it; none may be refused.</summary>
+    private static (IEnumerable<string> Worn, IEnumerable<string> Backpack, IEnumerable<GameCommand> Commands) DressedByTheAi(
+        ArtifactId[] worn, ArtifactId[] backpack)
+    {
+        var state = Create("A.B");
+        Outfit(state, A, worn, backpack);
+        var session = Start(state);
+        var ai = new AdventureAi(session, controlHumanSlots: true);
+
+        Assert.True(ai.PlayTurn());
+
+        Assert.Equal(0, ai.Refused);
+        var artifacts = state.GetHero(A).Artifacts;
+        return (artifacts.AllWorn.Select(w => w.Id.Value).Order(StringComparer.Ordinal), artifacts.Backpack.Select(id => id.Value).Order(StringComparer.Ordinal),
+            session.CommandLog.Where(c => c is EquipArtifactCommand or UnequipArtifactCommand));
+    }
+
+    [Fact]
     public void ScoresFollowTheEffects()
     {
         var catalog = ArtifactCatalog.Default;

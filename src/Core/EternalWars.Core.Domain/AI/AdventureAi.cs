@@ -199,7 +199,10 @@ public sealed partial class AdventureAi
     /// <summary>What wearing it is worth: an assembled relic with its pieces' effects.</summary>
     private double Worth(ArtifactDefinition artifact) => ArtifactValue.Of(_state.Artifacts, artifact);
 
-    /// <summary>Puts on what is in the backpack when a slot is free or the new one is clearly better than the worst worn there.</summary>
+    /// <summary>
+    /// Puts on what is in the backpack where there is room, or in place of one worn there that is clearly worse (<see cref="MakesWay"/>). Every
+    /// swap makes what is worn worth more, so it ends.
+    /// </summary>
     private void EquipBest(PlayerId player, Hero hero)
     {
         for (var guard = 0; guard < ArtifactSlots.BackpackSize * 2 && _ai.Active(player); guard++)
@@ -207,10 +210,22 @@ public sealed partial class AdventureAi
             var candidate = hero.Artifacts.Backpack
                 .Select(id => _state.Artifacts.TryGet(id, out var def) ? def : null)
                 .OfType<ArtifactDefinition>()
-                .Where(def => Worth(def) > 0 && Fits(hero, def) && (hero.Artifacts.HasRoomToWear(def.Slot) || Worth(def) > 1.2 * WorstWornScore(hero, def.Slot)))
+                .Where(def => Worth(def) > 0 && (HasRoomFor(hero, def) || MakesWay(hero, def) is not null))
                 .OrderByDescending(Worth).ThenBy(def => def.Id)
                 .FirstOrDefault();
-            if (candidate is null || !_ai.Execute(new EquipArtifactCommand(player, hero.Id, candidate.Id)).IsAccepted)
+            if (candidate is null)
+            {
+                break;
+            }
+
+            // Putting one on in a full slot takes off the first one worn there: when another one is to go, that one is taken off first.
+            if (MakesWay(hero, candidate) is { } worse && worse != hero.Artifacts.Worn(candidate.Slot)[0]
+                && !_ai.Execute(new UnequipArtifactCommand(player, hero.Id, worse)).IsAccepted)
+            {
+                break;
+            }
+
+            if (!_ai.Execute(new EquipArtifactCommand(player, hero.Id, candidate.Id)).IsAccepted)
             {
                 break;
             }
@@ -223,13 +238,30 @@ public sealed partial class AdventureAi
         }
     }
 
-    // An assembled relic needs the slots it blocks free; a worn piece of a relic the hero could finish is not swapped out.
-    private bool Fits(Hero hero, ArtifactDefinition artifact) =>
-        _state.Artifacts.BlockedSlots(artifact).GroupBy(s => s).All(g => hero.Artifacts.Free(g.Key) >= g.Count())
-        && (hero.Artifacts.HasRoomToWear(artifact.Slot) || hero.Artifacts.Worn(artifact.Slot).Any(w => _state.Artifacts.RelicOf(w) is null));
+    private bool HasRoomFor(Hero hero, ArtifactDefinition artifact) => hero.Artifacts.HasRoomFor(artifact, _state.Artifacts.BlockedSlots(artifact));
 
-    private double WorstWornScore(Hero hero, ArtifactSlot slot) =>
-        hero.Artifacts.Worn(slot).Select(id => _state.Artifacts.TryGet(id, out var def) ? Worth(def) : 0).DefaultIfEmpty(0).Min();
+    /// <summary>
+    /// The one worn in the artifact's full slot that is worth taking off for it: the worst, when the artifact is clearly better (ADR-061). Never a
+    /// piece of a relic (ADR-121). None when the artifact is an assembled relic and a slot it blocks is taken. With a full backpack it looks only
+    /// at the first one worn, which a swap takes off: taking off another one needs a place in the backpack.
+    /// </summary>
+    private ArtifactId? MakesWay(Hero hero, ArtifactDefinition artifact)
+    {
+        if (hero.Artifacts.HasRoomToWear(artifact.Slot)
+            || _state.Artifacts.BlockedSlots(artifact).GroupBy(s => s).Any(g => hero.Artifacts.Free(g.Key) < g.Count()))
+        {
+            return null;
+        }
+
+        return hero.Artifacts.Worn(artifact.Slot)
+            .Take(hero.Artifacts.BackpackFull ? 1 : ArtifactSlots.Capacity(artifact.Slot))
+            .Where(id => _state.Artifacts.RelicOf(id) is null)
+            .Select(id => (Id: id, Worth: _state.Artifacts.TryGet(id, out var def) ? Worth(def) : 0))
+            .Where(worn => Worth(artifact) > 1.2 * worn.Worth)
+            .OrderBy(worn => worn.Worth)
+            .Select(worn => (ArtifactId?)worn.Id)
+            .FirstOrDefault();
+    }
 
     private bool PlayHero(PlayerId player, HeroId id)
     {
