@@ -15,10 +15,10 @@ namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>
 /// Placeholder hero: a rider in its owner's colour (<see cref="PlaceholderFigure.Hero"/>: a warrior's helmet, lance and shield or a mage's hat
-/// and staff, and a banner). Each <see cref="HeroMoved"/> appends one step to a tween queue, so a multi-step move plays step by step, the rider
-/// turning smoothly towards each step and bobbing as it walks; the walk speeds up over its first step and slows down over its last
-/// (<see cref="StepEasing"/>, ADR-485), with terrain reactions for witnessed steps (ADR-645). <see cref="HeroTeleported"/>
-/// jumps once the queue reaches it. Hidden on other levels and, through the context, when the viewer cannot see the hero.
+/// and staff, and a banner). Each <see cref="HeroMoved"/> appends one step to a queue played on the context's clock, so a move plays step by
+/// step, whether the rules made it at once or a step at a time (ADR-761), the rider turning smoothly towards each step and bobbing as it walks;
+/// the walk speeds up over its first step and slows down over its last (<see cref="StepEasing"/>, ADR-485), with terrain reactions for witnessed
+/// steps (ADR-645). <see cref="HeroTeleported"/> jumps once the queue reaches it. Hidden on other levels and, through the context, when the viewer cannot see the hero.
 /// </summary>
 /// <remarks>
 /// With a context, a step's length follows the speed settings (ADR-090, UI-1): a human player's hero at the own-heroes speed, a computer
@@ -47,7 +47,12 @@ public partial class HeroView : Node3D
     private MeshInstance3D _body = null!;
     private Hero _hero = null!;
     private MapViewContext? _context;
-    private Tween? _queue;
+
+    /// <summary>The steps still to play, the one being walked first.</summary>
+    private readonly Queue<Stride> _strides = new();
+
+    /// <summary>The last step walked; null when the hero jumped since.</summary>
+    private Stride? _before;
 
     /// <summary>When the queue ends, on the context's clock.</summary>
     private double _queueEnd;
@@ -57,12 +62,6 @@ public partial class HeroView : Node3D
 
     /// <summary>Where the hero will be once the queue has played.</summary>
     private MapPosition _queuedPosition;
-
-    /// <summary>Whether the last step queued walks (the next one carries on the walk rather than starting it).</summary>
-    private bool _walking;
-
-    /// <summary>Walking steps queued that have not started yet: the one starting when none is left after it ends the walk.</summary>
-    private int _stepsAhead;
 
     // At most one selected map figure owns this shader input. Old worlds may be
     // freed after a loaded game's first selection has already taken its place.
@@ -109,6 +108,7 @@ public partial class HeroView : Node3D
         _shownPosition = hero.Position;
         _queuedPosition = hero.Position;
         Name = $"Hero_{hero.Id.Value}";
+        SetProcess(false);
         Place(OnGround(hero.Position), hero.Position.Level);
         var color = Palette.ForPlayer(context.State, hero.Owner);
         _body = FigureMesh.Build(PlaceholderFigure.Hero(hero.Class), FigureScale, color, color.Lightened(0.25f), rider: true);
@@ -139,7 +139,7 @@ public partial class HeroView : Node3D
         {
             if (e.Hero == hero.Id)
             {
-                Enqueue(e.To, StepLength(e.To));
+                Enqueue(e.To, StepLength(e.To), goesOn: e.Passing && e.RemainingMovementPoints > 0);
             }
             else
             {
@@ -171,7 +171,7 @@ public partial class HeroView : Node3D
         // The editor reshaped the ground: a hero standing there moves with it (one walking takes the new ground as it goes).
         void FollowGround(CornerArea area)
         {
-            if (area.Touches(_shownPosition) && (_queue is not { } queue || !queue.IsValid() || !queue.IsRunning()))
+            if (area.Touches(_shownPosition) && _strides.Count == 0)
             {
                 Place(OnGround(_shownPosition), _shownPosition.Level);
             }
@@ -220,79 +220,103 @@ public partial class HeroView : Node3D
         return shown ? (float)SpeedSettings.Seconds(speeds.ForHeroOf(human), StepSeconds) : 0;
     }
 
-    private void Enqueue(MapPosition to, float seconds)
+    /// <summary>
+    /// The step to <paramref name="to"/> plays after those queued, and after other heroes' booked before it. <paramref name="goesOn"/>: the hero
+    /// means to walk on after it, with a step that has not come yet.
+    /// </summary>
+    private void Enqueue(MapPosition to, float seconds, bool goesOn = false)
     {
-        var now = _context?.Now ?? 0;
-        if (_queue is null || !_queue.IsValid() || !_queue.IsRunning())
-        {
-            _queue = CreateTween();
-            _queueEnd = now;
-            _walking = false; // the queue had played out: this step starts a walk
-            _stepsAhead = 0;
-        }
-
-        var earliest = Math.Max(now, _queueEnd);
-        var start = _context?.Schedule(earliest, seconds, computer: seconds > 0 && !_context.State.GetPlayer(_hero.Owner).IsHuman) ?? earliest;
-        if (start > earliest + 0.001)
-        {
-            _queue.TweenInterval(start - earliest); // other heroes' steps play first
-        }
-
+        var context = _context!;
+        var start = context.Schedule(_hero, Math.Max(context.Now, _queueEnd), seconds);
         _queueEnd = start + seconds;
-        var from = _queuedPosition;
+
+        // A later step can reveal a place before this one plays. Capture the witness now.
+        PlayerId? witness = seconds > 0 && context.Viewer is { } viewer && MapReactions.WitnessedStep(context.State, viewer, _hero, _queuedPosition, to)
+            ? viewer : null;
+        _strides.Enqueue(new Stride(_queuedPosition, to, start, seconds, goesOn, witness));
         _queuedPosition = to;
-        if (_context is { } context)
+        SetProcess(true);
+    }
+
+    public override void _Process(double delta)
+    {
+        while (_strides.TryPeek(out var stride) && Play(stride))
         {
-            context.LatestWalk = _queue;
-            _queue.TweenCallback(Callable.From(() => context.ShowStep(_hero, to)));
+            _strides.Dequeue();
         }
 
-        if (seconds > 0)
-        {
-            // A later step can reveal a place before the first tween runs. Capture the witness now.
-            PlayerId? witness = _context is { Viewer: { } viewer } map &&
-                MapReactions.WitnessedStep(map.State, viewer, _hero, from, to) ? viewer : null;
-            var step = MapSpace.ToWorld(to) - MapSpace.ToWorld(from);
-            var turned = step.LengthSquared() > 0.0001f;
-            var turn = turned ? Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)) : 0f; // the figure faces +X
-            var walk = new Stride(First: !_walking);
-            _walking = true;
-            _stepsAhead++;
-            _queue.TweenCallback(Callable.From(() =>
-            {
-                _stepsAhead = Math.Max(0, _stepsAhead - 1);
-                walk.Last = _stepsAhead == 0; // nothing queued after it: the walk ends here
-                walk.TurnFrom = _body.RotationDegrees.Y;
-                walk.TurnTo = turned ? turn : walk.TurnFrom;
-                if (witness.HasValue && _context?.Viewer == witness && Visible && IsInsideTree())
-                {
-                    _context.ShowTrail(from, to);
-                }
-            }));
+        SetProcess(_strides.Count > 0);
+    }
 
-            // Along the ground, sampled every frame, so the hero walks over a slope rather than through it; eased at the walk's ends, turning
-            // towards the step over its start, bobbing once a step and leaning into a change of pace.
-            var turning = Math.Min(TurnSeconds, seconds / 2) / seconds;
-            _queue.TweenMethod(Callable.From<float>(t =>
+    /// <summary>Shows <paramref name="stride"/> as the clock stands; true once it has been walked.</summary>
+    private bool Play(Stride stride)
+    {
+        var now = _context!.Now;
+        if (now < stride.Start)
+        {
+            return false; // other heroes' steps play first
+        }
+
+        if (!stride.Begun)
+        {
+            stride.Begun = true;
+            _context.ShowStep(_hero, stride.To);
+            if (stride.Seconds > 0)
             {
-                Place(Between(from, to, StepEasing.Along(t, walk.First, walk.Last)), to.Level);
-                var lean = walk.First && !walk.Last ? 1f - t : !walk.First && walk.Last ? -t : 0f;
-                _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
-                _body.RotationDegrees = new Vector3(0, StepEasing.Turn(walk.TurnFrom, walk.TurnTo, StepEasing.Smooth(t / turning)), lean * -LeanDegrees);
-            }), 0f, 1f, seconds);
-            _queue.TweenCallback(Callable.From(() => _body.RotationDegrees = new Vector3(0, walk.TurnTo, 0)));
+                SetOff(stride);
+            }
+        }
+
+        if (stride.Seconds > 0)
+        {
+            var t = (float)Math.Min(1, (now - stride.Start) / stride.Seconds);
+            Pose(stride, t);
+            if (t < 1)
+            {
+                return false;
+            }
+
+            _body.RotationDegrees = new Vector3(0, stride.TurnTo, 0);
         }
         else
         {
-            _walking = false;
-            _queue.TweenCallback(Callable.From(() => Place(OnGround(to), to.Level)));
+            Place(OnGround(stride.To), stride.To.Level);
         }
 
-        _queue.TweenCallback(Callable.From(() =>
+        _before = stride.Seconds > 0 ? stride : null;
+        _shownPosition = stride.To;
+        UpdateVisibility();
+        return true;
+    }
+
+    /// <summary>A walking step starts: whether it starts or ends the walk, and where the rider turns.</summary>
+    private void SetOff(Stride stride)
+    {
+        var context = _context!;
+
+        // Straight on from a step that meant to go on, which may have come a moment late (a LAN game); after a longer rest it is a new walk.
+        stride.First = _before is not { Last: false } before || stride.Start - (before.Start + before.Seconds) > stride.Seconds;
+        stride.Last = !_strides.Any(s => !s.Begun && s.Seconds > 0) && !(context.WalksOn?.Invoke(_hero.Id) ?? stride.GoesOn);
+        var step = MapSpace.ToWorld(stride.To) - MapSpace.ToWorld(stride.From);
+        stride.TurnFrom = _body.RotationDegrees.Y;
+        stride.TurnTo = step.LengthSquared() > 0.0001f ? Mathf.RadToDeg(Mathf.Atan2(-step.Z, step.X)) : stride.TurnFrom; // the figure faces +X
+        if (stride.Witness is { } witness && context.Viewer == witness && Visible)
         {
-            _shownPosition = to;
-            UpdateVisibility();
-        }));
+            context.ShowTrail(stride.From, stride.To);
+        }
+    }
+
+    /// <summary>
+    /// The rider a share <paramref name="t"/> into the step: along the ground, so the hero walks over a slope rather than through it; eased at the
+    /// walk's ends, turning towards the step over its start, bobbing once a step and leaning into a change of pace.
+    /// </summary>
+    private void Pose(Stride stride, float t)
+    {
+        Place(Between(stride.From, stride.To, StepEasing.Along(t, stride.First, stride.Last)), stride.To.Level);
+        var turning = Math.Min(TurnSeconds, stride.Seconds / 2) / stride.Seconds;
+        var lean = stride.First && !stride.Last ? 1f - t : !stride.First && stride.Last ? -t : 0f;
+        _body.Position = new Vector3(0, BodyHeight + (HopHeight * StepEasing.Bob(t)), 0);
+        _body.RotationDegrees = new Vector3(0, StepEasing.Turn(stride.TurnFrom, stride.TurnTo, StepEasing.Smooth(t / turning)), lean * -LeanDegrees);
     }
 
     private void UpdateVisibility() =>
@@ -309,10 +333,25 @@ public partial class HeroView : Node3D
 
     private Vector3 OnGround(MapPosition position) => MapSpace.ToGround(_context!.State.Map, position);
 
-    /// <summary>One walking step's place in its walk: whether it starts it, ends it, and how the rider turns over it.</summary>
-    private sealed class Stride(bool First)
+    /// <summary>One step in the queue: when it plays, and once it has begun its place in the walk and how the rider turns over it.</summary>
+    private sealed class Stride(MapPosition from, MapPosition to, double start, float seconds, bool goesOn, PlayerId? witness)
     {
-        public bool First { get; } = First;
+        public MapPosition From => from;
+
+        public MapPosition To => to;
+
+        public double Start => start;
+
+        /// <summary>How long it takes; 0 = the hero jumps there.</summary>
+        public float Seconds => seconds;
+
+        public bool GoesOn => goesOn;
+
+        public PlayerId? Witness => witness;
+
+        public bool Begun { get; set; }
+
+        public bool First { get; set; }
 
         public bool Last { get; set; }
 

@@ -37,6 +37,12 @@ faction-specific buildings does each town get (HoMM3 has 2–4 a town)?
 <a id="cont-5"></a>
 **CONT-5 Primal Fury names.** One name for both towns, or a Bestiary name? "Warcry" for Stronghold and "Spiritual Totems" for the Bestiary, or one?
 
+<a id="hud-3"></a>
+**HUD-3 Windows for simple actions.** A resource pile opens no window (ADR-754). Which other
+[simple actions](../docs/papers/map-window-review-2026-12-25.md#could-become-a-status-line) should lose theirs too?
+
+**Proposal**: all ten in that list become a line on the status bar, and the windows listed below it stay.
+
 ## Random maps
 
 ## Numbers to tune (not questions)

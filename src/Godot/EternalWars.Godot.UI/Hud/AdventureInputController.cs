@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Info;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Godot.Shared.Cameras;
 using EternalWars.Godot.Shared.Controls;
 using EternalWars.Godot.Shared.Map;
@@ -14,15 +15,21 @@ namespace EternalWars.Godot.UI.Hud;
 
 /// <summary>
 /// The mouse and keys on the adventure map for the player whose turn it is, and the selected hero. Click an own hero to select it, click a tile
-/// to preview the route (markers coloured by day), click the same tile again to go; an armed adventure spell casts on the next clicked cell.
+/// to preview the route (markers coloured by day), click the same tile again to go. A hero under way (<see cref="HeroWalks"/>, ADR-761) stops
+/// for a new destination: the first click plans the route from the tile it is stepping onto. An armed adventure spell casts on the next clicked cell.
 /// Right click clears the preview (and the armed spell) and opens the information window of what is there (ADR-154). Keys: arrows/numpad
 /// step, and the hotkey table's (<see cref="AdventureHotkeys"/>): Tab next hero, T next town, H hero screen, C spell book, K kingdom, Q quest
 /// log, P puzzle map, G dig, L switch level, M marketplace, Space move along the route, Z end turn (Z answers its question, as Enter does). Results, and the name of what the pointer
 /// is over, go to the HUD's status line.
 /// </summary>
 public sealed class AdventureInputController(
-    GameSession session, MapViewContext context, AdventureWorldView world, StrategyCamera camera, AdventureHud hud, InfoWindow info)
+    GameSession session, MapViewContext context, AdventureWorldView world, StrategyCamera camera, AdventureHud hud, InfoWindow info, HeroWalks walks)
 {
+    /// <summary>Where the hero stood when the route shown was planned, and whose screen it was when a hero was last sent.</summary>
+    private MapPosition _plannedFrom;
+
+    private PlayerId? _sentBy;
+
     /// <summary>The hero and the aimed adventure spell waiting for its cell (Dimension Door, Distant Vision, Eavesdrop, Town Portal II): the next map click casts it there.</summary>
     private (HeroId Hero, string Spell)? _aimedSpell;
 
@@ -126,9 +133,13 @@ public sealed class AdventureInputController(
             case InputEventKey { Pressed: true, Echo: false } key when ActionOf(key) == AdventureAction.EndTurn:
                 hud.RequestEndTurn();
                 break;
+            case InputEventKey { Pressed: true } key when hud.IsMapCovered && KeyboardDirections.ToDirection(key.Keycode) is not null:
+                break; // the hero waits for the window to close (ADR-761): the steps would all come then
             case InputEventKey { Pressed: true } key when SelectedHero is { } hero && KeyboardDirections.ToDirection(key.Keycode) is { } direction:
                 world.PathPreview.Clear();
-                Execute(new StepHeroCommand(session.State.CurrentPlayer.Id, hero, direction));
+                _sentBy = context.Viewer;
+                var down = key.Keycode;
+                walks.Step(session.State.CurrentPlayer.Id, hero, direction, key.Echo ? () => Input.IsKeyPressed(down) : null);
                 break;
             default:
                 return false;
@@ -254,6 +265,7 @@ public sealed class AdventureInputController(
         {
             _aimedSpell = null;
             world.PathPreview.Clear();
+            walks.CallOff(aimed.Hero);
             Execute(new CastAdventureSpellCommand(player, aimed.Hero, aimed.Spell, tile));
             return;
         }
@@ -267,30 +279,63 @@ public sealed class AdventureInputController(
             return;
         }
 
-        if (SelectedHero is not { } hero)
+        if (SelectedHero is not { } hero || walks.DestinationOf(hero) == tile)
         {
-            return;
+            return; // none chosen, or it is on its way there
         }
 
         // Second click on the previewed destination: go.
         if (world.PathPreview.Path is { } planned && planned.Hero == hero && planned.Destination == tile)
         {
-            world.PathPreview.Clear();
-            Execute(new MoveHeroCommand(player, hero, tile));
-            return;
+            Send(hero, tile);
         }
-
-        if (session.Queries.FindPath(hero, tile) is { } path)
-        {
-            world.PathPreview.Show(path, path.Steps.Count == 0 ? RouteEnd.None : AdventureCursors.RouteEndOf(state, player, path));
-            hud.Status.Text = path.MovementOnArrival is { } remaining
-                ? Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining))
-                : MoveOutcomeText.Route(path);
-        }
-        else
+        else if (!Plan(hero, tile))
         {
             world.PathPreview.ShowBlocked(tile);
             hud.Status.Text = Texts.Key("hud.input-controller.no-route");
+        }
+    }
+
+    /// <summary>
+    /// Shows the route of <paramref name="hero"/> to <paramref name="tile"/>, from the tile it stands on or is stepping onto: a new destination
+    /// stops a hero under way. False when there is none; the hero then walks on.
+    /// </summary>
+    private bool Plan(HeroId hero, MapPosition tile)
+    {
+        var state = session.State;
+        if (session.Queries.FindPath(hero, tile) is not { } path)
+        {
+            return false;
+        }
+
+        walks.CallOff(hero);
+        _plannedFrom = state.GetHero(hero).Position;
+        world.PathPreview.Show(path, path.Steps.Count == 0 ? RouteEnd.None : AdventureCursors.RouteEndOf(state, state.CurrentPlayer.Id, path));
+        hud.Status.Text = path.MovementOnArrival is { } remaining
+            ? Texts.Line("route.arrival", ("days", path.Turns), ("points", remaining))
+            : MoveOutcomeText.Route(path);
+        return true;
+    }
+
+    /// <summary>The hero walks the route shown, a step at a time (ADR-761); the status line says how it went once it has (<see cref="ShowOutcome"/>).</summary>
+    private void Send(HeroId hero, MapPosition destination)
+    {
+        world.PathPreview.Clear();
+        RefreshHover();
+        _sentBy = context.Viewer;
+        walks.Walk(session.State.CurrentPlayer.Id, hero, destination);
+    }
+
+    /// <summary>
+    /// A command has been carried out, on a LAN client by the host. A route planned while the hero's last step was on its way to the host starts
+    /// where that step took it.
+    /// </summary>
+    public void Executed(GameCommand command)
+    {
+        walks.Executed(command);
+        if (world.PathPreview.Path is { } path && session.State.MapHero(path.Hero) is { } hero && hero.Position != _plannedFrom && !Plan(hero.Id, path.Destination))
+        {
+            world.PathPreview.Clear();
         }
     }
 
@@ -305,8 +350,7 @@ public sealed class AdventureInputController(
             return;
         }
 
-        world.PathPreview.Clear();
-        Execute(new MoveHeroCommand(session.State.CurrentPlayer.Id, hero!.Id, route!.Destination));
+        Send(hero!.Id, route!.Destination);
     }
 
     /// <summary>
@@ -331,15 +375,25 @@ public sealed class AdventureInputController(
     /// <summary>The status line says how <paramref name="command"/> went, unless it ended the player's turn and the next one has the screen.</summary>
     private void Execute(GameCommand command)
     {
-        var viewer = context.Viewer;
-        var result = session.Execute(command);
-        RefreshCursor();
-        // The pointer can stay still while the object beneath it is collected.
-        _hovered = null;
-        hud.ShowHover(null, Vector2.Zero);
-        if (context.Viewer == viewer)
+        _sentBy = context.Viewer;
+        ShowOutcome(session.Execute(command));
+    }
+
+    /// <summary>The status line says how the last command went, or a hero's walk, once it has ended or stopped on the way.</summary>
+    public void ShowOutcome(CommandResult result)
+    {
+        RefreshHover();
+        if (context.Viewer == _sentBy)
         {
             hud.Status.Text = MoveOutcomeText.Of(result);
         }
+    }
+
+    /// <summary>The pointer can stay still while the object beneath it is collected: what it is over is named again at its next move.</summary>
+    private void RefreshHover()
+    {
+        RefreshCursor();
+        _hovered = null;
+        hud.ShowHover(null, Vector2.Zero);
     }
 }

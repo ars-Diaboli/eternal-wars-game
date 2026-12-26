@@ -73,6 +73,10 @@ still met unseen is the rule's: a cell blocked in truth stops the hero before it
 encounter; an entrance the route walked over (a garrison that changed flags) is visited and the walk stops there. That happens beside a gate's
 exit or past a level's stairs, which need not have been in sight when the route was planned.
 
+A player's hero walks one tile at a time (ADR-761). Movement is spent, ground is revealed and a visit takes place as the hero takes that
+step, so a pile is collected when the hero stands next to it, never on the click. A
+[new destination](presentation/controls-and-navigation.md#moving-a-hero) stops the hero on the way. What it has walked stays walked.
+
 ## Map objects
 Objects have a footprint and are entered only through their entrance tile, usually from below.
 

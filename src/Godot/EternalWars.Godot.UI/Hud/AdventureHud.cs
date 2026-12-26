@@ -46,6 +46,7 @@ public partial class AdventureHud : CanvasLayer
     private Control _popUps = null!;
     private ColorRect _dim = null!;
     private Control _hold = null!;
+    private MapObjectVisited? _visiting; // the hero is still walking there
     private MapObjectVisited? _visited; // its screen opens once the cards of the visit are read
     private DecisionPanel? _decisions;
     private NoticePanel? _notices;
@@ -105,6 +106,9 @@ public partial class AdventureHud : CanvasLayer
     /// <summary>A full-screen panel covers the map and takes the input (Escape closes it); the Thieves' Guild and the intel window do not count.</summary>
     public bool IsScreenOpen => _screens.IsScreenOpen;
 
+    /// <summary>A window stands over the map, one that leaves it the input too (<see cref="AdventureScreenLayer.IsMapCovered"/>).</summary>
+    public bool IsMapCovered => _screens.IsMapCovered;
+
     /// <summary>The card beside the pointer that names another player as the owner, where the status bar tells something else (ADR-309, ADR-755).</summary>
     public MapHoverCard HoverCard { get; private set; } = null!;
 
@@ -143,6 +147,20 @@ public partial class AdventureHud : CanvasLayer
     /// a key moves a hero or ends the turn, so no second window can open over the first. A question that is open holds the game itself.
     /// </summary>
     public bool HoldsMap => _notices?.HoldsMap == true || _decisions?.IsWaiting == true;
+
+    /// <summary>The walks this screen's player orders (ADR-761), for End turn to wait for; null until the map's input is there.</summary>
+    public HeroWalks? Walks { get; set; }
+
+    /// <summary>
+    /// Whether a hero under way waits on its tile (ADR-761): something holds the map or covers it (a question, a card, a screen or one about to
+    /// open, the game menu, a battle, a LAN pause), so nothing happens out of the player's sight.
+    /// </summary>
+    public bool HoldsWalks =>
+        _session.State.PendingDecision is not null || HoldsMap || IsMapCovered || Paused || !Visible || MenuOpen?.Invoke() == true
+        || ((_visiting ?? _visited) is { } visit && !IsPassing(visit.Hero) && _screens.HasScreen(visit));
+
+    /// <summary>Whether the hero is only on its way through where it stands: its route goes on (an own garrison's gate).</summary>
+    private bool IsPassing(HeroId hero) => Walks?.DestinationOf(hero) is not null;
 
     /// <summary>Whether the HUD's parts take no click either: the map is held, or a question is open over it.</summary>
     public bool IsHeld => _hold.Visible;
@@ -210,13 +228,15 @@ public partial class AdventureHud : CanvasLayer
         _screens.SpellAimed += (hero, spell) => SpellAimed?.Invoke(hero, spell);
         this.SubscribeWhileInTree<MapObjectVisited>(session.Events, e =>
         {
-            if (playing && session.InShownTurn) // another person's visit on a simultaneous day is theirs (ADR-366)
+            if (playing && session.InShownTurn && WalkOwners.IsCurrentPlayers(session.State, e.Hero)) // another person's visit is theirs (ADR-366)
             {
                 // At the frame's end: with no walk to play the visit is still being carried out, its cards and questions not yet told.
+                _visiting = e;
                 context.AfterPlayback(() => Callable.From(() =>
                 {
                     if (IsInstanceValid(this))
                     {
+                        _visiting = ReferenceEquals(_visiting, e) ? null : _visiting;
                         _visited = e;
                         OpenVisited();
                     }
@@ -399,8 +419,8 @@ public partial class AdventureHud : CanvasLayer
 
     /// <summary>
     /// The screen of the object a hero visited opens once it has walked there (ADR-465), the visit's question is answered and its cards are read
-    /// (ADR-754), if the hero still stands at the object then and its player still plays. A visit that is a fight opens none: the battle's result
-    /// leads back to the map.
+    /// (ADR-754), if the hero still stands at the object then, to stay, and its player still plays. A visit that is a fight opens none: the battle's
+    /// result leads back to the map.
     /// </summary>
     private void OpenVisited()
     {
@@ -417,8 +437,8 @@ public partial class AdventureHud : CanvasLayer
 
         _visited = null;
         var state = _session.State;
-        if (IsInsideTree() && state.MapHero(e.Hero) is { } hero && hero.Owner == state.CurrentPlayer.Id
-            && state.FindObject(e.Object) is { } visited && hero.Position == visited.VisitPosition)
+        if (IsInsideTree() && WalkOwners.IsCurrentPlayers(state, e.Hero) && state.MapHero(e.Hero) is { } hero
+            && state.FindObject(e.Object) is { } visited && hero.Position == visited.VisitPosition && !IsPassing(hero.Id))
         {
             _screens.OpenVisited(e);
         }
@@ -533,12 +553,26 @@ public partial class AdventureHud : CanvasLayer
 
     /// <summary>
     /// End turn (the hourglass, Z): asks first when a hero can still move ("Mara and Aldric can still move. End the turn?"), else ends the turn.
-    /// While the question is open, Z answers it.
+    /// While the question is open, Z answers it. While a hero is still walking the turn waits for it (ADR-761), unless a window opens on the way.
     /// </summary>
     public void RequestEndTurn()
     {
         if (EndTurnTile is not { CanEndTurn: true } tile || _session.State.PendingDecision is not null || HoldsMap)
         {
+            return;
+        }
+
+        if (Walks is { IsWalking: true } walks)
+        {
+            var player = _session.State.CurrentPlayer.Id;
+            Status.Text = Texts.Key("hud.end-turn-question.after-walk");
+            walks.WhenStill(() =>
+            {
+                if (_session.State.CurrentPlayer.Id == player)
+                {
+                    RequestEndTurn();
+                }
+            });
             return;
         }
 

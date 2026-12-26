@@ -60,6 +60,39 @@ public class ReplayTests
         Assert.Equal(GameStateDigest.Describe(session.State), GameStateDigest.Describe(replayed.State));
     }
 
+    /// <summary>
+    /// A route walked a tile at a time (ADR-761) passes a deposit's entrance without its question. A record of an older build has steps only by key,
+    /// which say nothing of passing.
+    /// </summary>
+    [Fact]
+    public void AStepwiseWalk_ReplaysToTheSameState_ThroughJson()
+    {
+        var state = TestWorld.Create("#######", "#######", "A......", "######B");
+        TestWorld.Add<Deposit>(state, DepositRules.Id(Core.Domain.Economy.ResourceType.Crystal), 2, 0); // entrance (3, 2)
+        var map = MapConverter.ToDocument(state);
+        var session = new GameSession(MapConverter.ToGameState(map, options: new GameOptions(Seed: 7)));
+        session.Start();
+        for (var x = 1; x <= 5; x++)
+        {
+            session.Execute(new StepHeroCommand(TestWorld.Blue, TestWorld.A, Direction.East, Passing: x < 5)).ThrowIfRejected();
+        }
+
+        Assert.Null(session.State.PendingDecision);
+        Assert.Equal(new MapPosition(5, 2), session.State.GetHero(TestWorld.A).Position);
+        var json = GameRecordSerializer.Serialize(GameReplay.Record(map, session));
+        Assert.Contains("\"passing\": true", json);
+        Assert.Equal(GameStateDigest.Describe(session.State), GameStateDigest.Describe(GameReplay.Replay(GameRecordSerializer.Deserialize(json)).State));
+
+        var keys = new GameSession(MapConverter.ToGameState(map, options: new GameOptions(Seed: 7)));
+        keys.Start();
+        keys.Execute(new StepHeroCommand(TestWorld.Blue, TestWorld.A, Direction.East)).ThrowIfRejected();
+        var now = GameRecordSerializer.Serialize(GameReplay.Record(map, keys));
+        var older = System.Text.RegularExpressions.Regex.Replace(now, ",\\s*\"passing\": false", "").Replace("\"formatVersion\": 10", "\"formatVersion\": 9", StringComparison.Ordinal);
+        Assert.NotEqual(now, older);
+        Assert.DoesNotContain("passing", older, StringComparison.Ordinal);
+        Assert.Equal(GameStateDigest.Describe(keys.State), GameStateDigest.Describe(GameReplay.Replay(GameRecordSerializer.Deserialize(older)).State));
+    }
+
     [Fact]
     public void ASiege_ReplaysExactly_WithTheAimedEngine_ThroughJson()
     {

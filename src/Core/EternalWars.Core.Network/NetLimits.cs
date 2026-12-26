@@ -73,8 +73,9 @@ public static class NetLimits
     /// The commands of one client the host takes in <see cref="CommandWindow"/> (ADR-525); one more is refused, and changes nothing. Every command
     /// taken is in the game's log for good, so a client that sends them as fast as it may (<see cref="MaxMessagesPerPoll"/> a frame, a setting
     /// changed back and forth even out of its turn) would grow the host's memory and every save without end. A person gives a command with a
-    /// click, a few a second at the fastest, and one click sends one command; 100 in 20 seconds leaves a burst of 100 and five a second
-    /// throughout, while a flooding client adds at most 18,000 an hour where it would add 50,000 a minute.
+    /// click, a few a second at the fastest; 100 in 20 seconds leaves a burst of 100 and five a second throughout, while a flooding client adds
+    /// at most 18,000 an hour where it would add 50,000 a minute. Only a hero's walk sends many commands for one click, one a tile (ADR-761): a
+    /// step that spends the hero's movement does not count, as the day's movement limits those.
     /// </summary>
     public const int Commands = 100;
 

@@ -23,7 +23,7 @@
 | [229](#adr-229-the-schema-hash-leaves-out-the-runtimes-fields-and-carries-enum-numbers-adr-218-adr-226-2026-11-19) | The schema hash leaves out the runtime's fields and carries enum numbers (ADR-218, ADR-226, 2026-11-19) | implemented |
 | [230](#adr-230-a-tcp-link-reads-and-writes-on-threads-of-its-own-adr-228-2026-11-19) | A TCP link reads and writes on threads of its own (ADR-228, 2026-11-19) | implemented |
 | [447](#adr-447-code-health-phase-3-messages-read-by-direction-waiting-links-capped-the-clients-shape-errors-discovery-kept-to-private-networks-adr-203-adr-228-adr-432-2026-11-30) | Code health Phase 3: messages read by direction, waiting links capped, the client's shape errors, discovery kept to private networks (ADR-203, ADR-228, ADR-432, 2026-11-30) | implemented |
-| [525](#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented |
+| [525](#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented; superseded in part by ADR-761 |
 | [638](#adr-638-lan-reconnection-and-client-saves-2026-12-18) | LAN reconnection and client saves (2026-12-18) | implemented |
 | [677](#adr-677-lan-readiness-waiting-and-chat-continuity-2026-12-20) | LAN readiness, waiting and chat continuity (2026-12-20) | implemented; rendered review open |
 | [690](#adr-690-lan-sight-deltas-and-private-site-visits-2026-12-20) | LAN sight deltas and private site visits (2026-12-20) | implemented |
@@ -466,8 +466,8 @@ it and after it refuse each other's joins; no rule, save, map or protocol format
   shape, the browser's caps); the golden set identical.
 
 ### ADR-525: What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12)
-**Status**: implemented (2026-12-12). Phase 1 of the [fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md)
-(S1, S5, S6). No message or file format change.
+**Status**: implemented (2026-12-12), superseded in part by ADR-761 (a step that spends movement is outside the budget). Phase 1 of the
+[fourth code review's plan](../../docs/papers/code-health-plan-2026-12-11.md) (S1, S5, S6). No message or file format change.
 
 - **Why**: the host refused a client's `HandTo…` commands but not `PlayTurnByTurnCommand`, which the session allows at any time, so a
   client could end the simultaneous days for everyone. A command that changed nothing was accepted and logged (`autoCombat` with the

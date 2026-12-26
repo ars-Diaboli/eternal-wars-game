@@ -161,8 +161,11 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Fort, defenses and unique buildings. Compare current and next-level benefits in a compact panel with an upgrade action. Use icons for walls, towers and growth.
 - [ ] Town armies, splits and artifact services. Show source and destination counts beside the slider. Preview restrictions on moving the last stack. Compare artifact effects before confirming a purchase or sacrifice.
 - [ ] Battle deployment, field and siege. Keep the initiative display, active stack and action group in consistent positions. Lighten reachable cell highlights so terrain stays readable. Use distinct outlines and symbols for attack, move, retaliation, gate and blocked cells.
-- [ ] Open the battle scene when the hero reaches the enemy, like [every other window](../docs/design/presentation/camera-and-ui.md#camera-and-ui) (ADR-754).
-      `BattleView3D` builds the field from the live battle and plays its events as they come, so both must wait for the walk.
+- [ ] Open the battle scene when a computer's hero reaches the enemy, as it does for the player's own hero (ADR-754, ADR-761).
+      The computer's whole route is one command, and `BattleView3D` builds the field from the live battle and plays its events as they come,
+      so both must wait for the walk.
+- [ ] Turn the windows that the owner picks in [HUD-3](open-questions.md#hud-3) into status lines, from the
+      [window review](../docs/papers/map-window-review-2026-12-25.md).
 - [ ] Test the [Move study](../docs/papers/game-ui-review-2026-12-20.md#move-reference) and alternative map level selector separately.
 - [ ] Apply the accepted game interface art directions and shared rules (ADR-575, ADR-576, ADR-691) as the screen proposals are approved.
 - [ ] The rest of that art: the Bestiary's 20 hero portraits, the bridges, the scenery but the rocks and dead trees, obstacles, debris and materials

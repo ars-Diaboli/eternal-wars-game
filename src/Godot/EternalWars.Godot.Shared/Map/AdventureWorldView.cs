@@ -177,7 +177,7 @@ public partial class AdventureWorldView : Node3D
         }
     }
 
-    /// <summary>The context's clock runs on the frame time, like the hero views' tweens; the levels left for later are built on.</summary>
+    /// <summary>The context's clock runs on the frame time, and the heroes walk by it; the levels left for later are built on.</summary>
     public override void _Process(double delta)
     {
         _context?.Advance(delta);

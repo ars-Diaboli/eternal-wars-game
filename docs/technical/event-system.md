@@ -62,7 +62,8 @@ publish/subscribe layer.
   `GameSession.InShownTurn`; the map's events are everyone's.
 - Animation gating (delaying presentation until an animation ends) belongs in a Tier 2 queue (as in `BattleView3D`),
   never in the core bus. On the adventure map a window or line that answers a move's event waits in `MapViewContext.AfterPlayback`
-  until the hero has walked there (ADR-754).
+  until the hero has walked there (ADR-754). A person's walk needs no queue for the rest: `HeroWalks` runs each step in the rules only when
+  the hero gets to it (ADR-761).
 
 ## Where events live
 - Game and editor events: `src/Core/EternalWars.Core.Domain/Events/*Events.cs`, one file per area (Turn, GameFlow,

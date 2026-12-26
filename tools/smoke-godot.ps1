@@ -364,11 +364,16 @@ $scenarios = @(
     # opens (ADR-754), the status bar says what was collected, and the next step is free at once.
     @{ Name = 'game-pickup-arrival'; App = 'EternalWars.Game'; Frames = 46; Map = $pickupsMap; Args = @('--show-cursor')
        Input = '3:key:Enter;8:key:Tab;17:move:680,463;18:click:680,463;23:click:680,463;24:expect-no:500 gold;32:expect:Orrin collects 500 gold;32:expect-no:Continue;34:key:Right;38:expect-no:Continue' },
-    # An artifact opens a window, and only as Orrin reaches it (ADR-754): none on the click (23) nor for the step pressed during the ride (24).
+    # An artifact opens a window, and only as Orrin reaches it (ADR-754): none on the click (23) nor during the ride (24).
     # While it is open the map waits: a step (31), a click on the next artifact (33) and End turn (36) do nothing, the wheel still zooms (39).
     # Continue has the focus, so Enter closes it (44), and the next step works again (47).
     @{ Name = 'game-artifact-arrival'; App = 'EternalWars.Game'; Frames = 56; Map = $pickupsMap; Args = @('--show-cursor')
-       Input = '3:key:Enter;8:key:Tab;17:click:880,357;22:click:880,357;23:expect-no:Continue;24:key:Left;30:expect:Continue;31:key:Left;33:click:720,357;36:key:Z;39:wheel:up,2,800,300;42:expect:Continue;42:expect-focus:Continue;44:key:Enter;46:expect-no:Continue;47:key:Left' },
+       Input = '3:key:Enter;8:key:Tab;17:click:880,357;22:click:880,357;23:expect-no:Continue;24:expect-no:Continue;30:expect:Continue;31:key:Left;33:click:720,357;36:key:Z;39:wheel:up,2,800,300;42:expect:Continue;42:expect-focus:Continue;44:key:Enter;46:expect-no:Continue;47:key:Left' },
+    # A walk is interrupted (ADR-761): Orrin rides slowly towards the mercury; a click on the gold stops him on the way and shows the route from
+    # there (28), the second sends him on (36), so only the gold is collected. End turn pressed during the ride waits for him, then asks (60).
+    @{ Name = 'game-walk-interrupted'; App = 'EternalWars.Game'; Frames = 72; Map = $pickupsMap; Args = @('--show-cursor')
+       Settings = '{ "speed": { "ownHeroes": "slow" } }'
+       Input = '3:key:Enter;8:key:Tab;14:click:870,280;19:click:870,280;28:click:680,463;34:expect-no:collects;36:click:680,463;40:press:End turn;44:expect:The turn ends once the hero has arrived;44:expect-no:End the turn?;64:expect:End the turn?;68:key:Escape' },
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
     # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom; once with the full
     # textures, once with the light ones.

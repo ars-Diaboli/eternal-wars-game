@@ -505,6 +505,8 @@ public sealed class GameHost : ICommandRoute, IDisposable
 
         CommandResult result;
         var logged = _session.CommandLog.Count;
+        int? Movement() => send.Command is StepHeroCommand step ? _session.State.MapHero(step.Hero)?.MovementPoints : null;
+        var movement = Movement();
         _runningRemote = true;
         _executingClientCommand = true;
         try
@@ -517,8 +519,8 @@ public sealed class GameHost : ICommandRoute, IDisposable
             _executingClientCommand = false;
 
             // A view can throw after acceptance (ADR-524). Count the committed command even then.
-            // The next poll sends the pending view as usual. Refusals never enter the log.
-            if (_session.CommandLog.Count > logged)
+            // The next poll sends the pending view as usual. Refusals never enter the log. A step paid for with movement is free (ADR-761).
+            if (_session.CommandLog.Count > logged && !(Movement() < movement))
             {
                 allowance.Took(now);
             }

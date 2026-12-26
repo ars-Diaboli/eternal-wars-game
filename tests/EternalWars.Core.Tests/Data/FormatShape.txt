@@ -774,7 +774,7 @@ object ZoneAtmosphere
   variation: Int32
   wind: Int32
 
-# Saves and replays (*.ewsave.json, *.ewreplay.json), format v9
+# Saves and replays (*.ewsave.json, *.ewreplay.json), format v10
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -1962,6 +1962,7 @@ object StackDocument
 object StepHeroCommand
   direction: Direction
   hero: HeroId
+  passing: Boolean
   player: PlayerId
 object StopAction
 object SwapTownHeroesCommand

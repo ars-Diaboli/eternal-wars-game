@@ -280,7 +280,7 @@ public partial class MapObjectsView : Node3D
 
         if (_drawn.TryGetValue(id, out var drawn) && IsCollectable(drawn.Definition.Kind) && Find(id) is null)
         {
-            _context.OnArrival(() =>
+            _context.AfterLastStep(() =>
             {
                 if (IsInsideTree() && _drawn.GetValueOrDefault(id) == drawn)
                 {

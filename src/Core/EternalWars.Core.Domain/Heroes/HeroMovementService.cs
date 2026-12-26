@@ -78,101 +78,24 @@ public sealed class HeroMovementService(
     /// <summary>
     /// Follows a planned path step by step, publishing one <see cref="HeroMoved"/> per step. Stops at the
     /// first step that cannot be made (usually <see cref="MoveResult.NotEnoughMovementPoints"/> at a day
-    /// boundary), when a visit or meeting opens a decision, when a battle starts, or, in refog mode, when
-    /// an enemy hero comes into sight. Every step is re-validated, so stale paths are safe.
+    /// boundary), when a visit or meeting opens a decision, when a battle starts, or where the
+    /// <see cref="RouteFollower"/> ends the walk. Every step is re-validated, so stale paths are safe.
     /// </summary>
-    /// <remarks>
-    /// The route was planned over what the owner remembers (ADR-542); each step meets the map as it is (<see cref="TryStep"/>): a cell blocked in
-    /// truth stops the hero before it, a tile guarded in truth starts the encounter, an entrance there in truth is visited, and the walk stops after
-    /// visiting one the route walked over (ADR-013). When what the owner remembers changes on the way (an object came into sight, or was seen
-    /// gone), the walk stops where the rest is no longer a route (<see cref="RouteRules.Holds"/>), as for an enemy hero spotted.
-    /// </remarks>
     internal MovementOutcome MoveAlong(HeroPath path)
     {
-        var hero = state.GetHero(path.Hero);
-        var watchForEnemies = state.Options.FogMode == FogMode.ShroudWithRefog;
-        var knownEnemies = watchForEnemies ? VisibleEnemies(hero.Owner) : null;
-        var memory = state.Memory.Recall(hero.Owner);
-        var remembered = memory.Changes;
-        var steps = 0;
-        for (var index = 0; index < path.Steps.Count; index++)
+        var route = new RouteFollower(state, path);
+        while (route.Next() is { } step)
         {
-            var step = path.Steps[index];
-            if (step.Kind == PathStepKind.Teleport)
-            {
-                // The gate visit on the previous step already moved the hero.
-                if (hero.Position != step.Position)
-                {
-                    return Outcome(MoveResult.Interrupted);
-                }
-
-                continue;
-            }
-
-            var direction = step.Position.Level == hero.Position.Level
-                ? DirectionExtensions.FromOffset(step.Position.X - hero.Position.X, step.Position.Y - hero.Position.Y)
-                : null;
-            if (direction is null)
-            {
-                return Outcome(MoveResult.Interrupted);
-            }
-
-            // An entrance the route walked over that ends a route in truth (a garrison that changed flags unseen) is visited, and the walk stops.
-            var visitEnds = index < path.Steps.Count - 1
-                && RouteRules.After(RouteMap.Live(state), hero, step.Position, teleported: false).Onward == Onward.Visit;
-            var result = TryStep(hero.Id, direction.Value, passing: index < path.Steps.Count - 1);
-            if (result != MoveResult.Moved)
-            {
-                return Outcome(result);
-            }
-
-            steps++;
-            if (state.PendingDecision is not null)
-            {
-                return Outcome(MoveResult.DecisionPending);
-            }
-
-            if (visitEnds)
-            {
-                return Outcome(MoveResult.Interrupted);
-            }
-
-            if (knownEnemies is not null && SpottedEnemy(hero.Owner, knownEnemies))
-            {
-                return Outcome(MoveResult.EnemySpotted);
-            }
-
-            if (memory.Changes != remembered)
-            {
-                remembered = memory.Changes;
-                if (!RestHolds(path, index))
-                {
-                    return Outcome(MoveResult.Interrupted);
-                }
-            }
+            route.Took(TryStep(path.Hero, step.Direction, step.Passing));
         }
 
-        return Outcome(MoveResult.Moved);
-
-        MovementOutcome Outcome(MoveResult reason) => new(steps, reason, hero.Position == path.Destination);
-
-        // The rest of the route from where the hero stands (past the gate's jump of this step's visit), on the map its owner remembers now.
-        bool RestHolds(HeroPath route, int done)
-        {
-            var next = done + 1;
-            if (next < route.Steps.Count && route.Steps[next].Kind == PathStepKind.Teleport && hero.Position == route.Steps[next].Position)
-            {
-                next++;
-            }
-
-            return RouteRules.Holds(RouteMap.Of(state, hero.Owner, RouteView.Owner), hero, route, next);
-        }
+        return route.Outcome!;
     }
 
     /// <summary>
     /// One step. Stepping towards another hero is an encounter instead of a move: own hero → exchange
     /// (<see cref="MoveResult.Met"/>), enemy → battle (<see cref="MoveResult.BattleStarted"/>, an ambush if
-    /// the enemy was unseen), ally → <see cref="MoveResult.Occupied"/>.
+    /// the enemy was unseen), ally → <see cref="MoveResult.Occupied"/>. <paramref name="passing"/>: the hero means to walk on past the tile.
     /// </summary>
     internal MoveResult TryStep(HeroId heroId, Direction direction, bool passing = false)
     {
@@ -282,7 +205,7 @@ public sealed class HeroMovementService(
         var from = hero.Position;
         hero.Position = target;
         hero.MovementPoints = Math.Max(0, hero.MovementPoints - cost);
-        events.Publish(new HeroMoved(hero.Id, from, target, hero.MovementPoints));
+        events.Publish(new HeroMoved(hero.Id, from, target, hero.MovementPoints, passing));
 
         if (state.ObjectCellAt(target) is { Cell: FootprintCell.Visit } visit)
         {
@@ -353,22 +276,6 @@ public sealed class HeroMovementService(
 
         return (first, area);
     }
-
-    private bool SpottedEnemy(PlayerId viewer, HashSet<HeroId> known)
-    {
-        foreach (var hero in state.Heroes)
-        {
-            if (!known.Contains(hero.Id) && state.AreEnemies(viewer, hero.Owner) && state.CanSee(viewer, hero))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private HashSet<HeroId> VisibleEnemies(PlayerId viewer) =>
-        state.Heroes.Where(h => state.AreEnemies(viewer, h.Owner) && state.CanSee(viewer, h)).Select(h => h.Id).ToHashSet();
 
     private MoveResult CheckCanAct(Hero hero)
     {

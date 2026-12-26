@@ -151,14 +151,16 @@
   Battles and hero exchanges keep their own controls.
 - **Notice cards** (ADR-754) report an artifact, a full backpack, a refusal, a sign or message, a site that changes the hero
   (skills, spells, keys, sight, movement), a plundered creature bank, a quest, the new week and a defeat.
-  Resources need no card: a pile, a campfire, a windmill, a site with nothing left and a mine or dwelling flagged are a line on the
-  status bar ("Orrin collects 500 gold."), and the hero can walk on at once.
+  Resources need no card: a pile, a campfire, a windmill, a site with nothing left and a mine flagged are a line on the
+  status bar ("Orrin collects 500 gold."), and the hero can walk on at once. A flagged dwelling has that line too, then its own screen.
 - **When a window opens** (ADR-754). A card, a question, the exchange screen, quick combat's question, a visited object's screen and the
   result of the game open when the hero has walked there, never on the click. The status bar's line comes at the same moment.
-  The battle scene is the exception: it opens on the click, unless the player chooses the battlefield's width first.
-  From the click that brings a card or a question until it is answered the map takes no command: no step, click on the map, HUD button,
+  The battle scene opens as the player's hero takes the step into the enemy (ADR-761). A computer hero's attack that the player
+  [sees](battle.md#battle-screen) still opens it before that hero's walk has been shown.
+  From the step that brings a card or a question until it is answered the map takes no command: no step, click on the map, HUD button,
   hotkey or End turn, and the cursor is the plain arrow. So no second window opens over the first. Zoom, camera movement and the game
-  menu (F10) still work.
+  menu (F10) still work. Before that step the player can still send the hero
+  [somewhere else](controls-and-navigation.md#moving-a-hero).
   A visit's required decision comes first, then its cards one after another, then the object's screen.
   Continue has the focus: Enter, Space, the controller's A or Escape closes a card. Handover hides a player's cards until their next turn.
   The map dims behind a card, a question, End turn's question and the LAN pause card.

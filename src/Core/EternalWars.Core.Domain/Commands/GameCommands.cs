@@ -26,10 +26,16 @@ public sealed record CheatCreaturesCommand(PlayerId Player, HeroId Hero, Creatur
 
 // Adventure map ----------------------------------------------------------------------------------------
 
-/// <summary>One step in a direction (keyboard movement).</summary>
-public sealed record StepHeroCommand(PlayerId Player, HeroId Hero, Direction Direction) : GameCommand(Player), IHeroCommand;
+/// <summary>
+/// One step in a direction: a key's, or the next one of a route the screen walks step by step (ADR-761). <paramref name="Passing"/>: the route
+/// goes on past the tile, so a deposit there is not offered (ADR-599).
+/// </summary>
+public sealed record StepHeroCommand(PlayerId Player, HeroId Hero, Direction Direction, bool Passing = false) : GameCommand(Player), IHeroCommand;
 
-/// <summary>Plan a route to <paramref name="Target"/> and follow it as far as movement points allow (click-to-move).</summary>
+/// <summary>
+/// Plan a route to <paramref name="Target"/> and follow it as far as movement points allow, in one go: the computer's moves, and a player's at
+/// instant speed (ADR-761).
+/// </summary>
 public sealed record MoveHeroCommand(PlayerId Player, HeroId Hero, MapPosition Target) : GameCommand(Player), IHeroCommand;
 
 public sealed record EndTurnCommand(PlayerId Player) : GameCommand(Player);

@@ -274,6 +274,9 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>When the last booked hero step starts, on <see cref="Now"/>'s clock (the fog opens as the hero walks).</summary>
     public double LastStepStart => _walks.LastStepStart;
 
+    /// <summary>When the last booked hero step ends, on <see cref="Now"/>'s clock.</summary>
+    public double LastStepEnd => _walks.LastStepEnd;
+
     /// <summary>The fog or map edge look changed.</summary>
     public event Action? FogLookChanged;
 
@@ -310,24 +313,24 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     /// <summary>Whether computer heroes' steps are still being shown (the app holds the next turn meanwhile).</summary>
     public bool IsShowingComputer => Now < ComputerPlaybackEnd;
 
-    // A visit is resolved synchronously just after HeroMoved. Attach its visual effect to that
-    // step before the next step (possibly another hero's) is appended to the tween.
-    internal Tween? LatestWalk { get; set; }
+    /// <summary>The clock the heroes' steps are booked and played on.</summary>
+    public WalkPlayback Playback => _walks;
 
-    internal void OnArrival(Action action)
-    {
-        if (LatestWalk is { } walk && walk.IsValid() && walk.IsRunning())
-        {
-            walk.TweenCallback(Callable.From(action));
-        }
-        else
-        {
-            action();
-        }
-    }
+    /// <summary>
+    /// Whether a hero this screen's player sent walks on after the step it is making (<see cref="HeroWalks.GoesOn"/>, ADR-761); null for a step
+    /// ordered elsewhere, or where no one orders any.
+    /// </summary>
+    public Func<HeroId, bool?>? WalksOn { get; set; }
+
+    /// <summary>The views' clock has moved on by a frame's time, in seconds.</summary>
+    public event Action<double>? Advanced;
 
     /// <summary>Moves the views' clock on by a frame's time and runs what waited for the steps that have now played (<see cref="AfterPlayback"/>).</summary>
-    public void Advance(double seconds) => _walks.Advance(seconds);
+    public void Advance(double seconds)
+    {
+        _walks.Advance(seconds);
+        Advanced?.Invoke(seconds);
+    }
 
     /// <summary>
     /// Runs <paramref name="action"/> once every hero step booked so far has played, at once when none is left: a screen, a question or a card
@@ -336,10 +339,18 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     public void AfterPlayback(Action action) => _walks.After(action);
 
     /// <summary>
-    /// Books a step of <paramref name="seconds"/> after every step booked before it, no earlier than <paramref name="earliest"/>; returns when it
-    /// starts.
+    /// Runs <paramref name="action"/> once the hero step booked last has played, anybody's: what that step changed on the map stays drawn until
+    /// then.
     /// </summary>
-    public double Schedule(double earliest, double seconds, bool computer) => _walks.Book(earliest, seconds, computer);
+    public void AfterLastStep(Action action) => _walks.AfterLastStep(action);
+
+    /// <summary>
+    /// Books a step of <paramref name="hero"/>, <paramref name="seconds"/> long, after every step booked before it and no earlier than
+    /// <paramref name="earliest"/>; returns when it starts. On a simultaneous day the heroes of a person at another computer walk at the same time
+    /// as this screen's.
+    /// </summary>
+    public double Schedule(Hero hero, double earliest, double seconds) =>
+        _walks.Book(earliest, seconds, computer: seconds > 0 && !State.GetPlayer(hero.Owner).IsHuman, aside: WalkOwners.WalkBeside(State, hero.Owner, PlaysElsewhere));
 
     internal void ShowStep(Hero hero, MapPosition to) => HeroStepShown?.Invoke(hero, to);
 

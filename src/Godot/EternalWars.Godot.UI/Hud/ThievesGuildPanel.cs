@@ -37,17 +37,11 @@ public partial class ThievesGuildPanel : PanelContainer
         _table.FitTo(this);
         Visible = false;
 
-        // Only the human whose hero walked in sees the den's table.
-        this.SubscribeWhileInTree<ThievesDenVisited>(session.Events, e =>
-        {
-            var state = _session.State;
-            if (state.MapHero(e.Hero) is { } hero && hero.Owner == state.CurrentPlayer.Id && state.CurrentPlayer.IsHuman)
-            {
-                Show(hero.Owner, null);
-            }
-        });
         this.SubscribeWhileInTree<TurnStarted>(session.Events, _ => Close());
     }
+
+    /// <summary>Opens the whole table, for the player whose hero walked into a Den of Thieves.</summary>
+    public void OpenDen(PlayerId player) => Show(player, null);
 
     /// <summary>Opens the table the player's taverns show.</summary>
     public void Open(PlayerId player) => Show(player, ThievesGuild.Taverns(_session.State, player));

@@ -132,6 +132,26 @@ public class MapWindowTests
         Assert.True(question.Reached(() => Assert.Fail("nothing to wait for")));
     }
 
+    [Fact]
+    public void AStepBookedAside_PlaysAtTheSameTime_AndOnlyItsOwnChangeWaitsForIt()
+    {
+        var walks = new WalkPlayback();
+        walks.Book(0, 4, computer: false);
+        var done = new List<string>();
+        walks.After(() => done.Add("window"));
+
+        Assert.Equal(1, walks.Book(1, 1, computer: false, aside: true));
+        walks.AfterLastStep(() => done.Add("another person's pile"));
+        Assert.Equal(4, walks.End);
+
+        walks.Advance(1);
+        Assert.Empty(done);
+        walks.Advance(1);
+        Assert.Equal(["another person's pile"], done);
+        walks.Advance(2);
+        Assert.Equal(["another person's pile", "window"], done);
+    }
+
     // The cards -----------------------------------------------------------------------------------------------
 
     [Fact]

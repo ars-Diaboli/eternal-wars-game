@@ -275,11 +275,16 @@ internal sealed class NetworkComposer(GameParts parts, IGameFlow flow)
             }
             else
             {
+                parts.Hud?.Walks?.Refused();
                 parts.Tell(Texts.Line("lan.lost", ("reason", why)));
                 AddChat("", Texts.Line("lan.lost", ("reason", why)));
             }
         };
-        client.CommandRefused += parts.Tell;
+        client.CommandRefused += why =>
+        {
+            parts.Hud?.Walks?.Refused();
+            parts.Tell(why);
+        };
         client.PauseChanged += ShowPause;
         client.Join(_playerName, rejoinToken: _tokens.GetValueOrDefault($"{hostName}:{port}"));
         screen.ShowMessage(Texts.Line("lan.joining", ("host", hostName), ("port", port)));

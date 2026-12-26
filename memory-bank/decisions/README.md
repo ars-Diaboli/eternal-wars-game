@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-761**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-762**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -24,7 +24,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 51 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
-| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 45 |
+| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 46 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 56 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
@@ -558,7 +558,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [522](architecture.md#adr-522-an-object-id-is-given-once-in-a-scenario-a-high-water-mark-in-the-state-and-in-the-map-file-format-v49-adr-006-adr-174-2026-12-12) | architecture | An object id is given once in a scenario: a high-water mark in the state and in the map file, format v49 (ADR-006, ADR-174, 2026-12-12) | implemented |
 | [523](architecture.md#adr-523-digest-version-4-a-pending-decision-is-written-whole-adr-213-adr-036-2026-12-12) | architecture | Digest version 4: a pending decision is written whole (ADR-213, ADR-036, 2026-12-12) | implemented |
 | [524](architecture.md#adr-524-a-views-failure-no-longer-stops-the-rules-execute-logs-and-settles-then-throws-it-adr-036-adr-446-2026-12-12) | architecture | A view's failure no longer stops the rules: `Execute` logs and settles, then throws it (ADR-036, ADR-446, 2026-12-12) | implemented; amends ADR-446 |
-| [525](multiplayer.md#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | multiplayer | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented |
+| [525](multiplayer.md#adr-525-what-a-lan-host-takes-from-a-client-host-only-commands-no-command-that-changes-nothing-a-budget-per-colour-adr-192-adr-203-adr-447-2026-12-12) | multiplayer | What a LAN host takes from a client: host-only commands, no command that changes nothing, a budget per colour (ADR-192, ADR-203, ADR-447, 2026-12-12) | implemented; superseded in part by ADR-761 |
 | [526](architecture.md#adr-526-files-a-player-did-not-write-a-path-from-a-file-is-followed-only-inside-its-folder-every-format-read-strictly-a-damaged-file-left-out-of-its-list-adr-006-adr-174-2026-12-12) | architecture | Files a player did not write: a path from a file is followed only inside its folder, every format read strictly, a damaged file left out of its list (ADR-006, ADR-174, 2026-12-12) | implemented |
 | [527](random-maps-and-editor.md#adr-527-a-templates-counts-and-values-have-ceilings-and-a-zone-stops-at-its-first-mine-without-room-adr-023-adr-269-2026-12-12) | random-maps-and-editor | A template's counts and values have ceilings, and a zone stops at its first mine without room (ADR-023, ADR-269, 2026-12-12) | implemented |
 | [528](architecture.md#adr-528-phase-1-of-the-fourth-code-review-the-bugs-and-security-findings-fixed-what-was-not-a-fault-what-stays-open-adr-521-2026-12-12) | architecture | Phase 1 of the fourth code review: the bugs and security findings fixed, what was not a fault, what stays open (ADR-521, 2026-12-12) | implemented |
@@ -787,10 +787,11 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | optional reductions implemented, integrated resolution proposed. Supersedes the mandatory reductions in ADR-735. |
 | [753](architecture.md#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | architecture | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
-| [754](presentation-interface.md#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | presentation-interface | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |
+| [754](presentation-interface.md#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | presentation-interface | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented; superseded in part by ADR-761 |
 | [755](presentation-interface.md#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | presentation-interface | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |
 | [756](architecture.md#adr-756-the-screens-own-lines-are-all-in-the-text-tables-and-a-rule-gives-its-reason-as-a-key-adr-496-2026-12-24) | architecture | The screens' own lines are all in the text tables, and a rule gives its reason as a key (ADR-496) (2026-12-24) | implemented |
 | [757](presentation-interface.md#adr-757-a-tooltip-adds-only-what-the-screen-does-not-show-2026-12-25) | presentation-interface | A tooltip adds only what the screen does not show (2026-12-25) | implemented. Extends ADR-506, ADR-694 and ADR-755. |
 | [758](adventure-map.md#adr-758-the-shipped-maps-get-their-own-landscapes-with-equal-finds-for-every-start-adr-046-adr-114-adr-180-adr-554-2026-12-25) | adventure-map | The shipped maps get their own landscapes, with equal finds for every start (ADR-046, ADR-114, ADR-180, ADR-554, 2026-12-25) | implemented |
 | [759](adventure-map.md#adr-759-sixteen-shipped-map-files-composed-from-recipes-adr-020-adr-201-adr-259-adr-758-2026-12-25) | adventure-map | Sixteen shipped map files, composed from recipes (ADR-020, ADR-201, ADR-259, ADR-758, 2026-12-25) | implemented |
 | [760](presentation-battle.md#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | presentation-battle | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
+| [761](presentation-interface.md#adr-761-a-players-hero-walks-a-step-at-a-time-and-a-new-order-interrupts-it-owner-2026-12-25) | presentation-interface | A player's hero walks a step at a time, and a new order interrupts it (owner, 2026-12-25) | implemented |

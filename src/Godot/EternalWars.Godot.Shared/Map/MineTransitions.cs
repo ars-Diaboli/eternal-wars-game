@@ -92,7 +92,7 @@ internal partial class MineTransitions : Node3D
             previous.Clear();
         }
 
-        _pending[before.Id] = new Change(tile, _context.PlaybackEnd, before.Definition.Becomes is not null,
+        _pending[before.Id] = new Change(tile, _context.LastStepEnd, before.Definition.Becomes is not null,
             before.Definition.Id == BuiltInMapObjects.AbandonedMineId(ResourceType.Ore));
         SetProcess(true);
         return true;

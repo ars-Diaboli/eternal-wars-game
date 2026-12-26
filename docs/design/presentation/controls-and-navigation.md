@@ -52,6 +52,20 @@ Keep the name available to assistive technology and scripted input. The map edit
   movement and offers “Cancel” and “End the turn”. Keep spell descriptions, recruitment costs, campaign objectives,
   setup field labels and report headings visible where players need them (ADR-699).
 
+## Moving a hero
+ADR-761. The first click on a tile shows the route, the second sends the hero (as do Move and Space). The hero then walks step by step, and
+the player can give the next order at any time:
+
+- **A new destination** stops the hero on the tile it is stepping onto and shows the route from there; a second click sends it on. A click on
+  the tile it is already going to changes nothing, and one that no route reaches leaves it walking.
+- **An arrow or numpad key** ends the route. Each press is one more step; a held key keeps the hero walking until it is let go.
+- **Another hero** can be ordered meanwhile and sets off once the first has arrived.
+- **End turn** waits until every hero has arrived and says so on the status bar. A new order or a window that opens on the way takes it back.
+- **A window over the map** (a card, a screen, the spell book, the game menu, the LAN pause) lets the hero finish its step and wait. It walks on
+  when the window closes, unless its turn has ended. A question or a battle that the hero's own step brings ends its route.
+
+At instant speed a hero makes its whole route at once.
+
 ## Speed settings
 ADR-088, ADR-090, ADR-095. Player settings (`settings.json` in the user data folder, not in saves; they change nothing in the game) for own
 heroes (every human player's) and computer heroes (with "don't show") under F10 → Settings, and battle animations under F10 → Battle

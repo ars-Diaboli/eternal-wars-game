@@ -1,11 +1,15 @@
+using EternalWars.Core.Domain.Events;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Settings;
+using EternalWars.Godot.Shared.Events;
 using EternalWars.Godot.UI.Hud;
 using Godot;
 
 namespace EternalWars.Game;
 
 /// <summary>
-/// The adventure map's HUD (ADR-452): the HUD with its screens and the map's input (<see cref="AdventureInputController"/>), the turn timer's
+/// The adventure map's HUD (ADR-452): the HUD with its screens and the map's input (<see cref="AdventureInputController"/>) with the walks it
+/// orders (<see cref="HeroWalks"/>, ADR-761), the turn timer's
 /// panel (ADR-091) and a play-test's cheat panel (ADR-267), placed by the layout (ADR-156, ADR-309).
 /// </summary>
 internal sealed class HudComposer(GameParts parts)
@@ -32,7 +36,17 @@ internal sealed class HudComposer(GameParts parts)
         };
         hud.Bind(parts.Session, parts.Context, parts.World, parts.Camera, playing, parts.Layout, screens: game);
         parts.Status = hud.Status;
-        var mapInput = parts.MapInput = new AdventureInputController(parts.Session, parts.Context, parts.World, parts.Camera, hud, parts.Info);
+        var context = parts.Context;
+        var walks = hud.Walks = new HeroWalks(session, context.Playback)
+        {
+            IsHeld = () => hud.HoldsWalks,
+            IsInstant = () => context.Speeds.ForHeroOf(human: true) == AnimationSpeed.Instant,
+        };
+        context.WalksOn = walks.GoesOn;
+        context.Advanced += walks.Advance;
+        var mapInput = parts.MapInput = new AdventureInputController(session, context, parts.World, parts.Camera, hud, parts.Info, walks);
+        walks.Ended += (_, result) => mapInput.ShowOutcome(result);
+        hud.SubscribeWhileInTree<CommandExecuted>(session.Events, e => mapInput.Executed(e.Command));
         hud.HeroSelected += hero => parts.MapInput.Select(hero, focus: true);
         hud.DigRequested += mapInput.Dig;
         hud.MoveRequested += mapInput.MoveAlongRoute;

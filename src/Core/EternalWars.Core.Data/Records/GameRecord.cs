@@ -21,11 +21,12 @@ namespace EternalWars.Core.Data.Records;
 /// reached the same state. Version 2 adds <see cref="Save"/>, version 3 <see cref="Generated"/>, version 4 <see cref="DigestVersion"/>, version 5
 /// names the options' <c>difficulty</c> HoMM3's way (was <c>complexity</c>, one step lower; ADR-225), version 6 adds <see cref="Campaign"/> and the
 /// options' carried heroes (ADR-241), version 7 the options' play-test rules and the cheat commands (ADR-267), version 8 the generated map's
-/// monster strength (<see cref="GenerationInfo.Monsters"/>, ADR-420), and version 9 an optional <see cref="Replay"/> summary (ADR-679); older files still load.
+/// monster strength (<see cref="GenerationInfo.Monsters"/>, ADR-420), version 9 an optional <see cref="Replay"/> summary (ADR-679), and version 10
+/// a hero's step that passes over its tile (<see cref="StepHeroCommand.Passing"/>, ADR-761); older files still load.
 /// </summary>
 public sealed record GameRecordDocument
 {
-    public const int CurrentFormatVersion = 9;
+    public const int CurrentFormatVersion = 10;
 
     /// <summary>The first version whose options name the difficulty <c>difficulty</c>, Easy … Master (ADR-225).</summary>
     internal const int DifficultyVersion = 5;

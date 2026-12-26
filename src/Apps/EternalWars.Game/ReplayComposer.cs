@@ -135,7 +135,8 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
 
     /// <summary>
     /// One frame of the viewer: the bar shows where the replay is; while playing, the controller runs the next command once the views have
-    /// caught up (heroes' steps, the battle's animations, a finished battle's result for a moment).
+    /// caught up (heroes' steps, the battle's animations, a finished battle's result for a moment). A hero's next step runs a frame before its last
+    /// one ends, so a walk recorded step by step (ADR-761) goes on without a pause.
     /// </summary>
     public void Process(double delta)
     {
@@ -148,7 +149,7 @@ internal sealed class ReplayComposer(GameParts parts, IGameFlow flow, SettingsCo
         var battle = parts.Battle;
         var frame = replay.Advance(
             delta,
-            new ReplayViews(parts.Menu.Visible, parts.Context.Now < parts.Context.PlaybackEnd, battle.IsBusy, battle.IsOpen && battle.Result is not null));
+            new ReplayViews(parts.Menu.Visible, parts.Context.Now + delta < parts.Context.PlaybackEnd, battle.IsBusy, battle.IsOpen && battle.Result is not null));
         switch (frame.Kind)
         {
             case ReplayAdvance.LeaveResult:

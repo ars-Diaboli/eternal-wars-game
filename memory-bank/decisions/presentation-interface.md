@@ -48,9 +48,10 @@
 | [698](#adr-698-adventure-and-replay-symbols-2026-12-20) | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
-| [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented |
+| [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented; superseded in part by ADR-761 |
 | [755](#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |
 | [757](#adr-757-a-tooltip-adds-only-what-the-screen-does-not-show-2026-12-25) | A tooltip adds only what the screen does not show (2026-12-25) | implemented. Extends ADR-506, ADR-694 and ADR-755. |
+| [761](#adr-761-a-players-hero-walks-a-step-at-a-time-and-a-new-order-interrupts-it-owner-2026-12-25) | A player's hero walks a step at a time, and a new order interrupts it (owner, 2026-12-25) | implemented |
 
 ### ADR-154: Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09)
 **Status**: implemented (2026-11-09), superseded in part by ADR-685 (placement and pinning). *(Proposal)* marks the agent's choices, for play-testing.
@@ -763,7 +764,7 @@ recognition of painted artwork. The Hall identifies types by stable building ids
 creatures, so different languages and upgrades need no new initials or artwork.
 
 ### ADR-754: Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25)
-**Status**: implemented. Supersedes ADR-687 for passive cards (movement no longer continues behind them, resources take none) and returns to ADR-317's choice of what needs a card. Extends ADR-465.
+**Status**: implemented. Supersedes ADR-687 for passive cards (movement no longer continues behind them, resources take none) and returns to ADR-317's choice of what needs a card. Extends ADR-465. Superseded in part by ADR-761 for the orders the map takes during a walk and the battle scene of the player's own hero.
 
 The owner saw a pickup's window open before the hero reached the pile, and windows stacking up as the hero went on. The rules finish a
 whole move at once and publish its events. The map then plays the walk, but the cards and questions followed the events. Three changes:
@@ -823,3 +824,31 @@ what the screen leaves open.
 
 The owner kept the numbers under a hero's name as they were, with the total before its sources. Long descriptions still open as a tooltip,
 and the bar still says how to open their information window (ADR-685).
+
+### ADR-761: A player's hero walks a step at a time, and a new order interrupts it (owner, 2026-12-25)
+
+**Status**: implemented. Supersedes in part ADR-754 (the map took no order from the click on, and the battle scene opened on the click). Extends ADR-465 and ADR-485.
+
+The owner saw the gold counted before the hero had reached the pile, and wanted to send a walking hero somewhere else. Both had one cause.
+The rules finished the whole route on the click, and the map played the walk afterwards. ADR-754 had made the windows wait for that
+playback, but the resource bar, the sounds, the fog and the battle could not wait, and the hero had already arrived when the player
+changed their mind.
+
+Now the screen orders the walk one tile at a time. `HeroWalks` gives the next `StepHeroCommand` a frame before the last step has been
+walked, so every result comes at its place on the way. A new destination, a key or an aimed spell takes over from the tile the hero has reached.
+The [current rules](../../docs/design/presentation/controls-and-navigation.md#moving-a-hero) say what else happens during a walk.
+
+- **Delaying each view until the hero arrives** was the other way. It needs a delay in every panel, sound and scene, and still cannot take a
+  walk back.
+- **One set of stop rules.** `RouteFollower` decides the next step and the end of the walk for both the stepwise walk and the whole route.
+  The computer, instant speed and tools still use `MoveHeroCommand`. A test plays the same routes both ways and compares the state digests.
+- **A deposit on the way** asks nothing (ADR-599), but a single step into its entrance would ask. So a step says when the route goes on:
+  `Passing`. This is the only addition to the commands: record format 10 and LAN protocol 14. Older saves and replays play as before.
+- **On a LAN** each step goes to the host. A client sends the next one early by the time the last one took to come back. A step that
+  spends movement does not count towards the client's command budget (ADR-525), which was set for one command a click.
+- **On a simultaneous day** another person's hero walks at the same time as this screen's. Behind each other, two walks made of single steps
+  would slow one another down more and more.
+- **End turn** waits for the walk instead of cutting it off, because the player has already decided where the hero goes. An order and what
+  waits for it last until the turn ends, never into the next day.
+- **What stays.** The computer's heroes move in whole routes, so a battle they start in sight (ADR-760) still opens before their walk is shown
+  ([roadmap](../roadmap.md)).

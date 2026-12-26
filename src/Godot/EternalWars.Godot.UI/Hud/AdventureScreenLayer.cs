@@ -74,6 +74,12 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         || KingdomScreen.Visible || QuestScreen.Visible || PuzzleScreen.Visible;
 
     /// <summary>
+    /// A window stands over the map: a full-screen panel, or the Thieves' Guild, the intel window or the spell book, beside which the map still
+    /// takes the input.
+    /// </summary>
+    public bool IsMapCovered => IsScreenOpen || _guildScreen.Visible || _intelScreen.Visible || _spellBook.Visible;
+
+    /// <summary>
     /// Builds the panels for <paramref name="session"/>; the town screen and the quest log move <paramref name="camera"/>.
     /// <paramref name="announce"/> takes the status line's messages, <paramref name="menuOpen"/> says whether the app's game menu is open over
     /// the screens. In the replay viewer (<paramref name="playing"/> false) there is no exchange screen.
@@ -300,12 +306,26 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
         _spellBook.Open(hero.Id);
     }
 
-    /// <summary>A hero of a player at this screen visited an object with a screen of its own: the marketplace, a service, a dwelling, an own town.</summary>
+    /// <summary>
+    /// Whether the visited object has a screen of its own for a player at this screen: the marketplace, a service, a dwelling, the Den of Thieves, an
+    /// own town.
+    /// </summary>
+    public bool HasScreen(MapObjectVisited e) =>
+        _context.PlaysHere(_session.State.CurrentPlayer.Id) && _session.State.FindObject(e.Object) is { } visited
+        && (visited is Marketplace or CreatureDwelling or DenOfThieves || ObjectServicePanel.Serves(visited)
+            || (visited is Town town && town.Owner == _session.State.CurrentPlayer.Id));
+
+    /// <summary>A hero visited an object with a screen of its own (<see cref="HasScreen"/>): it opens.</summary>
     public void OpenVisited(MapObjectVisited e)
     {
-        if (!_context.PlaysHere(_session.State.CurrentPlayer.Id) || _session.State.FindObject(e.Object) is not { } visited)
+        if (!HasScreen(e) || _session.State.FindObject(e.Object) is not { } visited)
         {
             return;
+        }
+
+        if (visited is DenOfThieves)
+        {
+            _guildScreen.OpenDen(_session.State.CurrentPlayer.Id);
         }
 
         if (visited is Marketplace marketplace)
@@ -323,7 +343,7 @@ internal sealed partial class AdventureScreenLayer : CanvasLayer
             _dwellingScreen.Open(dwelling.Id); // flagged by now (the visit flagged it first); recruit from it here
         }
 
-        if (visited is Town town && town.Owner == _session.State.CurrentPlayer.Id)
+        if (visited is Town town)
         {
             ShowTown(town.Id);
         }

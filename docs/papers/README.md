@@ -29,6 +29,7 @@ guidance changes. The documentation check verifies coverage, status labels and d
 | [game-ui-review-2026-12-20](game-ui-review-2026-12-20.md) | Interface | Active | ADR-691, ADR-694, ADR-700 |
 | [hero-screen-plan](hero-screen-plan.md) | Interface | Active | ADR-407, ADR-704 |
 | [town-screen-plan](town-screen-plan.md) | Interface | Active | ADR-246, ADR-292, ADR-291, ADR-280 |
+| [map-window-review-2026-12-25](map-window-review-2026-12-25.md) | Interface | Proposed | ADR-754, ADR-761 |
 | [game-ui-review-2026-12-14](game-ui-review-2026-12-14.md) | Interface | Historical | ADR-575, ADR-576, ADR-577 |
 | [adventure-hud-plan](adventure-hud-plan.md) | Interface | Implemented | ADR-309, ADR-755, ADR-757 |
 | [battle-hud-plan](battle-hud-plan.md) | Interface | Implemented | ADR-314, ADR-657, ADR-684 |

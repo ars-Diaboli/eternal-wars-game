@@ -1528,6 +1528,7 @@ hud.cheat.creatures-tip,Ten more of the selected hero's first creature
 hud.cheat.no-army,Select a hero with an army first.
 hud.cheat.done,Cheat: {cheat}.
 hud.cheat.refused,Cheat refused: {error}
+hud.end-turn-question.after-walk,The turn ends once the hero has arrived.
 hud.end-turn-question.end-turn,End the turn
 hud.game-flow-status.deciding-battle,Day {day}: the {battle}. {summary}
 hud.game-flow-status.last-town-lost,{player} lost its last town and is defeated on {day} unless it owns one again.
