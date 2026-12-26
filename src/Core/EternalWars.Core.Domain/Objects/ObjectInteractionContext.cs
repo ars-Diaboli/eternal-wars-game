@@ -39,7 +39,7 @@ public sealed class ObjectInteractionContext
 
     /// <summary>
     /// The hero's object shows its owner the area within <paramref name="radius"/> of <paramref name="center"/> for good (an observatory, a Magi
-    /// window's eye, the Ruins, a cartographer's map; ADR-068, ADR-214): revealed, then <see cref="SurroundingsRevealed"/> published.
+    /// window's eye, the Crypt, a cartographer's map; ADR-068, ADR-214): revealed, then <see cref="SurroundingsRevealed"/> published.
     /// </summary>
     internal void RevealSurroundings(Hero hero, MapObjectId mapObject, MapPosition center, int radius)
     {

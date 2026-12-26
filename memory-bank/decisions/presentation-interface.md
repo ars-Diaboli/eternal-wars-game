@@ -48,10 +48,11 @@
 | [698](#adr-698-adventure-and-replay-symbols-2026-12-20) | Adventure and replay symbols (2026-12-20) | implemented |
 | [699](#adr-699-compact-actions-and-readable-details-2026-12-20) | Compact actions and readable details (2026-12-20) | implemented |
 | [700](#adr-700-shared-beige-and-command-icon-finishes-2026-12-20) | Shared beige and command icon finishes (2026-12-20) | implemented |
-| [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented; superseded in part by ADR-761 |
+| [754](#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented; superseded in part by ADR-761 and ADR-762 |
 | [755](#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |
 | [757](#adr-757-a-tooltip-adds-only-what-the-screen-does-not-show-2026-12-25) | A tooltip adds only what the screen does not show (2026-12-25) | implemented. Extends ADR-506, ADR-694 and ADR-755. |
 | [761](#adr-761-a-players-hero-walks-a-step-at-a-time-and-a-new-order-interrupts-it-owner-2026-12-25) | A player's hero walks a step at a time, and a new order interrupts it (owner, 2026-12-25) | implemented |
+| [762](#adr-762-a-lookouts-view-and-a-towns-gift-are-lines-on-the-status-bar-owner-2026-12-26) | A lookout's view and a town's gift are lines on the status bar (owner, 2026-12-26) | implemented |
 
 ### ADR-154: Right-click information windows and "Detailed tooltips" (ADR-118 UI-3 c–d, ADR-125, 2026-11-09)
 **Status**: implemented (2026-11-09), superseded in part by ADR-685 (placement and pinning). *(Proposal)* marks the agent's choices, for play-testing.
@@ -764,7 +765,7 @@ recognition of painted artwork. The Hall identifies types by stable building ids
 creatures, so different languages and upgrades need no new initials or artwork.
 
 ### ADR-754: Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25)
-**Status**: implemented. Supersedes ADR-687 for passive cards (movement no longer continues behind them, resources take none) and returns to ADR-317's choice of what needs a card. Extends ADR-465. Superseded in part by ADR-761 for the orders the map takes during a walk and the battle scene of the player's own hero.
+**Status**: implemented. Supersedes ADR-687 for passive cards (movement no longer continues behind them, resources take none) and returns to ADR-317's choice of what needs a card. Extends ADR-465. Superseded in part by ADR-761 for the orders the map takes during a walk and the battle scene of the player's own hero, and by ADR-762 for two more windows.
 
 The owner saw a pickup's window open before the hero reached the pile, and windows stacking up as the hero went on. The rules finish a
 whole move at once and publish its events. The map then plays the walk, but the cards and questions followed the events. Three changes:
@@ -852,3 +853,21 @@ The [current rules](../../docs/design/presentation/controls-and-navigation.md#mo
   waits for it last until the turn ends, never into the next day.
 - **What stays.** The computer's heroes move in whole routes, so a battle they start in sight (ADR-760) still opens before their walk is shown
   ([roadmap](../roadmap.md)).
+
+### ADR-762: A lookout's view and a town's gift are lines on the status bar (owner, 2026-12-26)
+
+**Status**: implemented. Supersedes in part ADR-754 (both had a card). Answers HUD-3.
+
+The [window review](../../docs/papers/map-window-review-2026-12-25.md#could-become-a-status-line) listed ten simple actions that still opened
+a window. The owner chose two: looking out from an observatory, a Magi's window or the Crypt (4), and entering an own town with a unique
+building (10). The other eight keep theirs. The [current rules](../../docs/design/presentation/camera-and-ui.md#camera-and-ui) list both kinds.
+
+- **A bought map** goes with the lookouts, because a cartographer shows its level through the same event. The line names the level.
+- **One line for one moment.** The bar holds a single line, and a Magi's window reveals an area for each Eye of its colour. So
+  `StatusLines` tells what comes at the same moment together, the same words once.
+- **A gift without a visit.** A town also gives to a hero who stands there when the turn starts, is hired there or sees the building finished.
+  Those are lines too. A turn may start with news as well, so the gift comes behind news still on the bar. For a player who does not
+  have the screen it waits beside the news, and later news does not replace it.
+- **Known limit.** The bar describes what the pointer is over before it shows a message. A gift at the start of a turn stays covered while the
+  pointer still rests on End turn, as news does. The bar also cuts off what does not fit, so several gifts at the start of one turn may not
+  all be readable on a small screen. The hero screen shows what each hero has.

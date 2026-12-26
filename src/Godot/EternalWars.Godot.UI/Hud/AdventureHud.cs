@@ -343,7 +343,7 @@ public partial class AdventureHud : CanvasLayer
             _notices.VisibilityChanged += RefreshDim;
             _notices.Changed += RefreshDim;
             _notices.IsCovered = () => MenuOpen?.Invoke() == true;
-            _notices.Bind(_session, _context.PlaysHere, _context.AfterPlayback, text => Status.Text = text);
+            _notices.Bind(_session, _context.PlaysHere, _context.AfterPlayback, TellVisit);
         }
         return popUps;
     }
@@ -718,6 +718,15 @@ public partial class AdventureHud : CanvasLayer
         if (_news.Tell(text, readers ?? [.. _session.State.Players.Select(p => p.Id)], _context.Viewer))
         {
             Status.Text = text;
+        }
+    }
+
+    /// <summary>The status line tells <paramref name="player"/> what a visit brought: now, or when they take the screen.</summary>
+    private void TellVisit(PlayerId player, string line)
+    {
+        if (_news.TellVisit(line, player, _context.Viewer, StatusBar.LatestMessage) is { } shown)
+        {
+            Status.Text = shown;
         }
     }
 

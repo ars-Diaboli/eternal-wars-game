@@ -150,9 +150,12 @@
   A full army confirms its checked stacks with Keep. Messages and dialogues require acknowledgement with OK after the last line.
   Battles and hero exchanges keep their own controls.
 - **Notice cards** (ADR-754) report an artifact, a full backpack, a refusal, a sign or message, a site that changes the hero
-  (skills, spells, keys, sight, movement), a plundered creature bank, a quest, the new week and a defeat.
-  Resources need no card: a pile, a campfire, a windmill, a site with nothing left and a mine flagged are a line on the
-  status bar ("Orrin collects 500 gold."), and the hero can walk on at once. A flagged dwelling has that line too, then its own screen.
+  (skills, spells, keys, movement), a plundered creature bank, a quest, the new week and a defeat.
+- **Without a card** (ADR-754, ADR-762) a visit is a line on the status bar ("Orrin collects 500 gold."), and the hero can walk on at once:
+  resources (a pile, a campfire, a windmill), a site with nothing left, a mine flagged, what a lookout or a bought map reveals, and
+  what an own town's unique building gives the hero. A flagged dwelling has that line too, then its own screen.
+  Lines of the same moment stand together, the same words once. They come behind news still on the bar, and wait like it for a
+  player who does not have the screen.
 - **When a window opens** (ADR-754). A card, a question, the exchange screen, quick combat's question, a visited object's screen and the
   result of the game open when the hero has walked there, never on the click. The status bar's line comes at the same moment.
   The battle scene opens as the player's hero takes the step into the enemy (ADR-761). A computer hero's attack that the player

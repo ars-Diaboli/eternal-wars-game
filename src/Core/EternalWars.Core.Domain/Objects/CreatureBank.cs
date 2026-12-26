@@ -96,7 +96,7 @@ public static class CreatureBankRules
     /// <summary>A later visit to a plundered Churchyard: morale for the next battle (MAP-7).</summary>
     public const int ChurchyardMorale = -1;
 
-    /// <summary>The Ruins reveal the terrain within this many tiles on every visit.</summary>
+    /// <summary>The Crypt reveals the terrain within this many tiles on every visit.</summary>
     public const int CryptRevealRadius = 12;
 
     private static IReadOnlyList<int> Usual { get; } = [30, 30, 30, 10];

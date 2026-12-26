@@ -25,7 +25,7 @@
 - **UI**. Follow the [screen decisions](../docs/papers/game-ui-review-2026-12-20.md).
   A new window over the map waits for the hero and holds the map ([when a window opens](../docs/design/presentation/camera-and-ui.md#camera-and-ui), ADR-754).
   A person's hero walks [a step at a time](../docs/design/presentation/controls-and-navigation.md#moving-a-hero) and can be sent elsewhere on the way (ADR-761).
-  The owner decides which [remaining windows](../docs/papers/map-window-review-2026-12-25.md) become a status line ([HUD-3](open-questions.md#hud-3)).
+  A lookout's view and a town's gift are lines on the status bar, and the [other reviewed windows](../docs/papers/map-window-review-2026-12-25.md) stay (ADR-762).
   The horse for Move and alternative map level selector remain studies.
   Let a new tooltip [add only what the screen does not show](../docs/design/presentation/controls-and-navigation.md#compact-controls) (ADR-757).
 - **Texts** (ADR-756). Put every new line of a screen in the [text tables](../docs/technical/content-authoring.md#text-tables)

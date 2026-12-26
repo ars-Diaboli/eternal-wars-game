@@ -606,13 +606,14 @@ card.unknown,Outcome unknown
 card.unchanged,No immediate change
 card.full,{hero} has no room for {artifact}.
 card.spell,{hero} learns {spell}.
-card.sight,{site} reveals the surrounding area.
 card.key,{hero} receives the {colour} key.
 card.captured,{site} now belongs to {player}.
 notice.collected,{hero} collects {resources}.
 notice.collected-at,{hero} collects {resources} at the {site}.
 notice.nothing,{hero} leaves with nothing.
 notice.empty,Nothing more to find at the {site} for now.
+notice.sight,{site} reveals the surrounding area.
+notice.sight-level,{site} reveals the {level}.
 card.status,{amount} {stat}  ·  {duration}
 card.battle,Next battle
 card.week,Until the end of the week
@@ -2214,7 +2215,7 @@ notice.luck-next,+{amount} luck for the next battle
 notice.box-empty,"The box is empty, or nothing in it was of use."
 notice.box-inside,Inside: {things}.
 notice.unique,{hero} visits the {building}: {gift}.
-notice.unique-stables,+{amount} movement today and every day until the week ends
+notice.unique-stables,+{amount} movement a day until the week ends
 notice.unique-mana,mana {mana}/{most}
 notice.unique-blessing,its blessing
 #

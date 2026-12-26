@@ -165,7 +165,7 @@ ADR-017, ADR-031. Two modes, chosen at game creation (`GameOptions.FogMode`):
    count, which only the editor shows); other
    players' heroes show only on tiles **in sight**: within an observer's radius, dropping out only beyond radius + **refog margin**
    (default 2; set only by the tools, ADR-225). **What a reveal shows, the player has seen at that moment**: an Observatory, a Magi
-   window's eye, the Ruins, a Cartographer, View Terrain or a map event's reveal explores its area without putting it in sight, and every
+   window's eye, the Crypt, a Cartographer, View Terrain or a map event's reveal explores its area without putting it in sight, and every
    object with a cell there is remembered as it then is (one gone from there is forgotten), so the map draws it and routes plan with it;
    what changes there afterwards stays unseen until the place is in sight or shown again.
    The status bar and the information window show the day the player last saw a remembered object (ADR-636, ADR-755).

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-762**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-763**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -24,7 +24,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-assets.md](presentation-assets.md) | Presentation decisions for assets. | 51 |
 | [presentation-battle.md](presentation-battle.md) | Presentation decisions for battle. | 11 |
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
-| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 46 |
+| [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 56 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
@@ -787,7 +787,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [751](presentation-assets.md#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | presentation-assets | Industrial buildings follow known town gates (2026-12-22) | implemented |
 | [752](presentation-rendering.md#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | presentation-rendering | Integrated map resolution and optional geometry reductions (2026-12-22) | optional reductions implemented, integrated resolution proposed. Supersedes the mandatory reductions in ADR-735. |
 | [753](architecture.md#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | architecture | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
-| [754](presentation-interface.md#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | presentation-interface | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented; superseded in part by ADR-761 |
+| [754](presentation-interface.md#adr-754-windows-open-when-the-hero-arrives-and-hold-the-map-resources-only-on-the-status-bar-owner-2026-12-25) | presentation-interface | Windows open when the hero arrives and hold the map; resources only on the status bar (owner, 2026-12-25) | implemented; superseded in part by ADR-761 and ADR-762 |
 | [755](presentation-interface.md#adr-755-the-map-card-only-over-what-another-player-holds-and-a-fixed-heading-over-the-skills-2026-12-24) | presentation-interface | The map card only over what another player holds, and a fixed heading over the skills (2026-12-24) | implemented |
 | [756](architecture.md#adr-756-the-screens-own-lines-are-all-in-the-text-tables-and-a-rule-gives-its-reason-as-a-key-adr-496-2026-12-24) | architecture | The screens' own lines are all in the text tables, and a rule gives its reason as a key (ADR-496) (2026-12-24) | implemented |
 | [757](presentation-interface.md#adr-757-a-tooltip-adds-only-what-the-screen-does-not-show-2026-12-25) | presentation-interface | A tooltip adds only what the screen does not show (2026-12-25) | implemented. Extends ADR-506, ADR-694 and ADR-755. |
@@ -795,3 +795,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [759](adventure-map.md#adr-759-sixteen-shipped-map-files-composed-from-recipes-adr-020-adr-201-adr-259-adr-758-2026-12-25) | adventure-map | Sixteen shipped map files, composed from recipes (ADR-020, ADR-201, ADR-259, ADR-758, 2026-12-25) | implemented |
 | [760](presentation-battle.md#adr-760-on-one-computer-a-battle-between-computers-opens-only-where-the-player-sees-it-2026-12-25) | presentation-battle | On one computer a battle between computers opens only where the player sees it (2026-12-25) | implemented. Extends ADR-195, ADR-366 and ADR-452. |
 | [761](presentation-interface.md#adr-761-a-players-hero-walks-a-step-at-a-time-and-a-new-order-interrupts-it-owner-2026-12-25) | presentation-interface | A player's hero walks a step at a time, and a new order interrupts it (owner, 2026-12-25) | implemented |
+| [762](presentation-interface.md#adr-762-a-lookouts-view-and-a-towns-gift-are-lines-on-the-status-bar-owner-2026-12-26) | presentation-interface | A lookout's view and a town's gift are lines on the status bar (owner, 2026-12-26) | implemented |

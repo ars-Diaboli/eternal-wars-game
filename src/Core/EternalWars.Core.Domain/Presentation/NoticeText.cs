@@ -4,6 +4,7 @@ using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Localisation;
+using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
 
@@ -13,8 +14,9 @@ namespace EternalWars.Core.Domain.Presentation;
 public static class NoticeText
 {
     /// <summary>
-    /// What the status bar says in place of a card (ADR-754): resources picked up or collected, a site with nothing left, a mine or dwelling
-    /// flagged. Null for everything else: it is worth a card, or is not the map's to tell.
+    /// What the status bar says in place of a card (ADR-754, ADR-762): resources picked up or collected, a site with nothing left, a mine or
+    /// dwelling flagged, a lookout's view, what an own town's unique building gave. Null for everything else: it is worth a card, or is not the
+    /// map's to tell.
     /// </summary>
     public static string? StatusLine(GameState state, IEvent e) => e switch
     {
@@ -24,6 +26,10 @@ public static class NoticeText
         MapObjectFoundEmpty empty => Texts.Line("notice.empty", ("site", SiteName(state, empty.Object) ?? Texts.Line("card.place"))),
         ObjectOwnerChanged { Current: { } owner } flagged when state.FindObject(flagged.Object) is (Mine or CreatureDwelling) and var site =>
             Texts.Line("card.captured", ("site", site.Definition.Name), ("player", state.GetPlayer(owner).Name)),
+        SurroundingsRevealed seen when state.FindObject(seen.Object) is Cartographer seller => Texts.Line("notice.sight-level",
+            ("site", seller.Definition.Name), ("level", EnumNames.InSentence(MapLevels.Name(seen.Center.Level)))),
+        SurroundingsRevealed seen when state.FindObject(seen.Object) is { } lookout => Texts.Line("notice.sight", ("site", lookout.Definition.Name)),
+        UniqueBuildingVisited visited when state.FindHero(visited.Hero) is { } hero => Unique(state, visited, hero),
         _ => null,
     };
 
@@ -109,9 +115,8 @@ public static class NoticeText
     }
 
     /// <summary>What a town's unique building gave the visiting hero (ADR-138).</summary>
-    public static string Unique(GameState state, UniqueBuildingVisited visited)
+    private static string Unique(GameState state, UniqueBuildingVisited visited, Hero hero)
     {
-        var hero = state.GetHero(visited.Hero);
         var name = state.FindObject(visited.Town) is Towns.Town town
             ? Towns.TownRules.Buildings(state, town).Get(visited.Building, 1).Name
             : visited.Building;

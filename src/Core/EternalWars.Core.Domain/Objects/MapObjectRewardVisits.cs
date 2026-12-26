@@ -81,7 +81,7 @@ internal sealed class MapObjectRewardVisits(
     }
 
     /// <summary>
-    /// A creature bank (ADR-068): the Ruins show their surroundings on every visit; a full bank means a fight; a plundered one gives nothing, and the
+    /// A creature bank (ADR-068): the Crypt shows its surroundings on every visit; a full bank means a fight; a plundered one gives nothing, and the
     /// Churchyard's costs the next battle's morale.
     /// </summary>
     internal void EnterBank(Hero hero, CreatureBank bank)

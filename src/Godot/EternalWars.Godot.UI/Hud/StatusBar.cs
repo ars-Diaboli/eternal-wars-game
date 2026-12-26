@@ -201,7 +201,10 @@ public partial class StatusBar : PanelContainer
         }).CallDeferred();
     }
 
-    /// <summary>The latest message, which a subject's description covers while the pointer is over it.</summary>
+    /// <summary>The latest message, also while a subject's description covers it.</summary>
+    public string LatestMessage => _described is not null && Message.Text == _described ? _message : Message.Text;
+
+    /// <summary>The message a subject's description covers while the pointer is over it.</summary>
     private string _message = "";
 
     /// <summary>The description in the detail, null when the detail is a message.</summary>

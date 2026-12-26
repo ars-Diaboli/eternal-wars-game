@@ -15,7 +15,7 @@ namespace EternalWars.Godot.UI.Hud;
 /// <summary>
 /// The notice cards: an artifact, a site that changed the hero, a message, the game's news (ADR-687). Each opens once the hero has walked there and
 /// holds the map until Continue or Escape (<see cref="NoticeQueue{T}"/>, ADR-754), behind required decisions. They never command the game. What
-/// takes no card, such as resources, goes to the status bar at the same moment (<see cref="NoticeText.StatusLine"/>).
+/// takes no card, such as resources, goes to the status bar at the same moment (<see cref="StatusLines"/>).
 /// </summary>
 public partial class NoticePanel : PanelContainer
 {
@@ -26,8 +26,7 @@ public partial class NoticePanel : PanelContainer
     private (HeroId Hero, MapObject Site)? _collection;
     private GameSession _session = null!;
     private Func<PlayerId, bool> _playsHere = null!;
-    private Action<Action> _afterWalk = null!;
-    private Action<string> _say = null!;
+    private StatusLines _lines = null!;
     private NoticeQueue<Notice> _notices = null!;
     private Button _continue = null!;
     private Notice? _shown;
@@ -47,11 +46,12 @@ public partial class NoticePanel : PanelContainer
 
     /// <summary>
     /// <paramref name="playsHere"/> says whose cards show at this screen (ADR-192); <paramref name="afterWalk"/> runs an action once the heroes'
-    /// steps have played; <paramref name="say"/> is the status line.
+    /// steps have played; <paramref name="say"/> puts a line for a player on the status bar.
     /// </summary>
-    public void Bind(GameSession session, Func<PlayerId, bool> playsHere, Action<Action> afterWalk, Action<string> say)
+    public void Bind(GameSession session, Func<PlayerId, bool> playsHere, Action<Action> afterWalk, Action<PlayerId, string> say)
     {
-        (_session, _playsHere, _afterWalk, _say) = (session, playsHere, afterWalk, say);
+        (_session, _playsHere) = (session, playsHere);
+        _lines = new StatusLines(session.State, afterWalk, AtFrameEnd, say);
         _notices = new NoticeQueue<Notice>(afterWalk);
         AddChild(_card);
         _card.Bind(passive: true);
@@ -86,7 +86,6 @@ public partial class NoticePanel : PanelContainer
         this.SubscribeWhileInTree<GrailBuildingRaised>(session.Events, e =>
             Visit(e.Hero, Texts.Line("hud.notice.grail-raised", ("building", e.Name),
                 ("town", State.FindObject(e.Town) is Core.Domain.Towns.Town raisedIn ? raisedIn.Name : Texts.Line("hud.notice.your-town")))));
-        this.SubscribeWhileInTree<UniqueBuildingVisited>(session.Events, e => Visit(e.Hero, NoticeText.Unique(State, e)));
         this.SubscribeWhileInTree<SphinxAnswered>(session.Events, e => Visit(e.Hero,
             !e.Right ? Texts.Line("hud.notice.sphinx-wrong", ("hero", State.GetHero(e.Hero).Name), ("wrong-morale", Sphinx.WrongMorale))
             : e.Artifact is { } prize ? Texts.Line("hud.notice.sphinx-artifact", ("hero", State.GetHero(e.Hero).Name), ("artifact", State.Artifacts.Get(prize).Name))
@@ -127,6 +126,8 @@ public partial class NoticePanel : PanelContainer
         this.SubscribeWhileInTree<ResourcesFound>(session.Events, e => Say(OwnerOf(e.Hero), e));
         this.SubscribeWhileInTree<MapObjectFoundEmpty>(session.Events, e => Say(OwnerOf(e.Hero), e));
         this.SubscribeWhileInTree<ObjectOwnerChanged>(session.Events, e => Say(e.Current, e));
+        this.SubscribeWhileInTree<SurroundingsRevealed>(session.Events, e => Say(e.Owner, e));
+        this.SubscribeWhileInTree<UniqueBuildingVisited>(session.Events, e => Say(OwnerOf(e.Hero), e));
         this.SubscribeWhileInTree<LootFound>(session.Events, e =>
         {
             if (!Say(OwnerOf(e.Hero), e))
@@ -149,13 +150,6 @@ public partial class NoticePanel : PanelContainer
             {
                 Visit(e.Hero, Texts.Line("card.spell", ("hero", State.GetHero(e.Hero).Name),
                     ("spell", string.Join(", ", e.Spells.Select(id => State.Spells.Get(id).Name)))), "q_event-reward", e.Town);
-            }
-        });
-        this.SubscribeWhileInTree<SurroundingsRevealed>(session.Events, e =>
-        {
-            if (State.FindObject(e.Object) is { } site)
-            {
-                Visit(e.Hero, Texts.Line("card.sight", ("site", site.Definition.Name)), "q_cartographer");
             }
         });
         this.SubscribeWhileInTree<KeyReceived>(session.Events, e =>
@@ -289,30 +283,8 @@ public partial class NoticePanel : PanelContainer
 
     private PlayerId? OwnerOf(HeroId id) => State.FindHero(id)?.Owner;
 
-    /// <summary>
-    /// Says on the status line, once the hero has walked there, what needs no card; false when <paramref name="e"/> does. The line comes at the
-    /// frame's end, after the move's own ("Arrived").
-    /// </summary>
-    private bool Say(PlayerId? player, IEvent e)
-    {
-        if (NoticeText.StatusLine(State, e) is not { } line)
-        {
-            return false;
-        }
-
-        if (player is { } owner && _playsHere(owner))
-        {
-            _afterWalk(() => Callable.From(() =>
-            {
-                if (IsInstanceValid(this) && IsInsideTree() && State.CurrentPlayer.Id == owner)
-                {
-                    _say(line);
-                }
-            }).CallDeferred());
-        }
-
-        return true;
-    }
+    /// <summary>Says on the status line what needs no card; false when <paramref name="e"/> does.</summary>
+    private bool Say(PlayerId? player, IEvent e) => _lines.Tell(player is { } owner && _playsHere(owner) ? owner : null, e);
 
     /// <summary>A question or the pause comes before the cards, or has gone.</summary>
     public void Cover(bool covered)
@@ -360,11 +332,13 @@ public partial class NoticePanel : PanelContainer
     }
 
     /// <summary><see cref="ShowCurrent"/> at the frame's end.</summary>
-    private void ShowLater() => Callable.From(() =>
+    private void ShowLater() => AtFrameEnd(ShowCurrent);
+
+    private void AtFrameEnd(Action action) => Callable.From(() =>
     {
         if (IsInstanceValid(this) && IsInsideTree())
         {
-            ShowCurrent();
+            action();
         }
     }).CallDeferred();
 

@@ -37,12 +37,6 @@ faction-specific buildings does each town get (HoMM3 has 2–4 a town)?
 <a id="cont-5"></a>
 **CONT-5 Primal Fury names.** One name for both towns, or a Bestiary name? "Warcry" for Stronghold and "Spiritual Totems" for the Bestiary, or one?
 
-<a id="hud-3"></a>
-**HUD-3 Windows for simple actions.** A resource pile opens no window (ADR-754). Which other
-[simple actions](../docs/papers/map-window-review-2026-12-25.md#could-become-a-status-line) should lose theirs too?
-
-**Proposal**: all ten in that list become a line on the status bar, and the windows listed below it stay.
-
 ## Random maps
 
 ## Numbers to tune (not questions)
@@ -56,6 +50,9 @@ the gate's cap and Defense, Earthquake, summon amounts, a creature caster's Spel
 and the *(proposal)* choices of ADR-123.
 
 ## Answered
+
+<a id="hud-3"></a>
+- **HUD-3** (2026-12-26) [A lookout's view and a town's gift](decisions/presentation-interface.md#adr-762-a-lookouts-view-and-a-towns-gift-are-lines-on-the-status-bar-owner-2026-12-26) lose their windows. The other windows of the review stay.
 
 <a id="cmb-15"></a>
 - **CMB-15** (2026-12-21) [Grass battles and the Haven siege](decisions/presentation.md#adr-736-grass-battles-and-the-haven-siege-2026-12-21) set the first combat art references.

@@ -1,8 +1,9 @@
 # Windows over the adventure map
 
 **25 December 2026.** Which simple actions on the map still open a window, and which of those windows could go.
-The owner answers in [HUD-3](../../memory-bank/open-questions.md#hud-3). The
-[current rules](../design/presentation/camera-and-ui.md#camera-and-ui) stay in force until then.
+The owner chose 4 and 10, which are lines on the status bar now
+([ADR-762](../../memory-bank/decisions/presentation-interface.md#adr-762-a-lookouts-view-and-a-towns-gift-are-lines-on-the-status-bar-owner-2026-12-26)).
+The other windows stay. The [current rules](../design/presentation/camera-and-ui.md#camera-and-ui) list both kinds.
 
 ## Already without a window
 
@@ -15,6 +16,8 @@ These are a line on the status bar once the hero is there (ADR-754), and the her
 
 ## Could become a status line
 
+**Done: 4 and 10.** The rest of this section is the review as it was written.
+
 Nothing is asked in any of these. Apart from a refusal (9), each window names one thing that the map or another screen shows as well.
 
 | # | Action | The window says | Where else it shows |
@@ -22,7 +25,7 @@ Nothing is asked in any of these. Apart from a refusal (9), each window names on
 | 1 | Pick up an artifact | Its name | The hero's backpack |
 | 2 | Open a chest or search a wagon, a corpse or a tomb that holds an artifact | The resources and the artifact | The resource bar and the backpack |
 | 3 | Meet an artifact on the map with a full backpack | "Orrin has no room for …" | The artifact stays on the map |
-| 4 | Look out from an observatory, through a Magi's window or from the Ruins | "… reveals the surrounding area" | The map |
+| 4 | Look out from an observatory, through a Magi's window or from the Crypt | "… reveals the surrounding area" | The map |
 | 5 | Drink from a well or another mana site | "Mana 30/30" | The hero's mana bar |
 | 6 | Visit a site that helps for a day, a week or the next battle | Morale, luck or movement gained | The hero screen and the movement bar |
 | 7 | Visit an obelisk | Obelisks visited and pieces revealed | The puzzle map (P) |
@@ -30,8 +33,8 @@ Nothing is asked in any of these. Apart from a refusal (9), each window names on
 | 9 | Be turned away by a site | The reason: not enough gold, no spell book, no key, level too low | Nowhere, so the line should stay until the next order |
 | 10 | Enter an own town with a unique building | What the building gives the hero | The hero screen |
 
-The lookouts (4) open more windows than a visit needs. They open one on every visit, also when nothing new comes into sight, and a Magi's
-window opens one for each Eye of its colour, all with the same words.
+The lookouts (4) opened more windows than a visit needs. They opened one on every visit, also when nothing new came into sight, and a Magi's
+window opened one for each Eye of its colour, all with the same words.
 
 ## Keep, but worth a look
 

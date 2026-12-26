@@ -319,13 +319,13 @@ $scenarios = @(
     @{ Name = 'game-town-arrival'; App = 'EternalWars.Game'; Frames = 64; Map = $townsMap
        Input = '3:key:Enter;12:key:Up;34:key:Escape;44:key:T;58:key:Escape' },
     # A route to a town loads its layout ahead (ADR-306): on the layouts map a click on Mosswatch's gate shows Orrin's route there (Sylvan's layout
-    # loads in place of Haven's, loaded at the turn's start); a second click walks him in. The windows wait for him and follow one another (ADR-754):
-    # a skill for the Elder Grove's level, the card of its experience, then the screen fades into Mosswatch's scene; Escape leaves.
+    # loads in place of Haven's, loaded at the turn's start); a second click walks him in. What the visit brings waits for him (ADR-754): the status
+    # bar says what the Elder Grove gave (ADR-762) as the question of the level's skill opens; then the screen fades into Mosswatch's scene; Escape leaves.
     @{ Name = 'game-town-route'; App = 'EternalWars.Game'; Frames = 90; Map = $townLayoutsMap
-       Input = '3:key:Enter;12:click:1122,384;20:click:1122,384;30:expect-no:Confirm;42:press:→ Basic;45:press:Confirm;50:expect:Continue;52:press:Continue;80:key:Escape' },
-    # The same with instant heroes: no walk to wait for, the windows still come in that order.
+       Input = '3:key:Enter;12:click:1122,384;20:click:1122,384;30:expect-no:Confirm;30:expect-no:Orrin visits;42:expect:Orrin visits the Elder Grove: +1000 experience.;42:press:→ Basic;45:press:Confirm;50:expect-no:Continue;80:key:Escape' },
+    # The same with instant heroes: no walk to wait for, the line, the question and the town still come in that order.
     @{ Name = 'game-town-route-instant'; App = 'EternalWars.Game'; Frames = 70; Map = $townLayoutsMap; Settings = '{ "speed": { "ownHeroes": "instant" } }'
-       Input = '3:key:Enter;12:click:1122,384;20:click:1122,384;25:expect:Confirm;27:press:→ Basic;30:press:Confirm;35:expect:Continue;37:press:Continue;60:key:Escape' },
+       Input = '3:key:Enter;12:click:1122,384;20:click:1122,384;25:expect:Confirm;25:expect:Orrin visits the Elder Grove: +1000 experience.;27:press:→ Basic;30:press:Confirm;35:expect-no:Continue;60:key:Escape' },
     # The town screen opened (ADR-296): T opens Castlebridge (Haven's 3D scene behind the bottom bar, its icon grid of windows and buildings,
     # ADR-308); the governor list from its button; Escape twice leaves.
     @{ Name = 'game-town-open'; App = 'EternalWars.Game'; Frames = 70; Map = $townsMap
@@ -916,19 +916,19 @@ $scenarios = @(
        Input = '3:key:F7;6:click:@Victory and loss;10:click:@General;13:click:@Arena: a day to prepare, then one battle decides the game;17:key:Escape' }
     # The scenarios below find buttons by their text (press:) rather than by pixel.
     # Unique buildings (ADR-138, ADR-143): Orrin enters the Necropolis town, ticks a garrison and a hero stack for the Undead Transformer and
-    # transforms them; Ilya enters the Sylvan town (Elder Grove: a notice and a level-up). Stables and the Marketplace screen (ADR-067):
-    # Gareth enters the Haven town (Stables: a notice), then the HUD's Marketplace button.
+    # transforms them; Ilya enters the Sylvan town (Elder Grove: a line on the status bar, ADR-762, and a level-up). Stables and the
+    # Marketplace screen (ADR-067): Gareth enters the Haven town (Stables: a line, still there in the town), then the HUD's Marketplace button.
     @{ Name = 'game-unique-buildings'; App = 'EternalWars.Game'; Frames = 106; Map = $uniqueMap
-       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:12 Pikeman;24:press:20 Footman;28:expect:Selected stacks · 2;30:press:Transform;34:expect:This conversion is permanent;35:key:Right;36:key:Enter;39:expect:Selected stacks · 0;40:key:Escape;42:key:Escape;45:press:Ilya;49:key:Up;61:press:→ Basic;65:press:Confirm;69:key:Escape;73:key:Escape;79:press:Gareth;83:key:Up;95:key:Escape;97:key:Escape;99:press:Marketplace' },
+       Input = '3:key:Enter;10:key:Up;17:press:Undead Transformer;20:press:12 Pikeman;24:press:20 Footman;28:expect:Selected stacks · 2;30:press:Transform;34:expect:This conversion is permanent;35:key:Right;36:key:Enter;39:expect:Selected stacks · 0;40:key:Escape;42:key:Escape;45:press:Ilya;49:key:Up;60:expect:Ilya visits the Elder Grove;61:press:→ Basic;65:press:Confirm;73:key:Escape;79:press:Gareth;83:key:Up;93:expect:Gareth visits the Stables;93:expect-no:Continue;97:key:Escape;99:press:Marketplace' },
     # Cancel first, retain the two named armies and their selections, then explicitly convert.
     @{ Name = 'game-transform-720p'; App = 'EternalWars.Game'; Frames = 76; Map = $uniqueMap; Resolution = '1280x720'
        Input = '3:key:Enter;10:key:Up;20:press:Undead Transformer;25:press:12 Pikeman;29:press:20 Footman;34:press:Transform;41:expect:Hero · Orrin;42:key:Enter;47:expect:Selected stacks · 2;49:press:Transform;55:expect:This conversion is permanent;56:press:Convert;63:expect:Selected stacks · 0;68:key:Escape;72:key:Escape' },
     # Map sites (ADR-079, ADR-080, ADR-082, ADR-105, ADR-139): each hero steps north onto its site: the University's lessons, the War
     # Academy's, the Arena's choice, Pandora's Box, the Witch Hut, the Sphinx (the map's riddle, answered wrong: a right answer's 5000 experience would bring level-ups), the Sacrificial Altar, the Artifact Merchant.
     # At the Witch Hut, information windows on a decision prompt (ADR-178), in the middle of the screen (ADR-186): right-click the prompt
-    # (the hut), then the skill offered. After Blue's turn Red's map sites: the Refugee Camp and the Cartographer (Buy reveals the surface).
+    # (the hut), then the skill offered. After Blue's turn Red's map sites: the Refugee Camp and the Cartographer (Buy reveals the surface, a line on the status bar).
     @{ Name = 'game-map-sites'; App = 'EternalWars.Game'; Frames = 244; Map = $sitesMap
-       Input = '3:key:Enter;8:press:Ulric;12:key:Up;24:key:Escape;28:press:Wenda;32:key:Up;44:key:Escape;48:press:Lior;52:key:Up;60:press:+2 Attack;64:press:Confirm;68:press:Continue;71:press:Pella;75:key:Up;82:press:Open;86:press:Confirm;90:key:Escape;94:press:Hagan;98:key:Up;108:rclick:800,498;112:key:Escape;114:rclick:775,622;118:key:Escape;120:press:Leave;124:press:Confirm;127:press:Sefra;131:key:Up;138:press:A cave;142:press:Confirm;146:press:Continue;149:press:Mortis;152:key:Up;158:key:Escape;160:press:Bram;164:key:Up;176:key:Escape;180:press:End turn;184:key:Enter;188:press:Corin;192:key:Up;204:key:Escape;208:press:Tamsin;212:key:Up;224:press:Buy;228:press:Confirm' },
+       Input = '3:key:Enter;8:press:Ulric;12:key:Up;24:key:Escape;28:press:Wenda;32:key:Up;44:key:Escape;48:press:Lior;52:key:Up;60:press:+2 Attack;64:press:Confirm;68:press:Continue;71:press:Pella;75:key:Up;82:press:Open;86:press:Confirm;90:key:Escape;94:press:Hagan;98:key:Up;108:rclick:800,498;112:key:Escape;114:rclick:775,622;118:key:Escape;120:press:Leave;124:press:Confirm;127:press:Sefra;131:key:Up;138:press:A cave;142:press:Confirm;146:press:Continue;149:press:Mortis;152:key:Up;158:key:Escape;160:press:Bram;164:key:Up;176:key:Escape;180:press:End turn;184:key:Enter;188:press:Corin;192:key:Up;204:key:Escape;208:press:Tamsin;212:key:Up;224:press:Buy;228:press:Confirm;240:expect:reveals the surface;240:expect-no:Continue' },
     # The Grail (ADR-140): Obelisa visits the obelisk (notice), P opens the puzzle map and closes it; Spade digs (an empty hole), Digby digs up the
     # Grail; two turns later Digby carries it into Castlebridge (the Grail building's notice).
     # Object services and questions the map sites leave out (ADR-068, ADR-070, ADR-242, ADR-453): each hero steps north onto its object: the Hill

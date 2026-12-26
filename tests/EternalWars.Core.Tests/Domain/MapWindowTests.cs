@@ -10,6 +10,7 @@ using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Events;
 using static EternalWars.Core.Tests.TestWorld;
 
@@ -305,6 +306,121 @@ public class MapWindowTests
         Assert.Null(NoticeText.StatusLine(state, new ObjectOwnerChanged(wheel.Id, wheel.Kind, null, Blue)));
         // A LAN client hears of heroes its player does not know (ADR-193).
         Assert.Null(NoticeText.StatusLine(state, new ResourcePileCollected(new HeroId(99), wheel.Id, ResourceType.Ore, 5)));
+    }
+
+    [Fact]
+    public void ALookoutsView_IsOneLine_HoweverManyEyesShowIt_AndComesWithTheHero()
+    {
+        var state = Create("A.........", "..........", "..........", ".........B");
+        var window = Add<MagiWindow>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiWindow, ObjectColour.Blue), 3, 0);
+        Add<MagiEye>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiEye, ObjectColour.Blue), 9, 0);
+        Add<MagiEye>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiEye, ObjectColour.Blue), 0, 3);
+        var session = Start(state);
+        var seen = 0;
+        session.Events.Subscribe<SurroundingsRevealed>(_ => seen++);
+        var bar = new Bar(session);
+
+        session.MoveTo(A, window.VisitPosition);
+        Assert.Equal(2, seen);
+
+        bar.EndFrame();
+        Assert.Empty(bar.Told);
+        bar.Walks.Advance(10);
+        bar.EndFrame();
+        Assert.Equal([(Blue, $"{window.Definition.Name} reveals the surrounding area.")], bar.Told);
+    }
+
+    [Theory]
+    [InlineData(0, "surface")]
+    [InlineData(1, "underground")]
+    public void ABoughtMap_NamesTheLevelItShows(int level, string shown)
+    {
+        var state = Create("A........B", "..........", "..........", "..........");
+        var seller = Add<Cartographer>(state, level == 0 ? BuiltInMapObjects.SurfaceCartographer : BuiltInMapObjects.UndergroundCartographer, 3, 1);
+
+        Assert.Equal($"{seller.Definition.Name} reveals the {shown}.",
+            NoticeText.StatusLine(state, new SurroundingsRevealed(A, seller.Id, Blue, new MapPosition(5, 0, level), 11)));
+    }
+
+    [Fact]
+    public void ATownsGift_IsALine_InTheWordsOfTheMomentItIsTold()
+    {
+        var state = Create(".......B", "........", "........", "........", "........", "........", "........", "...A....");
+        var town = AddTown(state, TownIds.Dungeon, 0, 0, Blue);
+        town.SetLevel(UniqueBuildings.ManaSpring, 1);
+        var hero = state.GetHero(A);
+        hero.Knowledge = 4;
+        var session = Start(state);
+        var bar = new Bar(session);
+        var before = hero.Mana;
+
+        session.Step(A, Direction.North);
+        bar.Walks.Advance(1);
+        bar.EndFrame();
+
+        Assert.True(hero.Mana > before); // given after the visit was announced
+        var building = TownRules.Buildings(state, town).Get(UniqueBuildings.ManaSpring, 1).Name;
+        Assert.Equal([(Blue, $"{hero.Name} visits the {building}: mana {hero.Mana}/{hero.MaxMana}.")], bar.Told);
+    }
+
+    [Fact]
+    public void LinesOfTheSameMoment_AreToldAsOne_ToEachPlayerTheirOwn()
+    {
+        var state = Create("A.C.......", "..........", "..........", ".........B");
+        var bar = new Bar(new GameSession(state));
+        var gone = new MapObjectId(900);
+        var (first, second) = (state.GetHero(A).Name, state.GetHero(B).Name);
+
+        Assert.True(bar.Lines.Tell(Blue, new ResourcePileCollected(A, gone, ResourceType.Ore, 5)));
+        Assert.True(bar.Lines.Tell(Red, new ResourcePileCollected(B, gone, ResourceType.Ore, 7)));
+        Assert.True(bar.Lines.Tell(Blue, new ResourcePileCollected(A, gone, ResourceType.Gold, 300)));
+        Assert.True(bar.Lines.Tell(null, new ResourcePileCollected(A, gone, ResourceType.Sulfur, 2))); // a line, but nobody here to tell
+        Assert.False(bar.Lines.Tell(Blue, new SignRead(A, gone, "Beware")));
+        Assert.Empty(bar.Told);
+        bar.EndFrame();
+
+        Assert.Equal([(Blue, $"{first} collects 5 ore. {first} collects 300 gold."), (Red, $"{second} collects 7 ore.")], bar.Told);
+    }
+
+    [Fact]
+    public void ALine_KeepsItsFirstWords_WhenItsPlaceIsGoneBeforeItIsTold()
+    {
+        var state = Create("A.........", "..........", "..........", ".........B");
+        var window = Add<MagiWindow>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiWindow, ObjectColour.Blue), 3, 0);
+        var bar = new Bar(new GameSession(state));
+
+        Assert.True(bar.Lines.Tell(Blue, new SurroundingsRevealed(A, window.Id, Blue, new MapPosition(3, 0), 5)));
+        state.RemoveObject(window);
+        bar.EndFrame();
+
+        Assert.Equal([(Blue, $"{window.Definition.Name} reveals the surrounding area.")], bar.Told);
+    }
+
+    /// <summary>The status bar's lines: every step of a walk takes a second, and a test ends the frames.</summary>
+    private sealed class Bar
+    {
+        private readonly List<Action> _atFrameEnd = [];
+
+        public Bar(GameSession session)
+        {
+            Lines = new StatusLines(session.State, Walks.After, _atFrameEnd.Add, (player, line) => Told.Add((player, line)));
+            session.Events.Subscribe<HeroMoved>(_ => Walks.Book(Walks.Now, 1, computer: false));
+            session.Events.Subscribe<SurroundingsRevealed>(e => Lines.Tell(e.Owner, e));
+            session.Events.Subscribe<UniqueBuildingVisited>(e => Lines.Tell(Blue, e));
+        }
+
+        public WalkPlayback Walks { get; } = new();
+
+        public StatusLines Lines { get; }
+
+        public List<(PlayerId Player, string Line)> Told { get; } = [];
+
+        public void EndFrame()
+        {
+            var actions = _atFrameEnd.ToList();
+            _atFrameEnd.Clear();
+            actions.ForEach(a => a());
+        }
     }
 
     /// <summary>The HUD's wiring without its pictures: every step of a walk takes a second, an artifact brings a card, resources a line.</summary>
