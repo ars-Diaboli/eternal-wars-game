@@ -20,6 +20,9 @@ public class ObstacleFillerTests
         Assert.DoesNotContain(catalog.Get("scenery.hamlet.faction-haven"), pieces.Definitions);
         Assert.DoesNotContain(catalog.Get("scenery.mountain.authored-arete"), pieces.Definitions);
         Assert.DoesNotContain(catalog.Get("scenery.relic.authored-stag"), pieces.Definitions);
+        Assert.DoesNotContain(catalog.Get("scenery.ruins.authored-dryland-citadel"), pieces.Definitions);
+        Assert.DoesNotContain(catalog.Get("scenery.blight.authored-forsaken-roses"), pieces.Definitions);
+        Assert.DoesNotContain(catalog.Get("scenery.relic.authored-fell-polygon"), pieces.Definitions);
         Assert.Contains(catalog.Get("scenery.farmyard.hay-hurdle"), pieces.Definitions);
         Assert.Contains(catalog.Get("scenery.hamlet.hearth-cottage"), pieces.Definitions);
         Assert.Contains(catalog.Get("scenery.hamlet.village-oven"), pieces.Definitions);

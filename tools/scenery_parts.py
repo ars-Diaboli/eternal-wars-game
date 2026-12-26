@@ -62,6 +62,25 @@ class Part:
             self.band(arc(a), arc(b), normals, color*(.8+.28*sin((a+b)/2)), 1.15)
 
 
+def weather_wood(part, splash=0):
+    """Bake shelter and runoff into a timber assembly without changing its material."""
+    from landscape_finish import sky_access
+    points, normals, uv, colors = map(np.array, zip(*part.vertices))
+    x, y, z = points.T
+    high = np.clip(y*3, 0, 1)
+    sky = sky_access(points, part.faces)
+    stain = np.sin(9*x+12*z+.7*np.sin(y*4))*.069+.043*np.cos(23*x-14*y+8*z)
+    value = (colors @ [.213, .715, .072])[:, None]
+    colors = .69*colors+.31*value
+    colors *= (.82+.16*high+stain)[:, None]*(.62+.38*sky[:, None])
+    if splash:
+        # A ragged high-water mark with a thin fringe of moss above the dark band.
+        wet = np.clip((splash*(1+stain)-y)*6/splash+.5, 0, 1)
+        colors *= 1-wet[:, None]*[.56, .42, .29]
+        colors += (wet*(1-wet))[:, None]*[.064, .097, .019]
+    part.vertices = list(zip(points, normals, uv, colors))
+
+
 def export(part, folder, name, cap, generator, reference=None):
     # Reuse the owner's maps and the original local fit. No new texture paths.
     path = models / f"{name}.glb"

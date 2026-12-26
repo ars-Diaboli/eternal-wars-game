@@ -19,7 +19,11 @@
   keep the [eight protected pairs](../docs/technical/asset-pipeline.md#nature-texture-tiers) intact.
   Review [natural forms and weathering](../docs/papers/asset-reuse-production.md#natural-forms-and-weathering)
   and [winter, industry and ruins](../docs/papers/asset-reuse-production.md#winter-industry-and-ruins)
-  at travel zoom. Next review the [remaining seven pieces](../docs/papers/asset-reuse-production.md#remaining-families).
+  at travel zoom. Check [carts and fishing settlements](../docs/papers/asset-reuse-production.md#carts-and-fishing-settlements),
+  [organic details](../docs/papers/asset-reuse-production.md#organic-surface-brief)
+  and [desert, cursed and northern scenery](../docs/papers/asset-reuse-production.md#placement-and-checks)
+  in the editor. Review [repeated automatic placements](../docs/papers/adventure-map-content-gaps.md#why-adding-models-alone-can-miss-the-gap)
+  separately from authored additions.
 - **Town prices** (ADR-764). Follow the [rules for a building's price](../docs/design/towns-and-economy.md#building-prices)
   when adding or changing one. Nobody has played them yet; a short tournament is the first thing to look at.
 - **Battle reports** (ADR-760). A battle no person fights opens only [where the player sees it](../docs/design/presentation/battle.md#battle-screen).

@@ -2,8 +2,12 @@
 
 The 52 roadside, farm, cave, mining and woodland models are original assemblies from
 [landscape_details.py](../../../../../tools/landscape_details.py) and
-[landscape_finish.py](../../../../../tools/landscape_finish.py). They use the timber wagon
-atlas for grain, fine surfaces and cracked earth or stone.
+[landscape_finish.py](../../../../../tools/landscape_finish.py). The 54 desert, cursed
+and northern pieces are original assemblies from
+[frontier_scenery.py](../../../../../tools/frontier_scenery.py). They share the timber wagon
+atlas, tilted slate and the original bark, leaf, fibre and litter maps from
+[organic_surface.py](../../../../../tools/organic_surface.py). Branches, split timber,
+fungi and flax use [woodland_parts.py](../../../../../tools/woodland_parts.py).
 
 The eight workshops and forty winter, wetland and volcanic pieces are original assemblies
 from [industrial_parts.py](../../../../../tools/industrial_parts.py) and
@@ -23,7 +27,7 @@ The cultivated scenery and regional villages use original procedural meshes from
 [`faction_villages.py`](../../../../../tools/faction_villages.py). They share the
 timber wagon's colour, normal and ORM maps, with local vertex colours.
 
-The lobster creels, willow creels and log jam use procedural geometry from
+The lobster creels, willow creels, log jam and fisher's stilt hut use procedural geometry from
 [`tools/fishing-equipment.py`](../../../../../tools/fishing-equipment.py). They retain the
 owner's original texture sets and local bounds. The other tiered nature imports share their
 original source geometry through [`nature_tiers.gd`](../nature_tiers.gd).

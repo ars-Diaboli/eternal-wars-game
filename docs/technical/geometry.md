@@ -678,8 +678,8 @@ surface layout, vertex order and renderer counters.
 Keep the [interactable parts](../papers/asset-reuse-production.md#interactable-parts) together
 through shading and export. Run `python tools/test_model_parts.py` with NumPy and the LFS models
 to compare the assembled outputs with the shipped variants. Use
-`python tools/fishing-equipment.py <staging-directory>` to regenerate the two creel clusters and
-the jam. Their source GLBs supply the original material tables and local bounds. Check
+`python tools/fishing-equipment.py <staging-directory>` to regenerate the two creel clusters,
+the jam and the fisher's stilt hut. Their source GLBs supply the material tables and local bounds. Check
 [the travel sizes and limits](../papers/asset-reuse-production.md#fishing-equipment-brief)
 before changing the parts. Reimport the assembled meshes, try both reductions with
 `geometry-catalog.py --complete-pairs` and check the [retained levels](#lod-targets-for-future-models)
@@ -699,6 +699,8 @@ python tools/stone_scenery.py .shots/remnants
 python tools/terrain_formations.py .shots/formations
 python tools/terrain_edges.py .shots/edges
 python tools/landscape_details.py .shots/landscape
+python tools/organic_surface.py .shots/understory/textures
+python tools/frontier_scenery.py .shots/frontiers
 python tools/industrial_parts.py .shots/workshops
 python tools/mine-models.py .shots/mines
 python tools/mine-models.py .shots/districts --districts
@@ -721,6 +723,14 @@ use the obstacle pass. Add `--family verge`, `--family delve` or `--family woodl
 the landscape assembly command to build a single group. Run `python tools/test_model_parts.py`
 to check byte reproduction, swept footprints and the atlas margin on every triangle.
 Verify retained levels before import into the other apps.
+
+For [desert, cursed and northern scenery](../papers/asset-reuse-production.md#desert-cursed-and-northern-landscapes),
+use the obstacle pass. Select `--family dryland`, `--family forsaken` or `--family fell`
+to isolate a group. Keep the same nature tier import settings as `woodlot_arch.glb`.
+The shared organic texture command requires NumPy and Pillow. Compare the three
+full maps with `nature/textures/understory_*.png`. After changing the full set,
+run `python tools/model-textures.py` to refresh the light set. Rebuild both the
+woodland and frontier families after changing their shared geometry.
 
 For [industrial districts and terrain edges](../papers/asset-reuse-production.md#industrial-districts-and-terrain-edges),
 use the obstacle pass for edges and workshops and the mine pass for districts.

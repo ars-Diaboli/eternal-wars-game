@@ -2,6 +2,10 @@
 
 ## Phase 5: Content and polish
 
+- [x] Rework the [carts, fishing gear, log jam and stilt house](../../docs/papers/asset-reuse-production.md#carts-and-fishing-settlements) (ADR-554, ADR-752).
+- [x] Rework [roots, split trunks, fungi and drying flax](../../docs/papers/asset-reuse-production.md#organic-surface-brief)
+  and share their organic textures with [54 desert, cursed and northern scenery pieces](../../docs/papers/asset-reuse-production.md#desert-cursed-and-northern-landscapes) (ADR-554, ADR-752).
+
 - [x] Rework [ice and snow, workshops, industrial districts, forest idols and ruins](../../docs/papers/asset-reuse-production.md#winter-industry-and-ruins)
   while preserving mine approaches and equipment motion (ADR-554, ADR-752).
 

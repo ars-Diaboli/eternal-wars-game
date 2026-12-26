@@ -6,6 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
+import organic_surface
+import woodland_parts
+import stone_scenery
+
 from farm_scenery import bark, export as timber_export, leaf, radial, sheaf, soil, straw, vec
 from rural_vehicles import beam, dark, iron, oak, rope, turned
 from scenery_parts import unit, up
@@ -199,18 +203,7 @@ def verge(p, kind):
             for i in range(10):
                 bank(p, .153*(i-4.5), .809, .158, .094, .087, soil)
     elif kind == "flax":
-        for z in (-.435, .35):
-            stand(p, 0, z, 1.346, .745)
-            for i in range(7):
-                x = (i-3)*.177
-                for s in (-1, 1):
-                    end = vec([x+.031*sin(i), p.rng.uniform(.13, .334), z+s*.139])
-                    p.stem((x, .789, z), end, .034, rope*.76, 7, .071, True)
-                    for j in range(8):
-                        d = radial(j*2.4)
-                        p.stem(vec([x, .788, z])+d*.036, end+d*.078-up*p.rng.uniform(.03, .14),
-                               .012, straw*p.rng.uniform(.29, .75), 3, .007)
-                p.hoop(vec([x, .688, z]), .077, .012, dark, 9)
+        woodland_parts.flax(p)
     elif kind == "winnow":
         for x in (-.544, .544):
             for z in (-.345, .345):
@@ -281,17 +274,7 @@ def cup(p, centre, radius, height, colour, contents, count=20):
 
 
 def mushroom(p, foot, h, cap, tall=False):
-    axis = unit(up+radial(p.rng.random()*tau)*p.rng.uniform(.09, .43))
-    turned(p, foot, axis, [(0, .106*h), (.51*h, .058*h), (.74*h, .079*h)], bone*.63, 6)
-    if tall:
-        profile = [(.39, .114), (.552, .193), (.84, .152), (1, .049)]
-        for i in range(7):
-            d = radial(i*tau/7)
-            p.stem(foot+(axis*.46+d*.101)*h, foot+(axis*.81+d*.153)*h,
-                   .019*h, bark, 3, .023*h)
-    else:
-        profile = [(.621, .096), (.694, .406), (.76, .415), (.874, .265), (.917, .115)]
-    turned(p, foot, axis, [(a*h, b*h) for a, b in profile], cap*p.rng.uniform(.53, 1.15), 9, True)
+    woodland_parts.fungus(p, foot, h, cap, tall)
 
 
 def sloping_rack(p, x, start, end, width, count, colour):
@@ -512,8 +495,9 @@ def delve(p, kind):
             for s in (-1, 1):
                 p.box(x+s*.228, 0, 0, .037, .234, 1.46, oak)
             for j in range(8):
-                foot = vec([x+.099*(-1)**j, .149, (j-3.5)*.168])
-                mushroom(p, foot, p.rng.uniform(.137, .391), vec([.176, .217, .235]))
+                foot = vec([x+p.rng.uniform(.054, .123)*(-1)**j, .172, (j-3.5)*.168])
+                mushroom(p, foot, p.rng.uniform(.181, .418), vec([.142, .231, .227]))
+                woodland_parts.litter(p, foot+up*.022, .104, 7)
     elif kind == "windlass":
         curtain(p, [4, 4, 2, 1, 1, 3, 5, 6], -1.023, -.571, .295, .166, .263, slate)
         for x in (-.742, .741):
@@ -683,18 +667,12 @@ def woodlot(p, kind):
                 p.tuft(pos, vec([.023]*3), vec([.115, .018, .046]), 5, 2)
     elif kind == "morels":
         bank(p, 0, 0, .373, .326, .109, turf*.682)
-        for i in range(6):
-            mushroom(p, radial(i*2.4)*.202+up*.05, .316+.107*cos(i), umber*(1.6+.532*sin(i)), True)
+        woodland_parts.litter(p, up*.011, .326, 16)
+        for i in range(4):
+            mushroom(p, radial(i*2.4)*.192+up*.033, .316+.107*cos(i), umber*(1.6+.532*sin(i)), True)
         frond(p, vec([-.177, 0., -.158]), .273, rush)
     elif kind == "split":
-        p.stem((-.427, 0, 0), (-.318, .663, 0), .244, dark, 10, .183, True)
-        for i in range(10):
-            base = vec([-.352, .544, 0.])+radial(i*2.4)*.156
-            tip = base+up*p.rng.uniform(.161, .624)+side*.065
-            p.stem(base, tip, .069, rope if i%3 else bark, 5, .004)
-        log(p, vec([-.156, .318, 0.]), vec([.781, .123, -.072]), .124, False)
-        for x in (-.641, .312):
-            frond(p, vec([x, 0., .171]), .218, turf)
+        woodland_parts.split(p)
     elif kind == "coppice":
         for i in range(3):
             base = side*(i-1)*.517
@@ -714,23 +692,7 @@ def woodlot(p, kind):
         for j in range(3):
             beam(p, (-.221, .079, -.092+j*.039), (.142, .081, -.17+j*.046), .018, .023, clay)
     elif kind == "arch":
-        for j in range(5):
-            last = None
-            for i in range(10):
-                a = i*tau/18
-                point = vec([(.706-.062*j)*cos(a)+.146*sin(a*2+j),
-                             (.652-.099*j+.093*cos(i+j))*sin(a),
-                             .072*(j-2)+.119*cos(i+j)])
-                if last is not None:
-                    r = .067+.028*cos(i+j)
-                    p.stem(last, point, r, dark if j%2 else bark, 6, r*.89)
-                    if j in (0, 2, 4):
-                        spray(p, point+up*.042, radial(i*2.4)+up*.5, p.rng.uniform(.09, .227), turf)
-                if i%2 == 0:
-                    p.stem(point, point+forward*.146-up*point[1]*.726, .037, dark, 5, .008)
-                last = point
-        for x in (-.622, .622):
-            bank(p, x, 0, .237, .306, .22, turf)
+        woodland_parts.exposed(p)
     elif kind == "ivy":
         log(p, vec([-.772, .174, -.074]), vec([.764, .207, .037]), .178)
         for i in range(29):
@@ -775,6 +737,7 @@ def woodlot(p, kind):
             frond(p, pos, .284, leaf*1.51)
             bank(p, pos[0], pos[2], .172, .156, .213, turf)
     elif kind == "fairy":
+        woodland_parts.litter(p, up*.012, .769, 104)
         for i in range(24):
             a = i*tau/24+p.rng.uniform(-.101, .101)
             r = .573+p.rng.uniform(-.097, .119)
@@ -818,7 +781,11 @@ def woodlot(p, kind):
         for a, b in [((-1.042, .162, -.29), (.337, .191, -.662)),
                      ((.506, .159, -.574), (1.095, .171, .516)),
                      ((-.312, .105, .561), (-1.064, .146, .407))]:
-            log(p, vec(a), vec(b), .151)
+            path = [vec(a)*(1-t)+vec(b)*t+up*.035*sin(t*5) for t in np.linspace(0, 1, 8)]
+            woodland_parts.branch(p, path, np.linspace(.171, .126, 8), dark*1.52, 13, True)
+            for q in path[1:-1]:
+                p.tuft(q+up*.107, [.116, .078, .094], turf, 6, 3, .36)
+            woodland_parts.litter(p, vec([a[0], .014, a[2]]), .286, 21)
         for i in range(13):
             a = i*tau/13
             foot = vec([.874*cos(a), 0., .52*sin(a)])
@@ -858,7 +825,11 @@ FAMILIES = {
 }
 
 
-def assemble_catalog(folder, families, family=None):
+ORGANIC = {"woodlot_arch", "woodlot_split", "woodlot_fairy", "woodlot_morels",
+           "woodlot_glade", "delve_threadcap", "verge_flax"}
+
+
+def assemble_catalog(folder, families, family=None, organic=ORGANIC, stone=()):
     """The catalog owns footprint dimensions. Emit a single material per model."""
     folder.mkdir(exist_ok=True, parents=True)
     data = Path(__file__).resolve().parents[1]/"src/Core/data"
@@ -879,7 +850,15 @@ def assemble_catalog(folder, families, family=None):
             ground_contact(p, prefix, kind, w, h, cap)
             scale = p.footprint_scale(w, h)
             p.finish(scale*.983)
-            timber_export(p, folder, name, cap)
+            export = organic_surface.export if name in organic else timber_export
+            if name in stone:
+                # The slate sheet tiles across the full UV square at a common world scale.
+                points, normals, _, colours = map(np.array, zip(*p.vertices))
+                axes = np.argmax(abs(normals), axis=1)
+                uv = np.take_along_axis(points, (axes[:, None]+[1, 2])%3, axis=1)*1.21
+                p.vertices = list(zip(points, normals, uv, colours))
+                export = stone_scenery.export
+            export(p, folder, name, cap)
 
 
 def assemble(folder, family=None):

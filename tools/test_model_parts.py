@@ -12,8 +12,10 @@ import numpy as np
 
 import faction_villages
 import farm_scenery
+import frontier_scenery
 import industrial_parts
 import landscape_details
+import organic_surface
 import object_finishes
 import rural_vehicles
 import scenery_parts
@@ -169,10 +171,25 @@ class ModelPartsTests(unittest.TestCase):
     def test_roads_caves_and_woodland(self):
         self.check_assemblies([landscape_details], 52)
 
+    def test_frontiers(self):
+        self.check_assemblies([frontier_scenery], 54)
+
+    def test_shared_organic_finish(self):
+        from PIL import Image
+        for slot, expected in organic_surface.maps():
+            path = MODELS / "nature" / "textures" / f"understory_{slot}.png"
+            with self.subTest(slot=slot), Image.open(path) as image:
+                np.testing.assert_array_equal(np.array(image), np.array(expected))
+                self.assertEqual(image.size, (1024, 1024))
+            with Image.open(MODELS / "nature" / "256" / "textures" / path.name) as small:
+                self.assertEqual(small.size, (256, 256))
+
     def test_landscape_atlas_islands(self):
         # A triangle crossing a quadrant boundary paints wood grain on soil or leaves.
-        for prefix in (*landscape_details.FAMILIES, "farm", "tidal", "village", "workshop"):
+        for prefix in (*landscape_details.FAMILIES, *frontier_scenery.FAMILIES, "farm", "tidal", "village", "workshop"):
             for path in (MODELS / "nature").glob(prefix+"_*.glb"):
+                if path.stem in frontier_scenery.STONE:
+                    continue  # Slate tiles across the full sheet.
                 with self.subTest(model=path.stem):
                     doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
                     primitive = doc["meshes"][0]["primitives"][0]
@@ -187,8 +204,9 @@ class ModelPartsTests(unittest.TestCase):
                     self.assertTrue(((uv >= .02) & (uv <= .98)).all())
                     self.assertGreaterEqual(abs(uv-.5).min(), .02)
                     self.assertFalse(np.ptp(np.floor(uv[faces]*2), axis=1).any())
-                    self.assertIn("textures/rural_timber_wagon_fields_albedo.png",
-                                  [i["uri"] for i in doc["images"]])
+                    organic = path.stem in landscape_details.ORGANIC | frontier_scenery.ORGANIC
+                    paint = "understory" if organic else "rural_timber_wagon_fields"
+                    self.assertIn(f"textures/{paint}_albedo.png", [i["uri"] for i in doc["images"]])
 
     def check_assemblies(self, recipes, expected):
         data = TOOLS.parent / "src/Core/data"
@@ -216,7 +234,9 @@ class ModelPartsTests(unittest.TestCase):
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())
-                    if path.stem.startswith(("winter_", "remnant_", "workshop_")):
+                    if (path.stem.startswith(("winter_", "remnant_", "workshop_"))
+                            or path.stem in landscape_details.ORGANIC
+                            or path.stem.partition("_")[0] in frontier_scenery.FAMILIES):
                         self.assertAlmostEqual(float(vertices[:, 1].min()), 0., places=5,
                                                msg="dry scenery must sit on its footprint")
                     if path.stem == "tidal_raft":
@@ -242,7 +262,7 @@ class ModelPartsTests(unittest.TestCase):
         kit = runpy.run_path(str(TOOLS / "fishing-equipment.py"))
         with TemporaryDirectory() as folder:
             kit["assemble"](Path(folder))
-            self.compare_models(Path(folder), "nature", 3)
+            self.compare_models(Path(folder), "nature", 4)
 
 
 if __name__ == "__main__":

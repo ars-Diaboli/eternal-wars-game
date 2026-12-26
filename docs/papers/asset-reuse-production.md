@@ -185,7 +185,7 @@ a separate mixed-colour benchmark and a check of the baked shading at each socke
 
 ## Fishing equipment brief
 
-Use the existing stilt hut, placements and owner-supplied surface maps. Keep the two blocked
+Keep the stilt hut's placement and the owner-supplied surface maps. Keep the two blocked
 creel clusters at one tile each and the jam at two tiles. The small beach trap needs two open
 cages with strong rims, a dark throat and a pale coil of rope. Give the swamp traps rounder
 shoulders, a narrowing mouth, a tether, a post and rushes. Keep the jam's crossing trunks,
@@ -203,6 +203,13 @@ Use the stricter existing audit caps for these trials.
 | Lobster creels | 62 × 50 px | 51.17 px | 1,600 | 6,000 | 3,000 |
 | Willow traps | 73 × 67 px | 59.88 px | 1,600 | 6,000 | 3,000 |
 | Driftwood jam | 114 × 80 px | 88.47 px | 3,200 | 10,000 | 6,000 |
+| Fisher's stilt hut | 150 × 223 px | 148.21 px at intake | 6,400 | 14,000 | 14,000 |
+
+Keep the hut's two-by-three blocked footprint, original bounds, forward-facing
+stairs and unflagged silhouette. Reuse its common surface maps. Show an uneven
+timber platform, cross-braced piles, a worn roof, a drying net and a small creel.
+Mark the splash line on the piles. Use the same basket construction on shore and
+on the landing. The hut estimate uses the projected bounding box at 0.3776 scale.
 
 Compare the original and the assembled parts at 7, 15 and 28 m. Test the two LOD bands,
 silhouette, highlights inside the cage, shadows and the readability of nearby supplies.
@@ -211,24 +218,29 @@ separate from any balance changes to shipped maps.
 
 ## Rendering the baskets
 
-The [equipment generator](../../tools/fishing-equipment.py) uses a shell twice at two scales,
-with a recessed funnel and real gaps. The beach version has a rope coil. The marsh version has
-a tether and post. The jam uses three broken log shapes in five placements, plus stones and the
-same rushes as the willow traps. Each assembly has one opaque surface, the original bounds and
-the original texture paths. There is no new cutout pass or texture allocation.
+The [equipment generator](../../tools/fishing-equipment.py) bends the stakes and weave
+together around an open funnel. A coiled line and float sit beside the beach traps.
+The marsh traps share a tether post. The jam uses three broken log shapes in five
+placements, with forked branches, stones and the same rushes as the willow traps.
+Both basket types appear on the stepped landing beneath the hut's shingled gable.
+Each assembly keeps one opaque surface, the original bounds and the original texture paths.
 
 | Cluster | Original LOD0 / LOD1 / LOD2 | Joined LOD0 / LOD1 / LOD2 |
 |---|---:|---:|
-| Lobster creels | 18,040 / 14,902 / 11,828 | 2,978 / 2,684 / 2,391 |
-| Willow creels | 9,236 / 8,886 / 8,384 | 2,977 / 2,582 / 1,914 |
-| Driftwood jam | 9,267 / 6,093 / 5,035 | 2,337 / 1,667 / 1,352 |
+| Lobster creels | 18,040 / 14,902 / 11,828 | 2,984 / 2,712 / 2,628 |
+| Willow creels | 9,236 / 8,886 / 8,384 | 2,601 / 2,537 / 1,843 |
+| Driftwood jam | 9,267 / 6,093 / 5,035 | 4,424 / 3,792 / 2,472 |
+| Fisher's stilt hut | 12,930 / 7,806 / 4,789 | 11,174 / 8,049 / 4,137 |
 
-All three pass the [geometry audit](../../tools/geometry-audit.cs). The
-[switch probe](../../tools/geometry-pairs.gd) passed 18 comparisons at 160 and 50 px with
+All four fit the [geometry audit](../../tools/geometry-audit.cs) caps. The
+[switch probe](../../tools/geometry-pairs.gd) passed 24 comparisons at 160 and 50 px with
 yaws of −45°, 0° and 45°. In the landing and fishery game views at 7, 15 and 28 m, the two
 openings, tied traps, crossed logs and supply approach remained distinguishable.
 
 ### Lobster trap GPU time
+
+These timings apply to the assembly trial with a 2,978 / 2,684 / 2,391 triangle
+joined mesh. The current woven model needs a separate timing run for a direct comparison.
 
 Use the same material, shadow-casting directional light and ground plane in a 2560 × 1440
 Forward+ viewport on the RX 7900 XT. Draw one cluster, then a 16 × 8 grid with MultiMesh.
@@ -266,6 +278,8 @@ budget the complete joined mesh including its load. Keep the 2 px² review thres
 
 Keep the timber ropes, striped cloth, sprung wheel and spilled keg readable. Preserve
 the shafts pointing along +X. Swap cargo during authoring and export one opaque surface.
+Keep axle and wheel placement independent of the load. Drape the canvas between
+the hoops, lash the logs under tension and break the rim beside the missing spokes.
 For mines and regional buildings retain the [existing fit and caps](geometry-2026-12-19.csv)
 and require byte-identical output. Keep entrances, animation channels and faction silhouettes.
 
@@ -280,12 +294,13 @@ options. The three shipped recipes keep their catalogue entries and one surface 
 
 | Model | Original near | Joined near | Travel | Far |
 |---|---:|---:|---:|---:|
-| Timber wagon | 9,186 | 3,208 | 2,658 | 2,218 |
-| Hoop wagon | 11,464 | 3,708 | 2,994 | 2,840 |
-| Wrecked ale cart | 6,240 | 1,580 | 1,502 | 1,146 |
+| Timber wagon | 9,186 | 6,640 | 4,675 | 3,131 |
+| Hoop wagon | 11,464 | 6,266 | 5,200 | 3,456 |
+| Wrecked ale cart | 6,240 | 3,834 | 3,220 | 1,561 |
 
 The [switch probe](../../tools/geometry-pairs.gd) checks three angles per vehicle at
-160 and 50 px. All 18 comparisons stayed within one pixel of the reference silhouette.
+160 and 50 px. All 18 comparisons stayed within two pixels at the first switch
+and one pixel at the second.
 At 7, 15 and 28 m check the load shapes, the detached wheel and the drawbars against the
 ground. The quarry, expedition and battlefield stamps use these vehicles.
 
@@ -529,23 +544,24 @@ blocked cells. They have no effect on water simulation or road connectivity.
 ### Geometry and reuse
 
 The [landscape assembly tool](../../tools/landscape_details.py) reads fitted footprints from the
-catalog. Each piece uses one surface with the timber wagon atlas. The
+catalog. Each piece uses one surface with the timber wagon atlas or the
+[organic atlas](#organic-surface-brief). The
 [finish pass](../../tools/landscape_finish.py) separates grain, fine texture and cracked
 mineral regions, shades recesses from upper-hemisphere samples and varies wear by height.
 The images, object identifiers, footprints and placement rules stay shared across tiers.
 The [level selection rules](../technical/geometry.md#lod-targets-for-future-models) retain
-two reductions for 47 pieces and one for five.
+two reductions for 46 pieces and one for six.
 
 | Family | Models | Full triangles | Middle band | Far band |
 |---|---:|---:|---:|---:|
-| Roads and agriculture | 16 | 38,413 | 35,162 | 23,496 |
-| Caves and mining | 20 | 57,273 | 46,563 | 30,671 |
-| Forest ecosystems | 16 | 49,893 | 43,063 | 33,560 |
-| Total | 52 | 145,579 | 124,788 | 87,727 |
+| Roads and agriculture | 16 | 40,143 | 36,847 | 24,531 |
+| Caves and mining | 20 | 58,449 | 47,582 | 31,304 |
+| Forest ecosystems | 16 | 52,323 | 44,800 | 35,077 |
+| Total | 52 | 150,915 | 129,229 | 90,912 |
 
 These are totals for one instance of each model. All 52 meet the intake caps. The 312
 silhouette comparisons cover both switch sizes from three headings. The meshes take
-11,558,604 bytes and the level resources 1,780,452 bytes on disk, excluding import caches.
+12,173,128 bytes and the level resources 1,829,853 bytes on disk, excluding import caches.
 
 ### Visual review priorities
 
@@ -620,21 +636,44 @@ workshops retain the near mesh through the middle band. The other 57 have two
 reductions. The mesh files use 36,444,360 bytes and the level resources use
 4,227,490 bytes before import. Shared textures are excluded.
 
-#### Remaining families
+#### Carts and fishing settlements
 
 Compare neutral renders at the same angle, then check the silhouette and material response
 on the intended terrain at 7 m and 15 m. The [art direction](../design/presentation/art-direction.md)
 calls for worn, physically convincing materials and restrained colour. A darker exposure
 can hide the same problems as a bright one, particularly in caves.
 
-Seven earlier pieces remain across carts, fishing gear, the log jam and the stilt
-house. Keep the open basket weave and visible chassis. Add load sag, chipped rims,
-uneven ropes and a waterline on the piles.
+Check the [three vehicles](#modular-vehicles) in Proving Grounds and the
+[four shoreline assemblies](#rendering-the-baskets) on the beach and in the swamp.
+The wagon canvas sags between hoops. A shattered rim, loose rail and snapped shaft
+set the wreck apart from the intact wagons. The raised hut has a drying net and
+a splash line on its piles. Keep the open basket weave and the steps clear of the net.
+Together the seven revised meshes use 37,923 / 30,185 / 19,228 triangles across
+the three levels, up from 29,718 / 21,893 / 16,650 before the weathering pass.
+The middle levels exceed the travel targets. Check the cost
+of repeated placements before filling a dense map with them.
 
-Within the landscape kit, the exposed root arch and split trunk still have regular
-cross sections. The mushroom caps and hanging flax need more variation at close range.
-Test a dedicated bark, leaf and organic-litter finish on one representative asset
-before applying it broadly. Verify texture cost and readability on Low.
+#### Organic surface brief
+
+Use the roads and woodland limits above at 2560 × 1440, 15 m and 2 px².
+Fit morels to 42 × 38 px (1,500 triangles), the root arch and split trunk to
+93 × 47 px (3,000 each), the mushroom ring, threadcap beds and flax to 93 × 89 px
+(6,000 each), and the glade to 145 × 98 px (10,000). Preserve the occupied cells,
+facing and lack of an entrance. Give roots fluted cross sections, wood fractures
+and moss. Vary the shape of the caps, fray the flax and follow fibre direction
+with the grain. Test one shared bark, leaf, fibre and litter surface on High and Low.
+
+The [surface generator](../../tools/organic_surface.py) builds colour, normal and
+occlusion/roughness/metallic maps from the same relief. The upper quadrants hold
+fissured bark and leaf veins. The lower quadrants hold parallel fibres and forest
+litter. [Woodland parts](../../tools/woodland_parts.py) run the bark along curved
+branches and follow the folds of a flax bundle. Keep all triangles inside one
+quadrant, including on the 256 px sheet.
+
+Seven existing pieces and thirteen dryland, cursed and northern pieces share this
+set. The three 1024 px sources occupy 3,556,723 bytes and the 256 px copies
+276,149 bytes before import. Medium samples the 512 px mip. Check the fine
+weave and leaf edges on Low before extending it to a new family.
 
 ## Desert, cursed and northern landscapes
 
@@ -653,11 +692,42 @@ cover wells and keep survey instruments, funerary stone and seasonal camps unfla
 | Courtyards, camps and eroded ground | 2 × 2 | 93 × 89 | 3,200 | 6,000 |
 | Citadel, hall and larger settlement remains | 3 × 2 | 145 × 98 | 6,400 | 10,000 |
 
-Use the existing fieldwork grain and tilted slate finishes. Reuse the irrigation channel,
+Use the fieldwork grain, stone finishes and shared organic surface. Reuse the irrigation channel,
 arches, tree and rock profiles and the fieldwork footprint fitter. The library already
 contains date palms, a mesa, leaning graves, a survey village and a frost-shattered tor.
 Give the new groups distinct silhouettes through water collection and shifting sand,
 subsiding foundations, seasonal shelter and frost sorting.
+
+### Placement and checks
+
+The [54 scenery recipes](../../tools/frontier_scenery.py) appear in the editor and
+terrain-aware scatter brush. Their `.authored-` IDs leave the seeded pool unchanged.
+Use the [assembly and verification steps](../technical/geometry.md#reusable-assemblies).
+
+| Family | Models | Full triangles | Middle band | Far band |
+|---|---:|---:|---:|---:|
+| Desert and wasteland | 20 | 64,528 | 55,612 | 37,572 |
+| Cursed lands | 16 | 51,947 | 43,219 | 30,177 |
+| Tundra and Stone Circles | 18 | 63,403 | 55,050 | 37,554 |
+| Organic revisions counted in the roads, caves and woodland totals | 7 | 30,418 | 25,144 | 17,824 |
+| Review set | 61 | 210,296 | 179,025 | 123,127 |
+
+- In sand, lead from the covered qanat and lifting wheel to irrigated plots.
+  Leave open ground between the garden and the abandoned colonnade. Place the
+  gravel fan below a dry channel and align the yardangs with the wind.
+- On cursed ground, use broken paving and the pear avenue to lead to the
+  cemetery. Keep the choked drain and the masonry below the arch visible.
+  Set small mourning stones against lighter soil where mist hides them on Low.
+- Across tundra and Stone Circles, leave the patterned ground visible between
+  the survey station and the incomplete polygon. Group hide hoops and the raised
+  food cache with the winter camp. Keep the barred turf fort off the travel lane.
+
+All 61 meet their intake caps and pass the 366 comparisons at 160 and 50 px.
+Fifty-one use two reductions. The bitter gourd, vineyard ladder, mourning stone,
+urn, spring, crowberry, juniper, lichen, constellation slab and morel patch
+retain full geometry until the far switch. The meshes occupy 18,040,248 bytes
+and their level resources 2,512,539 bytes before import. Check repeated placements
+on dense maps separately from these single-instance counts.
 
 ## Proving Grounds
 
