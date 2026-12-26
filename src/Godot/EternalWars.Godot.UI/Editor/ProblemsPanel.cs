@@ -259,7 +259,7 @@ public partial class ProblemsPanel : VBoxContainer, IHelpTopics
 
         foreach (var issue in _shown)
         {
-            var index = _list.AddItem($"{issue.Severity.Name()}: {issue.Message}{(issue.Position is { } p ? $" {Texts.Position(p)}" : "")}"
+            var index = _list.AddItem(Texts.Labelled(issue.Severity.Name(), issue.Message) + (issue.Position is { } p ? $" {Texts.Position(p)}" : "")
                 + $"{(issue.Event is not null ? " " + Texts.Line("editor.problems.open-event") : "")}{(issue.Fix is { } fix
                     ? " " + Texts.Line("editor.problems.fix-named", ("fix", fix.Text)) : "")}",
                 SeverityIcon(issue.Severity));

@@ -50,7 +50,7 @@ internal sealed class SessionComposer(
     }
 
     private void ShowMap(GameState state, bool resume) =>
-        parts.Screens.Loading.Begin(parts.Generated?.Template ?? state.Map.Name, $"{state.Map.Width} × {state.Map.Height}   ·   {ScoreRules.DifficultyOf(state).Name()}", resume: resume);
+        parts.Screens.Loading.Begin(Texts.Shown(parts.Generated?.Template ?? state.Map.Name), $"{state.Map.Width} × {state.Map.Height}   ·   {ScoreRules.DifficultyOf(state).Name()}", resume: resume);
 
     /// <summary>
     /// Builds the world and the HUD for a session. A new game is started here; a loaded one (<paramref name="resume"/>)

@@ -37,7 +37,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
         var player = state.CurrentPlayer.Id;
         var incumbent = StewardshipRules.GovernorOf(state, town);
         var candidates = state.AllHeroesOf(player).Where(hero => hero != incumbent && hero.SkillLevelOf(BuiltInSkills.Stewardship) > SkillLevel.None)
-            .OrderBy(hero => hero.Name, StringComparer.Ordinal).ToList();
+            .OrderBy(hero => Texts.Shown(hero.Name), Texts.Order).ToList();
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         row.AddThemeConstantOverride("separation", UiSpacing.Section);
         body.AddChild(row);
@@ -132,7 +132,7 @@ internal sealed class GovernorSection(ITownSectionHost panel) : TownSection(pane
         Add(Texts.Key("governor.building"), $"{current.BuildingDiscount} %", $"{next.BuildingDiscount} %", next.BuildingDiscount - current.BuildingDiscount);
         Add(Texts.Key("governor.creature"), $"{current.CreatureDiscount} %", $"{next.CreatureDiscount} %", next.CreatureDiscount - current.CreatureDiscount);
         Add(Texts.Key("governor.limit"), $"{current.CaravanLimit}", $"{next.CaravanLimit}", next.CaravanLimit - current.CaravanLimit);
-        Add(Texts.Key("governor.market"), $"{current.MarketHalves / 2m}", $"{next.MarketHalves / 2m}",
+        Add(Texts.Key("governor.market"), Texts.Number(current.MarketHalves / 2.0, "0.#"), Texts.Number(next.MarketHalves / 2.0, "0.#"),
             next.MarketHalves - current.MarketHalves, Texts.Line("governor.market.tip"));
         return grid;
     }

@@ -232,7 +232,7 @@ public partial class NewMapWizard : Control
         {
             var template = _templates[index];
             var (size, players) = Fitted(template);
-            _templateNote.Text = $"{template.Description}\n" + Texts.Plural("editor.new-map-wizard.template-note", players,
+            _templateNote.Text = $"{Texts.Shown(template.Description)}\n" + Texts.Plural("editor.new-map-wizard.template-note", players,
                 ("template", template.Name), ("size", $"{size} × {size}"));
             _finish.Text = Texts.Key("editor.new-map-wizard.go-generate");
         }

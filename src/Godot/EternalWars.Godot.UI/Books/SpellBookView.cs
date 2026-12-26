@@ -353,7 +353,7 @@ public partial class SpellBookView : Control
             }
 
             box.ContentMarginTop = 6;
-            box.ContentMarginBottom = 18;
+            box.ContentMarginBottom = open ? 18 : 26; // above the book's edge, the tail of a letter too
             tab.AddThemeStyleboxOverride(state, state == "focus" ? new StyleBoxEmpty() : box);
         }
 

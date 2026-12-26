@@ -2,13 +2,13 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-773**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-774**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
 | File | Covers | ADRs |
 |---|---|---|
-| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 79 |
+| [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 80 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 42 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
 | [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 34 |
@@ -806,3 +806,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [770](adventure-map.md#adr-770-interrupt-player-travel-from-the-map-2026-12-26) | adventure-map | Interrupt player travel from the map (2026-12-26) | implemented |
 | [771](adventure-map.md#adr-771-remember-routes-per-hero-2026-12-26) | adventure-map | Remember routes per hero (2026-12-26) | implemented |
 | [772](adventure-map.md#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | adventure-map | Save planned destinations for each hero (2026-12-26) | implemented |
+| [773](architecture.md#adr-773-five-more-languages-the-contents-english-wording-is-what-its-translation-is-looked-up-by-owner-adr-496-adr-756-2026-12-26) | architecture | Five more languages: the content's English wording is what its translation is looked up by (owner, ADR-496, ADR-756, 2026-12-26) | implemented |

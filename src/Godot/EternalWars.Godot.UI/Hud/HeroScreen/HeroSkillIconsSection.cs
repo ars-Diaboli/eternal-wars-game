@@ -81,14 +81,14 @@ internal sealed class HeroSkillIconsSection(IHeroSectionHost panel, int iconSize
             SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
         };
         tile.TooltipText = skill.Description;
-        var label = $"{skill.Name} · {(level > SkillLevel.None ? level.Name() : Texts.Line("hero.not-learned"))}";
+        var label = $"{Texts.Shown(skill.Name)} · {(level > SkillLevel.None ? level.Name() : Texts.Line("hero.not-learned"))}";
         tile.SetMeta(UiIcons.StatusLabelMeta, label);
         tile.AccessibilityName = label;
         tile.SetMeta(AutoInput.LabelMeta, skill.Name);
 
         if (tile.Icon is null)
         {
-            tile.Text = ArtifactLook.Initials(skill.Name);
+            tile.Text = ArtifactLook.Initials(Texts.Shown(skill.Name));
         }
         if (level > SkillLevel.None)
         {

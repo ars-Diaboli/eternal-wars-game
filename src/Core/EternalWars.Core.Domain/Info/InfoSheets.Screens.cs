@@ -81,7 +81,7 @@ public static partial class InfoSheets
         };
         foreach (var (skill, level) in offer.StartingSkills)
         {
-            lines.Add(BuiltInSkills.Contains(skill) ? $"{SkillAt(BuiltInSkills.Get(skill).Name, level)}: {BuiltInSkills.Get(skill).Description}" : SkillAt(skill.Value, level));
+            lines.Add(BuiltInSkills.Contains(skill) ? Texts.Labelled(SkillAt(BuiltInSkills.Get(skill).Name, level), BuiltInSkills.Get(skill).Description) : SkillAt(skill.Value, level));
         }
 
         if (offer.Class == HeroClass.Mage && !BuiltInSkills.IsPrimalFuryTown(offer.Town) && offer.FirstSpell is { } first)
@@ -131,9 +131,9 @@ public static partial class InfoSheets
                 Texts.Line(d.Level == 0 ? Texts.Key("info.cartographer-surface") : Texts.Key("info.cartographer-underground"), ("price", d.Price))),
             SphinxDecision d => (d.Sphinx, Texts.Line("info.sphinx", ("question", d.Question))),
             PandorasBoxDecision d => (d.Box, Texts.Line("info.pandoras-box")),
-            WitchHutDecision d => (d.Hut, Texts.Line("info.witch-hut", ("hero", hero), ("skills", string.Join(", ", d.Options.Select(s => BuiltInSkills.Get(s).Name))))),
+            WitchHutDecision d => (d.Hut, Texts.Line("info.witch-hut", ("hero", hero), ("skills", string.Join(", ", d.Options.Select(s => Texts.Shown(BuiltInSkills.Get(s).Name)))))),
             TownGateDecision d => (d.Gate, Texts.Line("info.town-gate",
-                ("towns", string.Join(", ", d.Towns.Select(t => t.Available ? t.Name : Texts.Line("info.town-gate-blocked", ("town", t.Name))))))),
+                ("towns", string.Join(", ", d.Towns.Select(t => t.Available ? Texts.Shown(t.Name) : Texts.Line("info.town-gate-blocked", ("town", t.Name))))))),
             _ => null,
         };
         if (visit is not { } v || state.FindObject(v.Object) is not { } mapObject)

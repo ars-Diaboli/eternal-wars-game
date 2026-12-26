@@ -127,7 +127,7 @@ public static class MapReport
 
     private static string Days(int? days) => days is { } d ? d.ToString(CultureInfo.InvariantCulture) : NoneReached;
 
-    private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
+    private static string Number(long value) => Texts.Number(value);
 
     /// <summary>A text on one line: a line break would end a list item or a table row.</summary>
     private static string Line(string text) => text.ReplaceLineEndings(" ");

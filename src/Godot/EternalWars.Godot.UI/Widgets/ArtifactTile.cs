@@ -277,7 +277,7 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         _picture.Texture = picture;
         _picture.Modulate = HeldBy is not null ? UiTheme.DimmedMissing : Colors.White;
         _letters.Visible = shown is not null && picture is null;
-        _letters.Text = shown is not null ? ArtifactLook.Initials(shown.Name) : "";
+        _letters.Text = shown is not null ? ArtifactLook.Initials(Texts.Shown(shown.Name)) : "";
         var letters = (shown is not null ? Math.Max(12, _size * 2 / 5) : Math.Max(10, _size / 5),
             colour is { } tint ? new Color(tint, artifact is null ? 0.45f : 1f) : UiTheme.TextQuiet with { A = 0.6f });
         if (letters != _lettersLook)
@@ -294,8 +294,9 @@ public partial class ArtifactTile : Button, ISelectionHighlight
             : artifact is null && slot is not null ? place : "";
         if (artifact is not null)
         {
-            SetMeta(UiIcons.StatusLabelMeta, artifact.Name);
-            AccessibilityName = artifact.Name;
+            var name = Texts.Shown(artifact.Name);
+            SetMeta(UiIcons.StatusLabelMeta, name);
+            AccessibilityName = name;
         }
         else
         {
@@ -379,7 +380,7 @@ public partial class ArtifactTile : Button, ISelectionHighlight
         }
 
         var box = new VBoxContainer();
-        var name = new Label { Text = artifact.Name, ThemeTypeVariation = "TooltipLabel" };
+        var name = new Label { Text = Texts.Shown(artifact.Name), ThemeTypeVariation = "TooltipLabel" };
         name.AddThemeColorOverride("font_color", colour);
         if (UiFonts.BodyBold is { } bold)
         {

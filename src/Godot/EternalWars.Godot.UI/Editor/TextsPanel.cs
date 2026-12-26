@@ -144,7 +144,7 @@ public partial class TextsPanel : VBoxContainer
             row.Write(kept.Text);
         }
 
-        _status.Text = result == EditResult.Ok ? "" : $"{now.Where}: {Refusal(now)}";
+        _status.Text = result == EditResult.Ok ? "" : Texts.Labelled(now.Where, Refusal(now));
         _status.Visible = _status.Text.Length > 0;
     }
 

@@ -35,9 +35,9 @@ public static class MagicRules
     /// <summary>A spell's name with its rank for the screens: "Bless", "Bless II", "Bless III".</summary>
     public static string NameAtRank(SpellDefinition spell, int rank) => rank switch
     {
-        >= 3 => $"{spell.Name} III",
-        2 => $"{spell.Name} II",
-        _ => spell.Name,
+        >= 3 => $"{Texts.Shown(spell.Name)} III",
+        2 => $"{Texts.Shown(spell.Name)} II",
+        _ => Texts.Shown(spell.Name),
     };
 
     /// <summary>The highest rank the hero's Mastery of the spell's school allows (ADR-072, MAG-3): 1 without it, 2 at Basic, 3 at Advanced.</summary>

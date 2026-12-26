@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Armies;
 using EternalWars.Core.Domain.Commands;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.UI.Hud;
 using Godot;
 
@@ -87,7 +88,7 @@ public partial class ArmyBar
         if (preview.Texture is null)
         {
             var label = new PanelContainer { Position = new Vector2(12, 12) };
-            label.AddChild(new Label { Text = $"{stack.Count} {_state.Creatures.Get(stack.Creature).Name}" });
+            label.AddChild(new Label { Text = $"{stack.Count} {Texts.Shown(_state.Creatures.Get(stack.Creature).Name)}" });
             _slots[at.Slot].SetDragPreview(label);
         }
         else

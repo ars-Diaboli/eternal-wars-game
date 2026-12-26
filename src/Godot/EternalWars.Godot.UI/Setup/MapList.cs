@@ -163,9 +163,9 @@ internal sealed class MapList
     });
 
     /// <summary>Maps that pass category, size and search filters, in the chosen order (ADR-204).</summary>
-    private IReadOnlyList<MapEntry> Shown() => _view.Arrange(_entries, e => e.Name, e => e.Sizes)
+    private IReadOnlyList<MapEntry> Shown() => _view.Arrange(_entries, e => Texts.Shown(e.Name), e => e.Sizes)
         .Where(e => _category == AllCategories || (int)e.Category == _category)
-        .Where(e => e.Name.Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        .Where(e => Texts.Shown(e.Name).Contains(_search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
 
     /// <summary>The sort buttons and the size filter as the view is: the active sort pressed, with its direction.</summary>
     private void ShowListControls()

@@ -66,7 +66,7 @@ internal static class HeroInspector
         var skills = new HFlowContainer();
         panel.AddChild(skills);
         skills.AddChild(new Label { Text = Texts.Key("editor.hero.skills") });
-        foreach (var (skill, level) in hero.Skills.Levels.Where(s => s.Key != BuiltInSkills.Tactics).OrderBy(s => BuiltInSkills.Get(s.Key).Name, StringComparer.Ordinal))
+        foreach (var (skill, level) in hero.Skills.Levels.Where(s => s.Key != BuiltInSkills.Tactics).OrderBy(s => Texts.Shown(BuiltInSkills.Get(s.Key).Name), Texts.Order))
         {
             var definition = BuiltInSkills.Get(skill);
             var choice = skills.AddChoice(definition.Name, Enum.GetValues<SkillLevel>().Where(l => l <= definition.MaxLevel).Select(l => (l == SkillLevel.None ? Texts.Line("editor.hero.remove-skill") : l.Name(), l)), level);

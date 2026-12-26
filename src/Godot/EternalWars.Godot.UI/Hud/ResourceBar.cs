@@ -73,12 +73,12 @@ public partial class ResourceBar : HBoxContainer
         foreach (var (type, label) in _labels)
         {
             var amount = ResourceAmountText.Short(type, resources[type]);
-            label.Text = _named[type] ? $"{type.Name()}: {amount}" : amount;
+            label.Text = _named[type] ? Texts.Labelled(type.Name(), amount) : amount;
             _items[type].TooltipText = Named(type, resources[type]);
         }
     }
 
     /// <summary>"Gold", with the full amount after it only where the bar shortens it (ADR-757).</summary>
     private static string Named(ResourceType type, int amount) =>
-        ResourceAmountText.IsShortened(type, amount) ? $"{type.Name()}: {ResourceAmountText.Full(amount)}" : type.Name();
+        ResourceAmountText.IsShortened(type, amount) ? Texts.Labelled(type.Name(), ResourceAmountText.Full(amount)) : type.Name();
 }

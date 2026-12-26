@@ -26,7 +26,7 @@ internal sealed class BattleHandler : MapEventActionHandler<BattleAction>
     }
 
     protected override string Line(BattleAction action, GameState? state) =>
-        Texts.Line("event.do.fight", ("army", string.Join(", ", action.Army.Select(s => $"{s.Count} {CreatureName(state, s.Creature)}"))));
+        Texts.Line("event.do.fight", ("army", string.Join(", ", action.Army.Select(s => $"{s.Count} {Texts.Shown(CreatureName(state, s.Creature))}"))));
 
     /// <summary>A hero without an army, or an empty battle, ends the event; otherwise the AI's estimate of the fight.</summary>
     protected override EventWorth Worth(IMapEventValuer valuer, BattleAction action) => valuer.Hero switch

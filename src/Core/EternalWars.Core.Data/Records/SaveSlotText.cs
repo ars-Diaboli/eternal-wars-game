@@ -27,7 +27,7 @@ public static partial class SaveSlotText
     public static List<SaveSlotLine> Lines(IReadOnlyList<SaveEntry> entries, TimeZoneInfo? zone = null) => entries
         .Select(e => e.Info is { } info
             ? new SaveSlotLine(e.Path, string.IsNullOrEmpty(info.Date)
-                ? $"{info.Name}   {info.Map}   ({LocalTime(info.SavedAt, zone)})" // a replay: no save label
+                ? $"{info.Name}   {Texts.Shown(info.Map)}   ({LocalTime(info.SavedAt, zone)})" // a replay: no save label
                 : Texts.Line(info.InBattle ? Texts.Key("save.line-battle") : Texts.Key("save.line"), ("name", Title(e.Path, info)), ("map", info.Map),
                     ("date", Day(info.Date)), ("player", info.Player), ("time", LocalTime(info.SavedAt, zone))),
                 GameSaves.SlotOf(e.Path) is null ? info.Name : null,
@@ -56,7 +56,7 @@ public static partial class SaveSlotText
             AutosaveSlot.Previous => Texts.Line("records.previous"),
             _ => string.IsNullOrWhiteSpace(info.Name) ? Path.GetFileName(entry.Path) : info.Name,
         };
-        var map = string.IsNullOrWhiteSpace(info.Map) ? unknown : info.Map;
+        var map = string.IsNullOrWhiteSpace(info.Map) ? unknown : Texts.Shown(info.Map);
         var player = string.IsNullOrWhiteSpace(info.Player) ? unknown : info.Player;
         var day = string.IsNullOrWhiteSpace(info.Date) ? unknown : Day(info.Date);
         var time = string.IsNullOrWhiteSpace(info.SavedAt) ? unknown : LocalTime(info.SavedAt, zone);
@@ -81,7 +81,7 @@ public static partial class SaveSlotText
 
     /// <summary>The main menu's "Continue" line for the latest readable save; null when there is none.</summary>
     public static string? Continue(SaveEntry? latest, TimeZoneInfo? zone = null) =>
-        latest?.Info is { } info ? $"{Title(latest.Path, info)}, {info.Map}, {Day(info.Date)} ({LocalTime(info.SavedAt, zone)})" : null;
+        latest?.Info is { } info ? $"{Title(latest.Path, info)}, {Texts.Shown(info.Map)}, {Day(info.Date)} ({LocalTime(info.SavedAt, zone)})" : null;
 
     /// <summary>What Continue says of the newer saves it passed over (ADR-232): each one's title and why it did not load; empty for none.</summary>
     public static string Skipped(IReadOnlyList<SkippedSave> skipped) => string.Join(" ", skipped.Select(s =>

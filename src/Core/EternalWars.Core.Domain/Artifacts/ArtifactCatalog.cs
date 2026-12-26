@@ -1,4 +1,5 @@
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 
 namespace EternalWars.Core.Domain.Artifacts;
 
@@ -187,7 +188,7 @@ public sealed class ArtifactCatalog
         artifact = _written.GetOrAdd(id, _ => blank with
         {
             Id = id,
-            Name = $"Scroll of {spell.Name}",
+            Name = FilledTexts.Fill(FilledTexts.Scroll, ("spell", spell.Name)),
             Effects = [new ArtifactEffect(ArtifactEffectKind.Scroll, spell.Level, spell.Id.Value)],
             Spell = spell.Id,
         });

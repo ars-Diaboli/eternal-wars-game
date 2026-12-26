@@ -116,7 +116,7 @@ public partial class BattleTimeline : PanelContainer
     }
 
     private static EntryLook Look(BattleUnit unit, Color side, bool isActive, bool waiting) =>
-        new(unit.Id, unit.Creature.Name, unit.Count, unit.Side, side, isActive, waiting ? Texts.Line("battle.timeline.waiting") : null, CreatureIcons.Of(unit, PictureSize));
+        new(unit.Id, Texts.Shown(unit.Creature.Name), unit.Count, unit.Side, side, isActive, waiting ? Texts.Line("battle.timeline.waiting") : null, CreatureIcons.Of(unit, PictureSize));
 
     /// <summary>
     /// The entries made anew for the order last asked for, at the end of the frame (before it is drawn). The battle view's idle comes after
@@ -265,8 +265,8 @@ public partial class BattleTimeline : PanelContainer
     }
 
     /// <summary>
-    /// What an entry shows: its stack, the name and count, the side (its colour, the portrait's facing), its place in the round (a waiting
-    /// stack's in words, so that a new language is a new look), the portrait.
+    /// What an entry shows: its stack, the name (in the language chosen, so that a new language is a new look) and count, the side (its colour,
+    /// the portrait's facing), its place in the round (a waiting stack's in words), the portrait.
     /// </summary>
     private readonly record struct EntryLook(int Unit, string Name, int Count, BattleSide Side, Color Colour, bool Active, string? Waiting, Texture2D? Portrait);
 }

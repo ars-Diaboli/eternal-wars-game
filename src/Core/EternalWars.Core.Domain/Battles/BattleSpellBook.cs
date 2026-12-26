@@ -36,7 +36,7 @@ public sealed record BattleSpellBook(int Mana, IReadOnlyList<SpellBookSpell> Spe
             .OrderBy(k => schools.IndexOf(k.Spell.School) is var i and >= 0 ? i : schools.Count)
             .ThenBy(k => k.Spell.School)
             .ThenBy(k => k.Spell.Level)
-            .ThenBy(k => k.Spell.Name, StringComparer.Ordinal)
+            .ThenBy(k => Texts.Shown(k.Spell.Name), Texts.Order)
             .Select(k => new SpellBookSpell(
                 k, k.Spell.School, BuiltInSkills.Schools.GetValueOrDefault(k.Spell.School, k.Spell.School.Value), BattleMagic.Cost(battle, side, k),
                 BattleMagic.BookRefusal(battle, side, k)))

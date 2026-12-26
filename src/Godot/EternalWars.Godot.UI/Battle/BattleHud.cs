@@ -384,7 +384,7 @@ public partial class BattleHud : Control
         }
         else if (cell is { } c && battle?.UnitAt(c) is { IsAlive: true } unit)
         {
-            Bar.ShowSubject($"{unit.Creature.Name} ×{unit.Count}", null, CreatureIcons.Of(unit, 24));
+            Bar.ShowSubject($"{Texts.Shown(unit.Creature.Name)} ×{unit.Count}", null, CreatureIcons.Of(unit, 24));
         }
         else
         {

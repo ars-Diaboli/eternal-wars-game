@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Art;
 using EternalWars.Godot.Shared.Controls;
 
@@ -215,6 +216,9 @@ public enum UiIcon
     SwapArmies,
     SwapGear,
     ReverseDirection,
+
+    /// <summary>A globe: the language (ADR-773).</summary>
+    Language,
 }
 
 /// <summary>
@@ -377,7 +381,7 @@ public static class UiIcons
     public static string StatusText(Control control)
     {
         var (label, tip) = StatusParts(control);
-        return label.Length == 0 ? tip : tip.Length == 0 ? label : $"{label}: {tip}";
+        return label.Length == 0 ? tip : tip.Length == 0 ? label : Texts.Labelled(label, tip);
     }
 
     /// <summary>

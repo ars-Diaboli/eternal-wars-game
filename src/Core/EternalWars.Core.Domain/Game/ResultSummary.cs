@@ -11,16 +11,16 @@ public sealed record ResultSummary(string Result, string Players, string Metric,
         var here = state.Players.Where(p => p.IsHuman && (playsHere?.Invoke(p.Id) ?? true)).ToList();
         var wonHere = here.Any(p => outcome.Won(p.Id));
         var scores = ScoreRules.Scores(state);
-        var winners = string.Join(", ", outcome.Winners.Select(w => state.GetPlayer(w).Name));
+        var winners = string.Join(", ", outcome.Winners.Select(w => Texts.Shown(state.GetPlayer(w).Name)));
         var result = Texts.Line(!outcome.HasWinner ? "result.draw"
             : wonHere ? "result.victory"
             : here.Count > 0 ? "result.defeat" : "result.game-over");
         var players = wonHere || (here.Count == 0 && outcome.HasWinner)
-            ? winners : string.Join(", ", here.Count > 0 ? here.Select(p => p.Name) : state.Players.Select(p => p.Name));
+            ? winners : string.Join(", ", here.Count > 0 ? here.Select(p => Texts.Shown(p.Name)) : state.Players.Select(p => Texts.Shown(p.Name)));
         var metric = wonHere && scores.Count > 0
             ? Texts.Line("result.points", ("points", scores[0].Score))
             : Texts.Line("result.end-day", ("day", outcome.Date.AbsoluteDay));
-        var details = new List<string> { state.Map.Name, outcome.Reason.Text };
+        var details = new List<string> { Texts.Shown(state.Map.Name), outcome.Reason.Text };
         if (state.DecidingBattle?.Summary is { } battle)
         {
             details.Add(battle.Text);

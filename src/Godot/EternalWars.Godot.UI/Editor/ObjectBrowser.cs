@@ -69,7 +69,7 @@ public partial class ObjectBrowser : VBoxContainer
 
     /// <summary>The stamp or landscape clicked after the entry chosen last: the card keeps it until another entry is chosen; null for none.</summary>
     private (string Name, Texture2D? Picture, string Detail)? _stamp;
-    private readonly Label _name = new() { ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    private readonly Label _name = new() { ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Label _detail = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart, SizeFlagsHorizontal = SizeFlags.ExpandFill };
     private readonly Button _favourite = new() { Text = "★", ToggleMode = true, TooltipText = Texts.Key("editor.object-browser.favourite-tip") };
 
@@ -402,7 +402,7 @@ public partial class ObjectBrowser : VBoxContainer
         var header = new Button
         {
             Text = title, Alignment = HorizontalAlignment.Left, ToggleMode = true, ButtonPressed = open,
-            TooltipText = count > 0 ? $"{title}: {count}" : $"{title}: {whenEmpty}", Disabled = count == 0 && !open, SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            TooltipText = Texts.Labelled(title, count > 0 ? $"{count}" : whenEmpty), Disabled = count == 0 && !open, SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
         header.WithIcon(open ? UiIcon.ArrowDown : UiIcon.ArrowRight, UiIcons.ButtonSize, keepText: true);
         header.Pressed += () =>
@@ -428,7 +428,7 @@ public partial class ObjectBrowser : VBoxContainer
         {
             Text = entry.Name, Alignment = HorizontalAlignment.Left, ClipText = true,
             ToggleMode = true, ButtonPressed = entry.Id == _choice.Entry?.Id, Flat = entry.Id != _choice.Entry?.Id, SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            TooltipText = withCategory ? $"{entry.Name} ({Where(entry)})" : entry.Name, // tells the monster Skeleton from the scenery of that name
+            TooltipText = withCategory ? $"{Texts.Shown(entry.Name)} ({Where(entry)})" : entry.Name, // tells the monster Skeleton from the scenery of that name
         };
         button.AddThemeConstantOverride("icon_max_width", ListPicture);
         button.Icon = Picture(entry, ListPicture, texture =>

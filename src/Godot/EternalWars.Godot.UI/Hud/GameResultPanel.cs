@@ -40,7 +40,7 @@ public partial class GameResultPanel : CenterContainer
     {
         HorizontalAlignment = HorizontalAlignment.Center, Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, MaxLinesVisible = 2,
     };
-    private readonly Dictionary<PlayerId, LineEdit> _names = [];
+    private readonly Dictionary<PlayerId, (LineEdit Field, string Name)> _names = [];
     private readonly TabContainer _summary = new() { CustomMinimumSize = UiSizes.Size(1024, 288) };
     private readonly Dictionary<ChronicleMetric, ChronicleChart> _charts = [];
     private readonly GridContainer _statistics = new() { Columns = StatisticsColumns.Length + 1 };
@@ -329,10 +329,11 @@ public partial class GameResultPanel : CenterContainer
             line.AddChild(new Label { Text = ResultSummary.Describe(state, score), VerticalAlignment = VerticalAlignment.Center,
                 SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart });
             line.AddChild(new Label { Text = Texts.Key("result.ranking-name") });
-            var name = new LineEdit { Text = state.GetPlayer(score.Player).Name, CustomMinimumSize = UiSizes.Width(220), MaxLength = 32 };
+            var own = state.GetPlayer(score.Player).Name;
+            var name = new LineEdit { Text = Texts.Shown(own), CustomMinimumSize = UiSizes.Width(220), MaxLength = 32 };
             line.AddChild(name);
             _scores.AddChild(line);
-            _names[score.Player] = name;
+            _names[score.Player] = (name, own);
         }
 
         _entered = scores.Count == 0;
@@ -350,8 +351,7 @@ public partial class GameResultPanel : CenterContainer
 
         _entered = true;
         _ranking.Visible = false;
-        var names = _names.ToDictionary(n => n.Key, n => string.IsNullOrWhiteSpace(n.Value.Text) ? Texts.Line("result.default-name") : n.Value.Text.Trim());
-        var table = _enterRanking(names);
+        var table = _enterRanking(_names.ToDictionary(n => n.Key, n => Entered(n.Value.Field.Text.Trim(), n.Value.Name)));
         if (table is null)
         {
             ShowMessage(Texts.Line("result.not-ranked"));
@@ -364,6 +364,10 @@ public partial class GameResultPanel : CenterContainer
         _summary.SetTabHidden(index, false);
         _summary.CurrentTab = index;
     }
+
+    /// <summary>The name a row gets: the player's own when it was left as shown, so that the table says it in the language of whoever reads it.</summary>
+    private static string Entered(string text, string own) =>
+        text.Length == 0 ? Texts.Line("result.default-name") : text == Texts.Shown(own) ? own : text;
 }
 
 /// <summary>

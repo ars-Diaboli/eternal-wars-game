@@ -51,7 +51,6 @@ public partial class BackpackGrid : VBoxContainer
         _tileSize = tile;
         var header = new HBoxContainer();
         header.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var spacer = new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
         if (scrolling)
         {
             var heading = new HBoxContainer();
@@ -62,7 +61,7 @@ public partial class BackpackGrid : VBoxContainer
         else
         {
             header.AddChild(_count);
-            header.AddChild(spacer);
+            header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         }
         var sortIcon = UiIcons.Get(UiIcon.Sort); // a drop-down shows its chosen item's icon, so every item has it
         foreach (var _ in Sorts)
@@ -98,7 +97,12 @@ public partial class BackpackGrid : VBoxContainer
         header.AddChild(_sort);
         if (scrolling)
         {
-            header.AddChild(spacer);
+            foreach (var choice in new[] { _sort, _filter })
+            {
+                // They share the grid's width: as wide as its longest words, a language's own would push the other hero off the exchange screen.
+                (choice.FitToLongestItem, choice.ClipText, choice.SizeFlagsHorizontal) = (false, true, SizeFlags.ExpandFill);
+                choice.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            }
         }
 
         if (UiIcons.Get(UiIcon.Filter) is { } funnel)
@@ -312,7 +316,7 @@ public partial class BackpackGrid : VBoxContainer
         var order = ArtifactOrder.Of(_state.Artifacts, backpack, Sort, Filter);
         if (_search.Text.Trim() is { Length: > 0 } query)
         {
-            order = [.. order.Where(index => _state.Artifacts.Get(backpack[index]).Name.Contains(query, StringComparison.OrdinalIgnoreCase))];
+            order = [.. order.Where(index => Texts.Shown(_state.Artifacts.Get(backpack[index]).Name).Contains(query, StringComparison.OrdinalIgnoreCase))];
         }
 
         var pages = PageCount(order.Count);

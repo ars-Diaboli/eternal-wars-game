@@ -23,7 +23,7 @@ internal sealed class FactionsCheck : IMapCheck
                 yield return new(
                     IssueSeverity.Warning,
                     Texts.Line("check.player.faction-not-allowed", ("player", player.Name),
-                        ("factions", string.Join(", ", allowed.Select(BuiltInMapObjects.TownName))), ("town", town.Name),
+                        ("factions", string.Join(", ", allowed.Select(t => Texts.Shown(BuiltInMapObjects.TownName(t))))), ("town", town.Name),
                             ("faction", BuiltInMapObjects.TownName(town.TownType))),
                     town.VisitPosition);
             }

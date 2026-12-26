@@ -85,6 +85,7 @@
 | [746](#adr-746-focused-project-context-and-verification-2026-12-21) | Focused project context and verification (2026-12-21) | implemented |
 | [753](#adr-753-claude-code-uses-the-same-project-skills-through-entries-that-point-at-them-adr-745-2026-12-24) | Claude Code uses the same project skills, through entries that point at them (ADR-745) (2026-12-24) | implemented |
 | [756](#adr-756-the-screens-own-lines-are-all-in-the-text-tables-and-a-rule-gives-its-reason-as-a-key-adr-496-2026-12-24) | The screens' own lines are all in the text tables, and a rule gives its reason as a key (ADR-496) (2026-12-24) | implemented |
+| [773](#adr-773-five-more-languages-the-contents-english-wording-is-what-its-translation-is-looked-up-by-owner-adr-496-adr-756-2026-12-26) | Five more languages: the content's English wording is what its translation is looked up by (owner, ADR-496, ADR-756, 2026-12-26) | implemented |
 
 
 ### ADR-001: Godot 4.7.2 (.NET) + C# on .NET 10
@@ -1738,7 +1739,7 @@ reviewer's checklist runs that check for documents, memory and agent files.
 
 ### ADR-756: The screens' own lines are all in the text tables, and a rule gives its reason as a key (ADR-496) (2026-12-24)
 
-**Status**: implemented
+**Status**: implemented; the content's names, the shipped maps and the campaign are no longer in English only (ADR-773)
 
 ADR-496 moved the menus first and left the other screens to follow. About 1,100 of 5,000 lines were in the tables, so a translation
 would have covered a fifth of what the screens say, and a LAN client read refusals in its host's language.
@@ -1776,3 +1777,39 @@ The scan for literal English covers the core as well as the UI. Three more scans
 inside a longer text and a finished line in a static field. A smoke run fails when a control, a menu or a 3D label shows a key or an
 unfilled argument; it does not see text a control draws itself. Tests read refusals, question cards and a host's lines in the
 pseudo-language, and check that the digest and a generated map do not follow the language or the tables.
+
+### ADR-773: Five more languages: the content's English wording is what its translation is looked up by (owner, ADR-496, ADR-756, 2026-12-26)
+
+**Status**: implemented
+
+- **Owner**: a language selector in the settings, and Spanish, Italian, French, German and Russian beside English.
+- **What was missing**: ADR-756 put every line of the screens into tables, yet the names and stories of the content (about 2,700 texts of
+  creatures, buildings, spells, artifacts, heroes, map objects, maps and the campaign) were English only. The Language setting stood in a
+  tab that the settings window leaves out before a game, so nobody could choose a language in the main menu.
+
+**Decisions**
+- **The English wording is the key.** `data/text/content/<language>.csv` holds `english,text`. The content, the shipped maps, saves, the
+  command log, the digest and what a LAN host sends stay as they were, in English, and a language's words are put in where a text is shown.
+  Rejected: a key per creature, building and map text, which every table, map file, save and record would have to carry, with new
+  versions of the map, save and LAN formats; and a table per content file with a column for each language, which cannot hold the maps' texts.
+- **Where it is looked up**: a text given to a line as an argument is translated by the line; a control that shows a name alone, by the engine;
+  a text joined with more, drawn, measured or searched, by `Texts.Shown`. Rules never read a shown text.
+- **Texts the game fills in** (a scroll's name, a generated quest's words, a rumour, a random map's name) are rows with `{arguments}` that
+  recognise the finished text. So the state keeps one English text, and older saves are translated too. A host or a map's author can send any
+  text, so only one of up to 400 characters is compared with the rows, and a name inside it is taken apart once more at most.
+- **A table is read when its language is first shown**, so a player pays for English and their own language at the start, not for six.
+- **The price**: two things of the same English name share one translation, and rewording an English name loses its translations until the
+  tables follow. `tools/texts.cs` lists both cases, and a test fails when a language lacks more than 2 % or keeps as many stale rows.
+  A word that a player or a map's author wrote is translated when it equals one of the content ("Griffin" as a hero's name).
+- **The picker** stands above the tabs of the settings window, a globe beside a list of the languages by their own names: one place before and
+  during a game, found by a player who cannot read the screen. The pseudo-language is offered only in builds for testing. The map editor
+  follows the game's setting.
+- **Letters**: Cinzel and Marcellus SC have no Cyrillic, so the body face's bold writes those letters in headings, until a carved face with
+  Cyrillic (Forum by Denis Masharov, OFL, looked right in the game) is added. A test reads the faces' own tables and fails on a letter they lack. French parts its thousands with a no-break space, for no face has the narrow one.
+- **In English only**: the editor's help pages, which are cut from the design documents, the engine's names of keys and its file dialog, what is
+  wrong with a file, the description of a generated map and reports for developers.
+- **The translations are the agent's.** They were checked by a program (arguments, plural forms, letters, conflicts) and read in samples and
+  in the game's screens, not by people who speak the languages.
+
+**Tests**: `TranslationTests` (coverage, arguments, plural forms, letters, no text translated twice), `ShownLanguageTests` (a game, a
+generated map and a rumour are the same in every language; names in sentences; numbers), the smoke scenario `game-language`.

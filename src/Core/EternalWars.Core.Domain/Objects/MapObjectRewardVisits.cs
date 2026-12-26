@@ -243,7 +243,7 @@ internal sealed class MapObjectRewardVisits(
         if (!State.GetPlayer(hero.Owner).Resources.CanAfford(deposit.Price))
         {
             Events.Publish(new MapObjectRefused(hero.Id, deposit.Id, KeyedLine.Of("refusal.deposit.price",
-                ("deposit", deposit.Definition.Name.ToLowerInvariant()), ("price", ResourceProviderRules.Line(deposit.Price)))));
+                ("deposit", KeyedLine.NameInSentence(deposit.Definition.Name)), ("price", ResourceProviderRules.Line(deposit.Price)))));
             return;
         }
 
@@ -346,7 +346,7 @@ internal sealed class MapObjectRewardVisits(
         if (lessons.Count == 0)
         {
             Events.Publish(new MapObjectRefused(hero.Id, school.Id, KeyedLine.Of("refusal.school.nothing",
-                ("school", school.Definition.Name.ToLowerInvariant()), ("hero", hero.Name))));
+                ("school", KeyedLine.NameInSentence(school.Definition.Name)), ("hero", hero.Name))));
         }
     }
 }

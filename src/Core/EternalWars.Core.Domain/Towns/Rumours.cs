@@ -91,6 +91,10 @@ public static partial class Rumours
         return values;
     }
 
+    /// <summary>Every word <see cref="Region"/> gives.</summary>
+    public static IReadOnlyList<string> Regions { get; } =
+        ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west", "middle", "depths"];
+
     /// <summary>"north-west", "middle", "south", or "depths" for the underground, by the map's thirds.</summary>
     public static string Region(GameState state, MapPosition position)
     {

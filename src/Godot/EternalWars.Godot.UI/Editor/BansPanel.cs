@@ -73,11 +73,11 @@ public partial class BansPanel : VBoxContainer
         var scenario = _editor.Scenario;
         return Kind switch
         {
-            MapBanKind.Hero => scenario.HeroRoster.All.Select(h => (h.Id.Value, $"{h.Name} ({BuiltInMapObjects.TownName(h.Town)}, {h.Class.DisplayName()})")),
-            MapBanKind.Artifact => scenario.Artifacts.All.Select(a => (a.Id.Value, $"{a.Name} ({a.Slot.Name()}, {a.Tier.Name()})")),
+            MapBanKind.Hero => scenario.HeroRoster.All.Select(h => (h.Id.Value, $"{Texts.Shown(h.Name)} ({Texts.Shown(BuiltInMapObjects.TownName(h.Town))}, {h.Class.DisplayName()})")),
+            MapBanKind.Artifact => scenario.Artifacts.All.Select(a => (a.Id.Value, $"{Texts.Shown(a.Name)} ({a.Slot.Name()}, {a.Tier.Name()})")),
             MapBanKind.Spell => scenario.Spells.All.Select(s => (s.Id.Value,
                 Texts.Line("editor.bans.spell", ("spell", s.Name), ("level", s.Level), ("school", s.School)))),
-            _ => BuiltInSkills.All.Select(s => (s.Id.Value, $"{s.Name} ({BuiltInSkills.GetGroup(s.Group).Name})")),
+            _ => BuiltInSkills.All.Select(s => (s.Id.Value, $"{Texts.Shown(s.Name)} ({Texts.Shown(BuiltInSkills.GetGroup(s.Group).Name)})")),
         };
     }
 
@@ -90,7 +90,7 @@ public partial class BansPanel : VBoxContainer
         var bans = _editor.Scenario.Rules.Bans;
         var kind = Kind;
         var filter = _filter.Text.Trim();
-        foreach (var (id, label) in Entries().OrderBy(e => e.Label, StringComparer.OrdinalIgnoreCase))
+        foreach (var (id, label) in Entries().OrderBy(e => e.Label, Texts.Order))
         {
             var banned = bans.Of(kind).Contains(id, StringComparer.Ordinal);
             if ((_bannedOnly.ButtonPressed && !banned) || (filter.Length > 0 && !label.Contains(filter, StringComparison.OrdinalIgnoreCase)))

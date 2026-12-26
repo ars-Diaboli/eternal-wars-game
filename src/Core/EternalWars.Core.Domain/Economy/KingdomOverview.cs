@@ -103,6 +103,6 @@ public static class KingdomOverviews
             .Select(b => buildings.Get(b.Key, Math.Min(b.Value, buildings.MaxLevel(b.Key))))
             .Where(level => level.Income != ResourceSet.Empty)
             .OrderBy(level => level.Building)
-            .Select(level => level.Name));
+            .Select(level => Texts.Shown(level.Name)));
     }
 }

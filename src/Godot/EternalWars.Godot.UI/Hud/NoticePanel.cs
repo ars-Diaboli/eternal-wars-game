@@ -149,7 +149,7 @@ public partial class NoticePanel : PanelContainer
             if (State.FindObject(e.Town) is Shrine)
             {
                 Visit(e.Hero, Texts.Line("card.spell", ("hero", State.GetHero(e.Hero).Name),
-                    ("spell", string.Join(", ", e.Spells.Select(id => State.Spells.Get(id).Name)))), "q_event-reward", e.Town);
+                    ("spell", string.Join(", ", e.Spells.Select(id => Texts.Shown(State.Spells.Get(id).Name))))), "q_event-reward", e.Town);
             }
         });
         this.SubscribeWhileInTree<KeyReceived>(session.Events, e =>
@@ -250,7 +250,7 @@ public partial class NoticePanel : PanelContainer
     private string SiteName(PlayerId player, MapObjectId id) =>
         QuestObjective.For(State, player).FirstOrDefault(q => q.Site == id)?.Name ?? Texts.Line("quests.site");
 
-    private string NameOf(MapObjectId id) => State.FindObject(id)?.Definition.Name.ToLowerInvariant() ?? Texts.Line("card.place");
+    private string NameOf(MapObjectId id) => State.FindObject(id) is { } site ? EnumNames.InSentence(site.Definition.Name) : Texts.Line("card.place");
 
     private void Pickup(HeroId id, string reward)
     {

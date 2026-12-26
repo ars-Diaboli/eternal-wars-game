@@ -63,7 +63,8 @@ public sealed partial class LocalisationTests
     {
         IEnumerable<(string Where, string Text)> shown =
         [
-            .. English.Keys.SelectMany(key => English.Forms(key)!.Values.Select(text => (key, text))),
+            .. TextCatalog.BuiltIn.Languages.Select(TextCatalog.BuiltIn.Table)
+                .SelectMany(table => table.Keys.SelectMany(key => table.Forms(key)!.Values.Select(text => ($"{table.Language} {key}", text)))),
             .. BuiltInSkills.All.Select(s => (s.Id.Value, s.Description)),
             .. ArtifactCatalog.Default.All.Select(a => (a.Id.Value, a.Notes)),
             .. ArtifactCatalog.Default.Sets.Select(s => (s.Id, s.Notes)),
@@ -153,13 +154,13 @@ public sealed partial class LocalisationTests
     [Fact]
     public void AKeyALanguageLacks_FallsBackToEnglish_AndOneEveryTableLacks_ShowsItself()
     {
-        var catalog = TextCatalog.BuiltIn.With([TextTable.Parse("key,other\nmenu.quit,Beenden\n", "de")]);
+        var catalog = TextCatalog.BuiltIn.With([TextTable.Parse("key,other\nmenu.quit,Afsluiten\n", "nl")]);
 
-        Assert.Equal("Beenden", catalog.Line("de", "menu.quit", null, []));
-        Assert.Equal("New game", catalog.Line("de", "menu.new-game", null, []));
-        Assert.Equal("no.such-key", catalog.Line("de", "no.such-key", null, []));
+        Assert.Equal("Afsluiten", catalog.Line("nl", "menu.quit", null, []));
+        Assert.Equal("New game", catalog.Line("nl", "menu.new-game", null, []));
+        Assert.Equal("no.such-key", catalog.Line("nl", "no.such-key", null, []));
         Assert.Equal("Quit", catalog.Line("xx", "menu.quit", null, []));
-        Assert.Contains("de", catalog.Languages);
+        Assert.Contains("nl", catalog.Languages);
         Assert.Equal("Quit", TextCatalog.BuiltIn.Line("en", "menu.quit", null, []));
     }
 

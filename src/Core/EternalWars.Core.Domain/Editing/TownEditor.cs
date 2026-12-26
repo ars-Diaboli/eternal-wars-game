@@ -156,7 +156,7 @@ public sealed class TownEditor
         var (troops, name) = Scenario.Objects.FirstOrDefault(o => o.Id == id) switch
         {
             Town t => (t.Garrison, t.Name),
-            MapGarrison g => (g.Troops, g.Definition.Name.ToLowerInvariant()),
+            MapGarrison g => (g.Troops, EnumNames.InSentence(g.Definition.Name)),
             _ => (null, ""),
         };
         if (troops is null)

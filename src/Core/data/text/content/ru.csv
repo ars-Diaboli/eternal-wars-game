@@ -1,0 +1,2896 @@
+english,text
+# The shipped content in Russian (ADR-773): the English text as the content has it, and its translation. A text with {arguments} stands for all
+# the texts made by filling them in. tools/texts.cs lists what is missing.
+#
+# Towns
+Haven,Орден Порядка
+Sylvan,Лесной союз
+Academy,Академия
+Necropolis,Некрополис
+Inferno,Инферно
+Dungeon,Лига Теней
+Stronghold,Орда
+Bestiary,Бестиарий
+#
+# Creatures
+Footman,Пехотинец
+Crusader,Крестоносец
+Pikeman,Копейщик
+Guardian,Страж
+Zealot,Фанатик
+Inquisitor,Инквизитор
+Archer,Лучник
+Marksman,Арбалетчик
+Monk,Монах
+Priest,Священник
+Griffin,Грифон
+Royal Griffin,Королевский грифон
+Lancer,Рыцарь
+Champion,Чемпион
+Paladin,Паладин
+Sacred Warrior,Святой воин
+Radiant Spirit,Лучезарный дух
+Seraph,Серафим
+Pixie,Пикси
+Sprite,Фея
+Satyr,Сатир
+Satyr Warrior,Сатир-воин
+Blade Dancer,Танцор клинка
+War Dancer,Танцор войны
+Hunter,Охотник
+Arcane Archer,Чародейский лучник
+Druid,Друид
+Druid Elder,Старший друид
+Pegasus,Пегас
+Silver Pegasus,Серебряный пегас
+Moon Doe,Лунная лань
+Unicorn,Единорог
+Treant,Энт
+Ancient Treant,Древний энт
+Fire Bird,Огненная птица
+Phoenix,Феникс
+Gremlin,Гремлин
+Gremlin Master,Гремлин-мастер
+Dwarf,Гном
+Dwarf Defender,Гном-защитник
+Gargoyle,Горгулья
+Obsidian Gargoyle,Обсидиановая горгулья
+Iron Golem,Железный голем
+Animated Armor,Живой доспех
+Snow Maiden,Снежная дева
+Enchantress,Чародейка
+Sorcerer,Колдун
+Mage,Маг
+Djinn,Джинн
+Djinn Sultan,Султан джиннов
+Naga,Нага
+Naga Queen,Королева наг
+Colossus,Колосс
+Titan,Титан
+Skeleton,Скелет
+Skeleton Warrior,Скелет-воин
+Zombie,Зомби
+Flesh Golem,Голем плоти
+Ghoul,Гуль
+Alghoul,Альгуль
+Death Weaver,Ткач смерти
+Fate Weaver,Ткач судьбы
+Vampire,Вампир
+Vampire Lord,Вампир-лорд
+Wight,Умертвие
+Wraith,Призрак
+Dark Knight,Темный рыцарь
+Death Knight,Рыцарь смерти
+Lich,Лич
+Arch Lich,Архилич
+Bone Dragon,Костяной дракон
+Ghost Dragon,Призрачный дракон
+Imp,Бес
+Familiar,Фамильяр
+Horned Demon,Рогатый демон
+Horned Overseer,Рогатый надзиратель
+Hell Hound,Адский пес
+Cerberus,Цербер
+Tormentor,Мучитель
+Lacerator,Терзатель
+Succubus,Суккуб
+Succubus Mistress,Госпожа суккубов
+Hell Charger,Адский скакун
+Nightmare,Кошмар
+Pit Fiend,Исчадие бездны
+Pit Lord,Владыка бездны
+Juggernaut,Джаггернаут
+Ravager,Опустошитель
+Devil,Дьявол
+Arch Devil,Архидьявол
+Troglodyte,Троглодит
+Deep Troglodyte,Глубинный троглодит
+Scout,Лазутчик
+Stalker,Ловчий
+Medusa,Медуза
+Putrid Medusa,Тлетворная медуза
+Minotaur,Минотавр
+Minotaur Guard,Минотавр-страж
+Dark Raider,Темный налетчик
+Grim Raider,Мрачный налетчик
+Shadow Mistress,Госпожа теней
+Shadow Matriarch,Матриарх теней
+Manticore,Мантикора
+Scorpicore,Скорпикора
+Spectator,Наблюдатель
+Beholder,Созерцатель
+Shadow Horror,Теневой ужас
+Shadow Reaper,Теневой жнец
+Goblin,Гоблин
+Hobgoblin,Хобгоблин
+Harpy,Гарпия
+Fury,Фурия
+Orc,Орк
+Orc Berserker,Орк-берсерк
+Wolf Rider,Наездник на волке
+Wolf Raider,Налетчик на волке
+Ogre,Огр
+Ogre Mage,Огр-маг
+Centaur,Кентавр
+Centaur Warchief,Вождь кентавров
+Roc,Птица Рух
+Thunderbird,Птица грома
+Cyclops,Циклоп
+Cyclops King,Король циклопов
+Behemoth,Чудище
+Ancient Behemoth,Древнее чудище
+Lizardman,Ящер
+Lizard Warrior,Ящер-воин
+Kappa,Каппа
+Kappa Shaman,Каппа-шаман
+Shaman,Шаман
+Witch Doctor,Знахарь
+Mantis,Богомол
+Serpent Fly,Змеекрыл
+Basilisk,Василиск
+Greater Basilisk,Великий василиск
+Owlbear,Совомедведь
+Elder Owlbear,Матерый совомедведь
+Gorgon,Горгона
+Mighty Gorgon,Могучая горгона
+Wyvern,Виверна
+Wyvern Monarch,Виверна-монарх
+Hydra,Гидра
+Chaos Hydra,Гидра хаоса
+Wisp,Огонек
+Worldwatcher,Смотритель мира
+Air Spirit,Дух воздуха
+Storm Elemental,Элементаль бури
+Water Spirit,Дух воды
+Ice Elemental,Элементаль льда
+Earth Spirit,Дух земли
+Earth Elemental,Элементаль земли
+Fire Spirit,Дух огня
+Fire Elemental,Элементаль огня
+Psychic Elemental,Элементаль разума
+Magic Elemental,Элементаль магии
+Void Elemental,Элементаль пустоты
+Energy Elemental,Элементаль энергии
+Haspid,Аспид
+Royal Haspid,Королевский аспид
+Red Dragon,Красный дракон
+Dragonyte,Драконит
+Faerie Dragon,Сказочный дракон
+Green Dragon,Зеленый дракон
+Azure Dragon,Лазурный дракон
+Gold Dragon,Золотой дракон
+Black Dragon,Черный дракон
+Timber Wolf,Лесной волк
+Bandit,Разбойник
+Troll,Тролль
+Dire Wolf,Лютоволк
+Specter,Привидение
+Banshee,Баньши
+Mummy,Мумия
+Lich Dragon,Дракон-лич
+Thane,Тан
+Thunder Thane,Громовой тан
+Mammoth,Мамонт
+Gog,Гог
+Magog,Магог
+Jungle Horror,Ужас джунглей
+Jungle Terror,Гроза джунглей
+Peasant,Крестьянин
+Gnoll,Гнолл
+Halfling,Полурослик
+Breeder,Прародительница
+Fel Breeder,Прародительница скверны
+Efreet,Ифрит
+Golden Golem,Золотой голем
+#
+# War machines
+Ballista,Баллиста
+Cannon,Пушка
+Catapult,Катапульта
+Glaivethrower,Глефомет
+Healing Tent,Палатка лекаря
+Ammo Cart,Подвода с боеприпасами
+#
+# Groups of skills
+Offense,Нападение
+Defense,Защита
+Estates,Поместья
+Pathfinding,Поиск пути
+Tactics,Тактика
+War machines,Боевые машины
+Light,Свет
+Nature,Природа
+Arcana,Аркана
+Death,Смерть
+Chaos,Хаос
+Shadow,Тень
+Primal Fury,Первобытная ярость
+#
+# Skills
+Melee,Ближний бой
+Archery,Стрельба
+Marksmanship,Меткость
+Armor,Броня
+Spell resistance,Сопротивление магии
+Leadership,Лидерство
+Treasury,Казна
+Prospecting,Промысел
+Stewardship,Наместничество
+Logistics,Логистика
+Scouting,Разведка
+War Tempo,Темп боя
+Alertness,Бдительность
+Ballistics,Баллистика
+Healing,Врачевание
+Ammo supply,Снабжение
+Light magic,Магия Света
+Light attunement,Сродство со Светом
+Light mastery,Мастерство Света
+Nature magic,Магия Природы
+Nature attunement,Сродство с Природой
+Nature mastery,Мастерство Природы
+Arcana magic,Магия Арканы
+Arcana attunement,Сродство с Арканой
+Arcana mastery,Мастерство Арканы
+Death magic,Магия Смерти
+Death attunement,Сродство со Смертью
+Death mastery,Мастерство Смерти
+Chaos magic,Магия Хаоса
+Chaos attunement,Сродство с Хаосом
+Chaos mastery,Мастерство Хаоса
+Shadow magic,Магия Тени
+Shadow attunement,Сродство с Тенью
+Shadow mastery,Мастерство Тени
+Blood Rage,Кровавая ярость
+Warcry,Боевой клич
+Interference,Противодействие
+#
+# Spells
+Bless,Благословение
+Shield of Faith,Щит веры
+Purge,Очищение
+Steadfast,Стойкость
+Distant Vision,Дальнее зрение
+Heal,Исцеление
+Righteous Might,Праведная мощь
+Deflect Missiles,Отражение стрел
+Vigil,Бдение
+Consecrate,Освящение
+Smite,Кара
+Prayer,Молитва
+Martyrdom,Мученичество
+Holy Word,Святое слово
+Sanctuary,Убежище
+Resurrection,Воскрешение
+Wrath of the Eye,Гнев Ока
+Entangle,Путы
+Wasp Swarm,Осиный рой
+Bear's Strength,Медвежья сила
+Hunter's Sight,Взор охотника
+Pathfinder's Call,Зов следопыта
+Regrowth,Заживление
+Call Lightning,Призыв молнии
+Fleetfoot,Легкая поступь
+Thornwall,Стена терний
+View Terrain,Обзор местности
+Swarm,Рой
+Call the Herd,Зов табуна
+Chain Lightning,Цепная молния
+Oakheart,Сердце дуба
+Barkskin,Древесная кора
+Earthquake,Землетрясение
+Fly,Полет
+Awaken the Grove,Пробуждение рощи
+Magic Arrow,Волшебная стрела
+Slow,Замедление
+Arcane Ward,Магический заслон
+Precision,Точность
+Detect Magic,Обнаружение магии
+Haste,Ускорение
+Frost Ring,Кольцо холода
+Mirror Image,Зеркальный двойник
+Unravel,Расплетение
+Teleport,Телепортация
+Frost Bolt,Ледяная стрела
+Bind Elemental,Пленение элементаля
+Anti-Magic,Антимагия
+Clockwork Precision,Часовой механизм
+Dispel,Рассеивание
+Stasis,Стазис
+Town Portal,Городской портал
+Curse,Проклятие
+Weakness,Слабость
+Grave Chill,Могильный холод
+Unholy Vigour,Нечестивая сила
+Grave Whisper,Могильный шепот
+Drain Life,Похищение жизни
+Animate Dead,Оживление мертвых
+Death Cloud,Облако смерти
+Sorrow,Скорбь
+Ledger of Ages,Летопись веков
+Raise Dead,Поднятие мертвых
+Death Ripple,Волна смерти
+Call the Debt,Взыскание долга
+Bone Wall,Стена костей
+Plague,Чума
+Vampirism,Вампиризм
+Final Reckoning,Последний расчет
+Fireball,Огненный шар
+Bloodlust,Жажда крови
+Brand,Клеймо
+Firebolt,Огненная стрела
+Ashwalk,Поступь пепла
+Terror,Ужас
+Frenzy,Бешенство
+Fire Wall,Стена огня
+Hellgate,Врата ада
+Blood Price,Цена крови
+Meteor Shower,Метеоритный дождь
+Pact of Ash,Пепельный договор
+Summon Demons,Призыв демонов
+Hellfire,Адское пламя
+Ashfall,Пеплопад
+Harvest,Жатва
+Blind,Слепота
+Shroud,Покров
+Forgetfulness,Забывчивость
+Shadow Dart,Теневой дротик
+Veil,Завеса
+Shadow Step,Шаг в тень
+Confusion,Смятение
+Darkness,Тьма
+Night Terrors,Ночные страхи
+Eavesdrop,Подслушивание
+Despair,Отчаяние
+Hypnotize,Гипноз
+Eclipse,Затмение
+Unseen,Незримость
+Dark Bolt,Темная стрела
+Puppet Master,Кукловод
+Dimension Door,Дверь измерений
+#
+# Artifacts
+Badge of Courage,Знак отваги
+Charm of Mana,Оберег маны
+Pilgrim's Boots,Сапоги паломника
+Weathered Cloak,Потрепанный плащ
+Iron Band,Железное кольцо
+Ring of the Wayfarer,Кольцо странника
+Squire's Shield,Щит оруженосца
+Shield of the Dwarven Lords,Щит гномьих владык
+Rusted Blade,Ржавый клинок
+Centaur's Axe,Топор кентавра
+Blackshard of the Dead Knight,Черный осколок мертвого рыцаря
+Scholar's Cap,Колпак ученого
+Helm of the Alabaster Unicorn,Шлем алебастрового единорога
+Skull Helmet,Шлем-череп
+Breastplate of Petrified Wood,Нагрудник из окаменелого дерева
+Rib Cage,Грудная клетка
+Hearth Charm,Оберег очага
+Woodcutter's Axe,Топор дровосека
+Miner's Lamp,Лампа рудокопа
+Endless Pouch of Ore,Бездонная торба руды
+Marsh Talisman,Болотный талисман
+Candle of the Pious,Свеча праведника
+Equestrian's Gloves,Перчатки всадника
+Spyglass,Подзорная труба
+Bowstring of the Unicorn's Mane,Тетива из гривы единорога
+Ring of Vitality,Кольцо жизненной силы
+Collar of Conjuring,Воротник заклинателя
+Ring of Conjuring,Кольцо заклинателя
+Cape of Conjuring,Накидка заклинателя
+Crown of the Waning Eye,Корона Угасающего Ока
+Helm of Chaos,Шлем Хаоса
+Hunter's Mark,Метка охотника
+Pendant of Courage,Подвеска отваги
+Necklace of Swiftness,Ожерелье быстроты
+Pendant of Free Will,Подвеска свободной воли
+Talisman of Mana,Талисман маны
+Mystic Orb of Mana,Мистическая сфера маны
+Mantle of the Last Grove,Мантия последней рощи
+Cape of Velocity,Накидка скорости
+Plate of the Faithful,Латы верных
+Scales of the Greater Basilisk,Чешуя великого василиска
+Tunic of the Cyclops King,Туника короля циклопов
+Breastplate of Brimstone,Серный нагрудник
+Warden's Edge,Клинок хранителя
+Lizard Warrior's Flail,Цеп ящера-воина
+Ogre's Club of Havoc,Дубина огра-разрушителя
+Sword of Hellfire,Меч адского пламени
+Bow of Elven Cherrywood,Лук из эльфийской вишни
+Aegis of Ash,Эгида пепла
+Buckler of the Lizard King,Баклер короля ящеров
+Targ of the Rampaging Ogre,Тарч буйного огра
+Ring of Reckoning,Кольцо расплаты
+Ring of Pale Fire,Кольцо бледного огня
+Ring of the Wellspring,Кольцо родника
+Boots of the Wheel-Runner,Сапоги бегущего по Колесу
+Boots of Speed,Сапоги-скороходы
+Sceptre of Cinders,Скипетр золы
+Amulet of the Deep,Амулет глубин
+War-Drum,Боевой барабан
+Alchemist's Satchel,Сумка алхимика
+Ledger of Debts,Долговая книга
+Endless Purse of Gold,Бездонный кошель золота
+Endless Bag of Gold,Бездонная сумка золота
+Endless Pouch of Lumber,Бездонная торба древесины
+Vial of Lifeblood,Фиал живой крови
+Speculum,Зерцало
+Head of Legion,Голова легиона
+Torso of Legion,Торс легиона
+Legs of Legion,Ноги легиона
+Collar of War,Ошейник войны
+Shackle of War,Браслет войны
+Chain of War,Цепь войны
+Ring of Life,Кольцо жизни
+Everflowing Crystal Cloak,Плащ неиссякаемых кристаллов
+Eversmoking Ring of Sulfur,Вечно дымящееся кольцо серы
+Everpouring Vial of Mercury,Неиссякаемый фиал ртути
+Sword of Judgement,Меч правосудия
+Lion's Shield of Courage,Львиный щит отваги
+Celestial Necklace of Bliss,Небесное ожерелье блаженства
+Seraph's Helm,Шлем серафима
+Breastplate of the Vow,Нагрудник обета
+Orb of the Firmament,Сфера небесной тверди
+Orb of Silt,Сфера ила
+Orb of Tempestuous Fire,Сфера бушующего огня
+Orb of Driving Rain,Сфера проливного дождя
+Heart of the Wheel,Сердце Колеса
+Gilded Hourglass,Позолоченные песочные часы
+Dawn Banner,Знамя Рассвета
+Ember Crown,Корона тлеющих углей
+Crown of the Supreme Magi,Корона верховных магов
+Bone Dragon's Fang,Клык костяного дракона
+Titan's Gladius,Гладиус титана
+Orcs' First Axe,Первый топор орков
+Dragon Scale Armor,Доспех из драконьей чешуи
+Titan's Cuirass,Кираса титана
+Sentinel's Shield,Щит часового
+Recanter's Cloak,Плащ отрекшегося
+Root of the Oldest Tree,Корень древнейшего дерева
+Mirror of the Lightless,Зеркало Бессветных
+Eye of the Swamp,Око болота
+Endless Sack of Gold,Бездонный мешок золота
+Seed of the World Tree,Семя Мирового древа
+Unwritten Codex,Ненаписанный кодекс
+Wizard's Well,Колодец волшебника
+Statue of Legion,Статуя легиона
+Shackles of War,Кандалы войны
+Elixir of Life,Эликсир жизни
+Ring of the Magi,Кольцо магов
+Cornucopia,Рог изобилия
+Angelic Alliance,Союз ангелов
+Regalia of the Undead King,Регалии короля нежити
+Bow of the Sharpshooter,Лук снайпера
+Spell Scroll I,Свиток заклинания I
+Spell Scroll II,Свиток заклинания II
+Spell Scroll III,Свиток заклинания III
+Spell Scroll IV,Свиток заклинания IV
+Grail,Грааль
+#
+# Artifact sets
+Pilgrim's Road,Путь паломника
+Armor of the Dawn Covenant,Доспехи Рассветного завета
+Ashen Court Regalia,Регалии Пепельного двора
+The Unbound's Trophies,Трофеи Вольных
+Regalia of the Firstborn,Регалии Перворожденных
+#
+# Buildings
+Village Hall,Сельская управа
+Town Hall,Городская управа
+City Hall,Муниципалитет
+Capitol,Капитолий
+Fort,Форт
+Citadel,Цитадель
+Castle,Замок
+Blacksmith,Кузница
+Marketplace,Рынок
+Resource Silo,Хранилище ресурсов
+Mage Guild,Гильдия магов
+Mage Guild 2,Гильдия магов 2
+Mage Guild 3,Гильдия магов 3
+Mage Guild 4,Гильдия магов 4
+(none),(нет)
+War Lodge,Воинский дом
+Hall of Warcries,Зал боевых кличей
+Drums of the Horde,Барабаны Орды
+Totem Circle,Круг тотемов
+Spirit Totems,Тотемы духов
+Elder Totem,Тотем предков
+Caravan,Караван
+Necromancy Amplifier,Усилитель некромантии
+Stables,Конюшни
+Proving Ring,Круг испытаний
+Shell Wall,Панцирная стена
+Hall of Records,Зал летописей
+Altar of Brimstone,Жертвенник серы
+Elder Grove,Древняя роща
+Mana Spring,Источник маны
+Observatory,Обсерватория
+Undead Transformer,Преобразователь в нежить
+Grail Monument,Монумент Грааля
+Dawnspire,Шпиль рассвета
+Skull of the First Khan,Череп Первого хана
+Mother Mire,Мать-Трясина
+Orrery of Ages,Планетарий веков
+Everburning Pyre,Негасимый костер
+Heartwood Tree,Древо-сердце
+Abyssal Lantern,Фонарь бездны
+Throne of Bones,Трон из костей
+Brimstone Altar,Серный алтарь
+Chapel of Dawn,Часовня рассвета
+Grove of Whispers,Роща шепотов
+Arcane Archive,Архив Арканы
+Shadow Library,Библиотека теней
+Bone Scriptorium,Костяной скрипторий
+Drill Yard,Плац
+Cloister of Vigil,Обитель бдения
+Moonlit Glade,Лунная поляна
+Hunters' Lodge,Охотничий дом
+Workshop Annex,Пристройка мастерской
+Sculptors' Hall,Зал скульпторов
+Unearthed Graves,Разрытые могилы
+Charnel Pit,Костяная яма
+Birthing Pools,Омуты порождения
+Cages of Torment,Клетки мучений
+Mushroom Rings,Грибные круги
+Labyrinth,Лабиринт
+Warren,Норы
+Mess Hall,Трапезная
+Spawning Pools,Нерестовые пруды
+Overgrown Thicket,Заросшая чаща
+Tavern,Таверна
+Brotherhood,Братство
+Tier 1 dwelling,Жилище 1-го уровня
+Tier 1 upgrade,Улучшение 1-го уровня
+Tier 2 dwelling,Жилище 2-го уровня
+Tier 2 upgrade,Улучшение 2-го уровня
+Tier 3 dwelling,Жилище 3-го уровня
+Tier 3 upgrade,Улучшение 3-го уровня
+Tier 4 dwelling,Жилище 4-го уровня
+Tier 4 upgrade,Улучшение 4-го уровня
+Tier 5 dwelling,Жилище 5-го уровня
+Tier 5 upgrade,Улучшение 5-го уровня
+#
+# Map objects and scenery
+Gold pile,Груда золота
+Lumber pile,Груда древесины
+Ore pile,Груда руды
+Crystal pile,Груда кристаллов
+Mercury pile,Сосуд ртути
+Sulfur pile,Груда серы
+Gold mine,Золотая шахта
+Sawmill,Лесопилка
+Ore pit,Рудный карьер
+Crystal cavern,Кристальная пещера
+Alchemist's lab,Лаборатория алхимика
+Sulfur dune,Серная дюна
+Abandoned gold mine,Заброшенная золотая шахта
+Abandoned sawmill,Заброшенная лесопилка
+Abandoned ore pit,Заброшенный рудный карьер
+Abandoned crystal cavern,Заброшенная кристальная пещера
+Abandoned alchemist's lab,Заброшенная лаборатория алхимика
+Abandoned sulfur dune,Заброшенная серная дюна
+Treasure chest,Сундук с сокровищами
+Subterranean gate,Подземные врата
+Portal,Портал
+One-way portal,Односторонний портал
+One-way portal exit,Выход одностороннего портала
+Monster,Монстр
+Creature dwelling,Жилище существ
+Water wheel,Водяное колесо
+Windmill,Ветряная мельница
+Mystical garden,Мистический сад
+Warehouse of lumber,Склад древесины
+Warehouse of ore,Склад руды
+Warehouse of sulfur,Склад серы
+Warehouse of mercury,Склад ртути
+Warehouse of crystal,Склад кристаллов
+Warehouse of gold,Склад золота
+Campfire,Костер
+Supply crates,Ящики с припасами
+Traveler's wagon,Повозка путника
+Corpse,Останки
+Lean-to,Навес
+Warrior's tomb,Могила воина
+Mage's chest,Сундук мага
+Faerie ring,Кольцо фей
+Fountain of youth,Фонтан молодости
+Temple,Храм
+Mineral spring,Минеральный источник
+Magic well,Магический колодец
+Clover field,Клеверное поле
+Rainbow,Радуга
+Rally flag,Флаг сбора
+Mana vortex,Вихрь маны
+Fountain of magic,Фонтан магии
+Learning stone,Камень знаний
+Gazebo,Беседка
+Library of enlightenment,Библиотека просвещения
+Tree of knowledge,Древо знаний
+Arena,Арена
+Colosseum of the magi,Колизей магов
+Dream teacher,Учитель снов
+Training grounds,Учебный лагерь
+Marletto tower,Башня Марлетто
+Star axis,Звездная ось
+Garden of revelation,Сад откровения
+Sign,Указатель
+Hill fort,Форт на холме
+Town gate,Городские врата
+War machine factory,Фабрика боевых машин
+Prison,Тюрьма
+Den of thieves,Воровской притон
+Cartographer,Картограф
+Cartographer of the deep,Картограф глубин
+Artifact merchant,Торговец артефактами
+Refugee camp,Лагерь беженцев
+Sacrificial altar,Жертвенный алтарь
+Sphinx,Сфинкс
+Witch hut,Хижина ведьмы
+University,Университет
+War academy,Военная академия
+Obelisk,Обелиск
+Combat place,Место битвы
+Combat place (vertical),Место битвы (вертикальное)
+Shrine (level 1 spell),Святилище (заклинание 1-го уровня)
+Shrine (level 2 spell),Святилище (заклинание 2-го уровня)
+Shrine (level 3 spell),Святилище (заклинание 3-го уровня)
+Astrologer's tower,Башня астролога
+Pandora's box,Ящик Пандоры
+Seer's hut,Хижина провидца
+Quest guard,Страж задания
+Quest gate,Врата задания
+Wood pile,Поленница
+Ore deposit,Залежь руды
+Gold vein,Золотая жила
+Crystal vein,Кристальная жила
+Cinnabar deposit,Залежь киновари
+Sulfur vent,Серная расщелина
+Garrison,Гарнизон
+Garrison (vertical),Гарнизон (вертикальный)
+Window of the magi (red),Окно магов (красное)
+Eye of the magi (red),Око магов (красное)
+Keymaster's tent (red),Шатер ключника (красный)
+Border guard (red),Пограничный страж (красный)
+Border gate (red),Пограничные врата (красные)
+Window of the magi (green),Окно магов (зеленое)
+Eye of the magi (green),Око магов (зеленое)
+Keymaster's tent (green),Шатер ключника (зеленый)
+Border guard (green),Пограничный страж (зеленый)
+Border gate (green),Пограничные врата (зеленые)
+Window of the magi (blue),Окно магов (синее)
+Eye of the magi (blue),Око магов (синее)
+Keymaster's tent (blue),Шатер ключника (синий)
+Border guard (blue),Пограничный страж (синий)
+Border gate (blue),Пограничные врата (синие)
+Window of the magi (black),Окно магов (черное)
+Eye of the magi (black),Око магов (черное)
+Keymaster's tent (black),Шатер ключника (черный)
+Border guard (black),Пограничный страж (черный)
+Border gate (black),Пограничные врата (черные)
+Churchyard,Погост
+Mansion,Особняк
+Crypt,Склеп
+Ruins,Руины
+Lair,Логово
+Keep,Донжон
+Hideout,Укрытие
+Forest glen,Лесная прогалина
+Dragon city,Город драконов
+Dwarven treasury,Сокровищница гномов
+Imp cache,Тайник бесов
+Medusa stores,Кладовые медуз
+Naga bank,Банк наг
+Minor artifact,Малый артефакт
+Major artifact,Великий артефакт
+Relic artifact,Артефакт-реликвия
+Treasure artifact,Артефакт-сокровище
+Rock,Камень
+Rocks,Камни
+Boulders,Валуны
+Crag,Утес
+Tree,Дерево
+Pine 1,Сосна 1
+Pine 2,Сосна 2
+Pine 3,Сосна 3
+Pine 4,Сосна 4
+Trees,Деревья
+Grove,Роща
+Wood,Перелесок
+Dead tree,Сухое дерево
+Twisted tree,Кривое дерево
+Twisted tree 1,Кривое дерево 1
+Twisted tree 2,Кривое дерево 2
+Twisted tree 3,Кривое дерево 3
+Twisted tree 4,Кривое дерево 4
+Dead trees,Сухие деревья
+Dead stand,Сухостой
+Pond,Пруд
+Lake,Озеро
+Bush,Куст
+Bushes,Кусты
+Mushrooms,Грибы
+Mushroom ring,Кольцо грибов
+Flowers,Цветы
+Flower bed,Клумба
+Fissure,Трещина
+Mound,Курган
+Ruined hut,Развалины хижины
+Ruined house,Развалины дома
+Ruined keep,Развалины донжона
+Bones,Кости
+Castle wall,Замковая стена
+Mountain,Гора
+Mountains,Горы
+Mountain range,Горный хребет
+Forest,Лес
+Deep forest,Дремучий лес
+Great lake,Большое озеро
+Crater,Кратер
+Great crater,Большой кратер
+Volcano,Вулкан
+Great volcano,Большой вулкан
+Ice ridge,Ледяная гряда
+Dune ridge,Гряда дюн
+Cave pillars,Пещерные столбы
+Mire,Трясина
+Fallen tree,Упавшее дерево
+Granite erratic,Гранитный валун-странник
+Basalt columns,Базальтовые столбы
+Sandstone steps,Ступени из песчаника
+River pebbles,Речная галька
+Mossy twins,Мшистые близнецы
+Tilted slate,Наклонный сланец
+Ivy crag,Утес в плюще
+Chalk scree,Меловая осыпь
+Balanced cairn,Шаткий каирн
+Split quartzite,Расколотый кварцит
+Volcanic teeth,Вулканические зубья
+Fern ledge,Уступ с папоротником
+Tidal arch,Приливная арка
+Ochre hoodoos,Охристые столбы выветривания
+Ironstone nodules,Железистые желваки
+Obsidian scree,Обсидиановая осыпь
+Ivy dolmen,Дольмен в плюще
+Folded gneiss,Складчатый гнейс
+Heather circle,Вересковый круг
+Amethyst pocket,Аметистовая жеода
+Wind pedestal,Пьедестал ветра
+Crimson creeper,Багряный вьюнок
+Moss basin,Мшистая чаша
+Gypsum rose,Гипсовая роза
+Ammonite slab,Плита с аммонитами
+Karst pinnacles,Карстовые иглы
+Ivy and fallen column,Плющ и упавшая колонна
+Striped beach cobbles,Полосатые камни с пляжа
+Cleft pine,Сосна в расселине
+Malachite seam,Малахитовая жила
+Sandstone wave,Волна из песчаника
+Milky quartz,Молочный кварц
+Lichen wall,Стена в лишайнике
+Old millstone,Старый жернов
+Ropy lava,Канатная лава
+Snowcap granite,Гранит в снежной шапке
+Banded agate,Полосатый агат
+Barnacle reef,Риф в морских желудях
+Fallen basalt,Рухнувший базальт
+Ivy stairway,Лестница в плюще
+Tufa chimneys,Туфовые трубы
+Reed shallows,Камышовая отмель
+Saguaro stand,Кактусы сагуаро
+Blue agave,Голубая агава
+Prickly pear,Опунция
+Bleached rib cage,Выбеленные ребра
+Termite mound,Термитник
+Desert thorn,Пустынная колючка
+Abandoned well,Заброшенный колодец
+Buried amphorae,Засыпанные амфоры
+Weathered sun pillar,Выветренный солнечный столп
+Pygmy date palm,Карликовая финиковая пальма
+Golden barrels,Золотые бочки
+Ocotillo thicket,Заросли окотильо
+Wind-carved arch,"Арка, выточенная ветром"
+Gypsum roses,Гипсовые розы
+Mushroom rock,Скала-гриб
+Stranded cart,Застрявшая телега
+Sandstone tomb,Гробница из песчаника
+Nomad shelter,Навес кочевников
+Grounded skiff,Ялик на мели
+Water lily shoal,Отмель с кувшинками
+Broken jetty,Сломанный причал
+Cotton grass hummock,Кочка с пушицей
+Pitcher plant bog,Болото с саррацениями
+Bog snag,Болотная коряга
+Cypress knees,Корни болотного кипариса
+Fungal deadwood,Валежник в грибах
+Mangrove islet,Мангровый островок
+Stranded cartwheel,Увязшее колесо
+Yellow iris shoal,Отмель с желтым ирисом
+Wicker fish traps,Плетеные верши
+Eroded peat bluff,Размытый торфяной обрыв
+Antler mire,Топь с рогами
+Wild cranberry,Дикая клюква
+Drowned arch,Затопленная арка
+Weeping willow,Плакучая ива
+Swamp arum,Болотный аронник
+Autumn leaf mound,Куча осенних листьев
+Branch tangle,Путаница ветвей
+Cut timber stack,Штабель бревен
+Uprooted fir,Вывороченная ель
+Splintered stump,Расщепленный пень
+Hollow deadwood,Дуплистый сухостой
+Ivy boulder,Валун в плюще
+Rootbound stones,Камни в плену корней
+Fungal colony,Колония грибов
+Thorn brake,Терновая чаща
+Snapped birch,Сломанная береза
+Fern nurse log,Бревно с папоротником
+Leaf drift and fence,Листья у ограды
+Beaver dam,Бобровая плотина
+Chopping block,Колода для колки дров
+Charred fork,Обугленная развилка
+Puffball cluster,Россыпь дождевиков
+Vine-wrapped spire,Шпиль в лозах
+Hollow sentinel,Дуплистый страж
+Fallen spruce crown,Вершина упавшей ели
+Torn root plate,Вырванный корень
+Bramble wall,Стена ежевики
+Scarlet toadstools,Алые мухоморы
+Abandoned nest,Покинутое гнездо
+Whale skeleton,Скелет кита
+Stranded whale ribs,Ребра кита на берегу
+Fallen mammoth,Павший мамонт
+Mammoth bone bed,Кладбище мамонтов
+Elder dragon skull,Череп древнего дракона
+Coiled wyrm,Свернувшийся змей
+Horned skull,Рогатый череп
+Plated giant,Панцирный великан
+Giant jaws,Исполинские челюсти
+Thatched cottage,Дом под соломой
+Weaver's house,Дом ткача
+Hay barn,Сенной сарай
+Charcoal burner's hut,Хижина углежога
+Abandoned croft,Заброшенный хутор
+Burned byre,Сгоревший хлев
+Turf-roof longhouse,Длинный дом под дерном
+Porch farmhouse,Усадьба с крыльцом
+Raised granary,Амбар на сваях
+Woodcutter's hut,Хижина дровосека
+Ivy-covered ruin,Руины в плюще
+Open hay barn,Открытый сеновал
+Brook mill,Мельница на ручье
+Mountain cottage,Горный домик
+Clay courtyard house,Глиняный дом с двором
+Village chapel,Деревенская часовня
+Communal bakehouse,Общинная пекарня
+Ruined dovecote,Развалины голубятни
+Post windmill,Ветряк на столбе
+Oak longhall,Дубовый чертог
+Fisher's stilt hut,Рыбацкая хижина на сваях
+Shepherds' huts,Пастушьи хижины
+Dyer's cottage,Дом красильщика
+Burned roadside inn,Сгоревший придорожный трактир
+Covered wagon,Крытая повозка
+Straw rick,Стог соломы
+Orchard press,Садовый пресс
+Wrecked ale cart,Разбитая телега с элем
+Counterweight well,Колодец-журавль
+Warp-weighted loom,Ткацкий стан с грузилами
+Timber wagon,Повозка с бревнами
+Bee skeps,Соломенные ульи
+Edge-runner mill,Мельница-бегуны
+Hay drying rack,Вешала для сена
+Abandoned skiff,Брошенный ялик
+Broken pottery kiln,Разбитая гончарная печь
+Grafted apple tree,Привитая яблоня
+Flowering cherry,Цветущая вишня
+Apple orchard,Яблоневый сад
+Wattle kitchen garden,Огород за плетнем
+Wheat field,Пшеничное поле
+Harvested wheat field,Сжатое пшеничное поле
+Sunflower border,Полоса подсолнухов
+Ox plough,Воловий плуг
+Peg harrow,Борона
+Hayfork rack,Стойка с вилами
+Wheat sheaves,Снопы пшеницы
+Haven cider village,Деревня сидроделов Ордена
+Inferno furnace village,Деревня литейщиков Инферно
+Academy survey village,Деревня землемеров Академии
+Stronghold herders’ camp,Стан пастухов Орды
+Sylvan coppice village,Деревня лесорубов Лесного союза
+Bestiary fishing village,Рыбацкая деревня Бестиария
+Dungeon lapidary village,Деревня камнерезов Лиги Теней
+Necropolis masons’ village,Деревня каменщиков Некрополиса
+Antlered forest idol,Рогатый лесной идол
+Owl of the old wood,Сова старого леса
+Grove of carved ancestors,Роща резных предков
+Split round keep,Расколотый круглый донжон
+Buried castle gate,Засыпанные ворота замка
+Roofless castle hall,Зал замка без крыши
+Breached curtain wall,Пролом в крепостной стене
+Leaning rampart,Покосившийся вал
+Crumbling wall corner,Осыпающийся угол стены
+Lichen-covered pasture boulders,"Валуны на выгоне, в лишайнике"
+Green limestone knoll,Зеленый известняковый холм
+Gully clay shelves,Глиняные полки в овраге
+Rain-cut ochre butte,"Останец из охры, изрезанный дождем"
+Tilted sandstone fins,Наклонные ребра песчаника
+Folded hogback ridge,Складчатая гряда
+Jointed granite blocks,Гранитные глыбы
+Twin granite horns,Два гранитных рога
+Root-bound forest rocks,Лесные камни в корнях
+Mossy split crag,Мшистый расколотый утес
+Balanced capstones,Шаткие каменные шапки
+Wind-cut chimney rocks,Скалы-трубы
+Snow-capped erratics,Валуны в снежных шапках
+Snow cornice arête,Гребень со снежным карнизом
+Fractured lava pillows,Треснувшие лавовые подушки
+Breached cinder cone,Прорванный шлаковый конус
+Flowstone fans,Натечные веера
+Dripstone cathedral,Сталактитовый собор
+Wind-faceted desert stones,"Пустынные камни, ограненные ветром"
+Layered desert mesa,Слоистая столовая гора
+Peat-covered skerries,Скалы под торфом
+Fen limestone towers,Известняковые башни на топи
+Wave-cut chalk ledges,"Меловые уступы, подточенные волной"
+Sea arch and stacks,Морская арка и столбы
+Rafted ice slabs,Нагроможденные льдины
+Glacial seracs,Ледниковые серраки
+Tidepool rim,Край приливной лужи
+Drowned basalt pinnacles,Затопленные базальтовые иглы
+Bone-white rock spurs,"Белые, как кость, выступы"
+Splintered black crown,Расщепленная черная корона
+Shattered scree apron,Подножие осыпи
+Shattered ridge and talus,Разбитый хребет с осыпью
+Moraine boulder train,Вереница валунов на морене
+Rust-streaked nunatak,Нунатак в ржавых потеках
+Frost-sorted boulder rings,Кольца валунов от мороза
+Frost-shattered tor,"Скала, расколотая морозом"
+Exposed coal seams,Обнаженные пласты угля
+Banded shale escarpment,Полосатый сланцевый обрыв
+Haven wayside smithy,Придорожная кузница Ордена
+Inferno slag foundry,Шлаковая литейня Инферно
+Academy instrument workshop,Мастерская приборов Академии
+Stronghold wheelwright shelter,Навес колесника Орды
+Sylvan coppice workshop,Столярная мастерская Лесного союза
+Bestiary reed workshop,Мастерская из камыша Бестиария
+Dungeon sorting gallery,Сортировочная галерея Лиги Теней
+Necropolis stonecutters’ shed,Сарай каменотесов Некрополиса
+Frozen reed brush,Замерзший камыш
+Rafted ice slab,Плавучая ледяная плита
+Ice blister dome,Ледяной купол-пузырь
+Boulder snow mushrooms,Снежные грибы на валунах
+Brine ice flowers,Ледяные цветы на рассоле
+Wind-planed birch scrub,"Березки, стелющиеся от ветра"
+Ice pressure ridge,Гряда торосов
+Avalanche snow fence,Щиты от лавин
+Lost expedition sled,Сани пропавшей экспедиции
+Ice cutters’ yard,Двор ледорубов
+Blue icefall steps,Ступени голубого ледопада
+Snow-split watchtower,"Дозорная башня, расколотая снегом"
+Arrowhead shoal,Отмель со стрелолистом
+Lotus seed heads,Коробочки лотоса
+Waterlogged pollard,Подстриженная ива в воде
+Shell bar,Ракушечная коса
+Shell midden,Ракушечная куча
+Reed-bound silt wedge,Наносы ила в камышах
+Drowned road kerb,Бордюр затопленной дороги
+Reed bundle ferry,Паром из камыша
+Kelp drying ladders,Лестницы для сушки водорослей
+Collapsed toll pier,Рухнувший пирс мытарей
+Wicker fish weir,Плетеный закол для рыбы
+Submerged kiln ring,Кольцо затопленной печи
+Floodplain rice beds,Рисовые поля в пойме
+Peat-cutting stage,Помост торфорезов
+Wreck keel skeleton,Остов разбитого корабля
+Eel smoking house,Коптильня для угрей
+Buckled clinker plate,Вздыбленная шлаковая плита
+Sulfur lichen rim,Кайма серного лишайника
+Petrified root cast,Окаменевший слепок корня
+Mineral vent chimneys,Минеральные трубы
+Melted gate teeth,Оплавленные зубья ворот
+Obsidian flow front,Край обсидианового потока
+Ash-entombed hedge,Изгородь под пеплом
+Collapsed lava tube,Обвалившаяся лавовая труба
+Fallen furnace dome,Рухнувший купол горна
+Vent brick dryer,Сушильня кирпича у жерла
+Heat-warped curtain wall,"Стена, оплывшая от жара"
+Slag casting runway,Желоб для литья шлака
+Weathered milepost,Старый верстовой столб
+Stone drain outlet,Каменный водосток
+Wattle tree guard,Плетень вокруг деревца
+Wheelwright’s tyre stack,Стопка ободьев колесника
+Cut field terrace,Полевая терраса
+Laid hawthorn hedge,Живая изгородь из боярышника
+Reed-lined ditch,Канава в камышах
+Arched culvert headwall,Арка дорожной трубы
+Timber irrigation flume,Деревянный желоб для полива
+Woven sheep hurdles,Плетеный загон для овец
+Furrow ends,Концы борозд
+Striped onion beds,Полосатые грядки лука
+Flax drying racks,Вешала для льна
+Winnowing stand,Навес для веяния зерна
+Threshing circle,Гумно
+Stilted dovecote yard,Двор с голубятней на сваях
+Cave pearl basin,Чаша с пещерным жемчугом
+Gypsum blade garden,Сад гипсовых лезвий
+Drip collector funnel,Воронка для сбора капель
+Fungal chimney colony,Колония грибных труб
+Shelf fungus stairs,Лестница из трутовиков
+Fluted calcite curtain,Кальцитовый занавес
+Broken column pair,Две сломанные колонны
+Sorted scree tongue,Язык осыпи
+Snapped wagon incline,Обрыв вагонеточного пути
+Iron ochre drain,Сток с железной охрой
+Pit pony harness rack,Сбруя шахтных пони
+Stepped rimstone pools,Натечные бассейны ступенями
+Bricked ventilation shaft,Кирпичная вентиляционная шахта
+Timber settling pit,Бревенчатый отстойник
+Coal grading chute,Желоб для сортировки угля
+Coal washing jig,Промывка для угля
+Threadcap farm,Грибная ферма
+Collapsed winding house,Рухнувшая подъемная машина
+Coke oven row,Ряд коксовых печей
+Fallen rib vault,Рухнувший ребристый свод
+Ground nest in bracken,Гнездо в папоротнике
+Pine needle anthill,Муравейник из хвои
+Blackberry tangle,Заросли ежевики
+Morel patch,Семейка сморчков
+Lightning-split trunk,"Ствол, расколотый молнией"
+Coppice regrowth,Молодая поросль
+Deer scrape and saplings,Лежка оленя и молодые деревца
+Exposed root arch,Арка из голых корней
+Ivy-strangled branch,"Ветвь, задушенная плющом"
+Beaver stick dam,Плотина бобров из веток
+Windthrow hollow,Яма от вывороченного дерева
+Badger sett,Барсучья нора
+Woodland mushroom ring,Лесное кольцо грибов
+Hazel coppice stool,Куст орешника
+Abandoned rookery,Брошенный грачевник
+Fern glade with rotting timber,Поляна с папоротником и гнилью
+Covered qanat shaft,Крытый колодец каната
+Salt blister mound,Холм соляных вздутий
+Bitter gourd tangle,Заросли горькой тыквы
+Salt-scorched plum,"Слива, сожженная солью"
+Camel pack frames,Вьючные рамы для верблюдов
+Silted irrigation gate,Заиленный оросительный шлюз
+Undercut dry wash,Подмытое сухое русло
+Wind-carved yardangs,"Ярданги, выточенные ветром"
+Buried palace colonnade,Засыпанная дворцовая колоннада
+Dismantled waterwheel,Разобранное водяное колесо
+Dead vineyard ladder,Лестница в мертвом винограднике
+Melon irrigation plot,Орошаемая бахча
+Water lifting wheel,Водоподъемное колесо
+Sun brick beds,Сушка сырцового кирпича
+Irrigated date garden,Орошаемый финиковый сад
+Siege ram carcass,Остов тарана
+Dry gravel fan,Сухой галечный веер
+Oasis windcatcher court,Двор с ветроловом в оазисе
+Dune-swallowed citadel,"Цитадель, поглощенная дюнами"
+Scorched granary vault,Обгоревший свод амбара
+Split mourning stone,Расколотый камень скорби
+Thorn-choked urn,Урна в терниях
+Iron-stained spring,Ржавый родник
+Black marl gully,Овраг черного мергеля
+Blighted pear avenue,Аллея увядших груш
+Mourning cloth racks,Стойки с траурной тканью
+Broken portcullis cage,Сломанная решетка ворот
+Root-buckled paving,"Мостовая, вздыбленная корнями"
+Choked roadside drain,Забитая придорожная канава
+Black sunflower plot,Делянка черных подсолнухов
+Settled mausoleum steps,Осевшие ступени мавзолея
+Thorn-strangled fountain,"Фонтан, задушенный терниями"
+Sunken cemetery enclosure,Просевшая кладбищенская ограда
+Processional arch remnant,Остаток процессионной арки
+Ruined banqueting hall,Разрушенный пиршественный зал
+Bone lime kiln yard,Двор печи для костяной извести
+Crowberry rug,Ковер вороники
+Lichen bullseye,Кольца лишайника
+Constellation slab,Плита с созвездиями
+Frost-pruned juniper,"Можжевельник, подрезанный морозом"
+Dwarf birch island,Островок карликовых берез
+Stone sample trays,Лотки с образцами пород
+Peat brick stack,Штабель торфа
+Hide drying hoops,Обручи для сушки шкур
+Frost-shifted palisade,"Частокол, сдвинутый морозом"
+Stone stripe slope,Склон с каменными полосами
+Buried roundhouse hearth,Погребенный очаг круглого дома
+Incomplete stone polygon,Неполный каменный многоугольник
+Thaw slump scarp,Уступ оттаявшего оползня
+Raised winter food cache,Зимний лабаз на сваях
+Cold-frame herb pit,Парник с травами
+Academy wind survey station,Ветровая станция Академии
+Stronghold wintering camp,Зимовье Орды
+Abandoned turf fort,Заброшенный дерновый форт
+Mangrove stilt thicket,Мангры на ходулях
+Moss-hung cypress,Кипарис в бороде мха
+Curtain willow,Ива-занавес
+Drowned stone face,Затонувший каменный лик
+Rush spit,Коса с камышом
+Lotus steps,Ступени с лотосами
+Fern cairn,Каирн в папоротнике
+Fungal hollow stump,Дуплистый пень в грибах
+Flood debris,Наносы после паводка
+Ruined landing,Разрушенная пристань
+Sunken arcade,Затонувшая аркада
+Fallen column,Упавшая колонна
+Red mangrove,Красные мангры
+Bald cypress,Болотный кипарис
+Tidal root arch,Приливная арка из корней
+Mossy shoal,Мшистая отмель
+Sunken logjam,Затонувший затор из бревен
+Hollow stumps,Дуплистые пни
+Cattail crescent,Полумесяц рогоза
+Papyrus bar,Коса с папирусом
+Rockbound mangrove,Мангры на камнях
+Copper cypress twins,Медные кипарисы-близнецы
+Nest snag,Коряга с гнездом
+Lotus spine,Гряда лотосов
+Overturned root raft,Перевернутый плот из корней
+Willow stool,Куст ивы от пня
+Pickerel marsh,Топь с понтедерией
+Windblown reeds,"Камыш, склоненный ветром"
+Riven tor,Расколотая скала
+Shale steps,Сланцевые ступени
+Glacial erratic,"Валун, принесенный ледником"
+Basalt column stack,Груда базальтовых столбов
+Ironstone spine,Железняковый гребень
+Quartz breach,Кварцевый пролом
+Lichen capstone,Каменная шапка в лишайнике
+Boulder moraine,Морена из валунов
+Stone window,Каменное окно
+Blue fissure,Голубая трещина
+Twin tors,Скалы-близнецы
+Snowbound scree,Осыпь под снегом
+Lichen crown,Корона из лишайника
+Larch hollow,Лощина с лиственницей
+Scoured pine,"Сосна, ободранная ветром"
+Ember copse,Тлеющая роща
+Spruce bowl,Еловая чаша
+Tarn rim,Берег горного озера
+Wind-cut ridge,"Хребет, срезанный ветром"
+Amber rift,Янтарная расселина
+Fir saddle,Седловина с пихтами
+Copper birch fan,Веер медных берез
+Old root crag,Утес старого корня
+Stormfall,Бурелом
+Black comb,Черный гребень
+Pine gate,Сосновые ворота
+Uprooted giant,Вывороченный великан
+Silver snags,Серебристый сухостой
+Creosote bush,Креозотовый куст
+Yucca in bloom,Цветущая юкка
+Silver saltbush,Серебристая лебеда
+Agave colony,Колония агав
+Flowering desert sage,Цветущий пустынный шалфей
+Dry bunchgrass,Сухая дерновина
+Trapped tumbleweeds,Застрявшие перекати-поле
+Rye-grass scarp,Откос с колосняком
+Chalk and sea holly,Мел и синеголовник
+Salt-bent tamarisk,"Тамариск, согнутый солью"
+Dune rose,Роза дюн
+Sea oat hummock,Кочка с песчаным овсом
+Sea holly,Синеголовник
+Wind-bent juniper,"Можжевельник, согнутый ветром"
+Sea buckthorn,Облепиха
+Upturned root fan,Поднятый веер корней
+Stranded hull,Выброшенный корпус корабля
+Kelp basin,Чаша с водорослями
+Lobster creels,Ловушки для омаров
+Driftwood jam,Завал плавника
+Hollow tide stump,Дуплистый пень в прибое
+Broken groyne,Сломанный волнорез
+Sandstone fins,Плавники из песчаника
+Varnished rock ledge,Скала в пустынном загаре
+Basalt sea stack,Базальтовый морской столб
+Sandstone arch,Арка из песчаника
+Mussel outcrop,Скала в мидиях
+Basalt fangs,Базальтовые клыки
+Slate landslip,Сланцевый оползень
+Rift circle,Круг расселин
+Hookthorn thicket,Заросли крючкотерна
+Ashen bush,Пепельный куст
+Spore mound,Бугор спор
+Hollow elder,Дуплистая бузина
+Bramble wheel,Колесо из ежевики
+Rotfallen elm,"Вяз, рухнувший от гнили"
+Mourning broom,Траурный дрок
+Bloodbriar arch,Арка кровавого шиповника
+Silver hedge,Серебристая изгородь
+Widow oak,Вдовий дуб
+Briar maw,Терновая пасть
+Ashen windbreak,Пепельная лесополоса
+Crooked locust,Кривая акация
+Witch-broom aspens,Осины с ведьмиными метлами
+Shrouded larch,Лиственница в саване
+Dust sallow,Пыльная ива
+Plague cardoon,Чумной артишок
+Strangler fig,Фикус-душитель
+Rust sumac,Ржавый сумах
+Coiled bracken,Скрученный папоротник
+Pollarded hornbeam,Подстриженный граб
+Eclipse grave,Могила затмения
+Broken fence,Сломанная ограда
+Riven tomb,Расколотая гробница
+Graveyard gate,Кладбищенские ворота
+Ram cairn,Каирн с бараньим черепом
+Dry well,Высохший колодец
+Chained memorial,Памятник в цепях
+Drowned font,Затопленная купель
+Thornbound bridge,Мост в терниях
+Briar sheepfold,Овчарня из терновника
+Belfry stair,Лестница колокольни
+White hart pyre,Костер белого оленя
+Burial mound,Погребальный холм
+Shattered palisade,Разбитый частокол
+Bound menhir,Скованный менгир
+Silent belfry,Безмолвная колокольня
+Rib hollow,Впадина с ребрами
+Leaning graves,Покосившиеся могилы
+Rose window,Окно-роза
+Hillside vault,Склеп в склоне
+Watchfire fence,Ограда сторожевого костра
+Abandoned hearse,Брошенный катафалк
+Fallen wyrm,Павший змей
+Thorn matriarch,Терновая праматерь
+Sagebrush fault,Разлом с полынью
+Tumbleweed dam,Запруда из перекати-поля
+Straw hummocks,Соломенные кочки
+Rust arch,Ржавая арка
+Gale cedar,Кедр на ветру
+Ironstone fins,Железняковые плавники
+Dead yucca grove,Роща сухих юкк
+Caprock twins,Два останца с шапками
+Hookthorn brake,Чаща крючкотерна
+Sage crown,Корона из полыни
+Snared rootwheel,Застрявшее колесо из корней
+Plumegrass drift,Нанос перистой травы
+Fortress mesa,Гора-крепость
+Flat-top acacia,Плосковерхая акация
+Split monolith,Расколотый монолит
+Ribbed wash,Русло с ребрами
+Gypsum rosettes,Гипсовые розетки
+Ivory thornbush,Терновник цвета слоновой кости
+Silver sagebrush,Серебристая полынь
+Tumbleweed snag,Коряга с перекати-полем
+Skirted tussock,Кочка в юбке из травы
+Banded clay spires,Полосатые глиняные шпили
+Wind-sheared scrub,"Кустарник, стриженный ветром"
+Salt ridge,Соляная гряда
+Papery lanterns,Бумажные фонарики
+Petrified timber,Окаменелый ствол
+Creosote ring,Кольцо креозотовых кустов
+Forked Joshua tree,Раздвоенная юкка Джошуа
+Ruby saltbush,Рубиновая лебеда
+Foxtail agave,Агава «лисий хвост»
+Honeycomb sandstone,Песчаник-соты
+Chuparosa,Чупароса
+Wind-eroded tussock,"Кочка, подточенная ветром"
+Ammonite scree,Осыпь с аммонитами
+Desert fan palm,Пустынная веерная пальма
+Cascade juniper,Ниспадающий можжевельник
+Pine saddle,Седловина с соснами
+Birch fissure,Расселина с березами
+Perched granite,Гранит на краю
+Violet schist,Фиолетовый сланец
+Amber larch,Янтарная лиственница
+Rockfall chute,Камнепадный желоб
+Fern grotto,Грот с папоротником
+Fluted limestone,Рифленый известняк
+Flag juniper,Можжевельник-флаг
+Dwarf mountain pine,Горная сосна-стланик
+Rowan cleft,Расселина с рябиной
+Lichen erratic,Валун-странник в лишайнике
+Alpine rose ledges,Уступы с альпийской розой
+Lightning snag,"Сухостой, битый молнией"
+Basalt organ,Базальтовый орган
+Avalanche tangle,Завал от лавины
+Gneiss fold,Складка гнейса
+Split-trunk nursery,Питомник в расколотом стволе
+Lace willow,Кружевная ива
+Funnel den,Логово-воронка
+Briar memorial,Памятник в терновнике
+Fallen chapel roof,Рухнувшая крыша часовни
+Shrouded bier,Погребальный одр в саване
+Dusk sundial,Солнечные часы сумерек
+Twin lancets,Два стрельчатых окна
+Shed carapace,Сброшенный панцирь
+Ashen fork,Пепельная развилка
+Brood nest,Гнездо с выводком
+Silk crags,Скалы в паутине
+Briar tablets,Плиты в терновнике
+Ossuary wall,Стена с костями
+Hanging cache,Подвешенный тайник
+Funerary urn,Погребальная урна
+Mourning cage,Клетка скорби
+Blister stump,Пень в волдырях
+Briar pond (small),Терновый пруд (малый)
+Briar pond (medium),Терновый пруд (средний)
+Briar pond (large),Терновый пруд (большой)
+Briar rift (short),Терновая расселина (короткая)
+Briar rift (long),Терновая расселина (длинная)
+Briar rift (diagonal),Терновая расселина (наискось)
+Briar barrow (small),Терновый курган (малый)
+Briar barrow (large),Терновый курган (большой)
+Briar ruined hut,Терновые развалины хижины
+Briar ruined house,Терновые развалины дома
+Briar ruined keep,Терновые развалины донжона
+Briar wall (east-west 2),"Терновая стена (запад–восток, 2)"
+Briar wall (east-west 3),"Терновая стена (запад–восток, 3)"
+Briar wall (east-west 4),"Терновая стена (запад–восток, 4)"
+Briar wall (north-south 2),"Терновая стена (север–юг, 2)"
+Briar wall (north-south 3),"Терновая стена (север–юг, 3)"
+Briar wall (north-south 4),"Терновая стена (север–юг, 4)"
+Briar wall (descending 2),"Терновая стена (наискось вниз, 2)"
+Briar wall (descending 3),"Терновая стена (наискось вниз, 3)"
+Briar wall (ascending 2),"Терновая стена (наискось вверх, 2)"
+Briar wall (ascending 3),"Терновая стена (наискось вверх, 3)"
+Briar mountain (small),Терновая гора (малая)
+Briar spires (small),Терновые пики (малые)
+Briar mountain (medium),Терновая гора (средняя)
+Briar spires (medium),Терновые пики (средние)
+Briar mountain (large),Терновая гора (большая)
+Briar spires (large),Терновые пики (большие)
+Briar lake (medium),Терновое озеро (среднее)
+Briar lake (large),Терновое озеро (большое)
+Briar crater (medium),Терновый кратер (средний)
+Briar crater (large),Терновый кратер (большой)
+Briar cave pillars (medium),Терновые пещерные столбы (средние)
+Briar cave pillars (large),Терновые пещерные столбы (большие)
+Briar mire (medium),Терновая трясина (средняя)
+Briar mire (large),Терновая трясина (большая)
+Heather pond (small),Вересковый пруд (малый)
+Heather pond (medium),Вересковый пруд (средний)
+Heather pond (large),Вересковый пруд (большой)
+Heather rift (short),Вересковая расселина (короткая)
+Heather rift (long),Вересковая расселина (длинная)
+Heather rift (diagonal),Вересковая расселина (наискось)
+Heather barrow (small),Вересковый курган (малый)
+Heather barrow (large),Вересковый курган (большой)
+Heather ruined hut,Вересковые развалины хижины
+Heather fallen watchtower (small),Вересковая рухнувшая башня (малая)
+Heather ruined house,Вересковые развалины дома
+Heather fallen watchtower (medium),Вересковая рухнувшая башня (средняя)
+Heather ruined keep,Вересковые развалины донжона
+Heather fallen watchtower (large),Вересковая рухнувшая башня (большая)
+Heather wall (east-west 2),"Вересковая стена (запад–восток, 2)"
+Heather wall (east-west 3),"Вересковая стена (запад–восток, 3)"
+Heather wall (east-west 4),"Вересковая стена (запад–восток, 4)"
+Heather wall (north-south 2),"Вересковая стена (север–юг, 2)"
+Heather wall (north-south 3),"Вересковая стена (север–юг, 3)"
+Heather wall (north-south 4),"Вересковая стена (север–юг, 4)"
+Heather wall (descending 2),"Вересковая стена (наискось вниз, 2)"
+Heather wall (descending 3),"Вересковая стена (наискось вниз, 3)"
+Heather wall (ascending 2),"Вересковая стена (наискось вверх, 2)"
+Heather wall (ascending 3),"Вересковая стена (наискось вверх, 3)"
+Heather mountain (small),Вересковая гора (малая)
+Heather mountain (medium),Вересковая гора (средняя)
+Heather mountain (large),Вересковая гора (большая)
+Heather lake (medium),Вересковое озеро (среднее)
+Heather lake (large),Вересковое озеро (большое)
+Heather crater (medium),Вересковый кратер (средний)
+Heather crater (large),Вересковый кратер (большой)
+Heather cave pillars (medium),Вересковые пещерные столбы (средние)
+Heather cave pillars (large),Вересковые пещерные столбы (большие)
+Heather mire (medium),Вересковая трясина (средняя)
+Heather mire (large),Вересковая трясина (большая)
+Amber pond (small),Янтарный пруд (малый)
+Amber pond (medium),Янтарный пруд (средний)
+Amber pond (large),Янтарный пруд (большой)
+Amber rift (short),Янтарная расселина (короткая)
+Amber rift (long),Янтарная расселина (длинная)
+Amber rift (diagonal),Янтарная расселина (наискось)
+Amber barrow (small),Янтарный курган (малый)
+Amber barrow (large),Янтарный курган (большой)
+Amber ruined hut,Янтарные развалины хижины
+Amber fallen watchtower (small),Янтарная рухнувшая башня (малая)
+Amber ruined house,Янтарные развалины дома
+Amber fallen watchtower (medium),Янтарная рухнувшая башня (средняя)
+Amber ruined keep,Янтарные развалины донжона
+Amber fallen watchtower (large),Янтарная рухнувшая башня (большая)
+Amber wall (east-west 2),"Янтарная стена (запад–восток, 2)"
+Amber wall (east-west 3),"Янтарная стена (запад–восток, 3)"
+Amber wall (east-west 4),"Янтарная стена (запад–восток, 4)"
+Amber wall (north-south 2),"Янтарная стена (север–юг, 2)"
+Amber wall (north-south 3),"Янтарная стена (север–юг, 3)"
+Amber wall (north-south 4),"Янтарная стена (север–юг, 4)"
+Amber wall (descending 2),"Янтарная стена (наискось вниз, 2)"
+Amber wall (descending 3),"Янтарная стена (наискось вниз, 3)"
+Amber wall (ascending 2),"Янтарная стена (наискось вверх, 2)"
+Amber wall (ascending 3),"Янтарная стена (наискось вверх, 3)"
+Amber mountain (small),Янтарная гора (малая)
+Amber mountain (medium),Янтарная гора (средняя)
+Amber mountain (large),Янтарная гора (большая)
+Amber lake (medium),Янтарное озеро (среднее)
+Amber lake (large),Янтарное озеро (большое)
+Amber crater (medium),Янтарный кратер (средний)
+Amber crater (large),Янтарный кратер (большой)
+Amber dune ridge (medium),Янтарная гряда дюн (средняя)
+Amber dune ridge (large),Янтарная гряда дюн (большая)
+Amber cave pillars (medium),Янтарные пещерные столбы (средние)
+Amber cave pillars (large),Янтарные пещерные столбы (большие)
+Rime pond (small),Инеистый пруд (малый)
+Rime pond (medium),Инеистый пруд (средний)
+Rime pond (large),Инеистый пруд (большой)
+Rime rift (short),Инеистая расселина (короткая)
+Rime rift (long),Инеистая расселина (длинная)
+Rime rift (diagonal),Инеистая расселина (наискось)
+Rime barrow (small),Инеистый курган (малый)
+Rime barrow (large),Инеистый курган (большой)
+Rime ruined hut,Инеистые развалины хижины
+Rime ruined house,Инеистые развалины дома
+Rime ruined keep,Инеистые развалины донжона
+Rime wall (east-west 2),"Инеистая стена (запад–восток, 2)"
+Rime wall (east-west 3),"Инеистая стена (запад–восток, 3)"
+Rime wall (east-west 4),"Инеистая стена (запад–восток, 4)"
+Rime wall (north-south 2),"Инеистая стена (север–юг, 2)"
+Rime wall (north-south 3),"Инеистая стена (север–юг, 3)"
+Rime wall (north-south 4),"Инеистая стена (север–юг, 4)"
+Rime wall (descending 2),"Инеистая стена (наискось вниз, 2)"
+Rime wall (descending 3),"Инеистая стена (наискось вниз, 3)"
+Rime wall (ascending 2),"Инеистая стена (наискось вверх, 2)"
+Rime wall (ascending 3),"Инеистая стена (наискось вверх, 3)"
+Rime mountain (small),Инеистая гора (малая)
+Rime spires (small),Инеистые пики (малые)
+Rime mountain (medium),Инеистая гора (средняя)
+Rime spires (medium),Инеистые пики (средние)
+Rime mountain (large),Инеистая гора (большая)
+Rime spires (large),Инеистые пики (большие)
+Rime lake (medium),Инеистое озеро (среднее)
+Rime lake (large),Инеистое озеро (большое)
+Rime crater (medium),Инеистый кратер (средний)
+Rime crater (large),Инеистый кратер (большой)
+Rime ice ridge (medium),Инеистая ледяная гряда (средняя)
+Rime ice ridge (large),Инеистая ледяная гряда (большая)
+Rime cave pillars (medium),Инеистые пещерные столбы (средние)
+Rime cave pillars (large),Инеистые пещерные столбы (большие)
+Fen pond (small),Болотный пруд (малый)
+Fen spring (small),Болотный родник (малый)
+Fen pond (medium),Болотный пруд (средний)
+Fen spring (medium),Болотный родник (средний)
+Fen pond (large),Болотный пруд (большой)
+Fen spring (large),Болотный родник (большой)
+Fen rift (short),Болотная расселина (короткая)
+Fen rift (long),Болотная расселина (длинная)
+Fen rift (diagonal),Болотная расселина (наискось)
+Fen barrow (small),Болотный курган (малый)
+Fen barrow (large),Болотный курган (большой)
+Fen ruined hut,Болотные развалины хижины
+Fen ruined house,Болотные развалины дома
+Fen ruined keep,Болотные развалины донжона
+Fen wall (east-west 2),"Болотная стена (запад–восток, 2)"
+Fen wall (east-west 3),"Болотная стена (запад–восток, 3)"
+Fen wall (east-west 4),"Болотная стена (запад–восток, 4)"
+Fen wall (north-south 2),"Болотная стена (север–юг, 2)"
+Fen wall (north-south 3),"Болотная стена (север–юг, 3)"
+Fen wall (north-south 4),"Болотная стена (север–юг, 4)"
+Fen wall (descending 2),"Болотная стена (наискось вниз, 2)"
+Fen wall (descending 3),"Болотная стена (наискось вниз, 3)"
+Fen wall (ascending 2),"Болотная стена (наискось вверх, 2)"
+Fen wall (ascending 3),"Болотная стена (наискось вверх, 3)"
+Fen mountain (small),Болотная гора (малая)
+Fen mountain (medium),Болотная гора (средняя)
+Fen mountain (large),Болотная гора (большая)
+Fen lake (medium),Болотное озеро (среднее)
+Fen lake (large),Болотное озеро (большое)
+Fen crater (medium),Болотный кратер (средний)
+Fen crater (large),Болотный кратер (большой)
+Fen cave pillars (medium),Болотные пещерные столбы (средние)
+Fen cave pillars (large),Болотные пещерные столбы (большие)
+Fen mire (medium),Болотная трясина (средняя)
+Fen mire (large),Болотная трясина (большая)
+Ash pond (small),Пепельный пруд (малый)
+Ash pond (medium),Пепельный пруд (средний)
+Ash pond (large),Пепельный пруд (большой)
+Ash rift (short),Пепельная расселина (короткая)
+Ash rift (long),Пепельная расселина (длинная)
+Ash rift (diagonal),Пепельная расселина (наискось)
+Ash barrow (small),Пепельный курган (малый)
+Ash barrow (large),Пепельный курган (большой)
+Ash ruined hut,Пепельные развалины хижины
+Ash ruined house,Пепельные развалины дома
+Ash ruined keep,Пепельные развалины донжона
+Ash wall (east-west 2),"Пепельная стена (запад–восток, 2)"
+Ash wall (east-west 3),"Пепельная стена (запад–восток, 3)"
+Ash wall (east-west 4),"Пепельная стена (запад–восток, 4)"
+Ash wall (north-south 2),"Пепельная стена (север–юг, 2)"
+Ash wall (north-south 3),"Пепельная стена (север–юг, 3)"
+Ash wall (north-south 4),"Пепельная стена (север–юг, 4)"
+Ash wall (descending 2),"Пепельная стена (наискось вниз, 2)"
+Ash wall (descending 3),"Пепельная стена (наискось вниз, 3)"
+Ash wall (ascending 2),"Пепельная стена (наискось вверх, 2)"
+Ash wall (ascending 3),"Пепельная стена (наискось вверх, 3)"
+Ash mountain (small),Пепельная гора (малая)
+Ash spires (small),Пепельные пики (малые)
+Ash mountain (medium),Пепельная гора (средняя)
+Ash spires (medium),Пепельные пики (средние)
+Ash mountain (large),Пепельная гора (большая)
+Ash spires (large),Пепельные пики (большие)
+Ash lake (medium),Пепельное озеро (среднее)
+Ash lake (large),Пепельное озеро (большое)
+Ash crater (medium),Пепельный кратер (средний)
+Ash crater (large),Пепельный кратер (большой)
+Ash cave pillars (medium),Пепельные пещерные столбы (средние)
+Ash cave pillars (large),Пепельные пещерные столбы (большие)
+Ash mire (medium),Пепельная трясина (средняя)
+Ash mire (large),Пепельная трясина (большая)
+Ember rift (short),Тлеющая расселина (короткая)
+Ember rift (long),Тлеющая расселина (длинная)
+Ember rift (diagonal),Тлеющая расселина (наискось)
+Ember barrow (small),Тлеющий курган (малый)
+Ember barrow (large),Тлеющий курган (большой)
+Ember ruined hut,Тлеющие развалины хижины
+Ember fallen watchtower (small),Тлеющая рухнувшая башня (малая)
+Ember ruined house,Тлеющие развалины дома
+Ember fallen watchtower (medium),Тлеющая рухнувшая башня (средняя)
+Ember ruined keep,Тлеющие развалины донжона
+Ember fallen watchtower (large),Тлеющая рухнувшая башня (большая)
+Ember wall (east-west 2),"Тлеющая стена (запад–восток, 2)"
+Ember wall (east-west 3),"Тлеющая стена (запад–восток, 3)"
+Ember wall (east-west 4),"Тлеющая стена (запад–восток, 4)"
+Ember wall (north-south 2),"Тлеющая стена (север–юг, 2)"
+Ember wall (north-south 3),"Тлеющая стена (север–юг, 3)"
+Ember wall (north-south 4),"Тлеющая стена (север–юг, 4)"
+Ember wall (descending 2),"Тлеющая стена (наискось вниз, 2)"
+Ember wall (descending 3),"Тлеющая стена (наискось вниз, 3)"
+Ember wall (ascending 2),"Тлеющая стена (наискось вверх, 2)"
+Ember wall (ascending 3),"Тлеющая стена (наискось вверх, 3)"
+Ember mountain (small),Тлеющая гора (малая)
+Ember spires (small),Тлеющие пики (малые)
+Ember mountain (medium),Тлеющая гора (средняя)
+Ember spires (medium),Тлеющие пики (средние)
+Ember mountain (large),Тлеющая гора (большая)
+Ember spires (large),Тлеющие пики (большие)
+Ember crater (medium),Тлеющий кратер (средний)
+Ember sinkhole (medium),Тлеющий провал (средний)
+Ember crater (large),Тлеющий кратер (большой)
+Ember sinkhole (large),Тлеющий провал (большой)
+Ember volcano (medium),Тлеющий вулкан (средний)
+Ember caldera (medium),Тлеющая кальдера (средняя)
+Ember volcano (large),Тлеющий вулкан (большой)
+Ember caldera (large),Тлеющая кальдера (большая)
+Ember cave pillars (medium),Тлеющие пещерные столбы (средние)
+Ember crystals (medium),Тлеющие кристаллы (средние)
+Ember cave pillars (large),Тлеющие пещерные столбы (большие)
+Ember crystals (large),Тлеющие кристаллы (большие)
+Slate pond (small),Сланцевый пруд (малый)
+Slate pond (medium),Сланцевый пруд (средний)
+Slate pond (large),Сланцевый пруд (большой)
+Slate rift (short),Сланцевая расселина (короткая)
+Slate rift (long),Сланцевая расселина (длинная)
+Slate rift (diagonal),Сланцевая расселина (наискось)
+Slate barrow (small),Сланцевый курган (малый)
+Slate barrow (large),Сланцевый курган (большой)
+Slate ruined hut,Сланцевые развалины хижины
+Slate ruined house,Сланцевые развалины дома
+Slate ruined keep,Сланцевые развалины донжона
+Slate wall (east-west 2),"Сланцевая стена (запад–восток, 2)"
+Slate wall (east-west 3),"Сланцевая стена (запад–восток, 3)"
+Slate wall (east-west 4),"Сланцевая стена (запад–восток, 4)"
+Slate wall (north-south 2),"Сланцевая стена (север–юг, 2)"
+Slate wall (north-south 3),"Сланцевая стена (север–юг, 3)"
+Slate wall (north-south 4),"Сланцевая стена (север–юг, 4)"
+Slate wall (descending 2),"Сланцевая стена (наискось вниз, 2)"
+Slate wall (descending 3),"Сланцевая стена (наискось вниз, 3)"
+Slate wall (ascending 2),"Сланцевая стена (наискось вверх, 2)"
+Slate wall (ascending 3),"Сланцевая стена (наискось вверх, 3)"
+Slate mountain (small),Сланцевая гора (малая)
+Slate mountain (medium),Сланцевая гора (средняя)
+Slate mountain (large),Сланцевая гора (большая)
+Slate lake (medium),Сланцевое озеро (среднее)
+Slate lake (large),Сланцевое озеро (большое)
+Slate crater (medium),Сланцевый кратер (средний)
+Slate sinkhole (medium),Сланцевый провал (средний)
+Slate crater (large),Сланцевый кратер (большой)
+Slate sinkhole (large),Сланцевый провал (большой)
+Slate cave pillars (medium),Сланцевые пещерные столбы (средние)
+Slate crystals (medium),Сланцевые кристаллы (средние)
+Slate cave pillars (large),Сланцевые пещерные столбы (большие)
+Slate crystals (large),Сланцевые кристаллы (большие)
+Slate mire (medium),Сланцевая трясина (средняя)
+Slate mire (large),Сланцевая трясина (большая)
+Cold rock (large),Холодный камень (большой)
+Deep rock (large),Глубинный камень (большой)
+Dry rock (large),Сухой камень (большой)
+Fire rock (large),Огненный камень (большой)
+Green rock (large),Зеленый камень (большой)
+Rock rock (large),Скальный камень (большой)
+Cold rock (medium),Холодный камень (средний)
+Deep rock (medium),Глубинный камень (средний)
+Dry rock (medium),Сухой камень (средний)
+Fire rock (medium),Огненный камень (средний)
+Green rock (medium),Зеленый камень (средний)
+Rock rock (medium),Скальный камень (средний)
+Cold rock (small),Холодный камень (малый)
+Dead rock (small),Мертвый камень (малый)
+Deep rock (small),Глубинный камень (малый)
+Dry rock (small),Сухой камень (малый)
+Green rock (small),Зеленый камень (малый)
+Rock rock (small),Скальный камень (малый)
+Wet rock (small),Мокрый камень (малый)
+Calving cathedral,Рушащийся ледяной собор
+Shattered shelf,Расколотый ледяной шельф
+Blue pressure wall,Стена голубых торосов
+Driftwood prison,Тюрьма из плавника
+Glass tide,Стеклянный прилив
+Frost gate,Морозные врата
+Hollow berg,Полый айсберг
+Icebound willow,Ива в ледяном плену
+Rime needles,Инеистые иглы
+Winter jaws,Челюсти зимы
+Polar crown,Полярная корона
+Floes at anchor,Льдины на якоре
+Frozen cascade,Замерзший каскад
+Brash ice field,Поле битого льда
+Whitewater breach,Пролом бурной воды
+Glacier teeth,Зубья ледника
+Sealed spring,Запечатанный родник
+Hoarfrost thicket,Чаща в инее
+Sunken copse,Затонувшая рощица
+Frozen rookery,Замерзший птичий базар
+Blue archipelago,Голубой архипелаг
+Glacial saddle,Ледниковая седловина
+Wind-cut obelisk,"Обелиск, выточенный ветром"
+Stranded firs,Одинокие ели
+Rimefall hollow,Лощина изморози
+Black organ,Черный орган
+Ember chapel,Часовня углей
+Sulphur throat,Серная глотка
+Blister field,Поле волдырей
+Burnt orchard,Сгоревший сад
+Cinderwood stump,Обугленный пень
+Molten riverbed,Русло расплава
+Basalt causeway,Базальтовая гать
+Obsidian bloom,Обсидиановый цветок
+Ashen chimneys,Пепельные трубы
+Brimstone spring,Серный источник
+Broken caldera,Разбитая кальдера
+Scoria fins,Шлаковые плавники
+Furnace crown,Корона горна
+Petrified grove,Окаменелая роща
+Charcoal windfall,Угольный бурелом
+Glass jaws,Стеклянные челюсти
+Sootthorn brake,Чаща сажевого терна
+Cooled lava tongues,Застывшие языки лавы
+Black slag heap,Куча черного шлака
+Basalt bridge,Базальтовый мост
+Riven forge,Расколотая кузница
+Sulphur staircase,Серная лестница
+Pyre of roots,Костер из корней
+Vitrified pinnacle,Остекленевшая игла
+Amethyst grotto,Аметистовый грот
+Lantern caps,Грибы-фонари
+Violet parasols,Фиолетовые зонтики
+Sulphur shelves,Серные полки
+Hanging roots,Свисающие корни
+Giant puffballs,Гигантские дождевики
+Blue crystal spray,Брызги голубых кристаллов
+Dripstone organ,Сталактитовый орган
+Opal well,Опаловый колодец
+Cave pearls,Пещерный жемчуг
+Stone forest,Каменный лес
+Veiled columns,Колонны под вуалью
+Glowcap court,Двор светящихся грибов
+Mycelium throne,Трон из грибницы
+Deepwater lip,Край темной воды
+Glass fault,Стеклянный разлом
+Blind grove,Слепая роща
+Fungal nursery,Грибной питомник
+Quartz sanctuary,Кварцевое святилище
+Flowstone cataract,Каменный водопад
+Toadstool bridge,Мост из поганок
+Spore chimney,Труба спор
+Chalice colony,Колония грибов-чаш
+Geode cluster,Гроздь жеод
+Rootbound cairn,Каирн в корнях
+Abandoned drift,Заброшенный штрек
+Broken winch,Сломанная лебедка
+Lost ore tram,Потерянная рудная вагонетка
+Black seam,Черный пласт
+Pithead gallows,Копер над шахтой
+Slack mountain,Гора пустой породы
+Timber crib,Бревенчатый сруб
+Buried rails,Засыпанные рельсы
+Braced tunnel,Туннель с крепью
+Collapse at the adit,Обвал у штольни
+Coalwood skeletons,Скелеты обугленных деревьев
+Charred coppice,Обугленная поросль
+Broken incline,Сломанный уклон
+Ore loading dock,Погрузка руды
+Derelict trestle,Заброшенная эстакада
+Flooded pit,Затопленный карьер
+Mine tailings,Отвалы шахты
+Smothered hearth,Погасший очаг
+Anthracite fins,Антрацитовые плавники
+Pit pond,Пруд в карьере
+Sootbriar,Сажевый шиповник
+Twin wagons,Две вагонетки
+Blackstone span,Мост из черного камня
+Pit props stockpile,Склад крепежных стоек
+Ruined hoist,Разрушенный подъемник
+Old council,Старый совет
+Willow ring,Ивовое кольцо
+Runestone twins,Рунные близнецы
+Cairn of the north,Северный каирн
+Heather court,Вересковый двор
+Dwarf birch grove,Роща карликовых берез
+Windbent willows,"Ивы, согнутые ветром"
+Lichen teeth,Зубья в лишайнике
+Tumbled henge,Рухнувший кромлех
+Burial gate,Погребальные врата
+Crows nest,Воронье гнездо
+Crown of stones,Корона из камней
+First dolmen,Первый дольмен
+Three sisters,Три сестры
+Broken causeway,Разбитая гать
+Bearberry slope,Склон с толокнянкой
+Rime shrine,Инеистое святилище
+Frost heave,"Земля, вспученная морозом"
+Tall watch,Высокий дозорный
+Cold spring,Холодный источник
+Lichen arch,Арка в лишайнике
+Fallen giants,Павшие великаны
+Crowberry verge,Кайма вороники
+Moorland steps,Ступени на пустоши
+Snowbound fir,Ель под снегом
+Whitewood stand,Белый древостой
+Avalanche scar,След лавины
+Red winterberries,Красные зимние ягоды
+Rime birches,Березы в инее
+Frost hollow,Морозная лощина
+Pinecone field,Поле шишек
+Snowshoe thicket,Чаща заячьих троп
+Pale sentinels,Бледные стражи
+Frozen rootball,Замерзший ком корней
+Powder drifts,Рыхлые сугробы
+Sheltered copse,Укрытая рощица
+Glittering escarpment,Сверкающий обрыв
+White antlers,Белые рога
+Snow bridge,Снежный мост
+Pine nursery,Сосновый питомник
+Buried dolmen,Засыпанный дольмен
+Winter nest,Зимнее гнездо
+Frosted spruce ridge,Гряда заснеженных елей
+Snowdrift willows,Ивы в сугробах
+Hoary cairn,Седой каирн
+Snow squall,Снежный шквал
+Evergreen circle,Вечнозеленый круг
+Scarlet hollow,Алая лощина
+Winter chasm,Зимняя пропасть
+Bramble cleft boulders,Ежевичные расколотые валуны
+Bramble balancing tor,Ежевичная шаткая скала
+Bramble stone fins,Ежевичные каменные плавники
+Bramble stepped ledges,Ежевичные уступы
+Bramble erratic field,Ежевичное поле валунов
+Bramble stone arch,Ежевичная каменная арка
+Bramble river stones,Ежевичные речные камни
+Bramble lone boulder,Ежевичный одинокий валун
+Bramble talus,Ежевичная осыпь
+Bramble paired stones,Ежевичные парные камни
+Windswept cleft boulders,Обветренные расколотые валуны
+Windswept balancing tor,Обветренная шаткая скала
+Windswept stone fins,Обветренные каменные плавники
+Windswept stepped ledges,Обветренные уступы
+Windswept erratic field,Обветренное поле валунов
+Windswept stone arch,Обветренная каменная арка
+Windswept river stones,Обветренные речные камни
+Windswept lone boulder,Обветренный одинокий валун
+Windswept talus,Обветренная осыпь
+Windswept paired stones,Обветренные парные камни
+Ochre cleft boulders,Охристые расколотые валуны
+Ochre balancing tor,Охристая шаткая скала
+Ochre stone fins,Охристые каменные плавники
+Ochre stepped ledges,Охристые уступы
+Ochre erratic field,Охристое поле валунов
+Ochre stone arch,Охристая каменная арка
+Ochre river stones,Охристые речные камни
+Ochre lone boulder,Охристый одинокий валун
+Ochre talus,Охристая осыпь
+Ochre paired stones,Охристые парные камни
+Glacial cleft boulders,Ледниковые расколотые валуны
+Glacial balancing tor,Ледниковая шаткая скала
+Glacial stone fins,Ледниковые каменные плавники
+Glacial stepped ledges,Ледниковые уступы
+Glacial erratic field,Ледниковое поле валунов
+Glacial stone arch,Ледниковая каменная арка
+Glacial river stones,Ледниковые речные камни
+Glacial lone boulder,Ледниковый одинокий валун
+Glacial talus,Ледниковая осыпь
+Glacial paired stones,Ледниковые парные камни
+Reed cleft boulders,Камышовые расколотые валуны
+Reed balancing tor,Камышовая шаткая скала
+Reed stone fins,Камышовые каменные плавники
+Reed stepped ledges,Камышовые уступы
+Reed erratic field,Камышовое поле валунов
+Reed stone arch,Камышовая каменная арка
+Reed river stones,Камышовые речные камни
+Reed lone boulder,Камышовый одинокий валун
+Reed talus,Камышовая осыпь
+Reed paired stones,Камышовые парные камни
+Blighted cleft boulders,Порченые расколотые валуны
+Blighted balancing tor,Порченая шаткая скала
+Blighted stone fins,Порченые каменные плавники
+Blighted stepped ledges,Порченые уступы
+Blighted erratic field,Порченое поле валунов
+Blighted stone arch,Порченая каменная арка
+Blighted river stones,Порченые речные камни
+Blighted lone boulder,Порченый одинокий валун
+Blighted talus,Порченая осыпь
+Blighted paired stones,Порченые парные камни
+Smoky cleft boulders,Дымчатые расколотые валуны
+Smoky balancing tor,Дымчатая шаткая скала
+Smoky stone fins,Дымчатые каменные плавники
+Smoky stepped ledges,Дымчатые уступы
+Smoky erratic field,Дымчатое поле валунов
+Smoky stone arch,Дымчатая каменная арка
+Smoky river stones,Дымчатые речные камни
+Smoky lone boulder,Дымчатый одинокий валун
+Smoky talus,Дымчатая осыпь
+Smoky paired stones,Дымчатые парные камни
+Veined cleft boulders,Жилистые расколотые валуны
+Veined balancing tor,Жилистая шаткая скала
+Veined stone fins,Жилистые каменные плавники
+Veined stepped ledges,Жилистые уступы
+Veined erratic field,Жилистое поле валунов
+Veined stone arch,Жилистая каменная арка
+Veined river stones,Жилистые речные камни
+Veined lone boulder,Жилистый одинокий валун
+Veined talus,Жилистая осыпь
+Veined paired stones,Жилистые парные камни
+#
+# Heroes
+Aldric Vane,Олдрик Вейн
+Ansel Wren,Ансель Рен
+Maren Holt,Марен Холт
+Ivo Varro,Иво Варро
+Corwin Ashby,Корвин Эшби
+Matthias Crane,Маттиас Крейн
+Bertram Stahl,Бертрам Шталь
+Rowena Pell,Ровена Пелл
+Edric Morrow,Эдрик Морроу
+Fabian Lorne,Фабиан Лорн
+Sabine Kell,Сабина Келл
+Agathe Sorrel,Агата Соррел
+Gerrit Hale,Геррит Хейл
+Cyprian Vey,Киприан Вей
+Osric Brand,Осрик Бранд
+Elodie Marsh,Элоди Марш
+Leopold Ardent,Леопольд Ардент
+Isaura Voss,Изаура Восс
+Tamsin Rook,Тамсин Рук
+Benedikt Grau,Бенедикт Грау
+Thalion,Талион
+Elowen,Эловен
+Faelar,Фаэлар
+Taeral,Таэраль
+Aerendil,Аэрендил
+Eredan,Эредан
+Caelwyn,Каэльвин
+Faenor,Фаэнор
+Sylvara,Сильвара
+Ithiel,Итиэль
+Elaith,Элайт
+Sariel,Сариэль
+Varis,Варис
+Calen,Кален
+Neriah,Нерия
+Nymara,Нимара
+Lithariel,Литариэль
+Rhovan,Рован
+Siannon,Шианнон
+Orrindel,Орриндель
+Corvin Halde,Корвин Хальде
+Aurelian Vex,Аврелиан Векс
+Stellan Frost,Стеллан Фрост
+Seraphine Lux,Серафина Люкс
+Ingrid Vael,Ингрид Ваэль
+Tariq,Тарик
+Talos,Талос
+Ivar Marrow,Ивар Марроу
+Henrik Strom,Хенрик Стром
+Qadir,Кадир
+Kasimir Lode,Казимир Лоде
+Sesha,Сеша
+Raziya,Разия
+Layth,Лейт
+Dorian Quill,Дориан Квилл
+Valeska Rune,Валеска Руне
+Magnus Hollin,Магнус Холлин
+Halvor Brenn,Хальвор Бренн
+Edvard Lunde,Эдвард Лунде
+Nadia,Надия
+Morthal,Мортал
+Necrys,Некрис
+Vexa,Векса
+Sepulka,Сепулька
+Grimwald,Гримвальд
+Vorlath,Ворлат
+Ulric Ashgrave,Ульрик Эшгрейв
+Ysmera,Исмера
+Hespera,Геспера
+Kael Duskmire,Каэль Даскмайр
+Corvane,Корвейн
+Lethe,Лета
+Drusus,Друз
+Ozmund,Озмунд
+Malgrin,Малгрин
+Thessaly,Тессалия
+Maladrea,Маладрея
+Aldous Wraithe,Олдос Рейт
+Ravenna,Равенна
+Ossian Grael,Оссиан Граэль
+Azgaroth,Азгарот
+Belzra,Белзра
+Brakka,Бракка
+Nyxoth,Никсот
+Vorhaz,Ворхаз
+Ashmedai,Ашмедай
+Skarn,Скарн
+Lilivex,Лиливекс
+Ixira,Иксира
+Pyrrhon,Пиррон
+Malphor,Мальфор
+Veshra,Вешра
+Zarduk,Зардук
+Orzhul,Орзул
+Kezrath,Кезрат
+Sythra,Ситра
+Vazgoroth,Вазгорот
+Ishara,Ишара
+Grizhak,Грижак
+Zethrax,Зетракс
+Vaelrith,Ваэльрит
+Nethra,Нетра
+Zhaun,Жаун
+Sabal,Сабаль
+Ilvara,Ильвара
+Ghaunis,Гаунис
+Kharis,Харис
+Zesrin,Зесрин
+Shyrran,Ширран
+Dryel,Дриэль
+Vorn,Ворн
+Vhaeris,Ваэрис
+Lyrthas,Лиртас
+Phyrra,Фирра
+Xundar,Ксундар
+Ilphar,Ильфар
+Malaroth,Маларот
+Seyrissa,Сейрисса
+Kaelvorn,Каэльворн
+Ozrael,Озраэль
+Grukk,Грукк
+Ugra,Угра
+Mazga,Мазга
+Zhakar,Жакар
+Thrak,Трак
+Mograth,Мограт
+Urzog,Урзог
+Yazna,Язна
+Borka,Борка
+Kurgh,Кург
+Kragash,Крагаш
+Ashka,Ашка
+Shara,Шара
+Vrolk,Вролк
+Durgash,Дургаш
+Nazgra,Назгра
+Gorthak Ironjaw,Гортак Железная Челюсть
+Sakra,Сакра
+Snikket,Сниккет
+Uthgar,Утгар
+Ssarkh,Ссарк
+Hissla,Хиссла
+Kerrath,Керрат
+Sethek,Сетек
+Mudjaw,Грязнопаст
+Murrok,Муррок
+Vessk,Весск
+Zhessk,Жесск
+Brakkis,Браккис
+Ilthra,Илтра
+Ylsa,Ильса
+Gossk,Госск
+Tharg,Тарг
+Venna,Венна
+Oszrak,Осзрак
+Szask,Сзаск
+Ssethrak,Ссетрак
+Nhalla,Налла
+Krusk,Круск
+Ruuk,Руук
+Orrath,Оррат
+Zephra,Зефра
+Ignar,Игнар
+Maerin,Маэрин
+Ilumiel,Илумиэль
+Kalderon,Кальдерон
+Vaeyra,Ваэйра
+Hrimnar,Хримнар
+Vharos,Варос
+Seravyn,Серавин
+Garundar,Гарундар
+Kaira Ashwing,Кайра Пепельное Крыло
+Solvaric,Сольварик
+Nymeriss,Нимерисс
+Ruvak,Рувак
+Morvayne,Морвейн
+#
+# Players, by their colours
+Blue,Синий
+Red,Красный
+Yellow,Желтый
+Green,Зеленый
+Orange,Оранжевый
+Purple,Фиолетовый
+Teal,Бирюзовый
+Pink,Розовый
+#
+# Tags of creatures
+human,человек
+holy,святость
+beast,зверь
+mounted,всадник
+fey,фейри
+elf,эльф
+construct,конструкт
+elemental,стихия
+giant,великан
+undead,нежить
+dragon,дракон
+demon,демон
+reptile,рептилия
+orc,орк
+#
+# Tags of spells
+mind,разум
+lightning,молния
+summon,призыв
+ice,лед
+curse,проклятие
+poison,яд
+fire,огонь
+blind,ослепление
+#
+# Skills: descriptions
++9/16/23/30 % melee damage,+9/16/23/30 % урона в ближнем бою
++15/25/35 % ranged damage,+15/25/35 % урона в дальнем бою
+"−2/8, −4/8, −6/8 of the ranged penalty (distance and cover)","−2/8, −4/8, −6/8 штрафа стрелков (расстояние и укрытие)"
+−5/10/15/20 % damage taken,−5/10/15/20 % получаемого урона
+hostile spells −8/14/20 % damage and duration,вражеские заклинания: −8/14/20 % урона и длительности
++1/2/3 morale to every own stack,+1/2/3 к морали всех своих отрядов
++250/500/750/1000 gold a day; Expert and Master also 0.5/1 % of the gold on hand,"+250/500/750/1000 золота в день; Эксперт и Мастер — еще 0,5/1 % от золота в казне"
++1 lumber and ore / +2 / +2 and one of each rare resource a day; 10/20/30 % chance of +50 % from a resource pile,+1 древесины и руды / +2 / +2 и по одному редкому ресурсу каждого вида в день; шанс 10/20/30 % получить на 50 % больше из груды ресурсов
+"governed town only: buildings −5/10/15 %, creatures −10/15/20 %","только в городе под управлением: здания −5/10/15 %, существа −10/15/20 %"
+−25/50/75/100 % of the non-native terrain penalty,−25/50/75/100 % штрафа чужой местности
++10/20/30 % movement points,+10/20/30 % очков движения
++2/4/6 sight radius on the map,+2/4/6 к радиусу обзора на карте
++1/2/3/4 battlefield speed for every stack,+1/2/3/4 к скорости всех отрядов в бою
+"place the troops before the battle within 4/5/6 columns; from Advanced also choose the width (30–32, Expert 28–34)","расстановка войск перед боем в пределах 4/5/6 столбцов; с уровня «Продвинутый» можно выбрать и ширину поля (30–32, Эксперт — 28–34)"
++1/2/3 initiative to every own stack in battle,+1/2/3 к инициативе всех своих отрядов в бою
+"siege machine fires by itself (none), under control (Basic), at troops too and twice after a kill (Advanced), never misses a fortification and +25 % damage (Expert), 2-3 structure damage and +50 % (Master)","осадная машина стреляет сама (без навыка), по приказу (Базовый), также по войскам и дважды после убийства (Продвинутый), всегда попадает по укреплениям, +25 % урона (Эксперт), 2–3 урона постройкам, +50 % (Мастер)"
+the healing tent restores 20/30/40/50 health per stack a round (10 without),палатка лекаря восстанавливает 20/30/40/50 здоровья отряду за раунд (без навыка — 10)
+the ammo cart gives +50 % shots / unlimited shots (+25 % without),подвода дает +50 % выстрелов / выстрелы без ограничений (без навыка — +25 %)
+learn Light spells of levels 1/2/3/4,можно изучать заклинания Света 1/2/3/4-го уровня
+"max mana, daily mana and spell cost by school","запас маны, прирост маны в день и стоимость заклинаний школы"
+known spells rise to rank II / III in a guild that offers them,"известные заклинания повышаются до ранга II / III в гильдии, где они есть"
+learn Nature spells of levels 1/2/3/4,можно изучать заклинания Природы 1/2/3/4-го уровня
+learn Arcana spells of levels 1/2/3/4,можно изучать заклинания Арканы 1/2/3/4-го уровня
+learn Death spells of levels 1/2/3/4,можно изучать заклинания Смерти 1/2/3/4-го уровня
+learn Chaos spells of levels 1/2/3/4,можно изучать заклинания Хаоса 1/2/3/4-го уровня
+learn Shadow spells of levels 1/2/3/4,можно изучать заклинания Тени 1/2/3/4-го уровня
+"a stack that kills creatures in an attack gains +1 Attack, up to +2/4/6/8, until the battle ends","отряд, убивший существ своей атакой, получает +1 к атаке, всего до +2/4/6/8, до конца боя"
+"warcries in battle, no mana: Rally (own +1 morale), from Advanced Intimidate (enemy −1 morale, −20 % initiative), at Expert Terror (30 % that an enemy stack loses its next action)","боевые кличи в бою, без маны: Сплочение (свои: +1 к морали), с уровня «Продвинутый» Устрашение (враги: −1 к морали, −20 % инициативы), с уровня «Эксперт» Ужас (30 %, что вражеский отряд пропустит следующее действие)"
+the enemy hero's spells have −2/4/6 Spell Power and cost +1/2/3 mana,заклинания вражеского героя: −2/4/6 к силе магии и +1/2/3 к цене в мане
+#
+# Spells: descriptions
+"an own stack deals maximum damage, 3 rounds","свой отряд наносит максимальный урон, 3 раунда"
+"an own stack takes −15 % melee damage, 3 rounds","свой отряд получает −15 % урона в ближнем бою, 3 раунда"
+removes the enemy's spells from an own stack,снимает со своего отряда вражеские заклинания
+"an own stack +1 morale and cannot be made to flee (Terror), 3 rounds","свой отряд: +1 к морали, его нельзя обратить в бегство (Ужас), 3 раунда"
+"shows the creatures, heroes and their armies in radius 10 around a cell in sight, until the next turn","показывает существ, героев и их армии в радиусе 10 вокруг видимой клетки до следующего хода"
+an own stack regains 40 health,свой отряд восстанавливает 40 здоровья
+"an own stack +3 Attack, 3 rounds","свой отряд: +3 к атаке, 3 раунда"
+"an own stack takes −40 % ranged damage, 3 rounds","свой отряд получает −40 % урона от стрельбы, 3 раунда"
+an own stack retaliates against every attack this round,свой отряд отвечает на каждую атаку в этом раунде
+"a 3 × 3 area: enemy undead and demons in it take 15 a round, 3 rounds","область 3 × 3: вражеская нежить и демоны в ней получают 15 урона за раунд, 3 раунда"
+"80 damage to an enemy stack, double to undead and demons","80 урона вражескому отряду, нежити и демонам вдвое больше"
+"an own stack +2 Attack, Defense and speed, 3 rounds","свой отряд: +2 к атаке, защите и скорости, 3 раунда"
+"an own stack takes half of the damage meant for another own stack, 3 rounds","свой отряд принимает на себя половину урона другого своего отряда, 3 раунда"
+every enemy undead and demon stack takes 50,каждый вражеский отряд нежити и демонов получает 50 урона
+"an own stack cannot be attacked in melee, 2 rounds","свой отряд нельзя атаковать в ближнем бою, 2 раунда"
+revives 150 health of an own stack's dead (lost again after the battle),возвращает погибшим своего отряда 150 здоровья (после боя они снова потеряны)
+"every enemy stack takes 60, undead and demons double; own stacks are spared","каждый вражеский отряд получает 60 урона, нежить и демоны вдвое больше; своих не задевает"
+roots hold an enemy stack: it loses its next move (it can still shoot or attack next to it),корни держат вражеский отряд: он пропускает следующее перемещение (но может стрелять и бить соседей)
+"30 damage to an enemy stack and −20 % initiative, 1 round","30 урона вражескому отряду и −20 % инициативы, 1 раунд"
+"an own stack +20 % melee damage, 3 rounds","свой отряд: +20 % урона в ближнем бою, 3 раунда"
+"an own shooting stack ignores the distance penalty and cover, 3 rounds","свой отряд стрелков не замечает расстояния и укрытий, 3 раунда"
+"until the end of the day the hero's army moves on forest floor, grass and swamp as native terrain","до конца дня армия героя идет по лесной земле, траве и болоту как по родной местности"
+"an own stack regains 15 health at the start of each round, 3 rounds","свой отряд восстанавливает 15 здоровья в начале каждого раунда, 3 раунда"
+60 damage to an enemy stack,60 урона вражескому отряду
+an own stack +2 speed and can pass through other stacks this round,"свой отряд: +2 к скорости, проходит сквозь другие отряды в этом раунде"
+"a line of 5 cells of thorns, 3 rounds: blocks movement, a stack walking out of it takes 20","полоса из 5 клеток с шипами, 3 раунда: преграждает путь, выходящий из нее отряд получает 20 урона"
+"reveals the map around the hero, radius 12, until the next turn",открывает карту вокруг героя в радиусе 12 до следующего хода
+"a cloud of insects: an enemy stack −3 Attack and Defense, 3 rounds","туча насекомых: вражеский отряд получает −3 к атаке и защите, 3 раунда"
+"a stack of Sylvan Pegasi for the battle, 150 health worth","отряд пегасов Лесного союза на время боя, всего 150 здоровья"
+"70 damage to an enemy stack, then 35 and 17 to the two nearest stacks (own stacks too)","70 урона вражескому отряду, затем 35 и 17 двум ближайшим (своим тоже)"
+"an own stack +4 Defense and immune to `mind`, 3 rounds","свой отряд: +4 к защите и неуязвимость к заклинаниям разума, 3 раунда"
+"an own stack takes −30 % damage, 3 rounds","свой отряд получает −30 % урона, 3 раунда"
+"every stack on the ground takes 40 and loses 20 % initiative; in a siege, 2 wall sections take 1 damage each",каждый отряд на земле получает 40 урона и теряет 20 % инициативы; при осаде 2 участка стены получают по 1 повреждению
+"until day ends, fly over water and obstacles without terrain penalties. Rock blocks flight. Keep enough movement to land",до конца дня герой летит над водой и препятствиями без штрафа местности. Скалы преграждают полет. Оставьте запас движения на посадку
+"a stack of Sylvan Treants for the battle, 400 health worth; they root and cannot move","отряд энтов Лесного союза на время боя, всего 400 здоровья; они пускают корни и не двигаются"
+"40 damage to an enemy stack; never misses, ignores cover","40 урона вражескому отряду; всегда попадает, укрытия не помогают"
+"an enemy stack −30 % speed and initiative, 3 rounds","вражеский отряд: −30 % скорости и инициативы, 3 раунда"
+"an own stack takes −30 % spell damage, 3 rounds","свой отряд получает −30 % урона от заклинаний, 3 раунда"
+"an own shooting stack +25 % ranged damage, 3 rounds","свой отряд стрелков: +25 % урона в дальнем бою, 3 раунда"
+"shows every map object's contents (chests, banks' guards, Pandora's Boxes, shrines' spells) in radius 10","показывает содержимое всех объектов карты (сундуки, охрана сокровищниц, ящики Пандоры, заклинания святилищ) в радиусе 10"
+"an own stack +3 speed and +50 % initiative, 3 rounds","свой отряд: +3 к скорости и +50 % инициативы, 3 раунда"
+40 damage to every stack in the ring of cells around a centre cell (not the centre),40 урона каждому отряду в кольце клеток вокруг центра (сам центр не задет)
+a copy of an own stack fights for 2 rounds; it deals full damage and vanishes when hit,копия своего отряда сражается 2 раунда; наносит полный урон и исчезает от первого удара
+removes the own spells from an enemy stack,снимает с вражеского отряда его собственные заклинания
+moves an own stack to a free cell within 10,переносит свой отряд на свободную клетку в пределах 10
+"90 damage to an enemy stack, −2 speed, 2 rounds","90 урона вражескому отряду, −2 к скорости, 2 раунда"
+"a stack of Conflux air, earth, fire or water spirits (the caster's choice) for the battle, 200 health worth","отряд духов Сопряжения (воздух, земля, огонь или вода, на выбор) на время боя, всего 200 здоровья"
+"an own stack is immune to every spell of level 1–3 (also the own), 3 rounds","свой отряд неуязвим к любым заклинаниям 1–3-го уровня (своим тоже), 3 раунда"
+"own war machines +50 % damage and act twice, 2 rounds","свои боевые машины: +50 % урона и по два действия, 2 раунда"
+removes every spell from one stack,снимает с одного отряда все заклинания
+"an enemy stack is taken out of time: it cannot act or be harmed, 2 rounds","вражеский отряд выпадает из времени: не действует и не получает урона, 2 раунда"
+the hero returns to the nearest own town,герой возвращается в ближайший свой город
+"an enemy stack deals minimum damage, 3 rounds","вражеский отряд наносит минимальный урон, 3 раунда"
+"an enemy stack −3 Attack, 3 rounds","вражеский отряд: −3 к атаке, 3 раунда"
+"an enemy stack −20 % initiative and −1 speed, 3 rounds; living only","вражеский отряд: −20 % инициативы и −1 к скорости, 3 раунда; только живые"
+"an own undead stack +2 Attack and Defense, 3 rounds","свой отряд нежити: +2 к атаке и защите, 3 раунда"
+marks the dead of the last battles in radius 10: the hero's next battle there raises +10 % with Necromancy,помечает павших в недавних боях в радиусе 10: некромантия поднимет на 10 % больше в следующем бою героя на этом месте
+50 damage to a living enemy stack; an own stack (the caster's choice) heals half of it,50 урона живому вражескому отряду; свой отряд (на выбор) лечится на половину этого урона
+revives 60 health of an own undead stack's dead (they stay),возвращает павшим своего отряда нежити 60 здоровья (они остаются)
+30 damage to every living stack in a 3 × 3 area (own too),30 урона каждому живому отряду в области 3 × 3 (своим тоже)
+"an enemy stack −2 morale and −1 luck, 3 rounds","вражеский отряд: −2 к морали и −1 к удаче, 3 раунда"
+shows the next week's event and the armies of the enemy heroes in sight,показывает событие следующей недели и армии видимых вражеских героев
+"after the battle, skeletons worth 15 % of the slain enemies' health join the army (on top of Necromancy)",после боя к армии присоединяются скелеты на 15 % здоровья убитых врагов (вдобавок к некромантии)
+every living stack on the battlefield takes 30 (own too),каждый живой отряд на поле получает 30 урона (свои тоже)
+an enemy stack takes 50 % of the damage it has dealt this battle,"вражеский отряд получает 50 % урона, который нанес в этом бою"
+"a line of 5 cells of bone, 3 rounds: blocks movement and shots; own undead walk through it","полоса из 5 клеток с костями, 3 раунда: преграждает путь и выстрелы; своя нежить проходит насквозь"
+"an enemy stack loses 5 % of its creatures each round, 3 rounds; living only","вражеский отряд теряет 5 % существ каждый раунд, 3 раунда; только живые"
+"an own stack heals 30 % of the damage it deals and can revive its dead, 3 rounds","свой отряд лечится на 30 % нанесенного урона и может вернуть павших, 3 раунда"
+every living stack loses 10 % of its creatures (own too; at least 1),каждый живой отряд теряет 10 % существ (свои тоже; не меньше 1)
+35 damage to every stack in a 3 × 3 area,35 урона каждому отряду в области 3 × 3
+"an own stack +30 % melee damage, 3 rounds","свой отряд: +30 % урона в ближнем бою, 3 раунда"
+"an enemy stack takes +20 % damage from every attack, 3 rounds","вражеский отряд получает +20 % урона от каждой атаки, 3 раунда"
+45 damage to an enemy stack,45 урона вражескому отряду
+"until the end of the day the hero's army moves on lava, wasteland and cursed lands as native terrain","до конца дня армия героя идет по лаве, пустоши и проклятым землям как по родной местности"
+"an enemy stack flees: it cannot attack, 2 rounds, and retaliates at half",вражеский отряд бежит: не атакует 2 раунда и отвечает вполсилы
+"an enemy stack attacks the nearest stack, friend or foe, on its next turn","вражеский отряд в свой следующий ход атакует ближайший отряд, свой или чужой"
+"a line of 5 burning cells, 3 rounds; a stack entering or starting in it takes 30","полоса из 5 горящих клеток, 3 раунда; отряд, который входит в нее или начинает в ней ход, получает 30 урона"
+"Inferno Imps for the battle, 80 health worth","бесы Инферно на время боя, всего 80 здоровья"
+an own stack loses 10 % of its creatures (at least 1); the hero gains mana equal to the health lost / 5,свой отряд теряет 10 % существ (не меньше 1); герой получает ману: 1/5 потерянного здоровья
+"100 damage to a stack, burning 15 a round, 3 rounds","100 урона отряду, затем горение: 15 за раунд, 3 раунда"
+70 damage to every stack in a 3 × 3 area,70 урона каждому отряду в области 3 × 3
+"an own stack +5 Attack and +2 speed; it loses 10 % of its creatures at the end of each round, 3 rounds","свой отряд: +5 к атаке и +2 к скорости; в конце каждого раунда теряет 10 % существ, 3 раунда"
+"a stack of Inferno Horned Demons for the battle, 250 health worth","отряд рогатых демонов Инферно на время боя, всего 250 здоровья"
+160 damage to every stack in a column of the battlefield,160 урона каждому отряду в одном столбце поля боя
+every stack on the battlefield takes 120 (Armageddon),каждый отряд на поле боя получает 120 урона (Армагеддон)
+an enemy stack below 25 % of its starting health is destroyed; else 100 damage,"вражеский отряд, у которого осталось меньше 25 % исходного здоровья, уничтожен; иначе 100 урона"
+"an enemy stack cannot see: it does not act until hit or 2 rounds pass, retaliates at half","вражеский отряд слепнет: не действует, пока его не ударят или не пройдут 2 раунда, отвечает вполсилы"
+"an own stack takes −50 % ranged damage and cannot be targeted by spells of level 1, 3 rounds","свой отряд получает −50 % урона от стрельбы, заклинания 1-го уровня в него не направить, 3 раунда"
+"an enemy shooting stack forgets how to shoot (melee only), 3 rounds","вражеский отряд стрелков забывает, как стрелять (только ближний бой), 3 раунда"
+"30 damage to an enemy stack, ignores Defense","30 урона вражескому отряду, защита не помогает"
+"the hero's army shows only as ""a few"", ""many"" … to other players, a week","другие игроки видят армию героя только как «горстка», «много»…, неделю"
+moves an own stack to a free cell in shadow (not next to an enemy),переносит свой отряд на свободную клетку в тени (не рядом с врагом)
+"an enemy stack moves and attacks at random, 1 round","вражеский отряд движется и атакует наугад, 1 раунд"
+"a 5 × 5 area: shots into or out of it are halved, 3 rounds","область 5 × 5: выстрелы в нее и из нее вдвое слабее, 3 раунда"
+"an enemy stack −2 morale and loses retaliation, 2 rounds","вражеский отряд: −2 к морали и без ответных ударов, 2 раунда"
+"shows the town screen (buildings, garrison, the hero inside) of an enemy town in sight","показывает экран видимого вражеского города (здания, гарнизон, герой внутри)"
+an enemy stack −2 morale for the battle,вражеский отряд: −2 к морали до конца боя
+the caster controls an enemy stack of up to 300 health for its next turn,вражеский отряд со здоровьем до 300 подчиняется заклинателю в свой следующий ход
+"every enemy stack −20 % initiative and −1 luck, 2 rounds","каждый вражеский отряд: −20 % инициативы и −1 к удаче, 2 раунда"
+"an own stack cannot be targeted by attacks or spells until it acts, 2 rounds","свой отряд нельзя выбрать целью атаки или заклинания, пока он не начнет действовать, 2 раунда"
+"140 damage, ignores Defense","140 урона, защита не помогает"
+an enemy stack fights for the caster for 2 rounds,вражеский отряд сражается за заклинателя 2 раунда
+"the hero moves up to 6 cells in a straight line to an explored tile, crossing obstacles except impassable rock; once a day","герой переносится по прямой на расстояние до 6 клеток на разведанное место через любые препятствия, кроме непроходимых скал; раз в день"
+#
+# Artifacts: descriptions
+struck from a cold coal of the last Wheel fire; soldiers swear it is still warm,"выбит из остывшего угля последнего пожара Колеса; солдаты клянутся, что он до сих пор теплый"
+"a coal in a cage of wire, fed by whoever wears it. A piece of the Wizard's Well","уголек в проволочной клетке, кормится тем, кто его носит. Часть артефакта «Колодец волшебника»"
+worn through three crusades; the soles remember every road,пережили три крестовых похода; подошвы помнят каждую дорогу
+soaked in every terrain once,по разу промок в каждой местности
+a ring of plain iron: whoever lost it never returned for it,"простое железное колечко: кто его потерял, тот за ним не вернулся"
+Academy messengers wear it between the peaks,его носят гонцы Академии на пути от пика к пику
+"dented, honest and painted over three times","помятый, честный, трижды перекрашенный"
+"the dwarves sold their last shields to Haven, and then their halls","гномы продали Ордену последние щиты, а потом и свои чертоги"
+an old sword; what it cut was worth the edge,"старый меч; то, что он разрубил, стоило испорченного лезвия"
+Stronghold axes are made to be lost and taken back,"топоры Орды делают для того, чтобы терять их и отбирать назад"
+the Necropolis arms its dead with what they were buried with. A piece of the Regalia of the Undead King,"Некрополис вооружает мертвецов тем, с чем их похоронили. Часть артефакта «Регалии короля нежити»"
+the Academy's apprentices wear it until they can afford better,"его носят ученики Академии, пока не заработают на что-нибудь получше"
+"the Sylvan carved it for a unicorn's rider, who did not come back",в Лесном союзе его вырезали для всадника на единороге; всадник не вернулся
+the scribe kept writing after he died; the helmet kept him company. A piece of the Regalia of the Undead King,писец продолжал писать и после смерти; шлем составлял ему компанию. Часть артефакта «Регалии короля нежити»
+"Sylvan bark, given freely by a tree that was dying anyway","кора из Лесного союза; ее подарило дерево, которое и так умирало"
+"ribs of an earlier owner, fitted to the next. A piece of the Regalia of the Undead King","ребра прежнего владельца, подогнанные по следующему. Часть артефакта «Регалии короля нежити»"
+"a coin worn smooth, said to always arrive on the right day","стертая до гладкости монета; говорят, она всегда попадает в руки в нужный день"
+rumoured to have felled a tree twice,"по слухам, свалил одно дерево дважды"
+"the flame never goes out, even in the rain",огонь в ней не гаснет даже под дождем
+Dungeon-sewn; the ore in it is never quite the ore that went in,"сшита в Лиге Теней; руда в ней всегда немного не та, что туда клали"
+strung from teeth; a Bestiary hunter's gift,зубы на шнурке; подарок охотника из Бестиария
+wax and prayer; Haven's chapels burn these by the thousand,воск и молитва; в часовнях Ордена такие жгут тысячами
+Haven's outriders carry the news of every lost province first,разъезды Ордена первыми привозят весть о каждой потерянной провинции
+"brass from a drowned ruin; the lens shows what is there, mostly","латунь из затонувших руин; стекло показывает то, что есть, — в основном"
+the unicorn gave it; the Sylvan do not say what they gave back. A piece of the Bow of the Sharpshooter,"единорог подарил ее сам; что ему дали взамен, в Лесном союзе не говорят. Часть артефакта «Лук снайпера»"
+"a green band; the Sylvan say it was a vine, and still is. A piece of the Elixir of Life","зеленый ободок; в Лесном союзе говорят, что он был лозой и остается ею. Часть артефакта «Эликсир жизни»"
+"an apprentice's collar, worn until the spells stop slipping. A piece of the Ring of the Magi","воротник ученика; его носят, пока заклинания не перестанут срываться. Часть артефакта «Кольцо магов»"
+"Academy brass, engraved on the inside with a proof nobody has finished. A piece of the Ring of the Magi","латунь Академии; внутри выгравировано доказательство, которое никто не довел до конца. Часть артефакта «Кольцо магов»"
+the lining is a star chart of a sky Vael no longer has. A piece of the Ring of the Magi,"подкладка — карта звездного неба, которого в Ваэле больше нет. Часть артефакта «Кольцо магов»"
+forged when the sun first dimmed; the wearer sees the dark earlier than others,"выкована, когда солнце впервые померкло; кто ее носит, видит тьму раньше прочих"
+"Inferno iron; it thinks along with the wearer, and disagrees",железо Инферно; думает вместе с владельцем и не соглашается
+a bone token with a hole in it; the bearer's arrows find whatever hid,"костяной жетон с дыркой; стрелы владельца находят все, что спряталось"
+"holds a finger bone of a saint, or of whoever was nearest","внутри — фаланга пальца святого или того, кто оказался поблизости"
+Sylvan silver; the hunt it was made for never ended. A piece of the Bow of the Sharpshooter,"серебро Лесного союза; охота, для которой его сделали, так и не кончилась. Часть артефакта «Лук снайпера»"
+a pebble from the Conflux's mechanism; thoughts slide off it,камешек из механизма Сопряжения; мысли с него соскальзывают
+Academy glass with a spark in it that never settles. A piece of the Wizard's Well,"стекло Академии с искрой, которая никак не успокоится. Часть артефакта «Колодец волшебника»"
+"it hums at dawn, the only thing on Vael that still does. A piece of the Wizard's Well","гудит на рассвете — единственное, что в Ваэле еще на это способно. Часть артефакта «Колодец волшебника»"
+spun from moss that grows only in dying groves,"соткана из мха, который растет только в умирающих рощах"
+it pulls toward wherever the wind is going,"тянет туда, куда дует ветер"
+"riveted in the cathedral-forges of Haven; the rivets are blessed, the plate is not comfortable","склепаны в соборных кузницах Ордена; заклепки освящены, латы неудобны"
+the basilisk was not dead when the cult began to sew,"когда культ взялся за иглу, василиск был еще жив"
+every clan that wore it added a strap,"каждый клан, который ее носил, добавлял по ремню"
+"still smoking; Inferno smiths call that ""fresh""",еще дымится; кузнецы Инферно называют это «свежий»
+"a Sylvan blade-dancer's twin, the other half never found",один из парных клинков танцора из Лесного союза; второго так и не нашли
+swung by the swamp's champions; the spikes are teeth,им машут лучшие бойцы болот; шипы — это зубы
+a stone on a log; the clans have never needed better,камень на бревне; лучшего кланам никогда не требовалось
+the Inferno reaps every age; this is the tool,Инферно пожинает каждый век; вот чем
+strung with the hair of an elf who forgot whose it was. A piece of the Bow of the Sharpshooter,"тетива — из волос эльфа, забывшего, чьи они. Часть артефакта «Лук снайпера»"
+quenched in the cinders of a burned city,закалена в золе сожженного города
+it stays wet; the swamp cults say that is how you know it is alive,"не высыхает; болотные культы говорят: так видно, что он живой"
+"a gate of a Haven city that fell, cut down to a shield","ворота павшего города Ордена, обрезанные до размеров щита"
+Necropolis lawyers wear it; they prefer the winning side of the ledger,"его носят законники Некрополиса; им по душе та страница счетов, что в плюсе"
+a Chaos pact in a band of gold; the flame inside does not like being looked at,"договор с Хаосом в золотом ободке; пламя внутри не любит, когда на него смотрят"
+Academy-cut from a spring that runs upward,"вырезано в Академии из родника, который течет вверх"
+stitched from the hide of a beast that ran every circuit of the Wheel,"сшиты из шкуры зверя, пробежавшего все обороты Колеса"
+"the outriders' second pair, for the last road",вторая пара разъездов Ордена — для последней дороги
+"the Inferno's demons gift these, and always want them back",демоны Инферно дарят такие и всегда хотят их обратно
+dark-elves wear it to remember the surface; they say it helps them forget,"темные эльфы носят его, чтобы помнить о поверхности; говорят, он помогает забыть"
+Stronghold clans carry these to every war; the beat is older than the clan,кланы Орды берут его на каждую войну; этот ритм старше самого клана
+"Academy glassware; the vials never run dry, and never explain why",стекло Академии; склянки никогда не пустеют и никогда не объясняют почему
+a Necropolis bookkeeper's crown jewel; every entry in it is a promise,сокровище счетовода из Некрополиса; каждая запись в ней — обещание
+"Haven collects for the light; the purse is never empty, and never full",Орден собирает на свет; кошель никогда не пуст и никогда не полон
+paid into by every age that ended,"в нее платил каждый век, который кончился"
+windfall only; the wardens never cut,только валежник: хранители никогда не рубят
+sap from a tree the Sylvan will not name. A piece of the Elixir of Life,"сок дерева, имени которого в Лесном союзе не назовут. Часть артефакта «Эликсир жизни»"
+"ground in the Academy, focused on the edge of every map","отшлифовано в Академии, наведено на край каждой карты"
+"a statue of the army that held the last lit city for a year, broken up so that no one lord would own it. A piece of the Statue of Legion","статуя армии, которая год держала последний освещенный город; ее разбили, чтобы она не досталась одному лорду. Часть артефакта «Статуя легиона»"
+Stronghold chains a chieftain to the field; the field remembers. A piece of the Shackles of War,Орда приковывает вождя к полю боя; поле помнит. Часть артефакта «Кандалы войны»
+Haven's healers pass it hand to hand down the line of the wounded. A piece of the Elixir of Life,лекари Ордена передают его из рук в руки вдоль ряда раненых. Часть артефакта «Эликсир жизни»
+it sheds a shard at every dawn and is never the lighter for it. A piece of the Cornucopia,на каждом рассвете роняет осколок и ничуть не становится легче. Часть артефакта «Рог изобилия»
+the Inferno's smiths wear it to keep their forges honest. A piece of the Cornucopia,"кузнецы Инферно носят его, чтобы горны не лгали. Часть артефакта «Рог изобилия»"
+the stopper is the hard part; nobody has made a second. A piece of the Cornucopia,самое трудное в нем — пробка; второй никто не сделал. Часть артефакта «Рог изобилия»
+Haven forged it to judge the dead; it has never found one innocent. A piece of the Angelic Alliance,"Орден выковал его, чтобы судить мертвых; невиновных он пока не нашел. Часть артефакта «Союз ангелов»"
+"the lion on it was painted over a dragon, and over something older under that. A piece of the Angelic Alliance","льва написали поверх дракона, а дракона — поверх чего-то еще более старого. Часть артефакта «Союз ангелов»"
+"strung with the last light of the sun, which is why the sun is dimmer. A piece of the Angelic Alliance",нанизано на последние лучи солнца; оттого солнце и потускнело. Часть артефакта «Союз ангелов»
+"the wings were a seraph's, given at the oath; they still stir when bells ring. A piece of the Angelic Alliance","крылья на нем — от серафима, отданы при клятве; они вздрагивают, когда звонят колокола. Часть артефакта «Союз ангелов»"
+each angel of the oath struck one rivet into it; no two counts agree. A piece of the Angelic Alliance,"каждый ангел клятвы вбил в него одну заклепку; сколько ни считай, число не сходится. Часть артефакта «Союз ангелов»"
+"the Firstborn made one for each of the four things the world is made of, and do not say what the fifth would be","Перворожденные сделали по одной на каждую из четырех вещей, из которых сложен мир, и не говорят, какой была бы пятая"
+"a splinter of the mechanism, warm; the Conflux wardens say it is not theirs to guard","осколок механизма, теплый; стражи Сопряжения говорят, что охранять его не их дело"
+gold sand that never quite finishes falling; Academy scholars have studied it for six ages,"золотой песок, который никак не досыплется; ученые Академии изучают их шестой век мира"
+first raised at the Siege of the Last Light; Haven says the light was not the sun,"впервые поднято при осаде Последнего Света; Орден говорит, что тем светом было не солнце"
+worn by the first Archdevil; the demons say it is a loan,"ее носил первый архидьявол; демоны говорят, что это в долг"
+every scholar who wore it wrote one page of the same book,"каждый ученый, который ее носил, написал по странице одной и той же книги"
+a relic of a dragon that died in an earlier turning,"останки дракона, умершего в одном из прежних оборотов"
+it cut the first age from the second; nobody has cleaned it since,он отрезал первый век от второго; с тех пор его никто не чистил
+passed to every Stronghold chieftain; none has lost a fight with it,переходит от вождя к вождю Орды; с ним не проиграл еще никто
+shed by a Firstborn dragon that remembers the world before the Wheel,"сброшен драконом-Перворожденным, который помнит мир до Колеса"
+a plate of the Wheel's housing; magic does not like to touch it,пластина с кожуха Колеса; магия не любит к ней прикасаться
+"a stone from the first city's wall, still standing somewhere without it","камень из стены первого города; стена где-то еще стоит, без него"
+woven by the Dungeon from the dark between two words,соткан Лигой Теней из темноты между двумя словами
+Sylvan heartwood; the treant that guarded it died with its roots in the soil,"сердцевина дерева из Лесного союза; энт, который его охранял, умер, не вынув корней из земли"
+Dungeon-made: the dark does not forgive being looked at,"сделано в Лиге Теней: темнота не прощает, когда на нее смотрят"
+something looked back from the water; the cult says it is not a threat,"что-то посмотрело из воды в ответ; культ говорит, что это не угроза"
+"the last dragon's hoard; the dragon is not quite the last, and wants it back",сокровище последнего дракона; дракон не совсем последний и хочет его назад
+it will not sprout on Vael; the Sylvan keep trying,в Ваэле оно не взойдет; Лесной союз не сдается
+the pages fill as they are read and are blank again when it is closed,"страницы заполняются, пока их читают, и снова пусты, когда он закрыт"
+"the Academy built a city around it; the city froze, the well did not. Assembled","Академия построила вокруг него город; город замерз, колодец — нет. Собран из частей"
+"whole again, it remembers the year it held the city, and the city's levies come back to it. Assembled","снова целая, она помнит год, когда держала город, и городское ополчение возвращается к ней. Собрана из частей"
+the chieftain who wore all three never left a field; neither did anyone else. Assembled,"вождь, носивший все три, ни разу не ушел с поля; остальные тоже. Собраны из частей"
+"the Sylvan brewed it once, for a war they then did not have to fight. Assembled","в Лесном союзе его сварили однажды, для войны, которой потом не случилось. Собран из частей"
+"the Academy's first chancellor wore it, and every chancellor since has claimed to. Assembled","его носил первый ректор Академии, и каждый ректор с тех пор уверяет, что носит тоже. Собрано из частей"
+a horn of the Firstborn's last harvest; it gives until the giver is forgotten. Assembled,"рог с последней жатвы Перворожденных; он дает, пока дарителя не забудут. Собран из частей"
+"Haven's last oath, sworn by angels who have not been seen since. Assembled",последняя клятва Ордена; давшие ее ангелы с тех пор не показывались. Собран из частей
+the king was buried in three graves so he would not rise; he rose three times. Assembled,"короля похоронили в трех могилах, чтобы он не встал; он встал трижды. Собраны из частей"
+whoever holds it does not miss; the Sylvan say that is the curse. Assembled,"кто его держит, тот не промахивается; в Лесном союзе говорят, что в этом и проклятие. Собран из частей"
+"a level 1 spell, written when found. Academy copyists sell them by the dozen, and the good ones still smell of the lamp","заклинание 1-го уровня; какое — станет ясно при находке. Переписчики Академии продают их дюжинами, и хорошие еще пахнут лампой"
+"a level 2 spell, written when found; the seal is the copyist's promise that it was read back once","заклинание 2-го уровня; какое — станет ясно при находке; печать — обещание переписчика, что свиток перечитали хотя бы раз"
+"a level 3 spell, written when found; few hands are steady enough, and fewer survive the proofreading","заклинание 3-го уровня; какое — станет ясно при находке; твердых рук для этого мало, а переживших вычитку еще меньше"
+"a level 4 spell; never found by chance, only where the map's author laid it","заклинание 4-го уровня; случайно его не найти, только там, где его положил автор карты"
+"the cup the first kings of the Wheel drank the oath from, buried when the last of them fell; it cannot be sold, and a town it is brought to raises a monument around it","чаша, из которой первые короли Колеса пили за клятву; ее зарыли, когда пал последний из них. Продать ее нельзя, а город, куда ее принесут, воздвигнет вокруг нее монумент"
+#
+# Artifact sets: descriptions
+the hero's army is native to every terrain it walks on,"для армии героя родная любая местность, по которой она идет"
+the pieces' penalties made up,штрафы частей комплекта возмещены
+#
+# Rumours
+north,на севере
+north-east,на северо-востоке
+east,на востоке
+south-east,на юго-востоке
+south,на юге
+south-west,на юго-западе
+west,на западе
+north-west,на северо-западе
+middle,в центре
+depths,в недрах
+The roads are safer near the towns; the wild places keep their own counsel.,Близ городов дороги спокойнее; глушь держит свои мысли при себе.
+A captain swears every stack fights harder with a hero who has seen its kind before.,"Один капитан клянется: отряд бьется злее, если герой уже встречал таких бойцов."
+"Drink at a well before a long march, the old soldiers say, and the spells come back to you.","Перед долгим походом напейся из колодца, говорят старые солдаты, и заклинания к тебе вернутся."
+A town with a marketplace pays better for ore the more marketplaces its lord holds.,"Чем больше рынков у лорда, тем лучше в его городах платят за руду."
+The astrologers watch the turn of every week; some weeks a whole kind of creature multiplies.,"Астрологи следят за сменой недель; бывает неделя, когда плодится целый род существ."
+Diggers who know where to look find the Grail beneath the obelisks' hints.,"Кто умеет искать, выкопает Грааль там, куда указывают обелиски."
+A castle's walls and towers have turned back armies twice their garrison's size.,Стены и башни замка обращали вспять армии вдвое больше его гарнизона.
+"Heroes who lost their armies come back to the taverns in time, hoping to be hired again.","Герои, потерявшие армию, со временем возвращаются в таверны и надеются, что их снова наймут."
+Travellers say {strongest} fields the mightiest host in the land.,Путники говорят: самое могучее войско в стране выставляет {strongest}.
+Merchants whisper that {richest} sits on the deepest treasury of any lord.,"Купцы шепчутся: полнее всех казна, на которой сидит {richest}."
+{mosttowns} is said to hold the most towns: {towns} of them.,"Говорят, больше всего городов держит {mosttowns}. Числом — {towns}."
+A shepherd swears the {treasure} lies unclaimed somewhere in the {where} of the land.,"Пастух клянется: где-то {where} страны лежит, никем не занято, сокровище: {treasure}."
+They say a hero who walks the {where} will stumble on the {treasure}.,"Говорят, кто бродит {where} страны, наткнется на сокровище: {treasure}."
+#
+# Riddles
+"What has a mouth but never eats, a bed but never sleeps?","Что вечно бежит, но никогда не встает с ложа?"
+A river,Река
+A cave,Пещера
+A well,Колодец
+"What follows you all day and vanishes at night, though it never leaves?","Что весь день ходит следом, а ночью исчезает, хотя никуда не уходит?"
+Your shadow,Ваша тень
+Your horse,Ваша лошадь
+Your army,Ваша армия
+What grows when it eats and dies when it drinks?,"Что растет, когда ест, и умирает, когда пьет?"
+Fire,Огонь
+A dragon,Дракон
+A wolf,Волк
+"What devours all things: birds, beasts, trees and flowers, gnaws iron and grinds stone?","Что пожирает все: птиц, зверей, деревья и цветы, грызет железо и мелет камень?"
+Time,Время
+A siege engine,Осадная машина
+A plague,Чума
+What breaks as soon as you name it?,"Что нарушится, стоит только это назвать?"
+Silence,Тишина
+An oath,Клятва
+A spell,Заклинание
+"A box without hinges, key or lid, yet golden treasure inside is hid.","Ларец без петель, замка и крышки, а внутри спрятано золото."
+An egg,Яйцо
+A chest,Сундук
+A crown,Корона
+I speak without a mouth and hear without ears. What am I?,Говорю без рта и слышу без ушей. Что я такое?
+An echo,Эхо
+A ghost,Призрак
+A scroll,Свиток
+"The more you take, the more you leave behind.","Чем больше сделаешь, тем больше оставишь позади."
+Footsteps,Шаги
+Gold,Золото
+Prisoners,Пленные
+"Cities without houses, forests without trees, rivers without water.","Города без домов, леса без деревьев, реки без воды."
+A map,Карта
+A desert,Пустыня
+A dream,Сон
+"Tall when young, short when old, I weep while I work.","В юности рост большой, в старости маленький, а за работой — слезы."
+A candle,Свеча
+A soldier,Солдат
+A tree,Дерево
+#
+# Signs of a random map
+"Turn back, traveller. Or do not: the road does not care.","Поверни назад, путник. Или не поворачивай: дороге все равно."
+Beyond this point the maps are only guesses.,Дальше карты только гадают.
+The last one through here left in a hurry.,"Последний, кто здесь прошел, очень спешил."
+Water ahead. Probably.,Впереди вода. Наверное.
+Mind the wolves. The wolves do not mind you.,"Осторожно, волки. Волкам осторожность ни к чему."
+"Here the old kings fought, and nobody remembers why.","Здесь сражались старые короли, и никто не помнит почему."
+"Treasure hunters, keep to the path.","Искатели сокровищ, не сходите с тропы."
+This land belongs to whoever holds it.,"Эта земля принадлежит тому, кто ее удержит."
+"Rest here, if you dare to.","Отдохните здесь, если не боитесь."
+Every path leads somewhere. Not every somewhere is kind.,Каждая тропа куда-то ведет. Не всякое «куда-то» приветливо.
+The guards were paid until the end of the month.,Охране заплачено до конца месяца.
+"No tolls today. Tomorrow, who knows.",Сегодня без пошлины. Завтра — кто знает.
+#
+# Texts with something filled in
+Scroll of {spell},Свиток: {spell}
+{template} {size}×{size} #{seed},{template} {size}×{size} #{seed}
+"Bring me the {artifact}, and {amount} gold is yours.","Принесите мне эту вещь, и {amount} золота ваши: {artifact}."
+"Bring me the {artifact}, and {amount} experience is yours.","Принесите мне эту вещь, и {amount} опыта ваши: {artifact}."
+"Come back when you have reached level {level}, and {amount} gold is yours.","Возвращайтесь, когда достигнете уровня {level}, и {amount} золота ваши."
+"Come back when you have reached level {level}, and {amount} experience is yours.","Возвращайтесь, когда достигнете уровня {level}, и {amount} опыта ваши."
+#
+# Templates
+Two against two,Двое на двое
+Two teams of two. Allies share a camp behind their starts and a guarded path between them; the camps meet at a strong front and two contested flanks.,Две команды по двое. У союзников общий лагерь за стартовыми зонами и охраняемая тропа между ними; лагеря сходятся на сильном фронте и двух спорных флангах.
+Deep Roots,Глубокие корни
+"Four players. Each start has a field beside it on the surface; a gate in the field leads down to a cave, and the caves ring a deep core with the best treasure. Teams of two fit. Mirrored by a quarter turn on each level.","Четыре игрока. Рядом с каждым стартом на поверхности — поле; врата в поле ведут вниз, в пещеру, а пещеры кольцом окружают глубинное ядро с лучшими сокровищами. Подходит для команд по двое. Симметрия: четверть оборота на каждом уровне."
+Duel,Дуэль
+"Two players, one rich centre. Each start zone has a safe treasure zone behind it and both fight for the junction.","Два игрока, один богатый центр. За каждой стартовой зоной лежит безопасная зона сокровищ, а бьются обе за узел."
+Free for all,Каждый сам за себя
+"Four players, each with a safe treasure zone; the reserves are ringed together and all lead to a rich hub. Mirrored by a quarter turn: every start is the same.","Четыре игрока, у каждого безопасная зона сокровищ; эти запасные зоны связаны в кольцо и все ведут к богатому центру. Симметрия: четверть оборота, все старты одинаковы."
+Eight kingdoms,Восемь королевств
+"Eight players, four on the surface and four underground, each with a safe reserve; the reserves of a level are ringed together and lead to its hub, and a guarded gate joins the two hubs. Mirrored by a quarter turn on each level.","Восемь игроков, четверо на поверхности и четверо под землей, у каждого безопасная запасная зона; запасные зоны уровня связаны в кольцо и ведут к его центру, а оба центра соединяют охраняемые врата. Симметрия: четверть оборота на каждом уровне."
+Frostheart,Ледяное сердце
+"Two rich starts with a short front between them, a snow heart in the middle that every zone touches, a wing for each start and a far zone they share. Blue border guards hold the starts' ways into the heart; the blue Keymaster's Tent is in the far zone.","Два богатых старта с коротким фронтом между ними, снежное сердце посередине, которого касается каждая зона, свое крыло у каждого старта и общая дальняя зона. Пути со стартов в сердце держат синие пограничные стражи; синий шатер ключника стоит в дальней зоне."
+Mirror duel,Зеркальная дуэль
+"Two players on a map that is the same on both sides of an axis drawn from the seed: a start, a guarded treasure zone each, and a strong middle between them.","Два игрока на карте, одинаковой по обе стороны оси, которую задает зерно: у каждого старт и охраняемая зона сокровищ, а между ними сильная середина."
+Six Banners,Шесть знамен
+"Six players in a ring. A border zone between each pair of neighbours holds two rare mines, so every start has each rare resource next door; the hub in the middle has two towns. Teams of two or three fit.","Шесть игроков по кругу. В пограничной зоне между соседями — две шахты редких ресурсов, так что у каждого старта рядом есть все редкие ресурсы; в центре два города. Подходит для команд по двое или трое."
+Three Crowns,Три короны
+"Three players in a triangle. Each start has a private larder behind it, each pair of starts shares a march, and the strong crown in the middle is reached from every march.","Три игрока в треугольнике. За каждым стартом — личная кладовая, у каждой пары стартов — общее пограничье, а в сильную корону посередине можно попасть из любого пограничья."
+Twin Vales Large,Две долины (большие)
+"A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start between a meadow and a fen, and strongly held heights beyond both, enough for one to three months.","Турнир на двоих: каждый игрок растит силы в своей долине, отрезанной от чужой и точно такой же. Старт между лугом и топью, а за ними высоты с сильной охраной; хватит на один — три месяца."
+Twin Vales Small,Две долины (малые)
+"A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start and a guarded vale behind it, enough for two to four weeks.","Турнир на двоих: каждый игрок растит силы в своей долине, отрезанной от чужой и точно такой же. Старт и охраняемая долина за ним; хватит на две — четыре недели."
+Twin Vales,Две долины
+"A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start, a vale with a town behind it and strongly held heights at the far end, enough for a month.","Турнир на двоих: каждый игрок растит силы в своей долине, отрезанной от чужой и точно такой же. Старт, за ним долина с городом, а в дальнем конце — высоты с сильной охраной; хватит на месяц."
+#
+# Landscape stamps
+Abandoned battlefield,Заброшенное поле битвы
+Abandoned fishery,Заброшенный рыбный промысел
+Ancient sanctuary,Древнее святилище
+Desert caravan stop,Караванная стоянка в пустыне
+Fishing landing,Рыбацкая пристань
+Forest hunting lodge,Охотничий домик в лесу
+Forgotten civilization,Забытая цивилизация
+Frozen expedition camp,Замерзший лагерь экспедиции
+Haunted village,Деревня с привидениями
+Mountain mining camp,Горный лагерь рудокопов
+Riverside village,Деревня у реки
+Smuggler's cove,Бухта контрабандистов
+Volcanic fortress approach,Подступы к крепости у вулкана
+Witch's marsh,Ведьмина топь
+#
+# Campaigns
+Border Watch,Пограничный дозор
+"A sample campaign of three maps: learn the border road in the prologue, hold the Grey Ford against the Ashen Court's vanguard, then carry the fight to the Ashen Gate. Placeholder story.","Пример кампании из трех карт: изучите пограничную дорогу в прологе, удержите Серый Брод против авангарда Пепельного двора, затем перенесите войну к Пепельным Вратам. Сюжет временный."
+Prologue: The Border Road,Пролог: Пограничная дорога
+"Greywatch keeps Haven's eastern border. Maren Holt, newly made its captain, rides out to learn the border road, and to see what the dead have raised beyond the river.","Грейвотч стережет восточную границу Ордена. Марен Холт только что стала его капитаном и выезжает изучить пограничную дорогу — и посмотреть, что мертвецы подняли за рекой."
+The Hollow Keep is taken. But the riders bring worse news: the Ashen Court's vanguard is gathering at the Grey Ford.,Полая Крепость взята. Но всадники везут вести похуже: авангард Пепельного двора собирается у Серого Брода.
+The Grey Ford,Серый Брод
+The Ashen Court stirs beyond the Grey Ford. Haven sends Maren Holt to hold the crossing and burn the outpost the dead have raised on our side of the river.,"За Серым Бродом шевелится Пепельный двор. Орден посылает Марен Холт удержать переправу и сжечь заставу, которую мертвецы подняли на нашем берегу."
+"The outpost burns. Beyond the river the road climbs towards the Ashen Gate, where the vanguard gathers.","Застава горит. За рекой дорога поднимается к Пепельным Вратам, где собирается авангард."
+The Ashen Gate,Пепельные Врата
+Maren crosses the river with what is left of her company. The Ashen Gate must fall before the Court's main host arrives.,"Марен переходит реку с тем, что осталось от ее отряда. Пепельные Врата должны пасть раньше, чем подойдет главное войско Двора."
+"The Ashen Gate is ours. The border holds, for now.",Пепельные Врата наши. Граница держится. Пока.
+#
+# Map Demo Valley
+Demo Valley,Демо-долина
+Orrin,Оррин
+Sandro,Сандро
+#
+# Map Ember March
+Ember March,Тлеющий рубеж
+"Haven holds the green west, Inferno the burning east. One road crosses the ridge; a narrow pass in the north guards a relic of the old war. Defeat the other side.","Зеленый запад держит Орден, горящий восток — Инферно. Через хребет ведет одна дорога; узкий перевал на севере хранит реликвию старой войны. Победите другую сторону."
+Castlebridge,Каслбридж
+Ashgate,Эшгейт
+I burn without fire and fall without wings. What am I?,Горю без огня и падаю без крыльев. Что я такое?
+A falling star,Падающая звезда
+A torch,Факел
+A hawk,Ястреб
+"North: Castlebridge. South: the mill and the crystal cavern. East: the ridge, and wolves on the road.","Север: Каслбридж. Юг: мельница и кристальная пещера. Восток: хребет, на дороге волки."
+"North: Ashgate. South: the sawmill and the quicksilver works. West: the ridge, and wolves on the road.","Север: Эшгейт. Юг: лесопилка и ртутный завод. Запад: хребет, на дороге волки."
+#
+# Map Two Towns
+Two Towns,Два города
+"Haven's fields and Inferno's furnaces share one road. Grimhollow lies dead between them, and whoever opens its gate commands both. Defeat the other side.","У полей Ордена и печей Инферно одна дорога на двоих. Между ними лежит мертвый Гримхоллоу; кто откроет его ворота, тот повелевает обоими. Победите другую сторону."
+Grimhollow,Гримхоллоу
+"East: the bridge, then Ashgate. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.","Восток: мост, за ним Эшгейт. Юг: Гримхоллоу. Ворота у него с дальней стороны, и живым они не открываются."
+"West: the bridge, then Castlebridge. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.","Запад: мост, за ним Каслбридж. Юг: Гримхоллоу. Ворота у него с дальней стороны, и живым они не открываются."
+#
+# Map Proving Grounds
+Proving Grounds,Поле испытаний
+"Arena. Two realms of your choosing face each other across a wall of rock. Spend the first day building, hiring and gathering; on the second the champions meet in the sealed glade between them.","Арена. Два королевства на ваш выбор стоят друг против друга, между ними стена скал. Первый день уходит на стройку, наем и сборы; на второй чемпионы сходятся на запертой поляне между ними."
+Hero 1,Герой 1
+Hero 2,Герой 2
+Westmarch,Вестмарч
+Eastmarch,Истмарч
+#
+# Map Frostfang Pass
+Frostfang Pass,Перевал Ледяной Клык
+"Arena. A Haven mage holds the frozen north, a Necropolis mage the wasted south; neither has a town. Buy an army at the dwellings with the gold lying about, learn what the shrines and huts teach, and meet in the pass on the second day.","Арена. Маг Ордена держит замерзший север, маг Некрополиса — опустошенный юг; городов нет ни у того, ни у другого. Соберите золото, что лежит вокруг, купите армию в жилищах, узнайте, чему учат святилища и хижины, и на второй день встретьтесь на перевале."
+#
+# Map Four Banners
+Four Banners,Четыре знамени
+"Arena, two against two. Blue and Green hold the west, Red and Yellow the east, each with a realm of its choosing. Allies share their land and may hand each other troops; on the second day each side's strongest hero fights. Stand on your side's combat place to defend on your own ground.","Арена, двое на двое. Синий и Зеленый держат запад, Красный и Желтый — восток, королевство каждый выбирает сам. Союзники делят землю и могут передавать друг другу войска; на второй день сражается сильнейший герой каждой стороны. Встаньте на место битвы своей стороны, чтобы обороняться на своей земле."
+Hero 3,Герой 3
+Hero 4,Герой 4
+Northwatch,Нортвотч
+Southwatch,Саутвотч
+Duskspire,Даскспайр
+#
+# Map Border Watch: Prologue
+Border Watch: Prologue,Пограничный дозор: Пролог
+"Ride the border road from Greywatch, clear it, and take the undead keep beyond the ford.","Проедьте от Грейвотча по пограничной дороге, очистите ее и возьмите крепость нежити за бродом."
+Greywatch,Грейвотч
+Hollow Keep,Полая Крепость
+"Greywatch, on Haven's eastern border. Beyond the river lie the ash fields of the Ashen Court.","Грейвотч, восточная граница Ордена. За рекой лежат пепельные поля Пепельного двора."
+"Riders say the dead have raised a keep on the far bank. Before we hold the border, we must learn its road.","Всадники говорят, что мертвецы подняли крепость на том берегу. Чтобы держать границу, сначала надо узнать ее дорогу."
+"Your hero is Maren Holt. Click a tile to see her path, then click it again, or press Space, to walk. The part of the path she can walk today is marked; the rest she walks on the days after.","Ваша героиня — Марен Холт. Щелкните по клетке, чтобы увидеть путь, затем щелкните еще раз или нажмите пробел, чтобы пойти. Отмечена часть пути, которую она пройдет сегодня; остальное она пройдет в следующие дни."
+"When she has walked as far as she can today, end the day with End turn (Z). Each new day her movement comes back.","Когда она прошла сегодня все, что могла, закончите день кнопкой «Завершить ход» (Z). С каждым новым днем очки движения возвращаются."
+"Greywatch is yours. Open it from the town list to build, one building a day, and to hire the creatures its dwellings raise. Gold comes in every day; the town hall raises more.","Грейвотч ваш. Откройте его из списка городов, чтобы строить, по одному зданию в день, и нанимать существ, которых дают его жилища. Золото приходит каждый день; чем лучше управа, тем больше."
+"Gold, wood and ore lie about the land. Walk onto a pile to take it. A mine is worth more: walk into its entrance, raise your flag, and it pays every day until someone takes it from you.","Вокруг лежат золото, древесина и руда. Наступите на груду, чтобы забрать ее. Шахта ценнее: войдите в нее, поднимите свой флаг, и она будет платить каждый день, пока ее у вас не отберут."
+"Wolves, on the road itself. The dead have driven them west.","Волки, прямо на дороге. Мертвецы погнали их на запад."
+"Monsters guard roads and treasure, and attack a hero who walks next to them. Right-click one to see how many there are and how strong; walk into them to fight. In battle your stacks take turns: click a tile to move, an enemy to attack.","Монстры охраняют дороги и сокровища и нападают на героя, который подходит к ним вплотную. Щелкните по ним правой кнопкой, чтобы узнать, сколько их и насколько они сильны; войдите в них, чтобы сразиться. В бою ваши отряды ходят по очереди: щелкните по клетке, чтобы идти, по врагу — чтобы атаковать."
+"A won battle gives experience. With enough of it a hero gains a level: a primary skill, and a secondary skill you choose. Fallen creatures do not come back; hire more in your towns.","Выигранный бой дает опыт. Когда его достаточно, герой получает уровень: растет основной параметр и один вторичный навык на ваш выбор. Павшие существа не возвращаются; нанимайте новых в городах."
+"A new week: the dwellings in your towns have raised new creatures. Hire them in Greywatch, then bring them to Maren, or let her walk back to fetch them.","Новая неделя: жилища в ваших городах дали новых существ. Наймите их в Грейвотче и отправьте к Марен, или пусть она сама вернется за ними."
+Past the ford the grass turns to ash. On a rise to the north-east stands the Hollow Keep.,За бродом трава превращается в пепел. На возвышенности к северо-востоку стоит Полая Крепость.
+"Bandits hold the ford, and the dead hold the keep. Then we take both.","Брод держат разбойники, крепость — мертвецы. Значит, возьмем и то и другое."
+"An enemy town is taken by walking into its gate and beating the troops that hold it. Then it is yours, with its buildings, its income and its creatures. Take the Hollow Keep to win.","Чтобы взять вражеский город, войдите в его ворота и разбейте войска, которые его держат. Тогда он ваш — со зданиями, доходом и существами. Возьмите Полую Крепость, чтобы победить."
+The keep is ours. Send word to Greywatch: the dead are gathering at the Grey Ford.,Крепость наша. Дайте знать в Грейвотч: мертвецы собираются у Серого Брода.
+The Hollow Keep has fallen: the border road is open.,Полая Крепость пала: пограничная дорога открыта.
+#
+# Map Border Watch 1: The Grey Ford
+Border Watch 1: The Grey Ford,Пограничный дозор 1: Серый Брод
+Hold the Grey Ford and take the undead outpost beyond it.,Удержите Серый Брод и возьмите заставу нежити за ним.
+Ashen Outpost,Пепельная Застава
+"The river is low and the dead do not sleep. Hold the ford, then burn their outpost.","Река обмелела, а мертвецы не спят. Удержите брод, потом сожгите их заставу."
+Scouts sent ahead last night have not come back.,"Разведчики, посланные вперед прошлой ночью, не вернулись."
+Wounded scouts lie in the reeds by the ford. Stop to tend them? The day is short.,В камышах у брода лежат раненые разведчики. Остановиться и помочь им? День короткий.
+Tend them,Помочь им
+Ride on,Ехать дальше
+The scouts will live. They promise to find you again beyond the river.,Разведчики будут жить. Они обещают найти вас за рекой.
+Burn it. Nothing of theirs stays on our side of the river.,"Сжечь. Ничего из того, что им принадлежит, не останется на нашем берегу."
+The Ashen Outpost burns: the Grey Ford is held.,Пепельная Застава горит: Серый Брод удержан.
+#
+# Map Border Watch 2: The Ashen Gate
+Border Watch 2: The Ashen Gate,Пограничный дозор 2: Пепельные Врата
+Take the Ashen Gate before the Court's host arrives.,"Возьмите Пепельные Врата, пока не подошло войско Двора."
+Ford Camp,Лагерь у Брода
+Ashen Gate,Пепельные Врата
+Ash falls like snow on the road to the gate.,"На дорогу к Вратам, как снег, падает пепел."
+Make camp. We strike before their host arrives.,"Разбить лагерь. Ударим раньше, чем подойдет их войско."
+You stopped for us at the ford. We brought friends.,Вы остановились ради нас у брода. Мы привели друзей.
+Their keeper is dust. Now the gate.,Их страж — прах. Теперь Врата.
+Raise our banner over the gate. Let the Court see it.,Поднимите над Вратами наше знамя. Пусть Двор его видит.
+The Ashen Gate has fallen.,Пепельные Врата пали.
+#
+# Map Barrowlands
+Barrowlands,Край курганов
+The kings under the hills have slept for a thousand years. One side would like them to go on sleeping.,"Короли под холмами спят уже тысячу лет. Одна из сторон хотела бы, чтобы они спали и дальше."
+Hero,Герой
+Candlebury,Кэндлбери
+Mournhold,Морнхолд
+Weeping Down,Плачущий Холм
+Lanes End,Конец Тропы
+"Candlebury ends here. Light your lamp, and do not answer if you are called by name.","Здесь кончается Кэндлбери. Зажгите лампу и не отзывайтесь, если вас окликнут по имени."
+Mournhold. Visitors are welcome to stay.,Морнхолд. Гости могут остаться.
+The kings were buried with their guards. Nobody thought to tell the guards when to stop.,"Королей хоронили вместе с их стражей. Никто не подумал сказать страже, когда можно перестать."
+On Hangman's Heath the ropes are new.,На Пустоши Висельника веревки новые.
+"If you hear singing at Lychgate, it is a funeral. If you know the tune, it is yours.","Если у Личгейта слышно пение, это похороны. Если вы знаете мелодию, то ваши."
+"I have buried people here for forty years, and lately I have buried some of them twice. Pay me what I am owed, and I will tell you where the good ones lie.","Я хороню здесь людей сорок лет, а в последнее время кое-кого и по второму разу. Заплатите, что мне причитается, и я скажу, где лежат хорошие."
+"Fifteen hundred. That is forty years of digging, and the overtime.","Полторы тысячи. Сорок лет копки, и еще сверхурочные."
+Paid in full. Take this. He was not using it.,Уплачено сполна. Держите. Ему оно было ни к чему.
+"Candlebury has kept a light in every window since the first king was laid under the hill. This autumn the lights began to go out, one after another.","С тех пор как под холм положили первого короля, в Кэндлбери в каждом окне горел свет. Этой осенью огни стали гаснуть, один за другим."
+"Across the downs, Mournhold has opened its gates. The barrows lie halfway between the two.",По ту сторону холмов открыл ворота Морнхолд. Курганы лежат как раз на полпути.
+the gravedigger's pay,плата могильщика
+#
+# Map Cinder Caldera
+Cinder Caldera,Пепельная кальдера
+"Four forts stand on the slopes of Old Morrow. The mountain has been quiet for a hundred years, and it is tired of being quiet.","На склонах Старого Морроу стоят четыре форта. Гора молчала сто лет, и молчать ей надоело."
+Slagfort,Слагфорт
+Emberhold,Эмберхолд
+Clinker Rock,Шлаковая Скала
+Cinderwatch,Синдервотч
+Smoulder,Смолдер
+Old Morrow. Those who go in are asked to leave their purses with the guard. They will not need them.,Старый Морроу. Входящих просят оставлять кошельки у стражи. Они вам не понадобятся.
+The dragons in the crater are not dead. They are waiting for the mountain to finish.,"Драконы в кратере не мертвы. Они ждут, пока гора закончит."
+Cinderwatch and Smoulder were built to watch the mountain. Now they watch each other.,"Синдервотч и Смолдер построили, чтобы следить за горой. Теперь они следят друг за другом."
+Sulfur is cheap here. Cold water is not.,Сера здесь дешевая. Холодная вода — нет.
+"The mountain is hungry. Feed it, and it will know your name. That is better than you think.","Гора голодна. Накормите ее, и она запомнит ваше имя. Это лучше, чем вы думаете."
+Eight loads of sulfur. Do you hear it rumble? That is not the wind.,"Восемь возов серы. Слышите, как она урчит? Это не ветер."
+"Pour it in, and do not look down.","Сыпьте, и не смотрите вниз."
+A hundred years ago Old Morrow swallowed a dragon city whole. The gold went down with it.,Сто лет назад Старый Морроу целиком проглотил город драконов. Золото ушло вместе с ним.
+This spring the crater wall broke in four places. From the forts on the slopes you can see something shine inside.,Этой весной стена кратера проломилась в четырех местах. Из фортов на склонах видно: внутри что-то блестит.
+"The ground shook in the night. Ash falls on the slopes, and the lava in the riverbeds runs faster than it did last week.","Ночью земля дрожала. На склоны падает пепел, и лава в руслах рек бежит быстрее, чем на прошлой неделе."
+the mountain's price,цена горы
+#
+# Map Deepdelve
+Deepdelve,Глубинные копи
+Two mining companies share one mountain. Their tunnels have met something that was there first.,"Две горные компании делят одну гору. Их туннели встретились с тем, что было там раньше."
+Pickaxe Hill,Холм Кирки
+Lantern Row,Фонарный Ряд
+Undermere,Андермир
+Shaft One. Lamps out means run.,Первый ствол. Погасли лампы — бегите.
+Shaft Two. The company is not responsible for what comes up.,"Второй ствол. Компания не отвечает за то, что поднимается наверх."
+There is a town at the bottom of the mountain. It sends its tax collectors up at night.,На дне горы есть город. По ночам он присылает наверх сборщиков налогов.
+The mushrooms in the west halls glow brighter when you talk. Nobody likes to think why.,"Грибы в западных залах светятся ярче, когда вы говорите. Думать почему никому не хочется."
+Follow the old rails. They were here before the company.,Идите вдоль старых рельсов. Они были здесь до компании.
+"Forty of us went down, and the props gave way behind us. I came out for timber and iron. They are still knocking.","Нас спустилось сорок, и крепь за нами рухнула. Я выбрался за лесом и железом. Они еще стучат."
+"Eight of timber, eight of iron. Quick, before the knocking stops.","Восемь возов древесины, восемь железа. Скорее, пока стук не прекратился."
+Bless you. Come down with me and see their faces.,"Храни вас небо. Спуститесь со мной, увидите их лица."
+"Pickaxe Hill and Lantern Row have dug towards each other for thirty years, each hoping to reach the mother lode first.",Холм Кирки и Фонарный Ряд тридцать лет копали навстречу друг другу: каждый надеялся первым дойти до главной жилы.
+Last week both shafts broke through into the same hall. There were already torches on the walls.,На прошлой неделе оба ствола вышли в один и тот же зал. На стенах уже горели факелы.
+the canary,канарейка
+#
+# Map Glacier Crown
+Glacier Crown,Ледяная Корона
+"Three snowbound valleys, one ring of peaks, and a frozen lake inside it where the lights of a dead college still burn.","Три заснеженные долины, одно кольцо пиков, а внутри — замерзшее озеро, где еще горят огни мертвой коллегии."
+Hoarfrost,Хорфрост
+Palewater,Пейлуотер
+The Star College,Звездная Коллегия
+The Crown Pass. Closed from the first snow to the last thaw. There has been no thaw.,Коронный Перевал. Закрыт от первого снега до последней оттепели. Оттепели не было.
+The masters of the Star College are still at their desks. They have not moved in eighty years.,Магистры Звездной Коллегии все еще сидят за столами. Восемьдесят лет не шевелятся.
+Mammoths go to the Wolfwalk to die. The wolves know it.,Мамонты ходят умирать на Волчью Тропу. Волки об этом знают.
+On the clearest nights a bell rings under the ice.,В самые ясные ночи подо льдом звонит колокол.
+I was sent out for lamp crystals. When I came back the lake was ice and the college was silent. Help me finish the errand.,"Меня послали за кристаллами для ламп. Когда я вернулся, озеро было льдом, а коллегия молчала. Помогите мне закончить поручение."
+Eight crystals were on the list. I still have the list.,В списке было восемь кристаллов. Список до сих пор у меня.
+All eight! My master will be so pleased.,Все восемь! Как обрадуется мой магистр.
+"The Star College stood on an island in the lake. One winter the lake froze, and it did not melt that spring, nor in any spring after.","Звездная Коллегия стояла на острове посреди озера. Однажды зимой озеро замерзло и не растаяло ни той весной, ни одной весной после."
+This year the lights are seen again above the peaks. Three valleys have each sent an army to learn who lit them.,"В этом году над пиками снова видны огни. Три долины послали по армии узнать, кто их зажег."
+the last student,последний ученик
+#
+# Map Harvest Vale
+Harvest Vale,Долина урожая
+"Two towns share one river, one mill road and one good harvest. Only one of them means to keep it.","У двух городов одна река, одна дорога к мельнице и один хороший урожай. Оставить его себе намерен только один."
+Applewick,Эпплвик
+Barleyford,Барлифорд
+"Applewick. Cider, apples, and a warm bed. Riders from Barleyford pay double.","Эпплвик. Сидр, яблоки и теплая постель. Всадникам из Барлифорда — вдвое дороже."
+"Barleyford. The best beer on the river, whatever they say in Applewick.","Барлифорд. Лучшее пиво на реке, что бы там ни говорили в Эпплвике."
+"The miller has not paid his wheelwright, they say, and the wheel has stopped.","Говорят, мельник не заплатил колесному мастеру, и колесо встало."
+"Shepherds saw a fire on the Beacon Hills, where nobody keeps a beacon any more.","Пастухи видели огонь на Сигнальных Холмах, где давно никто не держит маяка."
+Old gold is still dug in the hills. The diggers do not like visitors.,В холмах до сих пор роют старое золото. Землекопы не любят гостей.
+"The great wheel is broken and the harvest waits. Bring me ten loads of timber, and I will share what is in the strongbox.","Большое колесо сломано, а урожай ждет. Привезите мне десять возов древесины, и я поделюсь тем, что лежит в сундуке."
+"Ten loads of timber, no less. The river does not wait.","Десять возов древесины, не меньше. Река не ждет."
+That is good oak. Will you leave it with me?,Добрый дуб. Оставите его мне?
+"The last warm days of the year. In the vale between the Shepherds' Hills and the Beacon Hills the barns are full, and the two river towns no longer speak.","Последние теплые дни в году. В долине между Пастушьими и Сигнальными Холмами амбары полны, а два речных города больше не разговаривают."
+Whoever holds the mill road at first frost will feed an army all winter.,"Кто к первым заморозкам удержит дорогу к мельнице, тот всю зиму прокормит армию."
+the miller's flour,мука мельника
+#
+# Map Riverlands
+Riverlands,Речной край
+"The Great Slow comes down from the hills, parts around Ferryman's Isle and loses itself in the delta. Two allies hold the west bank and two the east, and there are only so many fords.","Большая Тихая спускается с холмов, обтекает Остров Перевозчика и теряется в дельте. Двое союзников держат западный берег, двое — восточный, а бродов не так уж много."
+Otterholt,Оттерхолт
+Reedmere,Ридмир
+Heronsgate,Херонсгейт
+Willowbank,Уиллоубанк
+Ferrymoot,Ферримут
+Hollin,Холлин
+Alderley,Олдерли
+Eelmarket,Илмаркет
+Upper Ford. Safe to the knee from May to October. Safe to the neck from October to May.,Верхний Брод. С мая по октябрь безопасно по колено. С октября по май безопасно по шею.
+"Lower Ford. Two crowns a head, one crown without.","Нижний Брод. Две кроны с головы, без головы — одна."
+The river is lowest in the evening. So are the people who wait by the fords.,"К вечеру река опускается ниже всего. Люди, что ждут у бродов, тоже."
+The eels of the delta grow as long as a barge. The people of Eelmarket will tell you that it is the barge that grows.,"Угри в дельте вырастают длиной с баржу. В Илмаркете вам скажут, что растут как раз баржи."
+The ferryman was an old man when my grandmother was a girl.,"Перевозчик был стариком, еще когда моя бабушка была девочкой."
+"I have rowed the living across for sixty years, and the others for longer. My oar is worn through. Bring me good timber.","Шестьдесят лет я перевожу живых, а остальных и того дольше. Весло мое стерлось. Привезите мне доброго дерева."
+"Twelve of timber. Ash, if you can. Never willow. It remembers.","Двенадцать возов древесины. Ясень, если найдете. Только не иву. Она все помнит."
+"A good oar. When your time comes, you ride for nothing.","Хорошее весло. Когда придет ваш час, повезу даром."
+"The Great Slow has never cared who owned its banks. It gives fish to the west and floods to the east, and the next year it changes its mind.","Большой Тихой никогда не было дела до того, чьи у нее берега. Она дарит западу рыбу, а востоку разливы, а на следующий год передумывает."
+Ferrymoot has always belonged to both sides on alternate days. Last market day nobody could agree which day it was.,"Ферримут всегда принадлежал обеим сторонам, через день. В последний базарный день никто не смог договориться, чей он сегодня."
+the ferryman's oar,весло перевозчика
+#
+# Map Saltfen Causeway
+Saltfen Causeway,Соленая гать
+"One old road crosses the salt marsh, and the tide takes whatever leaves it. The dead hold the west end, the reed folk the east.","Через соляные топи ведет одна старая дорога, и все, что с нее сходит, забирает прилив. Западный конец держат мертвецы, восточный — камышовый народ."
+Grimsedge,Гримседж
+Reedhome,Ридхоум
+Saint Orrin's Abbey,Аббатство Святого Оррина
+Keep to the stones. The marsh does not give back what it borrows.,"Держитесь камней. Болото не возвращает того, что берет взаймы."
+Reedhome lets honest folk pass. The dead may turn round here.,Честных людей Ридхоум пропускает. Мертвые могут развернуться здесь.
+"Wreckers on the strand light false fires. What they gather, they bury.","Береговые грабители жгут на отмели ложные огни. Что соберут, то зарывают."
+"At low tide a horse can cross the channel in the south, if it is a brave horse.","В отлив лошадь может перейти южный пролив, если это храбрая лошадь."
+"The abbey's lamps are lit every night, and nobody living buys the oil.","Лампы в аббатстве зажигают каждую ночь, а масла никто из живых не покупает."
+"The abbey bell lies in the mud, and the abbot lies under it. Give me iron enough for a chain, and he will thank you himself.","Колокол аббатства лежит в иле, а под ним лежит аббат. Дайте железа на цепь, и он поблагодарит вас сам."
+"Twelve loads of ore for the chain. He is patient, but I am not.","Двенадцать возов руды на цепь. Он терпелив, а я нет."
+Good iron. Shall I ring for him?,Доброе железо. Позвонить ему?
+For nine hundred years the monks of Saint Orrin kept the causeway dry. Then the sea came in one night and kept the monks.,Девятьсот лет монахи Святого Оррина держали гать сухой. Потом однажды ночью пришло море и забрало монахов.
+"Now lamps burn in the abbey again. Grimsedge and Reedhome both watch them, each from its own end of the road.","Теперь в аббатстве снова горят лампы. Гримседж и Ридхоум смотрят на них, каждый со своего конца дороги."
+the abbot's bell,колокол аббата
+#
+# Map Shattered Coast
+Shattered Coast,Расколотый берег
+"Four islands, joined by sandbars at low tide and by old portals at any tide. What the sea breaks, it leaves on the reefs.","Четыре острова: в отлив их соединяют косы, а старые порталы — в любое время. Что море ломает, то оставляет на рифах."
+Gullhaven,Галлхейвен
+Stormcliff,Стормклифф
+Anchor Bay,Якорная Бухта
+Saltspire,Солтспайр
+Lastlight,Ластлайт
+Low tide twice a day. High tide twice a day. Know which one you are standing in.,"Отлив дважды в день. Прилив дважды в день. Знайте, в котором из них вы стоите."
+Lighthouse Isle. The lamp is lit. The keeper is not to be disturbed.,Остров Маяка. Лампа горит. Смотрителя не беспокоить.
+The portals were built so the priests would not have to get their feet wet.,"Порталы построили, чтобы жрецам не приходилось мочить ноги."
+A leviathan lies on the South Reef. The gulls will not land on it.,На Южном Рифе лежит левиафан. Чайки на него не садятся.
+"The lighthouse keeper has not been seen to eat, sleep or age.","Никто не видел, чтобы смотритель маяка ел, спал или старел."
+"The lamp must burn till morning, and I have nothing left to burn. Timber and sulfur, please. There are ships out there. There are always ships.","Лампа должна гореть до утра, а жечь мне больше нечего. Древесины и серы, прошу вас. Там, в море, корабли. Там всегда корабли."
+"Timber for the fire, sulfur for the colour. They look for the colour.","Древесина для огня, сера для цвета. Они смотрят, какой цвет."
+Now they will see it. Now they will all come home.,Теперь они его увидят. Теперь они все придут домой.
+"There was one coast here once. In a single night the sea took it apart and left four pieces, and a lighthouse to mourn them.","Когда-то берег здесь был один. За одну ночь море разобрало его на части и оставило четыре куска и маяк, чтобы о них горевать."
+"The islanders wade the sandbars to trade, to steal, and lately to fight. Whoever keeps the light decides which ships come in.","Островитяне ходят вброд по косам, чтобы торговать, воровать, а с недавних пор и воевать. Кто держит свет, тот решает, какие корабли войдут."
+the keeper's lamp,лампа смотрителя
+#
+# Map The Crownlands
+The Crownlands,Коронные земли
+"The old king is dead, and he named no heir. Six dukes ride for the capital, two by two, each sure that the other one will step aside.","Старый король умер и не назвал наследника. Шесть герцогов едут в столицу, по двое, и каждый уверен, что другой уступит."
+Ravensmere,Рейвенсмир
+Hartsfield,Хартсфилд
+Greywater,Грейуотер
+Westgard,Вестгард
+Kingsholm,Кингсхольм
+Westweald,Вествилд
+Eastweald,Иствилд
+Huntsman's Rest,Привал Охотника
+Queen's Rest,Покой Королевы
+"The King's Road. Keep left, keep moving, keep the peace.","Королевская дорога. Держитесь левой стороны, не стойте, не нарушайте мира."
+The King's Road. Under repair since the king.,Королевская дорога. На ремонте со времен короля.
+"The guard of Kingsholm has pay for one more season. After that, the gate is a question of price.",Гвардии Кингсхольма заплачено еще за один сезон. Дальше ворота — вопрос цены.
+"There is a treasury under the palace, and a door to it that only opens inwards.","Под дворцом есть казна, а в ней дверь, которая открывается только внутрь."
+The dukes all swore on the same holy book. The bishop noticed that it was about cookery.,"Все герцоги клялись на одной священной книге. Епископ заметил, что она кулинарная."
+"I was the king's sealbearer, and I still have what I carried. Pay my passage out of this country, and you may tell people he left it to you.","Я был хранителем королевской печати, и то, что я хранил, все еще при мне. Оплатите мне дорогу из этой страны и говорите всем, что король завещал ее вам."
+"Three thousand, and I was never here.","Три тысячи, и меня здесь не было."
+"Then the king is dead, and long live you.","Что ж, король умер — да здравствуете вы."
+"I built the walls of Kingsholm, and I am building better ones. Give me stone and timber, and the men I no longer need are yours.","Я построил стены Кингсхольма и строю новые, получше. Дайте мне камня и древесины, и люди, которые мне больше не нужны, ваши."
+"Fifteen of stone, ten of timber. I do not work with less.","Пятнадцать камня, десять древесины. С меньшим я не работаю."
+Good stone. Take the men. They were eating too much.,Хороший камень. Забирайте людей. Они слишком много ели.
+"The king died in the spring, at table, before he could finish the sentence. The word he was about to say was a name.","Король умер весной, за столом, не успев договорить фразу. Слово, которое он собирался сказать, было именем."
+"His guard still holds Kingsholm and lets nobody in. Six duchies have mustered. Each duke has sworn himself to the one on the far side of the realm, for now.","Его гвардия до сих пор держит Кингсхольм и никого не впускает. Шесть герцогств собрали войска. Каждый герцог присягнул тому, кто на другом конце страны. Пока."
+the king's seal,королевская печать
+the master mason,старший каменщик
+#
+# Map The Dragon's Graveyard
+The Dragon's Graveyard,Кладбище дракона
+"It fell out of the sky before there were kings, and it was so large that the hills grew over it. Two armies meet between its ribs.","Он упал с неба, когда еще не было королей, и был так огромен, что поверх него выросли холмы. Между его ребрами сходятся две армии."
+Tailbone,Тейлбоун
+Jawbreak,Джобрейк
+Marrow,Марроу
+Splinter,Сплинтер
+Pinion,Пиньон
+You are walking on the spine. Please do not dig.,Вы идете по хребту. Просьба не копать.
+You are walking on the spine. It has been measured. It is still growing.,Вы идете по хребту. Его измерили. Он все еще растет.
+"Dragons still come here to die. Some of them change their minds, and stay.",Драконы до сих пор прилетают сюда умирать. Некоторые передумывают и остаются.
+"At night you can feel the ground lift a little, and settle again. Travellers are told that it is the wind.","Ночью чувствуется, как земля чуть приподнимается и опускается снова. Путникам говорят, что это ветер."
+Two valleys between the ribs are still warm.,Две долины между ребрами до сих пор теплые.
+"I am putting it back together. All of it. I have run out of hands. Bring me twenty-five skeletons, they are not particular about the hours.","Я собираю его обратно. Целиком. Руки у меня кончились. Приведите двадцать пять скелетов, к часам работы они не придирчивы."
+"Twenty-five, with their fingers on. It is delicate work.","Двадцать пять, и чтобы с пальцами. Работа тонкая."
+Splendid. By spring it will have a neck again.,Великолепно. К весне у него снова будет шея.
+"Nobody knows what killed it. The oldest songs say that it was tired. The hills have grown over its back, but the ribs still stand out of the ground, and nothing green will live between them.","Никто не знает, что его убило. В самых старых песнях поется, что он устал. Холмы заросли по его спине, но ребра до сих пор торчат из земли, и ничто зеленое между ними не живет."
+"In Marrow, where its heart was, the dead have begun to sweep the streets. They say they are expecting somebody.","В Марроу, где было его сердце, мертвецы начали мести улицы. Говорят, что кого-то ждут."
+the bone collector,собиратель костей
+#
+# Map The Drowned Kingdom
+The Drowned Kingdom,Затонувшее королевство
+"When the dams broke, a whole realm went under in a night. Its roads still run from lake to lake, a hand's breadth above the water.","Когда прорвало плотины, целая страна ушла под воду за ночь. Ее дороги и теперь ведут от озера к озеру, на ладонь выше воды."
+Weirwatch,Вирвотч
+Lockgate,Локгейт
+Millrace,Миллрейс
+Old Caer,Старый Кайр
+The King's Causeway. Four miles. Do not stop to look at the windows below.,Королевская Насыпь. Четыре мили. Не останавливайтесь посмотреть на окна внизу.
+"Old Caer lies ahead. If the bells are ringing, the water is rising.","Впереди Старый Кайр. Если звонят колокола, вода поднимается."
+Fishermen on the great mere throw back anything that wears a ring.,"Рыбаки на большом озере бросают обратно все, что носит кольцо."
+The bells of the Bell Meadows are forty feet down. Nobody has explained who rings them.,"Колокола Колокольных Лугов лежат на глубине сорока футов. Кто в них звонит, никто не объяснил."
+Old Caer had a library. The books are dry. That is what frightens people.,В Старом Кайре была библиотека. Книги сухие. Это людей и пугает.
+"It was my hand on the sluice that night. I can still mend one gate. Give me timber and iron, and take what the water left me.","В ту ночь на затворе лежала моя рука. Один шлюз я еще могу починить. Дайте древесины и железа и берите то, что мне оставила вода."
+"Ten of timber, six of iron. It has to hold this time.","Десять древесины, шесть железа. На этот раз он должен выдержать."
+There. One gate shut. Only three hundred years late.,Вот. Один шлюз закрыт. С опозданием всего на триста лет.
+"The kings of Caer built dams to give their people fields, and the fields fed the greatest realm of its age. Then one night the dams were opened from the inside.","Короли Кайра строили плотины, чтобы дать своему народу поля, и эти поля кормили величайшую страну своего века. А потом однажды ночью плотины открыли изнутри."
+"Three towns on the high banks have lived by the lakes ever since. This summer the water is falling. The spires of Old Caer stand clear of the mere, and the causeways are dry.","С тех пор три города на высоких берегах живут озерами. Этим летом вода уходит. Шпили Старого Кайра поднялись над озером, и насыпи сухи."
+the lock-keeper,смотритель шлюза
+#
+# Map The Long Road
+The Long Road,Долгая дорога
+"From the dunes to the snowline runs one road, a hundred and forty miles of it. Two alliances each hold half, and each wants the other half.","От дюн до границы снегов ведет одна дорога длиной сто сорок миль. Два союза держат по половине, и каждому нужна вторая."
+Sundial,Сандайл
+Halfway Wells,Колодцы на Полпути
+Millbrook,Миллбрук
+Snowline,Сноулайн
+Tollbridge,Толлбридж
+"Halfway Wells, 30 miles. Tollbridge, 60. The snowline, 120. Water at none of the places marked on your map.","Колодцы на Полпути — 30 миль. Толлбридж — 60. Граница снегов — 120. Воды нет ни в одном из мест, отмеченных на вашей карте."
+"Millbrook, 30 miles. Tollbridge, 60. The dunes, 120. Bring a hat. You will want it at one end or the other.",Миллбрук — 30 миль. Толлбридж — 60. Дюны — 120. Возьмите шапку. На одном из концов она вам понадобится.
+Camels will not go east of the Sheepwalk. Sledge dogs will not go west of it.,Верблюды не идут восточнее Овечьего Выгона. Ездовые собаки не идут западнее.
+"The merchant in the Upper Pastures buys anything, and does not ask whose it was.","Купец на Верхних Пастбищах купит что угодно и не спросит, чье оно было."
+"Tollbridge has a garrison, but its captain can be reasoned with. Bring more reasons than he has.","В Толлбридже есть гарнизон, но его капитан прислушивается к доводам. Приведите больше доводов, чем у него."
+"I sold my last camel to the west and my last sledge to the east. Lend me two thousand, and you can have what I was carrying.","Последнего верблюда я продал на запад, последние сани — на восток. Одолжите две тысячи, и то, что я вез, ваше."
+"Two thousand, friend. The road is long and I have only one shoe.","Две тысячи, друг мой. Дорога длинная, а сапог у меня один."
+"You will not regret it. Well, you may. But not today.","Вы не пожалеете. Хотя, может, и пожалеете. Но не сегодня."
+"Everything that is worth stealing has gone along the Long Road: salt and silk one way, furs and iron the other.","Все, что стоит украсть, прошло по Долгой дороге: соль и шелк в одну сторону, меха и железо — в другую."
+The toll at Tollbridge has not been paid since spring. In the west and in the east they are arguing about who should collect it.,"С весны в Толлбридже не платят пошлину. На западе и на востоке спорят, кому ее собирать."
+the last caravan,последний караван
+#
+# Map The Old Wood
+The Old Wood,Старый лес
+"A forest without roads, where every trail bends towards the same tree. Three settlements have begun to cut their way to it.","Лес без дорог, где каждая тропа сворачивает к одному и тому же дереву. Три поселения начали прорубаться к нему."
+Mossgate,Моссгейт
+Fernhollow,Фернхоллоу
+Alderstead,Олдерстед
+Hollow Oak,Дуплистый Дуб
+Mere End,Озерный Край
+Staghall,Стагхолл
+This far and no farther. The Heartwood remembers every axe.,"Досюда, и не дальше. Сердце Леса помнит каждый топор."
+A tree in the Heartwood answers questions. It takes its time.,"В Сердце Леса есть дерево, которое отвечает на вопросы. Оно не торопится."
+"Lights over the Witchmere are not lanterns. Do not follow them, unless they follow you first.","Огни над Ведьминым Озером — не фонари. Не ходите за ними, разве что они первыми пойдут за вами."
+The stags in the hills have started to stand guard in pairs.,Олени в холмах стали выходить в караул по двое.
+"They cut my sisters and stacked them by the road. Bring them back to me, all of them, and I will lend you mine that still walk.","Они срубили моих сестер и сложили у дороги. Верните их мне, всех до одной, и я одолжу вам тех, что еще ходят."
+Fourteen loads. I counted them when they fell.,"Четырнадцать возов. Я считала их, когда они падали."
+Lay them down gently. Yes. Like that.,Положите их осторожно. Да. Вот так.
+Your grandparents were told to take only the fallen wood. Your parents were told not to go too deep. Nobody has told you anything.,Вашим дедам велели брать только валежник. Вашим отцам велели не заходить слишком далеко. Вам никто ничего не говорил.
+"The trails all bend one way now, towards the Heartwood. The other settlements have noticed it too.","Теперь все тропы сворачивают в одну сторону, к Сердцу Леса. Другие поселения тоже это заметили."
+the green lady,зеленая дама
+#
+# Map The Red Canyons
+The Red Canyons,Красные каньоны
+"Three clans camp at the mouths of the red maze. Every canyon leads to the same water, and there is not enough of it.","Три клана стоят лагерем у входов в красный лабиринт. Все каньоны ведут к одной и той же воде, и на всех ее не хватит."
+Redhorn Camp,Лагерь Красного Рога
+Skyrock,Скайрок
+Dusthollow,Дастхоллоу
+Stillwater,Стиллуотер
+"Water, one day east. If you meet anyone on the way, there will be less of it.","Вода — день пути на восток. Если кого-нибудь встретите, ее станет меньше."
+A sphinx sleeps on the Vulture Flats. It is said to snore in riddles.,"На Равнине Стервятников спит сфинкс. Говорят, он и храпит загадками."
+Bones as long as a street lie at the Dry Fork. Nobody has found what killed it.,"У Сухой Развилки лежат кости длиной с улицу. Что их обладателя убило, так и не нашли."
+"The garrison of Stillwater sells water to all three clans, and swords to nobody.","Гарнизон Стиллуотера продает воду всем трем кланам, а мечи — никому."
+"I can call rain, but not with empty hands. Six flasks of quicksilver, and you will see clouds where no cloud has been for thirty years.","Я умею вызывать дождь, но не с пустыми руками. Шесть склянок ртути, и вы увидите облака там, где их не было тридцать лет."
+Six flasks. The sky charges more every year.,Шесть склянок. Небо с каждым годом берет дороже.
+"Six. Stand back, and keep your hat on.",Шесть. Отойдите и придержите шляпу.
+No rain has fallen on the red country for thirty summers. The wells at the canyon mouths are down to mud.,Тридцать лет в красном краю не было дождя. В колодцах у каньонов осталась одна грязь.
+"In the middle of the maze lies the Still Water, which has never been dry. Three clans have set out for it on the same morning.","Посреди лабиринта лежит Тихая Вода, которая ни разу не пересыхала. Три клана вышли к ней в одно и то же утро."
+the rainmaker,заклинатель дождя
+#
+# Map The Singing Stones
+The Singing Stones,Поющие камни
+"Five clans follow the herds across the tundra, and every fifth winter they meet at the stones to share out the land. This is the fifth winter.",Пять кланов идут по тундре за стадами и каждую пятую зиму сходятся у камней делить землю. Это пятая зима.
+Reindeer Ford,Олений Брод
+Eagle Moot,Орлиный Сход
+Sealskin Bay,Бухта Тюленьих Шкур
+Whitefox,Уайтфокс
+Drumhollow,Драмхоллоу
+Mootmark,Мутмарк
+To the moot. Leave your weapons at the First Stone. Leave a man to watch them.,"На сход. Оружие оставьте у Первого Камня. И человека, чтобы за ним присмотрел."
+"Five stones, five clans, five winters. Count again on the way out.","Пять камней, пять кланов, пять зим. На обратном пути пересчитайте."
+Put your ear to the First Stone at noon. Then do not tell anybody what it said.,"Приложите ухо к Первому Камню в полдень. И никому не говорите, что он сказал."
+"The mammoths still come to the old grounds, though there is nobody left to hunt them. There is nobody left who tried.","Мамонты до сих пор приходят на старые места, хотя охотиться на них некому. Из тех, кто пробовал, не осталось никого."
+Mootmark belongs to no clan. That is why everybody wants it.,Мутмарк не принадлежит ни одному клану. Потому он всем и нужен.
+"Wolves took my herd, so I shall herd wolves. Bring me a dozen, half tame. I know a song they like.","Волки съели мое стадо, так что пасти я буду волков. Приведите мне дюжину, полуручных. Я знаю песню, которая им нравится."
+"A dozen wolves. Fewer will not pull the sledge, more will eat it.","Дюжина волков. Меньше — не сдвинут сани, больше — съедят их."
+Look at them. They are humming along already.,Только посмотрите на них. Уже подпевают.
+"Every fifth winter the clans bring their quarrels to the Singing Stones, and the stones decide. They have never been wrong, and they have never been asked twice.","Каждую пятую зиму кланы несут свои споры к Поющим камням, и камни решают. Они ни разу не ошиблись, и ни разу их не спросили дважды."
+"This winter the stones are silent. Five clans stand around them in the snow, and each one says it heard its own name.","Этой зимой камни молчат. Пять кланов стоят вокруг них в снегу, и каждый говорит, что слышал свое имя."
+the lost herd,пропавшее стадо
+#
+# Map World's Edge
+World's Edge,Край света
+"Eight realms on the last continent, from the ice in the north to the dunes in the south. Beyond the coast there is nothing at all. Below it, there is rather a lot.","Восемь стран на последнем материке, от льдов на севере до дюн на юге. За берегом нет совсем ничего. Под землей, напротив, есть многое."
+Whitehorn,Уайтхорн
+Windrest,Уиндрест
+Redgrass,Редграсс
+Saffron Gate,Шафрановые Врата
+Longacre,Лонгакр
+Stiltwater,Стилтуотер
+Greenmantle,Гринмантл
+Cragholm,Крагхольм
+Underking's Seat,Престол Подземного Короля
+Pyre,Пайр
+Lastmarrow,Ластмарроу
+Prism,Призма
+Speaker's Rest,Приют Спикера
+"South: Prism. Further south: Pyre. If your boots begin to smoke, you have gone far enough.","Юг: Призма. Дальше на юг: Пайр. Если сапоги начали дымиться, вы зашли достаточно далеко."
+East: Vigil. The inn is open. It has always been open.,Восток: Виджил. Трактир открыт. Он всегда был открыт.
+West: the Bone Flats. Do not feed the bones.,Запад: Костяная Равнина. Не кормите кости.
+North: the Stone Parliament. Now in session. It has been in session for two thousand years.,Север: Каменный Парламент. Идет заседание. Идет уже две тысячи лет.
+"Four old gates lead down, one in every march. Nobody remembers digging them.","Вниз ведут четверо старых врат, по одним в каждом краю. Кто их вырыл, никто не помнит."
+If you sail far enough you can hear the sea falling.,"Если заплыть достаточно далеко, слышно, как падает море."
+"Pyre pays for coal, sulfur and bad news.","Пайр платит за уголь, серу и дурные вести."
+The Underking has not been seen for a century. His orders arrive every morning.,Подземного Короля не видели уже сто лет. Его приказы приходят каждое утро.
+"I have walked the whole coast to find out what lies beyond it. I have a great deal of paper, and no money left to draw on it.","Я прошел весь берег, чтобы узнать, что лежит за ним. Бумаги у меня много, а денег, чтобы на ней рисовать, не осталось."
+"Two and a half thousand, and you shall see your name on a cape.","Две с половиной тысячи, и вы увидите свое имя на мысе."
+"Thank you. Now I can write it down: nothing. Nothing at all, in every direction.","Благодарю. Теперь я могу так и записать: ничего. Совсем ничего, во всех направлениях."
+"The Parliament of Stones has a motion before it, and nobody to carry it. Twenty dwarves could.","На рассмотрении Каменного Парламента лежит предложение, и некому его поднять. Двадцать гномов смогли бы."
+"Twenty dwarves, with ropes. The motion weighs nine tons.","Двадцать гномов, с веревками. Предложение весит девять тонн."
+Carried. The next vote is in four hundred years.,Поднято и принято. Следующее голосование через четыреста лет.
+"There were other continents once. The old charts show them, with their cities and their kings. The ships that went to look for them found the edge.","Когда-то были и другие материки. На старых картах они есть, с городами и королями. Корабли, которые пошли их искать, нашли край."
+"This one is all that is left. Eight realms share it, and in the middle of it the Mountain of Fire has begun to wake.","Остался только этот. Его делят восемь стран, а посреди него начала просыпаться Огненная Гора."
+A shepherd from the Northwest March says he fell down a hole and walked home underground. He was gone for a week. He is wearing a very good coat.,"Один пастух с Северо-Западного Рубежа говорит, что провалился в дыру и пришел домой под землей. Его не было неделю. На нем очень хорошее пальто."
+the last map-maker,последний картограф
+the speaker's staff,посох спикера

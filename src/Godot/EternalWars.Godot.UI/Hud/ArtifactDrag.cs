@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Hud;
@@ -75,7 +76,7 @@ public static class ArtifactDrag
                     return default;
                 }
 
-                control.SetDragPreview(Preview(now.Name));
+                control.SetDragPreview(Preview(Texts.Shown(now.Name)));
                 return Variant.From(new ArtifactDragPayload { Item = now.Item });
             }),
             Callable.From<Vector2, Variant, bool>((_, data) => data.Obj is ArtifactDragPayload { Item: { } item } && takes(item)),

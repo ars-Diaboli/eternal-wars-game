@@ -167,5 +167,5 @@ public partial class ChronicleChart : Control
         _ => Text(value),
     };
 
-    private static string Text(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    private static string Text(double value) => Texts.Number(value, "0.#");
 }

@@ -1,0 +1,2896 @@
+english,text
+# The shipped content in German (ADR-773): the English text as the content has it, and its translation. A text with {arguments} stands for all
+# the texts made by filling them in. tools/texts.cs lists what is missing.
+#
+# Towns
+Haven,Zuflucht
+Sylvan,Waldreich
+Academy,Akademie
+Necropolis,Nekropole
+Inferno,Inferno
+Dungeon,Verlies
+Stronghold,Bastion
+Bestiary,Bestiarium
+#
+# Creatures
+Footman,Fußsoldat
+Crusader,Kreuzritter
+Pikeman,Pikenier
+Guardian,Hüter
+Zealot,Zelot
+Inquisitor,Inquisitor
+Archer,Bogenschütze
+Marksman,Scharfschütze
+Monk,Mönch
+Priest,Priester
+Griffin,Greif
+Royal Griffin,Königsgreif
+Lancer,Lanzenreiter
+Champion,Champion
+Paladin,Paladin
+Sacred Warrior,Tempelkrieger
+Radiant Spirit,Lichtgeist
+Seraph,Seraph
+Pixie,Pixie
+Sprite,Waldfee
+Satyr,Satyr
+Satyr Warrior,Satyrkrieger
+Blade Dancer,Klingentänzer
+War Dancer,Kriegstänzer
+Hunter,Jäger
+Arcane Archer,Arkanschütze
+Druid,Druide
+Druid Elder,Erzdruide
+Pegasus,Pegasus
+Silver Pegasus,Silberpegasus
+Moon Doe,Mondhindin
+Unicorn,Einhorn
+Treant,Treant
+Ancient Treant,Ur-Treant
+Fire Bird,Feuervogel
+Phoenix,Phönix
+Gremlin,Gremlin
+Gremlin Master,Gremlinmeister
+Dwarf,Zwerg
+Dwarf Defender,Zwergenwächter
+Gargoyle,Gargoyle
+Obsidian Gargoyle,Obsidian-Gargoyle
+Iron Golem,Eisengolem
+Animated Armor,Belebte Rüstung
+Snow Maiden,Schneemaid
+Enchantress,Zauberin
+Sorcerer,Hexer
+Mage,Magier
+Djinn,Dschinn
+Djinn Sultan,Dschinnsultan
+Naga,Naga
+Naga Queen,Nagakönigin
+Colossus,Koloss
+Titan,Titan
+Skeleton,Skelett
+Skeleton Warrior,Skelettkrieger
+Zombie,Zombie
+Flesh Golem,Fleischgolem
+Ghoul,Ghul
+Alghoul,Alghul
+Death Weaver,Todesweber
+Fate Weaver,Schicksalsweber
+Vampire,Vampir
+Vampire Lord,Vampirfürst
+Wight,Grabunhold
+Wraith,Schemen
+Dark Knight,Dunkelritter
+Death Knight,Todesritter
+Lich,Lich
+Arch Lich,Erzlich
+Bone Dragon,Knochendrache
+Ghost Dragon,Geisterdrache
+Imp,Imp
+Familiar,Familiar
+Horned Demon,Horndämon
+Horned Overseer,Hornaufseher
+Hell Hound,Höllenhund
+Cerberus,Zerberus
+Tormentor,Peiniger
+Lacerator,Zerfleischer
+Succubus,Sukkubus
+Succubus Mistress,Sukkubusherrin
+Hell Charger,Höllenross
+Nightmare,Nachtmahr
+Pit Fiend,Grubenunhold
+Pit Lord,Grubenfürst
+Juggernaut,Juggernaut
+Ravager,Verwüster
+Devil,Teufel
+Arch Devil,Erzteufel
+Troglodyte,Troglodyt
+Deep Troglodyte,Tiefentroglodyt
+Scout,Späher
+Stalker,Schleicher
+Medusa,Medusa
+Putrid Medusa,Faulige Medusa
+Minotaur,Minotaurus
+Minotaur Guard,Minotaurenwache
+Dark Raider,Dunkelreiter
+Grim Raider,Grimmreiter
+Shadow Mistress,Schattenherrin
+Shadow Matriarch,Schattenmatriarchin
+Manticore,Mantikor
+Scorpicore,Skorpikor
+Spectator,Beobachter
+Beholder,Betrachter
+Shadow Horror,Schattengrauen
+Shadow Reaper,Schattenschnitter
+Goblin,Goblin
+Hobgoblin,Hobgoblin
+Harpy,Harpyie
+Fury,Furie
+Orc,Ork
+Orc Berserker,Orkberserker
+Wolf Rider,Wolfsreiter
+Wolf Raider,Wolfsräuber
+Ogre,Oger
+Ogre Mage,Ogermagier
+Centaur,Zentaur
+Centaur Warchief,Zentaurenhäuptling
+Roc,Roch
+Thunderbird,Donnervogel
+Cyclops,Zyklop
+Cyclops King,Zyklopenkönig
+Behemoth,Behemoth
+Ancient Behemoth,Ur-Behemoth
+Lizardman,Echsenmensch
+Lizard Warrior,Echsenkrieger
+Kappa,Kappa
+Kappa Shaman,Kappa-Schamane
+Shaman,Schamane
+Witch Doctor,Hexendoktor
+Mantis,Mantis
+Serpent Fly,Schlangenfliege
+Basilisk,Basilisk
+Greater Basilisk,Großbasilisk
+Owlbear,Eulenbär
+Elder Owlbear,Alter Eulenbär
+Gorgon,Gorgone
+Mighty Gorgon,Mächtige Gorgone
+Wyvern,Wyvern
+Wyvern Monarch,Wyvernmonarch
+Hydra,Hydra
+Chaos Hydra,Chaoshydra
+Wisp,Irrlicht
+Worldwatcher,Weltenwächter
+Air Spirit,Luftgeist
+Storm Elemental,Sturmelementar
+Water Spirit,Wassergeist
+Ice Elemental,Eiselementar
+Earth Spirit,Erdgeist
+Earth Elemental,Erdelementar
+Fire Spirit,Feuergeist
+Fire Elemental,Feuerelementar
+Psychic Elemental,Psi-Elementar
+Magic Elemental,Magieelementar
+Void Elemental,Leerenelementar
+Energy Elemental,Energieelementar
+Haspid,Haspid
+Royal Haspid,Königshaspid
+Red Dragon,Roter Drache
+Dragonyte,Dragonyt
+Faerie Dragon,Feendrache
+Green Dragon,Grüner Drache
+Azure Dragon,Azurdrache
+Gold Dragon,Golddrache
+Black Dragon,Schwarzer Drache
+Timber Wolf,Timberwolf
+Bandit,Bandit
+Troll,Troll
+Dire Wolf,Schreckenswolf
+Specter,Gespenst
+Banshee,Banshee
+Mummy,Mumie
+Lich Dragon,Lichdrache
+Thane,Thane
+Thunder Thane,Donnerthane
+Mammoth,Mammut
+Gog,Gog
+Magog,Magog
+Jungle Horror,Dschungelgrauen
+Jungle Terror,Dschungelschrecken
+Peasant,Bauer
+Gnoll,Gnoll
+Halfling,Halbling
+Breeder,Brüter
+Fel Breeder,Teufelsbrüter
+Efreet,Ifrit
+Golden Golem,Goldgolem
+#
+# War machines
+Ballista,Balliste
+Cannon,Kanone
+Catapult,Katapult
+Glaivethrower,Glevenwerfer
+Healing Tent,Heilzelt
+Ammo Cart,Munitionskarren
+#
+# Groups of skills
+Offense,Offensive
+Defense,Defensive
+Estates,Ländereien
+Pathfinding,Pfadfinden
+Tactics,Taktik
+War machines,Kriegsmaschinen
+Light,Licht
+Nature,Natur
+Arcana,Arkana
+Death,Tod
+Chaos,Chaos
+Shadow,Schatten
+Primal Fury,Urwut
+#
+# Skills
+Melee,Nahkampf
+Archery,Schießkunst
+Marksmanship,Treffsicherheit
+Armor,Rüstung
+Spell resistance,Zauberresistenz
+Leadership,Führung
+Treasury,Schatzamt
+Prospecting,Schürfen
+Stewardship,Verwaltung
+Logistics,Logistik
+Scouting,Erkundung
+War Tempo,Kriegstempo
+Alertness,Wachsamkeit
+Ballistics,Ballistik
+Healing,Heilkunst
+Ammo supply,Nachschub
+Light magic,Lichtmagie
+Light attunement,Lichteinklang
+Light mastery,Lichtmeisterschaft
+Nature magic,Naturmagie
+Nature attunement,Natureinklang
+Nature mastery,Naturmeisterschaft
+Arcana magic,Arkanmagie
+Arcana attunement,Arkaneinklang
+Arcana mastery,Arkanmeisterschaft
+Death magic,Todesmagie
+Death attunement,Todeseinklang
+Death mastery,Todesmeisterschaft
+Chaos magic,Chaosmagie
+Chaos attunement,Chaoseinklang
+Chaos mastery,Chaosmeisterschaft
+Shadow magic,Schattenmagie
+Shadow attunement,Schatteneinklang
+Shadow mastery,Schattenmeisterschaft
+Blood Rage,Blutzorn
+Warcry,Kriegsschrei
+Interference,Zauberstörung
+#
+# Spells
+Bless,Segen
+Shield of Faith,Glaubensschild
+Purge,Läuterung
+Steadfast,Standhaftigkeit
+Distant Vision,Fernsicht
+Heal,Heilung
+Righteous Might,Gerechte Macht
+Deflect Missiles,Geschossabwehr
+Vigil,Wacht
+Consecrate,Weihe
+Smite,Niederstrecken
+Prayer,Gebet
+Martyrdom,Martyrium
+Holy Word,Heiliges Wort
+Sanctuary,Refugium
+Resurrection,Auferstehung
+Wrath of the Eye,Zorn des Auges
+Entangle,Umschlingen
+Wasp Swarm,Wespenschwarm
+Bear's Strength,Bärenstärke
+Hunter's Sight,Jägerblick
+Pathfinder's Call,Ruf des Pfadfinders
+Regrowth,Nachwachsen
+Call Lightning,Blitzruf
+Fleetfoot,Flinkfuß
+Thornwall,Dornenwall
+View Terrain,Geländesicht
+Swarm,Insektenschwarm
+Call the Herd,Ruf der Herde
+Chain Lightning,Kettenblitz
+Oakheart,Eichenherz
+Barkskin,Rindenhaut
+Earthquake,Erdbeben
+Fly,Fliegen
+Awaken the Grove,Erwachen des Hains
+Magic Arrow,Magischer Pfeil
+Slow,Verlangsamen
+Arcane Ward,Arkaner Schutz
+Precision,Präzision
+Detect Magic,Magie entdecken
+Haste,Hast
+Frost Ring,Frostring
+Mirror Image,Spiegelbild
+Unravel,Entwirren
+Teleport,Teleport
+Frost Bolt,Frostblitz
+Bind Elemental,Elementar binden
+Anti-Magic,Antimagie
+Clockwork Precision,Uhrwerkpräzision
+Dispel,Magie bannen
+Stasis,Stasis
+Town Portal,Stadtportal
+Curse,Fluch
+Weakness,Schwäche
+Grave Chill,Grabeskälte
+Unholy Vigour,Unheilige Kraft
+Grave Whisper,Grabesflüstern
+Drain Life,Lebensentzug
+Animate Dead,Tote beleben
+Death Cloud,Todeswolke
+Sorrow,Kummer
+Ledger of Ages,Kontobuch der Zeitalter
+Raise Dead,Tote erwecken
+Death Ripple,Todeswelle
+Call the Debt,Schuld eintreiben
+Bone Wall,Knochenwall
+Plague,Seuche
+Vampirism,Vampirismus
+Final Reckoning,Letzte Abrechnung
+Fireball,Feuerball
+Bloodlust,Blutrausch
+Brand,Brandmal
+Firebolt,Feuerblitz
+Ashwalk,Aschengang
+Terror,Schrecken
+Frenzy,Raserei
+Fire Wall,Feuerwall
+Hellgate,Höllentor
+Blood Price,Blutpreis
+Meteor Shower,Meteorschauer
+Pact of Ash,Pakt der Asche
+Summon Demons,Dämonen beschwören
+Hellfire,Höllenfeuer
+Ashfall,Aschenregen
+Harvest,Ernte
+Blind,Blenden
+Shroud,Schattentuch
+Forgetfulness,Vergesslichkeit
+Shadow Dart,Schattenpfeil
+Veil,Schleier
+Shadow Step,Schattenschritt
+Confusion,Verwirrung
+Darkness,Dunkelheit
+Night Terrors,Nachtschrecken
+Eavesdrop,Lauschen
+Despair,Verzweiflung
+Hypnotize,Hypnose
+Eclipse,Sonnenfinsternis
+Unseen,Ungesehen
+Dark Bolt,Dunkelblitz
+Puppet Master,Puppenspieler
+Dimension Door,Dimensionstor
+#
+# Artifacts
+Badge of Courage,Abzeichen des Mutes
+Charm of Mana,Mana-Amulett
+Pilgrim's Boots,Pilgerstiefel
+Weathered Cloak,Verwitterter Umhang
+Iron Band,Eisenring
+Ring of the Wayfarer,Ring des Wanderers
+Squire's Shield,Knappenschild
+Shield of the Dwarven Lords,Schild der Zwergenfürsten
+Rusted Blade,Rostige Klinge
+Centaur's Axe,Zentaurenaxt
+Blackshard of the Dead Knight,Schwarzscherbe des toten Ritters
+Scholar's Cap,Gelehrtenkappe
+Helm of the Alabaster Unicorn,Helm des Alabastereinhorns
+Skull Helmet,Schädelhelm
+Breastplate of Petrified Wood,Brustplatte aus versteinertem Holz
+Rib Cage,Brustkorb
+Hearth Charm,Herdamulett
+Woodcutter's Axe,Holzfälleraxt
+Miner's Lamp,Grubenlampe
+Endless Pouch of Ore,Endloser Erzbeutel
+Marsh Talisman,Sumpftalisman
+Candle of the Pious,Kerze der Frommen
+Equestrian's Gloves,Reiterhandschuhe
+Spyglass,Fernrohr
+Bowstring of the Unicorn's Mane,Bogensehne aus Einhornmähne
+Ring of Vitality,Ring der Vitalität
+Collar of Conjuring,Kragen der Beschwörung
+Ring of Conjuring,Ring der Beschwörung
+Cape of Conjuring,Umhang der Beschwörung
+Crown of the Waning Eye,Krone des Schwindenden Auges
+Helm of Chaos,Helm des Chaos
+Hunter's Mark,Jägerzeichen
+Pendant of Courage,Anhänger des Mutes
+Necklace of Swiftness,Halskette der Schnelligkeit
+Pendant of Free Will,Anhänger des freien Willens
+Talisman of Mana,Mana-Talisman
+Mystic Orb of Mana,Mystische Manakugel
+Mantle of the Last Grove,Mantel des Letzten Hains
+Cape of Velocity,Umhang der Geschwindigkeit
+Plate of the Faithful,Harnisch der Getreuen
+Scales of the Greater Basilisk,Schuppen des Großbasilisken
+Tunic of the Cyclops King,Tunika des Zyklopenkönigs
+Breastplate of Brimstone,Brustplatte des Schwefels
+Warden's Edge,Klinge des Waldhüters
+Lizard Warrior's Flail,Flegel des Echsenkriegers
+Ogre's Club of Havoc,Ogerkeule der Verwüstung
+Sword of Hellfire,Schwert des Höllenfeuers
+Bow of Elven Cherrywood,Bogen aus Elfenkirschholz
+Aegis of Ash,Ägide der Asche
+Buckler of the Lizard King,Faustschild des Echsenkönigs
+Targ of the Rampaging Ogre,Tartsche des tobenden Ogers
+Ring of Reckoning,Ring der Abrechnung
+Ring of Pale Fire,Ring des fahlen Feuers
+Ring of the Wellspring,Ring des Quells
+Boots of the Wheel-Runner,Stiefel des Radläufers
+Boots of Speed,Stiefel der Eile
+Sceptre of Cinders,Zepter der Glut
+Amulet of the Deep,Amulett der Tiefe
+War-Drum,Kriegstrommel
+Alchemist's Satchel,Alchemistentasche
+Ledger of Debts,Schuldbuch
+Endless Purse of Gold,Endlose Goldbörse
+Endless Bag of Gold,Endloser Goldbeutel
+Endless Pouch of Lumber,Endloser Holzbeutel
+Vial of Lifeblood,Phiole des Lebensblutes
+Speculum,Speculum
+Head of Legion,Kopf der Legion
+Torso of Legion,Torso der Legion
+Legs of Legion,Beine der Legion
+Collar of War,Halseisen des Krieges
+Shackle of War,Fessel des Krieges
+Chain of War,Kette des Krieges
+Ring of Life,Ring des Lebens
+Everflowing Crystal Cloak,Ewig fließender Kristallumhang
+Eversmoking Ring of Sulfur,Ewig rauchender Schwefelring
+Everpouring Vial of Mercury,Ewig strömende Quecksilberphiole
+Sword of Judgement,Schwert des Gerichts
+Lion's Shield of Courage,Löwenschild des Mutes
+Celestial Necklace of Bliss,Himmelskette der Seligkeit
+Seraph's Helm,Helm des Seraphs
+Breastplate of the Vow,Brustplatte des Gelübdes
+Orb of the Firmament,Kugel des Firmaments
+Orb of Silt,Kugel des Schlicks
+Orb of Tempestuous Fire,Kugel des stürmischen Feuers
+Orb of Driving Rain,Kugel des peitschenden Regens
+Heart of the Wheel,Herz des Rades
+Gilded Hourglass,Vergoldete Sanduhr
+Dawn Banner,Banner der Morgenröte
+Ember Crown,Glutkrone
+Crown of the Supreme Magi,Krone der höchsten Magier
+Bone Dragon's Fang,Knochendrachenzahn
+Titan's Gladius,Gladius des Titanen
+Orcs' First Axe,Erste Axt der Orks
+Dragon Scale Armor,Drachenschuppenrüstung
+Titan's Cuirass,Kürass des Titanen
+Sentinel's Shield,Schild des Wächters
+Recanter's Cloak,Umhang des Widerrufers
+Root of the Oldest Tree,Wurzel des ältesten Baumes
+Mirror of the Lightless,Spiegel der Lichtlosen
+Eye of the Swamp,Auge des Sumpfes
+Endless Sack of Gold,Endloser Goldsack
+Seed of the World Tree,Samen des Weltenbaums
+Unwritten Codex,Ungeschriebener Kodex
+Wizard's Well,Zaubererbrunnen
+Statue of Legion,Statue der Legion
+Shackles of War,Fesseln des Krieges
+Elixir of Life,Elixier des Lebens
+Ring of the Magi,Ring der Magier
+Cornucopia,Füllhorn
+Angelic Alliance,Engelsallianz
+Regalia of the Undead King,Insignien des Untoten Königs
+Bow of the Sharpshooter,Bogen des Scharfschützen
+Spell Scroll I,Zauberrolle I
+Spell Scroll II,Zauberrolle II
+Spell Scroll III,Zauberrolle III
+Spell Scroll IV,Zauberrolle IV
+Grail,Gral
+#
+# Artifact sets
+Pilgrim's Road,Pilgerweg
+Armor of the Dawn Covenant,Rüstung des Bundes der Morgenröte
+Ashen Court Regalia,Insignien des Aschenhofs
+The Unbound's Trophies,Trophäen der Ungebundenen
+Regalia of the Firstborn,Insignien der Erstgeborenen
+#
+# Buildings
+Village Hall,Dorfhalle
+Town Hall,Stadthalle
+City Hall,Rathaus
+Capitol,Kapitol
+Fort,Fort
+Citadel,Zitadelle
+Castle,Burg
+Blacksmith,Schmiede
+Marketplace,Marktplatz
+Resource Silo,Rohstofflager
+Mage Guild,Magiergilde
+Mage Guild 2,Magiergilde 2
+Mage Guild 3,Magiergilde 3
+Mage Guild 4,Magiergilde 4
+(none),(keine)
+War Lodge,Kriegshütte
+Hall of Warcries,Halle der Kriegsschreie
+Drums of the Horde,Trommeln der Horde
+Totem Circle,Totemkreis
+Spirit Totems,Geistertotems
+Elder Totem,Ahnentotem
+Caravan,Karawane
+Necromancy Amplifier,Nekromantieverstärker
+Stables,Stallungen
+Proving Ring,Kampfring
+Shell Wall,Muschelwall
+Hall of Records,Halle der Chroniken
+Altar of Brimstone,Altar des Schwefels
+Elder Grove,Ahnenhain
+Mana Spring,Manaquelle
+Observatory,Observatorium
+Undead Transformer,Untotenwandler
+Grail Monument,Gralsmonument
+Dawnspire,Turm der Morgenröte
+Skull of the First Khan,Schädel des Ersten Khans
+Mother Mire,Mutter Morast
+Orrery of Ages,Planetarium der Zeitalter
+Everburning Pyre,Ewiger Scheiterhaufen
+Heartwood Tree,Herzholzbaum
+Abyssal Lantern,Laterne des Abgrunds
+Throne of Bones,Knochenthron
+Brimstone Altar,Schwefelaltar
+Chapel of Dawn,Kapelle der Morgenröte
+Grove of Whispers,Flüsterhain
+Arcane Archive,Arkanes Archiv
+Shadow Library,Schattenbibliothek
+Bone Scriptorium,Knochenskriptorium
+Drill Yard,Exerzierplatz
+Cloister of Vigil,Kloster der Wacht
+Moonlit Glade,Mondlichtung
+Hunters' Lodge,Jägerhütte
+Workshop Annex,Werkstattanbau
+Sculptors' Hall,Bildhauerhalle
+Unearthed Graves,Offene Gräber
+Charnel Pit,Leichengrube
+Birthing Pools,Brutbecken
+Cages of Torment,Käfige der Qual
+Mushroom Rings,Pilzringe
+Labyrinth,Labyrinth
+Warren,Goblinbau
+Mess Hall,Speisehalle
+Spawning Pools,Laichtümpel
+Overgrown Thicket,Überwuchertes Dickicht
+Tavern,Taverne
+Brotherhood,Bruderschaft
+Tier 1 dwelling,Behausung Stufe 1
+Tier 1 upgrade,Ausbau Stufe 1
+Tier 2 dwelling,Behausung Stufe 2
+Tier 2 upgrade,Ausbau Stufe 2
+Tier 3 dwelling,Behausung Stufe 3
+Tier 3 upgrade,Ausbau Stufe 3
+Tier 4 dwelling,Behausung Stufe 4
+Tier 4 upgrade,Ausbau Stufe 4
+Tier 5 dwelling,Behausung Stufe 5
+Tier 5 upgrade,Ausbau Stufe 5
+#
+# Map objects and scenery
+Gold pile,Goldhaufen
+Lumber pile,Holzstapel
+Ore pile,Erzhaufen
+Crystal pile,Kristallhaufen
+Mercury pile,Quecksilberhaufen
+Sulfur pile,Schwefelhaufen
+Gold mine,Goldmine
+Sawmill,Sägewerk
+Ore pit,Erzgrube
+Crystal cavern,Kristallhöhle
+Alchemist's lab,Alchemistenlabor
+Sulfur dune,Schwefeldüne
+Abandoned gold mine,Verlassene Goldmine
+Abandoned sawmill,Verlassenes Sägewerk
+Abandoned ore pit,Verlassene Erzgrube
+Abandoned crystal cavern,Verlassene Kristallhöhle
+Abandoned alchemist's lab,Verlassenes Alchemistenlabor
+Abandoned sulfur dune,Verlassene Schwefeldüne
+Treasure chest,Schatztruhe
+Subterranean gate,Unterirdisches Tor
+Portal,Portal
+One-way portal,Einwegportal
+One-way portal exit,"Einwegportal, Ausgang"
+Monster,Monster
+Creature dwelling,Kreaturenbehausung
+Water wheel,Wasserrad
+Windmill,Windmühle
+Mystical garden,Mystischer Garten
+Warehouse of lumber,Holzlager
+Warehouse of ore,Erzlager
+Warehouse of sulfur,Schwefellager
+Warehouse of mercury,Quecksilberlager
+Warehouse of crystal,Kristalllager
+Warehouse of gold,Goldlager
+Campfire,Lagerfeuer
+Supply crates,Vorratskisten
+Traveler's wagon,Reisewagen
+Corpse,Leichnam
+Lean-to,Unterstand
+Warrior's tomb,Kriegergrab
+Mage's chest,Magiertruhe
+Faerie ring,Feenring
+Fountain of youth,Jungbrunnen
+Temple,Tempel
+Mineral spring,Mineralquelle
+Magic well,Magischer Brunnen
+Clover field,Kleefeld
+Rainbow,Regenbogen
+Rally flag,Sammelflagge
+Mana vortex,Manawirbel
+Fountain of magic,Quelle der Magie
+Learning stone,Lernstein
+Gazebo,Pavillon
+Library of enlightenment,Bibliothek der Erleuchtung
+Tree of knowledge,Baum der Erkenntnis
+Arena,Arena
+Colosseum of the magi,Kolosseum der Magier
+Dream teacher,Traumlehrer
+Training grounds,Übungsplatz
+Marletto tower,Marletto-Turm
+Star axis,Sternenachse
+Garden of revelation,Garten der Offenbarung
+Sign,Wegweiser
+Hill fort,Hügelfestung
+Town gate,Stadttor
+War machine factory,Kriegsmaschinenfabrik
+Prison,Gefängnis
+Den of thieves,Diebeshöhle
+Cartographer,Kartograf
+Cartographer of the deep,Kartograf der Tiefe
+Artifact merchant,Artefakthändler
+Refugee camp,Flüchtlingslager
+Sacrificial altar,Opferaltar
+Sphinx,Sphinx
+Witch hut,Hexenhütte
+University,Universität
+War academy,Kriegsakademie
+Obelisk,Obelisk
+Combat place,Kampfplatz
+Combat place (vertical),Kampfplatz (senkrecht)
+Shrine (level 1 spell),Schrein (Zauber Stufe 1)
+Shrine (level 2 spell),Schrein (Zauber Stufe 2)
+Shrine (level 3 spell),Schrein (Zauber Stufe 3)
+Astrologer's tower,Astrologenturm
+Pandora's box,Büchse der Pandora
+Seer's hut,Seherhütte
+Quest guard,Questwache
+Quest gate,Questtor
+Wood pile,Holzstoß
+Ore deposit,Erzvorkommen
+Gold vein,Goldader
+Crystal vein,Kristallader
+Cinnabar deposit,Zinnobervorkommen
+Sulfur vent,Schwefelschlot
+Garrison,Garnison
+Garrison (vertical),Garnison (senkrecht)
+Window of the magi (red),Fenster der Magier (rot)
+Eye of the magi (red),Auge der Magier (rot)
+Keymaster's tent (red),Zelt des Schlüsselmeisters (rot)
+Border guard (red),Grenzwache (rot)
+Border gate (red),Grenztor (rot)
+Window of the magi (green),Fenster der Magier (grün)
+Eye of the magi (green),Auge der Magier (grün)
+Keymaster's tent (green),Zelt des Schlüsselmeisters (grün)
+Border guard (green),Grenzwache (grün)
+Border gate (green),Grenztor (grün)
+Window of the magi (blue),Fenster der Magier (blau)
+Eye of the magi (blue),Auge der Magier (blau)
+Keymaster's tent (blue),Zelt des Schlüsselmeisters (blau)
+Border guard (blue),Grenzwache (blau)
+Border gate (blue),Grenztor (blau)
+Window of the magi (black),Fenster der Magier (schwarz)
+Eye of the magi (black),Auge der Magier (schwarz)
+Keymaster's tent (black),Zelt des Schlüsselmeisters (schwarz)
+Border guard (black),Grenzwache (schwarz)
+Border gate (black),Grenztor (schwarz)
+Churchyard,Kirchhof
+Mansion,Herrenhaus
+Crypt,Krypta
+Ruins,Ruinen
+Lair,Unterschlupf
+Keep,Feste
+Hideout,Versteck
+Forest glen,Waldtal
+Dragon city,Drachenstadt
+Dwarven treasury,Zwergenschatzkammer
+Imp cache,Imp-Versteck
+Medusa stores,Medusenlager
+Naga bank,Nagabank
+Minor artifact,Kleines Artefakt
+Major artifact,Großes Artefakt
+Relic artifact,Relikt-Artefakt
+Treasure artifact,Schatzartefakt
+Rock,Fels
+Rocks,Felsen
+Boulders,Felsblöcke
+Crag,Felsklippe
+Tree,Baum
+Pine 1,Kiefer 1
+Pine 2,Kiefer 2
+Pine 3,Kiefer 3
+Pine 4,Kiefer 4
+Trees,Bäume
+Grove,Hain
+Wood,Gehölz
+Dead tree,Toter Baum
+Twisted tree,Krummer Baum
+Twisted tree 1,Krummer Baum 1
+Twisted tree 2,Krummer Baum 2
+Twisted tree 3,Krummer Baum 3
+Twisted tree 4,Krummer Baum 4
+Dead trees,Tote Bäume
+Dead stand,Totes Gehölz
+Pond,Teich
+Lake,See
+Bush,Busch
+Bushes,Büsche
+Mushrooms,Pilze
+Mushroom ring,Pilzring
+Flowers,Blumen
+Flower bed,Blumenbeet
+Fissure,Erdspalte
+Mound,Erdhügel
+Ruined hut,Hüttenruine
+Ruined house,Hausruine
+Ruined keep,Burgruine
+Bones,Knochen
+Castle wall,Burgmauer
+Mountain,Berg
+Mountains,Berge
+Mountain range,Gebirgskette
+Forest,Wald
+Deep forest,Tiefer Wald
+Great lake,Großer See
+Crater,Krater
+Great crater,Großer Krater
+Volcano,Vulkan
+Great volcano,Großer Vulkan
+Ice ridge,Eiskamm
+Dune ridge,Dünenkamm
+Cave pillars,Höhlenpfeiler
+Mire,Morast
+Fallen tree,Umgestürzter Baum
+Granite erratic,Granitfindling
+Basalt columns,Basaltsäulen
+Sandstone steps,Sandsteinstufen
+River pebbles,Flusskiesel
+Mossy twins,Moosige Zwillinge
+Tilted slate,Schräger Schiefer
+Ivy crag,Efeuklippe
+Chalk scree,Kreidegeröll
+Balanced cairn,Balancierendes Steinmal
+Split quartzite,Gespaltener Quarzit
+Volcanic teeth,Vulkanzähne
+Fern ledge,Farnsims
+Tidal arch,Gezeitenbogen
+Ochre hoodoos,Ockergelbe Feenkamine
+Ironstone nodules,Eisensteinknollen
+Obsidian scree,Obsidiangeröll
+Ivy dolmen,Efeudolmen
+Folded gneiss,Gefalteter Gneis
+Heather circle,Heidekreis
+Amethyst pocket,Amethystdruse
+Wind pedestal,Windsockel
+Crimson creeper,Blutrote Ranke
+Moss basin,Moosbecken
+Gypsum rose,Gipsrose
+Ammonite slab,Ammonitenplatte
+Karst pinnacles,Karstnadeln
+Ivy and fallen column,Efeu und gestürzte Säule
+Striped beach cobbles,Gestreifte Strandkiesel
+Cleft pine,Gespaltene Kiefer
+Malachite seam,Malachitader
+Sandstone wave,Sandsteinwelle
+Milky quartz,Milchquarz
+Lichen wall,Flechtenwand
+Old millstone,Alter Mühlstein
+Ropy lava,Stricklava
+Snowcap granite,Schneebedeckter Granit
+Banded agate,Gebänderter Achat
+Barnacle reef,Seepockenriff
+Fallen basalt,Gestürzter Basalt
+Ivy stairway,Efeutreppe
+Tufa chimneys,Tuffkamine
+Reed shallows,Schilfuntiefe
+Saguaro stand,Saguarogruppe
+Blue agave,Blaue Agave
+Prickly pear,Feigenkaktus
+Bleached rib cage,Gebleichter Brustkorb
+Termite mound,Termitenhügel
+Desert thorn,Wüstendorn
+Abandoned well,Verlassener Brunnen
+Buried amphorae,Vergrabene Amphoren
+Weathered sun pillar,Verwitterte Sonnensäule
+Pygmy date palm,Zwergdattelpalme
+Golden barrels,Goldkugelkakteen
+Ocotillo thicket,Ocotillodickicht
+Wind-carved arch,Windgeschliffener Bogen
+Gypsum roses,Gipsrosen
+Mushroom rock,Pilzfelsen
+Stranded cart,Gestrandeter Karren
+Sandstone tomb,Sandsteingrab
+Nomad shelter,Nomadenunterstand
+Grounded skiff,Aufgelaufener Kahn
+Water lily shoal,Seerosenbank
+Broken jetty,Zerbrochener Steg
+Cotton grass hummock,Wollgrasbult
+Pitcher plant bog,Schlauchpflanzenmoor
+Bog snag,Baumgerippe im Moor
+Cypress knees,Zypressenknie
+Fungal deadwood,Verpilztes Totholz
+Mangrove islet,Mangroveninselchen
+Stranded cartwheel,Gestrandetes Wagenrad
+Yellow iris shoal,Schwertlilienbank
+Wicker fish traps,Geflochtene Fischreusen
+Eroded peat bluff,Ausgewaschene Torfwand
+Antler mire,Geweihmorast
+Wild cranberry,Wilde Moosbeere
+Drowned arch,Versunkener Bogen
+Weeping willow,Trauerweide
+Swamp arum,Sumpfkalla
+Autumn leaf mound,Herbstlaubhügel
+Branch tangle,Astgewirr
+Cut timber stack,Schnittholzstapel
+Uprooted fir,Entwurzelte Tanne
+Splintered stump,Zersplitterter Stumpf
+Hollow deadwood,Hohles Totholz
+Ivy boulder,Efeublock
+Rootbound stones,Steine im Wurzelgriff
+Fungal colony,Pilzkolonie
+Thorn brake,Dorndickicht
+Snapped birch,Geknickte Birke
+Fern nurse log,Farnbewachsener Stamm
+Leaf drift and fence,Laubwehe am Zaun
+Beaver dam,Biberdamm
+Chopping block,Hackklotz
+Charred fork,Verkohlte Astgabel
+Puffball cluster,Bovistgruppe
+Vine-wrapped spire,Rankenumschlungene Felsnadel
+Hollow sentinel,Hohler Wächter
+Fallen spruce crown,Gestürzte Fichtenkrone
+Torn root plate,Ausgerissener Wurzelteller
+Bramble wall,Brombeerwand
+Scarlet toadstools,Scharlachrote Giftpilze
+Abandoned nest,Verlassenes Nest
+Whale skeleton,Walskelett
+Stranded whale ribs,Gestrandete Walrippen
+Fallen mammoth,Gefallenes Mammut
+Mammoth bone bed,Mammutknochenfeld
+Elder dragon skull,Schädel eines Urdrachen
+Coiled wyrm,Zusammengerollter Lindwurm
+Horned skull,Gehörnter Schädel
+Plated giant,Gepanzerter Riese
+Giant jaws,Riesiges Gebiss
+Thatched cottage,Strohgedeckte Kate
+Weaver's house,Weberhaus
+Hay barn,Heuscheune
+Charcoal burner's hut,Köhlerhütte
+Abandoned croft,Verlassener Kleinhof
+Burned byre,Abgebrannter Kuhstall
+Turf-roof longhouse,Langhaus mit Grasdach
+Porch farmhouse,Bauernhaus mit Vordach
+Raised granary,Stelzenspeicher
+Woodcutter's hut,Holzfällerhütte
+Ivy-covered ruin,Efeubewachsene Ruine
+Open hay barn,Offene Heuscheune
+Brook mill,Bachmühle
+Mountain cottage,Berghütte
+Clay courtyard house,Lehmhaus mit Hof
+Village chapel,Dorfkapelle
+Communal bakehouse,Dorfbackhaus
+Ruined dovecote,Verfallener Taubenschlag
+Post windmill,Bockwindmühle
+Oak longhall,Eichene Langhalle
+Fisher's stilt hut,Fischerhütte auf Stelzen
+Shepherds' huts,Schäferhütten
+Dyer's cottage,Färberhaus
+Burned roadside inn,Abgebranntes Gasthaus
+Covered wagon,Planwagen
+Straw rick,Strohschober
+Orchard press,Obstpresse
+Wrecked ale cart,Zertrümmerter Bierkarren
+Counterweight well,Ziehbrunnen
+Warp-weighted loom,Gewichtswebstuhl
+Timber wagon,Holzfuhrwerk
+Bee skeps,Bienenkörbe
+Edge-runner mill,Kollergang
+Hay drying rack,Heutrockengestell
+Abandoned skiff,Verlassener Kahn
+Broken pottery kiln,Geborstener Töpferofen
+Grafted apple tree,Veredelter Apfelbaum
+Flowering cherry,Blühender Kirschbaum
+Apple orchard,Apfelgarten
+Wattle kitchen garden,Küchengarten mit Flechtzaun
+Wheat field,Weizenfeld
+Harvested wheat field,Abgeerntetes Weizenfeld
+Sunflower border,Sonnenblumenrain
+Ox plough,Ochsenpflug
+Peg harrow,Zinkenegge
+Hayfork rack,Heugabelständer
+Wheat sheaves,Weizengarben
+Haven cider village,Mosterdorf der Zuflucht
+Inferno furnace village,Ofendorf des Infernos
+Academy survey village,Vermesserdorf der Akademie
+Stronghold herders’ camp,Hirtenlager der Bastion
+Sylvan coppice village,Holzhauerdorf des Waldreichs
+Bestiary fishing village,Fischerdorf des Bestiariums
+Dungeon lapidary village,Edelsteinschleiferdorf des Verlieses
+Necropolis masons’ village,Steinmetzdorf der Nekropole
+Antlered forest idol,Waldidol mit Geweih
+Owl of the old wood,Eule des alten Waldes
+Grove of carved ancestors,Hain der geschnitzten Ahnen
+Split round keep,Gespaltener Rundturm
+Buried castle gate,Verschüttetes Burgtor
+Roofless castle hall,Burgsaal ohne Dach
+Breached curtain wall,Durchbrochene Ringmauer
+Leaning rampart,Schiefer Festungswall
+Crumbling wall corner,Bröckelnde Mauerecke
+Lichen-covered pasture boulders,Flechtenbedeckte Weideblöcke
+Green limestone knoll,Grüne Kalkkuppe
+Gully clay shelves,Lehmstufen im Graben
+Rain-cut ochre butte,Regenzerfurchter Ockerfelsen
+Tilted sandstone fins,Schräge Sandsteinrippen
+Folded hogback ridge,Gefaltete Schichtrippe
+Jointed granite blocks,Geklüftete Granitblöcke
+Twin granite horns,Zwillingshörner aus Granit
+Root-bound forest rocks,Waldfelsen im Wurzelgriff
+Mossy split crag,Moosige Spaltklippe
+Balanced capstones,Balancierende Decksteine
+Wind-cut chimney rocks,Windgeschliffene Felskamine
+Snow-capped erratics,Schneebedeckte Findlinge
+Snow cornice arête,Wechtengrat
+Fractured lava pillows,Geborstene Kissenlava
+Breached cinder cone,Durchbrochener Schlackenkegel
+Flowstone fans,Sinterfächer
+Dripstone cathedral,Tropfsteinkathedrale
+Wind-faceted desert stones,Windgeschliffene Wüstensteine
+Layered desert mesa,Geschichteter Tafelberg
+Peat-covered skerries,Torfbedeckte Schären
+Fen limestone towers,Kalktürme im Fenn
+Wave-cut chalk ledges,Brandungsstufen aus Kreide
+Sea arch and stacks,Brandungstor und Felsnadeln
+Rafted ice slabs,Aufgeschobene Eisplatten
+Glacial seracs,Gletschertürme
+Tidepool rim,Rand eines Gezeitentümpels
+Drowned basalt pinnacles,Versunkene Basaltnadeln
+Bone-white rock spurs,Knochenweiße Felssporne
+Splintered black crown,Zersplitterte schwarze Krone
+Shattered scree apron,Zersplitterter Schuttfächer
+Shattered ridge and talus,Zerborstener Grat mit Schutt
+Moraine boulder train,Moränenblockzug
+Rust-streaked nunatak,Rostgestreifter Nunatak
+Frost-sorted boulder rings,Steinringe des Frostbodens
+Frost-shattered tor,Frostgesprengte Felskuppe
+Exposed coal seams,Freiliegende Kohleflöze
+Banded shale escarpment,Gebänderte Schieferstufe
+Haven wayside smithy,Wegschmiede der Zuflucht
+Inferno slag foundry,Schlackengießerei des Infernos
+Academy instrument workshop,Instrumentenwerkstatt der Akademie
+Stronghold wheelwright shelter,Stellmacherei der Bastion
+Sylvan coppice workshop,Rutenwerkstatt des Waldreichs
+Bestiary reed workshop,Schilfwerkstatt des Bestiariums
+Dungeon sorting gallery,Sortierstollen des Verlieses
+Necropolis stonecutters’ shed,Steinmetzschuppen der Nekropole
+Frozen reed brush,Gefrorenes Schilf
+Rafted ice slab,Aufgeschobene Eisplatte
+Ice blister dome,Eisblasenkuppel
+Boulder snow mushrooms,Schneepilze auf Felsen
+Brine ice flowers,Eisblumen aus Sole
+Wind-planed birch scrub,Windgeschorenes Birkengestrüpp
+Ice pressure ridge,Presseisrücken
+Avalanche snow fence,Lawinenzaun
+Lost expedition sled,Verlorener Expeditionsschlitten
+Ice cutters’ yard,Hof der Eisschneider
+Blue icefall steps,Blaue Eisfallstufen
+Snow-split watchtower,Vom Schnee gesprengter Wachturm
+Arrowhead shoal,Pfeilkrautbank
+Lotus seed heads,Lotusfruchtstände
+Waterlogged pollard,Kopfbaum im Wasser
+Shell bar,Muschelbank
+Shell midden,Muschelhaufen
+Reed-bound silt wedge,Schlickkeil im Schilf
+Drowned road kerb,Versunkener Straßenrand
+Reed bundle ferry,Fähre aus Schilfbündeln
+Kelp drying ladders,Tangtrockenleitern
+Collapsed toll pier,Eingestürzter Zollsteg
+Wicker fish weir,Geflochtenes Fischwehr
+Submerged kiln ring,Versunkener Ofenring
+Floodplain rice beds,Reisfelder der Flussaue
+Peat-cutting stage,Torfstecherbühne
+Wreck keel skeleton,Kielgerippe eines Wracks
+Eel smoking house,Aalräucherei
+Buckled clinker plate,Aufgewölbte Klinkerplatte
+Sulfur lichen rim,Rand aus Schwefelflechten
+Petrified root cast,Versteinerter Wurzelabdruck
+Mineral vent chimneys,Mineralschlote
+Melted gate teeth,Geschmolzene Torzähne
+Obsidian flow front,Front eines Obsidianstroms
+Ash-entombed hedge,In Asche begrabene Hecke
+Collapsed lava tube,Eingestürzte Lavaröhre
+Fallen furnace dome,Eingestürzte Ofenkuppel
+Vent brick dryer,Ziegeltrockner am Schlot
+Heat-warped curtain wall,Hitzeverzogene Ringmauer
+Slag casting runway,Schlackengussrinne
+Weathered milepost,Verwitterter Meilenpfosten
+Stone drain outlet,Steinerner Abfluss
+Wattle tree guard,Geflochtener Baumschutz
+Wheelwright’s tyre stack,Radreifenstapel
+Cut field terrace,Ackerterrasse
+Laid hawthorn hedge,Gelegte Weißdornhecke
+Reed-lined ditch,Schilfgesäumter Graben
+Arched culvert headwall,Gemauerter Bogendurchlass
+Timber irrigation flume,Hölzerne Wasserrinne
+Woven sheep hurdles,Geflochtene Schafhürden
+Furrow ends,Furchenenden
+Striped onion beds,Gestreifte Zwiebelbeete
+Flax drying racks,Flachstrockengestelle
+Winnowing stand,Worfelplatz
+Threshing circle,Dreschplatz
+Stilted dovecote yard,Hof mit Taubenschlag auf Stelzen
+Cave pearl basin,Höhlenperlenbecken
+Gypsum blade garden,Gipsklingengarten
+Drip collector funnel,Tropfwassertrichter
+Fungal chimney colony,Kolonie der Pilzschlote
+Shelf fungus stairs,Baumpilztreppe
+Fluted calcite curtain,Gerillter Kalzitvorhang
+Broken column pair,Zerbrochenes Säulenpaar
+Sorted scree tongue,Sortierte Geröllzunge
+Snapped wagon incline,Geborstene Wagenrampe
+Iron ochre drain,Eisenockerrinne
+Pit pony harness rack,Geschirrständer der Grubenponys
+Stepped rimstone pools,Sinterterrassen
+Bricked ventilation shaft,Gemauerter Luftschacht
+Timber settling pit,Hölzernes Absetzbecken
+Coal grading chute,Kohlensortierrutsche
+Coal washing jig,Kohlenwäsche
+Threadcap farm,Fadenpilzzucht
+Collapsed winding house,Eingestürztes Förderhaus
+Coke oven row,Koksofenreihe
+Fallen rib vault,Eingestürztes Rippengewölbe
+Ground nest in bracken,Bodennest im Adlerfarn
+Pine needle anthill,Ameisenhügel aus Kiefernnadeln
+Blackberry tangle,Brombeergestrüpp
+Morel patch,Morchelplatz
+Lightning-split trunk,Blitzgespaltener Stamm
+Coppice regrowth,Junger Stockausschlag
+Deer scrape and saplings,Hirschscharre mit Schösslingen
+Exposed root arch,Freiliegender Wurzelbogen
+Ivy-strangled branch,Efeuerstickter Ast
+Beaver stick dam,Biberdamm aus Ästen
+Windthrow hollow,Windwurfmulde
+Badger sett,Dachsbau
+Woodland mushroom ring,Pilzring im Wald
+Hazel coppice stool,Haselstock
+Abandoned rookery,Verlassene Krähenkolonie
+Fern glade with rotting timber,Farnlichtung mit Moderholz
+Covered qanat shaft,Abgedeckter Qanatschacht
+Salt blister mound,Salzblasenhügel
+Bitter gourd tangle,Bitterkürbisgestrüpp
+Salt-scorched plum,Salzverbrannter Pflaumenbaum
+Camel pack frames,Packgestelle für Kamele
+Silted irrigation gate,Verschlammtes Bewässerungstor
+Undercut dry wash,Unterspültes Trockenbett
+Wind-carved yardangs,Windgeschliffene Yardangs
+Buried palace colonnade,Verschütteter Palastsäulengang
+Dismantled waterwheel,Zerlegtes Wasserrad
+Dead vineyard ladder,Leiter im toten Weinberg
+Melon irrigation plot,Bewässertes Melonenfeld
+Water lifting wheel,Wasserschöpfrad
+Sun brick beds,Trockenplatz für Lehmziegel
+Irrigated date garden,Bewässerter Dattelgarten
+Siege ram carcass,Wrack eines Rammbocks
+Dry gravel fan,Trockener Kiesfächer
+Oasis windcatcher court,Oasenhof mit Windfänger
+Dune-swallowed citadel,Von Dünen verschluckte Zitadelle
+Scorched granary vault,Verbranntes Speichergewölbe
+Split mourning stone,Gespaltener Trauerstein
+Thorn-choked urn,Dornenüberwucherte Urne
+Iron-stained spring,Rostrote Quelle
+Black marl gully,Schwarze Mergelrinne
+Blighted pear avenue,Verdorrte Birnenallee
+Mourning cloth racks,Gestelle mit Trauertüchern
+Broken portcullis cage,Zerbrochener Fallgitterkäfig
+Root-buckled paving,Von Wurzeln gehobenes Pflaster
+Choked roadside drain,Verstopfter Straßengraben
+Black sunflower plot,Feld schwarzer Sonnenblumen
+Settled mausoleum steps,Abgesackte Mausoleumstreppe
+Thorn-strangled fountain,Dornenumschlungener Brunnen
+Sunken cemetery enclosure,Abgesunkener Friedhof
+Processional arch remnant,Rest eines Prozessionsbogens
+Ruined banqueting hall,Verfallener Festsaal
+Bone lime kiln yard,Hof mit Knochenkalkofen
+Crowberry rug,Krähenbeerenteppich
+Lichen bullseye,Flechtenring
+Constellation slab,Sternbildplatte
+Frost-pruned juniper,Frostgestutzter Wacholder
+Dwarf birch island,Zwergbirkeninsel
+Stone sample trays,Gesteinsprobenkästen
+Peat brick stack,Torfstapel
+Hide drying hoops,Trockenrahmen für Felle
+Frost-shifted palisade,Frostverschobene Palisade
+Stone stripe slope,Steinstreifenhang
+Buried roundhouse hearth,Verschütteter Rundhausherd
+Incomplete stone polygon,Unvollständiges Steinpolygon
+Thaw slump scarp,Tauwetter-Abbruchkante
+Raised winter food cache,Erhöhtes Wintervorratslager
+Cold-frame herb pit,Kräuterfrühbeet
+Academy wind survey station,Windwarte der Akademie
+Stronghold wintering camp,Winterlager der Bastion
+Abandoned turf fort,Verlassenes Torffort
+Mangrove stilt thicket,Mangrovendickicht auf Stelzen
+Moss-hung cypress,Moosverhangene Zypresse
+Curtain willow,Vorhangweide
+Drowned stone face,Versunkenes Steingesicht
+Rush spit,Binsenzunge
+Lotus steps,Lotusstufen
+Fern cairn,Farnbewachsenes Steinmal
+Fungal hollow stump,Hohler Pilzstumpf
+Flood debris,Schwemmgut
+Ruined landing,Verfallene Anlegestelle
+Sunken arcade,Versunkene Arkade
+Fallen column,Gestürzte Säule
+Red mangrove,Rote Mangrove
+Bald cypress,Sumpfzypresse
+Tidal root arch,Wurzelbogen im Gezeitenwasser
+Mossy shoal,Moosige Untiefe
+Sunken logjam,Versunkener Stammstau
+Hollow stumps,Hohle Stümpfe
+Cattail crescent,Rohrkolbensichel
+Papyrus bar,Papyrusbank
+Rockbound mangrove,Felsenmangrove
+Copper cypress twins,Kupferne Zypressenzwillinge
+Nest snag,Baumgerippe mit Nest
+Lotus spine,Lotusrücken
+Overturned root raft,Umgestürztes Wurzelfloß
+Willow stool,Weidenstock
+Pickerel marsh,Hechtkrautsumpf
+Windblown reeds,Windgebeugtes Schilf
+Riven tor,Zerklüftete Felskuppe
+Shale steps,Schieferstufen
+Glacial erratic,Gletscherfindling
+Basalt column stack,Basaltsäulenstapel
+Ironstone spine,Eisensteinrücken
+Quartz breach,Quarzbresche
+Lichen capstone,Flechtendeckstein
+Boulder moraine,Blockmoräne
+Stone window,Steinfenster
+Blue fissure,Blaue Spalte
+Twin tors,Zwillingskuppen
+Snowbound scree,Verschneites Geröll
+Lichen crown,Flechtenkrone
+Larch hollow,Lärchenmulde
+Scoured pine,Sturmgezauste Kiefer
+Ember copse,Glutwäldchen
+Spruce bowl,Fichtenkessel
+Tarn rim,Bergseeufer
+Wind-cut ridge,Windgeschliffener Grat
+Amber rift,Bernsteinkluft
+Fir saddle,Tannensattel
+Copper birch fan,Kupferbirkenfächer
+Old root crag,Alte Wurzelklippe
+Stormfall,Sturmwurf
+Black comb,Schwarzer Kamm
+Pine gate,Kieferntor
+Uprooted giant,Entwurzelter Riese
+Silver snags,Silberne Baumgerippe
+Creosote bush,Kreosotbusch
+Yucca in bloom,Blühende Yucca
+Silver saltbush,Silbermelde
+Agave colony,Agavenkolonie
+Flowering desert sage,Blühender Wüstensalbei
+Dry bunchgrass,Trockenes Büschelgras
+Trapped tumbleweeds,Verfangene Steppenläufer
+Rye-grass scarp,Strandroggenkante
+Chalk and sea holly,Kreide und Stranddisteln
+Salt-bent tamarisk,Salzgebeugte Tamariske
+Dune rose,Dünenrose
+Sea oat hummock,Strandhaferbult
+Sea holly,Stranddistel
+Wind-bent juniper,Windgebeugter Wacholder
+Sea buckthorn,Sanddorn
+Upturned root fan,Aufragender Wurzelfächer
+Stranded hull,Gestrandeter Schiffsrumpf
+Kelp basin,Tangbecken
+Lobster creels,Hummerkörbe
+Driftwood jam,Treibholzstau
+Hollow tide stump,Hohler Gezeitenstumpf
+Broken groyne,Zerbrochene Buhne
+Sandstone fins,Sandsteinrippen
+Varnished rock ledge,Felssims mit Wüstenlack
+Basalt sea stack,Brandungspfeiler aus Basalt
+Sandstone arch,Sandsteinbogen
+Mussel outcrop,Muschelfelsen
+Basalt fangs,Basaltzähne
+Slate landslip,Schieferrutsch
+Rift circle,Spaltenkreis
+Hookthorn thicket,Hakendorndickicht
+Ashen bush,Aschgrauer Busch
+Spore mound,Sporenhügel
+Hollow elder,Hohler Holunder
+Bramble wheel,Brombeerrad
+Rotfallen elm,Morsche Ulme
+Mourning broom,Trauerginster
+Bloodbriar arch,Blutdornbogen
+Silver hedge,Silberhecke
+Widow oak,Witweneiche
+Briar maw,Dornenschlund
+Ashen windbreak,Aschgrauer Windschutz
+Crooked locust,Krumme Robinie
+Witch-broom aspens,Hexenbesenespen
+Shrouded larch,Verhüllte Lärche
+Dust sallow,Staubweide
+Plague cardoon,Pestkarde
+Strangler fig,Würgefeige
+Rust sumac,Rostsumach
+Coiled bracken,Eingerollter Adlerfarn
+Pollarded hornbeam,Geköpfte Hainbuche
+Eclipse grave,Finsternisgrab
+Broken fence,Zerbrochener Zaun
+Riven tomb,Geborstenes Grab
+Graveyard gate,Friedhofstor
+Ram cairn,Widdersteinmal
+Dry well,Trockener Brunnen
+Chained memorial,Angekettetes Denkmal
+Drowned font,Versunkenes Taufbecken
+Thornbound bridge,Dornenumrankte Brücke
+Briar sheepfold,Schafpferch in Dornen
+Belfry stair,Glockenturmtreppe
+White hart pyre,Scheiterhaufen des weißen Hirsches
+Burial mound,Grabhügel
+Shattered palisade,Zertrümmerte Palisade
+Bound menhir,Gefesselter Menhir
+Silent belfry,Stummer Glockenturm
+Rib hollow,Rippenmulde
+Leaning graves,Schiefe Gräber
+Rose window,Rosettenfenster
+Hillside vault,Gruft am Hang
+Watchfire fence,Wachfeuerzaun
+Abandoned hearse,Verlassener Leichenwagen
+Fallen wyrm,Gefallener Lindwurm
+Thorn matriarch,Dornenmatriarchin
+Sagebrush fault,Beifußspalte
+Tumbleweed dam,Steppenläuferdamm
+Straw hummocks,Strohgelbe Bulten
+Rust arch,Rostbogen
+Gale cedar,Sturmzeder
+Ironstone fins,Eisensteinrippen
+Dead yucca grove,Toter Yuccahain
+Caprock twins,Zwillingsdecksteine
+Hookthorn brake,Hakendornhecke
+Sage crown,Beifußkrone
+Snared rootwheel,Verfangenes Wurzelrad
+Plumegrass drift,Federgraswehe
+Fortress mesa,Festungstafelberg
+Flat-top acacia,Schirmakazie
+Split monolith,Gespaltener Monolith
+Ribbed wash,Geripptes Trockenbett
+Gypsum rosettes,Gipsrosetten
+Ivory thornbush,Elfenbeindornbusch
+Silver sagebrush,Silberbeifuß
+Tumbleweed snag,Steppenläufer am Baumgerippe
+Skirted tussock,Bauschiger Grasbult
+Banded clay spires,Gebänderte Lehmspitzen
+Wind-sheared scrub,Windgeschorenes Gestrüpp
+Salt ridge,Salzrücken
+Papery lanterns,Papierlaternen
+Petrified timber,Versteinertes Holz
+Creosote ring,Kreosotring
+Forked Joshua tree,Gegabelter Josuabaum
+Ruby saltbush,Rubinmelde
+Foxtail agave,Fuchsschwanzagave
+Honeycomb sandstone,Wabensandstein
+Chuparosa,Chuparosa
+Wind-eroded tussock,Windzerfressener Grasbult
+Ammonite scree,Ammonitengeröll
+Desert fan palm,Wüstenfächerpalme
+Cascade juniper,Kaskadenwacholder
+Pine saddle,Kiefernsattel
+Birch fissure,Birkenspalte
+Perched granite,Thronender Granit
+Violet schist,Violetter Schiefer
+Amber larch,Bernsteinlärche
+Rockfall chute,Steinschlagrinne
+Fern grotto,Farngrotte
+Fluted limestone,Gerillter Kalkstein
+Flag juniper,Fahnenwacholder
+Dwarf mountain pine,Latschenkiefer
+Rowan cleft,Ebereschenkluft
+Lichen erratic,Flechtenfindling
+Alpine rose ledges,Alpenrosensimse
+Lightning snag,Baumgerippe nach Blitzschlag
+Basalt organ,Basaltorgel
+Avalanche tangle,Lawinengewirr
+Gneiss fold,Gneisfalte
+Split-trunk nursery,Schonung am Spaltstamm
+Lace willow,Spitzenweide
+Funnel den,Trichterbau
+Briar memorial,Dornendenkmal
+Fallen chapel roof,Eingestürztes Kapellendach
+Shrouded bier,Verhüllte Bahre
+Dusk sundial,Sonnenuhr der Dämmerung
+Twin lancets,Zwillingslanzettfenster
+Shed carapace,Abgeworfener Panzer
+Ashen fork,Aschgraue Astgabel
+Brood nest,Brutnest
+Silk crags,Seidenklippen
+Briar tablets,Dornentafeln
+Ossuary wall,Beinhausmauer
+Hanging cache,Hängender Vorrat
+Funerary urn,Graburne
+Mourning cage,Trauerkäfig
+Blister stump,Blasenstumpf
+Briar pond (small),Dornenteich (klein)
+Briar pond (medium),Dornenteich (mittel)
+Briar pond (large),Dornenteich (groß)
+Briar rift (short),Dornenspalte (kurz)
+Briar rift (long),Dornenspalte (lang)
+Briar rift (diagonal),Dornenspalte (diagonal)
+Briar barrow (small),Dornen-Hügelgrab (klein)
+Briar barrow (large),Dornen-Hügelgrab (groß)
+Briar ruined hut,Dornen-Hüttenruine
+Briar ruined house,Dornen-Hausruine
+Briar ruined keep,Dornen-Burgruine
+Briar wall (east-west 2),Dornenmauer (Ost-West 2)
+Briar wall (east-west 3),Dornenmauer (Ost-West 3)
+Briar wall (east-west 4),Dornenmauer (Ost-West 4)
+Briar wall (north-south 2),Dornenmauer (Nord-Süd 2)
+Briar wall (north-south 3),Dornenmauer (Nord-Süd 3)
+Briar wall (north-south 4),Dornenmauer (Nord-Süd 4)
+Briar wall (descending 2),Dornenmauer (fallend 2)
+Briar wall (descending 3),Dornenmauer (fallend 3)
+Briar wall (ascending 2),Dornenmauer (steigend 2)
+Briar wall (ascending 3),Dornenmauer (steigend 3)
+Briar mountain (small),Dornenberg (klein)
+Briar spires (small),Dornenzacken (klein)
+Briar mountain (medium),Dornenberg (mittel)
+Briar spires (medium),Dornenzacken (mittel)
+Briar mountain (large),Dornenberg (groß)
+Briar spires (large),Dornenzacken (groß)
+Briar lake (medium),Dornensee (mittel)
+Briar lake (large),Dornensee (groß)
+Briar crater (medium),Dornenkrater (mittel)
+Briar crater (large),Dornenkrater (groß)
+Briar cave pillars (medium),Dornen-Höhlenpfeiler (mittel)
+Briar cave pillars (large),Dornen-Höhlenpfeiler (groß)
+Briar mire (medium),Dornenmorast (mittel)
+Briar mire (large),Dornenmorast (groß)
+Heather pond (small),Heideteich (klein)
+Heather pond (medium),Heideteich (mittel)
+Heather pond (large),Heideteich (groß)
+Heather rift (short),Heidespalte (kurz)
+Heather rift (long),Heidespalte (lang)
+Heather rift (diagonal),Heidespalte (diagonal)
+Heather barrow (small),Heide-Hügelgrab (klein)
+Heather barrow (large),Heide-Hügelgrab (groß)
+Heather ruined hut,Heide-Hüttenruine
+Heather fallen watchtower (small),Heide-Turmruine (klein)
+Heather ruined house,Heide-Hausruine
+Heather fallen watchtower (medium),Heide-Turmruine (mittel)
+Heather ruined keep,Heide-Burgruine
+Heather fallen watchtower (large),Heide-Turmruine (groß)
+Heather wall (east-west 2),Heidemauer (Ost-West 2)
+Heather wall (east-west 3),Heidemauer (Ost-West 3)
+Heather wall (east-west 4),Heidemauer (Ost-West 4)
+Heather wall (north-south 2),Heidemauer (Nord-Süd 2)
+Heather wall (north-south 3),Heidemauer (Nord-Süd 3)
+Heather wall (north-south 4),Heidemauer (Nord-Süd 4)
+Heather wall (descending 2),Heidemauer (fallend 2)
+Heather wall (descending 3),Heidemauer (fallend 3)
+Heather wall (ascending 2),Heidemauer (steigend 2)
+Heather wall (ascending 3),Heidemauer (steigend 3)
+Heather mountain (small),Heideberg (klein)
+Heather mountain (medium),Heideberg (mittel)
+Heather mountain (large),Heideberg (groß)
+Heather lake (medium),Heidesee (mittel)
+Heather lake (large),Heidesee (groß)
+Heather crater (medium),Heidekrater (mittel)
+Heather crater (large),Heidekrater (groß)
+Heather cave pillars (medium),Heide-Höhlenpfeiler (mittel)
+Heather cave pillars (large),Heide-Höhlenpfeiler (groß)
+Heather mire (medium),Heidemorast (mittel)
+Heather mire (large),Heidemorast (groß)
+Amber pond (small),Bernsteinteich (klein)
+Amber pond (medium),Bernsteinteich (mittel)
+Amber pond (large),Bernsteinteich (groß)
+Amber rift (short),Bernsteinspalte (kurz)
+Amber rift (long),Bernsteinspalte (lang)
+Amber rift (diagonal),Bernsteinspalte (diagonal)
+Amber barrow (small),Bernstein-Hügelgrab (klein)
+Amber barrow (large),Bernstein-Hügelgrab (groß)
+Amber ruined hut,Bernstein-Hüttenruine
+Amber fallen watchtower (small),Bernstein-Turmruine (klein)
+Amber ruined house,Bernstein-Hausruine
+Amber fallen watchtower (medium),Bernstein-Turmruine (mittel)
+Amber ruined keep,Bernstein-Burgruine
+Amber fallen watchtower (large),Bernstein-Turmruine (groß)
+Amber wall (east-west 2),Bernsteinmauer (Ost-West 2)
+Amber wall (east-west 3),Bernsteinmauer (Ost-West 3)
+Amber wall (east-west 4),Bernsteinmauer (Ost-West 4)
+Amber wall (north-south 2),Bernsteinmauer (Nord-Süd 2)
+Amber wall (north-south 3),Bernsteinmauer (Nord-Süd 3)
+Amber wall (north-south 4),Bernsteinmauer (Nord-Süd 4)
+Amber wall (descending 2),Bernsteinmauer (fallend 2)
+Amber wall (descending 3),Bernsteinmauer (fallend 3)
+Amber wall (ascending 2),Bernsteinmauer (steigend 2)
+Amber wall (ascending 3),Bernsteinmauer (steigend 3)
+Amber mountain (small),Bernsteinberg (klein)
+Amber mountain (medium),Bernsteinberg (mittel)
+Amber mountain (large),Bernsteinberg (groß)
+Amber lake (medium),Bernsteinsee (mittel)
+Amber lake (large),Bernsteinsee (groß)
+Amber crater (medium),Bernsteinkrater (mittel)
+Amber crater (large),Bernsteinkrater (groß)
+Amber dune ridge (medium),Bernstein-Dünenkamm (mittel)
+Amber dune ridge (large),Bernstein-Dünenkamm (groß)
+Amber cave pillars (medium),Bernstein-Höhlenpfeiler (mittel)
+Amber cave pillars (large),Bernstein-Höhlenpfeiler (groß)
+Rime pond (small),Raureifteich (klein)
+Rime pond (medium),Raureifteich (mittel)
+Rime pond (large),Raureifteich (groß)
+Rime rift (short),Raureifspalte (kurz)
+Rime rift (long),Raureifspalte (lang)
+Rime rift (diagonal),Raureifspalte (diagonal)
+Rime barrow (small),Raureif-Hügelgrab (klein)
+Rime barrow (large),Raureif-Hügelgrab (groß)
+Rime ruined hut,Raureif-Hüttenruine
+Rime ruined house,Raureif-Hausruine
+Rime ruined keep,Raureif-Burgruine
+Rime wall (east-west 2),Raureifmauer (Ost-West 2)
+Rime wall (east-west 3),Raureifmauer (Ost-West 3)
+Rime wall (east-west 4),Raureifmauer (Ost-West 4)
+Rime wall (north-south 2),Raureifmauer (Nord-Süd 2)
+Rime wall (north-south 3),Raureifmauer (Nord-Süd 3)
+Rime wall (north-south 4),Raureifmauer (Nord-Süd 4)
+Rime wall (descending 2),Raureifmauer (fallend 2)
+Rime wall (descending 3),Raureifmauer (fallend 3)
+Rime wall (ascending 2),Raureifmauer (steigend 2)
+Rime wall (ascending 3),Raureifmauer (steigend 3)
+Rime mountain (small),Raureifberg (klein)
+Rime spires (small),Raureifzacken (klein)
+Rime mountain (medium),Raureifberg (mittel)
+Rime spires (medium),Raureifzacken (mittel)
+Rime mountain (large),Raureifberg (groß)
+Rime spires (large),Raureifzacken (groß)
+Rime lake (medium),Raureifsee (mittel)
+Rime lake (large),Raureifsee (groß)
+Rime crater (medium),Raureifkrater (mittel)
+Rime crater (large),Raureifkrater (groß)
+Rime ice ridge (medium),Raureif-Eiskamm (mittel)
+Rime ice ridge (large),Raureif-Eiskamm (groß)
+Rime cave pillars (medium),Raureif-Höhlenpfeiler (mittel)
+Rime cave pillars (large),Raureif-Höhlenpfeiler (groß)
+Fen pond (small),Fennteich (klein)
+Fen spring (small),Fennquelle (klein)
+Fen pond (medium),Fennteich (mittel)
+Fen spring (medium),Fennquelle (mittel)
+Fen pond (large),Fennteich (groß)
+Fen spring (large),Fennquelle (groß)
+Fen rift (short),Fennspalte (kurz)
+Fen rift (long),Fennspalte (lang)
+Fen rift (diagonal),Fennspalte (diagonal)
+Fen barrow (small),Fenn-Hügelgrab (klein)
+Fen barrow (large),Fenn-Hügelgrab (groß)
+Fen ruined hut,Fenn-Hüttenruine
+Fen ruined house,Fenn-Hausruine
+Fen ruined keep,Fenn-Burgruine
+Fen wall (east-west 2),Fennmauer (Ost-West 2)
+Fen wall (east-west 3),Fennmauer (Ost-West 3)
+Fen wall (east-west 4),Fennmauer (Ost-West 4)
+Fen wall (north-south 2),Fennmauer (Nord-Süd 2)
+Fen wall (north-south 3),Fennmauer (Nord-Süd 3)
+Fen wall (north-south 4),Fennmauer (Nord-Süd 4)
+Fen wall (descending 2),Fennmauer (fallend 2)
+Fen wall (descending 3),Fennmauer (fallend 3)
+Fen wall (ascending 2),Fennmauer (steigend 2)
+Fen wall (ascending 3),Fennmauer (steigend 3)
+Fen mountain (small),Fennberg (klein)
+Fen mountain (medium),Fennberg (mittel)
+Fen mountain (large),Fennberg (groß)
+Fen lake (medium),Fennsee (mittel)
+Fen lake (large),Fennsee (groß)
+Fen crater (medium),Fennkrater (mittel)
+Fen crater (large),Fennkrater (groß)
+Fen cave pillars (medium),Fenn-Höhlenpfeiler (mittel)
+Fen cave pillars (large),Fenn-Höhlenpfeiler (groß)
+Fen mire (medium),Fennmorast (mittel)
+Fen mire (large),Fennmorast (groß)
+Ash pond (small),Ascheteich (klein)
+Ash pond (medium),Ascheteich (mittel)
+Ash pond (large),Ascheteich (groß)
+Ash rift (short),Aschespalte (kurz)
+Ash rift (long),Aschespalte (lang)
+Ash rift (diagonal),Aschespalte (diagonal)
+Ash barrow (small),Asche-Hügelgrab (klein)
+Ash barrow (large),Asche-Hügelgrab (groß)
+Ash ruined hut,Asche-Hüttenruine
+Ash ruined house,Asche-Hausruine
+Ash ruined keep,Asche-Burgruine
+Ash wall (east-west 2),Aschemauer (Ost-West 2)
+Ash wall (east-west 3),Aschemauer (Ost-West 3)
+Ash wall (east-west 4),Aschemauer (Ost-West 4)
+Ash wall (north-south 2),Aschemauer (Nord-Süd 2)
+Ash wall (north-south 3),Aschemauer (Nord-Süd 3)
+Ash wall (north-south 4),Aschemauer (Nord-Süd 4)
+Ash wall (descending 2),Aschemauer (fallend 2)
+Ash wall (descending 3),Aschemauer (fallend 3)
+Ash wall (ascending 2),Aschemauer (steigend 2)
+Ash wall (ascending 3),Aschemauer (steigend 3)
+Ash mountain (small),Ascheberg (klein)
+Ash spires (small),Aschezacken (klein)
+Ash mountain (medium),Ascheberg (mittel)
+Ash spires (medium),Aschezacken (mittel)
+Ash mountain (large),Ascheberg (groß)
+Ash spires (large),Aschezacken (groß)
+Ash lake (medium),Aschesee (mittel)
+Ash lake (large),Aschesee (groß)
+Ash crater (medium),Aschekrater (mittel)
+Ash crater (large),Aschekrater (groß)
+Ash cave pillars (medium),Asche-Höhlenpfeiler (mittel)
+Ash cave pillars (large),Asche-Höhlenpfeiler (groß)
+Ash mire (medium),Aschemorast (mittel)
+Ash mire (large),Aschemorast (groß)
+Ember rift (short),Glutspalte (kurz)
+Ember rift (long),Glutspalte (lang)
+Ember rift (diagonal),Glutspalte (diagonal)
+Ember barrow (small),Glut-Hügelgrab (klein)
+Ember barrow (large),Glut-Hügelgrab (groß)
+Ember ruined hut,Glut-Hüttenruine
+Ember fallen watchtower (small),Glut-Turmruine (klein)
+Ember ruined house,Glut-Hausruine
+Ember fallen watchtower (medium),Glut-Turmruine (mittel)
+Ember ruined keep,Glut-Burgruine
+Ember fallen watchtower (large),Glut-Turmruine (groß)
+Ember wall (east-west 2),Glutmauer (Ost-West 2)
+Ember wall (east-west 3),Glutmauer (Ost-West 3)
+Ember wall (east-west 4),Glutmauer (Ost-West 4)
+Ember wall (north-south 2),Glutmauer (Nord-Süd 2)
+Ember wall (north-south 3),Glutmauer (Nord-Süd 3)
+Ember wall (north-south 4),Glutmauer (Nord-Süd 4)
+Ember wall (descending 2),Glutmauer (fallend 2)
+Ember wall (descending 3),Glutmauer (fallend 3)
+Ember wall (ascending 2),Glutmauer (steigend 2)
+Ember wall (ascending 3),Glutmauer (steigend 3)
+Ember mountain (small),Glutberg (klein)
+Ember spires (small),Glutzacken (klein)
+Ember mountain (medium),Glutberg (mittel)
+Ember spires (medium),Glutzacken (mittel)
+Ember mountain (large),Glutberg (groß)
+Ember spires (large),Glutzacken (groß)
+Ember crater (medium),Glutkrater (mittel)
+Ember sinkhole (medium),Glutdoline (mittel)
+Ember crater (large),Glutkrater (groß)
+Ember sinkhole (large),Glutdoline (groß)
+Ember volcano (medium),Glutvulkan (mittel)
+Ember caldera (medium),Glutcaldera (mittel)
+Ember volcano (large),Glutvulkan (groß)
+Ember caldera (large),Glutcaldera (groß)
+Ember cave pillars (medium),Glut-Höhlenpfeiler (mittel)
+Ember crystals (medium),Glutkristalle (mittel)
+Ember cave pillars (large),Glut-Höhlenpfeiler (groß)
+Ember crystals (large),Glutkristalle (groß)
+Slate pond (small),Schieferteich (klein)
+Slate pond (medium),Schieferteich (mittel)
+Slate pond (large),Schieferteich (groß)
+Slate rift (short),Schieferspalte (kurz)
+Slate rift (long),Schieferspalte (lang)
+Slate rift (diagonal),Schieferspalte (diagonal)
+Slate barrow (small),Schiefer-Hügelgrab (klein)
+Slate barrow (large),Schiefer-Hügelgrab (groß)
+Slate ruined hut,Schiefer-Hüttenruine
+Slate ruined house,Schiefer-Hausruine
+Slate ruined keep,Schiefer-Burgruine
+Slate wall (east-west 2),Schiefermauer (Ost-West 2)
+Slate wall (east-west 3),Schiefermauer (Ost-West 3)
+Slate wall (east-west 4),Schiefermauer (Ost-West 4)
+Slate wall (north-south 2),Schiefermauer (Nord-Süd 2)
+Slate wall (north-south 3),Schiefermauer (Nord-Süd 3)
+Slate wall (north-south 4),Schiefermauer (Nord-Süd 4)
+Slate wall (descending 2),Schiefermauer (fallend 2)
+Slate wall (descending 3),Schiefermauer (fallend 3)
+Slate wall (ascending 2),Schiefermauer (steigend 2)
+Slate wall (ascending 3),Schiefermauer (steigend 3)
+Slate mountain (small),Schieferberg (klein)
+Slate mountain (medium),Schieferberg (mittel)
+Slate mountain (large),Schieferberg (groß)
+Slate lake (medium),Schiefersee (mittel)
+Slate lake (large),Schiefersee (groß)
+Slate crater (medium),Schieferkrater (mittel)
+Slate sinkhole (medium),Schieferdoline (mittel)
+Slate crater (large),Schieferkrater (groß)
+Slate sinkhole (large),Schieferdoline (groß)
+Slate cave pillars (medium),Schiefer-Höhlenpfeiler (mittel)
+Slate crystals (medium),Schieferkristalle (mittel)
+Slate cave pillars (large),Schiefer-Höhlenpfeiler (groß)
+Slate crystals (large),Schieferkristalle (groß)
+Slate mire (medium),Schiefermorast (mittel)
+Slate mire (large),Schiefermorast (groß)
+Cold rock (large),Kalter Fels (groß)
+Deep rock (large),Tiefenfels (groß)
+Dry rock (large),Trockener Fels (groß)
+Fire rock (large),Feuerfels (groß)
+Green rock (large),Grüner Fels (groß)
+Rock rock (large),Nackter Fels (groß)
+Cold rock (medium),Kalter Fels (mittel)
+Deep rock (medium),Tiefenfels (mittel)
+Dry rock (medium),Trockener Fels (mittel)
+Fire rock (medium),Feuerfels (mittel)
+Green rock (medium),Grüner Fels (mittel)
+Rock rock (medium),Nackter Fels (mittel)
+Cold rock (small),Kalter Fels (klein)
+Dead rock (small),Toter Fels (klein)
+Deep rock (small),Tiefenfels (klein)
+Dry rock (small),Trockener Fels (klein)
+Green rock (small),Grüner Fels (klein)
+Rock rock (small),Nackter Fels (klein)
+Wet rock (small),Nasser Fels (klein)
+Calving cathedral,Kalbende Eiskathedrale
+Shattered shelf,Zerbrochenes Schelfeis
+Blue pressure wall,Blaue Presseiswand
+Driftwood prison,Treibholzgefängnis
+Glass tide,Gläserne Flut
+Frost gate,Frosttor
+Hollow berg,Hohler Eisberg
+Icebound willow,Weide in Eis
+Rime needles,Raureifnadeln
+Winter jaws,Winterrachen
+Polar crown,Polarkrone
+Floes at anchor,Schollen vor Anker
+Frozen cascade,Gefrorener Wasserfall
+Brash ice field,Trümmereisfeld
+Whitewater breach,Wildwasserbresche
+Glacier teeth,Gletscherzähne
+Sealed spring,Versiegelte Quelle
+Hoarfrost thicket,Reifdickicht
+Sunken copse,Versunkenes Wäldchen
+Frozen rookery,Vereiste Brutkolonie
+Blue archipelago,Blauer Archipel
+Glacial saddle,Gletschersattel
+Wind-cut obelisk,Windgeschliffener Obelisk
+Stranded firs,Gestrandete Tannen
+Rimefall hollow,Raureifmulde
+Black organ,Schwarze Orgel
+Ember chapel,Glutkapelle
+Sulphur throat,Schwefelschlund
+Blister field,Blasenfeld
+Burnt orchard,Verbrannter Obstgarten
+Cinderwood stump,Aschenholzstumpf
+Molten riverbed,Geschmolzenes Flussbett
+Basalt causeway,Basaltdamm
+Obsidian bloom,Obsidianblüte
+Ashen chimneys,Aschenschlote
+Brimstone spring,Schwefelquelle
+Broken caldera,Geborstene Caldera
+Scoria fins,Schlackenrippen
+Furnace crown,Ofenkrone
+Petrified grove,Versteinerter Hain
+Charcoal windfall,Verkohlter Windbruch
+Glass jaws,Gläserner Rachen
+Sootthorn brake,Rußdorndickicht
+Cooled lava tongues,Erkaltete Lavazungen
+Black slag heap,Schwarze Schlackenhalde
+Basalt bridge,Basaltbrücke
+Riven forge,Geborstene Schmiede
+Sulphur staircase,Schwefeltreppe
+Pyre of roots,Scheiterhaufen aus Wurzeln
+Vitrified pinnacle,Verglaste Felsnadel
+Amethyst grotto,Amethystgrotte
+Lantern caps,Laternenpilze
+Violet parasols,Violette Schirmpilze
+Sulphur shelves,Schwefelporlinge
+Hanging roots,Hängende Wurzeln
+Giant puffballs,Riesenboviste
+Blue crystal spray,Blauer Kristallfächer
+Dripstone organ,Tropfsteinorgel
+Opal well,Opalbrunnen
+Cave pearls,Höhlenperlen
+Stone forest,Steinwald
+Veiled columns,Verschleierte Säulen
+Glowcap court,Glühkappenhof
+Mycelium throne,Myzelthron
+Deepwater lip,Tiefwasserkante
+Glass fault,Glasverwerfung
+Blind grove,Blinder Hain
+Fungal nursery,Pilzkinderstube
+Quartz sanctuary,Quarzheiligtum
+Flowstone cataract,Sinterkatarakt
+Toadstool bridge,Giftpilzbrücke
+Spore chimney,Sporenschlot
+Chalice colony,Kelchpilzkolonie
+Geode cluster,Geodengruppe
+Rootbound cairn,Steinmal im Wurzelgriff
+Abandoned drift,Verlassener Stollen
+Broken winch,Zerbrochene Winde
+Lost ore tram,Verlorene Erzlore
+Black seam,Schwarzes Flöz
+Pithead gallows,Fördergerüst
+Slack mountain,Kohlengrushalde
+Timber crib,Grubenholzkasten
+Buried rails,Verschüttete Schienen
+Braced tunnel,Abgestützter Tunnel
+Collapse at the adit,Einsturz am Stolleneingang
+Coalwood skeletons,Kohlholzgerippe
+Charred coppice,Verkohltes Gehölz
+Broken incline,Zerstörte Förderrampe
+Ore loading dock,Erzverladerampe
+Derelict trestle,Verfallene Bockbrücke
+Flooded pit,Geflutete Grube
+Mine tailings,Abraumhalde
+Smothered hearth,Erstickte Feuerstelle
+Anthracite fins,Anthrazitrippen
+Pit pond,Grubenteich
+Sootbriar,Rußdorn
+Twin wagons,Zwei Loren
+Blackstone span,Schwarzsteinbogen
+Pit props stockpile,Stapel Grubenstempel
+Ruined hoist,Zerstörter Förderturm
+Old council,Alter Rat
+Willow ring,Weidenring
+Runestone twins,Zwillingsrunensteine
+Cairn of the north,Steinmal des Nordens
+Heather court,Heidehof
+Dwarf birch grove,Zwergbirkenhain
+Windbent willows,Windgebeugte Weiden
+Lichen teeth,Flechtenzähne
+Tumbled henge,Eingestürzter Steinkreis
+Burial gate,Grabtor
+Crows nest,Krähennest
+Crown of stones,Steinkrone
+First dolmen,Erster Dolmen
+Three sisters,Drei Schwestern
+Broken causeway,Zerbrochener Damm
+Bearberry slope,Bärentraubenhang
+Rime shrine,Raureifschrein
+Frost heave,Frosthebung
+Tall watch,Hohe Wacht
+Cold spring,Kalte Quelle
+Lichen arch,Flechtenbogen
+Fallen giants,Gefallene Riesen
+Crowberry verge,Krähenbeerenrain
+Moorland steps,Hochmoorstufen
+Snowbound fir,Verschneite Tanne
+Whitewood stand,Weißes Gehölz
+Avalanche scar,Lawinennarbe
+Red winterberries,Rote Winterbeeren
+Rime birches,Raureifbirken
+Frost hollow,Frostmulde
+Pinecone field,Zapfenfeld
+Snowshoe thicket,Schneehasendickicht
+Pale sentinels,Bleiche Wächter
+Frozen rootball,Gefrorener Wurzelballen
+Powder drifts,Pulverschneewehen
+Sheltered copse,Geschütztes Wäldchen
+Glittering escarpment,Glitzernde Steilstufe
+White antlers,Weiße Geweihe
+Snow bridge,Schneebrücke
+Pine nursery,Kiefernschonung
+Buried dolmen,Verschütteter Dolmen
+Winter nest,Winternest
+Frosted spruce ridge,Bereifter Fichtenkamm
+Snowdrift willows,Weiden in der Schneewehe
+Hoary cairn,Bereiftes Steinmal
+Snow squall,Schneebö
+Evergreen circle,Immergrüner Kreis
+Scarlet hollow,Scharlachrote Mulde
+Winter chasm,Winterkluft
+Bramble cleft boulders,Umrankte Spaltblöcke
+Bramble balancing tor,Umrankter Wackelstein
+Bramble stone fins,Umrankte Steinrippen
+Bramble stepped ledges,Umrankte Felsstufen
+Bramble erratic field,Umranktes Findlingsfeld
+Bramble stone arch,Umrankter Steinbogen
+Bramble river stones,Umrankte Flusssteine
+Bramble lone boulder,Umrankter Einzelblock
+Bramble talus,Umrankte Schutthalde
+Bramble paired stones,Umranktes Steinpaar
+Windswept cleft boulders,Windgepeitschte Spaltblöcke
+Windswept balancing tor,Windgepeitschter Wackelstein
+Windswept stone fins,Windgepeitschte Steinrippen
+Windswept stepped ledges,Windgepeitschte Felsstufen
+Windswept erratic field,Windgepeitschtes Findlingsfeld
+Windswept stone arch,Windgepeitschter Steinbogen
+Windswept river stones,Windgepeitschte Flusssteine
+Windswept lone boulder,Windgepeitschter Einzelblock
+Windswept talus,Windgepeitschte Schutthalde
+Windswept paired stones,Windgepeitschtes Steinpaar
+Ochre cleft boulders,Ockergelbe Spaltblöcke
+Ochre balancing tor,Ockergelber Wackelstein
+Ochre stone fins,Ockergelbe Steinrippen
+Ochre stepped ledges,Ockergelbe Felsstufen
+Ochre erratic field,Ockergelbes Findlingsfeld
+Ochre stone arch,Ockergelber Steinbogen
+Ochre river stones,Ockergelbe Flusssteine
+Ochre lone boulder,Ockergelber Einzelblock
+Ochre talus,Ockergelbe Schutthalde
+Ochre paired stones,Ockergelbes Steinpaar
+Glacial cleft boulders,Eiszeitliche Spaltblöcke
+Glacial balancing tor,Eiszeitlicher Wackelstein
+Glacial stone fins,Eiszeitliche Steinrippen
+Glacial stepped ledges,Eiszeitliche Felsstufen
+Glacial erratic field,Eiszeitliches Findlingsfeld
+Glacial stone arch,Eiszeitlicher Steinbogen
+Glacial river stones,Eiszeitliche Flusssteine
+Glacial lone boulder,Eiszeitlicher Einzelblock
+Glacial talus,Eiszeitliche Schutthalde
+Glacial paired stones,Eiszeitliches Steinpaar
+Reed cleft boulders,Verschilfte Spaltblöcke
+Reed balancing tor,Verschilfter Wackelstein
+Reed stone fins,Verschilfte Steinrippen
+Reed stepped ledges,Verschilfte Felsstufen
+Reed erratic field,Verschilftes Findlingsfeld
+Reed stone arch,Verschilfter Steinbogen
+Reed river stones,Verschilfte Flusssteine
+Reed lone boulder,Verschilfter Einzelblock
+Reed talus,Verschilfte Schutthalde
+Reed paired stones,Verschilftes Steinpaar
+Blighted cleft boulders,Verdorbene Spaltblöcke
+Blighted balancing tor,Verdorbener Wackelstein
+Blighted stone fins,Verdorbene Steinrippen
+Blighted stepped ledges,Verdorbene Felsstufen
+Blighted erratic field,Verdorbenes Findlingsfeld
+Blighted stone arch,Verdorbener Steinbogen
+Blighted river stones,Verdorbene Flusssteine
+Blighted lone boulder,Verdorbener Einzelblock
+Blighted talus,Verdorbene Schutthalde
+Blighted paired stones,Verdorbenes Steinpaar
+Smoky cleft boulders,Rauchige Spaltblöcke
+Smoky balancing tor,Rauchiger Wackelstein
+Smoky stone fins,Rauchige Steinrippen
+Smoky stepped ledges,Rauchige Felsstufen
+Smoky erratic field,Rauchiges Findlingsfeld
+Smoky stone arch,Rauchiger Steinbogen
+Smoky river stones,Rauchige Flusssteine
+Smoky lone boulder,Rauchiger Einzelblock
+Smoky talus,Rauchige Schutthalde
+Smoky paired stones,Rauchiges Steinpaar
+Veined cleft boulders,Geäderte Spaltblöcke
+Veined balancing tor,Geäderter Wackelstein
+Veined stone fins,Geäderte Steinrippen
+Veined stepped ledges,Geäderte Felsstufen
+Veined erratic field,Geädertes Findlingsfeld
+Veined stone arch,Geäderter Steinbogen
+Veined river stones,Geäderte Flusssteine
+Veined lone boulder,Geäderter Einzelblock
+Veined talus,Geäderte Schutthalde
+Veined paired stones,Geädertes Steinpaar
+#
+# Heroes
+Aldric Vane,Aldric Vane
+Ansel Wren,Ansel Wren
+Maren Holt,Maren Holt
+Ivo Varro,Ivo Varro
+Corwin Ashby,Corwin Ashby
+Matthias Crane,Matthias Crane
+Bertram Stahl,Bertram Stahl
+Rowena Pell,Rowena Pell
+Edric Morrow,Edric Morrow
+Fabian Lorne,Fabian Lorne
+Sabine Kell,Sabine Kell
+Agathe Sorrel,Agathe Sorrel
+Gerrit Hale,Gerrit Hale
+Cyprian Vey,Cyprian Vey
+Osric Brand,Osric Brand
+Elodie Marsh,Elodie Marsh
+Leopold Ardent,Leopold Ardent
+Isaura Voss,Isaura Voss
+Tamsin Rook,Tamsin Rook
+Benedikt Grau,Benedikt Grau
+Thalion,Thalion
+Elowen,Elowen
+Faelar,Faelar
+Taeral,Taeral
+Aerendil,Aerendil
+Eredan,Eredan
+Caelwyn,Caelwyn
+Faenor,Faenor
+Sylvara,Sylvara
+Ithiel,Ithiel
+Elaith,Elaith
+Sariel,Sariel
+Varis,Varis
+Calen,Calen
+Neriah,Neriah
+Nymara,Nymara
+Lithariel,Lithariel
+Rhovan,Rhovan
+Siannon,Siannon
+Orrindel,Orrindel
+Corvin Halde,Corvin Halde
+Aurelian Vex,Aurelian Vex
+Stellan Frost,Stellan Frost
+Seraphine Lux,Seraphine Lux
+Ingrid Vael,Ingrid Vael
+Tariq,Tariq
+Talos,Talos
+Ivar Marrow,Ivar Marrow
+Henrik Strom,Henrik Strom
+Qadir,Qadir
+Kasimir Lode,Kasimir Lode
+Sesha,Sesha
+Raziya,Raziya
+Layth,Layth
+Dorian Quill,Dorian Quill
+Valeska Rune,Valeska Rune
+Magnus Hollin,Magnus Hollin
+Halvor Brenn,Halvor Brenn
+Edvard Lunde,Edvard Lunde
+Nadia,Nadia
+Morthal,Morthal
+Necrys,Necrys
+Vexa,Vexa
+Sepulka,Sepulka
+Grimwald,Grimwald
+Vorlath,Vorlath
+Ulric Ashgrave,Ulric Ashgrave
+Ysmera,Ysmera
+Hespera,Hespera
+Kael Duskmire,Kael Duskmire
+Corvane,Corvane
+Lethe,Lethe
+Drusus,Drusus
+Ozmund,Ozmund
+Malgrin,Malgrin
+Thessaly,Thessaly
+Maladrea,Maladrea
+Aldous Wraithe,Aldous Wraithe
+Ravenna,Ravenna
+Ossian Grael,Ossian Grael
+Azgaroth,Azgaroth
+Belzra,Belzra
+Brakka,Brakka
+Nyxoth,Nyxoth
+Vorhaz,Vorhaz
+Ashmedai,Ashmedai
+Skarn,Skarn
+Lilivex,Lilivex
+Ixira,Ixira
+Pyrrhon,Pyrrhon
+Malphor,Malphor
+Veshra,Veshra
+Zarduk,Zarduk
+Orzhul,Orzhul
+Kezrath,Kezrath
+Sythra,Sythra
+Vazgoroth,Vazgoroth
+Ishara,Ishara
+Grizhak,Grizhak
+Zethrax,Zethrax
+Vaelrith,Vaelrith
+Nethra,Nethra
+Zhaun,Zhaun
+Sabal,Sabal
+Ilvara,Ilvara
+Ghaunis,Ghaunis
+Kharis,Kharis
+Zesrin,Zesrin
+Shyrran,Shyrran
+Dryel,Dryel
+Vorn,Vorn
+Vhaeris,Vhaeris
+Lyrthas,Lyrthas
+Phyrra,Phyrra
+Xundar,Xundar
+Ilphar,Ilphar
+Malaroth,Malaroth
+Seyrissa,Seyrissa
+Kaelvorn,Kaelvorn
+Ozrael,Ozrael
+Grukk,Grukk
+Ugra,Ugra
+Mazga,Mazga
+Zhakar,Zhakar
+Thrak,Thrak
+Mograth,Mograth
+Urzog,Urzog
+Yazna,Yazna
+Borka,Borka
+Kurgh,Kurgh
+Kragash,Kragash
+Ashka,Ashka
+Shara,Shara
+Vrolk,Vrolk
+Durgash,Durgash
+Nazgra,Nazgra
+Gorthak Ironjaw,Gorthak Eisenkiefer
+Sakra,Sakra
+Snikket,Snikket
+Uthgar,Uthgar
+Ssarkh,Ssarkh
+Hissla,Hissla
+Kerrath,Kerrath
+Sethek,Sethek
+Mudjaw,Mudjaw
+Murrok,Murrok
+Vessk,Vessk
+Zhessk,Zhessk
+Brakkis,Brakkis
+Ilthra,Ilthra
+Ylsa,Ylsa
+Gossk,Gossk
+Tharg,Tharg
+Venna,Venna
+Oszrak,Oszrak
+Szask,Szask
+Ssethrak,Ssethrak
+Nhalla,Nhalla
+Krusk,Krusk
+Ruuk,Ruuk
+Orrath,Orrath
+Zephra,Zephra
+Ignar,Ignar
+Maerin,Maerin
+Ilumiel,Ilumiel
+Kalderon,Kalderon
+Vaeyra,Vaeyra
+Hrimnar,Hrimnar
+Vharos,Vharos
+Seravyn,Seravyn
+Garundar,Garundar
+Kaira Ashwing,Kaira Aschenschwinge
+Solvaric,Solvaric
+Nymeriss,Nymeriss
+Ruvak,Ruvak
+Morvayne,Morvayne
+#
+# Players, by their colours
+Blue,Blau
+Red,Rot
+Yellow,Gelb
+Green,Grün
+Orange,Orange
+Purple,Violett
+Teal,Türkis
+Pink,Rosa
+#
+# Tags of creatures
+human,Mensch
+holy,heilig
+beast,Tier
+mounted,beritten
+fey,Feenwesen
+elf,Elf
+construct,Konstrukt
+elemental,elementar
+giant,Riese
+undead,untot
+dragon,Drache
+demon,Dämon
+reptile,Reptil
+orc,Ork
+#
+# Tags of spells
+mind,Geist
+lightning,Blitz
+summon,Beschwörung
+ice,Eis
+curse,Fluch
+poison,Gift
+fire,Feuer
+blind,Blendung
+#
+# Skills: descriptions
++9/16/23/30 % melee damage,+9/16/23/30 % Nahkampfschaden
++15/25/35 % ranged damage,+15/25/35 % Fernkampfschaden
+"−2/8, −4/8, −6/8 of the ranged penalty (distance and cover)","−2/8, −4/8, −6/8 des Fernkampfabzugs (Entfernung und Deckung)"
+−5/10/15/20 % damage taken,−5/10/15/20 % erlittener Schaden
+hostile spells −8/14/20 % damage and duration,feindliche Zauber: −8/14/20 % Schaden und Dauer
++1/2/3 morale to every own stack,+1/2/3 Moral für jeden eigenen Trupp
++250/500/750/1000 gold a day; Expert and Master also 0.5/1 % of the gold on hand,"+250/500/750/1000 Gold am Tag; Experte und Meister zudem 0,5/1 % des vorhandenen Goldes"
++1 lumber and ore / +2 / +2 and one of each rare resource a day; 10/20/30 % chance of +50 % from a resource pile,+1 Holz und Erz / +2 / +2 und je eins der seltenen Rohstoffe am Tag; 10/20/30 % Chance auf +50 % aus einem Rohstoffhaufen
+"governed town only: buildings −5/10/15 %, creatures −10/15/20 %","nur in der verwalteten Stadt: Gebäude −5/10/15 %, Kreaturen −10/15/20 %"
+−25/50/75/100 % of the non-native terrain penalty,−25/50/75/100 % des Abzugs für fremdes Gelände
++10/20/30 % movement points,+10/20/30 % Bewegungspunkte
++2/4/6 sight radius on the map,+2/4/6 Sichtweite auf der Karte
++1/2/3/4 battlefield speed for every stack,+1/2/3/4 Tempo im Kampf für jeden Trupp
+"place the troops before the battle within 4/5/6 columns; from Advanced also choose the width (30–32, Expert 28–34)","Truppen vor dem Kampf in 4/5/6 Spalten aufstellen; ab Fortgeschritten auch die Breite wählen (30–32, Experte 28–34)"
++1/2/3 initiative to every own stack in battle,+1/2/3 Initiative für jeden eigenen Trupp im Kampf
+"siege machine fires by itself (none), under control (Basic), at troops too and twice after a kill (Advanced), never misses a fortification and +25 % damage (Expert), 2-3 structure damage and +50 % (Master)","die Belagerungsmaschine schießt von selbst (ohne), auf Befehl (Einfach), auch auf Truppen und nach einem Treffer mit Todesfolge erneut (Fortgeschritten), verfehlt keine Befestigung und +25 % Schaden (Experte), 2-3 Gebäudeschaden und +50 % (Meister)"
+the healing tent restores 20/30/40/50 health per stack a round (10 without),das Heilzelt heilt 20/30/40/50 Leben pro Trupp und Runde (sonst 10)
+the ammo cart gives +50 % shots / unlimited shots (+25 % without),der Munitionskarren gibt +50 % Schüsse / unbegrenzte Schüsse (sonst +25 %)
+learn Light spells of levels 1/2/3/4,lehrt Lichtzauber der Stufen 1/2/3/4
+"max mana, daily mana and spell cost by school","Manavorrat, tägliches Mana und Zauberkosten je nach Schule"
+known spells rise to rank II / III in a guild that offers them,"bekannte Zauber steigen auf Rang II / III in einer Gilde, die sie anbietet"
+learn Nature spells of levels 1/2/3/4,lehrt Naturzauber der Stufen 1/2/3/4
+learn Arcana spells of levels 1/2/3/4,lehrt Arkanzauber der Stufen 1/2/3/4
+learn Death spells of levels 1/2/3/4,lehrt Todeszauber der Stufen 1/2/3/4
+learn Chaos spells of levels 1/2/3/4,lehrt Chaoszauber der Stufen 1/2/3/4
+learn Shadow spells of levels 1/2/3/4,lehrt Schattenzauber der Stufen 1/2/3/4
+"a stack that kills creatures in an attack gains +1 Attack, up to +2/4/6/8, until the battle ends","ein Trupp, der mit einem Angriff Kreaturen tötet, erhält +1 Angriff, höchstens +2/4/6/8, bis zum Ende des Kampfes"
+"warcries in battle, no mana: Rally (own +1 morale), from Advanced Intimidate (enemy −1 morale, −20 % initiative), at Expert Terror (30 % that an enemy stack loses its next action)","Kriegsschreie im Kampf, ohne Mana: Anfeuern (eigene +1 Moral), ab Fortgeschritten Einschüchtern (Feinde −1 Moral, −20 % Initiative), als Experte Schrecken (30 %, dass ein feindlicher Trupp seine nächste Aktion verliert)"
+the enemy hero's spells have −2/4/6 Spell Power and cost +1/2/3 mana,die Zauber des feindlichen Helden haben −2/4/6 Zauberkraft und kosten +1/2/3 Mana
+#
+# Spells: descriptions
+"an own stack deals maximum damage, 3 rounds","ein eigener Trupp richtet den höchsten Schaden an, 3 Runden"
+"an own stack takes −15 % melee damage, 3 rounds","ein eigener Trupp erleidet −15 % Nahkampfschaden, 3 Runden"
+removes the enemy's spells from an own stack,entfernt die Zauber des Feindes von einem eigenen Trupp
+"an own stack +1 morale and cannot be made to flee (Terror), 3 rounds","ein eigener Trupp hat +1 Moral und lässt sich nicht in die Flucht schlagen (Schrecken), 3 Runden"
+"shows the creatures, heroes and their armies in radius 10 around a cell in sight, until the next turn","zeigt Kreaturen, Helden und deren Armeen im Umkreis von 10 um ein sichtbares Feld, bis zum nächsten Zug"
+an own stack regains 40 health,ein eigener Trupp erhält 40 Leben zurück
+"an own stack +3 Attack, 3 rounds","ein eigener Trupp erhält +3 Angriff, 3 Runden"
+"an own stack takes −40 % ranged damage, 3 rounds","ein eigener Trupp erleidet −40 % Fernkampfschaden, 3 Runden"
+an own stack retaliates against every attack this round,ein eigener Trupp antwortet in dieser Runde auf jeden Angriff mit einem Gegenschlag
+"a 3 × 3 area: enemy undead and demons in it take 15 a round, 3 rounds","ein Bereich von 3 × 3: feindliche Untote und Dämonen darin erleiden 15 pro Runde, 3 Runden"
+"80 damage to an enemy stack, double to undead and demons","80 Schaden an einem feindlichen Trupp, doppelt an Untoten und Dämonen"
+"an own stack +2 Attack, Defense and speed, 3 rounds","ein eigener Trupp erhält +2 Angriff, Verteidigung und Tempo, 3 Runden"
+"an own stack takes half of the damage meant for another own stack, 3 rounds","ein eigener Trupp übernimmt die Hälfte des Schadens, der einem anderen eigenen Trupp gilt, 3 Runden"
+every enemy undead and demon stack takes 50,jeder feindliche Trupp aus Untoten und Dämonen erleidet 50
+"an own stack cannot be attacked in melee, 2 rounds","ein eigener Trupp kann im Nahkampf nicht angegriffen werden, 2 Runden"
+revives 150 health of an own stack's dead (lost again after the battle),erweckt 150 Leben aus den Gefallenen eines eigenen Trupps (nach dem Kampf wieder verloren)
+"every enemy stack takes 60, undead and demons double; own stacks are spared","jeder feindliche Trupp erleidet 60, Untote und Dämonen das Doppelte; eigene Trupps bleiben verschont"
+roots hold an enemy stack: it loses its next move (it can still shoot or attack next to it),Wurzeln halten einen feindlichen Trupp fest: Er verliert seine nächste Bewegung (schießen und Nachbarn angreifen kann er noch)
+"30 damage to an enemy stack and −20 % initiative, 1 round","30 Schaden an einem feindlichen Trupp und −20 % Initiative, 1 Runde"
+"an own stack +20 % melee damage, 3 rounds","ein eigener Trupp erhält +20 % Nahkampfschaden, 3 Runden"
+"an own shooting stack ignores the distance penalty and cover, 3 rounds","ein eigener Schützentrupp übergeht Entfernungsabzug und Deckung, 3 Runden"
+"until the end of the day the hero's army moves on forest floor, grass and swamp as native terrain","bis zum Ende des Tages zählen Waldboden, Gras und Sumpf für die Armee des Helden als Heimatgelände"
+"an own stack regains 15 health at the start of each round, 3 rounds","ein eigener Trupp erhält zu Beginn jeder Runde 15 Leben zurück, 3 Runden"
+60 damage to an enemy stack,60 Schaden an einem feindlichen Trupp
+an own stack +2 speed and can pass through other stacks this round,ein eigener Trupp erhält +2 Tempo und kommt in dieser Runde durch andere Trupps hindurch
+"a line of 5 cells of thorns, 3 rounds: blocks movement, a stack walking out of it takes 20","eine Reihe von 5 Dornenfeldern, 3 Runden: versperrt den Weg, wer sie verlässt, erleidet 20"
+"reveals the map around the hero, radius 12, until the next turn","deckt die Karte rund um den Helden auf, Umkreis 12, bis zum nächsten Zug"
+"a cloud of insects: an enemy stack −3 Attack and Defense, 3 rounds","eine Wolke aus Insekten: ein feindlicher Trupp hat −3 Angriff und Verteidigung, 3 Runden"
+"a stack of Sylvan Pegasi for the battle, 150 health worth","ein Trupp Pegasi des Waldreichs für diesen Kampf, im Wert von 150 Leben"
+"70 damage to an enemy stack, then 35 and 17 to the two nearest stacks (own stacks too)","70 Schaden an einem feindlichen Trupp, dann 35 und 17 an den beiden nächsten Trupps (auch an eigenen)"
+"an own stack +4 Defense and immune to `mind`, 3 rounds","ein eigener Trupp +4 Verteidigung und immun gegen Geistzauber, 3 Runden"
+"an own stack takes −30 % damage, 3 rounds","ein eigener Trupp erleidet −30 % Schaden, 3 Runden"
+"every stack on the ground takes 40 and loses 20 % initiative; in a siege, 2 wall sections take 1 damage each",jeder Trupp am Boden erleidet 40 und verliert 20 % Initiative; bei einer Belagerung nehmen 2 Mauerstücke je 1 Schaden
+"until day ends, fly over water and obstacles without terrain penalties. Rock blocks flight. Keep enough movement to land","bis zum Ende des Tages fliegt der Held über Wasser und Hindernisse, ohne Geländeabzug. Fels versperrt den Flug. Genug Bewegung für die Landung aufheben"
+"a stack of Sylvan Treants for the battle, 400 health worth; they root and cannot move","ein Trupp Treants des Waldreichs für diesen Kampf, im Wert von 400 Leben; sie schlagen Wurzeln und können sich nicht bewegen"
+"40 damage to an enemy stack; never misses, ignores cover","40 Schaden an einem feindlichen Trupp; verfehlt nie, übergeht Deckung"
+"an enemy stack −30 % speed and initiative, 3 rounds","ein feindlicher Trupp hat −30 % Tempo und Initiative, 3 Runden"
+"an own stack takes −30 % spell damage, 3 rounds","ein eigener Trupp erleidet −30 % Zauberschaden, 3 Runden"
+"an own shooting stack +25 % ranged damage, 3 rounds","ein eigener Schützentrupp erhält +25 % Fernkampfschaden, 3 Runden"
+"shows every map object's contents (chests, banks' guards, Pandora's Boxes, shrines' spells) in radius 10","zeigt im Umkreis von 10 den Inhalt aller Kartenobjekte (Truhen, Wachen der Kreaturenbanken, Büchsen der Pandora, Zauber der Schreine)"
+"an own stack +3 speed and +50 % initiative, 3 rounds","ein eigener Trupp erhält +3 Tempo und +50 % Initiative, 3 Runden"
+40 damage to every stack in the ring of cells around a centre cell (not the centre),40 Schaden an jedem Trupp im Ring der Felder um ein mittleres Feld (nicht in der Mitte)
+a copy of an own stack fights for 2 rounds; it deals full damage and vanishes when hit,ein Abbild eines eigenen Trupps kämpft 2 Runden lang mit; es richtet vollen Schaden an und vergeht beim ersten Treffer
+removes the own spells from an enemy stack,entfernt die eigenen Zauber von einem feindlichen Trupp
+moves an own stack to a free cell within 10,versetzt einen eigenen Trupp auf ein freies Feld im Umkreis von 10
+"90 damage to an enemy stack, −2 speed, 2 rounds","90 Schaden an einem feindlichen Trupp, −2 Tempo, 2 Runden"
+"a stack of Conflux air, earth, fire or water spirits (the caster's choice) for the battle, 200 health worth","ein Trupp Luft-, Erd-, Feuer- oder Wassergeister des Konflux (nach Wahl des Zaubernden) für diesen Kampf, im Wert von 200 Leben"
+"an own stack is immune to every spell of level 1–3 (also the own), 3 rounds","ein eigener Trupp ist immun gegen alle Zauber der Stufen 1–3 (auch gegen eigene), 3 Runden"
+"own war machines +50 % damage and act twice, 2 rounds","eigene Kriegsmaschinen erhalten +50 % Schaden und handeln zweimal, 2 Runden"
+removes every spell from one stack,entfernt alle Zauber von einem Trupp
+"an enemy stack is taken out of time: it cannot act or be harmed, 2 rounds","ein feindlicher Trupp wird aus der Zeit genommen: Er kann weder handeln noch Schaden nehmen, 2 Runden"
+the hero returns to the nearest own town,der Held kehrt in die nächste eigene Stadt zurück
+"an enemy stack deals minimum damage, 3 rounds","ein feindlicher Trupp richtet den geringsten Schaden an, 3 Runden"
+"an enemy stack −3 Attack, 3 rounds","ein feindlicher Trupp hat −3 Angriff, 3 Runden"
+"an enemy stack −20 % initiative and −1 speed, 3 rounds; living only","ein feindlicher Trupp hat −20 % Initiative und −1 Tempo, 3 Runden; nur Lebende"
+"an own undead stack +2 Attack and Defense, 3 rounds","ein eigener Untotentrupp erhält +2 Angriff und Verteidigung, 3 Runden"
+marks the dead of the last battles in radius 10: the hero's next battle there raises +10 % with Necromancy,markiert die Toten der letzten Kämpfe im Umkreis von 10: Der nächste Kampf des Helden dort erweckt durch Nekromantie +10 %
+50 damage to a living enemy stack; an own stack (the caster's choice) heals half of it,50 Schaden an einem lebenden feindlichen Trupp; ein eigener Trupp (nach Wahl des Zaubernden) heilt die Hälfte davon
+revives 60 health of an own undead stack's dead (they stay),erweckt 60 Leben aus den Gefallenen eines eigenen Untotentrupps (sie bleiben)
+30 damage to every living stack in a 3 × 3 area (own too),30 Schaden an jedem lebenden Trupp in einem Bereich von 3 × 3 (auch an eigenen)
+"an enemy stack −2 morale and −1 luck, 3 rounds","ein feindlicher Trupp hat −2 Moral und −1 Glück, 3 Runden"
+shows the next week's event and the armies of the enemy heroes in sight,zeigt das Ereignis der nächsten Woche und die Armeen der sichtbaren feindlichen Helden
+"after the battle, skeletons worth 15 % of the slain enemies' health join the army (on top of Necromancy)",nach dem Kampf schließen sich Skelette im Wert von 15 % des Lebens der erschlagenen Feinde der Armee an (zusätzlich zur Nekromantie)
+every living stack on the battlefield takes 30 (own too),jeder lebende Trupp auf dem Schlachtfeld erleidet 30 (auch eigene)
+an enemy stack takes 50 % of the damage it has dealt this battle,"ein feindlicher Trupp erleidet 50 % des Schadens, den er in diesem Kampf angerichtet hat"
+"a line of 5 cells of bone, 3 rounds: blocks movement and shots; own undead walk through it","eine Reihe von 5 Knochenfeldern, 3 Runden: versperrt Weg und Schuss; eigene Untote gehen hindurch"
+"an enemy stack loses 5 % of its creatures each round, 3 rounds; living only","ein feindlicher Trupp verliert jede Runde 5 % seiner Kreaturen, 3 Runden; nur Lebende"
+"an own stack heals 30 % of the damage it deals and can revive its dead, 3 rounds","ein eigener Trupp heilt 30 % des Schadens, den er anrichtet, und kann seine Gefallenen erwecken, 3 Runden"
+every living stack loses 10 % of its creatures (own too; at least 1),jeder lebende Trupp verliert 10 % seiner Kreaturen (auch eigene; mindestens 1)
+35 damage to every stack in a 3 × 3 area,35 Schaden an jedem Trupp in einem Bereich von 3 × 3
+"an own stack +30 % melee damage, 3 rounds","ein eigener Trupp erhält +30 % Nahkampfschaden, 3 Runden"
+"an enemy stack takes +20 % damage from every attack, 3 rounds","ein feindlicher Trupp erleidet durch jeden Angriff +20 % Schaden, 3 Runden"
+45 damage to an enemy stack,45 Schaden an einem feindlichen Trupp
+"until the end of the day the hero's army moves on lava, wasteland and cursed lands as native terrain","bis zum Ende des Tages zählen Lava, Ödland und verfluchtes Land für die Armee des Helden als Heimatgelände"
+"an enemy stack flees: it cannot attack, 2 rounds, and retaliates at half",ein feindlicher Trupp flieht: Er kann 2 Runden nicht angreifen und führt nur halbe Gegenschläge
+"an enemy stack attacks the nearest stack, friend or foe, on its next turn","ein feindlicher Trupp greift in seinem nächsten Zug den nächststehenden Trupp an, ob Freund oder Feind"
+"a line of 5 burning cells, 3 rounds; a stack entering or starting in it takes 30","eine Reihe von 5 brennenden Feldern, 3 Runden; wer sie betritt oder dort seinen Zug beginnt, erleidet 30"
+"Inferno Imps for the battle, 80 health worth","Imps des Infernos für diesen Kampf, im Wert von 80 Leben"
+an own stack loses 10 % of its creatures (at least 1); the hero gains mana equal to the health lost / 5,ein eigener Trupp verliert 10 % seiner Kreaturen (mindestens 1); der Held erhält Mana in Höhe des verlorenen Lebens / 5
+"100 damage to a stack, burning 15 a round, 3 rounds","100 Schaden an einem Trupp, der weiterbrennt: 15 pro Runde, 3 Runden"
+70 damage to every stack in a 3 × 3 area,70 Schaden an jedem Trupp in einem Bereich von 3 × 3
+"an own stack +5 Attack and +2 speed; it loses 10 % of its creatures at the end of each round, 3 rounds","ein eigener Trupp erhält +5 Angriff und +2 Tempo; er verliert am Ende jeder Runde 10 % seiner Kreaturen, 3 Runden"
+"a stack of Inferno Horned Demons for the battle, 250 health worth","ein Trupp Horndämonen des Infernos für diesen Kampf, im Wert von 250 Leben"
+160 damage to every stack in a column of the battlefield,160 Schaden an jedem Trupp in einer Spalte des Schlachtfelds
+every stack on the battlefield takes 120 (Armageddon),jeder Trupp auf dem Schlachtfeld erleidet 120 (Armageddon)
+an enemy stack below 25 % of its starting health is destroyed; else 100 damage,ein feindlicher Trupp mit weniger als 25 % seines anfänglichen Lebens wird vernichtet; sonst 100 Schaden
+"an enemy stack cannot see: it does not act until hit or 2 rounds pass, retaliates at half","ein feindlicher Trupp sieht nichts mehr: Er handelt erst wieder, wenn er getroffen wird oder 2 Runden vergangen sind, und führt nur halbe Gegenschläge"
+"an own stack takes −50 % ranged damage and cannot be targeted by spells of level 1, 3 rounds","ein eigener Trupp erleidet −50 % Fernkampfschaden und ist kein Ziel für Zauber der Stufe 1, 3 Runden"
+"an enemy shooting stack forgets how to shoot (melee only), 3 rounds","ein feindlicher Schützentrupp vergisst, wie man schießt (nur Nahkampf), 3 Runden"
+"30 damage to an enemy stack, ignores Defense","30 Schaden an einem feindlichen Trupp, übergeht Verteidigung"
+"the hero's army shows only as ""a few"", ""many"" … to other players, a week","andere Spieler sehen die Armee des Helden nur als „wenige“, „viele“ …, eine Woche lang"
+moves an own stack to a free cell in shadow (not next to an enemy),versetzt einen eigenen Trupp auf ein freies Feld im Schatten (nicht neben einem Feind)
+"an enemy stack moves and attacks at random, 1 round","ein feindlicher Trupp bewegt sich und greift an, wie es der Zufall will, 1 Runde"
+"a 5 × 5 area: shots into or out of it are halved, 3 rounds","ein Bereich von 5 × 5: Schüsse hinein oder hinaus wirken nur halb, 3 Runden"
+"an enemy stack −2 morale and loses retaliation, 2 rounds","ein feindlicher Trupp hat −2 Moral und verliert seinen Gegenschlag, 2 Runden"
+"shows the town screen (buildings, garrison, the hero inside) of an enemy town in sight","zeigt das Innere einer sichtbaren feindlichen Stadt (Gebäude, Garnison, den Helden darin)"
+an enemy stack −2 morale for the battle,ein feindlicher Trupp hat −2 Moral für diesen Kampf
+the caster controls an enemy stack of up to 300 health for its next turn,der Zaubernde lenkt einen feindlichen Trupp mit höchstens 300 Leben in dessen nächstem Zug
+"every enemy stack −20 % initiative and −1 luck, 2 rounds","jeder feindliche Trupp hat −20 % Initiative und −1 Glück, 2 Runden"
+"an own stack cannot be targeted by attacks or spells until it acts, 2 rounds","ein eigener Trupp ist kein Ziel für Angriffe oder Zauber, bis er handelt, 2 Runden"
+"140 damage, ignores Defense","140 Schaden, übergeht Verteidigung"
+an enemy stack fights for the caster for 2 rounds,ein feindlicher Trupp kämpft 2 Runden für den Zaubernden
+"the hero moves up to 6 cells in a straight line to an explored tile, crossing obstacles except impassable rock; once a day","der Held springt bis zu 6 Felder in gerader Linie auf ein erkundetes Feld, über Hindernisse hinweg, nur nicht über unpassierbaren Fels; einmal am Tag"
+#
+# Artifacts: descriptions
+struck from a cold coal of the last Wheel fire; soldiers swear it is still warm,"geschlagen aus einer kalten Kohle vom letzten Feuer des Rades; Soldaten schwören, sie sei noch warm"
+"a coal in a cage of wire, fed by whoever wears it. A piece of the Wizard's Well","eine Kohle in einem Käfig aus Draht, genährt von dem, der sie trägt. Ein Teil des Zaubererbrunnens"
+worn through three crusades; the soles remember every road,durch drei Kreuzzüge getragen; die Sohlen erinnern sich an jede Straße
+soaked in every terrain once,einmal in jedem Gelände nass geworden
+a ring of plain iron: whoever lost it never returned for it,"ein Ring aus schlichtem Eisen: Wer ihn verlor, kam nie zurück, um ihn zu holen"
+Academy messengers wear it between the peaks,Boten der Akademie tragen ihn zwischen den Gipfeln
+"dented, honest and painted over three times","verbeult, ehrlich und dreimal übermalt"
+"the dwarves sold their last shields to Haven, and then their halls","die Zwerge verkauften der Zuflucht ihre letzten Schilde, und dann ihre Hallen"
+an old sword; what it cut was worth the edge,"ein altes Schwert; was es zerschnitt, war die Schneide wert"
+Stronghold axes are made to be lost and taken back,"Äxte der Bastion sind dazu gemacht, verloren und zurückgeholt zu werden"
+the Necropolis arms its dead with what they were buried with. A piece of the Regalia of the Undead King,"die Nekropole bewaffnet ihre Toten mit dem, womit sie begraben wurden. Ein Teil der Insignien des Untoten Königs"
+the Academy's apprentices wear it until they can afford better,"die Lehrlinge der Akademie tragen sie, bis sie sich etwas Besseres leisten können"
+"the Sylvan carved it for a unicorn's rider, who did not come back","das Waldreich schnitzte ihn für den Reiter eines Einhorns, der nicht zurückkam"
+the scribe kept writing after he died; the helmet kept him company. A piece of the Regalia of the Undead King,der Schreiber schrieb nach seinem Tod weiter; der Helm leistete ihm Gesellschaft. Ein Teil der Insignien des Untoten Königs
+"Sylvan bark, given freely by a tree that was dying anyway","Rinde aus dem Waldreich, freiwillig gegeben von einem Baum, der ohnehin im Sterben lag"
+"ribs of an earlier owner, fitted to the next. A piece of the Regalia of the Undead King","die Rippen eines früheren Besitzers, dem nächsten angepasst. Ein Teil der Insignien des Untoten Königs"
+"a coin worn smooth, said to always arrive on the right day","eine glatt gegriffene Münze, die angeblich immer am richtigen Tag ankommt"
+rumoured to have felled a tree twice,soll einen Baum zweimal gefällt haben
+"the flame never goes out, even in the rain","die Flamme geht niemals aus, nicht einmal im Regen"
+Dungeon-sewn; the ore in it is never quite the ore that went in,"im Verlies genäht; das Erz darin ist nie ganz das Erz, das man hineingetan hat"
+strung from teeth; a Bestiary hunter's gift,aus Zähnen gefädelt; das Geschenk eines Jägers des Bestiariums
+wax and prayer; Haven's chapels burn these by the thousand,Wachs und Gebet; die Kapellen der Zuflucht verbrennen sie zu Tausenden
+Haven's outriders carry the news of every lost province first,die Vorreiter der Zuflucht bringen die Nachricht von jeder verlorenen Provinz als Erste
+"brass from a drowned ruin; the lens shows what is there, mostly","Messing aus einer versunkenen Ruine; die Linse zeigt, was da ist, meistens"
+the unicorn gave it; the Sylvan do not say what they gave back. A piece of the Bow of the Sharpshooter,"das Einhorn gab sie her; das Waldreich verschweigt, was es dafür gab. Ein Teil des Bogens des Scharfschützen"
+"a green band; the Sylvan say it was a vine, and still is. A piece of the Elixir of Life","ein grünes Band; im Waldreich sagt man, es sei eine Ranke gewesen und sei es noch. Ein Teil des Elixiers des Lebens"
+"an apprentice's collar, worn until the spells stop slipping. A piece of the Ring of the Magi","der Kragen eines Lehrlings, getragen, bis die Zauber nicht mehr entgleiten. Ein Teil des Rings der Magier"
+"Academy brass, engraved on the inside with a proof nobody has finished. A piece of the Ring of the Magi","Messing der Akademie, innen graviert mit einem Beweis, den niemand beendet hat. Ein Teil des Rings der Magier"
+the lining is a star chart of a sky Vael no longer has. A piece of the Ring of the Magi,"das Futter ist die Sternkarte eines Himmels, den Vael nicht mehr hat. Ein Teil des Rings der Magier"
+forged when the sun first dimmed; the wearer sees the dark earlier than others,"geschmiedet, als die Sonne zum ersten Mal schwächer wurde; wer sie trägt, sieht das Dunkel früher als andere"
+"Inferno iron; it thinks along with the wearer, and disagrees",Eisen des Infernos; er denkt mit seinem Träger mit und ist anderer Meinung
+a bone token with a hole in it; the bearer's arrows find whatever hid,"ein Knochenplättchen mit einem Loch darin; die Pfeile seines Trägers finden, was sich versteckt hat"
+"holds a finger bone of a saint, or of whoever was nearest","enthält den Fingerknochen eines Heiligen, oder von wem auch immer, der gerade in der Nähe war"
+Sylvan silver; the hunt it was made for never ended. A piece of the Bow of the Sharpshooter,"Silber aus dem Waldreich; die Jagd, für die sie gemacht wurde, endete nie. Ein Teil des Bogens des Scharfschützen"
+a pebble from the Conflux's mechanism; thoughts slide off it,ein Kiesel aus dem Getriebe des Konflux; Gedanken gleiten daran ab
+Academy glass with a spark in it that never settles. A piece of the Wizard's Well,"Glas der Akademie mit einem Funken darin, der nie zur Ruhe kommt. Ein Teil des Zaubererbrunnens"
+"it hums at dawn, the only thing on Vael that still does. A piece of the Wizard's Well","sie summt im Morgengrauen, das Einzige auf Vael, das es noch tut. Ein Teil des Zaubererbrunnens"
+spun from moss that grows only in dying groves,"gesponnen aus Moos, das nur in sterbenden Hainen wächst"
+it pulls toward wherever the wind is going,"er zieht dorthin, wohin der Wind gerade geht"
+"riveted in the cathedral-forges of Haven; the rivets are blessed, the plate is not comfortable","genietet in den Kathedralschmieden der Zuflucht; die Nieten sind gesegnet, bequem ist er nicht"
+the basilisk was not dead when the cult began to sew,"der Basilisk war nicht tot, als der Kult zu nähen begann"
+every clan that wore it added a strap,"jeder Klan, der sie trug, fügte einen Riemen hinzu"
+"still smoking; Inferno smiths call that ""fresh""",sie raucht noch; die Schmiede des Infernos nennen das „frisch“
+"a Sylvan blade-dancer's twin, the other half never found","die Zwillingsklinge eines Klingentänzers aus dem Waldreich, die andere wurde nie gefunden"
+swung by the swamp's champions; the spikes are teeth,geschwungen von den Champions des Sumpfes; die Stacheln sind Zähne
+a stone on a log; the clans have never needed better,ein Stein auf einem Baumstamm; die Klans haben nie etwas Besseres gebraucht
+the Inferno reaps every age; this is the tool,das Inferno erntet jedes Zeitalter; dies ist das Werkzeug
+strung with the hair of an elf who forgot whose it was. A piece of the Bow of the Sharpshooter,"bespannt mit dem Haar eines Elfen, der vergessen hat, wessen es war. Ein Teil des Bogens des Scharfschützen"
+quenched in the cinders of a burned city,abgeschreckt in der Schlacke einer verbrannten Stadt
+it stays wet; the swamp cults say that is how you know it is alive,"er bleibt nass; die Sumpfkulte sagen, daran erkenne man, dass er lebt"
+"a gate of a Haven city that fell, cut down to a shield","das Tor einer gefallenen Stadt der Zuflucht, zu einem Schild zurechtgesägt"
+Necropolis lawyers wear it; they prefer the winning side of the ledger,die Anwälte der Nekropole tragen ihn; sie bevorzugen die Habenseite des Kontobuchs
+a Chaos pact in a band of gold; the flame inside does not like being looked at,"ein Chaospakt in einem Band aus Gold; die Flamme darin mag es nicht, wenn man sie ansieht"
+Academy-cut from a spring that runs upward,"von der Akademie aus einer Quelle geschnitten, die aufwärts fließt"
+stitched from the hide of a beast that ran every circuit of the Wheel,"genäht aus der Haut eines Tieres, das jede Runde des Rades mitlief"
+"the outriders' second pair, for the last road","das zweite Paar der Vorreiter, für die letzte Straße"
+"the Inferno's demons gift these, and always want them back","die Dämonen des Infernos verschenken es gern, und wollen es immer zurück"
+dark-elves wear it to remember the surface; they say it helps them forget,"Dunkelelfen tragen es, um sich an die Oberfläche zu erinnern; sie sagen, es helfe beim Vergessen"
+Stronghold clans carry these to every war; the beat is older than the clan,die Klans der Bastion tragen sie in jeden Krieg; der Schlag ist älter als der Klan
+"Academy glassware; the vials never run dry, and never explain why","Glaswaren der Akademie; die Phiolen werden nie leer und erklären nie, warum"
+a Necropolis bookkeeper's crown jewel; every entry in it is a promise,das Kronjuwel eines Buchhalters der Nekropole; jeder Eintrag darin ist ein Versprechen
+"Haven collects for the light; the purse is never empty, and never full","die Zuflucht sammelt für das Licht; die Börse ist nie leer, und nie voll"
+paid into by every age that ended,"jedes Zeitalter, das endete, hat hier eingezahlt"
+windfall only; the wardens never cut,nur Windbruch; die Waldhüter schlagen nie
+sap from a tree the Sylvan will not name. A piece of the Elixir of Life,"Saft aus einem Baum, den das Waldreich nicht nennen will. Ein Teil des Elixiers des Lebens"
+"ground in the Academy, focused on the edge of every map","geschliffen in der Akademie, scharf gestellt auf den Rand jeder Karte"
+"a statue of the army that held the last lit city for a year, broken up so that no one lord would own it. A piece of the Statue of Legion","eine Statue der Armee, die die letzte erleuchtete Stadt ein Jahr lang hielt, zerlegt, damit sie keinem Fürsten allein gehöre. Ein Teil der Statue der Legion"
+Stronghold chains a chieftain to the field; the field remembers. A piece of the Shackles of War,die Bastion kettet ihren Häuptling ans Schlachtfeld; das Schlachtfeld vergisst nicht. Ein Teil der Fesseln des Krieges
+Haven's healers pass it hand to hand down the line of the wounded. A piece of the Elixir of Life,die Heiler der Zuflucht reichen ihn von Hand zu Hand die Reihe der Verwundeten entlang. Ein Teil des Elixiers des Lebens
+it sheds a shard at every dawn and is never the lighter for it. A piece of the Cornucopia,er wirft in jedem Morgengrauen einen Splitter ab und wird davon nie leichter. Ein Teil des Füllhorns
+the Inferno's smiths wear it to keep their forges honest. A piece of the Cornucopia,"die Schmiede des Infernos tragen ihn, damit ihre Essen ehrlich bleiben. Ein Teil des Füllhorns"
+the stopper is the hard part; nobody has made a second. A piece of the Cornucopia,das Schwierige ist der Stöpsel; niemand hat je einen zweiten gemacht. Ein Teil des Füllhorns
+Haven forged it to judge the dead; it has never found one innocent. A piece of the Angelic Alliance,"die Zuflucht schmiedete es, um die Toten zu richten; noch keinen hat es unschuldig befunden. Ein Teil der Engelsallianz"
+"the lion on it was painted over a dragon, and over something older under that. A piece of the Angelic Alliance","der Löwe darauf wurde über einen Drachen gemalt, und der über etwas noch Älteres. Ein Teil der Engelsallianz"
+"strung with the last light of the sun, which is why the sun is dimmer. A piece of the Angelic Alliance","aufgefädelt mit dem letzten Licht der Sonne, weshalb die Sonne schwächer ist. Ein Teil der Engelsallianz"
+"the wings were a seraph's, given at the oath; they still stir when bells ring. A piece of the Angelic Alliance","die Flügel gehörten einem Seraph, gegeben beim Eid; sie regen sich noch, wenn Glocken läuten. Ein Teil der Engelsallianz"
+each angel of the oath struck one rivet into it; no two counts agree. A piece of the Angelic Alliance,jeder Engel des Eides schlug eine Niete hinein; keine zwei Zählungen stimmen überein. Ein Teil der Engelsallianz
+"the Firstborn made one for each of the four things the world is made of, and do not say what the fifth would be","die Erstgeborenen schufen eine für jedes der vier Dinge, aus denen die Welt gemacht ist, und verschweigen, was das fünfte wäre"
+"a splinter of the mechanism, warm; the Conflux wardens say it is not theirs to guard","ein Splitter des Getriebes, warm; die Hüter des Konflux sagen, es sei nicht ihre Sache, darauf aufzupassen"
+gold sand that never quite finishes falling; Academy scholars have studied it for six ages,"goldener Sand, der nie ganz zu Ende rinnt; Gelehrte der Akademie studieren sie seit sechs Zeitaltern"
+first raised at the Siege of the Last Light; Haven says the light was not the sun,"zum ersten Mal gehisst bei der Belagerung des Letzten Lichts; die Zuflucht sagt, das Licht sei nicht die Sonne gewesen"
+worn by the first Archdevil; the demons say it is a loan,"getragen vom ersten Erzteufel; die Dämonen sagen, sie sei nur geliehen"
+every scholar who wore it wrote one page of the same book,"jeder Gelehrte, der sie trug, schrieb eine Seite desselben Buches"
+a relic of a dragon that died in an earlier turning,"das Andenken an einen Drachen, der in einer früheren Umdrehung starb"
+it cut the first age from the second; nobody has cleaned it since,es schnitt das erste Zeitalter vom zweiten ab; seither hat es niemand geputzt
+passed to every Stronghold chieftain; none has lost a fight with it,jedem Häuptling der Bastion weitergegeben; keiner hat mit ihr einen Kampf verloren
+shed by a Firstborn dragon that remembers the world before the Wheel,"abgestreift von einem Drachen der Erstgeborenen, der sich an die Welt vor dem Rad erinnert"
+a plate of the Wheel's housing; magic does not like to touch it,eine Platte vom Gehäuse des Rades; Magie berührt sie nicht gern
+"a stone from the first city's wall, still standing somewhere without it","ein Stein aus der Mauer der ersten Stadt, die irgendwo noch ohne ihn steht"
+woven by the Dungeon from the dark between two words,im Verlies gewebt aus dem Dunkel zwischen zwei Worten
+Sylvan heartwood; the treant that guarded it died with its roots in the soil,"Herzholz des Waldreichs; der Treant, der sie bewachte, starb mit den Wurzeln in der Erde"
+Dungeon-made: the dark does not forgive being looked at,"im Verlies gemacht: Das Dunkel verzeiht es nicht, angesehen zu werden"
+something looked back from the water; the cult says it is not a threat,"etwas blickte aus dem Wasser zurück; der Kult sagt, es sei keine Drohung"
+"the last dragon's hoard; the dragon is not quite the last, and wants it back",der Hort des letzten Drachen; der Drache ist nicht ganz der letzte und will ihn wiederhaben
+it will not sprout on Vael; the Sylvan keep trying,auf Vael will er nicht keimen; das Waldreich versucht es weiter
+the pages fill as they are read and are blank again when it is closed,"die Seiten füllen sich beim Lesen und sind wieder leer, wenn man ihn schließt"
+"the Academy built a city around it; the city froze, the well did not. Assembled","die Akademie baute eine Stadt um ihn herum; die Stadt erfror, der Brunnen nicht. Zusammengesetzt"
+"whole again, it remembers the year it held the city, and the city's levies come back to it. Assembled","wieder ganz, erinnert sie sich an das Jahr, in dem sie die Stadt hielt, und die Aufgebote der Stadt kehren zu ihr zurück. Zusammengesetzt"
+the chieftain who wore all three never left a field; neither did anyone else. Assembled,"der Häuptling, der alle drei trug, verließ nie ein Schlachtfeld; und auch sonst niemand. Zusammengesetzt"
+"the Sylvan brewed it once, for a war they then did not have to fight. Assembled","das Waldreich braute es ein einziges Mal, für einen Krieg, den es dann nicht führen musste. Zusammengesetzt"
+"the Academy's first chancellor wore it, and every chancellor since has claimed to. Assembled","der erste Kanzler der Akademie trug ihn, und jeder Kanzler seither behauptet es von sich. Zusammengesetzt"
+a horn of the Firstborn's last harvest; it gives until the giver is forgotten. Assembled,"ein Horn von der letzten Ernte der Erstgeborenen; es gibt, bis der Geber vergessen ist. Zusammengesetzt"
+"Haven's last oath, sworn by angels who have not been seen since. Assembled","der letzte Eid der Zuflucht, geschworen von Engeln, die seither niemand gesehen hat. Zusammengesetzt"
+the king was buried in three graves so he would not rise; he rose three times. Assembled,"der König wurde in drei Gräbern bestattet, damit er nicht auferstehe; er stand dreimal auf. Zusammengesetzt"
+whoever holds it does not miss; the Sylvan say that is the curse. Assembled,"wer ihn hält, schießt nicht daneben; im Waldreich sagt man, das sei der Fluch. Zusammengesetzt"
+"a level 1 spell, written when found. Academy copyists sell them by the dozen, and the good ones still smell of the lamp","ein Zauber der Stufe 1, geschrieben im Augenblick des Fundes. Die Kopisten der Akademie verkaufen sie im Dutzend, und die guten riechen noch nach der Lampe"
+"a level 2 spell, written when found; the seal is the copyist's promise that it was read back once","ein Zauber der Stufe 2, geschrieben im Augenblick des Fundes; das Siegel ist das Versprechen des Kopisten, dass er einmal gegengelesen wurde"
+"a level 3 spell, written when found; few hands are steady enough, and fewer survive the proofreading","ein Zauber der Stufe 3, geschrieben im Augenblick des Fundes; nur wenige Hände sind ruhig genug, und noch weniger überleben das Korrekturlesen"
+"a level 4 spell; never found by chance, only where the map's author laid it","ein Zauber der Stufe 4; nie durch Zufall zu finden, nur dort, wo der Schöpfer der Karte ihn hingelegt hat"
+"the cup the first kings of the Wheel drank the oath from, buried when the last of them fell; it cannot be sold, and a town it is brought to raises a monument around it","der Kelch, aus dem die ersten Könige des Rades den Eid tranken, vergraben, als der letzte von ihnen fiel; er lässt sich nicht verkaufen, und eine Stadt, in die er gebracht wird, errichtet ihm ein Monument"
+#
+# Artifact sets: descriptions
+the hero's army is native to every terrain it walks on,"für die Armee des Helden ist jedes Gelände, das sie betritt, Heimatgelände"
+the pieces' penalties made up,die Nachteile der Teile sind ausgeglichen
+#
+# Rumours
+north,Norden
+north-east,Nordosten
+east,Osten
+south-east,Südosten
+south,Süden
+south-west,Südwesten
+west,Westen
+north-west,Nordwesten
+middle,Zentrum
+depths,Untergrund
+The roads are safer near the towns; the wild places keep their own counsel.,Nahe den Städten sind die Straßen sicherer; die Wildnis behält ihre Ratschläge für sich.
+A captain swears every stack fights harder with a hero who has seen its kind before.,"Ein Hauptmann schwört, dass jeder Trupp härter kämpft unter einem Helden, der seinesgleichen schon gesehen hat."
+"Drink at a well before a long march, the old soldiers say, and the spells come back to you.","Trinkt vor einem langen Marsch an einem Brunnen, sagen die alten Soldaten, dann kehren die Zauber zu Euch zurück."
+A town with a marketplace pays better for ore the more marketplaces its lord holds.,"Eine Stadt mit Marktplatz zahlt besser für Erz, je mehr Marktplätze ihr Herr besitzt."
+The astrologers watch the turn of every week; some weeks a whole kind of creature multiplies.,Die Astrologen beobachten den Wechsel jeder Woche; in mancher Woche vermehrt sich eine ganze Kreaturenart.
+Diggers who know where to look find the Grail beneath the obelisks' hints.,"Wer weiß, wo er graben muss, findet den Gral unter den Hinweisen der Obelisken."
+A castle's walls and towers have turned back armies twice their garrison's size.,"Mauern und Türme einer Burg haben schon Armeen zurückgeschlagen, die doppelt so groß waren wie die Garnison."
+"Heroes who lost their armies come back to the taverns in time, hoping to be hired again.","Helden, die ihre Armee verloren haben, tauchen mit der Zeit wieder in den Tavernen auf und hoffen auf neuen Sold."
+Travellers say {strongest} fields the mightiest host in the land.,"Reisende sagen, das mächtigste Heer im Lande führe {strongest}."
+Merchants whisper that {richest} sits on the deepest treasury of any lord.,"Händler flüstern, die vollste Schatzkammer von allen gehöre {richest}."
+{mosttowns} is said to hold the most towns: {towns} of them.,Die meisten Städte hält angeblich {mosttowns}: {towns} an der Zahl.
+A shepherd swears the {treasure} lies unclaimed somewhere in the {where} of the land.,"Ein Hirte schwört, irgendwo im {where} des Landes liege herrenlos: {treasure}."
+They say a hero who walks the {where} will stumble on the {treasure}.,"Es heißt, wer als Held im {where} umherzieht, stolpere über dies: {treasure}."
+#
+# Riddles
+"What has a mouth but never eats, a bed but never sleeps?","Was hat einen Mund und isst doch nie, hat ein Bett und schläft doch nie?"
+A river,Ein Fluss
+A cave,Eine Höhle
+A well,Ein Brunnen
+"What follows you all day and vanishes at night, though it never leaves?","Was folgt Euch den ganzen Tag und verschwindet bei Nacht, obwohl es nie fortgeht?"
+Your shadow,Euer Schatten
+Your horse,Euer Pferd
+Your army,Eure Armee
+What grows when it eats and dies when it drinks?,"Was wächst, wenn es frisst, und stirbt, wenn es trinkt?"
+Fire,Das Feuer
+A dragon,Ein Drache
+A wolf,Ein Wolf
+"What devours all things: birds, beasts, trees and flowers, gnaws iron and grinds stone?","Was verschlingt alle Dinge, Vögel, Tiere, Bäume und Blumen, zernagt Eisen und zermahlt Stein?"
+Time,Die Zeit
+A siege engine,Eine Belagerungsmaschine
+A plague,Eine Seuche
+What breaks as soon as you name it?,"Was zerbricht, sobald man es beim Namen nennt?"
+Silence,Die Stille
+An oath,Ein Schwur
+A spell,Ein Zauber
+"A box without hinges, key or lid, yet golden treasure inside is hid.","Ein Kästchen ohne Scharnier, Schlüssel und Deckel, und doch liegt goldener Schatz darin."
+An egg,Ein Ei
+A chest,Eine Truhe
+A crown,Eine Krone
+I speak without a mouth and hear without ears. What am I?,Ich spreche ohne Mund und höre ohne Ohren. Was bin ich?
+An echo,Ein Echo
+A ghost,Ein Geist
+A scroll,Eine Schriftrolle
+"The more you take, the more you leave behind.","Je mehr man davon macht, desto mehr lässt man zurück."
+Footsteps,Schritte
+Gold,Gold
+Prisoners,Gefangene
+"Cities without houses, forests without trees, rivers without water.","Städte ohne Häuser, Wälder ohne Bäume, Flüsse ohne Wasser."
+A map,Eine Karte
+A desert,Eine Wüste
+A dream,Ein Traum
+"Tall when young, short when old, I weep while I work.","Jung bin ich groß, alt bin ich klein, und bei der Arbeit weine ich."
+A candle,Eine Kerze
+A soldier,Ein Soldat
+A tree,Ein Baum
+#
+# Signs of a random map
+"Turn back, traveller. Or do not: the road does not care.","Kehrt um, Reisender. Oder auch nicht: Der Straße ist es gleich."
+Beyond this point the maps are only guesses.,Jenseits dieser Stelle sind die Karten nur geraten.
+The last one through here left in a hurry.,"Der Letzte, der hier durchkam, hatte es eilig."
+Water ahead. Probably.,Voraus: Wasser. Vermutlich.
+Mind the wolves. The wolves do not mind you.,Vorsicht vor den Wölfen. Die Wölfe haben keine Vorsicht vor Euch.
+"Here the old kings fought, and nobody remembers why.","Hier kämpften die alten Könige, und niemand weiß mehr, warum."
+"Treasure hunters, keep to the path.",Schatzsucher bleiben bitte auf dem Weg.
+This land belongs to whoever holds it.,"Dieses Land gehört dem, der es hält."
+"Rest here, if you dare to.","Rastet hier, wenn Ihr Euch traut."
+Every path leads somewhere. Not every somewhere is kind.,Jeder Weg führt irgendwohin. Nicht jedes Irgendwo ist freundlich.
+The guards were paid until the end of the month.,Die Wachen sind bis zum Monatsende bezahlt.
+"No tolls today. Tomorrow, who knows.","Heute kein Zoll. Morgen, wer weiß."
+#
+# Texts with something filled in
+Scroll of {spell},Zauberrolle: {spell}
+{template} {size}×{size} #{seed},{template} {size}×{size} #{seed}
+"Bring me the {artifact}, and {amount} gold is yours.","Bringt mir Folgendes, und {amount} Gold gehören Euch: {artifact}."
+"Bring me the {artifact}, and {amount} experience is yours.","Bringt mir Folgendes, und {amount} Erfahrung gehören Euch: {artifact}."
+"Come back when you have reached level {level}, and {amount} gold is yours.","Kommt wieder, wenn Ihr Stufe {level} erreicht habt, und {amount} Gold gehören Euch."
+"Come back when you have reached level {level}, and {amount} experience is yours.","Kommt wieder, wenn Ihr Stufe {level} erreicht habt, und {amount} Erfahrung gehören Euch."
+#
+# Templates
+Two against two,Zwei gegen zwei
+Two teams of two. Allies share a camp behind their starts and a guarded path between them; the camps meet at a strong front and two contested flanks.,Zwei Zweierteams. Verbündete teilen sich ein Lager hinter ihren Starts und einen bewachten Weg dazwischen; die Lager treffen an einer starken Front und zwei umkämpften Flanken aufeinander.
+Deep Roots,Tiefe Wurzeln
+"Four players. Each start has a field beside it on the surface; a gate in the field leads down to a cave, and the caves ring a deep core with the best treasure. Teams of two fit. Mirrored by a quarter turn on each level.","Vier Spieler. Neben jedem Start liegt an der Oberfläche ein Feld; ein Tor darin führt hinab in eine Höhle, und die Höhlen umringen einen tiefen Kern mit dem besten Schatz. Zweierteams passen. Auf jeder Ebene um eine Vierteldrehung gespiegelt."
+Duel,Duell
+"Two players, one rich centre. Each start zone has a safe treasure zone behind it and both fight for the junction.","Zwei Spieler, eine reiche Mitte. Hinter jeder Startzone liegt eine sichere Schatzzone, und beide kämpfen um die Kreuzung."
+Free for all,Jeder gegen jeden
+"Four players, each with a safe treasure zone; the reserves are ringed together and all lead to a rich hub. Mirrored by a quarter turn: every start is the same.","Vier Spieler, jeder mit einer sicheren Schatzzone; die Reserven bilden einen Ring und führen alle in eine reiche Mitte. Um eine Vierteldrehung gespiegelt: Jeder Start ist gleich."
+Eight kingdoms,Acht Königreiche
+"Eight players, four on the surface and four underground, each with a safe reserve; the reserves of a level are ringed together and lead to its hub, and a guarded gate joins the two hubs. Mirrored by a quarter turn on each level.","Acht Spieler, vier an der Oberfläche und vier im Untergrund, jeder mit einer sicheren Reserve; die Reserven einer Ebene bilden einen Ring und führen in deren Mitte, und ein bewachtes Tor verbindet die beiden Mitten. Auf jeder Ebene um eine Vierteldrehung gespiegelt."
+Frostheart,Frostherz
+"Two rich starts with a short front between them, a snow heart in the middle that every zone touches, a wing for each start and a far zone they share. Blue border guards hold the starts' ways into the heart; the blue Keymaster's Tent is in the far zone.","Zwei reiche Starts mit einer kurzen Front dazwischen, in der Mitte ein Herz aus Schnee, das an jede Zone grenzt, ein Flügel für jeden Start und eine ferne Zone, die sie teilen. Blaue Grenzwachen halten die Wege von den Starts ins Herz; das blaue Zelt des Schlüsselmeisters steht in der fernen Zone."
+Mirror duel,Spiegelduell
+"Two players on a map that is the same on both sides of an axis drawn from the seed: a start, a guarded treasure zone each, and a strong middle between them.","Zwei Spieler auf einer Karte, die zu beiden Seiten einer aus dem Startwert gezogenen Achse gleich ist: je ein Start und eine bewachte Schatzzone, und dazwischen eine starke Mitte."
+Six Banners,Sechs Banner
+"Six players in a ring. A border zone between each pair of neighbours holds two rare mines, so every start has each rare resource next door; the hub in the middle has two towns. Teams of two or three fit.","Sechs Spieler im Ring. Eine Grenzzone zwischen je zwei Nachbarn birgt zwei seltene Minen, sodass jeder Start alle seltenen Rohstoffe nebenan hat; in der Mitte liegen zwei Städte. Zweier- oder Dreierteams passen."
+Three Crowns,Drei Kronen
+"Three players in a triangle. Each start has a private larder behind it, each pair of starts shares a march, and the strong crown in the middle is reached from every march.","Drei Spieler im Dreieck. Hinter jedem Start liegt eine eigene Vorratskammer, je zwei Starts teilen sich eine Mark, und die starke Krone in der Mitte ist von jeder Mark aus erreichbar."
+Twin Vales Large,"Zwillingstäler, groß"
+"A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start between a meadow and a fen, and strongly held heights beyond both, enough for one to three months.","Ein Turnier zu zweit: Jeder Spieler rüstet in seinem eigenen Tal, das vom anderen abgeschnitten ist und ihm gleicht. Ein Start zwischen Wiese und Moor, dahinter stark gehaltene Höhen, genug für einen bis drei Monate."
+Twin Vales Small,"Zwillingstäler, klein"
+"A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start and a guarded vale behind it, enough for two to four weeks.","Ein Turnier zu zweit: Jeder Spieler rüstet in seinem eigenen Tal, das vom anderen abgeschnitten ist und ihm gleicht. Ein Start und dahinter ein bewachtes Tal, genug für zwei bis vier Wochen."
+Twin Vales,Zwillingstäler
+"A tournament for two: each player builds up in a valley of its own, cut off from the other's and the same as it. A start, a vale with a town behind it and strongly held heights at the far end, enough for a month.","Ein Turnier zu zweit: Jeder Spieler rüstet in seinem eigenen Tal, das vom anderen abgeschnitten ist und ihm gleicht. Ein Start, dahinter ein Tal mit einer Stadt und am fernen Ende stark gehaltene Höhen, genug für einen Monat."
+#
+# Landscape stamps
+Abandoned battlefield,Verlassenes Schlachtfeld
+Abandoned fishery,Verlassene Fischerei
+Ancient sanctuary,Altes Heiligtum
+Desert caravan stop,Karawanenrast in der Wüste
+Fishing landing,Fischeranleger
+Forest hunting lodge,Jagdhütte im Wald
+Forgotten civilization,Vergessene Zivilisation
+Frozen expedition camp,Vereistes Expeditionslager
+Haunted village,Spukdorf
+Mountain mining camp,Bergbaulager im Gebirge
+Riverside village,Dorf am Fluss
+Smuggler's cove,Schmugglerbucht
+Volcanic fortress approach,Zugang zur Vulkanfestung
+Witch's marsh,Hexensumpf
+#
+# Campaigns
+Border Watch,Grenzwacht
+"A sample campaign of three maps: learn the border road in the prologue, hold the Grey Ford against the Ashen Court's vanguard, then carry the fight to the Ashen Gate. Placeholder story.","Eine Beispielkampagne mit drei Karten: Lernt im Prolog die Grenzstraße kennen, haltet die Graue Furt gegen die Vorhut des Aschenhofs und tragt den Kampf dann zum Aschentor. Die Geschichte ist ein Platzhalter."
+Prologue: The Border Road,Prolog: Die Grenzstraße
+"Greywatch keeps Haven's eastern border. Maren Holt, newly made its captain, rides out to learn the border road, and to see what the dead have raised beyond the river.","Greywatch hält die Ostgrenze der Zuflucht. Maren Holt, erst seit Kurzem Hauptmann, reitet aus, um die Grenzstraße kennenzulernen und zu sehen, was die Toten jenseits des Flusses errichtet haben."
+The Hollow Keep is taken. But the riders bring worse news: the Ashen Court's vanguard is gathering at the Grey Ford.,Die Hohle Feste ist genommen. Doch die Reiter bringen schlimmere Kunde: Die Vorhut des Aschenhofs sammelt sich an der Grauen Furt.
+The Grey Ford,Die Graue Furt
+The Ashen Court stirs beyond the Grey Ford. Haven sends Maren Holt to hold the crossing and burn the outpost the dead have raised on our side of the river.,"Jenseits der Grauen Furt regt sich der Aschenhof. Die Zuflucht schickt Maren Holt, um den Übergang zu halten und den Vorposten niederzubrennen, den die Toten auf unserer Seite des Flusses errichtet haben."
+"The outpost burns. Beyond the river the road climbs towards the Ashen Gate, where the vanguard gathers.","Der Vorposten brennt. Jenseits des Flusses steigt die Straße zum Aschentor hinauf, wo sich die Vorhut sammelt."
+The Ashen Gate,Das Aschentor
+Maren crosses the river with what is left of her company. The Ashen Gate must fall before the Court's main host arrives.,"Maren überquert den Fluss mit dem, was von ihrer Kompanie übrig ist. Das Aschentor muss fallen, bevor das Hauptheer des Hofes eintrifft."
+"The Ashen Gate is ours. The border holds, for now.","Das Aschentor ist unser. Die Grenze hält, vorerst."
+#
+# Map Demo Valley
+Demo Valley,Demotal
+Orrin,Orrin
+Sandro,Sandro
+#
+# Map Ember March
+Ember March,Glutmark
+"Haven holds the green west, Inferno the burning east. One road crosses the ridge; a narrow pass in the north guards a relic of the old war. Defeat the other side.","Die Zuflucht hält den grünen Westen, das Inferno den brennenden Osten. Eine einzige Straße quert den Grat; ein enger Pass im Norden hütet ein Relikt des alten Krieges. Besiegt die andere Seite."
+Castlebridge,Castlebridge
+Ashgate,Ashgate
+I burn without fire and fall without wings. What am I?,Ich brenne ohne Feuer und falle ohne Flügel. Was bin ich?
+A falling star,Eine Sternschnuppe
+A torch,Eine Fackel
+A hawk,Ein Falke
+"North: Castlebridge. South: the mill and the crystal cavern. East: the ridge, and wolves on the road.","Norden: Castlebridge. Süden: die Mühle und die Kristallhöhle. Osten: der Grat, und Wölfe auf der Straße."
+"North: Ashgate. South: the sawmill and the quicksilver works. West: the ridge, and wolves on the road.","Norden: Ashgate. Süden: das Sägewerk und das Quecksilberwerk. Westen: der Grat, und Wölfe auf der Straße."
+#
+# Map Two Towns
+Two Towns,Zwei Städte
+"Haven's fields and Inferno's furnaces share one road. Grimhollow lies dead between them, and whoever opens its gate commands both. Defeat the other side.","Die Felder der Zuflucht und die Öfen des Infernos teilen sich eine Straße. Tot liegt Grimhollow dazwischen, und wer sein Tor öffnet, beherrscht beide. Besiegt die andere Seite."
+Grimhollow,Grimhollow
+"East: the bridge, then Ashgate. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.","Osten: die Brücke, dann Ashgate. Süden: Grimhollow. Sein Tor liegt auf der abgewandten Seite und steht keinem Lebenden offen."
+"West: the bridge, then Castlebridge. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.","Westen: die Brücke, dann Castlebridge. Süden: Grimhollow. Sein Tor liegt auf der abgewandten Seite und steht keinem Lebenden offen."
+#
+# Map Proving Grounds
+Proving Grounds,Feld der Bewährung
+"Arena. Two realms of your choosing face each other across a wall of rock. Spend the first day building, hiring and gathering; on the second the champions meet in the sealed glade between them.","Arena. Zwei Reiche Eurer Wahl stehen sich an einer Felswand gegenüber. Verbringt den ersten Tag mit Bauen, Anwerben und Sammeln; am zweiten treffen die Champions auf der verschlossenen Lichtung dazwischen aufeinander."
+Hero 1,Held 1
+Hero 2,Held 2
+Westmarch,Westmarch
+Eastmarch,Eastmarch
+#
+# Map Frostfang Pass
+Frostfang Pass,Frostzahnpass
+"Arena. A Haven mage holds the frozen north, a Necropolis mage the wasted south; neither has a town. Buy an army at the dwellings with the gold lying about, learn what the shrines and huts teach, and meet in the pass on the second day.","Arena. Ein Magier der Zuflucht hält den gefrorenen Norden, ein Magier der Nekropole den verödeten Süden; eine Stadt hat keiner von beiden. Werbt mit dem herumliegenden Gold bei den Behausungen eine Armee an, lernt, was Schreine und Hütten lehren, und trefft Euch am zweiten Tag auf dem Pass."
+#
+# Map Four Banners
+Four Banners,Vier Banner
+"Arena, two against two. Blue and Green hold the west, Red and Yellow the east, each with a realm of its choosing. Allies share their land and may hand each other troops; on the second day each side's strongest hero fights. Stand on your side's combat place to defend on your own ground.","Arena, zwei gegen zwei. Blau und Grün halten den Westen, Rot und Gelb den Osten, jeder mit einem Reich seiner Wahl. Verbündete teilen sich ihr Land und dürfen einander Truppen geben; am zweiten Tag kämpft der stärkste Held jeder Seite. Stellt Euch auf den Kampfplatz Eurer Seite, um auf eigenem Boden zu verteidigen."
+Hero 3,Held 3
+Hero 4,Held 4
+Northwatch,Northwatch
+Southwatch,Southwatch
+Duskspire,Duskspire
+#
+# Map Border Watch: Prologue
+Border Watch: Prologue,Grenzwacht: Prolog
+"Ride the border road from Greywatch, clear it, and take the undead keep beyond the ford.","Reitet von Greywatch aus die Grenzstraße entlang, säubert sie und nehmt die Feste der Untoten jenseits der Furt ein."
+Greywatch,Greywatch
+Hollow Keep,Hohle Feste
+"Greywatch, on Haven's eastern border. Beyond the river lie the ash fields of the Ashen Court.","Greywatch, an der Ostgrenze der Zuflucht. Jenseits des Flusses liegen die Aschefelder des Aschenhofs."
+"Riders say the dead have raised a keep on the far bank. Before we hold the border, we must learn its road.","Reiter berichten, die Toten hätten am anderen Ufer eine Feste errichtet. Bevor wir die Grenze halten, müssen wir ihre Straße kennen."
+"Your hero is Maren Holt. Click a tile to see her path, then click it again, or press Space, to walk. The part of the path she can walk today is marked; the rest she walks on the days after.","Eure Heldin ist Maren Holt. Klickt auf ein Feld, um ihren Weg zu sehen, und klickt es erneut an oder drückt die Leertaste, um loszugehen. Der Teil des Weges, den sie heute schafft, ist markiert; den Rest geht sie an den Tagen danach."
+"When she has walked as far as she can today, end the day with End turn (Z). Each new day her movement comes back.","Ist sie so weit gegangen, wie sie heute kann, beendet den Tag mit „Zug beenden“ (Z). Mit jedem neuen Tag kehrt ihre Bewegung zurück."
+"Greywatch is yours. Open it from the town list to build, one building a day, and to hire the creatures its dwellings raise. Gold comes in every day; the town hall raises more.","Greywatch gehört Euch. Öffnet die Stadt über die Städteliste, um zu bauen, ein Gebäude am Tag, und um die Kreaturen anzuwerben, die ihre Behausungen hervorbringen. Gold kommt jeden Tag herein; das Rathaus bringt mehr."
+"Gold, wood and ore lie about the land. Walk onto a pile to take it. A mine is worth more: walk into its entrance, raise your flag, and it pays every day until someone takes it from you.","Gold, Holz und Erz liegen im Land verstreut. Geht auf einen Haufen, um ihn zu nehmen. Eine Mine ist mehr wert: Geht in ihren Eingang, hisst Eure Flagge, und sie zahlt jeden Tag, bis jemand sie Euch wegnimmt."
+"Wolves, on the road itself. The dead have driven them west.","Wölfe, mitten auf der Straße. Die Toten haben sie nach Westen getrieben."
+"Monsters guard roads and treasure, and attack a hero who walks next to them. Right-click one to see how many there are and how strong; walk into them to fight. In battle your stacks take turns: click a tile to move, an enemy to attack.","Monster bewachen Straßen und Schätze und greifen Helden an, die neben ihnen vorbeigehen. Klickt sie mit der rechten Maustaste an, um zu sehen, wie viele und wie stark sie sind; geht auf sie zu, um zu kämpfen. Im Kampf sind Eure Trupps nacheinander am Zug: Klickt auf ein Feld, um zu ziehen, auf einen Feind, um anzugreifen."
+"A won battle gives experience. With enough of it a hero gains a level: a primary skill, and a secondary skill you choose. Fallen creatures do not come back; hire more in your towns.","Ein gewonnener Kampf bringt Erfahrung. Mit genug davon steigt ein Held eine Stufe auf: ein Grundwert, und dazu eine Fertigkeit Eurer Wahl. Gefallene Kreaturen kommen nicht zurück; werbt in Euren Städten neue an."
+"A new week: the dwellings in your towns have raised new creatures. Hire them in Greywatch, then bring them to Maren, or let her walk back to fetch them.","Eine neue Woche: Die Behausungen in Euren Städten haben neue Kreaturen hervorgebracht. Werbt sie in Greywatch an und bringt sie zu Maren, oder lasst sie zurückgehen und sie holen."
+Past the ford the grass turns to ash. On a rise to the north-east stands the Hollow Keep.,Hinter der Furt wird das Gras zu Asche. Auf einer Anhöhe im Nordosten steht die Hohle Feste.
+"Bandits hold the ford, and the dead hold the keep. Then we take both.","Banditen halten die Furt, und die Toten halten die Feste. Dann nehmen wir beides."
+"An enemy town is taken by walking into its gate and beating the troops that hold it. Then it is yours, with its buildings, its income and its creatures. Take the Hollow Keep to win.","Eine feindliche Stadt nimmt man ein, indem man durch ihr Tor geht und die Truppen darin besiegt. Dann gehört sie Euch, mit ihren Gebäuden, ihrem Einkommen und ihren Kreaturen. Nehmt die Hohle Feste ein, um zu gewinnen."
+The keep is ours. Send word to Greywatch: the dead are gathering at the Grey Ford.,Die Feste ist unser. Schickt Nachricht nach Greywatch: Die Toten sammeln sich an der Grauen Furt.
+The Hollow Keep has fallen: the border road is open.,Die Hohle Feste ist gefallen: Die Grenzstraße ist frei.
+#
+# Map Border Watch 1: The Grey Ford
+Border Watch 1: The Grey Ford,Grenzwacht 1: Die Graue Furt
+Hold the Grey Ford and take the undead outpost beyond it.,Haltet die Graue Furt und nehmt den Vorposten der Untoten dahinter ein.
+Ashen Outpost,Aschenvorposten
+"The river is low and the dead do not sleep. Hold the ford, then burn their outpost.","Der Fluss steht niedrig, und die Toten schlafen nicht. Haltet die Furt, dann brennt ihren Vorposten nieder."
+Scouts sent ahead last night have not come back.,"Die Späher, die letzte Nacht vorausgingen, sind nicht zurückgekehrt."
+Wounded scouts lie in the reeds by the ford. Stop to tend them? The day is short.,"Verwundete Späher liegen im Schilf an der Furt. Haltet Ihr an, um sie zu versorgen? Der Tag ist kurz."
+Tend them,Sie versorgen
+Ride on,Weiterreiten
+The scouts will live. They promise to find you again beyond the river.,"Die Späher werden leben. Sie versprechen, Euch jenseits des Flusses wiederzufinden."
+Burn it. Nothing of theirs stays on our side of the river.,Brennt ihn nieder. Nichts von ihnen bleibt auf unserer Seite des Flusses.
+The Ashen Outpost burns: the Grey Ford is held.,Der Aschenvorposten brennt: Die Graue Furt ist gehalten.
+#
+# Map Border Watch 2: The Ashen Gate
+Border Watch 2: The Ashen Gate,Grenzwacht 2: Das Aschentor
+Take the Ashen Gate before the Court's host arrives.,"Nehmt das Aschentor ein, bevor das Heer des Hofes eintrifft."
+Ford Camp,Furtlager
+Ashen Gate,Aschentor
+Ash falls like snow on the road to the gate.,Asche fällt wie Schnee auf die Straße zum Tor.
+Make camp. We strike before their host arrives.,"Schlagt das Lager auf. Wir greifen an, bevor ihr Heer eintrifft."
+You stopped for us at the ford. We brought friends.,Ihr habt an der Furt für uns angehalten. Wir haben Freunde mitgebracht.
+Their keeper is dust. Now the gate.,Ihr Torhüter ist Staub. Jetzt das Tor.
+Raise our banner over the gate. Let the Court see it.,Hisst unser Banner über dem Tor. Der Hof soll es sehen.
+The Ashen Gate has fallen.,Das Aschentor ist gefallen.
+#
+# Map Barrowlands
+Barrowlands,Hügelgräberland
+The kings under the hills have slept for a thousand years. One side would like them to go on sleeping.,"Die Könige unter den Hügeln schlafen seit tausend Jahren. Eine Seite hätte gern, dass sie weiterschlafen."
+Hero,Held
+Candlebury,Candlebury
+Mournhold,Mournhold
+Weeping Down,Tränenhügel
+Lanes End,Wegesende
+"Candlebury ends here. Light your lamp, and do not answer if you are called by name.","Hier endet Candlebury. Zündet Eure Lampe an, und antwortet nicht, wenn man Euch beim Namen ruft."
+Mournhold. Visitors are welcome to stay.,Mournhold. Besucher dürfen gerne bleiben.
+The kings were buried with their guards. Nobody thought to tell the guards when to stop.,"Die Könige wurden mit ihren Wachen begraben. Niemand dachte daran, den Wachen zu sagen, wann Schluss ist."
+On Hangman's Heath the ropes are new.,Auf der Henkersheide sind die Stricke neu.
+"If you hear singing at Lychgate, it is a funeral. If you know the tune, it is yours.","Wenn Ihr bei Lychgate Gesang hört, ist es ein Begräbnis. Wenn Ihr die Melodie kennt, ist es Eures."
+"I have buried people here for forty years, and lately I have buried some of them twice. Pay me what I am owed, and I will tell you where the good ones lie.","Vierzig Jahre lang habe ich hier Leute begraben, und in letzter Zeit manche davon zweimal. Zahlt mir, was mir zusteht, und ich sage Euch, wo die Guten liegen."
+"Fifteen hundred. That is forty years of digging, and the overtime.","Fünfzehnhundert. Das sind vierzig Jahre Graben, und die Überstunden."
+Paid in full. Take this. He was not using it.,Alles bezahlt. Nehmt das hier. Er hat es nicht gebraucht.
+"Candlebury has kept a light in every window since the first king was laid under the hill. This autumn the lights began to go out, one after another.","In Candlebury brennt ein Licht in jedem Fenster, seit der erste König unter den Hügel gelegt wurde. In diesem Herbst begannen die Lichter auszugehen, eines nach dem anderen."
+"Across the downs, Mournhold has opened its gates. The barrows lie halfway between the two.",Jenseits der Hügel hat Mournhold seine Tore geöffnet. Die Gräber liegen auf halbem Weg zwischen den beiden.
+the gravedigger's pay,der Lohn des Totengräbers
+#
+# Map Cinder Caldera
+Cinder Caldera,Schlackencaldera
+"Four forts stand on the slopes of Old Morrow. The mountain has been quiet for a hundred years, and it is tired of being quiet.","Vier Festungen stehen an den Hängen des Alten Morrow. Seit hundert Jahren ist der Berg still, und er ist es leid, still zu sein."
+Slagfort,Slagfort
+Emberhold,Emberhold
+Clinker Rock,Schlackenfels
+Cinderwatch,Cinderwatch
+Smoulder,Smoulder
+Old Morrow. Those who go in are asked to leave their purses with the guard. They will not need them.,"Der Alte Morrow. Wer hineingeht, wird gebeten, seine Börse bei der Wache zu lassen. Er wird sie nicht brauchen."
+The dragons in the crater are not dead. They are waiting for the mountain to finish.,"Die Drachen im Krater sind nicht tot. Sie warten, bis der Berg fertig ist."
+Cinderwatch and Smoulder were built to watch the mountain. Now they watch each other.,"Cinderwatch und Smoulder wurden gebaut, um den Berg zu bewachen. Jetzt bewachen sie einander."
+Sulfur is cheap here. Cold water is not.,Schwefel ist hier billig. Kaltes Wasser nicht.
+"The mountain is hungry. Feed it, and it will know your name. That is better than you think.","Der Berg hat Hunger. Füttert ihn, und er wird Euren Namen kennen. Das ist besser, als Ihr denkt."
+Eight loads of sulfur. Do you hear it rumble? That is not the wind.,Acht Ladungen Schwefel. Hört Ihr das Grollen? Das ist nicht der Wind.
+"Pour it in, and do not look down.","Schüttet ihn hinein, und blickt nicht hinunter."
+A hundred years ago Old Morrow swallowed a dragon city whole. The gold went down with it.,Vor hundert Jahren verschlang der Alte Morrow eine ganze Drachenstadt. Das Gold ging mit ihr unter.
+This spring the crater wall broke in four places. From the forts on the slopes you can see something shine inside.,In diesem Frühjahr brach die Kraterwand an vier Stellen. Von den Festungen an den Hängen aus sieht man drinnen etwas glänzen.
+"The ground shook in the night. Ash falls on the slopes, and the lava in the riverbeds runs faster than it did last week.","In der Nacht bebte der Boden. Asche fällt auf die Hänge, und die Lava in den Flussbetten fließt schneller als letzte Woche."
+the mountain's price,der Preis des Berges
+#
+# Map Deepdelve
+Deepdelve,Tiefenstollen
+Two mining companies share one mountain. Their tunnels have met something that was there first.,"Zwei Bergwerksgesellschaften teilen sich einen Berg. Ihre Stollen sind auf etwas gestoßen, das zuerst da war."
+Pickaxe Hill,Spitzhackenhügel
+Lantern Row,Laternenzeile
+Undermere,Undermere
+Shaft One. Lamps out means run.,Schacht eins. Lampen aus heißt: rennen.
+Shaft Two. The company is not responsible for what comes up.,"Schacht zwei. Für alles, was heraufkommt, übernimmt die Gesellschaft keine Haftung."
+There is a town at the bottom of the mountain. It sends its tax collectors up at night.,Am Grund des Berges liegt eine Stadt. Nachts schickt sie ihre Steuereintreiber herauf.
+The mushrooms in the west halls glow brighter when you talk. Nobody likes to think why.,"Die Pilze in den Westhallen leuchten heller, wenn man spricht. Niemand denkt gern darüber nach, warum."
+Follow the old rails. They were here before the company.,Folgt den alten Schienen. Sie waren vor der Gesellschaft hier.
+"Forty of us went down, and the props gave way behind us. I came out for timber and iron. They are still knocking.","Zu vierzig sind wir hinuntergegangen, und hinter uns gaben die Stützen nach. Ich kam heraus, um Holz und Eisen zu holen. Die anderen klopfen noch."
+"Eight of timber, eight of iron. Quick, before the knocking stops.","Acht Holz, acht Eisen. Schnell, bevor das Klopfen aufhört."
+Bless you. Come down with me and see their faces.,Seid gesegnet. Kommt mit hinunter und seht ihre Gesichter.
+"Pickaxe Hill and Lantern Row have dug towards each other for thirty years, each hoping to reach the mother lode first.","Spitzhackenhügel und Laternenzeile graben seit dreißig Jahren aufeinander zu, und jede hofft, die Hauptader zuerst zu erreichen."
+Last week both shafts broke through into the same hall. There were already torches on the walls.,Letzte Woche brachen beide Schächte in dieselbe Halle durch. An den Wänden steckten schon Fackeln.
+the canary,der Kanarienvogel
+#
+# Map Glacier Crown
+Glacier Crown,Gletscherkrone
+"Three snowbound valleys, one ring of peaks, and a frozen lake inside it where the lights of a dead college still burn.","Drei verschneite Täler, ein Ring aus Gipfeln und darin ein gefrorener See, auf dem noch immer die Lichter eines toten Kollegs brennen."
+Hoarfrost,Hoarfrost
+Palewater,Palewater
+The Star College,Das Sternenkolleg
+The Crown Pass. Closed from the first snow to the last thaw. There has been no thaw.,Der Kronpass. Geschlossen vom ersten Schnee bis zum letzten Tauwetter. Es gab kein Tauwetter.
+The masters of the Star College are still at their desks. They have not moved in eighty years.,Die Meister des Sternenkollegs sitzen noch an ihren Pulten. Seit achtzig Jahren haben sie sich nicht gerührt.
+Mammoths go to the Wolfwalk to die. The wolves know it.,Mammuts gehen zum Sterben auf den Wolfspfad. Die Wölfe wissen das.
+On the clearest nights a bell rings under the ice.,In den klarsten Nächten läutet unter dem Eis eine Glocke.
+I was sent out for lamp crystals. When I came back the lake was ice and the college was silent. Help me finish the errand.,"Man schickte mich nach Lampenkristallen. Als ich zurückkam, war der See aus Eis und das Kolleg verstummt. Helft mir, den Auftrag zu beenden."
+Eight crystals were on the list. I still have the list.,Acht Kristalle standen auf der Liste. Die Liste habe ich noch.
+All eight! My master will be so pleased.,Alle acht! Mein Meister wird sich so freuen.
+"The Star College stood on an island in the lake. One winter the lake froze, and it did not melt that spring, nor in any spring after.","Das Sternenkolleg stand auf einer Insel im See. Eines Winters fror der See zu, und er taute in jenem Frühling nicht, und auch in keinem danach."
+This year the lights are seen again above the peaks. Three valleys have each sent an army to learn who lit them.,"In diesem Jahr sieht man wieder die Lichter über den Gipfeln. Drei Täler haben je eine Armee geschickt, um zu erfahren, wer sie angezündet hat."
+the last student,der letzte Schüler
+#
+# Map Harvest Vale
+Harvest Vale,Erntetal
+"Two towns share one river, one mill road and one good harvest. Only one of them means to keep it.","Zwei Städte teilen sich einen Fluss, eine Mühlenstraße und eine gute Ernte. Nur eine von ihnen gedenkt sie zu behalten."
+Applewick,Applewick
+Barleyford,Barleyford
+"Applewick. Cider, apples, and a warm bed. Riders from Barleyford pay double.","Applewick. Most, Äpfel und ein warmes Bett. Reiter aus Barleyford zahlen doppelt."
+"Barleyford. The best beer on the river, whatever they say in Applewick.","Barleyford. Das beste Bier am Fluss, was immer sie in Applewick sagen."
+"The miller has not paid his wheelwright, they say, and the wheel has stopped.","Der Müller hat seinen Stellmacher nicht bezahlt, heißt es, und das Rad steht still."
+"Shepherds saw a fire on the Beacon Hills, where nobody keeps a beacon any more.","Schäfer sahen ein Feuer auf den Leuchtfeuerhügeln, wo längst niemand mehr ein Leuchtfeuer unterhält."
+Old gold is still dug in the hills. The diggers do not like visitors.,In den Hügeln gräbt man noch altes Gold aus. Die Gräber mögen keinen Besuch.
+"The great wheel is broken and the harvest waits. Bring me ten loads of timber, and I will share what is in the strongbox.","Das große Rad ist gebrochen, und die Ernte wartet. Bringt mir zehn Ladungen Holz, und ich teile mit Euch, was in der Geldkiste liegt."
+"Ten loads of timber, no less. The river does not wait.","Zehn Ladungen Holz, nicht weniger. Der Fluss wartet nicht."
+That is good oak. Will you leave it with me?,Das ist gute Eiche. Lasst Ihr sie mir da?
+"The last warm days of the year. In the vale between the Shepherds' Hills and the Beacon Hills the barns are full, and the two river towns no longer speak.","Die letzten warmen Tage des Jahres. Im Tal zwischen den Schäferhügeln und den Leuchtfeuerhügeln sind die Scheunen voll, und die beiden Städte am Fluss reden nicht mehr miteinander."
+Whoever holds the mill road at first frost will feed an army all winter.,"Wer beim ersten Frost die Mühlenstraße hält, kann den ganzen Winter eine Armee ernähren."
+the miller's flour,das Mehl des Müllers
+#
+# Map Riverlands
+Riverlands,Flusslande
+"The Great Slow comes down from the hills, parts around Ferryman's Isle and loses itself in the delta. Two allies hold the west bank and two the east, and there are only so many fords.","Die Große Träge kommt von den Hügeln herab, teilt sich um die Fährmannsinsel und verliert sich im Delta. Zwei Verbündete halten das Westufer, zwei das Ostufer, und es gibt nur wenige Furten."
+Otterholt,Otterholt
+Reedmere,Reedmere
+Heronsgate,Heronsgate
+Willowbank,Willowbank
+Ferrymoot,Ferrymoot
+Hollin,Hollin
+Alderley,Alderley
+Eelmarket,Eelmarket
+Upper Ford. Safe to the knee from May to October. Safe to the neck from October to May.,Obere Furt. Von Mai bis Oktober sicher bis zum Knie. Von Oktober bis Mai sicher bis zum Hals.
+"Lower Ford. Two crowns a head, one crown without.","Untere Furt. Zwei Kronen pro Kopf, ohne Kopf eine Krone."
+The river is lowest in the evening. So are the people who wait by the fords.,"Am Abend steht der Fluss am niedrigsten. Die Leute, die an den Furten warten, auch."
+The eels of the delta grow as long as a barge. The people of Eelmarket will tell you that it is the barge that grows.,"Die Aale im Delta werden so lang wie ein Lastkahn. Die Leute von Eelmarket sagen, es sei der Kahn, der wächst."
+The ferryman was an old man when my grandmother was a girl.,"Der Fährmann war schon ein alter Mann, als meine Großmutter ein Mädchen war."
+"I have rowed the living across for sixty years, and the others for longer. My oar is worn through. Bring me good timber.","Sechzig Jahre rudere ich die Lebenden hinüber, und die anderen schon länger. Mein Ruder ist durchgescheuert. Bringt mir gutes Holz."
+"Twelve of timber. Ash, if you can. Never willow. It remembers.","Zwölf Holz. Esche, wenn es geht. Niemals Weide. Die vergisst nicht."
+"A good oar. When your time comes, you ride for nothing.","Ein gutes Ruder. Wenn Eure Zeit kommt, fahrt Ihr umsonst."
+"The Great Slow has never cared who owned its banks. It gives fish to the west and floods to the east, and the next year it changes its mind.","Der Großen Trägen war es immer gleich, wem ihre Ufer gehören. Dem Westen gibt sie Fische und dem Osten Fluten, und im Jahr darauf überlegt sie es sich anders."
+Ferrymoot has always belonged to both sides on alternate days. Last market day nobody could agree which day it was.,"Ferrymoot gehörte schon immer beiden Seiten, an abwechselnden Tagen. Am letzten Markttag konnte sich niemand einigen, welcher Tag es war."
+the ferryman's oar,das Ruder des Fährmanns
+#
+# Map Saltfen Causeway
+Saltfen Causeway,Salzmoordamm
+"One old road crosses the salt marsh, and the tide takes whatever leaves it. The dead hold the west end, the reed folk the east.","Eine alte Straße quert die Salzmarsch, und die Flut nimmt, was von ihr abkommt. Die Toten halten das Westende, das Schilfvolk das Ostende."
+Grimsedge,Grimsedge
+Reedhome,Reedhome
+Saint Orrin's Abbey,Abtei Sankt Orrin
+Keep to the stones. The marsh does not give back what it borrows.,"Bleibt auf den Steinen. Das Moor gibt nicht zurück, was es sich leiht."
+Reedhome lets honest folk pass. The dead may turn round here.,Reedhome lässt ehrliche Leute passieren. Die Toten können hier wenden.
+"Wreckers on the strand light false fires. What they gather, they bury.","Am Strand entzünden Strandräuber falsche Feuer. Was sie einsammeln, vergraben sie."
+"At low tide a horse can cross the channel in the south, if it is a brave horse.","Bei Ebbe kommt ein Pferd im Süden durch den Priel, wenn es ein mutiges Pferd ist."
+"The abbey's lamps are lit every night, and nobody living buys the oil.","Die Lampen der Abtei brennen jede Nacht, und kein Lebender kauft das Öl."
+"The abbey bell lies in the mud, and the abbot lies under it. Give me iron enough for a chain, and he will thank you himself.","Die Glocke der Abtei liegt im Schlamm, und unter ihr liegt der Abt. Gebt mir genug Eisen für eine Kette, und er wird Euch selbst danken."
+"Twelve loads of ore for the chain. He is patient, but I am not.","Zwölf Ladungen Erz für die Kette. Er hat Geduld, aber ich nicht."
+Good iron. Shall I ring for him?,Gutes Eisen. Soll ich für ihn läuten?
+For nine hundred years the monks of Saint Orrin kept the causeway dry. Then the sea came in one night and kept the monks.,Neunhundert Jahre lang hielten die Mönche von Sankt Orrin den Damm trocken. Dann kam eines Nachts das Meer herein und behielt die Mönche.
+"Now lamps burn in the abbey again. Grimsedge and Reedhome both watch them, each from its own end of the road.","Nun brennen wieder Lampen in der Abtei. Grimsedge und Reedhome beobachten sie, jedes von seinem Ende der Straße."
+the abbot's bell,die Glocke des Abts
+#
+# Map Shattered Coast
+Shattered Coast,Zersplitterte Küste
+"Four islands, joined by sandbars at low tide and by old portals at any tide. What the sea breaks, it leaves on the reefs.","Vier Inseln, bei Ebbe durch Sandbänke verbunden und bei jeder Tide durch alte Portale. Was das Meer zerbricht, lässt es auf den Riffen liegen."
+Gullhaven,Gullhaven
+Stormcliff,Stormcliff
+Anchor Bay,Ankerbucht
+Saltspire,Saltspire
+Lastlight,Lastlight
+Low tide twice a day. High tide twice a day. Know which one you are standing in.,"Zweimal am Tag Ebbe. Zweimal am Tag Flut. Wisset, in welcher von beiden Ihr gerade steht."
+Lighthouse Isle. The lamp is lit. The keeper is not to be disturbed.,Leuchtturminsel. Die Lampe brennt. Der Wärter ist nicht zu stören.
+The portals were built so the priests would not have to get their feet wet.,"Die Portale wurden gebaut, damit die Priester keine nassen Füße bekommen."
+A leviathan lies on the South Reef. The gulls will not land on it.,Auf dem Südriff liegt ein Leviathan. Die Möwen landen nicht auf ihm.
+"The lighthouse keeper has not been seen to eat, sleep or age.","Niemand hat den Leuchtturmwärter je essen, schlafen oder altern sehen."
+"The lamp must burn till morning, and I have nothing left to burn. Timber and sulfur, please. There are ships out there. There are always ships.","Die Lampe muss bis zum Morgen brennen, und ich habe nichts mehr zu verbrennen. Holz und Schwefel, bitte. Da draußen sind Schiffe. Da sind immer Schiffe."
+"Timber for the fire, sulfur for the colour. They look for the colour.","Holz für das Feuer, Schwefel für die Farbe. Nach der Farbe halten sie Ausschau."
+Now they will see it. Now they will all come home.,Jetzt werden sie es sehen. Jetzt kommen sie alle nach Hause.
+"There was one coast here once. In a single night the sea took it apart and left four pieces, and a lighthouse to mourn them.","Einst war hier eine einzige Küste. In einer Nacht nahm das Meer sie auseinander und ließ vier Stücke übrig, und einen Leuchtturm, der um sie trauert."
+"The islanders wade the sandbars to trade, to steal, and lately to fight. Whoever keeps the light decides which ships come in.","Die Inselleute waten über die Sandbänke, um zu handeln, zu stehlen und neuerdings zu kämpfen. Wer das Licht hütet, entscheidet, welche Schiffe einlaufen."
+the keeper's lamp,die Lampe des Wärters
+#
+# Map The Crownlands
+The Crownlands,Die Kronlande
+"The old king is dead, and he named no heir. Six dukes ride for the capital, two by two, each sure that the other one will step aside.","Der alte König ist tot, und einen Erben hat er nicht genannt. Sechs Herzöge reiten zur Hauptstadt, je zwei und zwei, und jeder ist sicher, dass der andere zur Seite tritt."
+Ravensmere,Ravensmere
+Hartsfield,Hartsfield
+Greywater,Greywater
+Westgard,Westgard
+Kingsholm,Kingsholm
+Westweald,Westweald
+Eastweald,Eastweald
+Huntsman's Rest,Jägersruh
+Queen's Rest,Königinnenruh
+"The King's Road. Keep left, keep moving, keep the peace.","Die Königsstraße. Links halten, nicht stehen bleiben, Frieden halten."
+The King's Road. Under repair since the king.,Die Königsstraße. Wegen König in Reparatur.
+"The guard of Kingsholm has pay for one more season. After that, the gate is a question of price.",Die Wache von Kingsholm hat noch Sold für eine Jahreszeit. Danach ist das Tor eine Frage des Preises.
+"There is a treasury under the palace, and a door to it that only opens inwards.","Unter dem Palast liegt eine Schatzkammer, und ihre Tür geht nur nach innen auf."
+The dukes all swore on the same holy book. The bishop noticed that it was about cookery.,"Die Herzöge schworen alle auf dasselbe heilige Buch. Dem Bischof fiel auf, dass es vom Kochen handelte."
+"I was the king's sealbearer, and I still have what I carried. Pay my passage out of this country, and you may tell people he left it to you.","Ich war der Siegelträger des Königs, und was ich trug, habe ich noch. Bezahlt meine Reise aus diesem Land, und Ihr dürft den Leuten sagen, er habe es Euch hinterlassen."
+"Three thousand, and I was never here.","Dreitausend, und ich war niemals hier."
+"Then the king is dead, and long live you.","Dann ist der König tot, und lang lebet Ihr."
+"I built the walls of Kingsholm, and I am building better ones. Give me stone and timber, and the men I no longer need are yours.","Ich habe die Mauern von Kingsholm gebaut, und ich baue gerade bessere. Gebt mir Stein und Holz, und die Männer, die ich nicht mehr brauche, gehören Euch."
+"Fifteen of stone, ten of timber. I do not work with less.","Fünfzehn Stein, zehn Holz. Mit weniger arbeite ich nicht."
+Good stone. Take the men. They were eating too much.,Guter Stein. Nehmt die Männer. Sie haben zu viel gegessen.
+"The king died in the spring, at table, before he could finish the sentence. The word he was about to say was a name.","Der König starb im Frühling, bei Tisch, bevor er den Satz beenden konnte. Das Wort, das er gerade sagen wollte, war ein Name."
+"His guard still holds Kingsholm and lets nobody in. Six duchies have mustered. Each duke has sworn himself to the one on the far side of the realm, for now.","Seine Wache hält Kingsholm noch und lässt niemanden hinein. Sechs Herzogtümer rüsten. Jeder Herzog hat sich dem am anderen Ende des Reiches verschworen, vorerst."
+the king's seal,das Siegel des Königs
+the master mason,der Baumeister
+#
+# Map The Dragon's Graveyard
+The Dragon's Graveyard,Der Drachenfriedhof
+"It fell out of the sky before there were kings, and it was so large that the hills grew over it. Two armies meet between its ribs.","Er fiel vom Himmel, ehe es Könige gab, und er war so groß, dass die Hügel über ihn wuchsen. Zwischen seinen Rippen treffen zwei Armeen aufeinander."
+Tailbone,Tailbone
+Jawbreak,Jawbreak
+Marrow,Marrow
+Splinter,Splinter
+Pinion,Pinion
+You are walking on the spine. Please do not dig.,Ihr geht auf dem Rückgrat. Bitte nicht graben.
+You are walking on the spine. It has been measured. It is still growing.,Ihr geht auf dem Rückgrat. Es wurde vermessen. Es wächst noch.
+"Dragons still come here to die. Some of them change their minds, and stay.",Noch immer kommen Drachen zum Sterben hierher. Manche überlegen es sich anders und bleiben.
+"At night you can feel the ground lift a little, and settle again. Travellers are told that it is the wind.","Nachts spürt man, wie sich der Boden ein wenig hebt und wieder senkt. Reisenden sagt man, es sei der Wind."
+Two valleys between the ribs are still warm.,Zwei Täler zwischen den Rippen sind noch warm.
+"I am putting it back together. All of it. I have run out of hands. Bring me twenty-five skeletons, they are not particular about the hours.","Ich setze ihn wieder zusammen. Den ganzen. Mir sind die Hände ausgegangen. Bringt mir fünfundzwanzig Skelette, bei der Arbeitszeit sind sie nicht wählerisch."
+"Twenty-five, with their fingers on. It is delicate work.","Fünfundzwanzig, mit allen Fingern dran. Es ist feine Arbeit."
+Splendid. By spring it will have a neck again.,Prächtig. Bis zum Frühling hat er wieder einen Hals.
+"Nobody knows what killed it. The oldest songs say that it was tired. The hills have grown over its back, but the ribs still stand out of the ground, and nothing green will live between them.","Niemand weiß, was ihn getötet hat. Die ältesten Lieder sagen, er sei müde gewesen. Über seinen Rücken sind die Hügel gewachsen, doch die Rippen ragen noch aus der Erde, und nichts Grünes will dazwischen leben."
+"In Marrow, where its heart was, the dead have begun to sweep the streets. They say they are expecting somebody.","In Marrow, wo sein Herz war, haben die Toten begonnen, die Straßen zu fegen. Sie sagen, sie erwarten jemanden."
+the bone collector,der Knochensammler
+#
+# Map The Drowned Kingdom
+The Drowned Kingdom,Das versunkene Königreich
+"When the dams broke, a whole realm went under in a night. Its roads still run from lake to lake, a hand's breadth above the water.","Als die Dämme brachen, ging in einer Nacht ein ganzes Reich unter. Seine Straßen führen noch immer von See zu See, eine Handbreit über dem Wasser."
+Weirwatch,Weirwatch
+Lockgate,Lockgate
+Millrace,Millrace
+Old Caer,Alt-Caer
+The King's Causeway. Four miles. Do not stop to look at the windows below.,"Der Königsdamm. Vier Meilen. Bleibt nicht stehen, um die Fenster unter Euch anzusehen."
+"Old Caer lies ahead. If the bells are ringing, the water is rising.","Voraus liegt Alt-Caer. Wenn die Glocken läuten, steigt das Wasser."
+Fishermen on the great mere throw back anything that wears a ring.,"Die Fischer auf dem großen See werfen alles zurück, was einen Ring trägt."
+The bells of the Bell Meadows are forty feet down. Nobody has explained who rings them.,"Die Glocken der Glockenwiesen liegen vierzig Fuß tief. Niemand hat erklärt, wer sie läutet."
+Old Caer had a library. The books are dry. That is what frightens people.,"Alt-Caer hatte eine Bibliothek. Die Bücher sind trocken. Das ist es, was den Leuten Angst macht."
+"It was my hand on the sluice that night. I can still mend one gate. Give me timber and iron, and take what the water left me.","Es war meine Hand, die in jener Nacht am Schleusenrad lag. Ein Tor kann ich noch richten. Gebt mir Holz und Eisen, und nehmt, was das Wasser mir gelassen hat."
+"Ten of timber, six of iron. It has to hold this time.","Zehn Holz, sechs Eisen. Diesmal muss es halten."
+There. One gate shut. Only three hundred years late.,So. Ein Tor ist zu. Nur dreihundert Jahre zu spät.
+"The kings of Caer built dams to give their people fields, and the fields fed the greatest realm of its age. Then one night the dams were opened from the inside.","Die Könige von Caer bauten Dämme, um ihrem Volk Felder zu geben, und die Felder nährten das größte Reich seiner Zeit. Dann wurden eines Nachts die Dämme geöffnet, von innen."
+"Three towns on the high banks have lived by the lakes ever since. This summer the water is falling. The spires of Old Caer stand clear of the mere, and the causeways are dry.","Seither leben drei Städte auf den hohen Ufern von den Seen. In diesem Sommer fällt das Wasser. Die Türme von Alt-Caer ragen aus dem See, und die Dämme liegen trocken."
+the lock-keeper,der Schleusenwärter
+#
+# Map The Long Road
+The Long Road,Die Lange Straße
+"From the dunes to the snowline runs one road, a hundred and forty miles of it. Two alliances each hold half, and each wants the other half.","Von den Dünen bis zur Schneegrenze führt eine einzige Straße, hundertvierzig Meilen lang. Zwei Bündnisse halten je eine Hälfte, und jedes will die andere."
+Sundial,Sundial
+Halfway Wells,Halbwegsbrunnen
+Millbrook,Millbrook
+Snowline,Snowline
+Tollbridge,Tollbridge
+"Halfway Wells, 30 miles. Tollbridge, 60. The snowline, 120. Water at none of the places marked on your map.","Halbwegsbrunnen, 30 Meilen. Tollbridge, 60. Die Schneegrenze, 120. Wasser gibt es an keiner der Stellen, die auf Eurer Karte stehen."
+"Millbrook, 30 miles. Tollbridge, 60. The dunes, 120. Bring a hat. You will want it at one end or the other.","Millbrook, 30 Meilen. Tollbridge, 60. Die Dünen, 120. Bringt einen Hut mit. Am einen oder anderen Ende werdet Ihr ihn brauchen."
+Camels will not go east of the Sheepwalk. Sledge dogs will not go west of it.,Kamele gehen nicht weiter nach Osten als bis zur Schaftrift. Schlittenhunde nicht weiter nach Westen.
+"The merchant in the Upper Pastures buys anything, and does not ask whose it was.","Der Händler auf den Oberen Weiden kauft alles und fragt nicht, wem es gehört hat."
+"Tollbridge has a garrison, but its captain can be reasoned with. Bring more reasons than he has.","Tollbridge hat eine Garnison, aber mit ihrem Hauptmann kann man reden. Bringt mehr Argumente mit, als er hat."
+"I sold my last camel to the west and my last sledge to the east. Lend me two thousand, and you can have what I was carrying.","Mein letztes Kamel habe ich in den Westen verkauft und meinen letzten Schlitten in den Osten. Leiht mir zweitausend, und Ihr bekommt, was ich dabeihatte."
+"Two thousand, friend. The road is long and I have only one shoe.","Zweitausend, mein Freund. Die Straße ist lang, und ich habe nur einen Schuh."
+"You will not regret it. Well, you may. But not today.","Ihr werdet es nicht bereuen. Nun ja, vielleicht doch. Aber nicht heute."
+"Everything that is worth stealing has gone along the Long Road: salt and silk one way, furs and iron the other.","Alles, was zu stehlen lohnt, kam über die Lange Straße: Salz und Seide in die eine Richtung, Pelze und Eisen in die andere."
+The toll at Tollbridge has not been paid since spring. In the west and in the east they are arguing about who should collect it.,"Der Zoll in Tollbridge wurde seit dem Frühling nicht gezahlt. Im Westen wie im Osten streitet man darüber, wer ihn eintreiben soll."
+the last caravan,die letzte Karawane
+#
+# Map The Old Wood
+The Old Wood,Der Alte Wald
+"A forest without roads, where every trail bends towards the same tree. Three settlements have begun to cut their way to it.","Ein Wald ohne Straßen, in dem sich jeder Pfad zum selben Baum hin krümmt. Drei Siedlungen haben begonnen, sich einen Weg dorthin zu schlagen."
+Mossgate,Mossgate
+Fernhollow,Fernhollow
+Alderstead,Alderstead
+Hollow Oak,Hohle Eiche
+Mere End,Weiherende
+Staghall,Staghall
+This far and no farther. The Heartwood remembers every axe.,Bis hierher und nicht weiter. Das Herzholz vergisst keine Axt.
+A tree in the Heartwood answers questions. It takes its time.,Ein Baum im Herzholz beantwortet Fragen. Er lässt sich Zeit.
+"Lights over the Witchmere are not lanterns. Do not follow them, unless they follow you first.","Die Lichter über dem Hexenweiher sind keine Laternen. Folgt ihnen nicht, es sei denn, sie folgen Euch zuerst."
+The stags in the hills have started to stand guard in pairs.,Die Hirsche in den Hügeln stehen neuerdings paarweise Wache.
+"They cut my sisters and stacked them by the road. Bring them back to me, all of them, and I will lend you mine that still walk.","Sie haben meine Schwestern gefällt und an der Straße gestapelt. Bringt sie mir zurück, alle, und ich leihe Euch jene von mir, die noch gehen."
+Fourteen loads. I counted them when they fell.,"Vierzehn Ladungen. Ich habe sie gezählt, als sie fielen."
+Lay them down gently. Yes. Like that.,Legt sie sanft nieder. Ja. Genau so.
+Your grandparents were told to take only the fallen wood. Your parents were told not to go too deep. Nobody has told you anything.,"Euren Großeltern sagte man, sie sollten nur das gefallene Holz nehmen. Euren Eltern sagte man, sie sollten nicht zu tief hineingehen. Euch hat niemand etwas gesagt."
+"The trails all bend one way now, towards the Heartwood. The other settlements have noticed it too.","Die Pfade krümmen sich jetzt alle in eine Richtung, zum Herzholz hin. Den anderen Siedlungen ist es auch aufgefallen."
+the green lady,die grüne Dame
+#
+# Map The Red Canyons
+The Red Canyons,Die Roten Schluchten
+"Three clans camp at the mouths of the red maze. Every canyon leads to the same water, and there is not enough of it.","Drei Klans lagern an den Mündungen des roten Labyrinths. Jede Schlucht führt zum selben Wasser, und davon gibt es nicht genug."
+Redhorn Camp,Rothornlager
+Skyrock,Skyrock
+Dusthollow,Dusthollow
+Stillwater,Stillwater
+"Water, one day east. If you meet anyone on the way, there will be less of it.","Wasser, einen Tag nach Osten. Wenn Ihr unterwegs jemanden trefft, wird es weniger sein."
+A sphinx sleeps on the Vulture Flats. It is said to snore in riddles.,"Auf der Geierebene schläft eine Sphinx. Es heißt, sie schnarcht in Rätseln."
+Bones as long as a street lie at the Dry Fork. Nobody has found what killed it.,"An der Trockenen Gabelung liegen Knochen, so lang wie eine Straße. Niemand hat gefunden, was es getötet hat."
+"The garrison of Stillwater sells water to all three clans, and swords to nobody.",Die Garnison von Stillwater verkauft allen drei Klans Wasser und niemandem Schwerter.
+"I can call rain, but not with empty hands. Six flasks of quicksilver, and you will see clouds where no cloud has been for thirty years.","Ich kann Regen rufen, aber nicht mit leeren Händen. Sechs Flaschen Quecksilber, und Ihr werdet Wolken sehen, wo seit dreißig Jahren keine Wolke war."
+Six flasks. The sky charges more every year.,Sechs Flaschen. Der Himmel verlangt jedes Jahr mehr.
+"Six. Stand back, and keep your hat on.","Sechs. Tretet zurück, und haltet Euren Hut fest."
+No rain has fallen on the red country for thirty summers. The wells at the canyon mouths are down to mud.,Seit dreißig Sommern ist auf das rote Land kein Regen gefallen. In den Brunnen an den Schluchtmündungen steht nur noch Schlamm.
+"In the middle of the maze lies the Still Water, which has never been dry. Three clans have set out for it on the same morning.","Mitten im Labyrinth liegt das Stille Wasser, das noch nie versiegt ist. Drei Klans sind am selben Morgen dorthin aufgebrochen."
+the rainmaker,der Regenmacher
+#
+# Map The Singing Stones
+The Singing Stones,Die Singenden Steine
+"Five clans follow the herds across the tundra, and every fifth winter they meet at the stones to share out the land. This is the fifth winter.","Fünf Klans folgen den Herden durch die Tundra, und jeden fünften Winter treffen sie sich an den Steinen, um das Land aufzuteilen. Dies ist der fünfte Winter."
+Reindeer Ford,Rentierfurt
+Eagle Moot,Adlerthing
+Sealskin Bay,Robbenfellbucht
+Whitefox,Whitefox
+Drumhollow,Drumhollow
+Mootmark,Mootmark
+To the moot. Leave your weapons at the First Stone. Leave a man to watch them.,"Zum Thing. Lasst Eure Waffen am Ersten Stein. Lasst jemanden da, der auf sie aufpasst."
+"Five stones, five clans, five winters. Count again on the way out.","Fünf Steine, fünf Klans, fünf Winter. Zählt auf dem Rückweg noch einmal nach."
+Put your ear to the First Stone at noon. Then do not tell anybody what it said.,"Legt mittags Euer Ohr an den Ersten Stein. Und dann erzählt niemandem, was er gesagt hat."
+"The mammoths still come to the old grounds, though there is nobody left to hunt them. There is nobody left who tried.","Die Mammuts kommen noch immer an die alten Orte, obwohl niemand mehr da ist, der sie jagt. Es ist niemand mehr da, der es versucht hat."
+Mootmark belongs to no clan. That is why everybody wants it.,Mootmark gehört keinem Klan. Deshalb wollen es alle.
+"Wolves took my herd, so I shall herd wolves. Bring me a dozen, half tame. I know a song they like.","Wölfe haben meine Herde geholt, also hüte ich eben Wölfe. Bringt mir ein Dutzend, halb zahm. Ich kenne ein Lied, das sie mögen."
+"A dozen wolves. Fewer will not pull the sledge, more will eat it.","Ein Dutzend Wölfe. Weniger ziehen den Schlitten nicht, mehr fressen ihn."
+Look at them. They are humming along already.,Seht sie Euch an. Sie summen schon mit.
+"Every fifth winter the clans bring their quarrels to the Singing Stones, and the stones decide. They have never been wrong, and they have never been asked twice.","Jeden fünften Winter tragen die Klans ihre Händel zu den Singenden Steinen, und die Steine entscheiden. Sie haben sich nie geirrt, und man hat sie nie zweimal gefragt."
+"This winter the stones are silent. Five clans stand around them in the snow, and each one says it heard its own name.","In diesem Winter schweigen die Steine. Fünf Klans stehen im Schnee um sie herum, und jeder sagt, er habe seinen eigenen Namen gehört."
+the lost herd,die verlorene Herde
+#
+# Map World's Edge
+World's Edge,Weltenrand
+"Eight realms on the last continent, from the ice in the north to the dunes in the south. Beyond the coast there is nothing at all. Below it, there is rather a lot.","Acht Reiche auf dem letzten Kontinent, vom Eis im Norden bis zu den Dünen im Süden. Jenseits der Küste ist gar nichts. Darunter ist ziemlich viel."
+Whitehorn,Whitehorn
+Windrest,Windrest
+Redgrass,Redgrass
+Saffron Gate,Safrantor
+Longacre,Longacre
+Stiltwater,Stiltwater
+Greenmantle,Greenmantle
+Cragholm,Cragholm
+Underking's Seat,Sitz des Unterkönigs
+Pyre,Pyre
+Lastmarrow,Lastmarrow
+Prism,Prism
+Speaker's Rest,Sprechersruh
+"South: Prism. Further south: Pyre. If your boots begin to smoke, you have gone far enough.","Süden: Prism. Weiter südlich: Pyre. Wenn Eure Stiefel zu rauchen beginnen, seid Ihr weit genug gegangen."
+East: Vigil. The inn is open. It has always been open.,Osten: Vigil. Das Gasthaus ist geöffnet. Es war schon immer geöffnet.
+West: the Bone Flats. Do not feed the bones.,Westen: die Knochenebene. Bitte die Knochen nicht füttern.
+North: the Stone Parliament. Now in session. It has been in session for two thousand years.,Norden: das Steinerne Parlament. Es tagt gerade. Es tagt seit zweitausend Jahren.
+"Four old gates lead down, one in every march. Nobody remembers digging them.","Vier alte Tore führen hinab, eines in jeder Mark. Niemand erinnert sich, sie gegraben zu haben."
+If you sail far enough you can hear the sea falling.,"Wenn Ihr weit genug segelt, hört Ihr das Meer hinunterfallen."
+"Pyre pays for coal, sulfur and bad news.","Pyre zahlt für Kohle, Schwefel und schlechte Nachrichten."
+The Underking has not been seen for a century. His orders arrive every morning.,Den Unterkönig hat seit hundert Jahren niemand gesehen. Seine Befehle treffen jeden Morgen ein.
+"I have walked the whole coast to find out what lies beyond it. I have a great deal of paper, and no money left to draw on it.","Ich bin die ganze Küste abgelaufen, um herauszufinden, was dahinter liegt. Ich habe sehr viel Papier, und kein Geld mehr, um darauf zu zeichnen."
+"Two and a half thousand, and you shall see your name on a cape.","Zweieinhalbtausend, und Ihr werdet Euren Namen auf einem Kap lesen."
+"Thank you. Now I can write it down: nothing. Nothing at all, in every direction.","Ich danke Euch. Jetzt kann ich es aufschreiben: nichts. Gar nichts, in jeder Richtung."
+"The Parliament of Stones has a motion before it, and nobody to carry it. Twenty dwarves could.","Dem Parlament der Steine liegt ein Antrag vor, und niemand kann ihn durchbringen. Zwanzig Zwerge könnten es."
+"Twenty dwarves, with ropes. The motion weighs nine tons.","Zwanzig Zwerge, mit Seilen. Der Antrag wiegt neun Tonnen."
+Carried. The next vote is in four hundred years.,Durchgebracht. Die nächste Abstimmung ist in vierhundert Jahren.
+"There were other continents once. The old charts show them, with their cities and their kings. The ships that went to look for them found the edge.","Einst gab es noch andere Kontinente. Die alten Karten zeigen sie, mit ihren Städten und ihren Königen. Die Schiffe, die nach ihnen suchten, fanden den Rand."
+"This one is all that is left. Eight realms share it, and in the middle of it the Mountain of Fire has begun to wake.","Dieser hier ist alles, was übrig ist. Acht Reiche teilen ihn sich, und in seiner Mitte beginnt der Feuerberg zu erwachen."
+A shepherd from the Northwest March says he fell down a hole and walked home underground. He was gone for a week. He is wearing a very good coat.,"Ein Schäfer aus der Nordwestmark sagt, er sei in ein Loch gefallen und unter der Erde nach Hause gelaufen. Eine Woche war er fort. Er trägt einen sehr guten Mantel."
+the last map-maker,der letzte Kartenzeichner
+the speaker's staff,der Stab des Sprechers

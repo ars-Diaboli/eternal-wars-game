@@ -559,10 +559,10 @@ internal sealed class HeroGearSection : HeroSection
     {
         var artifacts = State.Artifacts;
         var bonus = ArtifactBonuses.Of(artifacts.EffectsOf(artifact)).Describe(State.Spells);
-        var lines = new List<string> { carried ? $"{artifact.Slot.Name()}: {bonus}" : bonus };
+        var lines = new List<string> { carried ? Texts.Labelled(artifact.Slot.Name(), bonus) : bonus };
         if (artifact.IsAssembled)
         {
-            lines.Add(Texts.Line("hero.gear.pieces", ("pieces", string.Join(", ", artifact.Pieces.Select(p => artifacts.Get(p).Name)))));
+            lines.Add(Texts.Line("hero.gear.pieces", ("pieces", string.Join(", ", artifact.Pieces.Select(p => Texts.Shown(artifacts.Get(p).Name))))));
         }
 
         lines.AddRange(InfoSheets.ArtifactProgress(State, artifact, hero));

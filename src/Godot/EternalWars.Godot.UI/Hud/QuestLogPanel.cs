@@ -115,7 +115,7 @@ public partial class QuestLogPanel : PanelContainer
             {
                 var row = new Button
                 {
-                    Text = $"{quest.Name}  ·  {Stage(quest)}\n{Preview(quest.Proposal)}", Alignment = HorizontalAlignment.Left,
+                    Text = $"{Texts.Shown(quest.Name)}  ·  {Stage(quest)}\n{Preview(Texts.Shown(quest.Proposal))}", Alignment = HorizontalAlignment.Left,
                     ToggleMode = true, ButtonGroup = choices, AutowrapMode = TextServer.AutowrapMode.WordSmart,
                     CustomMinimumSize = UiSizes.Height(44),
                 };
@@ -157,7 +157,7 @@ public partial class QuestLogPanel : PanelContainer
 
         _details.AddChild(new Label { Text = quest.Name, ThemeTypeVariation = UiTheme.TitleLabel, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         Line($"{Status(quest.Status)}  ·  {Stage(quest)}", UiTheme.TextHeroName);
-        Line(quest.Proposal);
+        Line(Texts.Shown(quest.Proposal));
         if (quest.Status == QuestStatus.Failed)
         {
             Line(Texts.Key("quests.failure"), UiTheme.TextRefusal);

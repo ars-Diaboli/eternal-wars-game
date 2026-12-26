@@ -54,7 +54,7 @@ public static class MapEventText
 
     /// <summary>An object a condition names by id: with a game state, its name and id when it has a name (ADR-257), else the id.</summary>
     private static string Object(int id, GameState? state) =>
-        state?.FindObject(new Common.MapObjectId(id))?.Name is { } name ? $"{name} (#{id})" : id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        state?.FindObject(new Common.MapObjectId(id))?.Name is { } name ? $"{Texts.Shown(name)} (#{id})" : id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     public static string Describe(EventExpr expr) => Describe(expr, null);
 

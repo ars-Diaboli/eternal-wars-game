@@ -257,9 +257,10 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
         var obstacles = whole ? "" : template.Zone(zone.Zone)?.Obstacles.NameInSentence() ?? "";
         string[] cells =
         [
-            zone.Zone, obstacles, $"{zone.Tiles.Mean:0}", $"{zone.FillableShare.Mean:0}%", $"{zone.SceneryShare.Mean:0.0}%", $"{zone.SceneryPieces.Mean:0}",
-            $"{zone.Objects.Mean:0.#}", $"{zone.ObjectsPer100.Mean:0.00}", $"{zone.Obelisks.Mean:0.#}", $"{zone.Guards.Mean:0.#}", $"{zone.GuardsPer100.Mean:0.00}",
-            zone.WalkMaps == 0 ? "-" : $"{zone.MeanWalk.Mean:0.0}",
+            zone.Zone, obstacles, $"{zone.Tiles.Mean:0}", $"{zone.FillableShare.Mean:0}%", Texts.Number(zone.SceneryShare.Mean, "0.0") + "%", $"{zone.SceneryPieces.Mean:0}",
+            Texts.Number(zone.Objects.Mean, "0.#"), Texts.Number(zone.ObjectsPer100.Mean, "0.00"),
+            Texts.Number(zone.Obelisks.Mean, "0.#"), Texts.Number(zone.Guards.Mean, "0.#"), Texts.Number(zone.GuardsPer100.Mean, "0.00"),
+            zone.WalkMaps == 0 ? "-" : Texts.Number(zone.MeanWalk.Mean, "0.0"),
         ];
         Spread?[] spreads =
         [
@@ -279,7 +280,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             var target = whole || DensityTargets[column] is not { } measure || template.Zone(zone.Zone) is not { } templateZone
                 ? null : DensityTarget.For(templateZone, measure);
             row.SetTooltipText(column, Texts.Line("template.seeds.spread", ("measure", Texts.Line(DensityNames[column])), ("maps", Texts.Plural("template.seeds.all-maps", maps)),
-                ("low", $"{spread.Min:0.##}"), ("mean", $"{spread.Mean:0.##}"), ("high", $"{spread.Max:0.##}")) +
+                ("low", Texts.Number(spread.Min, "0.##")), ("mean", Texts.Number(spread.Mean, "0.##")), ("high", Texts.Number(spread.Max, "0.##"))) +
                 (target is { } range ? "\n" + Texts.Line("template.seeds.target", ("range", range)) : ""));
             if (!whole && misses.Any(m => m.Zone == zone.Zone && m.Measure == DensityTargets[column]))
             {
@@ -290,7 +291,7 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
 
 
     private static string Range(Spread spread, string unit) =>
-        $"{spread.Min:0}{unit} / {spread.Mean:0.#}{unit} / {spread.Max:0}{unit}";
+        $"{spread.Min:0}{unit} / {Texts.Number(spread.Mean, "0.#")}{unit} / {spread.Max:0}{unit}";
 
     private static string MeasureName(FairnessMeasure measure) => measure switch
     {
@@ -322,15 +323,15 @@ internal sealed partial class TemplateSeedsTab : VBoxContainer
             : map.Repairs.Count > 0 ? Texts.Line("template.seeds.ok-repaired") : Texts.Line("template.seeds.ok");
         var fairness = _batchOf?.Template.Fairness ?? new TemplateFairness();
         var density = MapDensity.Total(map.Density);
-        card.TooltipText += "\n" + Texts.Line("template.seeds.density", ("scenery", $"{density.SceneryShare:0.0}"),
-            ("objects", $"{density.ObjectsPer100:0.00}"), ("guards", $"{density.GuardsPer100:0.00}"));
+        card.TooltipText += "\n" + Texts.Line("template.seeds.density", ("scenery", Texts.Number(density.SceneryShare, "0.0")),
+            ("objects", Texts.Number(density.ObjectsPer100, "0.00")), ("guards", Texts.Number(density.GuardsPer100, "0.00")));
         var text = new Label
         {
             Text = Texts.Line("template.seeds.seed", ("seed", map.Seed)) + $"\n{verdict}{PreviewedMap.Attempt(map.Attempt)}\n" +
                 string.Join("  ", Enum.GetValues<FairnessMeasure>().Select(m =>
                     $"{MeasureName(m)[0..1].ToUpperInvariant()} {(fairness.Of(m) == FairnessRule.Off ? Texts.Line("template.seeds.off") : $"{map.Imbalance(m):0}%")}")) +
-                "\n" + Texts.Line("template.seeds.density-short", ("scenery", $"{density.SceneryShare:0.0}"),
-                    ("objects", $"{density.ObjectsPer100:0.00}"), ("guards", $"{density.GuardsPer100:0.00}")),
+                "\n" + Texts.Line("template.seeds.density-short", ("scenery", Texts.Number(density.SceneryShare, "0.0")),
+                    ("objects", Texts.Number(density.ObjectsPer100, "0.00")), ("guards", Texts.Number(density.GuardsPer100, "0.00"))),
             MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Center,
             ClipText = true,

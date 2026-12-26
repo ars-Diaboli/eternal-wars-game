@@ -233,8 +233,8 @@ public partial class ExchangeScreenPanel
         }
 
         var stack = SelectedSlot is { } picked ? preview.From.Army[picked.Slot] : null;
-        _selected.Text = Item is { } item ? state.Artifacts.Get(item.Id).Name
-            : stack is not null ? $"{stack.Count} {state.Creatures.Get(stack.Creature).Name}" : Texts.Key("exchange.pick");
+        _selected.Text = Item is { } item ? Texts.Shown(state.Artifacts.Get(item.Id).Name)
+            : stack is not null ? $"{stack.Count} {Texts.Shown(state.Creatures.Get(stack.Creature).Name)}" : Texts.Key("exchange.pick");
         _selected.Modulate = Item is null && stack is null ? UiTheme.TextQuiet : UiTheme.Accent;
         foreach (var (move, button) in _buttons)
         {
@@ -336,10 +336,10 @@ public partial class ExchangeScreenPanel
         var creature = preview.From.Army[at.Slot]!.Creature;
         var sender = plan.From.TroopCount(creature);
         var receiver = plan.To.TroopCount(creature);
-        var name = state.Creatures.Get(creature).Name;
+        var name = Texts.Shown(state.Creatures.Get(creature).Name);
         (right ? _left : _right).ShowOutcome($"{name}   {preview.From.TroopCount(creature)} → {sender}", preview: true);
         (right ? _right : _left).ShowOutcome($"{name}   {preview.To.TroopCount(creature)} → {receiver}", preview: true);
-        return $"{state.GetHero(plan.From.Hero).Name} {sender}   ·   {state.GetHero(plan.To.Hero).Name} {receiver}";
+        return $"{Texts.Shown(state.GetHero(plan.From.Hero).Name)} {sender}   ·   {Texts.Shown(state.GetHero(plan.To.Hero).Name)} {receiver}";
     }
 
     private void Preview(Transfer move, int? target = null, bool? ontoDoll = null)
@@ -388,12 +388,12 @@ public partial class ExchangeScreenPanel
             {
                 if (old is not null && next is not null && old.Creature != next.Creature)
                 {
-                    string Name(CreatureStack s) => $"{s.Count} {_session.State.Creatures.Get(s.Creature).Name}";
+                    string Name(CreatureStack s) => $"{s.Count} {Texts.Shown(_session.State.Creatures.Get(s.Creature).Name)}";
                     return $"{Name(old)} → {Name(next)}";
                 }
             }
 
-            return $"{_session.State.Creatures.Get(stack.Creature).Name}   {before.TroopCount(stack.Creature)} → {after.TroopCount(stack.Creature)}";
+            return $"{Texts.Shown(_session.State.Creatures.Get(stack.Creature).Name)}   {before.TroopCount(stack.Creature)} → {after.TroopCount(stack.Creature)}";
         }
 
         if (move == Transfer.Selected && Item is { } item && after.Worn.Count == before.Worn.Count &&
@@ -406,14 +406,14 @@ public partial class ExchangeScreenPanel
         if (move == Transfer.SwapWorn)
         {
             var items = after.Worn.Count == 0 ? Texts.Line("exchange.nothing")
-                : string.Join(", ", after.Worn.Select(id => _session.State.Artifacts.Get(id).Name));
+                : string.Join(", ", after.Worn.Select(id => Texts.Shown(_session.State.Artifacts.Get(id).Name)));
             return Texts.Line("exchange.will-wear", ("items", items));
         }
 
         if (move == Transfer.SwapArmies)
         {
             var troops = after.Army.All(s => s is null) ? Texts.Line("exchange.no-troops")
-                : string.Join(", ", after.Army.OfType<CreatureStack>().Select(s => $"{s.Count} {_session.State.Creatures.Get(s.Creature).Name}"));
+                : string.Join(", ", after.Army.OfType<CreatureStack>().Select(s => $"{s.Count} {Texts.Shown(_session.State.Creatures.Get(s.Creature).Name)}"));
             return Texts.Line("exchange.will-lead", ("troops", troops));
         }
 

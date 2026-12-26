@@ -21,7 +21,7 @@ public static class EndTurnCheck
     /// <summary>The question End turn asks first, or null when no hero can still move.</summary>
     public static string? Question(GameState state, PlayerId player)
     {
-        var names = HeroesThatCanMove(state, player).Select(h => h.Name).ToList();
+        var names = HeroesThatCanMove(state, player).Select(h => Texts.Shown(h.Name)).ToList();
         return names.Count switch
         {
             0 => null,

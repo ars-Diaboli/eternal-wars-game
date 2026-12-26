@@ -163,6 +163,7 @@ public partial class GameMenuPanel : CenterContainer
         var outer = new VBoxContainer();
         outer.AddThemeConstantOverride("separation", UiSpacing.Gap);
         panel.AddChild(outer);
+        outer.AddChild(LanguageRow());
         outer.AddChild(_tabs);
         var rows = Tab(Texts.Key("game-menu.tab.saves"));
         _savesTab = _tabs.GetTabCount() - 1;
@@ -211,7 +212,7 @@ public partial class GameMenuPanel : CenterContainer
                 ChangeInterface(_interface with
                 {
                     DetailedTooltips = defaults.DetailedTooltips, Hints = defaults.Hints,
-                    Fog = defaults.Fog, MapEdge = defaults.MapEdge, ShowGrid = defaults.ShowGrid, ShowObjectLabels = defaults.ShowObjectLabels, Language = defaults.Language,
+                    Fog = defaults.Fog, MapEdge = defaults.MapEdge, ShowGrid = defaults.ShowGrid, ShowObjectLabels = defaults.ShowObjectLabels,
                 });
             }
             else if (_tabs.CurrentTab == _graphicsTab)
@@ -325,8 +326,6 @@ public partial class GameMenuPanel : CenterContainer
         video.AddChild(_depthOfField);
         video.AddChild(new Label { Text = Texts.Key("settings.capture-keys") });
         _depthOfField.Toggled += on => ChangeInterface(_interface with { CinematicDepthOfField = on });
-        settings.AddRow(Texts.Key("language.label"), _language, 248); // ADR-496
-        _language.ItemSelected += index => ChangeInterface(_interface with { Language = _languages[(int)index].Language });
 
         // Sound (ADR-486): the volumes, kept on this computer; applied at once.
         sound.AddChild(new Label { Text = Texts.Key("sound.heading") });
@@ -523,6 +522,21 @@ public partial class GameMenuPanel : CenterContainer
         _uiScale.Select(_uiScale.GetItemIndex(effective));
         _effectiveUiScale = effectiveUiScale;
         UpdatePreviews();
+    }
+
+    /// <summary>
+    /// The language (ADR-773): over the tabs, so that it is there on every one, before a game too, beside a globe for whoever cannot read the rest.
+    /// </summary>
+    private HBoxContainer LanguageRow()
+    {
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+        row.AddThemeConstantOverride("separation", UiSpacing.Gap);
+        row.AddChild(new TextureRect { Texture = UiIcons.Get(UiIcon.Language, 24), StretchMode = TextureRect.StretchModeEnum.KeepCentered });
+        _language.SetMeta(UiIcons.StatusLabelMeta, Texts.Key("language.label"));
+        _language.AccessibilityName = Texts.Key("language.label");
+        _language.ItemSelected += index => ChangeInterface(_interface with { Language = _languages[(int)index].Language });
+        row.AddChild(_language);
+        return row;
     }
 
     /// <summary>The language picker (ADR-496): every language with a table, by its own name, the one in use picked.</summary>

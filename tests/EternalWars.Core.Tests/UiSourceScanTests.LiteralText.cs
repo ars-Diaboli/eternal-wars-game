@@ -49,12 +49,12 @@ public sealed partial class UiSourceScanTests
 
     /// <summary>
     /// The core's files whose words are not the screens' own: content written in code (the shipped maps and campaigns, the names of objects,
-    /// skills and war machines, the words of a generated map's signs), what developers read (the timing, load and memory reports, the AI's log,
+    /// skills and war machines, the words of a generated map's signs and quests, a scroll's name), what developers read (the timing, load and memory reports, the AI's log,
     /// the state digest) and the member names of the LAN views' contract.
     /// </summary>
     private static readonly Regex ContentOrReports = new(
         @"^Core/EternalWars\.Core\.(?:Domain/(?:Scenarios/(?:\w+(?:Scenarios?|Campaign(?:\.Prologue)?)|MapSketch|SampleMaps)|Objects/BuiltInMapObjects"
-        + @"|Heroes/Skills|Battles/WarMachines)\.cs|Generation/SignPlacer\.cs"
+        + @"|Heroes/Skills|Battles/WarMachines|Localisation/FilledTexts)\.cs|Generation/SignPlacer\.cs"
         + @"|Domain/(?:Editing/EditorTimings|Game/(?:GameTimings|GameStateDigest|RenderLoad|ScenarioTracking|WorkCounters)|Towns/TownSceneBudget"
         + @"|Presentation/MemoryPolicy|AI/TargetValuer)\.cs|Network/View(?:Fields|Members)\.cs)",
         RegexOptions.Compiled);
@@ -92,7 +92,6 @@ public sealed partial class UiSourceScanTests
 
         // Written into a generated map, as its author's words would be.
         ["Core/EternalWars.Core.Generation/EditorMapGenerator.cs"] = 2,
-        ["Core/EternalWars.Core.Generation/TreasurePlacer.cs"] = 2,
 
         // The start of a file's, a resource's or a key's name, and a date's pattern.
         ["Core/EternalWars.Core.Data/AutosaveFolder.cs"] = 1,

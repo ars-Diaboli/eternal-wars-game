@@ -514,8 +514,8 @@ public partial class ArmyBar : HBoxContainer
         var name = _state.Creatures.Get(stack.Creature).Name;
         var other = _group.Other?.Invoke(_army);
         button.SetMeta(AutoInput.LabelMeta, $"{stack.Count}\n{name}"); // the scripts' label, as the slots always had
-        button.SetMeta(UiIcons.StatusLabelMeta, $"{stack.Count} {name}"); // the gestures are on the action buttons' tooltips (ADR-757)
-        button.AccessibilityName = $"{stack.Count} {name}";
+        button.AccessibilityName = $"{stack.Count} {Texts.Shown(name)}";
+        button.SetMeta(UiIcons.StatusLabelMeta, button.AccessibilityName); // the gestures are on the action buttons' tooltips (ADR-757)
         if (CreatureIcons.Get(stack.Creature.Value, SlotPortraitSize) is { } portrait)
         {
             button.Icon = portrait;

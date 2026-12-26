@@ -474,6 +474,7 @@ guild.title.den,Den of thieves · full report
 guild.no-tavern,Build a tavern to hear what the thieves know.
 guild.player.you,{player} (you)
 guild.rank,Rank {rank}
+guild.hero-at-level,{hero} (level {level})
 guild.category.towns,Towns
 guild.category.heroes,Heroes
 guild.category.gold,Gold
@@ -1166,6 +1167,7 @@ common.cancel,Cancel
 common.back,Back
 common.refused,Refused: {reason}
 common.close,Close
+common.labelled,{label}: {text}
 common.main-menu,Main menu
 common.build,Build
 common.upgrade,Upgrade
@@ -1191,6 +1193,7 @@ common.thousands,{number}k
 common.millions,{number}m
 common.billions,{number}b
 common.two-sentences,{first} {second}
+common.listed,"{first}, {second}"
 common.free,free
 #
 # The names of the hero and creature numbers
@@ -1218,8 +1221,6 @@ game.campaign.map-unreadable,The map does not load: {message}
 game.campaign.days-line,{map}: day {day}
 game.campaign.won,{campaign}: won
 game.campaign.main-menu,Main menu
-game.new-game-choices.demo-valley,Demo Valley
-game.new-game-choices.two-towns,Two Towns
 game.play-test.needs-map,A play-test needs its map: --map=<file>.
 game.play-test.not-started,The play-test could not start
 game.play-test.status,Play-test of {map} as player {player}; not ranked.
@@ -3969,7 +3970,7 @@ editor.object.amount-rolled,"{resource}, amount rolled at game start"
 editor.object.the-arena,the arena
 editor.object.quest,Quest
 editor.object.arena-battle,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender."
-editor.object.arena-battle-not-yet,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender. The map is not an arena yet (conditions tab)."
+editor.object.arena-battle-not-yet,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender. The map is not an arena yet (General tab)."
 editor.object.creature,Creature
 editor.object.count,Count (0 = rolled)
 editor.object.waiting,Waiting (-1 = one week's growth)
@@ -4448,7 +4449,7 @@ template.target.guards,guards per 100 tiles
 template.target.walk,mean walk
 #
 # What the map editor's checks report, and the fixes they offer
-check.arena.place-unused,{place} does nothing on a map that is not an arena (Conditions tab).
+check.arena.place-unused,{place} does nothing on a map that is not an arena (General tab).
 check.arena.no-place,An arena map needs a combat place: the battle of day 2 is fought there.
 check.arena.attacker-ground,"{place}: the attacker's cell is on impassable ground, where no battle can be fought."
 check.arena.conditions-ignored,The arena ignores the victory and defeat conditions: the battle of day 2 decides the game.

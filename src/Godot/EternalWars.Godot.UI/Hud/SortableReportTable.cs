@@ -128,11 +128,12 @@ internal sealed partial class SortableReportTable : VBoxContainer
     private IEnumerable<(ReportTableRow Row, int Index)> OrderedRows()
     {
         var ordered = _rows.Select((row, index) => (Row: row, Index: index)).ToList();
+        var words = Texts.Order;
         ordered.Sort((left, right) =>
         {
             var a = left.Row.Cells[_sortColumn];
             var b = right.Row.Cells[_sortColumn];
-            var comparison = Compare(a, b, _columns[_sortColumn]);
+            var comparison = Compare(a, b, _columns[_sortColumn], words);
             return comparison == 0 ? left.Index.CompareTo(right.Index) : comparison;
         });
         return ordered;
@@ -153,7 +154,7 @@ internal sealed partial class SortableReportTable : VBoxContainer
         Render();
     }
 
-    private int Compare(ReportTableCell left, ReportTableCell right, ReportTableColumn column)
+    private int Compare(ReportTableCell left, ReportTableCell right, ReportTableColumn column, StringComparer words)
     {
         if (left.Unknown || right.Unknown)
         {
@@ -164,7 +165,7 @@ internal sealed partial class SortableReportTable : VBoxContainer
         {
             ReportTableSortKind.Number => (left.Number ?? long.MinValue).CompareTo(right.Number ?? long.MinValue),
             ReportTableSortKind.Automatic when left.Number is { } a && right.Number is { } b => a.CompareTo(b),
-            _ => StringComparer.OrdinalIgnoreCase.Compare(Tr(left.TextSort ?? left.Text), Tr(right.TextSort ?? right.Text)),
+            _ => words.Compare(Tr(left.TextSort ?? left.Text), Tr(right.TextSort ?? right.Text)),
         };
         return _descending ? -comparison : comparison;
     }

@@ -42,14 +42,14 @@ public static class ObjectShopText
     public static string ALesson => " " + Texts.Line("shop.a-lesson");
 
     /// <summary>The panel's title: the object and the hero at it.</summary>
-    public static string Title(MapObject mapObject, Hero hero) => $"{mapObject.Definition.Name}: {hero.Name}";
+    public static string Title(MapObject mapObject, Hero hero) => Texts.Labelled(mapObject.Definition.Name, hero.Name);
 
     /// <summary>What the last command said: nothing when it was done, else its refusal.</summary>
     public static string Status(CommandResult result) => result.IsAccepted ? "" : Texts.Line("common.refused", ("reason", result.Error));
 
     /// <summary>A stack a hill fort upgrades, and what it becomes.</summary>
     public static string Upgrade(CreatureStack stack, CreatureDefinition creature, CreatureDefinition upgraded) =>
-        $"{stack.Count} × {creature.Name} → {upgraded.Name}";
+        $"{stack.Count} × {Texts.Shown(creature.Name)} → {Texts.Shown(upgraded.Name)}";
 
     /// <summary>A stack a hill fort does not upgrade.</summary>
     public static string NoUpgrade(CreatureStack stack, CreatureDefinition creature) =>
@@ -59,7 +59,7 @@ public static class ObjectShopText
     public static string Machine(string name, bool owned) => Texts.Line(owned ? Texts.Key("shop.owned") : Texts.Key("shop.buy"), ("machine", name));
 
     /// <summary>An artifact the merchant sells.</summary>
-    public static string Artifact(ArtifactDefinition artifact) => $"{artifact.Name} ({artifact.Tier.Name()})";
+    public static string Artifact(ArtifactDefinition artifact) => $"{Texts.Shown(artifact.Name)} ({artifact.Tier.Name()})";
 
     /// <summary>How many of which creature wait at a refugee camp; its price follows.</summary>
     public static string Refugees(RefugeeCamp camp, CreatureDefinition creature) =>

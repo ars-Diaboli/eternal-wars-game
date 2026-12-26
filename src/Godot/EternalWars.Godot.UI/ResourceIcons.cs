@@ -34,7 +34,7 @@ public static class ResourceIcons
     {
         label.Text = ResourceAmountText.Short(resource, amount);
         var full = ResourceAmountText.IsShortened(resource, amount) ? ResourceAmountText.Full(amount) : null;
-        label.TooltipText = full is null ? tooltip : tooltip.Length > 0 ? $"{tooltip}: {full}" : full;
+        label.TooltipText = full is null ? tooltip : tooltip.Length > 0 ? Texts.Labelled(tooltip, full) : full;
         if (label.TooltipText.Length > 0)
         {
             label.MouseFilter = Control.MouseFilterEnum.Pass;

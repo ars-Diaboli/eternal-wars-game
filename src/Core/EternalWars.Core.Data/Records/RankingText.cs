@@ -24,7 +24,7 @@ public static class RankingText
 
     /// <summary>A random map's template and size, else the map's name, marked when it was made in the editor.</summary>
     public static string MapLabel(RankingEntry e) =>
-        e.Template is { } template ? $"{template} {e.Size}×{e.Size}" : e.Custom ? Texts.Line("ranking.custom", ("map", e.Map)) : e.Map;
+        e.Template is { } template ? $"{Texts.Shown(template)} {e.Size}×{e.Size}" : e.Custom ? Texts.Line("ranking.custom", ("map", e.Map)) : Texts.Shown(e.Map);
 
     /// <summary>The name of a town type (the faction), or the id when the catalog does not know it.</summary>
     public static string FactionName(Domain.Common.TownTypeId town) =>

@@ -79,8 +79,8 @@ internal static class NewGameChoices
             choices.Add(FromFile(path, content));
         }
 
-        choices.Add(Built(Texts.Line("game.new-game-choices.demo-valley"), content => DemoScenario.Create(content: content), MapKind.Scenario));
-        choices.Add(Built(Texts.Line("game.new-game-choices.two-towns"), TownsScenario.Create, MapKind.Scenario));
+        choices.Add(Built(DemoScenario.Name, content => DemoScenario.Create(content: content), MapKind.Scenario));
+        choices.Add(Built(TownsScenario.Name, TownsScenario.Create, MapKind.Scenario));
         choices.Add(Built(EmberMarchScenario.Name, EmberMarchScenario.Create, MapKind.Scenario));
         choices.AddRange(BuiltInMaps.All.Select(Shipped));
         choices.AddRange(ArenaScenarios.All.Select(arena => Built(arena.Name, content => arena.Create(content), MapKind.Arena)));
@@ -161,7 +161,7 @@ internal static class NewGameChoices
     [
         .. BuiltInTemplates.All.Select(template => RandomMap(template, template.Name, generated)),
         .. TemplateFolder.LoadValid(Path.Combine(Path.GetDirectoryName(OS.GetUserDataDir())!, EditorTemplatesFolder), GD.PushWarning)
-            .Select(u => RandomMap(u.Template, $"{u.Template.Name} ({Path.GetFileName(u.Path)})", generated)),
+            .Select(u => RandomMap(u.Template, $"{Texts.Shown(u.Template.Name)} ({Path.GetFileName(u.Path)})", generated)),
     ];
 
     private static RandomMapChoice RandomMap(MapTemplate template, string label, Action<GameState, GenerationInfo> generated)

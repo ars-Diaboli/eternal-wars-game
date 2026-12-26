@@ -298,7 +298,7 @@ public partial class TownScreenPanel
     {
         var lines = orders.ToList();
         var units = lines.Count == 1
-            ? $"{State.Creatures.Get(lines[0].Creature).Name} × {lines[0].Count}"
+            ? $"{Texts.Shown(State.Creatures.Get(lines[0].Creature).Name)} × {lines[0].Count}"
             : $"{lines.Sum(o => (long)o.Count)} {Texts.Line("report.unit.creatures")}";
         return Texts.Line("town.bulk-preview", ("units", units), ("cost", ResourceIcons.Describe(cost)));
     }
@@ -476,7 +476,7 @@ public partial class TownScreenPanel
         _growth.Text = Texts.Line("town.screen.growth", ("growth", built.Sum(l => l.Week)));
         _growth.TooltipText = built.Count == 0
             ? Texts.Line("town.screen.no-dwelling")
-            : string.Join('\n', built.Select(l => $"{l.Line.Name} +{l.Week}{Parts(l)}"));
+            : string.Join('\n', built.Select(l => $"{Texts.Shown(l.Line.Name)} +{l.Week}{Parts(l)}"));
 
         static string Parts(LineGrowth line) => line.Parts.All(p => p.Source == GrowthSource.Base) ? ""
             : $" ({string.Join(", ", line.Parts.Select(p => $"{GrowthName(p.Source)} {p.Amount:+0;−0;0}"))})";
@@ -551,7 +551,7 @@ public partial class TownScreenPanel
         var body = new VBoxContainer();
         foreach (var order in plan.Orders)
         {
-            body.AddChild(new Label { Text = $"{order.Count} {State.Creatures.Get(order.From).Name} → {State.Creatures.Get(order.To).Name}" });
+            body.AddChild(new Label { Text = $"{order.Count} {Texts.Shown(State.Creatures.Get(order.From).Name)} → {Texts.Shown(State.Creatures.Get(order.To).Name)}" });
         }
 
         var total = new HBoxContainer();
@@ -750,7 +750,7 @@ public partial class TownScreenPanel
 
     /// <summary>A window's text for a building the town has not built yet.</summary>
     internal Label NotBuilt(Town town, BuildingId building) =>
-        Note(Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", TownRules.Buildings(State, town).Get(building, 1).Name.ToLowerInvariant())));
+        Note(Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", EnumNames.InSentence(TownRules.Buildings(State, town).Get(building, 1).Name))));
 
     private static Texture2D? Painting(TownTypeId townType)
     {

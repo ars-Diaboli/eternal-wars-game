@@ -56,8 +56,9 @@ public partial class EditorWorkspace : Control
     private readonly Dictionary<EditorRegion, bool> _open = [];
     private readonly Dictionary<EditorRegion, string> _savedTabs = [];
     private readonly Dictionary<Control, Control> _tabOf = [];
+    private readonly List<PanelContainer> _sideBars = [];
 
-    /// <summary>A side bar's width: room for an icon over a panel's name ("Inspector", "Problems" whole).</summary>
+    /// <summary>A side bar's least width: room for an icon over a panel's name ("Inspector", "Problems"). A language's longer name widens it.</summary>
     public const int SideBarWidth = 60;
 
     /// <summary>The size of a side bar button's icon.</summary>
@@ -164,7 +165,7 @@ public partial class EditorWorkspace : Control
     /// <summary>Each region at its kept size, or at its share of the room when that is less (<see cref="MostOfRoom"/>).</summary>
     private void FitRegions()
     {
-        var room = _body.Size - new Vector2(2 * SideBarWidth, 0);
+        var room = _body.Size - new Vector2(_sideBars.Sum(bar => bar.GetCombinedMinimumSize().X), 0);
         if (room.X <= 0 || room.Y <= 0)
         {
             return;
@@ -227,6 +228,7 @@ public partial class EditorWorkspace : Control
     private PanelContainer SideBar(string name, EditorRegion top, EditorRegion? foot)
     {
         var bar = new PanelContainer { Name = name, CustomMinimumSize = new Vector2(SideBarWidth, 0) };
+        _sideBars.Add(bar);
         bar.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = UiTheme.SideBarBackground, ContentMarginTop = 4, ContentMarginBottom = 4 });
         var column = new VBoxContainer();
         bar.AddChild(column);
@@ -260,10 +262,8 @@ public partial class EditorWorkspace : Control
             FocusMode = FocusModeEnum.None,
             IconAlignment = HorizontalAlignment.Center,
             VerticalIconAlignment = VerticalAlignment.Top,
-            ClipText = true,
-            TextOverrunBehavior = TextServer.OverrunBehavior.TrimChar,
             CustomMinimumSize = UiSizes.Size(SideBarWidth, 44),
-            TooltipText = title, // small print on the bar, cut where it is too long
+            TooltipText = title, // small print on the bar
         };
         button.AddThemeFontSizeOverride("font_size", UiFonts.TinySize);
         button.AddThemeConstantOverride("h_separation", 1);

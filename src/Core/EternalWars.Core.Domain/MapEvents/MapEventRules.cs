@@ -48,7 +48,7 @@ public static class MapEventRules
         var quests = new HashSet<string>(StringComparer.Ordinal);
         foreach (var site in state.ObjectsById<QuestSite>().Where(s => s.Quest is not null))
         {
-            var at = Texts.Line("event.check.site", ("site", site.Definition.Name.ToLowerInvariant()), ("id", site.Id.Value));
+            var at = Texts.Line("event.check.site", ("site", EnumNames.InSentence(site.Definition.Name)), ("id", site.Id.Value));
             if (set.Find(site.Quest!) is not { Kind: MapEventKind.Quest } quest)
             {
                 problems.Add(new(Texts.Line("event.check.site-no-quest", ("site", at), ("quest", site.Quest)), null, site.Position));

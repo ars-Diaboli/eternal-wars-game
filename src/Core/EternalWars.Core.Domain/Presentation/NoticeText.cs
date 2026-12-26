@@ -50,7 +50,7 @@ public static class NoticeText
                 : Texts.Line("notice.collected", ("hero", name), ("resources", ResourceProviderRules.Describe(resources)));
     }
 
-    private static string? SiteName(GameState state, MapObjectId id) => state.FindObject(id)?.Definition.Name.ToLowerInvariant();
+    private static string? SiteName(GameState state, MapObjectId id) => state.FindObject(id) is { } site ? EnumNames.InSentence(site.Definition.Name) : null;
 
     /// <summary>What a searched site gave with its artifact.</summary>
     public static string Loot(GameState state, LootFound loot)
@@ -63,7 +63,7 @@ public static class NoticeText
 
         if (loot.Artifact is { } id)
         {
-            received.Add(state.Artifacts.Get(id).Name);
+            received.Add(Texts.Shown(state.Artifacts.Get(id).Name));
         }
 
         return string.Join(", ", received);
@@ -108,10 +108,10 @@ public static class NoticeText
         }
 
         gains.AddRange(c.Skills.Select(s => Texts.Line("contents.skill", ("skill", Heroes.BuiltInSkills.Get(s.Key).Name), ("level", s.Value))));
-        gains.AddRange(c.Artifacts.Select(a => state.Artifacts.TryGet(a, out var artifact) ? artifact.Name : a.Value));
-        gains.AddRange(c.Creatures.Select(s => $"{s.Count} × {(state.Creatures.TryGet(s.Creature, out var creature) ? creature.Name : s.Creature)}"));
+        gains.AddRange(c.Artifacts.Select(a => state.Artifacts.TryGet(a, out var artifact) ? Texts.Shown(artifact.Name) : a.Value));
+        gains.AddRange(c.Creatures.Select(s => $"{s.Count} × {(state.Creatures.TryGet(s.Creature, out var creature) ? Texts.Shown(creature.Name) : s.Creature)}"));
         var found = gains.Count == 0 ? Texts.Line("notice.box-empty") : Texts.Line("notice.box-inside", ("things", string.Join(", ", gains)));
-        return opened.Message is { } message ? $"{message}\n\n{found}" : found;
+        return opened.Message is { } message ? $"{Texts.Shown(message)}\n\n{found}" : found;
     }
 
     /// <summary>What a town's unique building gave the visiting hero (ADR-138).</summary>

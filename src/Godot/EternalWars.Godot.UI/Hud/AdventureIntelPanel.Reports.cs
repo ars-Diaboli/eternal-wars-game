@@ -146,7 +146,7 @@ public partial class AdventureIntelPanel
                 ? Texts.Key("report.hidden")
                 : army.Artifacts.Count == 0
                     ? Texts.Key("report.none")
-                    : string.Join(", ", army.Artifacts.Select(id => state.Artifacts.TryGet(id, out var item) ? item.Name : id.Value));
+                    : string.Join(", ", army.Artifacts.Select(id => state.Artifacts.TryGet(id, out var item) ? Texts.Shown(item.Name) : id.Value));
             rows.Add(Fact(Texts.Key("intel.artifacts"), Texts.Key("report.unit.artifacts"), artifacts, textSort: artifacts, subject: army.Name));
         }
 
@@ -164,13 +164,13 @@ public partial class AdventureIntelPanel
             if (details.Skills is { } skills)
             {
                 var listed = skills.Count == 0 ? Texts.Key("report.none") : string.Join(", ", skills.OrderBy(skill => skill.Key)
-                    .Select(skill => $"{(BuiltInSkills.Contains(skill.Key) ? BuiltInSkills.Get(skill.Key).Name : skill.Key.Value)} ({skill.Value.Name()})"));
+                    .Select(skill => $"{(BuiltInSkills.Contains(skill.Key) ? Texts.Shown(BuiltInSkills.Get(skill.Key).Name) : skill.Key.Value)} ({skill.Value.Name()})"));
                 rows.Add(Fact(Texts.Key("intel.skills"), Texts.Key("report.unit.skills"), listed, skills.Count, subject: army.Name));
             }
 
             if (details.Spells is { } spells)
             {
-                var listed = spells.Count == 0 ? Texts.Key("report.none") : string.Join(", ", spells.Select(id => state.Spells.TryGet(id, out var spell) ? spell.Name : id.Value));
+                var listed = spells.Count == 0 ? Texts.Key("report.none") : string.Join(", ", spells.Select(id => state.Spells.TryGet(id, out var spell) ? Texts.Shown(spell.Name) : id.Value));
                 rows.Add(Fact(Texts.Key("intel.spells"), Texts.Key("report.unit.spells"), listed, spells.Count, subject: army.Name));
             }
         }
@@ -184,7 +184,7 @@ public partial class AdventureIntelPanel
     private IntelFact StackFact(ShownStack stack, string subject)
     {
         var creature = _session.State.Creatures.TryGet(stack.Creature, out var definition) ? definition.Name : stack.Creature.Value;
-        var count = stack.Count is { } exact ? exact.ToString("N0", CultureInfo.InvariantCulture) : stack.Amount;
+        var count = stack.Count is { } exact ? Texts.Number(exact) : stack.Amount;
         return Fact(creature, Texts.Key("report.unit.creatures"), count, stack.Count ?? stack.Min, subject: subject);
     }
 
@@ -241,7 +241,7 @@ public partial class AdventureIntelPanel
         new(name, new ReportTableCell(unit, TextSort: unit, Jump: jump), new ReportTableCell(value, number, textSort, unknown), subject);
 
     private static IntelFact Total(string nameKey, string unitKey, int count) =>
-        Fact(Texts.Key(nameKey), Texts.Key(unitKey), count.ToString("N0", CultureInfo.InvariantCulture), count);
+        Fact(Texts.Key(nameKey), Texts.Key(unitKey), Texts.Number(count), count);
 
     private static (string Text, long? SortNumber) StackTotal(IReadOnlyList<ShownStack> stacks)
     {
@@ -254,13 +254,13 @@ public partial class AdventureIntelPanel
         if (stacks.All(stack => stack.Count is not null))
         {
             var exact = stacks.Sum(stack => (long)stack.Count!.Value);
-            return (exact.ToString("N0", CultureInfo.InvariantCulture), exact);
+            return (Texts.Number(exact), exact);
         }
 
         long? maximum = stacks.Any(stack => stack.Max is null) ? null : stacks.Sum(stack => (long)stack.Max!.Value);
         var range = maximum is { } max
-            ? $"{minimum.ToString("N0", CultureInfo.InvariantCulture)}–{max.ToString("N0", CultureInfo.InvariantCulture)}"
-            : $"{minimum.ToString("N0", CultureInfo.InvariantCulture)}+";
+            ? $"{Texts.Number(minimum)}–{Texts.Number(max)}"
+            : $"{Texts.Number(minimum)}+";
         return (range, minimum);
     }
 }

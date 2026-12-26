@@ -24,24 +24,49 @@ decision's number or a class name.
 | `Texts.Line("…", ("name", value))`, `Texts.Plural("…", count, …)` | A finished line, made where it is shown. Never keep one in a static field or in the game's state |
 | `button.WithLabel(() => …)`, `node.Rewritten(n => …)` | A text of more than one key ("Wait [W]") on a control that stays while screens come and go: written again when the language changes |
 | `scheduler.OnLanguage()`, `node.WhenLanguageChanges(…)` | A view that is never opened anew (the map's and the battle's HUD, the game menu) and holds finished lines: it refreshes when the language changes. A window does without, its lines change when it is next opened |
-| `Texts.Shown(text)` | A text read back from a control to be joined with more: the line of a key, any other text as it is |
+| `Texts.Shown(text)` | A text joined with more, drawn or measured by the view itself, or read back from a control: the line of a key, a name or text of the [shipped content](#languages) in the language's words, any other text as it is |
+| `Texts.Number(count)`, `Texts.Number(value, "0.#")` | A large number on its own, or one with decimals, as the language writes them |
+| `Texts.Labelled(label, text)` | A label with its value ("Gold: 500"), its colon as the language writes it |
+| `Texts.Order` | The order of a list the player reads by name; rules and files order by id |
 | `KeyedLine.Of("…", …)`, `KeyedLine.Plural("…", count, …)` | What a rule says (a refusal, how a game ended) or a LAN host sends. The screen asks for its `Text` |
 
 Give an enum's value as the argument itself: its name is the row `name.<type>.<value>` (`name.terrain-type.forest-floor`), and the table
 names all of an enum's values or none. `NameInSentence` gives the name as it stands inside a sentence ("gold"). A date, a tile and the id
-of a player, hero or map object are given as they are too: each has its row.
+of a player, hero or map object are given as they are too: each has its row. So is a creature's, building's or artifact's name: the line
+writes it in the language's words. `EnumNames.InSentence(name)`, or `KeyedLine.NameInSentence(name)` in a rule, gives such a name inside a
+sentence ("naga bank").
 
-Not in the tables: names and descriptions in the content tables, the shipped maps and campaigns, words kept in a map, a save or the
-command log, the editor's help pages, the engine's names of keys and its file dialog, what is wrong with a file or with an event's JSON,
-and what only developers read. `UiSourceScanTests` lists the files that hold such English, each with its reason. A game's name in the list
+In English only: the names of saves and of heroes a map's author wrote, the command log, the editor's help pages, the engine's names of keys
+and its file dialog, what is wrong with a file or with an event's JSON, the description of a generated map, and what only developers read. `UiSourceScanTests` lists the files that hold such English, each with its reason. A game's name in the list
 of LAN games comes in its host's language, for every version of the game reads that answer. The state digest writes the rewards an
 event's message shows in English, so new words in those rows need a digest version of their own (`DecisionDigestTests` holds the words).
 
-A key a table lacks falls back to English. A new language is a new CSV with `language.name` in its own words; it appears in the game
-menu's Language setting. `LocalisationTests` checks that every key the code names is in `en.csv`, that every table's arguments match and that no text
-holds a note for developers;
-`--language=pseudo` (or the `game-pseudo` smoke scenario) shows which lines are keyed. To try an edit without rebuilding, pass
+`LocalisationTests` checks that every key the code names is in `en.csv`, that every table's arguments match and that no text holds a note for
+developers; `--language=pseudo` (or the `game-pseudo` smoke scenario) shows which lines are keyed. To try an edit without rebuilding, pass
 `--texts=<folder>`.
+
+### Languages
+The game comes in English, French, German, Italian, Russian and Spanish (ADR-773). A language is two files:
+
+| File | Holds |
+|---|---|
+| `src/Core/data/text/<language>.csv` | The [lines of the screens](#text-tables) by key, `language.name` in its own words among them |
+| `src/Core/data/text/content/<language>.csv` | The names, descriptions and stories of the shipped content by their English wording (columns `english`, `text`): creatures, buildings, spells, artifacts, heroes, map objects, rumours, riddles, the shipped maps, campaigns, templates and landscape stamps |
+
+The content itself, saves, the command log and what a LAN host sends stay English; the words are looked up where a text is shown. A control
+that shows a name alone needs nothing, for the engine looks it up too. `Texts.Shown` is for every other place in the table above. A rule
+never reads a shown name, and a list that is searched looks in `Texts.Shown`.
+
+- **After adding or rewording** a line, a name or a story: `dotnet run --file tools/texts.cs` says what each language lacks and which rows
+  no longer match anything, and `-- --missing <language>` writes the missing rows, ready to fill in. A reworded name, description or story
+  needs its new English in the `english` column of all five files. What a language lacks is shown in English. `TranslationTests` allows 2 % of it.
+- **A text the game fills in** (a scroll's name, a generated quest) is a row with `{arguments}`, listed in `FilledTexts`. It recognises the
+  finished text and translates the names in it. The row needs words of its own, and a text over 400 characters is never matched against one.
+- **One wording, one translation**: two things of the same English name share their row. Give one of them another name when a language needs
+  two words.
+- **Letters**: the tests check that the game's faces have every letter used. The headings' faces lack Cyrillic, which the body's bold writes instead.
+- **A new language** is two new files; it appears in the settings by itself. Add it to `TranslationTests`, and its plural rule to
+  `PluralRules` when it is new.
 
 ### Editing creature stats
 `creatures.csv` (ADR-044), one row per creature.

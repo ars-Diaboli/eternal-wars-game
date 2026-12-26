@@ -363,7 +363,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
                     var name = BuiltInBuildings.DwellingTier(requirement.Building) is { } tier
                         ? Texts.Line(requirement.Level > 1 ? Texts.Key("town.hall-window.tier-upgraded")
                             : Texts.Key("town.hall-window.tier-dwelling"), ("tier", tier))
-                        : TownRules.Buildings(state, town).Get(requirement.Building, requirement.Level).Name;
+                        : Texts.Shown(TownRules.Buildings(state, town).Get(requirement.Building, requirement.Level).Name);
                     var link = new Button { Text = $"{(met ? "✓" : "✗")} {name}", Flat = true, Disabled = target is null };
                     link.AddThemeColorOverride("font_color", met ? UiTheme.TextComplete : UiTheme.TextRefusal);
                     link.Pressed += () => SelectHall(target);
@@ -382,7 +382,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         if (choice is { ClosedLines.Count: > 0 })
         {
             text.AddChild(TownScreenPanel.Note(Texts.Line("town.hall-window.closes",
-                ("dwellings", string.Join(", ", choice.ClosedLines.Select(l => l.Name)))), UiTheme.TextCaution));
+                ("dwellings", string.Join(", ", choice.ClosedLines.Select(l => Texts.Shown(l.Name))))), UiTheme.TextCaution));
         }
 
         if (refusal is not null && next is not null)

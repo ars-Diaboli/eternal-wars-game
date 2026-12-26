@@ -112,7 +112,7 @@ public static class ScenarioAssembler
             map.Replace(empty.Town, empty.Town.TownType, null, garrison: Army.Of(new CreatureStack(first.Id, firstCount), new CreatureStack(second.Id, secondCount)));
         }
 
-        map.Map.Name = $"{template.Name} {map.Layout.Size}×{map.Layout.Size} #{seed}";
+        map.Map.Name = FilledTexts.Fill(FilledTexts.RandomMap, ("template", template.Name), ("size", map.Layout.Size), ("seed", seed));
         var state = new GameState(map.Map, made, heroes, map.Objects, options, content: content);
         state.Setup.SetTeamsLocked(template.TeamsLocked);
         if (map.Events.Count > 0)

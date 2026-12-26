@@ -70,13 +70,13 @@ public static class HeroDismissal
         if (garrison is null && !hero.Army.IsEmpty)
         {
             var troops = hero.Army.Stacks.GroupBy(s => s.Stack.Creature)
-                .Select(group => $"{group.Sum(s => (long)s.Stack.Count)} {state.Creatures.Get(group.Key).Name}");
+                .Select(group => $"{group.Sum(s => (long)s.Stack.Count)} {Texts.Shown(state.Creatures.Get(group.Key).Name)}");
             losses.Add(Texts.Line("hero.loss-army", ("troops", string.Join(", ", troops))));
         }
 
         if (hero.WarMachines.Count > 0)
         {
-            var machines = hero.WarMachines.Order().Select(slot => TownRules.WarMachineName(state, hero, slot));
+            var machines = hero.WarMachines.Order().Select(slot => Texts.Shown(TownRules.WarMachineName(state, hero, slot)));
             losses.Add(Texts.Line("hero.loss-machines", ("machines", string.Join(", ", machines))));
         }
 
@@ -104,7 +104,7 @@ public static class HeroDismissal
 
         void AddArtifacts(string key, IEnumerable<ArtifactId> items)
         {
-            var names = items.Select(id => state.Artifacts.Get(id).Name).ToList();
+            var names = items.Select(id => Texts.Shown(state.Artifacts.Get(id).Name)).ToList();
             if (names.Count > 0)
             {
                 losses.Add(Texts.Line(key, ("count", names.Count), ("items", string.Join(", ", names))));

@@ -39,27 +39,27 @@ internal static class PickerItems
 
     /// <summary>The roster's heroes by town.</summary>
     public static List<PickerItem> Heroes(GameState scenario) =>
-        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => h.Name).Select(h => PickerItem.Of(h.Id.Value, h.Name, $"{Heraldry.FactionName(h.Town.Value)}, {h.Class.DisplayName()}"))];
+        [.. scenario.HeroRoster.All.OrderBy(h => h.Town.Value).ThenBy(h => Texts.Shown(h.Name), Texts.Order).Select(h => PickerItem.Of(h.Id.Value, Texts.Shown(h.Name), $"{Heraldry.FactionName(h.Town.Value)}, {h.Class.DisplayName()}"))];
 
     /// <summary>The artifacts by slot, else by tier.</summary>
     public static List<PickerItem> Artifacts(GameState scenario, bool bySlot = false) =>
     [
-        .. scenario.Artifacts.All.OrderBy(a => bySlot ? (int)a.Slot : (int)a.Tier).ThenBy(a => a.Name)
-            .Select(a => PickerItem.Of(a.Id.Value, a.Name, bySlot ? a.Slot.Name() : a.Tier.Name())),
+        .. scenario.Artifacts.All.OrderBy(a => bySlot ? (int)a.Slot : (int)a.Tier).ThenBy(a => Texts.Shown(a.Name), Texts.Order)
+            .Select(a => PickerItem.Of(a.Id.Value, Texts.Shown(a.Name), bySlot ? a.Slot.Name() : a.Tier.Name())),
     ];
 
     /// <summary><paramref name="spells"/> by level and school.</summary>
     public static List<PickerItem> Spells(IEnumerable<SpellDefinition> spells) =>
     [
-        .. spells.OrderBy(s => s.Level).ThenBy(s => s.School.Value).ThenBy(s => s.Name).Select(s =>
+        .. spells.OrderBy(s => s.Level).ThenBy(s => s.School.Value).ThenBy(s => Texts.Shown(s.Name), Texts.Order).Select(s =>
             SpellIcons.Get(s.Id, PickerItem.PictureSize) is { } icon
-                ? new PickerItem(s.Id.Value, s.Name, Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)), icon)
-                : PickerItem.Of(s.Id.Value, s.Name, Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)))),
+                ? new PickerItem(s.Id.Value, Texts.Shown(s.Name), Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)), icon)
+                : PickerItem.Of(s.Id.Value, Texts.Shown(s.Name), Texts.Line("editor.picture-picker.spell", ("level", s.Level), ("school", s.School)))),
     ];
 
     /// <summary>The secondary skills by group.</summary>
     public static List<PickerItem> Skills() =>
-        [.. BuiltInSkills.All.OrderBy(s => s.Group).ThenBy(s => s.Name).Select(s => PickerItem.Of(s.Id.Value, s.Name, Capital(BuiltInSkills.GetGroup(s.Group).Name)))];
+        [.. BuiltInSkills.All.OrderBy(s => s.Group).ThenBy(s => Texts.Shown(s.Name), Texts.Order).Select(s => PickerItem.Of(s.Id.Value, Texts.Shown(s.Name), Capital(Texts.Shown(BuiltInSkills.GetGroup(s.Group).Name))))];
 
     public static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
 }

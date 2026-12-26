@@ -30,7 +30,7 @@ public static class Heraldry
 
     /// <summary>The name of a faction or, for <see cref="WeekEventSettings.Neutral"/>, of the creatures that belong to none.</summary>
     public static string FactionName(string faction) =>
-        faction == WeekEventSettings.Neutral ? Texts.Line("browse.group.neutral") : BuiltInMapObjects.TownName(faction);
+        faction == WeekEventSettings.Neutral ? Texts.Line("browse.group.neutral") : Texts.Shown(BuiltInMapObjects.TownName(faction));
 
     /// <summary>The charge (the crest's figure alone) of <paramref name="id"/> at <paramref name="size"/> pixels, or null.</summary>
     public static Texture2D? Charge(string? id, int size = RowSize) => Load("charge_", id, size);

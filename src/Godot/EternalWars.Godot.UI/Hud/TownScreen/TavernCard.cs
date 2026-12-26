@@ -216,7 +216,7 @@ internal static class TavernCard
         foreach (var id in hero.Artifacts.AllWorn.Select(w => w.Id).Concat(hero.Artifacts.Backpack))
         {
             var artifact = state.Artifacts.Get(id);
-            gear.AddChild(Tile(ArtifactLook.Icon(artifact, TileIconSize), artifact.Name, $"{artifact.Name} ({ArtifactLook.Name(ArtifactRarities.Of(artifact))})")
+            gear.AddChild(Tile(ArtifactLook.Icon(artifact, TileIconSize), artifact.Name, $"{Texts.Shown(artifact.Name)} ({ArtifactLook.Name(ArtifactRarities.Of(artifact))})")
                 .WithInfo(detailed => InfoSheets.Artifact(session.State, id, detailed)));
         }
 
@@ -275,7 +275,7 @@ internal static class TavernCard
             ? new TextureRect { Texture = icon, StretchMode = TextureRect.StretchModeEnum.KeepCentered, MouseFilter = Control.MouseFilterEnum.Pass }
             : new Label
             {
-                Text = ArtifactLook.Initials(name), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Text = ArtifactLook.Initials(Texts.Shown(name)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = Control.MouseFilterEnum.Pass,
             });
         return tile;

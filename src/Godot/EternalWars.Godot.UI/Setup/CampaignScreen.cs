@@ -93,7 +93,7 @@ public partial class CampaignScreen : PanelContainer
     {
         _chosen = choice;
         _description.Text = choice.Campaign.Description;
-        _maps.Text = string.Join('\n', choice.Campaign.Maps.Select((m, i) => $"{i + 1}. {m.Title}"));
+        _maps.Text = string.Join('\n', choice.Campaign.Maps.Select((m, i) => $"{i + 1}. {Texts.Shown(m.Title)}"));
         _start.Disabled = false;
     }
 }

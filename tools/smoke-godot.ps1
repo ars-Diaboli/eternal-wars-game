@@ -745,6 +745,10 @@ $scenarios = @(
     # names the buttons and tabs as shown. The leaderboard, its achievements (a line made with arguments) and its statistics.
     @{ Name = 'game-pseudo'; App = 'EternalWars.Game'; Frames = 26; MainMenu = $true; Settings = '{ "interface": { "language": "pseudo" } }'
        Input = '3:press:⟦Léådérböård····⟧;10:click:@⟦Åçhîévéméñtš (0/20)····⟧;18:click:@⟦Štåtîštîçš····⟧' },
+    # The language picker over the settings' tabs (ADR-773), before a game: Russian (the headings in the body's bold), the main menu in Russian, then German
+    # and the new-game screen. The scenario names the buttons in the language they are shown in.
+    @{ Name = 'game-language'; App = 'EternalWars.Game'; Frames = 62; MainMenu = $true
+       Input = '3:press:Settings;8:click:@English;13:choose:Русский;17:expect:Применить;19:click:@Звук;24:press:Применить;28:key:Escape;32:expect:Новая игра;34:press:Настройки;39:click:@Русский;43:choose:Deutsch;47:press:Anwenden;51:key:Escape;54:press:Neues Spiel;60:expect:Neues Spiel' },
     # A campaign (ADR-241, ADR-242): Campaign in the main menu, Border Watch at Normal, the first map's intro (the prologue, ADR-474), then its
     # story line by line (Next, OK), its three day-1 hints (OK) and the end of Blue's first turn.
     @{ Name = 'game-campaign'; App = 'EternalWars.Game'; Frames = 95; MainMenu = $true

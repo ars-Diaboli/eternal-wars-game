@@ -225,8 +225,9 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Look-dev spike: one terrain biome + one creature + lighting setup, to lock the visual target and budget
 - [ ] PBR models for heroes, creatures, towns and map objects; fog/volumetrics
 - [ ] Audio files: the effects, the moods' music and the ambient loops (`audio/README.md`); faction town themes
-- [ ] Before a second language: names and descriptions in the content tables, a player's default name (its colour's), the shipped maps
-      and campaigns and the editor's help pages are in English only (ADR-756)
+- [x] French, German, Italian, Russian and Spanish, with the content's names, the shipped maps and the campaign (ADR-773)
+- [ ] What ADR-773 left: readers whose own language it is go through each translation; a carved face for the Russian headings (Forum); the
+      editor's help pages are in English only
 - [ ] Look into the first balance run's findings (ADR-495): Necropolis weak (21 % of decided games on duel), the second seat's edge
 - [ ] The rest of ADR-507: tier 5 (×1.3–1.45); the seven ability upgrades over ×1.15; slow tier-3 walkers in same-tier fights
 - [ ] Re-measure fight values and growth for ADR-513's new roles (`sim worth`, ADR-507); the owner's own spells for the placeholders

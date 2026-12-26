@@ -129,7 +129,7 @@ public partial class BattleStackPanel : PanelContainer
         _frame.Tint(side, 0.55f);
         _portrait.Texture = portrait;
         _portrait.FlipH = panel.Side == BattleSide.Defender; // facing its enemy, as on the timeline
-        _name.Text = panel.IsMachine ? panel.Name : $"{panel.Name} ×{panel.Count}";
+        _name.Text = panel.IsMachine ? panel.Name : $"{Texts.Shown(panel.Name)} ×{panel.Count}";
 
         var damage = panel.MinDamage is { } low
             ? Badge(StackStatIcon.Damage, Texts.Line("battle.stack.dmg"), Texts.Line("battle.stack.damage"), low == panel.MaxDamage ? Text(low)
@@ -183,9 +183,9 @@ public partial class BattleStackPanel : PanelContainer
         }
     }
 
-    /// <summary>What the panel shows, to skip a redraw that would change nothing.</summary>
+    /// <summary>What the panel shows and in which language, to skip a redraw that would change nothing.</summary>
     private static string Key(StackPanel panel) =>
-        string.Join('|', panel with { Marks = [] }, string.Join(';', panel.Marks.Select(m => $"{m.Kind}:{m.Name}:{m.Note}:{m.Friendly}")));
+        string.Join('|', Texts.Language, panel with { Marks = [] }, string.Join(';', panel.Marks.Select(m => $"{m.Kind}:{m.Name}:{m.Note}:{m.Friendly}")));
 
     private static Control? Badge(HeroStatIcon icon, string shortName, string name, int? value) =>
         value is { } shown ? Badge(HeroIcons.Stat(icon, MarkSize), shortName, name, Text(shown)) : null;

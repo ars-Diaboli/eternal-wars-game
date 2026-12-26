@@ -147,7 +147,7 @@ public static partial class InfoSheets
         if (town.Owner == viewer)
         {
             var catalog = TownRules.Buildings(state, town);
-            var built = town.Buildings.Where(b => b.Value > 0 && catalog.Contains(b.Key)).Select(b => catalog.Get(b.Key, b.Value).Name).ToList();
+            var built = town.Buildings.Where(b => b.Value > 0 && catalog.Contains(b.Key)).Select(b => Texts.Shown(catalog.Get(b.Key, b.Value).Name)).ToList();
             lines.Add(Texts.Line("info.buildings", ("buildings", built.Count == 0 ? Texts.Line("info.none") : string.Join(", ", built))));
             lines.Add(town.LastBuilt != state.Date ? Texts.Line("info.built-nothing-today")
                 : Texts.Line("info.built-today", ("building", town.LastBuiltName?.Text ?? Texts.Line("info.a-building"))));

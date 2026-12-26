@@ -31,7 +31,7 @@ public sealed record KeyedLine(string Key, IReadOnlyList<LineArgument> Arguments
     /// <summary>The line of <paramref name="key"/> in the plural form of <paramref name="count"/> (also its <c>{count}</c>), with its arguments.</summary>
     public static KeyedLine Plural(string key, long count, params (string Name, object? Value)[] arguments) => Of(key, arguments) with { Count = count };
 
-    /// <summary>Text no table holds, as it is: a map author's own words.</summary>
+    /// <summary>Text no line holds: a map author's own words, as they are, or a name of the shipped content, in the language's words.</summary>
     public static KeyedLine Written(string text) => KeyedLine.Of("common.as-written", ("text", text));
 
     /// <summary>The name of <paramref name="value"/> as it stands inside a sentence: "red", "gold".</summary>
@@ -40,6 +40,9 @@ public sealed record KeyedLine(string Key, IReadOnlyList<LineArgument> Arguments
         ArgumentNullException.ThrowIfNull(value);
         return new(EnumNames.KeyOf(value.GetType(), value.ToString()), [], InSentence: true);
     }
+
+    /// <summary>The <paramref name="name"/> of something of the shipped content as it stands inside a sentence: "naga bank".</summary>
+    public static KeyedLine NameInSentence(string name) => Written(name) with { InSentence = true };
 
     /// <summary>Two lines are the same with the same key, count and arguments.</summary>
     public bool Equals(KeyedLine? other) =>
@@ -52,8 +55,8 @@ public sealed record KeyedLine(string Key, IReadOnlyList<LineArgument> Arguments
 }
 
 /// <summary>
-/// One argument of a <see cref="KeyedLine"/>: text as it is (a hero's name), a number written in the language's culture, or another line (an enum
-/// value's name, a price). One of the three is set.
+/// One argument of a <see cref="KeyedLine"/>: text (a hero's name; one of the shipped content shows in the language's words), a number written
+/// in the language's culture, or another line (an enum value's name, a price). One of the three is set.
 /// </summary>
 /// <param name="Name">The <c>{name}</c> it fills.</param>
 /// <param name="Text">Text written as it is.</param>

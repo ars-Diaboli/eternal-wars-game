@@ -53,7 +53,7 @@ public static class BattleLossRow
         foreach (var (id, count) in creatures)
         {
             var known = state.Creatures.TryGet(id, out var creature);
-            var name = known || WarMachines.TryGet(id.Value, out creature) ? creature.Name : id.Value;
+            var name = known || WarMachines.TryGet(id.Value, out creature) ? Texts.Shown(creature.Name) : id.Value;
             var slot = Portrait(id.Value, name, count);
             if (known)
             {

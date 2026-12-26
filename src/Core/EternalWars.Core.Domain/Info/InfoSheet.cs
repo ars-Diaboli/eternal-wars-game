@@ -8,6 +8,9 @@ namespace EternalWars.Core.Domain.Info;
 /// </summary>
 public sealed record InfoSheet(string Title, string Kind, IReadOnlyList<InfoLine> Lines)
 {
+    /// <summary>The thing's name, one of the shipped content in the language's words (ADR-773).</summary>
+    public string Title { get; init; } = Texts.Shown(Title);
+
     /// <summary>The lines in words, one text a line.</summary>
     public IReadOnlyList<string> Text => [.. Lines.Select(l => l.Text)];
 }

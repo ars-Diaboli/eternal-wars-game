@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
 using Godot;
 
@@ -45,7 +46,7 @@ public partial class ToolbarView : HBoxContainer
         {
             var whyNot = command.WhyNot?.Invoke();
             button.Disabled = whyNot is not null;
-            button.TooltipText = whyNot is null ? command.Label : $"{command.Label}: {whyNot}";
+            button.TooltipText = whyNot is null ? command.Label : Texts.Labelled(command.Label, whyNot);
             if (command.IsOn is { } isOn)
             {
                 button.SetPressedNoSignal(isOn());

@@ -60,8 +60,9 @@ internal sealed class PausePolicy(SeatManager seats)
             ("players", Names(waiting, state)))
         : null;
 
-    private static string Names(IEnumerable<(PlayerId Seat, KeyedLine Reason)> waiting, GameState state) =>
-        string.Join(", ", waiting.Select(w => state.GetPlayer(w.Seat).Name));
+    /// <summary>The names one by one, for every computer to show them in its own language.</summary>
+    private static KeyedLine Names(IEnumerable<(PlayerId Seat, KeyedLine Reason)> waiting, GameState state) =>
+        waiting.Select(w => KeyedLine.Written(state.GetPlayer(w.Seat).Name)).Aggregate((all, next) => KeyedLine.Of("common.listed", ("first", all), ("second", next)));
 
     /// <summary>The refusal of every command while the game is paused; null while it goes on.</summary>
     public CommandResult? Refusal(GameState state) => Waiting(state) is { Count: > 0 } waiting

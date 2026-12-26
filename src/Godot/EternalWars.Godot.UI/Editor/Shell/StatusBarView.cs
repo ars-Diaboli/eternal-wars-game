@@ -15,7 +15,7 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 public partial class StatusBarView : HBoxContainer
 {
     private readonly Label _tile = new() { CustomMinimumSize = UiSizes.Width(360) };
-    private readonly Label _message = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true, MouseFilter = MouseFilterEnum.Pass };
+    private readonly Label _message = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, MouseFilter = MouseFilterEnum.Pass };
     private readonly Label _work = new();
     private readonly Button _problems = new() { Flat = true, TooltipText = Texts.Key("editor.status-bar.problems-tip"), Icon = UiIcons.Get(UiIcon.Error, 16) };
     private readonly Label _save = new();
@@ -52,19 +52,19 @@ public partial class StatusBarView : HBoxContainer
         }
 
         // The thing there and, for a hero or a thing with an owner, whose it is: "Gold mine (Red)", "Sawmill (neutral)" (ADR-290).
-        var there = scenario.HeroAt(at) is { } hero ? $"{hero.Name} ({OwnerName(scenario, hero.Owner)})" : scenario.ObjectCellAt(at)?.Object switch
+        var there = scenario.HeroAt(at) is { } hero ? $"{Texts.Shown(hero.Name)} ({OwnerName(scenario, hero.Owner)})" : scenario.ObjectCellAt(at)?.Object switch
         {
             null => null,
-            Town town => $"{town.Name} ({OwnerName(scenario, town.Owner)})",
-            IFlaggable flagged => $"{((MapObject)flagged).Definition.Name} ({OwnerName(scenario, flagged.Owner)})",
-            var other => other.Definition.Name,
+            Town town => $"{Texts.Shown(town.Name)} ({OwnerName(scenario, town.Owner)})",
+            IFlaggable flagged => $"{Texts.Shown(((MapObject)flagged).Definition.Name)} ({OwnerName(scenario, flagged.Owner)})",
+            var other => Texts.Shown(other.Definition.Name),
         };
         _tile.Text = Texts.Line("editor.status-bar.tile", ("x", at.X), ("y", at.Y), ("level", at.Level), ("terrain", scenario.Map.GetTerrain(at)),
-            ("height", $"{scenario.Map.GroundHeightAt(at):0.0}")) + (there is null ? "" : $" · {there}");
+            ("height", Texts.Number(scenario.Map.GroundHeightAt(at), "0.0"))) + (there is null ? "" : $" · {there}");
     }
 
     private static string OwnerName(GameState scenario, PlayerId? owner) =>
-        owner is { } id && scenario.HasPlayer(id) ? scenario.GetPlayer(id).Name : Texts.Line("editor.status.neutral");
+        owner is { } id && scenario.HasPlayer(id) ? Texts.Shown(scenario.GetPlayer(id).Name) : Texts.Line("editor.status.neutral");
 
     /// <summary>The editor's last message, whole in its tooltip where the bar cuts it; empty clears it.</summary>
     public void ShowMessage(string text)

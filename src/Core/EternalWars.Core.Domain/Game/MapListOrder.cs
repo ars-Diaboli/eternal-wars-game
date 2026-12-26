@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Localisation;
 using EternalWars.Core.Domain.Map;
 
 namespace EternalWars.Core.Domain.Game;
@@ -67,15 +68,15 @@ public sealed record MapListView(MapSort Sort = MapSort.Name, bool Reversed = fa
     /// <summary>
     /// The items that pass the size filter, in this view's order. <paramref name="sizeClasses"/> gives an item's classes (a map's one, a template's
     /// several, none when unknown): the filter keeps an item with the chosen class (an item of unknown size only when every size is shown); the
-    /// size sort uses its smallest class (unknown sizes last), then the name. Names compare case-insensitively; reversing reverses the whole order.
+    /// size sort uses its smallest class (unknown sizes last), then the name. Names compare as the language chosen orders them, capitals aside; reversing reverses the whole order.
     /// </summary>
     public IReadOnlyList<T> Arrange<T>(IEnumerable<T> items, Func<T, string> name, Func<T, IReadOnlyList<int>> sizeClasses)
     {
         var size = MapSizeClass.IsPreset(Size) ? Size : AllSizes;
         var shown = items.Where(item => size == AllSizes || sizeClasses(item).Contains(size));
         var ordered = Sort == MapSort.Size
-            ? shown.OrderBy(item => sizeClasses(item) is { Count: > 0 } classes ? classes.Min() : int.MaxValue).ThenBy(name, StringComparer.OrdinalIgnoreCase)
-            : shown.OrderBy(name, StringComparer.OrdinalIgnoreCase);
+            ? shown.OrderBy(item => sizeClasses(item) is { Count: > 0 } classes ? classes.Min() : int.MaxValue).ThenBy(name, Texts.Order)
+            : shown.OrderBy(name, Texts.Order);
         var list = ordered.ThenBy(name, StringComparer.Ordinal).ToList();
         if (Reversed)
         {

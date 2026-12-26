@@ -52,7 +52,7 @@ public static partial class InfoSheets
                 Texts.Line("info.map-speed", ("speed", c.MapSpeed)),
                 Texts.Line("info.size", ("size", c.Size.Name()), ("cells", c.Size.Cells())),
                 .. c.Category == CreatureCategory.None ? [] : new InfoPart[] { Texts.Line("info.class", ("class", c.Category.Name())) },
-                .. c.Tags.Count == 0 ? [] : new InfoPart[] { Texts.Line("info.tags", ("tags", string.Join(", ", c.Tags))) },
+                .. c.Tags.Count == 0 ? [] : new InfoPart[] { Texts.Line("info.tags", ("tags", string.Join(", ", c.Tags.Select(Texts.Shown)))) },
             ]));
             lines.Add(Texts.Line("info.strength", ("strength", c.FightValue)) + (c.IsRanged ? Texts.Line("info.strength-shooter") : "")
                       + (c.MovesFreely ? Texts.Line("info.strength-flyer") : ""));
@@ -214,7 +214,7 @@ public static partial class InfoSheets
 
         if (!hero.Artifacts.IsEmpty)
         {
-            var worn = string.Join(", ", hero.Artifacts.AllWorn.Select(w => state.Artifacts.Get(w.Id).Name));
+            var worn = string.Join(", ", hero.Artifacts.AllWorn.Select(w => Texts.Shown(state.Artifacts.Get(w.Id).Name)));
             lines.Add(hero.Artifacts.Backpack.Count > 0 ? Texts.Line("info.artifacts-and-backpack", ("artifacts", worn), ("carried", hero.Artifacts.Backpack.Count))
                 : Texts.Line("info.artifacts", ("artifacts", worn)));
         }
@@ -266,7 +266,7 @@ public static partial class InfoSheets
             if (d.Spells is { } spells)
             {
                 lines.Add(spells.Count == 0 ? Texts.Line("info.no-spells")
-                    : Texts.Line("info.spells", ("spells", string.Join(", ", spells.Select(s => state.Spells.TryGet(s, out var spell) ? spell.Name : s)))));
+                    : Texts.Line("info.spells", ("spells", string.Join(", ", spells.Select(s => state.Spells.TryGet(s, out var spell) ? Texts.Shown(spell.Name) : s)))));
             }
 
             if (d.WarMachines is { } machines)
@@ -290,7 +290,7 @@ public static partial class InfoSheets
         }
 
         lines.Add(shown.ArtifactsHidden ? Texts.Line("info.artifacts-hidden") : shown.Artifacts.Count == 0 ? Texts.Line("info.no-artifacts")
-            : Texts.Line("info.artifacts", ("artifacts", string.Join(", ", shown.Artifacts.Select(a => state.Artifacts.Get(a).Name)))));
+            : Texts.Line("info.artifacts", ("artifacts", string.Join(", ", shown.Artifacts.Select(a => Texts.Shown(state.Artifacts.Get(a).Name))))));
         return new InfoSheet(shown.Name, shown.Details is { } level ? Texts.Line("info.hero-level", ("level", level.Level), ("player", owner))
             : Texts.Line("info.hero", ("player", owner)), lines);
     }
@@ -322,7 +322,7 @@ public static partial class InfoSheets
             level == SkillLevel.None ? Texts.Line("info.skill-up-to", ("max", max))
                 : learned is { } l && l != level ? Texts.Line("info.skill-level-learned", ("level", level.Name()), ("max", max), ("learned", l.Name()))
                 : Texts.Line("info.skill-level", ("level", level.Name()), ("max", max)),
-            definition.Description,
+            Texts.Shown(definition.Description),
         };
         if (hero is not null && SkillEffects.IsSpecialty(hero, skill))
         {
@@ -357,7 +357,7 @@ public static partial class InfoSheets
         };
         if (definition.Notes.Length > 0)
         {
-            lines.Add(definition.Notes);
+            lines.Add(Texts.Shown(definition.Notes));
         }
 
         if (hero is not null)
@@ -420,14 +420,14 @@ public static partial class InfoSheets
         var lines = new List<InfoLine> { ArtifactBonuses.Of(effects).Describe(state.Spells) };
         if (a.IsAssembled)
         {
-            lines.Add(Texts.Line("info.pieces", ("pieces", string.Join(", ", a.Pieces.Select(p => state.Artifacts.Get(p).Name)))));
+            lines.Add(Texts.Line("info.pieces", ("pieces", string.Join(", ", a.Pieces.Select(p => Texts.Shown(state.Artifacts.Get(p).Name))))));
         }
 
         lines.AddRange(ArtifactWhole(state, a, hero).Select(line => (InfoLine)line));
 
         if (a.Notes.Length > 0)
         {
-            lines.Add(a.Notes);
+            lines.Add(Texts.Shown(a.Notes));
         }
 
         if (detailed)
@@ -480,7 +480,7 @@ public static partial class InfoSheets
                 lines.Add(notes);
             }
 
-            lines.AddRange(pieces.Select(p => hero is null ? $"· {artifacts.Get(p).Name}" : Texts.Line(
+            lines.AddRange(pieces.Select(p => hero is null ? $"· {Texts.Shown(artifacts.Get(p).Name)}" : Texts.Line(
                 hero.Artifacts.IsWorn(p) ? Texts.Key("info.piece-worn") : hero.Artifacts.Has(p) ? Texts.Key("info.piece-carried") : Texts.Key("info.piece-missing"),
                 ("piece", artifacts.Get(p).Name))));
         }
@@ -529,7 +529,7 @@ public static partial class InfoSheets
         for (var level = 1; level <= max; level++)
         {
             var row = catalog.Get(building, level);
-            var parts = new List<string> { $"{(level <= built ? "✓" : "·")} {row.Name}: {Cost(level <= built ? row.Cost : TownRules.BuildCost(state, town, row))}" };
+            var parts = new List<string> { $"{(level <= built ? "✓" : "·")} {Texts.Shown(row.Name)}: {Cost(level <= built ? row.Cost : TownRules.BuildCost(state, town, row))}" };
             if (row.Requires.Count > 0)
             {
                 parts.Add(Texts.Line("info.building-needs", ("buildings", string.Join(", ", row.Requires.Select(r => RequirementName(catalog, r))))));
@@ -581,7 +581,7 @@ public static partial class InfoSheets
     private static string RequirementName(BuildingCatalog catalog, BuildingRequirement requirement) =>
         BuiltInBuildings.DwellingTier(requirement.Building) is { } tier
             ? Texts.Line(requirement.Level == 1 ? Texts.Key("info.needs-dwelling") : Texts.Key("info.needs-upgraded-dwelling"), ("tier", tier))
-            : catalog.Contains(requirement.Building) ? catalog.Get(requirement.Building, requirement.Level).Name : requirement.ToString();
+            : catalog.Contains(requirement.Building) ? Texts.Shown(catalog.Get(requirement.Building, requirement.Level).Name) : requirement.ToString();
 
     // Shared ------------------------------------------------------------------------------------------------------------------
 
@@ -593,7 +593,7 @@ public static partial class InfoSheets
 
     private static string ShownArmyText(GameState state, IEnumerable<ShownStack> stacks)
     {
-        var list = stacks.Select(s => $"{(s.Count is { } count ? N(count) : s.Amount)} {state.Creatures.Get(s.Creature).Name}").ToList();
+        var list = stacks.Select(s => $"{(s.Count is { } count ? N(count) : s.Amount)} {Texts.Shown(state.Creatures.Get(s.Creature).Name)}").ToList();
         return list.Count == 0 ? Texts.Line("info.none") : string.Join(", ", list);
     }
 

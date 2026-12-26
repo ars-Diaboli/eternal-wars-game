@@ -48,7 +48,7 @@ public partial class PlayTestWindow : Control
         rows.AddChild(line);
         foreach (var player in state.Players)
         {
-            var box = new CheckBox { Name = $"PlayTestPlayer{player.Id.Value + 1}", Text = $"{player.Id.Value + 1} {player.Name}", ButtonGroup = players };
+            var box = new CheckBox { Name = $"PlayTestPlayer{player.Id.Value + 1}", Text = $"{player.Id.Value + 1} {Texts.Shown(player.Name)}", ButtonGroup = players };
             box.Toggled += _ => ShowCommand();
             line.AddChild(box);
             _players.Add((box, player.Id));

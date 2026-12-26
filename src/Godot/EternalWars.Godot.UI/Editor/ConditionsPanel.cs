@@ -170,9 +170,9 @@ public partial class ConditionsPanel : VBoxContainer
             Scenario.HasPlayer(h.Owner) ? Scenario.GetPlayer(h.Owner).Name : ""))], Texts.Line("editor.conditions.no-heroes"));
         // Towns have their own kind; the other objects with a flag: mines, dwellings, providers, garrisons (ADR-073).
         Fill(_object, Scenario.Objects.Where(o => o is IFlaggable and not Town)
-            .Select(o => (o.Id.Value, $"{(o.Name is { } name ? $"{name}, " : "")}{o.Definition.Name} ({o.Position.X}, {o.Position.Y})")));
+            .Select(o => (o.Id.Value, $"{(o.Name is { } name ? $"{Texts.Shown(name)}, " : "")}{Texts.Shown(o.Definition.Name)} ({o.Position.X}, {o.Position.Y})")));
         Fill(_prison, Scenario.ObjectsOf<Prison>()
-            .Select(p => (p.Id.Value, $"{(p.Hero is { } h && Scenario.HeroRoster.Contains(h) ? Scenario.HeroRoster.Get(h).Name
+            .Select(p => (p.Id.Value, $"{(p.Hero is { } h && Scenario.HeroRoster.Contains(h) ? Texts.Shown(Scenario.HeroRoster.Get(h).Name)
                 : Texts.Line("editor.conditions.drawn-prisoner"))} ({p.Position.X}, {p.Position.Y})")));
     }
 

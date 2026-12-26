@@ -61,7 +61,7 @@ internal sealed class BlacksmithSection(ITownSectionHost panel) : TownSection(pa
         }
 
         // What the guild teaches now (ADR-110).
-        var offered = MagicRules.Offered(state, town).Select(s => state.Spells.TryGet(s, out var spell) ? spell.Name : s).ToList();
+        var offered = MagicRules.Offered(state, town).Select(s => state.Spells.TryGet(s, out var spell) ? Texts.Shown(spell.Name) : s).ToList();
         if (offered.Count > 0)
         {
             Row.AddChild(new Label { Text = Texts.Line("town.blacksmith.guild-spells", ("spells", string.Join(", ", offered))) });

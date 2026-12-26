@@ -171,7 +171,7 @@ public static partial class AdventureIntel
     {
         var catalog = state.Buildings.For(town.TownType);
         var buildings = town.Buildings.Where(b => b.Value > 0).OrderBy(b => b.Key)
-            .Select(b => catalog.MaxLevel(b.Key) >= b.Value ? $"{catalog.Get(b.Key, b.Value).Name} ({b.Value})" : $"{b.Key} ({b.Value})")
+            .Select(b => catalog.MaxLevel(b.Key) >= b.Value ? $"{Texts.Shown(catalog.Get(b.Key, b.Value).Name)} ({b.Value})" : $"{b.Key} ({b.Value})")
             .ToList();
         var available = town.Available.Where(a => a.Value > 0).OrderBy(a => a.Key)
             .Select(a => Shown(a.Key, a.Value, hidden: false)).ToList();

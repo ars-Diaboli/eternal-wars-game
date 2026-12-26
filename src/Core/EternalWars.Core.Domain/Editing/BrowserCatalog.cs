@@ -26,7 +26,7 @@ public sealed class BrowserCatalog
         [
             .. objects.All.SelectMany(d => Of(d, creatures, artifacts)).Append(Hero)
                 .OrderBy(e => e.Category).ThenBy(e => e.GroupOrder).ThenBy(e => e.Group, StringComparer.Ordinal)
-                .ThenBy(e => e.Order).ThenBy(e => e.Name, StringComparer.Ordinal),
+                .ThenBy(e => e.Order).ThenBy(e => Texts.Shown(e.Name), Texts.Order),
         ];
         _byId = Entries.ToDictionary(e => e.Id, StringComparer.Ordinal);
     }
@@ -172,7 +172,7 @@ public sealed class BrowserCatalog
             case MapObjectKind.Monster:
                 foreach (var creature in creatures.All)
                 {
-                    yield return new($"{definition.Id}/{creature.Id}", creature.Name, category, Faction(creature), definition)
+                    yield return new($"{definition.Id}/{creature.Id}", Texts.Shown(creature.Name), category, Faction(creature), definition)
                     {
                         Placement = BrowserPlacement.Monster, Creature = creature.Id, Order = creature.Tier, GroupOrder = creature.Town is null ? 1 : 0,
                         Words = Words(category, Faction(creature), Texts.Line("browse.words.monster", ("tier", creature.Tier))),
@@ -205,7 +205,7 @@ public sealed class BrowserCatalog
                 };
                 foreach (var artifact in artifacts.All.Where(a => a.Tier == tier && !a.IsGrail))
                 {
-                    yield return new($"{definition.Id}/{artifact.Id}", artifact.Name, category, artifact.Slot.Name(), definition)
+                    yield return new($"{definition.Id}/{artifact.Id}", Texts.Shown(artifact.Name), category, artifact.Slot.Name(), definition)
                     {
                         Placement = BrowserPlacement.Artifact, Artifact = artifact.Id, Order = (int)tier, GroupOrder = 1 + (int)artifact.Slot,
                         Words = Words(category, artifact.Slot.Name(), tier.Name(), artifact.Set ?? "", artifact.IsScroll ? Texts.Line("browse.words.scroll") : ""),
@@ -215,7 +215,7 @@ public sealed class BrowserCatalog
 
                 break;
             default:
-                yield return new(definition.Id, definition.Name, category, GroupOf(definition), definition)
+                yield return new(definition.Id, Texts.Shown(definition.Name), category, GroupOf(definition), definition)
                 {
                     Words = Words(category, GroupOf(definition), [.. Extra(definition)]),
                     Rule = RuleOf(definition),
@@ -354,7 +354,7 @@ public sealed class BrowserCatalog
         _ => "",
     };
 
-    private static string Faction(CreatureDefinition creature) => creature.Town is { } town ? BuiltInMapObjects.TownName(town) : Texts.Line("browse.group.neutral");
+    private static string Faction(CreatureDefinition creature) => creature.Town is { } town ? Texts.Shown(BuiltInMapObjects.TownName(town)) : Texts.Line("browse.group.neutral");
 
     /// <summary>The search words of an entry: its category's and group's names and <paramref name="more"/>, as single lower-case words.</summary>
     private static IReadOnlyList<string> Words(BrowserCategory category, string group, params string[] more) =>

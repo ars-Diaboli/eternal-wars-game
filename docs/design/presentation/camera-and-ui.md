@@ -25,7 +25,7 @@
   the top corner, which takes the clicks on it, and the town list in its own panel below; the hero list at the other edge; the bottom row above the
   status bar; the resources on the top bar and the calendar (date, week's event; a tournament's countdown, "Battle in 5 days", ADR-366) on
   the status bar's right end (ADR-225, ADR-309);
-  full-screen town and hero screens. F10 opens Save and load, Settings (hero travel, tooltips, hints, map options and language),
+  full-screen town and hero screens. F10 opens Save and load, Settings (hero travel, tooltips, hints and map options),
   Sound, Layout (timeline, mirror, UI scale and panel opacity), Graphics and [Battle](battle.md#battle-screen).
 - **Bottom row** (ADR-309): above the status bar, framed panels of one height: from the edge away from the minimap the selected hero's
   card and its army strip, from the minimap's edge End turn and the action buttons (mirrored with the layout). With no own hero selected
@@ -175,9 +175,12 @@
   while the map is dimmed. The status bar has the name and its description at once.
 - **LAN chat** (ADR-194, ADR-309, ADR-313): over the map between the minimap's panel and the town list when there is room for it, else
   beside the minimap's panel towards the middle; over a battle, see the [battle screen](battle.md#battle-screen).
-- **Language** (ADR-496, ADR-756): the screens' language, in the "Settings" tab, each language by its own name (English by default;
-  "Pseudo (testing)" accents and lengthens every line of the text tables, to find text that is not in them and layouts too tight). Kept
-  in `settings.json`. The map's and the battle's HUD and the menu itself change at once, as do an open window's fixed labels, buttons and
+- **Language** (ADR-496, ADR-773): English by default, French, German, Italian, Russian and Spanish, each by its own name. The picker, a
+  globe beside a list, stands above the tabs of the settings window, before a game and during one, where a player who cannot read the
+  screen finds it. The whole game is translated, with the names and stories of its creatures, buildings, spells, artifacts, heroes and
+  maps; what a player or a map's author wrote stays as written, except a name that is also the game's own (a town called "Haven"). Builds for testing also offer "Pseudo (testing)", which accents and
+  lengthens every line of the text tables, to find text that is not in them and layouts too tight. Kept
+  in `settings.json`; the map editor uses the same setting. The map's and the battle's HUD and the menu itself change at once, as do an open window's fixed labels, buttons and
   tabs; its other lines change when it is next opened, and the battle log keeps the lines it has. On a LAN each computer reads the host's
   refusals and notices in its own language.
 - **Window mode** (ADR-186). The game starts in a 1920 × 1080 window by default. In the game and map editor,
@@ -222,7 +225,8 @@
   double-headed axe, damage (min–max) crossed swords. The files are in `textures/ui/icons/<common|game|editor>/<colour|alu|both/<look>>/<area>/`
   and `textures/ui/cursors/<look>/`; the map editor shows the default looks. Two faces: headings and titles in a carved
   capital face, the rest in a humanist sans, body text at least 16 px at 1080p; two pairings are proposed for the owner's pick (Cinzel with
-  Alegreya Sans, the default, and Marcellus SC with Fira Sans), the licences beside them in `fonts/`. The map editor keeps the colours and
+  Alegreya Sans, the default, and Marcellus SC with Fira Sans), the licences beside them in `fonts/`.
+  Neither heading face has Cyrillic letters; the body face's bold lends them (ADR-773). The map editor keeps the colours and
   Godot's font in its compact variant.
 - **Army rows** (ADR-294, ADR-433): an army is a row of seven slots led by its hero's frame (the hero's portrait; a dimmed hero icon
   without a hero), each stack shown by its

@@ -75,7 +75,7 @@ public partial class BattleReport : PanelContainer
 
         if (summary.Artifacts.Count > 0)
         {
-            var names = summary.Artifacts.Select(id => state.Artifacts.TryGet(id, out var item) ? item.Name : id.Value);
+            var names = summary.Artifacts.Select(id => state.Artifacts.TryGet(id, out var item) ? Texts.Shown(item.Name) : id.Value);
             _body.AddChild(Wrapped(Texts.Line(preview ? Texts.Key("battle.preview.loot") : Texts.Key("battle.report.loot"),
                 ("items", string.Join(", ", names)))));
         }

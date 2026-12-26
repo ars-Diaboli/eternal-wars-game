@@ -50,8 +50,9 @@
   A lookout's view and a town's gift are lines on the status bar, and the [other reviewed windows](../docs/papers/map-window-review-2026-12-25.md) stay (ADR-762).
   The horse for Move and alternative map level selector remain studies.
   Let a new tooltip [add only what the screen does not show](../docs/design/presentation/controls-and-navigation.md#compact-controls) (ADR-757).
-- **Texts** (ADR-756). Put every new line of a screen in the [text tables](../docs/technical/content-authoring.md#text-tables)
-  and give a rule's reason as a key. A LAN host and its clients need the same build (protocol 14).
+- **Texts** (ADR-756, ADR-773). Put every new line of a screen in the [text tables](../docs/technical/content-authoring.md#text-tables)
+  and give a rule's reason as a key. After adding or rewording a line, a name or a story, bring the
+  [five other languages](../docs/technical/content-authoring.md#languages) along. No reader of those languages has gone through them yet. A LAN host and its clients need the same build (protocol 14).
 - **Performance**. Keep the fully revealed dense stress case separate from
   [normal-sight targets](../docs/papers/geometry-performance-2026-12-20.md#hardware-targets).
   See [review follow-ups](roadmap.md#code-health-fourth-review-plan-six-phases-delivered-follow-ups-below).

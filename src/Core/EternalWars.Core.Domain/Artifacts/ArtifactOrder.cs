@@ -1,3 +1,5 @@
+using EternalWars.Core.Domain.Localisation;
+
 namespace EternalWars.Core.Domain.Artifacts;
 
 /// <summary>How the hero and exchange screens sort a backpack's view (HXS-9, ADR-407).</summary>
@@ -36,10 +38,10 @@ public static class ArtifactOrder
             .ToList();
         var sorted = sort switch
         {
-            BackpackSort.Slot => places.OrderBy(p => p.Artifact.Slot).ThenBy(p => ArtifactRarities.Rank(ArtifactRarities.Of(p.Artifact))).ThenBy(p => p.Artifact.Name, StringComparer.Ordinal),
+            BackpackSort.Slot => places.OrderBy(p => p.Artifact.Slot).ThenBy(p => ArtifactRarities.Rank(ArtifactRarities.Of(p.Artifact))).ThenBy(p => Texts.Shown(p.Artifact.Name), Texts.Order),
             BackpackSort.Tier => places.OrderBy(p => ArtifactRarities.Rank(ArtifactRarities.Of(p.Artifact))).ThenByDescending(p => ArtifactValue.Of(catalog, p.Artifact))
-                .ThenBy(p => p.Artifact.Name, StringComparer.Ordinal),
-            BackpackSort.Value => places.OrderByDescending(p => ArtifactValue.Of(catalog, p.Artifact)).ThenBy(p => p.Artifact.Name, StringComparer.Ordinal),
+                .ThenBy(p => Texts.Shown(p.Artifact.Name), Texts.Order),
+            BackpackSort.Value => places.OrderByDescending(p => ArtifactValue.Of(catalog, p.Artifact)).ThenBy(p => Texts.Shown(p.Artifact.Name), Texts.Order),
             _ => places.OrderByDescending(p => p.Index),
         };
         return [.. sorted.Select(p => p.Index)];

@@ -54,6 +54,18 @@ public class PausePolicyTests
     }
 
     [Fact]
+    public void AGameThatWaitsForTwo_NamesBoth()
+    {
+        var state = Started(Create("A.B")); // Blue's turn, whom nobody plays
+        var seats = new SeatManager(state, [Blue, Red]);
+        var bob = Seat(seats, state, Red, "Bob");
+        bob.Connection.Close(KeyedLine.Written("Cable pulled."));
+        seats.Forget(bob, state);
+
+        Assert.Equal("The game is paused: waiting for Blue, Red.", new PausePolicy(seats).Refusal(state)?.Error);
+    }
+
+    [Fact]
     public void TheClientsAndTheHostsScreen_AreToldOnlyWhenThePauseChanges()
     {
         var state = Started(Create("A.B"));

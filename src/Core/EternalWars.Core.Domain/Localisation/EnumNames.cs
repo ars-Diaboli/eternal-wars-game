@@ -44,10 +44,10 @@ public static class EnumNames
     public static string NameInSentence<T>(this T value) where T : struct, Enum => InSentence(value.Name());
 
     /// <summary>
-    /// A name that stands alone as it is written inside a sentence: in lower case, but for a word all in capitals ("AI") and for German, whose
-    /// nouns keep their capital.
+    /// A name that stands alone (of the shipped content too: <see cref="Texts.Shown"/>) as it is written inside a sentence: in lower case, but for a
+    /// word all in capitals ("AI") and for German, whose nouns keep their capital.
     /// </summary>
-    public static string InSentence(string name) => InSentence(name, Texts.Language);
+    public static string InSentence(string name) => InSentence(Texts.Shown(name), Texts.Language);
 
     /// <summary>A name that stands alone as <paramref name="language"/> writes it inside a sentence.</summary>
     internal static string InSentence(string name, string language)

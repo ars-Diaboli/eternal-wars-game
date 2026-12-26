@@ -315,7 +315,7 @@ public partial class NewGameScreen : PanelContainer
         {
             ShowMapPreview(null, generatedOnStart: true);
             // The fairness measures the template does not enforce (ADR-550) follow its description.
-            _description.Text = string.Join(" ", new[] { template.Description, template.Fairness }.Where(t => t.Length > 0));
+            _description.Text = string.Join(" ", new[] { Texts.Shown(template.Description), template.Fairness }.Where(t => t.Length > 0));
             _description.Visible = _description.Text.Length > 0;
             var players = template.MinPlayers == template.Slots.Count ? $"{template.MinPlayers}"
                 : Texts.Line("setup.new-game.players-range", ("low", template.MinPlayers), ("high", template.Slots.Count));
@@ -479,7 +479,7 @@ public partial class NewGameScreen : PanelContainer
 
         try
         {
-            Loading?.Begin(map.Name, $"{map.Width} × {map.Height}   ·   {_options.Difficulty.Name()}");
+            Loading?.Begin(Texts.Shown(map.Name), $"{map.Width} × {map.Height}   ·   {_options.Difficulty.Name()}");
             Loading?.Stage(Texts.Line("loading.map"), 0.06f);
             var state = map.Create(options with { StartTowns = _scenario.ChosenTowns() });
             if (!state.TeamsLocked)

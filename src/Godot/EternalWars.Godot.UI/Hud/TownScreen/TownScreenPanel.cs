@@ -665,7 +665,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         return known.Count == 0
             ? (Texts.Line("town.screen.cannot-build", ("town", town.Name), ("building", EnumNames.InSentence(Texts.Line(TownScreenKeys.All[service.Key].Label)))),
                 Texts.Line("town.screen.cannot-build-tip"))
-            : (Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", catalog.Get(known[0], 1).Name.ToLowerInvariant())),
+            : (Texts.Line("town.screen.not-built-yet", ("town", town.Name), ("building", EnumNames.InSentence(catalog.Get(known[0], 1).Name))),
                 Texts.Line("town.screen.not-built-tip"));
     }
 

@@ -8,8 +8,9 @@ namespace EternalWars.Godot.Shared.Controls;
 /// The bridge from the text tables (<see cref="Texts"/>, ADR-496) to Godot's <see cref="TranslationServer"/>: one <see cref="Translation"/>
 /// whose messages are the keys and the chosen language's lines, so a control given a key (<c>Texts.Key("menu.new-game")</c>) as its text,
 /// tooltip, tab title, item or placeholder shows the line, and redraws when the language changes. The engine's locale stays <c>en</c>; the
-/// language is ours (the pseudo-language included), and text that is no key passes through untouched. A designer's tables
-/// (<c>--texts=&lt;folder&gt;</c>, a <c>&lt;language&gt;.csv</c> each) are put over the built-in ones.
+/// language is ours (the pseudo-language included). An English text of the shipped content (a creature's name, a sign's words) shows in the
+/// language's words too, and any other text passes through untouched. A designer's tables (<c>--texts=&lt;folder&gt;</c>, a
+/// <c>&lt;language&gt;.csv</c> each, the content's words in its folder <c>content</c>) are put over the built-in ones.
 /// </summary>
 public static class TextTranslation
 {
@@ -33,6 +34,15 @@ public static class TextTranslation
         foreach (var key in catalog.Table(TextCatalog.English).Keys)
         {
             translation.AddMessage(key, catalog.Line(Texts.Language, key, null, []));
+        }
+
+        // A creature's or a map's name given to a control as it is shows in the language's words (ADR-773).
+        if (catalog.ContentOf(Texts.Language) is { } content)
+        {
+            foreach (var english in content.English)
+            {
+                translation.AddMessage(english, content.Row(english)!);
+            }
         }
 
         if (_current is not null)
@@ -73,10 +83,13 @@ public static class TextTranslation
     /// </summary>
     public static void WhenLanguageChanges(this Node node, Action act) => node.WhileInTree(() => Changed += act, () => Changed -= act);
 
-    /// <summary>The languages to offer: their tags and own names ("English", "Deutsch"), the pseudo-language last.</summary>
+    /// <summary>
+    /// The languages to offer: their tags and own names ("English", "Deutsch"); the pseudo-language last, in a developer's build or while it is in use.
+    /// </summary>
     public static IReadOnlyList<(string Language, string Name)> Offered =>
     [
-        .. Texts.Catalog.Languages.Select(l => (l, l == TextCatalog.Pseudo ? Texts.Line("language.pseudo") : Texts.NameOf(l))),
+        .. Texts.Catalog.Languages.Where(l => l != TextCatalog.Pseudo || OS.IsDebugBuild() || Texts.Language == TextCatalog.Pseudo)
+            .Select(l => (l, l == TextCatalog.Pseudo ? Texts.Line("language.pseudo") : Texts.NameOf(l))),
     ];
 
     private static void ReadOverrides()
@@ -90,10 +103,9 @@ public static class TextTranslation
         _overridesRead = true;
         try
         {
-            var tables = Directory.GetFiles(folder, "*.csv")
-                .Select(path => TextTable.Parse(File.ReadAllText(path), Path.GetFileNameWithoutExtension(path)))
-                .ToList();
-            Texts.Catalog = TextCatalog.BuiltIn.With(tables);
+            var tables = Read(folder, TextTable.Parse);
+            var content = Path.Combine(folder, "content");
+            Texts.Catalog = TextCatalog.BuiltIn.With(tables, Directory.Exists(content) ? Read(content, ContentTexts.Parse) : null);
             GD.Print($"Texts: {string.Join(", ", tables.Select(t => $"{t.Language} ({t.Count} lines)"))} from {folder}");
         }
         catch (Exception e) when (e is IOException or FormatException or UnauthorizedAccessException)
@@ -101,4 +113,7 @@ public static class TextTranslation
             GD.PushError($"Texts from {folder}: {e.Message}; the built-in tables are used.");
         }
     }
+
+    private static List<T> Read<T>(string folder, Func<string, string, T> parse) =>
+        Directory.GetFiles(folder, "*.csv").Select(path => parse(File.ReadAllText(path), Path.GetFileNameWithoutExtension(path))).ToList();
 }

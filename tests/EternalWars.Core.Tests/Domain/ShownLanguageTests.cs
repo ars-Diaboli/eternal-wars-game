@@ -2,12 +2,14 @@ using EternalWars.Core.Data.Maps;
 using EternalWars.Core.Data.Records;
 using EternalWars.Core.Data.Templates;
 using EternalWars.Core.Domain.AI;
+using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Battles;
 using EternalWars.Core.Domain.Commands;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Cursors;
 using EternalWars.Core.Domain.Decisions;
+using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Heroes;
@@ -37,8 +39,8 @@ public sealed class ShownLanguageTests : IDisposable
     public void Dispose() => (Texts.Language, Texts.Catalog) = (TextCatalog.English, TextCatalog.BuiltIn);
 
     /// <summary>
-    /// The computer plays both sides of the same game in English and in the pseudo-language: the whole state is the same after every turn, so a
-    /// replay, a save and a LAN client agree whatever language each computer shows.
+    /// The computer plays both sides of the same game in English, in a language with other words for the content (ADR-773) and in the
+    /// pseudo-language: the whole state is the same after every turn, so a replay, a save and a LAN client agree whatever language each computer shows.
     /// </summary>
     [Fact]
     public void AGame_IsTheSame_InEveryLanguage()
@@ -47,6 +49,7 @@ public sealed class ShownLanguageTests : IDisposable
         var pseudo = Play(TextCatalog.Pseudo);
 
         Assert.Equal(english, pseudo);
+        Assert.Equal(english, Play("ru"));
         Assert.DoesNotContain(pseudo, state => state.Contains('⟦', StringComparison.Ordinal));
 
         static List<string> Play(string language)
@@ -77,6 +80,9 @@ public sealed class ShownLanguageTests : IDisposable
         Texts.Catalog = TextCatalog.BuiltIn.With([TextTable.Parse("key,other\ngen.team,the team\n", TextCatalog.English)]);
         Assert.Equal("the team", Texts.Line("gen.team", ("team", 1)));
 
+        Assert.Equal(plain, Made());
+
+        (Texts.Catalog, Texts.Language) = (TextCatalog.BuiltIn, "de"); // nor are its name, its quests and its signs: they are English in the file (ADR-773)
         Assert.Equal(plain, Made());
 
         static string Made()
@@ -123,7 +129,138 @@ public sealed class ShownLanguageTests : IDisposable
 
         var shown = narrator.SideName(BattleSide.Defender);
         Assert.StartsWith("⟦", shown, StringComparison.Ordinal);
-        Assert.Contains("Timber Wolf", shown, StringComparison.Ordinal);
+        Assert.Contains(TextCatalog.Pseudolocalise("Timber Wolf"), shown, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The content stays in English, and a screen shows its names in the language chosen (ADR-773): alone, as an argument of a line, inside a
+    /// sentence, joined with more, and where the game filled something in. A word its author wrote stays as it is.
+    /// </summary>
+    [Fact]
+    public void TheContentsNames_ReadInTheLanguageChosen()
+    {
+        Texts.Catalog = TextCatalog.BuiltIn.With(
+            [TextTable.Parse("key,other\ncommon.as-written,{text}\nnotice.nothing,{hero}: nichts\n", "de")],
+            [ContentTexts.Parse("english,text\nGriffin,Greif\nBless,Segen\nNaga bank,Nagabank\nOrrin,Orrin der Zweite\nScroll of {spell},Schriftrolle: {spell}\n", "de")]);
+        var scroll = KeyedLine.Written("Scroll of Bless");
+        var bank = KeyedLine.NameInSentence("Naga bank");
+        Assert.Equal(("Griffin", "naga bank", "Scroll of Bless"), (Texts.Shown("Griffin"), bank.Text, scroll.Text));
+
+        Texts.Language = "de";
+
+        Assert.Equal("Greif", Texts.Shown("Griffin"));
+        Assert.Equal("Orrin der Zweite: nichts", Texts.Line("notice.nothing", ("hero", "Orrin")));
+        Assert.Equal("Bob: nichts", Texts.Line("notice.nothing", ("hero", "Bob")));
+        Assert.Equal("Schriftrolle: Segen", scroll.Text);
+        Assert.Equal("Nagabank", bank.Text); // a German noun keeps its capital
+        Assert.Equal("naga bank", bank.Canonical); // what the digest keeps
+        Assert.Equal("Nagabank", EnumNames.InSentence("Naga bank"));
+
+        Texts.Language = "fr";
+
+        Assert.NotEqual("Griffin", Texts.Shown("Griffin"));
+        Assert.Equal(Texts.Shown("Griffin").ToLowerInvariant(), EnumNames.InSentence("Griffin"));
+    }
+
+    /// <summary>The result window names the map and the players in the language chosen (ADR-773).</summary>
+    [Fact]
+    public void AResult_NamesItsMapAndPlayers_InTheLanguageChosen()
+    {
+        var state = DemoScenario.Create();
+        var outcome = new GameOutcome([Red], KeyedLine.Written("Red wins."), new GameDate(3));
+        Texts.Language = "de";
+
+        var result = ResultSummary.Of(state, outcome);
+
+        Assert.NotEqual(state.Map.Name, Texts.Shown(state.Map.Name));
+        Assert.StartsWith(Texts.Shown(state.Map.Name), result.Detail, StringComparison.Ordinal);
+        Assert.Equal("Rot", result.Players);
+    }
+
+    /// <summary>Names joined into one text are each in the language chosen (ADR-773): what a dismissed hero loses, and who can still move.</summary>
+    [Fact]
+    public void AListOfNames_ReadsInTheLanguageChosen()
+    {
+        var state = DemoScenario.Create();
+        var hero = state.HeroesOf(Blue).First();
+        hero.SetWarMachines([WarMachineSlot.Tent]);
+        hero.Artifacts.ReplaceWith(["centaurs-ax", "ring-of-conjuring"], ["iron-band"], state.Artifacts);
+        string[] english = ["Healing Tent", "Centaur's Axe", "Ring of Conjuring", "Iron Band"];
+
+        foreach (var language in TextCatalog.BuiltIn.Languages.Where(l => l is not (TextCatalog.English or TextCatalog.Pseudo)))
+        {
+            Texts.Language = language;
+            var losses = string.Join('\n', HeroDismissal.Question(state, hero).Losses);
+            Assert.All(english, name => Assert.DoesNotContain(name, losses, StringComparison.Ordinal));
+            Assert.All(english, name => Assert.Contains(Texts.Shown(name), losses, StringComparison.Ordinal));
+        }
+
+        Assert.Equal("ru", Texts.Language);
+        Assert.Contains("Синий, Красный", KeyedLine.Of("common.listed", ("first", "Blue"), ("second", KeyedLine.Written("Red"))).Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>A rumour is chosen by the game's seed, so it is the same rumour in every language, its treasure and its place in that language's words.</summary>
+    [Fact]
+    public void ARumour_IsTheSame_InTheWordsOfTheLanguage()
+    {
+        var state = DemoScenario.Create();
+        var english = Enumerable.Range(0, 8).Select(player => Rumours.OfWeek(state, new PlayerId(player))).OfType<string>().ToList();
+        Assert.NotEmpty(english);
+
+        Texts.Language = "de";
+
+        Assert.Equal(english, Enumerable.Range(0, 8).Select(player => Rumours.OfWeek(state, new PlayerId(player))).OfType<string>());
+        Assert.All(english, rumour => Assert.NotEqual(rumour, Texts.Shown(rumour)));
+    }
+
+    /// <summary>A German reader takes "1,500" for one and a half; French parts its thousands with a space that the game's faces have.</summary>
+    [Theory]
+    [InlineData("en", "12,500")]
+    [InlineData("de", "12.500")]
+    [InlineData("it", "12.500")]
+    [InlineData("es", "12.500")]
+    [InlineData("fr", "12\u00A0500")]
+    [InlineData("ru", "12\u00A0500")]
+    [InlineData(TextCatalog.Pseudo, "12,500")]
+    public void ALargeNumber_IsWrittenAsTheLanguageWritesIt(string language, string shown)
+    {
+        Texts.Language = language;
+
+        Assert.Equal(shown, Texts.Number(12_500));
+    }
+
+    [Theory]
+    [InlineData("en", "1.5", "2")]
+    [InlineData("de", "1,5", "2")]
+    [InlineData("ru", "1,5", "2")]
+    public void AFraction_IsWrittenAsTheLanguageWritesIt(string language, string half, string whole)
+    {
+        Texts.Language = language;
+
+        Assert.Equal([half, whole], [Texts.Number(1.5, "0.#"), Texts.Number(2.0, "0.#")]);
+    }
+
+    /// <summary>What a player finds by name is found by the name the screen shows, and a list read by name is in that name's order.</summary>
+    [Fact]
+    public void WhatIsSearchedAndSortedByName_GoesByTheNameShown()
+    {
+        Texts.Language = "ru";
+        var state = DemoScenario.Create();
+        var mine = state.Objects.First(o => o.Name is null && o.Definition.Kind == MapObjectKind.Mine);
+        var shown = Texts.Shown(mine.Definition.Name);
+
+        Assert.NotEqual(mine.Definition.Name, shown);
+        Assert.Contains(MapGoTo.Find(state, shown, level: 0, kinds: true), link => link.Object == mine.Id);
+
+        var entries = new BrowserCatalog(MapObjectCatalog.Default, CreatureCatalog.Default, ArtifactCatalog.Default).Entries;
+        Assert.All(entries.Zip(entries.Skip(1)).Where(pair => Place(pair.First) == Place(pair.Second)), pair => Assert.True(
+            Texts.Order.Compare(Texts.Shown(pair.First.Name), Texts.Shown(pair.Second.Name)) <= 0, $"{pair.First.Name} stands before {pair.Second.Name}"));
+
+        var artifacts = ArtifactCatalog.Default.All.Where(a => a.Slot == ArtifactSlot.Ring).ToList();
+        var order = ArtifactOrder.Of(ArtifactCatalog.Default, [.. artifacts.Select(a => a.Id)], BackpackSort.Slot).Select(i => artifacts[i]).ToList();
+        Assert.Equal(order.OrderBy(a => ArtifactRarities.Rank(ArtifactRarities.Of(a))).ThenBy(a => Texts.Shown(a.Name), Texts.Order), order);
+
+        static (BrowserCategory, int, string, int) Place(BrowserEntry entry) => (entry.Category, entry.GroupOrder, entry.Group, entry.Order);
     }
 
     [Fact]
@@ -216,12 +353,17 @@ public sealed class ShownLanguageTests : IDisposable
         client.CommandRefused += heard.Add;
         host.Send(new ChatNotice(KeyedLine.Of("lan.chat.joined", ("name", "Bob"))));
         host.Send(new CommandRefused(1, KeyedLine.Of("refusal.not-enough-gold")));
+        host.Send(new CommandRefused(2, KeyedLine.Of("refusal.school.not-offered", ("school", KeyedLine.NameInSentence("War academy")), ("hero", "Orrin"))));
         host.Send(JoinRefused.For(KeyedLine.Of("lan.refused.all-taken")));
 
         Texts.Language = TextCatalog.Pseudo;
         client.Poll();
 
-        Assert.Equal([Texts.Line("lan.chat.joined", ("name", "Bob")), Texts.Line("refusal.not-enough-gold")], heard);
+        Assert.Equal(
+            [
+                Texts.Line("lan.chat.joined", ("name", "Bob")), Texts.Line("refusal.not-enough-gold"),
+                Texts.Line("refusal.school.not-offered", ("school", KeyedLine.NameInSentence("War academy")), ("hero", "Orrin")),
+            ], heard);
         Assert.Equal(Texts.Line("lan.refused.all-taken"), client.Failure);
         Assert.All(heard.Append(client.Failure!), text => Assert.StartsWith("⟦", text, StringComparison.Ordinal));
     }

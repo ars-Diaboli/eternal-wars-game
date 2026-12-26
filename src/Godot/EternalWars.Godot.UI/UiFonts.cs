@@ -78,19 +78,24 @@ public static class UiFonts
     public static Font? Body => Load(Pairing == FontPairing.CinzelAlegreya ? "AlegreyaSans-Regular.ttf" : "FiraSans-Regular.ttf");
 
     /// <summary>The body face's bold, for a figure that must stand out (a stack's count).</summary>
-    public static Font? BodyBold => Load(Pairing == FontPairing.CinzelAlegreya ? "AlegreyaSans-Bold.ttf" : "FiraSans-SemiBold.ttf");
+    public static Font? BodyBold => Load(BoldFile);
 
-    /// <summary>The heading face of <see cref="Pairing"/> (Cinzel at a semibold weight), or null when its file is missing.</summary>
+    private static string BoldFile => Pairing == FontPairing.CinzelAlegreya ? "AlegreyaSans-Bold.ttf" : "FiraSans-SemiBold.ttf";
+
+    /// <summary>
+    /// The heading face of <see cref="Pairing"/> (Cinzel at a semibold weight), or null when its file is missing. Neither heading face has Cyrillic
+    /// letters: those come from the body face's bold (ADR-773).
+    /// </summary>
     public static Font? Heading
     {
         get
         {
             if (Pairing == FontPairing.MarcellusFira)
             {
-                return Load("MarcellusSC-Regular.ttf");
+                return Load("MarcellusSC-Regular.ttf", BoldFile);
             }
 
-            if (Load("Cinzel-Variable.ttf") is not { } cinzel)
+            if (Load("Cinzel-Variable.ttf", BoldFile) is not { } cinzel)
             {
                 return null;
             }
@@ -102,7 +107,8 @@ public static class UiFonts
 
     private static readonly Dictionary<string, Font?> Cache = [];
 
-    private static Font? Load(string file)
+    /// <summary>The face of <paramref name="file"/>; a letter it lacks comes from <paramref name="next"/>, where that is given.</summary>
+    private static Font? Load(string file, string? next = null)
     {
         if (Cache.TryGetValue(file, out var cached))
         {
@@ -114,7 +120,7 @@ public static class UiFonts
         if (font is not null)
         {
             // Symbols the faces lack (✓ ✗ ⚠ ◄ ►) come from Godot's own font, then the system's.
-            font.Fallbacks = [ThemeDB.FallbackFont];
+            font.Fallbacks = next is not null && Load(next) is { } other ? [other, ThemeDB.FallbackFont] : [ThemeDB.FallbackFont];
         }
 
         Cache[file] = font;

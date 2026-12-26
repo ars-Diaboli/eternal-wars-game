@@ -91,7 +91,7 @@ public partial class KingdomOverviewPanel : PanelContainer
 
     private static IEnumerable<ReportTableCell> Amounts(ResourceSet amounts) =>
         Enum.GetValues<ResourceType>().Select(resource =>
-            new ReportTableCell(amounts[resource].ToString("N0", CultureInfo.InvariantCulture), Number: amounts[resource]));
+            new ReportTableCell(Texts.Number(amounts[resource]), Number: amounts[resource]));
 
     private static ReportTableRow TotalRow(string nameKey, string unitKey, ResourceSet amounts, KingdomOverview overview)
     {

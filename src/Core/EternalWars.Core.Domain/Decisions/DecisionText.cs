@@ -106,7 +106,7 @@ public static class DecisionText
         Texts.Line("card.skill-offer", ("skill", BuiltInSkills.Get(skill).Name), ("level", hero.Skills.Level(skill) + 1));
 
     /// <summary>A town the gate leads to, and whether its entrance is blocked.</summary>
-    public static string TownGateTown(TownGateOption town) => town.Available ? town.Name : Texts.Line("card.gate-blocked", ("town", town.Name));
+    public static string TownGateTown(TownGateOption town) => town.Available ? Texts.Shown(town.Name) : Texts.Line("card.gate-blocked", ("town", town.Name));
 
     /// <summary>A training site's offer.</summary>
     public static string Training(GameState state, TrainingDecision training) =>
@@ -131,15 +131,15 @@ public static class DecisionText
     {
         ArgumentNullException.ThrowIfNull(message);
         return message.CompletesQuest && message.Text.EndsWith(MapEventDecision.CompleteQuestion, StringComparison.Ordinal)
-            ? message.Text[..^MapEventDecision.CompleteQuestion.Length] + "\n\n" + Texts.Line("card.quest.complete-question")
-            : message.Text;
+            ? Texts.Shown(message.Text[..^MapEventDecision.CompleteQuestion.Length]) + "\n\n" + Texts.Line("card.quest.complete-question")
+            : Texts.Shown(message.Text);
     }
 
     /// <summary>A map event's answers: its author's, or the game's own two about completing a quest in the language chosen.</summary>
     public static IReadOnlyList<string> MapEventAnswers(MapEventDecision message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        return message.CompletesQuest ? [Texts.Line("card.quest.complete"), Texts.Line("card.quest.not-now")] : message.Answers;
+        return message.CompletesQuest ? [Texts.Line("card.quest.complete"), Texts.Line("card.quest.not-now")] : [.. message.Answers.Select(Texts.Shown)];
     }
 
     /// <summary>A dialogue's line <paramref name="line"/> (ADR-242): its speaker above it, and which line of how many below.</summary>
@@ -147,7 +147,7 @@ public static class DecisionText
     {
         var shown = dialogue.Dialogue[Math.Min(line, dialogue.Dialogue.Count - 1)];
         var count = dialogue.Dialogue.Count > 1 ? $"\n\n({line + 1} / {dialogue.Dialogue.Count})" : "";
-        return (shown.Speaker.Length > 0 ? $"{shown.Speaker}:\n" : "") + shown.Text + count;
+        return (shown.Speaker.Length > 0 ? $"{Texts.Shown(shown.Speaker)}:\n" : "") + Texts.Shown(shown.Text) + count;
     }
 
     /// <summary>A map event gave a full army more creatures (EVT-4 e): which stacks to keep.</summary>
@@ -175,12 +175,12 @@ public static class DecisionText
 
     /// <summary>A battle of other computers' players (ADR-195): this screen only waits.</summary>
     public static string BattleElsewhere(GameState state, IReadOnlyList<PlayerId> people) =>
-        Texts.Plural("card.battle-elsewhere", people.Count, ("players", people.Select(p => state.GetPlayer(p).Name)
+        Texts.Plural("card.battle-elsewhere", people.Count, ("players", people.Select(p => Texts.Shown(state.GetPlayer(p).Name))
             .Aggregate("", (all, name) => all.Length == 0 ? name : Texts.Line("card.and", ("first", all), ("second", name)))));
 
     /// <summary>A battle under way.</summary>
     public static string BattleRound(BattleState battle) => Texts.Line("card.battle-round", ("round", battle.Round));
 
     private static string Creatures(GameState state, CreatureId creature, int count) =>
-        $"{count} × {(state.Creatures.TryGet(creature, out var definition) ? definition.Name : creature)}";
+        $"{count} × {(state.Creatures.TryGet(creature, out var definition) ? Texts.Shown(definition.Name) : creature)}";
 }

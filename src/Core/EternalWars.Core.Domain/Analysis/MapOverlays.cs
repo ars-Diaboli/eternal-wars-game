@@ -261,7 +261,7 @@ public static class MapOverlays
             }
         }
 
-        string Cells(int eighths) => FormattableString.Invariant($"{eighths / (double)ReliefLimits.StepsPerCell:0.##}");
+        static string Cells(int eighths) => Texts.Number(eighths / (double)ReliefLimits.StepsPerCell, "0.##");
         OverlayBand[] legend =
         [
             new(Texts.Line("overlay.contour", ("cells", Cells(ContourStep))), new(TintKind.Contour, 0)),
@@ -318,7 +318,7 @@ public static class MapOverlays
         }
     }
 
-    private static string Power(long power) => power.ToString("N0", CultureInfo.InvariantCulture);
+    private static string Power(long power) => Texts.Number(power);
 
     private static string Name(GameState state, PlayerId player) =>
         state.HasPlayer(player) ? state.GetPlayer(player).Name : Texts.Line("editor.players.player-name", ("number", player.Value + 1));

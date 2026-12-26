@@ -125,7 +125,7 @@ public static class TavernRules
     /// <summary>The starter army in words ("3 Archers, 18 Footmen"), or null when it is empty.</summary>
     public static string? StarterArmyText(GameState state, HeroDefinition hero) =>
         StarterArmy(state, hero) is { Count: > 0 } army
-            ? string.Join(", ", army.Select(s => $"{s.Count} {state.Creatures.Get(s.Creature).Name}"))
+            ? string.Join(", ", army.Select(s => $"{s.Count} {Texts.Shown(state.Creatures.Get(s.Creature).Name)}"))
             : null;
 
     /// <summary>

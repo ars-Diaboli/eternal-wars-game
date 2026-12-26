@@ -37,7 +37,7 @@ public static partial class MapGoTo
         results.AddRange(ById(state, query));
 
         var named = Named(state);
-        results.AddRange(CommandSearch.Find(query.Trim(), [.. named.Select(n => n.Name)]).Select(i => named[i].Link));
+        results.AddRange(CommandSearch.Find(query.Trim(), [.. named.Select(n => Texts.Shown(n.Name))]).Select(i => named[i].Link));
         if (kinds && !string.IsNullOrWhiteSpace(query))
         {
             var listed = results.Select(r => r.Object).OfType<MapObjectId>().ToHashSet();
@@ -52,11 +52,11 @@ public static partial class MapGoTo
     {
         var map = state.Map;
         var byKind = state.Objects.GroupBy(o => o.Definition.Name, StringComparer.Ordinal).ToList();
-        foreach (var index in CommandSearch.Find(query, [.. byKind.Select(g => g.Key)]))
+        foreach (var index in CommandSearch.Find(query, [.. byKind.Select(g => Texts.Shown(g.Key))]))
         {
             foreach (var found in byKind[index].OrderBy(o => o.Id.Value))
             {
-                var name = found.Name is { } own && own != found.Definition.Name ? $"{own} ({found.Definition.Name})" : found.Definition.Name;
+                var name = found.Name is { } own && own != found.Definition.Name ? $"{Texts.Shown(own)} ({Texts.Shown(found.Definition.Name)})" : found.Definition.Name;
                 yield return new MapLink(Texts.Line("editor.goto.object", ("object", name), ("place", Where(map, found.VisitPosition))),
                     found.VisitPosition, found.Id);
             }

@@ -149,7 +149,7 @@ public static class ObjectShopRules
         ArgumentNullException.ThrowIfNull(school);
         if (SkillSchoolRules.LessonsOf(school, hero.Id).FirstOrDefault(l => l.Skill == skill) is not { } lesson)
         {
-            return KeyedLine.Of("refusal.school.not-offered", ("school", school.Definition.Name.ToLowerInvariant()), ("hero", hero.Name));
+            return KeyedLine.Of("refusal.school.not-offered", ("school", KeyedLine.NameInSentence(school.Definition.Name)), ("hero", hero.Name));
         }
 
         return SkillSchoolRules.StateOf(hero, lesson) switch

@@ -65,9 +65,9 @@ internal sealed class CampaignComposer(GameParts parts, IGameFlow flow)
 
         flow.LeaveGame();
         var map = campaign.Map;
-        var text = map.Intro.Length > 0 ? map.Intro : Texts.Line("game.campaign.next-map");
+        var text = map.Intro.Length > 0 ? Texts.Shown(map.Intro) : Texts.Line("game.campaign.next-map");
         var story = new CampaignStoryScreen(
-            $"{campaign.Campaign.Name}: {campaign.Progress.Map + 1}. {map.Title}", problem is null ? text
+            Texts.Labelled(campaign.Campaign.Name, $"{campaign.Progress.Map + 1}. {Texts.Shown(map.Title)}"), problem is null ? text
                 : $"{text}\n\n{problem}", Texts.Line("game.campaign.start-map"));
         parts.Screens.ShowSetup(story, back: LeaveCampaign);
         story.ContinueRequested += PlayCampaignMap;

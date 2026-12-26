@@ -291,7 +291,7 @@ public partial class EventsPanel : ScrollContainer
         {
             _box.AddChild(new Label
             {
-                Text = $"{(_checkingShown ? Texts.Line("editor.events.last-check") + " " : "")}{issue.Severity.Name()}: {issue.Message}",
+                Text = $"{(_checkingShown ? Texts.Line("editor.events.last-check") + " " : "")}{Texts.Labelled(issue.Severity.Name(), issue.Message)}",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 Modulate = issue.Severity == IssueSeverity.Error ? ErrorColour : WarningColour,
             });
@@ -334,7 +334,7 @@ public partial class EventsPanel : ScrollContainer
         foreach (var town in towns)
         {
             var id = town.Id.Value;
-            var box = new CheckBox { Text = $"{town.Name} {Texts.Position(town.VisitPosition)}", ButtonPressed = definition.Towns.Contains(id) };
+            var box = new CheckBox { Text = $"{Texts.Shown(town.Name)} {Texts.Position(town.VisitPosition)}", ButtonPressed = definition.Towns.Contains(id) };
             box.Toggled += on => Check(_editor.MapEvents.Replace(definition.Name, definition with
             {
                 Towns = on ? [.. definition.Towns, id] : [.. definition.Towns.Where(t => t != id)],

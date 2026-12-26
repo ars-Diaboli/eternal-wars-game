@@ -84,8 +84,8 @@ internal sealed class EditComposer(EditorParts parts)
     private IReadOnlyList<LandscapeChoice> Landscapes() =>
     [
         .. BuiltInStamps.All.Select(stamp => new LandscapeChoice(
-            stamp.Key, stamp.Document.Name, stamp.Document.Width, stamp.Document.Height, stamp.Terrains,
-            string.Join(", ", stamp.Sites(Editor.Scenario.ObjectCatalog)), () => PasteStamp(stamp.Document.Name, stamp.Document))),
+            stamp.Key, Texts.Shown(stamp.Document.Name), stamp.Document.Width, stamp.Document.Height, stamp.Terrains,
+            string.Join(", ", stamp.Sites(Editor.Scenario.ObjectCatalog).Select(Texts.Shown)), () => PasteStamp(stamp.Document.Name, stamp.Document))),
     ];
 
     /// <summary>Resolve the objects against the open scenario each time. The Paste tool keeps the clipboard intact.</summary>

@@ -45,7 +45,7 @@ internal sealed class TavernSection(ITownSectionHost panel) : TownSection(panel)
             var refusal = TavernRules.CheckHire(state, town, offer.Id)?.Text;
             var returning = TavernRules.Returning(state, state.CurrentPlayer.Id, offer.Id);
             var details = returning is null
-                ? $"{offer.Class.DisplayName()}, {BuiltInMapObjects.TownName(offer.Town)}"
+                ? $"{offer.Class.DisplayName()}, {Texts.Shown(BuiltInMapObjects.TownName(offer.Town))}"
                 : Texts.Line(returning.Army.IsEmpty ? Texts.Key("town.tavern.returns")
                     : Texts.Key("town.tavern.returns-army"), ("level", returning.Level)); // ADR-081
             var hire = new Button

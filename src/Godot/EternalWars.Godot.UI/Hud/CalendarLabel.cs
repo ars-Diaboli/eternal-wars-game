@@ -45,7 +45,7 @@ public partial class CalendarLabel : Label
             WeekEventKind.Starvation => Texts.Line("hud.calendar-label.starvation"),
             _ => null,
         };
-        return week is null ? Texts.Date(state.Date) : $"{Texts.Date(state.Date)}: {week}";
+        return week is null ? Texts.Date(state.Date) : Texts.Labelled(Texts.Date(state.Date), week);
     }
 
     private void Refresh(GameSession session)

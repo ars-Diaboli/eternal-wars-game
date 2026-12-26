@@ -156,6 +156,9 @@ internal static class CommandIcons
         UiIcon.ReverseDirection => new(
             "M4 27H40V14L60 32L40 50V37H4Z",
             "M7 27H17V37H7Z"),
+        UiIcon.Language => new(
+            "M60 32A28 28 0 1 1 4 32A28 28 0 1 1 60 32ZM54.5 32A22.5 22.5 0 1 0 9.5 32A22.5 22.5 0 1 0 54.5 32Z",
+            "M44 32A12 25 0 1 1 20 32A12 25 0 1 1 44 32ZM39.5 32A7.5 22 0 1 0 24.5 32A7.5 22 0 1 0 39.5 32ZM9 29.5H20V34.5H9ZM24.5 29.5H39.5V34.5H24.5ZM44 29.5H55V34.5H44Z"),
         _ => null,
     };
 }

@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using EternalWars.Core.Domain.Localisation;
 using Godot;
 
 namespace EternalWars.Godot.UI.Editor.Shell;
@@ -57,9 +60,30 @@ public static class PlaceholderIcons
         ['7'] = [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000],
         ['8'] = [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
         ['9'] = [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100],
+        ['Б'] = [0b11111, 0b10000, 0b10000, 0b11110, 0b10001, 0b10001, 0b11110],
+        ['Г'] = [0b11111, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000],
+        ['Д'] = [0b00110, 0b01010, 0b01010, 0b01010, 0b01010, 0b11111, 0b10001],
+        ['Ж'] = [0b10101, 0b10101, 0b01110, 0b00100, 0b01110, 0b10101, 0b10101],
+        ['И'] = [0b10001, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b10001],
+        ['Л'] = [0b00111, 0b01001, 0b01001, 0b01001, 0b01001, 0b01001, 0b10001],
+        ['П'] = [0b11111, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001],
+        ['Ф'] = [0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100],
+        ['Ц'] = [0b10010, 0b10010, 0b10010, 0b10010, 0b10010, 0b11111, 0b00001],
+        ['Ч'] = [0b10001, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0b00001],
+        ['Ш'] = [0b10101, 0b10101, 0b10101, 0b10101, 0b10101, 0b10101, 0b11111],
+        ['Щ'] = [0b10101, 0b10101, 0b10101, 0b10101, 0b10101, 0b11111, 0b00001],
+        ['Ъ'] = [0b11000, 0b01000, 0b01000, 0b01110, 0b01001, 0b01001, 0b01110],
+        ['Ы'] = [0b10001, 0b10001, 0b10001, 0b11001, 0b10101, 0b10101, 0b11001],
+        ['Ь'] = [0b10000, 0b10000, 0b10000, 0b11110, 0b10001, 0b10001, 0b11110],
+        ['Э'] = [0b01110, 0b10001, 0b00001, 0b00111, 0b00001, 0b10001, 0b01110],
+        ['Ю'] = [0b10010, 0b10101, 0b10101, 0b11101, 0b10101, 0b10101, 0b10010],
+        ['Я'] = [0b01111, 0b10001, 0b10001, 0b01111, 0b00101, 0b01001, 0b10001],
     };
 
-    private static readonly Dictionary<(string, int), Texture2D> Cache = [];
+    /// <summary>The Cyrillic letters drawn like a Latin letter or a digit.</summary>
+    private static readonly Dictionary<char, char> Alike = "АВЕЗКМНОРСТУХ".Zip("ABE3KMHOPCTYX").ToDictionary(p => p.First, p => p.Second);
+
+    private static readonly Dictionary<(string Name, string Letters, int Size), Texture2D> Cache = [];
 
     /// <summary>The command's icon at <paramref name="size"/> pixels: its own, or the placeholder for its name.</summary>
     public static Texture2D Of(EditorCommand command, int size = SmallSize) => Of(command.Icon, command.Name, size);
@@ -68,10 +92,14 @@ public static class PlaceholderIcons
     public static Texture2D Of(UiIcon? icon, string name, int size = SmallSize) =>
         icon is { } own && UiIcons.Get(own, size) is { } texture ? texture : Of(name, size);
 
-    /// <summary>The placeholder for <paramref name="name"/> at <paramref name="size"/> pixels.</summary>
+    /// <summary>
+    /// The placeholder for <paramref name="name"/> at <paramref name="size"/> pixels: its letters are the name's in the language chosen, its colour comes
+    /// from <paramref name="name"/> as it is given.
+    /// </summary>
     public static Texture2D Of(string name, int size = SmallSize)
     {
-        if (Cache.TryGetValue((name, size), out var cached))
+        var letters = Letters(Texts.Shown(name));
+        if (Cache.TryGetValue((name, letters, size), out var cached))
         {
             return cached;
         }
@@ -94,7 +122,6 @@ public static class PlaceholderIcons
             }
         }
 
-        var letters = Letters(name);
         var scale = size >= ToolbarSize ? 2 : 1;
         var width = ((letters.Length * (GlyphWidth + 1)) - 1) * scale;
         var left = (size - width) / 2;
@@ -105,20 +132,26 @@ public static class PlaceholderIcons
         }
 
         var made = ImageTexture.CreateFromImage(image);
-        Cache[(name, size)] = made;
+        Cache[(name, letters, size)] = made;
         return made;
     }
 
     /// <summary>
     /// The two letters that stand for <paramref name="name"/>: the first letters or digits of its first two words, or the first two of
-    /// its only word; none for a name without any.
+    /// its only word; none for a name without any. A letter with an accent stands as the plain one.
     /// </summary>
     public static string Letters(string name)
     {
         var words = new List<string>();
         var word = "";
-        foreach (var c in name.ToUpperInvariant() + " ")
+        foreach (var written in name.ToUpperInvariant().Normalize(NormalizationForm.FormD) + " ")
         {
+            if (CharUnicodeInfo.GetUnicodeCategory(written) == UnicodeCategory.NonSpacingMark)
+            {
+                continue;
+            }
+
+            var c = Alike.GetValueOrDefault(written, written);
             if (Glyphs.ContainsKey(c))
             {
                 word += c;

@@ -44,7 +44,7 @@ internal sealed class BuildingTreeSection(ITownSectionHost panel) : TownSection(
                 var building = node.Building;
                 var button = new Button
                 {
-                    Text = node.Next is null ? $"{node.Name} ✓" : $"{node.Name} ({node.Level + 1}/{node.MaxLevel})",
+                    Text = node.Next is null ? $"{Texts.Shown(node.Name)} ✓" : $"{Texts.Shown(node.Name)} ({node.Level + 1}/{node.MaxLevel})",
                     Disabled = node.Status != BuildingStatus.Available,
                     TooltipText = Tooltip(node),
                     Modulate = node.Status switch

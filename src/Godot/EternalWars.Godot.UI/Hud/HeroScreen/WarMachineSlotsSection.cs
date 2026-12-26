@@ -51,7 +51,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
                 SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
                 IconAlignment = HorizontalAlignment.Center,
                 Icon = owned ? HeroIcons.Machine(state, hero, slot, slotSize - 8) : HeroIcons.EmptyMachineSlot(state, hero, slot, slotSize - 8),
-                AccessibilityName = $"{machine.Name} · {availability}",
+                AccessibilityName = $"{Texts.Shown(machine.Name)} · {availability}",
                 TooltipText = detail,
             };
             frame.SetMeta(AutoInput.LabelMeta, owned ? machine.Name : frame.AccessibilityName);
@@ -59,7 +59,7 @@ internal sealed class WarMachineSlotsSection(IHeroSectionHost panel, bool vertic
             frame.AddThemeColorOverride(UiTheme.SelectionColor, tint);
             if (frame.Icon is null)
             {
-                frame.Text = ArtifactLook.Initials(machine.Name);
+                frame.Text = ArtifactLook.Initials(Texts.Shown(machine.Name));
             }
 
             frame.WithInfo(_ => new InfoSheet(machine.Name, detail,

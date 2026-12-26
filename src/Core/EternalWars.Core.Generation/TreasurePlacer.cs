@@ -264,11 +264,13 @@ public static partial class TreasurePlacer
         var gold = Math.Max(500, (int)Math.Round(quest.Value / 100.0) * 100);
         var experience = Math.Max(500, quest.Value * 4 / 5 / 100 * 100);
         EventAction reward = quest.Gold ? new ResourceAction(ResourceType.Gold, new NumberExpr(gold)) : new ExperienceAction(new NumberExpr(experience));
-        var offer = quest.Gold ? $"{gold} gold" : $"{experience} experience";
+        var amount = quest.Gold ? gold : experience;
         var level = Math.Clamp(quest.Value / 1000, 5, 15);
         var stage = placed
-            ? QuestForms.Artifacts([quest.Artifact.Id], $"Bring me the {quest.Artifact.Name}, and {offer} is yours.", reward)
-            : QuestForms.Level(level, $"Come back when you have reached level {level}, and {offer} is yours.", reward);
+            ? QuestForms.Artifacts([quest.Artifact.Id], FilledTexts.Fill(quest.Gold ? FilledTexts.ArtifactForGold : FilledTexts.ArtifactForExperience,
+                ("artifact", quest.Artifact.Name), ("amount", amount)), reward)
+            : QuestForms.Level(level, FilledTexts.Fill(quest.Gold ? FilledTexts.LevelForGold : FilledTexts.LevelForExperience,
+                ("level", level), ("amount", amount)), reward);
         map.AddEvent(new MapEventDefinition(QuestName(hut), MapEventKind.Quest, []) { Stages = [stage] });
     }
 

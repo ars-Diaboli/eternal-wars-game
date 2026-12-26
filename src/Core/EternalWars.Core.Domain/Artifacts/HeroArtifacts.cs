@@ -453,7 +453,7 @@ public sealed record ArtifactBonuses
 
         if (ScrollSpells.Count > 0)
         {
-            var names = ScrollSpells.Order().Select(id => spells is not null && spells.TryGet(id, out var spell) ? spell.Name : id.Value);
+            var names = ScrollSpells.Order().Select(id => spells is not null && spells.TryGet(id, out var spell) ? Texts.Shown(spell.Name) : id.Value);
             parts.Add(Texts.Line("bonus.scroll", ("spells", string.Join(", ", names))));
         }
 

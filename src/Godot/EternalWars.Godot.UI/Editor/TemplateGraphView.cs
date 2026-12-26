@@ -484,7 +484,7 @@ public partial class TemplateGraphView : Control
         if (connection.Kind != ConnectionKind.Wide)
         {
             var guard = template.GuardOf(connection);
-            var value = connection.GuardValue == 0 ? Texts.Line("template.graph.unguarded") : connection.GuardValue.ToString("N0", CultureInfo.InvariantCulture);
+            var value = connection.GuardValue == 0 ? Texts.Line("template.graph.unguarded") : Texts.Number(connection.GuardValue);
             parts.Add(guard == ConnectionGuard.Monsters ? value : $"{guard.NameInSentence()} {value}");
         }
 

@@ -194,7 +194,7 @@ public partial class PlayersPanel : VBoxContainer
     {
         var allowed = PlayerFactions.Allowed(player);
         var towns = BuiltInMapObjects.PlayableTowns;
-        button.Text = player.Factions is null ? Texts.Line("editor.players.any-faction") : string.Join(", ", allowed.Select(BuiltInMapObjects.TownName));
+        button.Text = player.Factions is null ? Texts.Line("editor.players.any-faction") : string.Join(", ", allowed.Select(t => Texts.Shown(BuiltInMapObjects.TownName(t))));
         var menu = button.GetPopup();
         for (var i = 0; i < towns.Count; i++)
         {

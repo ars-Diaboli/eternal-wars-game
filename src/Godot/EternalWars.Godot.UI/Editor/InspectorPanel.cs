@@ -145,7 +145,7 @@ public partial class InspectorPanel : VBoxContainer
             var kinds = ids.Select(id => scenario.FindObject(id)!.Definition.Name).GroupBy(n => n).OrderByDescending(g => g.Count()).ThenBy(g => g.Key);
             identity.AddChild(new Label
             {
-                Text = Texts.Line("inspector.mixed", ("count", ids.Count), ("kinds", string.Join(", ", kinds.Select(g => $"{g.Count()} × {g.Key}")))),
+                Text = Texts.Line("inspector.mixed", ("count", ids.Count), ("kinds", string.Join(", ", kinds.Select(g => $"{g.Count()} × {Texts.Shown(g.Key)}")))),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
             });
@@ -153,11 +153,11 @@ public partial class InspectorPanel : VBoxContainer
         }
 
         var first = objects[0];
-        var names = string.Join(", ", objects.Select(o => o.Definition.Name).Distinct(StringComparer.Ordinal));
+        var names = string.Join(", ", objects.Select(o => Texts.Shown(o.Definition.Name)).Distinct(StringComparer.Ordinal));
         identity.AddChild(new Label
         {
             Text = objects.Count == 1
-                ? Texts.Line("inspector.identity", ("name", first.GivenName is { } given ? $"{first.Definition.Name} \"{given}\"" : first.Definition.Name),
+                ? Texts.Line("inspector.identity", ("name", first.GivenName is { } given ? $"{Texts.Shown(first.Definition.Name)} \"{Texts.Shown(given)}\"" : first.Definition.Name),
                     ("id", first.Id.Value), ("position", first.Position))
                 : InspectorSections.Has(first.GetType())
                     ? Texts.Line("inspector.batch", ("count", objects.Count), ("names", names))

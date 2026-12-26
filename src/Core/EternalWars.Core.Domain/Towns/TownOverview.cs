@@ -155,7 +155,7 @@ public sealed record TownOverview(
             var plot = level > 0 ? today == id ? PlotState.BuiltToday : PlotState.Built
                 : closed ? capitol ? PlotState.CitizensHomes : PlotState.Closed
                 : PlotState.NotBuilt;
-            plots.Add(new PlotInfo(id, BuiltInBuildings.Dwelling(line.Tier), line.Id, $"{line.Name} dwelling", level, plot, plot == PlotState.NotBuilt));
+            plots.Add(new PlotInfo(id, BuiltInBuildings.Dwelling(line.Tier), line.Id, Texts.Line("caption.dwelling", ("creature", line.Name)), level, plot, plot == PlotState.NotBuilt));
         }
 
         return plots;

@@ -131,7 +131,7 @@ public partial class ArmyStrip : HBoxContainer
                 continue;
             }
 
-            var name = state.Creatures.Get(stack.Creature).Name;
+            var name = Texts.Shown(state.Creatures.Get(stack.Creature).Name);
             _pictures[i].Texture = CreatureIcons.Get(stack.Creature.Value, PictureSize);
             count.Text = stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
             button.Modulate = Colors.White;

@@ -98,7 +98,7 @@ public partial class ThievesGuildPanel : PanelContainer
             {
                 var entry = entries.First(e => e.Player == player.Id);
                 var place = Texts.Line("guild.rank", ("rank", entry.Place));
-                cells.Add(new ReportTableCell(entry.Detail is { } detail ? $"{place}: {detail}" : place, Number: entry.Place));
+                cells.Add(new ReportTableCell(entry.Detail is { } detail ? Texts.Labelled(place, detail) : place, Number: entry.Place));
             }
 
             rows.Add(new ReportTableRow(cells));

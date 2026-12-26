@@ -133,7 +133,12 @@ public sealed class KeyedLineTests
 
         // The longest line of a real game: a pause with a reason for each of its eight colours.
         var pause = Repeated(8, l => KeyedLine.Of("common.two-sentences", ("first", l), ("second", KeyedLine.Of("lan.pause.nobody", ("player", "Red")))));
-        Assert.NotNull(Kept(KeyedLine.Of("lan.pause.reason", ("reasons", pause), ("players", "Red"))));
+        var players = Repeated(8, l => KeyedLine.Of("common.listed", ("first", l), ("second", KeyedLine.Written("Red"))));
+        Assert.NotNull(Kept(KeyedLine.Of("lan.pause.reason", ("reasons", pause), ("players", players))));
+
+        // Words that a language could take apart again and again are written as they are (ContentTexts).
+        var scrolls = string.Concat(Enumerable.Repeat("Scroll of ", 20_000));
+        Assert.Equal(scrolls, TextCatalog.BuiltIn.Line("de", Kept(KeyedLine.Written(scrolls))!));
 
         static KeyedLine Repeated(int times, Func<KeyedLine, KeyedLine> around) =>
             Enumerable.Range(0, times).Aggregate(KeyedLine.Written("laughter"), (line, _) => around(line));
