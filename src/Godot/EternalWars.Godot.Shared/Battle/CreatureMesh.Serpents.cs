@@ -78,7 +78,7 @@ internal sealed partial class CreatureMesh
         }
     }
 
-    private void Wing(int side, Color hide, Color crest, bool bare)
+    internal void Wing(int side, Color hide, Color crest, bool bare)
     {
         var root = new Vector3(0.092f, 0.53f, side * 0.105f);
         var elbow = new Vector3(-0.185f, 0.79f, side * 0.205f);

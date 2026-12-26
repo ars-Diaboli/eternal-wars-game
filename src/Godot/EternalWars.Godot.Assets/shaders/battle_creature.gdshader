@@ -27,12 +27,18 @@ void fragment() {
     float rim = pow(1.0 - max(0.0, dot(NORMAL, VIEW)), 2.7);
     bool metal = UV.x > 0.5 && UV.x < 1.5;
     bool light = UV.x > 1.5 && UV.x < 2.5;
-    vec3 paint = UV.x > 2.5 ? heraldry : COLOR.rgb;
+    bool fur = UV.x > 3.5;
+    vec3 paint = UV.x > 2.5 && !fur ? heraldry : COLOR.rgb;
     float value = 0.68 + 0.38 * smoothstep(0.08, 0.64, UV2.y);
     // Keep fine paint away from the luminous eyes and the player's colours.
     float grain = sin(dot(UV2, vec2(39.0, 18.0))) * sin(dot(UV2, vec2(-21.0, 57.0)));
     if (UV.x < 0.5) {
         value *= 1.0 + 0.17 * grain + scales(UV2) * UV.y;
+    } else if (fur) {
+        // Slanted guard hairs follow the bind-space coat. Fade fine locks in packed ranks.
+        float strand = dot(UV2, vec2(17.0, -8.0)) + 0.21 * sin(UV2.y * 19.0);
+        float visible = 1.0 - smoothstep(0.24, 0.58, fwidth(strand));
+        value *= 1.0 + 0.09 * grain + visible * 0.19 * sin(6.283185 * strand + 1.8 * grain);
     } else if (metal) {
         value *= 1.0 + 0.10 * grain;
     }

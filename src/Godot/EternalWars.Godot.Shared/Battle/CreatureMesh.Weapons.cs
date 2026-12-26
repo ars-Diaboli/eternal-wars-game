@@ -50,7 +50,7 @@ internal sealed partial class CreatureMesh
         }
     }
 
-    private void Blade(int grip, Vector3 hand, bool fiend, bool burning)
+    internal void Blade(int grip, Vector3 hand, bool fiend, bool burning)
     {
         var axis = new Vector3(1, fiend ? -0.82f : 0.96f, 0).Normalized();
         var edge = new Vector3(-axis.Y, axis.X, 0);

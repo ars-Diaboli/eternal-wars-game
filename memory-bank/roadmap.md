@@ -53,6 +53,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
       including Phoenix rebirth and mounted flight (ADR-749).
 - [x] Articulate [weapons on foot](../docs/papers/battle-scene-plan.md#weapons-on-foot)
       for Haven troops, constructs, Pit Fiends, Pit Lords and Sylvan archers (ADR-749).
+- [x] Articulate [four-legged creatures](../docs/papers/battle-scene-plan.md#four-legged-creatures)
+      and check their gait, takeoff and attacks from the battle camera (ADR-749).
 - [ ] Continue the [battle scene plan](../docs/papers/battle-scene-plan.md) with other creature families,
       entry latency and export checks. Battle music remains separate.
 

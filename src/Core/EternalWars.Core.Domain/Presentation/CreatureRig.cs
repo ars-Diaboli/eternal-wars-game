@@ -5,6 +5,7 @@ public enum CreatureRig
 {
     None, Dragon, Steed, Hydra, Griffin, Firebird, Raptor, Pegasus,
     Swordsman, Pikeman, Hammer, Construct, Fiend, Bow, Crossbow,
+    Wolf, WolfMount, Hound, Manticore, Courser, Gorgon, Mammoth,
 }
 
 public enum CreatureJoint
@@ -12,6 +13,7 @@ public enum CreatureJoint
     Body, Tail, Thigh, Shin, Shoulder, Wrist, Neck, Skull, Jaw, Rider, Arm, Lance, Rein,
     Wing, Forewing, Fan, Primary, Talon, Toe, Train, HindLeg,
     UpperArm, Elbow, Sword, Shield, Pike, Fist, Cleaver, Bow, DrawArm, Nock, Stock,
+    Foreleg, Haunch, Hock, Bite, Ram, Tusk, Trunk, TrunkTip, Sting, Barb,
 }
 
 /// <summary>Angles in local radians. A positive pitch lifts the +X muzzle. The two sides share a rest pose.</summary>
@@ -38,6 +40,13 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
         "inferno.pit-fiend" or "inferno.pit-lord" => CreatureRig.Fiend,
         "haven.archer" or "sylvan.hunter" or "sylvan.arcane-archer" => CreatureRig.Bow,
         "haven.marksman" => CreatureRig.Crossbow,
+        "neutral.wolf" or "neutral.dire-wolf" => CreatureRig.Wolf,
+        "stronghold.wolf-rider" or "stronghold.wolf-raider" => CreatureRig.WolfMount,
+        "inferno.hell-hound" or "inferno.cerberus" => CreatureRig.Hound,
+        "dungeon.manticore" or "dungeon.scorpicore" => CreatureRig.Manticore,
+        "sylvan.moon-doe" or "sylvan.unicorn" or "inferno.hell-charger" or "inferno.nightmare" => CreatureRig.Courser,
+        "swamp-bestiary.gorgon" or "swamp-bestiary.mighty-gorgon" => CreatureRig.Gorgon,
+        "neutral.mammoth" => CreatureRig.Mammoth,
         _ => CreatureRig.None,
     };
 
@@ -104,6 +113,19 @@ public readonly record struct CreaturePose(float Turn = 0, float Stride = 0, flo
             CreatureJoint.Bow => new(Pitch: 0.48f * Draw + 0.23f * drive - 0.31f * draw - 0.18f * Stride - recoil),
             CreatureJoint.DrawArm => new(Pitch: -1.02f * Pull - 0.35f * draw + 0.86f * drive + 0.25f * Stride),
             CreatureJoint.Stock => new(Pitch: 0.32f * Draw + 0.16f * drive - 0.38f * draw - 0.11f * Stride - recoil),
+            // Opposite diagonals carry the weight. Reach with both paws when striking from flight.
+            CreatureJoint.Foreleg => new(Pitch: 0.63f * step + 0.24f * draw + 0.73f * drive - 0.62f * Glide + 0.49f * Fall),
+            CreatureJoint.Haunch => new(Pitch: -0.56f * step - 0.38f * drive - 0.81f * Glide + 0.34f * Fall),
+            CreatureJoint.Hock => new(Pitch: -0.70f * Math.Max(0, step) - 0.51f * draw + 0.28f * Glide + 0.37f * Fall),
+            CreatureJoint.Bite => new(Yaw: side * (0.32f * drive - 0.28f * draw) - 0.20f * Turn,
+                Pitch: 0.48f * draw - (0.43f - 0.17f * Math.Abs(side)) * drive + 0.12f * Stride - 0.35f * recoil),
+            CreatureJoint.Ram => new(Pitch: 0.21f * draw - 0.72f * drive + 0.10f * Stride - 0.38f * recoil),
+            CreatureJoint.Tusk => new(Pitch: -0.26f * draw + 0.34f * drive + 0.06f * Stride - 0.23f * recoil),
+            CreatureJoint.Trunk => new(Yaw: 0.24f * Stride, Pitch: -0.36f * draw + 0.94f * drive + 0.31f * recoil),
+            CreatureJoint.TrunkTip => new(Pitch: -0.28f * Stride + 0.51f * draw + 0.62f * drive - 0.57f * Fall),
+            CreatureJoint.Sting => new(Yaw: 0.26f * Turn, Pitch: 0.25f * draw - 0.98f * drive + 0.22f * Glide + 0.47f * Fall),
+            // Uncurl the tip as the tail falls so the point clears the lion's own shoulder.
+            CreatureJoint.Barb => new(Pitch: 0.45f * draw + 1.39f * drive + 0.19f * Beat - 0.37f * Flinch),
             _ => default,
         };
     }

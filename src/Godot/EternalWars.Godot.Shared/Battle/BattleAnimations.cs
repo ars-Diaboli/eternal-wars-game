@@ -23,19 +23,19 @@ public sealed class BattleAnimations(BattleFieldBuilder field)
         var delta = end - start;
         var distance = delta.Length();
         var flying = view.Creature.IsFlying;
-        var feathered = CreaturePose.Feathered(view.Rig);
+        var foldsLegs = CreaturePose.Feathered(view.Rig) || view.Rig == CreatureRig.Manticore;
         var cycles = Mathf.Clamp(Mathf.CeilToInt(distance / 1.5f), 1, 4);
         t.TweenMethod(Callable.From<float>(u =>
         {
             var progress = u * u * (3 - (2 * u));
             view.Position = start.Lerp(end, progress);
-            var rhythm = feathered ? CreaturePose.Wingbeat(u, seconds) : u == 1 ? 0 : Mathf.Sin(u * Mathf.Tau * cycles);
+            var rhythm = foldsLegs ? CreaturePose.Wingbeat(u, seconds) : u == 1 ? 0 : Mathf.Sin(u * Mathf.Tau * cycles);
             var lift = flying ? BattleMotion.Flight(distance, u) : 0.058f * Math.Abs(rhythm);
             var lean = BattleMotion.Arc(u) * 0.11f;
             view.FaceTravel(delta, Mathf.SmoothStep(0, 0.30f, Math.Min(u, 1 - u)));
             view.Pose((Vector3.Up * lift) + (delta.Normalized() * lean),
                 (rhythm * 0.14f) + (delta.Normalized().Z * lean), flying ? 0 : rhythm, flying ? rhythm * 0.95f : 0,
-                glide: feathered ? BattleMotion.Arc(u) : 0);
+                glide: foldsLegs ? BattleMotion.Arc(u) : 0);
         }), 0f, 1f, seconds);
         t.TweenCallback(Callable.From(() => BattleEffects.Land(field.Effects!, end, flying)));
     }

@@ -51,6 +51,10 @@ rim take its player's colour, neutrals bone grey. No mirror: the attacker stays 
   Pit Fiend's blade clear of its wings. For a shot, turn the bow or crossbow towards the target.
   Draw the bowstring with the rear hand and release it before the bow arm lowers. Start the
   missile at the raised weapon, including in close ranks and after a side change.
+- **Four-legged creatures** (ADR-749). Step on opposite diagonals. A ridden wolf bites
+  as its rider swings. Cerberus spreads the outer heads before all three bite. Manticores
+  tuck their paws during flight and sweep the sting over the shoulder. Lower horns and
+  antlers into the charge. The Mammoth lifts its tusks and curls its trunk at contact.
 - **Actors** (ADR-739). The enamel band on a stack's base shows its side. A white rim marks the
   active unit. The body turns and the count changes sides with a controlled flyer. A turn, stride,
   wing stroke or hit flash belongs to one stack even when another shares its mesh. A flying body

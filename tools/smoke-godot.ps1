@@ -1340,10 +1340,18 @@ foreach ($counter in 'haven.champion','sylvan.pegasus','academy.iron-golem','nec
         'conflux.fire-elemental','dragon-utopia.green-dragon','neutral.wolf',
         'necropolis.death-knight','swamp-bestiary.chaos-hydra','haven.griffin','haven.royal-griffin',
         'sylvan.fire-bird','sylvan.silver-pegasus','stronghold.thunderbird',
-        'haven.footman','haven.guardian','haven.inquisitor','academy.animated-armor','inferno.pit-lord','sylvan.hunter') {
+        'haven.footman','haven.guardian','haven.inquisitor','academy.animated-armor','inferno.pit-lord','sylvan.hunter',
+        'inferno.cerberus','stronghold.wolf-raider','dungeon.scorpicore','sylvan.unicorn','inferno.nightmare',
+        'swamp-bestiary.mighty-gorgon','neutral.mammoth') {
     $scenarios += @{ Name = "game-actor-counter-$($counter.Split('.')[1])"; App = 'EternalWars.Game'
         Frames = 76; Fps = 20; Map = $battleMap; GroundCode = 'g'; Phoenix = $true; Counter = $counter; Seed = 42
         Input = '3:key:Enter;10:key:Right'; ExpectedLog = 'strikes back at Phoenix' }
+}
+# The faster beast waits. Defend with the Golem so the beast crosses the field before round two.
+foreach ($beast in 'dungeon.manticore','stronghold.wolf-raider','inferno.cerberus','sylvan.unicorn') {
+    $scenarios += @{ Name = "game-actor-pursuit-$($beast.Split('.')[1])"; App = 'EternalWars.Game'
+        Frames = 58; Fps = 30; Map = $battleMap; GroundCode = 'g'; Pursuit = $beast; Seed = 42
+        Input = '3:key:Enter;10:key:Right;22:key:D'; ExpectedLog = 'Round 2.' }
 }
 $scenarios += @{ Name = 'game-actor-return-fire'; App = 'EternalWars.Game'; Frames = 58; Map = $battleMap
     GroundCode = 'g'; ReturnFire = $true; Seed = 42
@@ -1476,10 +1484,11 @@ foreach ($scenario in $selected) {
         $fixture.objects[0].creature = 'sylvan.phoenix'
         $fixture.objects[0].count = 1
     }
-    if ($scenario.Name -eq 'game-actor-crossbow') {
+    if ($scenario.Pursuit -or $scenario.Name -eq 'game-actor-crossbow') {
         $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
         $fixture.heroes[0].army[0].creature = 'academy.iron-golem'
-        $fixture.objects[0].creature = 'haven.marksman'
+        $fixture.objects[0].creature = $scenario.Pursuit ?? 'haven.marksman'
+        if ($scenario.Pursuit) { $fixture.objects[0].count = 1 }
     }
     if ($scenario.ReturnFire) {
         $fixture.heroes[0].army = @($fixture.heroes[0].army[0])
@@ -1645,7 +1654,7 @@ $run = {
         $gates = @([regex]::Matches($log, '(?m)^Battle gate: (\w+)') | ForEach-Object { $_.Groups[1].Value })
         if (($gates -join ',') -ne 'standing,breached') { $errors += "Expected intact then reloaded broken gate. Found: $gates" }
     }
-    if ($scenario.Roster -or $scenario.Phoenix) {
+    if ($scenario.Roster -or $scenario.Phoenix -or $scenario.Pursuit) {
         $rigs = @(
             'haven.champion','haven.lancer','haven.griffin','haven.royal-griffin',
             'necropolis.dark-knight','necropolis.death-knight','necropolis.bone-dragon','necropolis.ghost-dragon',
@@ -1655,9 +1664,14 @@ $run = {
             'dragon-utopia.gold-dragon','dragon-utopia.black-dragon',
             'haven.footman','haven.crusader','haven.pikeman','haven.guardian','haven.zealot','haven.inquisitor',
             'academy.iron-golem','academy.animated-armor','neutral.golden-golem','inferno.pit-fiend','inferno.pit-lord',
-            'haven.archer','haven.marksman','sylvan.hunter','sylvan.arcane-archer'
+            'haven.archer','haven.marksman','sylvan.hunter','sylvan.arcane-archer',
+            'neutral.wolf','neutral.dire-wolf','inferno.hell-hound','inferno.cerberus',
+            'stronghold.wolf-rider','stronghold.wolf-raider','dungeon.manticore','dungeon.scorpicore',
+            'sylvan.moon-doe','sylvan.unicorn','inferno.hell-charger','inferno.nightmare',
+            'swamp-bestiary.gorgon','swamp-bestiary.mighty-gorgon','neutral.mammoth'
         )
         $rosterIds = if ($scenario.Phoenix) { @('sylvan.phoenix', ($scenario.Counter ?? 'haven.footman')) }
+            elseif ($scenario.Pursuit) { @('academy.iron-golem', $scenario.Pursuit) }
             else { $scenario.Roster }
         $expected = @(foreach ($id in $rosterIds) { if ($id -cin $rigs) { "$id rig" } else { "$id guard" } })
         $actors = @([regex]::Matches($log, '(?m)^Battle actor: (\S+ (?:guard|rig|fallback))\r?$') | ForEach-Object { $_.Groups[1].Value })

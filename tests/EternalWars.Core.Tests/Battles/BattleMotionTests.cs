@@ -91,9 +91,66 @@ public class BattleMotionTests
         Assert.Equal(4, rigs.Count(r => r == CreatureRig.Steed));
         Assert.Equal(2, rigs.Count(r => r == CreatureRig.Hydra));
         Assert.Equal(8, rigs.Count(CreaturePose.Feathered));
-        Assert.Equal(36, rigs.Count(r => r != CreatureRig.None));
+        Assert.Equal(51, rigs.Count(r => r != CreatureRig.None));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("swamp-bestiary.wyvern"));
         Assert.Equal(CreatureRig.None, CreaturePose.RigFor("dragon-utopia.faerie-dragon"));
+    }
+
+    [Theory]
+    [InlineData("neutral.wolf", "neutral.dire-wolf", CreatureRig.Wolf)]
+    [InlineData("inferno.hell-hound", "inferno.cerberus", CreatureRig.Hound)]
+    [InlineData("stronghold.wolf-rider", "stronghold.wolf-raider", CreatureRig.WolfMount)]
+    [InlineData("dungeon.manticore", "dungeon.scorpicore", CreatureRig.Manticore)]
+    [InlineData("sylvan.moon-doe", "sylvan.unicorn", CreatureRig.Courser)]
+    [InlineData("inferno.hell-charger", "inferno.nightmare", CreatureRig.Courser)]
+    [InlineData("swamp-bestiary.gorgon", "swamp-bestiary.mighty-gorgon", CreatureRig.Gorgon)]
+    public void FourLeggedPairsKeepTheirTravelAndContactCues(string basic, string upgrade, CreatureRig rig)
+    {
+        foreach (var id in new[] { basic, upgrade })
+        {
+            Assert.Equal(rig, CreaturePose.RigFor(id));
+            var creature = CreatureCatalog.Default.Get(id);
+            Assert.Equal(rig == CreatureRig.Manticore, creature.IsFlying);
+            var strike = BattleMotion.Strike(creature);
+            var draw = new CreaturePose(Strike: strike.Approach(strike.Windup).Drive);
+            var hit = new CreaturePose(Strike: strike.Approach(1).Drive);
+            var joint = rig is CreatureRig.Courser or CreatureRig.Gorgon ? CreatureJoint.Ram : CreatureJoint.Bite;
+            Assert.True(draw.Rotation(joint, 0).Pitch > 0);
+            Assert.True(hit.Rotation(joint, 0).Pitch < 0);
+            Assert.Equal(default, new CreaturePose(Strike: strike.Recover(1).Drive).Rotation(joint, 0));
+        }
+    }
+
+    [Fact]
+    public void PawsAlternateOnTheGroundAndFoldTogetherInFlight()
+    {
+        var running = new CreaturePose(Stride: 1);
+        Assert.True(running.Rotation(CreatureJoint.Foreleg, 1).Pitch > 0);
+        Assert.True(running.Rotation(CreatureJoint.Haunch, 1).Pitch < 0);
+        Assert.True(running.Rotation(CreatureJoint.Haunch, -1).Pitch > 0);
+        Assert.True(running.Rotation(CreatureJoint.Hock, 1).Pitch < 0);
+        Assert.Equal(default, running.Rotation(CreatureJoint.Hock, -1));
+        var flying = new CreaturePose(Glide: 1);
+        Assert.True(flying.Rotation(CreatureJoint.Foreleg, 1).Pitch < 0);
+        Assert.Equal(flying.Rotation(CreatureJoint.Foreleg, 1), flying.Rotation(CreatureJoint.Foreleg, -1));
+    }
+
+    [Fact]
+    public void CerberusConvergesAndTheScorpionTailAndMammothTrunkSwingThroughContact()
+    {
+        var draw = new CreaturePose(Strike: -1);
+        var hit = new CreaturePose(Strike: 1);
+        Assert.True(draw.Rotation(CreatureJoint.Bite, 1).Yaw < 0);
+        Assert.True(hit.Rotation(CreatureJoint.Bite, 1).Yaw > 0);
+        Assert.Equal(-hit.Rotation(CreatureJoint.Bite, 1).Yaw, hit.Rotation(CreatureJoint.Bite, -1).Yaw);
+        Assert.True(hit.Rotation(CreatureJoint.Bite, 0).Pitch < hit.Rotation(CreatureJoint.Bite, 1).Pitch);
+        Assert.True(hit.Rotation(CreatureJoint.Sting, 0).Pitch < draw.Rotation(CreatureJoint.Sting, 0).Pitch);
+        var sting = hit.Rotation(CreatureJoint.Sting, 0).Pitch + hit.Rotation(CreatureJoint.Barb, 0).Pitch;
+        Assert.InRange(sting, 0.2f, 0.6f);
+        Assert.Equal(CreatureRig.Mammoth, CreaturePose.RigFor("neutral.mammoth"));
+        Assert.True(draw.Rotation(CreatureJoint.Tusk, 0).Pitch < 0);
+        Assert.True(hit.Rotation(CreatureJoint.Tusk, 0).Pitch > 0);
+        Assert.True(hit.Rotation(CreatureJoint.Trunk, 0).Pitch > hit.Rotation(CreatureJoint.TrunkTip, 0).Pitch);
     }
 
     [Theory]

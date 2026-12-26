@@ -311,7 +311,7 @@ The High Inferno gate shot at 2560 × 1440 reached 404,924 triangles, 270 draws,
 
 #### Actor and effect checks
 
-The battle camera uses [jointed models](#articulated-creatures) for 36 creatures and the painted guards for the other 153. The guard shader poses each instance independently. Compare the [feathered flyers](#feathered-flyers) with the remaining guards. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
+The battle camera uses [jointed models](#articulated-creatures) for 51 creatures and the painted guards for the other 138. The guard shader poses each instance independently. Compare the [feathered flyers](#feathered-flyers) with the remaining guards. Check wing edges, overlap with the next rank and the gap between the flyer and its ground marker. Record any family that needs an articulated model during the full roster review. Missing guard art still uses the procedural figure.
 
 The [six machines](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleMachine.cs) use procedural parts. At 1440p the authoring targets were about 3,200 triangles for a 95 px engine and 1,600 for a 63 px support piece. The static model audit covers the imported library. Use whole-frame counters to include moving parts, missiles and spell geometry.
 
@@ -501,7 +501,7 @@ weighted surfaces and shared geometry. They have no independent joints.
 #### Articulated creatures
 
 [ADR-749](../../memory-bank/decisions/presentation-battle.md#adr-749-articulated-battle-creatures-2026-12-22)
-covers 36 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
+covers 51 battle models. [CreaturePose](../../src/Core/EternalWars.Core.Domain/Presentation/CreatureRig.cs)
 selects the exact IDs and samples local joint angles. [CreatureMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/CreatureMesh.cs)
 builds one opaque surface per creature. [BattleCreature](../../src/Godot/EternalWars.Godot.Shared/Battle/BattleCreature.cs)
 shares the skin binds and creates a skeleton per stack. Travel turns the body into its path.
@@ -601,6 +601,29 @@ At 2560 × 1440 High the settled crowded Castle view with eight replacements use
 522,743 triangles and 300 draws including 94 shadows. The matched painted infantry
 baseline used 639,774 triangles and 298 draws including 92 shadows. The difference
 covers the whole scene. Use the logged mesh counts above for individual bodies.
+
+#### Four-legged creatures
+
+[BeastMesh](../../src/Godot/EternalWars.Godot.Shared/Battle/BeastMesh.cs) attaches each leg,
+neck and tail to the same skin as the body. The forelegs and opposite haunches step together.
+The paws tuck during the flight arc and reach forward at contact. Fur uses the existing
+bind-space coordinates. Its fine streaks fade with distance. Gorgons use the scale pattern.
+
+| Models | Roster page | Bones | Triangles per body | Camera check |
+|---|---|---:|---:|---|
+| Timber Wolf, Dire Wolf | 12, 13 | 13 | 680 | Look for the pale muzzle, opening jaw and brush tail on both coats. |
+| Hell Hound, Cerberus | 06 | 13, 19 | 804, 1,440 | Follow the separate jaws. The outer heads spread before turning towards the target. |
+| Wolf Rider, Wolf Raider | 09 | 16 | 1,032, 1,052 | Watch the sword lower as the mount bites. The rider remains seated through the stride. |
+| Manticore, Scorpicore | 08 | 18 | 1,348 | Follow the hooked tail over the wing and the point past the shoulder. The Scorpicore has a luminous barb. |
+| Moon Doe, Unicorn | 03 | 11 | 770, 702 | Separate the paired antlers from the single horn. Watch the neck lower into a charge. |
+| Hell Charger, Nightmare | 06 | 11 | 750, 1,078 | Keep the glowing hooves visible below the Nightmare's bronze plates. |
+| Gorgon, Mighty Gorgon | 10 | 10 | 940, 820 | Compare the blunt and pointed scales. Both heads dip before the hit. |
+| Mammoth | 13 | 12 | 1,106 | Watch the trunk curl between the tusks as the head lifts. |
+
+Use the [capture commands](#reproduction) on both tiers. For the counter scenes compare
+frames 34, 37, 40 and 44 with the same seed on the painted baseline. On the pursuit
+routes, the Iron Golem defends after the opposing stack waits. Check the first step,
+the middle of the stride or flight, and the landing before the next round.
 
 #### Crowded deployment
 
@@ -829,6 +852,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 | `game-battle-inferno-budget` | 59, 98 | Inspect the lava channel, breached gate and full frame counters on High at 1440p. |
 | `game-battle-marsh-low`, `game-battle-ice-medium` | 59 | Check Bestiary at 720p without atmosphere and Dungeon on foreign ice with both overlays off. |
 | `game-actor-flight`, `game-actor-rebirth` | 29, 31 | Check the Bone Dragon's lift and ground marker, then the Phoenix returning to its base after retaliation. |
+| `game-actor-pursuit-*` | 22, 31, 43 | Check the Manticore's takeoff, the three heads of Cerberus, the seated Wolf Raider and the Unicorn's stride at 30 fps. |
 | `game-actor-counter-*` | 26, 34, 37, 40–44 | Compare first contact, wind-up and retaliation. The target starts to flash before the attacker finishes recovering. |
 | `game-roster-contrast-*` | 24 | Compare Academy casters on snow and elemental silhouettes on ice and lava with their grass pages. |
 | `game-actor-crossbow` | 36–42 | Watch the Marksman level the stock, fire a second time and recover. Check both hits against the Iron Golem in the log. |
@@ -865,6 +889,7 @@ Inspect the following frames in the captures. Keep the fixture seeds for outcome
 - [x] Compare jointed dragons, mounted troops and Hydras at rest, wind-up, contact and recovery.
 - [x] Review the four feathered pairs, their counterattacks, Phoenix rebirth and Pegasus summoning.
 - [x] Check [weapons on foot](#weapons-on-foot) during first strike, retaliation, aimed release and crowded deployment.
+- [x] Check [four-legged creatures](#four-legged-creatures) at deployment, in pursuit and during retaliation.
 - [x] Check scripted controller focus, activation, return, layered cancellation, deployment, spell targeting and read-only replay.
 - [ ] Repeat the hardware pass with a physical controller. Godot detected no connected pad during the scripted checks.
 - [x] Compare legal targets, opening events and outcomes over TCP, and check battle filtering for an uninvolved seat.

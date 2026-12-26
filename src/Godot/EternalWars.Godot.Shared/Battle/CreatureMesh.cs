@@ -9,7 +9,7 @@ internal sealed partial class CreatureMesh
     internal readonly record struct Joint(string Name, int Parent, Vector3 Pivot, CreatureJoint Motion, float Side);
     internal sealed record Model(ArrayMesh Mesh, Skin Skin, Joint[] Bones, int Triangles);
 
-    private enum Finish { Hide, Metal, Glow, Team }
+    internal enum Finish { Hide, Metal, Glow, Team, Fur }
     private readonly List<Joint> _joints = [];
     private readonly List<Vector3> _points = [];
     private readonly List<Vector3> _normals = [];
@@ -45,6 +45,15 @@ internal sealed partial class CreatureMesh
             case CreatureRig.Crossbow:
                 Infantry(id, rig);
                 break;
+            case CreatureRig.Wolf:
+            case CreatureRig.WolfMount:
+            case CreatureRig.Hound:
+            case CreatureRig.Manticore:
+            case CreatureRig.Courser:
+            case CreatureRig.Gorgon:
+            case CreatureRig.Mammoth:
+                new BeastMesh(this).Build(id, rig);
+                break;
             default: throw new ArgumentOutOfRangeException(nameof(rig));
         }
 
@@ -53,7 +62,7 @@ internal sealed partial class CreatureMesh
         arrays[(int)Mesh.ArrayType.Vertex] = _points.ToArray();
         arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = _paint.ToArray();
-        var scales = rig == CreatureRig.Hydra || (rig == CreatureRig.Dragon && id.StartsWith("dragon-utopia.", StringComparison.Ordinal));
+        var scales = rig is CreatureRig.Hydra or CreatureRig.Gorgon || (rig == CreatureRig.Dragon && id.StartsWith("dragon-utopia.", StringComparison.Ordinal));
         arrays[(int)Mesh.ArrayType.TexUV] = _finishes.Select(f => new Vector2((float)f, scales ? 1 : 0)).ToArray();
         // Paint in bind space so the grain follows a flexing neck, wing or saddle.
         arrays[(int)Mesh.ArrayType.TexUV2] = _points.Select(p =>
@@ -70,7 +79,7 @@ internal sealed partial class CreatureMesh
         return new Model(mesh, skin, [.. _joints], _indices.Count / 3);
     }
 
-    private int Bone(string name, int parent, Vector3 at, CreatureJoint motion, float side = 0)
+    internal int Bone(string name, int parent, Vector3 at, CreatureJoint motion, float side = 0)
     {
         _joints.Add(new Joint(name, parent, at, motion, side));
         return _joints.Count - 1;
@@ -110,7 +119,7 @@ internal sealed partial class CreatureMesh
     }
 
     // Tapered cross sections. The two rings may follow different joints, e.g. a stretched tendon.
-    private void Link(int bone, Color tint, Vector3 a, Vector3 b, float r, float end,
+    internal void Link(int bone, Color tint, Vector3 a, Vector3 b, float r, float end,
         int sides = 6, Finish finish = Finish.Hide, int tip = -1)
     {
         var axis = (b - a).Normalized();
@@ -140,7 +149,7 @@ internal sealed partial class CreatureMesh
         }
     }
 
-    private void Oval(int bone, Color tint, Vector3 centre, Vector3 radius, int sides = 7, Finish finish = Finish.Hide)
+    internal void Oval(int bone, Color tint, Vector3 centre, Vector3 radius, int sides = 7, Finish finish = Finish.Hide)
     {
         var start = _points.Count;
         for (var ring = -1; ring <= 1; ring++)
@@ -167,7 +176,7 @@ internal sealed partial class CreatureMesh
         }
     }
 
-    private void Sail(int bone, Color tint, Vector3 a, Vector3 b, Vector3 c, int tip, Finish finish = Finish.Hide)
+    internal void Sail(int bone, Color tint, Vector3 a, Vector3 b, Vector3 c, int tip, Finish finish = Finish.Hide)
     {
         var n = (c - a).Cross(b - a).Normalized();
         var start = _points.Count;

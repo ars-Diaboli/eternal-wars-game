@@ -34,7 +34,7 @@ internal sealed class BattleCreature
             _skeleton.SetBoneRest(i, new Transform3D(Basis.Identity, position));
         }
         _skeleton.ResetBonePoses();
-        var flying = rig == CreatureRig.Dragon || CreaturePose.Feathered(rig);
+        var flying = rig is CreatureRig.Dragon or CreatureRig.Manticore || CreaturePose.Feathered(rig);
         var scale = extent * (spacing switch
         {
             RankSpacing.Packed => 0.53f,
@@ -44,7 +44,14 @@ internal sealed class BattleCreature
         var hover = flying ? extent * (spacing == RankSpacing.Open ? 0.11f : 0.035f) : 0;
         _skeleton.Position = Vector3.Up * (0.049f + hover);
         _skeleton.Scale = Vector3.One * scale;
-        Height = 0.049f + hover + scale * (rig == CreatureRig.Steed ? 1.37f : 1.25f);
+        var height = rig switch
+        {
+            CreatureRig.Steed or CreatureRig.WolfMount => 1.37f,
+            CreatureRig.Wolf or CreatureRig.Gorgon => 0.95f,
+            CreatureRig.Hound when id == "inferno.hell-hound" => 0.95f,
+            _ => 1.25f,
+        };
+        Height = 0.049f + hover + scale * height;
         _skin.Mesh = model.Mesh;
         _skin.Skin = model.Skin;
         _skin.Skeleton = new NodePath("..");

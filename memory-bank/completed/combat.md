@@ -1,6 +1,8 @@
 # Combat delivery history
 
 ## Phase 2: Armies and combat ✅
+- [x] [Four-legged creatures](../../docs/papers/battle-scene-plan.md#four-legged-creatures) with
+      diagonal strides, independent bites, horn charges, tail strikes and a curling trunk (ADR-749).
 - [x] [Weapons on foot](../../docs/papers/battle-scene-plan.md#weapons-on-foot) with separate grips,
       shields, gauntlets, pike thrusts and aimed bow and crossbow shots (ADR-749).
 - [x] [Feathered flyers](../../docs/papers/battle-scene-plan.md#feathered-flyers) with folding wings,
