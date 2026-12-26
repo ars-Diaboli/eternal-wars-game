@@ -1,6 +1,5 @@
 shader_type spatial;
 
-#include "model_mip.gdshaderinc"
 instance uniform float battle_flash = 0.0;
 // x is the signed upper-body turn, y the stride, z the wing stroke, w the combat lighting weight.
 instance uniform vec4 battle_pose = vec4(0.0);
@@ -72,7 +71,7 @@ void vertex() {
 }
 
 void fragment() {
-    vec3 pigment = sample_scenery_texture(paint, UV).rgb;
+    vec3 pigment = texture(paint, UV).rgb;
     ALBEDO = pigment * 0.74;
     float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
     EMISSION = pigment * 0.54 + vec3(0.18, 0.14, 0.10) * edge;

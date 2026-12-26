@@ -1,7 +1,6 @@
 // The instance colour carries the hero screen's rarity tint in linear space.
 shader_type spatial;
 render_mode cull_back;
-#include "model_mip.gdshaderinc"
 
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 varying float pulse;
@@ -13,7 +12,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 art = sample_scenery_texture(paint, UV).rgb;
+	vec3 art = texture(paint, UV).rgb;
 	float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = smoothstep(0.23, 0.9, grazing);
 	ALBEDO = art;

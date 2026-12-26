@@ -451,7 +451,7 @@ The rules exist. The screen needs **read models** and a few **commands**:
   - Forward+, one directional light with shadows, a reflection probe per scene, SSAO, volumetric fog, and bloom on magic only;
   - baked ambient occlusion in each model's texture (the buildings change, so a baked lightmap of the whole scene does not fit);
   - a budget per scene at full build, the whole frame counted: **≤ 1.5 M triangles, ≤ 2,000 draw calls** (the depth pass and the
-    shadow cascades included), **≤ 1 GB of video memory** for the game, 60 fps at 1440p on the reference PC and 40 on the Deck, opening
+    shadow cascades included), the [whole-game preset memory limit](../technical/performance.md#game-timing), 60 fps at 1440p on the reference PC and 40 on the Deck, opening
     within a second; the overlay on F3 shows each against its limit (ADR-308);
   - LOD on everything;
   - a Deck preset: half-resolution fog, no SSAO, shadows at 2048.

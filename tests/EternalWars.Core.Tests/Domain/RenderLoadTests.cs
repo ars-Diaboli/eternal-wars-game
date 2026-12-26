@@ -14,7 +14,7 @@ public class RenderLoadTests
     private static readonly FrameStats Smooth = FrameStats.Of([10, 10, 10, 10]);
 
     private static readonly RenderLoad Within = new(
-        GameTimings.DrawCallBudget, GameTimings.PrimitiveBudget, GameTimings.VideoMemoryBudgetBytes, Nodes: 9000, OrphanNodes: 3, Batches: 400);
+        GameTimings.DrawCallBudget, GameTimings.PrimitiveBudget, 1_900L * Megabyte, Nodes: 9000, OrphanNodes: 3, Batches: 400);
 
     private static GameTimings Game(RenderLoad? idle = null, RenderLoad? peak = null, RenderLoad? end = null) =>
         new("test map", 3000, Smooth, Smooth, FrameStats.Of([120, 80]), Smooth, Kept: 4, Redrawn: 20)
@@ -139,11 +139,11 @@ public class RenderLoadTests
             Game(end: Within with { OrphanNodes = Within.OrphanNodes + 2 }).Misses());
 
     [Theory]
-    [InlineData(GamePerfProfile.Standard, GraphicsQuality.High, 3700)]
-    [InlineData(GamePerfProfile.Standard, GraphicsQuality.Medium, 1900)]
-    [InlineData(GamePerfProfile.Standard, GraphicsQuality.Low, 900)]
-    [InlineData(GamePerfProfile.Rx7900XtHigh, GraphicsQuality.High, 3700)]
-    [InlineData(GamePerfProfile.Zen4Low, GraphicsQuality.Low, 900)]
+    [InlineData(GamePerfProfile.Standard, GraphicsQuality.High, 5700)]
+    [InlineData(GamePerfProfile.Standard, GraphicsQuality.Medium, 3800)]
+    [InlineData(GamePerfProfile.Standard, GraphicsQuality.Low, 1900)]
+    [InlineData(GamePerfProfile.Rx7900XtHigh, GraphicsQuality.High, 5700)]
+    [InlineData(GamePerfProfile.Zen4Low, GraphicsQuality.Low, 1900)]
     public void GameMemoryLimitFollowsGraphicsAtIdleAndDuringPanning(GamePerfProfile profile, GraphicsQuality graphics, int mb)
     {
         var exact = Within with { VideoMemoryBytes = mb * Megabyte };
@@ -156,26 +156,28 @@ public class RenderLoadTests
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void EditorMemoryLimitAppliesAtIdleAndAfterPainting(bool rollout)
+    [InlineData(true, GraphicsQuality.Medium, 5700)]
+    [InlineData(false, GraphicsQuality.Medium, 5700)]
+    [InlineData(true, GraphicsQuality.High, 7700)]
+    [InlineData(false, GraphicsQuality.High, 7700)]
+    public void EditorMemoryLimitAppliesAtIdleAndAfterPainting(bool rollout, GraphicsQuality graphics, int mb)
     {
-        const long limit = 5_500L * Megabyte;
+        var limit = mb * Megabyte;
         var exact = Within with { VideoMemoryBytes = limit };
         var over = exact with { VideoMemoryBytes = limit + 1 };
         var editor = new EditorTimings("test map", 1200, 200, Smooth, FrameStats.Of([6, 6]), Smooth, 20, 90)
         {
-            Rx7900Xt = true, LodRollout = rollout, IdleLoad = exact, EndLoad = exact,
+            Rx7900Xt = true, LodRollout = rollout, Graphics = graphics, IdleLoad = exact, EndLoad = exact,
         };
         Assert.Empty(editor.Misses());
-        Assert.Contains("5,500 MB video", editor.Text(), StringComparison.Ordinal);
+        Assert.Contains(FormattableString.Invariant($"{mb:N0} MB video"), editor.Text(), StringComparison.Ordinal);
         Assert.Equal(2, (editor with { IdleLoad = over, EndLoad = over }).Misses().Count);
     }
 
     [Fact]
     public void TheEditor_OverAFrameBudget_MissesIt()
     {
-        var within = new RenderLoad(EditorTimings.DrawCallBudget, EditorTimings.PrimitiveBudget, EditorTimings.VideoMemoryBudgetBytes, 5000, 2, 300);
+        var within = new RenderLoad(EditorTimings.DrawCallBudget, EditorTimings.PrimitiveBudget, 7_700L * Megabyte, 5000, 2, 300);
         var timings = new EditorTimings("test map", 1200, 200, Smooth, Smooth, Smooth, 20, 90) { IdleLoad = within, EndLoad = within };
 
         Assert.Empty(timings.Misses());

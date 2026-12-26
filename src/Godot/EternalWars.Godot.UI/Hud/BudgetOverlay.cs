@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Godot.Shared.Effects;
 using Godot;
@@ -39,6 +40,8 @@ public partial class BudgetOverlay : CanvasLayer
         Visible = false;
     }
 
+    public GraphicsQuality Graphics { get; set; } = GraphicsQuality.High;
+
     /// <summary>Where it is measured: the Deck when the game runs on one.</summary>
     public static BudgetTarget Target => OS.GetEnvironment("SteamDeck") == "1" ? BudgetTarget.SteamDeck : BudgetTarget.ReferencePc;
 
@@ -69,7 +72,6 @@ public partial class BudgetOverlay : CanvasLayer
         AddChild(panel);
         var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         panel.AddChild(column);
-        _title.Text = $"Town scene budget ({(Target == BudgetTarget.SteamDeck ? "Steam Deck" : "reference PC")})";
         column.AddChild(_title);
         _grid.AddThemeConstantOverride("h_separation", 16);
         column.AddChild(_grid);
@@ -151,7 +153,8 @@ public partial class BudgetOverlay : CanvasLayer
                 _viewport, RenderingServer.ViewportRenderInfoType.Shadow, RenderingServer.ViewportRenderInfo.DrawCallsInFrame),
             OpenMilliseconds = OpenTime?.Invoke(),
         };
-        var lines = TownSceneBudget.Lines(Last, Target);
+        _title.Text = $"{Graphics} scene budget ({(Target == BudgetTarget.SteamDeck ? "Steam Deck" : "reference PC")})";
+        var lines = TownSceneBudget.Lines(Last, Target, Graphics);
         for (var row = 0; row < _rows.Count; row++)
         {
             var (name, value, limit) = _rows[row];
@@ -166,7 +169,7 @@ public partial class BudgetOverlay : CanvasLayer
         if (LogNumbers)
         {
             var showing = Showing?.Invoke();
-            GD.Print($"Budget [{showing ?? "-"}]: {TownSceneBudget.Describe(Last, Target)}");
+            GD.Print($"Budget [{showing ?? "-"}]: {TownSceneBudget.Describe(Last, Target, Graphics)}");
 
             // A scene (the map, a battle, a town) over a count of the budget fails the run that measures it (a smoke with --budget, ADR-521),
             // once a scene: the counts do not depend on the machine's speed. The times are this machine's (and a movie's are not real),

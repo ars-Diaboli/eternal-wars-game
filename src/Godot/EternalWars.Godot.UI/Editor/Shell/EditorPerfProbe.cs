@@ -2,6 +2,7 @@ using System.Diagnostics;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Settings;
 using EternalWars.Godot.Shared;
 using Godot;
 
@@ -18,6 +19,7 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// <param name="Contents">What the map holds, for the report: its objects, the scenery among them and the ground clutter drawn (ADR-425).</param>
 /// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
 /// <param name="BuildingLater">Whether the map view is still building the levels not shown (ADR-533).</param>
+/// <param name="Graphics">Editor budget tier.</param>
 /// <param name="ShowLevel">Shows a level of the map, as the level switch does.</param>
 public sealed record EditorPerfHost(
     Action<string> Open,
@@ -30,6 +32,7 @@ public sealed record EditorPerfHost(
     Func<string> Contents,
     Func<int> Batches,
     Func<bool> BuildingLater,
+    GraphicsQuality Graphics,
     Action<int> ShowLevel);
 
 /// <summary>
@@ -333,6 +336,7 @@ public partial class EditorPerfProbe : Node
             $"{Path.GetFileName(_map)}, {map.Width} × {map.Height}, {map.Levels} level(s), {_host.Contents()}", _openMs, _readMs,
             FrameStats.Of(_idle), FrameStats.Of(_painting), FrameStats.Of(_validating), snapshotMs, validateMs, _checked)
         {
+            Graphics = _host.Graphics,
             Rx7900Xt = LaunchArguments.PerfEditorRx7900Xt,
             LodRollout = LaunchArguments.PerfEditorLodRollout,
             IdleLoad = _idleLoad, EndLoad = RenderLoads.Sample(_host.Batches(), GetViewport()),

@@ -103,7 +103,8 @@ public static class LaunchArguments
     internal static bool ProceduralClouds { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-procedural-clouds");
     internal static bool FullShadowReach { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--geometry-full-shadow-reach");
     internal static bool StaticShadows { get; } = OS.GetCmdlineUserArgs().Contains("--static-shadows");
-    internal static bool NativeShadows { get; } = OS.GetCmdlineUserArgs().Contains("--native-shadows");
+    internal static bool CachedShadows { get; } = !OS.GetCmdlineUserArgs().Contains("--native-shadows")
+        && (StaticShadows || OS.GetCmdlineUserArgs().Contains("--cached-shadows"));
 
     // Independent controls for matched adventure rendering checks (ADR-719).
     internal static bool NoContactShadows { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-contact-shadows");
@@ -117,10 +118,10 @@ public static class LaunchArguments
     internal static bool LegacyLeafMips { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-leaf-mips");
     internal static bool LegacySpecular { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-specular");
     internal static bool LegacyGtao { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-gtao");
-    internal static bool NoTerrainBlend { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-terrain-blend");
     internal static bool LegacyTreeSubmission { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-tree-submission");
     internal static bool LegacyTreeWind { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-tree-wind");
     internal static bool LegacyEdgeFog { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--legacy-edge-fog");
+    internal static bool NoTerrainBlend { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-terrain-blend");
     internal static bool NoMapBounce { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-map-bounce");
     internal static bool FixedParticles { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--fixed-particles");
     internal static bool NoMapTaa { get; } = OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--no-map-taa");
@@ -148,9 +149,9 @@ public static class LaunchArguments
     /// </summary>
     public static int? PerfSwitches => int.TryParse(Value("--perf-switches="), out var switches) && switches > 0 ? switches : null;
 
-    public static bool PerfReveal { get; } = OS.GetCmdlineUserArgs().Contains("--perf-reveal");
     public static int? PerfZoom { get; } = int.TryParse(Value("--perf-zoom="), out var zoom) && zoom is 7 or 15 or 28 ? zoom : null;
 
+    public static bool PerfReveal { get; } = OS.GetCmdlineUserArgs().Contains("--perf-reveal");
 
     public static bool PerfEditorRx7900Xt => OS.GetCmdlineUserArgs().Contains("--perf-editor-rx7900xt");
     public static bool PerfEditorLodRollout => OS.GetCmdlineUserArgs().Contains("--perf-editor-lod-rollout");

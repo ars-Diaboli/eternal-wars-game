@@ -181,7 +181,7 @@ public enum GraphicsQuality
 /// <summary>Adventure map resolution choices in Graphics menu order. UI resolution is independent.</summary>
 public enum MapScaling
 {
-    /// <summary>Dynamic on integrated graphics, fixed elsewhere.</summary>
+    /// <summary>Adapt from native resolution on integrated graphics, fixed elsewhere.</summary>
     Auto,
 
     /// <summary>Always use the graphics preset's resolution.</summary>
@@ -194,7 +194,7 @@ public enum MapScaling
     Fsr2,
 }
 
-/// <summary>How far the adventure map keeps finer scenery geometry and textures (ADR-673).</summary>
+/// <summary>How far the adventure map keeps finer scenery geometry (ADR-673).</summary>
 public enum SceneryLodQuality
 {
     /// <summary>Keeps finer scenery farther from the camera.</summary>

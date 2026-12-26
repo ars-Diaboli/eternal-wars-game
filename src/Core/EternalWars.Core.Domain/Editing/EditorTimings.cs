@@ -1,5 +1,6 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Domain.Editing;
 
@@ -61,7 +62,7 @@ public sealed record EditorTimings(
 
     /// <summary>The RX 7900 XT reference applies to both supported editor texture tiers (ADR-705).</summary>
     public bool Rx7900Xt { get; init; }
-    public double TargetFps => Rx7900Xt ? 120 : PaintFps;
+    public double TargetFps => Rx7900Xt ? 90 : PaintFps;
 
     /// <summary>Report slow painting separately during the catalog rollout. Missing measurements still fail (ADR-713).</summary>
     public bool LodRollout { get; init; }
@@ -72,15 +73,16 @@ public sealed record EditorTimings(
     /// <summary>
     /// The most a frame of the timed map may cost the renderer in the editor (ADR-521): counts, which do not depend on the machine's speed, for the benchmark
     /// map at the project's window size, set a tenth over what that map cost; the primitives and video memory since raised by the owner to leave room
-    /// for the nature packs and full-map editing (ADR-563, ADR-724).
+    /// for the nature packs and full-map editing (ADR-563, ADR-748).
     /// </summary>
-    public static RenderBudget FrameBudget { get; } = new(DrawCalls: DrawCallBudget, Primitives: PrimitiveBudget, VideoMemoryBytes: VideoMemoryBudgetBytes);
+    public RenderBudget FrameBudget => new(DrawCallBudget, PrimitiveBudget,
+        (Graphics == GraphicsQuality.Medium ? 5_700L : 7_700L) * 1024 * 1024);
 
     // The nature models (ADR-554), on generator 28's map: 3,226 draw calls, 6,452,011 primitives and 931–950 MB after the stroke; on generator
     // 32's, before ADR-563's simplification, 3,346 draw calls, 8,679,717 primitives and 1,288 MB.
     public const long DrawCallBudget = 3_550;
     public const long PrimitiveBudget = 11_000_000; // the owner's (ADR-563)
-    public const long VideoMemoryBudgetBytes = 5_500L * 1024 * 1024; // both editor presets (ADR-724)
+    public GraphicsQuality Graphics { get; init; } = GraphicsQuality.High;
 
     /// <summary>The renderer's and the tree's numbers on the last idle frame; null when not sampled.</summary>
     public RenderLoad? IdleLoad { get; init; }

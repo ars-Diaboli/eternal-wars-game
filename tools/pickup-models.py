@@ -278,6 +278,13 @@ def chest():
     for i in range(5):
         coin(rand(-.25,.04),.003*i,rand(.34,.404),.052)
 
+    # Raised escutcheon on the open lid, separate from the animated treasure.
+    for s in sides:
+        spike((0,.676,-.171),(s*.232,.656,-.171),.044,gold)
+    strip((0,.606,-.171),(0,.696,-.171),bronze,[(0,.089),(.72,.127),(1,.108)],8)
+    rod((0,.695,-.171),(0,.711,-.171),.094,gold,8)
+    strip((0,.710,-.171),(0,.77,-.171),"098981",[(0,.073),(.38,.078),(1,.041)],6)
+
 
 def mage():
     for lid in (False,True):
@@ -311,6 +318,14 @@ def mage():
         box(.208,y,.094,.2,.018,.296,bark)
     loop(.208,.39,.094,.06,.008,gold,count=8)
 
+    # A sapphire set in the centre of the lid's star, following the open lid.
+    setting = len(faces)
+    strip((0,.338,0),(0,.38,0),silver,[(0,.088),(.7,.117),(1,.103)],8)
+    strip((0,.38,0),(0,.487,0),blue,[(0,.085),(.4,.094),(1,.042)],6)
+    for s in sides:
+        spike((s*.088,.365,0),(s*.075,.468,0),.026,gold)
+    rotate(setting,-.61,0,(0,.27,-.354))
+
 
 def pandora():
     strip((0,0,0),(0,.82,0),"191727",[(0,.144),(.44,.408),(.5,.408),(1,.013)],8)
@@ -332,6 +347,12 @@ def pandora():
     spike((0,.391,.453),(0,.331,.477),.017,bronze)
     rod((-.032,.302,.45),(.032,.302,.45),.005,bark)
     rotate(mask,-.46,0,(0,.35,.4))
+
+    # Seal the apex with a slit pupil inside an almond-shaped gold bezel.
+    strip((0,.66,0),(0,.824,0),"98122e",[(0,.071),(.6,.162),(1,.113)],10,aspect=.62)
+    for s in sides:
+        curve([(.211*cos(t),.78,s*.109*sin(t)) for t in np.linspace(0,pi,9)],.021,gold)
+    strip((0,.817,0),(0,.847,0),dark,[(0,.028),(1,.019)],6,aspect=2.7)
 
 
 def wagon():

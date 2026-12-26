@@ -34,10 +34,10 @@ internal static class Foliage
         leaves.GetShaderParameter("alpha_scissor").AsSingle() > 0f;
 
     public static bool SupportsBatchParameters(Mesh mesh) => mesh.GetSurfaceCount() > 0 &&
-        Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && SupportsTextureSide(material));
+        Enumerable.Range(0, mesh.GetSurfaceCount()).All(i => mesh.SurfaceGetMaterial(i) is ShaderMaterial material && SupportsSurfaceParameters(material));
 
-    /// <summary>A cached mesh copy whose materials accept its geometry-LOD batch's texture-side cap.</summary>
-    public static Mesh TextureLod(Mesh source)
+    /// <summary>Share the static scenery shader for seasonal finishes on reviewed meshes.</summary>
+    public static Mesh ScenerySurface(Mesh source)
     {
         if (SceneryLod.BiasOf(source) <= 0f || SupportsBatchParameters(source))
         {
@@ -48,7 +48,7 @@ internal static class Foliage
         {
             if (mesh is not ArrayMesh sourceArray)
             {
-                throw new InvalidDataException("A reviewed scenery LOD needs an array mesh for texture detail.");
+                throw new InvalidDataException("A reviewed scenery LOD needs an array mesh for scenery finishes.");
             }
 
             ArrayMesh? copy = null;
@@ -56,7 +56,7 @@ internal static class Foliage
             for (var surface = 0; surface < sourceArray.GetSurfaceCount(); surface++)
             {
                 var original = sourceArray.SurfaceGetMaterial(surface);
-                var adapted = TextureLod(original, bounds);
+                var adapted = ScenerySurface(original, bounds);
                 if (adapted == original) continue;
                 copy ??= (ArrayMesh)sourceArray.Duplicate();
                 copy.SurfaceSetMaterial(surface, adapted);
@@ -66,8 +66,8 @@ internal static class Foliage
         });
     }
 
-    /// <summary>A cached material compatible with the per-instance cap, or null when the mesh uses Godot's default surface.</summary>
-    public static Material? TextureLod(Material? source, Aabb bounds)
+    /// <summary>Preserve authored shaders and adapt plain surfaces for seasonal finishes.</summary>
+    public static Material? ScenerySurface(Material? source, Aabb bounds)
     {
         if (source is null)
         {
@@ -76,8 +76,7 @@ internal static class Foliage
 
         if (source is ShaderMaterial shader)
         {
-            // Full-colour materials share the mip floor. Procedural effects,
-            // including the portal and mill, have no model texture to cap.
+            // Authored and procedural materials keep their original shading.
             if (shader.Shader?.ResourcePath is "res://shared/shaders/mine_mineral.gdshader"
                 or "res://shared/shaders/artifact.gdshader" or "res://shared/shaders/guard_idle.gdshader"
                 or "res://shared/shaders/site_portal.gdshader" or "res://shared/shaders/site_machinery.gdshader"
@@ -85,19 +84,19 @@ internal static class Foliage
                 or "res://shared/shaders/coin_gold.gdshader" or "res://shared/shaders/chest_jewels.gdshader"
                 or "res://shared/shaders/red_crystal.gdshader" or "res://shared/shaders/campfire.gdshader"
                 or "res://shared/shaders/site_glow.gdshader") return shader;
-            return SupportsTextureSide(shader) ? shader : throw new InvalidDataException(
-                $"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
+            return SupportsSurfaceParameters(shader) ? shader : throw new InvalidDataException(
+                $"A reviewed scenery LOD has a material without scenery surface support: {source.ResourceName}.");
         }
 
         if (source is not BaseMaterial3D plain)
         {
-            throw new InvalidDataException($"A reviewed scenery LOD has a material without texture detail support: {source.ResourceName}.");
+            throw new InvalidDataException($"A reviewed scenery LOD has a material without scenery surface support: {source.ResourceName}.");
         }
 
-        // A 256 px building atlas already satisfies every cap. Keep its opaque
+        // Keep the small building atlases on their original opaque
         // depth pass and avoid duplicating a mesh just to install a no-op shader.
         if (plain.ResourceName is "Alloy" or "Timber" or "Weathered" &&
-            FitsAllLevels(plain.AlbedoTexture) && FitsAllLevels(plain.NormalTexture) && FitsAllLevels(plain.RoughnessTexture))
+            SmallAtlas(plain.AlbedoTexture) && SmallAtlas(plain.NormalTexture) && SmallAtlas(plain.RoughnessTexture))
             return plain;
 
         // Glass, burning coals and glowing inlays have no texture and need their original blend/emission.
@@ -109,8 +108,8 @@ internal static class Foliage
         var key = (BaseY: bounds.Position.Y, Height: bounds.Size.Y);
         if (!variants.TryGetValue(key, out var adapted))
         {
-            adapted = Surface(plain, key.BaseY, key.Height, 0f, textureLod: true);
-            if (adapted is not ShaderMaterial compatible || !SupportsTextureSide(compatible))
+            adapted = Surface(plain, key.BaseY, key.Height, 0f, staticScenery: true);
+            if (adapted is not ShaderMaterial compatible || !SupportsSurfaceParameters(compatible))
             {
                 throw new InvalidDataException($"A reviewed scenery LOD could not convert material {source.ResourceName}.");
             }
@@ -120,7 +119,7 @@ internal static class Foliage
 
         return adapted;
 
-        static bool FitsAllLevels(Texture2D? texture) => texture is null ||
+        static bool SmallAtlas(Texture2D? texture) => texture is null ||
             Math.Max(texture.GetWidth(), texture.GetHeight()) <= ModelTextureSets.Light;
     }
 
@@ -173,21 +172,21 @@ internal static class Foliage
 
     // A single-surface model can put the finish directly on its region batch.
     public static Material Surface(Material original, float baseY, float height, float sway, bool snow = false, int mill = 0, bool tree = false,
-        RegionalFinish region = RegionalFinish.Plain, bool textureLod = false)
+        RegionalFinish region = RegionalFinish.Plain, bool staticScenery = false)
     {
         if ((_shader ??= GD.Load<Shader>(ShaderPath)) is not { } shader)
         {
             return original;
         }
 
-        var sceneryShader = textureLod ? (_sceneryShader ??= GD.Load<Shader>(SceneryShaderPath)) : null;
+        var sceneryShader = staticScenery ? (_sceneryShader ??= GD.Load<Shader>(SceneryShaderPath)) : null;
         var surfaceShader = mill != 0 ? (_millShader ??= GD.Load<Shader>("res://shared/shaders/mill.gdshader")) : sceneryShader ?? shader;
         if (surfaceShader is null)
         {
             return original;
         }
 
-        if (original is ShaderMaterial swaying && SupportsTextureSide(swaying))
+        if (original is ShaderMaterial swaying && SupportsSurfaceParameters(swaying))
         {
             var dressed = (ShaderMaterial)swaying.Duplicate();
             if (!snow) dressed.SetShaderParameter("region_finish", (int)region);
@@ -248,7 +247,7 @@ internal static class Foliage
 
         // A cut-out leaf lets a little light through (ADR-554).
         material.SetShaderParameter("backlight", plain.Transparency == BaseMaterial3D.TransparencyEnum.AlphaScissor ? 0.25f : 0f);
-        if (textureLod)
+        if (staticScenery)
         {
             ApplyEmission(material, plain);
             material.SetShaderParameter("cull_backfaces", plain.CullMode == BaseMaterial3D.CullModeEnum.Back);
@@ -296,7 +295,7 @@ internal static class Foliage
         material.SetShaderParameter("multiply_emission", plain.EmissionOperator == BaseMaterial3D.EmissionOperatorEnum.Multiply);
     }
 
-    private static bool SupportsTextureSide(ShaderMaterial material)
+    private static bool SupportsSurfaceParameters(ShaderMaterial material)
     {
         var foliage = _shader ??= GD.Load<Shader>(ShaderPath);
         var scenery = _sceneryShader ??= GD.Load<Shader>(SceneryShaderPath);

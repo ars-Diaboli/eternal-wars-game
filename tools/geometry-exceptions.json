@@ -1,0 +1,11 @@
+[
+  {
+    "Model": "objects/object_chest.glb",
+    "Group": "pickup",
+    "Cap": 3000,
+    "Maximum": 10622,
+    "Sha256": "b07db4fb1bb6812ebf3263f8bdcc9784a6e2a2bf8af8d8d86655ed119e9d054d",
+    "Reason": "A teal crest frames the open lid while the brass trim, individual coins and gems remain visible.",
+    "Evidence": "interactables-2026-12-26.md"
+  }
+]

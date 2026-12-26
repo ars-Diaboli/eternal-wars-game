@@ -118,7 +118,12 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] Play the [sixteen shipped map files](../docs/content/shipped-maps.md#map-files) with people (ADR-759): pacing, the strength of the guards and the quests.
 - [ ] Rework the [remaining scenery families](../docs/papers/asset-reuse-production.md#remaining-families),
   starting with ice and snow, then workshops and industrial districts.
-- [ ] Reach the [editor painting target](../docs/papers/geometry-catalog-2026-12-20.md#editor) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713).
+- [x] Apply [preset video memory and integrated performance targets](../docs/technical/performance.md#game-timing) and shorten integrated checks (ADR-748).
+- [x] Use [native mip sampling and shadows](../docs/technical/geometry.md#map-pilot-levels), full Medium textures and preset scene budgets (ADR-750).
+- [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).
+- [x] Reassess [intake caps and projected triangle area](../docs/papers/geometry-intake-2026-12-22.md) under the integrated targets (ADR-643, ADR-648, ADR-748).
+- [x] Use [native resolution with adaptive fallback](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering) on integrated Auto and allow shared [geometry levels](../docs/technical/geometry.md#lod-targets-for-future-models) (ADR-752).
+- [ ] Reach the [editor painting target](../docs/technical/performance.md#editor-timing) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713, ADR-748).
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 

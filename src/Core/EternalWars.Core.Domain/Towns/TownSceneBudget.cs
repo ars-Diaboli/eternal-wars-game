@@ -1,4 +1,6 @@
 using System.Globalization;
+using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Domain.Towns;
 
@@ -55,9 +57,6 @@ public static class TownSceneBudget
     /// <summary>Draw calls in a frame, the depth pass and the shadow cascades included (the greybox towns draw 850 to 1,450).</summary>
     public const long DrawCalls = 2_000;
 
-    /// <summary>The game's video memory in use while the town scene shows, in bytes: 1 GiB.</summary>
-    public const long VideoMemoryBytes = 1L << 30;
-
     /// <summary>The time the town scene may take to open (TOWN-23, ADR-306).</summary>
     public const double OpenMilliseconds = 1000;
 
@@ -68,17 +67,18 @@ public static class TownSceneBudget
     /// The overlay's lines for a frame: triangles, draw calls, video memory, frame time (with the processor's and the graphics card's), and the
     /// town scene's opening time while one shows.
     /// </summary>
-    public static IReadOnlyList<BudgetLine> Lines(FrameSample sample, BudgetTarget target)
+    public static IReadOnlyList<BudgetLine> Lines(FrameSample sample, BudgetTarget target, GraphicsQuality graphics)
     {
         ArgumentNullException.ThrowIfNull(sample);
         var frame = FrameMilliseconds(target);
+        var videoLimit = GraphicsLevel.VideoMemoryBytes(graphics);
         List<BudgetLine> lines =
         [
             new("Triangles", Count(sample.Triangles), Count(Triangles), (double)sample.Triangles / Triangles) { IsCount = true },
             new(
                 "Draw calls", sample.ShadowDrawCalls is { } shadows ? $"{Count(sample.DrawCalls)} ({Count(shadows)} shadows)" : Count(sample.DrawCalls),
                 Count(DrawCalls), (double)sample.DrawCalls / DrawCalls) { IsCount = true },
-            new("Video memory", Megabytes(sample.VideoMemoryBytes), Megabytes(VideoMemoryBytes), (double)sample.VideoMemoryBytes / VideoMemoryBytes) { IsCount = true },
+            new("Video memory", Megabytes(sample.VideoMemoryBytes), Megabytes(videoLimit), (double)sample.VideoMemoryBytes / videoLimit) { IsCount = true },
             new(
                 "Frame time",
                 $"{Milliseconds(sample.FrameMilliseconds)} (CPU {Milliseconds(sample.CpuMilliseconds)}, GPU {Milliseconds(sample.GpuMilliseconds)})",
@@ -93,8 +93,8 @@ public static class TownSceneBudget
     }
 
     /// <summary>A frame's numbers on one line, for a log or a report.</summary>
-    public static string Describe(FrameSample sample, BudgetTarget target) =>
-        string.Join("; ", Lines(sample, target).Select(l => $"{l.Label.ToLowerInvariant()} {l.Value} of {l.Limit}{(l.Over ? " OVER" : "")}"));
+    public static string Describe(FrameSample sample, BudgetTarget target, GraphicsQuality graphics) =>
+        string.Join("; ", Lines(sample, target, graphics).Select(l => $"{l.Label.ToLowerInvariant()} {l.Value} of {l.Limit}{(l.Over ? " OVER" : "")}"));
 
     private static string Count(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 

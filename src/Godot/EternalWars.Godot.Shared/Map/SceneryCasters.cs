@@ -21,7 +21,7 @@ internal sealed class SceneryCasters(MultiMeshInstance3D owner, ShadowFrustum vi
     private ArrayMesh? _farMesh;
     private int _nearLeaves;
     private int _farLeaves;
-    private readonly StaticShadowCache? _cache = tree is null && !LaunchArguments.NativeShadows
+    private readonly StaticShadowCache? _cache = tree is null && LaunchArguments.CachedShadows
         ? StaticShadowCache.For(owner) : null;
 
     private static bool IsTree(string name) => name.StartsWith("tree_", StringComparison.Ordinal)

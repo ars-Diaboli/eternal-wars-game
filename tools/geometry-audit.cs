@@ -2,6 +2,7 @@
 #:project ../src/Core/EternalWars.Core.Data/EternalWars.Core.Data.csproj
 using System.Globalization;
 using System.Numerics;
+using System.Security.Cryptography;
 using System.Text.Json;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Objects;
@@ -16,12 +17,13 @@ if (args is ["--self-test"])
     Tests.Run();
     return 0;
 }
-if (args is not ([] or ["--report", _]))
+if (args is not ([] or ["--report" or "--review", _]))
 {
-    Console.Error.WriteLine("dotnet run --file tools/geometry-audit.cs -- [--report output.csv | --self-test]");
+    Console.Error.WriteLine("dotnet run --file tools/geometry-audit.cs -- [--report output.csv | --review output.csv | --self-test]");
     return 2;
 }
 
+var review = args is ["--review", _];
 var rows = new List<Result>();
 var copies = 0;
 var placements = new Placements();
@@ -41,7 +43,7 @@ foreach (var file in files)
     {
         var key = path + (mesh.Part is null ? "" : "#" + mesh.Part);
         // Budget a shared mesh at its smallest nominal placement. Never count its finishes as extra geometry.
-        var samples = placements.For(path, mesh).Select(p => Result.Measure(key, mesh, p));
+        var samples = placements.For(path, mesh).Select(p => Result.Measure(key, mesh, p, review));
         rows.Add(samples.OrderBy(r => r.Side).ThenBy(r => r.Use, StringComparer.Ordinal).First());
     }
 }
@@ -54,29 +56,62 @@ var required = SceneryArt.Default.Models.Where(p => p.Role == SceneryRole.Clutte
 foreach (var plant in required.Except(baked))
     throw new InvalidDataException($"Missing {plant} from ground_cover.glb. Run ground-cover.py.");
 Console.WriteLine($"{rows.Count} meshes, {copies} identical light copies, {rows.Count(r => r.Over)} over cap.");
-if (args is ["--report", var report])
+// ADR-763: keep reviewed exceptions visible as overages. Never edit the legacy inventory.
+var approvals = JsonSerializer.Deserialize<GeometryApproval[]>(File.ReadAllText("tools/geometry-exceptions.json"))
+    ?? throw new InvalidDataException("Expected a list of geometry exceptions.");
+var approved = new Dictionary<string, int>(StringComparer.Ordinal);
+var byKey = rows.ToDictionary(r => r.Key, StringComparer.Ordinal);
+var errors = 0;
+foreach (var entry in approvals)
+{
+    if (string.IsNullOrWhiteSpace(entry.Model) || !byKey.TryGetValue(entry.Model, out var row) || !entry.Matches(row)
+        || !File.Exists(Path.Combine("docs/papers", entry.Evidence))
+        || !entry.MatchesBytes(File.ReadAllBytes(Path.Combine(root, row.Key))) || !approved.TryAdd(row.Key, entry.Maximum))
+    {
+        Console.Error.WriteLine($"Invalid, stale or duplicate geometry exception for {entry.Model}. Check the model, cap, count, hash and review.");
+        errors++;
+        continue;
+    }
+    Console.WriteLine($"Reviewed exception: {row.Key}, {row.Triangles} triangles (cap {row.Cap}). {entry.Reason} See {entry.Evidence}.");
+}
+if (args is ["--report" or "--review", var report])
 {
     if (Path.GetFullPath(report).StartsWith(Path.GetFullPath("docs/papers/geometry-"), StringComparison.OrdinalIgnoreCase))
         throw new ArgumentException("Write the new report under .shots. Keep the dated survey intact.");
     using var output = new StreamWriter(report);
-    output.WriteLine(Result.Header);
+    output.WriteLine(review ? Result.ReviewHeader : Result.Header);
     foreach (var row in rows.OrderByDescending(r => r.Over).ThenByDescending(r => r.Travel.Tiny).ThenBy(r => r.Key, StringComparer.Ordinal))
-        output.WriteLine(row.Csv());
-    return 0;
+        output.WriteLine(review ? row.ReviewCsv(approved.GetValueOrDefault(row.Key)) : row.Csv());
+    if (!review) return 0;
+    var runtime = rows.Where(r => r.Cap > 0).ToArray();
+    Console.WriteLine($"Travel review of {runtime.Length} runtime meshes at 15 m, 1440p. " +
+        $"{runtime.Count(r => r.Over && r.Triangles <= r.PlayCap)} existing overages would fit the projected band. " +
+        $"{runtime.Count(r => r.Flag2)} flagged at 2 px², {runtime.Count(r => r.Flag1)} at 1 px². Intake unchanged.");
 }
 
 // The dated report is read-only debt. Never regenerate it to admit an asset.
 var legacy = File.ReadLines(baseline).Skip(1).Select(line => line.Split(','))
     .ToDictionary(c => c[0], c => (Triangles: int.Parse(c[3], CultureInfo.InvariantCulture), Cap: int.Parse(c[4], CultureInfo.InvariantCulture)));
-var errors = 0;
 foreach (var row in rows.Where(r => r.Over))
 {
     var old = legacy.GetValueOrDefault(row.Key);
-    if (Budget.Accept(row.Triangles, row.Cap, old.Triangles, old.Cap)) continue;
+    if (approved.ContainsKey(row.Key) || Budget.Accept(row.Triangles, row.Cap, old.Triangles, old.Cap)) continue;
     Console.Error.WriteLine($"{row.Key} at {row.Side:F1}px: {row.Triangles} triangles exceeds {row.Cap} (previous {old.Triangles}).");
     errors++;
 }
 return errors == 0 ? 0 : 1;
+
+record GeometryApproval(string Model, string Group, int Cap, int Maximum, string Sha256, string Reason, string Evidence)
+{
+    public bool Matches(Result row) =>
+        Group is "pickup" or "artifact" or "guard" or "site" or "mine" or "town"
+        && row.Key == Model && row.Group == Group && row.Cap == Cap && row.Over && row.Triangles <= Maximum
+        && !string.IsNullOrWhiteSpace(Reason) && !string.IsNullOrWhiteSpace(Evidence)
+        && Path.GetFileName(Evidence) == Evidence && Evidence.EndsWith(".md", StringComparison.Ordinal);
+
+    public bool MatchesBytes(ReadOnlySpan<byte> model) =>
+        Convert.ToHexStringLower(SHA256.HashData(model)) == Sha256;
+}
 
 static class Budget
 {
@@ -350,13 +385,15 @@ record Geometry(string? Part, Vector3[] Points, int[] Indices, int Surfaces)
     }
 }
 
-record Sample(double Side, double Tiny, double Subpixel, double Low)
+record Sample(double Side, double Tiny, double Subpixel, double ScaledTiny)
 {
-    public static Sample Project(Vector3[] points, int[] indices, float distance, Pose pose)
+    public static Sample Project(Vector3[] points, int[] indices, float distance, Pose pose, bool playCamera = false)
     {
-        var tilt = (30 - (distance - 6) * 15 / 34) * MathF.PI / 180;
+        // Keep the 6–40 m intake calibration separate from the 7–28 m game camera.
+        var tilt = (30 - (playCamera ? (distance - 7) * 15 / 21 : (distance - 6) * 15 / 34)) * MathF.PI / 180;
         var (sin, cos) = MathF.SinCos(tilt);
-        var focal = .5f * pose.Target.Height / MathF.Tan(75 * MathF.PI / 360);
+        var focal = .5f * (playCamera ? 1440 : pose.Target.Height) / MathF.Tan(75 * MathF.PI / 360);
+        var scale = playCamera ? .5f : .75f;
         var screen = new Vector2[points.Length];
         double side = 0;
         int tiny = 0, subpixel = 0, low = 0;
@@ -389,7 +426,7 @@ record Sample(double Side, double Tiny, double Subpixel, double Low)
                 var area = Area(a, b, c);
                 if (area < 2) tiny++;
                 if (area < 1) subpixel++;
-                if (area * .75f * .75f < 2) low++;
+                if (area * scale * scale < 2) low++;
             }
             side += Math.Sqrt((max.X - min.X) * (max.Y - min.Y));
         }
@@ -407,19 +444,34 @@ record Result(string Key, Pose Pose, int Triangles, int Surfaces, Sample Travel,
     public double Side => Travel.Side;
     public int Cap => Budget.Cap(Side, Group);
     public bool Over => Cap > 0 && Triangles > Cap;
-    public static Result Measure(string key, Geometry mesh, Pose pose)
+    public Sample? Play { get; init; }
+    private Sample Review => Play ?? throw new InvalidOperationException("Missing travel sample.");
+    public int PlayCap => Budget.Cap(Review.Side, Group);
+    public bool Flag2 => Review.Tiny >= .9 * Triangles;
+    public bool Flag1 => Review.Subpixel >= .9 * Triangles;
+
+    public static Result Measure(string key, Geometry mesh, Pose pose, bool review = false)
     {
         var centre = pose.Group == "guard" ? Vector3.Zero : mesh.Min + mesh.Size * new Vector3(.5f, 0, .5f);
         var turn = Matrix4x4.CreateRotationY(pose.Yaw * MathF.PI / 180);
         var points = mesh.Points.Select(p => Vector3.Transform(p - centre, turn) * pose.Scale).ToArray();
         return new(key, pose, mesh.Indices.Length / 3, mesh.Surfaces, Sample.Project(points, mesh.Indices, 16, pose),
-            Sample.Project(points, mesh.Indices, 6, pose), Sample.Project(points, mesh.Indices, 40, pose));
+            Sample.Project(points, mesh.Indices, 6, pose), Sample.Project(points, mesh.Indices, 40, pose))
+        {
+            Play = review ? Sample.Project(points, mesh.Indices, 15, pose, playCamera: true) : null,
+        };
     }
+
+    public const string ReviewHeader = "model,group,placement,triangles,cap,over,side_px,play_side_px,play_band_cap,play_under_2_pct,play_under_1_pct,play_720_under_2_pct,flag_2,flag_1,exception_limit";
+    public string ReviewCsv(int exceptionLimit = 0) =>
+        $"{Key},{Group},{Use},{Triangles},{Cap},{(Over ? 1 : 0)},{Side:F2},{Review.Side:F2},{PlayCap}," +
+        $"{100*Review.Tiny/Triangles:F2},{100*Review.Subpixel/Triangles:F2},{100*Review.ScaledTiny/Triangles:F2}," +
+        $"{(Flag2 ? 1 : 0)},{(Flag1 ? 1 : 0)},{exceptionLimit}";
 
     public const string Header = "model,group,placement,triangles,cap,over,side_px,under_2_count,under_2_pct,under_1_pct,low_under_2_pct,close_under_2_pct,far_under_2_pct,surfaces,scale_x,scale_y,scale_z,yaw,lift,width,height";
     public string Csv() =>
         $"{Key},{Group},{Use},{Triangles},{Cap},{(Over ? 1 : 0)},{Side:F2},{Travel.Tiny:F1},{100*Travel.Tiny/Triangles:F2}," +
-        $"{100*Travel.Subpixel/Triangles:F2},{100*Travel.Low/Triangles:F2},{100*Close.Tiny/Triangles:F2},{100*Far.Tiny/Triangles:F2},{Surfaces}," +
+        $"{100*Travel.Subpixel/Triangles:F2},{100*Travel.ScaledTiny/Triangles:F2},{100*Close.Tiny/Triangles:F2},{100*Far.Tiny/Triangles:F2},{Surfaces}," +
         $"{Pose.Scale.X:G7},{Pose.Scale.Y:G7},{Pose.Scale.Z:G7},{Pose.Yaw:G7},{Pose.Lift:G7},{Pose.Target.Width},{Pose.Target.Height}";
 }
 
@@ -447,7 +499,27 @@ static class Tests
         var r = Result.Measure("test", m, new("cover", "test", Vector3.One));
         Check(r.Close.Tiny == 0 && r.Travel.Tiny == 1 && r.Far.Subpixel == 1);
         var reward = Result.Measure("test", m, new("artifact", "test", Vector3.One));
-        Check(reward.Travel.Tiny == 0 && reward.Travel.Low == 1 && Math.Abs(reward.Side / r.Side - 4d / 3) < 1e-5);
+        Check(reward.Travel.Tiny == 0 && reward.Travel.ScaledTiny == 1 && Math.Abs(reward.Side / r.Side - 4d / 3) < 1e-5);
+        var review = Result.Measure("test", m, r.Pose, review: true);
+        var peer = Result.Measure("test", m, reward.Pose, review: true);
+        Check(review.Csv() == r.Csv() && review.Cap == r.Cap && r.Play is null);
+        Check(review.Play == peer.Play && review.Play is { Tiny: 0, ScaledTiny: 1 });
+        Check(review.ReviewCsv().Split(',').Length == Result.ReviewHeader.Split(',').Length);
+        var flagged = review with { Triangles = 1000, Play = new Sample(72, 900, 899, 999) };
+        Check(flagged.Flag2 && !flagged.Flag1 && flagged.PlayCap == 999 && flagged.Cap == 256);
+        // An exception leaves the raw cap and density flags intact, even on a reviewed model.
+        var pickup = flagged with { Pose = new("pickup", "test", Vector3.One) };
+        var approval = new GeometryApproval("test", "pickup", 256, 1000,
+            Convert.ToHexStringLower(SHA256.HashData("original"u8)), "Silhouette", "test.md");
+        Check(approval.Matches(pickup) && pickup.Over && pickup.Flag2);
+        Check(approval.MatchesBytes("original"u8) && !approval.MatchesBytes("replacement"u8));
+        Check(!approval.Matches(pickup with { Key = "other" }));
+        Check(!approval.Matches(pickup with { Triangles = 1001 }));
+        Check(!approval.Matches(pickup with { Triangles = 256 }));
+        Check(!(approval with { Cap = 640 }).Matches(pickup));
+        Check(!(approval with { Group = "cover" }).Matches(flagged));
+        Check(!(approval with { Reason = "" }).Matches(pickup));
+        Check(!(approval with { Evidence = "../other.md" }).Matches(pickup));
         var larger = Result.Measure("test", m, new("cover", "test", new(2)));
         Check(larger.Travel.Tiny == 0 && larger.Side > r.Side);
         Console.WriteLine("Geometry checks passed.");

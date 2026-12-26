@@ -41,6 +41,12 @@ func make_view() -> SubViewport:
     view.add_child(light)
     return view
 
+# Match contact shading and snow on both sides of each material comparison.
+func match_surface(node: MultiMeshInstance3D):
+    reference.material_override = node.material_override
+    for parameter in ["scenery_batch", "winter_batch"]:
+        reference.set_instance_shader_parameter(parameter, node.get_instance_shader_parameter(parameter))
+
 func selected(node: MultiMeshInstance3D) -> bool:
     if node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
         return false
@@ -66,7 +72,7 @@ func run():
     output = FileAccess.open(folder.path_join("pilots.csv"), FileAccess.WRITE)
     output.store_csv_line(["mesh", "height", "yaw", "distance", "side_px", "full", "submitted", "covered", "changed", "outside_1px"])
     transitions = FileAccess.open(folder.path_join("transitions.csv"), FileAccess.WRITE)
-    transitions.store_csv_line(["mesh", "mode", "height", "scale", "yaw", "pixels", "fresh", "level", "expected", "submitted", "texture_side"])
+    transitions.store_csv_line(["mesh", "mode", "height", "scale", "yaw", "pixels", "fresh", "level", "expected", "submitted"])
     switches = FileAccess.open(folder.path_join("switches.csv"), FileAccess.WRITE)
     switches.store_csv_line(["mesh", "pixels", "from", "to", "covered", "changed", "outside_1px", "outside_2px"])
     reference = MultiMeshInstance3D.new()
@@ -119,7 +125,7 @@ func finish(rejected: bool):
         root.close_requested.emit()
 
 # Give each expected mip a distinct colour. Three simultaneous draws share one material.
-# Reading the shader parameter alone cannot distinguish a real floor from a mip bias.
+# Magnified samples must reach the original, minified samples the natural mip.
 func check_mips():
     const COLOURS := {0: Color.RED, 1: Color.GREEN, 2: Color.BLUE, 4: Color.YELLOW}
     var view := make_view()
@@ -136,9 +142,8 @@ func check_mips():
         plane.mesh = quad
         view.add_child(plane)
         plane.position.x = level - 1
-        plane.set_instance_shader_parameter("scenery_texture_side", float(1024 >> level))
     var report := FileAccess.open(folder.path_join("mips.csv"), FileAccess.WRITE)
-    report.store_csv_line(["source", "cap", "native_mip", "expected", "rgb"])
+    report.store_csv_line(["source", "column", "native_mip", "expected", "rgb"])
     for source_level in 3:
         var side := 1024 >> source_level
         var data := PackedByteArray()
@@ -155,12 +160,12 @@ func check_mips():
             var rendered := view.get_texture().get_image()
             for level in 3:
                 var colour := rendered.get_pixel(64 + level * 128, 64)
-                var expected := maxi(maxi(0, level - source_level), native)
-                report.store_csv_line([str(side), str(1024 >> level), str(native), str(expected), colour.to_html(false)])
+                var expected := maxi(0, native)
+                report.store_csv_line([str(side), str(level), str(native), str(expected), colour.to_html(false)])
                 # Ignore lighting strength and the small specular term.
                 var channels := Color(float(colour.r > 0.3), float(colour.g > 0.3), float(colour.b > 0.3))
                 if channels != COLOURS[expected]:
-                    push_error("Wrong sampled mip for %s px source at LOD%s: %s" % [side, level, colour])
+                    push_error("Wrong sampled mip for %s px source in column %s: %s" % [side, level, colour])
                     failed = true
     report.close()
     view.queue_free()
@@ -177,7 +182,7 @@ func check_quality():
     var focal := root.get_texture().get_height() * root.scaling_3d_scale / (2 * tan(deg_to_rad(camera.fov) / 2))
     var direction := Vector3(0, 2, 1).normalized()
     var report := FileAccess.open(folder.path_join("quality.csv"), FileAccess.WRITE)
-    report.store_csv_line(["mesh", "quality", "effective_pixels", "level", "expected", "submitted", "texture_side"])
+    report.store_csv_line(["mesh", "quality", "effective_pixels", "level", "expected", "submitted"])
     var tested := 0
     for node in root.get_node("Main/Game/World/Level0/Objects").find_children("*", "MultiMeshInstance3D", true, false):
         if not node.is_visible_in_tree() or not node.multimesh or not node.multimesh.mesh or not node.multimesh.mesh.has_meta("scenery_lod_bias"):
@@ -200,9 +205,8 @@ func check_quality():
             root.size_changed.emit()
             await RenderingServer.frame_post_draw
             var actual := submitted(node)
-            var cap := int(node.get_instance_shader_parameter("scenery_texture_side"))
-            report.store_csv_line([mesh.resource_name, quality, str(pixels), str(level), str(counts[level]), str(actual), str(cap)])
-            if actual != counts[level] or cap != 1024 >> level:
+            report.store_csv_line([mesh.resource_name, quality, str(pixels), str(level), str(counts[level]), str(actual)])
+            if actual != counts[level]:
                 failed = true
         node.layers = layers
         tested += 1
@@ -311,11 +315,7 @@ func measure(node: MultiMeshInstance3D):
         pivot = transform * mesh.get_aabb().get_center()
     reference.multimesh = node.multimesh
     reference.global_transform = node.global_transform
-    reference.material_override = node.material_override
-    # The reference is reused across snowy trees, bare scenery and guards.
-    # Match the batch finish so only the geometry and texture levels differ.
-    for parameter in ["winter_batch", "scenery_batch"]:
-        reference.set_instance_shader_parameter(parameter, node.get_instance_shader_parameter(parameter))
+    match_surface(node)
     reference.extra_cull_margin = node.extra_cull_margin
     # Small shrubs normally disappear at 34 m. Isolate geometry at overview
     # distance by keeping the same plant visible on both sides of the comparison.
@@ -458,16 +458,14 @@ func sweep():
                 if capture:
                     # Freeze the preceding bias to show the two levels side by side at the same pose and wind phase.
                     reference.lod_bias = candidate.lod_bias
-                    reference.set_instance_shader_parameter("scenery_texture_side", candidate.get_instance_shader_parameter("scenery_texture_side"))
                     before.get_camera_3d().global_transform = camera.global_transform
                     before.render_target_update_mode = SubViewport.UPDATE_ONCE
                 trial.size_changed.emit()
                 await RenderingServer.frame_post_draw
                 var actual := submitted(candidate)
-                var cap := int(candidate.get_instance_shader_parameter("scenery_texture_side"))
                 transitions.store_csv_line([mesh.resource_name, str(mode), str(trial.size.y), str(trial.scaling_3d_scale), str(yaw),
-                    str(pixels), str(fresh), str(level), str(counts[level]), str(actual), str(cap)])
-                if actual != counts[level] or cap != 1024 >> level:
+                    str(pixels), str(fresh), str(level), str(counts[level]), str(actual)])
+                if actual != counts[level]:
                     push_error("%s mode %s at %s px: expected LOD%s (%s), saw %s" % [mesh.resource_name, mode, pixels, level, counts[level], actual])
                     failed = true
                 if capture:
@@ -478,7 +476,6 @@ func sweep():
                 previous = level
                 index += 1
     var lens := before.get_camera_3d()
-    reference.set_instance_shader_parameter("scenery_texture_side", 1024.0)
     camera.set_perspective(lens.fov, lens.near, lens.far)
     before.mesh_lod_threshold = 0.0
     before.render_target_update_mode = SubViewport.UPDATE_ALWAYS

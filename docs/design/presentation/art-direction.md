@@ -167,12 +167,14 @@ creatures and buildings, heraldic player colours, iconic map objects).
 - **Pickups** (ADR-437, ADR-484, ADR-587) read by shape and material. Piles turn 30–45° off the grid.
   Loose piles share their mines' moving reflections (ADR-615). Light travels along coin rims, catches iron facets
   and shifts inside red crystals and mercury flasks. Small wisps rise from sulfur. Wind lifts sawdust from cut logs.
+  Keep the silver mercury bottle simple, with a visible cork and no handles.
   Loose lumber and its sawdust use 80% scale. The light spans the same area as for other resources.
   Coins in an open treasure chest catch the same moving light as loose gold. Small flashes pick out individual gems.
   A soft light picks out the silhouette of a resource pile in its own colour. Chests, Pandora's Box and loot
   that disappears on collection have a warm glow. It fades under fog and stays quieter than artifact light.
   Campfire flames rise between the logs, with drifting sparks and coals inside the stone ring.
-  Treasure and mage chests show their contents. One loose lid bridges three square supply crates.
+  Treasure and mage chests show their contents. A teal crest marks the treasure lid and a blue stone centres
+  the mage's star. A red eye seals Pandora’s Box. One loose lid bridges three square supply crates.
   Sealed Pandora’s Box and the fallen adventurer have inspection names without floating captions.
   Artifacts float at 70% of model scale. Their rim, glints and soft light spilling onto the ground
   match the hero screen's rarity colours, including green for set pieces. Each catalog entry
@@ -220,17 +222,16 @@ creatures and buildings, heraldic player colours, iconic map objects).
   weather particles. These settings never change movement, encounters or battle rules.
 - **Graphics level** (ADR-530, ADR-552): how much the 3D scenes may cost the graphics card, a setting on this computer beside "Atmosphere":
   **High** (default) draws the whole look; **Medium** leaves out ambient occlusion and screen-space contact shadows,
-  draws the mist as height fog (still thickest in the low ground) and half the fireflies, and draws the scenery and
-  object models from their light textures (256 px a side against the full set's 1024, a sixteenth of the video memory; softer only at the
-  closest zoom, from the next game begun or loaded, ADR-552); **Low**, for integrated
+  draws the mist as height fog and halves the fireflies. Both load the full 1024 px model textures.
+  **Low** uses the 256 px set from the next game begun or loaded (ADR-750). Low, for integrated
   graphics, also leaves out the bloom, the fireflies and the void's nebula (its stars stay), draws smaller hard shadows nearer the
   camera and the 3D scenes at a base scale of three quarters of the window's resolution. On Low the adventure map samples
   one pattern per terrain, varying its coordinates smoothly to hide repetition. Neighbouring terrain types still blend by height,
   and the colour, lighting and glow maps move together (ADR-705). The level holds on the map, in battle
   and in the town scene. The "Atmosphere" switch keeps its meaning (the mood on or off) at every level.
-- **Map resolution** (ADR-725). In F10 → Graphics, Auto adapts on integrated graphics and keeps the preset
-  scale elsewhere. Fixed keeps the preset on any adapter. Dynamic lowers 3D resolution when the GPU
-  falls behind. Dynamic (FSR 2) reconstructs the picture using previous frames. It can preserve finer
+- **Map resolution** (ADR-725, ADR-752). In F10 → Graphics, Auto starts at full resolution on
+  integrated graphics and adapts to GPU load. It keeps the preset scale elsewhere. Fixed keeps the preset
+  on any adapter. Dynamic lowers 3D resolution when the GPU falls behind. Dynamic (FSR 2) reconstructs the picture using previous frames. It can preserve finer
   detail and costs extra video memory. The HUD stays at full resolution. Cinematic views, towns and
   battles use the preset. On High and Medium, sustained GPU load also reduces weather and fireflies.
   Selection markers, routes and action effects keep their normal timing.
@@ -239,13 +240,13 @@ creatures and buildings, heraldic player colours, iconic map objects).
   and trees to guards, pickups, artifacts, mines, sites and town exteriors. The graphics preset determines
   which textures are loaded. Preserve the outlines of wings, rewards and entrances as the camera moves.
 - **Editor hardware** (ADR-590, ADR-705). The map editor supports Medium and High only. Low-end hardware, including the
-  Zen 4 integrated Radeon, is outside editor support. The editor shows the whole map. Its "Model textures" preference
-  selects High (1024 px, default) or Medium (256 px) from the next map opened. Both keep native rendering and full
-  terrain shading. The [editor timing target](../../technical/development.md#editor-timing) is 120 FPS while painting
-  on the RX 7900 XT. [Map detail](../../technical/geometry.md#map-pilot-levels) adapts independently.
+  Zen 4 integrated Radeon, is outside editor support. The editor shows the whole map. The Graphics budget
+  preference selects High (default) or Medium. Both use 1024 px model textures, native rendering and full
+  terrain shading. See [editor timing and memory targets](../../technical/performance.md#editor-timing).
+  [Map detail](../../technical/geometry.md#map-pilot-levels) adapts independently.
 - **Memory** (ADR-558): how much the game keeps loaded to spare a wait, a setting on this computer below "Graphics": **Auto** (default)
   keeps the town scenes of the factions the people at this screen hold (their towns', each person's in the town list's order, at most
-  eight) while the computer's free memory leaves 2 GB over and the game's video memory leaves room under the town scene's 1 GB for one
+  eight) while the computer's free memory leaves 2 GB over and the game's video memory leaves room under the [graphics preset limit](../../technical/performance.md#game-timing) for one
   more and for one to open after it; one goes when no room is left to open one; on the Low graphics level it keeps one. **Keep more** keeps one a faction whatever the computer reports; **Keep less** keeps one.
   A kept town scene opens at once. Local hot-seat games can prepare model files for starting areas of up to 128 remembered
   objects. With one town layout kept, only the next two local players are considered at a time. This does not reveal

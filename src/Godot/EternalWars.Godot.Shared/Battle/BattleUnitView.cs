@@ -60,8 +60,6 @@ public partial class BattleUnitView : Node3D
             var bias = SceneryLod.BiasOf(node.Mesh);
             if (bias <= 0) continue;
             node.LodBias = bias * scale * priority * SceneryDetailBands.NativeBias(detail, pixels);
-            if (_detail != detail)
-                node.SetInstanceShaderParameter("scenery_texture_side", (float)SceneryDetailBands.TextureSide(detail));
         }
         _detail = detail;
     }

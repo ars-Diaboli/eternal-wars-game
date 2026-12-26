@@ -80,11 +80,11 @@ void fragment() {
 #ifdef MODEL_EMISSION
 	EMISSION = detail_emission;
 	if (emission_energy > 0.0) {
-		vec3 paint = sample_scenery_texture(emission_texture, UV).rgb;
+		vec3 paint = texture(emission_texture, UV).rgb;
 		EMISSION = multiply_emission ? detail_emission * paint : detail_emission + emission_energy * paint;
 	}
 #endif
-	ROUGHNESS = use_roughness_texture ? roughness * dot(sample_scenery_texture(roughness_texture, UV), roughness_channel) : roughness;
+	ROUGHNESS = use_roughness_texture ? roughness * dot(texture(roughness_texture, UV), roughness_channel) : roughness;
 	METALLIC = metallic * metallic_weight;
 	if (region_finish != 0 && alpha_scissor == 0.0 && metallic < 0.75) {
 		float matte = ROUGHNESS;
@@ -106,7 +106,7 @@ void fragment() {
 		}
 	}
 	if (use_normal_map) {
-		NORMAL_MAP = sample_scenery_texture(normal_texture, UV).rgb;
+		NORMAL_MAP = texture(normal_texture, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_scale;
 	}
 	if (backlight > 0.0) {
