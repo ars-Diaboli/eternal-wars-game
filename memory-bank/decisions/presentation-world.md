@@ -75,6 +75,7 @@
 | [779](#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | Geological ridges and weathered ruins (2026-12-26) | implemented |
 | [781](#adr-781-eroded-landforms-megaliths-and-ground-cover-finishes-2026-12-26) | Eroded landforms, megaliths and ground cover finishes (2026-12-26) | implemented |
 | [782](#adr-782-distinct-materials-for-springs-volcanic-vents-ice-and-abandoned-workings-2026-12-26) | Distinct materials for springs, volcanic vents, ice and abandoned workings (2026-12-26) | implemented |
+| [783](#adr-783-natural-woodland-treeline-and-wetland-obstacles-2026-12-27) | Natural woodland, treeline and wetland obstacles (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1021,3 +1022,14 @@ and silhouettes that show the underlying growth, fractures and construction. Sea
 basins like ponds. Keep hot seams local to active vents, preserve thin shoots and keep texture
 boundaries intact through both reductions. Retain the saved keys, footprints and intake checks.
 The 33–100% window remains a comparison aid. Interactables remain separate.
+
+### ADR-783: Natural woodland, treeline and wetland obstacles (2026-12-27)
+
+**Status**: implemented. Extends ADR-742 and ADR-782.
+
+The [camera comparison](../../docs/papers/woodland-wetlands/README.md) shows how bright caps,
+straight cut ends and similarly shaped crowns repeated across different habitats. Use fitted
+[woodland and wetland recipes](../../docs/technical/asset-pipeline.md#woodland-treeline-and-wetland-obstacles)
+to vary decay, tree habit and shoreline exposure. Share the surface maps by habitat and preserve
+cutout coverage through both distance switches. Keep the existing waterlines, occupied cells,
+saved keys and intake caps. Leave interactables separate.

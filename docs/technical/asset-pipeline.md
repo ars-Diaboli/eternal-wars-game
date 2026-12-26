@@ -88,6 +88,33 @@ copy. Run the per-app imports, the scenery tests and both `*-landmarks` smoke sc
 clearance, wall gaps, rotations and the light graphics setting. The editor offers named models directly.
 The generator chooses the base rows only, preserving their weights. See ADR-571.
 
+#### Woodland, treeline and wetland obstacles
+
+Run `python tools/habitat_obstacles.py .shots/habitat` with NumPy and Pillow. Use
+`--family woodland`, `treeline`, `marsh`, `backwater` or `tidal` for one group.
+The [fit sheet](../../tools/obstacle-fit.csv) records the source dimensions in cells at catalogue
+scale, base elevation, blocked cells, travel size and authoring limits. Keep the more restrictive
+intake cap when the fitted silhouette changes size bands. Apply the single-cell growth width
+limit at placement. The planning column remains advisory. Run the
+[geometry audit](geometry.md#authoring-limits) against the actual placement after fitting.
+
+- Shape fruiting bodies at different stages, break wood along its grain and anchor roots and
+  ferns in the bed. Set the lean, branch spacing and exposed rock separately for each grove.
+- Keep land plants seated on the terrain. For waterline placements, fit the submerged and
+  exposed parts independently about zero. Leave gaps between reeds, roots, broken masonry
+  and eroded banks for the map water. The four wetland plantings built by `terrain_edges.py`
+  use these same recipes.
+- Copy GLBs and textures to `models/nature/`, preserving the existing import sidecars. Keep the
+  three Bald Cypress surfaces in backwater, bark and foliage order for Moss Matriarch.
+  Keep the original woodland paints used by Chopping Block, Leaf Fence and Timber Stack.
+  Run `tools/model-textures.py` for the light maps and the Cotton Grass Hummock light mesh.
+- Keep the `copse`, `agaric` and `estuary` sheets aligned across colour, normal and packed
+  occlusion, roughness and metallic maps. Preserve the 0.38 leaf cutoff and at least five
+  texels of margin per quadrant at 256 px. Run `python tools/test_habitat_obstacles.py` and
+  `python tools/test_model_parts.py`, rebuild [both geometry switches](geometry.md), then
+  compare the [86 examples and six camera sites](../papers/woodland-wetlands/README.md)
+  (ADR-783).
+
 #### Springs, vents, ice and abandoned workings
 
 Run `python tools/landmarks.py .shots/weathered --weathered` with NumPy, Pillow and SciPy.
@@ -283,9 +310,9 @@ Keep the UV2 axle coordinates on both mills and the separate baked ground-cover 
 The [foliage table](../../src/Godot/EternalWars.Godot.Assets/models/nature_foliage.json)
 maps each original obstacle filename to its full and light filenames, in that order (ADR-742).
 Keep the full URI in the GLB. The importer stores a pair only when the two filenames differ.
-Trees use their own names. Keep distinct 256 px albedos for the 0.38 obstacle and 0.39 tree
-cutoffs. The full willow normal stays separate from the birch normal. If their reduced maps
-diverge, split that entry before regenerating. Reimport affected GLBs after a table change.
+Moss Matriarch shares the alpine larch leaf normal and packed map. Trees use their own names.
+Keep distinct 256 px albedos for the 0.38 obstacle and 0.39 tree cutoffs. Reimport affected
+GLBs after a table change.
 Check the source paths with `tools/model-textures.py --check` and regenerate leaf coverage
 with `tools/leaf-mips.gd`. Compare the [texture audit](../papers/asset-reuse-production.md#shared-texture-imports)
 before removing any original.

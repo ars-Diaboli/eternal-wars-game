@@ -13,6 +13,7 @@ from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
 from geometry_levels import select_cuts
 from landmarks import WEATHERED_MODELS
+from obstacle_fit import OBSTACLES
 from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
@@ -438,7 +439,8 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
 def build(job):
     path, library, complete, misses = job
     pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
-    crag = path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
+    habitat = path.stem in OBSTACLES and path.stem != "obstacle_bald_cypress"
+    crag = habitat or path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
         "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
         "scenery_wall_segment", "scenery_fissure_", "scenery_crater_", "scenery_dune_", "scenery_mound_"))
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):
@@ -491,7 +493,10 @@ def build(job):
                 locked |= projection_locks(surface, side, centre, misses)
             levels, failures = checked(surface, side, simplify, woody=True, pinned=locked,
                                        attempts=8, refine=True, paired=True)
-            if len(levels) < 2 or levels[0] == surface["indices"]:
+            # Some small thickets lose only a handful of triangles at the first cut.
+            # Try a screened intermediate mesh before discarding that switch.
+            small_cut = habitat and levels and len(levels[0]) > .95*len(surface["indices"])
+            if len(levels) < 2 or levels[0] == surface["indices"] or small_cut:
                 levels, extra = complete_pair(surface, side, simplify, levels, protected=True, pins=locked)
                 failures += extra
         elif path.stem in PROTECTED:

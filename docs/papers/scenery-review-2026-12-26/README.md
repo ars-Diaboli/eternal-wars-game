@@ -116,12 +116,13 @@ draws the gold pile. Neither case indicates a missing runtime asset.
 
 ## Following passes
 
-1. Revisit smaller woodland obstacles. Vary age, tilt, gill shade and colour on Scarlet Toadstools
-   (667) and Fungal Colony (543). Break up cut ends and fern edges on 613 and 683.
-2. Compare rice beds, arrowhead leaves and saplings (805, 792, 878) at the waterline. Test rotation
-   and bank placement before rebuilding rows hidden by terrain.
-3. Reduce dry scrub (31 of 37 above budget), treeline obstacles (15 of 20) and small animal
-   remains (nine of nine). Compare both LOD switches and protect the identifiable silhouette.
+See the [woodland, treeline and wetland comparison](../woodland-wetlands/README.md) for all 86
+reworked models, including Scarlet Toadstools (667), Fungal Colony (543), Fern Nurse Log (613),
+Snapped Birch (683), rice beds (805) and arrowhead leaves (792).
+
+Review dry scrub (31 of 37 above the baseline planning budget) and small animal remains
+(nine of nine). Check saplings (878) at the bank before changing their shape. Compare both
+distance switches and protect the identifiable silhouette.
 
 ## Baseline plates
 

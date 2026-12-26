@@ -206,6 +206,8 @@ class ModelPartsTests(unittest.TestCase):
                     self.assertFalse(np.ptp(np.floor(uv[faces]*2), axis=1).any())
                     organic = path.stem in landscape_details.ORGANIC | frontier_scenery.ORGANIC
                     paint = "understory" if organic else "rural_timber_wagon_fields"
+                    if path.stem in terrain_edges.OBSTACLES:
+                        paint = "estuary"
                     self.assertIn(f"textures/{paint}_albedo.png", [i["uri"] for i in doc["images"]])
 
     def check_assemblies(self, recipes, expected):

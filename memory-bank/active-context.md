@@ -19,7 +19,8 @@
   [Ponds, lakes and mires](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) use overlapping banks and a level water surface (ADR-778).
   [Mountains and ruins](../docs/technical/asset-pipeline.md#mountains-and-ruins) use fractured rock and weathered masonry across 171 variants (ADR-779).
   [Eroded landforms and standing stones](../docs/technical/asset-pipeline.md#eroded-landforms-and-standing-stones) share 48 meshes across 133 scenery choices (ADR-781).
-  Use the [visual inventory and 52 landmark comparisons](../docs/papers/scenery-review-2026-12-26/README.md) to review springs, volcanic sites, ice and abandoned workings (ADR-782) and plan the smaller woodland obstacles.
+  Use the [visual inventory and 52 landmark comparisons](../docs/papers/scenery-review-2026-12-26/README.md) to review springs, volcanic sites, ice and abandoned workings (ADR-782).
+  The [86 woodland, treeline and wetland comparisons](../docs/papers/woodland-wetlands/README.md) include both distance switches and six sites in the game camera (ADR-783).
   Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

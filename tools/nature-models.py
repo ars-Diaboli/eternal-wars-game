@@ -34,6 +34,7 @@ from pathlib import Path
 
 import material_library as library
 import nature_foliage
+from obstacle_fit import OBSTACLES
 
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
 PACK_DATA = Path(__file__).resolve().parent / "model-packs"
@@ -330,6 +331,11 @@ class Run:
         if target in self.models:
             raise ValueError(f"two models named {target.name}: add one to RENAMED")
         self.models.add(target)
+        # Timber props reuse two woodland paints, and the cypress provides the
+        # swappable foliage bindings for Moss Matriarch. Skip the other retired maps.
+        if name in OBSTACLES and name not in {"obstacle_abandoned_nest", "obstacle_autumn_mound",
+                                               "obstacle_bald_cypress"}:
+            return
 
         document, binary = read_glb(source.read_bytes())
         document = without_hull(document)
@@ -383,7 +389,8 @@ class Run:
                     "tree_norway_spruce",
                     "tree_silver_fir"}:
             return
-        if name in {"obstacle_river_shingle", "obstacle_salt_ridge",
+        # Retain shared paint above but keep the fitted replacements from habitat_obstacles.py.
+        if name in OBSTACLES or name in {"obstacle_river_shingle", "obstacle_salt_ridge",
                     "obstacle_moss_matriarch", "obstacle_lichen_crown"}:
             return
 

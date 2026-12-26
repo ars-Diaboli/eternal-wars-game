@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 
 from farm_scenery import bark, blade, export as timber_export, leaf, radial, straw, vec
+from habitat_obstacles import build as build_obstacle, scenery_catalog
+from obstacle_fit import OBSTACLES
 from landscape_finish import Landscape, sky_access, spray
 from rock_weathering import weather
 from rural_vehicles import beam, dark, iron, oak, rope, turned
@@ -288,38 +290,7 @@ def rushes(p, x, z, height, colour, count=10):
 def tidal(p, kind):
     p.colours = np.array([[.079, .066, .047], [.183, .157, .109], [.163, .191, .078]])
     rng = p.rng
-    if kind in ("arrowhead", "lotus"):
-        for i in range(9):
-            foot = radial(i*2.4)*(.172+.132*sin(i))
-            tip = foot+up*(.243+.124*cos(i*3))+radial(i)*.055
-            p.stem(foot-up*.177, tip, .009, leaf, 5)
-            if kind == "lotus":
-                # V-shaped cleft in the pads, with the rim curled above the water.
-                centre = foot+up*(.036+.018*sin(i))
-                size = rng.uniform(.097, .172)
-                for j in range(15):
-                    arc = [centre+(radial(i+k*tau/16)+up*(.067+.073*sin(k*2)))*size for k in (j, j+1)]
-                    p.face([centre, arc[1], arc[0]], leaf*rng.uniform(.51, .87))
-                if i%3:
-                    for j in range(14):
-                        d = radial(j*2.4)
-                        blade(p, tip, tip+d*(.086-.003*j)+up*(.021+.006*j),
-                              .025, bone*vec([.95, .717, .793]), .54)
-                    p.tuft(tip+up*.04, vec([.034, .032, .033]), straw*.69, 6, 3)
-                else:
-                    turned(p, tip, up, [(0, .014), (.053, .046), (.062, .037)], rope*.58, 8, True)
-            else:
-                for j in range(5):
-                    d = radial(i+j*tau/5)
-                    side = np.cross(d, up)
-                    root = tip-up*.136
-                    end = tip+d*.127+up*rng.uniform(.051, .214)
-                    for sign in (-1, 1):
-                        lobe = root+sign*.058*side+d*.036
-                        p.face([root, lobe-up*.057, lobe+up*.061, end], leaf*rng.uniform(.51, 1.21))
-                if i%3 == 0:
-                    rushes(p, foot[0], foot[2], .366, rush, 6)
-    elif kind == "pollard":
+    if kind == "pollard":
         snag(p, -.053, .061, .803, bark, None)
         for i in range(6):
             d = radial(i*2.4)
@@ -345,12 +316,6 @@ def tidal(p, kind):
                     edge = foot+size*d
                     p.face([foot+up*.016, edge, edge+size*.39*np.cross(d, up)], bone*rng.uniform(.49, .85))
         rushes(p, -.117, -.126, .338, rush, 8)
-    elif kind == "silt":
-        for i in range(7):
-            x = .212*(i-3)
-            z = .086*sin(i)
-            p.rock(x, z, .227, .251-.019*i, .157-.016*i, "round", -.062)
-            rushes(p, x, z-.059, rng.uniform(.18, .576), rush, 14)
     elif kind == "kerb":
         for i in range(7):
             x = .248*(i-3)
@@ -437,12 +402,6 @@ def tidal(p, kind):
                   .197, .146, .143, rust*.57, rng.random()*tau, .063)
         rushes(p, .287, .312, .671, rush, 19)
         p.rock(-.523, .309, .299, .29, .136, "round")
-    elif kind == "rice":
-        for i in range(4):
-            p.rock((i-1.5)*.384, 0, .095, .846, .112, "block")
-            for j in range(6):
-                rushes(p, (i-1.5)*.384+.052*sin(j), .225*(j-2.5), rng.uniform(.214, .441), rush, 8)
-        p.fence((-.739, -.199, -.744), (.742, -.199, -.744), .599)
     elif kind == "peat":
         staging(p, -.284, 0, 8, 1.301)
         for i in range(4):
@@ -685,12 +644,16 @@ FAMILIES = {
 
 def assemble(folder, family=None):
     folder.mkdir(exist_ok=True, parents=True)
+    catalog = scenery_catalog() if family in (None, "tidal") else {}
     for prefix, (build, bed, texture, groups) in FAMILIES.items():
         if family and family != prefix:
             continue
         for (w, h), kinds in groups.items():
             for kind in kinds.split():
                 name = prefix+"_"+kind
+                if name in OBSTACLES:
+                    build_obstacle(folder, OBSTACLES[name], catalog[name])
+                    continue
                 if prefix == "tidal":
                     p = Landscape(bed, name)
                     build(p, kind)
