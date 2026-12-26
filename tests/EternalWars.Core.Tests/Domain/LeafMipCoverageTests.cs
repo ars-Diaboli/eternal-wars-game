@@ -5,8 +5,8 @@ namespace EternalWars.Core.Tests.Domain;
 public class LeafMipCoverageTests
 {
     [Theory]
-    [InlineData("tree_norway_maple_leaves_albedo.png")]
-    [InlineData("tree_engelmann_spruce_needles_albedo.png")]
+    [InlineData("tree_norway_maple_canopy_leaves_albedo.png")]
+    [InlineData("tree_engelmann_spruce_canopy_needles_albedo.png")]
     [InlineData("shrub_common_box_leaves_albedo.png")]
     public void FullAndLightTexturesHaveTheirOwnBoundedMipCorrections(string file)
     {
@@ -20,9 +20,9 @@ public class LeafMipCoverageTests
     }
 
     [Theory]
-    [InlineData("textures/tree_norway_maple_leaves_albedo.png", 0.5f)]
-    [InlineData("textures/tree_norway_maple_leaves_albedo.png", 0f)]
-    [InlineData("textures/tree_norway_maple_bark_albedo.png", 0.39f)]
+    [InlineData("textures/tree_norway_maple_canopy_leaves_albedo.png", 0.5f)]
+    [InlineData("textures/tree_norway_maple_canopy_leaves_albedo.png", 0f)]
+    [InlineData("textures/tree_norway_maple_bark_relief_albedo.png", 0.39f)]
     [InlineData("textures/unmeasured_leaves_albedo.png", 0.39f)]
     public void UnknownCutoutsAndOpaqueSurfacesStayUnmodified(string path, float cutoff)
     {

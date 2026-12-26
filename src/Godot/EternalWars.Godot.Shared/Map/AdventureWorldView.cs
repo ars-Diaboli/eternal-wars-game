@@ -59,7 +59,7 @@ public partial class AdventureWorldView : Node3D
         var levels = state.Map.Levels;
         (_grounds, _clutter, _objects) = (new AdventureMapView?[levels], new GroundClutterView?[levels], new MapObjectsView?[levels]);
         _built = new bool[levels];
-        _scenery = new SceneryModels(context.ModelTextures); // the models one level loads, the other draws too (ADR-552: in the set asked for)
+        _scenery = new SceneryModels(context.ModelTextures, context.ModelQuality);
         // Do not preload scenes while the ground shaders and materials are built (ADR-572).
         // The shared model cache loads each model on first use. Later bulk redraws may prefetch.
         var shown = Math.Clamp(context.Level, 0, levels - 1);

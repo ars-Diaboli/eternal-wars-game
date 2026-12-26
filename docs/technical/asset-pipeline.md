@@ -106,7 +106,7 @@ limit at placement. The planning column remains advisory. Run the
   use these same recipes.
 - Copy GLBs and textures to `models/nature/`, preserving the existing import sidecars. Keep the
   three Bald Cypress surfaces in backwater, bark and foliage order for Moss Matriarch.
-  Keep the original woodland paints used by Chopping Block, Leaf Fence and Timber Stack.
+  Keep the separate [timber finish](#tree-rock-and-timber-finishes) on Chopping Block, Leaf Fence and Timber Stack.
   Run `tools/model-textures.py` for the light maps and the Cotton Grass Hummock light mesh.
 - Keep the `copse`, `agaric` and `estuary` sheets aligned across colour, normal and packed
   occlusion, roughness and metallic maps. Preserve the 0.38 leaf cutoff and at least five
@@ -183,14 +183,17 @@ and reflections in `TerrainArt`. The separate named landmarks have their own gen
 
 #### Ponds, lakes and mires
 
-Run `python tools/landscapes.py .shots/pools --pools` to stage the 28 models, ten shared 256 px
-maps and 48 matching catalogue rows (ADR-778). Copy the GLBs and textures into `models/scenery/`.
+Run `python tools/landscapes.py .shots/pools --pools` to stage the 28 models, twelve shared 1024 px
+maps and 48 matching catalogue rows (ADR-778, ADR-785). Copy the GLBs and textures into `models/scenery/`.
 Keep the existing variant rows, including the mirrored and rotated finishes in `TerrainArt`.
-The partial CSV is for comparison only. The same small atlases serve all texture presets.
+The partial CSV is for comparison only. Preserve the [tier importer](#nature-texture-tiers)
+and run `python tools/model-textures.py` for the light set.
 
 - Use one opaque surface per mesh. The top quarter of the atlas tints stones and plants, the next
-  quarter covers the gravel bank and the lower half carries the water or ice. Each biome has its own
-  albedo. Keep the shared normal and ORM strips aligned with the colour maps and generate mipmaps.
+  quarter covers the gravel bank and the lower half carries the water or ice. Align the eight biome
+  albedos with the `pool` normal and ORM strips. Use the `pool_ice` pair for frozen surfaces, including
+  the medium lake that shares its geometry with open water. Preserve 16 px gutters at full size and
+  four at 256 px. Generate mipmaps.
 - `pool_landscapes.py` clips both sides of the shoreline from the same field inside the blocked cells.
   The water extends under the bank. Local Y = 0 marks the ground on a level map. The lower bank
   reaches 0.38 cells below it. `SceneryModel.Place` samples the terrain across the occupied cells
@@ -198,6 +201,28 @@ The partial CSV is for comparison only. The same small atlases serve all texture
 - Import each app and [rebuild the scenery LODs](geometry.md#regenerate-the-catalog-buffers).
   Retain the water plane and bank contact vertices. Check the texture seams and both switches
   from three angles. Inspect a grass lake, a swamp mire and a snow pond in the game camera.
+
+#### Tree, rock and timber finishes
+
+Stage these [55 scenery finishes](../papers/scenery-materials/README.md) outside `src` with NumPy,
+Pillow and SciPy (ADR-785). Keep the original UVs, local origins and surface order on every mesh.
+
+- `python tools/tree_finishes.py --stage .shots/trees` produces 13 sets of 1024 px bark maps and
+  512 px crowns. Keep the source leaf and needle images for their exact cutout masks. Install the
+  textures and eleven staged GLBs under `models/nature/`. Norway maple and pedunculate oak use
+  `material-finishes.csv` and the generated materials in both tiers. Preserve the 0.39 cutoff.
+- `python tools/landmark_finishes.py .shots/landmarks` paints 20 albedos and six pairs of normal
+  and ORM maps for `models/scenery/textures/`. Of 34 placements on eleven meshes, 29 use these
+  finishes and five keep the crag maps. `TerrainArt.ReliefFor` selects the matching pair for
+  each colour. Prefetch both maps and bind them together on the placement's material, including
+  when the source mesh would otherwise supply a different relief.
+- `python tools/timber_finishes.py .shots/timber` stages three GLBs under a shared `timber_relic`
+  finish for `models/nature/`. Keep the bark, end grain, leaves and litter in the four original
+  quadrants. Keep vertex tint and the same slot order in the full and light sets.
+
+Run `python tools/model-textures.py` and import all three apps. Check foliage coverage with
+`tools/leaf-mips.gd` and verify the existing distance buffers. Compare the High and Low finishes
+from the game camera. Check the ice fractures, canopy edges and wood grain at both zooms.
 
 #### Forest and fungal landmarks
 
@@ -243,15 +268,34 @@ when a model or picture would change.
 
 ### Walkable ground cover
 
-The game and editor use the same named meshes for scatter and flower beds at all presets (ADR-623, ADR-775).
+The game and editor use the same named meshes for scatter and flower beds at all presets (ADR-623, ADR-786).
 Each of the 190 meshes has one opaque surface. The 160 pieces with source textures retain their UVs and
 vertex tints. The baker samples the albedo to choose which small parts to keep, then collapses short edges
 within the remaining parts. For the other 30, `tools/cover_materials.py` adds texture coordinates after
 simplification and balances the vertex tint against nine shared 256 px albedos (ADR-781). Preserve
 the grain direction on wood, radial shell ribs and the different roughness of frost, flint and soil.
 
+The pack records the original Low albedo for each surface. On import `models/cover_tiers.gd`
+stores that path on the material and clears the image reference. `ClutterModels` loads just the
+requested set on private meshes when a map opens. `CoverFinish.For` chooses relief per model so
+plants with narrow blades can share a sheet with broad leaves without paying for normal sampling.
+Keep the vertex tint, tangents, sway and roughness when binding either set.
+
+| Preset | Colour | Normal maps |
+|---|---|---|
+| High | 512 px | 512 px on selected surfaces |
+| Medium | 256 px | 256 px on the same surfaces |
+| Low | Original 256 px | None |
+
 After changing a clutter source, its albedo or a shared gravel binding in `ScreeArt`, refresh the
 [texture sets](#model-texture-sets) and run `python tools/ground-cover.py` with NumPy and Pillow.
+Then run `python tools/cover_tiers.py`. This step reuses the native 512 px regional images, reduces
+larger alpine and gravel maps and repaints the meadow, woodland and scatter sheets. Store only
+additional maps under `models/cover/`. Preserve unique texture import IDs, mipmaps, normal-map
+compression and the pack's import script. Verify with `python tools/cover_tiers.py --check`,
+`tools/test_cover_*.py` and `ModelTextureFilesTests`. The [preset comparison](../papers/ground-cover-tiers/README.md)
+lists the bound images for every mesh.
+
 Run `python tools/ground-cover.py --check --report` to verify the catalogue, the limit of fewer than 1,000
 triangles per mesh and the exact bytes of `models/ground_cover.glb` and its nine generated textures. Run `python tools/test_ground_cover.py`
 to check image sharing, texture coordinates and tint. Import the pack in both apps and
@@ -291,7 +335,7 @@ premultiplied, and a picture a material cuts out by alpha keeps its share of tex
 file's `.import` settings. [Guard paint](asset-pipeline.md#guard-paint) has separate settings for each use. The full run removes unused light files. Run it after adding or changing a
 model, then import the apps; `--check` writes nothing and exits 1 when a set is out of date, and the guard test `ModelTextureFilesTests`
 fails then too. Which set is drawn: `ModelTextureSets` (full on High, Medium and both editor presets, light on Low); the ground clutter
-always draws the light set (ADR-562).
+uses its [own preset selection](#walkable-ground-cover) (ADR-786).
 
 ### Nature texture tiers
 

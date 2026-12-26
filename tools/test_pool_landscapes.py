@@ -1,15 +1,41 @@
 """Check all decorative water shapes against the shipped catalogue and their shared atlas."""
 import csv
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
+from PIL import Image
 
 from landscapes import ROOT, SHARED_STONE
 from pool_landscapes import Basin
-from pool_materials import PALETTES
+from pool_materials import PALETTES, materials
+from scenery_parts import glb
 
 
 class PoolTests(unittest.TestCase):
+    def test_bank_and_water_maps(self):
+        scenery = ROOT / 'src/Godot/EternalWars.Godot.Assets/models/scenery'
+        with TemporaryDirectory() as output:
+            folder = Path(output)
+            materials(folder)
+            self.assertEqual(len(list(folder.glob('*.png'))), len(PALETTES) + 4)
+            for path in folder.glob('*.png'):
+                with self.subTest(map=path.name), Image.open(path) as made, \
+                        Image.open(scenery/'textures'/path.name) as full, \
+                        Image.open(scenery/'256/textures'/path.name) as light:
+                    self.assertEqual(full.size, (1024, 1024))
+                    self.assertEqual(light.size, (256, 256))
+                    self.assertTrue(made.tobytes() == full.tobytes())
+                    pixels = np.asarray(full)
+                    for y in (0, 256, 512):
+                        self.assertTrue((pixels[y:y+16] == pixels[y+16]).all())
+                    if path.stem.startswith('pool_ice_'):
+                        with Image.open(folder/path.name.replace('ice_', '')) as open_water:
+                            water = np.asarray(open_water)
+                            np.testing.assert_array_equal(pixels[:512], water[:512])
+                            self.assertFalse(np.array_equal(pixels[512:], water[512:]))
+
     def test_water_and_bank_stay_in_their_cells_and_texture_strips(self):
         with (ROOT / 'src/Core/data/scenery-variants.csv').open(encoding='utf-8-sig') as source:
             pools = {row['model']: row['footprint'] for row in csv.DictReader(source)
@@ -21,6 +47,12 @@ class PoolTests(unittest.TestCase):
                     self.assertEqual(pools[SHARED_STONE[name]], mask)
                     continue
                 mesh = Basin(name, mask)
+                path = ROOT / 'src/Godot/EternalWars.Godot.Assets/models/scenery' / (name + '.glb')
+                self.assertIn('nature_tiers.gd', Path(str(path) + '.import').read_text())
+                doc, _ = glb['read_glb'](path.read_bytes())
+                finish = 'pool_ice' if mesh.biome == 'cold' else 'pool'
+                self.assertEqual([x['uri'] for x in doc['images']], [
+                    f'textures/lake_{mesh.biome}.png', f'textures/{finish}_normal.png', f'textures/{finish}_orm.png'])
                 mesh.bed()
                 mesh.scatter()
                 self.assertIn(mesh.biome, PALETTES)

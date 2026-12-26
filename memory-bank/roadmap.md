@@ -136,6 +136,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Rework [fissures, craters, dunes, mounds, boulders, henges and arches](../docs/technical/asset-pipeline.md#eroded-landforms-and-standing-stones) and texture the remaining 30 ground cover models (ADR-781).
 - [x] Replace the generic stone finish and rebuild [52 springs, winter plants, volcanic landmarks, ice, crystals and abandoned workings](../docs/papers/scenery-review-2026-12-26/README.md#reworked-landmarks) across both distance switches (ADR-782).
 - [x] Rework [20 woodland and fungal obstacles, 20 treeline obstacles and 46 wetland models](../docs/papers/woodland-wetlands/README.md) and check both geometry switches and shoreline placement (ADR-783).
+- [x] Improve [28 lakes, ponds and mires, 13 living trees, 11 geological and industrial landmarks and three wooden props](../docs/papers/scenery-materials/README.md) with full and light texture sets (ADR-785).
+- [x] Give [all 190 walkable ground covers](../docs/papers/ground-cover-tiers/README.md) adaptive texture sizes and select relief by surface on High and Medium (ADR-786).
 - [ ] Review [dry scrub, small animal remains and forest saplings](../docs/papers/scenery-review-2026-12-26/README.md#following-passes) in the game camera.
 - [ ] Revisit vegetation and magical effects during the interactable art pass. Review Forest Glen, Clover Field, Faerie Ring, Rainbow, Mystical Garden, Garden of Revelation and Tree of Knowledge together.
 - [ ] Tune the [cell budget trial](../docs/papers/geometry-cell-trial.md) for repeated vegetation and large landmarks before deciding whether to enforce it. Defer guards and artifacts (ADR-774).

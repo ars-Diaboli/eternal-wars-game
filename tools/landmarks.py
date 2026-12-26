@@ -34,20 +34,11 @@ def wave_textures(folder):
     y,x=np.indices((256,256))*tau/256
     drift=.45*np.sin(2*x+np.sin(3*y))+.16*np.cos(5*y-3*x)+.04*np.sin(13*y+7*x)
     grit=np.random.default_rng(535).normal(size=(256,256))
-    for i,(name,palette) in enumerate(WAVES.values()):
-        dark,mid,bright=(np.array(rgb(code)) for code in palette.split())
-        flow=y*4+x*(i+1)+drift*4
-        shade=(.53+.22*np.cos(flow)+.13*np.sin(3*flow+.21*grit)+.1*grit)[...,None]
-        base=dark+(mid-dark)*shade
-        seams=np.exp(-abs(np.sin(flow+.09*grit))*(7 if name=='molten' else 14))
-        png(folder/f'wave_{name}.png',base+(bright-base)*seams[...,None])
     roots=np.exp(-19*abs(np.sin(3*x+2*y+drift*3+.07*grit)))
     stone=np.array([90,78,87])*(1+.4*drift+.09*grit)[...,None]
     png(folder/'tor_root.png',stone+(np.array([182,122,77])-stone)*roots[...,None])
-    for kind,base,deposit in [('sulphur','716052','f5c737'),('deepwater','453e59','45b5ba'),('coal','302f39','8d9297')]:
-        bed=np.array(rgb(base))*(1+.4*drift+.15*grit)[...,None]
-        vein=np.clip(np.sin(5*x+3*y+4*drift)+.54*np.cos(7*y-3*x)+.16*grit-.71,0,1)
-        png(folder/f'terrace_{kind}.png',bed+(np.array(rgb(deposit))-bed)*vein[...,None])
+    from landmark_finishes import textures as finish_maps
+    finish_maps(folder, ('wave', 'terrace', 'wall'))
 
 
 # Shared rock meshes pack ground, exposed stone, small inclusions and timber
@@ -85,12 +76,15 @@ def mineral_textures(folder):
         grain+=.6*weight*sum(grid[(j+b)%size,(i+a)%size]*abs(1-a-u)*abs(1-b-v)
                          for a in range(2) for b in range(2))
     quadrant=(x>=.5).astype(int)+2*(y>=.5)
+    from landmark_finishes import FINISHES, textures as finish_maps
+    finish_maps(folder, ('outcrop', 'adit', 'spring_fire'))
     for name,palette in ROCK_PALETTES.items():
+        if name in FINISHES['outcrop'] or name in FINISHES['adit']:
+            continue
         tones=np.array([rgb(c) for c in palette.split()])
         png(folder/f'{name}.png',tones[quadrant]*(1+grain[...,None]))
     # Separate bands for the bank, mineral deposits and pool, in the single batch material.
-    for key,rock,deposit,water in [('fire','594851','ffcf35','ff9021'),
-                                   ('moor','aaa79c','d395bc','94d5e0'),
+    for key,rock,deposit,water in [('moor','aaa79c','d395bc','94d5e0'),
                                    ('cold','bad5f1','edfbff','bcfaff')]:
         bed=np.array(rgb(rock))*(1+grain[...,None])
         bed=np.where((y>.47)[...,None],np.array(rgb(deposit))*(1+grain[...,None]),bed)

@@ -20,7 +20,8 @@ namespace EternalWars.Godot.Shared.Map;
 /// ADR-552). Shared scenes select images at load time. Bound scenes use a <c>256/</c> copy where present.
 /// </summary>
 /// <param name="textures">The texture set, its pictures' largest side in pixels (the graphics level's, or the editor's preference).</param>
-internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full)
+/// <param name="coverQuality">Walkable plants in flower beds use the same tier as scattered cover.</param>
+internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full, GraphicsQuality? coverQuality = null)
 {
     private readonly Dictionary<SceneryModel, SceneryModel> _details = [];
 
@@ -68,6 +69,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
     /// <summary>The texture set the models are read from, in pixels (<see cref="ModelTextureSets.Normalized"/>).</summary>
     public int Textures { get; } = ModelTextureSets.Normalized(textures);
+    private GraphicsQuality CoverQuality => coverQuality ?? (Textures == ModelTextureSets.Light ? GraphicsQuality.Low : GraphicsQuality.High);
 
     /// <summary>
     /// Resolve the files needed immediately before instantiating any hierarchies (ADR-628).
@@ -333,7 +335,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
     public SceneryModel? FindArt(SceneryArtModel art)
     {
         var source = art.Role == SceneryRole.Clutter
-            ? ClutterModels.Instance.Plant(art.Model) : ScreeArt.For(art.Model) is not null
+            ? ClutterModels.For(CoverQuality).Plant(art.Model) : ScreeArt.For(art.Model) is not null
             ? LoadVariant(art.Model) : Load(FolderOf(art), art.Model, SwayOf(art), tree: art.Role is SceneryRole.Tree or SceneryRole.DeadTree);
         if (source is null || !(art.Role == SceneryRole.Clutter ||
             (art.Role == SceneryRole.Shrub && source.Bounds.Size.Y * BaseScale(art, source.Bounds, 1) <= MapSpace.TileSize)))

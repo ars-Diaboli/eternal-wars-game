@@ -395,8 +395,9 @@ class Run:
             self.import_file(source, target)
 
     def rock_materials(self, folder: Path) -> None:
-        """The runtime also binds the family maps that aren't referenced in the four shared rock GLBs."""
-        patterns = ["scenery_rock_*.png", "*_albedo.png"] if folder.name == "scenery" else [
+        """Include alternate colour and relief maps bound by TerrainArt and ScreeArt."""
+        patterns = ["scenery_rock_*.png", "*_albedo.png", "outcrop_*.png", "adit_*.png",
+                    "spring_fire*.png", "terrace_*.png", "wave_*.png", "wall_*.png"] if folder.name == "scenery" else [
             "obstacle_salt_ridge_badlands_*.png", "obstacle_lichen_crown_tundra_*.png",
             "obstacle_moss_matriarch_*.png", "clutter_ochre_gravel_sand_*.png",
             *(f"obstacle_{name}_rock_*.png" for name in ("river_shingle", "sea_cobbles", "roped_lava"))]

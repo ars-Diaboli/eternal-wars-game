@@ -7,6 +7,21 @@ public sealed record TerrainArt(string Mesh, string Texture, int Degrees = 0, bo
     public const string FissureEmission = "textures/drift_emission.png";
     public string? EmissionTexture { get; init; }
 
+    /// <summary>Some finishes change surface relief as well as colour. Other variants keep the imported maps.</summary>
+    public static string? ReliefFor(string texture) => texture switch
+    {
+        "textures/lake_cold.png" => "textures/pool_ice",
+        "textures/adit_coal.png" or "textures/adit_rust.png" or "textures/adit_slate.png" => "textures/adit",
+        "textures/outcrop_cold.png" or "textures/outcrop_deep.png" or "textures/outcrop_fire.png" or
+            "textures/outcrop_moor.png" or "textures/outcrop_wet.png" => "textures/outcrop",
+        "textures/spring_fire.png" => "textures/spring_fire",
+        "textures/terrace_coal.png" or "textures/terrace_deepwater.png" or "textures/terrace_sulphur.png" => "textures/terrace",
+        "textures/wall_cold.png" or "textures/wall_dead.png" or "textures/wall_fire.png" or
+            "textures/wall_moor.png" or "textures/wall_wet.png" => "textures/wall",
+        "textures/wave_cooled.png" or "textures/wave_ice.png" or "textures/wave_molten.png" => "textures/wave",
+        _ => null,
+    };
+
     public static TerrainArt? For(string name) => name switch
     {
         "scenery_fissure_down_fire" => new("scenery_fissure_down_fire", "textures/drift_fire.png") { EmissionTexture = FissureEmission },

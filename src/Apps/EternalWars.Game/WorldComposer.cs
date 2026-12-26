@@ -31,7 +31,7 @@ internal sealed class WorldComposer(GameParts parts)
             ShowHints = interfaceSettings.Hints,
             PlaysElsewhere = director.PlaysElsewhere,
             LowGround = GraphicsLevel.Of(interfaceSettings.Graphics) == GraphicsLevel.Low,
-            ModelTextures = GraphicsLevel.Of(interfaceSettings.Graphics).ModelTextures, // the models' texture set, from the next game begun (ADR-552)
+            ModelQuality = interfaceSettings.Graphics, // applied from the next game begun (ADR-552)
         };
 
         parts.World = new AdventureWorldView { Name = "World" };

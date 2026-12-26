@@ -6,6 +6,7 @@ using EternalWars.Core.Domain.Artifacts;
 using EternalWars.Core.Domain.Creatures;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Tests.Data;
 
@@ -226,6 +227,67 @@ public class ModelTextureFilesTests
         {
             var path = Path.Combine(root, "lods", name + ".res");
             Assert.True(File.Exists(path), Relative(path));
+        }
+    }
+
+    [Fact]
+    public void WalkablePackResolvesEveryFinishAtAllThreePresets()
+    {
+        var root = Path.Combine(Root(), Models);
+        var path = Path.Combine(root, "ground_cover.glb");
+        Assert.Contains("res://shared/models/cover_tiers.gd", File.ReadAllText(path + ".import"));
+        using var pack = Json(path);
+        if (pack is null) return;
+        var glb = pack.RootElement;
+        var used = new HashSet<string>();
+        var relief = new HashSet<string>();
+        foreach (var mesh in glb.GetProperty("meshes").EnumerateArray())
+        {
+            var name = mesh.GetProperty("name").GetString()!;
+            var surface = Assert.Single(mesh.GetProperty("primitives").EnumerateArray());
+            var original = glb.GetProperty("materials")[surface.GetProperty("material").GetInt32()];
+            var texture = original.GetProperty("pbrMetallicRoughness").GetProperty("baseColorTexture").GetProperty("index").GetInt32();
+            var image = glb.GetProperty("textures")[texture].GetProperty("source").GetInt32();
+            var light = glb.GetProperty("images")[image].GetProperty("uri").GetString()!;
+            var high = CoverFinish.For(name, light, GraphicsQuality.High);
+            var medium = CoverFinish.For(name, light, GraphicsQuality.Medium);
+            Assert.Equal(new CoverFinish(light, null, 0), CoverFinish.For(name, light, GraphicsQuality.Low));
+            Assert.Equal(high.Strength, medium.Strength);
+            Check(light, 256, false);
+            Check(high.Albedo, 512, false);
+            Check(medium.Albedo, 256, false);
+            if (high.Strength > 0)
+            {
+                relief.Add(name);
+                Assert.NotNull(high.Normal);
+                Assert.NotNull(medium.Normal);
+                Check(high.Normal, 512, true);
+                Check(medium.Normal, 256, true);
+            }
+            else
+            {
+                Assert.Null(high.Normal);
+                Assert.Null(medium.Normal);
+            }
+        }
+
+        foreach (var key in new[] { "broken_birch", "cut_stump", "plantain", "white_water_lily", "red_caps", "shelf_fungi", "split_granite" })
+            Assert.Contains("clutter_" + key, relief);
+        Assert.DoesNotContain("clutter_meadow_grass", relief);
+        Assert.DoesNotContain("clutter_rocky-ground_grit", relief);
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(root, "cover"), "*.png", SearchOption.AllDirectories))
+            Assert.Contains(Path.GetRelativePath(root, file).Replace('\\', '/'), used);
+
+        void Check(string file, int pixels, bool normal)
+        {
+            var texture = Path.Combine(root, file);
+            Assert.True(File.Exists(texture), file);
+            var side = Longest(texture);
+            Assert.True(side == pixels || side == 0, $"{file}: {side} instead of {pixels}");
+            if (!used.Add(file)) return;
+            var settings = File.ReadAllLines(texture + ".import");
+            Assert.Contains("mipmaps/generate=true", settings);
+            if (normal) Assert.Contains("compress/normal_map=1", settings);
         }
     }
 

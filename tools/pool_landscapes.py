@@ -208,5 +208,6 @@ def build(path, pattern, export):
     mesh = Basin(path.stem, pattern)
     mesh.bed()
     mesh.scatter()
-    textures = ('lake_'+mesh.biome, 'pool_normal', 'pool_orm')
+    finish = 'pool_ice' if mesh.biome == 'cold' else 'pool'
+    textures = ('lake_'+mesh.biome, finish+'_normal', finish+'_orm')
     return export(path, mesh.points, {'stone': mesh.faces}, detail=(None, np.array(mesh.uv), textures))

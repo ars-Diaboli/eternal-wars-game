@@ -116,6 +116,9 @@ draws the gold pile. Neither case indicates a missing runtime asset.
 
 ## Following passes
 
+The [surface detail review](../scenery-materials/README.md) follows 55 models through both texture
+sets and measures which texture findings remain across the 1,078 non-interactive previews.
+
 See the [woodland, treeline and wetland comparison](../woodland-wetlands/README.md) for all 86
 reworked models, including Scarlet Toadstools (667), Fungal Colony (543), Fern Nurse Log (613),
 Snapped Birch (683), rice beds (805) and arrowhead leaves (792).

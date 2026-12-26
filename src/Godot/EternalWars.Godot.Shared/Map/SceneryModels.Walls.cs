@@ -24,6 +24,14 @@ internal sealed partial class SceneryModels
             finish = (BaseMaterial3D)mesh.SurfaceGetMaterial(0).Duplicate();
             finish.AlbedoTexture = (Texture2D)TakeResource(SceneryTexture(texture));
             finish.VertexColorUseAsAlbedo = true;
+            if (TerrainArt.ReliefFor(texture) is { } relief)
+            {
+                // Preserve the imported tangent scale and packed R/G/B channel selectors.
+                finish.NormalTexture = (Texture2D)TakeResource(SceneryTexture(relief + "_normal.png"));
+                var orm = (Texture2D)TakeResource(SceneryTexture(relief + "_orm.png"));
+                finish.AOTexture = finish.RoughnessTexture = finish.MetallicTexture = orm;
+            }
+
             if (emission is not null)
             {
                 finish.EmissionEnabled = true;

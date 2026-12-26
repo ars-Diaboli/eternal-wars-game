@@ -127,6 +127,8 @@ def textures(out, *, walls=False):
     png(out/'setpiece_stone_normal.png', 127.5*(1+normal))
     png(out/'setpiece_stone_orm.png', np.stack((247-65*vein, 207+body*18, np.zeros_like(y)), -1))
     if walls:
+        from landmark_finishes import FINISHES, textures as finish_maps
+        finish_maps(out, ('wall',))
         # Mineral faces and weathering vary independently of the shared mortar and bevels.
         for i, (biome, (_, palette)) in enumerate(BIOMES.items()):
             dark, mid, light, growth, *_ = (np.array(rgb(c)) for c in palette.split())
@@ -140,7 +142,8 @@ def textures(out, *, walls=False):
             stone = mid + (light-mid)*.34
             patina = cover*.55 if biome in ('wet','green','moor','cold') else 0
             mineral = stone+(deposits-stone)*patina+(body*9+grit*8)[...,None]
-            png(out/f'wall_{biome}.png', mineral)
+            if 'wall_' + biome not in FINISHES['wall']:
+                png(out/f'wall_{biome}.png', mineral)
             if biome == 'fire':
                 # The broken caldera keeps the narrow emission strip on wall_fire.
                 emission = np.zeros_like(face)

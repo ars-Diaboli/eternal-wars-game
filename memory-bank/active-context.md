@@ -16,13 +16,14 @@
 - **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
   Review [models over budget and below half](../docs/papers/geometry-cell-trial.md#models-by-budget-use) under the [quarter-cell rates](../docs/technical/geometry.md#cell-budget-trial)
   before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep intake checks unchanged.
-  All 190 [ground cover models](../docs/technical/asset-pipeline.md#walkable-ground-cover) use textures, including nine shared finishes for the 30 pieces originally painted only at vertices (ADR-775, ADR-781).
+  All 190 [walkable ground covers](../docs/papers/ground-cover-tiers/README.md) select textures by preset. The review identifies the 110 with relief on High and Medium (ADR-786).
   [Forest and fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) use shared seasonal materials (ADR-777).
   [Ponds, lakes and mires](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) use overlapping banks and a level water surface (ADR-778).
   [Mountains and ruins](../docs/technical/asset-pipeline.md#mountains-and-ruins) use fractured rock and weathered masonry across 171 variants (ADR-779).
   [Eroded landforms and standing stones](../docs/technical/asset-pipeline.md#eroded-landforms-and-standing-stones) share 48 meshes across 133 scenery choices (ADR-781).
   Use the [visual inventory and 52 landmark comparisons](../docs/papers/scenery-review-2026-12-26/README.md) to review springs, volcanic sites, ice and abandoned workings (ADR-782).
   The [86 woodland, treeline and wetland comparisons](../docs/papers/woodland-wetlands/README.md) include both distance switches and six sites in the game camera (ADR-783).
+  The [55 scenery material comparisons](../docs/papers/scenery-materials/README.md) cover water, living trees, rock, mining sites and timber, with a separate check of both texture sets (ADR-785).
   Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

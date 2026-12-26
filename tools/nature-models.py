@@ -34,6 +34,8 @@ from pathlib import Path
 
 import material_library as library
 import nature_foliage
+import timber_finishes
+import tree_finishes
 from obstacle_fit import OBSTACLES
 
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
@@ -331,10 +333,8 @@ class Run:
         if target in self.models:
             raise ValueError(f"two models named {target.name}: add one to RENAMED")
         self.models.add(target)
-        # Timber props reuse two woodland paints, and the cypress provides the
-        # swappable foliage bindings for Moss Matriarch. Skip the other retired maps.
-        if name in OBSTACLES and name not in {"obstacle_abandoned_nest", "obstacle_autumn_mound",
-                                               "obstacle_bald_cypress"}:
+        # Bald Cypress still provides swappable foliage bindings for Moss Matriarch.
+        if name in OBSTACLES and name != "obstacle_bald_cypress":
             return
 
         document, binary = read_glb(source.read_bytes())
@@ -345,6 +345,10 @@ class Run:
         for index, image in enumerate(images):
             if "bufferView" not in image:
                 raise ValueError(f"{source.name}: picture {index} is not inside the file")
+            if name in timber_finishes.MODELS:
+                # The new timber atlas replaces the embedded woodland paint.
+                views_out[image["bufferView"]] = None
+                continue
             view = document["bufferViews"][image["bufferView"]]
             start = view.get("byteOffset", 0)
             data = binary[start : start + view["byteLength"]]
@@ -423,6 +427,12 @@ class Run:
             return
         if target.exists() and simplified_from(target.read_bytes()) == hashlib.sha1(model).hexdigest():
             return  # simplified from exactly this (tools/simplify-models.py, ADR-563): already the pack's model
+        if name in timber_finishes.MODELS:
+            timber_finishes.apply_finish(document)
+            model = write_glb(document, bytes(out))
+        elif name in tree_finishes.RECIPES:
+            tree_finishes.bind(name, document)
+            model = write_glb(document, bytes(out))
         self.put(target, model)
 
 

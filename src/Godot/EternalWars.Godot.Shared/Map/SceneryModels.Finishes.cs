@@ -47,12 +47,16 @@ internal sealed partial class SceneryModels
     {
         if (MaterialCatalog.Default.For(variant) is not { } binding)
         {
-            // These variants share a mesh, but the needles or stone have a separate
-            // albedo. Queue it with the viewer's model files before the handover.
-            if (!_variants.ContainsKey(variant) && ScreeArt.For(variant) is { } art &&
-                art.Texture.StartsWith("textures/", StringComparison.Ordinal))
+            if (_variants.ContainsKey(variant)) return;
+            var texture = ScreeArt.For(variant)?.Texture ?? TerrainArt.For(variant)?.Texture;
+            if (texture?.StartsWith("textures/", StringComparison.Ordinal) == true)
             {
-                paths.Add(SceneryTexture(art.Texture));
+                paths.Add(SceneryTexture(texture));
+                if (TerrainArt.ReliefFor(texture) is { } relief)
+                {
+                    paths.Add(SceneryTexture(relief + "_normal.png"));
+                    paths.Add(SceneryTexture(relief + "_orm.png"));
+                }
             }
 
             return;

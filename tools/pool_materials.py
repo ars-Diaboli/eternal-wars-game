@@ -1,8 +1,8 @@
-"""Shared 256 px biome atlases for the banks and surfaces of still water."""
+"""Biome-specific lake beds, gravel and fractured ice on a shared 1024 px layout."""
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 
 TERRAIN = Path(__file__).resolve().parents[1] / 'src/Godot/EternalWars.Godot.Assets/textures/terrain'
@@ -24,7 +24,7 @@ def _grain(name, shape):
     """Neutral relief sampled from the game's terrain art at the scale of a bank."""
     h, w = shape
     with Image.open(TERRAIN / (name + '.png')) as source:
-        width = min(768, source.width)
+        width = min(w, source.width)
         patch = source.convert('L').crop((0, 0, width, round(width * h / w)))
         values = np.asarray(patch.resize((w, h), Image.Resampling.LANCZOS), float)
     return np.clip((values - values.mean()) / max(1, values.std()), -3, 3)
@@ -49,47 +49,92 @@ def _joints(rng, x, y):
 
 
 def _land(rng):
-    y, x = np.indices((56, 248))
+    y, x = np.indices((224, 992))
     rock = _grain('rock', x.shape)
-    gravel = _grain('rocky_ground', x.shape)
+    gravel = _grain('rocky_ground_height', x.shape)
     broad = _noise(rng, x.shape, 11, 3)
     grit = _noise(rng, x.shape, 61, 18)
-    fissure = np.exp(-13 * abs(_noise(rng, x.shape, 12, 4) + .13 * rock + .09 * grit))
-    flake = .17 * gravel + .54 * rock + .27 * broad + .18 * grit - 1.67 * fissure
+    fissure = np.exp(-19 * abs(_noise(rng, x.shape, 12, 4) + .09 * rock + .09 * grit))
+    flake = .17 * gravel + .58 * rock + .24 * broad + .18 * grit - 1.72 * fissure
     stone = 217 + 42 * flake
-    stone_maps = _maps(.65 * flake, 207 + 13 * rock, 247 - 47 * fissure)
+    stone_maps = _maps(.98 * flake, 207 + 13 * rock, 247 - 47 * fissure)
 
-    gaps = _joints(rng, x / 7 + .11 * grit, y / 5 + .08 * gravel)
+    gaps = _joints(rng, x / 28 + .11 * grit, y / 21 + .05 * gravel)
     silt = _noise(rng, x.shape, 16, 5)
     exposure = np.clip(.52 + .38 * silt + .28 * broad, .04, 1)
     pebbles = exposure * np.sqrt(np.clip(2.4 * gaps, 0, 1))
-    bank = pebbles + .12 * gravel + .10 * grit + .09 * silt
-    bank_maps = _maps(1.48 * pebbles + .127 * gravel + .21 * grit,
-                      126 + 86 * pebbles + 21 * silt, 247 - 47 * exposure * np.exp(-5 * gaps))
+    sand = _grain('beach', x.shape)
+    fine = _joints(rng, x / 8, y / 6)
+    sand = .12*sand + .31*np.minimum(1, fine*2.7) - .1
+    crest = .5 * np.gradient(pebbles, axis=0)
+    bank = pebbles + .13*gravel + .10*grit + .09*silt + sand + crest
+    bank_maps = _maps(3.35*pebbles + .28*gravel + .51*grit + .83*sand,
+                      113 + 95*pebbles + 17*silt + 24*sand, 249 - 62*exposure*np.exp(-6*gaps))
     return stone[..., None], bank[..., None], stone_maps, bank_maps
 
 
 def _water(rng):
-    """Two crossing wind directions modulate the reflection of a broken sky."""
-    y, x = np.indices((120, 248))
+    """Broad reflections broken by short wind ripples. Only the shallow fringe shows the bed."""
+    y, x = np.indices((480, 992))
     sky = _noise(rng, x.shape, 7, 5)
     wind = _noise(rng, x.shape, 13, 9)
     chop = _noise(rng, x.shape, 24, 21)
-    wave = np.zeros_like(x, dtype=float)
-    for period, slope, amplitude in [(12, .13, 1), (6.8, -.17, .57), (4.5, .15, .41), (3.3, -.09, .23)]:
-        drift = .82 * sky + .91 * wind + .53 * chop + 2.8 * _noise(rng, x.shape, 12, 14)
-        wave += amplitude * np.sin((y + x * slope) * (2 * np.pi / period) + drift)
-    ripples = wave * np.clip(.95 + .27 * wind, .31, 1.43) + .17 * _noise(rng, x.shape, 85, 68)
-    slope = np.gradient(ripples, axis=0)
-    glints = np.clip((slope - .64) * 1.3, 0, 1) ** 2
-    reflection = .11 + .16 * sky + .055 * wind + .086 * slope + .56 * glints
-    water_maps = _maps(.105 * ripples, 71 + 13 * wind + 8 * chop, np.full_like(x, 254))
-    # Distinct dark and bright edges follow each pressure crack in glacial ice.
+    low = _noise(rng, x.shape, 4, 3)
+    wave = np.zeros_like(wind)
+    for period, slope, amplitude in [(49, .13, 1), (29, -.17, .57), (17, .15, .41),
+                                     (11, -.09, .24), (7, .18, .16), (4, -.04, .056)]:
+        drift = .82*sky + .91*wind + .53*chop + 2.8*_noise(rng, x.shape, 12, 14)
+        wave += amplitude*np.sin((y + x*slope)*(2*np.pi / period) + drift)
+    ripples = wave*np.clip(.94 + .31*wind, .25, 1.36) + .11*_noise(rng, x.shape, 104, 85)
+    slope = np.gradient(ripples, axis=0)*3.9
+    glints = np.clip((slope - .73)*1.31, 0, 1)**3
+    # Keep a few pools of calm water where the dark bottom can show through.
+    gleam = np.clip(.77 - .32*low + .13*wind, .35, 1.1)
+    sky = .10 + .14*sky + .057*wind + .10*slope + .063*low
+    maps = _maps(.43*ripples, 63 + 13*wind + 10*chop, np.full_like(x, 254))
+    distance = np.hypot((x-496)/496, (y-240)/240)
+    bank = np.clip((distance - .44)*1.36 + .13*wind + .10*chop + .08*low, 0, 1)
+    bed = _grain('lake_bed', x.shape) + .34*_grain('beach_height', x.shape)
+    # Pollen gathers in torn rafts, broken up by the same wind that drives the highlights.
+    scum = (_noise(rng, x.shape, 12, 8) + .65*_noise(rng, x.shape, 44, 35)
+            + .52*_noise(rng, x.shape, 137, 89) + .41*bed + .29*ripples)
+    pollen = np.clip((scum + bank*1.52 - 2.55)*1.75, 0, 1)
+    return (sky, gleam*glints, bank, bed, pollen), maps
+
+
+def _ice(rng):
+    """Stress fractures, buried air and frost above the blue-green ice."""
+    w, h = 992, 480
+    y, x = np.indices((h, w))
     ice = _grain('ice', x.shape)
-    cracks = _joints(rng, (x + .63 * ice + 1.5 * wind) / 39, (y + .7 * ice + 1.3 * chop) / 46)
-    seam = np.exp(-31 * cracks) * np.clip(.76 + .31 * sky, .13, 1.2)
-    frost = .41 + .17 * sky + .21 * ice + .76 * seam - .46 * np.roll(seam, 1, axis=0)
-    return reflection[..., None], frost[..., None], water_maps
+    frost = _noise(rng, x.shape, 7, 5) + .37*_noise(rng, x.shape, 22, 16)
+    pressure = _joints(rng, x/178 + .007*ice + .051*frost,
+                       y/177 + .006*ice + .047*_noise(rng, x.shape, 14, 8))
+    # Alternating clear and snow-filled portions along the large cracks.
+    seam = np.exp(-65*pressure) * np.clip(.95 + .37*frost, .17, 1.4)
+    detail = Image.new('L', (w, h))
+    draw = ImageDraw.Draw(detail)
+    for _ in range(34):
+        a = rng.uniform(-np.pi, np.pi)
+        start = rng.uniform((0, 0), (w, h))
+        for j in range(rng.integers(2, 8)):
+            a += rng.normal(0, .28)
+            end = start + rng.uniform(11, 51)*np.array([np.cos(a), np.sin(a)])
+            draw.line([tuple(start), tuple(end)], int(rng.uniform(94, 241)), 2 if not j else 1)
+            start = end
+    for _ in range(112):
+        center = rng.uniform((0, 0), (w, h))
+        for j in range(7):
+            u, v = center + rng.normal(0, 5, 2)
+            r = rng.uniform(.25, 2.1)
+            draw.ellipse((u-r, v-r, u+r, v+r), int(rng.uniform(51, 147)))
+    chips = np.asarray(detail.filter(ImageFilter.GaussianBlur(.52)), float)/255
+    powder = np.clip((frost + .63*ice - .61)*.73, 0, 1)
+    value = (.29 + .095*frost + .21*ice + .31*powder + 1.45*seam
+             - np.roll(seam, 3, axis=0)*.95 + .58*chips)
+    maps = _maps(.28*ice + .45*powder - .91*seam - .25*chips,
+                 87 + 109*powder + 33*ice + 42*seam, 252 - 27*seam)
+    return value, maps
 
 
 def _maps(height, roughness, occlusion):
@@ -101,20 +146,33 @@ def _maps(height, roughness, occlusion):
 
 
 def materials(out: Path):
-    """Write all terrain variants. Extend each strip four pixels across the mip gutter."""
+    """Each strip has a 16 px gutter, preserving four pixels after light reduction."""
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(81462)
     stone, bank, rock_maps, bank_maps = _land(rng)
-    sky, ice, water_maps = _water(rng)
+    (sky, glints, edge, bed, pollen), water_maps = _water(rng)
+    ice, ice_maps = _ice(rng)
 
     def save(name, *strips):
-        atlas = np.vstack([np.pad(strip, ((4, 4), (4, 4), (0, 0)), mode='edge') for strip in strips])
+        atlas = np.vstack([np.pad(strip, ((16, 16), (16, 16), (0, 0)), mode='edge') for strip in strips])
         Image.fromarray(atlas.round().clip(0, 255).astype('u1')).save(out / (name + '.png'))
 
     for key, palette in PALETTES.items():
         silt, gravel, water, light = (np.array(list(bytes.fromhex(c)), float) for c in palette)
-        shore = silt + (gravel - silt) * bank
-        surface = water + (light - water) * (ice if key == 'cold' else sky)
+        shore = silt + (gravel - silt)*bank
+        if key == 'cold':
+            surface = water + (light - water)*ice[..., None]
+        else:
+            clarity = {'spring': .66, 'dry': .53, 'green': .39, 'deep': .17}.get(key, .29)
+            reflection = sky + clarity*edge*(.47 + .24*bed)
+            surface = water + (light - water)*reflection[..., None]
+            if key in ('wet', 'green', 'dead', 'moor'):
+                growth = {'wet': .81, 'green': .37, 'dead': .51, 'moor': .22}[key]
+                debris = [169, 118, 72] if key == 'dead' else [144, 153, 74]
+                surface += (debris - surface) * (pollen*growth)[..., None]
+            sparkle = {'wet': .23, 'dead': .17, 'spring': .32, 'deep': .51}.get(key, .43)
+            surface += np.array([139, 151, 156])*glints[..., None]*sparkle
         save('lake_' + key, np.repeat(stone, 3, axis=2), shore, surface)
-    for name, maps in zip(('pool_normal', 'pool_orm'), zip(rock_maps, bank_maps, water_maps)):
-        save(name, *maps)
+    for prefix, surface_maps in [('pool', water_maps), ('pool_ice', ice_maps)]:
+        for name, strips in zip(('normal', 'orm'), zip(rock_maps, bank_maps, surface_maps)):
+            save(prefix + '_' + name, *strips)

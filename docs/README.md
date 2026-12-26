@@ -79,6 +79,8 @@ Check the [research directory](papers/README.md) for status, area and related de
 | [adventure-map-content-gaps.md](papers/adventure-map-content-gaps.md) | Ranked scenery gaps across 19 terrains, game-camera examples and architecture proposals for eight factions |
 | [Scenery fidelity review](papers/scenery-review-2026-12-26/README.md) | Illustrated inventory of 1,772 meshes, geometry and material outliers, and before and after comparisons for 52 landmarks |
 | [Woodland and wetland obstacles](papers/woodland-wetlands/README.md) | 86 model comparisons, six scenes in the game camera and measured geometry at three distances |
+| [Scenery surface detail](papers/scenery-materials/README.md) | 55 models before and after, seven camera comparisons and the remaining texture findings |
+| [Walkable ground cover](papers/ground-cover-tiers/README.md) | All 190 models across three graphics presets, selective normal maps and dense-map measurements |
 | [asset-reuse-plan.md](papers/asset-reuse-plan.md) | Mesh and texture audit, reusable object parts, composition trials and a plan for the five shipped maps |
 | [asset-reuse-production.md](papers/asset-reuse-production.md) | Nature package measurements, modular interactables and assembled fishing equipment |
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |

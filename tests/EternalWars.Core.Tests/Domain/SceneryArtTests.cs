@@ -565,6 +565,47 @@ public class SceneryArtTests
         return Math.Min(d, 1 - d);
     }
 
+    [Theory]
+    [InlineData("pool_ice", "lake_cold")]
+    [InlineData("adit", "adit_coal adit_rust adit_slate")]
+    [InlineData("outcrop", "outcrop_cold outcrop_deep outcrop_fire outcrop_moor outcrop_wet")]
+    [InlineData("spring_fire", "spring_fire")]
+    [InlineData("terrace", "terrace_coal terrace_deepwater terrace_sulphur")]
+    [InlineData("wall", "wall_cold wall_dead wall_fire wall_moor wall_wet")]
+    [InlineData("wave", "wave_cooled wave_ice wave_molten")]
+    public void AlternateFinishesHaveReliefAndBothTextureTiers(string family, string paints)
+    {
+        var root = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");
+        foreach (var paint in paints.Split(' '))
+        {
+            var albedo = $"textures/{paint}.png";
+            var relief = TerrainArt.ReliefFor(albedo);
+            Assert.Equal($"textures/{family}", relief);
+            foreach (var tier in new[] { "", "256" })
+            {
+                foreach (var image in new[] { albedo, relief + "_normal.png", relief + "_orm.png" })
+                {
+                    var file = Path.Combine(root, tier, image);
+                    Assert.True(File.Exists(file) && File.Exists(file + ".import"), file);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("scenery_lake_medium_cold", "textures/pool_ice")]
+    [InlineData("scenery_lake_medium_green", null)]
+    [InlineData("scenery_landmark_broken_caldera", "textures/wall")]
+    [InlineData("scenery_landmark_slack_mountain", "textures/adit")]
+    [InlineData("scenery_landmark_ochre_erratic_field", null)]
+    [InlineData("scenery_landmark_glacial_stone_arch", null)]
+    public void ReliefFollowsThePlacementEvenWhenMeshesAreShared(string variant, string? expected)
+    {
+        var texture = ScreeArt.For(variant)?.Texture ?? TerrainArt.For(variant)?.Texture;
+        Assert.NotNull(texture);
+        Assert.Equal(expected, TerrainArt.ReliefFor(texture));
+    }
+
     private static string Root()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

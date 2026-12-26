@@ -1,5 +1,6 @@
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Presentation;
+using EternalWars.Core.Domain.Settings;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -13,9 +14,8 @@ internal sealed class ClutterModels
     private readonly Dictionary<string, int> _byName = new(StringComparer.Ordinal);
     private readonly Dictionary<(TerrainType, ClutterKind), int[]> _pools = [];
     private readonly Dictionary<string, SceneryModel> _plants = new(StringComparer.Ordinal);
-    private static readonly Lazy<ClutterModels> Shared = new(() => new ClutterModels());
-
-    public static ClutterModels Instance => Shared.Value;
+    private static ClutterModels? _shared;
+    private readonly GraphicsQuality _quality;
     private readonly int _grass;
     private readonly int _trails;
     private readonly int _local;
@@ -30,9 +30,19 @@ internal sealed class ClutterModels
     public Model this[int index] => _models[index];
     public SceneryModel? Plant(string name) => _plants.GetValueOrDefault(name);
 
-    private ClutterModels()
+    // Both levels and flower beds share one prepared pack. Changing presets on
+    // the next map must not pin the previous tier or mutate a still visible map.
+    public static ClutterModels For(GraphicsQuality quality)
     {
+        if (_shared?._quality != quality) _shared = new ClutterModels(quality);
+        return _shared;
+    }
+
+    private ClutterModels(GraphicsQuality quality)
+    {
+        _quality = quality;
         var catalog = SceneryArt.Default.Models.Where(m => m.Role == SceneryRole.Clutter).ToDictionary(m => m.Model);
+        var finishes = new Dictionary<CoverFinish, BaseMaterial3D>();
         using var scene = GD.Load<PackedScene>(Pack);
         var root = scene.Instantiate();
         try
@@ -45,12 +55,35 @@ internal sealed class ClutterModels
                 {
                     mesh = SceneryLod.Prepare(name, mesh, GD.Load<Resource>(path));
                 }
+
+                // Prepare normally owns a private mesh. The imported-LOD path still
+                // needs a private surface before assigning the selected material.
+                if (mesh == node.Mesh) mesh = (Mesh)mesh.Duplicate();
                 var size = mesh.GetAabb().Size;
-                SceneryModels.TintByVertices(mesh);
+                var original = (BaseMaterial3D)mesh.SurfaceGetMaterial(0);
+                if (!original.HasMeta("cover_albedo"))
+                    throw new InvalidDataException($"Reimport ground_cover.glb for {name} with cover_tiers.gd.");
+                var finish = CoverFinish.For(name, original.GetMeta("cover_albedo").AsString(), quality);
+                if (!finishes.TryGetValue(finish, out var material))
+                {
+                    material = (BaseMaterial3D)original.Duplicate();
+                    material.VertexColorUseAsAlbedo = true;
+                    material.AlbedoTexture = LoadMap(finish.Albedo);
+                    if (finish.Normal is { } normal)
+                    {
+                        material.NormalEnabled = true;
+                        material.NormalTexture = LoadMap(normal);
+                        material.NormalScale = finish.Strength;
+                    }
+
+                    finishes.Add(finish, material);
+                }
+
+                mesh.SurfaceSetMaterial(0, material);
                 var art = catalog.GetValueOrDefault(name);
                 if (art?.Sways == true)
                 {
-                    mesh = Foliage.Swaying(mesh, 0, size.Y, 0.12f);
+                    mesh = Foliage.Swaying(mesh, 0, size.Y, 0.12f, inPlace: true);
                     var floating = MeadowMotion.Floats(name);
                     var rate = art.Dresses.Contains(SceneryArt.Reed) ? 0.67f : art.Dresses.Contains(SceneryArt.Flower) ? 1.34f : 1f;
                     for (var i = 0; i < mesh.GetSurfaceCount(); i++)
@@ -126,6 +159,9 @@ internal sealed class ClutterModels
             }
         }
     }
+
+    private static Texture2D LoadMap(string path) => GD.Load<Texture2D>("res://shared/models/" + path)
+        ?? throw new InvalidDataException($"Missing ground cover texture {path}.");
 
     /// <summary>Limit each kind to a few local varieties so even a mixed square needs few draw calls.</summary>
     public int Select(TerrainType terrain, CoverSite site, CommunityPiece item, int cx, int cy)

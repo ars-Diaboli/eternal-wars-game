@@ -245,7 +245,7 @@ public partial class GroundClutterView : Node3D
         Visible = shown;
         if (shown && !_built)
         {
-            _models = ClutterModels.Instance;
+            _models = ClutterModels.For(_context.ModelQuality);
             var count = _models.Count;
             _chunks = new MultiMeshInstance3D?[(_map.Width + ChunkTiles - 1) / ChunkTiles, (_map.Height + ChunkTiles - 1) / ChunkTiles, count];
             _built = true;

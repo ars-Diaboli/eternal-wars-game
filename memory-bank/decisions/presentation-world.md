@@ -76,6 +76,8 @@
 | [781](#adr-781-eroded-landforms-megaliths-and-ground-cover-finishes-2026-12-26) | Eroded landforms, megaliths and ground cover finishes (2026-12-26) | implemented |
 | [782](#adr-782-distinct-materials-for-springs-volcanic-vents-ice-and-abandoned-workings-2026-12-26) | Distinct materials for springs, volcanic vents, ice and abandoned workings (2026-12-26) | implemented |
 | [783](#adr-783-natural-woodland-treeline-and-wetland-obstacles-2026-12-27) | Natural woodland, treeline and wetland obstacles (2026-12-27) | implemented |
+| [785](#adr-785-surface-detail-for-pools-trees-rock-and-timber-2026-12-27) | Surface detail for pools, trees, rock and timber (2026-12-27) | implemented |
+| [786](#adr-786-adaptive-textures-for-walkable-ground-cover-2026-12-27) | Adaptive textures for walkable ground cover (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1033,3 +1035,25 @@ straight cut ends and similarly shaped crowns repeated across different habitats
 to vary decay, tree habit and shoreline exposure. Share the surface maps by habitat and preserve
 cutout coverage through both distance switches. Keep the existing waterlines, occupied cells,
 saved keys and intake caps. Leave interactables separate.
+
+### ADR-785: Surface detail for pools, trees, rock and timber (2026-12-27)
+
+**Status**: implemented. Extends ADR-742, ADR-778 and ADR-783.
+
+The [55 model comparisons](../../docs/papers/scenery-materials/README.md) show how flat bark,
+coarse shorelines and mismatched relief obscure otherwise distinct shapes. Give the primary
+surfaces [full and light finishes](../../docs/technical/asset-pipeline.md#ponds-lakes-and-mires)
+and select matching relief with the placement colour, including ice on a shared lake mesh.
+Preserve foliage masks, mesh buffers, both distance switches and map footprints. Keep
+walkable ground cover on its separate bake and leave interactables for a separate review.
+
+### ADR-786: Adaptive textures for walkable ground cover (2026-12-27)
+
+**Status**: implemented. Supersedes the fixed texture size in ADR-775 and extends ADR-781.
+
+The [surface survey](../../docs/papers/ground-cover-tiers/README.md) shows that the same small
+colour sheet can be shared by broad leaves and fine blades. Select [ground cover finishes](../../docs/technical/asset-pipeline.md#walkable-ground-cover)
+by preset and model when opening the map. Give High a 512 px set. Keep Medium and Low at 256 px.
+Use aligned relief on wood, caps, broad leaves and other exposed surfaces on High and Medium.
+Preserve Low's colour maps and vertex shading. Keep one mesh pack, both reductions and one
+prepared set for scattered pieces and flower beds. Leave placement and movement unchanged.
