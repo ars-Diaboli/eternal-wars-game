@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-781**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-782**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 59 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 67 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 68 |
 
 ## All decisions
 
@@ -814,3 +814,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [778](presentation-world.md#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | presentation-world | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
 | [779](presentation-world.md#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | presentation-world | Geological ridges and weathered ruins (2026-12-26) | implemented |
 | [780](multiplayer.md#adr-780-a-lan-host-refuses-a-client-that-plays-with-other-content-tables-adr-071-adr-218-2026-12-26) | multiplayer | A LAN host refuses a client that plays with other content tables (ADR-071, ADR-218, 2026-12-26) | implemented |
+| [781](presentation-world.md#adr-781-eroded-landforms-megaliths-and-ground-cover-finishes-2026-12-26) | presentation-world | Eroded landforms, megaliths and ground cover finishes (2026-12-26) | implemented |

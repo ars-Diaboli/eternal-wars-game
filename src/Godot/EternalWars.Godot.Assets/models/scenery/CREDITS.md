@@ -27,8 +27,12 @@ The trees, forests and dead trees are drawn from the nature models (`../nature/`
 
 The landscape and regional landmark sets are original work from `tools/landscapes.py` and `tools/landmarks.py`.
 The catalog also includes the existing family rock models.
-They share three 256 px `setpiece_stone_*` maps in `textures/` with vertex colours. Every model uses
-the corresponding base footprint. The 80 wall choices use one segment per blocked cell and eight mineral
+The sets include three shared 256 px `setpiece_stone_*` maps in `textures/` with vertex colours.
+`tools/drift_landscapes.py`, `tools/rift_landscapes.py` and `tools/megalith_landscapes.py` generate
+the eroded landforms and standing stones. Their finishes include the rock and soil atlases from
+`tools/crag_materials.py` and `tools/drift_materials.py`, using grain from the existing terrain and
+stone library. The source texture credits apply to these derivatives.
+Every model uses the corresponding base footprint. The 80 wall choices use one segment per blocked cell and eight mineral
 finishes. Rotated tors, arches, talus, fins, waves and terraces use the same mineral finishes or their
 own root, frost, lava and mineral deposit textures. All finishes are generated with the models.
 No external art is required. The script uses NumPy for generation.

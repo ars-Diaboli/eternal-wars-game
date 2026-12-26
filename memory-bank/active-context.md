@@ -14,11 +14,11 @@
 - **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
   Review [models over budget and below half](../docs/papers/geometry-cell-trial.md#models-by-budget-use) under the [quarter-cell rates](../docs/technical/geometry.md#cell-budget-trial)
   before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep intake checks unchanged.
-  [Ground cover](../docs/technical/asset-pipeline.md#walkable-ground-cover) now retains the original paint (ADR-775).
-  The 30 untextured pieces, including snow crust, would need new art.
+  All 190 [ground cover models](../docs/technical/asset-pipeline.md#walkable-ground-cover) use textures, including nine shared finishes for the 30 pieces originally painted only at vertices (ADR-775, ADR-781).
   [Forest and fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) use shared seasonal materials (ADR-777).
   [Ponds, lakes and mires](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) use overlapping banks and a level water surface (ADR-778).
   [Mountains and ruins](../docs/technical/asset-pipeline.md#mountains-and-ruins) use fractured rock and weathered masonry across 171 variants (ADR-779).
+  [Eroded landforms and standing stones](../docs/technical/asset-pipeline.md#eroded-landforms-and-standing-stones) share 48 meshes across 133 scenery choices (ADR-781).
   Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

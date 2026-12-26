@@ -20,6 +20,49 @@ internal static class SceneryFit
         id is "scenery.mountain.small" or "scenery.mountain.medium" or "scenery.mountain.large"
         || id.StartsWith("scenery.mountain.art-mountain-", StringComparison.Ordinal);
 
+    public static bool HasLevelWater(string id) =>
+        id.StartsWith("scenery.lake.", StringComparison.Ordinal)
+        || id.StartsWith("scenery.pond.", StringComparison.Ordinal)
+        || id.StartsWith("scenery.mire.", StringComparison.Ordinal);
+
+    public static bool HasSlopingBed(string id) =>
+        id.StartsWith("scenery.crater.", StringComparison.Ordinal)
+        || id.StartsWith("scenery.dune.", StringComparison.Ordinal)
+        || id.StartsWith("scenery.fissure.", StringComparison.Ordinal);
+
+    // Fit the shallow bed to the local slope. Shear only in Y so diagonal gaps,
+    // overhangs and the occupied cells stay aligned after rotation (ADR-781).
+    public static Transform3D Bed(AdventureMap map, KnownObject known, Vector3 centre, Basis facing)
+    {
+        var level = known.Position.Level;
+        var footprint = known.Footprint;
+        float Height(float x, float z) => MapSpace.GroundY(map, level, centre.X + x, centre.Z + z);
+        var dx = footprint.Width * MapSpace.TileSize / 3;
+        var dz = footprint.Height * MapSpace.TileSize / 3;
+        var slope = new Vector3(
+            (Height(dx, 0) - Height(-dx, 0)) / (2 * dx), 0,
+            (Height(0, dz) - Height(0, -dz)) / (2 * dz)).LimitLength(0.35f);
+
+        var floor = float.MaxValue;
+        foreach (var (x, z, _) in footprint.OccupiedCells)
+        {
+            var at = known.Position.Offset(x, z);
+            if (map.Contains(at))
+            {
+                var sample = MapSpace.ToGround(map, at);
+                floor = Math.Min(floor, sample.Y - slope.Dot(sample - centre));
+            }
+        }
+
+        if (floor != float.MaxValue)
+        {
+            centre.Y = floor - (0.02f * MapSpace.TileSize);
+        }
+
+        var shear = new Basis(new Vector3(1, slope.X, 0), Vector3.Up, new Vector3(0, slope.Z, 1));
+        return new Transform3D(shear * facing, centre);
+    }
+
     // Small outcrops still mark blocked tiles where a drift buries the talus (ADR-779).
     public static Vector3 LedgeScale(string id, Foothill shelf)
     {

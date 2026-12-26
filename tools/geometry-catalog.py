@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
 from geometry_levels import select_cuts
+from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
 DESERT = {
@@ -332,6 +333,9 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
         return [], 0
     source = surface["indices"]
     stone = surface["material"].lower() == "setpiece_stone"
+    # Frost consists of tiny separate shards. Pin nearby vertices only, since
+    # overlapping triangle bounds can lock most of the cluster at 50 px.
+    frost = surface["material"].lower() == "ground cover cover_frost_albedo"
     base = np.zeros(len(surface["positions"]) // 3, dtype=np.uint8)
     if stone and protected:
         base = atlas_locks(surface)
@@ -360,7 +364,7 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
             if not cuts or (best is not None and len(cuts[0]) >= len(best)):
                 break
             candidate = previous + cuts
-            failed, retry = screen(surface, side, candidate, True, locks, None, True, start=level, check_atlas=protected)
+            failed, retry = screen(surface, side, candidate, True, locks, None, not frost, start=level, check_atlas=protected)
             if not failed and match is not None:
                 if len(cuts[0]) <= len(match):
                     break
@@ -378,7 +382,7 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
     # Start with the accepted cut. A middle level is already screened at
     # 160 px, but a former far level must also agree with the new middle.
     old = original[0] if original and original[0] != source else None
-    mid = choose([], .003, len(source) // 6, old)
+    mid = choose([], .004 if frost else .003, len(source) // 6, old)
     far = None
     if original and len(original[-1]) < len(mid or source):
         pair = [mid or source, original[-1]]
@@ -433,8 +437,9 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
 def build(job):
     path, library, complete, misses = job
     pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
-    crag = path.stem.startswith(("scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_",
-                                 "scenery_ruins_", "scenery_wall_segment"))
+    crag = path.stem in MEGALITHS or path.stem.startswith((
+        "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
+        "scenery_wall_segment", "scenery_fissure_", "scenery_crater_", "scenery_dune_", "scenery_mound_"))
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):
         raise ValueError("use the dedicated motion or canopy profile")
     simplify = builder.load_simplifier(library)

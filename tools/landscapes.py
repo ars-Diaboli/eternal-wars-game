@@ -4,6 +4,7 @@
 python tools/landscapes.py .shots/terrain48
 python tools/landscapes.py .shots/pools --pools
 python tools/landscapes.py .shots/crags --crags
+python tools/landscapes.py .shots/drifts --drifts
 The output directory gets terrain.csv, glTF binaries and textures/. The terrain
 column groups the grounds a particular model fits, not random map spawn rules.
 Each item uses its own stable seed. Map coordinates are X and Z in tile units.
@@ -140,14 +141,8 @@ def textures(out, *, walls=False):
             patina = cover*.55 if biome in ('wet','green','moor','cold') else 0
             mineral = stone+(deposits-stone)*patina+(body*9+grit*8)[...,None]
             png(out/f'wall_{biome}.png', mineral)
-            if biome != 'fire':
-                # The shared fissures reserve the first 24 rows for the channel.
-                floor = dark*.75 + mid*.25
-                png(out/f'rift_{biome}.png', np.where((y<.094)[...,None], floor+grit[...,None]*5, mineral))
-            if biome in ('fire', 'deep'):
-                png(out/f'{biome}_sinkhole.png', face*.68 + (light-dark)*vein[...,None]*1.3)
             if biome == 'fire':
-                # Fissures use wall_fire for their colour and this separate crack mask.
+                # The broken caldera keeps the narrow emission strip on wall_fire.
                 emission = np.zeros_like(face)
                 emission[:24] = [255, 115, 18]
                 png(out/'rift_emission.png', emission)
@@ -176,9 +171,9 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None):
         points.extend([points[i] for i in tri])
     seam_start = len(points)
     lake = path.stem == 'scenery_mineral_spring'
-    if path.stem in ('scenery_fissure_long_fire', 'scenery_fissure_down_fire', 'scenery_fissure_short_fire') or lake:
-        # Isolate the fissure floor's UVs so only the lava material glows there.
-        for tri in faces.pop('water' if lake else 'magma'):
+    if lake:
+        # Isolate the spring water from the bank and mineral deposits.
+        for tri in faces.pop('water'):
             faces['stone'].append(tuple(range(len(points), len(points)+3)))
             points.extend([points[i] for i in tri])
     pts = np.array(points)
@@ -215,8 +210,6 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None):
             uv[:, 1] = np.where(ids >= seam_start, .76 + .14*p[:, 2], .23 + .14*p[:, 2])
             deposits = (ids >= deposit_start) & (ids < seam_start)
             uv[deposits, 1] = .51
-        elif len(points) > seam_start:
-            uv[:, 1] = np.where(ids >= seam_start, .046, .54 + .58*p[:, 2])
         attr = dict(POSITION=store(p.astype('<f4'), 'VEC3', 5126, True),
                     NORMAL=store(nn.astype('<f4'), 'VEC3', 5126),
                     COLOR_0=store(colors, 'VEC4', 5121),
@@ -319,7 +312,7 @@ class Land:
             e = self.add(x+h*.62*c, z+h*.62*s, y+h, mix(self.growth, self.top, .57))
             self.faces.setdefault('leaves', []).extend([(a, b, d), (d, b, e)])
 
-    def landscape(self, kind, variant):
+    def volcano(self, variant):
         """Continuous relief over a union of squares, with a skirt only inside the mask."""
         w, h, u = self.w, self.h, self.u
         count = len(self.cells)
@@ -328,7 +321,6 @@ class Land:
         phase = u(0, tau)
         shifted = bool(variant)
         holes = [(i+.5, j+.5) for i in range(w) for j in range(h) if (i, j) not in self.cells]
-        hot = kind == 'volcano' or (self.biome == 'fire' and kind == 'fissure')
 
         def field(x, z):
             a, b = (x-cx)/cx, (z-cz)/cz
@@ -349,42 +341,20 @@ class Land:
             edge = max(0, min(1, border*2.7))
             r += .052*wave+.046*sin(5*ang+phase)
             skin = 'stone'
-            if kind in ('volcano', 'crater'):
-                volcano = kind == 'volcano'
-                lip = (.24 if volcano else .58)+(.11 if shifted else 0)
-                reach = .85 if volcano else .96
-                f = min((r-lip+.135)*8, (reach-r)/(reach-lip))
-                y = .055+max(0, f)*(.95+.099*wave+.09*sin(7*ang+phase))*(w*.39 if volcano else .55)
-                if r < lip-.08:
-                    skin = 'magma' if hot else 'stone'
-                    y = .15 if hot else .048
-                elif hot and r < lip:
-                    y = .15 + (y-.15)*((r-lip+.08)/.08)
-            elif kind == 'fissure':
-                gap = abs(z-(x if h > 1 else .5)-.085*sin(5*x+phase)-.026*wave)
-                y = .038 + (.135+.055*wave)*max(0, 1-abs(gap-.22)*6)
-                if hot and gap < .089:
-                    skin = 'magma'
-            elif kind == 'dune':
-                crest = h*(.19+x/w*.60)+.13*sin(3*x+phase)
-                d = z-crest
-                if shifted:
-                    d += .21*sin(1.7*x+phase)
-                y = (.51+.14*sin(x+phase))*max(0, 1-abs(d)*(.84 if d < 0 else 1.88))+.045
-            elif kind == 'mound':
-                y = .055+(.49 if w > 1 else .31)*max(0, 1-r*r)+.033*wave
-            else:
-                y = .076+.038*wave
+            lip = .24 + (.11 if shifted else 0)
+            f = min((r-lip+.135)*8, (.85-r)/(.85-lip))
+            y = .055+max(0, f)*(.95+.099*wave+.09*sin(7*ang+phase))*(w*.39)
+            if r < lip-.08:
+                skin = 'magma'
+                y = .15
+            elif r < lip:
+                y = .15 + (y-.15)*((r-lip+.08)/.08)
 
             y = max(-.10, y*min(1, max(0, border*6))-.081*max(0, 1-edge*4))
             if skin == 'magma':
                 colour = rgb('ffbb36')
             else:
                 hue = min(1, max(0, .39+y*.42+.16*wave+.12*cos(23*y-4*x+z)))
-                if kind == 'fissure' and gap < .12:
-                    hue = .01
-                if kind == 'dune':
-                    hue = .79+.11*sin(23*y+x*2)+.052*wave
                 colour = mix(self.dark, self.mid, min(1, hue*1.32))
                 if hue > .73:
                     colour = mix(self.mid, self.top, (hue-.73)*3.58)
@@ -423,10 +393,8 @@ class Land:
             for k in range(14 if count < 10 else 9):
                 x, z = i+u(.112,.888), j+u(.112,.888)
                 y, colour, skin = field(x, z)
-                if y < 0 or skin == 'magma' or (kind == 'dune' and y > .15):
+                if y < 0 or skin == 'magma':
                     continue
-                if kind == 'mound' and self.biome not in ('cold', 'fire') and k % 2 == 0:
-                    self.sedge(x, z, y-.06, u(.18,.32))
                 s = min(.72*min(x-i, i+1-x, z-j, j+1-z), u(.053,.184))
                 tint = mix(colour, self.rng.choice([self.mid, self.top, self.mid]), u(.12,.79))
                 self.solid(x, z, y-s*.79, s, s*u(.47,.95), s*u(.99,1.84), tint, u(0,tau), 'chip', 5)
@@ -477,13 +445,16 @@ def main():
     batch = parser.add_mutually_exclusive_group()
     batch.add_argument('--pools', action='store_true', help='Only build ponds, lakes and mires')
     batch.add_argument('--crags', action='store_true', help='Only build mountains, pillars, ice ridges, ruins and walls')
+    batch.add_argument('--drifts', action='store_true', help='Only build fissures, craters, dunes and mounds')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    walls = not args.pools and (not args.only or 'wall' in args.only)
-    if not (args.pools or args.crags):
+    walls = not (args.pools or args.drifts) and (not args.only or 'wall' in args.only)
+    if not (args.pools or args.crags or args.drifts):
         textures(args.out/'textures', walls=walls or any(args.only in key for key in (*SHARED_STONE, *SHARED_STONE.values())))
     pools = ('pond', 'lake', 'mire')
     crags = ('mountain', 'pillars', 'ice-ridge', 'ruins', 'wall')
+    drifts = ('fissure', 'crater', 'dune', 'mound')
+    made_drifts = False
     made_pools = False
     made_crags = False
 
@@ -516,7 +487,8 @@ def main():
                 # Named landmarks have individual recipes and no regional variants.
                 if size.startswith('authored-'):
                     continue
-                if (args.pools and kind not in pools) or (args.crags and kind not in crags):
+                if ((args.pools and kind not in pools) or (args.crags and kind not in crags)
+                        or (args.drifts and kind not in drifts)):
                     continue
                 if kind not in basic and kind != 'wall':
                     continue
@@ -545,13 +517,20 @@ def main():
                         base = next(part for part in mesh.split('_') if part in BIOMES)
                         if kind in crags:
                             crag(kind, mesh, row['footprint'], base)
+                        elif kind in drifts:
+                            if not made_drifts:
+                                from drift_materials import materials
+                                materials(args.out/'textures')
+                                made_drifts = True
+                            if kind == 'fissure':
+                                from rift_landscapes import build
+                            else:
+                                from drift_landscapes import build
+                            build(args.out/(mesh+'.glb'), row['footprint'], base, export)
                         else:
+                            assert kind == 'volcano'
                             scene = Land(mesh, row['footprint'], base)
-                            scene.landscape(kind, variant if name == mesh else 0)
-                            if mesh in SHARED_STONE.values():
-                                # Leave relief and occlusion in the vertex paint, hue in the material.
-                                scene.pts = [(x,y,z, *([min(255, 118 + .72*max(r,g,b))]*3))
-                                             for x,y,z,r,g,b in scene.pts]
+                            scene.volcano(variant)
                             export(args.out/(mesh+'.glb'), scene.pts, scene.faces)
                     label = display_name(biome, kind, size, suffix)
                     writer.writerow([name, row['id'], '; '.join(grounds.split()), row['footprint'], label])

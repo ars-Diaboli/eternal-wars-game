@@ -3,6 +3,10 @@
 `tools/ground-cover.py` bakes these sources and the gravel variants from the scenery pack into
 [`ground_cover.glb`](../ground_cover.glb) for the game and editor. The original model credits below apply to the bake.
 
+`tools/cover_materials.py` generates the nine `textures/cover_*_albedo.png` finishes for the 30 original
+scatter pieces. They combine the game's terrain, basalt, chalk and wood textures with procedural grain,
+shell ribs and weathering. The source texture credits apply to these derivatives.
+
 The game and editor also build original procedural meshes at runtime. `GroundVegetation` makes the seven
 grass forms and vine segments. `TrailMeshes` makes sections of roots, branches, leaves, ivy, gravel, wrack,
 straw, moss, thorns and timber. `HabitatMeshes` makes the small terrain-specific plants, shells, frost,

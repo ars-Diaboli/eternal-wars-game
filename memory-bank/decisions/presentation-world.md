@@ -73,6 +73,7 @@
 | [777](#adr-777-natural-forest-and-fungal-landmarks-2026-12-26) | Natural forest and fungal landmarks (2026-12-26) | implemented |
 | [778](#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
 | [779](#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | Geological ridges and weathered ruins (2026-12-26) | implemented |
+| [781](#adr-781-eroded-landforms-megaliths-and-ground-cover-finishes-2026-12-26) | Eroded landforms, megaliths and ground cover finishes (2026-12-26) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -995,3 +996,15 @@ fractures, eroded summits, broken courses and fallen timber. Use lower supportin
 the new ranges so their rock profiles remain visible on snow. Match wall length to the spacing
 between occupied cells. Keep the shared meshes and regional finishes, protect material boundaries
 at a distance and preserve the existing movement masks and saved variants.
+
+### ADR-781: Eroded landforms, megaliths and ground cover finishes (2026-12-26)
+
+**Status**: implemented. Extends ADR-775 and ADR-779.
+
+The owner asked for more natural fissures, craters, dunes, mounds, standing stones and ground debris.
+Shape [landforms and megaliths](../../docs/technical/asset-pipeline.md#eroded-landforms-and-standing-stones)
+around the existing blocked cells. Keep recessed beds and windblown ridges visible over rolling ground.
+Use weathered rock and soil finishes across terrain variants and confine the glow to volcanic channels.
+Give the remaining [walkable cover](../../docs/technical/asset-pipeline.md#walkable-ground-cover)
+shared grain and material roughness while retaining the existing geometry. Check both distance switches
+and preserve saved map identities, movement and interactions.

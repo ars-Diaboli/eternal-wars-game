@@ -123,21 +123,25 @@ public class SceneryArtTests
     }
 
     [Theory]
-    [InlineData("scenery_landmark_glass_fault", "outcrop_deep")]
+    [InlineData("scenery_landmark_glass_fault", "crag_deep")]
+    [InlineData("scenery_landmark_glacial_stone_arch", "crag_cold")]
+    [InlineData("scenery_landmark_first_dolmen", "crag_green")]
+    [InlineData("scenery_landmark_rootbound_cairn", "drift_wet")]
     [InlineData("scenery_landmark_ore_loading_dock", "adit_slate")]
     [InlineData("scenery_landmark_timber_crib", "adit_rust")]
     [InlineData("scenery_landmark_blighted_cleft_boulders", "blighted_cleft_boulders_albedo")]
     [InlineData("scenery_ruins_small_fire", "crag_fire")]
     [InlineData("scenery_pillars_large_deep_crystals", "crag_deep_crystals")]
     [InlineData("scenery_pillars_large_fire_crystals", "crag_fire_crystals")]
-    [InlineData("scenery_fissure_short_dry", "rift_dry")]
+    [InlineData("scenery_fissure_short_dry", "drift_dry")]
+    [InlineData("scenery_crater_medium_deep_sinkhole", "crag_deep_crystals")]
     public void SharedFinishesMatchTheMeshTextureLayout(string name, string finish)
     {
         Assert.Equal($"textures/{finish}.png", TerrainArt.For(name)?.Texture);
     }
 
     [Fact]
-    public void LavaRiftsAndBrokenCalderaShareGlowWhileMountainUsesUnlitStrata()
+    public void LavaRiftsAndBrokenCalderaUseTheirOwnGlowLayouts()
     {
         var mountain = TerrainArt.For("scenery_mountain_large_fire")!;
         Assert.Equal("textures/crag_fire.png", mountain.Texture);
@@ -145,15 +149,17 @@ public class SceneryArtTests
         foreach (var size in new[] { "short", "long", "down" })
         {
             var fissure = TerrainArt.For($"scenery_fissure_{size}_fire")!;
-            Assert.Equal("textures/wall_fire.png", fissure.Texture);
-            Assert.Equal(TerrainArt.RiftEmission, fissure.EmissionTexture);
+            Assert.Equal("textures/drift_fire.png", fissure.Texture);
+            Assert.Equal(TerrainArt.FissureEmission, fissure.EmissionTexture);
         }
 
         var caldera = ScreeArt.For("scenery_landmark_broken_caldera")!;
         Assert.Equal("textures/wall_fire.png", caldera.Texture);
         Assert.Equal(TerrainArt.RiftEmission, caldera.EmissionTexture);
+        Assert.NotEqual(TerrainArt.RiftEmission, TerrainArt.FissureEmission);
         var root = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");
         Assert.True(File.Exists(Path.Combine(root, TerrainArt.RiftEmission)));
+        Assert.True(File.Exists(Path.Combine(root, TerrainArt.FissureEmission)));
         Assert.False(File.Exists(Path.Combine(root, "textures/rift_fire.png")));
     }
 
@@ -231,9 +237,16 @@ public class SceneryArtTests
                 if (mesh.StartsWith("scenery_mountain_", StringComparison.Ordinal) ||
                     mesh.StartsWith("scenery_pillars_", StringComparison.Ordinal) ||
                     mesh.StartsWith("scenery_ruins_", StringComparison.Ordinal))
-                {
                     Assert.StartsWith("textures/crag_", art.Texture, StringComparison.Ordinal);
+                if (mesh.StartsWith("scenery_fissure_", StringComparison.Ordinal) ||
+                    mesh.StartsWith("scenery_mound_", StringComparison.Ordinal))
+                    Assert.StartsWith("textures/drift_", art.Texture, StringComparison.Ordinal);
+                if (art.Texture.StartsWith("textures/crag_", StringComparison.Ordinal) ||
+                    art.Texture.StartsWith("textures/drift_", StringComparison.Ordinal))
+                {
                     Assert.True(File.Exists(Path.Combine(folder, "256", art.Texture)), art.Texture);
+                    if (art.Texture != "textures/drift_fire.png")
+                        Assert.Null(art.EmissionTexture);
                 }
                 var footprint = variant.Definition.Footprint;
                 Assert.Equal(mask, footprint.Rows);

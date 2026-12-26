@@ -76,8 +76,8 @@ Their four atlas regions hold ground, structure, secondary material and accents.
 `habitats.py` (5,186–8,710 triangles). The generator refines exposed edges and bakes sky visibility into vertex colours.
 The terrain and clutter families use the same generator and atlas layout. Keep the models covered by `ReviewedOriginalsUseTheirOwnMeshes` as standalone GLBs when regenerating packs. Some families have a single remaining variant after review. `conifers.py` generates species-specific needle albedos for three retained conifer meshes. Keep the original bark, cutout coverage and wind shader. The canopy overrides live with the scenery textures in both resolutions.
 The outcrop and adit textures store ground, rock, mineral inclusions and wood in four quadrants.
-Fissure textures reserve the top 24 rows
-for the channel. The cypress uses backwater, bark and foliage
+The broken caldera uses the top 24 rows of its texture for the hot channel.
+The cypress uses backwater, bark and foliage
 surfaces in that order and retains the waterline origin.
 After Game import run Godot with `--path src/Apps/EternalWars.Game --script "$PWD/tools/landmark-preview.gd" --resolution 1200x1200 -- "$PWD/.shots/landmarks"`
 to verify imported bounds and triangle counts and render the contact sheets.
@@ -87,6 +87,27 @@ Use compressed mipmapped textures with normal-map import for normals. The 256 px
 copy. Run the per-app imports, the scenery tests and both `*-landmarks` smoke scenarios. Check entrance
 clearance, wall gaps, rotations and the light graphics setting. The editor offers named models directly.
 The generator chooses the base rows only, preserving their weights. See ADR-571.
+
+#### Eroded landforms and standing stones
+
+Keep the blocked cells, saved keys, rotations and reflected placements of these 133 scenery
+choices (ADR-781). Build into separate staging folders and keep the existing import sidecars.
+
+- Run `python tools/landscapes.py .shots/drifts --drifts` for 62 rows sharing ten fissures, two crater
+  basins, two dune ridges and ten mounds. Keep enough rock under the fissure bed and soil under
+  the basin and dune saddles for rolling terrain. `SceneryFit.Bed` adjusts their elevation to the
+  local slope while preserving horizontal coordinates. Each half of a diagonal fissure stays in its own cell.
+- Run `python tools/landmarks.py .shots/megaliths --megaliths` for 24 boulder, henge, arch and
+  related stone meshes serving 71 placements. Keep splits, leaning stones, chipped lintels and apron
+  rubble distinct at travel zoom. Check regional material swaps in `TerrainArt` and `ScreeArt`.
+
+The `drift_*` atlas holds soil, rock, surface deposits and a recessed channel. Only the three
+volcanic fissures use `TerrainArt.FissureEmission`, a 256 px mask for the lower right quadrant.
+Keep the caldera's separate mask. Share normal and occlusion/roughness maps within each atlas
+family. Refresh the 256 px copies of the 1024 px maps with `tools/model-textures.py`.
+Run `python tools/test_crag_landscapes.py` and check both [distance switches](geometry.md#regenerate-the-catalog-buffers).
+Keep triangles within a single atlas quadrant at every level. Compare the same placements on
+lava, grass, snow and sand from the game camera.
 
 #### Mountains and ruins
 
@@ -172,14 +193,16 @@ when a model or picture would change.
 ### Walkable ground cover
 
 The game and editor use the same named meshes for scatter and flower beds at all presets (ADR-623, ADR-775).
-Each mesh has one opaque surface. Textured pieces retain the source UVs and vertex tint and share one material
-per existing 256 px albedo. Pieces without texture coordinates use vertex colours alone. The baker samples
-the albedo only to choose which small parts to keep, then collapses short edges within the remaining parts.
+Each of the 190 meshes has one opaque surface. The 160 pieces with source textures retain their UVs and
+vertex tints. The baker samples the albedo to choose which small parts to keep, then collapses short edges
+within the remaining parts. For the other 30, `tools/cover_materials.py` adds texture coordinates after
+simplification and balances the vertex tint against nine shared 256 px albedos (ADR-781). Preserve
+the grain direction on wood, radial shell ribs and the different roughness of frost, flint and soil.
 
 After changing a clutter source, its albedo or a shared gravel binding in `ScreeArt`, refresh the
 [texture sets](#model-texture-sets) and run `python tools/ground-cover.py` with NumPy and Pillow.
 Run `python tools/ground-cover.py --check --report` to verify the catalogue, the limit of fewer than 1,000
-triangles per mesh and the exact bytes of `models/ground_cover.glb`. Run `python tools/test_ground_cover.py`
+triangles per mesh and the exact bytes of `models/ground_cover.glb` and its nine generated textures. Run `python tools/test_ground_cover.py`
 to check image sharing, texture coordinates and tint. Import the pack in both apps and
 [rebuild and verify the affected LOD buffers](geometry.md#regenerate-the-catalog-buffers) whenever mesh
 attributes change, even if the triangle count stays the same. Check the silhouettes at both switches and

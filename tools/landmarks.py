@@ -12,6 +12,7 @@ import habitats
 import conifers
 import forest_landmarks
 import fungal_landmarks
+import megalith_landscapes
 from landscapes import ROOT, BIOMES, Land, export, mix, png, rgb, shade, textures
 
 WAVES = {
@@ -622,6 +623,8 @@ SHAPES.update({'scenery_'+key:(spec[0],key) for key,spec in habitats.FAMILIES.it
 
 def build(job):
     folder,model,pattern,family,grounds,recipe=job
+    if model in megalith_landscapes.MODELS:
+        return megalith_landscapes.build(folder / (model+'.glb'), pattern, family, export)
     for collection in (forest_landmarks, fungal_landmarks):
         if model in collection.MODELS:
             return collection.build(*job)
@@ -684,16 +687,25 @@ def main():
     selection=parser.add_mutually_exclusive_group()
     selection.add_argument('--shared',action='store_true',help='Only build the shared landmarks and their textures')
     selection.add_argument('--woodland',action='store_true',help='Only build forest and fungal landmarks and their textures')
+    selection.add_argument('--megaliths',action='store_true',help='Only build boulders, henges and arches')
     args=parser.parse_args()
     folder=args.out
     folder.mkdir(exist_ok=True,parents=True)
     (folder/'textures').mkdir(exist_ok=True)
-    if not args.woodland:
+    if not (args.woodland or args.megaliths):
         textures(folder/'textures')
         wave_textures(folder/'textures')
         mineral_textures(folder/'textures')
         conifers.needles(folder/'textures')
-    if not args.shared:
+    if not args.woodland:
+        # Also stage the shared maps used by alternate finishes in the preview.
+        from crag_materials import materials as crag_maps
+        from drift_materials import materials as drift_maps
+        crag_maps(folder/'textures')
+        drift_maps(folder/'textures')
+        if args.megaliths:
+            mineral_textures(folder/'textures')
+    if not (args.shared or args.megaliths):
         forest_landmarks.textures(folder/'textures')
         fungal_landmarks.textures(folder/'textures')
     data=ROOT/'src/Core/data'
@@ -702,6 +714,9 @@ def main():
     shared=shared_models()
     assert set(SHAPES)=={v[0] for v in shared.values()} | {'scenery_'+key for key in habitats.FAMILIES}
     for key,(mesh,texture,*_) in shared.items():
+        if mesh in megalith_landscapes.MODELS:
+            assert Path(texture).stem.startswith(('crag_', 'drift_', 'adit_')), key
+            continue
         assert (mesh in OUTCROPS)==(Path(texture).stem in ROCK_PALETTES),key
     scree=(ROOT/'src/Core/EternalWars.Core.Domain/Presentation/ScreeArt.cs').read_text(encoding='utf-8')
     source=re.search(r'const string Shared = "(\w+)"',scree).group(1)
@@ -711,7 +726,10 @@ def main():
         shared[key]=(override[1] if override else '../nature/'+source,texture,angle,0,w,h,d)
     with (folder/'landmark-materials.csv').open('w',encoding='utf-8',newline='') as target:
         csv.writer(target,lineterminator='\n').writerows((key,*art) for key,art in shared.items())
-    jobs=[(folder,mesh,pattern,'wet' if mesh=='scenery_river_sedge' else 'cold','ice',recipe)
+    # Explicitly placed variants override the default finish in TerrainArt.
+    base={'scenery_column_ring':'fire', 'scenery_double_arch':'wet', 'scenery_fault':'cold',
+          'scenery_ledges':'wet', 'scenery_paired_stones':'dead', 'scenery_river_sedge':'wet'}
+    jobs=[(folder,mesh,pattern,base.get(mesh, 'green' if mesh in megalith_landscapes.MODELS else 'cold'),'ice',recipe)
           for mesh,(pattern,recipe) in SHAPES.items()]
     with (folder/'landmarks.csv').open('w',encoding='utf-8',newline='') as target:
         writer=csv.writer(target,lineterminator='\n')
@@ -733,8 +751,8 @@ def main():
             if model in shared or args.shared:
                 continue
             jobs.append((folder,model,pattern,family,grounds,recipe))
-    if args.woodland:
-        selected=forest_landmarks.MODELS | fungal_landmarks.MODELS
+    if args.woodland or args.megaliths:
+        selected=megalith_landscapes.MODELS if args.megaliths else forest_landmarks.MODELS | fungal_landmarks.MODELS
         jobs=[job for job in jobs if job[1] in selected]
         assert {job[1] for job in jobs}==selected
     assert len(set(j[1] for j in jobs))==len(jobs)

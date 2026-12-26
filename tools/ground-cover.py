@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import cover_materials as cover
+
 GLB = runpy.run_path(str(Path(__file__).with_name("simplify-models.py")))
 MODELS = GLB["MODELS"]
 PACK = MODELS / "ground_cover.glb"
@@ -82,14 +84,7 @@ def unit(vectors):
 def budgets(pos, links, colours, target):
     # A packed flower head or rock may have hundreds of disconnected leaves or
     # chips. Thin out whole small parts first so stems do not turn into shards.
-    labels = np.arange(len(pos))
-    while True:
-        previous = labels.copy()
-        np.minimum.at(labels, links, labels[links].min(1)[:, None])
-        labels = labels[labels]
-        if np.array_equal(previous, labels):
-            break
-    _, groups, size = np.unique(labels[links[:, 0]], return_inverse=True, return_counts=True)
+    groups, size = cover.components(pos, links)
     lo = np.full((len(size), 3), np.inf)
     hi = -lo
     np.minimum.at(lo, groups, pos[links].min(1))
@@ -190,21 +185,21 @@ def pack(models):
                scene=0, scenes=[dict(nodes=list(range(len(models))))], nodes=[], meshes=[],
                materials=[], accessors=[], bufferViews=[])
     materials = {}
+    roughness = {cover.uri(key): values[0] for key, values in cover.SURFACES.items()}
 
     def material(albedo):
         if albedo not in materials:
-            pbr = dict(metallicFactor=0, roughnessFactor=.9)
-            label = "Ground cover"
-            if albedo is not None:
+            pbr = dict(metallicFactor=0, roughnessFactor=roughness.get(albedo, .9))
+            if albedo not in roughness:
                 with Image.open(MODELS / albedo) as image:
                     if max(image.size) > 256:
                         raise ValueError(f"{albedo}: ground cover needs a 256 px or smaller albedo")
-                images = doc.setdefault("images", [])
-                index = len(images)
-                images.append(dict(uri=albedo))
-                doc.setdefault("textures", []).append(dict(source=index))
-                pbr["baseColorTexture"] = dict(index=index)
-                label += " " + Path(albedo).stem
+            images = doc.setdefault("images", [])
+            index = len(images)
+            images.append(dict(uri=albedo))
+            doc.setdefault("textures", []).append(dict(source=index))
+            pbr["baseColorTexture"] = dict(index=index)
+            label = "Ground cover " + Path(albedo).stem
             materials[albedo] = len(doc["materials"])
             doc["materials"].append(dict(name=label, doubleSided=True, pbrMetallicRoughness=pbr))
         return materials[albedo]
@@ -218,6 +213,8 @@ def pack(models):
         return index
 
     for name, (points, normals, colours, uv, albedo, faces) in models.items():
+        if uv is None:
+            colours, uv, albedo = cover.finish(name, points, normals, colours, faces)
         p = points.astype("<f4")
         if not 0 < len(faces) < 1000 or not all(np.isfinite(a).all() for a in (p, normals, colours)):
             raise ValueError(f"{name}: invalid geometry or triangle count")
@@ -225,10 +222,9 @@ def pack(models):
         attrs = dict(POSITION=store(p, "VEC3", min=p.min(0).tolist(), max=p.max(0).tolist()),
                      NORMAL=store(normals.astype("<f4"), "VEC3"),
                      COLOR_0=store(np.clip(rgba * 255, 0, 255).round().astype("u1"), "VEC4", 5121, normalized=True))
-        if uv is not None:
-            if not np.isfinite(uv).all() or uv.shape != (len(p), 2):
-                raise ValueError(f"{name}: invalid texture coordinates")
-            attrs["TEXCOORD_0"] = store(uv.astype("<f4"), "VEC2")
+        if not np.isfinite(uv).all() or uv.shape != (len(p), 2):
+            raise ValueError(f"{name}: invalid texture coordinates")
+        attrs["TEXCOORD_0"] = store(uv.astype("<f4"), "VEC2")
         indices = store(faces.ravel().astype("<u2"), "SCALAR", 5123)
         doc["nodes"].append(dict(name=name, mesh=len(doc["meshes"])))
         doc["meshes"].append(dict(name=name, primitives=[dict(attributes=attrs, indices=indices, material=material(albedo))]))
@@ -239,7 +235,8 @@ def pack(models):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=PACK)
-    parser.add_argument("--check", action="store_true", help="fail if the shipped pack differs, without writing")
+    parser.add_argument("--textures", type=Path, help="override the output clutter/textures folder when staging")
+    parser.add_argument("--check", action="store_true", help="verify the pack and its generated albedos without writing")
     parser.add_argument("--report", action="store_true", help="show triangle counts per model")
     args = parser.parse_args()
     models = {}
@@ -260,11 +257,18 @@ def main():
     blob = pack(models)
     counts = [len(mesh[-1]) for mesh in models.values()]
     print(f"{len(models)} models, {before:,} -> {sum(counts):,} triangles, maximum {max(counts)}")
-    if args.check:
-        if not args.out.exists() or blob != args.out.read_bytes():
-            raise SystemExit(f"Regenerate {args.out}")
-    else:
-        args.out.write_bytes(blob)
+    def output(path, data):
+        if args.check:
+            if not path.exists() or data != path.read_bytes():
+                raise SystemExit(f"Regenerate {path}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+
+    textures = args.textures or args.out.parent / "clutter/textures"
+    for key, pixels in cover.textures(MODELS):
+        output(textures / cover.filename(key), pixels)
+    output(args.out, blob)
 
 
 if __name__ == "__main__":

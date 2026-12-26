@@ -131,6 +131,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Rework [24 forest and nine fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) with natural branching, snow and cap shapes (ADR-777).
 - [x] Improve water materials and shoreline transitions on [48 pond, lake and mire variants](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) (ADR-778).
 - [x] Rework [mountains, cave pillars, ice ridges, ruins and walls](../docs/technical/asset-pipeline.md#mountains-and-ruins) with fractured geology and weathered masonry (ADR-779).
+- [x] Rework [fissures, craters, dunes, mounds, boulders, henges and arches](../docs/technical/asset-pipeline.md#eroded-landforms-and-standing-stones) and texture the remaining 30 ground cover models (ADR-781).
 - [ ] Revisit vegetation and magical effects during the interactable art pass. Review Forest Glen, Clover Field, Faerie Ring, Rainbow, Mystical Garden, Garden of Revelation and Tree of Knowledge together.
 - [ ] Tune the [cell budget trial](../docs/papers/geometry-cell-trial.md) for repeated vegetation and large landmarks before deciding whether to enforce it. Defer guards and artifacts (ADR-774).
 - [x] Reassess [intake caps and projected triangle area](../docs/papers/geometry-intake-2026-12-22.md) under the integrated targets (ADR-643, ADR-648, ADR-748).

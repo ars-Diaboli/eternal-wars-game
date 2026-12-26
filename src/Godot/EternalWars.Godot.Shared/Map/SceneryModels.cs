@@ -739,17 +739,19 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         }
 
         var lying = known.Footprint;
-        var pool = Bounds.Position.Y < 0 &&
-            (known.Definition.Id.StartsWith("scenery.lake.", StringComparison.Ordinal) ||
-             known.Definition.Id.StartsWith("scenery.pond.", StringComparison.Ordinal) ||
-             known.Definition.Id.StartsWith("scenery.mire.", StringComparison.Ordinal));
-        var (ground, highest) = MapSpace.FootprintGroundRange(map, known.Position, lying, sampleCorners: pool);
-
         var corner = MapSpace.ToWorld(known.Position);
         var origin = new Vector3(
             corner.X + ((lying.Width - 1) * MapSpace.TileSize / 2),
-            ground == float.MaxValue ? corner.Y : ground,
+            corner.Y,
             corner.Z + (((outside ? depth : lying.Height) - 1) * MapSpace.TileSize / 2));
+        if (SceneryFit.HasSlopingBed(known.Definition.Id))
+        {
+            return SceneryFit.Bed(map, known, origin, basis) * fit;
+        }
+
+        var pool = Bounds.Position.Y < 0 && SceneryFit.HasLevelWater(known.Definition.Id);
+        var (ground, highest) = MapSpace.FootprintGroundRange(map, known.Position, lying, sampleCorners: pool);
+        origin.Y = ground == float.MaxValue ? corner.Y : ground;
         if ((outside || known.Definition.Town.HasValue) && Bounds.Position.Y < 0 && highest != float.MinValue)
         {
             // Towns and resource sites have a buried footing below local y=0. Seat the work floor
