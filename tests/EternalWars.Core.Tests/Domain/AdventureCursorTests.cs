@@ -34,6 +34,11 @@ public class AdventureCursorTests
     private static CursorChoice At(GameSession session, HeroId? selected, int x, int y, bool spell = false)
     {
         var cell = new MapPosition(x, y, 0);
+        if (!spell)
+        {
+            cell = AdventureCursors.RouteTarget(session.State, Blue, cell);
+        }
+
         var path = selected is { } hero ? session.Movement.FindPath(hero, cell) : null;
         return AdventureCursors.For(session.State, Blue, selected, cell, path, spell);
     }
@@ -51,9 +56,23 @@ public class AdventureCursorTests
         Assert.Equal(GameCursor.Attack, At(session, A, enemy.VisitPosition.X, enemy.VisitPosition.Y).Cursor);
         Assert.Equal(GameCursor.SelectHero, At(session, A, 0, 0).Cursor); // itself
         Assert.Equal(GameCursor.Blocked, At(session, A, 10, 1).Cursor); // rock
-        Assert.Equal(GameCursor.SelectTown, At(session, A, own.Position.X + 3, own.Position.Y + 3).Cursor); // the town's body: no way in, but it opens
-        Assert.Equal(GameCursor.Blocked, At(session, A, enemy.Position.X + 3, enemy.Position.Y + 3).Cursor); // an enemy town's body
+        Assert.Equal(GameCursor.EnterTown, At(session, A, own.Position.X + 3, own.Position.Y + 3).Cursor);
+        Assert.Equal(GameCursor.Attack, At(session, A, enemy.Position.X + 3, enemy.Position.Y + 3).Cursor);
         Assert.Equal(GameCursor.AdventureSpell, At(session, A, 5, 1, spell: true).Cursor);
+    }
+
+    [Fact]
+    public void MineBody_TargetsTheEntranceOutsideIt()
+    {
+        var state = Create("......B", ".......", ".......", "A......");
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(EternalWars.Core.Domain.Economy.ResourceType.Gold), 1, 0);
+        var session = Start(state);
+        var target = AdventureCursors.RouteTarget(session.State, Blue, mine.Position);
+
+        Assert.Equal(mine.VisitPosition, target);
+        Assert.Equal(target, session.Movement.FindPath(A, target)!.Destination);
+        Assert.Equal(GameCursor.Visit, At(session, A, 1, 0).Cursor);
+        Assert.Equal(At(session, A, target.X, target.Y), At(session, A, 3, 1));
     }
 
     [Fact]

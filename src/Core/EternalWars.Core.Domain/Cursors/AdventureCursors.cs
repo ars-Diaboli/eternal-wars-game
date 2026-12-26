@@ -28,6 +28,18 @@ public enum RouteEnd
 /// </summary>
 public static class AdventureCursors
 {
+    /// <summary>Resolve the pointed footprint before looking up either travel days or a route.</summary>
+    public static MapPosition RouteTarget(GameState state, PlayerId viewer, MapPosition cell)
+    {
+        if (!state.Map.Contains(cell) || !state.Fog.IsExplored(viewer, cell)
+            || state.HeroAt(cell) is { } hero && state.CanSee(viewer, hero))
+        {
+            return cell;
+        }
+
+        return state.Memory.At(viewer, cell) is { Footprint.HasVisit: true } known ? known.VisitPosition : cell;
+    }
+
     /// <summary>
     /// The cursor over <paramref name="cell"/> for <paramref name="viewer"/>, with <paramref name="selected"/> the chosen hero (null: none) and
     /// <paramref name="path"/> its route there (null: no route; the front-end finds it, <c>HeroMovementService.FindPath</c>).
@@ -78,9 +90,9 @@ public static class AdventureCursors
                     : selected is null ? GameCursor.Pointer : GameCursor.Blocked;
             }
 
-            if (!IsVisitCell(known, cell) && kind != MapObjectKind.Monster)
+            if ((!known.Footprint.HasVisit || known.VisitPosition != cell) && kind != MapObjectKind.Monster)
             {
-                return selected is null ? GameCursor.Pointer : GameCursor.Blocked; // the object's body: no way in there
+                return selected is null ? GameCursor.Pointer : GameCursor.Blocked;
             }
 
             return !reach ? (selected is null ? GameCursor.Pointer : GameCursor.Blocked)
@@ -107,8 +119,4 @@ public static class AdventureCursors
             _ => RouteEnd.None,
         };
     }
-
-    private static bool IsVisitCell(Visibility.KnownObject known, MapPosition cell) =>
-        known.Footprint.HasVisit
-        && known.Position.Offset(known.Footprint.VisitOffset.Dx, known.Footprint.VisitOffset.Dy) == cell;
 }

@@ -219,6 +219,11 @@ public sealed partial class AdventureInputController(
         }
 
         var hero = SelectedHero is { } chosen && session.State.HeroesOf(player).Any(h => h.Id == chosen) ? chosen : (HeroId?)null;
+        if (_aimedSpell is null)
+        {
+            pointed = AdventureCursors.RouteTarget(session.State, player, pointed);
+        }
+
         var turns = hero is { } id && _aimedSpell is null && session.State.Map.Contains(pointed) ? session.Queries.HoverTurns(id, pointed) : null;
         return AdventureCursors.ForHover(session.State, player, hero, pointed, turns, _aimedSpell is not null);
     }
@@ -301,6 +306,7 @@ public sealed partial class AdventureInputController(
             return;
         }
 
+        tile = AdventureCursors.RouteTarget(state, player, tile);
         // Another own hero the selected one can reach is a meeting (ADR-153, ADR-465): the route to it, and the second click walks there and
         // opens the exchange, as the cursor's exchange mark promises. Otherwise a click on an own hero selects it (the hero list does too).
         if (state.HeroAt(tile) is { } clicked && clicked.Owner == player

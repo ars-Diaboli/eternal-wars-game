@@ -54,7 +54,8 @@ Keep the name available to assistive technology and scripted input. The map edit
 
 ## Moving a hero
 ADR-761. The first click on a tile shows the route, the second sends the hero (as do Move and Space). The hero then walks step by step, and
-the player can give the next order at any time:
+the player can give the next order at any time. Hovering anywhere on an interactable object's footprint shows the entrance cursor
+and travel time. Both clicks can land on any part of that footprint and use the same entrance.
 
 - **A map click or Escape** stops the hero and keeps the remaining route. Resume with Space, Move or another click on the destination (ADR-770, ADR-771).
 - **An arrow or numpad key** ends the route. Each press is one more step; a held key keeps the hero walking until it is let go.
