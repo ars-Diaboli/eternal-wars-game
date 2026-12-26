@@ -375,11 +375,12 @@ $scenarios = @(
     # Continue has the focus, so Enter closes it (44), and the next step works again (47).
     @{ Name = 'game-artifact-arrival'; App = 'EternalWars.Game'; Frames = 56; Map = $pickupsMap; Args = @('--show-cursor')
        Input = '3:key:Enter;8:key:Tab;17:click:880,357;22:click:880,357;23:expect-no:Continue;24:expect-no:Continue;30:expect:Continue;31:key:Left;33:click:720,357;36:key:Z;39:wheel:up,2,800,300;42:expect:Continue;42:expect-focus:Continue;44:key:Enter;46:expect-no:Continue;47:key:Left' },
-    # A walk is interrupted (ADR-761): Orrin rides slowly towards the mercury; a click on the gold stops him on the way and shows the route from
-    # there (28), the second sends him on (36), so only the gold is collected. End turn pressed during the ride waits for him, then asks (60).
-    @{ Name = 'game-walk-interrupted'; App = 'EternalWars.Game'; Frames = 72; Map = $pickupsMap; Args = @('--show-cursor')
+    # A walk is interrupted (ADR-761, ADR-770): Orrin rides slowly towards the mercury and a click on the gold only stops him on the way (28). The
+    # next click there shows the route from where he stands (36) and one more sends him (41), so only the gold is collected. End turn pressed
+    # during the ride waits for him, then asks (69).
+    @{ Name = 'game-walk-interrupted'; App = 'EternalWars.Game'; Frames = 77; Map = $pickupsMap; Args = @('--show-cursor')
        Settings = '{ "speed": { "ownHeroes": "slow" } }'
-       Input = '3:key:Enter;8:key:Tab;14:click:870,280;19:click:870,280;28:click:680,463;34:expect-no:collects;36:click:680,463;40:press:End turn;44:expect:The turn ends once the hero has arrived;44:expect-no:End the turn?;64:expect:End the turn?;68:key:Escape' },
+       Input = '3:key:Enter;8:key:Tab;14:click:870,280;19:click:870,280;28:click:680,463;34:expect-no:collects;36:click:680,463;41:click:680,463;45:press:End turn;49:expect:The turn ends once the hero has arrived;49:expect-no:End the turn?;69:expect:End the turn?;73:key:Escape' },
     # The models' texture sets (ADR-552): the green family's crag and boulders with a deep forest and pines, the fire family's rocks on lava and
     # dead trees on swamp (the trees the nature models, ADR-554), the whole map in the editor, then at the closest zoom. Both budget tiers
     # use full textures. Legacy 256 px preferences select Medium.
