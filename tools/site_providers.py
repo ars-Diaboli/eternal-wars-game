@@ -143,6 +143,23 @@ def garden():
                 with finish("Glow"):
                     stone(a, b-.046, c+.135, .068, .117, "ffc735", .94)
 
+    # A flowering timber trellis over the east bed. Leave the paving to its south clear.
+    for z in (-.726, -.206):
+        arch = [(.48+.354*cos(i*tau/20), .591+.373*sin(i*tau/20), z) for i in range(11)]
+        for foot in (arch[0], arch[-1]):
+            beam((foot[0],.1,z), foot, .071, timber)
+        for a, b in zip(arch, arch[1:]):
+            beam(a, b, .067, oak)
+    for i in range(1,10,2):
+        t = i*tau/20
+        x, y = .48+.354*cos(t), .591+.373*sin(t)
+        beam((x,y,-.8), (x,y,-.132), .05, timber)
+        for j, z in enumerate((-.72, -.45, -.19)):
+            stone(x, y-.024, z, .093, .115, pick(("36754c","599351")), 1, n=5)
+            if (i//2 + j) % 2 == 0:
+                with finish("Glow"):
+                    stone(x, y+.059, z, .063, .081, pick(("e38abf","f7cc63")), .95, n=5)
+
 
 def warehouse(resource):
     paving()

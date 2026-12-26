@@ -5,6 +5,12 @@
 
 ## Current work
 
+- **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
+  Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
+  Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.
+  Investigate [handover spikes and variable editor painting](../docs/papers/native-map-detail-2026-12-22.md#large-map).
+  Repeat the optimized editor checks on idle hardware.
+
 - **Shipped maps** (ADR-759). Change a map file through its [recipe](../docs/technical/map-composing.md#a-recipe), then compose, rank its
   lots, look at it from the game camera and let the computer play it. People have not played the sixteen yet.
 - **Asset reuse**. The five shipped maps written in code are dressed (ADR-758). After a layout change, follow the

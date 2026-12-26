@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # The map editor's timing (ADR-278): a 256 x 256 two-level map generated from the shipped eight-player template, then opened in the editor,
-# painted with the Terrain tool and validated, against the budgets of the editor plan (open under 3 s, paint at 60 fps or 120 on the RX profile, no frame over 50 ms
+# painted with the Terrain tool and validated, against the budgets of the editor plan (open under 3 s, paint at 60 fps or 90 on the RX profile, no frame over 50 ms
 # while the map is validated). With -Profile Rx7900Xt -LodRollout only slow painting is advisory (ADR-713).
 # -Dense times a 192 x 192 map of the same template with every zone's obstacles
 # dense instead (thousands of scenery pieces and the ground clutter, ADR-425); -Template and -Obstacles pick another.
@@ -8,7 +8,7 @@
 #   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-editor.ps1 -Godot "..." -Dense
 #   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 1            # choose a specific adapter, check run1/godot.log
-#   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900Xt -ModelTextures 256   # Medium, 120 fps
+#   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900Xt -Quality Medium   # Medium, 90 fps
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
 # computer's. The map and the report go to .perf/; -Runs repeats the timing and keeps every report.
@@ -34,7 +34,8 @@ param(
     [switch]$OpeningInput,
     # How long one run may take before the editor is stopped and the run fails.
     [int]$TimeoutSeconds = 300,
-    # High (1024, the default) or Medium (256).
+    [ValidateSet('High', 'Medium')][string]$Quality = 'High',
+    # Legacy selector for callers predating ADR-750. Both tiers now load 1024 px.
     [ValidateSet(1024, 256)]
     [int]$ModelTextures = 1024,
     [ValidateSet('Standard', 'Rx7900Xt')][string]$Profile = 'Standard',
@@ -54,6 +55,10 @@ if ($LodRollout -and $Profile -ne 'Rx7900Xt') { throw '-LodRollout requires -Pro
 if ($Dense) {
     if (-not $PSBoundParameters.ContainsKey('Size')) { $Size = 192 }
     if (-not $Obstacles) { $Obstacles = 'dense' }
+}
+if ($PSBoundParameters.ContainsKey('ModelTextures')) {
+    if ($PSBoundParameters.ContainsKey('Quality')) { throw 'Choose either -Quality or legacy -ModelTextures.' }
+    $Quality = if ($ModelTextures -eq 256) { 'Medium' } else { 'High' }
 }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Godot -or -not (Test-Path $Godot)) {
@@ -97,8 +102,8 @@ for ($run = 1; $run -le $Runs; $run++) {
     $dir = Join-Path $Out "run$run"
     Remove-Item $dir -Recurse -ErrorAction SilentlyContinue # the default settings and layout, no autosaves to offer
     New-Item -ItemType Directory -Force $dir | Out-Null
-    if ($ModelTextures -ne 1024) { # the editor's preferences beside the run's settings (its data folder)
-        Set-Content (Join-Path $dir 'editor-settings.cfg') "[preferences]`n`nmodel_textures=$ModelTextures"
+    if ($Quality -eq 'Medium') { # the editor's preferences beside the run's settings (its data folder)
+        Set-Content (Join-Path $dir 'editor-settings.cfg') "[preferences]`n`ngraphics=1"
     }
     $report = Join-Path $dir 'report.txt'
     # Started as a process of its own (its arguments quoted one by one), so a run that hangs is stopped after the timeout.
@@ -138,8 +143,8 @@ for ($run = 1; $run -le $Runs; $run++) {
     $rows | ForEach-Object { Write-Host "  $_" }
     if ($Profile -eq 'Rx7900Xt' -and (
             $log -notmatch '(?m)Forward\+ - Using Device #\d+: AMD - AMD Radeon RX 7900 XT\s*$' -or
-            -not ($rows -match '^profile\s+Rx7900Xt,') -or -not ($rows -match "textures=$ModelTextures, viewport=\(1600, 900\)"))) {
-        throw "Wrong adapter, profile, texture tier or viewport. Check $dir/godot.log and report.txt."
+            -not ($rows -match '^profile\s+Rx7900Xt,') -or -not ($rows -match "graphics=$Quality, textures=1024, viewport=\(1600, 900\)"))) {
+        throw "Wrong adapter, profile, graphics tier or viewport. Check $dir/godot.log and report.txt."
     }
     if ($OpeningInput -and (
             -not ($rows -match ' PASS settled terrain texel \d+$') -or

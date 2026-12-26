@@ -138,7 +138,7 @@ settings.graphics,Graphics
 settings.graphics.high,High
 settings.graphics.medium,Medium
 settings.graphics.low,Low
-settings.graphics.tip,Medium and Low suit weaker computers. Lighter textures apply from the next game.
+settings.graphics.tip,Medium keeps full textures. Low uses lighter textures from the next game.
 settings.fps-limit,FPS limit
 settings.fps-limit.unlimited,Unlimited
 settings.fps-limit.value,{fps} FPS
@@ -148,7 +148,7 @@ settings.scaling.auto,Auto
 settings.scaling.fixed,Fixed
 settings.scaling.dynamic,Dynamic
 settings.scaling.fsr2,Dynamic (FSR 2)
-settings.scaling.tip,Dynamic lowers the resolution when the computer is busy. Auto uses it only on integrated graphics.
+settings.scaling.tip,Auto starts at full resolution on integrated graphics and adapts to load. Dynamic adapts on any graphics card.
 settings.scenery-lod,Scenery detail distance
 settings.scenery-lod.high,High
 settings.scenery-lod.medium,Medium
@@ -819,9 +819,9 @@ replay.branch.note,Take over from here as a separate game. Your new branch leave
 replay.branch.battle,Continue this battle in an unranked branch. Return to the paused replay when you finish.
 replay.branch.restart,Restart this battle as the attacker in an unranked branch. Return to the paused replay when you finish.
 editor.refused,Edit refused — {reason}
-editor.model-textures.hint,Scenery and object textures. Medium uses one sixteenth of the texture memory of High. Applies to the next map opened.
-editor.model-textures.high,High ({size} px)
-editor.model-textures.medium,Medium ({size} px)
+editor.model-textures.hint,Both presets use 1024 px textures. Medium targets 5.7 GB of video memory and High targets 7.7 GB.
+editor.model-textures.high,High (7.7 GB)
+editor.model-textures.medium,Medium (5.7 GB)
 lan.live-saves,Allow client saves during play (reveals the full map)
 lan.quick-load,Load quick save
 lan.leave,Leave the LAN game? If you host this ends the game for everyone.
@@ -3744,7 +3744,7 @@ editor.preferences.turn-speed,Camera turn speed (degrees a second)
 editor.preferences.zoom-speed,Camera zoom speed ({least} to {most})
 editor.preferences.map-size,New map's size (tiles a side)
 editor.preferences.game,"Game (for Test, F5)"
-editor.preferences.model-textures,Model textures
+editor.preferences.model-textures,Graphics budget
 editor.preferences.shared-key,Two commands share a key (the Shortcuts tab)
 editor.preferences.defaults,Defaults
 editor.preferences.defaults-tip,A new installation's values in the tab shown

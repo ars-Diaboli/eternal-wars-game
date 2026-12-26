@@ -21,13 +21,15 @@ func run():
     var sky := root.get_node("Main/Game/World/Atmosphere")
     var flies := sky.get_node("Fireflies") as GPUParticles3D
     var fsr := OS.get_cmdline_user_args().has("--expect-fsr2")
+    var integrated_auto := OS.get_cmdline_user_args().has("--integrated-auto")
     var preset := 0.75 if OS.get_cmdline_user_args().has("--low") else 1.0
     print("Output ", root.get_texture().get_size(), " scaling mode ", root.scaling_3d_mode)
     check(root.get_texture().get_size() == Vector2(size), "Unexpected output size")
     output = FileAccess.open(folder.path_join("times.csv"), FileAccess.WRITE)
     output.store_csv_line(["distance","gpu50","gpu95","frame50","frame95","scale","hz","counter","draws","shadows","video","mean_ms","fps",
         "visible_primitives","shadow_primitives"])
-    for d in [15,7,28]:
+    var travel_only := OS.get_cmdline_user_args().has("--travel-only")
+    for d in ([15] if travel_only else [15,7,28]):
         if d == 7: cam.call("Zoom", 24)
         if d == 28: cam.call("Zoom", -24)
         await skip(36)
@@ -59,13 +61,21 @@ func run():
             check(flies.fixed_fps == 30, "Particle budget control changed")
         check((root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2) == fsr, "Wrong upscaler")
         check(not fsr or not root.use_taa, "Double temporal AA")
-        check(root.scaling_3d_scale <= preset and root.scaling_3d_scale >= 0.5, "Scale out of range")
+        if integrated_auto:
+            check(root.scaling_3d_scale >= 0.75 and root.scaling_3d_scale <= 1.0, "Integrated Auto scale out of range")
+        else:
+            check(root.scaling_3d_scale <= preset and root.scaling_3d_scale >= 0.5, "Scale out of range")
         check(root.get_texture().get_image().save_png(folder.path_join(str(d)+".png")) == OK, "Capture failed")
         if OS.get_cmdline_user_args().has("--cost-breakdown"):
             await measure_layers(d, ["full", "shadows", "Clutter", "Terrain", "Objects", "restored"])
         if OS.get_cmdline_user_args().has("--forest-costs"):
             await measure_layers(d, ["full", "leaves", "wood", "sway", "Fog", "restored"])
     output.close()
+    if travel_only:
+        cam = null
+        if failed: quit(1)
+        else: root.close_requested.emit()
+        return
     Input.action_press("camera_forward")
     await skip(8)
     Input.action_release("camera_forward")

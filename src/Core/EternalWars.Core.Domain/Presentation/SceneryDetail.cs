@@ -12,7 +12,7 @@ public static class SceneryDetailBands
     public static float NativeBias(SceneryDetail detail, float pixels) =>
         150f / (detail == SceneryDetail.Full || (detail == SceneryDetail.Medium && pixels <= 100f) ? 140f : 180f);
 
-    /// <summary>The screen-size multiplier the scenery LOD quality applies before geometry and texture selection.</summary>
+    /// <summary>The screen-size multiplier the scenery LOD quality applies before geometry selection.</summary>
     public static float ScalePixels(float pixels, SceneryLodQuality quality) => pixels * (quality switch
     {
         SceneryLodQuality.High => 1.35f,
@@ -30,15 +30,7 @@ public static class SceneryDetailBands
         _ => SceneryDetail.Medium,
     };
 
-    /// <summary>Use the same screen-size adjustment for geometry and its texture detail.</summary>
+    /// <summary>Apply the scenery distance preference before choosing geometry.</summary>
     public static SceneryDetail Select(float pixels, SceneryDetail? previous, SceneryLodQuality quality) =>
         Select(ScalePixels(pixels, quality), previous);
-
-    /// <summary>The largest texture side sampled by each geometry level.</summary>
-    public static int TextureSide(SceneryDetail detail) => detail switch
-    {
-        SceneryDetail.Full => ModelTextureSets.Full,
-        SceneryDetail.Medium => ModelTextureSets.Full / 2,
-        _ => ModelTextureSets.Light,
-    };
 }

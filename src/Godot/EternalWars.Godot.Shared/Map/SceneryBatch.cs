@@ -13,7 +13,6 @@ internal partial class SceneryBatch : MultiMeshInstance3D
     private Aabb _bounds;
     private float _bias;
     private float _applied;
-    private float _appliedTextureSide;
     private bool _shown;
     private SceneryDetail? _detail;
     internal MeshInstance3D? CachedShadow { get; set; }
@@ -99,19 +98,12 @@ internal partial class SceneryBatch : MultiMeshInstance3D
         var distance = orthographic ? 1f : eye.DistanceTo(eye.Clamp(_bounds.Position, _bounds.End));
         var pixels = distance == 0 ? float.PositiveInfinity : _bias * 150f * projection / distance;
         // The native renderer still chooses the index buffer. Scale its bias by the same
-        // preference as the hysteresis input or the texture can switch without the mesh.
+        // preference as the hysteresis input.
         var distanceScale = SceneryDetailBands.ScalePixels(1f, quality);
         var lodPixels = pixels * distanceScale;
         var detail = SceneryDetailBands.Select(lodPixels, _detail);
         // Keep a useful bias for shadow casters outside the view. Start fresh on re-entry.
         _detail = InView(planes) ? detail : null;
-
-        var textureSide = SceneryDetailBands.TextureSide(detail);
-        if (_appliedTextureSide != textureSide)
-        {
-            SetInstanceShaderParameter("scenery_texture_side", (float)textureSide);
-            _appliedTextureSide = textureSide;
-        }
 
         var bias = _bias * scale * distanceScale * SceneryDetailBands.NativeBias(detail, lodPixels);
         if (bias != _applied)

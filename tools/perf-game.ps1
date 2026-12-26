@@ -8,7 +8,7 @@
 #
 #   ./tools/perf-game.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-game.ps1 -Godot "..." -Dense
-#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1 -Profile Zen4Low -Zoom 15  # 20 fps at 1280 x 720 output
+#   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 1 -Profile Zen4Low -Zoom 15  # 6 fps at 1280 x 720 output
 #   ./tools/perf-game.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900XtHigh  # 120 fps at 1080p output
 #   ./tools/perf-game.ps1 -Godot "..." -Battle Siege -Restarts 3 -Profile Rx7900XtHigh
 #   ./tools/perf-game.ps1 -Godot "..." -Settings no-atmosphere.json   # the same run with these settings, to compare (the mood off, say)

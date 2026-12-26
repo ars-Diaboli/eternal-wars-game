@@ -48,8 +48,8 @@ internal sealed class CellBatch
                 finish = mesh.SurfaceGetMaterial(0);
             }
 
-            if (finish is null) mesh = Foliage.TextureLod(mesh);
-            else finish = Foliage.TextureLod(finish, mesh.GetAabb());
+            if (finish is null) mesh = Foliage.ScenerySurface(mesh);
+            else finish = Foliage.ScenerySurface(finish, mesh.GetAabb());
         }
 
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, CustomAabb = bounds ?? default };

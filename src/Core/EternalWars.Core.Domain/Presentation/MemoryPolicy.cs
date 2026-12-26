@@ -1,6 +1,5 @@
 using System.Globalization;
 using EternalWars.Core.Domain.Settings;
-using EternalWars.Core.Domain.Towns;
 
 namespace EternalWars.Core.Domain.Presentation;
 
@@ -54,11 +53,8 @@ public sealed record MemoryPolicy(MemoryMode Mode, GraphicsQuality Graphics, Mac
     /// <summary>The free memory <see cref="MemoryMode.Auto"/> leaves to what the game loads later (a battle, the other level) and to the system.</summary>
     public const long ReserveBytes = 2L * 1024 * 1024 * 1024;
 
-    /// <summary>
-    /// The most video memory <see cref="MemoryMode.Auto"/> lets the game hold with what it keeps: the town scene's budget for the whole game
-    /// (ADR-308, <c>TownSceneBudget.VideoMemoryBytes</c>), so a town shown with the layouts kept stays within it.
-    /// </summary>
-    public const long VideoBudgetBytes = TownSceneBudget.VideoMemoryBytes;
+    /// <summary>Reserve room for the next town inside the active preset's whole-game allowance.</summary>
+    public long VideoBudgetBytes => GraphicsLevel.VideoMemoryBytes(Graphics);
 
     /// <summary>The policy of <paramref name="settings"/> (normalized) on a machine reporting <paramref name="machine"/>.</summary>
     public static MemoryPolicy Of(InterfaceSettings settings, MachineMemory machine)

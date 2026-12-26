@@ -22,8 +22,8 @@ detail on features players recognize from above, such as entrances, chest lids a
 Keep the surrounding scenery quieter when the interactive model already reaches its cap.
 
 The ratio is a planning target. **Current automated intake** still measures scenery at 1920 × 1080
-and interactables at 2560 × 1440. Use the auditor's hard cap for each mesh. The ratio gives no
-increase to those caps. The [dated inventory](../papers/geometry-2026-12-19.csv) uses the audit
+and interactables at 2560 × 1440. Plan each mesh within its ordinary cap. The ratio grants no
+increase. [Reviewed interactable exceptions](#reviewed-interactable-exceptions) apply to individual assets. The [dated inventory](../papers/geometry-2026-12-19.csv) uses the audit
 resolutions, so compare both roles in a matched 1440p view when judging readability.
 
 Record the role, reference resolution, fitted pixel dimensions, travel target and hard cap in the
@@ -152,22 +152,47 @@ dotnet run --file tools/geometry-audit.cs -- --self-test
 dotnet run --file tools/geometry-audit.cs
 New-Item -ItemType Directory -Force .shots/geometry | Out-Null
 dotnet run --file tools/geometry-audit.cs -- --report .shots/geometry/source.csv
+dotnet run --file tools/geometry-audit.cs -- --review .shots/geometry/travel.csv
 ```
 
 The second command enforces intake. The third and fourth prepare a diagnostic report even for a
 failed budget. [Geometry CI](../../.github/workflows/geometry.yml) fetches only the GLBs on relevant
 pull requests and geometry pushes to main. It checks the full catalog, including light-copy equality. A new model must meet the
-cap. An existing overage can stay at or below its [dated count](../papers/geometry-2026-12-19.csv)
+cap unless it has an approved exception. An existing overage can stay at or below its [dated count](../papers/geometry-2026-12-19.csv)
 in the same or a larger band. A tighter band requires compliance. This allowance is keyed to the
-relative path and the plant name within the pack. Keep the dated survey immutable. Review any
-exception explicitly with side-by-side captures and measured frame cost. Never change scale or add
-invisible geometry to enter a larger band.
+relative path and the plant name within the pack. Keep the dated survey immutable.
+Never change scale or add invisible geometry to enter a larger band.
+
+Use `--review` to compare both roles at the same 15 m travel camera on level ground.
+It also runs the regular intake check. Keep `--report` for the imported-level probe.
+The [intake comparison](../papers/geometry-intake-2026-12-22.md) shows why close-up
+detail and a travel view both matter when reviewing an overage.
 
 The reader supports the shipped GLB 2.0 profile with flat static nodes, float VEC3 positions and
 indexed or sequential triangles. Flatten transforms before intake. Add a placement and a probe for
 a new family or file layout. Keep the camera and fitting code in sync with `MapCamera`, `StrategyCamera`,
 `SceneryModels`, `GroundClutterView`, `MapObjectsView` and `guard_idle.gdshader`. The catalog supplies
 footprints, building fits, role, scale overrides, shared bindings and creature sizes.
+
+## Reviewed interactable exceptions
+
+Use a [model-specific exception](../../tools/geometry-exceptions.json) only for visible
+features that help players identify a pickup, artifact, guard, site, mine or town (ADR-763).
+Scenery and ground cover remain subject to their ordinary limits. Keep the 2 px² review,
+all family-specific checks and the original size-band calculation.
+
+1. Record fitted dimensions, role, normal cap, travel target and proposed total before
+   modeling. Compare with a version inside the cap at the same scale, camera and lighting.
+   Inspect readability beside competing objects, close detail, silhouettes and LOD switches.
+2. Measure the effect on frame time, draw calls, memory and repeated placements. Record
+   the evidence in a paper under `docs/papers`, including why the extra geometry is worth
+   keeping. See the [pickup and garden comparisons](../papers/interactables-2026-12-26.md).
+3. Add one entry with the exact model key and group from the audit, normal `Cap`, approved
+   whole-model `Maximum`, lowercase SHA-256 of the shipped GLB, reason and evidence filename.
+   Use `(Get-FileHash <model.glb> -Algorithm SHA256).Hash.ToLowerInvariant()` in PowerShell.
+   Run the audit and `--review`. A changed GLB, different budget band, missing evidence,
+   duplicate entry or absent model fails intake. Remove the entry when the model fits the
+   ordinary cap. Reassess a replacement before updating its entry.
 
 ## Map pilot levels
 
@@ -183,8 +208,7 @@ vertex or index fingerprint triggers a warning and leaves that import on its ori
 
 Guards use the same scene and level resource at both [paint resolutions](development.md#guard-paint).
 The view prefetches just the selected paint and binds it to a private mesh after applying the level indices.
-The source scene stays unpainted so another view can choose a different tier. The shader's distance cap
-still applies to the selected texture, up to its actual resolution.
+The source scene stays unpainted so another view can choose a different tier. The paint uses native mip sampling.
 
 The game and map editor load each copy before applying wind, snow or reversed winding. Each
 [scenery batch](../../src/Godot/EternalWars.Godot.Shared/Map/SceneryBatch.cs) remembers its current
@@ -203,7 +227,7 @@ triangles at all three levels. Only the supporting wood changes. Tree shadow mes
 independent imported wood cuts, including on mirrored instances. The selector includes the
 pickup motion margin in the distance calculation, matching Forward+. Glass and glowing inlays
 keep their original materials. Procedural glints, facets and fire need no mip selection.
-Mineral paint and relief use the same sampling limit as textured timber and stone.
+Mineral paint and relief use the same native filtering as textured timber and stone.
 
 Guards use the projected area after the camera-facing tilt. Protect their front profiles as well
 as the travel and overhead silhouettes. For animated buildings, retain the vertices that encode
@@ -220,15 +244,11 @@ upload or a global threshold change. See the [rendered checks](../papers/geometr
 
 Static scenery retains the imported linear mipmap filter. The alpha threshold and filter
 together determine coverage on conifer cards. Wind-animated materials retain anisotropic filtering.
-Each selected scenery level also caps shader mip sampling. Full detail uses 1024 px, medium 512 px
-and low 256 px on the largest texture side. Albedo, normal, roughness and emission textures use
-their own dimensions, so a smaller source is never enlarged. Preserve the emission mask on lava
-rocks and rifts when converting the material. The saved Scenery detail distance preference
-applies one shared projection multiplier before geometry selection and texture sampling: High
-keeps finer detail farther away (1.35×), Medium retains the current distances (1×), and Low
-switches sooner (0.75×). This affects sampled detail only; it does not unload texture mips or
-reduce resident video memory. The separate Graphics quality setting still chooses the model
-texture set for the next game begun or loaded (ADR-552).
+The renderer chooses mips from the projected texture footprint at every geometry level (ADR-750).
+Albedo, normal, roughness and emission maps retain native filtering. Preserve the emission mask on
+lava rocks and rifts. Scenery detail distance scales projected geometry size before selection.
+High retains detail farther away (1.35×), Medium uses 1× and Low switches sooner (0.75×).
+The graphics preset determines which model textures load with the next game.
 
 ### Spatial groups
 
@@ -256,7 +276,7 @@ their own bounds. Editor start-zone plates use 32 × 32 tile groups. In the defa
 Forward+ editor view, opaque dock interiors write depth to avoid shading the hidden map.
 The editor also skips fitted scenery copies outside the screen or fully inside one opaque
 interior, allowing for wind. Camera and layout changes refresh the submitted copies.
-The full group still sets the mesh and texture detail. The camera, screen positions and
+The full group still sets the mesh detail. The camera, screen positions and
 picking remain unchanged. Atmosphere previews and whole-map picture exports disable both
 optimizations (ADR-682, ADR-693).
 
@@ -419,7 +439,7 @@ painted glint in water separately by its pixel footprint.
 
 Leaves and needles with the measured 0.39 alpha cutoff use the same mip coverage
 scales in visible and depth passes. Keep mip zero intact and interpolate the
-correction at the sampled mip, including the per-instance texture floor. Unknown
+correction at the sampled mip. Unknown
 textures and cutoffs use their authored alpha. Regenerate the table after leaf
 imports change, using the imported game's renderer and the absolute paths below.
 
@@ -446,17 +466,20 @@ terrain colour and relief. It excludes unexplored sources. Viewer or level chang
 replace the grid before drawing. New reveals update the affected area. The week's
 sun, sky and local weather change the incident light without rebuilding the grid.
 
-The Forward+ game camera measures GPU time on the active map. Target 30 fps on
-integrated graphics or Low and 60 otherwise, subject to a lower user cap. Sustained
+The Forward+ game camera measures GPU time on the active map. Auto on integrated graphics
+uses the [normal play target](performance.md#game-timing) for adaptation (ADR-752). The
+dense forest target is a separate acceptance check. Other modes use 30 fps on integrated
+graphics or Low and 60 otherwise. Respect a lower user cap in all modes. Sustained
 pressure reduces ambient emission to 80% then 60%, simulation from 30 to 24 then
 15 Hz with interpolation, and the outer weather radius from 11 to 9 then 7 m.
 Leave two seconds of headroom per recovery step. Limit weather and firefly
 preprocessing to 0.4 seconds. Low omits these effects.
 
-[Map resolution](../design/presentation.md) applies to 3D only. Allow dynamic scaling
-down to two thirds on High and half on Medium or Low, keeping at least 540 internal
-rows where the preset permits. FSR2 starts at 75% and replaces native temporal AA
-while active. Bilinear scaling starts at the preset. Discard delayed samples after
+[Map resolution](../design/presentation.md) applies to 3D only. Integrated Auto starts
+at native resolution and can step down to 75% per axis. Explicit Dynamic starts at the
+preset. FSR2 starts at 75% and replaces native temporal AA while active. Both explicit
+options allow two thirds on High and half on Medium or Low. Keep at least 540 internal
+rows where the ceiling permits. Discard delayed samples after
 each change, require sustained pressure to lower the scale and reserve time for
 the additional pixels before increasing it. Refresh scenery detail when scale changes.
 The editor and `--budget` retain control of their own scale.
@@ -465,10 +488,10 @@ See the [comparison and reproduction steps](../papers/map-adaptive-2026-12-20.md
 
 ### Static shadow cache
 
-At travel and overview zoom with four sun cascades, Forward+ automatically caches
-repeated opaque, two-sided scenery with one stationary surface (ADR-718, ADR-730).
-Require 3–32 visible copies, at least 12,000 full-detail triangles each and 44,000
-in total. After the game's `--` separator, `--native-shadows` disables the cache.
+Native casting is the default at all zooms (ADR-750). To compare cached shadows in Forward+,
+pass `--cached-shadows` after the game's `--` separator. At travel and overview zoom with four sun
+cascades, replay requires opaque, two-sided scenery with one stationary surface, 3–32 visible
+copies, at least 12,000 full-detail triangles each and 44,000 in total. `--native-shadows` overrides both cache switches.
 For comparisons, `--static-shadows` widens eligibility to 2–32 copies and 2,000
 triangles per copy. See the [settlement results](../papers/map-surfaces-2026-12-20.md),
 [in-game comparison](../../tools/static-shadow-game.gd) and
@@ -538,7 +561,7 @@ The [catalog tool](../../tools/geometry-catalog.py) derives the model-space side
 root of projected silhouette area averaged over three travel views. Outline locks preserve holes
 and exposed tips. Check each cut against full geometry and the preceding level at the upper end
 of each overlap. A failed cut triggers a tighter trial or retains the finer geometry. Alpha cards
-and protected surfaces still use the batch's texture limit.
+and protected surfaces use native texture filtering.
 
 For [moving guards and protected scenery](../papers/geometry-refinements-2026-12-20.md), use a fresh
 export with UV2. The reducer weights guard motion channels, locks animation boundaries and
@@ -758,6 +781,17 @@ of separate draws against an intact draw at every distance. Check exit status, l
 and log. Revalidate the serialized `_surfaces` and `lods` layout after an engine upgrade.
 
 ### Reading the CSV
+
+The travel review uses the same smallest placement as intake. In its CSV, `play_side_px`
+is the equivalent side at 2560 × 1440 and `play_band_cap` shows what that side would allow
+under the size table. The `cap` and `over` columns always show the ordinary band and raw
+overage. The `exception_limit` column gives the reviewed maximum or zero. The `play_under_2_pct`
+and `play_under_1_pct` columns count full-mesh triangles strictly below each area. Flags
+use the unrounded 90% boundary. `flag_2` is the review signal, while `flag_1` measures
+sensitivity to a smaller threshold. `play_720_under_2_pct` projects the same geometry
+at native 1280 × 720. Check live LOD selection before attributing a frame cost to these counts.
+
+For the source and imported-level reports
 
 - `model` is relative to the models directory. `placement` identifies the sampled variant. `group=source`
   denotes bake inputs, with cap 0 and blank renderer columns. Each `#` entry is one baked plant.

@@ -68,7 +68,7 @@ public class SceneryDetailTests
     [InlineData(120f, SceneryLodQuality.High, SceneryDetail.Full)]
     [InlineData(120f, SceneryLodQuality.Medium, SceneryDetail.Medium)]
     [InlineData(59.99f, SceneryLodQuality.Low, SceneryDetail.Low)]
-    public void SceneryQualityAdjustsTheSharedGeometryAndTextureBands(float pixels, SceneryLodQuality quality, SceneryDetail expected) =>
+    public void SceneryQualityAdjustsTheGeometryBands(float pixels, SceneryLodQuality quality, SceneryDetail expected) =>
         Assert.Equal(expected, SceneryDetailBands.Select(pixels, null, quality));
 
     [Fact]
@@ -79,11 +79,4 @@ public class SceneryDetailTests
         Assert.Equal(SceneryDetail.Low, SceneryDetailBands.Select(62f, SceneryDetail.Low, SceneryLodQuality.Low));
         Assert.Equal(SceneryDetail.Medium, SceneryDetailBands.Select(62f, SceneryDetail.Medium, SceneryLodQuality.Low));
     }
-
-    [Theory]
-    [InlineData(SceneryDetail.Full, 1024)]
-    [InlineData(SceneryDetail.Medium, 512)]
-    [InlineData(SceneryDetail.Low, 256)]
-    public void EachGeometryLevelHasItsTextureSideCap(SceneryDetail detail, int expected) =>
-        Assert.Equal(expected, SceneryDetailBands.TextureSide(detail));
 }

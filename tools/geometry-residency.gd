@@ -1,5 +1,5 @@
 # Isolated Forward+ texture experiment. See geometry-plan.md, step 11.
-# Each column reuses the same live mesh and materials, with a different LOD and cap.
+# Each column reuses the same live mesh and materials, with a different geometry LOD.
 extends "geometry-pilots.gd"
 
 const PROPS := ["albedo_texture", "normal_texture", "roughness_texture"]
@@ -56,12 +56,10 @@ func run():
     var base := memory()
     print("Adapter ", RenderingServer.get_video_adapter_name(), " materials ", materials.size(),
         " textures ", sources.size(), " baseline bytes ", base)
-    await check_near()
+    await check_winter()
     for pair in 3:
-        for mode in (["native", "capped"] if pair % 2 == 0 else ["capped", "native"]):
-            caps(mode == "capped")
-            await settle(WARM)
-            await sample(mode, pair, SAMPLES)
+        await settle(WARM)
+        await sample("native", pair, SAMPLES)
     # Off-line preparation and GPU readback are outside the timed streaming loop.
     stage_chains()
     if not failed:
@@ -80,10 +78,10 @@ func run():
     sources.clear()
     await finish(failed)
 
-# Use the game selector for both copies. Only the reference's sampling limit differs.
+# The game selector and a reference with matching bias must agree pixel for pixel.
 func compare_sampling(objects: Node):
     var report := FileAccess.open(folder.path_join("sampling.csv"), FileAccess.WRITE)
-    report.store_csv_line(["mesh","height","yaw","distance","side","triangles","covered","changed","outside_1px","identical"])
+    report.store_csv_line(["mesh","height","yaw","distance","triangles","covered","changed","outside_1px","identical"])
     var control := make_view()
     trial = make_view()
     reference = MultiMeshInstance3D.new()
@@ -100,8 +98,7 @@ func compare_sampling(objects: Node):
         candidate = node
         reference.multimesh = candidate.multimesh
         reference.global_transform = candidate.global_transform
-        reference.material_override = candidate.material_override
-        reference.set_instance_shader_parameter("scenery_texture_side", 16384.0)
+        match_surface(candidate)
         var pivot := (candidate.global_transform * candidate.multimesh.get_instance_transform(0)).origin
         pivot.y = 0.0
         for height in [1440, 1080]:
@@ -116,7 +113,6 @@ func compare_sampling(objects: Node):
                     await RenderingServer.frame_post_draw
                     reference.lod_bias = candidate.lod_bias
                     await RenderingServer.frame_post_draw
-                    var side := int(candidate.get_instance_shader_parameter("scenery_texture_side"))
                     var a := control.get_texture().get_image()
                     var b := trial.get_texture().get_image()
                     var clip := a.get_used_rect().merge(b.get_used_rect()).grow(4)
@@ -124,10 +120,10 @@ func compare_sampling(objects: Node):
                     b = b.get_region(clip)
                     var identical := a.get_data() == b.get_data()
                     var diff := compare(a, b)
-                    if submitted(reference) != submitted(candidate) or side not in SIDES or diff.y or (side == 1024 and not identical):
+                    if submitted(reference) != submitted(candidate) or not identical:
                         push_error("Sampling mismatch on %s at %s m, %sp yaw %s" % [mesh.resource_name, distance, height, yaw])
                         failed = true
-                    report.store_csv_line([mesh.resource_name, str(height), str(yaw), str(distance), str(side),
+                    report.store_csv_line([mesh.resource_name, str(height), str(yaw), str(distance),
                         str(submitted(candidate)), str(diff.x), str(diff.y), str(diff.z), str(identical)])
                     if height == 1440 and yaw == 0:
                         save_pair(a, b, "%s-%s.png" % [mesh.resource_name, distance])
@@ -176,34 +172,18 @@ func add_row(mesh: ArrayMesh, row: int):
         expected_draws += mesh.get_surface_count()
         expected_triangles += counts[level]
 
-func caps(enabled: bool):
-    for i in batches.size():
-        batches[i].set_instance_shader_parameter("scenery_texture_side", float(SIDES[i % 3]) if enabled else 1024.0)
-
 func settle(frames: int):
     for frame in frames:
         await RenderingServer.frame_post_draw
 
-func check_near():
-    caps(false)
+func check_winter():
     await settle(4)
-    var a := trial.get_texture().get_image()
-    caps(true)
-    await settle(4)
-    var b := trial.get_texture().get_image()
-    save_pair(a, b, "mixed.png")
-    var near := Rect2i(0, 0, 512, 864)
-    if a.get_region(near).get_data() != b.get_region(near).get_data():
-        push_error("Other batches changed a full-detail copy")
-        failed = true
-    if a.get_data() == b.get_data():
-        push_error("No visible change from the mixed texture limits")
-        failed = true
+    var original := trial.get_texture().get_image()
     for batch in batches:
         batch.set_instance_shader_parameter("winter_batch", true)
     await settle(4)
     var winter := trial.get_texture().get_image()
-    if winter.get_data() == b.get_data() or winter.save_png(folder.path_join("winter.png")) != OK:
+    if winter.get_data() == original.get_data() or winter.save_png(folder.path_join("winter.png")) != OK:
         push_error("Missing winter finish")
         failed = true
     for batch in batches:
@@ -228,8 +208,6 @@ func sample(mode: String, run_index: int, frames: int):
                 var start := Time.get_ticks_usec()
                 if mode == "replace" or frame == 0:
                     read = upload(side if mode == "replace" else 1024)
-                for batch in batches:
-                    batch.set_instance_shader_parameter("scenery_texture_side", float(side))
                 cost = Time.get_ticks_usec() - start
         await RenderingServer.frame_post_draw
         var now := Time.get_ticks_usec()
@@ -300,7 +278,6 @@ func restore():
 
 func check_uploads():
     # Readbacks would stall the timed loop. Check the first rendered frame separately.
-    caps(false)
     await settle(4)
     var full := trial.get_texture().get_image().get_data()
     for side in [256, 512, 1024, 256, 1024, 512]:

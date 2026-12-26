@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Settings;
 
 namespace EternalWars.Core.Domain.Presentation;
@@ -8,6 +9,7 @@ public sealed class MapResolution
     private double _pressure;
     private double _headroom;
     private int _settle;
+    private bool _integratedAuto;
     private float _floor;
     private float _ceiling;
 
@@ -23,12 +25,22 @@ public sealed class MapResolution
             MapScaling.Dynamic or MapScaling.Fsr2 => preference,
             _ => MapScaling.Fixed,
         };
-        var fps = integrated || level == GraphicsLevel.Low ? 30 : 60;
+        // Auto spends the integrated frame budget on detail. Explicit modes keep their
+        // faster response and preset ceiling as an opt-in performance option (ADR-752).
+        _integratedAuto = integrated && preference == MapScaling.Auto;
+        var fps = _integratedAuto ? GameTimings.IntegratedFps
+            : integrated || level == GraphicsLevel.Low ? 30 : 60;
         TargetMs = 1000d / (fpsLimit > 0 ? Math.Min(fpsLimit, fps) : fps);
         // FSR2 at native resolution is an expensive second AA option. Keep the preset's
         // normal AA for fixed rendering and reserve FSR2 for actual reconstruction.
-        _ceiling = Mode == MapScaling.Fsr2 ? 0.75f : level.RenderScale;
         var minimum = level == GraphicsLevel.High ? 2f / 3 : 0.5f;
+        _ceiling = Mode == MapScaling.Fsr2 ? 0.75f : level.RenderScale;
+        if (_integratedAuto)
+        {
+            minimum = 0.75f;
+            _ceiling = 1f;
+        }
+
         _floor = Math.Clamp(540f / Math.Max(1, outputHeight), minimum, _ceiling);
         Scale = _ceiling;
         Settle();
@@ -56,7 +68,9 @@ public sealed class MapResolution
         var ratio = gpuMs / TargetMs;
         var duration = Math.Min(gpuMs, 80);
         _pressure = ratio > 1.08 ? _pressure + duration : Math.Max(0, _pressure - 2 * TargetMs);
-        _headroom = ratio * next * next < 0.88 * Scale * Scale ? _headroom + TargetMs : 0;
+        // At 6 fps a few fast frames could otherwise count as seconds of recovery.
+        var recovery = _integratedAuto ? Math.Min(TargetMs, gpuMs) : TargetMs;
+        _headroom = ratio * next * next < 0.88 * Scale * Scale ? _headroom + recovery : 0;
         if (_pressure >= 520 && Scale > _floor)
         {
             Scale = Math.Max(_floor, Scale - (ratio > 1.8 ? 0.25f : 0.125f));
