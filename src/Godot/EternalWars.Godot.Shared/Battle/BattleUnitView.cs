@@ -102,7 +102,9 @@ public partial class BattleUnitView : Node3D
             ? new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 1, RadialSegments = 36, Rings = 0 }
             : new BoxMesh();
         _plate.MaterialOverride = _basePaint ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/battle_base.gdshader") };
-        _plate.Scale = new Vector3(width * BattleSpace.CellSize * 0.96f, 0.048f, height * BattleSpace.CellSize * 0.96f);
+        // Leave ground visible between adjacent creatures. Machines still mark their full column.
+        var span = BattleSpace.CellSize * (width == height ? 0.78f : 0.96f);
+        _plate.Scale = new Vector3(width * span, 0.048f, height * span);
         _plate.Position = Vector3.Up * 0.024f;
         _plate.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         _plate.SetInstanceShaderParameter("rectangular", width != height);
