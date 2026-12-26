@@ -504,20 +504,72 @@ public class TownTests
         Assert.Equal(GameStateDigest.Describe(session.State), GameStateDigest.Describe(replayed.State));
     }
 
-    [Theory]
-    [InlineData(1, 500, 1_000)]
-    [InlineData(2, 1_200, 2_000)]
-    [InlineData(3, 2_500, 4_000)]
-    [InlineData(4, 5_000, 7_500)]
-    [InlineData(5, 15_000, 20_000)]
-    public void Dwellings_CostAsInHoMM_TheTopTierFarMoreThanTheRest(int tier, int build, int upgrade)
+    [Theory] // ADR-764: the gold, the lumber and the ore (as much of each), each magic resource; level 2 is the upgrade
+    [InlineData(1, 1, 500, 0, 0)]
+    [InlineData(1, 2, 1_000, 0, 0)]
+    [InlineData(2, 1, 1_200, 5, 0)]
+    [InlineData(2, 2, 2_000, 5, 0)]
+    [InlineData(3, 1, 2_500, 5, 0)]
+    [InlineData(3, 2, 4_000, 5, 1)]
+    [InlineData(4, 1, 5_000, 10, 1)]
+    [InlineData(4, 2, 7_500, 10, 3)]
+    [InlineData(5, 1, 15_000, 10, 5)]
+    [InlineData(5, 2, 20_000, 10, 8)]
+    public void Dwellings_CostAsInHoMM_InEveryResource(int tier, int level, int gold, int basic, int magic)
     {
-        // ADR-764: each tier at least twice the one below, the top tier more than the Capitol.
+        Assert.Equal(new ResourceSet(Gold: gold, Lumber: basic, Ore: basic, Crystal: magic, Mercury: magic, Sulfur: magic),
+            BuildingCatalog.Default.Get(BuiltInBuildings.Dwelling(tier), level).Cost);
+    }
+
+    [Fact]
+    public void TheTopTierDwelling_IsTheDearestBuildingOfEveryTown_AndEachTierCostsAtLeastTwiceTheOneBelow()
+    {
+        var catalog = BuildingCatalog.Default;
+        int Build(int tier) => catalog.Get(BuiltInBuildings.Dwelling(tier), 1).Cost.Gold;
+
+        Assert.All(Enumerable.Range(2, 4), tier => Assert.True(Build(tier) >= 2 * Build(tier - 1), $"tier {tier}"));
+        Assert.Equal(8, catalog.TownTypes.Count());
+        foreach (var own in catalog.TownTypes.Select(t => catalog.For(t)))
+        {
+            var others = own.TownBuildings.SelectMany(b => Enumerable.Range(1, own.MaxLevel(b)).Select(level => own.Get(b, level)));
+            Assert.All(others, b => Assert.True(b.Cost.Gold < Build(5), $"{own.Town}: {b.Name}"));
+        }
+    }
+
+    [Fact]
+    public void SharedBuildings_AskForTheMagicResourcesInEqualParts_ATownsOwnForOne_AndTheHallsAfterTheFirstForGoldAlone()
+    {
+        // ADR-764: no start is sure of the mine that a town's own resource would need, and the way to the Capitol is gold and days.
         var catalog = BuildingCatalog.Default;
 
-        Assert.Equal((build, upgrade), (catalog.Get(BuiltInBuildings.Dwelling(tier), 1).Cost.Gold, catalog.Get(BuiltInBuildings.Dwelling(tier), 2).Cost.Gold));
-        Assert.True(tier == 1 || build >= 2 * catalog.Get(BuiltInBuildings.Dwelling(tier - 1), 1).Cost.Gold);
-        Assert.Equal(tier == 5, build > catalog.Get(BuiltInBuildings.TownHall, BuiltInBuildings.CapitolLevel).Cost.Gold);
+        Assert.All(catalog.Buildings.SelectMany(b => Enumerable.Range(1, catalog.MaxLevel(b)).Select(level => catalog.Get(b, level))),
+            b => Assert.True(b.Cost.Crystal == b.Cost.Mercury && b.Cost.Mercury == b.Cost.Sulfur, b.Name));
+        foreach (var own in catalog.TownTypes.Select(t => catalog.For(t)))
+        {
+            Assert.All(own.TownBuildings.SelectMany(b => Enumerable.Range(1, own.MaxLevel(b)).Select(level => own.Get(b, level))).Where(b => b.Town is not null),
+                b => Assert.True(new[] { b.Cost.Crystal, b.Cost.Mercury, b.Cost.Sulfur }.Count(m => m > 0) <= 1, $"{own.Town}: {b.Name}"));
+            Assert.All(Enumerable.Range(2, BuiltInBuildings.CapitolLevel - 1).Select(level => own.Get(BuiltInBuildings.TownHall, level)),
+                hall => Assert.Equal(new ResourceSet(Gold: hall.Cost.Gold), hall.Cost));
+        }
+    }
+
+    [Theory]
+    [InlineData(TownIds.Stronghold, ResourceType.Crystal)]
+    [InlineData(TownIds.SwampBestiary, ResourceType.Sulfur)]
+    public void AWarLodge_CostsWhatTheGuildsLevelDoes_WithHalfItsMagicResources_AllOfTheTownsKind(string town, ResourceType kind)
+    {
+        var catalog = BuildingCatalog.Default;
+        var lodge = catalog.For(new TownTypeId(town));
+
+        Assert.Equal(3, lodge.MaxLevel(BuiltInBuildings.WarLodge));
+        foreach (var level in Enumerable.Range(1, 3))
+        {
+            var (own, guild) = (lodge.Get(BuiltInBuildings.WarLodge, level).Cost, catalog.Get(BuiltInBuildings.MageGuild, level).Cost);
+
+            Assert.Equal((guild.Gold, guild.Lumber, guild.Ore), (own.Gold, own.Lumber, own.Ore));
+            Assert.Equal((guild.Crystal + guild.Mercury + guild.Sulfur) / 2, own.Crystal + own.Mercury + own.Sulfur);
+            Assert.Equal(own.Crystal + own.Mercury + own.Sulfur, own[kind]);
+        }
     }
 
     [Fact]

@@ -42,14 +42,15 @@ Each building's levels, cost, requirements and effect: [town-buildings.md](../co
 
 ## Building prices
 ADR-764. The prices follow HoMM3 and HoMM5 ([table](../content/town-buildings.md#buildings)); rules for changing one:
-- **Common buildings** cost what both games ask, or a price between the two where they differ. The town halls take gold only, so the
-  Capitol is a matter of gold and days, not of lumber.
+- **Common buildings** cost what both games ask, or a price between the two where they differ. The Town Hall, City Hall and Capitol
+  take gold only, so the way to the Capitol is a matter of gold and days, not of lumber.
 - **Our five tiers** stand for their seven levels: tier 1 is level 1, tier 2 levels 2–3, tier 3 levels 4–5, tier 4 level 6, tier 5 level 7.
 - **The tier-5 dwelling is the dearest building**, dearer than the Capitol; its upgrade costs more still. Each tier's dwelling costs at least
   twice the one below.
 - **A tier-1 dwelling takes gold only**, so a player out of lumber still raises a first one (an arena's players have no more than their start).
-- **Magic resources in equal parts**, not the town's own: no map promises a start the mine its town would need. The Normal
-  [start](#starting-resources) holds what one tier-4 and the tier-5 dwelling take.
+- **Dwellings and the buildings all towns share** take the magic resources in equal parts, not the town's own: no map promises a start the
+  mine its town would need. The Normal [start](#starting-resources) holds what one tier-4 and the tier-5 dwelling take.
+- **A town's own buildings** (the second growth building, the unique and spell buildings) take a single magic resource, in small amounts.
 - **The war lodge** costs what a mage guild's level does, with half its magic resources, all of its town's own kind.
 
 ## Garrison heroes

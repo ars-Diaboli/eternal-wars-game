@@ -79,7 +79,7 @@ public class PrologueTests
         Assert.NotEqual(plain with { Text = hint.Text }, hint);
     }
 
-    [Theory] // about one seed in five stalls: the computer never marches on the keep (seed 2 does with ADR-764's prices)
+    [Theory] // about one seed in four stalls: the computer never marches on the keep (of the first 24: 2, 4, 9, 12, 20, 23)
     [InlineData(1UL)]
     [InlineData(3UL)]
     public void TwoComputerPlayers_TakeTheKeep_AndWinTheMap_WithinFourWeeks(ulong seed)

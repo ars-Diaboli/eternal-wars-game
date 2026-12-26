@@ -42,6 +42,22 @@ public class AdventureAiMarketTests
         Assert.True(state.GetPlayer(Blue).Resources.Gold <= 60_000 - 12_500 - SiloGold);
     }
 
+    [Theory] // with the Silo and the Blacksmith the Mage Guild is next: 2000 gold, 5 lumber and 5 ore, so 25 000 gold for the ten units
+    [InlineData(60_000, true)]
+    [InlineData(40_000, false)] // more than half the treasury: neither, not the first alone
+    public void TheAi_BuysBothResourcesTheMageGuildLacks_OrNone(int gold, bool buys)
+    {
+        var (_, town, traded) = Play(new ResourceSet(Gold: gold), marketplace: true, built =>
+        {
+            built.SetLevel(BuiltInBuildings.Marketplace, 2);
+            built.SetLevel(BuiltInBuildings.Blacksmith, 1);
+        });
+
+        (ResourceType, TradeDirection, int, int)[] both = [(ResourceType.Lumber, TradeDirection.Buy, 5, 12_500), (ResourceType.Ore, TradeDirection.Buy, 5, 12_500)];
+        Assert.Equal(buys ? both : [], traded.Select(t => (t.Resource, t.Direction, t.Amount, t.Gold)));
+        Assert.Equal(buys ? 1 : 0, town.Level(BuiltInBuildings.MageGuild));
+    }
+
     [Fact]
     public void TheAi_DoesNotTrade_WithoutAMarketplace()
     {
@@ -81,8 +97,11 @@ public class AdventureAiMarketTests
         Assert.Equal(1, town.Level(BuiltInBuildings.Marketplace));
     }
 
-    /// <summary>Blue's town with a fort, a tavern, every dwelling (and a marketplace), <paramref name="resources"/> on hand: one AI turn.</summary>
-    private static (GameState State, Town Town, List<ResourcesTraded> Traded) Play(ResourceSet resources, bool marketplace)
+    /// <summary>
+    /// Blue's town with a fort, a tavern, every dwelling (a marketplace, and what <paramref name="build"/> adds), <paramref name="resources"/> on
+    /// hand: one AI turn.
+    /// </summary>
+    private static (GameState State, Town Town, List<ResourcesTraded> Traded) Play(ResourceSet resources, bool marketplace, Action<Town>? build = null)
     {
         var state = Create(Rows);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
@@ -94,6 +113,7 @@ public class AdventureAiMarketTests
         }
 
         town.SetLevel(BuiltInBuildings.Marketplace, marketplace ? 1 : 0);
+        build?.Invoke(town);
         var session = Start(state);
         state.GetPlayer(Blue).Resources = resources;
         var traded = new List<ResourcesTraded>();

@@ -8,7 +8,7 @@
 |---|---|---|
 | [048](#adr-048-heroes-skills-and-levels) | Heroes, skills and levels | accepted; superseded by ADR-062 |
 | [055](#adr-055-primary-stat-growth) | Primary stat growth | accepted |
-| [060](#adr-060-the-tavern-and-hiring-heroes) | The tavern and hiring heroes | accepted |
+| [060](#adr-060-the-tavern-and-hiring-heroes) | The tavern and hiring heroes | accepted; the Tavern's price superseded by ADR-764 |
 | [063](#adr-063-governors-complexity-mana-faction-groups-and-siege-ballistics-2026-10-17) | Governors, complexity, mana, faction groups and siege Ballistics (2026-10-17) | accepted |
 | [069](#adr-069-skill-rework-necromancy-mana-by-level-one-faction-group-a-second-object-catalogue-2026-10-20) | Skill rework, Necromancy, mana by level, one faction group, a second object catalogue (2026-10-20) | accepted; partly superseded |
 | [078](#adr-078-the-skill-rework-necromancy-and-the-necromancy-amplifier-implementation-2026-10-26) | The skill rework, Necromancy and the Necromancy Amplifier (implementation, 2026-10-26) | implemented |
@@ -86,7 +86,7 @@ starting values are a draft; Knowledge sets mana (ADR-063)
 
 ### ADR-060: The tavern and hiring heroes
 **Status**: accepted (2026-10-16), from user decisions on who a tavern offers; cost, upgrade price, limit and placement
-are drafts
+are drafts; the Brotherhood's price superseded by ADR-070, the Tavern's by ADR-764
 - **Tavern levels**: the tavern is an upgradeable building (`data/buildings.csv`): **Tavern** (750 gold, 5 lumber; every
   new town has it) offers **2** heroes, **Brotherhood** (2000 gold, 5 lumber, 5 ore, needs the fort) offers **4**.
 - **Ranks** (`TavernRules`): the six main towns sit on the **ring of towns** (user decision, [lore.md](../../docs/content/lore.md)): Sylvan, Haven,

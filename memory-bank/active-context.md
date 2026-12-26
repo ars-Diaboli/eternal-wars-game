@@ -62,7 +62,7 @@
 ## Open work
 
 - Measure tier-five and ability upgrade worth (ADR-507). Investigate the prologue's stall, about one
-  seed in five (seed 2 now).
+  seed in four (2, 4, 9, 12, 20 and 23 of the first 24).
   Border Watch's story remains provisional.
 - Human checks remain for Ember March, prologue lessons and the editor's 15-minute first-use test.
 - Use matching LAN builds for view schema changes. Keep remaining decisions in

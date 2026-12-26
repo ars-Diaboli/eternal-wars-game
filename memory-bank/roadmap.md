@@ -69,7 +69,8 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [ ] More unique buildings per town (TOWN-12)
 - [x] Building prices after HoMM3 and HoMM5 (ADR-764)
 - [ ] What ADR-764 left: play its prices, tune the length or start of a 14-day tournament (the computer no longer reaches tier 4 there), and
-      measure the factions again (`sim balance`)
+      measure the factions again (`sim balance`) and the day tier 5 stands (no report shows it yet), as the computer plays differently since
+      ADR-765 and ADR-767
 
 ### Heroes and skills
 

@@ -14,15 +14,15 @@
 | [030](#adr-030-five-creature-tiers-choose-7-of-9-dwellings) | Five creature tiers, choose 7 of 9 dwellings | accepted |
 | [037](#adr-037-creatures-as-data-two-speeds-draft-slice-rosters) | Creatures as data; two speeds; draft slice rosters | accepted |
 | [044](#adr-044-all-town-rosters-the-creature-table-is-the-source-of-truth) | All town rosters; the creature table is the source of truth | accepted |
-| [046](#adr-046-towns-on-the-map-and-the-building-list-from-the-sandbox) | Towns on the map and the building list (from the sandbox) | accepted |
+| [046](#adr-046-towns-on-the-map-and-the-building-list-from-the-sandbox) | Towns on the map and the building list (from the sandbox) | accepted; prices superseded by ADR-764 |
 | [049](#adr-049-roster-revision-from-the-design-notes) | Roster revision from the design notes | accepted |
-| [050](#adr-050-towns-in-play-buildings-table-town-turn-garrisons-and-capture) | Towns in play: buildings table, town turn, garrisons and capture | accepted |
+| [050](#adr-050-towns-in-play-buildings-table-town-turn-garrisons-and-capture) | Towns in play: buildings table, town turn, garrisons and capture | accepted; the guild's level 4 price superseded by ADR-764 |
 | [054](#adr-054-map-dwellings-and-caravans) | Map dwellings and caravans | accepted |
 | [062](#adr-062-treasury-interest-and-prospecting-piles-2026-10-17) | Treasury interest and Prospecting piles (2026-10-17) | accepted; partly superseded |
 | [066](#adr-066-what-the-fort-does-2026-10-17) | What the fort does (2026-10-17) | accepted |
 | [067](#adr-067-marketplace-rates-leadership-a-defense-initiative-skill-the-primal-fury-group-2026-10-18) | Marketplace rates, Leadership, a defense initiative skill, the Primal Fury group (2026-10-18) | accepted; partly superseded |
-| [074](#adr-074-size-pass-per-town-building-rows-and-the-capitol-implementation-2026-10-23) | Size pass, per-town building rows and the Capitol (implementation, 2026-10-23) | implemented; size partly superseded by ADR-556 |
-| [112](#adr-112-growth-buildings-the-war-lodge-banks-per-faction-garrison-heroes-template-connection-options-adr-064-adr-068-adr-070-adr-071-adr-106-2026-11-02) | Growth buildings, the war lodge, banks per faction, garrison heroes, template connection options (ADR-064, ADR-068, ADR-070, ADR-071, ADR-106, 2026-11-02) | accepted |
+| [074](#adr-074-size-pass-per-town-building-rows-and-the-capitol-implementation-2026-10-23) | Size pass, per-town building rows and the Capitol (implementation, 2026-10-23) | implemented; size partly superseded by ADR-556, the Capitol's price by ADR-764 |
+| [112](#adr-112-growth-buildings-the-war-lodge-banks-per-faction-garrison-heroes-template-connection-options-adr-064-adr-068-adr-070-adr-071-adr-106-2026-11-02) | Growth buildings, the war lodge, banks per faction, garrison heroes, template connection options (ADR-064, ADR-068, ADR-070, ADR-071, ADR-106, 2026-11-02) | accepted; the war lodge's prices superseded by ADR-764 |
 | [130](#adr-130-the-grail-buildings-more-unique-buildings-stay-open-town-12-adr-126-2026-11-05) | The Grail buildings; more unique buildings stay open (TOWN-12, ADR-126, 2026-11-05) | accepted |
 | [135](#adr-135-roster-revision-renames-two-swaps-classes-a-and-b-necromancy-by-class-cont-2-adr-072-2026-11-05) | Roster revision: renames, two swaps, classes A and B, Necromancy by class (CONT-2, ADR-072, 2026-11-05) | implemented |
 | [137](#adr-137-the-undead-transformer-town-13-adr-135-2026-11-05) | The Undead Transformer (TOWN-13, ADR-135, 2026-11-05) | accepted |
@@ -39,7 +39,7 @@
 | [507](#adr-507-creature-worth-by-fights-to-the-end-tiers-13-scaled-to-tier-4-25-a-tier-owner-adr-187-2026-12-06) | Creature worth by fights to the end: tiers 1–3 scaled to tier 4, 2.5 a tier (owner, ADR-187, 2026-12-06) | implemented for tiers 1–4 |
 | [509](#adr-509-a-half-growth-25-is-2-and-3-in-alternate-weeks-tier-4-grows-2-and-25-owner-adr-507-2026-12-06) | A half growth: 2.5 is 2 and 3 in alternate weeks; tier 4 grows 2 and 2.5 (owner, ADR-507, 2026-12-06) | implemented |
 | [519](#adr-519-the-bestiary-its-name-without-the-swamp-and-the-shaman-line-its-tier-2-in-place-of-the-jungle-horror-owner-adr-361-adr-507-2026-12-07) | The Bestiary: its name without the swamp, and the Shaman line its tier 2 in place of the Jungle Horror (owner, ADR-361, ADR-507, 2026-12-07) | implemented |
-| [764](#adr-764-town-building-prices-after-homm3-and-homm5-owner-adr-046-2026-12-26) | Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26) | implemented (2026-12-26). Supersedes ADR-046's prices; *(proposal)* marks the agent's fill-ins. |
+| [764](#adr-764-town-building-prices-after-homm3-and-homm5-owner-adr-046-2026-12-26) | Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26) | implemented (2026-12-26). Supersedes the prices in ADR-046, ADR-050, ADR-060, ADR-074 and ADR-112; *(proposal)* marks the agent's fill-ins. |
 
 
 ### ADR-010: Town roster in four groups; two non-playable towns
@@ -197,7 +197,7 @@ amended by ADR-050 (mage guild level 4), ADR-054 (caravan) and ADR-060 (Brotherh
 
 ### ADR-050: Towns in play: buildings table, town turn, garrisons and capture
 **Status**: accepted (2026-10-16); implements the roadmap's town and dwelling items on top of ADR-030 and ADR-046; tavern
-effect built by ADR-060, AI town play by ADR-059
+effect built by ADR-060, AI town play by ADR-059; the price of mage guild level 4 superseded by ADR-764
 - **Buildings are a table** (user decision): `data/buildings.csv`, one row per building level (`id, level, name, gold,
   resources, requires, income`), embedded in core as `BuildingCatalog.Default` and read by the apps at start-up like the
   creature table (`--buildings=`). Dwellings are the rows `dwelling-1` … `dwelling-5`: their level 1 builds and level 2
@@ -347,7 +347,7 @@ and the third Offense and Defense skills of HERO-1 (numbers are placeholders for
   - Not built: Adrenaline, a luck skill, AI trading.
 
 ### ADR-074: Size pass, per-town building rows and the Capitol (implementation, 2026-10-23)
-**Status**: implemented (2026-10-23); the Behemoth line's size superseded by ADR-556. Carries out parts of ADR-070 (size policy, TOWN-3) and ADR-073 (City Hall); choices the earlier ADRs left
+**Status**: implemented (2026-10-23); the Behemoth line's size superseded by ADR-556, the Capitol's price by ADR-764. Carries out parts of ADR-070 (size policy, TOWN-3) and ADR-073 (City Hall); choices the earlier ADRs left
 open are recorded here.
 
 - **Size pass**: 9 of 182 creatures stay Large: the five Dragon Utopia dragons, the Bone and Ghost Dragon, and Behemoth / Ancient Behemoth; the other
@@ -364,7 +364,7 @@ open are recorded here.
 
 ### ADR-112: Growth buildings, the war lodge, banks per faction, garrison heroes, template connection options (ADR-064, ADR-068, ADR-070, ADR-071, ADR-106, 2026-11-02)
 **Status**: accepted (2026-11-02), built; the Keymaster's Tent's place refined by ADR-424 (one a colour, in the first zone of that colour's
-first connection in template order). Closes the roadmap items on growth buildings, the Stronghold and Swamp Bestiary third building, per-town
+first connection in template order), the prices of war lodge levels 2 and 3 superseded by ADR-764. Closes the roadmap items on growth buildings, the Stronghold and Swamp Bestiary third building, per-town
 building names and costs, the bank re-draft (MAP-22), garrison heroes (with the hero limit and towns keeping war machines) and the template
 follow-ups (RMG-11, RMG-13, MAP-20). Points marked *(assumed)* are the agent's choices; all numbers are placeholders.
 
@@ -694,7 +694,8 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
 - **Tests**: `CreatureTests.TheBestiary_HiresTheShamanLine_AndTheJungleHorrorIsNeutral`.
 
 ### ADR-764: Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26)
-**Status**: implemented (2026-12-26). Supersedes ADR-046's prices; *(proposal)* marks the agent's fill-ins.
+**Status**: implemented (2026-12-26). Supersedes the prices in ADR-046, ADR-050 (mage guild 4), ADR-060 (Tavern), ADR-074 (Capitol) and ADR-112
+(war lodge); *(proposal)* marks the agent's fill-ins.
 
 - **Owner**: the tier-5 dwelling is far too cheap (2 500 gold) and should cost around 15 000; bring the town prices closer to HoMM3, 4 and 5.
 - **What the games ask**: HoMM3 and HoMM5 agree on nearly every common building (town halls 2 000–2 500, 5 000 and 10 000 gold without
@@ -709,6 +710,10 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
   six of each cover one tier-4 dwelling (1 each) and the tier-5 one (5 each).
 - **Tier 1 takes gold only** *(proposal)*: with 5 lumber on it, as in HoMM, a player without lumber could build nothing, and the computers on
   Proving Grounds went into the arena's battle with the armies they started with.
+- **The war lodge** *(proposal)*: levels 2 and 3 cost what the guild's do, 1 000 gold (3 500 and 5 000 before), 5 lumber and 5 ore, with half the
+  guild's magic resources, all of the town's own kind: 3 and 6.
+- **Compatibility**: a game is loaded by replaying its commands, so **saves and replays with a building bought at an old price no longer
+  load** (ADR-058): the purchase is refused, or the digest differs. The same goes for the replays kept with the leaderboard. The record format did not change with the prices.
 - **The computer's saving stays at three days of income**: five or seven days brought tier 5 no sooner and left the halls and the army behind.
 - **The Hall** shows a price of more than three resources in two rows, so the wider prices do not push tier 5 out of a small window.
 - **Measured** (computer against computer, seeds not used for tuning; before → after):
@@ -724,7 +729,11 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
   | Arena, 24 games: mean army, Proving Grounds / Four Banners | 3 458 / 7 643 | 3 458 / 6 781 |
   | Prologue, 24 seeds: won | 19 | 18 |
 
+  The computer plays differently since ADR-765 (rock barriers) and ADR-767 (Fly), so these numbers compare the prices, not later builds.
+  The prologue was run again after them: 18 of 24 won.
 - **Left**: in a 14-day tournament the computer no longer reaches tier 4 (71 % of its towns did), so its length or start may want tuning;
   whether games really last longer (24 games are too few to tell); faction balance was not measured again. People have not played it.
-- **Tests**: `TownTests.Dwellings_CostAsInHoMM_TheTopTierFarMoreThanTheRest`,
-  `TownTests.TheFirstDwelling_NeedsOnlyGold_AndTheNormalStartHoldsTheMagicResourcesOfTheTopTwo`; the pinned computer games rewritten.
+- **The prologue's test** plays seeds 1 and 3 instead of 2 and 3: the computer stalls in about one seed in four, and with these prices seed 2
+  is one of them.
+- **Tests**: `TownTests` holds every dwelling's price in full and the rules above (`Dwellings_CostAsInHoMM_InEveryResource` and the four after it);
+  `AdventureAiMarketTests` the Silo's and the guild's purchases; the pinned computer games rewritten.
