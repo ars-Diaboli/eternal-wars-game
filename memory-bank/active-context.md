@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Dwelling choices](../docs/design/towns-and-economy.md#creature-tech-tree) (ADR-030). `DwellingCapacityTests` checks the domain and map loader. Use `game-town-gaps-720p` for a partially built town.
+
 - [Tavern and town controls](../docs/design/presentation/towns.md#town-screen) at minimum resolution (ADR-784). Check with `game-tavern-720p` and `game-tavern-book`.
 
 - [Per-hero route previews](../docs/design/adventure-map.md#movement) persist across stops, selection changes, turns and saves (ADR-771, ADR-772).

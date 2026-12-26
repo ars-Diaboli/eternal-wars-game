@@ -195,12 +195,9 @@ public partial class TownScreenPanel
                 _recruitmentSection.RecruitAll(town);
             }
         };
-        // Economy and bulk actions share the top line. The shortcuts below stay the size of service buttons.
         var right = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         right.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        var info = new HBoxContainer();
-        info.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        var economy = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        var economy = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center, CustomMinimumSize = UiSizes.Height(48) };
         economy.AddThemeConstantOverride("separation", 0);
         var daily = new ScrollContainer
         {
@@ -212,22 +209,26 @@ public partial class TownScreenPanel
         _growth.AddThemeFontSizeOverride("font_size", UiFonts.CaptionSize);
         _growth.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         economy.AddChild(_growth);
-        info.AddChild(economy);
-        var all = new HBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        right.AddChild(economy);
+        var all = new VBoxContainer();
         all.AddThemeConstantOverride("separation", UiSpacing.Cell);
         GridButton(_transformAction, UiIcon.Transformer);
         _transformAction.Pressed += () => ShowWindow(TownWindow.Transformer);
         _transformAction.WithInfo(detailed => InfoSheets.Building(State, Current!, UndeadTransformer.Building, detailed));
-        all.AddChild(_transformAction);
-        all.AddChild(_upgradeAll);
         all.AddChild(_recruitAll);
-        info.AddChild(all);
-        right.AddChild(info);
-        var lower = new HBoxContainer();
-        lower.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        _quickRecruit.AddThemeConstantOverride("h_separation", UiSpacing.Cell);
-        _quickRecruit.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
-        lower.AddChild(_quickRecruit);
+        all.AddChild(_upgradeAll);
+        all.AddChild(_transformAction);
+
+        var inset = new MarginContainer();
+        inset.AddThemeConstantOverride("margin_left", 2 * UiSpacing.Section);
+        var shortcuts = new VBoxContainer();
+        shortcuts.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        inset.AddChild(shortcuts);
+        var first = new HBoxContainer();
+        first.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        _quickRecruit.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        QuickRecruitSecond.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        first.AddChild(_quickRecruit);
         var message = new ScrollContainer
         {
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
@@ -236,9 +237,12 @@ public partial class TownScreenPanel
         _status.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _status.AddThemeFontSizeOverride("font_size", UiFonts.CompactBodySize);
         message.AddChild(_status);
-        lower.AddChild(message);
-        right.AddChild(lower);
+        first.AddChild(message);
+        shortcuts.AddChild(first);
+        shortcuts.AddChild(QuickRecruitSecond);
+        right.AddChild(inset);
         row.AddChild(right);
+        row.AddChild(all);
         return bar;
     }
 

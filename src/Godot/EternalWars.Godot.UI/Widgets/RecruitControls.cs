@@ -14,7 +14,7 @@ namespace EternalWars.Godot.UI.Widgets;
 /// <summary>The recruitment window's stack face and quantity picker, shared by dwellings and caravans.</summary>
 internal static class RecruitControls
 {
-    internal static Button Slot(CreatureDefinition creature, int? count, int size)
+    internal static Button Slot(CreatureDefinition creature, int? count, int size, int? countSize = null)
     {
         var slot = new Button
         {
@@ -27,6 +27,11 @@ internal static class RecruitControls
             if (UiFonts.BodyBold is { } bold)
             {
                 label.AddThemeFontOverride("font", bold);
+            }
+
+            if (countSize is { } fontSize)
+            {
+                label.AddThemeFontSizeOverride("font_size", fontSize);
             }
 
             SlotOverlay.Outline(label);

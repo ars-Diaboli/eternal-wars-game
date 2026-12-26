@@ -277,17 +277,17 @@ public partial class HeroPortraitCard : BoxContainer
     }
 
     /// <summary>A stat's icon above its number (ADR-461), its tooltip the stat's sources.</summary>
-    private static Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value) =>
+    private Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value) =>
         Upright(HeroIcons.Stat(icon, LargeStatIcon), name, value, Sources(state, hero, stat, name));
 
     /// <summary>The scouting radius with the Scouting skill's icon (it has no stat icon of its own); the word where the icon is missing.</summary>
-    private static Control Scouting(GameState state, Hero hero) =>
+    private Control Scouting(GameState state, Hero hero) =>
         Upright(HeroIcons.Skill(ScoutingIcon, LargeStatIcon), Texts.Line("widget.hero-portrait-card.scouting"),
             hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture),
             Sources(state, hero, HeroStat.Scouting, Texts.Line("widget.hero-portrait-card.scouting")));
 
     /// <summary>The hero screen's stat: its icon (the name where it is missing) over its value, both centred, sharing the row's width.</summary>
-    private static Control Upright(Texture2D? icon, string name, string value, string tooltip)
+    private Control Upright(Texture2D? icon, string name, string value, string tooltip)
     {
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop, TooltipText = tooltip };
         column.AddThemeConstantOverride("separation", 2);
@@ -302,7 +302,7 @@ public partial class HeroPortraitCard : BoxContainer
                 MouseFilter = MouseFilterEnum.Pass,
             });
         var number = new Label { Text = value, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Pass };
-        number.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        number.AddThemeFontSizeOverride("font_size", _prospect ? UiFonts.HeadingSize : UiFonts.EmphasisSize);
         column.AddChild(number);
         return column;
     }

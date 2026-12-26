@@ -67,6 +67,8 @@ ADR-030, ADR-050.
 - **5 tiers**. Each playable town offers **9 dwellings**: **2 alternatives at each of tiers 1–4**, **1 at tier 5**.
 - A town builds **7 of the 9**, **at least one per tier**: the tier-5 dwelling, both alternatives at two tiers, one at the other two
   (e.g. T1 a+b, T2 a, T3 a+b, T4 b, T5). These **7 creature types** fill the hero's 7 army slots.
+- A partial town must leave one free slot for every missing tier. Upgrading a dwelling still uses one slot.
+  Map loading rejects towns that exceed the limit, leave too few slots or use another faction's dwelling lines.
 - **Final per town**: the other 2 are locked forever; dwellings can't be demolished. Another town of the same type may choose differently,
   and locked-out creatures still come from such towns and map dwellings.
 - **Every playable-town creature has one upgrade** (HoMM3-style): the upgraded dwelling sells upgraded creatures and stacks upgrade in town

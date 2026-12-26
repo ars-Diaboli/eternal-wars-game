@@ -238,7 +238,7 @@ internal sealed class ObjectCheck : IMapCheck
             }
         }
 
-        if (town.Dwellings.Count > 0 && town.Dwellings.Keys.First() is var any && TownRules.CheckDwellingChoice(scenario, town, any, town.DwellingLevel(any)) is { } choice)
+        if (TownRules.CheckDwellings(lines, line => town.DwellingLevel(line.Id)) is { } choice)
         {
             yield return Texts.Line("check.town.dwelling-rule", ("town", town.Name), ("problem", choice));
         }

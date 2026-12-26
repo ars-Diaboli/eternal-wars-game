@@ -264,17 +264,24 @@ public static class TownRules
     /// </summary>
     public static KeyedLine? CheckDwellingChoice(GameState state, Town town, Common.CreatureId line, int level, Func<CreatureDefinition, int>? dwellingLevel = null)
     {
-        var lines = Lines(state, town);
-        var built = lines.Where(l => l.Id == line ? level > 0 : (dwellingLevel?.Invoke(l) ?? town.DwellingLevel(l.Id)) > 0).ToList();
-        if (built.Count > MaxDwellings)
+        return CheckDwellings(Lines(state, town), l => l.Id == line ? level : dwellingLevel?.Invoke(l) ?? town.DwellingLevel(l.Id));
+    }
+
+    /// <summary>Checks an existing town or a proposed set of dwelling levels against its faction's lines.</summary>
+    public static KeyedLine? CheckDwellings(IReadOnlyList<CreatureDefinition> lines, Func<CreatureDefinition, int> level)
+    {
+        var capacity = DwellingCapacity.Evaluate(lines.Select(l => l.Tier), lines.Where(l => level(l) > 0).Select(l => l.Tier));
+        if (capacity.Fits)
+        {
+            return null;
+        }
+
+        if (capacity.Remaining < 0)
         {
             return KeyedLine.Of("refusal.build.most-dwellings", ("most", MaxDwellings), ("dwellings", lines.Count));
         }
 
-        var emptyTiers = lines.Select(l => l.Tier).Distinct().Where(t => built.All(b => b.Tier != t)).ToList();
-        return emptyTiers.Count > MaxDwellings - built.Count
-            ? KeyedLine.Of("refusal.build.no-room-for-tier", ("tier", emptyTiers[0]))
-            : null;
+        return KeyedLine.Of("refusal.build.no-room-for-tier", ("tier", capacity.MissingTiers[0]));
     }
 
     public static IReadOnlyList<WarMachineSlot> BlacksmithStock(TownTypeId town) =>

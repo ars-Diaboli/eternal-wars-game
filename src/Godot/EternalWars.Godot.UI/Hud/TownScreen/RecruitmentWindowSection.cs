@@ -31,35 +31,63 @@ internal sealed class RecruitmentWindowSection(TownScreenPanel panel)
             .OnHeroPresence(events, panel)
             .OnTreasury(events, panel);
 
-    private const int QuickCells = 7;
+    private const int QuickCells = TownRules.MaxDwellings;
     private const int QuickSide = 48;
 
-    /// <summary>Keep the first seven built lines in tier order, including depleted lines. Recruitment lists every line.</summary>
+    /// <summary>Reserve a slot per tier and show built alternatives in tier order, including depleted lines. Recruitment lists every line.</summary>
     internal void ShowQuickRecruit(Town town)
     {
         var state = panel.State;
         panel.QuickRecruit.ClearChildren(detach: true);
-        var built = TownRules.Lines(state, town).Where(l => town.DwellingLevel(l.Id) > 0).Take(QuickCells).ToList();
-        foreach (var line in built)
+        panel.QuickRecruitSecond.ClearChildren(detach: true);
+        void AddSlot(Button slot)
         {
+            slot.CustomMinimumSize = UiSizes.Square(QuickSide);
+            var row = panel.QuickRecruit.GetChildCount() < 3 ? panel.QuickRecruit : panel.QuickRecruitSecond;
+            row.AddChild(slot);
+        }
+
+        // ADR-030 reserves one dwelling per tier. Only the two extra choices may displace a blank alternative.
+        var lines = TownRules.Lines(state, town);
+        var built = lines.Where(line => town.DwellingLevel(line.Id) > 0).ToLookup(line => line.Tier);
+        var capacity = DwellingCapacity.Evaluate(lines.Select(line => line.Tier), built.SelectMany(tier => tier.Select(line => line.Tier)));
+        var free = capacity.Remaining - capacity.MissingTiers.Count;
+        var slots = new List<CreatureDefinition?>();
+        foreach (var tier in lines.GroupBy(line => line.Tier))
+        {
+            var choices = built[tier.Key];
+            if (free > 0 && tier.Count() > 1 && choices.Count() < 2)
+            {
+                slots.AddRange(tier.Select(line => town.DwellingLevel(line.Id) > 0 ? line : null));
+                free--;
+            }
+            else
+            {
+                slots.AddRange(choices.DefaultIfEmpty());
+            }
+        }
+
+        for (var i = 0; i < QuickCells; i++)
+        {
+            if (slots.ElementAtOrDefault(i) is not { } line)
+            {
+                AddSlot(new Button
+                {
+                    ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = Control.FocusModeEnum.None,
+                    MouseFilter = Control.MouseFilterEnum.Ignore,
+                });
+                continue;
+            }
+
             var shown = town.DwellingLevel(line.Id) >= 2 && line.UpgradesTo is { } up ? state.Creatures.Get(up) : line;
             var waiting = town.AvailableOf(line.Id);
-            var slot = RecruitControls.Slot(shown, waiting, QuickSide);
+            var slot = RecruitControls.Slot(shown, waiting, QuickSide, UiFonts.AmountSize);
             slot.SetMeta(AutoInput.LabelMeta, $"{line.Name} dwelling");
             slot.TooltipText = shown.Name;
             var dwelling = line;
             slot.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
             slot.Pressed += () => panel.ShowDwelling(dwelling.Id);
-            slot.CustomMinimumSize = UiSizes.Square(QuickSide);
-            panel.QuickRecruit.AddChild(slot);
-        }
-
-        for (var empty = built.Count; empty < QuickCells; empty++)
-        {
-            var slot = new Button { ThemeTypeVariation = UiTheme.SlotButton, Disabled = true, FocusMode = Control.FocusModeEnum.None };
-            slot.SetMeta(AutoInput.LabelMeta, "—");
-            slot.CustomMinimumSize = UiSizes.Square(QuickSide);
-            panel.QuickRecruit.AddChild(slot);
+            AddSlot(slot);
         }
     }
 

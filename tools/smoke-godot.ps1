@@ -127,6 +127,23 @@ if (!$List) {
     $resultMap | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $defeatMap
 }
 
+# Leave gaps in both quick recruitment rows and a built but depleted Griffin dwelling.
+$sparseTownMap = Join-Path $Out 'sparse-town.ewmap.json'
+$fullTownMap = Join-Path $Out 'seven-dwellings.ewmap.json'
+if (!$List) {
+    $layouts = Get-Content -Raw -LiteralPath $townsMap | ConvertFrom-Json -AsHashtable
+    $haven = $layouts.objects | Where-Object { $_.name -eq 'Castlebridge' }
+    $haven.buildings.tavern = 2
+    $haven.buildings['town-hall'] = 3
+    $haven.dwellings = @{ 'haven.footman' = 1; 'haven.archer' = 1; 'haven.griffin' = 1; 'haven.lancer' = 1 }
+    $haven.available = @{ 'haven.footman' = 18; 'haven.archer' = 10; 'haven.lancer' = 3 }
+    $layouts | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $sparseTownMap
+    $haven.dwellings['haven.pikeman'] = 1
+    $haven.dwellings['haven.monk'] = 1
+    $haven.dwellings['haven.radiant-spirit'] = 1
+    $layouts | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $fullTownMap
+}
+
 # Exercise the same gate at each fort level without maintaining copies of Stonewatch.
 $fortMap = Join-Path $Out 'fort.ewmap.json'
 $citadelMap = Join-Path $Out 'citadel.ewmap.json'
@@ -597,8 +614,10 @@ $scenarios = @(
     @{ Name = 'game-tavern-book'; App = 'EternalWars.Game'; Frames = 54; Map = $heroScreenMap; Seed = 3
        Input = '3:key:Enter;10:key:T;18:key:V;26:click:1170,285;36:key:Escape;40:click:@Neriah;48:key:Escape;52:key:Escape' },
     # Four offers at minimum size. Select the lower-right portrait and hire from the header.
-    @{ Name = 'game-tavern-720p'; App = 'EternalWars.Game'; Frames = 52; Map = $townLayoutsMap; Resolution = '1280x720'; Seed = 3
+    @{ Name = 'game-tavern-720p'; App = 'EternalWars.Game'; Frames = 52; Map = $fullTownMap; Resolution = '1280x720'; Seed = 3
        Input = '3:key:Enter;10:key:T;18:key:V;26:click:300,380;33:expect:Hire;36:click:1070,90;43:expect:Eredan joins you.;46:key:Escape;50:key:Escape' },
+    @{ Name = 'game-town-gaps-720p'; App = 'EternalWars.Game'; Frames = 46; Map = $sparseTownMap; Resolution = '1280x720'; Seed = 3
+       Input = '3:key:Enter;10:key:T;18:key:V;26:click:300,380;31:expect:Hire;34:key:Escape;38:press:Griffin dwelling;44:key:Escape' },
     # Two own heroes meet by mouse (ADR-465): the pointer rests on Valeska in the hero list, and her card shows beside it (the selected hero has
     # none, ADR-757); with Orrin selected a click on her shows the route, the second click walks there and the exchange screen opens; Escape ends it.
     @{ Name = 'game-meet-by-click'; App = 'EternalWars.Game'; Frames = 30; Map = $exchangeMap

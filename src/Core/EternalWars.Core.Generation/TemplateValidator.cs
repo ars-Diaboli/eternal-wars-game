@@ -276,7 +276,7 @@ public static class TemplateValidator
 
         var withTier1 = tiers.Contains(1) ? tiers : [.. tiers, 1]; // the tier-1 dwelling picked at setup
         if (withTier1.GroupBy(t => t).Any(g => g.Count() > (g.Key == 5 ? 1 : 2))
-            || 5 - withTier1.Where(t => t is >= 1 and <= 5).Distinct().Count() > TownRules.MaxDwellings - withTier1.Count)
+            || !DwellingCapacity.Evaluate(Enumerable.Range(1, 5), withTier1).Fits)
         {
             error(Texts.Line("template.check.zone.dwellings", ("zone", name)));
         }

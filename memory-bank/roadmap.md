@@ -67,6 +67,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 [Delivery history](completed/towns-and-progression.md)
 
 - [ ] More unique buildings per town (TOWN-12)
+- [x] Enforce [dwelling choices](../docs/design/towns-and-economy.md#creature-tech-tree) during map loading and check all 512 subsets (ADR-030).
 - [x] Building prices after HoMM3 and HoMM5 (ADR-764)
 - [ ] What ADR-764 left: play its prices, tune the length or start of a 14-day tournament (the computer no longer reaches tier 4 there), and
       measure the factions again (`sim balance`) and the day tier 5 stands (no report shows it yet), as the computer plays differently since

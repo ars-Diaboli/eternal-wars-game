@@ -69,7 +69,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
     private Books.SpellBookView? _tavernBook; // a tavern hero's book over the screen (ADR-508), made when first opened: a node never in the tree is never freed
     private readonly Label _status = new() { AutowrapMode = TextServer.AutowrapMode.WordSmart };
     private readonly Button _upgradeAll = new() { Text = Texts.Key("town.screen.upgrade-all") };
-    private readonly GridContainer _quickRecruit = new() { Columns = 4 };
+    private readonly HBoxContainer _quickRecruit = new();
 
     /// <summary>Recruits the most of every line, top tier first, after its summary (as the recruitment window's Recruit all).</summary>
     private readonly Button _recruitAll = new() { Text = Texts.Key("town.screen.recruit-all") };
@@ -113,7 +113,9 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
 
     internal CreatureId? Dwelling => _dwelling;
 
-    internal GridContainer QuickRecruit => _quickRecruit;
+    internal HBoxContainer QuickRecruit => _quickRecruit;
+
+    internal HBoxContainer QuickRecruitSecond { get; } = new();
 
     internal Books.SpellBookView? TavernBook { get => _tavernBook; set => _tavernBook = value; }
 
@@ -406,7 +408,10 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         {
             _tavernHeader = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             _tavernHeader.AddThemeConstantOverride("separation", UiSpacing.Section);
-            frame.AddToHeader(_tavernHeader);
+            var inset = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            inset.AddThemeConstantOverride("margin_left", UiSpacing.Section);
+            inset.AddChild(_tavernHeader);
+            frame.AddToHeader(inset);
         }
 
         if (window is TownWindow.Caravan or TownWindow.Tavern)

@@ -43,6 +43,7 @@ public partial class ResourceBar : HBoxContainer
             }
 
             var label = new Label { MouseFilter = MouseFilterEnum.Pass };
+            label.AddThemeFontSizeOverride("font_size", UiFonts.AmountSize);
             _labels[type] = label;
             _named[type] = icon is null;
             _items[type] = item;

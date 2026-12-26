@@ -136,7 +136,7 @@ internal static class TavernCard
         var card = new HeroPortraitCard(prospect: true, traitRow: traits); // no portrait: the offers show it (ADR-508)
         var identity = new HeroIdentity();
         identity.Show(hero, offer.Town);
-        card.Header!.AddChild(identity.Build());
+        card.Header!.AddChild(identity.Build(UiFonts.TitleSize, UiFonts.HeadingSize));
         card.Show(state, hero);
         box.AddChild(card);
         if (returning is not null)
@@ -145,9 +145,13 @@ internal static class TavernCard
         }
 
         var refusal = TavernRules.CheckHire(state, town, offer.Id)?.Text;
-        if (refusal is not null)
+        if (refusal is not null || returning is null)
         {
-            box.AddChild(Text(refusal, UiTheme.TextRefusal));
+            // Reserve two lines so the occupied-entrance message doesn't move the header after hiring.
+            var notice = Text(refusal ?? "", UiTheme.TextRefusal);
+            notice.Ready += () => notice.CustomMinimumSize = new Vector2(TextWidth,
+                2 * notice.GetLineHeight() + notice.GetThemeConstant("line_spacing"));
+            box.AddChild(notice);
         }
 
         // Right of the card: the skills, as on the hero screen each group the hero has as a row of its three skills, the ones not learned dimmed;
@@ -234,7 +238,7 @@ internal static class TavernCard
                 CustomMinimumSize = UiSizes.Size(180, 40),
                 SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             }
-            .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources, inline: true)
+            .WithCost(TavernRules.HeroCost, treasury: state.CurrentPlayer.Resources, inline: true, fontSize: UiFonts.AmountSize)
             .WithInfo(detailed => InfoSheets.TavernHero(session.State, player, town, offer, detailed));
         hire.Pressed += () =>
         {

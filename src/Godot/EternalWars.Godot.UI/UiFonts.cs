@@ -42,6 +42,9 @@ public static class UiFonts
     /// <summary>A name or figure that stands out on a card or bar: a hero's or object's name, a stack's count, the round, the turn clock.</summary>
     public const int EmphasisSize = 18;
 
+    /// <summary>Resource totals, hiring prices and quick recruitment counts.</summary>
+    public const int AmountSize = 19;
+
     /// <summary>A small window's title (information, combat settings, the battle's spell book) and the turn banner's text.</summary>
     public const int PanelTitleSize = 20;
 

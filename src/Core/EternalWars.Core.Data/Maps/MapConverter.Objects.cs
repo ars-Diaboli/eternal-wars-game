@@ -378,6 +378,23 @@ public static partial class MapConverter
             throw new FormatException($"Town {town.Id} has an invalid building or dwelling level.");
         }
 
+        if (town.Dwellings is { Count: > 0 } dwellings)
+        {
+            var lines = context.Creatures.BaseCreaturesOf(context.Definition.Town!.Value);
+            foreach (var (id, level) in dwellings)
+            {
+                if (level > 0 && !lines.Any(line => line.Id == id))
+                {
+                    throw new FormatException($"Town {town.Id} ({town.Name}) has no dwelling line for '{id}'.");
+                }
+            }
+
+            if (TownRules.CheckDwellings(lines, line => dwellings.GetValueOrDefault(line.Id)) is { } problem)
+            {
+                throw new FormatException($"Town {town.Id} ({town.Name}) has invalid dwellings. {problem.Text}");
+            }
+        }
+
         if (town.GuildSpells is { } spells && MagicRules.GuildSpellsProblem(context.Spells, context.Definition.Town!.Value, spells) is { } wrong)
         {
             throw new FormatException($"Town {town.Id} has wrong guild spells: {wrong}");

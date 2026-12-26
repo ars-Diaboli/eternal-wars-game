@@ -53,18 +53,18 @@ internal sealed class HeroIdentity
         CustomMinimumSize = new Vector2(Heraldry.TitleSize, Heraldry.TitleSize),
     };
 
-    public HBoxContainer Build()
+    public HBoxContainer Build(int titleSize = UiFonts.HeadingSize, int detailSize = UiFonts.EmphasisSize)
     {
         var identity = new HBoxContainer();
         identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
         identity.AddChild(Crest);
         var title = Title;
-        title.AddThemeFontSizeOverride("font_size", UiFonts.HeadingSize);
+        title.AddThemeFontSizeOverride("font_size", titleSize);
         title.AddThemeColorOverride("font_color", UiTheme.TextHeroName);
         var lines = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, Alignment = BoxContainer.AlignmentMode.Center };
         lines.AddThemeConstantOverride("separation", 0);
         lines.AddChild(title);
-        LevelAndClass.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        LevelAndClass.AddThemeFontSizeOverride("font_size", detailSize);
         lines.AddChild(LevelAndClass);
         identity.AddChild(lines);
         return identity;

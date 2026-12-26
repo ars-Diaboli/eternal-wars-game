@@ -40,7 +40,7 @@ internal sealed class TownHeaderSection(ITownSectionHost panel) : TownSection(pa
         income.AddChild(period);
         foreach (var label in amounts.GetChildren().OfType<Label>().Append(caption).Append(period))
         {
-            label.AddThemeFontSizeOverride("font_size", UiFonts.CaptionSize);
+            label.AddThemeFontSizeOverride("font_size", UiFonts.BodySize);
         }
 
         var daily = income.GetParent<ScrollContainer>();

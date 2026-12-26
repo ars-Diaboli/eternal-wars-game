@@ -29,9 +29,12 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   and four high (Split, One, Spread, Singles, Gather, Send, Send all and Dismiss for the picked stack; Dismiss asks first); the windows'
   eight quick buttons and the governor in a fixed 3×3 grid (unbuilt services are greyed, Hall and Recruitment always open, ADR-435).
   Click a building without a window in the town scene for its information. The right side shows daily income, next Monday's growth (its tooltip gives each line's, with the
-  parts where there is more than the base: fort, artifacts, growth building, Grail; next week's event is drawn on Monday), Upgrade all (asks first)
-  and Recruit all above seven quick recruitment slots arranged four over three. Show the first seven built dwellings
-  in tier order with their available counts, including zero. Click a creature to open its dwelling. Recruitment
+  parts where there is more than the base: fort, artifacts, growth building, Grail; next week's event is drawn on Monday)
+  and seven quick recruitment slots arranged three over four. The far-right column holds Recruit all above
+  Upgrade all (asks first). Follow the [seven-dwelling rule](../towns-and-economy.md#creature-tech-tree).
+  Reserve one position per tier and two for additional choices. Show unbuilt positions as blank cells,
+  placing spare choices at the earliest eligible tiers. Built dwellings show their available counts,
+  including zero. Click a creature to open its dwelling. Recruitment
   lists all built dwellings. The date is in the status bar.
   - **Recruitment and bulk actions** (ADR-695). A single pennant opens Recruitment. Layered pennants with
     a plus open the Recruit all preview. Give Upgrade all and Recruit all the same button size, icon size and
@@ -81,7 +84,7 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   - **Blacksmith** cards keep machine stats, the visiting hero's ownership and price aligned, including on unavailable purchases.
     The **governor** window compares the current governor and the selected candidate on Stewardship, both discounts, incoming
     caravan capacity and the town's marketplace contribution. It names any other post the candidate would leave.
-  - The **Undead Transformer** has a button beside Upgrade all when built. It pairs each input with its output and names the garrison or visiting hero in both the list and the
+  - The **Undead Transformer** has a button below Upgrade all when built. It pairs each input with its output and names the garrison or visiting hero in both the list and the
     final review. Choose at most one result per stack. Cancel has initial focus and keeps the selections. Convert commits the
     reviewed stacks together after a permanent loss warning.
 - The 2D harness keeps the earlier one-screen town panel as a tool (TOWN-16).

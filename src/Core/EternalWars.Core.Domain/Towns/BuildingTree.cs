@@ -176,22 +176,19 @@ public static class BuildingTree
     {
         var lines = TownRules.Lines(state, town);
         var choices = new List<DwellingChoice>();
+        var tiers = lines.Select(l => l.Tier).Distinct().ToArray();
         foreach (var line in lines.Where(l => town.DwellingLevel(l.Id) == 0))
         {
             var built = lines.Where(l => l == line || town.DwellingLevel(l.Id) > 0).ToList();
-            var room = TownRules.MaxDwellings - built.Count;
-            var empty = lines.Select(l => l.Tier).Distinct().Where(t => built.All(b => b.Tier != t)).Order().ToList();
-            var leftOut = empty.Count > room ? empty.Skip(Math.Max(0, room)).ToList() : [];
+            var capacity = DwellingCapacity.Evaluate(tiers, built.Select(l => l.Tier));
+            var leftOut = capacity.MissingTiers.Skip(Math.Max(0, capacity.Remaining)).ToList();
 
             // With this line built, another unbuilt line closes when building it as well would break the rule.
-            var closed = lines.Where(other => other != line && town.DwellingLevel(other.Id) == 0 && !Fits(lines, built.Append(other).ToList())).ToList();
+            var closed = lines.Where(other => other != line && town.DwellingLevel(other.Id) == 0
+                && !DwellingCapacity.Evaluate(tiers, built.Select(l => l.Tier).Append(other.Tier)).Fits).ToList();
             choices.Add(new DwellingChoice(line, leftOut, closed));
         }
 
         return choices;
     }
-
-    private static bool Fits(IReadOnlyList<CreatureDefinition> lines, IReadOnlyList<CreatureDefinition> built) =>
-        built.Count <= TownRules.MaxDwellings
-        && lines.Select(l => l.Tier).Distinct().Count(t => built.All(b => b.Tier != t)) <= TownRules.MaxDwellings - built.Count;
 }
