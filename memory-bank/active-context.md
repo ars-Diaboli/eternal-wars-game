@@ -1,6 +1,6 @@
 # Active context
 
-**25 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
+**26 December 2026** · Start with the [task map](context-map.md) and [open work](roadmap.md).
 [Detailed reproduction notes](completed/handoff-2026-12-21.md) preserve previous checks and investigations.
 
 ## Current work
@@ -13,11 +13,17 @@
 
 - **Graphics targets** (ADR-748, ADR-750, ADR-752). Use the [short integrated checks](../docs/technical/performance.md#game-timing).
   Review [models over budget and below half](../docs/papers/geometry-cell-trial.md#models-by-budget-use) under the [quarter-cell rates](../docs/technical/geometry.md#cell-budget-trial)
-  before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep models and intake checks unchanged.
+  before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep intake checks unchanged.
+  [Ground cover](../docs/technical/asset-pipeline.md#walkable-ground-cover) now retains the original paint (ADR-775).
+  The 30 untextured pieces, including snow crust, would need new art.
+  [Forest and fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) use shared seasonal materials (ADR-777).
+  [Ponds, lakes and mires](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) use overlapping banks and a level water surface (ADR-778).
+  [Mountains and ruins](../docs/technical/asset-pipeline.md#mountains-and-ruins) use fractured rock and weathered masonry across 171 variants (ADR-779).
+  Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.
-  Investigate [handover spikes and variable editor painting](../docs/papers/native-map-detail-2026-12-22.md#large-map).
-  Repeat the optimized editor checks on idle hardware.
+  Investigate [handover spikes](../docs/papers/native-map-detail-2026-12-22.md#large-map).
+  Check [painting and animated standby](../docs/technical/performance.md#editor-timing) separately on both editor presets (ADR-776).
 
 - **Shipped maps** (ADR-759). Change a map file through its [recipe](../docs/technical/map-composing.md#a-recipe), then compose, rank its
   lots, look at it from the game camera and let the computer play it. People have not played the sixteen yet.

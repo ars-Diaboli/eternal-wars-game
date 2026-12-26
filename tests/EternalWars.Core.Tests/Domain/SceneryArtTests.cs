@@ -127,7 +127,9 @@ public class SceneryArtTests
     [InlineData("scenery_landmark_ore_loading_dock", "adit_slate")]
     [InlineData("scenery_landmark_timber_crib", "adit_rust")]
     [InlineData("scenery_landmark_blighted_cleft_boulders", "blighted_cleft_boulders_albedo")]
-    [InlineData("scenery_ruins_small_fire", "outcrop_fire")]
+    [InlineData("scenery_ruins_small_fire", "crag_fire")]
+    [InlineData("scenery_pillars_large_deep_crystals", "crag_deep_crystals")]
+    [InlineData("scenery_pillars_large_fire_crystals", "crag_fire_crystals")]
     [InlineData("scenery_fissure_short_dry", "rift_dry")]
     public void SharedFinishesMatchTheMeshTextureLayout(string name, string finish)
     {
@@ -135,20 +137,20 @@ public class SceneryArtTests
     }
 
     [Fact]
-    public void LavaStoneSharesColourButOnlyRiftsAndTheBrokenCalderaGlow()
+    public void LavaRiftsAndBrokenCalderaShareGlowWhileMountainUsesUnlitStrata()
     {
         var mountain = TerrainArt.For("scenery_mountain_large_fire")!;
-        Assert.Equal("textures/wall_fire.png", mountain.Texture);
+        Assert.Equal("textures/crag_fire.png", mountain.Texture);
         Assert.Null(mountain.EmissionTexture);
         foreach (var size in new[] { "short", "long", "down" })
         {
             var fissure = TerrainArt.For($"scenery_fissure_{size}_fire")!;
-            Assert.Equal(mountain.Texture, fissure.Texture);
+            Assert.Equal("textures/wall_fire.png", fissure.Texture);
             Assert.Equal(TerrainArt.RiftEmission, fissure.EmissionTexture);
         }
 
         var caldera = ScreeArt.For("scenery_landmark_broken_caldera")!;
-        Assert.Equal(mountain.Texture, caldera.Texture);
+        Assert.Equal("textures/wall_fire.png", caldera.Texture);
         Assert.Equal(TerrainArt.RiftEmission, caldera.EmissionTexture);
         var root = Path.Combine(Root(), "src/Godot/EternalWars.Godot.Assets/models/scenery");
         Assert.True(File.Exists(Path.Combine(root, TerrainArt.RiftEmission)));
@@ -226,6 +228,13 @@ public class SceneryArtTests
             {
                 var art = TerrainArt.For(variant.Model)!;
                 Assert.True(File.Exists(Path.Combine(folder, art.Texture)), art.Texture);
+                if (mesh.StartsWith("scenery_mountain_", StringComparison.Ordinal) ||
+                    mesh.StartsWith("scenery_pillars_", StringComparison.Ordinal) ||
+                    mesh.StartsWith("scenery_ruins_", StringComparison.Ordinal))
+                {
+                    Assert.StartsWith("textures/crag_", art.Texture, StringComparison.Ordinal);
+                    Assert.True(File.Exists(Path.Combine(folder, "256", art.Texture)), art.Texture);
+                }
                 var footprint = variant.Definition.Footprint;
                 Assert.Equal(mask, footprint.Rows);
                 Assert.Equal(mask, footprint.Oriented(new Orientation(art.Degrees / 90, art.Mirror)).Rows);
@@ -248,6 +257,8 @@ public class SceneryArtTests
         foreach (var variant in walls)
         {
             var wall = Assert.IsType<WallArt>(WallArt.For(variant.Model));
+            Assert.StartsWith("textures/crag_", wall.Texture, StringComparison.Ordinal);
+            Assert.True(File.Exists(Path.Combine(folder, "256", wall.Texture)), wall.Texture);
             Assert.True(File.Exists(Path.Combine(folder, wall.Texture)), wall.Texture);
             textures.Add(wall.Texture);
             Assert.Equal(variant.Definition.Footprint.OccupiedCells.Select(c => (c.Dx, c.Dy)), wall.Cells);
@@ -255,6 +266,8 @@ public class SceneryArtTests
             {
                 Assert.Equal(b.X - a.X, (int)MathF.Round(MathF.Cos(wall.Angle)));
                 Assert.Equal(b.Z - a.Z, (int)MathF.Round(MathF.Sin(wall.Angle)));
+                Assert.Equal(b.X - a.X, wall.SegmentLength * MathF.Cos(wall.Angle), 5);
+                Assert.Equal(b.Z - a.Z, wall.SegmentLength * MathF.Sin(wall.Angle), 5);
             }
         }
 

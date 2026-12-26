@@ -76,7 +76,7 @@ Their four atlas regions hold ground, structure, secondary material and accents.
 `habitats.py` (5,186–8,710 triangles). The generator refines exposed edges and bakes sky visibility into vertex colours.
 The terrain and clutter families use the same generator and atlas layout. Keep the models covered by `ReviewedOriginalsUseTheirOwnMeshes` as standalone GLBs when regenerating packs. Some families have a single remaining variant after review. `conifers.py` generates species-specific needle albedos for three retained conifer meshes. Keep the original bark, cutout coverage and wind shader. The canopy overrides live with the scenery textures in both resolutions.
 The outcrop and adit textures store ground, rock, mineral inclusions and wood in four quadrants.
-Shared ruins also sample the wood quadrant for rafters. Fissure textures reserve the top 24 rows
+Fissure textures reserve the top 24 rows
 for the channel. The cypress uses backwater, bark and foliage
 surfaces in that order and retains the waterline origin.
 After Game import run Godot with `--path src/Apps/EternalWars.Game --script "$PWD/tools/landmark-preview.gd" --resolution 1200x1200 -- "$PWD/.shots/landmarks"`
@@ -87,6 +87,66 @@ Use compressed mipmapped textures with normal-map import for normals. The 256 px
 copy. Run the per-app imports, the scenery tests and both `*-landmarks` smoke scenarios. Check entrance
 clearance, wall gaps, rotations and the light graphics setting. The editor offers named models directly.
 The generator chooses the base rows only, preserving their weights. See ADR-571.
+
+#### Mountains and ruins
+
+Run `python tools/landscapes.py .shots/crags --crags` to build 19 mountain ranges, 12 cave
+formations, two ice ridges, seven ruins and one repeatable wall (ADR-779). Compare the 171 rows
+in the staging CSV with the existing catalogue. Keep the saved keys, footprints and the rotations
+and reflections in `TerrainArt`. The separate named landmarks have their own generators.
+
+- Break mountain slopes into folded rock, gullies and talus. Vary the strike and spacing of
+  cave pillars and ice fractures. At travel zoom the mountain peaks retain 52% of their authored
+  height, including on snow. Keep the lower foothills and shrubs visible at the edges.
+- Offset masonry courses, chip exposed edges and leave collapsed rafters and rubble in the breaches.
+  The wall uses one segment per occupied cell. Extend its local length to √2 cells on diagonals.
+- Copy the GLBs and `textures/crag_*.png` into `models/scenery/`. The upper atlas quadrants
+  hold loose ground and rock, the lower two weathering and timber. Ten albedos cover eight
+  regions and two crystal finishes. All share normal and ORM maps. Keep one opaque surface,
+  mipmaps and the `nature_tiers.gd` import script. Run `tools/model-textures.py` for the
+  256 px copies of the 1024 px maps.
+- Import the apps and [rebuild the scenery LODs](geometry.md#regenerate-the-catalog-buffers).
+  Retain material boundaries through both switches. Inspect the ridge line on snow, cave openings,
+  fallen towers and the joins along both wall diagonals from the game camera.
+
+#### Ponds, lakes and mires
+
+Run `python tools/landscapes.py .shots/pools --pools` to stage the 28 models, ten shared 256 px
+maps and 48 matching catalogue rows (ADR-778). Copy the GLBs and textures into `models/scenery/`.
+Keep the existing variant rows, including the mirrored and rotated finishes in `TerrainArt`.
+The partial CSV is for comparison only. The same small atlases serve all texture presets.
+
+- Use one opaque surface per mesh. The top quarter of the atlas tints stones and plants, the next
+  quarter covers the gravel bank and the lower half carries the water or ice. Each biome has its own
+  albedo. Keep the shared normal and ORM strips aligned with the colour maps and generate mipmaps.
+- `pool_landscapes.py` clips both sides of the shoreline from the same field inside the blocked cells.
+  The water extends under the bank. Local Y = 0 marks the ground on a level map. The lower bank
+  reaches 0.38 cells below it. `SceneryModel.Place` samples the terrain across the occupied cells
+  and keeps the lower edge buried when the ground rises.
+- Import each app and [rebuild the scenery LODs](geometry.md#regenerate-the-catalog-buffers).
+  Retain the water plane and bank contact vertices. Check the texture seams and both switches
+  from three angles. Inspect a grass lake, a swamp mire and a snow pond in the game camera.
+
+#### Forest and fungal landmarks
+
+Run `python tools/landmarks.py .shots/woodland --woodland` to stage the 24 forest and nine fungal
+landmarks together (ADR-777). Keep the existing catalogue rows, blocked cells and origin. Each file
+contains one mesh. The three variants bound to the shared fungus ring still use `habitats.py`.
+
+- `forest_landmarks.py` places birches, willows, pines, firs and spruces around the existing landmark cues.
+  `landmark_broadleaves.py` and `landmark_firs.py` share the tree shapes between stands. The opaque atlas
+  combines terrain grain and bark with vertex tint and sky visibility. A second surface uses cutouts from
+  the tree library. Preserve the cutout threshold of 0.39 in the source material and mipmap import settings.
+- `fungal_landmarks.py` builds attached fruiting bodies and shelves, using one opaque surface and a shared
+  colour, normal and roughness atlas set. Use the same light direction on caps and stems as on the substrate.
+
+Copy the GLBs and eight maps into `models/scenery/` and its `textures/` folder. Preserve the
+[tier importer](#nature-texture-tiers) and run `python tools/model-textures.py` to produce the 256 px maps.
+Import each app, then [regenerate the scenery LODs](geometry.md#regenerate-the-catalog-buffers).
+Keep leaf and needle silhouettes at both switches. Check `game-regional-landmarks` and
+`editor-regional-landmarks` alongside the landmark preview above.
+
+### Imported nature packs
 
 `python tools/nature-models.py <folder> [--check]` (Python 3.10+) takes the supplied Godot packs, unzipped each into a folder of its own
 under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings, farmyard props) and `models/clutter/` (walkable
@@ -111,13 +171,19 @@ when a model or picture would change.
 
 ### Walkable ground cover
 
-After changing a clutter source, its albedo or a shared gravel binding in `ScreeArt`, run
-`python tools/ground-cover.py` with NumPy and Pillow. Check in `models/ground_cover.glb` and import the apps.
-The game and editor share these named meshes, including plants in flower beds. Each source supplies a single opaque
-mesh with vertex colours. The baker samples the albedo, thins small disconnected parts and collapses short edges
-within each remaining part. `python tools/ground-cover.py --check --report` checks the catalogue, reports source
-and runtime triangles, enforces fewer than 1,000 per mesh and verifies the pack byte for byte (ADR-623).
-Check the result at play distance in `game-nature` and `editor-nature`.
+The game and editor use the same named meshes for scatter and flower beds at all presets (ADR-623, ADR-775).
+Each mesh has one opaque surface. Textured pieces retain the source UVs and vertex tint and share one material
+per existing 256 px albedo. Pieces without texture coordinates use vertex colours alone. The baker samples
+the albedo only to choose which small parts to keep, then collapses short edges within the remaining parts.
+
+After changing a clutter source, its albedo or a shared gravel binding in `ScreeArt`, refresh the
+[texture sets](#model-texture-sets) and run `python tools/ground-cover.py` with NumPy and Pillow.
+Run `python tools/ground-cover.py --check --report` to verify the catalogue, the limit of fewer than 1,000
+triangles per mesh and the exact bytes of `models/ground_cover.glb`. Run `python tools/test_ground_cover.py`
+to check image sharing, texture coordinates and tint. Import the pack in both apps and
+[rebuild and verify the affected LOD buffers](geometry.md#regenerate-the-catalog-buffers) whenever mesh
+attributes change, even if the triangle count stays the same. Check the silhouettes at both switches and
+inspect `game-nature` and `editor-nature` at play distance. Check in the pack and its changed buffers together.
 
 ## Model simplification
 The simplifier's goals guide the first pass. The [geometry check](geometry.md) enforces the final intake

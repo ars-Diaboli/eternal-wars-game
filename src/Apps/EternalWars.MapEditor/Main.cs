@@ -139,7 +139,9 @@ public partial class Main : Node3D
             new EditorPerfHost(
                 path => _parts.Files.Open(path), () => _mapFiles.LastLoadMs, () => _parts.Editor.Scenario.Map, () => _parts.Workspace.MapView.GetGlobalRect(),
                 () => _parts.Commands.Run("tool.terrain"), () => _problems, ValidationOfSnapshot, PerfContents, () => _parts.World?.ObjectBatches ?? 0,
-                () => _parts.World?.BuildingLater ?? false, _parts.Preferences.Graphics, level => _parts.Context.SetLevel(level)),
+                () => _parts.World?.BuildingLater ?? false,
+                () => _parts.World is { } world && world.IsVisibleInTree() && world.CanProcess() && world.IsProcessing() && Engine.TimeScale > 0,
+                _parts.Preferences.Graphics, level => _parts.Context.SetLevel(level)),
             Path.GetFullPath(map), Path.GetFullPath(report));
     }
 

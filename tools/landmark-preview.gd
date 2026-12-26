@@ -43,7 +43,8 @@ func render():
             continue
         var art = finishes.get(row[0])
         var folder = "res://shared/models/scenery/"
-        var model=load((folder+(art[1] if art else row[0])+".glb").simplify_path()).instantiate()
+        var source=(folder+(art[1] if art else row[0])+".glb").simplify_path()
+        var model=load(source).instantiate()
         var scree = art != null and art.size()==8
         if art:
             model.rotation_degrees.y = float(art[3])
@@ -54,8 +55,21 @@ func render():
         if model is MeshInstance3D:
             parts.append(model)
         for part in parts:
+            var maps = model.get_meta("nature_maps", [])
+            for surface in maps.size():
+                var painted = part.mesh.surface_get_material(surface).duplicate()
+                for channel in maps[surface]:
+                    var names = maps[surface][channel]
+                    var file = names if names is String else names[0]
+                    var texture = load(source.get_base_dir() + "/textures/" + file)
+                    if not texture:
+                        push_error(row[0]+" missing "+file)
+                        quit(1)
+                        return
+                    painted.set_texture(channel, texture)
+                part.set_surface_override_material(surface, painted)
             if art:
-                var finish = part.mesh.surface_get_material(0).duplicate()
+                var finish = part.get_active_material(0).duplicate()
                 finish.albedo_texture = load(folder+art[2])
                 finish.vertex_color_use_as_albedo = not scree or art[1].begins_with("scenery_")
                 part.material_override = finish
@@ -96,7 +110,12 @@ func render():
             await RenderingServer.frame_post_draw
             root.get_texture().get_image().save_png(out+"/sheet-%d.png"%((count-1)/25))
             for obj in models:
+                # Detach the meshes before releasing the per-surface finishes used by the shadow pass.
+                for part in obj.find_children("*", "MeshInstance3D", true, false):
+                    part.mesh = null
+                root.remove_child(obj)
                 obj.queue_free()
             models.clear()
+            await RenderingServer.frame_post_draw
     print("Validated ",count," models, ",low," to ",high," triangles")
     quit(0 if count==230 else 1)

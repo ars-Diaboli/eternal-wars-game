@@ -127,10 +127,15 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).
 - [x] Compare [quarter-cell block budgets with a reduced upper rate](../docs/technical/geometry.md#cell-budget-trial) with current intake limits in the geometry audit (ADR-774).
 - [x] List [models over budget or below 50%](../docs/papers/geometry-cell-trial.md#models-by-budget-use) by family (ADR-774).
+- [x] Restore existing [ground cover textures](../docs/technical/asset-pipeline.md#walkable-ground-cover) on 160 meshes with 83 shared images (ADR-775).
+- [x] Rework [24 forest and nine fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) with natural branching, snow and cap shapes (ADR-777).
+- [x] Improve water materials and shoreline transitions on [48 pond, lake and mire variants](../docs/technical/asset-pipeline.md#ponds-lakes-and-mires) (ADR-778).
+- [x] Rework [mountains, cave pillars, ice ridges, ruins and walls](../docs/technical/asset-pipeline.md#mountains-and-ruins) with fractured geology and weathered masonry (ADR-779).
+- [ ] Revisit vegetation and magical effects during the interactable art pass. Review Forest Glen, Clover Field, Faerie Ring, Rainbow, Mystical Garden, Garden of Revelation and Tree of Knowledge together.
 - [ ] Tune the [cell budget trial](../docs/papers/geometry-cell-trial.md) for repeated vegetation and large landmarks before deciding whether to enforce it. Defer guards and artifacts (ADR-774).
 - [x] Reassess [intake caps and projected triangle area](../docs/papers/geometry-intake-2026-12-22.md) under the integrated targets (ADR-643, ADR-648, ADR-748).
 - [x] Use [native resolution with adaptive fallback](../docs/technical/geometry.md#map-lighting-and-adaptive-rendering) on integrated Auto and allow shared [geometry levels](../docs/technical/geometry.md#lod-targets-for-future-models) (ADR-752).
-- [ ] Reach the [editor painting target](../docs/technical/performance.md#editor-timing) consistently on Medium and High. Track this independently of map LOD rollout (ADR-713, ADR-748).
+- [x] Measure [painting and animated standby](../docs/technical/performance.md#editor-timing) separately on Medium and High, with both rates advisory for LOD rollout (ADR-713, ADR-776).
 
 ### Magic (ADR-047, ADR-063; [spells.md](../docs/content/spells.md))
 

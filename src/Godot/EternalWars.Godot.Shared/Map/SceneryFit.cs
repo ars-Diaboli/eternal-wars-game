@@ -15,7 +15,19 @@ internal static class SceneryFit
         return new Transform3D(basis, root);
     }
 
-    // Let the terraces break up the tall spires. Snow already has shorter peaks.
+    // These formations carry their own talus. The separate named landmarks keep their taller foothills.
+    public static bool HasTalus(string id) =>
+        id is "scenery.mountain.small" or "scenery.mountain.medium" or "scenery.mountain.large"
+        || id.StartsWith("scenery.mountain.art-mountain-", StringComparison.Ordinal);
+
+    // Small outcrops still mark blocked tiles where a drift buries the talus (ADR-779).
+    public static Vector3 LedgeScale(string id, Foothill shelf)
+    {
+        var size = new Vector3(shelf.Across, shelf.Height, shelf.Depth);
+        return HasTalus(id) ? size * new Vector3(0.57f, 0.30f, 0.57f) : size;
+    }
+
+    // Snow has already been fitted by SceneryModel.Place.
     public static Transform3D Mountain(AdventureMap map, KnownObject known, SceneryModel art, Transform3D place) =>
         known.Definition.Id.StartsWith("scenery.mountain.", StringComparison.Ordinal)
         && !SnowCover.Applies(map, known.Definition, known.Position, known.Footprint)

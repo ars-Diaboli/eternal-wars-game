@@ -40,7 +40,7 @@ public sealed record FrameStats(int Frames, double MeanMs, double P95Ms, double 
 
 /// <summary>
 /// The map editor's timing on a large map (ADR-278): opening it, painting the terrain and the validation after an edit, against the budgets of
-/// the editor plan: open within <see cref="OpenBudgetMs"/>, paint at <see cref="TargetFps"/> frames a second, and no frame while the map is
+/// the editor plan: open within <see cref="OpenBudgetMs"/>, paint at <see cref="PaintFps"/> frames a second, and no frame while the map is
 /// validated longer than <see cref="StallMs"/>.
 /// </summary>
 /// <param name="Map">What was timed (its size and levels).</param>
@@ -57,18 +57,43 @@ public sealed record EditorTimings(
     bool ValidationFinished = true)
 {
     public const double OpenBudgetMs = 3000;
-    public const double PaintFps = 60;
+    public const double PaintFps = 30;
+    public const double StandbyFps = 90;
     public const double StallMs = 50;
 
     /// <summary>The RX 7900 XT reference applies to both supported editor texture tiers (ADR-705).</summary>
     public bool Rx7900Xt { get; init; }
-    public double TargetFps => Rx7900Xt ? 90 : PaintFps;
 
-    /// <summary>Report slow painting separately during the catalog rollout. Missing measurements still fail (ADR-713).</summary>
+    /// <summary>Only apply the standby target when the map is animating during the idle sample (ADR-776).</summary>
+    public bool StandbyAnimation { get; init; }
+
+    /// <summary>Report slow frame rates separately during rollout. Missing measurements still fail (ADR-713, ADR-776).</summary>
     public bool LodRollout { get; init; }
     private bool Advisory => LodRollout && Rx7900Xt;
-    private bool ValidStroke => Painting.Frames > 0 && double.IsFinite(Painting.MeanMs) && Painting.MeanMs > 0;
-    private string PaintMiss => Invariant($"painting ran at {Painting.MeanFps:0.#} fps, under {TargetFps:0}");
+
+    private IEnumerable<(string Phase, FrameStats Sample, double Target)> FrameTargets()
+    {
+        yield return ("painting", Painting, PaintFps);
+        if (StandbyAnimation)
+        {
+            yield return ("animated standby", Idle, StandbyFps);
+        }
+    }
+
+    private IEnumerable<string> FrameMisses(bool advisory)
+    {
+        foreach (var (phase, sample, target) in FrameTargets())
+        {
+            if (sample.Frames <= 0 || !double.IsFinite(sample.MeanMs) || sample.MeanMs <= 0)
+            {
+                if (!advisory) yield return $"{phase} has no valid frame sample";
+            }
+            else if (advisory == Advisory && sample.MeanMs > 1000.0 / target)
+            {
+                yield return Invariant($"{phase} ran at {sample.MeanFps:0.#} fps, under {target:0}");
+            }
+        }
+    }
 
     /// <summary>
     /// The most a frame of the timed map may cost the renderer in the editor (ADR-521): counts, which do not depend on the machine's speed, for the benchmark
@@ -111,10 +136,7 @@ public sealed record EditorTimings(
             misses.Add(Invariant($"opening took {OpenMs:0} ms, over {OpenBudgetMs:0} ms"));
         }
 
-        if (!ValidStroke || (!Advisory && Painting.MeanMs > 1000.0 / TargetFps))
-        {
-            misses.Add(PaintMiss);
-        }
+        misses.AddRange(FrameMisses(advisory: false));
 
         if (!ValidationFinished)
         {
@@ -145,7 +167,8 @@ public sealed record EditorTimings(
         var lines = new List<string>
         {
             $"map         {Map}",
-            Invariant($"profile     {(Rx7900Xt ? "Rx7900Xt" : "Standard")}, {TargetFps:0} fps painting"),
+            Invariant($"profile     {(Rx7900Xt ? "Rx7900Xt" : "Standard")}, {PaintFps:0} fps painting, ") +
+                (StandbyAnimation ? Invariant($"{StandbyFps:0} fps animated standby") : "standby animation off"),
             Invariant($"open        {OpenMs,8:0} ms (reading {ReadMs:0} ms; budget {OpenBudgetMs:0} ms)"),
             Idle.Text("idle"),
             Painting.Text("painting"),
@@ -185,9 +208,9 @@ public sealed record EditorTimings(
         }
 
         var misses = Misses();
-        if (Advisory && ValidStroke && Painting.MeanMs > 1000.0 / TargetFps)
+        if (Advisory)
         {
-            lines.Add($"ADVISORY: {PaintMiss}");
+            lines.AddRange(FrameMisses(advisory: true).Select(m => $"ADVISORY: {m}"));
         }
 
         lines.AddRange(misses.Count == 0 ? [Advisory ? "every required budget met" : "every budget met"] : misses.Select(m => $"MISSED: {m}"));

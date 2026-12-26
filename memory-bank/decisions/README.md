@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-775**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-780**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -26,9 +26,9 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-heroes.md](presentation-heroes.md) | Presentation decisions for heroes. | 20 |
 | [presentation-interface.md](presentation-interface.md) | Presentation decisions for interface. | 47 |
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
-| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 58 |
+| [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 59 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 21 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 63 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 67 |
 
 ## All decisions
 
@@ -808,3 +808,8 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [772](adventure-map.md#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | adventure-map | Save planned destinations for each hero (2026-12-26) | implemented |
 | [773](architecture.md#adr-773-five-more-languages-the-contents-english-wording-is-what-its-translation-is-looked-up-by-owner-adr-496-adr-756-2026-12-26) | architecture | Five more languages: the content's English wording is what its translation is looked up by (owner, ADR-496, ADR-756, 2026-12-26) | implemented |
 | [774](presentation-rendering.md#adr-774-adventure-model-budgets-by-occupied-cells-2026-12-26) | presentation-rendering | Adventure model budgets by occupied cells (2026-12-26) | planning trial |
+| [775](presentation-world.md#adr-775-shared-textures-for-walkable-ground-cover-2026-12-26) | presentation-world | Shared textures for walkable ground cover (2026-12-26) | implemented |
+| [776](presentation-rendering.md#adr-776-editor-frame-rates-during-painting-and-animated-standby-2026-12-26) | presentation-rendering | Editor frame rates during painting and animated standby (2026-12-26) | implemented |
+| [777](presentation-world.md#adr-777-natural-forest-and-fungal-landmarks-2026-12-26) | presentation-world | Natural forest and fungal landmarks (2026-12-26) | implemented |
+| [778](presentation-world.md#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | presentation-world | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
+| [779](presentation-world.md#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | presentation-world | Geological ridges and weathered ruins (2026-12-26) | implemented |

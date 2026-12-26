@@ -40,7 +40,7 @@ public class EditorTimingsTests
 
     [Theory]
     [InlineData(3001, 10, 10, 20, "opening took 3001 ms, over 3000 ms")]
-    [InlineData(1000, 17, 10, 20, "painting ran at 58.8 fps, under 60")]
+    [InlineData(1000, 40, 10, 20, "painting ran at 25 fps, under 30")]
     [InlineData(1000, 10, 51, 20, "validation stalled a frame for 51 ms, over 50 ms")]
     [InlineData(1000, 10, 10, 60, "validation stalled a frame for 60 ms, over 50 ms")]
     public void EachBudget_IsReportedWhenMissed(double openMs, double paintMs, double validatingMs, double snapshotMs, string miss)
@@ -51,25 +51,45 @@ public class EditorTimingsTests
         Assert.Contains($"MISSED: {miss}", timings.Text(), StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Rx7900XtRequires90FpsAndKeepsOpeningAndValidationLimits()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PaintingAndAnimatedStandbyHaveSeparateInclusiveTargets(bool rx)
     {
-        var target = Timings(painting: FrameStats.Of([1000.0 / 90])) with { Rx7900Xt = true };
+        var target = Timings(painting: FrameStats.Of([1000.0 / 30])) with
+        {
+            Rx7900Xt = rx, StandbyAnimation = true, Idle = FrameStats.Of([1000.0 / 90]),
+        };
         Assert.Empty(target.Misses());
-        Assert.Contains("Rx7900Xt, 90 fps painting", target.Text(), StringComparison.Ordinal);
-        Assert.Equal("painting ran at 80 fps, under 90", Assert.Single((target with { Painting = FrameStats.Of([12.5]) }).Misses()));
+        Assert.Contains("30 fps painting, 90 fps animated standby", target.Text(), StringComparison.Ordinal);
+        Assert.Equal("animated standby ran at 80 fps, under 90", Assert.Single((target with { Idle = FrameStats.Of([12.5]) }).Misses()));
+        Assert.Equal("painting ran at 25 fps, under 30", Assert.Single((target with { Painting = FrameStats.Of([40]) }).Misses()));
         Assert.Equal(2, (target with { OpenMs = 3001, SnapshotMs = 51 }).Misses().Count);
     }
 
     [Fact]
-    public void RolloutReportsSlowPaintingButRequiresSamplesAndOtherBudgets()
+    public void StaticStandbyHasNoFrameRateTarget()
     {
-        var rollout = Timings(painting: FrameStats.Of([12.5])) with { Rx7900Xt = true, LodRollout = true };
+        var timings = Timings() with { StandbyAnimation = false, Idle = FrameStats.Of([100]) };
+        Assert.Empty(timings.Misses());
+        Assert.Contains("standby animation off", timings.Text(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RolloutReportsSlowFramesButRequiresSamplesAndOtherBudgets()
+    {
+        var rollout = Timings(painting: FrameStats.Of([40])) with
+        {
+            Rx7900Xt = true, LodRollout = true, StandbyAnimation = true, Idle = FrameStats.Of([12.5]),
+        };
         Assert.Empty(rollout.Misses());
-        Assert.Contains("ADVISORY: painting ran at 80 fps, under 90", rollout.Text(), StringComparison.Ordinal);
+        Assert.Contains("ADVISORY: painting ran at 25 fps, under 30", rollout.Text(), StringComparison.Ordinal);
+        Assert.Contains("ADVISORY: animated standby ran at 80 fps, under 90", rollout.Text(), StringComparison.Ordinal);
         Assert.Single((rollout with { Painting = FrameStats.None }).Misses());
+        Assert.Single((rollout with { Idle = FrameStats.None }).Misses());
+        Assert.Single((rollout with { Idle = FrameStats.Of([double.NaN]) }).Misses());
         Assert.Equal(2, (rollout with { OpenMs = 3001, SnapshotMs = 51 }).Misses().Count);
-        Assert.Single((rollout with { Rx7900Xt = false, Painting = FrameStats.Of([20]) }).Misses());
+        Assert.Equal(2, (rollout with { Rx7900Xt = false }).Misses().Count);
     }
 
     [Fact]
@@ -80,5 +100,5 @@ public class EditorTimingsTests
 
     [Fact]
     public void NoPaintedFrames_MissThePaintingBudget() =>
-        Assert.Equal("painting ran at 0 fps, under 60", Assert.Single(Timings(painting: FrameStats.None).Misses()));
+        Assert.Equal("painting has no valid frame sample", Assert.Single(Timings(painting: FrameStats.None).Misses()));
 }

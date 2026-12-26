@@ -1,4 +1,4 @@
-"""Bake the walkable models into one vertex-coloured GLB (NumPy and Pillow).
+"""Bake walkable meshes with vertex tint and shared 256 px albedos (NumPy and Pillow).
 The source models and both texture sets stay intact. Run after changing a
 clutter mesh, its albedo, or the shared gravel bindings in ScreeArt.
 """
@@ -50,14 +50,20 @@ def read(path, texture, fit):
     normals = array(attrs["NORMAL"]).astype(float)
     colours = array(attrs["COLOR_0"])[:, :3].astype(float)
     indices = array(part["indices"]) if "indices" in part else np.arange(len(points))
+    importance = colours
+    uv = albedo = None
     if "TEXCOORD_0" in attrs:
+        uv = array(attrs["TEXCOORD_0"])
         tex = material["pbrMetallicRoughness"]["baseColorTexture"]["index"]
         uri = texture or doc["images"][doc["textures"][tex]["source"]]["uri"]
         with Image.open(path.parent / uri) as image:
-            # Average across a few texels before sampling. The camera sees a whole leaf in a pixel.
+            albedo = path.parent / uri if max(image.size) <= 256 else path.parent / "256" / uri
+            # Keep the original importance weights for thinning disconnected parts.
+            # The shipped vertex colours must not multiply the albedo a second time.
             image.thumbnail((128, 128))
-            u, v = ((array(attrs["TEXCOORD_0"]) % 1 * image.size).astype(int) % image.size).T
-            colours *= (np.asarray(image.convert("RGB"))[v, u] / 255.) ** 2.2
+            u, v = ((uv % 1 * image.size).astype(int) % image.size).T
+            importance = colours * (np.asarray(image.convert("RGB"))[v, u] / 255.) ** 2.2
+        albedo = albedo.relative_to(MODELS).as_posix()
     if fit:
         turn, extent = fit
         for _ in range(turn // 90):
@@ -66,7 +72,7 @@ def read(path, texture, fit):
         scale = extent / np.ptp(points, axis=0)
         points *= scale
         normals /= scale
-    return points, normals, colours, indices.reshape(-1, 3)
+    return points, normals, colours, uv, albedo, importance, indices.reshape(-1, 3)
 
 
 def unit(vectors):
@@ -115,14 +121,14 @@ def budgets(pos, links, colours, target):
     return groups, np.where(desired < floor, 0, desired).astype(int), lo, hi
 
 
-def reduce_mesh(points, normals, colours, faces, target=940):
+def reduce_mesh(points, normals, colours, uv, albedo, importance, faces, target=940):
     # Weld texture seams for edge costs only. Keep the corner colours and
     # split normals of surviving faces, including opposite sides of leaves.
     pos, weld = np.unique(points.round(6), axis=0, return_inverse=True)
     links = weld[faces]
     reduced = len(links) > target
     if reduced:
-        groups, goals, source_lo, source_hi = budgets(pos, links, colours[faces], target)
+        groups, goals, source_lo, source_hi = budgets(pos, links, importance[faces], target)
         valid = goals[groups] > 0
         faces, links, groups = faces[valid], links[valid], groups[valid]
         while True:
@@ -175,16 +181,33 @@ def reduce_mesh(points, normals, colours, faces, target=940):
         vertices = (vertices - (lo + hi) / 2) * np.clip((b - a) / np.maximum(hi - lo, 1e-8), .85, 2.5) + (a + b) / 2
     vertices -= (vertices.max(0) + vertices.min(0)) / 2
     vertices[:, 1] -= vertices[:, 1].min()
-    return vertices, unit(normals[corner]), colours[corner], idx.reshape(-1, 3)
+    return vertices, unit(normals[corner]), colours[corner], uv[corner] if uv is not None else None, albedo, idx.reshape(-1, 3)
 
 
 def pack(models):
     data = bytearray()
     doc = dict(asset=dict(version="2.0", generator="Eternal Wars ground cover"),
                scene=0, scenes=[dict(nodes=list(range(len(models))))], nodes=[], meshes=[],
-               materials=[dict(name="Ground cover", doubleSided=True,
-                               pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.9))],
-               accessors=[], bufferViews=[])
+               materials=[], accessors=[], bufferViews=[])
+    materials = {}
+
+    def material(albedo):
+        if albedo not in materials:
+            pbr = dict(metallicFactor=0, roughnessFactor=.9)
+            label = "Ground cover"
+            if albedo is not None:
+                with Image.open(MODELS / albedo) as image:
+                    if max(image.size) > 256:
+                        raise ValueError(f"{albedo}: ground cover needs a 256 px or smaller albedo")
+                images = doc.setdefault("images", [])
+                index = len(images)
+                images.append(dict(uri=albedo))
+                doc.setdefault("textures", []).append(dict(source=index))
+                pbr["baseColorTexture"] = dict(index=index)
+                label += " " + Path(albedo).stem
+            materials[albedo] = len(doc["materials"])
+            doc["materials"].append(dict(name=label, doubleSided=True, pbrMetallicRoughness=pbr))
+        return materials[albedo]
 
     def store(values, kind, code=5126, **extra):
         index = len(doc["accessors"])
@@ -194,7 +217,7 @@ def pack(models):
         data.extend(bytes(-len(data) % 4))
         return index
 
-    for name, (points, normals, colours, faces) in models.items():
+    for name, (points, normals, colours, uv, albedo, faces) in models.items():
         p = points.astype("<f4")
         if not 0 < len(faces) < 1000 or not all(np.isfinite(a).all() for a in (p, normals, colours)):
             raise ValueError(f"{name}: invalid geometry or triangle count")
@@ -202,9 +225,13 @@ def pack(models):
         attrs = dict(POSITION=store(p, "VEC3", min=p.min(0).tolist(), max=p.max(0).tolist()),
                      NORMAL=store(normals.astype("<f4"), "VEC3"),
                      COLOR_0=store(np.clip(rgba * 255, 0, 255).round().astype("u1"), "VEC4", 5121, normalized=True))
+        if uv is not None:
+            if not np.isfinite(uv).all() or uv.shape != (len(p), 2):
+                raise ValueError(f"{name}: invalid texture coordinates")
+            attrs["TEXCOORD_0"] = store(uv.astype("<f4"), "VEC2")
         indices = store(faces.ravel().astype("<u2"), "SCALAR", 5123)
         doc["nodes"].append(dict(name=name, mesh=len(doc["meshes"])))
-        doc["meshes"].append(dict(name=name, primitives=[dict(attributes=attrs, indices=indices, material=0)]))
+        doc["meshes"].append(dict(name=name, primitives=[dict(attributes=attrs, indices=indices, material=material(albedo))]))
     doc["buffers"] = [dict(byteLength=len(data))]
     return GLB["write_glb"](doc, bytes(data))
 

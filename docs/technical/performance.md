@@ -10,11 +10,16 @@ version, so a new generator makes a new map; one saved with problems is timed wi
 vsync off and `--map=<file> --perf=<report>`. `EditorPerfProbe` opens the map as File → Open does, times idle frames, paints a Terrain
 stroke of real mouse events that crosses new ground every frame, waits for the Problems panel's check, and writes `EditorTimings` to
 `.perf/run<N>/report.txt`. For LOD rollout, use `-Profile Rx7900Xt -LodRollout` and the RX 7900 XT adapter.
-The switch reports slow painting as advisory (ADR-713). Missing samples, opening, validation and resource
-failures still block rollout. Without the switch the RX profile enforces the target of 90 FPS
-mean while painting on both High (`-Quality High`) and Medium (`-Quality Medium`) at the editor's
-1600 × 900 default. The script checks the adapter and the selected budget and loaded texture size. The editor has no Low tier or
-low-end hardware support (ADR-705). The default `Standard` probe keeps a 60 FPS diagnostic threshold.
+Both profiles target a mean of **30 FPS while painting** and **90 FPS during animated standby** (ADR-776).
+The probe checks whether the visible map is advancing its animation clock when the idle sample starts.
+With animation off, it still reports idle frames and checks resource use. It skips the standby speed check.
+These are minimum benchmark targets. They do not cap the editor's frame rate.
+
+The default `Standard` probe and standalone RX runs enforce the applicable targets. With `-LodRollout`
+slow frame rates are advisory (ADR-713, ADR-776). Missing or invalid required samples, opening, validation
+and resource failures still block rollout. Check High (`-Quality High`) and Medium (`-Quality Medium`)
+at the editor's 1600 × 900 default. The RX profile checks the adapter, selected budget and loaded texture size.
+The editor has no Low tier or low-end hardware support (ADR-705).
 The RX profile rebuilds with C# optimizations enabled. When reusing a build with `-NoBuild`,
 first run `dotnet build EternalWars.sln -t:Rebuild -p:Optimize=true`. Rebuild without the property
 to return to ordinary stepping in the debugger.

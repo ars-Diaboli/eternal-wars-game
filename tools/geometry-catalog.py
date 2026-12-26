@@ -33,9 +33,8 @@ HEAVY_GUARDS = {
 PROTECTED = {
     "obstacle_dry_bunchgrass",
     "obstacle_gale_cedar", "obstacle_oat_hummock", "obstacle_prickly_pear",
-    "obstacle_sage_fault", "scenery_fungus_ring", "scenery_mire_large_wet",
-    "scenery_mire_medium_wet", "scenery_pond_large_wet", "scenery_river_sedge",
-    "scenery_ruins_small_cold", "scenery_ruins_small_wet", "clutter_blackthorn",
+    "obstacle_sage_fault", "scenery_fungus_ring", "scenery_river_sedge",
+    "clutter_blackthorn",
     "clutter_dry_rosette", "clutter_horsetail", "clutter_horsetail_clump",
     "clutter_iron_nodules", "clutter_sea_thrift", "clutter_soft_rush",
     "clutter_split_pods", "clutter_sundew", "clutter_wood_chips",
@@ -116,9 +115,13 @@ def guard_views(points, motion):
 
 
 def atlas_locks(surface):
-    """Keep every copy of a position shared by separate texture islands."""
+    """Keep every copy of a position shared by separate texture regions."""
     points = np.asarray(surface["positions"]).reshape(-1, 3)
     uv = np.asarray(surface["uv"]).reshape(len(points), 2)
+    if surface.get("quadrants"):
+        # A fractured rock has many hard edges within the same continuous finish.
+        # Pin the boundaries between finishes, not every separate projection.
+        uv = (uv >= .5).astype(float)
     _, mapping = np.unique(points, axis=0, return_inverse=True)
     mapping = mapping.ravel()
     lo = np.full(uv.shape, np.inf)
@@ -133,6 +136,17 @@ def protected_surface(surface):
     name = surface["material"].lower()
     return (name in {"minemotion", "mineair", "mineheat", "millsaw", "sails", "paddles", "portal", "glow"}
             or surface["cutout"] or name.endswith(("_leaves", "_twigs", "_foliage")))
+
+
+def pool_locks(surface):
+    """Keep the depth tint and contact line of the three-strip pool atlas (ADR-778)."""
+    points = np.asarray(surface["positions"]).reshape(-1, 3)
+    v = np.asarray(surface["uv"]).reshape(-1, 2)[:, 1]
+    water = v > .5
+    if not water.any() or np.ptp(points[water, 1]) > .001:
+        raise ValueError("Expected a level water surface on the bottom half of the pool atlas")
+    shoreline = (v > .25) & (abs(points[:, 1] - np.median(points[water, 1])) < .001)
+    return (water | shoreline).astype(np.uint8)
 
 
 def screen(surface, side, levels, woody, pinned, motion, refine, start=0, check_atlas=True):
@@ -151,10 +165,17 @@ def screen(surface, side, levels, woody, pinned, motion, refine, start=0, check_
             # A large new UV span can pull the bank texture across the pond
             # without changing its outline. Retry with those endpoints pinned.
             uv = np.asarray(surface["uv"]).reshape(-1, 2)
-            original = np.asarray(source).reshape(-1, 3)
-            limit = max(.13, np.ptp(uv[original], axis=1).max())
             faces = np.asarray(cut).reshape(-1, 3)
-            stretched = faces[np.ptp(uv[faces], axis=1).max(axis=1) > limit]
+            if surface.get("quadrants"):
+                # Permit a longer face inside one homogeneous finish. Even a short
+                # edge crossing a chart boundary would pull snow across the wood.
+                chart = (uv[:, 0] >= .5).astype(int) + 2 * (uv[:, 1] >= .5)
+                bad = np.ptp(chart[faces], axis=1) != 0
+            else:
+                original = np.asarray(source).reshape(-1, 3)
+                limit = max(.13, np.ptp(uv[original], axis=1).max())
+                bad = np.ptp(uv[faces], axis=1).max(axis=1) > limit
+            stretched = faces[bad]
             if len(stretched):
                 locks[stretched] = 1
                 failed = True
@@ -401,7 +422,7 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
             middle = choose([], error, (len(source) + len(last)) // 6, match=last)
             if middle:
                 return [middle, last], failures
-    if original and surface["material"].lower() == "ground cover":
+    if original and surface["material"].lower().startswith("ground cover"):
         return split_islands(surface, side, original[-1]) or original, failures
     # A secondary material may only support one switch.
     if not original and pins is None and (mid or far):
@@ -411,6 +432,9 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
 
 def build(job):
     path, library, complete, misses = job
+    pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
+    crag = path.stem.startswith(("scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_",
+                                 "scenery_ruins_", "scenery_wall_segment"))
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):
         raise ValueError("use the dedicated motion or canopy profile")
     simplify = builder.load_simplifier(library)
@@ -450,6 +474,20 @@ def build(job):
                 profile = (600, 1, 8)
             locked = np.ctypeslib.as_array(builder.outline_locks(surface["positions"], surface["indices"], *profile)) if profile else None
             levels, failures = checked(surface, side, simplify, woody=True, pinned=locked, attempts=6, refine=True, paired=True)
+        elif pool or crag:
+            if crag:
+                surface["quadrants"] = True
+                locked = atlas_locks(surface)
+            else:
+                locked = pool_locks(surface)
+                locked |= np.ctypeslib.as_array(builder.outline_locks(surface["positions"], surface["indices"], 384, 2, 10))
+            if misses:
+                locked |= projection_locks(surface, side, centre, misses)
+            levels, failures = checked(surface, side, simplify, woody=True, pinned=locked,
+                                       attempts=8, refine=True, paired=True)
+            if len(levels) < 2 or levels[0] == surface["indices"]:
+                levels, extra = complete_pair(surface, side, simplify, levels, protected=True, pins=locked)
+                failures += extra
         elif path.stem in PROTECTED:
             locked = np.zeros(len(surface["positions"]) // 3, dtype=np.uint8)
             if surface["material"].lower() == "setpiece_stone":
@@ -459,7 +497,7 @@ def build(job):
             levels, failures = checked(surface, side, simplify, woody=True, pinned=locked, attempts=6, refine=True)
         else:
             levels, failures = checked(surface, side, simplify, woody=path.stem.startswith(("tree_", "deadtree_", "shrub_")))
-        if complete:
+        if complete and not (pool or crag):
             pins = projection_locks(surface, side, centre, misses) if misses else None
             levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins)
             failures += extra

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
 using Godot;
 
 namespace EternalWars.Godot.Shared.Map;
@@ -47,6 +48,46 @@ public static class MapSpace
     /// <summary>The ground's world height on <paramref name="level"/> below the world point (<paramref name="x"/>, <paramref name="z"/>).</summary>
     public static float GroundY(AdventureMap map, int level, float x, float z) =>
         (-level * LevelSpacing) + (Math.Max(LandscapeSurface.HeightAt(map, level, x / TileSize, z / TileSize), StandHeight) * TileSize);
+
+    /// <summary>Range of ground heights under the occupied cells. Shallow scenery also samples inside each corner.</summary>
+    internal static (float Lowest, float Highest) FootprintGroundRange(
+        AdventureMap map, MapPosition position, Footprint footprint, bool sampleCorners)
+    {
+        var lowest = float.MaxValue;
+        var highest = float.MinValue;
+        var cells = footprint.OccupiedCells;
+        var blocks = cells.Any(c => c.Cell == FootprintCell.Blocked); // A pile is all entrance (ADR-437).
+        foreach (var (dx, dy, cell) in cells)
+        {
+            var at = position.Offset(dx, dy);
+            if ((blocks && cell != FootprintCell.Blocked) || !map.Contains(at))
+            {
+                continue;
+            }
+
+            var surface = ToGround(map, at);
+            lowest = Math.Min(lowest, surface.Y);
+            highest = Math.Max(highest, surface.Y);
+            if (!sampleCorners)
+            {
+                continue;
+            }
+
+            // A snowdrift can crest between cell centres.
+            const float reach = TileSize / 3;
+            for (var x = -1; x <= 1; x += 2)
+            {
+                for (var z = -1; z <= 1; z += 2)
+                {
+                    var y = GroundY(map, at.Level, surface.X + (x * reach), surface.Z + (z * reach));
+                    highest = Math.Max(highest, y);
+                    lowest = Math.Min(lowest, y);
+                }
+            }
+        }
+
+        return (lowest, highest);
+    }
 
     /// <summary>The ground's slope at a tile's centre, as its up direction: from the heights half a tile either way.</summary>
     public static Vector3 GroundNormal(AdventureMap map, MapPosition position) =>

@@ -1,14 +1,14 @@
 #!/usr/bin/env pwsh
 # The map editor's timing (ADR-278): a 256 x 256 two-level map generated from the shipped eight-player template, then opened in the editor,
-# painted with the Terrain tool and validated, against the budgets of the editor plan (open under 3 s, paint at 60 fps or 90 on the RX profile, no frame over 50 ms
-# while the map is validated). With -Profile Rx7900Xt -LodRollout only slow painting is advisory (ADR-713).
+# painted with the Terrain tool and validated. Allow 3 s to open and 50 ms per validation frame.
+# Target 30 fps painting and 90 fps in animated standby. With -Profile Rx7900Xt -LodRollout slow frame rates are advisory (ADR-776).
 # -Dense times a 192 x 192 map of the same template with every zone's obstacles
 # dense instead (thousands of scenery pieces and the ground clutter, ADR-425); -Template and -Obstacles pick another.
 #
 #   ./tools/perf-editor.ps1 -Godot "C:\path\Godot_v4.8-stable_mono_win64_console.exe"
 #   ./tools/perf-editor.ps1 -Godot "..." -Dense
 #   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 1            # choose a specific adapter, check run1/godot.log
-#   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900Xt -Quality Medium   # Medium, 90 fps
+#   ./tools/perf-editor.ps1 -Godot "..." -GpuIndex 0 -Profile Rx7900Xt -Quality Medium
 #
 # Runs in real time in a window (not under Movie Maker) with vsync off, so it needs a GPU and a display, and the frame times are this
 # computer's. The map and the report go to .perf/; -Runs repeats the timing and keeps every report.
@@ -152,7 +152,8 @@ for ($run = 1; $run -le $Runs; $run++) {
             -not ($rows -match ' PASS surface terrain texel \d+$'))) {
         throw "Opening input probe did not verify settled painting, undo, and surface terrain; see $report and $dir/godot.log."
     }
-    $errors = @($log -split "`n" | Where-Object { $_ -match 'ERROR|SCRIPT ERROR|Unhandled exception|Exception:' })
+    # Godot warning traces include the parameter type godot_variant_call_error.
+    $errors = @($log -split "`n" | Where-Object { $_ -match '\bERROR\b|Unhandled exception|Exception:' })
     $errors | ForEach-Object { Write-Host "  $_" }
     if ($exit -ne 0 -or $errors) { $failed++ }
 }

@@ -10,6 +10,8 @@ import numpy as np
 
 import habitats
 import conifers
+import forest_landmarks
+import fungal_landmarks
 from landscapes import ROOT, BIOMES, Land, export, mix, png, rgb, shade, textures
 
 WAVES = {
@@ -389,7 +391,7 @@ class Landmark(Land):
         h=s*u(1.09,1.65)
         if k=='stump':
             h*=.39
-        wood=rgb('bbb198') if k=='birch' else self.wood
+        wood=self.wood
         lean=s*u(-.21,.21)
         base=(x,z,.02)
         for i in range(7):
@@ -404,17 +406,6 @@ class Landmark(Land):
             base=tip
             if k=='stump':
                 continue
-            if k=='fir':
-                r=(.57-.32*t)*s
-                for v in range(9):
-                    a=v*tau/9+i*1.77
-                    length=r*u(.84,1.21)
-                    dx,dz=cos(a)*length,sin(a)*length
-                    y=h*t+.04
-                    rise=u(.23,.41)*s
-                    self.branch((p,q,y+rise),(p+dx,q+dz,y),r*.41,.016,leaf,'leaves',5)
-                    self.branch((p,q,y+rise+.057),(p+dx*.94,q+dz*.94,y+.048),r*.33,.018,self.top,'leaves',5)
-                continue
             for j in range(3):
                 a=t*7+tau*j/3
                 r=s*u(.18,.4)
@@ -423,34 +414,6 @@ class Landmark(Land):
                 self.branch(tip,elbow,.046*s,.028*s,wood,n=6)
                 self.branch(elbow,end,.031*s,.006,wood,n=6)
                 self.branch(elbow,(elbow[0]-.13,elbow[1]+.081,elbow[2]+s*.23),.019,.005,wood,n=5)
-                if k=='snag':
-                    continue
-                a,b,c=end
-                self.solid(a,b,c-s*.18,s*.209,s*.201,s*.3,leaf,style='chip')
-                if frost:
-                    self.solid(a,b,c+.034,s*.18,s*.171,s*.115,self.top,style='chip')
-                if k=='willow':
-                    for v in range(5):
-                        self.branch((a,b,c),(a+.144*cos(v),b+.144*sin(v),c-u(.34,.75)*s),
-                                    .064*s,.009,leaf,'leaves',5)
-
-    def fungus(self,k,x,z,s):
-        r=s*self.u(.28,.435)
-        h=s*self.u(.6,1.29)
-        if k=='puff':
-            h*=.44
-        if k=='shelf':
-            h=self.u(.34,1.13)
-            r*=.7
-        else:
-            self.turned(x,z,.02,r,h,[(.59,0,.41),(.31,.28,.7),(.193,.83,1),(.36,1,1.1)],rgb('b9aba4'))
-        color=rgb({'cap':'ac536e','bell':'38adc3','puff':'e39953','shelf':'db8250'}[k])
-        peak={'cap':.64,'bell':1.68,'puff':1.16,'shelf':.29}[k]
-        self.turned(x,z,h,r,r,[(.03,-.08,.7),(.87,-.17,.92),(1,0,1.22),
-                    (.83,peak*.49,1),(.43,peak*.94,.8),(.002,peak,1.18)],color,n=23)
-        for i in range(11):
-            a=tau*i/11
-            self.solid(x+r*.86*cos(a),z+r*.86*sin(a),h+r*peak*.26,.024,.021,.042,rgb('f6e5ad'),n=5)
 
     def mine(self,k,count):
         cx,cz=self.cx,self.cz
@@ -544,12 +507,8 @@ class Landmark(Land):
             z=cz*(1+sin(angle)*spread) if count>1 else cz
             s=u(.73,1.08)*(1.12 if count<3 else .79)
             col=mix(self.mid,self.top,u(.04,.39))
-            if k in ('birch','willow','snag','stump','fir','berry','bush','moss','heather','emberbush','cone'):
+            if k in ('snag','stump','berry','bush','moss','heather','emberbush','cone'):
                 self.plant(k,x,z,s)
-            elif k in ('bell','cap','puff','shelf'):
-                if k=='shelf':
-                    x,z=cx+.29*cos(angle),cz+.29*sin(angle)
-                self.fungus(k,x,z,s)
             elif k in ('arch','dolmen'):
                 z=cz+(i-(count-1)*.5)*.8
                 for d in (-1,1):
@@ -663,6 +622,9 @@ SHAPES.update({'scenery_'+key:(spec[0],key) for key,spec in habitats.FAMILIES.it
 
 def build(job):
     folder,model,pattern,family,grounds,recipe=job
+    for collection in (forest_landmarks, fungal_landmarks):
+        if model in collection.MODELS:
+            return collection.build(*job)
     if recipe in habitats.FAMILIES:
         return habitats.build(folder,recipe)
     scene=Landmark(model,pattern,family,grounds)
@@ -719,14 +681,21 @@ def build(job):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out',type=Path)
-    parser.add_argument('--shared',action='store_true',help='Only build the shared landmarks and their textures')
+    selection=parser.add_mutually_exclusive_group()
+    selection.add_argument('--shared',action='store_true',help='Only build the shared landmarks and their textures')
+    selection.add_argument('--woodland',action='store_true',help='Only build forest and fungal landmarks and their textures')
     args=parser.parse_args()
     folder=args.out
     folder.mkdir(exist_ok=True,parents=True)
-    textures(folder/'textures')
-    wave_textures(folder/'textures')
-    mineral_textures(folder/'textures')
-    conifers.needles(folder/'textures')
+    (folder/'textures').mkdir(exist_ok=True)
+    if not args.woodland:
+        textures(folder/'textures')
+        wave_textures(folder/'textures')
+        mineral_textures(folder/'textures')
+        conifers.needles(folder/'textures')
+    if not args.shared:
+        forest_landmarks.textures(folder/'textures')
+        fungal_landmarks.textures(folder/'textures')
     data=ROOT/'src/Core/data'
     with (data/'scenery.csv').open(encoding='utf-8-sig') as source:
         shapes={r['id']:r['footprint'] for r in csv.DictReader(source)}
@@ -764,6 +733,10 @@ def main():
             if model in shared or args.shared:
                 continue
             jobs.append((folder,model,pattern,family,grounds,recipe))
+    if args.woodland:
+        selected=forest_landmarks.MODELS | fungal_landmarks.MODELS
+        jobs=[job for job in jobs if job[1] in selected]
+        assert {job[1] for job in jobs}==selected
     assert len(set(j[1] for j in jobs))==len(jobs)
     with ProcessPoolExecutor(max_workers=5) as pool:
         counts=list(pool.map(build,jobs))

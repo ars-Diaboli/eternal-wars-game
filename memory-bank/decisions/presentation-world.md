@@ -69,6 +69,10 @@
 | [662](#adr-662-geology-occlusion-and-landscape-checks-2026-12-19) | Geology, occlusion and landscape checks (2026-12-19) | implemented |
 | [667](#adr-667-landscape-history-and-site-motion-2026-12-19) | Landscape history and site motion (2026-12-19) | implemented |
 | [669](#adr-669-road-crossings-and-known-settlements-2026-12-19) | Road crossings and known settlements (2026-12-19) | implemented |
+| [775](#adr-775-shared-textures-for-walkable-ground-cover-2026-12-26) | Shared textures for walkable ground cover (2026-12-26) | implemented |
+| [777](#adr-777-natural-forest-and-fungal-landmarks-2026-12-26) | Natural forest and fungal landmarks (2026-12-26) | implemented |
+| [778](#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
+| [779](#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | Geological ridges and weathered ruins (2026-12-26) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -948,3 +952,46 @@ unknown village cannot announce itself with a bridge. Rebuild affected road chun
 
 Keep the timber supports, stone arches, drains and occasional wayside shrine in existing road
 surfaces. Preserve movement costs, saves and map generation.
+
+### ADR-775: Shared textures for walkable ground cover (2026-12-26)
+
+**Status**: implemented. Supersedes the albedo bake for textured meshes in ADR-623.
+
+Sampling colour only at the surviving vertices erased bark, growth rings and leaf veins.
+The owner asked to restore the existing paint on ground cover while deferring interactables.
+Keep the original texture coordinates and vertex tint in the [shared pack](../../docs/technical/asset-pipeline.md#walkable-ground-cover).
+Reuse the existing 256 px images across all presets to limit the cost of loading the whole pack.
+Leave untextured pieces, placement, movement and the triangle cap unchanged.
+
+### ADR-777: Natural forest and fungal landmarks (2026-12-26)
+
+**Status**: implemented. Extends ADR-571, ADR-740 and ADR-752.
+
+The owner asked to replace spherical foliage, flat conifers and bright button mushrooms.
+Use [rooted forest groups and weathered colonies](../../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks)
+for the standalone variants. Give each tree an asymmetric crown, let snow follow individual
+branches and vary mushroom age, attachment and colour within a colony. Preserve the map's
+blocked cells, variant keys, generator weights and the existing shared fungus ring.
+Keep the canopy cutouts across geometry changes and reuse the same mesh at both texture qualities.
+
+### ADR-778: Natural shorelines on ponds, lakes and mires (2026-12-26)
+
+**Status**: implemented. Extends ADR-571 and ADR-752.
+
+The owner asked for more natural water and shoreline transitions on decorative ponds and lakes.
+Assigning whole triangles to water left jagged edges. Rolling ground could also hide most of the bed.
+Keep the 48 variants on 28 opaque meshes with [overlapping banks and water](../../docs/technical/asset-pipeline.md#ponds-lakes-and-mires).
+Use terrain-specific colour, shared relief and roughness, and a buried bank to seat a level pool on slopes.
+Protect the depth tint and waterline at both distance switches. Leave interactables, navigable water,
+terrain heights and blocked cells unchanged.
+
+### ADR-779: Geological ridges and weathered ruins (2026-12-26)
+
+**Status**: implemented. Extends ADR-571, ADR-624 and ADR-752.
+
+The owner identified repeated peaks and uniform stone blocks as distracting at map scale.
+Give [mountains and ruins](../../docs/technical/asset-pipeline.md#mountains-and-ruins) directional
+fractures, eroded summits, broken courses and fallen timber. Use lower supporting ledges under
+the new ranges so their rock profiles remain visible on snow. Match wall length to the spacing
+between occupied cells. Keep the shared meshes and regional finishes, protect material boundaries
+at a distance and preserve the existing movement masks and saved variants.

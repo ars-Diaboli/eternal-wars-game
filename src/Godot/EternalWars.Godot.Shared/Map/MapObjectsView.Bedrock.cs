@@ -66,7 +66,7 @@ public partial class MapObjectsView
             {
                 var shelf = Foothill.At(map, known.Position, known.Footprint, dx, dy, mountain);
                 var face = new Basis(Vector3.Up, shelf.Turn);
-                basis = face * Basis.FromScale(new Vector3(shelf.Across, shelf.Height, shelf.Depth));
+                basis = face * Basis.FromScale(SceneryFit.LedgeScale(id, shelf));
                 if (shelf.Shrub is { } shrub && _scenery.FindArt(shrub) is { } bush)
                 {
                     if (SnowCover.Frozen(terrain))
@@ -74,7 +74,7 @@ public partial class MapObjectsView
                         bush = _scenery.SnowCovered(bush);
                     }
 
-                    // Set the roots in the gap between the last two broken shelves.
+                    // Set the roots near the outward edge of the slope.
                     var root = at + (face * new Vector3(-0.15f, 0, 0.39f));
                     var scale = SceneryModels.BaseScale(shrub, bush.Bounds, 1) * 0.66f;
                     root.Y = MapSpace.GroundY(map, tile.Level, root.X, root.Z) - (bush.Bounds.Position.Y * scale) - 0.035f;

@@ -155,7 +155,7 @@ These are game views of 21 December. The proposals have not been rendered. The [
 - Compare matched frames at 7, 15 and 28 m, including greyscale silhouettes. At 15 m, check entrances, resource identity and passability before close detail. Pan across the LOD thresholds. Look for roofs popping, false openings and details disappearing into the ground.
 - Compare each terrain’s leading definition and visible model share, adjacent repeats and unbroken runs of canopy at the same blocked-cell count. Separate results by seed and level. A new texture alone does little for a repeated outline.
 - Keep visit cells, blocked cells, routes, first-turn reach, guard access and visible rewards unchanged for cosmetic trials. Verify fog memory, mirror orientations and editor placement, undo and redo. Evaluate any new blocking stamp separately.
-- Before modelling, set fitted size and triangle limits using the [geometry budgets](../technical/geometry.md#authoring-limits). Check the geometry audit, 1024 / 512 / 256 texture sampling, draw count, foliage overdraw, shadow cost and memory on the same scenes. The editor’s 120 FPS goal remains advisory.
+- Before modelling, set fitted size and triangle limits using the [geometry budgets](../technical/geometry.md#authoring-limits). Check the geometry audit, 1024 / 512 / 256 texture sampling, draw count, foliage overdraw, shadow cost and memory on the same scenes. Track [editor frame rates](../technical/performance.md#editor-timing) separately during rollout.
 
 ## Evidence and limits
 

@@ -704,8 +704,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         if (known.Definition.Id.StartsWith("scenery.mountain.", StringComparison.Ordinal) &&
             SnowCover.Applies(map, known.Definition, known.Position, known.Footprint))
         {
-            // Let the snow-covered slate carry the ridge, with the original peaks breaking its skyline.
-            plan.Y = 0.31f;
+            plan.Y = SceneryFit.HasTalus(known.Definition.Id) ? 0.52f : 0.31f;
         }
 
         var size = Bounds.Size * plan;
@@ -740,19 +739,11 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         }
 
         var lying = known.Footprint;
-        var ground = float.MaxValue;
-        var highest = float.MinValue;
-        var blocks = lying.OccupiedCells.Any(c => c.Cell == FootprintCell.Blocked); // a pile is all entrance (ADR-437): its own tile then
-        foreach (var (dx, dy, cell) in lying.OccupiedCells)
-        {
-            var at = known.Position.Offset(dx, dy);
-            if ((cell == FootprintCell.Blocked || !blocks) && map.Contains(at))
-            {
-                var surface = MapSpace.ToGround(map, at).Y;
-                ground = Math.Min(ground, surface);
-                highest = Math.Max(highest, surface);
-            }
-        }
+        var pool = Bounds.Position.Y < 0 &&
+            (known.Definition.Id.StartsWith("scenery.lake.", StringComparison.Ordinal) ||
+             known.Definition.Id.StartsWith("scenery.pond.", StringComparison.Ordinal) ||
+             known.Definition.Id.StartsWith("scenery.mire.", StringComparison.Ordinal));
+        var (ground, highest) = MapSpace.FootprintGroundRange(map, known.Position, lying, sampleCorners: pool);
 
         var corner = MapSpace.ToWorld(known.Position);
         var origin = new Vector3(
@@ -767,12 +758,15 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             origin.Y = Math.Min(highest - footing, ground - 0.04f);
         }
 
-        // A lake's very shallow bed disappears if seated like a building on the lowest
-        // corner of a dune. Seat it partway up the bank, limiting the lift on cliffs.
-        if (known.Definition.Id.StartsWith("scenery.lake.", StringComparison.Ordinal) ||
-            known.Definition.Id.StartsWith("scenery.pond.", StringComparison.Ordinal))
+        // Keep the pool level and its downhill bank buried (ADR-778).
+        if (pool && highest != float.MinValue)
         {
-            origin.Y += Math.Clamp((highest - ground) * 0.36f, 0, 0.14f);
+            // Let the rim sink into the high side. Deep drifts need a taller bank.
+            var depthBelow = -Bounds.Position.Y * scale;
+            var rise = Math.Max(0, highest - ground - 0.05f);
+            var stretch = Math.Clamp(rise / depthBelow, 1, 1.65f);
+            fit = fit.Scaled(new Vector3(1, stretch, 1));
+            origin.Y = ground + Math.Min(rise - (depthBelow * stretch), -0.02f);
         }
 
         if (known.Definition.ArtifactTier.HasValue)

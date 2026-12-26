@@ -19,6 +19,7 @@ namespace EternalWars.Godot.UI.Editor.Shell;
 /// <param name="Contents">What the map holds, for the report: its objects, the scenery among them and the ground clutter drawn (ADR-425).</param>
 /// <param name="Batches">How many batches the map's object views draw with, every level summed.</param>
 /// <param name="BuildingLater">Whether the map view is still building the levels not shown (ADR-533).</param>
+/// <param name="StandbyAnimation">Whether the visible world is advancing its animation clock.</param>
 /// <param name="Graphics">Editor budget tier.</param>
 /// <param name="ShowLevel">Shows a level of the map, as the level switch does.</param>
 public sealed record EditorPerfHost(
@@ -32,6 +33,7 @@ public sealed record EditorPerfHost(
     Func<string> Contents,
     Func<int> Batches,
     Func<bool> BuildingLater,
+    Func<bool> StandbyAnimation,
     GraphicsQuality Graphics,
     Action<int> ShowLevel);
 
@@ -71,6 +73,7 @@ public partial class EditorPerfProbe : Node
     private double _phaseStarted;
     private bool _checked;
     private bool _firstSettle = true;
+    private bool _standbyAnimation;
     private bool _waitingForFrame;
     private Vector2 _pointer;
     private AdventureMap? _startMap;
@@ -145,6 +148,7 @@ public partial class EditorPerfProbe : Node
                 }
                 else if (!_host.Problems().IsChecking || Now - _phaseStarted > SettleTimeoutMs)
                 {
+                    _standbyAnimation = _host.StandbyAnimation();
                     Enter(Phase.Idle);
                 }
 
@@ -337,6 +341,7 @@ public partial class EditorPerfProbe : Node
             FrameStats.Of(_idle), FrameStats.Of(_painting), FrameStats.Of(_validating), snapshotMs, validateMs, _checked)
         {
             Graphics = _host.Graphics,
+            StandbyAnimation = _standbyAnimation,
             Rx7900Xt = LaunchArguments.PerfEditorRx7900Xt,
             LodRollout = LaunchArguments.PerfEditorLodRollout,
             IdleLoad = _idleLoad, EndLoad = RenderLoads.Sample(_host.Batches(), GetViewport()),

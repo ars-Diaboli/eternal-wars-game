@@ -64,6 +64,7 @@
 | [752](#adr-752-integrated-map-resolution-and-optional-geometry-reductions-2026-12-22) | Integrated map resolution and optional geometry reductions (2026-12-22) | implemented |
 | [763](#adr-763-reviewed-geometry-exceptions-for-adventure-interactables-2026-12-22) | Reviewed geometry exceptions for adventure interactables (2026-12-22) | implemented |
 | [774](#adr-774-adventure-model-budgets-by-occupied-cells-2026-12-26) | Adventure model budgets by occupied cells (2026-12-26) | planning trial |
+| [776](#adr-776-editor-frame-rates-during-painting-and-animated-standby-2026-12-26) | Editor frame rates during painting and animated standby (2026-12-26) | implemented |
 
 ### ADR-453: Code health Phase 4: the question card by one builder per decision with Core's words; the object panel's refusals and texts from Core (ADR-170, ADR-438, 2026-11-30)
 **Status**: implemented (2026-11-30), Phase 4 of the [code health plan](../../docs/papers/code-health-plan-2026-11-29.md) (S7, part). Two buttons follow their command's refusal
@@ -849,3 +850,14 @@ The owner wants the numbers tuned against the library while retaining the curren
 Compare [footprint, role and height](../../docs/technical/geometry.md#cell-budget-trial) independently
 of projected size. Keep the [comparison](../../docs/papers/geometry-cell-trial.md) separate from
 the immutable overage inventory and model approvals. No model changes follow from the trial alone.
+
+### ADR-776: Editor frame rates during painting and animated standby (2026-12-26)
+
+**Status**: implemented. Supersedes the editor frame rate targets in ADR-278 and ADR-748. Extends ADR-713.
+
+The owner set separate targets for the cost of terrain edits and continuous map animation.
+Use 30 FPS while painting and 90 FPS in standby when animation is running in both
+[editor timing profiles](../../docs/technical/performance.md#editor-timing).
+Enforce the means in standalone runs and report slow rates as advisory during LOD rollout.
+Keep valid measurements, opening, validation and resource checks mandatory. Leave frame
+pacing, editor hardware support and game performance targets unchanged.

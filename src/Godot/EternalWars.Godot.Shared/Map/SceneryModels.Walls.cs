@@ -74,7 +74,7 @@ internal sealed partial class SceneryModels
 
         // All lengths and both diagonals use the same GPU mesh. Batches choose a material per ground.
         var (mesh, local) = segment.Parts.Single();
-        var turn = new Basis(Vector3.Up, -wall.Angle);
+        var turn = new Basis(Vector3.Up, -wall.Angle) * Basis.FromScale(new Vector3(wall.SegmentLength, 1f, 1f));
         var parts = wall.Cells.Select(c => (mesh, new Transform3D(turn, new Vector3(c.X, 0, c.Z) * MapSpace.TileSize) * local));
         return _variants[variant] = new SceneryModel(parts.ToList(), Finish(mesh, wall.Texture));
     }

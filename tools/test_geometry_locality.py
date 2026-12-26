@@ -55,6 +55,21 @@ class CatalogTests(unittest.TestCase):
         side = CATALOG["equivalent_side"]
         self.assertAlmostEqual(side([self.surface]), side([self.surface, self.surface]))
 
+    def test_stone_pins_material_changes_but_allows_different_projections_on_one_face(self):
+        surface = dict(positions=[0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0],
+                       uv=[.05, .01, .49, .49, .49, .1, .51, .1], quadrants=True)
+        self.assertEqual(CATALOG["atlas_locks"](surface).tolist(), [0, 0, 1, 1])
+
+    def test_stone_rejects_even_short_edges_between_texture_quadrants(self):
+        surface = dict(self.surface, material="setpiece_stone", quadrants=True,
+                       uv=[.48, .1, .49, .1, .49, .2, .48, .2, .51, .1],
+                       positions=self.surface["positions"] + [1, 0, 0])
+        screen = CATALOG["screen"]
+        self.assertEqual(screen(surface, 1, [self.square], True, None, None, True)[0], 0)
+        failures, locks = screen(surface, 1, [[0, 4, 2, 0, 2, 3]], True, None, None, True)
+        self.assertEqual(failures, 1)
+        self.assertEqual(locks.tolist(), [1, 0, 1, 0, 1])
+
     def test_cutouts_are_never_simplified(self):
         self.surface["cutout"] = True
         self.assertEqual(CATALOG["checked"](self.surface, 1, None), ([], 0))
@@ -100,6 +115,14 @@ class CatalogTests(unittest.TestCase):
     def test_atlas_locks_only_positions_with_distinct_uvs(self):
         surface = dict(positions=[0, 0, 0, 1, 0, 0] * 2, uv=[0, 0, .1, 0, .5, 0, .1, 0])
         self.assertEqual(CATALOG["atlas_locks"](surface).tolist(), [1, 0, 1, 0])
+
+    def test_pool_locks_the_tinted_water_and_its_contact_with_the_bank(self):
+        surface = dict(positions=[0,.1,0, 1,.1,0, 1,.1,1, 0,.3,1, 0,.1,1],
+                       uv=[.1,.8, .2,.7, .3,.35, .3,.35, .2,.1])
+        self.assertEqual(CATALOG["pool_locks"](surface).tolist(), [1, 1, 1, 0, 0])
+        surface["positions"][1] = .25
+        with self.assertRaisesRegex(ValueError, "level water surface"):
+            CATALOG["pool_locks"](surface)
 
     def test_pond_rejects_texture_stretch_inside_an_unchanged_outline(self):
         # Two coincident vertices at the edge of different atlas islands.
