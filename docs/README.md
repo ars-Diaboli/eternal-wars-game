@@ -77,6 +77,7 @@ Check the [research directory](papers/README.md) for status, area and related de
 | [game-ui-review-2026-12-14.md](papers/game-ui-review-2026-12-14.md) | Visual directions and decisions by game screen |
 | [master-material-library-plan.md](papers/master-material-library-plan.md) | Shared environment materials, deadwood pilot, art contract and batch criteria |
 | [adventure-map-content-gaps.md](papers/adventure-map-content-gaps.md) | Ranked scenery gaps across 19 terrains, game-camera examples and architecture proposals for eight factions |
+| [Scenery fidelity review](papers/scenery-review-2026-12-26/README.md) | Illustrated inventory of 1,772 meshes, geometry and material outliers, and before and after comparisons for 52 landmarks |
 | [asset-reuse-plan.md](papers/asset-reuse-plan.md) | Mesh and texture audit, reusable object parts, composition trials and a plan for the five shipped maps |
 | [asset-reuse-production.md](papers/asset-reuse-production.md) | Nature package measurements, modular interactables and assembled fishing equipment |
 | [material-waves.md](papers/material-waves.md) | Five paired finish trials and their visual and storage costs |

@@ -689,6 +689,9 @@ check the full and light fingerprints and every main/shadow index pair. In debug
 `--geometry-pilot-lods` restores the eight-mesh selection for the fixed pilot comparisons.
 For a partial rebuild append the same comma-separated model stems after the family on
 both `export` and `pack`. Always verify the entire family.
+Explicit lists also accept pilots. Use this route for Heather Court and Sootthorn Brake so the
+[landmark atlases](asset-pipeline.md#springs-vents-ice-and-abandoned-workings) retain their
+quadrant boundaries. Keep the original pilot ordering experiment separate from these shipped levels.
 
 For woody surfaces the generator also tries a small geometry error limit. If a silhouette fails,
 it pins vertices near the mismatched pixels and retries up to three times. It keeps the cheaper

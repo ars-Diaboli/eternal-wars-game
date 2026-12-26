@@ -74,6 +74,7 @@
 | [778](#adr-778-natural-shorelines-on-ponds-lakes-and-mires-2026-12-26) | Natural shorelines on ponds, lakes and mires (2026-12-26) | implemented |
 | [779](#adr-779-geological-ridges-and-weathered-ruins-2026-12-26) | Geological ridges and weathered ruins (2026-12-26) | implemented |
 | [781](#adr-781-eroded-landforms-megaliths-and-ground-cover-finishes-2026-12-26) | Eroded landforms, megaliths and ground cover finishes (2026-12-26) | implemented |
+| [782](#adr-782-distinct-materials-for-springs-volcanic-vents-ice-and-abandoned-workings-2026-12-26) | Distinct materials for springs, volcanic vents, ice and abandoned workings (2026-12-26) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1008,3 +1009,15 @@ Use weathered rock and soil finishes across terrain variants and confine the glo
 Give the remaining [walkable cover](../../docs/technical/asset-pipeline.md#walkable-ground-cover)
 shared grain and material roughness while retaining the existing geometry. Check both distance switches
 and preserve saved map identities, movement and interactions.
+
+### ADR-782: Distinct materials for springs, volcanic vents, ice and abandoned workings (2026-12-26)
+
+**Status**: implemented. Extends ADR-778, ADR-779 and ADR-781.
+
+The [camera review](../../docs/papers/scenery-review-2026-12-26/README.md) found the same stone
+finish on 52 scenery models, including branches, ice and machinery. Rebuild them with
+[family materials](../../docs/technical/asset-pipeline.md#springs-vents-ice-and-abandoned-workings)
+and silhouettes that show the underlying growth, fractures and construction. Seat the three spring
+basins like ponds. Keep hot seams local to active vents, preserve thin shoots and keep texture
+boundaries intact through both reductions. Retain the saved keys, footprints and intake checks.
+The 33–100% window remains a comparison aid. Interactables remain separate.

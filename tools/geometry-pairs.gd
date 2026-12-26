@@ -50,7 +50,7 @@ func review():
         if row.size() == 1 and row[0].is_empty():
             continue
         if not paths.has(row[0]):
-            for path in catalog(row[0]):
+            for path in catalog(row[0], true):
                 paths[path.get_file()] = path
             paths[row[0]] = true
         var name := row[1]

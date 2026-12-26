@@ -23,7 +23,9 @@ internal static class SceneryFit
     public static bool HasLevelWater(string id) =>
         id.StartsWith("scenery.lake.", StringComparison.Ordinal)
         || id.StartsWith("scenery.pond.", StringComparison.Ordinal)
-        || id.StartsWith("scenery.mire.", StringComparison.Ordinal);
+        || id.StartsWith("scenery.mire.", StringComparison.Ordinal)
+        || id is "scenery.ruins.art-landmark-cold-spring" or "scenery.ruins.art-landmark-frost-hollow"
+            or "scenery.ruins.art-landmark-sealed-spring";
 
     public static bool HasSlopingBed(string id) =>
         id.StartsWith("scenery.crater.", StringComparison.Ordinal)

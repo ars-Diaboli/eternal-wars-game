@@ -88,6 +88,30 @@ copy. Run the per-app imports, the scenery tests and both `*-landmarks` smoke sc
 clearance, wall gaps, rotations and the light graphics setting. The editor offers named models directly.
 The generator chooses the base rows only, preserving their weights. See ADR-571.
 
+#### Springs, vents, ice and abandoned workings
+
+Run `python tools/landmarks.py .shots/weathered --weathered` with NumPy, Pillow and SciPy.
+The [52 model keys and occupied cells](../papers/scenery-review-2026-12-26/brief.csv) include
+the large Ember caldera. Its regular `landscapes.py` build uses the same recipe. Copy the GLBs
+and their textures into `models/scenery/`. Keep the existing catalogue rows and import sidecars.
+Use `res://shared/models/nature_tiers.gd` for the shared geometry import and regenerate the
+256 px copies with `tools/model-textures.py` (ADR-782).
+
+- Fit the banks of Cold Spring, Frost Hollow and Sealed Spring with the [level water](#ponds-lakes-and-mires)
+  rules. Keep the flowers, foliage and fruit on curved, double-sided cutouts with a 0.34 threshold.
+- Separate ash, fractured stone, charred wood and melt. Only the five active volcanic models
+  use the 256 px emission mask. Its glow stays within the lower right atlas quadrant.
+- Use separate ice and quartz colours with shared normal and roughness detail. Leave gaps
+  between plates and vary the tilt and exposed faces of crystal clusters.
+- Align wood grain to the beams and sleepers and leave wheel flanges, rope and rails legible.
+  Keep the abandoned workings separate from mines the player can visit.
+
+Each family shares 1024 px colour, normal and packed occlusion, roughness and metallic maps.
+Run `python tools/test_weathered_landmarks.py`, then rebuild the [catalogue levels](geometry.md#regenerate-the-catalog-buffers)
+with the explicit model list. Keep each triangle inside its atlas quadrant at both reductions
+and protect the cutouts. Compare [travel and close views](../papers/scenery-review-2026-12-26/README.md#reworked-landmarks)
+on uneven ground as well as the three silhouettes at 160 and 50 px.
+
 #### Eroded landforms and standing stones
 
 Keep the blocked cells, saved keys, rotations and reflected placements of these 133 scenery

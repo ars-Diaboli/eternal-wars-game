@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
 from geometry_levels import select_cuts
+from landmarks import WEATHERED_MODELS
 from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
@@ -437,7 +438,7 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
 def build(job):
     path, library, complete, misses = job
     pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
-    crag = path.stem in MEGALITHS or path.stem.startswith((
+    crag = path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
         "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
         "scenery_wall_segment", "scenery_fissure_", "scenery_crater_", "scenery_dune_", "scenery_mound_"))
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):

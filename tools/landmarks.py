@@ -13,7 +13,14 @@ import conifers
 import forest_landmarks
 import fungal_landmarks
 import megalith_landscapes
+import spring_landmarks
+import vent_landmarks
+import ice_landmarks
+import workings_landmarks
 from landscapes import ROOT, BIOMES, Land, export, mix, png, rgb, shade, textures
+
+WEATHERED = (spring_landmarks, vent_landmarks, ice_landmarks, workings_landmarks)
+WEATHERED_MODELS = set().union(*(collection.MODELS for collection in WEATHERED))
 
 WAVES = {
     'scenery_landmark_glass_tide': ('ice', '47799f a2dafa f5fbff'),
@@ -289,7 +296,6 @@ IRON=rgb('554c45')
 class Landmark(Land):
     def __init__(self,name,pattern,biome,ground):
         super().__init__(name,pattern,biome)
-        self.ground=ground
         self.cx,self.cz=self.w/2,self.h/2
         if ground=='coal-mine':
             self.rim=rgb('437278')
@@ -364,58 +370,6 @@ class Landmark(Land):
                 self.sedge(x,z,.035,self.u(.08,.27))
             else:
                 self.solid(x,z,.03,.044,.036,self.u(.07,.18),self.top,style='shard')
-    def plant(self,k,x,z,s):
-        u=self.u
-        frost=self.biome=='cold'
-        leaf=rgb('9e5576') if k=='heather' else self.growth
-        if k=='emberbush':
-            leaf=rgb('b53d11')
-        if k in ('moss','heather','bush','berry','emberbush'):
-            for j in range(7):
-                a=tau*j/7
-                d=s*u(.09,.24)
-                p,q=x+cos(a)*d,z+sin(a)*d
-                h=s*u(.16,.42)
-                self.branch((x,z,.02),(p,q,h),s*.022,.006,self.wood,n=5)
-                self.solid(p,q,h*.44,.114*s,.109*s,h*.72,shade(leaf,u(.7,1.3)),a,'chip')
-                if frost:
-                    self.solid(p,q,h,.105*s,.1*s,.071*s,self.top,a,'chip')
-                if k in ('berry','emberbush','heather'):
-                    for v in range(3):
-                        self.solid(p+.077*cos(v*2),q+.077*sin(v*2),h+.026,.036,.034,.054,
-                                   rgb('ea4b33') if k!='heather' else rgb('e297cd'),n=5)
-            return
-        if k=='cone':
-            for j in range(5):
-                self.solid(x,z,.04+s*j*.077,.147*s,.147*s,.13*s,WOOD,j,'shard')
-            return
-        h=s*u(1.09,1.65)
-        if k=='stump':
-            h*=.39
-        wood=self.wood
-        lean=s*u(-.21,.21)
-        base=(x,z,.02)
-        for i in range(7):
-            a=i*tau/7
-            self.branch((x,z,h*.23),(x+s*.32*cos(a),z+s*.32*sin(a),.04),s*.083,.016,wood,n=6)
-        for i in range(4):
-            t=(i+1)/4
-            p=x+lean*t+.051*s*sin(5*t)
-            q=z+.06*s*sin(t*8)
-            tip=(p,q,t*h)
-            self.branch(base,tip,s*(.13-i*.019),s*(.12-i*.023),wood)
-            base=tip
-            if k=='stump':
-                continue
-            for j in range(3):
-                a=t*7+tau*j/3
-                r=s*u(.18,.4)
-                elbow=(p+cos(a)*r,q+sin(a)*r,t*h+.16*s)
-                end=(p+cos(a)*r*1.3,q+sin(a)*r*1.3,t*h+.46*s)
-                self.branch(tip,elbow,.046*s,.028*s,wood,n=6)
-                self.branch(elbow,end,.031*s,.006,wood,n=6)
-                self.branch(elbow,(elbow[0]-.13,elbow[1]+.081,elbow[2]+s*.23),.019,.005,wood,n=5)
-
     def mine(self,k,count):
         cx,cz=self.cx,self.cz
         timber=self.wood
@@ -430,18 +384,6 @@ class Landmark(Land):
                     continue
                 h=.088+(.26*(1+z) if count==3 else 0)
                 beam(-.471,z,h,.471,z,h,.069)
-        elif k=='cart':
-            for i in range(count):
-                z=(i-(count-1)*.5)*.88
-                for j in range(4):
-                    self.solid(cx,cz+z,.284+.107*j,.324+j*.03,.3+j*.024,.106,WOOD,style='block')
-                for side in (-1,1):
-                    for step in (-1,1):
-                        b=z+.242*step
-                        beam(.263*side,b,.246,.352*side,b,.246,.153,IRON)
-                        beam(.243*side,z+.219*step,.297,.423*side,z+.321*step,.725,.033,IRON)
-                for j in range(16):
-                    self.solid(cx+self.u(-.24,.24),cz+z+self.u(-.22,.22),.651,.136,.11,self.u(.12,.29),self.dark)
         elif k=='crib':
             for i in range(8):
                 r=.64-.017*i
@@ -451,18 +393,6 @@ class Landmark(Land):
                     else:
                         beam(-r-.1,s*r,.13+i*.096,r+.1,s*r,.13+i*.096)
             self.solid(cx,cz,.04,.68,.68,1.19,self.dark,n=13)
-        elif k=='frame':
-            h=1.98 if count!=3 else 1.16
-            for s in (-1,1):
-                for v in (-1,1):
-                    beam(.66*s,.59*v,.02,.37*s,.25*v,h,.097)
-                    beam(.62*s,.56*v,.14,-.38*s,.258*v,h-.28,.052)
-                beam(-.56,.31*s,h,.56,.31*s,h,.079)
-            beam(-.51,0,h,.51,0,h,.143,IRON)
-            for j in range(12):
-                a,b=tau*j/12,tau*(j+1)/12
-                beam(.44,.413*cos(a),h+.413*sin(a),.44,.413*cos(b),h+.413*sin(b),.042,IRON)
-                beam(.44,0,h,.44,.416*cos(a),h+.416*sin(a),.02,IRON)
         else:
             for i in range(count):
                 z=-.51+i*.94/max(1,count-1)
@@ -481,7 +411,6 @@ class Landmark(Land):
         count=int(token[len(k):])
         cx,cz=self.cx,self.cz
         u=self.u
-        gold=rgb('e5bc45')
         if k in ('pebble','boulder','scree','twins'):
             for j in range({'pebble':9,'boulder':1,'scree':14,'twins':2}[k]):
                 x,z=next(self.scatter(1,.68))
@@ -493,7 +422,7 @@ class Landmark(Land):
                 self.solid(x,z,.012,r,r*.86,r*(1 if k=='pebble' else u(1.33,2.1)),
                            mix(self.mid,self.top,u(.04,.44)),j,'shard' if k=='scree' else 'rock',12)
             return
-        if k in ('portal','frame','rails','props','cart','crib'):
+        if k in ('portal','rails','crib'):
             self.mine(k,count)
             return
         if k=='pool':
@@ -501,34 +430,11 @@ class Landmark(Land):
             self.turned(cx,cz,.153,.54,.016,[(1,0,.96),(.005,.2,.62)],self.rim,'water')
             return
         for i in range(count):
-            angle=tau*i/count
             f=(i+.5)/count
-            spread=.58 if count>2 else .42
-            x=cx*(1+cos(angle)*spread) if count>1 else cx
-            z=cz*(1+sin(angle)*spread) if count>1 else cz
-            s=u(.73,1.08)*(1.12 if count<3 else .79)
+            # Preserve the shared wave, terrace and windfall placements across rebuilds.
+            u(.73,1.08)
             col=mix(self.mid,self.top,u(.04,.39))
-            if k in ('snag','stump','berry','bush','moss','heather','emberbush','cone'):
-                self.plant(k,x,z,s)
-            elif k in ('arch','dolmen'):
-                z=cz+(i-(count-1)*.5)*.8
-                for d in (-1,1):
-                    for j in range(4):
-                        self.solid(cx+d*.624,z,.245*j-.03,.338,.37,.352,col,n=10)
-                if k=='dolmen':
-                    self.solid(cx,z,1,.985,.544,.36,self.top,n=11)
-                else:
-                    for j in range(9):
-                        a=pi*(j+.5)/9
-                        self.solid(cx+.61*cos(a),z,.891+.462*sin(a),.265,.323,.431,col)
-            elif k in ('vent','chimney'):
-                height=s*(1.68 if k=='chimney' else .58)
-                r=.33*s if count>1 else .672
-                self.turned(x,z,.021,r,height,[(1,0,.5),(.74,.32,.71),(.569,.94,.97),
-                            (.441,1,1.3),(.313,.927,.77),(.218,.48,.28)],col)
-                self.turned(x,z,height*.66,r*.34,.02,[(1,0,1),(.001,1,1)],self.dark,
-                            'magma' if self.ground=='lava' else 'stone')
-            elif k=='wave':
+            if k=='wave':
                 prev=[]
                 for j in range(19):
                     t=j/18
@@ -550,47 +456,12 @@ class Landmark(Land):
                 z=.26+f*(self.h-.52)
                 self.branch((u(.12,.49),z,.14), (self.w-u(.15,.55),z+a,.217+.051*i),.112,.065,self.wood)
                 self.branch((cx,z+a*.5,.167+.025*i),(cx+.29,z+a*.5+.32,.53+.059*i),.061,.016,self.wood)
-            elif k=='roots':
-                self.branch((cx+.28*cos(angle),cz+.25*sin(angle),1.22),(x,z,.035),.083,.022,self.wood)
-            elif k=='stack':
-                for j in range(3):
-                    a=tau*j/3
-                    self.solid(cx+.28*cos(a),cz+.24*sin(a),i*.239,.46-i*.023,.36,.33,col,a+i,'chip',10)
             elif k=='terrace':
                 for j in range(3):
                     self.solid(cx*(.38+.61*j)+u(-.13,.13),cz+.56-f*1.07+u(-.097,.097),-.046,
                                cx*u(.31,.52),u(.32,.54),.18+f*u(.82,1.32),col,u(-.31,.31),'chip',9)
-            elif k=='split':
-                side=1 if i%2 else -1
-                self.solid(cx+side*.441,cz+(i//2)*.416-.231,-.053,.416,.546,s*1.57,col,style='shard',n=11)
-            elif k=='heap':
-                self.solid(x,z,-.052,.81,.76,s*1.26,self.dark,n=15)
-                for j in range(43):
-                    a=j*2.4
-                    r=u(.04,.724)
-                    self.solid(x+r*cos(a),z+r*sin(a),s*(1-r)*1.063,.16,.153,.225,col,a,'chip')
-            elif k in ('pipes','circle','pillar'):
-                if k=='pipes':
-                    x=cx+.202*i**.5*cos(i*2.4)
-                    z=cz+.202*i**.5*sin(i*2.4)
-                r={'pipes':.191,'circle':.174,'pillar':.348}[k]
-                h={'pipes':.422+1.23*(1-f),'circle':.93,'pillar':1.724}[k]*s
-                self.turned(x,z,-.029,r,h,[(1.19,0,.47),(1,.124,.74),(.89,.921,1),
-                            (.71,1,1.18),(.001,1,1.03)],col,n=6 if k=='pipes' else 10)
-            elif k=='fan':
-                self.branch((cx,cz,.064),(x,z,s*(.92+.84*sin(f*pi))),.164,.007,self.growth,n=7)
-            elif k=='ridge':
-                self.solid(.236+f*(self.w-.472),cz+.19*sin(f*6),-.062,.254,.529,
-                           s*(.79+.992*sin(f*pi)),col,.294,'shard',9)
             else:
-                x,z=next(self.scatter(1,.75))
-                r,h,style={
-                    'slab':(.562,.354,'block'),'clinker':(.339,.49,'rock'),'coal':(.271,.38,'chip'),
-                    'ice':(.32,.68,'shard'),'stone':(.48,.75,'rock'),'needle':(.214,1.91,'needle'),
-                    'sulfur':(.237,.36,'chip'),'embers':(.226,.23,'chip'),'spire':(.351,2.16,'needle')
-                }[k]
-                tint={'sulfur':gold,'embers':rgb('dc5524'),'coal':self.dark,'ice':rgb('90cfec')}.get(k,col)
-                self.solid(x,z,-.038,r*s,r*.83,s*h,tint,angle,style,10)
+                raise ValueError(f'No shared landmark recipe for {token}')
 
 
 def entries():
@@ -625,7 +496,7 @@ def build(job):
     folder,model,pattern,family,grounds,recipe=job
     if model in megalith_landscapes.MODELS:
         return megalith_landscapes.build(folder / (model+'.glb'), pattern, family, export)
-    for collection in (forest_landmarks, fungal_landmarks):
+    for collection in (forest_landmarks, fungal_landmarks, *WEATHERED):
         if model in collection.MODELS:
             return collection.build(*job)
     if recipe in habitats.FAMILIES:
@@ -688,16 +559,17 @@ def main():
     selection.add_argument('--shared',action='store_true',help='Only build the shared landmarks and their textures')
     selection.add_argument('--woodland',action='store_true',help='Only build forest and fungal landmarks and their textures')
     selection.add_argument('--megaliths',action='store_true',help='Only build boulders, henges and arches')
+    selection.add_argument('--weathered',action='store_true',help='Only build springs, volcanic landmarks, ice and abandoned workings')
     args=parser.parse_args()
     folder=args.out
     folder.mkdir(exist_ok=True,parents=True)
     (folder/'textures').mkdir(exist_ok=True)
-    if not (args.woodland or args.megaliths):
+    if not (args.woodland or args.megaliths or args.weathered):
         textures(folder/'textures')
         wave_textures(folder/'textures')
         mineral_textures(folder/'textures')
         conifers.needles(folder/'textures')
-    if not args.woodland:
+    if not (args.woodland or args.weathered):
         # Also stage the shared maps used by alternate finishes in the preview.
         from crag_materials import materials as crag_maps
         from drift_materials import materials as drift_maps
@@ -705,9 +577,12 @@ def main():
         drift_maps(folder/'textures')
         if args.megaliths:
             mineral_textures(folder/'textures')
-    if not (args.shared or args.megaliths):
+    if not (args.shared or args.megaliths or args.weathered):
         forest_landmarks.textures(folder/'textures')
         fungal_landmarks.textures(folder/'textures')
+    if not (args.shared or args.woodland or args.megaliths):
+        for collection in WEATHERED:
+            collection.textures(folder/'textures')
     data=ROOT/'src/Core/data'
     with (data/'scenery.csv').open(encoding='utf-8-sig') as source:
         shapes={r['id']:r['footprint'] for r in csv.DictReader(source)}
@@ -751,8 +626,15 @@ def main():
             if model in shared or args.shared:
                 continue
             jobs.append((folder,model,pattern,family,grounds,recipe))
-    if args.woodland or args.megaliths:
-        selected=megalith_landscapes.MODELS if args.megaliths else forest_landmarks.MODELS | fungal_landmarks.MODELS
+    if args.woodland or args.megaliths or args.weathered:
+        if args.weathered:
+            # The large caldera normally comes from the terrain pack. Include its mesh
+            # in this material batch without duplicating its catalogue row.
+            jobs.append((folder, 'scenery_volcano_large_fire_caldera', shapes['scenery.volcano.large'],
+                         'fire', BIOMES['fire'][0], 'caldera'))
+            selected = WEATHERED_MODELS
+        else:
+            selected=megalith_landscapes.MODELS if args.megaliths else forest_landmarks.MODELS | fungal_landmarks.MODELS
         jobs=[job for job in jobs if job[1] in selected]
         assert {job[1] for job in jobs}==selected
     assert len(set(j[1] for j in jobs))==len(jobs)

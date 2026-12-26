@@ -1,0 +1,53 @@
+id,model,family,footprint,width,depth,height,travel_px,travel_target,lod0_cap,quarter_cell,original_lod0
+39,scenery_landmark_bearberry_bank,Springs and winter plants,BB/BB,2,2,0.513,125.62,6400,10000,12000,6577
+47,scenery_landmark_bramble_river_stones,Springs and winter plants,B,1,1,0.444,64.85,1600,3000,2000,3316
+58,scenery_landmark_cold_spring,Springs and winter plants,BBB/BBB/BBB,3,3,0.497,182.64,10000,14000,18000,9624
+60,scenery_landmark_crows_nest,Springs and winter plants,BB/BB,2,2,0.614,123.95,6400,10000,12000,6371
+70,scenery_landmark_frost_hollow,Springs and winter plants,BBB/BBB/BBB,3,3,0.488,184.51,10000,14000,18000,10217
+79,scenery_landmark_heather_court,Springs and winter plants,BB/BB,2,2,0.779,123.57,6400,10000,16000,14032
+80,scenery_landmark_hoarfrost_thicket,Springs and winter plants,BB/BB,2,2,0.644,123.47,6400,10000,12000,9382
+83,scenery_landmark_moorland_steps,Springs and winter plants,BB/BB,2,2,0.947,121.93,6400,10000,16000,12090
+95,scenery_landmark_red_winterberries,Springs and winter plants,BB/BB,2,2,0.696,125.21,6400,10000,12000,12985
+105,scenery_landmark_sealed_spring,Springs and winter plants,BBB/BBB/BBB,3,3,0.641,183.3,10000,14000,27000,5361
+114,scenery_landmark_snowshoe_thicket,Springs and winter plants,BB/BB,2,2,0.71,124.65,6400,10000,12000,9953
+115,scenery_landmark_sootthorn_brake,Springs and winter plants,BB/BB,2,2,0.525,124.31,6400,10000,12000,13837
+125,scenery_landmark_white_antlers,Springs and winter plants,BBB/BBB/BBB,3,3,1.723,191.57,10000,14000,63000,13949
+134,scenery_landmark_winter_nest,Springs and winter plants,BB/BB,2,2,0.739,123.92,6400,10000,12000,6923
+38,scenery_landmark_ashen_chimneys,Volcanic landmarks,BB/BB,2,2,1.525,129.05,6400,10000,28000,6077
+40,scenery_landmark_black_slag_heap,Volcanic landmarks,BBB/BBB/BBB,3,3,1.376,182.31,10000,14000,54000,6531
+43,scenery_landmark_blister_field,Volcanic landmarks,BB/BB,2,2,0.631,124.77,6400,10000,12000,6041
+52,scenery_landmark_burnt_orchard,Volcanic landmarks,BBB/BBB/BBB,3,3,1.783,195.21,10000,14000,72000,11489
+56,scenery_landmark_cinderwood_stump,Volcanic landmarks,BB/BB,2,2,0.686,123.59,6400,10000,12000,9505
+57,scenery_landmark_coalwood_skeletons,Volcanic landmarks,BBB/BBB/BBB,3,3,1.363,184.16,10000,14000,54000,10289
+73,scenery_landmark_furnace_crown,Volcanic landmarks,BB/BB,2,2,1.691,131.32,6400,10000,28000,5781
+77,scenery_landmark_glass_jaws,Volcanic landmarks,BB/BB,2,2,1.983,134.6,6400,10000,32000,5198
+87,scenery_landmark_petrified_grove,Volcanic landmarks,BBB/BBB/BBB,3,3,1.332,185.73,10000,14000,54000,8945
+93,scenery_landmark_pyre_of_roots,Volcanic landmarks,BB/BB,2,2,0.769,126.1,6400,10000,16000,6329
+101,scenery_landmark_riven_forge,Volcanic landmarks,BB/BB,2,2,1.772,132.16,6400,10000,32000,5600
+110,scenery_landmark_smothered_hearth,Volcanic landmarks,BB/BB,2,2,2.2,135.82,6400,10000,34000,8269
+228,scenery_volcano_large_fire_caldera,Volcanic landmarks,.BBB./BBBBB/BBBBB/BBBBB/.BBB.,5,5,2.266,302.22,10000,20000,189000,10153
+44,scenery_landmark_blue_archipelago,Ice and crystal landmarks,BB/BB,2,2,1.987,126.12,6400,10000,32000,5601
+45,scenery_landmark_blue_crystal_spray,Ice and crystal landmarks,BB/BB,2,2,1.505,125.93,6400,10000,28000,6389
+62,scenery_landmark_driftwood_prison,Ice and crystal landmarks,BBB/BBB/BBB,3,3,1.497,187.65,10000,14000,54000,9113
+63,scenery_landmark_dripstone_organ,Ice and crystal landmarks,BBB/BBB/BBB,3,3,1.763,182.57,10000,14000,72000,5865
+67,scenery_landmark_floes_at_anchor,Ice and crystal landmarks,BB/BB,2,2,0.769,128.01,6400,10000,16000,5315
+68,scenery_landmark_flowstone_cataract,Ice and crystal landmarks,BBB/BBB,3,2,1.716,188.65,10000,14000,42000,7102
+74,scenery_landmark_geode_cluster,Ice and crystal landmarks,BB/BB,2,2,2.168,137.89,6400,10000,34000,5583
+76,scenery_landmark_glacier_teeth,Ice and crystal landmarks,BBB/BBB,3,2,1.644,152.91,6400,10000,42000,5254
+92,scenery_landmark_polar_crown,Ice and crystal landmarks,BBB/BBB/BBB,3,3,1.518,182.31,10000,14000,63000,5415
+94,scenery_landmark_quartz_sanctuary,Ice and crystal landmarks,BBB/BBB/BBB,3,3,1.918,187.18,10000,14000,72000,5561
+98,scenery_landmark_rime_needles,Ice and crystal landmarks,BB/BB,2,2,2.716,141.02,6400,10000,38000,5290
+106,scenery_landmark_shattered_shelf,Ice and crystal landmarks,BB/BB,2,2,2.513,134.13,6400,10000,38000,5371
+119,scenery_landmark_sunken_copse,Ice and crystal landmarks,BBB/BBB/BBB,3,3,1.732,190.18,10000,14000,63000,11459
+126,scenery_landmark_whitewater_breach,Ice and crystal landmarks,BB/BB,2,2,2.063,146.13,6400,10000,34000,6074
+129,scenery_landmark_wind_cut_obelisk,Ice and crystal landmarks,BB/BB,2,2,2.157,131.9,6400,10000,34000,5062
+133,scenery_landmark_winter_jaws,Ice and crystal landmarks,BBB/BBB/BBB,3,3,0.835,183.21,10000,14000,36000,5865
+41,scenery_landmark_blackstone_span,Abandoned workings,BBB/BBB,3,2,1.908,161.56,10000,14000,48000,6204
+49,scenery_landmark_broken_incline,Abandoned workings,BBB/BBB,3,2,1.393,161.35,10000,14000,36000,5405
+50,scenery_landmark_broken_winch,Abandoned workings,BBB/BBB,3,2,2.538,167.48,10000,14000,57000,7319
+61,scenery_landmark_derelict_trestle,Abandoned workings,BBB/BBB,3,2,1.391,160.63,10000,14000,36000,5825
+82,scenery_landmark_lost_ore_tram,Abandoned workings,BBB/BBB,3,2,1.538,159.71,6400,14000,42000,9361
+90,scenery_landmark_pit_props_stockpile,Abandoned workings,BBB/BBB,3,2,1.443,162.72,10000,14000,36000,5886
+91,scenery_landmark_pithead_gallows,Abandoned workings,BBB/BBB,3,2,2.538,167.48,10000,14000,57000,6105
+102,scenery_landmark_ruined_hoist,Abandoned workings,BBB/BBB,3,2,1.718,172.74,10000,14000,42000,6245
+124,scenery_landmark_twin_wagons,Abandoned workings,BBB/BBB,3,2,1.067,151.65,6400,10000,30000,7509

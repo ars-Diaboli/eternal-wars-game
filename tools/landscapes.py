@@ -15,7 +15,7 @@ import json
 import random
 import struct
 import zlib
-from math import cos, sin, tau, pi, sqrt, atan2, hypot, floor
+from math import cos, sin, tau, floor
 from pathlib import Path
 
 import numpy as np
@@ -148,7 +148,7 @@ def textures(out, *, walls=False):
                 png(out/'rift_emission.png', emission)
 
 
-def export(path, points, faces, *, regions=None, detail=None, cutout=None):
+def export(path, points, faces, *, regions=None, detail=None, cutout=None, emission=None):
     """One indexed surface per material. Vertex colours store local mineral bands and occlusion."""
     blob = bytearray()
     accessors, views, primitives, mats = [], [], [], []
@@ -221,11 +221,11 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None):
         if name == 'stone':
             props.update(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=2))
             mat.update(normalTexture=dict(index=1, scale=.77), occlusionTexture=dict(index=2))
+            if emission is not None:
+                mat.update(emissiveFactor=[.95, .53, .25], emissiveTexture=dict(index=emission))
         if name == 'leaves' and cutout:
             props.update(baseColorTexture=dict(index=3))
             mat.update(alphaMode='MASK', alphaCutoff=cutout)
-        if name == 'magma':
-            mat.update(emissiveFactor=[.95, .15, .005])
         mats.append(mat)
     doc = dict(asset=dict(version='2.0', generator='Eternal Wars landscapes.py'), scene=0,
                scenes=[dict(nodes=[0])], nodes=[dict(mesh=0, name=path.stem)], meshes=[dict(primitives=primitives)],
@@ -311,94 +311,6 @@ class Land:
             d = self.add(x+h*.32*c, z+h*.32*s, y+h*.72, self.growth)
             e = self.add(x+h*.62*c, z+h*.62*s, y+h, mix(self.growth, self.top, .57))
             self.faces.setdefault('leaves', []).extend([(a, b, d), (d, b, e)])
-
-    def volcano(self, variant):
-        """Continuous relief over a union of squares, with a skirt only inside the mask."""
-        w, h, u = self.w, self.h, self.u
-        count = len(self.cells)
-        density = min(19, int(sqrt((7600 if count >= 12 else 4800)/(count*2))))
-        cx, cz = w*.5, h*.5
-        phase = u(0, tau)
-        shifted = bool(variant)
-        holes = [(i+.5, j+.5) for i in range(w) for j in range(h) if (i, j) not in self.cells]
-
-        def field(x, z):
-            a, b = (x-cx)/cx, (z-cz)/cz
-            r = hypot(a, b)
-            ang = atan2(b, a)
-            t = phase + 1.4*x + 1.6*z
-            wave = sin(6*x+sin(t))*cos(4*z+phase)+.47*sin(11*x+9*z+phase)+.22*cos(22*z-17*x)
-            margin = min(x, z, w-x, h-z)
-            for ex, ez in holes:
-                margin = min(margin, hypot(max(0, abs(x-ex)-.5), max(0, abs(z-ez)-.5)))
-            # Round the outer corners of the cell mask before scattering shoreline stones.
-            corner = 0
-            for dx in (-1, 1):
-                for dz in (-1, 1):
-                    if (floor(x+dx*.33), floor(z)) not in self.cells and (floor(x), floor(z+dz*.33)) not in self.cells:
-                        corner = .12
-            border = margin-.094-.053*wave-corner
-            edge = max(0, min(1, border*2.7))
-            r += .052*wave+.046*sin(5*ang+phase)
-            skin = 'stone'
-            lip = .24 + (.11 if shifted else 0)
-            f = min((r-lip+.135)*8, (.85-r)/(.85-lip))
-            y = .055+max(0, f)*(.95+.099*wave+.09*sin(7*ang+phase))*(w*.39)
-            if r < lip-.08:
-                skin = 'magma'
-                y = .15
-            elif r < lip:
-                y = .15 + (y-.15)*((r-lip+.08)/.08)
-
-            y = max(-.10, y*min(1, max(0, border*6))-.081*max(0, 1-edge*4))
-            if skin == 'magma':
-                colour = rgb('ffbb36')
-            else:
-                hue = min(1, max(0, .39+y*.42+.16*wave+.12*cos(23*y-4*x+z)))
-                colour = mix(self.dark, self.mid, min(1, hue*1.32))
-                if hue > .73:
-                    colour = mix(self.mid, self.top, (hue-.73)*3.58)
-                if self.biome == 'cold' and hue > .56:
-                    colour = mix(colour, self.top, .81)
-                if self.biome in ('green', 'wet', 'moor') and .25 < hue < .63:
-                    colour = mix(colour, self.growth, .52)
-            return y, colour, skin
-
-        grid = {}
-        for i, j in self.cells:
-            for a in range(i*density, (i+1)*density+1):
-                for b in range(j*density, (j+1)*density+1):
-                    if (a, b) not in grid:
-                        x, z = a/density, b/density
-                        if a % density:
-                            x += u(-.22,.22)/density
-                        if b % density:
-                            z += u(-.22,.22)/density
-                        y, colour, skin = field(x, z)
-                        grid[a, b] = self.add(x, z, y, colour), skin
-                    if a > i*density and b > j*density:
-                        quads = (grid[a-1, b-1], grid[a-1, b], grid[a, b], grid[a, b-1])
-                        for triangle in ((0,1,2), (0,2,3)):
-                            faces = [quads[k] for k in triangle]
-                            if all(self.pts[idx][1] <= 0 for idx,_ in faces):
-                                continue
-                            surface = max(set(s for _,s in faces), key=lambda s: (sum(v == s for _, v in faces), s))
-                            if surface == 'magma' and any(s != surface for _, s in faces):
-                                surface = 'stone'
-                            self.faces.setdefault(surface, []).append(tuple(k for k,_ in faces))
-
-        for i, j in self.cells:
-            x, z = i+u(.43,.57), j+u(.43,.57)
-            # Talus and fractured edges.
-            for k in range(14 if count < 10 else 9):
-                x, z = i+u(.112,.888), j+u(.112,.888)
-                y, colour, skin = field(x, z)
-                if y < 0 or skin == 'magma':
-                    continue
-                s = min(.72*min(x-i, i+1-x, z-j, j+1-z), u(.053,.184))
-                tint = mix(colour, self.rng.choice([self.mid, self.top, self.mid]), u(.12,.79))
-                self.solid(x, z, y-s*.79, s, s*u(.47,.95), s*u(.99,1.84), tint, u(0,tau), 'chip', 5)
-
 
 def selections(biome):
     # Fifteen universal footprints, then region-specific combinations.
@@ -529,9 +441,9 @@ def main():
                             build(args.out/(mesh+'.glb'), row['footprint'], base, export)
                         else:
                             assert kind == 'volcano'
-                            scene = Land(mesh, row['footprint'], base)
-                            scene.volcano(variant)
-                            export(args.out/(mesh+'.glb'), scene.pts, scene.faces)
+                            import vent_landmarks
+                            vent_landmarks.textures(args.out/'textures')
+                            vent_landmarks.build(args.out, mesh, row['footprint'], base, grounds, 'caldera')
                     label = display_name(biome, kind, size, suffix)
                     writer.writerow([name, row['id'], '; '.join(grounds.split()), row['footprint'], label])
                     total += 1
