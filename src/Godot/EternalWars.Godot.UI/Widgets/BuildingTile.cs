@@ -47,8 +47,8 @@ public partial class BuildingTile : Button
         content.AddChild(box2);
         AddChild(content);
         content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        // A Button measures its own caption, not its children. Include all five resources on a high-tier
-        // dwelling in the Hall's scrollable width, even when the chosen font has wider figures.
+        // A Button measures its own caption, not its children. Include the whole price in the Hall's scrollable
+        // width, even when the chosen font has wider figures.
         void Fit() => CustomMinimumSize = CustomMinimumSize.Max(content.GetCombinedMinimumSize());
         Ready += Fit;
         content.MinimumSizeChanged += Fit;
@@ -95,14 +95,27 @@ public partial class BuildingTile : Button
         });
         if (cost is { } price && status is not (BuildingStatus.Complete or BuildingStatus.Closed or BuildingStatus.Refused))
         {
-            var row = new CostLabel(price, treasury, size: UiIcons.ButtonSize)
+            foreach (var part in PriceRows(price))
             {
-                MouseFilter = MouseFilterEnum.Ignore,
-                Alignment = BoxContainer.AlignmentMode.Center,
-            };
-            row.AddThemeConstantOverride("separation", 2);
-            box2.AddChild(row);
+                var row = new CostLabel(part, treasury, size: UiIcons.ButtonSize)
+                {
+                    MouseFilter = MouseFilterEnum.Ignore,
+                    Alignment = BoxContainer.AlignmentMode.Center,
+                };
+                row.AddThemeConstantOverride("separation", 2);
+                box2.AddChild(row);
+            }
         }
+    }
+
+    /// <summary>
+    /// A price of more than three resources stands in two rows, the magic resources under the rest: a high-tier dwelling asks for all six
+    /// (ADR-764), and one row of them would push the last tier out of a small window.
+    /// </summary>
+    private static IEnumerable<ResourceSet> PriceRows(ResourceSet price)
+    {
+        var magic = new ResourceSet(Crystal: price.Crystal, Mercury: price.Mercury, Sulfur: price.Sulfur);
+        return magic.IsEmpty || Enum.GetValues<ResourceType>().Count(r => price[r] > 0) <= 3 ? [price] : [price - magic, magic];
     }
 
     /// <summary>The state the tile shows.</summary>

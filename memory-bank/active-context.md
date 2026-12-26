@@ -20,6 +20,8 @@
   Review [natural forms and weathering](../docs/papers/asset-reuse-production.md#natural-forms-and-weathering)
   and [winter, industry and ruins](../docs/papers/asset-reuse-production.md#winter-industry-and-ruins)
   at travel zoom. Next review the [remaining seven pieces](../docs/papers/asset-reuse-production.md#remaining-families).
+- **Town prices** (ADR-764). Follow the [rules for a building's price](../docs/design/towns-and-economy.md#building-prices)
+  when adding or changing one. Nobody has played them yet; a short tournament is the first thing to look at.
 - **Battle reports** (ADR-760). A battle no person fights opens only [where the player sees it](../docs/design/presentation/battle.md#battle-screen).
   A smoke script that ends a turn needs an Enter only for a computer's battle in sight.
 - **Battle controls**. Repeat the [focus and cancellation checks](../docs/papers/battle-scene-plan.md#battle-input-and-compatibility)
@@ -46,7 +48,8 @@
 
 ## Open work
 
-- Measure tier-five and ability upgrade worth (ADR-507). Investigate the prologue seed 1 stall.
+- Measure tier-five and ability upgrade worth (ADR-507). Investigate the prologue's stall, about one
+  seed in five (seed 2 now).
   Border Watch's story remains provisional.
 - Human checks remain for Ember March, prologue lessons and the editor's 15-minute first-use test.
 - Use matching LAN builds for view schema changes. Keep remaining decisions in

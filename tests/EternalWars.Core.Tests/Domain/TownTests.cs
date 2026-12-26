@@ -69,7 +69,7 @@ public class TownTests
 
         var before = blue.Resources;
         session.Execute(new BuildCommand(Blue, town.Id, BuiltInBuildings.Blacksmith)).ThrowIfRejected();
-        Assert.Equal(before - new ResourceSet(Gold: 1000, Lumber: 5, Ore: 5), blue.Resources);
+        Assert.Equal(before - new ResourceSet(Gold: 1000, Lumber: 5), blue.Resources);
         Assert.Contains("already built", session.Execute(new BuildCommand(Blue, town.Id, BuiltInBuildings.Fort)).Error);
 
         NextDay(session);
@@ -504,12 +504,41 @@ public class TownTests
         Assert.Equal(GameStateDigest.Describe(session.State), GameStateDigest.Describe(replayed.State));
     }
 
+    [Theory]
+    [InlineData(1, 500, 1_000)]
+    [InlineData(2, 1_200, 2_000)]
+    [InlineData(3, 2_500, 4_000)]
+    [InlineData(4, 5_000, 7_500)]
+    [InlineData(5, 15_000, 20_000)]
+    public void Dwellings_CostAsInHoMM_TheTopTierFarMoreThanTheRest(int tier, int build, int upgrade)
+    {
+        // ADR-764: each tier at least twice the one below, the top tier more than the Capitol.
+        var catalog = BuildingCatalog.Default;
+
+        Assert.Equal((build, upgrade), (catalog.Get(BuiltInBuildings.Dwelling(tier), 1).Cost.Gold, catalog.Get(BuiltInBuildings.Dwelling(tier), 2).Cost.Gold));
+        Assert.True(tier == 1 || build >= 2 * catalog.Get(BuiltInBuildings.Dwelling(tier - 1), 1).Cost.Gold);
+        Assert.Equal(tier == 5, build > catalog.Get(BuiltInBuildings.TownHall, BuiltInBuildings.CapitolLevel).Cost.Gold);
+    }
+
     [Fact]
-    public void BuildingTable_HasTheDraftCosts_AndRejectsBrokenLevels()
+    public void TheFirstDwelling_NeedsOnlyGold_AndTheNormalStartHoldsTheMagicResourcesOfTheTopTwo()
+    {
+        // ADR-764: a player out of lumber still raises a first dwelling; no start is sure of a mine of each magic resource, so the
+        // starting stock must do for one tier-4 and the tier-5 dwelling.
+        var catalog = BuildingCatalog.Default;
+        var first = catalog.Get(BuiltInBuildings.Dwelling(1), 1).Cost;
+        var top = catalog.Get(BuiltInBuildings.Dwelling(4), 1).Cost + catalog.Get(BuiltInBuildings.Dwelling(5), 1).Cost;
+        var start = StartingResources.For(Difficulty.Normal);
+
+        Assert.Equal(new ResourceSet(Gold: first.Gold), first);
+        Assert.All(new[] { ResourceType.Crystal, ResourceType.Mercury, ResourceType.Sulfur }, r => Assert.True(top[r] <= start[r]));
+    }
+
+    [Fact]
+    public void BuildingTable_NamesItsRequirements_AndRejectsBrokenLevels()
     {
         var catalog = BuildingCatalog.Default;
 
-        Assert.Equal(new ResourceSet(Gold: 4000, Lumber: 8, Ore: 8, Mercury: 2), catalog.Get(BuiltInBuildings.Dwelling(4), 2).Cost);
         Assert.Equal(new ResourceSet(Gold: 2000), catalog.Get(BuiltInBuildings.TownHall, 3).Income);
         Assert.Equal([new BuildingRequirement(BuiltInBuildings.Tavern, 1)], catalog.Get(BuiltInBuildings.Fort, 1).Requires);
         Assert.DoesNotContain(catalog.TownBuildings, b => b.Value.StartsWith("dwelling", StringComparison.Ordinal));

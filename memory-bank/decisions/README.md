@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-764**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-765**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -11,7 +11,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [architecture.md](architecture.md) | The engine, the three tiers, events, commands and replays, the map and save formats, code structure, localisation, code reviews and refactors. | 79 |
 | [adventure-map.md](adventure-map.md) | The grid, terrain classes and movement, roads, map objects and catalogues, neutral guards, fog-of-war rules, scouting, week events, the Grail. | 38 |
 | [map-events.md](map-events.md) | Pandora's Box, the event tree (triggers, conditions, actions), quests and quest objects, loops, campaign variables. | 11 |
-| [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 33 |
+| [towns-and-economy.md](towns-and-economy.md) | Resources and income, town groups and rosters, creatures, buildings and the tech tree, dwellings and caravans, unique buildings. | 34 |
 | [heroes.md](heroes.md) | Primary stats, skills and levels, specialties, Necromancy, governors, the tavern. | 24 |
 | [artifacts.md](artifacts.md) | Artifact slots, tiers and effects, assembled relics, the exchange screen. | 11 |
 | [magic.md](magic.md) | Schools, spell levels and ranks, guilds and spell books, scrolls, every battle and adventure spell. | 12 |
@@ -797,3 +797,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [761](presentation-interface.md#adr-761-a-players-hero-walks-a-step-at-a-time-and-a-new-order-interrupts-it-owner-2026-12-25) | presentation-interface | A player's hero walks a step at a time, and a new order interrupts it (owner, 2026-12-25) | implemented |
 | [762](presentation-interface.md#adr-762-a-lookouts-view-and-a-towns-gift-are-lines-on-the-status-bar-owner-2026-12-26) | presentation-interface | A lookout's view and a town's gift are lines on the status bar (owner, 2026-12-26) | implemented |
 | [763](presentation-rendering.md#adr-763-reviewed-geometry-exceptions-for-adventure-interactables-2026-12-22) | presentation-rendering | Reviewed geometry exceptions for adventure interactables (2026-12-22) | implemented |
+| [764](towns-and-economy.md#adr-764-town-building-prices-after-homm3-and-homm5-owner-adr-046-2026-12-26) | towns-and-economy | Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26) | implemented (2026-12-26). Supersedes ADR-046's prices; *(proposal)* marks the agent's fill-ins. |

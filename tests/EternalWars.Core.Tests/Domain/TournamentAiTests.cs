@@ -231,7 +231,7 @@ public class TournamentAiTests
 
     [Theory]
     [InlineData(null, true)]
-    [InlineData(28, true)] // 27 days of a lumber and an ore pay back the silo's 3750 gold's worth
+    [InlineData(28, true)] // 27 days of a lumber and an ore pay back the silo's 5625 gold's worth
     [InlineData(14, false)] // 13 days do not: the blacksmith instead
     public void ABuildingThatOnlyAddsIncome_IsBuiltWhenItPaysBeforeTheBattle(int? days, bool silo)
     {
@@ -276,7 +276,7 @@ public class TournamentAiTests
     {
         var state = Map(30, heroX: 20, days: days, tournament: days is not null);
         var town = AddTown(state, TownIds.Haven, 0, 0, Blue);
-        state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 3000, Lumber: 10, Ore: 10);
+        state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 4000, Lumber: 10, Ore: 10);
         var session = Start(state);
         var ai = new AdventureAi(session, controlHumanSlots: true);
 

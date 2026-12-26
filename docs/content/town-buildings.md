@@ -3,7 +3,7 @@
 Every town building, what it costs, what it needs and what it does, and the creature dwellings of each playable town.
 Rules: ADR-030 (7 of 9 dwellings), ADR-046 (building list), ADR-050 (towns in play), ADR-054 (caravan, map
 dwellings), ADR-056 (blacksmith), ADR-060 (tavern), ADR-063 (governors and Stewardship), ADR-070 (per-town lists, Capitol,
-Brotherhood price, Necromancy Amplifier), ADR-071 (growth buildings, guild offers, spell book, warcry building), ADR-112 (growth buildings and the war lodge built, per-town rows). All towns share one building list, except their own growth buildings, the Necropolis's Necromancy Amplifier and Stronghold and Bestiary's war lodge in place of the mage guild (the table gives a town its own rows, ADR-074); their dwellings come from their creature lines. Numbers are a draft.
+Brotherhood price, Necromancy Amplifier), ADR-071 (growth buildings, guild offers, spell book, warcry building), ADR-112 (growth buildings and the war lodge built, per-town rows), ADR-764 (prices after HoMM3 and HoMM5). All towns share one building list, except their own growth buildings, the Necropolis's Necromancy Amplifier and Stronghold and Bestiary's war lodge in place of the mage guild (the table gives a town its own rows, ADR-074); their dwellings come from their creature lines. Numbers are a draft.
 
 Sources: `src/Core/data/buildings.csv` (columns in
 [development.md](../technical/development.md#editing-town-buildings)) and `creatures.csv`, embedded in core (ADR-071). Update the
@@ -29,29 +29,29 @@ Status: ✅ works in play · ⏳ built and paid for, effect waits for a feature 
 
 | Id | Level | Name | Cost | Requires | Income a day |
 |---|---|---|---|---|---|
-| `town-hall` | 1 | Village Hall | 2 500 gold, lumber 5, ore 5 | – | gold 500 |
-| `town-hall` | 2 | Town Hall | 5 000 gold, lumber 10, ore 10 | blacksmith 1, marketplace 1, mage-guild 1 | gold 1000 |
-| `town-hall` | 3 | City Hall | 10 000 gold, lumber 20, ore 20 | fort 2 | gold 2000 |
-| `town-hall` | 4 | Capitol | 15 000 gold, lumber 25, ore 25 (placeholder) | fort 3, six dwellings of tiers 1–4 (in code, ADR-291) | gold 4000 (placeholder) |
-| `fort` | 1 | Fort | 1 500 gold, lumber 5, ore 5 | tavern 1 | – |
+| `town-hall` | 1 | Village Hall | 1 000 gold, lumber 5, ore 5 | – | gold 500 |
+| `town-hall` | 2 | Town Hall | 2 500 gold | blacksmith 1, marketplace 1, mage-guild 1 | gold 1000 |
+| `town-hall` | 3 | City Hall | 5 000 gold | fort 2 | gold 2000 |
+| `town-hall` | 4 | Capitol | 10 000 gold | fort 3, six dwellings of tiers 1–4 (in code, ADR-291) | gold 4000 (placeholder) |
+| `fort` | 1 | Fort | 5 000 gold, lumber 10, ore 10 | tavern 1 | – |
 | `fort` | 2 | Citadel | 3 000 gold, lumber 10, ore 10 | – | – |
-| `fort` | 3 | Castle | 6 000 gold, lumber 15, ore 15 | – | – |
-| `blacksmith` | 1 | Blacksmith | 1 000 gold, lumber 5, ore 5 | – | – |
-| `marketplace` | 1 | Marketplace | 1 250 gold, lumber 5 | – | – |
-| `marketplace` | 2 | Resource Silo | 2 500 gold, lumber 5, ore 5 | – | lumber 1, ore 1 |
-| `mage-guild` | 1 | Mage Guild | 2 000 gold, lumber 5, mercury 2 | – | – |
-| `mage-guild` | 2 | Mage Guild 2 | 3 500 gold, crystal 3, mercury 3 | – | – |
-| `mage-guild` | 3 | Mage Guild 3 | 5 000 gold, crystal 5, sulfur 5 | – | – |
-| `mage-guild` | 4 | Mage Guild 4 | 7 500 gold, crystal 7, mercury 7, sulfur 7 | – | – |
+| `fort` | 3 | Castle | 5 000 gold, lumber 10, ore 10 | – | – |
+| `blacksmith` | 1 | Blacksmith | 1 000 gold, lumber 5 | – | – |
+| `marketplace` | 1 | Marketplace | 500 gold, lumber 5 | – | – |
+| `marketplace` | 2 | Resource Silo | 5 000 gold, ore 5 | – | lumber 1, ore 1 |
+| `mage-guild` | 1 | Mage Guild | 2 000 gold, lumber 5, ore 5 | – | – |
+| `mage-guild` | 2 | Mage Guild 2 | 1 000 gold, lumber 5, ore 5, each magic resource 2 | – | – |
+| `mage-guild` | 3 | Mage Guild 3 | 1 000 gold, lumber 5, ore 5, each magic resource 4 | – | – |
+| `mage-guild` | 4 | Mage Guild 4 | 1 000 gold, lumber 5, ore 5, each magic resource 6 | – | – |
 | `caravan` | 1 | Caravan | 1 000 gold, lumber 5 | town-hall 2 | – |
-| `tavern` | 1 | Tavern | 750 gold, lumber 5 | – | – |
+| `tavern` | 1 | Tavern | 500 gold, lumber 5 | – | – |
 | `tavern` | 2 | Brotherhood | 1 000 gold, ore 5 | fort 1 | – |
 | `necromancy-amplifier` | 1 | Necromancy Amplifier (Necropolis only) | 1 500 gold, mercury 5 | mage-guild 1 | – |
 | `undead-transformer` | 1 | Undead Transformer (Necropolis only) | 1 000 gold, mercury 5 | dwelling-1 1 | – |
 | `observatory` | 1 | Observatory (Academy only) | 2 500 gold, ore 5, mercury 5 | mage-guild 1 | – |
 | `war-lodge` | 1 | War Lodge / Totem Circle (Stronghold / Bestiary only, no mage guild there) | 2 000 gold, lumber 5, ore 5 | – | – |
-| `war-lodge` | 2 | Hall of Warcries / Spirit Totems | 3 500 gold, lumber 5, crystal 3 (Bestiary: sulfur 3) | – | – |
-| `war-lodge` | 3 | Drums of the Horde / Elder Totem | 5 000 gold, lumber 5, crystal 5 (Bestiary: sulfur 5) | – | – |
+| `war-lodge` | 2 | Hall of Warcries / Spirit Totems | 1 000 gold, lumber 5, ore 5, crystal 3 (Bestiary: sulfur 3) | – | – |
+| `war-lodge` | 3 | Drums of the Horde / Elder Totem | 1 000 gold, lumber 5, ore 5, crystal 6 (Bestiary: sulfur 6) | – | – |
 | `growth-1` | 1 | the town's own name (below) | 1 000 gold, lumber 5 | dwelling-1 1 | – (tier 1 +5 a week) |
 | `growth-2` | 1 | the town's own name (below) | 1 500 gold, ore 5, 2 of the town's rare resource | dwelling-2 1 | – (tier 2 +2 a week) |
 
@@ -99,7 +99,7 @@ graph LR
 
 Since every town starts with Village Hall, Fort and Tavern, the shortest way to the Capitol is Blacksmith, Marketplace and
 Mage Guild 1 (Town Hall), then Citadel, City Hall and Castle, the six cheapest dwellings the Capitol needs (both of tiers 1 and 2, one each
-of tiers 3 and 4), and the Capitol: fourteen days and 49 750 gold, 106 lumber, 92 ore and 3 mercury (the fourteen buildings' costs added
+of tiers 3 and 4), and the Capitol: fourteen days and 39 900 gold, 60 lumber, 50 ore and 1 of each magic resource (the fourteen buildings' costs added
 up). Every dwelling needs the Fort (`fort 1` on the `dwelling-*` level-1 rows, ADR-066);
 new towns have it, so this only matters for towns a map places without a fort.
 
@@ -123,15 +123,15 @@ upgradeable.
   tables below are the base growth.
 - Locked-out creatures can still be found in other towns of the same type and in map dwellings (ADR-054).
 
-Every dwelling of a tier costs the same (the `dwelling-1` … `dwelling-5` rows):
+Every dwelling of a tier costs the same (the `dwelling-1` … `dwelling-5` rows; [why these prices](../design/towns-and-economy.md#building-prices)):
 
 | Tier | Build | Upgrade |
 |---|---|---|
 | 1 | 500 gold | 1 000 gold |
-| 2 | 1 000 gold, lumber 2 | 2 000 gold, lumber 4 |
-| 3 | 1 500 gold, lumber 3, ore 3 | 3 000 gold, lumber 6, ore 6 |
-| 4 | 2 000 gold, lumber 4, ore 4, mercury 1 | 4 000 gold, lumber 8, ore 8, mercury 2 |
-| 5 | 2 500 gold, lumber 5, ore 5, mercury 1, crystal 1 | 5 000 gold, lumber 10, ore 10, mercury 2, crystal 2 |
+| 2 | 1 200 gold, lumber 5, ore 5 | 2 000 gold, lumber 5, ore 5 |
+| 3 | 2 500 gold, lumber 5, ore 5 | 4 000 gold, lumber 5, ore 5, each magic resource 1 |
+| 4 | 5 000 gold, lumber 10, ore 10, each magic resource 1 | 7 500 gold, lumber 10, ore 10, each magic resource 3 |
+| 5 | 15 000 gold, lumber 10, ore 10, each magic resource 5 | 20 000 gold, lumber 10, ore 10, each magic resource 8 |
 
 Creature prices below are per creature; full stats are in `creatures.csv`. Each town splits its tier 1–4 lines into **class A** and **class
 B**, one of each a tier (the `category` column, ADR-135); an upgrade has its base's class, tier 5 has none. Necromancy uses it.
@@ -256,7 +256,7 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
   per town with its own name and rare resource, and Stronghold and Bestiary's town hall and (removed) mage guild rows. The unique
   buildings' first set is ADR-126, more per town: TOWN-12. The Grail buildings (ADR-130, ADR-140): one `grail` row with a name per town, raised only by bringing the
   Grail into the town, never bought.
-- The Capitol's cost and income are placeholders.
+- The Capitol's income is a placeholder.
 - **Growth buildings** (ADR-071, TOWN-1; placeholders, built ADR-112): `growth-1` adds **+5 a week** to tier-1 growth (1000 gold +
   5 lumber, needs a tier-1 dwelling), `growth-2` **+2** to tier-2 (1500 gold + 5 ore + 2 of the town's rare resource, needs a tier-2
   dwelling); each dwelling of the tier gets the bonus (ADR-073). Names: Haven Drill Yard / Cloister of Vigil, Sylvan Moonlit Glade /
@@ -268,5 +268,5 @@ B**, one of each a tier (the `category` column, ADR-135); an upgrade has its bas
   Shadow sulfur, the others mercury), needs **mage guild 2**. Names: Chapel of Dawn (Light), Grove of Whispers (Nature), Arcane Archive
   (Arcana), Shadow Library (Shadow), Bone Scriptorium (Death), Brimstone Altar (Chaos); ids `school-<town>`. Each level's spell is picked
   once from the game seed, the town and the school (`MagicRules.SchoolSpells`), not from the game's random numbers. Stronghold and Bestiary get the **war lodge** instead of a mage guild (built ADR-112):
-  War Lodge / Hall of Warcries / Drums of the Horde (Bestiary: Totem Circle / Spirit Totems / Elder Totem), 2000 gold + 5 lumber + 5 ore,
-  3500 + 5 lumber + 3 crystal (Bestiary: sulfur), 5000 + 5 + 5; a visiting hero learns the warcries up to its level (Rally, Intimidate, Terror).
+  War Lodge / Hall of Warcries / Drums of the Horde (Bestiary: Totem Circle / Spirit Totems / Elder Totem), priced as the
+  guild's levels with half their magic resources (table above); a visiting hero learns the warcries up to its level (Rally, Intimidate, Terror).

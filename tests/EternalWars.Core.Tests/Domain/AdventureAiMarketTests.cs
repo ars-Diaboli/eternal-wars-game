@@ -26,20 +26,20 @@ public class AdventureAiMarketTests
         "...........B",
     ];
 
-    // With every dwelling standing, the Resource Silo (marketplace level 2) is next in the build order: 2500 gold, 5 lumber, 5 ore. With
+    // With every dwelling standing, the Resource Silo (marketplace level 2) is next in the build order: 5000 gold and 5 ore (ADR-764). With
     // one marketplace a unit of lumber or ore costs 2500 gold and sells for 25.
-    private const int SiloGold = 2500;
+    private const int SiloGold = 5000;
 
     [Fact]
-    public void TheAi_BuysTheLumberAndOreTheSiloLacks_WhenTheGoldCoversItWithinHalfTheTreasury()
+    public void TheAi_BuysTheOreTheSiloLacks_WhenTheGoldCoversItWithinHalfTheTreasury()
     {
         var (state, town, traded) = Play(new ResourceSet(Gold: 60_000), marketplace: true);
 
         Assert.Equal(2, town.Level(BuiltInBuildings.Marketplace));
         Assert.Equal(
-            [(ResourceType.Lumber, TradeDirection.Buy, 5, 12_500), (ResourceType.Ore, TradeDirection.Buy, 5, 12_500)],
+            [(ResourceType.Ore, TradeDirection.Buy, 5, 12_500)],
             traded.Select(t => (t.Resource, t.Direction, t.Amount, t.Gold)));
-        Assert.True(state.GetPlayer(Blue).Resources.Gold <= 60_000 - 25_000 - SiloGold);
+        Assert.True(state.GetPlayer(Blue).Resources.Gold <= 60_000 - 12_500 - SiloGold);
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class AdventureAiMarketTests
     [Fact]
     public void TheAi_DoesNotBuy_WhenTheTradeWouldTakeMoreThanHalfItsGold()
     {
-        var (_, town, traded) = Play(new ResourceSet(Gold: 40_000), marketplace: true);
+        var (_, town, traded) = Play(new ResourceSet(Gold: 20_000), marketplace: true);
 
         Assert.Empty(traded);
         Assert.Equal(1, town.Level(BuiltInBuildings.Marketplace));
@@ -63,18 +63,18 @@ public class AdventureAiMarketTests
     [Fact]
     public void TheAi_SellsSpareLumber_WhenOnlyGoldIsMissing_AndKeepsAStock()
     {
-        // 500 gold short: 20 units of lumber, from the 75 beyond the Silo's 5 and the 20 kept (the ore has none spare).
+        // 500 gold short: 20 units of lumber, from the 80 beyond the 20 kept (the ore has none spare).
         var (state, town, traded) = Play(new ResourceSet(Gold: SiloGold - 500, Lumber: 100, Ore: 10), marketplace: true);
 
         Assert.Equal(2, town.Level(BuiltInBuildings.Marketplace));
         Assert.Equal([(ResourceType.Lumber, TradeDirection.Sell, 20, 500)], traded.Select(t => (t.Resource, t.Direction, t.Amount, t.Gold)));
-        Assert.Equal(100 - 20 - 5, state.GetPlayer(Blue).Resources.Lumber);
+        Assert.Equal(100 - 20, state.GetPlayer(Blue).Resources.Lumber);
     }
 
     [Fact]
     public void TheAi_DoesNotSell_WhenItsSpareStockFallsShortOfTheGold()
     {
-        // 1000 gold short, but only 5 lumber are spare beyond the stock it keeps (125 gold).
+        // 1000 gold short, but only 10 lumber are spare beyond the stock it keeps (250 gold).
         var (_, town, traded) = Play(new ResourceSet(Gold: SiloGold - 1000, Lumber: 30, Ore: 10), marketplace: true);
 
         Assert.Empty(traded);

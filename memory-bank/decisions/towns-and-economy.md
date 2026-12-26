@@ -39,6 +39,7 @@
 | [507](#adr-507-creature-worth-by-fights-to-the-end-tiers-13-scaled-to-tier-4-25-a-tier-owner-adr-187-2026-12-06) | Creature worth by fights to the end: tiers 1–3 scaled to tier 4, 2.5 a tier (owner, ADR-187, 2026-12-06) | implemented for tiers 1–4 |
 | [509](#adr-509-a-half-growth-25-is-2-and-3-in-alternate-weeks-tier-4-grows-2-and-25-owner-adr-507-2026-12-06) | A half growth: 2.5 is 2 and 3 in alternate weeks; tier 4 grows 2 and 2.5 (owner, ADR-507, 2026-12-06) | implemented |
 | [519](#adr-519-the-bestiary-its-name-without-the-swamp-and-the-shaman-line-its-tier-2-in-place-of-the-jungle-horror-owner-adr-361-adr-507-2026-12-07) | The Bestiary: its name without the swamp, and the Shaman line its tier 2 in place of the Jungle Horror (owner, ADR-361, ADR-507, 2026-12-07) | implemented |
+| [764](#adr-764-town-building-prices-after-homm3-and-homm5-owner-adr-046-2026-12-26) | Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26) | implemented (2026-12-26). Supersedes ADR-046's prices; *(proposal)* marks the agent's fill-ins. |
 
 
 ### ADR-010: Town roster in four groups; two non-playable towns
@@ -143,7 +144,7 @@ goal": a town can be mid-build with fewer.
 
 ### ADR-046: Towns on the map and the building list (from the sandbox)
 **Status**: accepted (2026-10-16) for the footprint and dwelling upgrades; the building list is a draft for Phase 3,
-amended by ADR-050 (mage guild level 4), ADR-054 (caravan) and ADR-060 (Brotherhood); the numbers live in `buildings.csv`
+amended by ADR-050 (mage guild level 4), ADR-054 (caravan) and ADR-060 (Brotherhood), its prices superseded by ADR-764; the numbers live in `buildings.csv`
 - **Footprint**: a town is 7×7 with the four corners free (44 blocked cells plus the entrance) and its entrance on the bottom-middle
   cell, the same convention as mines (`BBB`/`BVB`):
   ```
@@ -691,3 +692,39 @@ owner's answer to TOWN-15 in the [town screen plan](../../docs/papers/town-scree
   `plot_dwelling-swamp-bestiary_shaman`; the smoke map's dwelling. No migration: maps and saves naming the old ids no longer load (no
   shipped map uses them, as in ADR-135). Map generator version 26 (guards are drawn by fight value), maps re-pinned.
 - **Tests**: `CreatureTests.TheBestiary_HiresTheShamanLine_AndTheJungleHorrorIsNeutral`.
+
+### ADR-764: Town building prices after HoMM3 and HoMM5 (owner, ADR-046, 2026-12-26)
+**Status**: implemented (2026-12-26). Supersedes ADR-046's prices; *(proposal)* marks the agent's fill-ins.
+
+- **Owner**: the tier-5 dwelling is far too cheap (2 500 gold) and should cost around 15 000; bring the town prices closer to HoMM3, 4 and 5.
+- **What the games ask**: HoMM3 and HoMM5 agree on nearly every common building (town halls 2 000–2 500, 5 000 and 10 000 gold without
+  resources, tavern and marketplace 500, silo 5 000, fort and castle 5 000, mage guild 2 000 and then 1 000 a level with more magic resources).
+  Their level-7 dwellings cost 10 000–15 000 and 6 000–12 000 gold, the upgrades 20 000 and 8 000–25 000. No price list of HoMM4 was
+  found, so it is not in the comparison.
+- **The rule** *(proposal)*: a common building takes the price both games ask, or one between them. The tiers stand for the seven levels: 1, 2–3,
+  4–5, 6 and 7. The caravan, the growth, unique and spell buildings and the Brotherhood were in range and stay.
+- **Dwellings** *(proposal but tier 5)*, build / upgrade in gold: 500 / 1 000, 1 200 / 2 000, 2 500 / 4 000, 5 000 / 7 500, **15 000 / 20 000**.
+- **Magic resources in equal parts** *(proposal)*, not each town's own as in HoMM3: no template gives a start its town's mine (on Duel the
+  only mercury and sulfur mines lie between the players), so a town's own would favour some factions by the map. The Normal start's
+  six of each cover one tier-4 dwelling (1 each) and the tier-5 one (5 each).
+- **Tier 1 takes gold only** *(proposal)*: with 5 lumber on it, as in HoMM, a player without lumber could build nothing, and the computers on
+  Proving Grounds went into the arena's battle with the armies they started with.
+- **The computer's saving stays at three days of income**: five or seven days brought tier 5 no sooner and left the halls and the army behind.
+- **The Hall** shows a price of more than three resources in two rows, so the wider prices do not push tier 5 out of a small window.
+- **Measured** (computer against computer, seeds not used for tuning; before → after):
+
+  | | Before | After |
+  |---|---|---|
+  | Duel, 24 games: tier-5 dwelling, median day | 13 | 34 |
+  | Towns with it by day 56, of those still playing | 20 of 20 | 21 of 30 |
+  | Town Hall, median day | 28 | 22 |
+  | Median army, days 14 / 28 / 42 | 13 041 / 32 081 / 58 875 | 11 110 / 36 438 / 73 609 |
+  | Games decided by day 56 | 14 of 24 | 9 of 24 |
+  | Tournament of 14 days, 16 games: median army at the battle | 21 041 | 11 444 |
+  | Arena, 24 games: mean army, Proving Grounds / Four Banners | 3 458 / 7 643 | 3 458 / 6 781 |
+  | Prologue, 24 seeds: won | 19 | 18 |
+
+- **Left**: in a 14-day tournament the computer no longer reaches tier 4 (71 % of its towns did), so its length or start may want tuning;
+  whether games really last longer (24 games are too few to tell); faction balance was not measured again. People have not played it.
+- **Tests**: `TownTests.Dwellings_CostAsInHoMM_TheTopTierFarMoreThanTheRest`,
+  `TownTests.TheFirstDwelling_NeedsOnlyGold_AndTheNormalStartHoldsTheMagicResourcesOfTheTopTwo`; the pinned computer games rewritten.

@@ -40,6 +40,18 @@ Each building's levels, cost, requirements and effect: [town-buildings.md](../co
   **Observatory** (its town sees 24 cells; ADR-143), Necropolis the **Undead Transformer** (living creatures into undead of their class,
   undead lines swapped; ADR-137, ADR-143; [town-buildings.md](../content/town-buildings.md)).
 
+## Building prices
+ADR-764. The prices follow HoMM3 and HoMM5 ([table](../content/town-buildings.md#buildings)); rules for changing one:
+- **Common buildings** cost what both games ask, or a price between the two where they differ. The town halls take gold only, so the
+  Capitol is a matter of gold and days, not of lumber.
+- **Our five tiers** stand for their seven levels: tier 1 is level 1, tier 2 levels 2–3, tier 3 levels 4–5, tier 4 level 6, tier 5 level 7.
+- **The tier-5 dwelling is the dearest building**, dearer than the Capitol; its upgrade costs more still. Each tier's dwelling costs at least
+  twice the one below.
+- **A tier-1 dwelling takes gold only**, so a player out of lumber still raises a first one (an arena's players have no more than their start).
+- **Magic resources in equal parts**, not the town's own: no map promises a start the mine its town would need. The Normal
+  [start](#starting-resources) holds what one tier-4 and the tier-5 dwelling take.
+- **The war lodge** costs what a mage guild's level does, with half its magic resources, all of its town's own kind.
+
 ## Garrison heroes
 ADR-112, TOWN-8. The visiting hero may enter the garrison (its army joins it; refused if it does not fit) and leave with the **whole**
 garrison. It is off the map and not counted towards the hero limit, but cannot leave while the player is at the limit. It earns, rests,

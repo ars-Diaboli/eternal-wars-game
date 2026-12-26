@@ -48,7 +48,7 @@ public class StewardshipTests
         var blue = session.State.GetPlayer(Blue);
 
         session.Execute(new BuildCommand(Blue, town.Id, BuiltInBuildings.Blacksmith)).ThrowIfRejected();
-        Assert.Equal(new ResourceSet(Gold: 100_000 - 1000, Lumber: 100 - 5, Ore: 100 - 5, Crystal: 50, Mercury: 50, Sulfur: 50), blue.Resources); // no governor yet
+        Assert.Equal(new ResourceSet(Gold: 100_000 - 1000, Lumber: 100 - 5, Ore: 100, Crystal: 50, Mercury: 50, Sulfur: 50), blue.Resources); // no governor yet
 
         session.MoveTo(A, town.VisitPosition);
         Assert.Equal(A, town.Governor);
