@@ -682,15 +682,6 @@ def woodlot(p, kind):
             for j in range(2):
                 sapling(p, base+side*(j-.5)*.216, p.rng.uniform(.483, .886), radial(j*3.1)*.172)
             frond(p, base+forward*.157, .179, rush)
-    elif kind == "tracks":
-        bank(p, 0, .087, .86, .297, .069, umber)
-        for i in range(2):
-            sapling(p, vec([i*1.266-.633, 0., -.079]), 1.096, side*(i-.5)*.224)
-        for i in range(4):
-            for j in (-1, 1):
-                bank(p, .253*(i-1.5), .136+.071*(-1)**i+j*.043, .089, .032, .027, dark, .061)
-        for j in range(3):
-            beam(p, (-.221, .079, -.092+j*.039), (.142, .081, -.17+j*.046), .018, .023, clay)
     elif kind == "arch":
         woodland_parts.exposed(p)
     elif kind == "ivy":
@@ -840,6 +831,11 @@ def assemble_catalog(folder, families, family=None, organic=ORGANIC, stone=()):
             name = row["model"]
             prefix, _, kind = name.partition("_")
             if prefix not in families or family and prefix != family:
+                continue
+            if name == "woodlot_tracks":
+                from habitat_obstacles import build as build_obstacle
+                from obstacle_fit import OBSTACLES
+                build_obstacle(folder, OBSTACLES[name], row)
                 continue
             shape = shapes[row["row"]]
             w, h = len(shape[0]), len(shape)

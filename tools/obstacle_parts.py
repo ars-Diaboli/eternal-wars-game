@@ -16,7 +16,7 @@ BARK = paint('94715a')
 MOSS = paint('83854a')
 FLINT = paint('998f81')
 PEAT = paint('826850')
-MATERIALS = {'rock': 0, 'gills': 0, 'soil': 1, 'bark': 2, 'birch': 3, 'cap': 3}
+MATERIALS = {'rock': 0, 'gills': 0, 'soil': 1, 'bark': 2, 'bedded': 2, 'birch': 3, 'cap': 3, 'crystal': 3}
 SPRAYS = {'leaves': 0, 'fern': 1, 'needles': 2, 'willow': 3}
 
 
@@ -34,6 +34,10 @@ class Patch:
         self.lo = float(spec['bottom'])
         self.wet = spec['family'] in ('marsh', 'backwater', 'tidal')
         self.finish = 'estuary' if self.wet else 'copse'
+        if spec['family'] in ('outcrop', 'tor'):
+            self.finish = 'strata'
+        if spec['family'] in ('scrub', 'cactus'):
+            self.finish = 'dryland_plants'
         self.points, self.uv, self.faces = [], [], {}
         self.tint = np.ones(3)
         self.foliage = 'leaves'
@@ -152,7 +156,7 @@ class Patch:
             pt = radial(a)*span*u(.78, 1.08)+UP*y
             self.rock(pt, (w, w*u(.61, 1.34), w*u(.56, 1.15)), FLINT*u(.66, 1.15), n=6)
 
-    def save(self, folder, scale):
+    def save(self, folder, scale, catalog=None):
         raw = np.asarray(self.points)
         p = raw[:, :3]
         tex = np.asarray(self.uv)
@@ -192,12 +196,12 @@ class Patch:
             else:
                 slot = MATERIALS[key]
             uv = tex[f].copy()
-            if key in ('soil', 'rock'):
+            if key in ('soil', 'rock', 'bedded', 'crystal'):
                 x, y, z = p[f].transpose(2, 0, 1)
                 axis = np.argmax(abs(normal), axis=1)[:, None]
                 vertical = 1-(y-self.lo)/h
                 uv = np.stack((.5+np.where(axis == 0, z/d, x/w), np.where(axis == 1, .5+z/d, vertical)), axis=2)
-                if key == 'rock':
+                if key != 'soil':
                     normals = unit(.68*unit(normal)[:, None]+.32*normals)
             if key == 'bark' and 'needles' in self.faces:
                 uv[:, :, 1] = (uv[:, :, 1]+2)/3
@@ -216,11 +220,21 @@ class Patch:
             data.append(unique)
         full = np.vstack(data)
         full[:, :3] /= scale
-        maps = [self.finish+'_'+s for s in ('albedo', 'normal', 'orm')]
+        model = self.spec['model']
+        slot = None
+        if catalog and model in catalog.meshes:
+            # The four declared outcrops still take their own granite, basalt or moss finish.
+            binding, = catalog.bindings[model]
+            slot = binding['source']
+        maps = [(slot or self.finish)+'_'+s for s in ('albedo', 'normal', 'orm')]
         if 'leaves' in order:
-            maps.append('copse_sprays_albedo')
-        path = folder/(self.spec['model']+'.glb')
-        count = export(path, full[:, :6], order, detail=(full[:, 6:9], full[:, 9:], maps), cutout=.38)
+            maps.append('scrub_sprays_albedo' if self.finish == 'dryland_plants' else 'copse_sprays_albedo')
+        path = folder/(model+'.glb')
+        count = export(path, full[:, :6], order, detail=(full[:, 6:9], full[:, 9:], maps),
+                       cutout=.38, stone_source=slot)
+        if slot:
+            from material_library import convert
+            path.write_bytes(convert(model, path.read_bytes(), catalog))
         if cypress:
             cypress_finish(path)
         return count

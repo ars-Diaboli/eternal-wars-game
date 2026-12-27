@@ -1,6 +1,7 @@
-"""Stage the small woodland, treeline and wetland obstacles in their original import coordinates."""
+"""Stage fitted adventure obstacles in their original import coordinates."""
 import argparse
 import csv
+from functools import lru_cache
 from pathlib import Path
 
 from landscapes import ROOT
@@ -8,23 +9,55 @@ from obstacle_fit import OBSTACLES
 from obstacle_parts import Patch
 from obstacle_materials import textures
 
+MINERAL_OUTCROPS = {
+    'agate_core', 'amethyst_pocket', 'ammonite_slab', 'barnacle_reef', 'crimson_creeper', 'desert_rose',
+    'fern_grotto', 'fern_ledge', 'fossil_scree', 'gypsum_rose', 'heather_circle', 'ivy_crag',
+    'malachite_vein', 'milky_quartz', 'moss_basin', 'moss_twins', 'mussel_outcrop', 'pine_cleft',
+}
 
-def build(folder, spec, art):
-    if spec['family'] == 'woodland':
+
+@lru_cache(maxsize=1)
+def finishes():
+    from material_library import Catalog
+    return Catalog()
+
+
+def build(folder, spec, art, catalog=None):
+    family = spec['family']
+    if family == 'woodland':
         from woodland_obstacles import build as recipe
-    elif spec['family'] == 'treeline':
+    elif family == 'treeline':
         from treeline_obstacles import build as recipe
-    elif spec['family'] == 'marsh':
+    elif family == 'marsh':
         from marsh_plants import build as recipe
-    else:
+    elif family in ('backwater', 'tidal'):
         from wetland_obstacles import build as recipe
+    elif family == 'scrub':
+        from dry_scrub import build as recipe
+    elif family == 'cactus':
+        from cactus_obstacles import build as recipe
+    elif family == 'bones':
+        from animal_remains import build as recipe
+    elif family == 'sapling':
+        from deer_scrape import build as recipe
+    elif family == 'outcrop':
+        if spec['model'].removeprefix('obstacle_') in MINERAL_OUTCROPS:
+            from outcrop_details import build as recipe
+        else:
+            from outcrop_cliffs import build as recipe
+    elif family == 'tor':
+        from stone_tors import build as recipe
+    else:
+        raise ValueError(f"Unknown obstacle family {family}")
     patch = Patch(spec)
     recipe(patch)
     if bool(patch.lo) != (art['seat'] == 'waterline'):
         raise ValueError(f"Check the waterline on {patch.name}")
     # Match the existing SceneryModels.BaseScale including its single-cell width limit.
     scale = 1.18*float(art['scale'] or .5)
-    return patch.save(folder, scale)
+    if family == 'outcrop' and catalog is None:
+        catalog = finishes()
+    return patch.save(folder, scale, catalog)
 
 
 def scenery_catalog():
@@ -35,7 +68,7 @@ def scenery_catalog():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path)
-    parser.add_argument('--family', choices=['woodland', 'treeline', 'marsh', 'backwater', 'tidal'])
+    parser.add_argument('--family', choices=sorted({spec['family'] for spec in OBSTACLES.values()}))
     parser.add_argument('--meshes-only', action='store_true')
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)

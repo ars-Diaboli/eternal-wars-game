@@ -7,7 +7,7 @@ import numpy as np
 
 from farm_scenery import Plot, bark, leaf, radial, vec
 from rural_vehicles import beam, dark, oak, rope, turned
-from scenery_parts import glb, models, up, write_part
+from scenery_parts import up, write_part
 
 ashlar = vec([.56, .495, .39])
 lichen = vec([.32, .39, .115])
@@ -18,8 +18,14 @@ front = vec([0., 0., 1.])
 
 
 def export(plot, folder, name, cap, texture="tilted_slate"):
-    doc, _ = glb["read_glb"]((models / f"obstacle_{texture}.glb").read_bytes())
-    doc["materials"][0]["name"] = "Weathered stone"
+    # These assemblies tile a whole stone image. The outcrop meshes now use atlas quadrants.
+    maps = [f"obstacle_{texture}_rock_{channel}" for channel in ("albedo", "normal", "orm")]
+    finish = dict(name="Weathered stone", normalTexture=dict(index=1, scale=.77), doubleSided=True,
+                  pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0,
+                                            roughnessFactor=1, metallicRoughnessTexture=dict(index=2)))
+    doc = dict(asset={}, scene=0, scenes=[], nodes=[], meshes=[], materials=[finish],
+               images=[dict(uri=f"textures/{key}.png", name=key) for key in maps],
+               textures=[dict(source=i) for i in range(len(maps))])
     write_part(plot, folder, name, cap, "Eternal Wars weathered scenery", doc)
 
 

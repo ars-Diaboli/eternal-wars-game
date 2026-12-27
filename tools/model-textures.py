@@ -400,7 +400,8 @@ class Run:
                     "spring_fire*.png", "terrace_*.png", "wave_*.png", "wall_*.png"] if folder.name == "scenery" else [
             "obstacle_salt_ridge_badlands_*.png", "obstacle_lichen_crown_tundra_*.png",
             "obstacle_moss_matriarch_*.png", "clutter_ochre_gravel_sand_*.png",
-            *(f"obstacle_{name}_rock_*.png" for name in ("river_shingle", "sea_cobbles", "roped_lava"))]
+            "obstacle_river_shingle_rock_*.png", "obstacle_obsidian_scree_rock_*.png",
+            "obstacle_sandstone_steps_rock_albedo.png"]  # LandscapeRemnants uses the light albedo.
         for source in sorted({p for pattern in patterns for p in (folder / "textures").glob(pattern)}):
             # TerrainArt swaps albedos at runtime, so the GLB only references the first finish.
             if folder.name == "scenery" and not source.name.startswith("scenery_rock_"):

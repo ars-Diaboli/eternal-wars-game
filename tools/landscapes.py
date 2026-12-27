@@ -151,7 +151,7 @@ def textures(out, *, walls=False):
                 png(out/'rift_emission.png', emission)
 
 
-def export(path, points, faces, *, regions=None, detail=None, cutout=None, emission=None):
+def export(path, points, faces, *, regions=None, detail=None, cutout=None, emission=None, stone_source=None):
     """One indexed surface per material. Vertex colours store local mineral bands and occlusion."""
     blob = bytearray()
     accessors, views, primitives, mats = [], [], [], []
@@ -192,8 +192,10 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None, emiss
             np.add.at(nn, idx[good, axis], n[good])
         nn /= np.maximum(1e-15, np.linalg.norm(nn, axis=1, keepdims=True))
         nn[~nn.any(axis=1)] = [0, 1, 0]
-        colors = np.round(np.clip(pts[ids, 3:]/255, 0, 1)**2.2*255).astype('u1')
-        colors = np.column_stack((colors, np.full(len(colors), 255, dtype='u1')))
+        linear = np.clip(pts[ids, 3:]/255, 0, 1)**2.2
+        if not stone_source:
+            colors = np.round(linear*255).astype('u1')
+            colors = np.column_stack((colors, np.full(len(colors), 255, dtype='u1')))
         uv = p[:, [0, 2]] + p[:, 1:2]*np.array([.38, .77])
         if detail is not None:
             if detail[0] is not None:
@@ -215,13 +217,15 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None, emiss
             uv[deposits, 1] = .51
         attr = dict(POSITION=store(p.astype('<f4'), 'VEC3', 5126, True),
                     NORMAL=store(nn.astype('<f4'), 'VEC3', 5126),
-                    COLOR_0=store(colors, 'VEC4', 5121),
+                    COLOR_0=store(linear.astype('<f4'), 'VEC3', 5126) if stone_source else store(colors, 'VEC4', 5121),
                     TEXCOORD_0=store(uv.astype('<f4'), 'VEC2', 5126))
         assert len(p) < 65535
         primitives.append(dict(attributes=attr, indices=store(idx[good].ravel().astype('<u2'), 'SCALAR', 5123), material=len(mats)))
         props = dict(metallicFactor=0, roughnessFactor=.22 if name == 'water' else 1)
         mat = dict(name='setpiece_'+name, pbrMetallicRoughness=props, doubleSided=name == 'leaves')
         if name == 'stone':
+            if stone_source:
+                mat['name'] = stone_source
             props.update(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=2))
             mat.update(normalTexture=dict(index=1, scale=.77), occlusionTexture=dict(index=2))
             if emission is not None:

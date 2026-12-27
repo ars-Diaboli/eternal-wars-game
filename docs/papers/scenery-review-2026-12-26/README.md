@@ -123,9 +123,9 @@ See the [woodland, treeline and wetland comparison](../woodland-wetlands/README.
 reworked models, including Scarlet Toadstools (667), Fungal Colony (543), Fern Nurse Log (613),
 Snapped Birch (683), rice beds (805) and arrowhead leaves (792).
 
-Review dry scrub (31 of 37 above the baseline planning budget) and small animal remains
-(nine of nine). Check saplings (878) at the bank before changing their shape. Compare both
-distance switches and protect the identifiable silhouette.
+The [dry vegetation, animal remains and rock comparison](../scrub-remains-rocks/README.md)
+follows 125 models through both geometry switches. The camera pairs include the deer scrape
+and saplings (878) against the forest floor.
 
 ## Baseline plates
 

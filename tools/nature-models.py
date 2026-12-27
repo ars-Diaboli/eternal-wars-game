@@ -333,8 +333,11 @@ class Run:
         if target in self.models:
             raise ValueError(f"two models named {target.name}: add one to RENAMED")
         self.models.add(target)
-        # Bald Cypress still provides swappable foliage bindings for Moss Matriarch.
-        if name in OBSTACLES and name != "obstacle_bald_cypress":
+        # Older scenery still borrows whole images from these packs, independent of the fitted mesh.
+        shared = name in {"obstacle_bald_cypress", "obstacle_basalt_pipes", "obstacle_chalk_scree",
+                          "obstacle_ochre_hoodoos", "obstacle_tilted_slate", "obstacle_sandstone_steps",
+                          "obstacle_obsidian_scree"}
+        if name in OBSTACLES and not shared and name not in self.catalog.meshes:
             return
 
         document, binary = read_glb(source.read_bytes())
@@ -357,6 +360,8 @@ class Run:
             part, use = uses.get(index, ("mat", "albedo"))
             digest = hashlib.sha1(data).hexdigest()
             canonical = f"{name}_{part}_{use}.png"
+            if name == "obstacle_sandstone_steps" and use != "albedo":
+                continue
             if name.startswith("obstacle_") and canonical in nature_foliage.ALIASES:
                 canonical = nature_foliage.full_name(canonical)
                 existing = folder / "textures" / canonical
@@ -393,6 +398,12 @@ class Run:
                     "tree_norway_spruce",
                     "tree_silver_fir"}:
             return
+        # Stage declared rock finishes with the fitted geometry, never the older pack mesh.
+        if name in OBSTACLES and name in self.catalog.meshes and self.stage is not None:
+            from habitat_obstacles import build, scenery_catalog
+            staged = self.stage / target.relative_to(ROOT)
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            build(staged.parent, OBSTACLES[name], scenery_catalog()[name], self.catalog)
         # Retain shared paint above but keep the fitted replacements from habitat_obstacles.py.
         if name in OBSTACLES or name in {"obstacle_river_shingle", "obstacle_salt_ridge",
                     "obstacle_moss_matriarch", "obstacle_lichen_crown"}:

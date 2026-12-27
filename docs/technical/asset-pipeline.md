@@ -115,6 +115,29 @@ limit at placement. The planning column remains advisory. Run the
   compare the [86 examples and six camera sites](../papers/woodland-wetlands/README.md)
   (ADR-783).
 
+#### Dry vegetation, animal remains and outcrops
+
+Use the [fitted obstacle build](#woodland-treeline-and-wetland-obstacles) with
+`--family scrub`, `cactus`, `bones`, `sapling`, `outcrop` or `tor` (ADR-787).
+The [125 comparisons](../papers/scrub-remains-rocks/README.md) include all six families.
+Use the lower of the original intake limit on the fit sheet and the current audited cap.
+
+- Give dry plants a wind direction, vary shoot ages and seat their root collars. Keep the
+  grooves, wax and scars on `dryland_plants` and the cutout sprays on `scrub_sprays`.
+- Keep the nine animal remains in the terrain-selected bones pool. Offset ribs and horns
+  against the ground. The deer scrape uses solid folded leaves so the woodland assembly
+  remains a single surface. The bones and sapling bank use `copse`.
+- Project fractures, gravel, bedding and mineral faces into separate quadrants on `strata`.
+  Granite Erratic, Fallen Basalt, Moss Basin and Mossy Twins keep their declared stone slot
+  and catalogue textures. Keep Obsidian Scree and Riven Tor opaque for their alternate
+  finishes. Preserve both mesh files for Roped Lava and Sea Cobbles.
+- Keep the original basalt pipes, tilted slate, chalk scree and ochre hoodoos images for
+  the whole-image stone bindings in `stone_scenery.py`. Landscape Remnants uses the light
+  sandstone steps albedo. Check live references before retiring any image.
+- Rebuild [obstacle levels](geometry.md) with an explicit list including Trapped Tumbleweeds.
+  Hold cutout foliage fixed and check both reductions against all three headings at each
+  switch. Run the habitat, material pipeline and model parts tests before publishing.
+
 #### Springs, vents, ice and abandoned workings
 
 Run `python tools/landmarks.py .shots/weathered --weathered` with NumPy, Pillow and SciPy.

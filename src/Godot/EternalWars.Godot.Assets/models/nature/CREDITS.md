@@ -1,5 +1,12 @@
 # Nature models
 
+The [fitted obstacle recipes](../../../../../tools/habitat_obstacles.py) replace the geometry
+of 47 dry plants and desert obstacles, nine animal remains, the deer scrape and 68 outcrops
+and tors. These are original assemblies. Their [surface sheets](../../../../../tools/obstacle_materials.py)
+use the local terrain, tree foliage and bark sources with procedural veins, scars and fractures.
+Four outcrops retain their catalogue finishes. The earlier whole-surface slate, basalt, chalk
+and ochre pictures remain in use on separate scenery.
+
 The 52 roadside, farm, cave, mining and woodland models are original assemblies from
 [landscape_details.py](../../../../../tools/landscape_details.py) and
 [landscape_finish.py](../../../../../tools/landscape_finish.py). The 54 desert, cursed

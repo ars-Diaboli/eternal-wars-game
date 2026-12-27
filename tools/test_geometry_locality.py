@@ -55,6 +55,15 @@ class CatalogTests(unittest.TestCase):
         side = CATALOG["equivalent_side"]
         self.assertAlmostEqual(side([self.surface]), side([self.surface, self.surface]))
 
+    def test_spray_geometry_counts_towards_both_switches(self):
+        useful = CATALOG["useful_pair"]
+        source = self.square * 400
+        cuts = [self.square * 380, self.square * 360]
+        self.assertTrue(useful(source, cuts, 0))
+        self.assertFalse(useful(source, cuts, 800))
+        self.assertFalse(useful(source, cuts[:1], 0))
+        self.assertTrue(useful(source, [self.square * 368, self.square * 336], 800))
+
     def test_stone_pins_material_changes_but_allows_different_projections_on_one_face(self):
         surface = dict(positions=[0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0],
                        uv=[.05, .01, .49, .49, .49, .1, .51, .1], quadrants=True)

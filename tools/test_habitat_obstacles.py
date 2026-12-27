@@ -1,4 +1,4 @@
-"""Check the fitted woodland and wetland models in the shared asset library."""
+"""Check fitted obstacle geometry and texture bindings in the shared asset library."""
 from collections import Counter
 import csv
 from pathlib import Path
@@ -7,7 +7,8 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from habitat_obstacles import scenery_catalog
+from habitat_obstacles import finishes, scenery_catalog
+import material_library
 from landscapes import ROOT
 from obstacle_fit import OBSTACLES
 from scenery_parts import glb
@@ -23,11 +24,16 @@ class HabitatObstacleTests(unittest.TestCase):
         with (ROOT / 'src/Core/data/scenery.csv').open(encoding='utf-8-sig') as source:
             shapes = {r['id']: r['footprint'] for r in csv.DictReader(source)}
         self.assertEqual(Counter(row['family'] for row in OBSTACLES.values()),
-                         dict(woodland=20, treeline=20, marsh=15, backwater=27, tidal=4))
+                         dict(woodland=20, treeline=20, marsh=15, backwater=27, tidal=4,
+                              scrub=37, cactus=10, bones=9, sapling=1, outcrop=56, tor=12))
         for name, spec in OBSTACLES.items():
             with self.subTest(model=name):
                 row = catalog[name]
-                self.assertEqual(shapes[row['row']], spec['mask'])
+                if spec['family'] == 'bones':
+                    self.assertEqual((row['dresses'], row['row']), ('bones', ''))
+                    self.assertEqual(shapes['scenery.bones.small'], spec['mask'])
+                else:
+                    self.assertEqual(shapes[row['row']], spec['mask'])
                 self.assertEqual(row['seat'] == 'waterline', float(spec['bottom']) < 0)
                 doc, blob = glb['read_glb']((NATURE / (name + '.glb')).read_bytes())
                 mesh, = doc['meshes']
@@ -56,8 +62,19 @@ class HabitatObstacleTests(unittest.TestCase):
         sheets = set()
         for name, spec in OBSTACLES.items():
             with self.subTest(model=name):
-                doc, _ = glb['read_glb']((NATURE / (name + '.glb')).read_bytes())
+                doc, blob = glb['read_glb']((NATURE / (name + '.glb')).read_bytes())
                 materials = doc['materials']
+                if name in finishes().meshes:
+                    material_library.validate(doc, blob, finishes().bindings[name], True)
+                    self.assertEqual([m['name'] for m in materials], ['ew_stone'])
+                    continue
+                if name in ('obstacle_obsidian_scree', 'obstacle_riven_tor'):
+                    # The river shingle and lichen crown override one opaque surface each.
+                    self.assertEqual(len(materials), 1)
+                if name in ('obstacle_roped_lava', 'obstacle_sea_cobbles'):
+                    small, data = glb['read_glb']((NATURE / '256' / (name + '.glb')).read_bytes())
+                    self.assertEqual(blob, data)
+                    self.assertEqual(doc['meshes'], small['meshes'])
                 if name == 'obstacle_bald_cypress':
                     # Moss Matriarch binds its alternate finish by surface.
                     self.assertEqual([m['name'].split('_')[-1] for m in materials],
@@ -69,6 +86,10 @@ class HabitatObstacleTests(unittest.TestCase):
                     expected = 'agaric'
                 elif spec['family'] in ('marsh', 'backwater', 'tidal'):
                     expected = 'estuary'
+                elif spec['family'] in ('outcrop', 'tor'):
+                    expected = 'strata'
+                elif spec['family'] in ('scrub', 'cactus'):
+                    expected = 'dryland_plants'
                 images = [Path(i['uri']) for i in doc['images']]
                 sheets.update(images)
                 self.assertEqual([p.stem for p in images[:3]],
@@ -81,8 +102,9 @@ class HabitatObstacleTests(unittest.TestCase):
                     self.assertEqual(leaf['alphaMode'], 'MASK')
                     self.assertEqual(leaf['alphaCutoff'], .38)
                     slot = leaf['pbrMetallicRoughness']['baseColorTexture']['index']
-                    self.assertEqual(images[slot].stem, 'copse_sprays_albedo')
-        self.assertEqual(len(sheets), 10)
+                    self.assertEqual(images[slot].stem, 'scrub_sprays_albedo' if expected == 'dryland_plants'
+                                     else 'copse_sprays_albedo')
+        self.assertEqual(len(sheets), 17)
         for path in sheets:
             with self.subTest(texture=path), Image.open(NATURE / path) as full, \
                     Image.open(NATURE / '256' / path) as small:

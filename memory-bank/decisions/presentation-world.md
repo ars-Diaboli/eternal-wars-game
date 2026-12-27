@@ -78,6 +78,7 @@
 | [783](#adr-783-natural-woodland-treeline-and-wetland-obstacles-2026-12-27) | Natural woodland, treeline and wetland obstacles (2026-12-27) | implemented |
 | [785](#adr-785-surface-detail-for-pools-trees-rock-and-timber-2026-12-27) | Surface detail for pools, trees, rock and timber (2026-12-27) | implemented |
 | [786](#adr-786-adaptive-textures-for-walkable-ground-cover-2026-12-27) | Adaptive textures for walkable ground cover (2026-12-27) | implemented |
+| [787](#adr-787-fitted-dry-vegetation-animal-remains-and-fractured-outcrops-2026-12-27) | Fitted dry vegetation, animal remains and fractured outcrops (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1057,3 +1058,15 @@ by preset and model when opening the map. Give High a 512 px set. Keep Medium an
 Use aligned relief on wood, caps, broad leaves and other exposed surfaces on High and Medium.
 Preserve Low's colour maps and vertex shading. Keep one mesh pack, both reductions and one
 prepared set for scattered pieces and flower beds. Leave placement and movement unchanged.
+
+### ADR-787: Fitted dry vegetation, animal remains and fractured outcrops (2026-12-27)
+
+**Status**: implemented. Extends ADR-752 and ADR-783.
+
+Dry thickets and animal remains spent much of their geometry on features smaller than a
+travel-camera pixel. Repeated rock dressing also made unrelated formations look alike.
+Use [fitted obstacle recipes](../../docs/technical/asset-pipeline.md#dry-vegetation-animal-remains-and-outcrops)
+for the [125 reviewed models](../../docs/papers/scrub-remains-rocks/README.md). Put relief on
+shared plant and rock sheets, preserve the declared stone finishes and protect the outlines of
+thin stems and bones across both reductions. Keep the existing map keys, occupied cells and
+intake limits. Keep whole-image stone bindings independent of the outcrop meshes.

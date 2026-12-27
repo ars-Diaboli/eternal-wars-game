@@ -689,9 +689,10 @@ check the full and light fingerprints and every main/shadow index pair. In debug
 `--geometry-pilot-lods` restores the eight-mesh selection for the fixed pilot comparisons.
 For a partial rebuild append the same comma-separated model stems after the family on
 both `export` and `pack`. Always verify the entire family.
-Explicit lists also accept pilots. Use this route for Heather Court, Sootthorn Brake, Pine Gate,
-Spruce Bowl and Stormfall so the [landmark](asset-pipeline.md#springs-vents-ice-and-abandoned-workings)
-and [treeline](asset-pipeline.md#woodland-treeline-and-wetland-obstacles) atlases retain their quadrant
+  Explicit lists also accept pilots. Use this route for Heather Court, Sootthorn Brake, Pine Gate,
+  Spruce Bowl, Stormfall and Trapped Tumbleweeds so the [landmark](asset-pipeline.md#springs-vents-ice-and-abandoned-workings),
+  [treeline](asset-pipeline.md#woodland-treeline-and-wetland-obstacles) and
+  [scrub](asset-pipeline.md#dry-vegetation-animal-remains-and-outcrops) atlases retain their quadrant
 boundaries. Keep the original pilot ordering experiment separate from these shipped levels.
 
 For woody surfaces the generator also tries a small geometry error limit. If a silhouette fails,

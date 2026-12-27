@@ -1,4 +1,4 @@
-"""Shared forest floor and floodplain finishes. Linear detail is baked from local terrain and bark."""
+"""Shared forest, floodplain and geological finishes from local terrain and bark."""
 from pathlib import Path
 
 import numpy as np
@@ -109,3 +109,63 @@ def textures(folder):
     save('copse_sprays_albedo', [bough('mountain_birch', (173, 178, 126)), fern(rng),
                                   bough('bristlecone_pine', (193, 201, 168)),
                                   bough('white_willow', (138, 155, 101))])
+
+    # Keep irregular joints, tilted beds and bright veins registered in all three maps.
+    # A neutral base lets each lithology retain the colour ramps authored in the mesh.
+    grit = grain(terrain/'rock_height.png')
+    gravel = grain(terrain/'rocky_ground.png')
+    folds = grain(terrain/'rock.png')
+
+    def relief(n):
+        tile = Image.fromarray(rng.normal(size=(n, n)).astype('f'))
+        return np.asarray(tile.resize((512, 512), Image.Resampling.BICUBIC))
+
+    shift = relief(6)*.045+relief(32)*.009+grit*.003
+    # Offset shear planes in opposing directions. Let fissures die out along their length.
+    ledge = relief(8)
+    fault = (x*.79+y*.54+shift)*12+ledge
+    cross = (x*.54-y*.79-shift)*9+.47*ledge
+    fracture = (np.maximum(0, 1-abs(np.sin(fault))*8)*np.clip(.65+ledge, 0, 1)
+                + np.maximum(0, 1-abs(np.sin(cross))*11)*np.clip(.53-ledge, 0, 1))
+    ripple = .017*np.sin(11*x+2*y)+.006*np.sin(24*x-5*y)+.32*shift
+    beds = (y+x*.13+ripple)*np.pi
+    seams = np.maximum(0, np.cos(29*beds+.52*np.sin(11*beds)))**9
+    lamina = .46*np.sin(99*beds)+.49*np.sin(14*beds)-1.38*seams
+    vein = np.exp(-abs(np.sin(8*beds+2.4*np.sin(x*5)+.35*ledge))*14)
+    layers = [
+        (folds*.58+grit*.32+ledge*.32+gravel*.27-fracture*2.7, 209, .40),
+        (gravel*.81+grit*.47+soil*.32, 224, .38),
+        (lamina+folds*.64+grit*.37, 196, .29),
+        (folds*.43+grit*.27+vein*1.53, 134, .20),
+    ]
+    albedo, bump, orm = [], [], []
+    for slot, (field, rough, strength) in enumerate(layers):
+        light = 210+34*field
+        mineral = (grit-folds)*(5 if slot == 3 else 9)
+        albedo.append(np.stack((light+mineral, light, light-mineral), axis=2))
+        dy, dx = np.gradient(field*strength)
+        bump.append(127.5*(1+unit(np.stack((-dx, dy, np.ones_like(dx)), axis=2))))
+        orm.append(np.stack((245+field*17, rough-16*field, np.zeros_like(field)), axis=2))
+    for kind, maps in [('albedo', albedo), ('normal', bump), ('orm', orm)]:
+        save(f'strata_{kind}', maps)
+
+    # Pitted cactus skin and longitudinal leaf veins replace bark streaks on the dry plants.
+    pores = relief(384)
+    freckles = np.maximum(0, pores+relief(49)*.48-1.42)
+    blades = np.cos((x+.005*folds+.011*ledge)*138)
+    wax = .31*pores+.42*ledge+.29*folds-1.85*freckles
+    fields = [wax, gravel*.74+grit*.37, bark, .42*blades+.63*wax+.16*gravel]
+    dry, bump, orm = [], [], []
+    for slot, field in enumerate(fields):
+        light = (219, 199, 205, 220)[slot]+field*(32, 39, 43, 35)[slot]
+        rust = (freckles if slot in (0, 3) else soil*.22)*17
+        dry.append(np.stack((light+rust, light, light-rust), axis=2))
+        dy, dx = np.gradient(field*(.14, .29, .41, .15)[slot])
+        bump.append(127.5*(1+unit(np.stack((-dx, dy, np.ones_like(dx)), axis=2))))
+        orm.append(np.stack((246+field*13, (171, 224, 214, 181)[slot]-15*field,
+                             np.zeros_like(field)), axis=2))
+    for kind, maps in [('albedo', dry), ('normal', bump), ('orm', orm)]:
+        save(f'dryland_plants_{kind}', maps)
+    save('scrub_sprays_albedo', [bough('umbrella_thorn', (170, 179, 125)), fern(rng),
+                                  bough('mountain_hemlock', (196, 203, 164)),
+                                  bough('desert_willow', (167, 174, 127))])

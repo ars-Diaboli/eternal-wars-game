@@ -11,17 +11,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
-from geometry_levels import select_cuts
+from geometry_levels import retained_levels, select_cuts
 from landmarks import WEATHERED_MODELS
 from obstacle_fit import OBSTACLES
 from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
-DESERT = {
-    "obstacle_salt_tamarisk", "obstacle_creosote", "obstacle_desert_sage",
-    "obstacle_silver_saltbush", "obstacle_dune_rose", "obstacle_ivory_thorn",
-    "obstacle_creosote_ring", "obstacle_fan_palm", "obstacle_striped_agave", "obstacle_yucca_bells",
-}
 # Projected mask resolution and half-turn in radians after camera compensation.
 HEAVY_GUARDS = {
     "guard_dungeon_shadow-horror": (1536, .24),
@@ -34,9 +29,7 @@ HEAVY_GUARDS = {
     "guard_swamp-bestiary_wyvern-monarch": (1024, .12),
 }
 PROTECTED = {
-    "obstacle_dry_bunchgrass",
-    "obstacle_gale_cedar", "obstacle_oat_hummock", "obstacle_prickly_pear",
-    "obstacle_sage_fault", "scenery_fungus_ring", "scenery_river_sedge",
+    "scenery_fungus_ring", "scenery_river_sedge",
     "clutter_blackthorn",
     "clutter_dry_rosette", "clutter_horsetail", "clutter_horsetail_clump",
     "clutter_iron_nodules", "clutter_sea_thrift", "clutter_soft_rush",
@@ -235,13 +228,6 @@ def checked(surface, side, simplify, retry=False, woody=False, pinned=None, atte
             if fine:
                 options.normal_weight = .005
                 options.uv_weight = .005
-        elif name == "obstacle_sand_striped_agave_sand":
-            # Keep the gold leaf border on its own UV island.
-            options.permissive = False
-            options.uv_weight = 1.0
-            options.error1, options.error2 = .001 * scale, .0016 * scale
-        elif name == "obstacle_sand_creosote_ring_sand":
-            options.error1, options.error2 = .00045 * scale, .005 * scale
         else:
             options.normal_weight = .002
             options.uv_weight = .025 if name == "setpiece_stone" else .003
@@ -329,7 +315,7 @@ def projection_locks(surface, side, centre, misses):
     return locked
 
 
-def complete_pair(surface, side, simplify, original, protected=False, pins=None):
+def complete_pair(surface, side, simplify, original, protected=False, pins=None, fixed=None):
     """Retry each threshold independently. A failed far cut must not pin the middle mesh."""
     if protected_surface(surface):
         return [], 0
@@ -380,6 +366,19 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
                 error *= .5
             locks = retry
         return best
+
+    if fixed is not None:
+        # A dense spray can leave too little work for either one of the two cuts.
+        # Split the available reductions in the opaque mesh with the leaves held fixed.
+        for error in (.006, .012, .003):
+            last = choose([source], error, len(source) // 12)
+            if not last:
+                continue
+            for fraction in (.50, .33, .67):
+                target = (len(source) - int((len(source) - len(last)) * fraction)) // 3
+                middle = choose([], error, target, match=last)
+                if middle and useful_pair(source, [middle, last], fixed):
+                    return [middle, last], failures
 
     # Start with the accepted cut. A middle level is already screened at
     # 160 px, but a former far level must also agree with the new middle.
@@ -436,10 +435,18 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None)
     return original, failures
 
 
+def useful_pair(source, cuts, fixed):
+    return len(cuts) == 2 and retained_levels(
+        *(len(indices) // 3 + fixed for indices in (source, *cuts))) == (0, 1, 2)
+
+
 def build(job):
     path, library, complete, misses = job
     pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
     habitat = path.stem in OBSTACLES and path.stem != "obstacle_bald_cypress"
+    # Keep the existing woodland and wetland switches reproducible (ADR-783).
+    balance_pair = habitat and OBSTACLES[path.stem]["family"] in {
+        "scrub", "cactus", "bones", "sapling", "outcrop", "tor"}
     crag = habitat or path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
         "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
         "scenery_wall_segment", "scenery_fissure_", "scenery_crater_", "scenery_dune_", "scenery_mound_"))
@@ -474,14 +481,6 @@ def build(job):
                 locked |= guard_locks(surface, *profile)
             levels, failures = checked(surface, side, simplify, woody=True, pinned=locked, motion=motion,
                                        attempts=5, refine=True, paired=bool(profile), fine=profile == (1536, .24))
-        elif path.stem in DESERT:
-            profile = (384, 2, 8)
-            if path.stem in {"obstacle_salt_tamarisk", "obstacle_desert_sage", "obstacle_silver_saltbush"}:
-                profile = None
-            elif path.stem == "obstacle_yucca_bells":
-                profile = (600, 1, 8)
-            locked = np.ctypeslib.as_array(builder.outline_locks(surface["positions"], surface["indices"], *profile)) if profile else None
-            levels, failures = checked(surface, side, simplify, woody=True, pinned=locked, attempts=6, refine=True, paired=True)
         elif pool or crag:
             if crag:
                 surface["quadrants"] = True
@@ -499,12 +498,18 @@ def build(job):
             if len(levels) < 2 or levels[0] == surface["indices"] or small_cut:
                 levels, extra = complete_pair(surface, side, simplify, levels, protected=True, pins=locked)
                 failures += extra
+            if balance_pair and not protected_surface(surface):
+                fixed = sum(len(s["indices"]) // 3 for s in surfaces if protected_surface(s))
+                if not useful_pair(surface["indices"], levels, fixed):
+                    retry, extra = complete_pair(surface, side, simplify, levels, protected=True,
+                                                 pins=locked, fixed=fixed)
+                    failures += extra
+                    if useful_pair(surface["indices"], retry, fixed):
+                        levels = retry
         elif path.stem in PROTECTED:
             locked = np.zeros(len(surface["positions"]) // 3, dtype=np.uint8)
             if surface["material"].lower() == "setpiece_stone":
                 locked = atlas_locks(surface)
-            elif path.stem.startswith("obstacle_"):
-                locked = np.ctypeslib.as_array(builder.outline_locks(surface["positions"], surface["indices"], 480, 1, 8))
             levels, failures = checked(surface, side, simplify, woody=True, pinned=locked, attempts=6, refine=True)
         else:
             levels, failures = checked(surface, side, simplify, woody=path.stem.startswith(("tree_", "deadtree_", "shrub_")))
