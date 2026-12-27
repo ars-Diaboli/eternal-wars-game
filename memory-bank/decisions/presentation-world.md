@@ -80,6 +80,7 @@
 | [786](#adr-786-adaptive-textures-for-walkable-ground-cover-2026-12-27) | Adaptive textures for walkable ground cover (2026-12-27) | implemented |
 | [787](#adr-787-fitted-dry-vegetation-animal-remains-and-fractured-outcrops-2026-12-27) | Fitted dry vegetation, animal remains and fractured outcrops (2026-12-27) | implemented |
 | [788](#adr-788-blighted-landscapes-burial-grounds-and-fitted-tree-crowns-2026-12-27) | Blighted landscapes, burial grounds and fitted tree crowns (2026-12-27) | implemented |
+| [789](#adr-789-weathered-relics-shorelines-settlements-and-large-remains-2026-12-27) | Weathered relics, shorelines, settlements and large remains (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1082,3 +1083,15 @@ and separate weathered finishes for blight and burial grounds. Preserve occupied
 bindings, foliage masks and the two effect surfaces. Reduce the wood around fixed leaves
 except on the three measured conifers. Check both switches and the
 [game camera](../../docs/papers/blight-graves-groves/README.md) before publishing.
+
+### ADR-789: Weathered relics, shorelines, settlements and large remains (2026-12-27)
+
+**Status**: implemented. Extends ADR-752, ADR-774 and ADR-788.
+
+Rebuild the broken masonry, ivy, boats and tidal pool that lost their distinctive features
+at travel zoom. For the other [reviewed props](../../docs/papers/relics-shores-hamlets/README.md),
+shape and weather the existing assets at their fitted size. Keep their finishes and protect
+features such as woven cloth, mineral inclusions, sedges and silk during reduction. Use the
+[shared fitting process](../../docs/technical/asset-pipeline.md#relics-shorelines-and-village-scenery)
+for the modular builds and the two catalogue meshes as well. Keep map placement, occupancy,
+intake limits and the advisory status of the block budget unchanged.

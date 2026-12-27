@@ -694,6 +694,9 @@ both `export` and `pack`. Always verify the entire family.
   [treeline](asset-pipeline.md#woodland-treeline-and-wetland-obstacles) and
   [scrub](asset-pipeline.md#dry-vegetation-animal-remains-and-outcrops) atlases retain their quadrant
 boundaries. Keep the original pilot ordering experiment separate from these shipped levels.
+  Include `obstacle_rust_window` in the obstacle list and `scenery_rock_large_rock` in the
+  scenery list for the [fitted relics and rocks](asset-pipeline.md#relics-shorelines-and-village-scenery).
+  Verify both explicitly as well as running the family checks.
 
 For woody surfaces the generator also tries a small geometry error limit. If a silhouette fails,
 it pins vertices near the mismatched pixels and retries up to three times. It keeps the cheaper
@@ -849,9 +852,10 @@ The stage includes an `originals/scenery/` backup. The [comparison](../../tools/
 renders strips in original, reduced and rebaked order. Inspect the edges, ground contact and
 shading at both texture sizes. The numeric checks cover triangle reductions, silhouette distance
 and mean lighting error. The comparison uses two GLBs to inspect the textures independently.
-After review, install only the full GLB in `models/scenery/`. Copy `textures/scenery_rock_large_baked_normal.png`
-from each staged tier into its matching scenery folder and the packed `indices/*.res` into
-`models/lods/`. Keep the live tier import script and existing UIDs. Reimport game and editor sequentially, then run
+The bake supplies the source for the [fitted large boulder](asset-pipeline.md#relics-shorelines-and-village-scenery).
+Review the input hash and fit before replacing it. Copy `textures/scenery_rock_large_baked_normal.png`
+from each staged tier into its matching scenery folder. Install the fitted GLB and regenerate its
+catalogue levels from that mesh. Keep the live tier import script and existing UIDs. Reimport game and editor sequentially, then run
 the [intake checks](#check-generation) and the [pilot plan](geometry-plan.md).
 
 ## Measure imported levels

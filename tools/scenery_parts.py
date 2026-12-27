@@ -87,7 +87,15 @@ def export(part, folder, name, cap, generator, reference=None):
     doc, _ = glb["read_glb"](path.read_bytes())
     primitive = doc["meshes"][0]["primitives"][0]
     original = doc["accessors"][primitive["attributes"]["POSITION"]]
+    fitted = generator in ("Eternal Wars rural equipment", "Eternal Wars fishing equipment")
+    if fitted:
+        from weathered_props import FIT, finish
+        # A previous fit can differ by one float ULP. Never feed this back into a new build.
+        original = {key: list(map(float, FIT[name][key].split())) for key in ('min','max')}
     write_part(part, folder, name, cap, generator, doc, original, reference)
+    if fitted:
+        output = folder / path.name
+        output.write_bytes(finish(name, output.read_bytes(), alternate=reference is not None))
 
 
 def write_part(part, folder, name, cap, generator, doc, original=None, reference=None):

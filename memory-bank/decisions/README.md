@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-789**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-790**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 59 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 74 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 75 |
 
 ## All decisions
 
@@ -822,3 +822,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [786](presentation-world.md#adr-786-adaptive-textures-for-walkable-ground-cover-2026-12-27) | presentation-world | Adaptive textures for walkable ground cover (2026-12-27) | implemented |
 | [787](presentation-world.md#adr-787-fitted-dry-vegetation-animal-remains-and-fractured-outcrops-2026-12-27) | presentation-world | Fitted dry vegetation, animal remains and fractured outcrops (2026-12-27) | implemented |
 | [788](presentation-world.md#adr-788-blighted-landscapes-burial-grounds-and-fitted-tree-crowns-2026-12-27) | presentation-world | Blighted landscapes, burial grounds and fitted tree crowns (2026-12-27) | implemented |
+| [789](presentation-world.md#adr-789-weathered-relics-shorelines-settlements-and-large-remains-2026-12-27) | presentation-world | Weathered relics, shorelines, settlements and large remains (2026-12-27) | implemented |

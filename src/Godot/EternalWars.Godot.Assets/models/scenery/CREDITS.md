@@ -5,10 +5,11 @@ one per scenery row and ground family: `scenery_<kind>_<size>_<family>.glb`. The
 nearest family's elsewhere (`EternalWars.Godot.Shared.Map.SceneryModels`, ADR-429); a row without one keeps its stand-in boxes.
 
 The [large boulder](../../../../../docs/technical/geometry.md#boulder-bake) uses a reduced mesh and a private
-512 px baked normal for the rock finish. The huge crag retains the original normal. Other models
-keep their geometry and materials. Pictures live in `textures/` (scaled to at most 1024 px, one file
+512 px baked normal for the rock finish. The huge crag retains the original normal. The
+[rock and mineral fitting pass](../../../../../tools/weathered_props.py) reshapes eleven
+existing models and adds weathering in vertex colours. Pictures live in `textures/` (scaled to at most 1024 px, one file
 for a picture two models share: the huge rocks of the deep, dry, fire and rock families use the large ones'), imported compressed with mipmaps, the normal maps as normal maps. `256/` holds the light texture set (ADR-552), made by
-`tools/model-textures.py`: each model copied as it is, its pictures in `256/textures/` at most 256 px.
+`tools/model-textures.py`. The fitted rocks share one mesh across texture tiers.
 
 | Files | Row | Families |
 |---|---|---|

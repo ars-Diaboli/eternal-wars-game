@@ -38,7 +38,7 @@ import material_library as library
 import nature_foliage
 import timber_finishes
 import tree_finishes
-from obstacle_fit import GROVE, OBSTACLES
+from obstacle_fit import CARVINGS, GROVE, OBSTACLES, WEATHERED_PROPS
 
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
 PACK_DATA = Path(__file__).resolve().parent / "model-packs"
@@ -339,7 +339,7 @@ class Run:
         shared = name in {"obstacle_bald_cypress", "obstacle_basalt_pipes", "obstacle_chalk_scree",
                           "obstacle_ochre_hoodoos", "obstacle_tilted_slate", "obstacle_sandstone_steps",
                           "obstacle_obsidian_scree"}
-        if name in OBSTACLES and not shared and name not in self.catalog.meshes:
+        if (name in CARVINGS or name in OBSTACLES and not shared) and name not in self.catalog.meshes:
             return
 
         document, binary = read_glb(source.read_bytes())
@@ -407,6 +407,8 @@ class Run:
             staged.parent.mkdir(parents=True, exist_ok=True)
             build(staged.parent, OBSTACLES[name], scenery_catalog()[name], self.catalog)
         # Retain shared paint above but keep the fitted replacements from habitat_obstacles.py.
+        if name in WEATHERED_PROPS and name not in self.catalog.meshes:
+            return  # Keep shared images above. The fitted mesh uses a reviewed source snapshot.
         if name in OBSTACLES or name in {"obstacle_river_shingle", "obstacle_salt_ridge",
                     "obstacle_moss_matriarch", "obstacle_lichen_crown"}:
             return
@@ -444,6 +446,9 @@ class Run:
         model = write_glb(document, bytes(out))
         if name in self.catalog.meshes:
             output = library.convert(name, model, self.catalog)
+            if name in WEATHERED_PROPS:
+                from weathered_props import finish
+                output = finish(name, output)
             if not self.check and self.stage is None and (not target.exists() or target.read_bytes() != output):
                 raise ValueError(f"Stage changed converted mesh {name} with material-build.py")
             self.put(target, output)

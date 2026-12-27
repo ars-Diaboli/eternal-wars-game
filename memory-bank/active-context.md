@@ -28,6 +28,7 @@
   The [55 scenery material comparisons](../docs/papers/scenery-materials/README.md) cover water, living trees, rock, mining sites and timber, with a separate check of both texture sets (ADR-785).
   The [dry vegetation, remains and rock review](../docs/papers/scrub-remains-rocks/README.md) covers 125 models, both geometry switches and six camera sites. Eight large outcrops remain below the advisory 33% mark (ADR-787).
   The [blight, burial grounds and tree review](../docs/papers/blight-graves-groves/README.md) covers 147 models and eight camera sites. Six remain below the advisory 33% mark (ADR-788).
+  The [relics, shorelines and village scenery review](../docs/papers/relics-shores-hamlets/README.md) covers 93 more meshes. Across the original 1,078 scenery meshes, 13 remain above the provisional budget (ADR-789).
   Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

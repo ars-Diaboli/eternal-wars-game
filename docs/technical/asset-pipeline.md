@@ -161,6 +161,36 @@ intake cap again after fitting. The quarter-cell comparison remains advisory.
   choosing two reductions in the wood. Retain the three-heading checks at both switches.
   Run `test_grove_models.py`, `test_habitat_obstacles.py` and the material tests.
 
+#### Relics, shorelines and village scenery
+
+The [93 fitted props](../../tools/weathering-fit.csv) include relics, shore debris, rural equipment,
+rocks, mineral beds, buttes, large remains, houses and mills (ADR-789). Use the same Python packages
+and `MESHOPTIMIZER` as for trees. The fit table records the input SHA-256, local bounds, dimensions
+in cells at placement scale, projected size and the budgets used for authoring. The cell budget
+guides reduction only. Recheck the intake cap after fitting, as the projected silhouette can change.
+See the [camera comparisons and final measurements](../papers/relics-shores-hamlets/README.md).
+
+1. Prepare a flat source folder of the listed GLBs from a Git LFS checkout of `04030321`.
+   Take the eleven `scenery_` files from `models/scenery` and the others from `models/nature`.
+   For `obstacle_caravan_cart` and `obstacle_dry_well` use the converted GLBs from that revision's
+   `python tools/material-build.py --packs <packs> --stage <new-directory>` with the original packs.
+   The converted geometry matches that revision but its source hashes reflect the pack inputs.
+2. In the current checkout run `python tools/weathered_props.py <source> <output>`. To limit the
+   build, repeat `--family` with `relic`, `shore`, `rural`, `rock`, `butte`, `beast` or `house`.
+   The [masonry and boat recipes](../../tools/tidal_relics.py) use the existing sepulchre and
+   estuary sheets. Keep the ivy and reed masks, stagnant water and shed carapace silk separate.
+   Other models keep their own material slots. The loom groups adjacent threads of matching dye.
+   Keep mineral inclusions seated in their host rocks and leave whole blades on the river stones.
+3. Use the existing vehicle and fishing assemblies for interchangeable parts. They apply the
+   same finish after fitting. Apply road dust in chassis coordinates so swapping cargo leaves
+   the gear unchanged. Stage the two catalogue conversions through the material build. Do not
+   run the finish twice on an installed model.
+4. Install each mesh in its original folder. Check the texture sets and import each app. Follow
+   the [catalogue geometry workflow](geometry.md#regenerate-the-catalog-buffers) for the obstacle
+   and scenery groups. Iron Nodules and Salt Ridge use the obstacle group despite their scenery
+   paths. Include Rust Arch and the large boulder explicitly. Check both switches at all three
+   headings. Run `test_weathered_props.py`, the model parts and material tests and the geometry audit.
+
 #### Springs, vents, ice and abandoned workings
 
 Run `python tools/landmarks.py .shots/weathered --weathered` with NumPy, Pillow and SciPy.

@@ -1,5 +1,10 @@
 # Nature models
 
+The [ivy masonry, skiffs and kelp basin](../../../../../tools/tidal_relics.py) are original
+assemblies using the project's sepulchre and estuary sheets. The [fitting and weathering pass](../../../../../tools/weathered_props.py)
+uses the original pack meshes and modular assemblies for the other relics, coast debris,
+rural equipment, desert formations, large remains, houses and mills.
+
 The [blighted trees, burial structures and fallen timber](../../../../../tools/habitat_obstacles.py)
 are original assemblies. Their [surface sheets](../../../../../tools/gothic_materials.py) combine
 the project's terrain, oak, birch, timber, iron and woodland images with procedural erosion,

@@ -131,6 +131,11 @@ The [blight, burial grounds and tree comparison](../blight-graves-groves/README.
 147 meshes including Hollow Elder (463), Graveyard Gate (552), White Willow (282), Gnarled
 Oak (303) and Uprooted Giant (648). It includes eight travel and close views.
 
+The [relics, shorelines and village scenery review](../relics-shores-hamlets/README.md)
+compares 93 models, including Drowned Arch (538), Kelp Basin (579), Warp-weighted Loom (790),
+Iron Nodules (887), Ribbed Wash (641) and Turf-roof Longhouse (334). See its seven camera pairs
+and geometry table for the current model counts.
+
 ## Baseline plates
 
 Each plate shows one representative finish per unique mesh in Godot, with the highest geometry

@@ -13,7 +13,7 @@ from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
 from geometry_levels import retained_levels, select_cuts
 from landmarks import WEATHERED_MODELS
-from obstacle_fit import GROVE, OBSTACLES
+from obstacle_fit import CARVINGS, GROVE, OBSTACLES, WEATHERED_PROPS
 from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
@@ -488,13 +488,14 @@ def build(job):
     # Keep the existing woodland and wetland switches reproducible (ADR-783).
     balance_pair = habitat and OBSTACLES[path.stem]["family"] in {
         "scrub", "cactus", "bones", "sapling", "outcrop", "tor", "blight", "graves", "fallen"}
-    crag = habitat or path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
+    balance_pair |= path.stem in CARVINGS
+    crag = habitat or path.stem in CARVINGS or path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
         "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
         "scenery_wall_segment", "scenery_fissure_", "scenery_crater_", "scenery_dune_", "scenery_mound_"))
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):
         raise ValueError("use the dedicated motion or canopy profile")
     grove = path.stem in GROVE and path.stem not in CONIFERS
-    complete |= grove
+    complete |= grove or path.stem in WEATHERED_PROPS
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -558,7 +559,8 @@ def build(job):
             levels, failures = checked(surface, side, simplify, woody=path.stem.startswith(("tree_", "deadtree_", "shrub_")))
         if complete and not (pool or crag):
             pins = projection_locks(surface, side, centre, misses) if misses else None
-            fixed = sum(len(s["indices"])//3 for s in surfaces if protected_surface(s)) if grove else None
+            fixed = (sum(len(s["indices"])//3 for s in surfaces if protected_surface(s))
+                     if grove or path.stem in WEATHERED_PROPS else None)
             levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins, fixed)
             failures += extra
             if grove and not protected_surface(surface) and fixed and not useful_pair(surface["indices"], levels, fixed):
