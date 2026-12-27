@@ -112,6 +112,7 @@ public static partial class UiTheme
 
     /// <summary>Why something cannot be done (the tavern's hire refusal).</summary>
     public static readonly Color TextRefusal = new(1f, 0.6f, 0.5f);
+    public static readonly Color ShortageBadge = new("922f22");
 
     /// <summary>A hero's name heading its sheet: the hero screen's and the tavern's (ADR-481).</summary>
     public static readonly Color TextHeroName = Accent;

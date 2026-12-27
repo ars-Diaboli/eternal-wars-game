@@ -1,3 +1,4 @@
+using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Localisation;
 using EternalWars.Godot.Shared.Events;
@@ -41,7 +42,8 @@ public partial class StatusBar : PanelContainer
     private readonly Label _subjectName = new() { VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
 
     /// <summary>The subject's icon and name, and the description it came with: what the pointer was last over.</summary>
-    private (Texture2D? Icon, string? Name, string? Detail) _hover;
+    private (Texture2D? Icon, string? Name, string? Detail, (ResourceSet Cost, ResourceSet Treasury)? Price) _hover;
+    private readonly CostLabel _price = new() { Visible = false, MouseFilter = MouseFilterEnum.Ignore };
     private (string Tip, string Language, string Subject, string Detail) _inspection;
     private bool _describePending;
     private Callable _describeHover;
@@ -132,6 +134,7 @@ public partial class StatusBar : PanelContainer
         _subject.AddChild(divider);
         Message.Draw += () => divider.SelfModulate = Message.Text.Length > 0 ? Colors.White : Colors.Transparent; // the label redraws with its text
         row.AddChild(_subject);
+        row.AddChild(_price);
         row.AddChild(Message);
         if (calendar is not null)
         {
@@ -162,14 +165,14 @@ public partial class StatusBar : PanelContainer
         Show(name, detail, icon);
     }
 
-    private void Show(string? name, string? detail, Texture2D? icon)
+    private void Show(string? name, string? detail, Texture2D? icon, (ResourceSet Cost, ResourceSet Treasury)? price = null)
     {
         if (string.IsNullOrEmpty(name))
         {
             (name, icon) = (null, null);
         }
 
-        if (_hover == (icon, name, detail))
+        if (_hover == (icon, name, detail, price))
         {
             return;
         }
@@ -179,7 +182,12 @@ public partial class StatusBar : PanelContainer
             (_message, _described) = (Message.Text, null); // the detail is a message, not the last subject's description
         }
 
-        _hover = (icon, name, detail);
+        _hover = (icon, name, detail, price);
+        _price.Visible = price.HasValue;
+        if (price is { } quote)
+        {
+            _price.Show(quote.Cost, quote.Treasury, size: UiIcons.StatusBarSize);
+        }
         _subject.Visible = name is not null;
         _subjectName.Text = name ?? "";
         _subjectIcon.Texture = icon;
@@ -279,6 +287,12 @@ public partial class StatusBar : PanelContainer
         ControlSubject = true;
         for (Node? node = control; node is Control item; node = item.GetParent())
         {
+            if (item is BuildingTile { HoverPrice: { } price } tile)
+            {
+                Show(Texts.Shown(tile.AccessibilityName), Texts.Shown(tile.TooltipText), null, price);
+                return;
+            }
+
             var (label, tip) = UiIcons.StatusParts(item);
             if (label.Length > 0 || tip.Length > 0)
             {

@@ -15,10 +15,14 @@ namespace EternalWars.Godot.UI.Widgets;
 /// </summary>
 public partial class BuildingTile : Button
 {
-    /// <summary>A tile's size in the Hall.</summary>
+    /// <summary>The Hall shows its price in the status bar, the standalone tile below its name.</summary>
+    internal (ResourceSet Cost, ResourceSet Treasury)? HoverPrice { get; }
+
+    /// <summary>A standalone tile's size.</summary>
     public static readonly Vector2 TileSize = new(168, 170);
 
-    public BuildingTile(string name, Texture2D icon, int level, int maxLevel, BuildingStatus status, ResourceSet? cost, ResourceSet treasury, string tooltip)
+    public BuildingTile(string name, Texture2D icon, int level, int maxLevel, BuildingStatus status, ResourceSet? cost, ResourceSet treasury, string tooltip,
+        bool compact = false)
     {
         Status = status;
         CustomMinimumSize = TileSize;
@@ -47,8 +51,7 @@ public partial class BuildingTile : Button
         content.AddChild(box2);
         AddChild(content);
         content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        // A Button measures its own caption, not its children. Include the whole price in the Hall's scrollable
-        // width, even when the chosen font has wider figures.
+        // A Button measures its own caption, not its children.
         void Fit() => CustomMinimumSize = CustomMinimumSize.Max(content.GetCombinedMinimumSize());
         Ready += Fit;
         content.MinimumSizeChanged += Fit;
@@ -74,27 +77,61 @@ public partial class BuildingTile : Button
         box2.AddChild(picture);
 
         box2.AddChild(new Label { Text = name, ClipText = true, MouseFilter = MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center });
-        if (maxLevel > 1)
+        var levelText = maxLevel > 1 ? Texts.Line("widget.building-tile.level", ("level", Math.Min(level, maxLevel)), ("max", maxLevel)) : "";
+        if (compact)
         {
+            TooltipText = string.Join("\n", new[] { levelText, caption, tooltip }.Where(t => t.Length > 0).Distinct());
+            AccessibilityDescription = TooltipText;
+            if (maxLevel > 1)
+            {
+                var pips = new Control { MouseFilter = MouseFilterEnum.Ignore };
+                picture.AddChild(pips);
+                pips.SetAnchorsAndOffsetsPreset(LayoutPreset.TopRight);
+                pips.OffsetLeft = -34;
+                pips.OffsetRight = -2;
+                pips.OffsetTop = 34;
+                pips.OffsetBottom = 46;
+                pips.Draw += () => DrawLevels(pips, level, maxLevel);
+            }
+        }
+        else
+        {
+            if (maxLevel > 1)
+            {
+                box2.AddChild(new Label
+                {
+                    Text = levelText,
+                    ThemeTypeVariation = UiTheme.QuietLabel,
+                    MouseFilter = MouseFilterEnum.Ignore,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                });
+            }
+
             box2.AddChild(new Label
             {
-                Text = Texts.Line("widget.building-tile.level", ("level", Math.Min(level, maxLevel)), ("max", maxLevel)),
+                Text = caption,
                 ThemeTypeVariation = UiTheme.QuietLabel,
                 MouseFilter = MouseFilterEnum.Ignore,
                 HorizontalAlignment = HorizontalAlignment.Center,
+                ClipText = true,
             });
         }
 
-        box2.AddChild(new Label
-        {
-            Text = caption,
-            ThemeTypeVariation = UiTheme.QuietLabel,
-            MouseFilter = MouseFilterEnum.Ignore,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            ClipText = true,
-        });
         if (cost is { } price && status is not (BuildingStatus.Complete or BuildingStatus.Closed or BuildingStatus.Refused))
         {
+            if (compact)
+            {
+                HoverPrice = (price, treasury);
+                AccessibilityDescription = $"{ResourceIcons.Describe(price)}\n{TooltipText}";
+                if (!treasury.CanAfford(price))
+                {
+                    mark.Visible = status != BuildingStatus.CannotAfford;
+                    AddShortageMark(picture, right: !mark.Visible);
+                }
+
+                return;
+            }
+
             foreach (var part in PriceRows(price))
             {
                 var row = new CostLabel(part, treasury, size: UiIcons.ButtonSize)
@@ -105,6 +142,42 @@ public partial class BuildingTile : Button
                 row.AddThemeConstantOverride("separation", 2);
                 box2.AddChild(row);
             }
+        }
+    }
+
+    private static void AddShortageMark(Control picture, bool right)
+    {
+        var badge = new Label
+        {
+            Text = "!", MouseFilter = MouseFilterEnum.Ignore,
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            CustomMinimumSize = UiSizes.Square(22),
+        };
+        badge.AddThemeFontSizeOverride("font_size", UiFonts.EmphasisSize);
+        badge.AddThemeColorOverride("font_color", Colors.White);
+        var style = UiTheme.Box(UiTheme.ShortageBadge, UiTheme.TextRefusal, 0);
+        style.SetCornerRadiusAll(11);
+        badge.AddThemeStyleboxOverride("normal", style);
+        picture.AddChild(badge);
+        badge.SetAnchorsAndOffsetsPreset(right ? LayoutPreset.TopRight : LayoutPreset.TopLeft);
+        badge.Position += new Vector2(right ? -7 : 7, 3);
+    }
+
+    private static void DrawLevels(Control marks, int level, int maximum)
+    {
+        var step = Math.Min(11f, marks.Size.X / maximum);
+        for (var i = 0; i < maximum; i++)
+        {
+            var center = marks.Size / 2 + Vector2.Right * ((i - (maximum - 1) / 2f) * step);
+            var x = Vector2.Right * (step * 0.36f);
+            var y = Vector2.Down * (step * 0.36f);
+            Vector2[] diamond = [center - y, center + x, center + y, center - x];
+            if (i < level)
+            {
+                marks.DrawColoredPolygon(diamond, UiTheme.BorderBright);
+            }
+
+            marks.DrawPolyline([.. diamond, diamond[0]], UiTheme.BorderBright, 1, true);
         }
     }
 

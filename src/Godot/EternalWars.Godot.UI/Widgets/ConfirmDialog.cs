@@ -21,9 +21,20 @@ public partial class ConfirmDialog : CanvasLayer
     private Button _cancel = null!;
     private Button _confirm = null!;
     private bool _done;
+    private readonly bool _details;
 
-    private ConfirmDialog(string title, Control body, string confirm, Action confirmed, bool cancelFirst)
+    /// <summary>A modal with its own actions and a title-bar close button.</summary>
+    internal static ConfirmDialog OpenDetails(Node owner, string title, Control body, Action closed)
     {
+        Current?.Cancel();
+        var dialog = new ConfirmDialog(title, body, "", closed, true, details: true);
+        owner.AddChild(dialog);
+        return dialog;
+    }
+
+    private ConfirmDialog(string title, Control body, string confirm, Action confirmed, bool cancelFirst, bool details = false)
+    {
+        _details = details;
         Layer = 40;
         (_title, _body, _confirmText, _confirmed, _cancelFirst) = (title, body, confirm, confirmed, cancelFirst);
     }
@@ -67,11 +78,20 @@ public partial class ConfirmDialog : CanvasLayer
         var middle = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         AddChild(middle);
         middle.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var frame = new WindowFrame(_title, closable: false);
+        var frame = new WindowFrame(_title, closable: _details);
         middle.AddChild(frame);
         ScreenMotion.Enter(middle, 0.12, expand: true);
         ScreenMotion.Enter(backdrop, 0.12);
         frame.Content.AddChild(_body);
+        if (_details)
+        {
+            frame.CloseRequested += Cancel;
+            var controls = FocusOrder.Focusable(frame).ToList();
+            FocusOrder.Chain(controls);
+            controls.First().CallDeferred(Control.MethodName.GrabFocus);
+            return;
+        }
+
         _cancel = new Button { Text = Texts.Key("common.cancel") };
         _cancel.Pressed += Cancel;
         _confirm = new Button { Text = _confirmText };
@@ -108,6 +128,16 @@ public partial class ConfirmDialog : CanvasLayer
                 Cancel();
                 break;
             case InputEventKey { Pressed: true, Echo: false, Keycode: Key.Enter or Key.KpEnter }:
+                if (_details)
+                {
+                    if (GetViewport().GuiGetFocusOwner() is Button { Disabled: false } button && IsAncestorOf(button))
+                    {
+                        button.EmitSignal(BaseButton.SignalName.Pressed);
+                    }
+
+                    break;
+                }
+
                 // Enter is not always mapped to ui_accept. Honour the focused button even on that path.
                 if (_confirm.HasFocus() || (!_cancelFirst && !_cancel.HasFocus()))
                 {
@@ -123,7 +153,11 @@ public partial class ConfirmDialog : CanvasLayer
         GetViewport().SetInputAsHandled();
     }
 
-    public void Confirm()
+    public void Confirm() => Finish(true);
+
+    public void Cancel() => Finish(false);
+
+    private void Finish(bool confirmed)
     {
         if (_done)
         {
@@ -133,13 +167,9 @@ public partial class ConfirmDialog : CanvasLayer
         _done = true;
         ScreenMotion.Dismiss(this);
         Current = null;
-        _confirmed();
-    }
-
-    public void Cancel()
-    {
-        _done = true;
-        ScreenMotion.Dismiss(this);
-        Current = null;
+        if (confirmed || _details)
+        {
+            _confirmed();
+        }
     }
 }

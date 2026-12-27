@@ -15,14 +15,14 @@ namespace EternalWars.Godot.UI.Hud.TownScreen;
 /// <summary>
 /// The Hall (ADR-296): the buildings in columns by kind (Core, Military, Magic, Dwellings, Unique; the <c>kind</c> column of
 /// <c>buildings.csv</c>) with their requirement links drawn between the tiles; hovering a tile lights its chain of requirements and dims the
-/// rest. The dwellings stand as the 7-of-9 block, a row per tier. A click selects a tile for the detail card: the cost with what is lacking,
+/// rest. The dwellings stand as the 7-of-9 block, a row per tier. A click selects a tile for the detail dialog: the cost with what is lacking,
 /// the requirements as ✓ / ✗ buttons that select them, what the level gives, the refusal, and Build; a dwelling that would close others
-/// draws them crossed through, with the warning on the card. "Show in town" closes the Hall and shows a ghost of the selected level on its plot of the
+/// draws them crossed through, with the warning on the dialog. "Show in town" closes the Hall and shows a ghost of the selected level on its plot of the
 /// 3D scene (ADR-304).
 /// </summary>
 internal sealed class HallWindowSection(TownScreenPanel panel)
 {
-    private static readonly Vector2 HallTileSize = new(140, 164);
+    private static readonly Vector2 HallTileSize = new(128, 84);
 
     /// <summary>The selected tile of the Hall: a building's id, or a dwelling's plot id (<see cref="TownOverview.DwellingPlot"/>).</summary>
     private string? _hallSelected;
@@ -32,21 +32,34 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
     internal void Select(string? plot) => _hallSelected = plot;
 
-    internal void Close() => _hall = null;
+    private ConfirmDialog? _details;
+
+    internal void Close()
+    {
+        _hall = null;
+        HideDetails();
+    }
+
+    private void HideDetails()
+    {
+        var dialog = _details;
+        _details = null;
+        dialog?.Cancel();
+    }
 
     /// <summary>
     /// The Hall's events beside every window's (the buildings, the governor's discount, the day's building): the owner's resources, what
-    /// each tile and the card show as lacking.
+    /// each tile and the dialog show as lacking.
     /// </summary>
     internal void HallEvents(RefreshScheduler refresh, IEventSubscriber events) => refresh.OnTreasury(events, panel);
 
-    internal void FillHall(Town town, VBoxContainer body, VBoxContainer footer)
+    internal void FillHall(Town town, VBoxContainer body)
     {
         var state = panel.State;
         var playerColour = Palette.ForPlayer(state, panel.Player);
         var catalog = TownRules.Buildings(state, town);
         var nodes = BuildingTree.For(state, town).ToDictionary(n => n.Building.Value);
-        var hall = new HallView(footer, nodes);
+        var hall = new HallView(nodes);
         var tiles = hall.Tiles;
         var requires = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var links = new HallLinks();
@@ -58,7 +71,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         BuildingTile Tile(BuildingNode node)
         {
             var tile = new BuildingTile(node.Name, BuildingIcons.For(node.Building.Value), node.Next is null ? node.Level : node.Level + 1,
-                node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal?.Text))
+                node.MaxLevel, node.Status, node.Cost, panel.Treasury, TileTooltip(node.Status, node.Refusal?.Text), compact: true)
             {
                 CustomMinimumSize = HallTileSize,
             };
@@ -162,17 +175,14 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             MarkClosing(hall, key);
         }
 
-        // The card stays in sight below the tiles, which scroll.
-        footer.AddChild(new HSeparator());
-        hall.Card = DetailCard(town, nodes, choice);
-        footer.AddChild(hall.Card);
         _hall = hall;
         hall.Light(_hallSelected);
+        ShowDetails(town, nodes, choice);
     }
 
     /// <summary>
     /// Selects a tile of the open Hall in place: the tile pressed, the lines a dwelling would close crossed through, the lit chain under the
-    /// pointer, and the detail card; the tiles and their scroll stay.
+    /// pointer, and the detail dialog; the tiles and their scroll stay.
     /// </summary>
     private void SelectHall(string? key)
     {
@@ -209,16 +219,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
 
         hall.Closing = closing;
         hall.Light(hall.Hovered ?? _hallSelected);
-        var index = hall.Card?.GetIndex() ?? hall.Footer.GetChildCount();
-        if (hall.Card is not null)
-        {
-            TownScreenPanel.Discard(hall.Card);
-        }
-
-        hall.Card = DetailCard(town, hall.Nodes, choice);
-        hall.Footer.AddChild(hall.Card);
-        hall.Footer.MoveChild(hall.Card, index);
-        FocusOrder.Chain(FocusOrder.Focusable(panel.Window));
+        ShowDetails(town, hall.Nodes, choice);
     }
 
     /// <summary>The 7-of-9 choice the selected tile makes, when it is a dwelling: the lines building it would close.</summary>
@@ -281,7 +282,7 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
                 var key = TownOverview.DwellingPlot(line.Id);
                 var tooltip = TileTooltip(status, TownRules.CheckDwelling(state, town, line.Id)?.Text);
                 var tile = new BuildingTile(line.Name, BuildingIcons.Dwelling(line.Id.Value), next is null ? level : level + 1, line.UpgradesTo is null ? 1 : 2, status,
-                    next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, tooltip) { CustomMinimumSize = HallTileSize };
+                    next is null ? null : TownRules.BuildCost(state, town, next), panel.Treasury, tooltip, compact: true) { CustomMinimumSize = HallTileSize };
                 var dwelling = line;
                 tile.WithInfo(detailed => InfoSheets.Dwelling(panel.Session.State, town, dwelling, detailed));
                 block.AddChild(track(tile, key));
@@ -309,16 +310,14 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         return cross;
     }
 
-    /// <summary>The detail card of the selected tile: the next level, its cost, requirements, what it gives, the refusal and Build.</summary>
-    private Control DetailCard(Town town, IReadOnlyDictionary<string, BuildingNode> nodes, DwellingChoice? choice)
+    /// <summary>The detail dialog of the selected tile: the next level, its cost, requirements, what it gives, the refusal and Build.</summary>
+    private void ShowDetails(Town town, IReadOnlyDictionary<string, BuildingNode> nodes, DwellingChoice? choice)
     {
         var state = panel.State;
-        var card = new HBoxContainer();
-        card.AddThemeConstantOverride("separation", UiSpacing.Gap * 2);
+        HideDetails();
         if (_hallSelected is null)
         {
-            card.AddChild(TownScreenPanel.Note(Texts.Line("town.hall-window.nothing-selected")));
-            return card;
+            return;
         }
 
         var line = TownRules.Lines(state, town).FirstOrDefault(l => TownOverview.DwellingPlot(l.Id) == _hallSelected);
@@ -326,19 +325,19 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
         if (line is null && node is null)
         {
             _hallSelected = null;
-            return DetailCard(town, nodes, null);
+            return;
         }
 
         var next = line is null ? node!.Next : TownRules.NextDwellingLevel(state, town, line);
         var refusal = (line is null ? node!.Refusal : TownRules.CheckDwelling(state, town, line.Id))?.Text;
         var sheet = line is null ? InfoSheets.Building(state, town, node!.Building, false) : InfoSheets.Dwelling(state, town, line, false);
-        var text = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var text = new VBoxContainer { CustomMinimumSize = UiSizes.Width(460) };
+        text.AddThemeConstantOverride("separation", UiSpacing.Row);
         var title = line is null
             ? next is null ? Texts.Line("town.hall-window.complete", ("building", node!.Name))
                 : Texts.Line("hall.level", ("building", next.Name), ("level", next.Level), ("max", node!.MaxLevel))
             : next is null ? Texts.Line("town.hall-window.dwelling-complete", ("creature", line.Name)) : next.Level == 1
                 ? Texts.Line("town.hall-window.dwelling", ("creature", line.Name)) : Texts.Line("town.hall-window.dwelling-upgrade", ("creature", line.Name));
-        text.AddChild(new Label { Text = title, ThemeTypeVariation = UiTheme.HeadingLabel });
         if (next is not null)
         {
             var cost = new HBoxContainer();
@@ -390,9 +389,34 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
             text.AddChild(TownScreenPanel.Note(refusal, UiTheme.TextRefusal));
         }
 
-        card.AddChild(text);
+        if (next is not null)
+        {
+            text.AddChild(new HSeparator());
+            text.AddChild(DetailActions(town, line, node, next, title, refusal));
+        }
+
+        var key = _hallSelected;
+        _details = ConfirmDialog.OpenDetails(panel, title, text, () =>
+        {
+            if (_details is null)
+            {
+                return; // replaced by a prerequisite or a refresh
+            }
+
+            _details = null;
+            SelectHall(null);
+            if (_hall is { } hall && hall.Tiles.TryGetValue(key, out var tile))
+            {
+                tile.GrabFocus();
+            }
+        });
+    }
+
+    private HBoxContainer DetailActions(Town town, CreatureDefinition? line, BuildingNode? node, BuildingLevel next, string title, string? refusal)
+    {
+        var actions = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
         var plot = line is null ? node!.Building.Value : TownOverview.DwellingPlot(line.Id);
-        if (next is not null && panel.Scene is { IsOpen: true } scene
+        if (panel.Scene is { IsOpen: true } scene
             && scene.Plots.FirstOrDefault(p => p.Id == plot) is { } shown && (shown.Buildable || shown.State is PlotState.Built or PlotState.BuiltToday))
         {
             // "Show in town" (ADR-304): the Hall closes and a ghost of the next level stands on its plot (not on land that can never take it).
@@ -401,25 +425,26 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
                 TooltipText = Texts.Key("town.hall-window.show-in-town-tip") };
             show.Pressed += () =>
             {
+                _hallSelected = null;
                 panel.CloseWindow();
                 if (scene.ShowGhost(plot, level))
                 {
                     panel.Status.Text = Texts.Line("town.hall-window.showing", ("building", title));
                 }
             };
-            card.AddChild(show);
+            actions.AddChild(show);
         }
 
-        if (next is not null)
+        var build = new Button { Text = next.Level > 1 && line is not null ? Texts.Key("common.upgrade")
+            : Texts.Key("common.build"), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Disabled = refusal is not null, TooltipText = refusal ?? "" };
+        var player = panel.Player;
+        build.Pressed += () =>
         {
-            var build = new Button { Text = next.Level > 1 && line is not null ? Texts.Key("common.upgrade")
-                : Texts.Key("common.build"), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, Disabled = refusal is not null, TooltipText = refusal ?? "" };
-            var player = panel.Player;
-            build.Pressed += () => panel.Run(line is null ? new BuildCommand(player, town.Id, node!.Building) : new BuildDwellingCommand(player, town.Id, line.Id));
-            card.AddChild(build);
-        }
-
-        return card;
+            SelectHall(null);
+            panel.Run(line is null ? new BuildCommand(player, town.Id, node!.Building) : new BuildDwellingCommand(player, town.Id, line.Id));
+        };
+        actions.AddChild(build);
+        return actions;
     }
 
     /// <summary>The requirements a tile's links show: its next level's, or the last level's once fully built.</summary>
@@ -458,12 +483,9 @@ internal sealed class HallWindowSection(TownScreenPanel panel)
     };
 }
 
-/// <summary>The open Hall's tiles by key, so its selection changes in place: the tooltips before a closing note, the crosses, the card.</summary>
-internal sealed class HallView(VBoxContainer footer, IReadOnlyDictionary<string, BuildingNode> nodes)
+/// <summary>The open Hall's tiles by key, so its selection changes in place: the tooltips before a closing note, the crosses, the dialog.</summary>
+internal sealed class HallView(IReadOnlyDictionary<string, BuildingNode> nodes)
 {
-    /// <summary>The box under the tiles' scroll that holds the card.</summary>
-    public VBoxContainer Footer => footer;
-
     public IReadOnlyDictionary<string, BuildingNode> Nodes => nodes;
 
     public Dictionary<string, BuildingTile> Tiles { get; } = new(StringComparer.Ordinal);
@@ -481,8 +503,6 @@ internal sealed class HallView(VBoxContainer footer, IReadOnlyDictionary<string,
 
     /// <summary>Lights a tile's chain of requirements and dims the rest (null: none lit).</summary>
     public Action<string?> Light { get; set; } = _ => { };
-
-    public Control? Card { get; set; }
 }
 
 /// <summary>The Hall's requirement links (ADR-296): a line from each required tile to the tile needing it, drawn behind the tiles; a lit chain in bright bronze.</summary>

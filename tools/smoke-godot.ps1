@@ -545,16 +545,16 @@ $scenarios = @(
        Input = '3:key:Enter;12:key:T;22:key:Bracketright;34:key:Bracketleft;46:key:Bracketright;58:key:Escape' },
     # The Hall (ADR-296) over Haven's 3D scene (ADR-308): B opens it; the Brotherhood tile (the tavern's second level) selected shows its card, Build builds it: the Hall
     # closes and the construction scene plays (ADR-304: the tavern rising through its scaffolding); B opens the Hall again, the Archer's
-    # dwelling selected shows what it needs; Escape twice leaves: the town list's entry has the green check mark for a town that built today (ADR-553).
+    # dwelling selected shows what it needs; Escape three times leaves: the town list's entry has the green check mark for a town that built today (ADR-553).
     @{ Name = 'game-town-build'; App = 'EternalWars.Game'; Frames = 90; Map = $townsMap
-       Input = '3:key:Enter;12:key:T;20:key:B;26:wheel:down,3,120,500;30:click:@Brotherhood;40:press:Build;60:key:B;68:click:@Archer;80:key:Escape;84:key:Escape' },
-    # The Hall kept open (ADR-545), at instant speed, where no construction scene closes it: B, the Archer's dwelling selected; Recruit all from
+       Input = '3:key:Enter;12:key:T;20:key:B;26:wheel:down,3,120,360;30:click:@Brotherhood;40:press:Build;60:key:B;68:click:@Archer;76:key:Escape;80:key:Escape;84:key:Escape' },
+    # The Hall kept open (ADR-545), at instant speed, where no construction scene closes it: B, inspect the Archer's dwelling and close its modal; Recruit all from
     # the bottom bar spends gold while the Hall is open (the footmen and pikemen join the garrison, the quick recruitment row shows none
-    # waiting, the Hall's prices and card follow the purse); Build then puts up the Archer's dwelling with the Hall still open: every tile
-    # that said "can build" now says "tomorrow", the card's dwelling built, and on the bottom bar the growth 10 more, the archers' cell with
+    # waiting, the Hall's prices follow the purse); Build then puts up the Archer's dwelling with the Hall still open: every tile
+    # that said "can build" now says "tomorrow", the dwelling built, and on the bottom bar the growth 10 more, the archers' cell with
     # 10 waiting and Recruit all able again; Escape twice.
     @{ Name = 'game-town-hall-open'; App = 'EternalWars.Game'; Frames = 76; Map = $townsMap; Settings = '{ "speed": { "ownHeroes": "instant" } }'
-       Input = '3:key:Enter;12:key:T;20:key:B;26:click:@Archer;34:press:Recruit all;42:press:Recruit;52:press:Build;66:key:Escape;70:key:Escape' },
+       Input = '3:key:Enter;12:key:T;20:key:B;26:click:@Archer;32:key:Escape;36:press:Recruit all;42:press:Recruit;50:click:@Archer;58:click:@Build;66:key:Escape;70:key:Escape' },
     # Recruiting (ADR-296, ADR-516): R, pick the Pikeman in the creature column and show the upgraded one (its Recruit greyed, the dwelling not
     # upgraded), the Griffin (not built: faded, its card shown, Recruit greyed), back to the Footman, Recruit Footman with its destination, Max, Recruit; Recruit all shows its summary, Recruit; then the
     # Pikeman's dwelling window from the bottom bar's quick recruitment row (its slot shows how many wait); Escape twice leaves.

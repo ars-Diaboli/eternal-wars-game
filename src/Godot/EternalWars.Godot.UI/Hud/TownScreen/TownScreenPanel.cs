@@ -384,6 +384,7 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         {
             CustomMinimumSize = window switch
             {
+                TownWindow.Hall => _windowHost.Size,
                 TownWindow.Tavern => Vector2.Zero,
                 TownWindow.Recruitment => new Vector2(0, room.Y),
                 TownWindow.Dwelling => UiSizes.Size(800, 475).Min(room),
@@ -399,7 +400,11 @@ public partial class TownScreenPanel : Control, ITownScreen, ITownSectionHost
         };
         _window = frame;
         _window.CloseRequested += CloseWindow;
-        _windowScroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _windowScroll = new ScrollContainer
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill,
+            HorizontalScrollMode = window == TownWindow.Hall ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled,
+        };
         _windowBody = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _windowScroll.AddChild(_windowBody);
         _window.Content.AddChild(_windowScroll);

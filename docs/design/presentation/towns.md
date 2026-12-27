@@ -44,12 +44,13 @@ ADR-246, ADR-294, ADR-296, ADR-297, ADR-300, ADR-301, ADR-302, ADR-304, ADR-504;
   is Upgrade all, H the visiting hero's screen, Space swaps the heroes, X opens their exchange.
   - **Hall**: the buildings in columns by kind (Core, Military, Magic, Dwellings, Unique; the `kind` column of `buildings.csv`) as tiles
     with distinct building silhouettes and a separate state symbol (ADR-699, ADR-700). Dwellings show the creature.
-    Size each tile to fit its full price. Keep names, levels, costs, state
-    and prerequisites visible. Draw requirements as lines between tiles. Hovering a tile lights its chain of requirements
-    and dims the rest. The dwellings stand as the 7-of-9 block, a column per tier. A click selects a tile for the card below: the next
+    Show the state symbol at the top right with diamonds below it filled through the displayed level. Keep the wording on hover.
+    Show the full cost in the status bar on hover or focus and in the details modal. Mark unaffordable tiles with a red
+    exclamation point and highlight amounts the treasury cannot cover. Draw requirements as lines between tiles. Hovering a tile lights its chain of requirements
+    and dims the rest. The dwellings stand as the 7-of-9 block, a column per tier. Clicking a tile opens a modal showing the next
     level, its cost with what is lacking, the requirements as ✓ / ✗ buttons that select them, what it gives, the refusal, Build and
     **Show in town** (the Hall closes and a ghost of that level stands on its plot until Escape or a click); a dwelling that would close
-    others draws them crossed through, with the warning on the card.
+    others draws them crossed through, with the warning in the modal. Escape returns to the tree.
   - **Recruitment**: three columns. On the left, over the window's whole height with the title beside it, the town's nine creatures in
     five rows by tier, as large as the height lets them be, with how many wait; the unbuilt ones faded but selectable; one picked.
     Beside them its creature card with pressed Base and Upgraded portraits when both exist, and **Recruit** for the creature shown (greyed while its

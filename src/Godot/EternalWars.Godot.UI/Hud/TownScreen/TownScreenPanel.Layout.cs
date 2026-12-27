@@ -588,11 +588,6 @@ public partial class TownScreenPanel
         }
 
         Release(_window.Content);
-        foreach (var below in _window.Content.GetChildren().Where(c => c != _windowScroll))
-        {
-            Discard(below); // the Hall's card under its tiles
-        }
-
         foreach (var child in body.GetChildren())
         {
             Discard(child);
@@ -604,7 +599,7 @@ public partial class TownScreenPanel
         switch (window)
         {
             case TownWindow.Hall:
-                _hallSection.FillHall(town, body, _window.Content);
+                _hallSection.FillHall(town, body);
                 break;
             case TownWindow.Recruitment:
                 _recruitmentSection.FillRecruitment(town, body);
