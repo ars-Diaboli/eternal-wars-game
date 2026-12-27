@@ -4,6 +4,7 @@ shader_type spatial;
 #include "mine_cycles.gdshaderinc"
 
 uniform bool under_lid = false;
+uniform bool loose_pile = false;
 
 varying float phase;
 varying vec3 local;
@@ -39,5 +40,13 @@ void fragment() {
 		ROUGHNESS = 0.42;
 		EMISSION = metal * (0.22 + 0.11 * glint) * luster
 			+ vec3(1.0, 0.77, 0.32) * flash * (0.28 + 0.91 * glint);
+	} else if (loose_pile) {
+		// The dark seams and stamped fields take their colour from the mesh.
+		// Only the raised sun and worn lips catch the bright sky reflection.
+		ALBEDO = COLOR.rgb * 0.63;
+		ROUGHNESS = mix(0.55, 0.37, luster);
+		EMISSION = COLOR.rgb * (0.13 + 0.18 * sky + 0.08 * ground + 0.10 * glint)
+			+ vec3(1.0, 0.73, 0.25) * luster * (flash * (0.15 + 0.67 * glint)
+				+ 0.38 * sun + 0.19 * glint * glint + 0.13 * edge);
 	}
 }

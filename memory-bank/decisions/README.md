@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-798**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-799**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 80 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 81 |
 
 ## All decisions
 
@@ -831,3 +831,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [795](random-maps-and-editor.md#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | random-maps-and-editor | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |
 | [796](random-maps-and-editor.md#adr-796-natural-scenery-details-on-repeated-footprints-and-generator-version-42-2026-12-27) | random-maps-and-editor | Natural scenery details on repeated footprints and generator version 42 (2026-12-27) | implemented |
 | [797](presentation-world.md#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | presentation-world | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
+| [798](presentation-world.md#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | presentation-world | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |

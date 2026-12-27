@@ -211,9 +211,24 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
+        IncludePickupMaps(paths);
         paths.UnionWith(paths.Where(p => p.EndsWith(".glb", StringComparison.Ordinal) && !_loaded.ContainsKey(p))
             .Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
         return paths;
+    }
+
+    private string? PickupPrefix(string file) => ObjectMaterials.Atlas(file) is { } name ? FinishPrefix(NatureFolder, name) : null;
+
+    // Include each atlas once, before the next viewer starts collecting region batches.
+    private void IncludePickupMaps(HashSet<string> paths)
+    {
+        foreach (var prefix in paths.Where(p => p.StartsWith(ObjectFolder, StringComparison.Ordinal) && !_loaded.ContainsKey(p))
+            .Select(p => PickupPrefix(p.GetFile())).OfType<string>().Distinct().ToArray())
+        {
+            paths.Add(prefix + "_albedo.png");
+            paths.Add(prefix + "_normal.png");
+            paths.Add(prefix + "_orm.png");
+        }
     }
 
     private Resource TakeResource(string path)
@@ -481,66 +496,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         }
     }
 
-    // Keep the custom surfaces independent of the textured structure and its winter finish.
-    private static void ApplyObjectMaterials(Mesh mesh, string file)
-    {
-        for (var i = 0; i < mesh.GetSurfaceCount(); i++)
-        {
-            if (mesh.SurfaceGetMaterial(i) is not BaseMaterial3D material)
-            {
-                continue;
-            }
-
-            var shader = material.ResourceName switch
-            {
-                "Sails" or "Paddles" => "site_machinery",
-                "Glow" => "site_glow",
-                "Portal" => "site_portal",
-                "MillSaw" => "mill_saw",
-                "MineMotion" => "mine_motion",
-                "MineAir" => "mine_air",
-                "MineHeat" => "mine_heat",
-                "Pickup_matte" or "Pickup_metal" when file == "object_pile_ore.glb" => "mine_mineral",
-                "Pickup_metal" when file == "object_pile_mercury.glb" => "mine_mineral",
-                "Pickup_metal" when mesh is ArrayMesh tagged &&
-                    (tagged.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatTexUV2) != 0 => "mine_mineral",
-                "Pickup_fire" => "campfire",
-                "Pickup_coins" => "coin_gold",
-                "Pickup_jewels" => "chest_jewels",
-                "Pickup_crystal" => "red_crystal",
-                _ => null,
-            };
-            if (shader is not null)
-            {
-                var effect = new ShaderMaterial
-                {
-                    ResourceName = material.ResourceName,
-                    Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader"),
-                };
-                if (shader == "site_machinery")
-                {
-                    effect.SetShaderParameter("wheel", material.ResourceName == "Paddles");
-                }
-                else if (shader == "coin_gold" && file == "object_chest.glb")
-                {
-                    effect.SetShaderParameter("under_lid", true);
-                }
-                else if (shader == "mine_mineral")
-                {
-                    effect.SetShaderParameter("stone", material.AlbedoTexture);
-                    effect.SetShaderParameter("relief", material.NormalTexture);
-                    effect.SetShaderParameter("loose_flask", file == "object_pile_mercury.glb");
-                    effect.SetShaderParameter("ore_matrix", material.ResourceName == "Pickup_matte");
-                }
-                mesh.SurfaceSetMaterial(i, effect);
-            }
-            else if (mesh is ArrayMesh array && (array.SurfaceGetFormat(i) & Mesh.ArrayFormat.FormatColor) != 0)
-            {
-                material.VertexColorUseAsAlbedo = true;
-            }
-        }
-    }
-
     private SceneryModel? LoadSource(string path, bool converted, string? guardPaint = null)
     {
         if (_loaded.TryGetValue(path, out var model))
@@ -587,10 +542,6 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                         material.SetShaderParameter("paint", paint);
                         mesh.SurfaceSetMaterial(0, material);
                     }
-                    else if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))
-                    {
-                        ApplyObjectMaterials(mesh, path.GetFile());
-                    }
 
                     var place = Transform3D.Identity;
                     for (Node? node = instance; node is Node3D spatial && node != root; node = node.GetParent())
@@ -614,6 +565,10 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
 
                     if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))
                     {
+                        // LOD preparation gives this view a private mesh. Keep the fallback private too.
+                        var prefix = PickupPrefix(path.GetFile());
+                        if (mesh == instance.Mesh && prefix is not null) mesh = (Mesh)mesh.Duplicate();
+                        ObjectMaterials.Apply(mesh, path.GetFile(), prefix, TakeResource);
                         foreach (var piece in LastingEffects.SiteParts(mesh))
                         {
                             parts.Add((piece, place));
@@ -772,6 +727,12 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             var stretch = Math.Clamp(rise / depthBelow, 1, 1.65f);
             fit = fit.Scaled(new Vector3(1, stretch, 1));
             origin.Y = ground + Math.Min(rise - (depthBelow * stretch), -0.02f);
+        }
+
+        // The loose coins around the stacks sit only a few centimetres above ground.
+        if (known.Definition.Id == GoldPileId)
+        {
+            basis = MapSpace.OnSlope(map, known.Position) * basis;
         }
 
         if (known.Definition.ArtifactTier.HasValue)

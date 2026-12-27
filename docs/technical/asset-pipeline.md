@@ -60,6 +60,30 @@ the packed occlusion, roughness and metallic channels and each effect or product
    resource. Check the [camera comparisons](../papers/asset-reuse-production.md#shared-object-finishes)
    before expanding the set.
 
+### Loose resources and treasure
+
+Run `python tools/pickup-models.py .shots/pickups/objects` to stage the 16 pickups.
+The [six resource piles and treasure chest](../papers/pickup-rework/README.md) keep their
+original material descriptions for compatibility with the mine workshops. On the prepared
+map mesh, `ObjectMaterials` selects the following finishes by filename and surface.
+
+| Parts | Shared maps or effect |
+|---|---|
+| Ore, sulfur and the crystal base | Fractures, granular crust and iron seams from `strata` |
+| Logs and flask stopper | Bark and end grain from `timber_relic` |
+| Chest boards and fittings | Wood and metal from `rural_timber_wagon_fields` |
+| Gold, red shards, flask glass and liquid, chest contents | Separate highlights, transparency and reflection shaders |
+
+Use the nature colour, normal and packed surface maps at 1024 px on High and Medium and
+256 px on Low. Keep the UVs in [pickup_surfaces.py](../../tools/pickup_surfaces.py) inside
+their quadrants with a 0.02 gutter. The flask's metal slot also carries the brass bands.
+Only the cool silver vertices follow the liquid surface. Apply slope alignment to the loose
+gold spill so its lowest coins stay visible. Keep the centre of the visit on the original tile.
+
+Run `python tools/test_model_parts.py` to check regeneration and atlas seams. Rebuild both
+[geometry levels](geometry.md) for each changed pickup, check `pickup` in all three apps,
+and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
+
 ### Landscape and landmark models
 
 Copy the landscape and landmark GLBs and their shared textures into `models/scenery/`. Concatenate

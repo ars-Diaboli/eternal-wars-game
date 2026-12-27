@@ -57,7 +57,7 @@ icon's worth, low and wide.
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Several uneven stacks of stamped gold coins rising out of a loose spill of overlapping coins. Warm yellow gold with soft amber reflections, darker stamped recesses and restrained rim highlights. No pouch.
+Several uneven stacks rising out of a spill of overlapping coins. A worn eight-ray sun stands proud of each recessed field. Warm yellow gold with soft amber reflections and restrained rim highlights. No pouch.
 ```
 
 **`object_pile_lumber.glb`** · `pile.lumber`
@@ -65,7 +65,7 @@ Several uneven stacks of stamped gold coins rising out of a loose spill of overl
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Six unbound logs in three tiers of three, two and one. Rough dark bark, pale cut ends and growth rings.
+Six unbound logs in three tiers of three, two and one. Stagger the saw cuts. Show rough bark, broken branch collars, pale sapwood and eccentric growth rings.
 ```
 
 **`object_pile_ore.glb`** · `pile.ore`
@@ -73,7 +73,7 @@ Six unbound logs in three tiers of three, two and one. Rough dark bark, pale cut
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-A jagged heap of fractured iron ore with silver facets, dark seams and rusty inclusions.
+A jagged heap of fractured iron ore. Follow a fresh silver seam across the broken crown, with dull dark rock and rusty inclusions on either side.
 ```
 
 **`object_pile_crystal.glb`** · `pile.crystal`
@@ -81,7 +81,7 @@ A jagged heap of fractured iron ore with silver facets, dark seams and rusty inc
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-A glassy ruby-red crystal cluster with one leaning main shard, a tall shoulder and unevenly spaced offshoots of different heights and angles. Keep the red light inside the facets and the reflections narrow.
+A glassy ruby-red crystal cluster with one leaning main shard, a tall shoulder and uneven offshoots growing from a dark mineral base. Keep cloudy fractures and red light inside the facets with narrow reflections.
 ```
 
 **`object_pile_mercury.glb`** · `pile.mercury`
@@ -89,7 +89,7 @@ A glassy ruby-red crystal cluster with one leaning main shard, a tall shoulder a
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-A round glass bottle of mirror-silver mercury with a short cork stopper and narrow brass bands.
+A round glass bottle of mirror-silver mercury with a chipped cork stopper and narrow brass bands. Leave clear glass above a dark liquid line. No handle.
 ```
 
 **`object_pile_sulfur.glb`** · `pile.sulfur`
@@ -97,7 +97,7 @@ A round glass bottle of mirror-silver mercury with a short cork stopper and narr
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Four broad lemon-yellow sulfur chunks at different heights, with chipped faces, ochre bases and a few small fragments.
+Uneven masses of sulfur with chipped faces. Break the lemon-yellow crust into porous chalk, ochre seams and a few small fragments around the base.
 ```
 
 **Avoid** on the piles: a single small piece (they must read as plenty), any piece outside the square.
@@ -109,7 +109,7 @@ Four broad lemon-yellow sulfur chunks at different heights, with chipped faces, 
 ```text
 One dark fantasy 3D map pickup, steep overhead view, weathered PBR materials, clear silhouette within a single tile.
 No ground plane, pedestal, text or baked glow.
-Half-open oak treasure chest with a domed lid and worn brass fittings. Show a mound of coins and a few bright jewels.
+Half-open oak treasure chest with a domed lid, teal crest and worn brass fittings. Show individual coins and a few faceted jewels in shadow under the lid.
 ```
 
 **`object_loot_mages-chest.glb`** · `loot.mages-chest` (artifacts and gold)

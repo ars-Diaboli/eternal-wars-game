@@ -586,7 +586,9 @@ def build(job):
     fitted_cover = path.stem in COVER and COVER[path.stem]["source"] != "keep"
     landscape = path.stem.startswith(("cinder_", "delve_", "winter_", "tidal_", "woodlot_", "workshop_", "village_",
                                       "dryland_", "forsaken_", "fell_", "regional_", "wild_", "cropland_"))
-    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape
+    pickup = path.stem in {"object_chest", "object_pile_lumber", "object_pile_gold", "object_pile_ore",
+                           "object_pile_sulfur", "object_pile_mercury", "object_pile_crystal"}
+    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -598,7 +600,9 @@ def build(job):
     totals = [0, 0, 0]
     rejected = 0
     for surface in surfaces:
-        if (landscape and surface["material"].lower() in ("fieldwork", "understory")
+        if (pickup and (surface["material"] in ("Pickup_timber", "Pickup_matte")
+                        or surface["material"] == "Pickup_metal" and path.stem != "object_pile_mercury")
+                or landscape and surface["material"].lower() in ("fieldwork", "understory")
                 or path.stem.startswith("wild_") and surface["material"] == "setpiece_stone"):
             surface["quadrants"] = surface["landscape_atlas"] = True
         if path.stem in CONIFERS and len(cuts) == 1:
@@ -654,7 +658,7 @@ def build(job):
         if complete and not (pool or crag):
             pins = projection_locks(surface, side, centre, misses) if misses else None
             fixed = (sum(len(s["indices"])//3 for s in surfaces if protected_surface(s))
-                     if grove or path.stem in WEATHERED_PROPS else None)
+                     if grove or path.stem in WEATHERED_PROPS or pickup else None)
             levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins,
                                           fixed, scatter=fitted_cover)
             failures += extra

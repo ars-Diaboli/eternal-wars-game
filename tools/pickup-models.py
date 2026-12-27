@@ -5,35 +5,18 @@ quarry textures from mine-models.py. Each item is one mesh, grouped by finish.
 """
 import argparse
 import json
-import runpy
 import struct
 from math import cos, sin, tau, pi
 from pathlib import Path
 
 import numpy as np
 
-lib = runpy.run_path(str(Path(__file__).with_name("mine-models.py")))
-strip, rod, beam, stone, wheel, faces, rng, rand, color = (
-    lib[k] for k in "strip rod beam stone wheel faces rng rand color".split())
-oak, bark, honey, dark = "ae7043", "593325", "edb970", "291b1c"
-gold, bronze, silver, iron = "ffca51", "c18239", "dbe6f8", "596273"
-navy, blue, ruby, bone = "193563", "165cdc", "b70e31", "e7d2a3"
-flame = "ff7710"
-sides = (-1, 1)
+import pickup_surfaces
 
-
-def rotate(start, angle, axis=1, pivot=(0, 0, 0)):
-    a, b = (axis+1) % 3, (axis+2) % 3
-    rot = np.eye(3)
-    rot[a, a] = rot[b, b] = cos(angle)
-    rot[a, b], rot[b, a] = -sin(angle), sin(angle)
-    for i in range(start, len(faces)):
-        pts, c, mat = faces[i]
-        faces[i] = ((np.asarray(pts)-pivot) @ rot.T + pivot, c, mat)
-
-
-def box(x, y, z, w, h, d, c):
-    beam((x-w/2, y, z), (x+w/2, y, z), h, c, d/h)
+from pickup_parts import (bark, beam, blue, bone, box, bronze, color, dark, faces, flame, gold,
+                          honey, iron, lib, navy, oak, rand, rng, rod, rotate, ruby, sides,
+                          silver, stone, strip, wheel)
+from pickup_treasure import chest, coins
 
 
 def curve(pts, r, c, n=5):
@@ -64,113 +47,252 @@ def star(x, y, z, r, c):
 
 
 def lumber():
-    for row in range(3):
-        for i in range(3-row):
-            x, y = (i-1+row*.5)*.216, .108+.187*row
-            z = rand(.35, .39)
-            strip((x,y,-z), (x,y,z), bark, [(0,.106),(.5,.11),(1,.106)], 14, rough=.035)
-            for s in sides:
-                for j, c in enumerate([honey, oak, honey, oak, honey, bark]):
-                    a = z + j*.001
-                    rod((x,y,s*a), (x,y,s*(a+.001)), [.093,.071,.066,.042,.038,.009][j], c, 14)
-            for k in range(23):
-                t = k*tau/23
-                px, py = x+.105*cos(t), y+.105*sin(t)
-                rod((px,py,-z+.02), (px+.006,py,rand(.13,z)), rand(.003,.009), rng.choice(["64422a",dark,"47342b"]), 4)
+    pickup_surfaces.lumber(faces, rng, color, bark, dark)
 
 
 def ore():
-    for j in range(3):
-        for i in range([7,4,1][j]):
-            t = i*tau/[7,4,1][j]+j
-            r = [.23,.13,0][j]
-            x,y,z = r*cos(t), .119*j, r*sin(t)
-            c = rng.choice(["50494a","493f41","566178","645757"])
-            stone(x,y,z,rand(.12,.17),rand(.18,.28),c,n=5)
-            for k in range(2):
-                a = rand(0,tau)
-                stone(x+.06*cos(a), y+.028, z+.06*sin(a), .097,.22,rng.choice(["959ead",iron,"834930"]),n=4)
-    for i in range(12):
-        t = rand(0,tau)
-        stone(.347*cos(t),0,.347*sin(t),rand(.019,.046),.045,iron,n=5)
+    # Cut across the lode. Each section runs from the foot over the broken
+    # crown and down the other side, so the vein continues across the skyline.
+    host = ("41414a", "53515a", "675e5a", "4d4a4b", "5a6370")
+    oxide = ("824028", "a65330", "7c3d2c", "bf7e46")
+    steel = ("8997a2", "acbbc9", "9eaebc", "ccdae3")
+    profile = [(.0,-.66),(.14,-.96),(.62,-1),(.95,-.72),(.91,-.31),
+               (1,.19),(.89,.71),(.58,.90),(.31,1),(.0,.48)]
+
+    def split(x, z, width, depth, height, turn, dip, seam):
+        start = len(faces)
+        edge = [(h*rand(.84,1.08), d*rand(.8,1.11), rand(-.19,.17), rand(.33,1.48))
+                for h, d in profile]
+        tilt, rake = rand(-.31,.27), rand(-.34,.32)
+        # A recessed dark fracture divides the fresh metal from a weathered rind.
+        rows = [(-.98,.61),(-.78,.93),(-.39,1),(-.25,.79),(-.18,1.02),
+                (.13,1.04),(.24,.96),(.71,.91),(.94,.57)]
+        for j, (u, radius) in enumerate(rows):
+            row = []
+            for h, d, offset, thickness in edge:
+                w = u*thickness+offset if 2 <= j <= 6 else u+rand(-.08,.08)
+                k = radius*rand(.83,1.12)
+                row.append((x+width*(w+tilt*h+rake*d),
+                            height*h*(.5+.5*k+dip*w), z+depth*d*k))
+            if j:
+                for i in range(len(row)):
+                    a,b,c,d = prev[i-1],prev[i],row[i],row[i-1]
+                    for tri in ((a,b,c),(a,c,d)):
+                        # The vein pinches out, splits and rusts through on each break.
+                        fresh = abs(i-seam) + abs(j-5)*.84 < rand(2.1,4.2)
+                        if j == 3:
+                            palette = ("282027", "393134")
+                        elif fresh:
+                            palette = steel
+                        elif j in (2,6,7) and rand(0,1)<.47:
+                            palette = oxide
+                        else:
+                            palette = host
+                        tint = rng.choice(palette)
+                        finish = iron if palette is steel else tint
+                        faces.append((tri, color(tint)*rand(.81,1.19), finish))
+            if j == 0 or j == len(rows)-1:
+                cap = row if j else row[::-1]
+                mid = np.mean(cap, axis=0)
+                for i in range(len(cap)):
+                    faces.append(([cap[i-1],cap[i],mid],color(rng.choice(host)),host[0]))
+            prev = row
+        rotate(start, turn, pivot=(x,0,z))
+
+    split(-.065,-.041,.191,.209,.46,.39,-.19,5)
+    split( .168,-.094,.143,.181,.35,-.67,.24,7)
+    split( .089, .158,.158,.182,.276,1.2,-.28,3)
+    split(-.214, .102,.134,.161,.215,-.77,.16,2)
+    split(-.132,-.237,.153,.104,.244,1.77,-.27,8)
+    split( .274, .086,.115,.118,.165,.22,-.16,4)
+    split(-.081, .243,.125,.095,.132,2.1,.14,9)
+    for i in range(9):
+        t = i*2.4
+        r, w = rand(.314,.361), rand(.024,.068)
+        stone(r*cos(t),0,r*sin(t),w,w*rand(.74,1.6),rng.choice(host+oxide+(iron,)),n=4)
 
 
 def sulfur():
-    # Broad, stepped sulphur faces with chipped corners, on a dark ochre matrix.
-    # A broken wedge at the crest and two lower shoulders survive map zoom.
-    def chunk(x, z, width, height, lean, turn, tint):
-        start = len(faces)
-        outline = [(-.98,-.38),(-.48,-.85),(.54,-.74),(.94,-.32),
-                   (.83,.53),(.31,.82),(-.63,.69)]
-        rings = []
-        for y, radius in [(0,.79),(.34,1),(.81,.87),(1,.57)]:
-            ring = []
-            for u, v in outline:
-                k = radius * width * rand(.92,1.08)
-                ring.append((x + u*k + lean*y, height*y*(1+.14*u-.12*v), z + v*k))
-            rings.append(ring)
-        for level, (low, high) in enumerate(zip(rings, rings[1:])):
-            for i in range(len(low)):
-                c = ["b67710", tint, "ffdc18"][level]
-                faces.append(([low[i-1], high[i-1], high[i], low[i]], color(c)*rand(.79,1.12), c))
-        faces.append((rings[-1][::-1], color("ffdf40"), "ffdf40"))
-        faces.append((rings[0], color("925610"), "925610"))
-        rotate(start, turn, pivot=(x,0,z))
+    chalk = ("fff1a1", "ffe95e", "ffeb7b", "fff488")
+    yellow = ("ffe443", "f3d53c", "ffef5c", "eec637")
+    ochre = ("9c7026", "b78732", "dbac23", "ac8634")
+    matrix = ("635240", "794e28", "977235", "5f5143")
+    crumbs = []
 
-    chunk(-.04,-.08,.184,.52,-.065,.51,"ffd712")
-    chunk(.17,-.02,.148,.34,.086,-.27,"ffe21e")
-    chunk(-.21,.04,.143,.29,-.056,-.35,"ebad08")
-    chunk(.012,.153,.161,.236,.065,.69,"ffcc0c")
-    for j in range(13):
-        t = tau*j/13
-        r = rand(.246,.323)
-        chunk(r*cos(t),r*sin(t),rand(.047,.094),rand(.059,.151),
-              .02,t,rng.choice(["ffdc18","f0b20b","ffcf15"]))
-    for j in range(8):
-        t = rand(0,tau)
-        stone(.353*cos(t),0,.353*sin(t),rand(.022,.038),.04,"ffe936",n=5)
+    def crust(x, z, width, depth, height, lean, slope, n, pocket):
+        # The friable yellow crust overhangs its matrix. Undercut the lip
+        # between beds and turn the top inwards around an off-centre cavity.
+        phase = rand(0,tau)
+        angles = [phase+i*tau/n+rand(-.08,.08) for i in range(n)]
+        rim = [(cos(a),sin(a),rand(.77,1.12),rand(-.09,.09)) for a in angles]
+        rows = [(0,.83,matrix),(.29,1,matrix),(.43,.88,ochre),(.55,1.06,yellow),
+                (.62,.84,ochre),(.72,.99,yellow),(.91,.83,yellow),(1,.63,chalk)]
+        if pocket:
+            rows += [(.96,.41,yellow),(.82,.27,ochre)]
+        for j, (h, radius, palette) in enumerate(rows):
+            row = []
+            for u, v, rough, split in rim:
+                r = radius*rough*rand(.89,1.11)
+                lip = max(0,h-.68)*3 if pocket else 0
+                erosion = (split+rand(-.055,.055))*(.36 if j == 7 and not pocket else 1)
+                rise = h+(slope*u-.24*v+erosion)*min(h*2,r)
+                rise -= lip*.2*max(0,v-u)
+                row.append((x+width*(r*u+lean*h-.21*lip),
+                            height*rise, z+depth*(r*v+.16*h+.17*lip)))
+            if j:
+                for i in range(n):
+                    c = rng.choice(palette)
+                    faces.append(([prev[i-1],row[i-1],row[i],prev[i]],color(c)*rand(.87,1.1),c))
+            else:
+                for i in range(n):
+                    faces.append(([row[i-1], row[i], (x,0,z)], color(matrix[0]), matrix[0]))
+            if j == 7 or (pocket and j in (6,8)):
+                # Broken crust adheres to one side of a shelf in small patches.
+                crumbs.extend(row[n//3:n//3+2])
+            prev = row
+        mid = np.mean(row,axis=0)
+        mid[1] += height*(-.08 if pocket else -.018)
+        for i in range(n):
+            c = rng.choice(matrix if pocket else yellow)
+            faces.append(([row[i],row[i-1],mid],color(c),c))
 
-
-def coin(x,y,z,r,stamp=False):
-    strip((x,y,z),(x,y+.24*r,z),gold,[(0,.92*r),(.2,r),(.8,r),(1,.92*r)],12)
-    if stamp:
-        loop(x,y+.24*r,z,.76*r,r*.041,bronze,count=12)
-        rod((x,y+.24*r,z),(x,y+.268*r,z),r*.44,bronze,6)
-
-
-def coins():
-    for x,z,h in [(-.2,.03,7),(-.08,-.16,11),(.14,-.12,15),(.22,.08,5),(0,.1,9),(-.1,.245,3)]:
-        for i in range(h):
-            coin(x+rand(-.008,.008),i*.023,z,.098,i==h-1)
-    for i in range(14):
-        t=i*tau/14+rand(-.15,.15)
-        coin(rand(.26,.32)*cos(t),.009*(i%3),rand(.26,.32)*sin(t),.078,True)
+    crust(-.043,-.092,.208,.18,.49,-.33,.16,16,True)
+    crust( .174, .014,.161,.177,.339,.28,-.29,13,False)
+    crust(-.19, .086,.152,.145,.264,-.27,.28,13,False)
+    crust( .015, .18,.149,.158,.215,.41,.13,12,False)
+    for i in range(10):
+        t = 2.4*i
+        r, w = rand(.273,.351), rand(.03,.085)
+        stone(r*cos(t),0,r*sin(t),w,w*rand(.64,1.68),rng.choice(yellow+ochre+chalk),n=5)
+    for x,y,z in crumbs:
+        w = rand(.019,.046)
+        stone(x,y-.62*w,z,w,w*rand(1.16,1.52),rng.choice(yellow+chalk),n=4)
 
 
 def crystal():
-    # One leaning leader, a tall shoulder and uneven groups of smaller offshoots.
-    spike((-.016, 0, .01), (.069, .75, -.065), .146, ruby)
-    for x, y, z, radius in [
-        (.362, .31, -.047, .092), (.224, .52, .132, .105),
-        (.096, .20, .311, .061), (-.036, .28, .349, .087),
-        (-.287, .23, .169, .074), (-.333, .48, .013, .106),
-        (-.212, .35, -.25, .079), (.126, .265, -.306, .081),
-    ]:
-        spike((x*.39, 0, z*.39), (x, y, z), radius, rng.choice([ruby, "b4123b", "ff4560"]))
-        stone(x*.68, 0, z*.68, radius*.86, .09, "6b243c")
+    # Unequal prism faces with two clipped edges. Vary where each face ends
+    # so the crown breaks along oblique planes, with occasional snapped tips.
+    def shard(foot, tip, radius, turn, broken=False):
+        x, z = foot
+        axis = np.array(tip) - (x, 0, z)
+        outline = [(.97,-.12),(.91,.18),(.37,.84),(-.49,.72),
+                   (-1,.08),(-.68,-.58),(-.44,-.81),(.57,-.73)]
+        rim = np.array([(u*cos(turn)-v*sin(turn), 0, -u*sin(turn)-v*cos(turn))
+                        for u, v in outline]) * radius
+        base = (x, 0, z) + .67*rim
+        root = (x, 0, z) + .29*axis + rim
+        rise = np.array([rand(.61,.81) for _ in rim])[:, None]
+        shoulder = (x, 0, z) + rise*axis + rim
+        summit = tip + rim[1]*.19
+        if broken:
+            cap = tip + rim*.75 - np.array([rand(.01,.18) for _ in rim])[:, None]*axis
+            faces.append((cap, color("ef4054"), ruby))
+        faces.append((base[::-1], color("52132a"), ruby))
+        for i in range(len(rim)):
+            tint = color("f13742" if i in (1,6) else "c51532") * rand(.68,1.15)
+            faces.append(([base[i-1], base[i], root[i], root[i-1]], tint*.41, ruby))
+            faces.append(([root[i-1], root[i], shoulder[i], shoulder[i-1]], tint, ruby))
+            crown = [cap[i], cap[i-1]] if broken else [summit]
+            faces.append(([shoulder[i-1], shoulder[i], *crown], tint*rand(.66,1.36), ruby))
+
+    # Lean away from a split shoulder, with a narrow twin on the lit flank.
+    shard((-.052,.035), (.073,.735,-.168), .143, .46)
+    shard((-.133,-.006), (-.302,.479,-.036), .108, .22)
+    shard((.054,.061), (.242,.451,.122), .102, .85)
+    shard((.126,.083), (.284,.329,.168), .052, .85, True)
+    shard((.122,-.042), (.335,.272,-.084), .088, .51)
+    shard((-.098,-.092), (-.207,.245,-.172), .081, .91, True)
+    shard((.063,-.132), (.144,.277,-.297), .078, .37)
+    shard((-.124,.062), (-.296,.219,.161), .079, .12)
+    shard((-.062,.096), (-.073,.282,.312), .084, .72)
+    shard((.018,.152), (.051,.181,.284), .058, .62, True)
+
+    # Broken slate embedded in the roots. Keep the low edge discontinuous.
+    for x, z, r, h in [(-.143,.127,.148,.156), (.118,.142,.137,.119),
+                       (-.109,-.13,.157,.111), (.149,-.091,.139,.166),
+                       (.018,.016,.195,.162)]:
+        stone(x,0,z,r,h,"48313f",n=7)
+    for x, z in [(-.24,.099), (-.209,-.126), (.252,.004), (.02,-.213),
+                 (.112,.211), (-.136,.193)]:
+        stone(x,0,z,.091,rand(.084,.143),"524553",n=6)
+        stone(x*1.14,0,z*1.12,.052,rand(.053,.081),"78646a",n=5)
+        spike((x,.039,z), (x*1.23,rand(.137,.202),z*1.23), .038, ruby, 5)
 
 
 def mercury():
-    # A silvered bulb with a clear neck, two brass meridians and a cork.
-    ball(0,.27,0,.29,"a4b9d1",n=28,h=.94)
-    strip((0,.28,0),(0,.65,0),"cde9f4",[(0,.296),(.36,.266),(.62,.152),(.69,.09),(.94,.086),(1,.106)],24)
-    for y,r in [(.043,.16),(.27,.295),(.55,.103),(.635,.11)]:
-        loop(0,y,0,r,.014,bronze)
-    rod((0,.64,0),(0,.722,0),.078,oak,12)
+    def lathe(finish, profile, n=20, wear=0):
+        # Height, radius and colour of each course. End on the axis for a solid cap.
+        rings = []
+        for y, r, _ in profile:
+            rings.append([(r*cos(tau*i/n), y, r*sin(tau*i/n)) for i in range(n)])
+        for lo, hi, (_, _, tint) in zip(rings, rings[1:], profile):
+            for i in range(n):
+                quad = [lo[i-1], hi[i-1], hi[i], lo[i]]
+                if lo[i] == lo[i-1]:
+                    quad.pop()
+                if hi[i] == hi[i-1]:
+                    quad.pop(2)
+                faces.append((quad, color(tint) * rand(1-wear, 1+wear), finish))
+
+    # Quicksilver beads up against glass. The blue-black turn below the mirror
+    # surface distinguishes the liquid level even without moving reflections.
+    lathe("a4b9d1", [
+        (.024, 0, "49536c"), (.024, .142, "667996"), (.065, .203, "8396b1"),
+        (.126, .242, "92aac9"), (.210, .261, "bdcee0"), (.280, .251, "c4d2e0"),
+        (.332, .231, "52637a"), (.356, .217, "263046"), (.370, .206, "98b4ce"),
+        (.378, .192, "dce6f6"), (.383, .133, "c5d3e2"), (.384, 0, silver)])
+
+    # One clear skin, from the thick heel through the rolled rim. Leave the
+    # mouth open and turn its edge down around the inserted stopper.
+    lathe("cde9f4", [
+        (.008, 0, "598188"), (.008, .152, "83a4ac"), (.046, .211, "9dbfc3"),
+        (.121, .257, "afd1d4"), (.210, .275, "afd1d4"), (.283, .265, "afd1d4"),
+        (.344, .243, "bcdcdf"), (.403, .205, "bcdcdf"), (.453, .147, "a9cacf"),
+        (.478, .104, "7aabb1"), (.500, .089, "91bec5"), (.548, .086, "609398"),
+        (.558, .107, "61959c"), (.572, .119, "9bc4cb"), (.595, .118, "cee8ec"),
+        (.608, .106, "98c1c5"), (.609, .076, "50747e"), (.587, .068, "53727b")])
+
+    # Turned copper shoe, thin hoop and crimped collar. Worn edges catch the light.
+    lathe(bronze, [(0, .138, "472724"), (0, .167, "92502d"), (.011, .186, "cd8c46"),
+                   (.034, .208, "7a4126"), (.043, .209, "d5a25c"), (.043, .194, bronze)], wear=.21)
+    lathe(bronze, [(.187, .266, "542e21"), (.191, .282, "9c5833"), (.207, .285, "d99a54"),
+                   (.211, .282, "572b20"), (.211, .266, bronze)], wear=.24)
+    lathe(bronze, [(.478, .096, "582e1d"), (.482, .113, "d49342"), (.493, .105, "904921"),
+                   (.515, .101, "e6b064"), (.522, .103, "67351c"), (.522, .083, bronze)], 16, .2)
+
+    # Four hammered straps fitted to the bulb, flaring into pointed leaves at
+    # the shoulder. Keep an uninterrupted window onto the silver between them.
     for i in range(4):
-        t=i*pi/2+.63
-        curve([(r*cos(t),y,r*sin(t)) for y,r in [(.045,.15),(.15,.267),(.27,.3),(.4,.27),(.51,.16),(.55,.092)]],.018,bronze)
-        ball(.3*cos(t),.27,.3*sin(t),.023,gold,n=6)
+        t = i*pi/2 + .57
+        edge = None
+        for y, r, width in [(.030, .206, .017), (.052, .225, .014), (.121, .264, .010),
+                            (.202, .291, .019), (.283, .273, .010), (.344, .251, .009),
+                            (.403, .215, .011), (.434, .184, .024), (.453, .159, .016),
+                            (.486, .108, .018)]:
+            row = [((r+dr)*cos(t) - w*sin(t), y, (r+dr)*sin(t) + w*cos(t))
+                   for dr, w in [(-.012, -width), (0, 0), (-.012, width)]]
+            if edge:
+                for j, tint in enumerate(("b37440", "744126")):
+                    faces.append(([edge[j], row[j], row[j+1], edge[j+1]], color(tint)*rand(.8, 1.24), bronze))
+            edge = row
+        rod((.282*cos(t), .202, .282*sin(t)), (.299*cos(t), .202, .299*sin(t)), .014, gold, 7)
+
+    # The compressed plug darkens inside the neck. A chipped bevel and a
+    # slightly off-centre cut break the silhouette above it.
+    cork = len(faces)
+    strip((0,.542,0),(.004,.672,-.003), oak,
+          [(0,.063),(.50,.072),(.88,.082),(1,.070)], 16, rough=.047)
+    for i in range(cork, len(faces)):
+        points, tint, _ = faces[i]
+        p = np.array(points)
+        chip = (p[:,1] > .64) & (p[:,0] > .025) & (p[:,2] > .048)
+        p[chip] -= (.006, .010, .009)
+        shade = .37 if p[:,1].mean() < .607 else rand(.54, 1.15)
+        faces[i] = (p, tint*shade, oak)
+    # Fan from the centre so the nick only affects the adjacent cut faces.
+    rim, _, _ = faces.pop()
+    for i, point in enumerate(rim):
+        faces.append(([(.004,.671,-.003), rim[i-1], point], color("cf905d"), oak))
 
 
 def campfire():
@@ -228,62 +350,6 @@ def crates():
     for i in range(start, len(faces)):
         pts, c, mat = faces[i]
         faces[i] = (np.asarray(pts) + (0, 0, .056), c, mat)
-
-
-def chest():
-    # Oak carcass, raised corner straps and punched brass scrolls.
-    box(0,.14,0,.78,.28,.48,bark)
-    for s in sides:
-        for i in range(4):
-            box(0,.04+.07*i,s*.245,.79,.066,.025,oak if i%2 else "854122")
-        for y in (.018,.273):
-            box(0,y,s*.258,.826,.027,.02,bronze)
-            box(s*.4,y,0,.028,.027,.53,bronze)
-        for x in (-.37,-.246,.246,.37):
-            box(x,.15,s*.264,.038,.284,.026,bronze)
-            for y in (.04,.23):
-                rod((x,y,s*.27),(x,y,s*.286),.012,gold,6)
-        for d in sides:
-            curve([(s*(.14+.078*cos(t)),.15+.071*sin(t),d*.268) for t in np.linspace(-2,3,13)],.007,gold,4)
-    box(0,.22,.28,.13,.177,.04,gold)
-    rod((0,.229,.3),(0,.229,.305),.029,dark)
-    box(0,.193,.306,.02,.055,.006,dark)
-    lid=len(faces)
-    for k in range(12):
-        t=(k+.5)*pi/12
-        start=len(faces)
-        box(0,.29+.155*sin(t),.25*cos(t),.8,.038,.067,"70331c" if k%2 else bark)
-        rotate(start,-t,0,(0,.29+.155*sin(t),.25*cos(t)))
-    for x in (-.39,-.25,0,.25,.39):
-        curve([(x,.29+.18*sin(t),.26*cos(t)) for t in np.linspace(0,pi,15)],.019,bronze)
-    for s in sides:
-        for dx in (.125,.315):
-            curve([(s*(dx+.059*cos(a)),.298+.181*sin(1.37+.7*sin(a)),.26*cos(1.37+.7*sin(a)))
-                   for a in np.linspace(0,tau,22)],.008,gold)
-    box(0,.292,0,.79,.027,.505,dark)
-    box(0,.295,.258,.825,.039,.037,gold)
-    rotate(lid,-.69,0,(0,.29,-.25))
-    treasure = len(faces)
-    for j in range(5):
-        for i in range(9):
-            coin((i-4)*.078+rand(-.01,.01),rand(.277,.34),.18-j*.081,.059)
-    for i in range(8):
-        ball(rand(-.33,.33),.358,rand(.037,.193),.042,rng.choice([ruby,blue,"23cb78"]),n=6)
-    # Keep the moving reflections inside the chest, off the fittings and spilled coins.
-    for i in range(treasure, len(faces)):
-        points, tint, c = faces[i]
-        faces[i] = (points, tint, "coins" if c == gold else "jewels")
-    for i in range(13):
-        ball(-.17+.015*sin(i),.34-i*.025,.234+.064*sin(min(i,4)*.4),.017,gold,n=5)
-    for i in range(5):
-        coin(rand(-.25,.04),.003*i,rand(.34,.404),.052)
-
-    # Raised escutcheon on the open lid, separate from the animated treasure.
-    for s in sides:
-        spike((0,.676,-.171),(s*.232,.656,-.171),.044,gold)
-    strip((0,.606,-.171),(0,.696,-.171),bronze,[(0,.089),(.72,.127),(1,.108)],8)
-    rod((0,.695,-.171),(0,.711,-.171),.094,gold,8)
-    strip((0,.710,-.171),(0,.77,-.171),"098981",[(0,.073),(.38,.078),(1,.041)],6)
 
 
 def mage():
@@ -519,7 +585,7 @@ def crown():
 def export(folder, name, width):
     """Split by material and planar projection. Batch all parts under one mesh."""
     groups = {}
-    for pts,tint,c in faces:
+    for pts,tint,c,*mapping in faces:
         if name == "object_pile_crystal" and c in ("b4123b", "ff4560"):
             c = ruby
         finish = ("timber" if c in {bark,oak,honey,"70331c","854122","64422a","47342b"} else
@@ -527,8 +593,9 @@ def export(folder, name, width):
                   "glass" if c=="cde9f4" else "fire" if c==flame else "coal" if c=="e64108" else
                   c if c in {blue,ruby,"coins","jewels"} else "matte")
         for i in range(1,len(pts)-1):
-            groups.setdefault(finish,[]).append(([pts[0],pts[i],pts[i+1]],tint))
-    points=np.vstack([p for p,_,_ in faces])
+            uv = [mapping[0][j] for j in (0, i, i+1)] if mapping else None
+            groups.setdefault(finish,[]).append(([pts[0],pts[i],pts[i+1]],tint,uv))
+    points=np.vstack([f[0] for f in faces])
     span=np.ptp(points,axis=0)
     scale=width/max(span[0],span[2])
     mid=points.min(axis=0)+span*[.5,0,.5]
@@ -554,8 +621,12 @@ def export(folder, name, width):
         return idx
 
     total=0
+    shade = pickup_surfaces.crevices(groups, mid, scale) if (
+        name.startswith("object_pile_") and name != "object_pile_mercury" or name == "object_chest") else None
+    ore_data = pickup_surfaces.ore_corners(groups) if name == "object_pile_ore" else None
     for finish,tri in groups.items():
-        p,tint=map(np.asarray,zip(*tri))
+        points,tints,mapping=zip(*tri)
+        p,tint=np.asarray(points),np.asarray(tints)
         p=(p-mid)*scale
         normal=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0])
         lengths=np.linalg.norm(normal,axis=1)
@@ -564,13 +635,19 @@ def export(folder, name, width):
         if finish in (ruby,blue):
             tint *= np.clip(.55 + normal[:,:1]*.32 + normal[:,1:2]*.42, .16, 1.0)
         total+=len(p)
-        uv=np.take_along_axis(p,(np.argmax(abs(normal),axis=1)[:,None,None]+np.array([1,2]))%3,axis=2)
-        if finish=="timber":
-            uv=np.stack([p[:,:,2] if name=="object_pile_lumber" else p[:,:,0]+p[:,:,2],p[:,:,1]+p[:,:,0]*.05],axis=-1)
-        uv*=1.35
-        rgb=tint[:,None,:]*np.clip(.48+p[:,:,1,None]*2.7,.48,1.05)
+        uv = (np.asarray(mapping)[valid] if mapping[0] is not None else
+              pickup_surfaces.coordinates(name, finish, p, normal))
+        normals = normal.repeat(3, axis=0).reshape(-1, 3, 3)
+        if name == "object_pile_mercury" and finish in ("glass", "metal"):
+            pickup_surfaces.vessel_normals(p, normals, tint, finish)
+        colours = tint[:, None, :]
+        if ore_data is not None:
+            colours, normals = (values[valid] for values in ore_data[finish])
+        rgb=colours*np.clip(.48+p[:,:,1,None]*2.7,.48,1.05)
+        if shade is not None:
+            rgb *= shade(p.reshape(-1, 3), normals.reshape(-1, 3))
         rgba=np.column_stack([np.clip(rgb.reshape(-1,3)*255,0,255),np.full(len(p)*3,255)])
-        values=np.column_stack([p.reshape(-1,3),normal.repeat(3,0),uv.reshape(-1,2),rgba])
+        values=np.column_stack([p.reshape(-1,3),normals.reshape(-1,3),uv.reshape(-1,2),rgba])
         v,ind=np.unique(values.round(6),axis=0,return_inverse=True)
         if len(v)>65535 or not np.isfinite(v).all():
             raise ValueError(name)
@@ -613,10 +690,7 @@ def grain(folder):
     lib["png"](folder/"textures/object_quarry_grain.png",np.stack([value+6,value,value-8],-1))
 
 
-if __name__=="__main__":
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder",type=Path)
-    folder=parser.parse_args().folder
+def generate(folder):
     folder.mkdir(parents=True,exist_ok=True)
     grain(folder)
     for name,make,width in models:
@@ -625,3 +699,9 @@ if __name__=="__main__":
         if name in ("chest","loot_mages-chest","loot_travelers-wagon","loot_supply-crates"):
             rotate(0,.68 if name=='loot_travelers-wagon' else .41)
         export(folder,"object_"+name,width)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    generate(parser.parse_args().folder)

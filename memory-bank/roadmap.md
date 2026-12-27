@@ -128,6 +128,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Apply [preset video memory and integrated performance targets](../docs/technical/performance.md#game-timing) and shorten integrated checks (ADR-748).
 - [x] Use [native mip sampling and shadows](../docs/technical/geometry.md#map-pilot-levels), full Medium textures and preset scene budgets (ADR-750).
 - [x] Check [per-model exceptions for important interactables](../docs/technical/geometry.md#reviewed-interactable-exceptions), including [the treasure chest](../docs/papers/interactables-2026-12-26.md) (ADR-763).
+- [x] Rework [six loose resources and the treasure chest](../docs/papers/pickup-rework/README.md) with shared finishes, two geometry reductions and no individual exceptions (ADR-798).
 - [x] Compare [quarter-cell block budgets with a reduced upper rate](../docs/technical/geometry.md#cell-budget-trial) with current intake limits in the geometry audit (ADR-774).
 - [x] List [models over budget or below 50%](../docs/papers/geometry-cell-trial.md#models-by-budget-use) by family (ADR-774).
 - [x] Restore existing [ground cover textures](../docs/technical/asset-pipeline.md#walkable-ground-cover) on 160 meshes with 83 shared images (ADR-775).

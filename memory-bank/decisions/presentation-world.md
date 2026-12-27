@@ -86,6 +86,7 @@
 | [792](#adr-792-regional-scenery-on-existing-adventure-map-footprints-2026-12-27) | Regional scenery on existing adventure map footprints (2026-12-27) | implemented |
 | [793](#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
 | [797](#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
+| [798](#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1161,3 +1162,17 @@ and apply the same movement in the native shadow pass.
 Use [authored farm stages](../../docs/papers/landcare/README.md) to show when a place was planted,
 harvested or abandoned. Keep these stages fixed within a scenario. Fit them to existing farm
 footprints so a new season in the artwork leaves routes, saves and seeded maps alone.
+
+### ADR-798: Materials and ground contact for loose resources and treasure (2026-12-27)
+
+**Status**: implemented. Extends ADR-437 and ADR-743.
+
+The small resource piles need stronger separation between surfaces than the stock in a
+mine yard. Keep the common import recipes. Select [loose pickup finishes](../../docs/technical/asset-pipeline.md#loose-resources-and-treasure)
+on the prepared map mesh so the same source can serve the editor, game and mine workshops.
+Preserve the silhouette and material cues at travel distance. Align the thin gold spill
+with the ground slope to keep its outer coins above the terrain.
+
+The [camera review](../../docs/papers/pickup-rework/README.md) shows the treasure chest
+within the ordinary limit. Retire its individual exception under ADR-763. Keep existing
+object IDs, visits, rewards and the two distance reductions.

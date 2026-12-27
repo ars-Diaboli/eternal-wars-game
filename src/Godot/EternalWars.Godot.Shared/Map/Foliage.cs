@@ -83,7 +83,7 @@ internal static class Foliage
                 or "res://shared/shaders/mine_motion.gdshader" or "res://shared/shaders/mill_saw.gdshader"
                 or "res://shared/shaders/coin_gold.gdshader" or "res://shared/shaders/chest_jewels.gdshader"
                 or "res://shared/shaders/red_crystal.gdshader" or "res://shared/shaders/campfire.gdshader"
-                or "res://shared/shaders/site_glow.gdshader") return shader;
+                or "res://shared/shaders/flask_glass.gdshader" or "res://shared/shaders/site_glow.gdshader") return shader;
             return SupportsSurfaceParameters(shader) ? shader : throw new InvalidDataException(
                 $"A reviewed scenery LOD has a material without scenery surface support: {source.ResourceName}.");
         }

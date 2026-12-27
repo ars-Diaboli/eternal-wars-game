@@ -69,6 +69,58 @@ class ModelPartsTests(unittest.TestCase):
                 self.assertEqual(shipped[:4], b"glTF", "Fetch the LFS models before comparing")
                 self.assertTrue(file.read_bytes() == shipped, "Assembly differs from the shipped model")
 
+    def test_pickups(self):
+        pickups = runpy.run_path(str(TOOLS / "pickup-models.py"))
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            pickups["generate"](out)
+            self.compare_models(out, "objects", 16)
+
+    def test_ore_seam_colour_continuity(self):
+        # A UV or material boundary may split one position into several vertices.
+        # Only the baked crevice shade (up to 21%) should change their colour.
+        path = MODELS / "objects" / "object_pile_ore.glb"
+        doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
+        corners = {}
+        for primitive in doc["meshes"][0]["primitives"]:
+            def attribute(name, dtype, width):
+                attr = doc["accessors"][primitive["attributes"][name]]
+                start = doc["bufferViews"][attr["bufferView"]]["byteOffset"]
+                return np.frombuffer(binary, dtype, attr["count"]*width, start).reshape(-1, width)
+
+            for point, tint in zip(attribute("POSITION", "<f4", 3), attribute("COLOR_0", "u1", 4)):
+                corners.setdefault(tuple(point), []).append(tint[:3])
+        for point, colours in corners.items():
+            self.assertTrue(np.all(np.min(colours, axis=0) >= .79*np.max(colours, axis=0)-1), point)
+
+    def check_atlas(self, doc, binary, primitive):
+        def read(index, dtype, width):
+            attr = doc["accessors"][index]
+            start = doc["bufferViews"][attr["bufferView"]]["byteOffset"]
+            return np.frombuffer(binary, dtype, attr["count"]*width, start)
+
+        uv = read(primitive["attributes"]["TEXCOORD_0"], "<f4", 2).reshape(-1, 2)
+        faces = read(primitive["indices"], "<u2", 1).reshape(-1, 3)
+        self.assertTrue(((uv >= .02) & (uv <= .98)).all())
+        self.assertGreaterEqual(abs(uv-.5).min(), .02)
+        self.assertFalse(np.ptp(np.floor(uv[faces]*2), axis=1).any())
+
+    def test_pickup_atlases(self):
+        for model, surfaces in {
+            "pile_ore": {"matte", "metal"}, "pile_sulfur": {"matte"}, "pile_crystal": {"matte"},
+            "pile_mercury": {"timber"}, "pile_lumber": {"timber", "matte"}, "chest": {"timber", "metal", "matte"},
+        }.items():
+            with self.subTest(model=model):
+                path = MODELS / "objects" / ("object_" + model + ".glb")
+                doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
+                seen = set()
+                for primitive in doc["meshes"][0]["primitives"]:
+                    slot = doc["materials"][primitive["material"]]["name"].removeprefix("Pickup_")
+                    if slot in surfaces:
+                        self.check_atlas(doc, binary, primitive)
+                        seen.add(slot)
+                self.assertEqual(seen, surfaces)
+
     def test_interactables(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
         with TemporaryDirectory() as folder:
@@ -208,16 +260,7 @@ class ModelPartsTests(unittest.TestCase):
                     doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
                     primitive = doc["meshes"][0]["primitives"][0]
 
-                    def read(index, dtype, width):
-                        attr = doc["accessors"][index]
-                        start = doc["bufferViews"][attr["bufferView"]]["byteOffset"]
-                        return np.frombuffer(binary, dtype, attr["count"]*width, start)
-
-                    uv = read(primitive["attributes"]["TEXCOORD_0"], "<f4", 2).reshape(-1, 2)
-                    faces = read(primitive["indices"], "<u2", 1).reshape(-1, 3)
-                    self.assertTrue(((uv >= .02) & (uv <= .98)).all())
-                    self.assertGreaterEqual(abs(uv-.5).min(), .02)
-                    self.assertFalse(np.ptp(np.floor(uv[faces]*2), axis=1).any())
+                    self.check_atlas(doc, binary, primitive)
                     organic = path.stem in landscape_details.ORGANIC | frontier_scenery.ORGANIC
                     paint = "understory" if organic else "rural_timber_wagon_fields"
                     if path.stem == "woodlot_tracks":
