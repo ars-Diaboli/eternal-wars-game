@@ -942,7 +942,7 @@
     {
       "kind": "scenery",
       "id": 54,
-      "definition": "scenery.farmyard.timber-wagon",
+      "definition": "scenery.farmyard.authored-fell-peat",
       "x": 81,
       "y": 40,
       "level": 0
@@ -1038,7 +1038,7 @@
     {
       "kind": "scenery",
       "id": 66,
-      "definition": "scenery.hamlet.corbel-huts",
+      "definition": "scenery.ruins.authored-fell-fort",
       "x": 8,
       "y": 38,
       "level": 0
@@ -6727,7 +6727,7 @@
     {
       "kind": "scenery",
       "id": 693,
-      "definition": "scenery.hamlet.derelict-croft",
+      "definition": "scenery.farmyard.authored-fell-camp",
       "x": 77,
       "y": 44,
       "level": 0
@@ -6927,7 +6927,7 @@
     {
       "kind": "scenery",
       "id": 718,
-      "definition": "scenery.outcrop.violet-schist",
+      "definition": "scenery.relic.authored-regional-moot-avenue",
       "x": 54,
       "y": 35,
       "level": 0
@@ -7167,7 +7167,7 @@
     {
       "kind": "scenery",
       "id": 748,
-      "definition": "scenery.outcrop.violet-schist",
+      "definition": "scenery.farmyard.authored-fell-survey",
       "x": 52,
       "y": 54,
       "level": 0
@@ -7479,7 +7479,7 @@
     {
       "kind": "scenery",
       "id": 787,
-      "definition": "scenery.outcrop.authored-frost",
+      "definition": "scenery.relic.authored-regional-moot-cairn",
       "x": 68,
       "y": 32,
       "level": 0
@@ -7767,7 +7767,7 @@
     {
       "kind": "scenery",
       "id": 823,
-      "definition": "scenery.tor.snow-scree",
+      "definition": "scenery.ruins.authored-fell-hearth",
       "x": 10,
       "y": 40,
       "level": 0
@@ -7799,7 +7799,7 @@
     {
       "kind": "scenery",
       "id": 827,
-      "definition": "scenery.treeline.amber-larch",
+      "definition": "scenery.farmyard.authored-fell-platform",
       "x": 83,
       "y": 41,
       "level": 0
@@ -7927,7 +7927,7 @@
     {
       "kind": "scenery",
       "id": 843,
-      "definition": "scenery.treeline.mugo-bank",
+      "definition": "scenery.farmyard.authored-fell-herbs",
       "x": 83,
       "y": 43,
       "level": 0
@@ -8007,7 +8007,7 @@
     {
       "kind": "scenery",
       "id": 853,
-      "definition": "scenery.treeline.mugo-bank",
+      "definition": "scenery.outcrop.authored-fell-slump",
       "x": 38,
       "y": 15,
       "level": 0
@@ -8223,7 +8223,7 @@
     {
       "kind": "scenery",
       "id": 880,
-      "definition": "scenery.tor.lichen-crown",
+      "definition": "scenery.relic.authored-fell-polygon",
       "x": 44,
       "y": 40,
       "level": 0
@@ -8703,7 +8703,7 @@
     {
       "kind": "scenery",
       "id": 940,
-      "definition": "scenery.outcrop.rift-circle",
+      "definition": "scenery.relic.authored-regional-moot-monolith",
       "x": 55,
       "y": 37,
       "level": 0
@@ -8815,7 +8815,7 @@
     {
       "kind": "scenery",
       "id": 954,
-      "definition": "scenery.tor.ironstone-spine",
+      "definition": "scenery.ruins.authored-fell-palisade",
       "x": 7,
       "y": 40,
       "level": 0
@@ -9543,7 +9543,7 @@
     {
       "kind": "scenery",
       "id": 1045,
-      "definition": "scenery.rock.medium",
+      "definition": "scenery.thicket.authored-fell-birch",
       "x": 39,
       "y": 12,
       "level": 0
@@ -9655,7 +9655,7 @@
     {
       "kind": "scenery",
       "id": 1059,
-      "definition": "scenery.treeline.ember-copse",
+      "definition": "scenery.farmyard.authored-fell-hide",
       "x": 81,
       "y": 41,
       "level": 0
@@ -9887,7 +9887,7 @@
     {
       "kind": "scenery",
       "id": 1088,
-      "definition": "scenery.treeline.birch-fault",
+      "definition": "scenery.outcrop.authored-fell-stripe",
       "x": 37,
       "y": 17,
       "level": 0
@@ -10367,7 +10367,7 @@
     {
       "kind": "scenery",
       "id": 1148,
-      "definition": "scenery.tor.sea-window",
+      "definition": "scenery.relic.authored-fell-trays",
       "x": 50,
       "y": 50,
       "level": 0
@@ -11367,7 +11367,7 @@
     {
       "kind": "scenery",
       "id": 1273,
-      "definition": "scenery.outcrop.balanced-cairn",
+      "definition": "scenery.relic.authored-regional-moot-basin",
       "x": 54,
       "y": 34,
       "level": 0
@@ -13871,7 +13871,7 @@
     {
       "kind": "scenery",
       "id": 1586,
-      "definition": "scenery.tor.riven-tor",
+      "definition": "scenery.thicket.authored-fell-crowberry",
       "x": 42,
       "y": 17,
       "level": 0
@@ -14175,7 +14175,7 @@
     {
       "kind": "scenery",
       "id": 1624,
-      "definition": "scenery.graveyard.hart-pyre",
+      "definition": "scenery.thicket.authored-fell-juniper",
       "x": 38,
       "y": 14,
       "level": 0
@@ -15487,7 +15487,7 @@
     {
       "kind": "scenery",
       "id": 1788,
-      "definition": "scenery.graveyard.bound-menhir",
+      "definition": "scenery.outcrop.authored-fell-lichen",
       "x": 52,
       "y": 48,
       "level": 0
@@ -15615,7 +15615,7 @@
     {
       "kind": "scenery",
       "id": 1804,
-      "definition": "scenery.tor.capstone",
+      "definition": "scenery.relic.authored-fell-slab",
       "x": 51,
       "y": 49,
       "level": 0

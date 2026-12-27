@@ -340,6 +340,32 @@ public class SceneryArtTests
         }
     }
 
+    [Theory]
+    [InlineData("ice", TerrainType.Ice, 6)]
+    [InlineData("moot", TerrainType.StoneCircles, 4)]
+    [InlineData("coal", TerrainType.CoalMine, 4)]
+    [InlineData("lava", TerrainType.Lava, 4)]
+    [InlineData("shore", TerrainType.Beach, 4)]
+    public void RegionalObstacles_KeepTheirOwnArtOnEachCompatibleGround(string region, TerrainType home, int count)
+    {
+        var models = Art.Models.Where(m => m.Model.StartsWith($"regional_{region}_", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(count, models.Length);
+        foreach (var model in models)
+        {
+            var definition = Row(model.Row!);
+            Assert.Contains(home, definition.Terrains);
+            Assert.False(definition.Footprint.HasVisit);
+            foreach (var ground in definition.Terrains)
+            {
+                var map = new AdventureMap(9, 9, fill: ground);
+                var piece = Assert.Single(Dress(map, definition.Id, 3, 3, new Orientation(1, mirrored: true)));
+                Assert.Equal(model, piece.Model);
+                Assert.Equal(definition.Footprint.OccupiedCells.Count > 1, piece.Mirrored);
+                Assert.Equal(ScenerySeat.Ground, piece.Model.Seat);
+            }
+        }
+    }
+
     [Fact]
     public void OnlyFreeStandingPlantsSwayInFarmyards()
     {

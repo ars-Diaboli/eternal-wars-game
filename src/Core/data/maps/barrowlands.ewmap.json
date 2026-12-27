@@ -873,7 +873,7 @@
     {
       "kind": "scenery",
       "id": 65,
-      "definition": "scenery.graveyard.hillside-vault",
+      "definition": "scenery.ruins.authored-forsaken-graves",
       "x": 39,
       "y": 44,
       "level": 0
@@ -1009,7 +1009,7 @@
     {
       "kind": "scenery",
       "id": 82,
-      "definition": "scenery.hamlet.ivy-shell",
+      "definition": "scenery.ruins.authored-forsaken-hall",
       "x": 32,
       "y": 9,
       "level": 0
@@ -1025,7 +1025,7 @@
     {
       "kind": "scenery",
       "id": 84,
-      "definition": "scenery.farmyard.broken-cart",
+      "definition": "scenery.blight.authored-forsaken-sunflowers",
       "x": 23,
       "y": 11,
       "level": 0
@@ -1033,7 +1033,7 @@
     {
       "kind": "scenery",
       "id": 85,
-      "definition": "scenery.graveyard.wattle-fold",
+      "definition": "scenery.deadwood.authored-forsaken-pears",
       "x": 29,
       "y": 13,
       "level": 0
@@ -1089,7 +1089,7 @@
     {
       "kind": "scenery",
       "id": 92,
-      "definition": "scenery.graveyard.bound-menhir",
+      "definition": "scenery.outcrop.authored-forsaken-marl",
       "x": 57,
       "y": 21,
       "level": 0
@@ -3824,7 +3824,7 @@
     {
       "kind": "scenery",
       "id": 388,
-      "definition": "scenery.ruins.authored-delve-vault",
+      "definition": "scenery.ruins.authored-forsaken-kiln",
       "x": 61,
       "y": 18,
       "level": 0
@@ -4512,7 +4512,7 @@
     {
       "kind": "scenery",
       "id": 474,
-      "definition": "scenery.graveyard.hillside-vault",
+      "definition": "scenery.ruins.authored-forsaken-steps",
       "x": 39,
       "y": 56,
       "level": 0
@@ -4568,7 +4568,7 @@
     {
       "kind": "scenery",
       "id": 481,
-      "definition": "scenery.graveyard.hillside-vault",
+      "definition": "scenery.ruins.authored-forsaken-fountain",
       "x": 32,
       "y": 6,
       "level": 0
@@ -4792,7 +4792,7 @@
     {
       "kind": "scenery",
       "id": 509,
-      "definition": "scenery.dead-tree.stand",
+      "definition": "scenery.ruins.authored-forsaken-arch",
       "x": 39,
       "y": 50,
       "level": 0
@@ -5240,7 +5240,7 @@
     {
       "kind": "scenery",
       "id": 565,
-      "definition": "scenery.blight.silk-crags",
+      "definition": "scenery.ruins.authored-forsaken-cage",
       "x": 28,
       "y": 8,
       "level": 0
@@ -5472,7 +5472,7 @@
     {
       "kind": "scenery",
       "id": 594,
-      "definition": "scenery.blight.bracket-fall",
+      "definition": "scenery.relic.authored-forsaken-drain",
       "x": 62,
       "y": 20,
       "level": 0
@@ -5728,7 +5728,7 @@
     {
       "kind": "scenery",
       "id": 626,
-      "definition": "scenery.bones.large",
+      "definition": "scenery.relic.authored-forsaken-paving",
       "x": 37,
       "y": 17,
       "level": 0
@@ -5840,7 +5840,7 @@
     {
       "kind": "scenery",
       "id": 640,
-      "definition": "scenery.bones.large",
+      "definition": "scenery.relic.authored-forsaken-cloth",
       "x": 44,
       "y": 52,
       "level": 0
@@ -6824,7 +6824,7 @@
     {
       "kind": "scenery",
       "id": 763,
-      "definition": "scenery.blight.strangler-fig",
+      "definition": "scenery.outcrop.authored-forsaken-spring",
       "x": 60,
       "y": 18,
       "level": 0
@@ -7656,7 +7656,7 @@
     {
       "kind": "scenery",
       "id": 867,
-      "definition": "scenery.cactus.thorn-relic",
+      "definition": "scenery.relic.authored-forsaken-marker",
       "x": 40,
       "y": 53,
       "level": 0
@@ -7736,7 +7736,7 @@
     {
       "kind": "scenery",
       "id": 877,
-      "definition": "scenery.blight.coiled-bracken",
+      "definition": "scenery.blight.authored-forsaken-roses",
       "x": 38,
       "y": 51,
       "level": 0

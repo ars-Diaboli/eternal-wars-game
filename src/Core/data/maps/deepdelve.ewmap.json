@@ -1004,7 +1004,7 @@
     {
       "kind": "scenery",
       "id": 60,
-      "definition": "scenery.ruins.authored-delve-ovens",
+      "definition": "scenery.ruins.authored-regional-coal-gallery",
       "x": 18,
       "y": 58,
       "level": 0
@@ -1028,7 +1028,7 @@
     {
       "kind": "scenery",
       "id": 63,
-      "definition": "scenery.relic.authored-delve-settling",
+      "definition": "scenery.outcrop.authored-regional-coal-spoil",
       "x": 18,
       "y": 53,
       "level": 0
@@ -5819,7 +5819,7 @@
     {
       "kind": "scenery",
       "id": 592,
-      "definition": "scenery.ruins.authored-cinder-dome",
+      "definition": "scenery.ruins.authored-regional-coal-tower",
       "x": 20,
       "y": 56,
       "level": 0
@@ -6555,7 +6555,7 @@
     {
       "kind": "scenery",
       "id": 684,
-      "definition": "scenery.outcrop.authored-delve-scree",
+      "definition": "scenery.relic.authored-regional-coal-tub",
       "x": 21,
       "y": 53,
       "level": 0

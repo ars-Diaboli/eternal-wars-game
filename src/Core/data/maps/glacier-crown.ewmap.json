@@ -611,7 +611,7 @@
     {
       "kind": "scenery",
       "id": 28,
-      "definition": "scenery.hamlet.authored-workshop-academy",
+      "definition": "scenery.outcrop.authored-regional-ice-curtain",
       "x": 51,
       "y": 35,
       "level": 0
@@ -619,7 +619,7 @@
     {
       "kind": "scenery",
       "id": 29,
-      "definition": "scenery.ruins.authored-winter-tower",
+      "definition": "scenery.outcrop.authored-regional-ice-cavern",
       "x": 51,
       "y": 38,
       "level": 0
@@ -643,7 +643,7 @@
     {
       "kind": "scenery",
       "id": 32,
-      "definition": "scenery.hamlet.authored-workshop-academy",
+      "definition": "scenery.relic.authored-regional-ice-shelter",
       "x": 72,
       "y": 25,
       "level": 0
@@ -7238,7 +7238,7 @@
     {
       "kind": "scenery",
       "id": 789,
-      "definition": "scenery.tor.blue-fissure",
+      "definition": "scenery.outcrop.authored-regional-ice-lead",
       "x": 51,
       "y": 37,
       "level": 0
@@ -7406,7 +7406,7 @@
     {
       "kind": "scenery",
       "id": 810,
-      "definition": "scenery.outcrop.authored-winter-pressure",
+      "definition": "scenery.relic.authored-regional-ice-freight",
       "x": 72,
       "y": 23,
       "level": 0
@@ -10342,7 +10342,7 @@
     {
       "kind": "scenery",
       "id": 1177,
-      "definition": "scenery.marsh.authored-winter-brush",
+      "definition": "scenery.outcrop.authored-regional-ice-moulin",
       "x": 53,
       "y": 36,
       "level": 0

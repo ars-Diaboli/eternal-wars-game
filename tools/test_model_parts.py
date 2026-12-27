@@ -17,6 +17,7 @@ import industrial_parts
 import landscape_details
 import organic_surface
 import object_finishes
+import regional_scenery
 import rural_vehicles
 import scenery_parts
 import site_architecture
@@ -174,6 +175,9 @@ class ModelPartsTests(unittest.TestCase):
     def test_frontiers(self):
         self.check_assemblies([frontier_scenery], 54)
 
+    def test_regional_scenery(self):
+        self.check_assemblies([regional_scenery], 22)
+
     def test_shared_organic_finish(self):
         from PIL import Image
         for slot, expected in organic_surface.maps():
@@ -186,8 +190,10 @@ class ModelPartsTests(unittest.TestCase):
 
     def test_landscape_atlas_islands(self):
         # A triangle crossing a quadrant boundary paints wood grain on soil or leaves.
-        for prefix in (*landscape_details.FAMILIES, *frontier_scenery.FAMILIES, "farm", "tidal", "village", "workshop"):
+        for prefix in (*landscape_details.FAMILIES, *frontier_scenery.FAMILIES, "farm", "tidal", "village", "workshop", "regional"):
             for path in (MODELS / "nature").glob(prefix+"_*.glb"):
+                if prefix == "regional" and path.stem.split("_")[-1] not in regional_scenery.TIMBER:
+                    continue
                 if path.stem in frontier_scenery.STONE:
                     continue  # Slate tiles across the full sheet.
                 with self.subTest(model=path.stem):
@@ -238,7 +244,7 @@ class ModelPartsTests(unittest.TestCase):
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())
-                    if (path.stem.startswith(("winter_", "remnant_", "workshop_"))
+                    if (path.stem.startswith(("winter_", "remnant_", "workshop_", "regional_"))
                             or path.stem in landscape_details.ORGANIC
                             or path.stem.partition("_")[0] in frontier_scenery.FAMILIES):
                         self.assertAlmostEqual(float(vertices[:, 1].min()), 0., places=5,

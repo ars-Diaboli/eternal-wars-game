@@ -30,7 +30,9 @@
   The [dry vegetation, remains and rock review](../docs/papers/scrub-remains-rocks/README.md) covers 125 models, both geometry switches and six camera sites. Eight large outcrops remain below the advisory 33% mark (ADR-787).
   The [blight, burial grounds and tree review](../docs/papers/blight-graves-groves/README.md) covers 147 models and eight camera sites. Six remain below the advisory 33% mark (ADR-788).
   The [relics, shorelines and village scenery review](../docs/papers/relics-shores-hamlets/README.md) covers 93 more meshes (ADR-789).
-  The [landscapes and workshops review](../docs/papers/landscape-workshops/README.md) covers 92 models, including all eight decorative faction pairs. Nine of the original 1,078 scenery meshes remain above the provisional budget (ADR-791).
+  The [landscapes and workshops review](../docs/papers/landscape-workshops/README.md) covers 92 models, including all eight decorative faction pairs (ADR-791).
+  The [54 regional landscapes](../docs/papers/frontier-landscapes/README.md) appear on three shipped maps. All 1,078 models in the original scenery review now fit the provisional budget (ADR-792).
+  The [terrain variety review](../docs/papers/terrain-variety/README.md) covers another 22 models on five maps with two distance reductions each (ADR-793).
   Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

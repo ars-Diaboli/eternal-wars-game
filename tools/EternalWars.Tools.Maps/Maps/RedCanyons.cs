@@ -73,6 +73,35 @@ internal static partial class Atlas
         c.Scene(Scenes.Behemoths, 58, 57, 9, 4, 5);
         c.Scene(Scenes.Behemoths, 84, 36, 7, 4, 4);
 
+        // The irrigation works below Still Water.
+        c.Redress(
+            (44, 48, "farmyard.authored-dryland-oasis"),
+            (42, 44, "farmyard.authored-dryland-melons"),
+            (42, 53, "farmyard.authored-dryland-noria"),
+            (36, 51, "farmyard.authored-dryland-grove"),
+            (40, 44, "relic.authored-dryland-gate"),
+            (43, 48, "thicket.authored-dryland-gourd"),
+            (44, 42, "relic.authored-dryland-qanat"));
+        // The abandoned farms and brick beds of Dry Fork.
+        c.Redress(
+            (59, 60, "ruins.authored-dryland-granary"),
+            (57, 59, "farmyard.authored-dryland-brick"),
+            (62, 60, "deadwood.authored-dryland-vine"),
+            (56, 59, "deadwood.authored-dryland-plum"),
+            (57, 58, "ruins.authored-dryland-wheel"),
+            (53, 53, "farmyard.authored-dryland-pack"));
+        // A siege abandoned to the red sand.
+        c.Redress(
+            (37, 17, "ruins.authored-dryland-citadel"),
+            (34, 15, "ruins.authored-dryland-ram"),
+            (33, 10, "ruins.authored-dryland-pillars"));
+        // Sediment, salt pans and wind erosion on the Broken Shelf.
+        c.Redress(
+            (82, 22, "outcrop.authored-dryland-fan"),
+            (78, 31, "outcrop.authored-dryland-ribs"),
+            (78, 36, "outcrop.authored-dryland-wash"),
+            (78, 32, "outcrop.authored-dryland-salt"));
+
         c.Sign(24, 34, "Water, one day east. If you meet anyone on the way, there will be less of it.");
         c.Quest("the rainmaker", 60, 5, QuestForms.Resources(Composer.Goods((ResourceType.Mercury, 6)),
                 "I can call rain, but not with empty hands. Six flasks of quicksilver, and you will see clouds where no cloud has been for thirty years.",

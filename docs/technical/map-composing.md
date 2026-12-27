@@ -36,7 +36,22 @@ map nearest to the new one; [Harvest Vale](../../tools/EternalWars.Tools.Maps/Ma
 5. **Scenes**: `Scene`, `Rows`, `Line` and `Landmark` with the lists of `Scenes.cs`: a village, an orchard, a graveyard, a wall.
 6. **Story**: `Players` (teams and factions), `Story`, `News`, `Rumours`, `Prize`.
 
-Coordinates are wishes: the composer moves a place to the nearest tile where it fits, and names a place without room as a problem.
+The composer moves ordinary places to the nearest tile where they fit and reports a place without room.
+
+### Keeping a finished layout
+
+Use `Redress` for an exact scenery substitution on a chosen lot (ADR-792). Each tuple gives the
+existing object's origin on the current level and the new scenery ID without `scenery.`. See
+[The Red Canyons](../../tools/EternalWars.Tools.Maps/Maps/RedCanyons.cs) for the irrigation works.
+The composer finishes the ordinary draw first. It rejects a missing origin, a different occupied
+footprint or a replacement that cannot grow or stand on every tile. The ID and position stay fixed.
+The dryland, forsaken, fell and [regional terrain](../papers/terrain-variety/README.md) sets are
+reserved for named scenes in these recipes. Authors can use them in the editor. They stay
+outside the random map generator's seeded draw.
+
+`lots` compares alternative stocks before these substitutions because the free ground varies.
+After changing the lot, check the exact origins again. Compose all maps in a staging folder and
+compare the files. For a scenery-only pass, only the chosen scenery definitions should differ.
 
 ### What to look out for
 - **Shores.** The water takes its look from the ground around it: swamp makes it a bog, sand and beach a lagoon, wasteland acid. Give a clear lake a rim

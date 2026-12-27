@@ -77,7 +77,7 @@ static void Lots(List<ShippedMap> maps, int count)
         {
             var composer = map.Recipe();
             composer.Lot = lot;
-            var state = composer.Compose(bare);
+            var state = composer.Compose(bare, compareLots: true);
             return (Lot: lot, Uneven: MapNumbers.Uneven(state) + (100 * composer.Problems.Count));
         }).OrderBy(t => t.Uneven).ThenBy(t => t.Lot)];
     }

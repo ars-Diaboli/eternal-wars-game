@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-792**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-794**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 59 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 77 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 79 |
 
 ## All decisions
 
@@ -825,3 +825,5 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [789](presentation-world.md#adr-789-weathered-relics-shorelines-settlements-and-large-remains-2026-12-27) | presentation-world | Weathered relics, shorelines, settlements and large remains (2026-12-27) | implemented |
 | [790](presentation-world.md#adr-790-travel-geometry-for-walkable-ground-cover-2026-12-27) | presentation-world | Travel geometry for walkable ground cover (2026-12-27) | implemented |
 | [791](presentation-world.md#adr-791-landscape-details-and-faction-trades-at-travel-zoom-2026-12-27) | presentation-world | Landscape details and faction trades at travel zoom (2026-12-27) | implemented |
+| [792](presentation-world.md#adr-792-regional-scenery-on-existing-adventure-map-footprints-2026-12-27) | presentation-world | Regional scenery on existing adventure map footprints (2026-12-27) | implemented |
+| [793](presentation-world.md#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | presentation-world | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |

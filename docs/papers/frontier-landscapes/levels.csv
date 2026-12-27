@@ -1,0 +1,55 @@
+id,model,name,family,footprint,original,full,medium,low,cap,planning,percent,small_triangle_percent,travel_px,material,map,x,y
+370,dryland_brick,Sun brick beds,Desert and wasteland,BB/BB,3831,3831,3089,1604,10000,4000,95.78,62.52,108.09,Fieldwork,the-red-canyons,57,59
+371,dryland_citadel,Dune-swallowed citadel,Desert and wasteland,BBB/BBB,6663,6663,4809,2797,10000,30000,22.21,48.30,143.58,Weathered stone,the-red-canyons,37,17
+372,dryland_fan,Dry gravel fan,Desert and wasteland,BB/BB,5928,3395,3077,1923,6000,4000,84.88,38.67,94.63,Weathered stone,the-red-canyons,82,22
+373,dryland_gate,Silted irrigation gate,Desert and wasteland,BB,1647,1647,1427,804,6000,8000,20.59,59.91,80.36,Fieldwork,the-red-canyons,40,44
+374,dryland_gourd,Bitter gourd tangle,Desert and wasteland,B,1194,655,509,414,1500,1000,65.5,52.42,42.99,Understory,the-red-canyons,43,48
+375,dryland_granary,Scorched granary vault,Desert and wasteland,BBB/BBB,5159,5159,4227,2758,10000,24000,21.5,32.78,135.83,Weathered stone,the-red-canyons,59,60
+376,dryland_grove,Irrigated date garden,Desert and wasteland,BB/BB,5820,5820,5495,4229,6000,20000,29.1,47.90,102.66,Understory,the-red-canyons,36,51
+377,dryland_melons,Melon irrigation plot,Desert and wasteland,BB/BB,4932,3894,2724,2208,10000,4000,97.35,59.90,109.48,Understory,the-red-canyons,42,44
+378,dryland_noria,Water lifting wheel,Desert and wasteland,BB/BB,3710,3710,3457,2328,10000,24000,15.46,50.52,113.87,Fieldwork,the-red-canyons,42,53
+379,dryland_oasis,Oasis windcatcher court,Desert and wasteland,BBB/BBB,6174,6174,4868,2952,10000,42000,14.7,32.92,152.05,Fieldwork,the-red-canyons,44,48
+380,dryland_pack,Camel pack frames,Desert and wasteland,BB,1764,1764,1661,1396,6000,4000,44.1,27.66,78.64,Fieldwork,the-red-canyons,53,53
+381,dryland_pillars,Buried palace colonnade,Desert and wasteland,BB,1935,1935,1661,1175,6000,10000,19.35,35.06,83.71,Weathered stone,the-red-canyons,33,10
+382,dryland_plum,Salt-scorched plum,Desert and wasteland,B,1166,1166,1098,882,3000,4000,29.15,58.78,50.61,Understory,the-red-canyons,56,59
+383,dryland_qanat,Covered qanat shaft,Desert and wasteland,B,1323,677,629,583,1500,1000,67.7,49.58,43.34,Fieldwork,the-red-canyons,44,42
+384,dryland_ram,Siege ram carcass,Desert and wasteland,BB/BB,2131,2131,1925,1484,6000,16000,13.32,51.13,99.21,Fieldwork,the-red-canyons,34,15
+385,dryland_ribs,Wind-carved yardangs,Desert and wasteland,BB,2913,2913,2375,1081,6000,6000,48.55,52.40,79.57,Weathered stone,the-red-canyons,78,31
+386,dryland_salt,Salt blister mound,Desert and wasteland,B,1484,842,790,582,3000,1000,84.2,30.17,47.04,Weathered stone,the-red-canyons,78,32
+387,dryland_vine,Dead vineyard ladder,Desert and wasteland,BB,2274,2274,2035,1634,6000,6000,37.9,75.12,73.27,Understory,the-red-canyons,62,60
+388,dryland_wash,Undercut dry wash,Desert and wasteland,BB,2901,1928,1758,1352,6000,2000,96.4,58.40,74.30,Weathered stone,the-red-canyons,78,36
+389,dryland_wheel,Dismantled waterwheel,Desert and wasteland,BB,1579,1579,1495,1147,6000,8000,19.74,37.51,72.43,Fieldwork,the-red-canyons,57,58
+419,forsaken_arch,Processional arch remnant,Cursed lands,BB/BB,4606,4606,3845,2466,6000,20000,23.03,63.28,86.42,Weathered stone,barrowlands,39,50
+420,forsaken_cage,Broken portcullis cage,Cursed lands,BB,1984,1984,1684,1164,6000,10000,19.84,46.25,78.90,Fieldwork,barrowlands,28,8
+421,forsaken_cloth,Mourning cloth racks,Cursed lands,BB,1718,1718,1566,1134,6000,8000,21.48,57.74,80.99,Fieldwork,barrowlands,44,52
+422,forsaken_drain,Choked roadside drain,Cursed lands,BB,2074,2074,1790,1115,6000,4000,51.85,62.44,76.09,Fieldwork,barrowlands,62,20
+423,forsaken_fountain,Thorn-strangled fountain,Cursed lands,BB/BB,4406,4406,3952,2964,10000,28000,15.74,45.26,108.59,Weathered stone,barrowlands,32,6
+424,forsaken_graves,Sunken cemetery enclosure,Cursed lands,BB/BB,5276,5276,3840,2312,10000,12000,43.97,67.70,103.28,Weathered stone,barrowlands,39,44
+425,forsaken_hall,Ruined banqueting hall,Cursed lands,BBB/BBB,7046,7046,5492,3516,10000,30000,23.49,55.05,143.19,Weathered stone,barrowlands,32,9
+426,forsaken_kiln,Bone lime kiln yard,Cursed lands,BBB/BBB,8016,8016,5606,3754,10000,24000,33.4,62.11,109.60,Weathered stone,barrowlands,61,18
+427,forsaken_marker,Split mourning stone,Cursed lands,B,1278,1278,1205,1134,3000,3000,42.6,48.28,45.67,Weathered stone,barrowlands,40,53
+428,forsaken_marl,Black marl gully,Cursed lands,B,1488,928,844,762,1500,1000,92.8,68.53,44.65,Weathered stone,barrowlands,57,21
+429,forsaken_paving,Root-buckled paving,Cursed lands,BB,1980,1980,1770,1136,6000,2000,99.0,54.88,78.69,Understory,barrowlands,37,17
+430,forsaken_pears,Blighted pear avenue,Cursed lands,BB,2916,2916,2628,2503,3000,6000,48.6,84.88,61.64,Understory,barrowlands,29,13
+431,forsaken_roses,Thorn-choked urn,Cursed lands,B,1332,1332,1205,1080,3000,3000,44.4,54.80,50.62,Understory,barrowlands,38,51
+432,forsaken_spring,Iron-stained spring,Cursed lands,B,1409,1089,1015,943,3000,2000,54.45,63.21,48.37,Fieldwork,barrowlands,60,18
+433,forsaken_steps,Settled mausoleum steps,Cursed lands,BB/BB,4474,4474,3952,2387,10000,16000,27.96,47.01,122.76,Weathered stone,barrowlands,39,56
+434,forsaken_sunflowers,Black sunflower plot,Cursed lands,BB,1944,1944,1706,1545,6000,8000,24.3,61.87,83.36,Understory,barrowlands,23,11
+401,fell_birch,Dwarf birch island,Tundra and Stone Circles,BB,2979,2979,2582,2196,3000,4000,74.47,77.36,64.81,Understory,the-singing-stones,39,12
+402,fell_camp,Stronghold wintering camp,Tundra and Stone Circles,BBB/BBB,5080,5080,4016,2860,10000,30000,16.93,42.13,145.28,Fieldwork,the-singing-stones,77,44
+403,fell_crowberry,Crowberry rug,Tundra and Stone Circles,B,1431,883,816,744,1500,1000,88.3,65.38,44.83,Understory,the-singing-stones,42,17
+404,fell_fort,Abandoned turf fort,Tundra and Stone Circles,BBB/BBB,8610,8610,7581,4696,10000,30000,28.7,27.99,128.87,Fieldwork,the-singing-stones,8,38
+405,fell_hearth,Buried roundhouse hearth,Tundra and Stone Circles,BB/BB,4445,4445,3533,2119,6000,12000,37.04,50.76,99.29,Weathered stone,the-singing-stones,10,40
+406,fell_herbs,Cold-frame herb pit,Tundra and Stone Circles,BB/BB,4416,4416,3897,2820,10000,12000,36.8,53.06,116.57,Understory,the-singing-stones,83,43
+407,fell_hide,Hide drying hoops,Tundra and Stone Circles,BB,1656,1656,1573,1376,6000,10000,16.56,42.93,87.41,Fieldwork,the-singing-stones,81,41
+408,fell_juniper,Frost-pruned juniper,Tundra and Stone Circles,B,1411,1411,1323,1235,3000,2000,70.55,67.82,45.55,Understory,the-singing-stones,38,14
+409,fell_lichen,Lichen bullseye,Tundra and Stone Circles,B,1455,855,809,765,3000,1000,85.5,4.56,49.33,Weathered stone,the-singing-stones,52,48
+410,fell_palisade,Frost-shifted palisade,Tundra and Stone Circles,BB,2865,2865,2567,1497,6000,8000,35.81,51.26,79.02,Fieldwork,the-singing-stones,7,40
+411,fell_peat,Peat brick stack,Tundra and Stone Circles,BB,2918,2918,2650,1526,6000,4000,72.95,55.28,75.38,Fieldwork,the-singing-stones,81,40
+412,fell_platform,Raised winter food cache,Tundra and Stone Circles,BB/BB,2714,2714,2493,1797,10000,32000,8.48,34.16,118.72,Fieldwork,the-singing-stones,83,41
+413,fell_polygon,Incomplete stone polygon,Tundra and Stone Circles,BB/BB,5956,5956,5088,3352,10000,12000,49.63,72.29,104.27,Weathered stone,the-singing-stones,44,40
+414,fell_slab,Constellation slab,Tundra and Stone Circles,B,1457,1457,1372,1290,3000,5000,29.14,44.73,56.60,Weathered stone,the-singing-stones,51,49
+415,fell_slump,Thaw slump scarp,Tundra and Stone Circles,BB/BB,5904,5904,4896,2862,6000,8000,73.8,46.41,95.36,Weathered stone,the-singing-stones,38,15
+416,fell_stripe,Stone stripe slope,Tundra and Stone Circles,BB,2865,2865,2637,1834,6000,4000,71.62,49.30,75.50,Weathered stone,the-singing-stones,37,17
+417,fell_survey,Academy wind survey station,Tundra and Stone Circles,BBB/BBB,5333,5333,4085,2477,10000,48000,11.11,45.56,142.58,Fieldwork,the-singing-stones,52,54
+418,fell_trays,Stone sample trays,Tundra and Stone Circles,BB,1908,1908,1760,1447,6000,2000,95.4,37.68,73.46,Fieldwork,the-singing-stones,50,50

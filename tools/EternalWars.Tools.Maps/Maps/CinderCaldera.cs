@@ -68,6 +68,13 @@ internal static partial class Atlas
         c.Scene(Scenes.InfernoWorks, 52, 62, 6, 4, 6);
         c.Scene(Scenes.DragonBones, 36, 31, 9, 6, 4);
 
+        // A cooling tongue of basalt below the sulfur vents.
+        c.Redress(
+            (38, 37, "outcrop.authored-regional-lava-pipes"),
+            (38, 39, "outcrop.authored-regional-lava-flow"),
+            (38, 35, "outcrop.authored-regional-lava-sulfur"),
+            (39, 34, "outcrop.authored-regional-lava-bomb"));
+
         c.Sign(37, 17, "Old Morrow. Those who go in are asked to leave their purses with the guard. They will not need them.");
         c.Quest("the mountain's price", 58, 33, QuestForms.Resources(Composer.Goods((ResourceType.Sulfur, 8)),
                 "The mountain is hungry. Feed it, and it will know your name. That is better than you think.",

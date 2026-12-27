@@ -90,6 +90,28 @@ public class ShippedMapFilesTests
     }
 
     [Theory]
+    [InlineData("the-red-canyons", "dryland", 20)]
+    [InlineData("barrowlands", "forsaken", 16)]
+    [InlineData("the-singing-stones", "fell", 18)]
+    [InlineData("glacier-crown", "regional-ice", 6)]
+    [InlineData("the-singing-stones", "regional-moot", 4)]
+    [InlineData("deepdelve", "regional-coal", 4)]
+    [InlineData("cinder-caldera", "regional-lava", 4)]
+    [InlineData("shattered-coast", "regional-shore", 4)]
+    public void RegionalScenes_UseTheWholeSetOnSuitableGround(string key, string family, int count)
+    {
+        var state = Create(key);
+        var pieces = state.Objects.OfType<Scenery>().Where(s => s.Definition.Id.Contains($".authored-{family}-", StringComparison.Ordinal)).ToList();
+
+        Assert.Equal(count, pieces.Select(s => s.Definition.Id).Distinct().Count());
+        Assert.All(pieces, piece =>
+        {
+            Assert.False(piece.Footprint.HasVisit);
+            Assert.All(piece.OccupiedCells(), cell => Assert.Contains(state.Map.GetTerrain(cell.Position), piece.Definition.Terrains));
+        });
+    }
+
+    [Theory]
     [MemberData(nameof(Keys))]
     public void EveryHero_ReachesEverythingOnTheMap(string key)
     {

@@ -65,6 +65,29 @@ internal static partial class Atlas
         c.Scene(Scenes.DeadVillage, 45, 36, 5, 5, 5);
         c.Scene(Scenes.NecropolisOutpost, 57, 18, 5, 4, 5);
 
+        // The last feast on Hangman's Heath.
+        c.Redress(
+            (32, 9, "ruins.authored-forsaken-hall"),
+            (32, 6, "ruins.authored-forsaken-fountain"),
+            (28, 8, "ruins.authored-forsaken-cage"),
+            (29, 13, "deadwood.authored-forsaken-pears"),
+            (23, 11, "blight.authored-forsaken-sunflowers"),
+            (37, 17, "relic.authored-forsaken-paving"));
+        // The funeral procession at Lychgate.
+        c.Redress(
+            (39, 50, "ruins.authored-forsaken-arch"),
+            (39, 56, "ruins.authored-forsaken-steps"),
+            (39, 44, "ruins.authored-forsaken-graves"),
+            (40, 53, "relic.authored-forsaken-marker"),
+            (38, 51, "blight.authored-forsaken-roses"),
+            (44, 52, "relic.authored-forsaken-cloth"));
+        // The lime burners and their tainted water.
+        c.Redress(
+            (61, 18, "ruins.authored-forsaken-kiln"),
+            (60, 18, "outcrop.authored-forsaken-spring"),
+            (57, 21, "outcrop.authored-forsaken-marl"),
+            (62, 20, "relic.authored-forsaken-drain"));
+
         c.Sign(19, 43, "Candlebury ends here. Light your lamp, and do not answer if you are called by name.");
         c.Sign(45, 22, "Mournhold. Visitors are welcome to stay.");
         c.Quest("the gravedigger's pay", 24, 51, QuestForms.Resources(Composer.Goods((ResourceType.Gold, 1500)),

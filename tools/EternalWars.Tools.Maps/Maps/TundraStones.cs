@@ -91,6 +91,40 @@ internal static partial class Atlas
         c.Scene(Scenes.MammothFall, 39, 87, 5, 4, 3);
         c.Scene(Scenes.MammothFall, 8, 23, 5, 5, 3);
 
+        // The old approach to the moot, with a burial mound to the east.
+        c.Redress(
+            (54, 35, "relic.authored-regional-moot-avenue"),
+            (68, 32, "relic.authored-regional-moot-cairn"),
+            (55, 37, "relic.authored-regional-moot-monolith"),
+            (54, 34, "relic.authored-regional-moot-basin"));
+
+        // The winter camp, its stores and drying racks.
+        c.Redress(
+            (77, 44, "farmyard.authored-fell-camp"),
+            (83, 41, "farmyard.authored-fell-platform"),
+            (81, 41, "farmyard.authored-fell-hide"),
+            (83, 43, "farmyard.authored-fell-herbs"),
+            (81, 40, "farmyard.authored-fell-peat"));
+        // The abandoned defences of the west camp.
+        c.Redress(
+            (8, 38, "ruins.authored-fell-fort"),
+            (7, 40, "ruins.authored-fell-palisade"),
+            (10, 40, "ruins.authored-fell-hearth"));
+        // Surveyors test the stones at the moot.
+        c.Redress(
+            (52, 54, "farmyard.authored-fell-survey"),
+            (50, 50, "relic.authored-fell-trays"),
+            (44, 40, "relic.authored-fell-polygon"),
+            (51, 49, "relic.authored-fell-slab"),
+            (52, 48, "outcrop.authored-fell-lichen"));
+        // Thaw exposes stone stripes among the low shrubs.
+        c.Redress(
+            (38, 15, "outcrop.authored-fell-slump"),
+            (37, 17, "outcrop.authored-fell-stripe"),
+            (39, 12, "thicket.authored-fell-birch"),
+            (38, 14, "thicket.authored-fell-juniper"),
+            (42, 17, "thicket.authored-fell-crowberry"));
+
         c.Sign(51, 29, "To the moot. Leave your weapons at the First Stone. Leave a man to watch them.");
         c.Sign(33, 41, "Five stones, five clans, five winters. Count again on the way out.");
         c.Quest("the lost herd", 48, 79, QuestForms.Creatures([new CreatureStack(new CreatureId("neutral.wolf"), 12)],

@@ -700,17 +700,17 @@ subsiding foundations, seasonal shelter and frost sorting.
 
 ### Placement and checks
 
-The [54 scenery recipes](../../tools/frontier_scenery.py) appear in the editor and
-terrain-aware scatter brush. Their `.authored-` IDs leave the seeded pool unchanged.
-Use the [assembly and verification steps](../technical/geometry.md#reusable-assemblies).
+The [54 scenery recipes](../../tools/frontier_scenery.py) appear in the editor,
+terrain-aware scatter brush and [three shipped maps](frontier-landscapes/README.md).
+Their `.authored-` IDs leave the seeded pool unchanged. Use the
+[assembly and verification steps](../technical/geometry.md#reusable-assemblies).
 
 | Family | Models | Full triangles | Middle band | Far band |
 |---|---:|---:|---:|---:|
-| Desert and wasteland | 20 | 64,528 | 55,612 | 37,572 |
-| Cursed lands | 16 | 51,947 | 43,219 | 30,177 |
-| Tundra and Stone Circles | 18 | 63,403 | 55,050 | 37,554 |
-| Organic revisions counted in the roads, caves and woodland totals | 7 | 30,418 | 25,144 | 17,824 |
-| Review set | 61 | 210,296 | 179,025 | 123,127 |
+| Desert and wasteland | 20 | 58,157 | 49,109 | 33,333 |
+| Cursed lands | 16 | 51,067 | 42,100 | 29,915 |
+| Tundra and Stone Circles | 18 | 62,255 | 53,678 | 36,893 |
+| Total | 54 | 171,479 | 144,887 | 100,141 |
 
 - In sand, lead from the covered qanat and lifting wheel to irrigated plots.
   Leave open ground between the garden and the abandoned colonnade. Place the
@@ -722,12 +722,9 @@ Use the [assembly and verification steps](../technical/geometry.md#reusable-asse
   the survey station and the incomplete polygon. Group hide hoops and the raised
   food cache with the winter camp. Keep the barred turf fort off the travel lane.
 
-All 61 meet their intake caps and pass the 366 comparisons at 160 and 50 px.
-Fifty-one use two reductions. The bitter gourd, vineyard ladder, mourning stone,
-urn, spring, crowberry, juniper, lichen, constellation slab and morel patch
-retain full geometry until the far switch. The meshes occupy 18,040,248 bytes
-and their level resources 2,512,539 bytes before import. Check repeated placements
-on dense maps separately from these single-instance counts.
+All 54 meet their intake caps and retain both reductions. The meshes occupy
+14,869,440 bytes and their level resources 2,144,560 bytes before import. The
+seven shared organic pieces belong to the roads, caves and woodland counts.
 
 ## Proving Grounds
 

@@ -83,6 +83,8 @@
 | [789](#adr-789-weathered-relics-shorelines-settlements-and-large-remains-2026-12-27) | Weathered relics, shorelines, settlements and large remains (2026-12-27) | implemented |
 | [790](#adr-790-travel-geometry-for-walkable-ground-cover-2026-12-27) | Travel geometry for walkable ground cover (2026-12-27) | implemented |
 | [791](#adr-791-landscape-details-and-faction-trades-at-travel-zoom-2026-12-27) | Landscape details and faction trades at travel zoom (2026-12-27) | implemented |
+| [792](#adr-792-regional-scenery-on-existing-adventure-map-footprints-2026-12-27) | Regional scenery on existing adventure map footprints (2026-12-27) | implemented |
+| [793](#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1120,3 +1122,25 @@ Repeated piles and unsupported benches obscured their purpose in the [camera rev
 Keep the existing placement, material sets and triangle limits. Protect the texture regions
 on both [distance reductions](../../docs/technical/asset-pipeline.md#landscapes-and-faction-workshops)
 since a silhouette match alone can still smear wood across rock or water.
+
+### ADR-792: Regional scenery on existing adventure map footprints (2026-12-27)
+
+**Status**: implemented. Extends ADR-759 and ADR-791.
+
+Reserve the dryland, forsaken and fell sets for named scenes in the shipped map recipes.
+Adding the sets to the ordinary draw reshuffled scenery on all sixteen maps and still missed
+eight models. Apply [exact substitutions](../../docs/technical/map-composing.md#keeping-a-finished-layout)
+after the draw on the chosen lot. Keep object identities, occupied cells and valid ground.
+The [regional review](../../docs/papers/frontier-landscapes/README.md) checks both distance
+switches, camera views and the unchanged gameplay on three maps.
+
+### ADR-793: Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27)
+
+**Status**: implemented. Extends ADR-791 and ADR-792.
+
+Give the five sparsest terrain catalogues their own [regional obstacles](../../docs/papers/terrain-variety/README.md).
+Where the library already covers a subject, vary how the land formed or what happened to the
+structure. A cargo sledge lies overturned, the basalt fans out in broken courses and a ship's
+stern survives above the tide. Reuse compatible materials and construction parts. Keep the
+scenery available in the editor and place examples explicitly on existing blocked ground.
+Maintain the seeded generator's choices and the two distance reductions.

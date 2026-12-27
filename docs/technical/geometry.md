@@ -818,7 +818,19 @@ to isolate a group. Keep the same nature tier import settings as `woodlot_arch.g
 The shared organic texture command requires NumPy and Pillow. Compare the three
 full maps with `nature/textures/understory_*.png`. After changing the full set,
 run `python tools/model-textures.py` to refresh the light set. Rebuild both the
-woodland and frontier families after changing their shared geometry.
+woodland and frontier families after changing their shared geometry. For the
+[54 regional models](../papers/frontier-landscapes/README.md), retain both switches.
+Check the Fieldwork and Understory atlas boundaries on every triangle at all three
+levels. Weathered stone tiles across the full texture. Use the map recipes for
+[exact scenery replacements](map-composing.md#keeping-a-finished-layout).
+
+For the [22 terrain-specific obstacles](../papers/terrain-variety/README.md), use
+`python tools/regional_scenery.py <stage>` and the obstacle pass. Add `--family ice`,
+`moot`, `coal`, `lava` or `shore` to build a single set. Check the
+[fitted brief](../papers/terrain-variety/brief.csv) and audit the result. The Fieldwork
+atlas has four regions. Chalk scree, tilted slate and basalt use tiled surfaces.
+All five sets stand on dry ground, including the beach pools. Their water is local
+to the mesh and the rim shares its edge.
 
 For [industrial districts and terrain edges](../papers/asset-reuse-production.md#industrial-districts-and-terrain-edges),
 use the obstacle pass for edges and workshops and the mine pass for districts.

@@ -80,7 +80,8 @@ internal sealed partial class Composer
 
     /// <summary>Finishes the map once the recipe has drawn the land and named its places.</summary>
     /// <param name="bare">Without scenery, light and relief: enough to compare the starts.</param>
-    public GameState Compose(bool bare = false)
+    /// <param name="compareLots">Candidate lots have different free ground. Exact scenery origins belong to the chosen lot only.</param>
+    public GameState Compose(bool bare = false, bool compareLots = false)
     {
         DivideLand();
         foreach (var town in _placed.Where(o => o.Definition.Kind == MapObjectKind.Town))
@@ -97,6 +98,11 @@ internal sealed partial class Composer
         if (!bare)
         {
             Dress();
+            if (!compareLots)
+            {
+                ApplyRedressing();
+            }
+
             SetMoods();
             ReliefPainter.Paint(Map, _seed, p => RegionAt(p) is { } region ? _regions.IndexOf(region) : 0);
         }

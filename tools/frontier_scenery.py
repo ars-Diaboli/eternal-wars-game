@@ -54,20 +54,26 @@ def snag(p, pos, size, fruit=False):
 def dryland(p, kind):
     rng = p.rng
     if kind == "qanat":
-        ring(p, up*0, .282, .172, 12, sand)
+        ring(p, up*0, .282, .172, 10, sand)
         for i in range(-3, 4):
             z = i*.076
             r = (.305**2-z*z)**.5
-            beam(p, (-r, .176, z), (r, .177, z), .07, .047, bark*rng.uniform(.63, 1.41))
+            beam(p, (-r, .176, z), (r-.048*(i == 2), .177+.009*sin(i), z), .07, .047, bark*rng.uniform(.63, 1.41))
         for x in (-.148, .148):
             beam(p, (x, .21, -.29), (x+.023, .203, .29), .042, .046, iron)
-        scree(p, up*.014, .397, 21)
+        bank(p, -.213, .156, .18, .233, .107, clay)
+        scree(p, vec([-.23, .017, .227]), .192, 10)
+        grass(p, vec([-.252, .021, .24]), .152)
     elif kind == "salt":
-        for i in range(11):
-            a = radial(i*2.4)*rng.uniform(.05, .289)
-            p.colours = vec([sand, lime, bone])*.83
-            p.rock(a[0], a[2], .131, .134, .021+rng.random()*.134, "shale", .047, i, sides=6)
-        debris(p, 0, 0, .392, 23, bone)
+        # A fractured crust rising from darker evaporite-stained mud.
+        bank(p, 0, 0, .353, .278, .08, umber)
+        p.colours = vec([clay, lime, bone])
+        for i in range(13):
+            d = radial(i*2.4)*.085*i**.5
+            r = rng.uniform(.097, .152)
+            p.rock(d[0], d[2], r, r*.74, (.192-.011*i)*rng.uniform(.75, 1.07),
+                   "block", .039, i, sides=7)
+        debris(p, -.051, .059, .314, 13, bone)
     elif kind == "gourd":
         bank(p, 0, 0, .344, .267, .063, soil)
         melon(p, up*.01, .543)
@@ -103,14 +109,15 @@ def dryland(p, kind):
     elif kind in ("wash", "ribs", "fan"):
         p.colours = vec([clay, sand, lime])
         if kind == "fan":
-            for i in range(10):
-                a = .624+i*.208
-                for j in range(6):
+            for i in range(9):
+                a = .624+i*.231
+                # Break the radial symmetry with two larger tongues of gravel.
+                for j in range(6 if i in (2, 5) else rng.randrange(3, 6)):
                     q = radial(a)*(.256+.217*j)+vec([0, .01, -.684])
                     r = (.139-.017*j)*rng.uniform(.524, 1.16)
                     q += radial(i+j*2.4)*.073
                     p.tuft(q, [r, r*.573, r*1.38], sand*rng.uniform(.41, 1.36), 7, 3, .37)
-                    scree(p, q, r*1.27, 4)
+                    scree(p, q, r*2.08, 4)
                 bank(p, cos(a)*.583, sin(a)*.583-.684, .389, .446, .066, clay)
         else:
             for i in range(12):
@@ -122,8 +129,12 @@ def dryland(p, kind):
                     bank(p, x-.138, z*.72, .293, .152, h*.46, sand)
                     scree(p, vec([x-.087, .016, z]), .18, 5)
                 else:
-                    p.rock(x, z, .238, .158, h*.71, "strata", -.068, rng.uniform(-.26, .21), sides=8)
-                    scree(p, vec([x, .013, z*.23]), .147, 6)
+                    z += .048*cos(i*2.41)
+                    p.rock(x, z, .238, .158, h*.71, "strata" if i%3 else "block",
+                           -.068, rng.uniform(-.26, .21), sides=7)
+                    scree(p, vec([x, .013, z*.34]), .172, 4)
+                    if i%3 == 1:
+                        bank(p, x, z*1.28, .225, .128, h*.52, clay)
     elif kind == "pillars":
         for i, h in enumerate([.324, .986, .747, .254, .565]):
             pos = vec([(i-2)*.351, 0, .048*sin(i)])
@@ -297,15 +308,35 @@ def forsaken(p, kind):
         for i in range(7):
             q = radial((i%4)*2.4+(i+3)*.473)*.206+up*(.735*(i+3)/9)-side*.063
             p.tuft(q, [.046, .044, .042], rust*.67, 7, 3, .36)
-    elif kind in ("spring", "marl"):
-        p.colours = vec([soot, basalt, slate])
-        if kind == "spring":
-            p.tuft(up*.062, [.283, .04, .303], rust, 14, 3, .09)
-            p.tuft(up*.076, [.238, .034, .241], wet*.69, 12, 3, .09)
-        for i in range(11):
-            a = tau*i/11
-            x, z = (.278*cos(a), .28*sin(a)) if kind == "spring" else ((i-5)*.068, (-1)**i*.178+.035*sin(i))
-            p.rock(x, z, .142, .093, rng.uniform(.097, .263), "strata", .047, -a, sides=6)
+    elif kind == "spring":
+        p.colours = vec([rust*.61, basalt, slate])
+        # A continuous pool edge meets the iron deposit. Overlapping domes left dry patches.
+        edge = [vec([.281*cos(a), .082, .214*sin(a)]) for a in np.arange(19)*(tau/19)]
+        shore = [q*[1.24, .33, 1.28] for q in edge]
+        for i, point in enumerate(edge):
+            p.face([up*.079, point, edge[i-1]], wet*.43)
+            p.face([edge[i-1], point, shore[i], shore[i-1]], rust*.74)
+        for i in range(10):
+            a = tau*i/10
+            x, z = .302*cos(a), .238*sin(a)
+            r = rng.uniform(.094, .171)
+            p.rock(x, z, r, .101, .141-.074*sin(a)+rng.uniform(-.023, .048),
+                   "strata" if i%2 else "block", .047, -a, sides=7)
+            if i in (0, 4, 6):
+                grass(p, vec([x, .082, z]), .199)
+                scree(p, vec([x, .008, z]), .178, 5)
+    elif kind == "marl":
+        p.colours = vec([soot, basalt, slate*.77])
+        for i in range(10):
+            x = (i//2-2)*.149
+            z = (-1)**i*.146+.068*sin(7*x)
+            p.rock(x, z, .14, .091, rng.uniform(.077, .201), "strata" if i%3 == 1 else "block",
+                   .047, -.52*cos(7*x), sides=6)
+            if i%2:
+                scree(p, vec([x, .005, z-.134]), .093, 3)
+            if i in (0, 7):
+                bank(p, x, z*1.18, .139, .154, .059, soil)
+                grass(p, vec([x, .036, z*1.49]), .138)
     elif kind == "pears":
         for i in range(3):
             x = (i-1)*.612
@@ -504,21 +535,24 @@ def fell(p, kind):
     rng = p.rng
     if kind == "crowberry":
         bank(p, 0., 0., .386, .309, .103, heath)
-        for i in range(21):
-            q = radial(i*2.4)*rng.uniform(.031, .286)+up*.044
-            spray(p, q, radial(i)+up*.661, rng.uniform(.118, .216), heath, 12)
-            if i%2:
-                for j in range(3):
-                    p.tuft(q+radial(j*2.1)*.031+up*.091, [.024, .031, .026], soot*.54, 6, 2)
+        for i in range(22):
+            q = radial(i*2.4)*rng.uniform(.031, .26)+up*.051
+            d = unit(radial(i)+up*.62)*rng.uniform(.125, .196)
+            spray(p, q, d, np.linalg.norm(d), heath*rng.uniform(.85, 1.33), 11)
+            if i%3 == 0:
+                for j in range(2):
+                    p.tuft(q+d*(.48+.271*j)+up*.018, [.026, .024, .027], soot*.57, 6, 2)
     elif kind == "lichen":
         bank(p, 0, 0, .339, .357, .099, heath*.74)
-        for i in range(39):
-            a = i*tau/39
-            q = radial(a)*(.277+.031*sin(4*a))+up*.024
-            p.tuft(q, [.056, .064, .052], slate*rng.uniform(.67, 1.31), 6, 2, .37)
-            p.tuft(q+up*.036, [.033, .031, .056], moss*1.57, 5, 2, .43)
+        for i in range(31):
+            a = i*tau/31
+            q = radial(a)*(.267+.048*sin(3*a)+rng.uniform(-.026, .026))+up*.028
+            r = rng.uniform(.039, .083)
+            p.tuft(q, [r, r*.87, r*1.13], slate*rng.uniform(.67, 1.31), 6, 2, .37)
+            if i%4:
+                p.tuft(q+up*r*.63, [r, .024, r*.88], moss*rng.uniform(1.13, 1.81), 6, 2, .43)
             if i%3 == 0:
-                p.tuft(radial(a)*.126+up*.083, [.057, .028, .061], rush, 6, 2)
+                p.tuft(radial(a)*.126+up*.077, [.057, .029, .061], rush, 6, 2)
     elif kind == "slab":
         block(p, 0, 0, 0, .47, .713, .216, slate, -.053, .061)
         block(p, .061, .692, -.01, .421, .112, .216, slate, -.051, -.028)
@@ -738,7 +772,10 @@ STONE = {"dryland_salt", "dryland_wash", "dryland_ribs", "dryland_pillars", "dry
 
 
 def assemble(folder, family=None):
-    assemble_catalog(folder, FAMILIES, family, ORGANIC, STONE)
+    # These pieces already carry a fitted bed. Random rubble can choke a spring or a wash.
+    grounded = {"dryland_qanat", "dryland_salt", "dryland_gourd", "dryland_melons", "dryland_wash",
+                "dryland_fan", "forsaken_marl", "forsaken_spring", "fell_lichen", "fell_crowberry"}
+    assemble_catalog(folder, FAMILIES, family, ORGANIC, STONE, grounded)
 
 
 if __name__ == "__main__":

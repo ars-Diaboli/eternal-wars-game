@@ -82,6 +82,13 @@ internal static partial class Atlas
         c.Landmark("skeleton.leviathan", 53, 84, 9);
         c.Landmark("skeleton.whale-ribs", 11, 43, 9);
 
+        // The stern washed up below the stacks, among the pools on the falling tide.
+        c.Redress(
+            (71, 61, "outcrop.authored-regional-shore-stacks"),
+            (70, 62, "relic.authored-regional-shore-stern"),
+            (73, 62, "outcrop.authored-regional-shore-pools"),
+            (67, 65, "relic.authored-regional-shore-capstan"));
+
         c.Sign(28, 21, "Low tide twice a day. High tide twice a day. Know which one you are standing in.");
         c.Sign(50, 34, "Lighthouse Isle. The lamp is lit. The keeper is not to be disturbed.");
         c.Quest("the keeper's lamp", 42, 56, QuestForms.Resources(Composer.Goods((ResourceType.Lumber, 8), (ResourceType.Sulfur, 5)),

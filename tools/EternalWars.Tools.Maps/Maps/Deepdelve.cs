@@ -93,6 +93,13 @@ internal static partial class Atlas
         c.Scene(Scenes.Farm, 15, 9, 7, 5, 6);
         c.Scene(Scenes.Farm, 53, 57, 7, 4, 6);
 
+        // The collapsed heading at Shaft Two, with its spoil, air shaft and stranded tub.
+        c.Redress(
+            (20, 56, "ruins.authored-regional-coal-tower"),
+            (18, 53, "outcrop.authored-regional-coal-spoil"),
+            (18, 58, "ruins.authored-regional-coal-gallery"),
+            (21, 53, "relic.authored-regional-coal-tub"));
+
         c.Sign(39, 14, "Shaft One. Lamps out means run.");
         c.Sign(22, 51, "Shaft Two. The company is not responsible for what comes up.");
         c.Quest("the canary", 34, 24, QuestForms.Resources(Composer.Goods((ResourceType.Lumber, 8), (ResourceType.Ore, 8)),

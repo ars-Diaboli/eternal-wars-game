@@ -4198,7 +4198,7 @@
     {
       "kind": "scenery",
       "id": 404,
-      "definition": "scenery.outcrop.basalt-organ",
+      "definition": "scenery.outcrop.authored-regional-lava-pipes",
       "x": 38,
       "y": 37,
       "level": 0
@@ -5094,7 +5094,7 @@
     {
       "kind": "scenery",
       "id": 516,
-      "definition": "scenery.outcrop.authored-caldera",
+      "definition": "scenery.outcrop.authored-regional-lava-flow",
       "x": 38,
       "y": 39,
       "level": 0
@@ -5622,7 +5622,7 @@
     {
       "kind": "scenery",
       "id": 582,
-      "definition": "scenery.outcrop.authored-cinder-glass",
+      "definition": "scenery.outcrop.authored-regional-lava-sulfur",
       "x": 38,
       "y": 35,
       "level": 0
@@ -7662,7 +7662,7 @@
     {
       "kind": "scenery",
       "id": 837,
-      "definition": "scenery.outcrop.roped-lava",
+      "definition": "scenery.outcrop.authored-regional-lava-bomb",
       "x": 39,
       "y": 34,
       "level": 0

@@ -11,10 +11,16 @@ internal sealed partial class Composer
     /// <summary>The pieces of the catalogue that suit a ground, and the named landmarks among their models.</summary>
     private static readonly Dictionary<TerrainType, List<Piece>> Pieces = Enum.GetValues<TerrainType>().ToDictionary(t => t, t => Content.Objects.All
         .Where(d => d.Kind == MapObjectKind.Scenery && d.Terrains.Contains(t) && (!d.Id.Contains(".art-", StringComparison.Ordinal) || d.Id.Contains(".art-landmark-", StringComparison.Ordinal)))
+        // These sets belong in named scenes. Adding them to the weighted draw changes every later placement.
+        .Where(d => !d.Id.Contains(".authored-dryland-", StringComparison.Ordinal)
+            && !d.Id.Contains(".authored-forsaken-", StringComparison.Ordinal)
+            && !d.Id.Contains(".authored-fell-", StringComparison.Ordinal)
+            && !d.Id.Contains(".authored-regional-", StringComparison.Ordinal))
         .Select(d => new Piece(d, SceneryPlacer.KindOf(d))).OrderBy(p => p.Definition.Id, StringComparer.Ordinal).ToList());
 
     /// <summary>Where each scenery definition stands, so that the same piece does not turn up again next to itself.</summary>
     private readonly Dictionary<string, List<MapPosition>> _pieces = new(StringComparer.Ordinal);
+    private readonly Dictionary<MapPosition, MapObjectDefinition> _redress = [];
 
     private sealed record Piece(MapObjectDefinition Definition, string Kind)
     {
@@ -23,6 +29,43 @@ internal sealed partial class Composer
         public string Name { get; } = Definition.Id["scenery.".Length..];
 
         public bool IsLandmark { get; } = Definition.Id.Contains(".art-landmark-", StringComparison.Ordinal);
+    }
+
+    /// <summary>Replace scenery at exact origins after the draw, keeping every blocked cell and object id.</summary>
+    public void Redress(params (int X, int Y, string Name)[] pieces)
+    {
+        foreach (var (x, y, name) in pieces)
+        {
+            _redress.Add(new MapPosition(x, y, Level), Content.Objects.Get($"scenery.{name}"));
+        }
+    }
+
+    private void ApplyRedressing()
+    {
+        for (var index = 0; index < _placed.Count && _redress.Count > 0; index++)
+        {
+            var placed = _placed[index];
+            if (placed.Definition.Kind != MapObjectKind.Scenery || !_redress.Remove(placed.At, out var replacement))
+            {
+                continue;
+            }
+
+            var cells = replacement.Footprint.OccupiedCells;
+            if (replacement.Kind != MapObjectKind.Scenery || !cells.SequenceEqual(placed.Definition.Footprint.OccupiedCells)
+                || cells.Any(c => !replacement.Terrains.Contains(Ground(placed.At.Offset(c.Dx, c.Dy)))))
+            {
+                Problems.Add($"{replacement.Id} cannot replace {placed.Definition.Id} at {placed.At}.");
+                continue;
+            }
+
+            _placed[index] = placed with { Definition = replacement };
+            _objects[index] = Plain(replacement, placed.Id, placed.At);
+        }
+
+        foreach (var (at, replacement) in _redress)
+        {
+            Problems.Add($"No scenery to replace with {replacement.Id} at {at}.");
+        }
     }
 
     /// <summary>One piece of scenery as near the tile as it fits: a landmark the recipe wants just there.</summary>

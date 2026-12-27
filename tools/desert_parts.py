@@ -56,22 +56,26 @@ def palm(p, foot, h):
 
 
 def melon(p, pos, length):
+    """A runner, with the lobes in the rind itself instead of separate raised wires."""
     prev = pos
-    for i in range(10):
+    for i in range(9):
         d = radial(i*2.4)
-        q = pos+vec([length*(i/9-.5), .069+.026*sin(i), .065*cos(i*1.26)])
+        q = pos+vec([length*(i/8-.5), .069+.026*sin(i), .065*cos(i*1.26)])
         if i:
             p.stem(prev, q, .012, moss, 4)
         for j in range(3):
-            end = q+radial(i*2.4+j*.79)*.141+up*p.rng.uniform(-.041, .115)
-            blade(p, q, end, .063, moss*p.rng.uniform(.44, 1.48))
-        if i in (2, 6, 9):
-            scale = p.rng.uniform(.63, 1.07)
-            fruit = q+d*.123+up*(scale-.82)*.09
-            p.tuft(fruit, vec([.118, .107, .101])*scale, rush*p.rng.uniform(.59, 1.18), 9, 5, .029)
-            for k in range(7):
-                edge = radial(k*tau/7)
-                p.stem(fruit+edge*.11*scale, fruit+(edge*.081+up*.077)*scale, .008, heath, 4, .005)
+            end = q+radial(i*2.4+j*.79)*p.rng.uniform(.096, .175)+up*p.rng.uniform(-.034, .096)
+            blade(p, q, end, .052, moss*p.rng.uniform(.44, 1.48))
+        if i in (1, 5, 8):
+            scale = p.rng.uniform(.61, 1.05)
+            fruit = q+d*.068
+            fruit[1] = pos[1]+.093*scale
+            start = len(p.vertices)
+            p.tuft(fruit, vec([.125, .096, .098])*scale, rush*p.rng.uniform(.73, 1.17), 16, 5, .018)
+            for k in range(start+1, len(p.vertices)-1, 2):
+                point, normal, uv, tint = p.vertices[k]
+                p.vertices[k] = (fruit+(point-fruit)*[.943, .98, .943], normal, uv, tint*.59)
+            p.stem(fruit+up*.082*scale, fruit+up*.117*scale-d*.038, .012, heath, 4, .006)
         prev = q
 
 

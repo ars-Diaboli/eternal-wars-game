@@ -5751,7 +5751,7 @@
     {
       "kind": "scenery",
       "id": 587,
-      "definition": "scenery.skeleton.whale-ribs",
+      "definition": "scenery.relic.authored-regional-shore-stern",
       "x": 70,
       "y": 62,
       "level": 0
@@ -6327,7 +6327,7 @@
     {
       "kind": "scenery",
       "id": 659,
-      "definition": "scenery.relic.authored-tidal-weir",
+      "definition": "scenery.outcrop.authored-regional-shore-pools",
       "x": 73,
       "y": 62,
       "level": 0
@@ -7687,7 +7687,7 @@
     {
       "kind": "scenery",
       "id": 829,
-      "definition": "scenery.relic.authored-tidal-kerb",
+      "definition": "scenery.outcrop.authored-regional-shore-stacks",
       "x": 71,
       "y": 61,
       "level": 0
@@ -10599,7 +10599,7 @@
     {
       "kind": "scenery",
       "id": 1193,
-      "definition": "scenery.rock.small",
+      "definition": "scenery.relic.authored-regional-shore-capstan",
       "x": 67,
       "y": 65,
       "level": 0

@@ -3861,7 +3861,7 @@
     {
       "kind": "scenery",
       "id": 385,
-      "definition": "scenery.hamlet.village-oven",
+      "definition": "scenery.farmyard.authored-dryland-oasis",
       "x": 44,
       "y": 48,
       "level": 0
@@ -3933,7 +3933,7 @@
     {
       "kind": "scenery",
       "id": 394,
-      "definition": "scenery.butte.fortress-mesa",
+      "definition": "scenery.ruins.authored-dryland-granary",
       "x": 59,
       "y": 60,
       "level": 0
@@ -4037,7 +4037,7 @@
     {
       "kind": "scenery",
       "id": 407,
-      "definition": "scenery.skeleton.stegosaurus",
+      "definition": "scenery.ruins.authored-dryland-citadel",
       "x": 37,
       "y": 17,
       "level": 0
@@ -4229,7 +4229,7 @@
     {
       "kind": "scenery",
       "id": 431,
-      "definition": "scenery.outcrop.authored-tilted",
+      "definition": "scenery.farmyard.authored-dryland-melons",
       "x": 42,
       "y": 44,
       "level": 0
@@ -4517,7 +4517,7 @@
     {
       "kind": "scenery",
       "id": 467,
-      "definition": "scenery.butte.caprock-twins",
+      "definition": "scenery.outcrop.authored-dryland-fan",
       "x": 82,
       "y": 22,
       "level": 0
@@ -4621,7 +4621,7 @@
     {
       "kind": "scenery",
       "id": 480,
-      "definition": "scenery.skeleton.ivory-bed",
+      "definition": "scenery.ruins.authored-dryland-ram",
       "x": 34,
       "y": 15,
       "level": 0
@@ -4653,7 +4653,7 @@
     {
       "kind": "scenery",
       "id": 484,
-      "definition": "scenery.mound.large",
+      "definition": "scenery.farmyard.authored-dryland-brick",
       "x": 57,
       "y": 59,
       "level": 0
@@ -4693,7 +4693,7 @@
     {
       "kind": "scenery",
       "id": 489,
-      "definition": "scenery.hamlet.authored-workshop-stronghold",
+      "definition": "scenery.farmyard.authored-dryland-noria",
       "x": 42,
       "y": 53,
       "level": 0
@@ -4933,7 +4933,7 @@
     {
       "kind": "scenery",
       "id": 519,
-      "definition": "scenery.rock.large",
+      "definition": "scenery.farmyard.authored-dryland-grove",
       "x": 36,
       "y": 51,
       "level": 0
@@ -5285,7 +5285,7 @@
     {
       "kind": "scenery",
       "id": 563,
-      "definition": "scenery.scrub.plume-bank",
+      "definition": "scenery.relic.authored-dryland-gate",
       "x": 40,
       "y": 44,
       "level": 0
@@ -5573,7 +5573,7 @@
     {
       "kind": "scenery",
       "id": 599,
-      "definition": "scenery.fissure.short",
+      "definition": "scenery.deadwood.authored-dryland-vine",
       "x": 62,
       "y": 60,
       "level": 0
@@ -6053,7 +6053,7 @@
     {
       "kind": "scenery",
       "id": 659,
-      "definition": "scenery.outcrop.wave-arch",
+      "definition": "scenery.ruins.authored-dryland-wheel",
       "x": 57,
       "y": 58,
       "level": 0
@@ -6069,7 +6069,7 @@
     {
       "kind": "scenery",
       "id": 661,
-      "definition": "scenery.skeleton.tyrannosaur",
+      "definition": "scenery.ruins.authored-dryland-pillars",
       "x": 33,
       "y": 10,
       "level": 0
@@ -6237,7 +6237,7 @@
     {
       "kind": "scenery",
       "id": 682,
-      "definition": "scenery.bones.large",
+      "definition": "scenery.farmyard.authored-dryland-pack",
       "x": 53,
       "y": 53,
       "level": 0
@@ -6253,7 +6253,7 @@
     {
       "kind": "scenery",
       "id": 684,
-      "definition": "scenery.bush.row",
+      "definition": "scenery.outcrop.authored-dryland-ribs",
       "x": 78,
       "y": 31,
       "level": 0
@@ -6293,7 +6293,7 @@
     {
       "kind": "scenery",
       "id": 689,
-      "definition": "scenery.outcrop.wind-fins",
+      "definition": "scenery.outcrop.authored-dryland-wash",
       "x": 78,
       "y": 36,
       "level": 0
@@ -6453,7 +6453,7 @@
     {
       "kind": "scenery",
       "id": 709,
-      "definition": "scenery.cactus.blue-agave",
+      "definition": "scenery.relic.authored-dryland-qanat",
       "x": 44,
       "y": 42,
       "level": 0
@@ -6477,7 +6477,7 @@
     {
       "kind": "scenery",
       "id": 712,
-      "definition": "scenery.cactus.ocotillo",
+      "definition": "scenery.thicket.authored-dryland-gourd",
       "x": 43,
       "y": 48,
       "level": 0
@@ -8469,7 +8469,7 @@
     {
       "kind": "scenery",
       "id": 961,
-      "definition": "scenery.cactus.termite-spire",
+      "definition": "scenery.outcrop.authored-dryland-salt",
       "x": 78,
       "y": 32,
       "level": 0
@@ -8597,7 +8597,7 @@
     {
       "kind": "scenery",
       "id": 977,
-      "definition": "scenery.graveyard.briar-tablets",
+      "definition": "scenery.deadwood.authored-dryland-plum",
       "x": 56,
       "y": 59,
       "level": 0

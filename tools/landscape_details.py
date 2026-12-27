@@ -891,7 +891,7 @@ ORGANIC = {"woodlot_arch", "woodlot_split", "woodlot_fairy", "woodlot_morels",
            "woodlot_glade", "delve_threadcap", "verge_flax"}
 
 
-def assemble_catalog(folder, families, family=None, organic=ORGANIC, stone=()):
+def assemble_catalog(folder, families, family=None, organic=ORGANIC, stone=(), grounded=()):
     """The catalog owns footprint dimensions. Emit a single material per model."""
     folder.mkdir(exist_ok=True, parents=True)
     data = Path(__file__).resolve().parents[1]/"src/Core/data"
@@ -915,7 +915,7 @@ def assemble_catalog(folder, families, family=None, organic=ORGANIC, stone=()):
             build(p, kind)
             cap = 10000 if w == 3 else 1500*w*h
             # The caves and forest floor have fitted plinths, spoil and root beds.
-            if prefix not in ("delve", "woodlot"):
+            if prefix not in ("delve", "woodlot") and name not in grounded:
                 ground_contact(p, kind, w, h, cap)
             scale = p.footprint_scale(w, h)
             p.finish(scale*.983)

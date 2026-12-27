@@ -584,7 +584,8 @@ def build(job):
         raise ValueError("use the dedicated motion or canopy profile")
     grove = path.stem in GROVE and path.stem not in CONIFERS
     fitted_cover = path.stem in COVER and COVER[path.stem]["source"] != "keep"
-    landscape = path.stem.startswith(("cinder_", "delve_", "winter_", "tidal_", "woodlot_", "workshop_", "village_"))
+    landscape = path.stem.startswith(("cinder_", "delve_", "winter_", "tidal_", "woodlot_", "workshop_", "village_",
+                                      "dryland_", "forsaken_", "fell_", "regional_"))
     complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))

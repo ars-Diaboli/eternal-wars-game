@@ -73,6 +73,15 @@ internal static partial class Atlas
         c.Scene(Scenes.IceWorks, 40, 73, 6, 3, 4);
         c.Scene(Scenes.MammothFall, 9, 22, 5, 5, 4);
 
+        // A broken glacier front and the last fishing camp beyond the pass.
+        c.Redress(
+            (51, 37, "outcrop.authored-regional-ice-lead"),
+            (51, 35, "outcrop.authored-regional-ice-curtain"),
+            (72, 23, "relic.authored-regional-ice-freight"),
+            (51, 38, "outcrop.authored-regional-ice-cavern"),
+            (53, 36, "outcrop.authored-regional-ice-moulin"),
+            (72, 25, "relic.authored-regional-ice-shelter"));
+
         c.Sign(42, 17, "The Crown Pass. Closed from the first snow to the last thaw. There has been no thaw.");
         c.Quest("the last student", 40, 75, QuestForms.Resources(Composer.Goods((ResourceType.Crystal, 8)),
                 "I was sent out for lamp crystals. When I came back the lake was ice and the college was silent. Help me finish the errand.",
