@@ -189,6 +189,63 @@ class ModelPartsTests(unittest.TestCase):
                         self.assertEqual(seen, {"Alloy", "Weathered"} if key == "prison" else set(quadrants) | {"Glow"})
             self.compare_models(out, "objects", 6)
 
+    def test_groves_and_springs(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        effects = {
+            "buff.rainbow": {"Rainbow", "Water"},
+            "buff.mineral-spring": {"Water", "Cascade"},
+            "buff.fountain-of-youth": {"Water", "Cascade"},
+            "buff.fountain-of-magic": {"Water", "Mana"},
+            "buff.magic-well": {"Water"},
+            "buff.mana-vortex": {"Mana"},
+            "provider.mystical-garden": {"Glow"},
+            "buff.clover-field": set(), "buff.faerie-ring": set(), "bank.forest-glen": set(),
+            "training.tree-of-knowledge": set(), "training.garden-of-revelation": set(),
+        }
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for group in ("relics", "banks", "schools", "sacred", "providers"):
+                for key, draw in importlib.import_module("site_" + group).MODELS.items():
+                    if key not in effects:
+                        continue
+                    with self.subTest(model=key):
+                        sites["art"].reset(key)
+                        draw()
+                        name = "object_" + key.replace(".", "_")
+                        sites["export"](out, name, False)
+                        doc, data = scenery_parts.glb["read_glb"]((out / (name + ".glb")).read_bytes())
+                        slots = {m["name"] for m in doc["materials"]}
+                        self.assertEqual(slots - set(object_finishes.SLOTS), effects[key] | {"Earth"})
+                        for primitive in doc["meshes"][0]["primitives"]:
+                            if doc["materials"][primitive["material"]]["name"] == "Earth":
+                                self.check_atlas(doc, data, primitive)
+            self.compare_models(out, "objects", len(effects))
+
+    def test_banks_and_training_courts(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        quadrants = {"Weathered": (0, 0), "Earth": (1, 0), "Timber": (0, 1), "Alloy": (1, 1)}
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for group in ("banks", "schools"):
+                for key, draw in importlib.import_module("site_" + group).MODELS.items():
+                    if group == "banks" and key == "bank.forest-glen":
+                        continue  # Understory atlas, checked with the other groves.
+                    if group == "schools" and key not in {"training.arena", "training.colosseum"}:
+                        continue
+                    with self.subTest(model=key):
+                        sites["art"].reset(key)
+                        draw()
+                        name = "object_" + key.replace(".", "_")
+                        sites["export"](out, name, False)
+                        doc, data = scenery_parts.glb["read_glb"]((out / (name + ".glb")).read_bytes())
+                        slots = {m["name"] for m in doc["materials"]}
+                        self.assertTrue({"Weathered", "Earth"} <= slots)
+                        for primitive in doc["meshes"][0]["primitives"]:
+                            slot = doc["materials"][primitive["material"]]["name"]
+                            if slot != "Glow":
+                                self.check_atlas(doc, data, primitive, quadrants[slot])
+            self.compare_models(out, "objects", 14)
+
     def test_interactables(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
         with TemporaryDirectory() as folder:
@@ -206,6 +263,15 @@ class ModelPartsTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             mines["assemble_mines"](Path(folder))
             self.compare_models(Path(folder), "objects", 18)
+            for file in Path(folder).glob("*.glb"):
+                if not (file.stem.startswith("object_deposit_") or file.stem.endswith(("_sulfur", "_crystal"))):
+                    continue
+                with self.subTest(model=file.stem):
+                    doc, data = scenery_parts.glb["read_glb"](file.read_bytes())
+                    for primitive in doc["meshes"][0]["primitives"]:
+                        slot = doc["materials"][primitive["material"]]["name"]
+                        if slot in ("Weathered", "Pickup_metal", "Pickup_matte", "Pickup_timber"):
+                            self.check_atlas(doc, data, primitive)
 
     def test_district_mines(self):
         # A local roof must leave the saw, cart and air effects in their original positions.

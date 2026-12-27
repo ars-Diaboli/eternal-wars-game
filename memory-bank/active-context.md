@@ -5,6 +5,8 @@
 
 ## Current work
 
+- [Permanent site art](../docs/technical/asset-pipeline.md#enchanted-sites-water-and-deposits) and [creature banks and training courts](../docs/technical/asset-pipeline.md#creature-banks-and-training-courts) (ADR-639, ADR-743). For further families, check both legacy and current entrances with `ModelTextureFilesTests` and verify the site and mine geometry levels in all three apps.
+
 - [Adjacent pickups](../docs/design/adventure-map.md#map-objects) (ADR-801, ADR-802). Check `game-pickup-arrival`, `game-artifact-arrival` and `editor-overlays`. Use a new game for the revised movement rule. The footprint planner supports both `A` and `V`.
 
 - Check [UI scaling](../docs/design/presentation/camera-and-ui.md) with `game-ui-scale-125` and `editor-ui-scale-125` at 1600 × 900 (ADR-794).

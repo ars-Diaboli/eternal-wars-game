@@ -103,6 +103,41 @@ the packed occlusion, roughness and metallic channels and each effect or product
    resource. Check the [camera comparisons](../papers/asset-reuse-production.md#shared-object-finishes)
    before expanding the set.
 
+### Enchanted sites, water and deposits
+
+Preserve the current blocked interaction cell and keep the earlier walk-on approach
+clear for the rider. Check both placements with `ModelTextureFilesTests`. The book,
+arch, pot and working equipment should still identify the site at travel zoom.
+
+| Family | Generator | Runtime surfaces |
+|---|---|---|
+| Forest Glen, Clover Field, Faerie Ring, Rainbow, Mystical Garden, Garden of Revelation and Tree of Knowledge | `site-models.py` groups `banks`, `relics`, `providers`, `schools` | `understory` on organic parts. Project bark, leaf, fungus and earth before combining them into the Earth surface. Keep workshop metal and stone separate. |
+| Mineral spring, magic well, fountains of youth and magic, mana vortex | `site-models.py` groups `sacred`, `relics` using [site_waters.py](../../tools/site_waters.py) | `sepulchre` on stone, damp ground, timber and metal. Water, Cascade and Mana use the site water shader. |
+| Six deposits and working and abandoned crystal and sulfur mines | `mine-models.py` | `strata` for geology and `timber_relic` for the wood pile. Preserve the mineral, motion and airborne effect channels. |
+
+Use the existing colour, normal and packed maps at 1024 px on High and Medium and 256 px
+on Low. Keep [ObjectMaterials](../../src/Godot/EternalWars.Godot.Shared/Map/ObjectMaterials.cs)
+in sync with `site_uv` and `deposit_uv`. The rainbow uses distance along the arc and across
+the spectrum as its UVs. Keep it separate from the opaque shadow mesh and apply the level's
+fog mask to both the source and background (ADR-639). Preserve water and light surfaces in
+both geometry reductions. Rebuild `site` and `mine` using the [catalogue procedure](geometry.md)
+and run `tools/test_model_parts.py` to check reproducibility and texture seams.
+
+### Creature banks and training courts
+
+Stage both families with `python tools/site-models.py .shots/courts --group banks --group schools`.
+Select the twelve banks other than Forest Glen, plus Arena and Colosseum of the Magi from
+the schools group. Forest Glen uses the organic surfaces above. The other fourteen use the
+`sepulchre` colour, normal and packed maps at 1024 px on High and Medium and 256 px on Low.
+Map Weathered, Earth, Timber and Alloy to the four quadrants in reading order. Route bark
+to Timber and leaves to Earth before projection. Keep lights and the court crystal on Glow.
+
+Keep the southern approaches clear. Older maps use a central walk-on cell for banks,
+including Dragon City and Imp Cache, and a southeast walk-on cell for both training courts.
+Check the entrances against both sets of footprints with `ModelTextureFilesTests`.
+Run `test_banks_and_training_courts` in [test_model_parts.py](../../tools/test_model_parts.py)
+to check the rebuilt models and atlas gutters before preparing the two reduced levels.
+
 ### Loose resources and treasure
 
 Run `python tools/pickup-models.py .shots/pickups/objects` to stage the 16 pickups.

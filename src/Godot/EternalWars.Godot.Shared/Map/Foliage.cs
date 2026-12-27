@@ -80,6 +80,7 @@ internal static class Foliage
             if (shader.Shader?.ResourcePath is "res://shared/shaders/mine_mineral.gdshader"
                 or "res://shared/shaders/artifact.gdshader" or "res://shared/shaders/guard_idle.gdshader"
                 or "res://shared/shaders/site_portal.gdshader" or "res://shared/shaders/site_machinery.gdshader"
+                or "res://shared/shaders/site_rainbow.gdshader" or "res://shared/shaders/site_water.gdshader"
                 or "res://shared/shaders/mine_motion.gdshader" or "res://shared/shaders/mill_saw.gdshader"
                 or "res://shared/shaders/coin_gold.gdshader" or "res://shared/shaders/chest_jewels.gdshader"
                 or "res://shared/shaders/red_crystal.gdshader" or "res://shared/shaders/campfire.gdshader"

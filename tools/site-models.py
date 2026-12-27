@@ -31,33 +31,58 @@ def surfaces():
     lo, hi = p.min(axis=(0, 1)), p.max(axis=(0, 1))
     # Fit even the largest keep inside the mine workshop's sky visibility probes.
     shade = art.occlusion((p-(lo+hi)/2)*min(1, 7.8/np.linalg.norm(hi-lo)), ns)
-    still = np.isin(slots, ("Timber", "Weathered", "Alloy"))
+    still = np.isin(slots, ("Timber", "Weathered", "Alloy", "Earth", "Bark", "Leaf", "Fungus"))
     colors *= (.94+.14*ns[:, 1, None])
     colors = colors[:, None, :] * np.where(still[:, None, None], shade, 1.15)
     colors *= np.clip(.63+2.55*p[:, :, 1, None], .52, 1.14)
     colors[slots == "Timber"] *= 1.25
+    # Interpolate bathymetric tint across the concentric shelves, retaining
+    # the sharp colours of separate foam strips and crystal facets.
+    for slot in ("Water", "Mana"):
+        mask = (slots == slot) & (ns[:, 1] > .85)
+        if mask.any():
+            _, idx = np.unique(p[mask].reshape(-1, 3), axis=0, return_inverse=True)
+            idx = idx.ravel()
+            counts = np.bincount(idx)
+            sums = np.zeros((len(counts), 3))
+            np.add.at(sums, idx, colors[mask].reshape(-1, 3))
+            colors[mask] = (sums / counts[:, None])[idx].reshape(-1, 3, 3)
     axis = np.argmax(abs(ns), axis=1)
     uv = np.take_along_axis(p, (axis[:, None, None]+np.array([1, 2])) % 3, 2) * 1.6
     return p, ns, colors, slots, uv
 
 
-def ironwork_uv(p, ns, slots, uv):
-    """Keep the grain upright on walls and leave a gutter for filtered atlas samples."""
-    axis = np.argmax(abs(ns), axis=1)[:, None]
-    projected = np.stack((np.where(axis == 0, p[..., 2], p[..., 0]),
-                          np.where(axis == 1, p[..., 2], -p[..., 1])), axis=-1)
-    for slot, centre in (("Timber", (.25, .25)), ("Alloy", (.75, .25)), ("Weathered", (.75, .75))):
-        mask = slots == slot
-        if mask.any():
-            faces = projected[mask]
-            lo, hi = faces.min(axis=(0, 1)), faces.max(axis=(0, 1))
-            uv[mask] = centre + (faces-(lo+hi)*.5)*(.44/max(hi-lo))
+def site_uv(name, p, ns, slots, uv):
+    if name in object_finishes.IRONWORK:
+        tiles = {"Timber": (.25, .25), "Alloy": (.75, .25), "Weathered": (.75, .75)}
+    elif (name.startswith("object_bank_") and name != "object_bank_forest-glen") or name in {
+            "object_training_arena", "object_training_colosseum", "object_buff_mineral-spring",
+            "object_buff_magic-well", "object_buff_fountain-of-magic", "object_buff_fountain-of-youth",
+            "object_buff_mana-vortex"}:
+        # Sepulchre has laid stone, moss, split timber and oxidised iron.
+        if name.startswith(("object_bank_", "object_training_")):
+            # Match the grain across the structure. Water sites project plants separately.
+            slots[slots == "Bark"] = "Timber"
+            slots[slots == "Leaf"] = "Earth"
+        tiles = {"Weathered": (.25, .25), "Earth": (.75, .25), "Leaf": (.75, .25),
+                 "Timber": (.25, .75), "Bark": (.25, .75), "Alloy": (.75, .75)}
+    elif np.isin(slots, ("Bark", "Earth", "Fungus", "Leaf")).any():
+        # Understory. Preserve the tiled workshop stone and metal on the gate and book.
+        tiles = {"Bark": (.25, .25), "Leaf": (.75, .25), "Fungus": (.75, .75), "Earth": (.75, .75)}
+    else:
+        return
+    object_finishes.quadrant_uv(p, ns, slots, uv, tiles)
+    # These share the same texture set and roughness. Batch them after unwrapping.
+    slots[np.isin(slots, ("Bark", "Leaf", "Fungus"))] = "Earth"
+    if "Rainbow" in slots:
+        from site_relics import rainbow_uv
+        uv[slots == "Rainbow"] = [triangle for quad in rainbow_uv.values()
+                                  for triangle in (quad[[0, 1, 2]], quad[[0, 2, 3]])]
 
 
 def export(folder, name, town):
     p, ns, colors, slots, uv = surfaces()
-    if name in object_finishes.IRONWORK:
-        ironwork_uv(p, ns, slots, uv)
+    site_uv(name, p, ns, slots, uv)
     span = np.ptp(p, axis=(0, 1))
     if not np.isfinite(p).all() or np.max(span) > (7 if town else 3) or len(p) > (20000 if town else 12000):
         raise ValueError(f"{name}: check geometry ({len(p)} triangles)")

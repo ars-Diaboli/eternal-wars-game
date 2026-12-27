@@ -15,6 +15,35 @@ IRONWORK = {"object_border_guard_" + colour for colour in ("red", "green", "blue
 CHANNELS = ("stone", "normal", "orm", "grain")
 
 
+def quadrant_uv(points, normals, slots, uv, centres):
+    """Project connected faces together and leave a gutter between atlas tiles."""
+    import numpy as np
+    axis = np.argmax(abs(normals), axis=1)[:, None]
+    projected = np.stack((np.where(axis == 0, points[..., 2], points[..., 0]),
+                          np.where(axis == 1, points[..., 2], -points[..., 1])), axis=-1)
+    for slot, centre in centres.items():
+        mask = slots == slot
+        if not mask.any():
+            continue
+        faces = projected[mask]
+        if slot == "Bark":
+            faces = faces[..., ::-1]  # understory has horizontal fissures
+        lo, hi = faces.min(axis=(0, 1)), faces.max(axis=(0, 1))
+        uv[mask] = centre + (faces-(lo+hi)*.5)*(.44/max(hi-lo))
+
+
+def deposit_uv(name, points, normals, slots, uv):
+    """Mirror ObjectMaterials.Atlas. Leave animation tags and crystalline facets alone."""
+    if name == "object_deposit_lumber":
+        quadrant_uv(points, normals, slots, uv, {"Weathered": (.75, .75), "Timber": (.25, .25),
+                                                "timber": (.25, .25)})
+    elif name.startswith("object_deposit_") or name in {
+            "object_mine_crystal", "object_mine_abandoned_crystal",
+            "object_mine_sulfur", "object_mine_abandoned_sulfur"}:
+        quadrant_uv(points, normals, slots, uv, {"Weathered": (.25, .25), "matte": (.75, .25),
+                                                "metal": (.75, .75)})
+
+
 def material(workshop, slot):
     """Keep the original GLB self-contained for viewers outside Godot."""
     alloy = slot == "Alloy"

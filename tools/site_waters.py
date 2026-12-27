@@ -1,0 +1,352 @@
+"""Gothic water sites. Y up, south (+Z) is the hero's approach.
+
+A wells and fountains fit ~70 px. B/A spring and vortex fit 62–67 px across
+at normal 1440p travel zoom. Limit 6,000 triangles per site. Keep the low
+pool or well mouth open towards the viewer. Reuse the workshop's stone,
+rope and metal profiles, with separate still, falling and enchanted water.
+"""
+from math import cos, sin, tau
+
+import numpy as np
+
+from site_art import bark, beam, box, face, faces, finish, iron, rand, rng, rod, stone, strip, unit
+
+limestone = ("ab9f85", "aaa492", "8f8776", "bab29a", "968e7a")
+slate = ("514b53", "514d50", "676165", "645c65", "4f4a49")
+calcite = ("c9af8a", "b0a585", "b2a693", "998262", "9f896e")
+bronze = "ab844a"
+patina = ("326568", "486c60", "4a7974", "3e6968")
+clear = ("1e5352", "295f5d", "36716d", "507f74")
+deep = ("252437", "363858", "484e79", "625c88")
+
+
+def point(x, z, a, r, y, depth=1):
+    return x+r*sin(a), y, z+r*cos(a)*depth
+
+
+def drum(x, z, c, profile, n=12, depth=1):
+    strip((x, 0, z), (x, 1, z), c, profile, n, tau/(2*n), aspect=depth)
+
+
+def course(x, z, y, height, radius, width, colors, n, offset=0, depth=1):
+    """Individual wedge stones with inset joints, chipped lips and a real inner wall."""
+    for i in range(n):
+        a, b = (i+offset+.014)*tau/n, (i+offset+.986)*tau/n
+        c = rng.choice(colors)
+        top = y+height*rand(.94, 1.03)
+        r = radius*rand(.981, 1.01)
+        bevel = width*rand(.09, .24)
+        profile = [(y, r-.004), (top-bevel, r), (top, r-bevel),
+                   (top-.003, r-width+bevel), (top-bevel, r-width), (y, r-width)]
+        left, right = [[point(x, z, t, rad, h, depth) for h, rad in profile] for t in (a, b)]
+        for j in range(len(profile)-1):
+            face([left[j], right[j], right[j+1], left[j+1]], c, (.86, 1, 1.09, .86, .65)[j])
+        face(left, c, .62)
+        face(right[::-1], c, .62)
+
+
+def water(x, z, y, r, palette, depth=1, slot="Water", sink=0):
+    """Sunken centre and a tinted shelf, with a quiet band along the coping."""
+    with finish(slot):
+        previous = [(x, y-sink, z)]*32
+        for fraction, c in zip((.35, .63, .85, 1), palette):
+            ring = [point(x, z, a, r*fraction, y+rand(-.002, .002)-sink*(1-fraction)**3, depth)
+                    for a in (i*tau/32 for i in range(32))]
+            for i in range(32):
+                fan = [previous[i-1], ring[i-1], ring[i]]
+                face(fan if fraction == .35 else fan+[previous[i]], c, rand(.94, 1.05))
+            previous = ring
+
+
+def flow(path, w, hue, slot="Cascade", count=10):
+    """Tapered, continuous four-sided stream. The cross section preserves its outward normal."""
+    with finish(slot):
+        last = None
+        for i in range(count+1):
+            t = i/count
+            p = np.array(path(t))
+            axis = unit(np.array(path(min(t+.01, 1)))-np.array(path(max(0, t-.01))))
+            side = unit(np.cross(axis, (1, 0, 0) if abs(axis[0]) < .92 else (0, 0, 1)))
+            normal = np.cross(axis, side)
+            radius = w*(1-.39*t)*rand(.91, 1.09)
+            ring = [p+radius*v for v in (side, normal, -side, -normal)]
+            if last:
+                for j in range(4):
+                    face([last[j-1], last[j], ring[j], ring[j-1]], hue, (.85, 1, 1.15, .95)[j])
+            last = ring
+
+
+def spill(x, z, y, width, reach, drop):
+    """One thin waterfall broken into ridges, tapering to hanging threads."""
+    with finish("Cascade"):
+        ridges = []
+        for i in range(11):
+            a = (i/10-.5)
+            length = rand(.93, 1.07)
+            ridges.append([(x+a*width*(1-.21*t), y-drop*t*t*length, z+reach*t+rand(-.008, .008))
+                           for t in (0, .28, .53, .78, 1.04)])
+        for i in range(10):
+            c = rng.choice(("a3c6b7", "c4d9cd", "75a8a2", "6c9992"))
+            for j in range(4):
+                face([ridges[i][j], ridges[i][j+1], ridges[i+1][j+1], ridges[i+1][j]], c, .9+j*.047)
+    foam(x, z+reach, y-drop, width*.6)
+
+
+def foam(x, z, y, r):
+    with finish("Water"):
+        for i in range(6):
+            a = i*tau/6
+            b = a+rand(.49, .99)
+            face([point(x, z, t, d*r, y+.005, .55) for t, d in ((a, .72), (a, 1), (b, 1), (b, .8))],
+                 "cfe4d2", rand(.67, 1))
+
+
+def fringe(x, z, y, scale):
+    """Irregular fans of folded hart's tongue ferns between wet stones."""
+    with finish("Leaf"):
+        for i in range(11):
+            a, h = rand(0, tau), scale*rand(.52, 1.24)
+            r = rand(.43, .95)*scale
+            tip = point(x, z, a, r, y+h*.72)
+            left, right = [point(x, z, a+s*.31, r*.52, y+h*.77) for s in (-1, 1)]
+            ridge = point(x, z, a, .51*r, y+h*.86)
+            c = rng.choice(("546332", "757d43", "46512e", "576930"))
+            for start, end in ((left, ridge), (ridge, right)):
+                # Split along the midrib rather than triangulating across the blade.
+                face([start, tip, end], c, 1.1)
+                face([start, end, (x, y, z)], c, .82)
+
+
+def lancet(x, z):
+    """A pair of copper archivolts, with a small openwork rose between them."""
+    for s in (-1, 1):
+        arch = [(x+s*w, y, z) for w,y in ((.179,.847),(.147,.928),(.094,1.016),(0,1.101))]
+        for start,end in zip(arch, arch[1:]):
+            beam(start, end, .022, bronze)
+        beam((x+s*.099,.846,z), (x,.937,z), .016, bronze)
+    with finish("Alloy"):
+        for i in range(10):
+            def rim(a):
+                return x+.046*sin(a), .965+.046*cos(a), z
+            rod(rim(i*tau/10),rim((i+1)*tau/10), .008, bronze, 4)
+        drum(x, z, bronze, [(1.112,.024),(1.17,.032),(1.279,.002)], 6)
+
+
+def footing(x, z, r, depth=1):
+    with finish("Earth"):
+        drum(x, z, "605641", [(0, .91*r), (.028, r), (.065, .86*r)], 15, depth)
+        for i in range(17):
+            a = rand(.28, tau-.28)
+            stone(x+r*.86*sin(a), 0, z+r*.86*cos(a)*depth, rand(.026, .07),
+                  rand(.044,.094), rng.choice(("595744","746a55","525036")), n=5)
+    for a in (.96, 2.71, 4.1, 5.08):
+        fringe(x+.81*r*sin(a), z+.81*r*cos(a)*depth, .03, rand(.10, .145))
+
+
+def forecourt():
+    """Broken paving on the south-east side of the cistern, also the old mounted approach."""
+    for i in range(5):
+        for j in range(5):
+            x, z = .039+i*.234, .037+j*.234
+            if x*x+z*z < .18 or abs(i-j) > 1 or (i == j == 4):
+                continue
+            box(x, 0, z, rand(.191, .232), rand(.023, .056), rand(.188, .229),
+                rng.choice(("96866f", "827660", "847863", "a99b84")), .073)
+
+
+def lower_shelf(start):
+    """Seat stones and ferns at the southern edge of the shallow ford."""
+    for index in range(start, len(faces)):
+        poly, tint, pigment = faces[index]
+        points = np.array(poly, dtype=float)
+        t = np.clip((points[:, 2]+.32)/.31, 0, 1)
+        y = points[:, 1]
+        shallow = y * (.103 / (.103+y))
+        points[:, 1] = y + t*(shallow-y)
+        faces[index] = points, tint, pigment
+
+
+def magic_well():
+    """An old monastery draw-well, winding drum and suspended iron-bound pail."""
+    footing(0, 0, .451)
+    for i in range(3):
+        course(0, .034, .032+i*.081, .085, .363, .068, limestone, 14, .5*(i%2))
+    course(0, .034, .273, .092, .395, .11, limestone, 14, .5)
+    water(0, .034, .265, .301, clear)
+    for s in (-1, 1):
+        x = .357*s
+        drum(x, -.118, "827668", [(0, .092), (.274, .085), (.295, .073), (.386, .073)], 7)
+        box(x, .337, -.118, .097, .506, .112, bark, .03)
+        for y in (.39, .659, .774):
+            box(x, y, -.118, .108, .032, .127, iron)
+        beam((x,.57,-.118), (.185*s,.827,-.118), .049, bark)
+        for end in (-.35, .11):
+            beam((x,.638,-.118), (x,.82,end), .045, bark)
+    rod((-.486,.677,-.12), (.467,.677,-.12), .039, bark, 9)
+    for i in range(11):
+        x = -.138+i*.022
+        rod((x,.677,-.12), (x+.02,.677,-.12), .06, "a1865f", 8)
+    rod((.07,.677,-.06), (.07,.538,-.06), .01, "b69a70", 5)
+    rod((-.468,.677,-.12), (-.468,.55,-.075), .017, iron, 6)
+    rod((-.468,.55,-.075), (-.468,.55,.072), .02, bark, 7)
+    for s in (-1,1):
+        rod((.07,.541,-.06), (.07+s*.072,.455,-.06), .007, iron, 4)
+    drum(.07, -.06, bark, [(.345,.061), (.46,.074)], 10)
+    for y in (.359,.44):
+        drum(.07, -.06, iron, [(y,.074), (y+.015,.075)], 10)
+    # Pitched, patinated metal roof, standing seams and pointed timber gables.
+    for s in (-1,1):
+        for i in range(10):
+            x = -.469+i*.094
+            a = (x,.84,-.12+s*.315)
+            b = (x,1.139,-.12)
+            beam(a,b,.094,rng.choice(patina),.23)
+            rod((x-.044,.852,a[2]), (x-.044,1.15,-.12), .009, "837348", 5)
+        for x in (-.456,.456):
+            beam((x,.825,-.12+s*.315), (x,1.13,-.12), .04, bark)
+        beam((-.48,.821,-.12+s*.306), (.48,.821,-.12+s*.306), .046, bark)
+        beam((s*.458,.822,-.423),(s*.458,.822,.182),.045,bark)
+        # A small pointed dormer breaks the long roof plane.
+        with finish("Alloy"):
+            for end in (-1,1):
+                face([(0,1.107,-.12+s*.318), (end*.192,.843,-.12+s*.318), (0,1.107,-.12+s*.047)]
+                     [::s*end], "446563")
+        lancet(0,-.12+s*.327)
+    rod((-.475,1.14,-.12), (.475,1.14,-.12), .025, bronze, 7)
+    forecourt()
+
+
+def fountain(magic):
+    """The abbey's limestone lily font and the necromancer's black lancet font."""
+    colors = slate if magic else limestone
+    palette, flow_slot = (deep, "Mana") if magic else (clear, "Cascade")
+    footing(0,0,.473)
+    course(0, 0, .036,.095,.46,.104,colors,16)
+    course(0, 0, .128,.065,.445,.07,colors,16,.5)
+    water(0,0,.161,.392,palette)
+    drum(0,0,colors[2],[(.123,.163),(.221,.152),(.26,.099),(.476,.073),(.506,.135)],12)
+    z = 0
+    # Deep fluted bowl with a scalloped lip. Flutes follow the hollow bowl profile.
+    for i in range(12):
+        a = i*tau/12
+        lower = point(0, z, a, .089, .213)
+        upper = point(0, z, a, .072, .482)
+        strip(lower,upper,colors[i%5],[(0,.033),(.37,.021),(1,.028)],5)
+    drum(0,z,colors[0],[(.465,.09),(.51,.179),(.607,.262),(.623,.257)],24)
+    course(0,z,.593,.064,.276,.058,colors,16)
+    water(0,z,.643,.23,palette)
+    with finish("Alloy"):
+        drum(0,z,bronze,[(.487,.143),(.505,.145)],16)
+        drum(0,z,bronze,[(.179,.162),(.2,.166)],16)
+    for i in range(8):
+        a = tau*i/8
+        hue = rng.choice(("787ca8","b3add4","828fbb") if magic else ("93b9b5","acc7ba","829f9f"))
+        # Gravity draws these streams down across the rim onto the lower pool.
+        def jet(t):
+            return point(0,z,a,.193+.153*t,.64+.175*t-.663*t*t)
+        flow(jet, .024, hue, flow_slot)
+        foam(.345*sin(a),.345*cos(a),.161,.046)
+    if magic:
+        # Bronze claw reliquary, pale amethyst centre, tall dark tracery.
+        drum(0,z,colors[1],[(.56,.116),(.708,.096),(.74,.136),(.777,.136)],8)
+        with finish("Mana"):
+            drum(0,z,"9c91c8",[(.732,.041),(.842,.12),(.991,.098),(1.198,.003)],7)
+        for i in range(5):
+            a = tau*i/5
+            toe, knee, pointy = [point(0,z,a,r,y) for r,y in ((.08,.67),(.162,.838),(.112,1.067))]
+            strip(toe,knee,"48434c",[(0,.045),(1,.037)],6)
+            strip(knee,pointy,"584d54",[(0,.044),(.77,.019),(1,.002)],6)
+            with finish("Alloy"):
+                strip(knee,pointy,bronze,[(.08,.044),(.168,.046)],6)
+    else:
+        drum(0,z,"b9ad92",[(.611,.09),(.725,.077),(.763,.046),(.929,.051),(.978,.098)],10)
+        for i in range(6):
+            a = tau*i/6
+            with finish("Alloy"):
+                strip(point(0,z,a,.042,.82),point(0,z,a,.097,1.079),
+                      rng.choice(patina),[(0,.034),(.57,.049),(1,.003)],6)
+            def upper(t):
+                return point(0,z,a,.04+.141*t,.945+.428*t-.733*t*t)
+            flow(upper,.015,"aed3c4",count=6)
+        with finish("Alloy"):
+            drum(0,z,bronze,[(.939,.043),(1.023,.053),(1.138,.004)],8)
+    forecourt()
+
+
+def vortex():
+    """Fractured tracery around a dark sink, rising sheets curling towards its heart."""
+    start = len(faces)
+    footing(0,.015,.442,2.025)
+    for s,y in ((-1,1.02),(1,.722)):
+        x,z = .302*s,-.451
+        drum(x,z,"555054",[(.046,.151),(.241,.129),(.293,.102),(y-.206,.067),(y-.148,.094),(y-.116,.09)],7)
+        with finish("Alloy"):
+            for h in (.28,y-.175):
+                drum(x,z,bronze,[(h,.101),(h+.026,.104)],7)
+        for j in range(5):
+            a = tau*j/5
+            strip(point(x,z,a,.054,y-.151),point(x,z,a,.071,y+.14),
+                  rng.choice(slate),[(0,.029),(.4,.033),(1,.003)],5)
+        with finish("Mana"):
+            drum(x,z,"9582a1",[(y-.16,.015),(y-.036,.052),(y+.244,.003)],6)
+    for x,z,h in ((-.341,.45,.297),(.325,.406,.408),(-.21,-.717,.659)):
+        strip((x,0,z),(x*.95,h,z+.065),rng.choice(slate),[(0,.109),(.67,.084),(1,.043)],6,.12,.19)
+    lower_shelf(start)
+    course(0,.08,.01,.046,.414,.061,slate,20,.5,1.86)
+    course(0,.08,.054,.047,.435,.081,slate,22,depth=1.86)
+    water(0,.08,.083,.374,deep,1.96,"Mana",.027)
+    # A rising funnel with tapered, scalloped edges. Both surfaces remain visible through the gaps.
+    with finish("Mana"):
+        for arm,c in enumerate(("665d91","9487b6","53628e")):
+            old = None
+            for i in range(49):
+                t = i/48
+                a = arm*tau/3+tau*(1.73*t+.046*sin(t*7))
+                h = .052+t*(1.065-.117*arm)
+                width = .003+.071*sin(t*tau/2)**.7
+                r = .029+.254*t+.034*sin(11*t)
+                ring = [point(0,-.176-.233*t,a+u*.13,r+u*width,h+v*width,1.21)
+                        for u,v in ((-1,-.28),(.42,.21),(1,.34),(.38,.083))]
+                if old:
+                    for j in range(4):
+                        face([old[j-1],old[j],ring[j],ring[j-1]],c,(.73,1.08,1.36,.88)[j])
+                old = ring
+        for i in range(17):
+            t = rand(.2,1.05)
+            a = rand(0,tau)
+            x,z = sin(a)*.32,-.37+cos(a)*.384
+            drum(x,z,"a998ba",[(t,.002),(t+.026,.014),(t+.072,.001)],5)
+
+
+def mineral_spring():
+    """A mineral-rich seep in a moss-lined limestone cleft with three travertine shelves."""
+    start = len(faces)
+    footing(0,0,.446,2.035)
+    for i in range(11):
+        x,z = rand(-.33,.33),rand(-.823,-.623)
+        h = rand(.71,1.067)-.45*x
+        strip((x,0,z),(x-.08,h,z+.05),rng.choice(calcite),
+              [(0,.154),(.57,.128),(.621,.105),(.89,.117),(1,.066)],7,rand(0,4),.15)
+    for s in (-1,1):
+        for i in range(9):
+            z = -.647+i*.159
+            x = s*rand(.306,.379)
+            h = (.41-.29*z)*rand(.74,1.21)
+            stone(x,0,z,rand(.079,.131),h,rng.choice(calcite),1.46)
+            if i%2:
+                fringe(x,z,h*.74,rand(.109,.192))
+    for x,z in ((.271,-.54),(-.382,-.306),(-.244,.727),(.394,.183)):
+        fringe(x,z,.087,.169)
+    lower_shelf(start)
+    for j,(x,z,y,r) in enumerate(((0,.305,.078,.406),(.013,-.269,.354,.222),(-.046,-.633,.599,.279))):
+        drum(x,z,rng.choice(calcite),[(.012,r*.978),(y*.66,r*.907),(y-.012,r)],19,.944)
+        water(x,z,y,r*.944,clear,.927)
+        for i in range(23):
+            if j and (i < 2 or i >= 22):
+                continue
+            a = tau*i/23
+            stone(x+sin(a)*r*.939,max(0,y-.082),z+cos(a)*r*.866,.049,
+                  rand(.098,.136) if j else .088,rng.choice(calcite),.91,5)
+        if j:
+            spill(x,z+r*.732,y+.014,.153,.106 if j == 1 else .166,.29 if j == 1 else .259)
+    spill(-.063,-.76,.824,.119,.162,.225)

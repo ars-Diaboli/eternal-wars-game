@@ -3,6 +3,7 @@ from functools import partial
 from math import cos, sin, tau
 
 from site_art import arch, bark, beam, box, brass, face, finish, iron, oak, rand, rng, rod, roof, stone, strip
+from site_waters import fountain, magic_well, vortex
 
 
 ashlar = ("bcb5a2", "d3c9ac", "afa699", "c4ae90")
@@ -370,106 +371,6 @@ def pool(x, z, y, r, c, colors):
                 for radius in (.53*r, .72*r):
                     rod((x+radius*cos(a), y-.003, z+radius*sin(a)),
                         (x+radius*cos(b), y-.003, z+radius*sin(b)), .009, c, 4)
-
-
-def magic_well():
-    paving(.446)
-    # Stone cistern and an offset, open-sided copper roof over the winding drum.
-    x, z = .363, -.45
-    dais(x, z, .434, ashlar)
-    turned(x, z, umber, [(.12, .366), (.436, .338)], 12)
-    pool(x, z, .515, .426, "52e0da", ashlar)
-    for s in (-1, 1):
-        column(x+.401*s, -.588, .08, 1.031, .067)
-    rod((-.119, .774, -.585), (.862, .774, -.585), .046, bark)
-    rod((.204, .774, -.585), (.473, .774, -.585), .079, oak)
-    for i in range(7):
-        a = .247+i*.025
-        rod((a, .774, -.585), (a+.016, .774, -.585), .093, "bc9564")
-    rod((x, .774, -.49), (x, .498, -.49), .013, oak)
-    spire(x, -.646, 1.018, 1.046, .535, .322, copper)
-    # Runoff channels feed a second, lower basin to the left of the well.
-    for s in (-1, 1):
-        beam((.046, .429, -.391+.083*s), (-.603, .37, -.391+.083*s), .089, choose(ashlar))
-    rod((.042, .422, -.391), (-.586, .378, -.391), .065, "4babc6")
-    rod((-.586, .378, -.391), (-.586, .231, -.203), .042, "acede8")
-    turned(-.495, .201, umber, [(0, .369), (.227, .34)], 12)
-    pool(-.495, .201, .259, .395, "54c1c6", ashlar)
-    for x in (-.715, -.28):
-        votive(x, .713, 0, .247, .064)
-
-
-def fountain_basins(colors, c, highlight):
-    paving(.409)
-    # Lower catch basin next to the visitor, higher fountain in the back row.
-    x, z = -.472, .354
-    dais(x, z, .409, colors)
-    pool(x, z, .261, .432, c, colors)
-    for k in range(4):
-        beam((-.48, .321+k*.093, .01-k*.138), (-.48, .321+(k+1)*.093, -.128-k*.138), .08, highlight, 1.7)
-    x, z = .226, -.48
-    step(0, -.473, 0, 1.724, .891, .152, colors[0])
-    step(-.051, -.473, .15, 1.529, .693, .273, colors[1])
-    step(-.173, -.473, .422, 1.031, .42, .192, colors[0])
-    box(-.281, .595, -.47, .864, .08, .257, c)
-    for s in (-1, 1):
-        box(-.308, .59, -.47+s*.16, .812, .142, .073, colors[2])
-    pool(x, z, .723, .427, c, colors)
-    column(x, z, .688, 1.075, .096, colors[1])
-    pool(x, z, 1.139, .236, c, colors)
-    return x, z
-
-
-def fountain_crown(x, z, magic, highlight):
-    if magic:
-        gem(x, 1.418, z, .173, highlight, 1.87)
-        for i in range(8):
-            a = tau*i/8
-            strip((x, 1.029, z), (x+.298*cos(a), 1.37, z+.298*sin(a)), brass,
-                  [(0, .042), (.56, .075), (1, .008)], 5)
-    else:
-        turned(x, z, ivory, [(1.13, .098), (1.303, .077), (1.389, .106), (1.47, .017)], 8)
-
-
-def fountain_jets(x, z, highlight):
-    for i in range(8):
-        a = tau*i/8
-        def spray(t):
-            r = .068+t*.309
-            return x+r*cos(a), 1.169-.459*t+.911*t*(1-t), z+r*sin(a)
-        with finish("Alloy"):
-            for j in range(5):
-                rod(spray(j/5), spray((j+1)/5), .019, highlight, 5)
-        gem(*spray(.971), .035, highlight)
-
-
-def fountain(magic):
-    c, highlight = ("775aec", "d7aaff") if magic else ("329696", "abefe0")
-    x, z = fountain_basins(basalt if magic else ashlar, c, highlight)
-    fountain_crown(x, z, magic, highlight)
-    fountain_jets(x, z, highlight)
-
-
-def vortex():
-    paving(.462, dark=True)
-    step(0, -.48, 0, 1.709, .872, .164, basalt[2])
-    for x, z, r in [(.369, -.47, .431), (-.49, .36, .418), (-.562, -.485, .339)]:
-        dais(x, z, r, basalt)
-        pool(x, z, .249, .97*r, "7146a1", basalt)
-    # A broken spiral of lapis and gold flares above a black mirror.
-    for i in range(66):
-        def coil(f):
-            t = f/66
-            a = tau*t*2.7
-            return (.084+(.156+.604*t)*cos(a), .286+1.241*t, -.466+(.083+.303*t)*sin(a))
-        beam(coil(i), coil(i+.972), .088, brass if i%6 == 0 else choose(("573484", "5a3a9c", "8559bf")), 1.41)
-        with finish("Glow"):
-            a, b = coil(i), coil(i+.975)
-            rod((a[0], a[1]+.052, a[2]), (b[0], b[1]+.052, b[2]), .016, "ce90f9", 5)
-    gem(.084, .992, -.466, .199, "d599ff", 2.769)
-    for i in range(12):
-        a = tau*i/12
-        gem(-.49+.321*cos(a), .277+.124*i/12, .36+.321*sin(a), .045, "ab83d9")
 
 
 def star_axis():

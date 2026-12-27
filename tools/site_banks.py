@@ -1,6 +1,9 @@
-"""Guarded sites. The visitor stands in the empty front bay of BBB/BVB."""
+"""Guarded sites with adjacent entrances. Keep the legacy front bay clear for a rider."""
 from math import cos, sin, tau
 
+import site_groves as grove
+import site_gothic as gothic
+from site_village import spire
 from site_art import finish, m
 from site_architecture import bone, drum, horn, lancet, lantern, shadow, taper
 
@@ -9,8 +12,7 @@ slate = ("384355", "536276", "4b5062", "424c61")
 plum = ("52394c", "643852", "6e455a", "492e48")
 basalt = ("4b424b", "605e6a", "413942", "635760")
 chalk = ("aba69d", "918d88", "b6ac98", "7e7c7b")
-bronze = ("367373", "509591", "3e847e", "459497")
-ice, fire, amethyst = "70dcfc", "ff8431", "cd98ff"
+ice, fire = "70dcfc", "ff8431"
 
 
 def court(palette):
@@ -71,14 +73,6 @@ def chamber(width, h, tiles, stone, rise=.407):
     m.roof(0, -.524, width+.181, .776, h, rise, tiles)
 
 
-def fence(s, height, c):
-    for i in range(9):
-        x = s*(.596+i*.097)
-        taper((x, .04, .804), (x, height+.073*(i % 2), .804), .037, .008, c, 4)
-    for y in (.144, height*.71):
-        m.beam((.581*s, y, .804), (1.398*s, y, .804), .043, c)
-
-
 def cairn(x, z, h, r, colors):
     """A split outcrop of upright, irregularly bedded stones."""
     for j in range(8):
@@ -91,351 +85,781 @@ def cairn(x, z, h, r, colors):
 
 
 def churchyard():
-    court(chalk)
-    chamber(1.634, .83, slate, chalk, .471)
-    portal(chalk, .241, .386, ironwork=True)
-    # Open belfry with a cast bronze bell under a steep flared cap.
-    x, z = .967, -.452
-    m.box(x, 0, z, .609, 1.197, .623, chalk[0])
-    for y in (.295, 1.103, 1.599):
+    gothic.precinct()
+    chamber(1.812, .941, slate, chalk, .632)
+    gothic.gable(.978, .731, .94, chalk[2], "ffd18a")
+    gothic.pointed_gate(.225, .421, -.198, "e3af5b")
+    # Open belfry with a cast bronze bell and four narrow pinnacles.
+    x, z = .976, -.453
+    m.box(x, 0, z, .609, 1.197, .623, chalk[2])
+    for y in (.238, 1.091, 1.566):
         m.box(x, y, z, .702, .086, .693, chalk[2])
     for s in (-1, 1):
         for k in (-1, 1):
-            m.box(x+s*.254, 1.179, z+k*.251, .074, .483, .074, chalk[1])
-    m.strip((x, 1.219, z), (x, 1.65, z), m.brass,
-            [(0, .157), (.177, .197), (.342, .134), (.723, .105), (1, .033)], 10)
-    for j in range(4):
-        y = 1.679+.157*j
-        r = .564-.123*j
-        m.strip((x, y, z), (x, y+.16, z), slate[j],
-                [(0, r), (.09, r), (1, r-.153)], 4, tau/8)
-    drum(x, z, 2.291, .107, .046, m.brass, 6)
+            u, v = x+s*.251, z+k*.251
+            for i in range(8):
+                m.box(u, .141*i, v, .186 if i%2 else .153, .142, .168,
+                      m.pick(chalk), .026)
+            m.box(u, 1.137, v, .101, .481, .102, chalk[1])
+            taper((u, 1.636, v), (u, 1.976, v), .088, .009, chalk[2], 5)
+    for i in (-1, 1):
+        lancet(x+i*.087, .429, -.138, .143, .587, "efb866")
+    m.strip((x, 1.206, z), (x, 1.595, z), m.brass,
+            [(0, .193), (.107, .199), (.318, .134), (.723, .105), (1, .033)], 12)
+    drum(x, z, 1.143, .092, .039, m.iron, 6)
+    spire(x, z, .406, 1.642, .717, slate)
+    # Broken cloister wall behind the sunken western graves.
+    m.wall(-1.297, -.77, 1.301, 5, along_z=True, ruin=True)
+    gothic.creeper(-.798, .902, -.117, .728)
+    gothic.creeper(1.197, 1.161, -.094, .627)
     for s in (-1, 1):
-        fence(s, .326, m.iron)
+        gothic.grille(s, .297)
         for i in range(4):
-            u, v = s*(.776+.401*(i % 2)), .188+(i//2)*.338
-            m.box(u, .067, v, .286, .077, .313, chalk[3], .034)
-            m.box(u, .12, v-.133, .18, m.rand(.246, .383), .099, chalk[0], .069)
-    cairn(-1.108, -.431, .76, .311, chalk)
+            u, v = s*(.769+.385*(i % 2)), .182+(i//2)*.338
+            gothic.burial(u+m.rand(-.023, .023), v+m.rand(-.027, .027), (i+s) % 3 == 0)
 
 
 def mansion():
-    court(basalt)
-    chamber(2.237, 1.122, plum, basalt)
-    portal(chalk, .29, .541, ironwork=True)
-    lancet(0, .931, -.221, .236, .181, ice)
+    gothic.precinct()
+    tiles = ("5a3942", "66454e", "48313a", "79504e", "513343")
+    chamber(2.121, 1.124, tiles, basalt, .573)
+    gothic.gable(1.172, .769, .974, basalt[2], ice)
+    gothic.pointed_gate(.265, .524, -.198, ice)
     for s in (-1, 1):
-        x = 1.032*s
-        h = 1.34+.109*s
-        drum(x, -.413, 0, h, .318, basalt[1], 8)
-        for y in (.255, h-.396, h-.064):
-            drum(x, -.413, y, .064, .344, chalk[1], 8)
+        x, z = 1.041*s, -.391
+        h = 1.417+.149*s
+        # The projecting towers have pale drip courses, cold paired lights
+        # facing the road and a deep eave above the corbels.
+        m.strip((x, 0, z), (x, h, z), basalt[1], [(0, .36), (.217, .306), (1, .311)], 12)
+        for y in (.222, h-.533, h-.071):
+            drum(x, z, y, .064, .344, chalk[1], 12)
+        for i in range(12):
+            t = i*tau/12
+            m.box(x+.304*sin(t), h-.154, z+.304*cos(t), .074, .146, .074, m.pick(chalk))
+            if i%2 == 0:
+                for y in (.323, h-.466):
+                    lancet(x+.308*sin(t), y, z+.308*cos(t), .144, .368, ice, t)
+        spire(x, z, .401, h, .727, tiles)
+        gothic.grille(s, .449)
         for i in range(2):
-            lancet(x, .371+i*.519, -.095, .124, .342, ice)
+            u = s*(.431+i*.225)
+            m.box(u, 1.278, -.681, .159, .594, .157, basalt[0])
+            m.box(u, 1.831, -.681, .198, .083, .201, chalk[1])
+            m.box(u, 1.913, -.681, .127, .011, .129, shadow)
+        # Spiked posts rise from a slumped perimeter wall.
+        m.wall(x-.359, .268, .713, 3, ruin=True)
         for i in range(3):
-            r = .402-.119*i
-            taper((x, h+.218*i, -.413), (x, h+.218*(i+1), -.413), r, r-.144, plum[i], 8)
-        drum(x, -.413, h+.611, .171, .038, m.iron)
-        fence(s, .459, m.iron)
-        for i in range(6):
-            m.stone(x+m.rand(-.238, .238), .082, m.rand(.247, .565), .158,
-                    m.rand(.236, .487), m.pick(("433e47", "493444", "645259")))
-        for i in range(2):
-            m.box(s*(.436+i*.227), 1.271, -.681, .167, .444, .157, basalt[0])
-            m.box(s*(.436+i*.227), 1.688, -.681, .198, .083, .201, chalk[1])
+            u = s*(.682+i*.289)
+            m.box(u, .039, .297, .131, .403, .144, m.pick(chalk), .044)
+            taper((u, .415, .297), (u, .696, .297), .115, .006, basalt[0], 5)
+            gothic.creeper(u, .429, .369, .288)
+            with finish("Earth"):
+                for j in range(6):
+                    m.rubble(u+m.rand(-.082, .082), .044, m.rand(.428, .612), .097,
+                             m.rand(.126, .278), m.pick(("4e5e3d", "67423f", "68804c")))
 
 
 def crypt():
-    court(basalt)
-    # Burial vault under an earth-covered barrel roof with pale transverse ribs.
+    gothic.precinct()
+    # Barrel vault with limestone ribs and turf breaking through the joints.
     m.box(0, .019, -.567, 1.371, .574, .63, basalt[1])
-    m.rod((0, .551, -.892), (0, .551, -.238), .638, "60684e", 16)
+    with finish("Earth"):
+        m.rod((0, .629, -.891), (0, .629, -.238), .622, "626642", 20)
+        for i in range(41):
+            a = m.rand(.123, .379)*tau
+            m.rubble(.594*cos(a), .583+.602*sin(a), m.rand(-.807, -.316),
+                     m.rand(.08, .147), .154, m.pick(m.moss))
     for i in range(4):
-        m.arch(0, .563, -.846+.201*i, .671, 14, chalk, .117)
-    portal(basalt, .328, .499, ironwork=True)
+        m.arch(0, .593, -.846+.201*i, .671, 16, chalk, .117)
+    gothic.pointed_gate(.315, .477, -.204, ice)
     for s in (-1, 1):
-        pier(s*.605, -.226, .787, basalt, .109, chalk[2])
-        lantern(s*.605, .806, -.226, .129, ice)
-        cairn(s*1.037, -.476, .748, .364, basalt)
-        # Two raised sarcophagi with sloped lids and stone bindings.
-        m.box(s*.979, .058, .419, .511, .286, .711, chalk[1], .026)
-        m.strip((s*.979, .342, .419), (s*.979, .495, .419), chalk[0],
-                [(0, .434), (.288, .434), (1, .259)], 4, tau/8, aspect=1.27)
+        pier(s*.591, -.226, .787, basalt, .109, chalk[2])
+        lantern(s*.591, .806, -.226, .107, ice)
+        for i in range(4):
+            a = i*tau/4
+            m.rod((s*.591+.095*cos(a), .793, -.226+.095*sin(a)),
+                  (s*.591+.071*cos(a), 1.023, -.226+.071*sin(a)), .016, m.iron, 4)
+        taper((s*.591, 1.006, -.226), (s*.591, 1.154, -.226), .142, .018, m.iron)
+        gothic.creeper(s*.414, 1.132, -.161, .341)
+        m.wall(s*1.243, -.799, 1.262, 5, along_z=True, ruin=True)
+        cairn(s*1.012, -.447, .842, .339, basalt)
+        # Tapered empty recesses beneath the lids, fluted corner posts,
+        # and a relief sword on each of the paired stone sarcophagi.
+        x, z = s*.941, .439
+        for y, w, h, d, tint in ((0, .564, .134, .784, chalk[2]),
+                                 (.126, .461, .224, .668, basalt[0]),
+                                 (.338, .537, .069, .749, chalk[3])):
+            m.box(x, y, z, w, h, d, tint, .031)
+        m.strip((x, .399, z), (x, .505, z), chalk[0],
+                [(0, .391), (.288, .391), (1, .239)], 4, tau/8, aspect=1.309)
         for k in (-1, 1):
-            m.box(s*.979, .475, .419+k*.147, .391, .037, .059, basalt[1])
+            for j in range(4):
+                u, v = x+k*.221, z-.304+j*.203
+                m.strip((u, .112, v), (u, .356, v), m.pick(chalk),
+                        [(0, .054), (.25, .039), (.78, .039), (1, .061)], 6)
+        m.box(x, .501, z, .051, .033, .473, m.iron)
+        m.box(x, .513, z-.128, .226, .032, .046, m.brass)
+        m.box(x, .513, z-.196, .059, .037, .087, m.iron)
+        for i in range(11):
+            a = i*tau/11
+            m.rubble(x+.316*cos(a), .012, z+.38*sin(a), .088, .149, m.pick(chalk))
+
+
+def raiders_yard(colors):
+    """Sunken approach through two eroded banks. Leave the old rider bay low."""
+    with finish("Earth"):
+        m.strip((0,0,-.469), (0,.056,-.469), "544936",
+                [(0,1.411),(.67,1.413),(1,1.25)], 14, tau/28, aspect=.331)
+        for side in (-1, 1):
+            x = side*.988
+            m.strip((x,0,.286), (x,.088,.286), "554c38",
+                    [(0,.421),(.37,.465),(1,.381)], 11, tau/22, aspect=1.392)
+            for i in range(22):
+                u, v = m.rand(.69,1.277)*side, m.rand(-.13,.769)
+                m.stone(u,.013,v,m.rand(.051,.121),m.rand(.06,.129),
+                        m.pick(("474833","5d5a39","6e684a","554932")),n=5)
+    for side in (-1,1):
+        for i in range(17):
+            m.rubble(side*m.rand(.64,1.311),.035,m.rand(.027,.808),
+                     m.rand(.032,.108),m.rand(.066,.145),m.pick(colors))
+        for x,z in ((.681,.139),(.734,.717),(1.275,.613)):
+            grove.tuft(x*side,.043,z,.143,count=4)
+    for j in range(7):
+        x,z = m.rand(-.071,.071), .807-.142*j
+        for sign in (-1,1):
+            m.box(x+sign*.17,0,z,.321,m.rand(.028,.062),.129,m.pick(colors),.043)
+
+
+def keep_tower(x,z,height,broken):
+    """Battered drum, corbelled wall walk, broken parapet and recessed arrow slits."""
+    masonry = ("7f7970","93887c","6f6a63","9c9284","837d74")
+    def ring(y,h,r,tint):
+        m.strip((x,y,z),(x,y+h,z),tint,[(0,r*.97),(.27,r),(1,r)],16,tau/32)
+    def p(t,r,y):
+        return x+r*sin(t),y,z+r*cos(t)
+    ring(0,.162,.443,masonry[0])
+    m.strip((x,.114,z),(x,height,z),"77746e",
+            [(0,.429),(.184,.349),(.815,.339),(.925,.396),(1,.396)],16,tau/32)
+    for y,h,r in ((.336,.059,.373),(height-.262,.043,.359),(height-.096,.07,.415)):
+        ring(y,h,r,m.pick(masonry))
+    for j in range(16):
+        a,b = tau*j/16, tau*(j+.926)/16
+        mid = (a+b)/2
+        m.beam(p(mid,.326,height-.299),p(mid,.391,height-.065),.075,m.pick(masonry))
+        if not (broken and j in (0,1,13,14,15)):
+            y = height+m.rand(-.023,.014)
+            m.beam(p(a,.34,y),p(b,.34,y),.106,m.pick(masonry),1.25)
+            if j%2 == 0:
+                m.beam(p(a-.027,.34,y+.114),p(b+.027,.34,y+.114),.156,m.pick(masonry),1.14)
+        if j%2 == 0:
+            for k in range(2):
+                h = .462+k*.392
+                t = a+.392*k
+                u,_,v = p(t,.34,0)
+                lancet(u,h,v,.081,.239,"302d26",t)
+                m.beam(p(t-.189,.34,h),p(t+.189,.34,h),.034,masonry[3],1.61)
+    drum(x,z,height,.012,.291,"3b3531",16)
+    for i in range(4):
+        a = i*tau/4+.324
+        for j in range(4):
+            t = a+j*.079
+            m.beam(p(t,.337,.434+.165*j),p(t+.389,.337,.434+.165*j),
+                   .132,m.pick(masonry),.37)
 
 
 def keep():
-    court(chalk)
-    chamber(1.798, 1.044, ("506f97", "485d80", "5a7899"), chalk)
-    portal(chalk, .289, .507, ironwork=True)
-    for s in (-1, 1):
-        x = s*1.001
-        h = 1.428+.109*s
-        m.strip((x, .008, -.426), (x, h, -.426), chalk[0],
-                [(0, .393), (.25, .335), (.816, .335), (.91, .369), (1, .372)], 12)
-        for i in range(8):
-            a = i*tau/8
-            m.box(x+.304*cos(a), h, -.426+.308*sin(a), .151, .174, .149, m.pick(chalk))
-        drum(x, -.426, h-.162, .064, .387, chalk[3], 12)
-        drum(x, -.426, h, .011, .241, m.bark, 12)
-        for i in range(2):
-            lancet(x, .423+i*.512, -.09, .11, .248, "edbc74")
-        # Low curtain returns along the approach.
-        for a in (.681, 1.306):
-            m.wall(s*a, -.182, .921, 4, True)
-        m.wall(x-.37, .711, .734, 4)
-        for i in range(3):
-            m.box(x+(i-1)*.281, .41, .711, .163, .141, .163, chalk[1])
-        m.barrel(x, .372, .131)
+    """A battered gatehouse with a recessed portcullis and two flanking towers."""
+    raiders_yard(chalk)
+    m.box(0,.04,-.556,1.892,1.192,.601,"77736c")
+    for s in (-1,1):
+        keep_tower(s*.982,-.246,1.482+.099*s,s<0)
+        # Buttresses and a short curtain collapsing towards the road.
+        for i in range(6):
+            m.box(s*.566,.175*i,-.229,.19,.174,.307,m.pick(chalk),.021)
+        for j in range(4):
+            for k in range(3+(j==0)):
+                m.box(s*.976,k*.141,.166+j*.162,.248,.142,.156,m.pick(chalk),.037)
+        for i in range(5):
+            m.box(s*(.701+i*.125),0,.794,.12,m.rand(.153,.456),.163,m.pick(chalk),.034)
+        grove.ivy(.923*s,1.427+.1*s,.137,.681)
+        grove.ivy(s*1.029,.469,.864,.302)
+    # A nested pointed arch with individually bedded voussoirs.
+    m.box(0,.036,-.236,.709,.58,.041,shadow)
+    for s in (-1,1):
+        for i in range(6):
+            m.box(.383*s,.097*i,-.152,.139,.096,.197,m.pick(chalk),.022)
+        def arch_point(t):
+            return (.383*s*(1-t*t),.566+.466*t-.043*t*t,-.144)
+        for i in range(7):
+            a,b = arch_point(i/7),arch_point((i+.973)/7)
+            m.beam(a,b,.137,m.pick(chalk),1.27)
+            m.face([(0,.546,-.214), (a[0],a[1],-.214), (b[0],b[1],-.214)][::s],shadow)
+    for i in range(-4,5):
+        h = .921-.051*abs(i)
+        m.box(i*.072,.096,-.189,.028,h-.107,.03,m.iron)
+        taper((i*.072,.139,-.189),(i*.072,.052,-.189),.029,.001,m.iron,4)
+    for y in (.22,.475,.638):
+        m.box(0,y,-.169,.661,.031,.043,m.iron)
+    for y in (1.087,1.213):
+        m.box(0,y,-.542,1.889,.079,.689,m.pick(chalk))
+    for i in range(9):
+        x = .178*(i-4)
+        m.box(x,1.245,-.273,.172,.12,.171,m.pick(chalk),.032)
+        if i%2 == 0:
+            m.box(x,1.353,-.273,.161,.156,.155,m.pick(chalk),.032)
+    m.roof(0,-.564,1.694,.721,1.288,.53,slate)
+    for s in (-1,1):
+        m.beam((.503*s,1.094,-.25),(.503*s,1.094,-.056),.039,m.iron)
+        lantern(.503*s,.945,-.062,.066,"d1934c")
+
+
+def spike(x,z,h,tilt,cut=False):
+    """Split stakes with a stripped tip, scars and iron staples."""
+    a,b = (x,.03,z),(x+tilt,h,z+.095)
+    m.strip(a,b,m.pick((m.bark,m.timber,m.wood)),[(0,.077),(.54,.066),(.86,.062)],7,.3,.086)
+    with finish("Timber"):
+        m.strip(a,b,"957553",[(.852,.061),(.902,.058),(1,.045 if cut else .003)],6,.2,.11)
+    if h>.71:
+        m.strip(a,b,m.iron,[(.692,.071),(.748,.07)],7)
 
 
 def ruins():
-    court(m.granite)
-    m.wall(-1.231, -.731, 2.462, 10, ruin=True)
-    # A broken lintel patched with stretched hide and a split-log brace.
-    for i, h in enumerate((1.266, 1.354, .641, .407)):
-        x = -1.097+.729*i
+    """Fire-split stone quarters. The clan has braced its last room with a sagging hide."""
+    raiders_yard(m.granite)
+    masonry = ("736862","847266","92816b","766859","5b554e")
+    for i,height in enumerate((7,8,7,5,4,4,3,4,5,3,2)):
+        x = (i-5)*.242
+        for j in range(height):
+            m.box(x+m.rand(-.014,.014), .153*j,-.691,.243,.151,.277,m.pick(masonry),.061)
+        m.rubble(x,height*.153,-.691,.127,.106,m.pick(masonry))
+    for s in (-1,1):
         for j in range(6):
-            m.box(x, h*j/6, -.347, .32, h/6, .361, m.pick(m.limestone), .064)
-        m.box(x, h, -.347, .415, .113, .436, m.pick(m.limestone), .032)
-    m.beam((-1.354, 1.392, -.347), (-.18, 1.479, -.347), .185, m.limestone[0], 1.628)
-    for i in range(7):
-        x = -.218+i*.17
-        z = -.717
-        y = 1.212-.467*x
-        m.face([(x, y, z), (x, y-.296, -.074), (x+.169, y-.369, -.074),
-                (x+.169, y-.074, z)], m.pick(("aa593b", "c87846", "995738")))
-    m.beam((-.341, 1.07, -.096), (.923, .404, -.096), .102, m.bark)
-    for s in (-1, 1):
+            for k in range(max(1, (7 if s<0 else 4)-j)):
+                m.box(s*1.19,k*.146,-.487+.16*j,.294,.147,.162,m.pick(masonry),.057)
+        # Stagger the palisade and leave some spears snapped off at the binding.
+        for j in range(6):
+            spike(s*(.639+j*.128),.619+.053*sin(j*1.62),m.rand(.369,.948),m.rand(-.047,.063),j in (2,3))
+        m.beam((s*.58,.316,.704),(s*1.366,.247,.689),.073,m.bark)
+        m.beam((s*.704,.128,.73),(s*1.216,.513,.722),.055,m.wood)
+        for i in range(6):
+            m.stone(s*m.rand(.681,1.246),.068,m.rand(.096,.512),m.rand(.089,.174),m.rand(.109,.313),m.pick(masonry),n=6)
+        for j in range(3):
+            m.beam((s*.661,.126,.394+j*.089),(s*1.191,m.rand(.244,.386),.226+j*.053),.079,m.char)
+    for x,h in ((-.852,1.133),(-.342,1.367),(.379,.825),(.87,.652)):
+        spike(x,-.291,h,.033)
+    m.beam((-.966,1.025,-.199),(-.275,1.259,-.216),.127,m.char)
+    m.beam((-.314,1.231,-.224),(.907,.538,-.241),.133,m.bark)
+    m.beam((-.333,1.015,-.189),(-.872,.135,-.214),.083,m.timber)
+    # Rotting stitched canopy, laced to the surviving crossbeam.
+    with finish("Timber"):
+        def cloth(u,v):
+            x = -.327+u*1.267
+            return (x,1.234-.721*u-.139*sin(tau*.5*u)-.114*sin(tau*.5*v)+.048*v,-.754+.61*v)
+        for i in range(11):
+            a,b = i/11,(i+1)/11
+            tint = m.pick(("734536","7c4838","815339","724531"))
+            for j in range(5):
+                if (i,j) in ((7,4),(2,3),(10,0)):
+                    continue
+                q,t = j/5,(j+1)/5
+                m.face([cloth(a,q),cloth(a,t),cloth(b,t),cloth(b,q)], tint)
+            u,v = cloth(a,1),cloth(b,1)
+            m.face([u, (u[0],u[1]-m.rand(.065,.19),u[2]+.025),v],tint)
+    for s in (-1,1):
+        horn(s*.32,.805-.221*s,-.144,s,.468,bone)
+    for j in range(7):
+        m.beam((.481+j*.105,.15,-.451),(.771+j*.055,.417,-.16),.074,m.char)
+    m.barrel(-.865,.169,.146)
+    m.wheel(.966,.302,.524,.203,n=12)
+    grove.ivy(-1.121,1.074,-.507,.481)
+
+
+def hideout_roof():
+    """Overlapping shakes sag between rafters. A tarred hide covers the worst gap."""
+    def surface(x, side, t, lift=0):
+        slump = .117*(1-((x+.167)/1.054)**2)
+        return x, 1.351-.595*t-slump-.068*sin(t*3.14)+lift, -.517+side*t*.403
+    shades = ("554439","645041","6d5745","615344","66553b","474037","83705c")
+    with finish("Timber"):
+        for s in (-1,1):
+            for i in range(17):
+                x = -.167+(i-8)*.119
+                for j in range(6):
+                    a,b = j/6, (j+1)/6
+                    m.shingle(surface(x,s,a,-.012),surface(x,s,b+m.rand(.023,.062),.024),
+                              .123,m.pick(shades))
+                m.beam(surface(x-.06,s,1),surface(x+.06,s,1),.072,m.bark)
+                if s>0:
+                    m.beam(surface(x-.06,s,0),surface(x+.06,s,0),.068,m.wood)
+            for x in (-1.181,.849):
+                for i in range(4):
+                    m.beam(surface(x,s,i/4),surface(x,s,(i+1)/4),.072,m.bark)
+                if s>0:
+                    m.face([surface(x,1,1),surface(x,-1,1),surface(x,1,0)][::1 if x>0 else -1],m.bark)
         for i in range(5):
-            x = s*(.687+.151*i)
-            taper((x, .029, .57), (x, m.rand(.376, .825), .813), .084, .013, m.wood)
-        m.beam((s*.607, .261, .646), (s*1.351, .261, .646), .073, m.bark)
-        m.barrel(s*.972, .164, .161)
-        m.wall(s*1.311, -.56, 1.236, 5, True, ruin=True)
+            x = -.048+i*.087
+            a,b = x-.044,x+.044
+            for j in range(4):
+                t = j*.117+.283
+                m.face([surface(a,1,t,.063),surface(a,1,t+.119,.063),
+                        surface(b,1,t+.119,.063),surface(b,1,t,.063)],m.pick(("6c4434","81543d","774735")))
+        for x in (-.086,.333):
+            for j in range(4):
+                t = j*.117+.283
+                m.rod(surface(x,1,t,.079),surface(x,1,t+.119,.079),.008,"95735a",4)
 
 
 def hideout():
-    court(m.granite)
-    m.box(-.205, .026, -.507, 1.674, .667, .593, m.bark)
+    """A patched woodland lean-to over a log dugout, with watch slits and a disused cart."""
+    raiders_yard(m.granite)
+    m.box(-.163,.031,-.534,1.811,.704,.591,"312a23")
+    for s in (-1,1):
+        for i in range(8):
+            y = .095+i*.085
+            m.rod((s*.269,y,-.211),(s*(1.105 if s<0 else .798),y,-.211),.053,
+                  m.pick((m.timber,m.wood,m.bark)),7)
+            x = -1.043 if s<0 else .748
+            m.rod((x,y,-.128),(x,y,-.873),.058,m.pick((m.bark,m.timber)),7)
+        m.beam((s*.285,.044,-.143),(s*.292,.72,-.143),.093,m.bark)
+        x = -.693 if s<0 else .512
+        m.box(x,.359,-.158,.285,.202,.03,shadow)
+        for j in range(4):
+            m.box(x+.069*(j-1.5),.362,-.132,.019,.212,.031,m.iron)
+        for y in (.344,.557):
+            m.box(x,y,-.127,.354,.032,.096,m.wood)
+    m.beam((-.409,.691,-.131),(.397,.68,-.131),.09,m.timber)
     for i in range(7):
-        m.rod((-1.09, .076+i*.095, -.234), (.638, .076+i*.095, -.234), .061,
-              m.pick((m.timber, m.wood, m.bark)), 7)
-    m.roof(-.201, -.51, 1.943, .778, .71, .376, ("695844", "787344", "8f7645"))
-    portal((m.wood, m.oak, m.timber), .231, .361, -.154)
-    cairn(.939, -.446, 1.383, .408, m.granite)
-    m.wall(-1.249, -.56, 1.183, 4, True, ruin=True)
+        m.box((i-3)*.07,.041,-.204,.068,.603,.049,m.pick((m.bark,m.char,m.timber)))
+    for y in (.169,.531):
+        m.box(0,y,-.172,.484,.038,.033,m.iron)
+    lantern(-.344,.437,-.104,.052,"d18538")
+    hideout_roof()
+    for i in range(6):
+        x,z = -.746,-.548
+        m.box(x+.011*sin(i),1.025+.097*i,z,.203,.097,.252,m.pick(chalk),.035)
+    m.box(-.746,1.6,-.548,.251,.083,.308,"776b63",.023)
+    m.box(-.746,1.681,-.548,.173,.011,.217,shadow)
+    cairn(1.034,-.4,1.316,.371,m.granite)
     for i in range(5):
-        m.stone(-1.109, .346, -.693+.136*i, .241, .649, m.pick(("5e653e", "424b36")))
-    m.table(-.948, .393, .688, .426)
-    m.barrel(-1.167, .688, .124)
-    m.barrel(.842, .569, .182)
-    m.barrel(1.193, .39, .142)
-    for i in range(4):
-        m.rod((-.743-i*.128, .331, .282), (-.82-i*.118, .349, .502), .026, m.iron)
+        m.stone(-1.218,.041,-.658+.143*i,.159,m.rand(.332,.769),m.pick(m.granite))
+    grove.ivy(.726,.749,-.085,.451)
+    grove.ivy(-1.043,.739,-.064,.512)
+    # A sagging split rail fence, plunder, wheel and crossed staves.
+    for s in (-1,1):
+        for j in range(4):
+            x = s*(.63+.236*j)
+            m.beam((x,.023,.752),(x+s*.018,m.rand(.346,.503),.792),.065,m.timber)
+        for j in range(2):
+            h = .193+.132*j
+            m.beam((s*.591,h,.816),(s*1.372,h-.062,.761),.049,m.wood,1.51)
+    m.table(-.936,.344,.654,.418)
+    m.barrel(.824,.496,.158)
+    m.barrel(1.147,.283,.129)
+    m.wheel(-1.063,.311,.616,.219,n=14)
+    for i in range(3):
+        m.rod((.748+.116*i,.078,.133),(1.149-.135*i,.93,-.083),.021,m.bark)
+    for i in range(5):
+        m.rod((-.736-i*.108,.356,.212),(-.831-i*.103,.374,.47),.023,m.iron)
 
 
-def cavern(colors):
-    court(colors)
-    # Rear rock face with an inset door and a fractured, overhanging brow.
-    m.box(0, .013, -.548, 1.481, .823, .602, colors[0])
-    for i in range(7):
-        x = -.683+i*.227
-        m.stone(x, .612, -.549, .314, m.rand(.421, .726), m.pick(colors), .883)
+def cavern(name, colors, heights, spring, rise, ashlar, glow):
+    """Undercut escarpment, a sunken vault and a damaged arch of radial voussoirs."""
+    from mineral_parts import prism, slab, surface
+    from obstacle_parts import Patch, paint
+    import numpy as np
+
+    cliff = Patch(dict(model=name, planning=30000, intake=12000, bottom=0, family="outcrop"))
     for s in (-1, 1):
-        cairn(s*.949, -.447, 1.434+s*.141, .414, colors)
-        cairn(s*.649, -.22, .879, .251, colors)
-    portal(colors, .371, .506)
+        for i, h in enumerate(heights[s > 0]):
+            x, z, w, depth = ((.77, -.51, .36, .44), (1.13, -.42, .29, .45),
+                              (.84, -.13, .32, .36), (1.16, .08, .27, .39))[i]
+            slab(cliff, [s*x, 0, z], (w, h, depth), paint(m.pick(colors)),
+                 slope=m.rand(-.25, .21), lean=s*m.rand(-.11, .26))
+        for i in range(10):
+            z = m.rand(.04, .74)
+            w = m.rand(.14, .278)
+            slab(cliff, [s*m.rand(.82, 1.21), 0, z], (w, (.86-z)*m.rand(.25, .78), w*1.14),
+                 paint(m.pick(colors)), n=8, slope=m.rand(-.35, .29), lean=s*.18)
+    # The roof lies over a real hollow. The rock behind the mouth comes up only
+    # to the outer curve of the arch, so the opening reads against the black bore.
+    for i in range(6):
+        x = -.48+i*.19
+        y = spring+rise*(1-1.42*abs(x))
+        slab(cliff, [x, y, -.51], (.253, spring+rise-y+m.rand(.18, .45), .376),
+             paint(m.pick(colors)), n=9, slope=-.21, lean=.29)
+    if name == "lair":
+        hit = surface(cliff)
+        for x, z, size in ((.93, .41, .45), (-.94, -.16, .32), (.83, -.28, .29), (-1.09, .55, .19)):
+            for i in range(13):
+                root = hit(np.array([x+m.rand(-.16, .16), 0, z+m.rand(-.14, .14)]))
+                if root:
+                    axis = m.unit(root[1]*.5+[m.rand(-.55, .57), .74, m.rand(-.11, .69)])
+                    prism(cliff, root[0], axis, size*m.rand(.39, 1.12), size*m.rand(.088, .24),
+                          paint(m.pick(("674883", "a272cb", "a387ba", "814a98"))), chipped=i%5 == 0)
+    points = np.array(cliff.points)
+    for layer, triangles in cliff.faces.items():
+        with finish("Glow" if layer == "crystal" else "Earth"):
+            for indices in triangles:
+                tri = points[list(indices)]
+                p = tri[:, :3].copy()
+                p[:, 0] = np.clip(p[:, 0], -1.445, 1.445)
+                p[:, 2] = np.clip(p[:, 2], -.915, .915)
+                p[abs(p[:, 0]) < .533, 2] = np.minimum(p[abs(p[:, 0]) < .533, 2], -.106)
+                m.faces.append((p, (tri[:, 3:6].mean(0)/255)**2.2, m.rock))
+    with finish("Earth"):
+        for s in (-1, 1):
+            for i in range(31):
+                r = m.rand(.04, .109)
+                m.rubble(s*m.rand(.67, 1.32), 0, m.rand(.14, .816), r, r*m.rand(.39, 1.31),
+                         m.pick(colors), .7)
+
+    # Steep, two-centred arch. The sides recede to a dark throat with a
+    # glimpse of reflected light on the stair treads.
+    def arc(t, offset=0):
+        return (.395+offset)*sin(t), spring+(rise+offset)*cos(t)*(1-.29*abs(sin(t)))
+
+    outline = [(-.395, 0)]+[arc(i*tau/32) for i in range(-8, 9)]+[(.395, 0)]
+    m.face([(x, y, -.811) for x, y in reversed(outline)], "17131a")
+    for a, b in zip(outline, outline[1:]):
+        m.face([(*a, -.811), (*b, -.811), (*b, -.134), (*a, -.134)], colors[0], .38)
+    for i in range(4):
+        for j in range(3):
+            m.box((j-1)*.27, 0, -.024-i*.152, .272, m.rand(.052, .06)+i*.041, .154,
+                  m.pick(ashlar if not i else colors), .052)
+    with finish("Glow"):
+        for i in range(17):
+            x = m.rand(-.297, .263)
+            m.rubble(x, .157, m.rand(-.791, -.71), m.rand(.049, .106),
+                     m.rand(.052, .135)*(1-.9*abs(x)), glow, .63)
+    for s in (-1, 1):
+        for i in range(5):
+            m.box(s*.49, i*spring/5, -.242, m.rand(.191, .241), spring/5, .37, m.pick(ashlar), .045)
+        for i in range(8):
+            a, b = i*tau/32+.004, (i+1)*tau/32-.004
+            inset = m.rand(-.017, .014)
+            lip = m.rand(.131, .201)
+            front = m.rand(-.077, -.026) if i != 5 else -.146
+            edge = [arc(s*a, inset), arc(s*b, inset), arc(s*b, lip), arc(s*a, lip)]
+            if s < 0:
+                edge.reverse()
+            tint = m.pick(ashlar)
+            m.face([(*v, front) for v in edge], tint)
+            for k, u in enumerate(edge):
+                v = edge[k-1]
+                m.face([(*v, -.53), (*u, -.53), (*u, front), (*v, front)], tint)
 
 
 def lair():
-    cavern(basalt)
-    # Mineral teeth, a cluster of cave fungi and amethyst veins on one flank.
-    for i in range(9):
-        t = i*tau/16
-        u, y = .317*cos(t), .506+.336*sin(t)
-        taper((u, y, -.117), (u*.86, y-m.rand(.109, .219), -.123), .049, .008, chalk[0])
-    for s in (-1, 1):
+    cavern("lair", ("50464f", "6e6369", "504958", "736974", "5a565f"),
+           ((1.74, 1.28, 1.06, .48), (1.08, .83, .67, .53)), .43, .43,
+           ("827773", "a09689", "7a716c", "787481"), "ab66d4")
+    # Roots spill down the high shoulder into the violet geode.
+    with finish("Timber"):
         for i in range(8):
-            x = s*(.714+.143*(i%4))
-            z = .241+.343*(i//4)
-            r = m.rand(.093, .146)
-            if s > 0:
-                m.strip((x, .062, z), (x+.061, m.rand(.337, .797), z), m.pick(plum+("ac76c9",)),
-                        [(0, .076), (.68, .128), (1, .014)], 5, i)
-            else:
-                h = m.rand(.214, .529)
-                drum(x, z, .036, h, .041, chalk[1], 6)
-                m.strip((x, h, z), (x, h+.157, z), m.pick(("8677b6", "a579ca", "519d9f")),
-                        [(0, r), (.466, r*.86), (.914, r*.47), (1, .024)], 8)
-    for i in range(3):
-        lantern(-.917+.156*i, .558+i*.091, -.06, .081, amethyst)
+            x = m.rand(-1.078, -.776)
+            path = [(-.81, 1.58, -.438), (x, 1.47, -.26), (x-.084, 1.01, -.013),
+                    (x+m.rand(-.16, .094), .77, .119), (x+m.rand(-.16, .154), .32, .263),
+                    (x+m.rand(-.149, .181), .046, .51)]
+            for j, (a, b) in enumerate(zip(path, path[1:])):
+                taper(a, b, .053-.008*j, .045-.008*j, m.pick(("684837", "514035", "766051")), 6)
 
 
 def imp_cache():
-    slag = ("4a3534", "703e36", "4f3c41", "704a39")
-    cavern(slag)
-    # Fragmented kiln mouths jutting out of the slag.
-    for i in range(3):
-        x = -.42+i*.412
-        h = (1.488, 1.804, 1.312)[i]
-        m.strip((x, .618, -.537), (x, h, -.537), slag[2],
-                [(0, .249), (.64, .126), (.921, .149), (1, .185)], 9)
-        drum(x, -.537, h-.062, .069, .193, m.iron)
-        with finish("Glow"):
-            drum(x, -.537, h, .022, .138, fire)
-    for s in (-1, 1):
-        x = s*.96
-        drum(x, .428, .067, .163, .359, m.iron)
-        with finish("Glow"):
-            drum(x, .428, .216, .027, .291, "da391b")
-        for i in range(8):
-            t = i*tau/8
-            u, v = cos(t), sin(t)
-            taper((x+.304*u, .081, .428+.304*v), (x+.208*u, .756, .428+.208*v), .041, .018, m.iron, 4)
-        drum(x, .428, .711, .061, .275, m.iron)
-        for y in (.22, .437):
-            lantern(x, y, .428, .124, fire)
+    slag = ("473c3c", "6a4e42", "554647", "60403a", "775142")
+    cavern("imp-cache", slag, ((.91, .57, .81, .38), (1.38, 1.28, 1.07, .62)),
+           .33, .304, ("824932", "9d613e", "734337", "9e795c"), "ff5618")
+    # A battered clamped furnace, its iron grate and a stream of clinker.
+    x, z = -.84, -.388
+    for j in range(9):
+        r = .404-.017*j
+        m.strip((x, .48+.14*j, z), (x, .62+.14*j, z), m.pick(m.brick),
+                [(0, r), (.84, r), (1, r-.024)], 10, .18, .047)
+    for y, r in ((.93, .391), (1.37, .321), (1.687, .303)):
+        drum(x, z, y, .069, r, m.iron, 12)
+    drum(x, z, 1.753, .013, .243, shadow)
+    with finish("Glow"):
+        drum(x, z, 1.767, .009, .167, fire)
+    for i in range(-3, 4):
+        m.rod((i*.094, .258, -.141), (i*.094, .644-.061*abs(i), -.141), .019, m.iron, 5)
+    m.box(0, .356, -.106, .79, .046, .041, m.iron)
+    for s, cx, cz, y, radius in ((1, 1., .48, .32, .319), (-1, .91, .34, .54, .195)):
+        m.strip((s*cx, .012, cz), (s*cx, y, cz), m.iron, [(0, radius*.68), (.84, radius), (1, radius*.93)], 11)
+        for i in range(33):
+            t = m.rand(0, tau)
+            d = m.rand(0, radius*.84)
+            with finish("Glow" if i%4 else "Earth"):
+                m.rubble(s*cx+d*cos(t), y-.036, cz+d*sin(t), .079, .097+radius-d,
+                         m.pick(("cd3a16", "ff8c27", "f75f13")) if i%4 else slag[0])
 
 
 def dragon_city():
-    granite = ("555866", "444652", "666571", "566075")
-    cavern(granite)
-    # Crag of stepped eyries with bronze galleries above a double rib gate.
-    for i, h in enumerate((1.628, 2.163, 1.799)):
-        x = (i-1)*.774
-        cairn(x, -.538, h, .382, granite)
-        z = -.293
-        m.box(x, h-.711, z, .497, .496, .217, granite[2])
-        m.box(x, h-.704, z+.109, .265, .227, .039, shadow)
-        m.rod((x, h-.477, z+.074), (x, h-.477, z+.129), .132, shadow)
-        m.arch(x, h-.479, z+.133, .143, 9, m.granite, .057)
-        m.box(x, h-.739, -.225, .617, .097, .416, m.brass)
-        for k in range(5):
-            m.box(x+(k-2)*.116, h-.645, -.128, .093, .045, .186, m.pick(granite))
-        for j in range(5):
-            taper((x+(j-2)*.116, h-.278, z), (x+(j-2)*.162, h+.155-abs(j-2)*.087, z),
-                  .119, .017, granite[0])
+    granite = ("505461", "444652", "666571", "676d79", "737373")
+    cavern("dragon-city", granite, ((1.28, 1.45, .94, .72), (1.63, 1.32, 1.06, .69)),
+           .55, .648, ("8c7c64", "b19e85", "969089", "ac8b61"), "ffad37")
+    # An upper citadel cut into the crag, with copper-capped watch spires.
+    for x, z, y, r in ((.76, -.398, 2.013, .358), (-.92, -.48, 1.674, .341),
+                       (-.744, .036, 1.323, .194)):
+        m.strip((x, .39, z), (x, y, z), granite[4],
+                [(0, 1.15*r), (.78, .87*r), (.84, r), (1, r)], 8, tau/16)
+        for j in range(8):
+            a = tau*j/8
+            u, v = sin(a), cos(a)
+            lancet(x+.924*r*u, y-.163, z+.924*r*v, .351*r, .158, "ffad35", a)
+            m.box(x+r*u, y-.45, z+r*v, r*.208, .267, r*.208, granite[2], .038)
+        for level in (y-.197, y):
+            m.strip((x, level, z), (x, level+.043, z), m.brass,
+                    [(0, r), (1, r*1.08)], 8, tau/16)
+        with finish("Alloy"):
+            m.strip((x, y+.034, z), (x, y+1.31*r, z), "4a5151",
+                    [(0, r*1.13), (.17, r*.836), (.69, r*.323), (1, .018)], 8, tau/16)
     for s in (-1, 1):
-        for i in range(3):
-            horn(s*(1.027+i*.055), .026, .175+i*.243, -s, 1.203-.207*i, bone)
-        for j in range(12):
-            x, z = s*m.rand(.677, 1.252), m.rand(.206, .796)
-            m.stone(x, .058, z, .122, .172, m.pick(("bd8849", "8e774d", "ac8044")))
+        with finish("Alloy"):
+            for j in range(30):
+                a, r = m.rand(0, tau), m.rand(.018, .312)
+                m.rubble(s*(.966+r*cos(a)), .044, .538+r*sin(a), m.rand(.059, .118),
+                         .316-.78*r, m.pick(("bd8849", "ad7941", "f4c968", "dbac51", "bb8f4e")))
+            for j in range(16):
+                a, r = m.rand(0, tau), m.rand(.182, .315)
+                drum(s*(.966+r*cos(a)), .538+r*sin(a), .024, .376-.813*r, .056,
+                     m.pick(("c0975a", "daa74c", "f5cd73")), 7)
+    # A bronze-bound coffer open on top of the left hoard.
+    m.box(-.98, .179, .462, .434, .227, .264, m.post, .022)
+    m.box(-.98, .38, .344, .434, .209, .047, m.wood, .026)
+    for x in (-1.132, -.828):
+        m.box(x, .174, .462, .042, .241, .281, m.iron)
+        m.box(x, .392, .344, .042, .209, .066, m.iron)
+    m.box(-.98, .311, .601, .071, .082, .029, m.brass)
+    with finish("Alloy"):
+        for j in range(13):
+            m.rubble(m.rand(-1.138, -.83), .389, m.rand(.409, .54), .059, m.rand(.036, .107),
+                     m.pick(("c59149", "eac468", "daa756")))
 
 
 def forest_glen():
-    forest = ("4c5d3d", "616743", "725a39", "817444")
-    court(forest)
-    for x, z, h in ((-1.024, -.484, 1.654), (-.396, -.495, 1.294), (.151, -.554, 1.853),
-                    (.945, -.499, 1.541), (-1.077, .375, 1.164), (1.037, .466, .988)):
-        taper((x, .021, z), (x, h, z), .169, .033, m.bark)
-        for j in range(4):
-            y = h*(.238+.167*j)
-            r = .326-.045*j
-            m.strip((x, y, z), (x, y+h*.391, z), m.pick(("385944", "48694d", "517554")),
-                    [(0, r*.87), (.18, r), (.67, .516*r), (1, .029)], 9, j, .121)
-        for i in range(5):
-            t = i*tau/5
-            u, v = cos(t), sin(t)
-            taper((x, .423, z), (x+.291*u, .042, z+.287*v), .081, .046, m.wood, 5)
-    # Paired tusks frame the hollow in the old grove.
+    # Old conifers close around the hollow, with a sunken trail between the tusks.
+    for x, z, h, r in ((-.983, -.475, 1.94, .437), (-.296, -.578, 1.579, .322),
+                       (.242, -.571, 2.211, .337), (.945, -.499, 1.736, .384),
+                       (-1.077, .375, 1.254, .317), (1.037, .466, 1.117, .322)):
+        grove.conifer(x, z, h, r)
+    for i in range(6):
+        m.box(m.rand(-.074, .074), 0, -.116+i*.151, .532, .053, .16, m.pick(m.granite), .05)
     for s in (-1, 1):
         horn(s*.646, .081, -.229, -s, .792, bone)
-        for j in range(15):
-            x, z = s*m.rand(.717, 1.286), m.rand(.042, .733)
-            m.stone(x, .049, z, .154, m.rand(.14, .356), m.pick(forest))
-    for i in range(5):
-        m.rod((-.553, .151+i*.137, -.55), (.482, .167+i*.139, -.436), .094, m.bark, 7)
+        for j in range(8):
+            x, z = s*m.rand(.774, 1.216), m.rand(.042, .733)
+            with finish("Earth"):
+                m.stone(x, 0, z, .161, .132, m.pick(m.moss))
+            grove.tuft(x, .086, z, m.rand(.134, .219), count=5)
+        with finish("Bark"):
+            grove.limb([(s*.828, 0, -.398, .161), (s*.629, .376, -.379, .129),
+                        (s*.528, .572, -.352, .113), (s*.372, .728, -.305, .092),
+                        (s*.143, .81, -.286, .068), (-s*.158, .768, -.269, .035)], "654838")
+        grove.ivy(s*.304, .829, -.134, .325)
     portal(m.granite, .304, .353, -.219)
 
 
+def treasury_court(colors):
+    """Split threshold flags and fallen masonry bordering the worn approach."""
+    court(colors)
+    for j in range(6):
+        w = m.rand(.216, .428)
+        for x, width in ((-.37+w/2, w), (w/2, .74-w)):
+            m.box(x, 0, .009+j*.144, width-.012, m.rand(.054, .081), .141, m.pick(colors), .034)
+    for s in (-1, 1):
+        for i in range(7):
+            x = s*m.rand(.682, 1.24)
+            z = m.rand(.351, .764)
+            with finish("Earth"):
+                m.stone(x, .043, z, .132, .126, m.pick(("484b32", "697047", "685940")), n=5)
+
+
 def dwarven_treasury():
-    court(m.granite)
-    # Vault door of concentric iron and copper plates with radial locking bars.
-    for i in range(6):
-        w = 2.301-i*.149
-        m.box(0, .231*i, -.547, w, .231, .643, m.pick(chalk))
-        m.box(0, .217+.231*i, -.547, w+.04, .037, .706, basalt[2])
-    for i, (r, c) in enumerate(((.526, m.iron), (.434, m.brass), (.358, shadow), (.279, m.iron), (.153, m.brass))):
-        z = -.241+i*.036
-        m.rod((0, .619, z), (0, .619, z+.051), r, c, 16)
-    for i in range(12):
-        t = i*tau/12
-        u, v = cos(t), sin(t)
-        m.beam((.172*u, .619+.172*v, -.082), (.372*u, .619+.372*v, -.082), .044, m.brass)
+    stone = ("655e5a", "776c64", "88847f", "6d6862")
+    copper = ("995e37", "ad8049", "8f613c", "be965e")
+    treasury_court(stone)
+    # Deep barrel vault under a saddle of rock, braced by splayed buttresses.
+    m.box(0, .023, -.576, 2.441, .987, .597, basalt[2])
+    m.rod((0, .714, -.892), (0, .714, -.301), .707, basalt[1], 28)
+    for z in (-.789, -.529, -.232):
+        m.arch(0, .71, z, .743, 17, stone, .186)
     for s in (-1, 1):
-        x = .997*s
-        pier(x, -.37, 1.138, chalk, .237)
-        drum(x, -.37, 1.088, .112, .325, m.brass, 8)
-        m.strip((x, 1.199, -.37), (x, 1.536, -.37), bronze[1], [(0, .328), (.427, .29), (1, .084)], 8)
-        m.crate(x, .414, .566, .473, "crystal")
-        for i in range(5):
-            m.box(x-.198+.099*i, .379, .733, .093, .066, .17, m.brass)
-    m.box(0, 1.397, -.552, 1.638, .137, .727, m.granite[0])
-    for j in range(7):
-        x = (j-3)*.225
-        m.box(x, 1.534, -.552, .213, .07, .662, m.pick(chalk))
-        for s in (-1, 1):
-            m.box(x, 1.597, -.552+s*.276, .193, .037, .058, m.brass)
-    for s in (-1, 1):
-        m.beam((0, 1.623, -.765), (s*.464, 1.623, -.552), .066, m.brass)
-        m.beam((0, 1.623, -.339), (s*.464, 1.623, -.552), .066, m.brass)
-    m.strip((0, 1.601, -.552), (0, 1.814, -.552), bronze[1], [(0, .196), (1, .023)], 6)
+        cairn(s*1.013, -.548, 1.419+s*.16, .382, stone)
+        for j in range(7):
+            m.box(s*.683, .175*j, -.242, .367, .172, .36, m.pick(stone), .036)
+        for j in range(6):
+            w = .461-.027*j
+            z = .266-j*.071
+            m.box(.917*s, .072+.211*j, z, w, .211, .525, m.pick(stone), .036)
+            m.box(.917*s, .255+.211*j, z, w+.04, .052, .558, basalt[0])
+        x = .91*s
+        m.box(x, 1.354, -.154, .369, .203, .393, stone[1], .05)
+        # A pair of open furnace vents, with a heavy cast iron cap.
+        with finish("Alloy"):
+            for dx in (-.1, 0, .1):
+                m.box(x+dx, 1.55, -.154, .052, .187, .26, "645046")
+            m.box(x, 1.723, -.154, .376, .079, .368, copper[0])
+            m.strip((x, 1.796, -.154), (x, 1.951, -.154), "49504a",
+                    [(0, .245), (.61, .128), (1, .088)], 4, tau/8)
+        with finish("Glow"):
+            m.box(x, 1.56, -.154, .284, .166, .197, "ce702e")
+        for j in range(4):
+            m.stone(s*m.rand(1.122, 1.263), .023, m.rand(-.19, .496), .177,
+                    m.rand(.271, .739), m.pick(stone))
+        # Bronze-bound payroll coffers and exposed ingots under the abutments.
+        x = .86*s
+        m.crate_frame(x, .093, .647, .511, .336, False)
+        with finish("Alloy"):
+            for k in (-1, 1):
+                m.box(x+k*.173, .085, .647, .044, .245, .382, "51463c")
+            m.box(x, .139, .647, .496, .149, .316, "655136")
+            for i in range(7):
+                m.strip((x-.169+.11*(i%4)+.051*(i//4), .277+.058*(i//4), .647),
+                        (x-.169+.11*(i%4)+.051*(i//4), .345+.058*(i//4), .647),
+                        m.pick(("c79144", "ad7941", "edb654")), [(0, .073), (1, .061)], 4, tau/8, aspect=2.73)
+
+    # The toothed rim sits behind the projecting jambs. Six sliding bolts
+    # run in dark channels between the iron door and the wheel boss.
+    with finish("Alloy"):
+        def disk(r, z, c):
+            m.rod((0, .678, z-.048), (0, .678, z), r, c, 32)
+        for r, z, c in ((.615,-.259,"342f2c"), (.578,-.225,"835c41"), (.509,-.204,"393936"),
+                        (.445,-.181,"6e5c4a"), (.397,-.163,"403c3b"), (.339,-.152,"4d5051")):
+            disk(r, z, c)
+        for j in range(24):
+            a = tau*j/24
+            def pos(r, z):
+                return r*cos(a), .678+r*sin(a), z
+            m.beam(pos(.432,-.166), pos(.482,-.166), .06, m.pick(copper))
+            m.rod(pos(.542,-.234), pos(.542,-.201), .021, "c89a64", 6)
+            if j%4 == 0:
+                m.beam(pos(.115,-.13), pos(.357,-.13), .082, "272b2c")
+                m.beam(pos(.095,-.103), pos(.348,-.103), .051, "b78d59")
+                m.beam(pos(.257,-.097), pos(.306,-.097), .085, "84664e")
+        disk(.167, -.081, "65462f")
+        disk(.116, -.055, "bc9057")
+        disk(.069, -.035, "524337")
 
 
 def medusa_stores():
-    court(chalk)
-    m.wall(-1.233, -.756, 2.466, 8, ruin=True)
-    for i, h in enumerate((.857, 1.34, 1.396, 1.396, 1.34, .498)):
-        x = (i-2.5)*.484
-        pier(x, -.332, h, chalk, .133)
-    m.box(0, 1.336, -.371, 1.884, .172, .547, chalk[0])
+    stone = ("a1927e", "84796a", "b3ad99", "89857b", "b5a68d")
+    treasury_court(stone)
+    # A colonnaded storehouse, its western aisle collapsed. The portico
+    # shelters a dark, barred recess behind four surviving limestone shafts.
+    m.box(.07, .033, -.672, 2.095, 1.163, .403, "635c52")
+    portal(stone, .29, .544, -.432, True)
     for s in (-1, 1):
-        for j in range(5):
-            x = j*.201
-            m.beam((s*x, 1.892-.394*x, -.367), (s*(x+.198), 1.814-.394*x, -.367),
-                   .116, m.pick(chalk), 4.813)
-        m.beam((s*.986, 1.533, -.087), (0, 1.912, -.087), .049, m.brass)
+        for i in range(8):
+            m.box(.855*s, i*.145, -.473, .566, .142, .142, m.pick(stone), .034)
+        m.wall(s*1.276, -.684, .812, 5 if s > 0 else 2, True, ruin=True)
+    for x, z, h in ((-.872,-.211,1.235), (-.369,-.211,1.235), (.369,-.211,1.235),
+                    (.872,-.211,1.235), (-1.145,.559,.314), (1.183,.519,.772)):
+        m.box(x, .037, z, .359, .109, .361, m.pick(stone), .035)
+        drum(x, z, .139, .083, .157, stone[2])
         for i in range(4):
-            x, z = s*(.775+.384*(i%2)), .174+.402*(i//2)
-            h = m.rand(.392, .687)
-            m.strip((x, .062, z), (x, h, z), m.pick(("a76747", "805059", "814b38")),
-                    [(0, .092), (.496, .184), (.692, .167), (.85, .082), (.955, .092), (1, .138)], 11)
-            drum(x, z, h-.023, .044, .147, m.brass)
-            drum(x, z, h+.017, .011, .107, shadow)
-            for a in (-1, 1):
-                m.rod((x+a*.135, h*.586, z), (x+a*.182, h*.83, z), .027, m.brass, 5)
-                m.rod((x+a*.182, h*.83, z), (x+a*.077, h*.947, z), .027, m.brass, 5)
-    m.face([(-.84, 1.486, -.224), (.84, 1.486, -.224), (0, 1.838, -.224)], basalt[1])
-    lantern(0, 1.481, -.128, .117, amethyst)
-    portal(basalt, .263, .554, -.554, True)
+            y = .217+(h-.217)*i/4
+            taper((x,y,z), (x,y+(h-.217)/4-.003,z), .119-i*.006, .113-i*.006, m.pick(stone), 12)
+        if h > 1:
+            for i in range(10):
+                a = i*tau/10
+                m.rod((x+.113*cos(a),.218,z+.113*sin(a)), (x+.09*cos(a),1.136,z+.09*sin(a)),
+                      .017, stone[2], 5)
+            taper((x,1.117,z), (x,1.199,z), .093, .169, stone[0], 10)
+            m.box(x, 1.199, z, .358, .087, .358, stone[2], .018)
+    # Chipped cornice, alternating triglyphs, a recessed tympanum and tiled pitches.
+    for i in range(7):
+        m.box((i-3)*.318, 1.277, -.476, .316, .19, .759, m.pick(stone), .029)
+        for j in range(3):
+            m.box((i-3)*.318+.041*(j-1), 1.296, -.083, .032, .153, .059, stone[3])
+    m.box(0, 1.465, -.472, 2.376, .071, .862, stone[2])
+    for z in (-.127, -.824):
+        m.face([(-1.106,1.511,z),(1.106,1.511,z),(0,1.971,z)][::1 if z > -.25 else -1], "74685e")
+    for s in (-1, 1):
+        for j in range(9):
+            z = -.857+j*.088
+            m.beam((0,1.982,z), (s*1.162,1.511,z), .102, m.pick(("684439", "865743", "725045")))
+        for i in range(5):
+            x = i*.232
+            m.beam((s*x,1.989-.407*x,-.076), (s*(x+.231),1.896-.407*x,-.076), .123, m.pick(stone))
+    # Gorgoneion, deeply set eyes and writhing stone locks on the pediment.
+    m.strip((0,1.708,-.146), (0,1.708,-.032), stone[2], [(0,.143),(.65,.124),(1,.076)], 10, aspect=1.168)
+    for s in (-1, 1):
+        with finish("Glow"):
+            m.box(.05*s, 1.712, -.028, .048, .022, .021, "bdb17a")
+        for i in range(3):
+            x = .104+.048*i
+            m.rod((s*.083,1.79,-.08), (s*x,1.845-i*.054,-.074), .026, stone[0], 6)
+            m.rod((s*x,1.845-i*.054,-.074), (s*(x+.106),1.764-i*.063,-.071), .028, stone[2], 6)
+    for x, z, h in ((-.79,.34,.491), (-.69,.67,.361), (.707,.54,.564), (.944,.262,.438)):
+        m.strip((x,.081,z), (x,h,z), m.pick(("8e6044", "805444", "754738")),
+                [(0,.068),(.48,.131),(.68,.119),(.81,.057),(.97,.057),(1,.081)], 10)
+        drum(x, z, h, .009, .063, shadow)
+        for s in (-1, 1):
+            m.rod((x+.109*s,h*.68,z), (x+.142*s,h*.851,z), .014, "ad7b5b", 5)
+            m.rod((x+.142*s,h*.851,z), (x+.05*s,h*.946,z), .014, "ad7b5b", 5)
+    with finish("Earth"):
+        for i in range(14):
+            x, z = m.rand(-1.095, -.621), m.rand(-.687, -.197)
+            m.stone(x, 1.49+.391*(1.164+x), z, .104, .138, m.pick(m.moss), n=6)
+
+
+def scale_cupola(x, y, z, r, h, depth, count):
+    """Raised scalloped copper sheets overlap the lower edge of each course."""
+    patina = ("446961", "3e5a56", "4f766c", "58726a", "45625f")
+    with finish("Alloy"):
+        profile = [(0,1),(.085,1.04),(.24,.927),(.467,.868),(.677,.656),(.851,.319),(1,.127)]
+        m.strip((x,y,z), (x,y+h,z), "304b48", [(t,r*w) for t,w in profile], count, aspect=depth)
+        for j in range(1,len(profile)-1):
+            t, w = profile[j]
+            u, v = profile[j+1]
+            def pt(a, height, radius):
+                return x+r*radius*cos(a), y+h*height, z+depth*r*radius*sin(a)
+            for i in range(count):
+                a, b = tau*i/count, tau*(i+1)/count
+                tip = pt((a+b)*.5,t-.047,w+.046)
+                c = m.pick(patina)
+                left, right = pt(a,t,w+.017), pt(b,t,w+.017)
+                head = pt((a+b)*.5,u,v+.028)
+                m.face([head,right,tip,left], c)
+                m.face([left,pt(a,u,v+.016),head], c, .86)
+                m.face([head,pt(b,u,v+.016),right], c, 1.116)
+                if i%4 == 0:
+                    m.rod(left, pt(a,u,v+.016), .014, "ad8255", 5)
+        m.strip((x,y+h-.035,z), (x,y+h+.25,z), "bc9055",
+                [(0,.083),(.215,.087),(.356,.039),(.589,.055),(1,.006)], 9)
 
 
 def naga_bank():
-    court(chalk)
-    # A bronze scale vault and two matching open rotundas.
-    m.box(0, .016, -.546, 2.261, .868, .622, chalk[2])
-    m.box(0, .816, -.539, 2.414, .144, .768, chalk[0])
-    portal(bronze, .284, .483, ironwork=True)
+    stone = ("766b5c", "b19e7f", "938674", "a99980")
+    treasury_court(stone)
+    m.box(0, .051, -.541, 2.337, 1.039, .613, stone[0])
+    portal(stone, .29, .541, -.188, True)
+    for j in range(11):
+        x = (j-5)*.212
+        m.box(x, .944, -.531, .209, .134, .698, m.pick(stone), .017)
+        m.box(x, .961, -.147, .129, .147, .097, stone[1])
     for s in (-1, 1):
-        pier(.568*s, -.316, .858, chalk)
         for i in range(3):
-            x = s*(.674+.178*i)
-            lancet(x, .239, -.235, .107, .455, ice)
-        for i in range(7):
-            t = i*tau/7
-            pier(s*.976+.296*cos(t), .397+.295*sin(t), .844, chalk, .063)
-        lantern(s*.976, .124, .399, .176, ice)
-    for x, z, y, r, h, aspect in ((0, -.537, .943, 1.233, .812, .324),
-                                   (-.976, .396, .843, .396, .364, 1), (.976, .396, .843, .396, .364, 1)):
-        for i in range(5):
-            t, u = i/5, (i+1)/5
-            a, b = r*cos(t*tau/4), max(.026, r*.941*cos(u*tau/4))
-            m.strip((x, y+t*h, z), (x, y+u*h, z), m.pick(bronze),
-                    [(0, a), (.217, a), (1, b)], 16, aspect=aspect)
-        drum(x, z, y+h-.038, .141, .067, m.brass)
+            x = s*(.526+.256*i)
+            lancet(x, .219, -.234, .193, .601, "99bcb0")
+            m.box(x, .162, -.176, .208, .061, .142, stone[2])
+            taper((x+.116*s,.094,-.189), (x+.116*s,.956,-.189), .067, .046, stone[3], 8)
+        x, z = .965*s, .399
+        drum(x,z,.061,.161,.409,stone[0],12)
+        drum(x,z,.212,.063,.425,stone[2],12)
+        for j in range(6):
+            a = tau*j/6
+            u, v = x+.302*cos(a), z+.302*sin(a)
+            m.strip((u,.269,v), (u,.884,v), m.pick(stone),
+                    [(0,.087),(.154,.085),(.222,.047),(.809,.042),(.918,.088),(1,.097)], 8)
+            drum(u,v,.364,.044,.068,m.brass,8)
+        drum(x,z,.863,.114,.395,stone[1],12)
+        drum(x,z,.951,.047,.406,m.brass,12)
+        drum(x,z,.256,.298,.112,stone[0],8)
+        drum(x,z,.522,.085,.179,m.brass,8)
+        lantern(x,.585,z,.114,"89c3ad")
+        scale_cupola(x,.994,z,.408,.464,1,16)
+    m.box(0,1.081,-.522,2.411,.117,.791,stone[2])
+    scale_cupola(0,1.184,-.505,1.168,.884,.352,32)
 
 
 MODELS = {

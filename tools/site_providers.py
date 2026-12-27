@@ -2,6 +2,7 @@
 from functools import partial
 from math import cos, sin, tau
 
+import site_groves as grove
 from site_art import (
     bark, barrel, beam, box, brass, coal, finish, iron, m, oak, pick, post,
     rand, rod, roof, rubble, stone, strip, timber, wood,
@@ -123,42 +124,31 @@ def garden():
         for side in (-1, 1):
             box(x, 0, z+.374*side, .845, .154, .095, pick(m.limestone), .044)
             box(x+.368*side, 0, z, .088, .149, .686, pick(m.limestone), .049)
-        box(x, 0, z, .71, .107, .71, "43312d")
-        for i in range(29):
-            a, b = x+rand(-.293, .293), z+rand(-.295, .295)
-            h = rand(.144, .346)
-            stone(a, .087, b, .114, h, pick(("426a45", "769239", "3e7751")), 1)
-            with finish("Glow"):
-                stone(a, h+.062, b, .049, .064, pick(("c371da", "ec97a5", "f7cc63")))
-    # An espalier of gilded fruit arches above the herb beds.
-    beam((-.48, .064, -.447), (-.47, .684, -.423), .121, timber)
-    for i in range(9):
-        t = i*tau/9
-        end = -.364+.323*cos(t), rand(.963, 1.66), -.43+.26*sin(t)
-        beam((-.47, .652, -.423), end, .074, post)
-        for j in range(5):
-            a, b, c = end[0]+rand(-.139, .144), end[1]+rand(-.13, .11), end[2]+rand(-.131, .127)
-            stone(a, b, c, .201, rand(.202, .353), pick(("2a705f", "55965e", "79a952")), .985)
-            if j%2 == 0:
+        with finish("Earth"):
+            box(x, 0, z, .71, .107, .71, "614633")
+        for i in range(15):
+            a, b = x+rand(-.274, .274), z+rand(-.265, .265)
+            size = rand(.117, .196)
+            grove.tuft(a, .097, b, size, grove.fern if i%3 else grove.oak)
+            if i%2:
                 with finish("Glow"):
-                    stone(a, b-.046, c+.135, .068, .117, "ffc735", .94)
-
+                    stone(a, size+.043, b, .046, .078, pick(("c899b8", "ec9789", "f7cc63")), n=5)
+    grove.elder(-.447, -.461, 1.908, .423, enchanted=True)
     # A flowering timber trellis over the east bed. Leave the paving to its south clear.
-    for z in (-.726, -.206):
-        arch = [(.48+.354*cos(i*tau/20), .591+.373*sin(i*tau/20), z) for i in range(11)]
-        for foot in (arch[0], arch[-1]):
-            beam((foot[0],.1,z), foot, .071, timber)
-        for a, b in zip(arch, arch[1:]):
-            beam(a, b, .067, oak)
-    for i in range(1,10,2):
-        t = i*tau/20
-        x, y = .48+.354*cos(t), .591+.373*sin(t)
-        beam((x,y,-.8), (x,y,-.132), .05, timber)
-        for j, z in enumerate((-.72, -.45, -.19)):
-            stone(x, y-.024, z, .093, .115, pick(("36754c","599351")), 1, n=5)
-            if (i//2 + j) % 2 == 0:
-                with finish("Glow"):
-                    stone(x, y+.059, z, .063, .081, pick(("e38abf","f7cc63")), .95, n=5)
+    with finish("Bark"):
+        for z in (-.726, -.206):
+            arch = [(.48+.354*cos(i*tau/20), .591+.373*sin(i*tau/20), z) for i in range(11)]
+            for foot in (arch[0], arch[-1]):
+                beam((foot[0], .1, z), foot, .071, timber)
+            for a, b in zip(arch, arch[1:]):
+                beam(a, b, .067, oak)
+        for i in range(1, 10, 2):
+            t = i*tau/20
+            x, y = .48+.354*cos(t), .591+.373*sin(t)
+            beam((x, y, -.8), (x, y, -.132), .05, timber)
+            for z in (-.72, -.45, -.19):
+                grove.tuft(x, y, z, .143, count=5)
+            grove.ivy(x, y, -.181, rand(.186, .492))
 
 
 def warehouse(resource):

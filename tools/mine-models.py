@@ -1,7 +1,9 @@
 """Build the original mine, deposit and obelisk GLBs. Requires Python 3.11+ and NumPy.
 
 Run python tools/mine-models.py .shots/mines53/objects and inspect the output before copying it
-into models/objects. Coordinates are glTF Y-up, +Z front. One unit per tile. The mine occupies 3 by 2 tiles. Its entrance lies one row beyond its front (ADR-599).
+into models/objects. Coordinates are glTF Y-up, +Z front. One unit per tile. The mine occupies 3 by 2
+tiles with an adjacent entrance on its southern edge. Lodes fit 150–170 px at travel zoom and are
+capped at 10,000 triangles, below the 54,000–72,000 quarter-block planning range.
 """
 import argparse
 from contextlib import contextmanager
@@ -827,15 +829,93 @@ def shards(x, y, z, size, dead=False):
               [(0, .208*size), (.72, .259*size), (1, .023*size)], 5, a)
 
 
+# The ten lodes share the fractured bedding, surface sampling and mineral habits of
+# the natural outcrops. Keep their unlit host rock distinct from the product shaders.
+host = {
+    "ore": ("6e625d", "544948", "735748", "584e4d", "726f6d"),
+    "gold": ("474346", "635f5c", "524e46", "7f7061"),
+    "mercury": ("875440", "78594e", "9c7461", "67423c", "5a4741"),
+    "crystal": ("544e58", "484550", "6e6369", "777176"),
+    "sulfur": ("726656", "7a6a4e", "635e51", "958672"),
+}
+
+
+def lode(kind, working=False, ruin=False):
+    """Folded ridge with a scooped working face. The southern centre stays open."""
+    from mineral_parts import prism, slab, surface
+    from obstacle_parts import Patch, paint
+
+    patch = Patch(dict(model=kind, planning=54000, intake=10000, bottom=0, family="outcrop"))
+    tones = host[kind]
+    # The crest follows a different geological fault at each deposit. Leave the
+    # right bank clear for the kiln or the hoist as soon as the mine is opened.
+    crest = dict(gold=-.31, crystal=-.64, ore=.52, sulfur=-.73, mercury=.21)[kind]
+    end = .17 if working else 1.07
+    for i in range(6):
+        x = -1.08+i*(end+1.08)/5
+        z = rand(-.59, -.41)
+        high = .57+.52*max(0, 1-abs(x-crest)*.97)+rand(-.16, .12)
+        slab(patch, [x, 0, z], (rand(.31, .49), high, rand(.32, .51)),
+             paint(pick(tones)), n=11, slope=rand(-.25, .17), lean=rand(-.24, .21))
+    # Exposed toes and fractured wedges, in staggered fans rather than terraces.
+    for i in range(9 if working else 17):
+        x = rand(-1.22, end)
+        z = rand(-.26, .29 if working else .57)
+        w = rand(.16, .42)
+        h = (.44-.37*z)*rand(.57, 1.25)
+        slab(patch, [x, 0, z], (w, h, w*rand(.61, 1.24)), paint(pick(tones)),
+             n=8, slope=rand(-.31, .23), moss=.12 if kind != "sulfur" else 0)
+    # Anchor every growth to the actual facets of the new slope.
+    hit = surface(patch)
+    points = np.array(patch.points)
+    for indices in patch.faces["bedded"]:
+        tri = points[list(indices)]
+        vertices = tri[:, :3].copy()
+        vertices[:, 0] = np.clip(vertices[:, 0], -1.43, 1.43)
+        vertices[:, 1] = np.maximum(0, vertices[:, 1])
+        vertices[:, 2] = np.clip(vertices[:, 2], -.925, .88)
+        faces.append((vertices, (tri[:, 3:6].mean(0)/255)**2.2, rock))
+
+    pockets = [(-.98, -.42), (-.58, -.12), (-.23, .08), (-1.09, .16)]
+    if not working:
+        pockets += [(.41, -.41), (.75, -.15), (.95, .29), (.55, .46), (-.77, .44)]
+    for cx, cz in pockets:
+        scale = rand(.72, 1.26)
+        count = (6 if kind == "crystal" else 11) + rng.randrange(-2, 3)
+        for k in range(count):
+            a = rand(-.22, .22)
+            x, z = cx+a, cz+a*.5+rand(-.107, .107)
+            contact = hit(np.array([x, 0, z]))
+            if contact is None:
+                continue
+            root, normal = contact
+            size = scale*rand(.055, .119)
+            if kind == "crystal":
+                axis = unit(normal*.41+[rand(-.72, .62), .84, rand(-.25, .69)])
+                size = min(size, .095 if root[1] > .94 else .146)
+                prism(patch, root, axis, size*rand(1.89, 3.18), size*.54,
+                      paint(pick(dark_shards if ruin else ruby)), chipped=k%4 == 2)
+            else:
+                finish = pick(minerals[kind]) if k%4 else pick(tones)
+                rubble(x, max(.012, root[1]-.041), z, size, size*rand(.62, 1.57), finish, rand(.45, .96))
+    if kind == "crystal":
+        points = np.array(patch.points)
+        for indices in patch.faces.get("crystal", []):
+            tri = points[list(indices)]
+            faces.append((tri[:, :3], (tri[:, 3:6].mean(0)/255)**2.2, ruby[0]))
+
+    # Fallen fragments concentrate in the runnels beside the working area.
+    for j in range(3 if working else 7):
+        x = rand(-1.13, -.42) if working else pick([-1, 1])*rand(.42, 1.09)
+        z = rand(.24, .4 if working else .69)
+        for i in range(9):
+            r = rand(.04, .119)
+            rubble(x+rand(-.19, .19), .024, z+rand(-.134, .134), r, r*rand(.74, 1.56),
+                   pick(tones if i%3 else minerals[kind]), rand(.53, .87))
+
+
 def crystal_face(ruin):
-    rock_face("crystal", (
-        (-1.392, 1.36, -.913, -.305, .411, .488, limestone, 10, 1),
-        (-1.385, .657, -.903, .176, .022, .50, granite, 7, 2),
-        (-1.38, -.612, .026, .66, 0, .283, limestone, 3, 0),
-    ))
-    for x, y, z in [(-.947, .491, -.149), (-.36, .511, -.212), (.254, .049, .253),
-                    (-.424, .058, .297), (-1.145, .286, .473)]:
-        shards(x, y, z, rand(.176, .267) if ruin else rand(.227, .344), ruin)
+    lode("crystal", working=True, ruin=ruin)
 
 
 def derrick(ruin):
@@ -870,8 +950,9 @@ def derrick(ruin):
 def crystal_stock(ruin):
     table(-.852, .761, .729, .335)
     if not ruin:
-        for i in range(3):
-            shards(-1.068+i*.211, .302, .734, .145)
+        shards(-1.031, .302, .72, .192)
+        shards(-.735, .302, .796, .106)
+        load(-.812, .311, .656, .233, .107, dark_shards, 6, .055)
         crate(.609, .636, .416, .394, "crystal")
     barrel(1.142, .643)
     wall(1.282, -.335, .98, 2, True, ruin=ruin)
@@ -1007,15 +1088,7 @@ def kiln(x, z, ruin):
 
 
 def sulfur_face(ruin):
-    rock_face("sulfur", (
-        (-1.41, 1.344, -.916, -.608, .436, .466, limestone, 9, 2),
-        (-1.413, .312, -.89, -.118, .152, .376, limestone, 6, 0),
-        (-1.402, -.393, -.421, .228, 0, .264, granite, 4, 1),
-    ))
-    for j in range(25):
-        x = rand(-1.257, .158)
-        rubble(x, .514, rand(-.521, -.186), rand(.097, .169), rand(.143, .223), pick(ochre))
-    load(-.526, .291, .088, .711, .291, ochre, 10, .094)
+    lode("sulfur", working=True, ruin=ruin)
 
 
 def sulfur_kiln(ruin):
@@ -1036,51 +1109,51 @@ def sulfur_stock(ruin):
     wall(.928, .84, .445, 2, ruin=ruin)
 
 
+def log_lot(x, z, count, length, radius, yaw):
+    """Fresh cuts, dark checks and ragged bark. Exposed ends stagger across the stack."""
+    for row in range(count):
+        for i in range(count-row):
+            span = (2*i-count+row+1)*radius
+            y = .043+radius*(1+row*1.72)
+            r = radius*rand(.84, 1.018)
+            tilt = yaw+rand(-.05, .05)
+            axis = np.array([sin(tilt), rand(-.021, .021), cos(tilt)])
+            centre = np.array([x+span*cos(yaw), y, z-span*sin(yaw)])
+            a, b = centre-axis*length*rand(.39, .51), centre+axis*length*rand(.35, .57)
+            side = unit(np.cross([0, 1, 0], axis))
+            up = unit(np.cross(axis, side))
+            strip(a, b, pick((log_tints[0], log_tints[3], log_tints[4])),
+                  [(0, r*.94), (.48, r), (1, r*.97)], 10, rand(0, tau), .035)
+            grain = rand(.56, .96)
+            for k, scale in enumerate((.875, .657, .56, .31)):
+                ring = [b+axis*(.009+.002*k)+r*scale*(side*cos(t*tau/10)+up*sin(t*tau/10))
+                        for t in range(10)]
+                face(ring, log_tints[1], grain*(1 if k%2 == 0 else .75))
+            t = rand(0, tau)
+            edge = b+axis*.018+r*.86*(side*cos(t)+up*sin(t))
+            face([edge, edge+r*.11*(up*cos(t)-side*sin(t)), b+axis*.018], char)
+            if i in (0, count-row-1):
+                for angle in (.83, 1.73, 2.4):
+                    off = r*.95*(up*sin(angle)+side*cos(angle))
+                    rod(a+off, b+off, .082*r, pick((timber, char)), 4)
+
+
 def deposit(kind):
-    if kind == "lumber":
-        # Two high timber stacks, cut ends to the road. Shorter stock sits in front.
-        log_pile(-.717, -.293, 5, 1.231, .139, tiers=5)
-        log_pile(.714, -.338, 5, 1.124, .139, tiers=6)
-        log_pile(-.885, .633, 6, .482, .092, tiers=4)
-        boards(.516, .608, 8, 1.57, .604)
+    if kind != "lumber":
+        lode(kind)
         return
-    seam = minerals[kind]
-    palette = dict(ore=granite, gold=("73645a", "736962", "5f5956"), crystal=granite,
-                   sulfur=limestone, mercury=("ccc2af", "b3ab9e", "c2b9ae"))[kind]
-    # A stepped seam in situ, with a diagonal break and a fan of scree. No buildings.
-    offset = {"mercury": -.44, "ore": .34, "sulfur": -.25, "gold": .068, "crystal": -.14}[kind]
-    count, crest, high = dict(ore=(9, .451, .486), gold=(8, .257, .292), crystal=(9, .336, .396),
-                              mercury=(8, .369, .449), sulfur=(8, .296, .305))[kind]
-    cliff(-1.353, 1.363, -.893, -.076, .014, .604, palette, count, seam, 1)
-    cliff(-.864+offset, .891+offset, -.91, -.448, .49, crest, palette, 6, seam)
-    cliff(-1.371, -.048+offset, -.197, .518, .02, .309, palette, 5, seam, 2)
-    cliff(.069+offset, 1.313, -.192, .32, .012, high, palette, 4, seam, 3)
-    # Expose part of the upper vein on the horizontal shelf, visible at map zoom.
-    if kind != "crystal":
-        for i in range(9):
-            x = offset-.691+.171*i
-            rubble(x, .475+crest, -.67+.069*sin(i*1.6), rand(.084, .132), rand(.08, .141), pick(seam))
-    for j in range(27):
-        x, z = rand(-1.22, 1.23), rand(.413, .761)
-        r = rand(.047, .162)
-        rubble(x, .034, z, r, r*1.22, pick(palette+seam))
-    chunk = {"ore": .124, "sulfur": .094}.get(kind, .117)
-    for i in range(8):
-        x, y, z = (-1.049+i*.284, .567, -.288) if i < 4 else (i*.352-1.397, high*.916, .15)
-        if kind == "crystal":
-            shards(x, y-.065, z, rand(.186, .269))
-        else:
-            load(x, y+.063, z, .419, .367, seam, 10, chunk)
-    if kind == "mercury":
-        for i in range(14):
-            a = rand(-1.03, 1.081)
-            rubble(a, .129, rand(.42, .797), .054, rand(.051, .098), silver)
-    for i in range(6):
-        x = -.984+i*.417
-        if kind == "crystal":
-            shards(x, .062, .64, .226)
-        else:
-            load(x, .142, .656, .373, .329, seam, 6, chunk)
+    log_lot(-.68, -.196, 6, 1.241, .123, -.127)
+    log_lot(.73, -.31, 5, 1.029, .122, .16)
+    log_lot(.83, .568, 4, .447, .112, -.27)
+    # Waney slabs and dunnage, shifted by hand. Keep the centre of the apron low.
+    for i in range(5):
+        a = -.682+rand(-.078, .094)
+        for j in range(2 if i < 4 else 1):
+            box(a, .044+i*.067, .578+j*.169+rand(-.048, .038), rand(.91, 1.27),
+                .053, .161, pick((plank, log_tints[2], heart)))
+    for s in (-1, 1):
+        for x, z in [(-.68, -.12), (.73, -.26)]:
+            beam((x+s*.61, .03, z), (x+s*.694, rand(.51, .77), z+.057), .071, post)
 
 
 def wreck():
@@ -1273,6 +1346,21 @@ def export(folder, name, faction=None):
             uv[wood_mask] = np.stack([(points * direction[:, None, :]).sum(2) for direction in (u, v)], axis=2)
             colors[wood_mask] *= 1.28
             colors[finishes == "timber"] *= 1.52
+        object_finishes.deposit_uv(name, p, ns, finishes, uv)
+        if name.startswith("object_deposit_") or name.endswith(("_sulfur", "_crystal")):
+            # Soaked lower courses and ochre runoff in the crevices. Preserve the
+            # individual product shaders, keeping their best highlights on the crests.
+            x, y, z = np.moveaxis(p, 2, 0)
+            damp = np.clip(1-3.1*y+.15*np.sin(9*x+2*z), 0, 1)
+            stain = .89+.113*np.sin(18*x+7*z+4*y)*np.sin(9*z-7*y)-.29*damp
+            colors[structure] *= stain[structure, :, None]
+            colors[finishes == "Timber"] *= [.63, .59, .54]
+            colors[finishes == "timber"] *= [.42, .47, .51]
+            colors[finishes == "b70e31"] *= [.48, .43, .52]
+            colors[finishes == "matte"] *= [.71, .66, .53]
+            colors[finishes == "metal"] *= .72
+            if name.endswith("_sulfur"):
+                colors[finishes == "Weathered"] *= [.67, .69, .74]
         if faction:
             # Dust in saw cuts and dark runoff below the working floor. Keep the
             # product, moving parts and particle channels independent of the finish.

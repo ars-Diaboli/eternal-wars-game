@@ -135,7 +135,7 @@ def protected_surface(surface):
     # Neither the rest pose nor the geometric outline represents animated or alpha-tested parts.
     name = surface["material"].lower()
     return (name in {"minemotion", "mineair", "mineheat", "millsaw", "sails", "paddles", "portal", "glow",
-                       "stillwater", "ghostfire", "pickup_fire"}
+                       "stillwater", "ghostfire", "pickup_fire", "rainbow", "water", "cascade", "mana"}
             or surface["cutout"] or name.endswith(("_leaves", "_twigs", "_foliage")))
 
 

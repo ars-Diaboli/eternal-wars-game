@@ -27,6 +27,8 @@ internal static class ObjectMaterials
             {
                 "Sails" or "Paddles" => "site_machinery",
                 "Glow" => "site_glow",
+                "Rainbow" => "site_rainbow",
+                "Water" or "Cascade" or "Mana" => "site_water",
                 "Portal" => "site_portal",
                 "MillSaw" => "mill_saw",
                 "MineMotion" => "mine_motion",
@@ -52,7 +54,12 @@ internal static class ObjectMaterials
                     ResourceName = material.ResourceName,
                     Shader = GD.Load<Shader>($"res://shared/shaders/{shader}.gdshader"),
                 };
-                if (shader == "site_machinery")
+                if (shader == "site_water")
+                {
+                    effect.SetShaderParameter("cascade", material.ResourceName == "Cascade");
+                    effect.SetShaderParameter("mana", material.ResourceName == "Mana");
+                }
+                else if (shader == "site_machinery")
                 {
                     effect.SetShaderParameter("wheel", material.ResourceName == "Paddles");
                 }
@@ -85,9 +92,22 @@ internal static class ObjectMaterials
         }
     }
 
-    // Opt in only meshes unwrapped for these atlases. Permanent gates and mine products use tiled UVs.
+    // Opt in only meshes unwrapped for these atlases by site_uv and deposit_uv.
     public static string? Atlas(string file) => file switch
     {
+        "object_buff_faerie-ring.glb" or "object_buff_clover-field.glb" or "object_buff_rainbow.glb"
+            or "object_bank_forest-glen.glb" or "object_provider_mystical-garden.glb"
+            or "object_training_garden-of-revelation.glb" or "object_training_tree-of-knowledge.glb" => "understory",
+        // Forest Glen above keeps its bark and foliage. The other banks share the courts' masonry.
+        _ when file.StartsWith("object_bank_", StringComparison.Ordinal) => "sepulchre",
+        "object_training_arena.glb" or "object_training_colosseum.glb"
+            or "object_buff_mineral-spring.glb" or "object_buff_magic-well.glb" or "object_buff_mana-vortex.glb"
+            or "object_buff_fountain-of-magic.glb" or "object_buff_fountain-of-youth.glb" => "sepulchre",
+        "object_deposit_lumber.glb" => "timber_relic",
+        "object_deposit_crystal.glb" or "object_deposit_sulfur.glb" or "object_deposit_ore.glb"
+            or "object_deposit_gold.glb" or "object_deposit_mercury.glb"
+            or "object_mine_crystal.glb" or "object_mine_abandoned_crystal.glb"
+            or "object_mine_sulfur.glb" or "object_mine_abandoned_sulfur.glb" => "strata",
         "object_pile_ore.glb" or "object_pile_sulfur.glb" or "object_pile_crystal.glb" => "strata",
         "object_pile_lumber.glb" or "object_pile_mercury.glb" => "timber_relic",
         "object_chest.glb" or "object_loot_mages-chest.glb" or "object_pandoras-box.glb"
@@ -102,6 +122,9 @@ internal static class ObjectMaterials
     private static bool Applies(string file, string surface) => file switch
     {
         "object_pile_mercury.glb" => surface == "Pickup_timber",
+        _ when Atlas(file) == "understory" => surface == "Earth",
+        _ when Atlas(file) == "sepulchre" => surface is "Weathered" or "Timber" or "Alloy" or "Earth",
+        _ when Atlas(file) == "strata" => surface is "Weathered" or "Pickup_matte" or "Pickup_metal",
         _ => surface is "Pickup_matte" or "Pickup_metal" or "Pickup_timber" or "Timber" or "Weathered" or "Alloy",
     };
 

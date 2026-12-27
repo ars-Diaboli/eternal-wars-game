@@ -467,11 +467,12 @@ public partial class MapObjectsView : Node3D
         Sites.AddMotion(_context, known, model, place, cells);
         var light = tier is { } quality ? Palette.ArtifactLight(_context.State.Artifacts, known.Look, quality) : Colors.White;
         var fitTiles = isScenery ? model.RegionTiles : _context.ObjectRegionTiles(known.Definition);
+        var airborne = MapReactions.IsResourceSite(known.Definition) || known.Definition.Id == BuiltInMapObjects.Rainbow;
         foreach (var (source, part) in model.Parts)
         {
             var transform = place * part;
             var mesh = _scenery.ForInstance(source, transform);
-            var finish = MapReactions.IsResourceSite(known.Definition) ? Sites.SiteFinish(mesh) ?? model.Material : model.Material;
+            var finish = airborne ? Sites.SiteFinish(mesh) ?? model.Material : model.Material;
             var look = RegionBatches.MeshLook(mesh, finish, model);
             var sculpted = tier.HasValue && mesh.SurfaceGetMaterial(0) is ShaderMaterial;
             var glow = tier.HasValue && !sculpted ? Glow(light) : null;

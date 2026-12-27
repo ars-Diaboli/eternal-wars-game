@@ -1,10 +1,12 @@
 """Visitable places of learning, trials and astronomy, plus the two-cell prison."""
 from math import cos, sin, tau
 
+import site_groves as grove
 from site_art import (
     arch, bark, beam, box, brass, coal, face, finish, iron, m, oak, pick, post,
-    rand, rod, roof, stone, strip, timber, wall, wood,
+    rand, rod, stone, strip, timber, wood,
 )
+from site_arenas import stadium
 from site_prison import prison
 from site_village import (
     approach, bone, clay, crow, door, grape, hall, indigo, lamp, lime, peacock, spire,
@@ -90,49 +92,6 @@ def marletto():
     bead(x, .461, .702, .091, brass)
 
 
-def stadium(magic):
-    # The open quarter of both rings is the entire SE tile. Carry the sand to the approach.
-    n = 15
-    start, sweep = tau/4+.14, .75*tau-.28
-    sand = "94837f" if magic else "d4ae7c"
-    trim, stonework = (brass, "726d85") if magic else (lime, "af7249")
-    ring(0, 0, 0, .634, .035, sand, 24)
-    for i in range(n+1):
-        a, b = start+sweep*i/n, start+sweep*(i+1)/n
-        h = (.593 if magic else .462) + (.243 if 4 <= i <= 11 else 0)
-        def place(t, r, y):
-            return (r*cos(t), y, r*sin(t))
-        strip(place(a, .771, .036), place(a, .771, h+.062), pick(m.limestone),
-              [(0, .095), (.15, .076), (.866, .057), (1, .082)], 7)
-        if i < n:
-            for j in range(3):
-                r, y = .482+.102*j, .076+.096*j
-                beam(place(a, r, y), place(b, r, y), .114, pick(m.granite if magic else m.limestone))
-            beam(place(a, .773, h-.126), place(b, .773, h-.126), .218, stonework, .569)
-            beam(place(a, .773, h+.024), place(b, .773, h+.024), .114, trim, 1.76)
-        if i%3 == 0:
-            ring(*place(a, .765, h+.071), .085, .117, trim, 8)
-            strip(place(a, .766, h+.174), place(a, .766, h+.45), grape if magic else clay[0],
-                  [(0, .069), (.38, .099), (1, .006)], 6)
-    # A raised focus distinguishes the spell court from the sandy fighting pit.
-    if magic:
-        x, z = -.254, -.254
-        for y, r, col in ((.034, .339, crow[0]), (.101, .279, brass), (.161, .211, crow[1])):
-            ring(x, y, z, r, .067, col)
-        with finish("Alloy"):
-            bead(x, .408, z, .194, "b998d3")
-        for i in range(6):
-            a = tau*i/6
-            rod((x+.176*cos(a), .203, z+.176*sin(a)), (x+.241*cos(a), .498, z+.241*sin(a)), .021, brass)
-    else:
-        for i in range(14):
-            a = i*tau/14
-            beam((.347*cos(a), .037, .347*sin(a)),
-                 (.347*cos(a+tau/14), .037, .347*sin(a+tau/14)), .03, bone)
-        for s in (-1, 1):
-            box(-.277+s*.204, .038, -.269, .152, .014, .111, "946549")
-
-
 def training_grounds():
     approach(.507)
     for s in (-1, 1):
@@ -214,64 +173,53 @@ def gazebo():
 
 def garden():
     approach(.497)
-    # A flowering gold trellis between clipped cypresses and a lily pool.
-    for i, (x, z) in enumerate([(-.719, -.715), (-.238, -.591), (-.711, -.092), (.724, -.714)]):
-        h = (1.569, 1.202, .937, 1.051)[i]
-        ring(x, 0, z, .083, .464, post, 7)
-        for j in range(4):
-            t = j*.169
-            leaves(x, h*(t+.144), z, .178-.026*j, h*(.416-.044*j), pick(("315e44", "537545", "355f4b")))
+    grove.conifer(-.524, -.483, 1.96, .41)
+    grove.conifer(-.148, -.615, 1.419, .276)
+    grove.conifer(.618, -.69, 1.283, .257)
     for s in (-1, 1):
         x = .46+.307*s
         ring(x, 0, -.284, .093, .725, lime, 8)
         for y in (.106, .666):
             ring(x, y, -.284, .117, .067, brass, 8)
+        for i in range(8):
+            a = i*tau/8
+            ring(x+.084*cos(a), .161, -.284+.084*sin(a), .022, .491, bone, 5)
     arch(.46, .721, -.284, .31, 14, (bone, lime), .096)
-    for i in range(18):
-        t = i*tau/34
+    for i in range(11):
+        t = i*tau/20
         x, y = .462+.329*cos(t), .714+.33*sin(t)
-        leaves(x, y-.054, -.283, .092, rand(.137, .229), pick(("548441", "789447")))
+        grove.tuft(x, y, -.257, .126, count=6)
         stone(x, y+.061, -.202, .047, .09, pick(("f7bf56", "efd571")), n=5)
-    x, z = -.449, .451
-    for y, r, c in ((.013, .432, "928264"), (.096, .386, bone), (.168, .328, peacock)):
-        ring(x, y, z, r, .086, c)
-    for i in range(12):
-        t = i*tau/12
-        box(x+.375*cos(t), .156, z+.374*sin(t), .119, .108, .117, pick(m.limestone), .018)
-        strip((x, .252, z), (x+.258*cos(t), .42+(.105 if i%2 else 0), z+.258*sin(t)),
-              pick(("d5a246", "f7cf71")), [(0, .041), (.53, .086), (1, .007)], 6)
+        if i in (0, 1, 4, 8, 10):
+            grove.ivy(x, y, -.195, rand(.209, .579))
+    # A gilt lotus opens above the water, in a low mossy stone basin.
+    x, z = -.488, .436
+    for y, r, c in ((.013, .432, "928264"), (.096, .386, bone), (.168, .328, "316e6a")):
+        ring(x, y, z, r, .086, c, 18)
+    for i in range(16):
+        t = i*tau/16
+        stone(x+.375*cos(t), .125, z+.374*sin(t), .095, .163, pick(m.limestone))
+        if i % 3:
+            grove.tuft(x+.387*cos(t), .179, z+.373*sin(t), .091, count=5)
+        strip((x, .252, z), (x+.258*cos(t), .42+(.143 if i%2 else 0), z+.258*sin(t)),
+              pick(("d5a246", "f7cf71", "ffe5aa")), [(0, .041), (.53, .082), (1, .007)], 6, aspect=.52)
     bead(x, .451, z, .104, "fff4b1")
 
 
 def knowledge_tree():
-    approach(.491)
-    x, z = -.332, -.349
-    strip((x, 0, z), (x-.148, 1.558, z), post,
-          [(0, .321), (.211, .228), (.496, .163), (.812, .134), (1, .059)], 10, rough=.143)
-    # Low boughs across both blocked arms. Lift bright fruit above the broad leaves.
-    branches = [(-.564, -.579, 1.446), (-.176, -.59, 1.31), (-.611, -.047, 1.274),
-                (-.252, -.197, 1.524), (.182, -.435, 1.337), (.537, -.538, 1.115),
-                (-.437, .24, 1.213), (-.492, .516, .983), (-.372, -.397, 1.724)]
-    for i, (u, v, y) in enumerate(branches):
-        a = (x, .171, z)
-        b = ((x+u)*.5, y-.416, (z+v)*.5)
-        strip(a, b, bark, [(0, .145), (.71, .107), (1, .086)], 7, rough=.073)
-        strip(b, (u, y+.118, v), wood, [(0, .106), (1, .039)], 7)
-        for j in range(6):
-            t = j*tau/6
-            leaves(u+.136*cos(t), y-.092+rand(-.064, .029), v+.136*sin(t), .172,
-                   rand(.209, .344), pick(("568144", "88a043", "406440", "679342")))
-        leaves(u, y+.029, v, .221, .287, "9aa94f")
-        bead(u+.097, y+.28, v+.032, .077, brass)
-        t = tau*i/9
-        strip((x, .369, z), (x+.479*cos(t), .058, z+.464*sin(t)),
-              pick((bark, wood, post)), [(0, .128), (.682, .079), (1, .018)], 6)
-    for u, v in ((.484, -.463), (-.497, .475)):
-        for i in range(8):
-            t = tau*i/8
-            stone(u+.264*cos(t), 0, v+.253*sin(t), .117, rand(.166, .243), pick(m.granite))
-    book(.423, .233, -.29, .272)
-    box(.423, 0, -.29, .442, .237, .306, "9e9286")
+    # Keep the trunk and crown in the rear cell, the illuminated manuscript in front.
+    approach(.109)
+    grove.elder(-.006, -.473, 2.204, .421)
+    for i in range(7):
+        a = i*tau/7
+        grove.tuft(.261*cos(a), .066, -.466+.291*sin(a), .136)
+    x, z = -.22, .192
+    for y, r, h in ((0, .196, .103), (.099, .127, .252), (.343, .171, .061)):
+        ring(x, y, z, r, h, pick(m.limestone), 8)
+    ring(x, .297, z, .143, .024, brass, 8)
+    book(x, .397, z, .205)
+    for side in (-1, 1):
+        box(.109+side*.095, 0, .775, .178, .023, .149, pick(m.limestone), .021)
 
 
 def learning_stone():

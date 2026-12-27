@@ -38,10 +38,12 @@ internal static class LastingEffects
     /// <summary>A chimney's smoke: <see cref="Puffs"/> quads, made once.</summary>
     public static Mesh SmokeMesh(Texture2D? mask = null) => Quads(Puffs, "res://shared/shaders/map_smoke.gdshader", mask);
 
+    private static bool Airborne(Material? material) => material?.ResourceName is "MineAir" or "MineHeat" or "Rainbow";
+
     /// <summary>Draw airborne effects underneath the fog and suppress their sources when out of sight.</summary>
     public static Material? WithFogMask(Mesh source, Texture2D? mask)
     {
-        if (source.GetSurfaceCount() != 1 || source.SurfaceGetMaterial(0) is not ShaderMaterial { ResourceName: "MineAir" or "MineHeat" } material)
+        if (source.GetSurfaceCount() != 1 || source.SurfaceGetMaterial(0) is not ShaderMaterial material || !Airborne(material))
         {
             return null;
         }
@@ -61,7 +63,7 @@ internal static class LastingEffects
     public static IEnumerable<Mesh> SiteParts(Mesh mesh)
     {
         if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() <= 1 ||
-            !Enumerable.Range(0, mesh.GetSurfaceCount()).Any(i => mesh.SurfaceGetMaterial(i)?.ResourceName is "MineAir" or "MineHeat"))
+            !Enumerable.Range(0, mesh.GetSurfaceCount()).Any(i => Airborne(mesh.SurfaceGetMaterial(i))))
         {
             yield return mesh;
             yield break;
@@ -73,7 +75,7 @@ internal static class LastingEffects
         using var depth = new global::Godot.Collections.Array();
         for (var i = 0; i < surfaces.Count; i++)
         {
-            if (mesh.SurfaceGetMaterial(i)?.ResourceName is "MineAir" or "MineHeat")
+            if (Airborne(mesh.SurfaceGetMaterial(i)))
             {
                 var effect = new ArrayMesh();
                 effect.Set("_surfaces", new global::Godot.Collections.Array { surfaces[i] });
