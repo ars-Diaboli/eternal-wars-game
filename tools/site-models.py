@@ -56,6 +56,8 @@ def site_uv(name, p, ns, slots, uv):
     if name in object_finishes.IRONWORK:
         tiles = {"Timber": (.25, .25), "Alloy": (.75, .25), "Weathered": (.75, .75)}
     elif (name in object_finishes.LANDMARKS or name in object_finishes.PASSAGES
+          or name.startswith("object_warehouse_")
+          or name in {"object_provider_windmill", "object_provider_water-wheel"}
           or name in {"object_training_arena", "object_training_colosseum"}
           or (name.startswith("object_bank_") and name != "object_bank_forest-glen")):
         slots[slots == "Bark"] = "Timber"

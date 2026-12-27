@@ -151,6 +151,25 @@ visible and leave the empty corners of the second shrine clear. Test the Sphinx 
 at both extremes of building rotation on the legacy layout. Check the single-cell
 markers at travel zoom as the old walk-on approaches affect their fitted size.
 
+### Warehouses, mills and mines
+
+Build the six warehouses, windmill and water wheel from [site_providers.py](../../tools/site_providers.py).
+Use the banks’ `sepulchre` quadrants for the buildings and yards. Leave the Sails, Paddles,
+Water and Glow surfaces on their own shaders. Keep the southeast approach clear on the
+legacy footprint. Check the stock and the door from above in both mirrored orientations.
+
+Build the gold mines, alchemist’s labs, ore pits and sawmills with
+[mine-models.py](../../tools/mine-models.py). Each state has one gold mine and one lab,
+plus a common design and eight faction designs for both ore and lumber. Use the wagon
+atlas for timber (upper left), iron (upper right) and masonry (lower right), including
+matching stock surfaces. Apply the projection before adding the faction suffix. Keep
+the saw, winding gear, mine carts and airborne effects independent of the building finish.
+The sulfur and crystal mines use the mineral atlas described above.
+
+Run `test_stores_and_mills`, `test_mine_workshops` and `test_district_mines` in
+[test_model_parts.py](../../tools/test_model_parts.py). Verify both reductions in the
+`site` and `mine` families and check the entrances with `ModelTextureFilesTests`.
+
 ### Loose resources and treasure
 
 Run `python tools/pickup-models.py .shots/pickups/objects` to stage the 16 pickups.

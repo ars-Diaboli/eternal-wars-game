@@ -68,6 +68,12 @@ def deposit_uv(name, points, normals, slots, uv):
             "object_mine_sulfur", "object_mine_abandoned_sulfur"}:
         quadrant_uv(points, normals, slots, uv, {"Weathered": (.25, .25), "matte": (.75, .25),
                                                 "metal": (.75, .75)})
+    elif name.startswith("object_mine_"):
+        # The wagon atlas has oak, wrought iron and stone. Map the stock and
+        # the structure together before adding the district suffix.
+        quadrant_uv(points, normals, slots, uv, {"Timber": (.25, .25), "timber": (.25, .25),
+                                                "Alloy": (.75, .25), "metal": (.75, .25),
+                                                "Weathered": (.75, .75), "matte": (.75, .75)})
 
 
 def material(workshop, slot):

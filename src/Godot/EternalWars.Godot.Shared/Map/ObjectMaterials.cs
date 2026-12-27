@@ -100,6 +100,8 @@ internal static class ObjectMaterials
             or "object_training_garden-of-revelation.glb" or "object_training_tree-of-knowledge.glb" => "understory",
         // Forest Glen above keeps its bark and foliage. The other banks share the courts' masonry.
         _ when file.StartsWith("object_bank_", StringComparison.Ordinal) => "sepulchre",
+        _ when file.StartsWith("object_warehouse_", StringComparison.Ordinal) => "sepulchre",
+        "object_provider_windmill.glb" or "object_provider_water-wheel.glb" => "sepulchre",
         _ when file.StartsWith("object_border_gate_", StringComparison.Ordinal)
             || file.StartsWith("object_keymaster_", StringComparison.Ordinal)
             || file.StartsWith("object_magi_eye_", StringComparison.Ordinal)
@@ -126,6 +128,7 @@ internal static class ObjectMaterials
             or "object_deposit_gold.glb" or "object_deposit_mercury.glb"
             or "object_mine_crystal.glb" or "object_mine_abandoned_crystal.glb"
             or "object_mine_sulfur.glb" or "object_mine_abandoned_sulfur.glb" => "strata",
+        _ when file.StartsWith("object_mine_", StringComparison.Ordinal) => "rural_timber_wagon_fields",
         "object_pile_ore.glb" or "object_pile_sulfur.glb" or "object_pile_crystal.glb" => "strata",
         "object_pile_lumber.glb" or "object_pile_mercury.glb" => "timber_relic",
         "object_chest.glb" or "object_loot_mages-chest.glb" or "object_pandoras-box.glb"

@@ -221,7 +221,7 @@ class ModelPartsTests(unittest.TestCase):
                                 self.check_atlas(doc, data, primitive)
             self.compare_models(out, "objects", len(effects))
 
-    def check_masonry(self, path):
+    def check_masonry(self, path, machinery=()):
         quadrants = {"Weathered": (0, 0), "Earth": (1, 0), "Timber": (0, 1), "Alloy": (1, 1)}
         doc, data = scenery_parts.glb["read_glb"](path.read_bytes())
         slots = {m["name"] for m in doc["materials"]}
@@ -229,10 +229,27 @@ class ModelPartsTests(unittest.TestCase):
         if path.stem != "object_obelisk":
             self.assertIn("Earth", slots)
         self.assertEqual("Portal" in slots, path.stem.startswith("object_monolith_"))
+        self.assertEqual(slots & {"Paddles", "Water", "Sails"}, set(machinery))
         for primitive in doc["meshes"][0]["primitives"]:
             slot = doc["materials"][primitive["material"]]["name"]
-            if slot not in ("Glow", "Portal"):
+            if slot not in ("Glow", "Portal") and slot not in machinery:
                 self.check_atlas(doc, data, primitive, quadrants[slot])
+
+    def test_stores_and_mills(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        moving = {"provider.windmill": {"Sails"}, "provider.water-wheel": {"Paddles", "Water"}}
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for key, draw in importlib.import_module("site_providers").MODELS.items():
+                if key not in moving and not key.startswith("warehouse."):
+                    continue
+                with self.subTest(model=key):
+                    sites["art"].reset(key)
+                    draw()
+                    name = "object_" + key.replace(".", "_")
+                    sites["export"](out, name, False)
+                    self.check_masonry(out / (name + ".glb"), moving.get(key, ()))
+            self.compare_models(out, "objects", 8)
 
     def test_service_and_training_landmarks(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))
@@ -287,16 +304,26 @@ class ModelPartsTests(unittest.TestCase):
                                 self.check_masonry(out / (name + ".glb"))
             self.compare_models(out, "objects", 32)
 
+    def check_mine_materials(self, doc, data):
+        quadrants = {"Weathered": (1, 1), "Pickup_matte": (1, 1),
+                     "Timber": (0, 0), "Pickup_timber": (0, 0),
+                     "Alloy": (1, 0), "Pickup_metal": (1, 0)}
+        for primitive in doc["meshes"][0]["primitives"]:
+            slot = doc["materials"][primitive["material"]]["name"]
+            if slot in quadrants:
+                self.check_atlas(doc, data, primitive, quadrants[slot])
+
     def test_mine_workshops(self):
         mines = runpy.run_path(str(TOOLS / "mine-models.py"))
         with TemporaryDirectory() as folder:
             mines["assemble_mines"](Path(folder))
             self.compare_models(Path(folder), "objects", 18)
             for file in Path(folder).glob("*.glb"):
-                if not (file.stem.startswith("object_deposit_") or file.stem.endswith(("_sulfur", "_crystal"))):
-                    continue
                 with self.subTest(model=file.stem):
                     doc, data = scenery_parts.glb["read_glb"](file.read_bytes())
+                    if file.stem.startswith("object_mine_") and not file.stem.endswith(("_sulfur", "_crystal")):
+                        self.check_mine_materials(doc, data)
+                        continue
                     for primitive in doc["meshes"][0]["primitives"]:
                         slot = doc["materials"][primitive["material"]]["name"]
                         if slot in ("Weathered", "Pickup_metal", "Pickup_matte", "Pickup_timber"):
@@ -306,6 +333,7 @@ class ModelPartsTests(unittest.TestCase):
         # A local roof must leave the saw, cart and air effects in their original positions.
         def tracks(path):
             doc, data = scenery_parts.glb["read_glb"](path.read_bytes())
+            self.check_mine_materials(doc, data)
             result = {}
             for part in doc["meshes"][0]["primitives"]:
                 name = doc["materials"][part["material"]]["name"]

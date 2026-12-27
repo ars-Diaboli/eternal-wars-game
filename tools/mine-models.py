@@ -2,8 +2,8 @@
 
 Run python tools/mine-models.py .shots/mines53/objects and inspect the output before copying it
 into models/objects. Coordinates are glTF Y-up, +Z front. One unit per tile. The mine occupies 3 by 2
-tiles with an adjacent entrance on its southern edge. Lodes fit 150–170 px at travel zoom and are
-capped at 10,000 triangles, below the 54,000–72,000 quarter-block planning range.
+tiles with an adjacent entrance on its southern edge. Lodes fit 150вЂ“170 px at travel zoom and are
+capped at 10,000 triangles, below the 54,000вЂ“72,000 quarter-block planning range.
 """
 import argparse
 from contextlib import contextmanager
@@ -493,6 +493,7 @@ def saw_bench(ruin, faction=None):
         beam((x-.167, .785, .497), (x-.093, .239, .518), .053, "825643")
         beam((x+.116, .664, .486), (x+.204, .428, .499), .058, "764431")
         beam((x-.392, .359, .55), (x+.309, .87, .55), .094, timber)
+        mill_drive(x, True)
         return
     # The cutters and their crosshead travel as a single sash in the guides.
     box(x, .802, .469, .581, .087, .108, sash)
@@ -520,6 +521,43 @@ def saw_bench(ruin, faction=None):
         chip = [(a-r, .094, b-r), (a+r, .096, b), (a, .112, b+r)]
         face(chip, shaving)
         face(chip[::-1], shaving)
+    mill_drive(x, False)
+
+
+def mill_drive(x, ruin):
+    """The fixed flywheel and bearings sit above the full travel of the sash."""
+    for s in (-1, 1):
+        a = x+s*.358
+        for y in (.212, .931):
+            box(a, y, .43, .118, .053, .128, iron)
+        beam((a, .289, -.724), (a, .951, .273), .069, char)
+        beam((a, 1.07, .435), (x, 1.389, .425), .076, post)
+        beam((a, 1.075, .428), (x, 1.259, .428), .051, char)
+    box(x, 1.122, .403, .093, .296, .115, timber)
+    # A slipped bearing leaves the broken wheel hanging below a snapped shaft.
+    cx, y = (x-.148, 1.096) if ruin else (x, 1.261)
+    rod((cx, y, .216), (cx, y, .631), .047, iron, 9)
+    rod((cx, y, .605), (cx, y, .654), .028, brass, 6)
+    def rim(t, r):
+        return cx+r*cos(t), y+r*sin(t), .562
+    for j in range(12):
+        if ruin and j in (2, 3, 4):
+            continue
+        t = j*tau/12
+        beam(rim(t, .168), rim(t+tau/12, .168), .041, iron, 1.67)
+        if j%2 == 0:
+            beam(rim(t, .024), rim(t, .162), .029, post, 1.36)
+        if ruin and j%3:
+            continue
+        beam(rim(t, .178), rim(t, .212), .035, iron, 1.57)
+    for s in (-1, 1):
+        beam((cx+s*.12, 1.105, .302), (cx, y, .355), .049, post)
+    if ruin:
+        # Splintered timbers bridging the empty carriage, blackened at their ends.
+        for i in range(5):
+            a = x+rand(-.262,.193)
+            beam((a, .088, .878), (a+rand(-.087, .133), rand(.262, .447), .289),
+                 rand(.041, .067), pick((char, post, timber)), 1.46)
 
 
 def cut_log(x, y, z, length, radius):
@@ -536,27 +574,85 @@ def cut_log(x, y, z, length, radius):
         rod((x-end, h, b), (x+end, h, b), .009, log_tints[4], 4)
 
 
+def mill_trunk(a, b, r, rotten=False, exposed=False):
+    """Debarked patches, tapered split ends and an off-centre heart on the exposed saw cut."""
+    a, b = np.array(a), np.array(b)
+    axis = unit(b-a)
+    side = unit(np.cross([0, 1, 0], axis))
+    up = unit(np.cross(axis, side))
+    def radial(t):
+        return side*cos(t)+up*sin(t)
+    bark_tint = pick((log_tints[0], log_tints[3], log_tints[4]))
+    strip(a, b, bark_tint, [(0, r*.912), (.49, r), (1, r*.956)], 9, rand(0, tau), .047)
+    heartwood = log_tints[2 if rotten else 1]
+    core = b+axis*.009
+    shift = radial(rand(0, tau))*.146*r
+    brightness = rand(.613, .906)
+    for k, scale in enumerate((.841, .631, .528, .279)):
+        start = core+axis*k*.002+shift*k/3
+        ring = [start+r*scale*radial(i*tau/9) for i in range(9)]
+        face(ring, heartwood, brightness*(1 if k%2 == 0 else .659))
+    for j in range(1+rotten):
+        angle = rand(0, tau)
+        edge = core+axis*.011+radial(angle)*r*.865
+        face([edge, edge+r*.129*radial(angle+tau/4), core+axis*.011+shift], char)
+    if exposed:
+        for i in range(4):
+            t = rand(.139, 2.935)
+            q = radial(t)*r
+            prev = a+.916*q
+            # Ridges taper away into the bark, each strip following the grain.
+            mid = (a+b)*.5+q
+            tip = b+.956*q
+            off = radial(t+tau/4)*r*.147
+            for u, v in ((prev, mid), (mid, tip)):
+                face([u, u+off, v], log_tints[4], rand(.615, .913))
+        t = rand(.641, 1.929)
+        root = (a+b)*.5+radial(t)*r*.81
+        tip = root+radial(t)*r*.626+axis*.034
+        strip(root, tip, log_tints[0], [(0,r*.307),(1,r*.176)], 6)
+        rod(tip, tip+radial(t)*.005, r*.146, heartwood, 5)
+
+
 def timber_rack(ruin):
-    # Three tiers with open air between pale board edges.
+    """Stickered plank courses, leaving narrow shadow gaps and a few live edges."""
     for s in (-1, 1):
-        a = -.071+s*.352
-        for z in (.042, .478):
-            box(a, .048, z, .044, .738, .058, post)
+        a = -.071+s*.346
+        for z in (.042, .57):
+            box(a, .048, z, .054, .711, .058, post)
+        beam((a, .079, .551), (a, .697, .035), .043, char)
+        box(a, .659, .571, .067, .055, .074, iron)
     for j in range(3):
-        h = .145+j*.22
+        h = .149+j*.216
         for s in (-1, 1):
-            box(-.071+s*.348, h-.045, .399, .06, .052, .763, plank)
+            box(-.071+s*.348, h-.046, .399, .06, .052, .763, timber)
         if ruin and j:
             continue
         for k in range(2):
             for i in range(3):
-                box(-.082+rand(-.026, .026), h+k*.072, .324+i*.173, rand(.855, .891),
-                    .068, .168, log_tints[2] if ruin else log_tints[1])
+                x = -.082+rand(-.036, .036)
+                z = .308+i*.171+rand(-.008, .008)
+                w = rand(.732,.896)
+                y = h+k*.071
+                box(x, y, z, w, .059, .156, log_tints[2 if ruin or (j+i)%3 == 0 else 1])
+                if i == 2:
+                    # Wane and a dark split close to one end.
+                    beam((x-w*.49,y+.011,z+.079), (x+w*.383,y+.022,z+.078), .017, log_tints[3])
+                    face([(x+w*.501,y+.031,z+.081), (x+w*.501,y+.046,z+.081),
+                          (x+w*.216,y+.021,z+.081)], char)
     if ruin:
         beam((-.48, .76, .542), (.28, .162, .604), .093, timber)
         beam((-.458, .22, .553), (.308, .686, .56), .08, post)
+        for i in range(7):
+            a = -.416+i*.107
+            beam((a, .064, rand(.819,.946)), (a+.144, rand(.36,.74), .597),
+                 .059, pick((char, timber, post)), 1.416)
     else:
-        boards(-.074, .855, 3, .864, .204)
+        for i in range(3):
+            box(-.09+rand(-.028,.028), .054+i*.057, .854, .775-i*.078,
+                .051, .133, log_tints[1+i%2])
+        for a in (-.301,.132):
+            box(a, .045, .855, .039, .182, .144, post)
 
 
 def log_ramp(ruin):
@@ -576,7 +672,8 @@ def log_ramp(ruin):
         rod((.493, .129, .604), (1.072, .109, .882), .081, log_tints[3])
     else:
         for b in (.134, .448, .758):
-            cut_log(.566, .646-.45*b, b, .391, .117)
+            y = .646-.45*b
+            mill_trunk((.367, y, b), (.763, y, b), .117)
             for s in (-1, 1):
                 box(.566+s*.14, .448-.45*b, b+.085, .064, .139, .051, iron)
 
@@ -592,17 +689,62 @@ def saw_shed(ruin, faction=None):
     for i in range(11):
         box(-.464+i*.111, .049, -.229, .108, .067, 1.124, post)
     for i in range(5):
-        box(.109, .142+i*.115, -.767, 1.156, .106, .048, timber)
+        box(.109, .142+i*.115, -.767, 1.156, .106, .048, post if i%2 else timber)
+    if not faction:
+        # These details belong only to the plain roof. Isolate their tint draws
+        # so the animated shavings land identically under every regional roof.
+        state = rng.getstate()
+        # A pegged king post and braces fill each exposed gable. A broken roof
+        # reveals the short purlins that used to carry the outer shakes.
+        for x in (-.504, .712):
+            for s in (-1, 1):
+                beam((x, .923, -.353), (x, 1.146, -.353+s*.238), .042, post)
+                beam((x, .892, -.353+s*.431), (x, 1.029, -.353+s*.312), .051, char)
+        if ruin:
+            for j in range(5):
+                x = -.463+j*.154
+                beam((x, 1.324, -.353), (x+.023, 1.059-.045*j, -.047+.066*j), .044, char)
+        else:
+            # Iron storm straps over the top of the roof at the two trusses.
+            for x in (-.504, .712):
+                for s in (-1, 1):
+                    beam((x, 1.408, -.353), (x, .955, -.353+s*.595), .025, iron, 1.73)
+                    beam((x, .955, -.353+s*.595), (x, .865, -.353+s*.595), .043, iron, .51)
+        rng.setstate(state)
 
 
 def timber_stock(ruin):
+    """The upper logs nest between the lower ones. Keep their uneven ends in view."""
+    for z in (-.523,.557):
+        box(1.114,.029,z,.71,.077,.091,post)
+        for s in (-1,1):
+            x = 1.114+s*.343
+            h = rand(.189,.61) if ruin else rand(.733,.924)
+            beam((x,.052,z),(x+s*.011,h,z+.025),.046,post,1.51)
+            box(x,h-.087,z+.023,.064,.043,.089,iron)
+    for j, count in enumerate((3,2) if ruin else (3,2,3,2,1)):
+        for i in range(count):
+            x = 1.114+(2*i-count+1)*.109
+            y = .211+j*.182
+            a = (x+rand(-.018,.018),y,rand(-.872,-.607))
+            b = (x+rand(-.016,.016),y+rand(-.016,.01),rand(.638,.911))
+            mill_trunk(a,b,rand(.103,.116),ruin,exposed=(j>=3 or ruin))
     if ruin:
-        log_pile(1.121, .304, 4, 1.131, .088, rotten=True, tiers=2)
+        mill_trunk((.879,.235,-.618),(1.322,.514,.381),.12,True,True)
+        mill_trunk((1.284,.516,-.636),(.93,.403,.723),.101,True,True)
+        for i in range(14):
+            x,z = rand(.845,1.315),rand(-.607,.739)
+            stone(x,.262,z,rand(.052,.126),rand(.064,.158),pick(moss),n=5)
     else:
-        log_pile(1.121, .017, 4, 1.776, .091, tiers=6)
-    for z in (-.523, .657):
-        for x in (.761, 1.462):
-            box(x, .033, z, .04, .41 if ruin else .801, .066, post)
+        # Tensioned lashings over the crown, held by the two flanking stakes.
+        for z in (-.521,.504):
+            for i in range(2):
+                v = z+.033*i
+                for s in (-1,1):
+                    a = (1.114+s*.345,.622,v)
+                    b = (1.114+s*.204,.961,v)
+                    cords(a,b,.016)
+                    cords(b,(1.114,1.059,v),.016)
 
 
 def cliff(x0, x1, rear, front, base, height, palette, count, mineral=None, phase=0):
@@ -663,41 +805,120 @@ def rock_face(kind, ledges):
 
 
 def ore_portal(ruin):
-    # A recessed black portal, with successive sets of pit props visible inside.
-    rock_face("ore", (
-        (-1.391, -.41, -.914, -.25, 0, .865, granite, 4, 0),
-        (.41, 1.40, -.908, -.071, 0, .851, granite, 4, 0),
-        (-.872, .984, -.91, -.32, .783, .386, granite, 6, 0),
-    ))
-    for i in range(24):
-        x = rand(-1.28, 1.28)
-        rubble(x, .65, rand(-.795, -.556), rand(.131, .235), .36+.29*(1-abs(x)), pick(granite))
+    """Faulted ironstone with a low central saddle behind the regional canopy."""
+    # The same fractures continue through a working and a deserted adit.
+    state = rng.getstate()
+    rng.seed("ironstone")
+    bedrock = ("70635d", "84796a", "736962", "5a5654", "958774", "665852")
+
+    def outcrop(x, z, bottom, height, w, d, lean, seam):
+        # Inclined laminae and a thin tapering seam follow the fold in the host.
+        outline = [(-.85, -.71), (-1, .34), (-.54, .91), (.34, 1),
+                   (.97, .44), (.81, -.73), (.21, -.98)]
+        rings = []
+        for j, (level, radius) in enumerate(((0, 1), (.22, .97), (seam, .98),
+                                             (seam+.105, 1.03), (.856, .87), (1, .61))):
+            points = []
+            for u, v in outline:
+                a = x+lean*level+w*radius*u+rand(-.026, .026)
+                b = z+d*radius*v+rand(-.032, .032)-.068*level
+                dip = .088*u-.042*v+rand(-.034, .034)
+                if j == 0:
+                    dip = 0
+                points.append((a, bottom+height*(level+dip), max(-.942, b)))
+            rings.append(points)
+        c = pick(bedrock)
+        for j, (lo, hi) in enumerate(zip(rings, rings[1:])):
+            vein = pick(rust)
+            for k in range(len(outline)):
+                ore_face = j == 2 and k in (1, 2, 3, 4)
+                surface = vein if ore_face else c
+                light = (.66, .84, .73, .94, 1.05)[j]*rand(.86, 1.144)
+                face([lo[k-1], lo[k], hi[k], hi[k-1]], surface, light)
+        # A fractured cap and ironstone fragments across the shoulder break
+        # the broad top planes seen at travel pitch.
+        crown = (x+lean, bottom+height*1.049, z-.048)
+        for k, b in enumerate(rings[-1]):
+            face([rings[-1][k-1], b, crown], c, rand(.94, 1.14))
+        for k in (1, 3, 5):
+            a, y, b = rings[-1][k]
+            r = rand(.079, .131)
+            rubble(.69*a+.31*crown[0], y-.061, .68*b+.32*crown[2],
+                   r, r*1.327, pick(rust if k == 1 else bedrock))
+        for k in (2, 3):
+            a, y, b = rings[2][k]
+            rubble(a, y, b-.013, rand(.044, .111), height*.157, pick(rust))
+
+    for x, z, base, height, w, d, lean, seam in (
+        (-1.194, -.588, .02, .795, .21, .316, .063, .434),
+        (-.905, -.587, .018, 1.075, .272, .352, -.085, .54),
+        (-.682, -.507, .004, .823, .285, .32, .087, .61),
+        (-.39, -.672, .822, .503, .354, .269, -.121, .414),
+        (.074, -.642, .815, .313, .336, .245, .058, .481),
+        (.426, -.614, .802, .452, .257, .283, .017, .362),
+        (.712, -.553, .014, 1.126, .289, .426, .104, .493),
+        (.913, -.647, .009, 1.326, .264, .281, .123, .588),
+        (1.202, -.502, .026, .904, .22, .4, -.094, .471),
+        (.993, -.272, .011, .846, .312, .342, -.054, .523),
+        (1.277, -.189, .012, .532, .137, .266, -.012, .387),
+    ):
+        outcrop(x, z, base, height, w, d, lean, seam)
+    for i in range(13):
+        x = .393+.077*i
+        rubble(x, .031, rand(-.072, .113), rand(.073, .127),
+               rand(.11, .339), pick(bedrock+rust))
+    rng.setstate(state)
     box(0, .019, -.839, 1, .941, .092, "171311")
     box(0, .798, -.524, .978, .126, .677, char)
+    # Dovetailed caps, triangular knee braces and iron straps across the joints.
     for j in range(3):
         z, width = -.143-.224*j, .435-j*.046
         top = .826-.066*j
         for s in (-1, 1):
-            beam((s*width, .018, z), (s*(width-.077), top, z), .105, timber if not j else post)
-            beam((s*(width-.061), top-.253, z), (s*(width-.276), top-.035, z), .058, timber)
-            rod((s*(width-.061), top, z+.063), (s*(width-.061), top, z+.089), .025, iron, 6)
-        box(0, top-.058, z, width*2+.154, .115, .146, plank if not j else post)
+            beam((s*width, .018, z), (s*(width-.077), top, z), .105, post if j else timber)
+            beam((s*(width-.061), top-.253, z), (s*(width-.276), top-.035, z), .068, post)
+            if j == 0:
+                box(s*.414, .02, z, .167, .14, .192, pick(granite), .046)
+                box(s*.388, top-.22, z+.061, .082, .247, .024, iron)
+                box(s*.414, .252, z+.061, .107, .052, .017, iron)
+                for y in (top-.047, top-.182):
+                    rod((s*.389, y, z+.062), (s*.389, y, z+.094), .022, brass, 5)
+        box(0, top-.058, z, width*2+.154, .115, .146, post if j else timber)
+    if ruin:
+        beam((-.405, .11, -.052), (.433, .773, -.035), .089, char)
+        beam((.398, .116, -.011), (-.331, .626, .017), .082, post)
 
 
 def ore_track(ruin):
     for j in range(12):
-        box(0, .057, -.667+.141*j, .573, .039, .074, post)
-    for side in (-1, 1):
-        box(.242*side, .093, .107, .026, .035, 1.672, "969496")
+        z = -.667+.141*j
+        if ruin and j in (5, 6):
+            continue
+        beam((-.337, .077, z), (.334, .077, z+rand(-.026, .022)), .051, pick((post, timber, char)), 1.62)
+        if j%2 and j > 3:
+            for s in (-1, 1):
+                box(s*.277, .096, z, .065, .018, .059, iron)
+    for s in (-1, 1):
         if ruin:
-            beam((side*.242, .109, -.12), (.733+side*.21, .109, .427), .029, iron)
-            box(.733+side*.21, .094, .621, .026, .035, .421, iron)
+            box(s*.242, .096, -.317, .039, .035, .849, iron)
+            beam((s*.242, .109, .096), (.733+s*.214, .109, .427), .039, iron)
+            box(.733+s*.214, .094, .621, .038, .035, .421, iron)
+        else:
+            box(.242*s, .093, .107, .042, .022, 1.672, iron)
+            box(.242*s, .113, .107, .032, .022, 1.672, "939897")
+        for i in range(8):
+            rubble(rand(.339, .47)*s, .043, rand(.209, .882), .045, .069, pick(granite))
     if ruin:
-        for i in range(5):
-            beam((-.405, .156+i*.105, -.068), (.437, .23+i*.11, -.033), .067, post)
+        for i in range(3):
+            beam((-.405, .156+i*.161, -.068), (.437, .23+i*.161, -.033), .067, char)
         wagon(.747, .516, "ore", True)
     else:
         wagon(0, .535, "ore", False, on_rails=True)
+        with moving("cart"):
+            for s in (-1, 1):
+                box(s*.219, .343, .535, .022, .168, .053, iron)
+                box(0, .492, .535+s*.257, .439, .047, .044, iron)
+                box(.148*s, .307, .814, .039, .213, .026, iron)
         cords((-.32, .785, -.058), (-.32, .658, -.058))
         for h in (.511, .642):
             box(-.32, h, -.058, .123, .024, .128, iron)
@@ -709,10 +930,12 @@ def ore_track(ruin):
 
 
 def ore_workshop(ruin, faction=None):
-    wall(1.304, -.064, .911, 4, True, ruin=ruin)
+    wall(1.304, -.064, .911, 3, True, ruin=ruin)
     wall(-1.324, -.083, .931, 2, True, ruin=ruin)
-    for i in (-1, 1):
-        box(-.921+i*.307, 0, .393, .064, .566, .071, timber)
+    for s in (-1, 1):
+        x = -.921+s*.307
+        box(x, 0, .393, .074, .566, .071, post)
+        beam((x, .338, .391), (x-.163*s, .534, .391), .046, timber)
     table(-.941, .193, .658, .445)
     for i in range(5):
         a = -1.215+i*.125
@@ -721,12 +944,50 @@ def ore_workshop(ruin, faction=None):
     box(-.744, .319, .384, .112, .039, .048, iron)
     side_roof(-.923, .082, .857, .776, .539, .213, slate, ruin, faction)
     barrel(-.809, .694)
+    # A stayed loading jib. In the wreck the shoe is split and the beam
+    # has dropped across the spoils, with the chain still on its sheave.
+    box(1.168, .063, .348, .218, .216, .231, granite[2], .038)
+    top = .624 if ruin else 1.041
+    beam((1.164, .176, .345), (1.143, top, .345), .109, post)
+    tip = (.709, .34 if ruin else .964, .543)
+    beam((1.288, top-.103, .303), tip, .089, timber)
+    beam((1.119, .409, .345), (1.033, top-.102, .401), .061, post)
+    box(1.148, top-.076, .345, .122, .06, .126, iron)
+    wheel_rim(*tip, .112, True, .107, 6)
+    # A hand crank and a winding drum on the upright.
+    rod((1.039, .511, .419), (1.281, .511, .419), .069, char, 8)
+    for x in (1.042, 1.237):
+        rod((x, .511, .419), (x+.036, .511, .419), .093, iron, 8)
+    if ruin:
+        cords((1.127, .51, .487), (.921, .169, .651), .016)
+    else:
+        beam((1.271, .511, .419), (1.271, .442, .561), .032, iron)
+        rod((1.268, .442, .561), (1.379, .442, .561), .025, timber, 6)
+        cords((1.117, .573, .439), (.713, 1.075, .543), .016)
+    if not ruin:
+        cords((.713, .966, .432), (.713, .528, .432), .017)
+        cords((.713, .966, .654), (.713, .528, .654), .017)
+        rod((.713, .512, .427), (.713, .512, .662), .022, iron, 6)
+        for side in (-1, 1):
+            cords((.713, .516, .54), (.713+.101*side, .351, .54))
+        strip((.713, .159, .54), (.713, .39, .54), post,
+              [(0, .119), (.944, .141), (1, .138)], 8)
+        for h in (.186, .34):
+            rod((.713, h, .54), (.713, h+.026, .54), .142, iron, 8)
+        load(.713, .37, .54, .225, .214, rust, 5, .047)
 
 
 def ore_stock(ruin):
-    load(1.016, .144, .018, .525, .379, rust, 15, .115)
-    load(1.024, .152, .74, .419, .354, rust, 12, .102)
-    load(-.243, 1.15, -.514, .789, .433, rust, 17, .096)
+    # A sorting crib at the retaining wall and a low, spreading fan of tailings.
+    for i in range(2 if ruin else 3):
+        box(.919, .054+i*.086, .203, .538, .078, .049, post if i%2 else timber)
+    for x in (.719, 1.101):
+        box(x, .033, .236, .061, .197 if ruin else .314, .059, char)
+    load(.912, .137, .066, .515, .249, rust, 12, .103)
+    for i in range(18):
+        x, z = rand(.743, 1.267), rand(.59, .842)
+        h = max(.058, .288-abs(x-1.072)*.74-abs(z-.734)*.563)
+        rubble(x, .029, z, rand(.067, .11), h, pick(rust+granite[:2]))
     if ruin:
         load(.717, .294, .499, .344, .452, rust, 10, .053)
 
@@ -735,88 +996,197 @@ HEADFRAME = (-.692, -.239)
 
 
 def headframe(ruin):
-    # Four splayed legs, diagonal bracing, a crowned sheave and a cable to the winding house.
     x, z = HEADFRAME
-    box(x, .031, z, 1.05, .067, 1.035, "201b19")
+    # Deep shadow behind the masonry lining. Leave the bucket's full drop open.
+    box(x, .054, z, 1.029, .054, 1.017, "160f10")
     for s in (-1, 1):
+        for i in range(5):
+            u = (i-2)*.184
+            box(x+u, .039, z+s*.454, .184, rand(.161, .211), .159, pick(granite), .046)
+            box(x+s*.491, .039, z+u, .173, rand(.178, .236), .182, pick(granite), .049)
+        box(x+s*.491, .232, z, .168, .072, .853, pick((timber, post)))
+        box(x, .233, z+s*.46, .842, .066, .123, post)
         for t in (-1, 1):
             a, b = x+s*.493, z+t*.431
-            box(a, .013, b, .221, .117, .214, rock, .04)
-            box(a, .13, b, .19, .12, .176, "ad9f89", .029)
-            beam((a, .204, b), (x+s*.255, 1.253, z+t*.229), .105, timber)
-            if t < 0 or ruin:
-                beam((a, .247, b), (x-s*.279, .955, z+t*.294), .064, plank)
-            beam((a, .263, b), (x+s*.29, .987, z-t*.293), .056, post)
+            box(a, .016, b, .221, .314, .214, pick(granite), .053)
+            # Splayed posts with iron shoes and a bolted upper tie.
+            beam((a, .277, b), (x+s*.255, 1.228, z+t*.229), .105, timber)
+            box(a-.027*s, .307, b-.025*t, .149, .099, .144, iron)
+            if t < 0:
+                beam((a, .291, b), (x-s*.279, .955, z+t*.294), .064, plank)
+            if not (ruin and s == 1 and t == 1):
+                beam((a, .29, b), (x+s*.29, .987, z-t*.293), .061, post)
+            box(x+s*.288, .918, z+t*.284, .132, .154, .143, iron)
+            rod((x+s*.288, .994, z+t*.331), (x+s*.288, .994, z+t*.374), .034, brass, 6)
         box(x, .947, z+s*.286, .744, .082, .094, timber)
         box(x+s*.291, .966, z, .082, .076, .681, post)
-        wall(x-.512, z+s*.49, 1.023, 2, ruin=ruin)
-        wall(x+s*.521, z-.476, .961, 2, True, ruin=ruin)
-    roof(x, z, .974, .81, 1.251, .282, slate, ruin)
+        # Trussed end gables under the slate cap.
+        for t in (-1, 1):
+            beam((x+s*.289, 1.179, z+t*.304), (x+s*.289, 1.466, z), .064, timber)
+            beam((x+s*.289, .984, z), (x+s*.289, 1.178, z+t*.277), .053, plank)
+        box(x+s*.288, 1.148, z, .093, .074, .749, timber)
+        box(x+s*.288, 1.166, z, .075, .308, .081, post)
+    roof(x, z, .847, .76, 1.201, .335, slate, ruin)
+    # Iron straps pin the folded ridge to the timber frame.
+    for s in (-1, 1):
+        for t in (-1, 1):
+            beam((x+s*.351, 1.568, z), (x+s*.351, 1.214, z+t*.388), .039, iron)
+        for t in (-1, 1):
+            beam((x+s*.43, .332, z+t*.397), (x+s*.383, .579, z+t*.339), .061, post)
+            box(x+s*.424, .478, z+t*.373, .158, .058, .143, iron)
+    # Access ladder on the outside of the frame opposite the drum.
+    for t in (-1, 1):
+        beam((x-.581, .031, z+t*.119), (x-.346, 1.173, z+t*.119), .038, post)
+    for i in range(8):
+        if not ruin or i not in (2, 5, 6):
+            box(x-.563+i*.029, .132+i*.136, z, .044, .032, .265, plank)
+    if ruin:
+        for i in range(6):
+            beam((x-.417, .312, z+.046*i), (x+rand(-.15, .329), rand(.127, .212), z-.412+i*.066),
+                 .067, pick((char, timber, post)), 1.84)
+        for i in range(17):
+            rubble(x+rand(-.487, .48), .078, z+rand(-.426, .441), rand(.063, .154),
+                   rand(.107, .315), pick(granite+moss))
 
 
 def hoist(ruin):
     x, z = HEADFRAME
-    if not ruin:
-        with moving("pulley"):
-            wheel_rim(x, .989, z+.457, .244, False, .121, 8)
-        rod((x, .989, z-.274), (x, .989, z+.556), .044, iron)
-        with moving("winding"):
-            cords((x+.12, 1.203, z+.457), (.813, .55, .136), .019)
-        # A bridle runs through the open front of the headframe.
-        with moving("cable"):
-            cords((x-.244, .989, z+.457), (x-.19, .681, .012), .016)
-        u = x-.19
-        with moving("bucket"):
-            strip((u, .338, .012), (u, .534, .012), plank, [(0, .114), (1, .147)], 10)
-            for h, r in ((.365, .126), (.502, .15)):
-                rod((u, h, .012), (u, h+.026, .012), r, iron, 10)
-            for s in (-1, 1):
-                cords((u, .681, .012), (u+s*.145, .518, .012))
-            load(u, .534, .012, .202, .211, gilt, 9, .049)
-    else:
+    # The sheave, drum and lower bridle share the pivot coordinates of mine_motion.
+    if ruin:
+        rod((x, .989, z-.274), (x, .989, z+.315), .045, iron)
         with moving("loose", .986):
-            cords((x, .986, .04), (x+.076, .397, .07), .018)
+            cords((x, .986, z+.279), (x+.076, .397, z+.317), .018)
+            for i in range(4):
+                cords((x+.076, .407, z+.317), (x+rand(.031, .128), rand(.281, .362), z+.334), .007)
+        # Fallen sheave leans against the broken curb.
+        wheel_rim(x-.194, .272, .364, .228, False, .121, 6)
+        return
+    with moving("pulley"):
+        wheel_rim(x, .989, z+.457, .244, False, .121, 8)
+        def rim(t):
+            return x+.243*cos(t), .989+.243*sin(t), z+.483
+        for i in range(16):
+            beam(rim(i*tau/16), rim((i+1)*tau/16), .024, iron)
+        rod((x, .989, z+.502), (x, .989, z+.539), .079, brass, 8)
+    rod((x, .989, z-.274), (x, .989, z+.556), .044, iron)
+    with moving("winding"):
+        cords((x+.12, 1.203, z+.457), (.813, .55, .136), .019)
+    with moving("cable"):
+        cords((x-.244, .989, z+.457), (x-.19, .681, -.041), .016)
+    u = x-.19
+    with moving("bucket"):
+        strip((u, .338, -.041), (u, .534, -.041), timber, [(0, .114), (1, .147)], 10)
+        for h, r in ((.365, .126), (.502, .15)):
+            rod((u, h, -.041), (u, h+.026, -.041), r, iron, 10)
+        for s in (-1, 1):
+            cords((u, .681, -.041), (u+s*.145, .518, -.041))
+        load(u, .525, -.041, .202, .211, gilt, 9, .049)
 
 
 def winding_house(ruin):
-    trestle(.813, -.437, .883, .624, .737, .246, roof_oak, ruin)
+    # A half-timbered winding shed with a stone back wall and closed gables.
+    x, z = .813, -.437
+    box(x, .036, -.797, .914, .689 if not ruin else .278, .161, "978774", .032)
     for s in (-1, 1):
-        box(.813+s*.31, .035, .028, .083, .45, .123, post)
-        beam((.813+s*.31, .452, .028), (.813+s*.431, .641, -.163), .062, timber)
+        u = x+s*.417
+        for t in (-1, 1):
+            v = z+t*.284
+            box(u, .013, v, .181, .329, .17, pick(granite), .051)
+            box(u, .295, v, .089, .51, .084, timber)
+            beam((u, .772, v), (u, 1.126, z), .064, post)
+            beam((u, .541, v), (u-.189*s, .765, v), .057, plank)
+        box(u, .72, z, .103, .091, .758, post)
+        for i in range(6):
+            if ruin and i in (0, 3):
+                continue
+            box(u, .061, z+(i-2.5)*.084, .054, .711, .081, pick((post, timber, plank)))
+        for j in range(3):
+            box(u+s*.044, .074+j*.101, z, .089, .102, .521, pick(granite), .036)
+        beam((u+s*.034, .368, z-.242), (u+s*.034, .733, z+.249), .055, post)
+        box(x, .724, z+s*.284, .941, .084, .081, timber)
+        box(x+s*.31, .035, .028, .083, .45, .123, post)
+        box(x+s*.31, .385, .028, .106, .114, .142, iron)
+        beam((x+s*.31, .452, .028), (x+s*.417, .697, -.163), .062, timber)
+    roof(x, z, 1.007, .774, .795, .358, roof_oak, ruin)
+    if not ruin:
+        for i in range(5):
+            box(x+(i-2)*.108, .387, -.699, .084, .25, .038, "e3af60")
     with moving("drum" if not ruin else None):
-        rod((.406, .421, .028), (1.284, .421, .028), .114, iron, 12)
-        for i in range(11):
-            a = .593+.042*i
-            rod((a, .421, .028), (a+.039, .421, .028), .174, heart, 10)
+        rod((.406, .421, .028), (1.284, .421, .028), .074, iron, 10)
+        # The cable winds at radius .174. Raised iron bands catch light as it turns.
+        for i in range(8 if not ruin else 3):
+            a = .593+.055*i
+            strip((a, .421, .028), (a+.055, .421, .028), "ad9365",
+                  [(0, .152), (.442, .174), (1, .149)], 9)
         for a in (.536, 1.033):
-            rod((a, .421, .028), (a+.056, .421, .028), .21, post, 12)
-        if not ruin:
-            for j in range(3):
-                angle = tau*j/3
-                rod((.564, .421+.17*cos(angle), .028+.17*sin(angle)),
-                    (1.038, .421+.17*cos(angle), .028+.17*sin(angle)), .019, brass, 6)
+            strip((a, .421, .028), (a+.056, .421, .028), post,
+                  [(0, .198), (.223, .221), (1, .207)], 12)
+        for j in range(3):
+            angle = tau*j/3
+            rod((.564, .421+.17*cos(angle), .028+.17*sin(angle)),
+                (1.038, .421+.17*cos(angle), .028+.17*sin(angle)), .019, brass, 6)
+        beam((1.262, .421, .028), (1.262, .543, .158), .044, iron)
+        rod((1.233, .543, .158), (1.378, .543, .158), .032, plank, 6)
+        # A toothed brake wheel rides the right bearing.
+        rod((1.177, .421, .028), (1.223, .421, .028), .163, iron, 12)
+        for i in range(12):
+            t = i*tau/12
+            beam((1.201, .421+.137*cos(t), .028+.137*sin(t)),
+                 (1.201, .421+.191*cos(t), .028+.191*sin(t)), .037, brass)
+    if ruin:
+        for i in range(9):
+            u = x+rand(-.416, .288)
+            beam((u, .622, -.702), (u+.087, .108, rand(-.391, -.171)), .067, pick((post, timber)), 1.4)
 
 
 def gold_stock(ruin):
-    table(-.226, .651, .807, .465)
+    # Sorting bench, hammered pan, fresh cast bars and an assayer's hammer.
+    table(-.268, .651, .887, .43)
+    strip((-.521, .303, .644), (-.521, .389, .644), iron,
+          [(0, .108), (.768, .166), (1, .14), (.654, .121)], 10)
+    for s in (-1, 1):
+        box(-.268, .172, .651+s*.176, .839, .056, .048, post)
+    beam((-.31, .323, .762), (-.369, .328, .491), .033, post)
+    beam((-.433, .339, .496), (-.308, .339, .481), .061, iron)
     if not ruin:
-        for a in (-.406, -.055):
-            strip((a, .303, .643), (a, .387, .643), iron, [(0, .108), (1, .16), (.99, .128), (.6, .11)], 12)
-            load(a, .362, .643, .232, .219, gilt, 12, .042)
+        load(-.521, .362, .644, .232, .219, gilt, 9, .042)
+        for i in range(6):
+            x = -.219+.157*(i%2)
+            z = .551+i//2*.104
+            strip((x, .303, z), (x, .361, z), pick(gilt), [(0, .1), (1, .079)], 4, tau/8, aspect=.611)
     for i in range(2):
-        crate(.532+i*.535, .542+.074*i, .453, .52, "gold", ruin=ruin)
-    barrel(-.911, .532, .143)
-    # Planking frames the pit without filling the shaft.
+        x, z = .532+i*.535, .542+.074*i
+        crate_frame(x, .052, z, .453, .502, ruin)
+        if not ruin:
+            box(x, .117, z, .412, .164, .464, shale)
+            load(x, .248, z, .361, .432, limestone, 7, .093)
+            load(x, .315, z, .372, .441, gilt, 12, .067)
+    barrel(-1.166, .557, .126)
+    for i in range(15):
+        u, v = rand(-1.299, -.813), rand(.611, .791)
+        rubble(u, .027, v, rand(.044, .111), rand(.086, .151), pick(granite+moss))
+    if not ruin:
+        wall(-1.334, .841, .566, 2)
+        # Iron protection on the transport boxes, plus a small pile of unrefined ore.
+        for x, z in ((.532, .542), (1.067, .616)):
+            for s in (-1, 1):
+                box(x+s*.159, .058, z+.267, .036, .211, .022, iron)
+                box(x+s*.23, .058, z+.154*s, .034, .211, .034, iron)
+        load(-.941, .092, .622, .238, .204, limestone, 7, .071)
+        load(-.941, .149, .622, .171, .143, gilt, 5, .04)
     for i in range(6):
         box(.137, .035, -.711+i*.144, .443, .082, .136, post)
-    wall(.367, -.833, .931, 3, ruin=ruin)
-    wall(-1.392, .842, .689, 2, ruin=ruin)
     if ruin:
-        # The split box has spilled nuggets through the rotten planks.
-        load(.756, .162, .717, .717, .392, gilt, 18, .055)
-    else:
-        for x in (.524, 1.056):
-            load(x, .32, .575, .343, .398, gilt, 12, .074)
+        # Rotten planks, split boxes, and a trail of precious ore below the collapsed wall.
+        wall(-1.392, .842, .689, 3, ruin=True)
+        for i in range(24):
+            x, z = rand(-1.276, -.623), rand(.552, .834)
+            rubble(x, .081, z, rand(.047, .104), rand(.089, .176), pick(moss+granite))
+        load(.756, .139, .652, .717, .348, gilt, 17, .061)
+        load(.211, .083, .704, .326, .202, gilt, 8, .042)
+        for i in range(18):
+            u, v = rand(.237, 1.26), rand(.444, .782)
+            rubble(u, .083, v, rand(.046, .094), rand(.073, .117), pick(moss+granite))
 
 
 def shards(x, y, z, size, dead=False):
@@ -979,84 +1349,187 @@ def flask(x, y, z, r, working=True):
 
 
 def mercury_hall(ruin):
-    # Limewashed stone hall with quoined corners and a lower battery of brick retorts.
-    box(-.281, .012, -.365, 1.947, 1.013, .926, "f2e3c9" if not ruin else "aca18d")
+    # A slate laboratory with an open gable above the double door. Failed rafters
+    # expose the attic over the bench, with soot trails under the broken roof.
+    plaster = "92897b" if ruin else "bcac94"
+    box(-.281, .012, -.365, 1.947, .959, .926, plaster)
     for x in (-1.23, .674):
         for j in range(8):
-            box(x, .011+j*.124, .085, .132 if j%2 else .21, .119, .151, pick(limestone), .03)
-    roof(-.277, -.361, 2.178, 1.194, 1.008, .425, slate, ruin)
-    # The gable at each end.
+            box(x, .011+j*.119, .085, .132 if j%2 else .21, .116, .151, pick(limestone), .03)
     for s in (-1, 1):
         x = -.282+s*.965
-        for j in range(8):
-            box(x, 1.002+j*.051, -.36, .047, .055, .917-.114*j, "cebfa6")
+        face([(x, .961, -.828), (x, 1.448, -.36), (x, .961, .098)][::s], plaster)
         box(x, .42, -.392, .118, .389, .205, char)
         for t in (-1, 1):
             box(x, .441, -.39+t*.059, .143, .322, .014, iron)
-    for x in (-.917, -.445, .161):
-        box(x, .634, .103, .152, .273, .033, "302b27")
-        box(x, .615, .123, .208, .046, .075, "998971")
-        for t in (-1, 1):
-            box(x+t*.042, .641, .126, .012, .253, .022, plank)
-    box(-.307, .046, .11, .326, .387, .043, char)
-    arch(-.303, .387, .15, .189, 10, granite, .079)
-    for i in range(7):
-        box(-.435+i*.043, .048, .153, .039, .366+.094*sin(tau*i/12), .032, post)
+            beam((x, .959, -.36+t*.464), (x, 1.416, -.36), .068, post)
+    tiles = ("5e6975", "4f5665", "4a515c", "686b72", "696969")
     for s in (-1, 1):
-        box(-.305+s*.189, .037, .145, .071, .35, .074, rock)
-        box(-1.024+s*.281, .043, .627, .051, .437, .05, timber)
+        def pitch(x, t, offset=0):
+            return x, 1.427-.473*t+offset, -.365+s*.552*t
+        for i in range(8):
+            x = -1.32+.296*i
+            beam(pitch(x, 0, -.057), pitch(x, 1.041, -.176 if ruin and i in (1, 2) else -.067), .063, post)
+        for j in range(5):
+            if j < 4 or s < 0:
+                beam(pitch(-1.36, j/5, -.029), pitch(.811, j/5, -.029), .046, char)
+            for i in range(14):
+                x = -1.36+.157*i
+                if ruin and (-1.21<x<-.46 and j >= 1 or rand(0, 1)<.23):
+                    continue
+                t = (j+rand(1.03, 1.12))/5
+                c = pick(tiles if not ruin else granite)
+                a, b = pitch(x, j/5), pitch(x+.155, j/5)
+                p, q = pitch(x, t, .02), pitch(x+.155, t, .02)
+                face([a, p, q, b][::s], c, rand(.78, 1.1))
+                face([p, pitch(x, t), pitch(x+.155, t), q][::s], c, .52)
+        for a, b in ((-1.36, -.576), (-.087, .81)) if s == 1 else ((-1.36, .81),):
+            beam(pitch(a, 1), pitch(b, 1), .063, post)
+    for j in range(8):
+        x = -1.357+j*.273
+        rod((x, 1.423, -.365), (x+.27, 1.423, -.365), .044, pick(tiles), 6)
+
+    # Recessed paired lights and a projecting stone pediment over the doors.
+    for x in (-.908, .092, .436):
+        box(x, .441, .104, .199, .347, .032, coal)
+        box(x, .435, .131, .258, .047, .097, pick(limestone))
+        for t in (-1, 1):
+            beam((x+t*.111, .741, .133), (x, .865, .133), .064, pick(granite))
+            if not ruin:
+                box(x+t*.043, .487, .125, .058, .266, .018, "e3af67")
+            box(x+t*.091, .47, .138, .031, .286, .043, post)
+        box(x, .595, .151, .184, .024, .031, iron)
+    box(-.332, .02, .112, .469, .988, .115, "918271")
+    face([(-.572, 1, .169), (-.093, 1, .169), (-.332, 1.271, .169)], "918271")
+    for s in (-1, 1):
+        x = -.332+s*.281
+        face([(x, .989, .207), (-.332, 1.291, .207), (-.332, 1.291, -.236), (x, .989, -.236)][::s], pick(tiles))
+        beam((x, .989, .209), (-.332, 1.291, .209), .063, pick(limestone))
+        box(-.332+.206*s, .031, .213, .089, .406, .103, pick(granite))
+    rod((-.332, .894, .165), (-.332, .894, .191), .15, coal, 12)
+    for j in range(8):
+        a = tau*j/8
+        beam((-.332, .894, .202), (-.332+.151*cos(a), .894+.151*sin(a), .202), .023, brass)
+    box(-.332, .03, .17, .409, .399, .053, coal)
+    arch(-.332, .416, .204, .205, 11, granite, .086)
+    for i in range(8):
+        box(-.488+i*.045, .048, .199, .043, .396+.135*sin(tau*i/14), .028, pick((char, post)))
+    for y in (.158, .373):
+        box(-.332, y, .218, .354, .031, .025, iron)
+    if ruin:
+        for i in range(14):
+            rubble(rand(-1.17, -.547), .955, rand(-.675, .046), .088, .094, pick(moss+granite))
+        beam((-1.16, 1.292, -.248), (-.861, .394, .64), .073, char)
+        for i in range(12):
+            x = -.706+rand(-.067, .055)
+            rubble(x, .954-.061*i, .138, .084, .094, pick(moss))
 
 
 def mercury_workbench(ruin):
-    roof(-1.03, .41, .736, .571, .488, .162, roof_oak, ruin, lean=True)
-    table(-1.038, .558, .707, .438)
+    # Crock shelf, spill rails and a pitched shingle awning, torn loose to the west.
+    for s in (-1, 1):
+        x = -1.012+s*.326
+        box(x, .042, .633, .059, .582 if not ruin else .308, .067, post)
+        beam((x, .801, .157), (x, .297 if ruin else .628, .675), .048, timber)
+        box(x, .167, .133, .052, .634, .083, post)
+    for j in range(6):
+        x = -1.383+j*.123
+        if ruin and j<4:
+            continue
+        shingle((x+.061, .794, .144), (x+.061, .324 if ruin else .641, .692), .123, pick(roof_oak))
+    table(-1.035, .593, .714, .457)
+    box(-1.035, .308, .812, .707, .052, .044, timber)
+    for j in range(4):
+        box(-1.353+j*.211, .294, .707, .023, .11, .219, post)
+    for j in range(6):
+        box(-.201+.117*(j%2), .007, .315+.193*(j//2), .112, .061, .184, pick(granite), .023)
     if not ruin:
         for j in range(3):
-            flask(-1.263+j*.218, .301, .753, .103)
-        flask(-.43, .074, .739, .207)
+            flask(-1.249+j*.216, .301, .69, .098)
+        flask(-.429, .074, .715, .193)
+        rod((-.429, .049, .715), (-.429, .121, .715), .184, iron, 10)
     else:
         flask(-1.118, .302, .735, .105, working=False)
         load(-.782, .081, .818, .665, .253, (silver, "596273"), 9, .062)
+        for j in range(9):
+            rubble(rand(-1.29, -.868), .3, rand(.438, .634), .065, .058, pick(moss))
 
 
 def mercury_kiln(ruin):
-    # Brick chimney, projecting courses and a dark open flue.
-    for j in range(15 if not ruin else 9):
-        w = (.384-.009*j)+(.077 if j in (5, 12, 14) else 0)
-        box(1.111, .102*j, -.467, w, .102, w, pick(brick))
+    # A linked pair of sooty flues. Open caps preserve the main stack's smoke origin.
+    for x, z, count, size in ((1.111, -.467, 14, .37), (.671, -.55, 13, .256)):
+        h = 0
+        for j in range(count if not ruin else count-6):
+            w = size*(1-.021*j)+(.067 if j in (5, 11) else 0)
+            for s in (-1, 1):
+                box(x+s*w/4, h, z, .49*w, .099, w, pick(brick), .022)
+            h += .101
+        box(x, .4, z, size*.998, .044, size*.998, iron)
+        for j in range(4):
+            a = tau*j/4
+            if ruin and j%2:
+                continue
+            w = size*.38
+            beam((x+w*cos(a)-w*sin(a), h+.053, z+w*sin(a)+w*cos(a)),
+                 (x+w*cos(a)+w*sin(a), h+.053, z+w*sin(a)-w*cos(a)), .087, pick(tile), 1.23)
+        box(x, h, z, size*.64, .014, size*.64, coal)
     if not ruin:
-        box(1.111, 1.53, -.467, .211, .007, .208, coal)
         air("smoke", 1.111, 1.54, -.467, 11)
-    wall(.045, .78, 1.262, 2, base=.015, ruin=ruin)
-    box(.724, .158, .354, 1.247, .388, .769, pick(brick))
-    for j in range(12):
-        a = tau*.5*j/12
-        b = tau*.5*(j+1)/12
+    else:
+        for i in range(13):
+            rubble(rand(.839, 1.272), .006, rand(-.591, -.102), rand(.073, .16), .182, pick(brick+moss))
+
+    # Ribbed barrel vault over four independent fire mouths. A gap exposes the
+    # scorched ribs where the lower retorts have imploded.
+    box(.724, .048, .354, 1.247, .483, .768, "563f36")
+    for j in range(10):
+        a, b = tau*j/20, tau*(j+.96)/20
+        def arc(x, angle, r=0):
+            return x, .518+(.294+r)*sin(angle), .362+(.425+r)*cos(angle)
         for k in range(8):
-            if ruin and j > 4 and k < 4:
+            if ruin and j > 1 and k < 4:
                 continue
             x = .092+k*.158
-            # A continuous barrel vault with an exposed rim at each end.
-            def corner(u, angle, r):
-                return x+u, .517+(.284+r)*sin(angle), .362+(.425+r)*cos(angle)
             c = pick(tile)
-            face([corner(0, a, 0), corner(.158, a, 0), corner(.158, b, 0), corner(0, b, 0)], c)
-            face([corner(0, a, .002), corner(.158, a, .002), corner(.158, a+.014, .002), corner(0, a+.014, .002)], c, .43)
-            face([corner(0, a, .002), corner(.008, a, .002), corner(.008, b, .002), corner(0, b, .002)], c, .55)
-            if k in (0, 7):
-                edge = 0 if not k else .158
-                panel = [corner(edge, a, 0), corner(edge, b, 0), corner(edge, b, -.046), corner(edge, a, -.046)]
-                face(panel if k else panel[::-1], c, .78)
+            face([arc(x, a), arc(x+.156, a), arc(x+.156, b), arc(x, b)], c)
+            face([arc(x, a), arc(x, a, -.041), arc(x+.156, a, -.041), arc(x+.156, a)], c, .56)
+        # Dark brick cheeks close the vault even when seen from the road at a turn.
+        for x, s in ((.09, -1), (1.358, 1)):
+            if ruin and s < 0:
+                continue
+            face([(x, .514, .362), arc(x, b), arc(x, a)][::s], pick(brick), .67)
+        for x in (.094, .722, 1.345):
+            beam(arc(x, a), arc(x, b), .046, iron)
+    for i in range(6):
+        box(1.362, .027+i*.081, .366, .06, .076, .767, pick(brick), .026)
+    if ruin:
+        for j in range(16):
+            rubble(rand(.223, .638), .517, rand(.044, .628), rand(.073, .119),
+                   rand(.076, .204), pick(moss+brick))
     for i in range(4):
         x = .258+i*.298
         with moving("ember" if not ruin else None, i*.25):
-            box(x, .231, .743, .203, .216, .034, coal)
+            box(x, .221, .757, .207, .221, .047, coal)
         if not ruin:
             air("fire", x, .414, .844, offset=i*.25)
-        arch(x, .404, .773, .126, 7, brick, .052)
+        arch(x, .398, .783, .126, 7, brick, .052)
+        for j in range(3):
+            box(x-.138, .031+.114*j, .774, .089, .113, .132, pick(brick))
+        box(x, .149, .81, .281, .071, .205, pick(granite))
         if not ruin:
-            strip((x, .221, .836), (x, .461, .836), pick(("bb7654", "d59764", "ab6643")),
-                  [(0, .062), (.45, .087), (.74, .076), (.91, .04), (1, .06)], 9)
+            strip((x, .221, .851), (x, .404, .851), pick(("97634b", "b57652", "88523b")),
+                  [(0, .051), (.38, .076), (.81, .049), (1, .055)], 7)
+        elif i < 2:
+            rubble(x, .188, .822, .095, .162, pick(brick))
+    for j in range(3):
+        box(1.29, .031+.114*j, .774, .089, .113, .132, pick(brick))
+    # Paired copper receivers and inclined connecting pipes over the furnace.
+    for x in ((1.045,) if ruin else (.373, 1.045)):
+        strip((x, .703, .331), (x, 1.047, .331), "61817b",
+              [(0, .173), (.29, .166), (.657, .136), (.84, .061), (1, .054)], 9)
+        rod((x, .841, .331), (x, .879, .331), .164, brass, 9)
+        rod((x, 1.031, .331), (x+.092, 1.184, .222), .048, brass, 7)
+        rod((x+.092, 1.184, .222), (x+.247 if x < .5 else x+.119, 1.067, -.465 if not ruin else .044), .044, iron, 7)
     barrel(-.599, .463, .089)
 
 
@@ -1392,7 +1865,7 @@ def export(folder, name, faction=None):
             colors[finishes == "metal"] *= .72
             if name.endswith("_sulfur"):
                 colors[finishes == "Weathered"] *= [.67, .69, .74]
-        if faction:
+        elif name.startswith("object_mine_"):
             # Dust in saw cuts and dark runoff below the working floor. Keep the
             # product, moving parts and particle channels independent of the finish.
             x, y, z = np.moveaxis(p[structure], 2, 0)

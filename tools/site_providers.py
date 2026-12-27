@@ -8,8 +8,7 @@ from site_art import (
     rand, rod, roof, rubble, stone, strip, timber, wood,
 )
 
-lime, chalk, russet = "d1b894", "ffe5af", "92392c"
-clay = ("ad422d", "cb603b", "b45b32", "973b2e")
+russet = "92392c"
 
 
 def paving():
@@ -18,104 +17,220 @@ def paving():
             box(.35+.277*j, 0, .079+i*.191, .274, rand(.023, .045), .183, pick(m.limestone), .045)
 
 
-def lodge(x, width, eave, tiles):
+def mill_house(x, width, eave, tiles):
+    """Limewashed timber frame on wet, worn courses with a hoist gable above the door."""
+    from site_gothic import creeper
+
+    paving()
     left, right = x-width/2, x+width/2
-    box(x, .02, -.49, width, eave-.02, .762, lime)
-    for z in (-.876, -.103):
-        for y in (.072, eave-.064):
-            box(x, y, z, width+.051, .067, .055, timber)
-        for a in (left, right, .249, .719):
-            box(a, 0, z, .065, eave, .06, bark)
-    # Deep lintel, paired leaves, iron straps and lantern by the threshold.
-    box(.48, .01, -.065, .43, .565, .051, coal)
+    box(x, .031, -.493, width, eave-.031, .711, "bda88d")
+    roof(x, -.503, width+.123, .883, eave, .412, tiles)
+    for side in (-1, 1):
+        a = x+side*width/2
+        m.face([(a, eave-.026, -.501-.367*side), (a, eave+.413, -.501),
+                (a, eave-.026, -.501+.367*side)], "998977")
+        for t in (-1, 1):
+            beam((a, eave, -.501+t*.368), (a, eave+.401, -.501), .054, bark)
+            beam((a, .246, -.501), (a, eave, -.501+t*.34), .058, post)
+        box(a, .173, -.501, .064, eave+.219, .069, wood)
+        for i in range(5):
+            box(a, 0, -.784+i*.146, .129, rand(.161, .216), .147, pick(m.granite), .063)
+    for i in range(round(width/.16)):
+        w = width/round(width/.16)
+        u = left+w*(i+.5)
+        for j in range(2):
+            box(u, .113*j, -.143, w, .112, .109, pick(m.granite), .068)
+    for y in (.202, eave-.082):
+        box(x, y, -.134, width+.063, .076, .081, bark)
+    for u in (left, right, .249, .714):
+        box(u, .051, -.117, .067, eave-.05, .079, post)
+    box(.48, .029, -.089, .404, .528, .081, coal)
     for i in range(6):
-        box(.326+.061*i, .048, -.037, .056, .458, .025, pick((wood, timber, post)))
+        box(.325+.062*i, .056, -.056, .059, .469, .037, pick((post, timber, wood)))
     for s in (-1, 1):
-        for y in (.131, .403):
-            box(.48+.129*s, y, -.022, .129, .028, .016, iron)
-        rod((.48+.045*s, .251, -.025), (.48+.045*s, .251, -.001), .021, brass)
-    box(.48, .532, -.06, .531, .07, .099, post)
-    box(.776, .35, -.067, .105, .174, .097, bark)
-    with finish("Glow"):
-        box(.776, .371, -.048, .073, .116, .079, "ffb554")
-    roof(x, -.505, width+.153, .902, eave, .32, tiles)
-    box(left+.163, eave+.08, -.627, .163, .36, .144, "a56147")
-    box(left+.163, eave+.406, -.627, .193, .071, .182, m.shale)
+        for y in (.148, .427):
+            box(.48+s*.125, y, -.038, .151, .034, .032, "473f3e")
+        rod((.48+s*.047, .285, -.052), (.48+s*.047, .285, -.006), .021, "b78944", 6)
+        beam((.48+s*.215, .575, -.104), (.48+s*.089, .698, -.104), .054, timber)
+    box(.48, .516, -.089, .551, .075, .099, post)
+    # A dormer is set across the ridge. Its projecting beams support the grain hoist.
+    y = eave+.109
+    box(.472, eave-.076, -.26, .378, .233, .335, timber)
+    for s in (-1, 1):
+        a = .472+s*.229
+        m.face([(.472, y, -.091), (a, y, -.091), (.472, y+.22, -.091)][::s], "a99173")
+        beam((a, y, -.071), (.472, y+.221, -.071), .052, bark)
+        for j in range(4):
+            z = -.081-j*.112
+            beam((a, y+.014, z), (.472, y+.234, z), .035, pick(tiles), 3.52)
+    box(.472, y-.167, -.081, .193, .238, .034, coal)
+    for i in (-1, 0, 1):
+        box(.472+.059*i, y-.146, -.063, .041, .174, .021, "d6974e")
+    box(.472, y-.202, -.062, .261, .043, .059, post)
+    chimney = left+.126 if x < .1 else right-.116
+    for i in range(6):
+        box(chimney, eave+.163+i*.078, -.608, .142, .077, .159, pick(m.brick), .056)
+    box(chimney, eave+.624, -.608, .187, .063, .186, m.shale)
+    box(chimney, eave+.684, -.608, .094, .013, .118, coal)
+    creeper(right-.084, eave-.042, -.093, .52)
 
 
 def windmill():
-    paving()
-    lodge(.53, .714, .669, m.roof_oak)
+    mill_house(.533, .713, .701, m.roof_oak)
     x, z = -.252, -.558
-    def course(y, h, r, r2, c):
-        strip((x, y, z), (x, y+h, z), c, [(0, r), (1, r2)], 14)
-    course(0, 1.497, .441, .289, "efdbaf")
-    for j in range(3):
-        course(j*.093, .089, .462-j*.013, .451-j*.013, pick(m.limestone))
-    for h, r in ((.673, .384), (1.13, .354), (1.426, .401)):
-        course(h, .056, r, r, timber)
-    for i in range(12):
-        t = i*tau/12
+    strip((x, 0, z), (x, 1.454, z), "b7a58d", [(0, .426), (1, .283)], 16)
+    for i in range(14):
+        a = i*tau/14
         def at(r, h):
-            return x+r*cos(t), h, z+r*sin(t)
-        beam(at(.403, .24), at(.299, 1.462), .042, post)
-        beam(at(.341, 1.258), at(.417, 1.457), .036, wood)
-    for i in range(6):
-        course(1.47+.067*i, .086, .447-.067*i, .351-.067*i, pick(clay))
-    course(1.861, .119, .061, .016, brass)
-    for i in range(3):
-        barrel(-.746+i*.264, .204, .12, 0)
-    m.log_pile(-.519, .65, 4, .491, .092)
-    # The spindle runs out to the rotating sail frame, centred in site_machinery.
-    rod((x, 1.373, z), (x, 1.373, -.018), .069, wood)
+            return x+r*cos(a), h, z+r*sin(a)
+        beam(at(.403, .216), at(.282, 1.423), .043, post)
+        beam(at(.334, 1.177), at(.374, 1.456), .042, bark)
+        for j in range(3):
+            angle = a+.203*(j%2)
+            r = .391-.011*j
+            strip((x+r*cos(angle), .109*j, z+r*sin(angle)),
+                  (x+r*cos(angle), .109*(j+1), z+r*sin(angle)), pick(m.granite),
+                  [(0, .123), (.83, .129), (1, .115)], 5, angle, .051, .797)
+    for h, r in ((.312, .415), (.727, .379), (1.13, .334), (1.422, .376)):
+        rod((x, h, z), (x, h+.062, z), r, timber, 16)
+    # Steep, overlapping courses of burnt clay follow the round cap.
+    strip((x, 1.447, z), (x, 1.929, z), "703728", [(0, .385), (1, .049)], 15)
+    for j in range(6):
+        count = 22-j*3
+        def tile(i, top):
+            a = (i+.5*(j%2))*tau/count
+            r = .398-.058*j-.077*top
+            return x+r*cos(a), 1.469+.078*j+.094*top, z+r*sin(a)
+        for i in range(count):
+            a, b = tile(i, 0), tile(i+1, 0)
+            m.face([a, tile(i, 1), tile(i+1, 1), b], pick(m.tile))
+            m.face([a, b, (b[0], b[1]-.024, b[2]), (a[0], a[1]-.024, a[2])], "663827")
+    strip((x, 1.887, z), (x, 2.071, z), brass,
+          [(0, .094), (.37, .061), (.54, .073), (1, .011)], 8)
+    with finish("Earth"):
+        strip((-.477, 0, .406), (-.477, .054, .406), "675740",
+              [(0, .456), (1, .411)], 13, rough=.071, aspect=1.062)
+        for i in range(24):
+            a = i*tau/24
+            rubble(-.486+.387*cos(a), 0, .406+.391*sin(a), rand(.053, .108),
+                   rand(.071, .129), pick(m.moss+m.granite))
+    for a in (.87, 1.767, 2.67):
+        u, v = cos(a), sin(a)
+        for h in (.486, .909):
+            r = .442-.094*h
+            box(x+r*u, h, z+r*v, .103, .179, .077, coal)
+            box(x+r*u, h+.036, z+r*v+.021, .049, .102, .058, "ce8845")
+            box(x+r*u, h-.022, z+r*v, .163, .046, .114, m.granite[0])
+    barrel(-.777, .266, .123)
+    barrel(-.627, .558, .147)
+    # Sacks waiting to be lifted.
+    for u, v, h in ((-.327, .405, .354), (-.223, .622, .299), (-.482, .719, .276)):
+        strip((u, .046, v), (u+.024, h, v), "ad956b",
+              [(0, .106), (.31, .128), (.71, .1), (.906, .044), (1, .073)], 9, rough=.092)
+        rod((u+.024, h-.044, v), (u+.024, h-.018, v), .067, bark)
+
+    # The shader tilts the entire rotating frame around the tip of this spindle.
+    rod((x, 1.373, z), (x, 1.373, -.052), .069, wood)
     with finish("Sails"):
         for i in range(4):
             t = (i+.5)*tau/4
-            def pt(r, w=0, depth=.034):
-                return x+cos(t)*r-sin(t)*w, 1.373+sin(t)*r+cos(t)*w, depth-.086
-            beam(pt(0), pt(.712), .045, bark)
-            beam(pt(.19, .083, .019), pt(.692, .083, .019), .155, chalk, .143)
-            beam(pt(.188, .082, .039), pt(.238, .082, .039), .159, russet, .064)
-            beam(pt(.621, .082, .039), pt(.682, .082, .039), .159, russet, .064)
-            for k in range(5):
-                beam(pt(.183+k*.131, -.018, .052), pt(.183+k*.131, .181, .052), .017, wood)
-        rod((x, 1.373, -.06), (x, 1.373, .029), .102, iron, 12)
-        rod((x, 1.373, .016), (x, 1.373, .052), .058, brass)
+            def pt(r, w=0, d=0):
+                return x+cos(t)*r-sin(t)*w, 1.373+sin(t)*r+cos(t)*w, d-.052
+            def cloth(k, f):
+                r = .174+.542*k/8
+                belly = .029*sin(f*tau*.5)+.011*sin(k*tau/4)
+                return pt(r, .009+(.135+.054*k/8)*f, -.018+belly-.034*f)
+            beam(pt(0), pt(.738), .049, bark)
+            beam(pt(.155, .134, -.044), pt(.723, .191, -.052), .021, timber)
+            for k in range(8):
+                if k%2 == 0:
+                    beam(pt(.174+k*.06775, -.031), cloth(k, 1), .019, wood)
+                for j in range(4):
+                    a, b = j/4, (j+1)/4
+                    panel = [cloth(k, a), cloth(k+1, a), cloth(k+1, b), cloth(k, b)]
+                    tint = russet if k in (0, 7) else pick(("e5cda9", "dec698", "d7be92"))
+                    m.face(panel, tint)
+                    m.face(panel[::-1], tint, .83)
+            beam(pt(.716, -.024), cloth(8, 1), .026, timber)
+        strip((x, 1.373, -.105), (x, 1.373, .021), iron,
+              [(0, .088), (.671, .119), (1, .082)], 12)
+        rod((x, 1.373, .015), (x, 1.373, .042), .051, brass)
 
 
 def water_wheel():
-    paving()
-    lodge(-.003, 1.704, .838, clay)
-    box(-.49, 0, .453, .827, .054, .987, "316275")
+    mill_house(-.003, 1.704, .88, m.tile)
+    for x in (-.731, -.277, .109):
+        box(x, .203, -.112, .055, .653, .067, bark)
+        beam((x, .823, -.108), (x+.167, .635, -.108), .054, wood)
+    for x in (-.526, -.091):
+        box(x, .371, -.131, .226, .342, .069, coal)
+        for side in (-1, 1):
+            box(x+side*.043, .431, -.093, .074, .215, .021, "ce8845")
+        box(x, .534, -.086, .193, .021, .031, post)
+        box(x, .378, -.085, .277, .047, .084, timber)
+
+    # Sunken millrace. A shallow stony lip hides the edge of the horizontal
+    # Water surface where the channel runs out beneath the mossy apron.
+    with finish("Water"):
+        for i in range(8):
+            a = -.856+i*.0915
+            for j in range(11):
+                z = -.096+j*.091
+                shade = ("557568" if i in (0, 7) or j > 9 else
+                         pick(("497373", "467372", "365c62")) if j > 6 else "2c5358")
+                m.face([(a, .095, z), (a, .095, z+.091), (a+.0915, .095, z+.091),
+                        (a+.0915, .095, z)], shade)
+        for i in range(22):
+            x, z = rand(-.723, -.266), rand(.532, .862)
+            m.face([(x-.014, .099, z), (x+.019, .099, z+rand(.031, .07)),
+                    (x+.023, .099, z+.011)], pick(("98bcae", "79a5a4", "629290")))
     for side in (-1, 1):
-        a = -.49+side*.371
-        for i in range(5):
-            box(a, 0, .072+.199*i, .131, rand(.127, .164), .194, pick(m.granite), .07)
-        box(a, .129, .457, .077, .427, .088, timber)
+        a = -.49+side*.373
+        for i in range(7):
+            box(a, 0, -.031+.138*i, .147, rand(.149, .204), .147, pick(m.granite), .081)
+            with finish("Earth"):
+                for j in range(3):
+                    rubble(a+rand(-.038, .034), .103, -.047+.138*i+rand(-.037, .033),
+                           rand(.036, .081), rand(.057, .123), pick(m.moss))
+        box(a, .129, .457, .092, .432, .113, post)
         for j in (-1, 1):
-            beam((a, .128, .457+.31*j), (a, .507, .457), .05, wood)
-    for i in range(21):
-        box(rand(-.811, -.195), .053, rand(.064, .86), .019, .011, rand(.052, .125), pick(("7fcac7", "bbdcd4")))
-    rod((-.963, .474, .457), (-.034, .474, .457), .059, iron, 12)
+            beam((a, .14, .457+.29*j), (a, .471, .457), .057, timber)
+        box(a, .517, .457, .129, .066, .214, bark)
+        box(a, .493, .457, .141, .036, .179, "50494a")
+    for i in range(14):
+        rubble(-.886+i*.061, 0, .925, rand(.061, .089), rand(.103, .154), pick(m.granite), .637)
+    with finish("Earth"):
+        for i in range(14):
+            x = -.873+i*.058
+            rubble(x, .054, rand(.887, .932), rand(.033, .069), rand(.067, .108), pick(m.moss))
+        for x, z in ((-.86, .733), (-.143, .833), (-.826, .225)):
+            for j in range(16):
+                u, v = rand(-.047, .044), rand(-.056, .076)
+                m.face([(x+u-.017, .131, z+v), (x+u+.017, .136, z+v),
+                        (x+1.527*u, rand(.213, .376), z+1.48*v)], pick(m.moss))
+    rod((-.962, .474, .457), (-.012, .474, .457), .058, "4c4140", 10)
     with finish("Paddles"):
+        for x in (-.708, -.272):
+            rod((x-.058, .474, .457), (x+.058, .474, .457), .109, post, 12)
+            for s in (-1, 1):
+                rod((x+s*.031, .474, .457), (x+s*.053, .474, .457), .117, iron, 12)
         for i in range(16):
             def rim(x, r, j=i):
                 return x, .474+cos(j*tau/16)*r, .457+sin(j*tau/16)*r
-            for x in (-.706, -.274):
-                beam(rim(x, .37), rim(x, .37, i+1), .066, post)
+            for x in (-.708, -.272):
+                beam(rim(x, .365), rim(x, .365, i+1), .067, pick((post, timber, wood)))
+                beam(rim(x, .391), rim(x, .391, i+1), .027, iron, 1.94)
                 if i%2 == 0:
-                    beam(rim(x, .056), rim(x, .363), .04, oak)
-            # Paddles laid tangentially across the two rims.
-            for j in range(2):
-                a, b = -.748+.258*j, -.49+.258*j
-                plank = pick((wood, oak, timber))
-                corners = [rim(a, .419, i-.43), rim(a, .419, i+.43),
-                           rim(b, .419, i+.43), rim(b, .419, i-.43)]
-                m.face(corners, plank)
-                m.face(corners[::-1], plank)
-            beam(rim(-.748, .401), rim(-.232, .401), .052, timber)
-    for x in (-.891, -.08):
-        rod((x-.043, .474, .457), (x+.043, .474, .457), .084, brass)
+                    beam(rim(x, .059), rim(x, .361), .049, timber)
+                    for s in (-1, 1):
+                        beam(rim(x, .243), rim(x, .352, i+s), .031, post)
+                rod(rim(x-.044, .365), rim(x+.044, .365), .024, "a58958", 6)
+            # Pitched bucket boards span both rims with an open throat between buckets.
+            for j in range(3):
+                y = .352+.028*j
+                beam(rim(-.749, y, i-.277+j*.091), rim(-.231, y, i-.277+j*.091),
+                     .043, pick((wood, timber, post)), .91)
+            beam(rim(-.758, .42, i-.089), rim(-.222, .42, i-.089), .026, "51463c", 1.24)
 
 
 def garden():
@@ -151,35 +266,191 @@ def garden():
             grove.ivy(x, y, -.181, rand(.186, .492))
 
 
-def warehouse(resource):
-    paving()
-    accent = dict(lumber="739965", ore="969eac", gold="f2b634", crystal="c02f63",
-                  sulfur="ebcf39", mercury="71c0cf")[resource]
-    lodge(0, 1.69, .74, (accent, m.slate[0], accent) if resource in ("ore", "lumber", "mercury") else clay)
-    for i in range(7):
-        a = -.803+i*.121
-        box(a, .137, -.093, .129, .52, .059, pick((wood, oak, post)))
-        beam((a, .594, -.111), (a, .377, .238), .058, accent, 2.26)
+# A secure gatehouse, an open yard and a ventilated store use the same entrance
+# position. Keep the delivery bay west of the old walk-on cell.
+slate = ("505769", "4b535d", "626675", "444653")
+patina = ("406866", "407775", "527b72", "40645f")
+ochre = ("9b633e", "956140", "71422d", "915139")
+brick = ("874e43", "9c5541", "703e36", "82463d")
+
+
+def store_wall(x, width, eave, stonework):
+    # Deep stone footings and battered infill panels behind the posts.
+    box(x, .041, -.511, width, eave-.041, .681, "807774" if stonework else "ab977d")
+    for j in range(3):
+        for i in range(6):
+            w = width/6
+            box(x+(i-2.5)*w, .072*j, -.507, w-.004, .076, .737-j*.012, pick(m.granite), .024)
     for s in (-1, 1):
-        box(-.486+s*.347, .012, .194, .068, .445, .065, bark)
+        a = x+s*width*.5
+        for z in (-.837, -.174):
+            if stonework:
+                for j in range(7):
+                    box(a, eave*j/7, z, .147 if j%2 else .098, eave/7, .141,
+                        pick(m.limestone), .027)
+            else:
+                box(a, .129, z, .076, eave-.117, .081, bark)
+            beam((a, eave, z), (a, eave+.296, -.51), .061, post)
+        beam((a, .182, -.784), (a, eave-.04, -.211), .044, bark)
+        box(x, eave-.068, -.511+.339*s, width+.065, .072, .077, timber)
+        # Gable boards close the end of the tiled loft.
+        for j in range(9):
+            box(a, eave-.019, -.51+(j-4)*.078, .058, .32-.065*abs(j), .077, pick((bark, wood, timber)))
+
+
+def store_yard():
+    with finish("Earth"):
+        strip((-.47, 0, .411), (-.47, .052, .411), "71563f", [(0, .441), (1, .425)],
+              16, rough=.032, aspect=1.148)
+        for i in range(21):
+            a = i*tau/21
+            x, z = -.47+.41*cos(a), .411+.482*sin(a)
+            rubble(x, 0, z, rand(.044,.075), rand(.053,.133), pick(m.moss))
+    for j in range(7):
+        box(-.478, .032, .046+j*.126, .802, .056, .122, pick((post, timber, wood)), .012)
+    for x in (-.84, -.113):
+        box(x, .076, .427, .051, .067, .877, bark)
+
+
+def store_hoist():
+    # A braced lifting jib with a suspended iron ring over the ore bunker.
+    x = -.421
+    for j in range(3):
+        box(x, j*.081, -.239, .335-j*.041, .089, .337-j*.044, pick(m.granite), .041)
+    box(x, .209, -.239, .113, 1.26, .119, timber)
+    for s in (-1, 1):
+        beam((x+s*.225, .047, -.51), (x, .674, -.239), .059, bark)
+    rod((x-.227, .54, -.239), (x+.167, .54, -.239), .082, iron, 10)
+    for j in range(6):
+        a = x-.177+.021*j
+        rod((a, .54, -.239), (a+.018, .54, -.239), .089, "937651", 10)
+    m.cords((x-.098, .54, -.315), (x-.054, 1.332, -.367))
+    for y in (.282, .687, 1.408):
+        box(x, y, -.239, .13, .045, .139, iron)
+    beam((x, .755, -.218), (x, 1.293, .363), .087, bark)
+    beam((x, 1.317, -.453), (x, 1.317, .603), .102, wood)
+    for z in (-.276, .391, .538):
+        box(x, 1.254, z, .113, .125, .036, iron)
+    rod((x-.069, 1.217, .484), (x+.069, 1.217, .484), .089, iron, 10)
+    rod((x-.083, 1.217, .484), (x+.083, 1.217, .484), .03, brass)
+    for s in (-1, 1):
+        m.cords((x, 1.218, .484+s*.083), (x, .796, .48+s*.029))
+    def link(i):
+        return x+.061*sin(tau*i/7), .724+.061*cos(tau*i/7), .482
+
+    for j in range(7):
+        rod(link(j), link(j+1), .016, iron, 5)
+
+
+def store_stock(resource):
     if resource == "lumber":
-        m.log_pile(-.478, .55, 5, .754, .087, tiers=4)
+        # Stagger the end grain and retain the growth rings on the delivery side.
+        with finish("Timber"):
+            m.log_lot(-.474, .443, 4, .724, .092, -.045)
+        for s in (-1, 1):
+            box(-.47+s*.362, .085, .534, .062, .36, .061, timber)
+            box(-.47+s*.362, .348, .534, .074, .063, .074, iron)
         return
-    m.crate(-.465, .557, .732, .656, resource)
-    if resource == "mercury":
+    m.crate_frame(-.473, .083, .531, .666, .542, False)
+    box(-.473, .144, .531, .636, .106, .518, "4d4136")
+    for s in (-1, 1):
+        box(-.473+.257*s, .13, .825, .053, .178, .023, iron)
+        for y in (.16, .276):
+            rod((-.473+.257*s, y, .828), (-.473+.257*s, y, .849), .016, brass, 5)
+    if resource == "crystal":
+        for i in range(16):
+            rubble(rand(-.733, -.223), .248, rand(.337, .748), .074, rand(.065, .142), pick(m.dark_shards))
+        with finish("Alloy"):
+            m.shards(-.473, .256, .535, .31)
+    elif resource == "mercury":
         for i in range(3):
-            m.flask(-.688+i*.219, .289, .61, .113, False)
-    elif resource == "crystal":
-        m.shards(-.466, .283, .552, .341)
+            for j in range(2):
+                with finish("Alloy"):
+                    m.flask(-.473+(i-1)*.211, .241, .417+j*.236, rand(.084, .103), False)
+        for x in (-.58, -.37):
+            box(x, .227, .531, .023, .149, .539, oak)
     elif resource == "gold":
         with finish("Alloy"):
             for i in range(3):
                 for j in range(4-i):
-                    box(-.47+(j-1.5+i*.5)*.167, .27+i*.074, .57, .151, .069, .387, "ffc52c", .044)
+                    x = -.476+(j-1.5+i*.5)*.151+rand(-.009,.009)
+                    strip((x, .248+i*.076, .547), (x, .324+i*.076, .547),
+                          pick(("de9b3d", "f7bf58", "dd983a")),
+                          [(0, .103), (.82, .084), (1, .073)], 4, tau/8, .016, 2.74)
     else:
-        for i in range(23):
-            rubble(rand(-.746, -.173), .23, rand(.359, .772), .109, rand(.097, .293),
-                   pick(m.minerals[resource]))
+        palette = (("d8b63d", "c1983a", "ddc154", "a48046", "e2cd6b") if resource == "sulfur"
+                   else ("556171", "775345", "464450", "696c7d", "a15d3b"))
+        # Set the largest fragments back from the slats. Break up the top
+        # with smaller chips, keeping the base inside the crate.
+        for j in range(4):
+            for i in range(5):
+                x, z = (i-2)*.098, (j-1.5)*.091
+                h = .092+.09*(1-14*(x*x+z*z))
+                stone(-.473+x, .233, .531+z, .084, h*rand(.89, 1.28), pick(palette), .88, 6)
+        m.load(-.473, .338, .531, .398, .303, palette, 17, .059)
+
+
+def warehouse(resource):
+    from site_village import door, flue, lamp, turret
+    from site_gothic import creeper
+
+    store_yard()
+    # Split the hoist and open seasoning yard from the enclosed stores.
+    open_bay = resource in ("ore", "lumber")
+    fortified = resource in ("gold", "crystal")
+    x, width = (.448, .746) if open_bay else (0, 1.662)
+    eave = {"gold": 1.049, "crystal": .89, "mercury": .831, "sulfur": .719}.get(resource, .786)
+    tiles = {"ore": slate, "lumber": m.roof_oak, "gold": brick, "mercury": patina,
+             "sulfur": ochre, "crystal": ("474057","5f495d","674662","584355")}[resource]
+    store_wall(x, width, eave, fortified)
+    roof(x, -.509, width+.151, .841, eave, .341, tiles)
+    door(.444, -.123, .194, .42)
+    lamp(.712, .338, -.136, .085, .144)
+    creeper(.837, eave, -.107, .455)
+    if open_bay:
+        if resource == "ore":
+            store_hoist()
+            box(-.46, 0, -.629, .851, .105, .118, bark)
+            for i in range(7):
+                box(-.804+i*.114, .087, -.633, .11, rand(.455,.643), .046, pick((wood, timber, bark)))
+            for y in (.211,.414):
+                box(-.46, y, -.661, .842, .05, .051, post)
+        else:
+            m.trestle(-.489, -.334, .67, .861, .703, .179, m.roof_oak)
+            for side in (-1, 1):
+                box(-.458+.207*side, 0, -.357, .093, .125, .686, bark)
+            for i in range(6):
+                box(-.458, .124+i*.072, -.357, rand(.597,.715), .072, .664, pick((oak, timber, wood)))
+    elif resource == "gold":
+        turret(-.48, -.461, .331, 1.186, slate, .573, "91847a")
+        for i in range(7):
+            box(-.496+i*.078, .205, -.12, .036, .484, .041, iron)
+        for y in (.306, .591):
+            box(-.284, y, -.096, .577, .046, .039, brass)
+    elif resource == "crystal":
+        # A raised lantern with red panes admits light into the cutting loft.
+        strip((-.39, .972, -.497), (-.39, 1.473, -.497), "665463",
+              [(0, .266), (.89, .229), (1, .254)], 8)
+        for i in range(8):
+            a = i*tau/8
+            x, z = -.39+.226*cos(a), -.497+.226*sin(a)
+            with finish("Glow"):
+                rod((x, 1.232, z), (x, 1.414, z), .055, "d7586c", 6)
+        strip((-.39, 1.445, -.497), (-.39, 1.906, -.497), tiles[1],
+              [(0, .307), (.163, .283), (.512, .161), (1, .008)], 8)
+        rod((-.39, 1.85, -.497), (-.39, 1.98, -.497), .031, brass)
+    else:
+        if resource == "mercury":
+            flue(-.55, -.538, 1.573, "864c39")
+            flue(-.172, -.608, 1.368, "765344")
+        else:
+            for i in range(4):
+                box(-.271, .298+i*.083, -.106, .661, .053, .106, bark)
+        # A sloping shingled hood shelters the volatile cargo.
+        roof(-.463, .051, .817, .544, .582, .206, tiles, lean=True)
+        for s in (-1,1):
+            box(-.463+.351*s, .081, .263, .061, .547, .069, bark)
+    store_stock(resource)
 
 
 MODELS = {

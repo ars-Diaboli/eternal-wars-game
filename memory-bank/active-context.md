@@ -5,7 +5,7 @@
 
 ## Current work
 
-- [Permanent site art](../docs/technical/asset-pipeline.md#enchanted-sites-water-and-deposits), [banks and courts](../docs/technical/asset-pipeline.md#creature-banks-and-training-courts), [service landmarks](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks) and [gates and magical markers](../docs/technical/asset-pipeline.md#permanent-gates-and-magical-markers) (ADR-639, ADR-743, ADR-803). Check legacy and current entrances with `ModelTextureFilesTests` and verify each affected geometry family in all three apps.
+- [Permanent site art](../docs/technical/asset-pipeline.md#enchanted-sites-water-and-deposits), [banks and courts](../docs/technical/asset-pipeline.md#creature-banks-and-training-courts), [service landmarks](../docs/technical/asset-pipeline.md#shrines-training-and-service-landmarks), [gates and magical markers](../docs/technical/asset-pipeline.md#permanent-gates-and-magical-markers) and [warehouses, mills and mines](../docs/technical/asset-pipeline.md#warehouses-mills-and-mines) (ADR-639, ADR-743, ADR-803). Check legacy and current entrances with `ModelTextureFilesTests` and verify each affected geometry family in all three apps.
 
 - [Adjacent pickups](../docs/design/adventure-map.md#map-objects) (ADR-801, ADR-802). Check `game-pickup-arrival`, `game-artifact-arrival` and `editor-overlays`. Use a new game for the revised movement rule. The footprint planner supports both `A` and `V`.
 
