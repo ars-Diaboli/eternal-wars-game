@@ -117,7 +117,7 @@ public class FogInvarianceTests
                 Assert.IsType<Mine>(w.State.GetObject(w.Deposit.Id));
             },
         ],
-        "mine flagged" => [w => Assert.True(w.Session.MoveTo(B, w.Mine.VisitPosition).Arrived && w.Mine.Owner == Red)],
+        "mine flagged" => [w => Assert.True(w.Session.Visit(B, w.Mine).StopReason == MoveResult.CollectedFromAdjacent && w.Mine.Owner == Red)],
         "dwelling flagged" => [w => Assert.True(w.Session.MoveTo(B, w.Dwelling.VisitPosition).Arrived && w.Dwelling.Owner == Red)],
         "town taken" => [w => Assert.True(w.Session.MoveTo(B, w.Town.VisitPosition).Arrived && w.Town.Owner == Red)],
         "hero comes and goes" =>

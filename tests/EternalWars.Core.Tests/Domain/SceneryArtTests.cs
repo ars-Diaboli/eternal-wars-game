@@ -22,6 +22,8 @@ public class SceneryArtTests
         var turns = Enumerable.Range(0, 20).Select(x => ResourceModelLayout.SiteDegrees(new MapPosition(x, 6))).ToHashSet();
         Assert.True(turns.SetEquals([-15f, 15f]));
         var body = BuiltInMapObjects.MineFootprint;
+        Assert.True(body.IsAdjacent);
+        Assert.Equal(BuiltInMapObjects.OutsideMineFootprint.Height - 1, body.Height);
         foreach (var turn in turns)
         {
             var (sin, cos) = MathF.SinCos(turn * MathF.PI / 180f);
@@ -30,7 +32,7 @@ public class SceneryArtTests
                 foreach (var z in new[] { -ResourceModelLayout.YardDepth / 2, ResourceModelLayout.YardDepth / 2 })
                 {
                     Assert.True(MathF.Abs((x * cos) - (z * sin)) <= body.Width / 2f);
-                    Assert.True(MathF.Abs((x * sin) + (z * cos)) <= (body.Height - 1) / 2f);
+                    Assert.True(MathF.Abs((x * sin) + (z * cos)) <= body.Height / 2f);
                 }
             }
         }

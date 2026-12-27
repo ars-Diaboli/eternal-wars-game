@@ -123,14 +123,14 @@ public static class TownsScenario
         sketch.Sign(8, 9, "East: the bridge, then Ashgate. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.");
 
         sketch.Mine(ResourceType.Mercury, 27, 18, guard: new GuardStack(BuiltInCreatures.Wolf, 14));
-        sketch.Place(BuiltInMapObjects.Windmill, 21, 16);
-        sketch.Place(BuiltInMapObjects.LearningStone, 21, 12);
+        sketch.Place(BuiltInMapObjects.Windmill, 21, 16).WithOrientation(new Orientation(0, mirrored: true));
+        sketch.Place(BuiltInMapObjects.LearningStone, 22, 12);
         sketch.Place(BuiltInMapObjects.TreasureChest, 24, 20);
         sketch.Place(BuiltInMapObjects.Campfire, 31, 14);
         sketch.Place(BuiltInMapObjects.SupplyCrates, 22, 6);
         sketch.Place(BuiltInMapObjects.TravelersWagon, 22, 11);
-        sketch.Place(BuiltInMapObjects.LeanTo, 29, 21);
-        sketch.Sign(22, 9, "West: the bridge, then Castlebridge. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.");
+        sketch.Place(BuiltInMapObjects.LeanTo, 31, 21);
+        sketch.Sign(23, 9, "West: the bridge, then Castlebridge. South: Grimhollow. Its gate is on the far side, and it is open to nobody living.");
     }
 
     /// <summary>Haven's side (ADR-554, ADR-758): an orchard behind the town, hedged fields along the road, a farm on the track, woods by the cavern.</summary>

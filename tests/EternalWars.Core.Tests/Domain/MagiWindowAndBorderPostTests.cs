@@ -31,7 +31,7 @@ public class MagiWindowAndBorderPostTests
         rows[2] = "...A" + new string('.', 36);
         rows[11] = new string('.', 39) + "B";
         var state = Create(rows);
-        Add<MagiWindow>(state, Red(BuiltInMapObjects.MagiWindow), 2, 0); // entrance (3, 1)
+        var window = AddAtEntrance<MagiWindow>(state, Red(BuiltInMapObjects.MagiWindow), 3, 1);
         Add<MagiEye>(state, Red(BuiltInMapObjects.MagiEye), 30, 6);
         Add<MagiEye>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiEye, ObjectColour.Blue), 20, 10);
         var session = Start(state, revealAll: false);
@@ -42,7 +42,7 @@ public class MagiWindowAndBorderPostTests
         Assert.True(state.Fog.IsExplored(Blue, new MapPosition(30 + MagiWindow.Radius, 6)));
         Assert.False(state.Fog.IsExplored(Blue, new MapPosition(20, 10))); // another colour
         var revealed = Record<SurroundingsRevealed>(session);
-        session.Revisit(A);
+        session.Visit(A, window);
         Assert.Single(revealed); // every visit looks again
     }
 
@@ -72,7 +72,7 @@ public class MagiWindowAndBorderPostTests
     {
         var state = Create("..........", "..........", "A....C....", "#####.####", "..........", ".........B");
         Add<KeymasterTent>(state, Red(BuiltInMapObjects.KeymasterTent), 2, 0);
-        var border = Add<BorderPost>(state, Red(post), 5, 3);
+        var border = AddAtEntrance<BorderPost>(state, Red(post), 5, 3);
         return (state, Start(state), border);
     }
 
@@ -89,9 +89,10 @@ public class MagiWindowAndBorderPostTests
         session.MoveTo(A, new MapPosition(3, 1));
         Assert.Contains(ObjectColour.Red, state.GetPlayer(Blue).Keys);
 
-        var outcome = session.MoveTo(C, new MapPosition(5, 5));
-        Assert.True(outcome.Arrived);
+        session.Visit(C, guard);
+        Assert.Equal(new MapPosition(5, 2), state.GetHero(C).Position);
         Assert.Null(state.FindObject(guard.Id));
+        Assert.True(session.MoveTo(C, new MapPosition(5, 5)).Arrived);
     }
 
     [Fact]
@@ -100,7 +101,7 @@ public class MagiWindowAndBorderPostTests
         var (state, session, gate) = Border(BuiltInMapObjects.BorderGate);
         session.MoveTo(A, new MapPosition(3, 1));
         var keys = Record<KeyReceived>(session);
-        session.Revisit(A);
+        session.Visit(A, state.ObjectsOf<KeymasterTent>().Single());
         Assert.Empty(keys); // a second visit gives nothing new
 
         Assert.True(session.MoveTo(C, new MapPosition(5, 5)).Arrived);

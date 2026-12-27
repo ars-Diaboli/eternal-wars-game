@@ -108,13 +108,15 @@ In priority order:
   - **Day 1 is preparation**: heroes have nearly unlimited movement (1 000 000 points) and towns build any number of buildings, with the
     usual starting resources (the difficulty's, or the map's own). The map's victory and defeat conditions, the last team standing and the
     elimination do not count: nobody is out before the battle.
-  - **Day 2 is the battle**, before anyone's turn. The **defender** is the first player in turn order with a hero on a
-    [combat place](adventure-map.md#special-sites)'s entrance, and that place is the battlefield; the **attacker** is the first player in turn
-    order who is its enemy. With no hero on a combat place, the first player attacks and the next enemy defends, at the first combat place.
-    Each side (team) fights with its **strongest hero** by army value (count × Fight Value; the lower hero id on a tie), one on the map, else
-    a garrison hero, which comes out with the garrison. The defender is put on the combat place's entrance, the attacker on its attack cell (a
-    hero in the way swaps places). The battle is fought on that cell's terrain, never as a siege; it gives **no experience**; the computer
-    never retreats or surrenders.
+  - **Day 2 is the battle**, before anyone's turn. The **defender** is the first player in turn order with a hero beside a
+    [combat place](adventure-map.md#special-sites), including diagonally. The first such marker by object ID sets the battlefield.
+    The **attacker** is the first enemy in turn order. With no hero beside a marker, the first player attacks and the next enemy defends
+    at the first marker. Each team sends its **strongest hero** by army value (count × Fight Value, lower hero ID on a tie).
+    If nobody is on the map, a garrison hero comes out with the garrison.
+  - **Starting cells**. The combat place occupies one blocked cell. Champions take open cells beside it, preferring west and east, then
+    north and south, then opposite diagonals. Any other available pair works. If there is no safe pair, both champions fight from their
+    existing positions. The marker supplies the terrain in every case. Older two-cell places retain their fixed starts and the hero on
+    the entrance claims the defence. The battle gives **no experience** and never becomes a siege. The computer never retreats or surrenders.
   - **The end**: the battle's winner's team wins the game; retreat or surrender loses; both armies fallen is a **draw**, a loss for
     everyone, and so is a side without a hero (or no enemy to fight). A side without an army loses without a battle. Never ranked.
   - **In the game** (ADR-159): an arena map on the new-game screen says what the mode is, and each player is set to Human or Computer
@@ -130,8 +132,9 @@ In priority order:
   - **What day 1 shows** (ADR-161): on the preparation day a right click on a Pandora's Box shows its contents and guard (its "Open it?"
     prompt too), on a Shrine its spell, on a Witch Hut its skills, on a quest object its current stage (what it asks, wants, takes and gives).
   - **In the editor** (ADR-161): the "Arena" switch is on the map settings window's General tab; while it is on, the Victory and loss tab's rows are greyed out
-    (kept, not counted). Combat places are ordinary objects of the Object tool. The validator: an error without a combat place or with one
-    whose attack cell is impassable; warnings when two enemies' heroes can reach the same ground on day 1 (from their heroes and town
+    (kept, not counted). Combat places are ordinary objects of the Object tool. The validator reports an error without a combat place,
+    when a marker lacks two passable neighboring cells free of objects, or when a legacy attack cell is impassable. It warns when two
+    enemies' heroes can reach the same ground on day 1 (from their heroes and town
     entrances, through gates; monsters, garrisons and barriers count as passable), for map events that do something only after day 1 (by
     the date in their conditions), for conditions (ignored), and for a combat place on a map that is not an arena.
   - **Shipped maps** (ADR-180), hand-made (no generator template), on the new-game screen's Arenas tab: **Proving Grounds**

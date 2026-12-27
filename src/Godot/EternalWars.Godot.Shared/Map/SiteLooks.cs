@@ -247,6 +247,18 @@ internal static class SiteLooks
         var at = kit.Mid;
         if (gate)
         {
+            if (kit.Blocked.Count == 2)
+            {
+                foreach (var (x, z) in kit.Blocked)
+                {
+                    var post = new Vector3(x, 0, z);
+                    kit.Box(new Vector3(.66f, 1.28f, .66f), post, tint);
+                    kit.Box(new Vector3(.82f, .14f, .82f), post + Vector3.Up * 1.28f, tint.Darkened(.2f));
+                }
+
+                return;
+            }
+
             kit.Box(new Vector3(0.14f, 0.85f, 0.14f), at + new Vector3(-0.36f, 0, 0), tint);
             kit.Box(new Vector3(0.14f, 0.85f, 0.14f), at + new Vector3(0.36f, 0, 0), tint);
             kit.Box(new Vector3(0.9f, 0.14f, 0.2f), at + new Vector3(0, 0.85f, 0), tint.Darkened(0.2f));

@@ -18,12 +18,12 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>Temporary buffs and permanent power-ups on the adventure map (ADR-068).</summary>
 public class BuffAndTrainingTests
 {
-    // The 2×2 site at (2, 0) has its entrance at (3, 1); hero A starts just below.
+    // The entrance is north of hero A.
     private static (GameSession Session, T Site) World<T>(string definition, ResourceSet? resources = null)
         where T : MapObject
     {
         var state = Create(".........", ".........", "...A.....", ".........", "C.......B");
-        var site = Add<T>(state, definition, 2, 0);
+        var site = AddAtEntrance<T>(state, definition, 3, 1);
         state.GetPlayer(Blue).Resources = resources ?? new ResourceSet(Gold: 10_000);
         return (Start(state), site);
     }
@@ -36,18 +36,17 @@ public class BuffAndTrainingTests
         var (session, fountain) = World<BuffSite>(BuiltInMapObjects.FountainOfYouth);
         var hero = Alpha(session);
         var gained = new List<HeroMovementGained>();
-        session.Events.Subscribe<HeroMovementGained>(gained.Add);
+        session.Events.Subscribe<HeroMovementGained>(e => { if (e.Amount > 0) gained.Add(e); });
 
         session.Step(A, Direction.North);
 
         Assert.Equal(1, hero.TotalMorale);
         Assert.Equal(BuffRules.FountainMovement, Assert.Single(gained).Amount);
-        session.Revisit(A); // again today: nothing
+        session.Visit(A, fountain); // again today: nothing
         Assert.Single(gained);
         session.Step(A, Direction.South); // making way for Charlie
         session.Visit(C, fountain); // another hero may
         Assert.Equal(1, session.State.GetHero(C).TotalMorale);
-        session.Step(C, Direction.SouthEast);
         session.NextDay();
         session.Visit(A, fountain);
         Assert.Equal([BuffRules.FountainMovement, BuffRules.FountainMovement], gained.Where(g => g.Hero == A).Select(g => g.Amount));
@@ -82,7 +81,7 @@ public class BuffAndTrainingTests
         var hero = Alpha(session);
         hero.Army.Set(1, new CreatureStack("haven.lancer", 4));
         var gained = new List<HeroMovementGained>();
-        session.Events.Subscribe<HeroMovementGained>(gained.Add);
+        session.Events.Subscribe<HeroMovementGained>(e => { if (e.Amount > 0) gained.Add(e); });
 
         session.Visit(A, stables);
 
@@ -92,7 +91,7 @@ public class BuffAndTrainingTests
 
         hero.Army.Set(2, new CreatureStack("haven.lancer", 2));
         session.PlayUntilDay(5);
-        session.Revisit(A); // the same week: no movement again, but the upgrade still works
+        session.Visit(A, stables); // the same week: no movement again, but the upgrade still works
         Assert.Equal(new CreatureStack("haven.champion", 2), hero.Army[2]);
         Assert.Single(gained);
     }
@@ -120,7 +119,7 @@ public class BuffAndTrainingTests
         session.Visit(A, stone);
         session.TakeLevelUps();
         session.NextDay();
-        session.Revisit(A);
+        session.Visit(A, stone);
 
         Assert.Equal(TrainingRules.LearningStoneExperience, hero.Experience);
     }
@@ -128,7 +127,7 @@ public class BuffAndTrainingTests
     [Fact]
     public void TheArena_AsksForAttackOrDefense_AndMustBeAnswered()
     {
-        var (session, _) = World<TrainingSite>(BuiltInMapObjects.Arena);
+        var (session, arena) = World<TrainingSite>(BuiltInMapObjects.Arena);
         var hero = Alpha(session);
         var attack = hero.Attack;
 
@@ -144,7 +143,7 @@ public class BuffAndTrainingTests
 
         Assert.Equal(attack + 2, hero.Attack);
         session.NextDay();
-        session.Revisit(A);
+        session.Visit(A, arena);
         Assert.Null(session.State.PendingDecision); // once per hero
     }
 
@@ -171,7 +170,7 @@ public class BuffAndTrainingTests
 
         hero.Level = 10;
         var (attack, defense) = (hero.Attack, hero.Defense);
-        session.Revisit(A);
+        session.Visit(A, library);
         Assert.Equal((attack + 2, defense + 2, 2, 2), (hero.Attack, hero.Defense, hero.SpellPower, hero.Knowledge));
     }
 
@@ -187,7 +186,7 @@ public class BuffAndTrainingTests
         Assert.False(gazebo.Visits.IsSpent);
         Assert.Equal(10_000, session.State.GetPlayer(Blue).Resources.Gold);
 
-        session.Revisit(A);
+        session.Visit(A, gazebo);
         session.Execute(new ChooseTrainingCommand(Blue, TrainingOption.PayGold)).ThrowIfRejected();
         Assert.Equal(10_000 - TrainingRules.GazeboGold, session.State.GetPlayer(Blue).Resources.Gold);
         Assert.Equal(TrainingRules.GazeboExperience, hero.Experience);

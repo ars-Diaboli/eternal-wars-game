@@ -37,6 +37,7 @@ internal sealed partial class StateCodec(GameState catalogs)
     private const string ValueKey = "$v";
     private const string RefKey = "$ref";
     private const string DefinitionKey = "$def";
+    private const string LegacyKey = "$legacySite";
 
     private static readonly Assembly DomainAssembly = typeof(GameState).Assembly;
     private static readonly ConcurrentDictionary<Type, Shape> ShapesByType = new();
@@ -64,6 +65,17 @@ internal sealed partial class StateCodec(GameState catalogs)
     /// (closures, iterators) are left out, as they never cross the wire.
     /// </summary>
     public static string SchemaHash => Schema.Value;
+
+    // Both layouts can occur under one id on a map whose author has added sites to an older file.
+    private static MapObjectDefinition? LegacySite(GameState state, string id)
+    {
+        if (id == BuiltInMapObjects.VerticalCombatPlace)
+            return BuiltInMapObjects.LegacyVerticalCombatPlace;
+        if (!state.ObjectCatalog.TryGet(id, out var site))
+            return null;
+        var old = BuiltInMapObjects.Legacy(site);
+        return ReferenceEquals(old, site) ? null : old;
+    }
 
     /// <summary>Writes <paramref name="value"/> as declared to be a <typeparamref name="T"/>.</summary>
     public JsonNode? Write<T>(T value)
@@ -358,6 +370,11 @@ internal sealed partial class StateCodec(GameState catalogs)
                     json.WriteString(DefinitionKey, definition.Id);
                     json.WriteEndObject();
                     return;
+                case MapObjectDefinition definition when ReferenceEquals(definition, LegacySite(catalogs, definition.Id)):
+                    json.WriteStartObject();
+                    json.WriteString(LegacyKey, definition.Id);
+                    json.WriteEndObject();
+                    return;
                 case CreatureDefinition creature when catalogs.Creatures.TryGet(creature.Id, out var known) && ReferenceEquals(known, creature):
                     json.WriteStartObject();
                     json.WriteString(DefinitionKey, creature.Id.Value);
@@ -558,6 +575,12 @@ internal sealed partial class StateCodec(GameState catalogs)
                 return declared == typeof(CreatureDefinition)
                     ? catalogs.Creatures.TryGet(name, out var creature) ? creature : throw Unknown(name)
                     : catalogs.ObjectCatalog.TryGet(name, out var placed) ? placed : throw Unknown(name);
+            }
+
+            if (declared == typeof(MapObjectDefinition) && node is JsonObject { Count: 1 } legacy && legacy.TryGetPropertyValue(LegacyKey, out var old))
+            {
+                var name = old!.GetValue<string>();
+                return LegacySite(catalogs, name) ?? throw Unknown(name);
             }
 
             var type = declared;

@@ -128,6 +128,26 @@ public class RoadAndTreasureTests
     }
 
     [Fact]
+    public void AsymmetricSites_UseBothFacings_AndKeepTheMouthBesideTheActualEntrance()
+    {
+        var facings = new HashSet<bool>();
+        for (ulong seed = 1; seed <= 4; seed++)
+        {
+            var (map, treasure) = WithTreasure(Duel(), seed);
+            foreach (var item in treasure.Where(t => t.Definition.CanMirror))
+            {
+                var pile = Assert.Single(map.Piles, p => p.Objects.Contains(item.Id));
+                Assert.Equal(1, Chebyshev(item.VisitPosition, pile.Mouth));
+                Assert.Equal(item.Footprint.IsAdjacent ? FootprintCell.Adjacent : FootprintCell.Visit, map.CellAt(item.VisitPosition));
+                Assert.All(item.OccupiedCells(), c => Assert.Equal(c.Cell, map.CellAt(c.Position)));
+                facings.Add(item.Orientation.Mirrored);
+            }
+        }
+
+        Assert.Equal([false, true], facings.Order());
+    }
+
+    [Fact]
     public void EveryBand_GetsItsCountOfPiles_WhoseObjectsShareTheDrawnValue_WithFixedContents()
     {
         var template = Duel() with

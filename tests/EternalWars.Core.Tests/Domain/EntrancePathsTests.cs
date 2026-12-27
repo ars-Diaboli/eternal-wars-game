@@ -17,14 +17,18 @@ public class EntrancePathsTests
 
     private static IReadOnlyList<EntrancePath> Paths(AdventureMap map, Doorway door) => new EntrancePaths(map, door, _ => true, _ => true, _ => null).Trace();
 
-    [Fact]
-    public void TheWagonTrackStartsAtTheMinesOutsideVisitCellAndDoesNotPaintARoad()
+    [Theory]
+    [InlineData(true, 3)]
+    [InlineData(false, 2)]
+    public void TheWagonTrackStartsAtTheMinesEntranceAndDoesNotPaintARoad(bool legacy, int y)
     {
         var map = Clearing();
-        var mine = Site("mine.ore", 4, 1);
+        var definition = MapObjectCatalog.Default.Get("mine.ore");
+        var mine = Doorway.Site(new KnownObject(new(1), legacy ? BuiltInMapObjects.Legacy(definition) : definition,
+            new MapPosition(4, 1), null), Vector2.UnitY)!.Value;
         map.SetRoad(new(5, 6), RoadType.Gravel);
         var track = Assert.Single(Paths(map, mine));
-        Assert.Equal(new Vector2(5, 3), track.Start);
+        Assert.Equal(new Vector2(5, y), track.Start);
         Assert.Equal(PathCurves.BendRoad(new(5, 6)), track.End);
         Assert.True(track.Wheels);
         Assert.Equal(RoadType.None, map.GetRoad(new(5, 4)));

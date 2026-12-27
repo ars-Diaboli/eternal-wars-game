@@ -60,7 +60,8 @@ public static partial class MapFairness
                 {
                     _teleports[visit] = Index(exit.VisitPosition);
                 }
-                else if (mapObject is not (MonsterGuard or ResourcePile or TreasureChest or ArtifactPickup or MapGarrison) && mapObject.EndsRoute)
+                else if ((mapObject.Footprint.IsAdjacent && !mapObject.Definition.IsRemovable)
+                    || (mapObject is not (MonsterGuard or ResourcePile or TreasureChest or ArtifactPickup or MapGarrison) && mapObject.EndsRoute))
                 {
                     _stops[visit] = true;
                 }

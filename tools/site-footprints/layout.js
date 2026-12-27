@@ -40,23 +40,43 @@ const Footprints = (() => {
     return catalog.map(({id, rows}) => ({id, original: rows, rows, reviewed: false, notes: ""}));
   }
   function restore(catalog, plan) {
-    // Version 1 predates removable sites. Require every old definition even on upgrade.
-    const legacy = plan?.version === 1;
-    const count = legacy ? catalog.filter(s => !s.removable).length : catalog.length;
-    if ((!legacy && plan?.version !== 2) || !Array.isArray(plan.sites) || plan.sites.length !== count)
+    // v1 predates removables. Both v1 and v2 have a second, now retired combat place.
+    const persistent = plan?.version === 1;
+    const legacy = persistent || plan?.version === 2;
+    const twoPlaces = legacy && catalog.some(s => s.id === "combat-place");
+    const count = catalog.filter(s => !persistent || !s.removable).length + Number(twoPlaces);
+    if ((!legacy && plan?.version !== 3) || !Array.isArray(plan.sites) || plan.sites.length !== count)
       throw Error("Choose a complete footprint plan exported by this tool.");
     const byId = new Map(plan.sites.map(s => [s?.id, s]));
-    return catalog.map(site => {
-      if (legacy && site.removable) return initial([site])[0];
-      const {id, rows} = site;
+    function checked(id, expected) {
       const item = byId.get(id);
-      if (!item || !valid(item.original) || !same(rows, item.original))
+      if (!item || !valid(item.original) || !same(expected, item.original))
         throw Error("The catalog differs for " + id + ". Your current draft was kept.");
       if (!valid(item.rows) || typeof item.reviewed !== "boolean" ||
           typeof item.notes !== "string" || item.notes.length > 2000)
         throw Error("Invalid draft for " + id + ". Use rectangular rows and exactly one V or A.");
-      return {id, original: rows, rows: item.rows, reviewed: item.reviewed, notes: item.notes};
+      return item;
+    }
+    if (twoPlaces) checked("combat-place.vertical", ["B", "V"]);
+    return catalog.map(site => {
+      if (persistent && site.removable) return initial([site])[0];
+      const {id, rows} = site;
+      const item = checked(id, legacy ? site.legacyRows ?? rows : rows);
+      let proposed = item.rows;
+      if (legacy && (same(proposed, item.original) ||
+          (["mine.ore", "sphinx"].includes(id) && same(proposed, [...rows, "..."])))) proposed = rows;
+      return {id, original: rows, rows: proposed, reviewed: item.reviewed, notes: item.notes};
     });
+  }
+
+  // An orientation is a placement preview. Keep all edits and exports in authored coordinates.
+  function preview(rows, mirror, rotate) {
+    const width = rows[0].length, height = rows.length;
+    return {
+      w: rotate ? height : width,
+      h: rotate ? width : height,
+      index: (x, y) => rotate ? (height - 1 - x) * width + y : y * width + (mirror ? width - 1 - x : x)
+    };
   }
   // Ground-plane offsets from the centre in cells. Camera angles match render.gd.
   function project(view, x, z, height = 0) {
@@ -64,6 +84,6 @@ const Footprints = (() => {
     return [x * Math.cos(a) - z * Math.sin(a),
       (x * Math.sin(a) + z * Math.cos(a)) * Math.sin(b) - height * Math.cos(b)];
   }
-  return {maxSide, same, interaction, valid, visit, entrance, paint, resize, initial, restore, project};
+  return {maxSide, same, interaction, valid, visit, entrance, paint, resize, initial, restore, preview, project};
 })();
 if (typeof module !== "undefined") module.exports = Footprints;

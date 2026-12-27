@@ -122,6 +122,6 @@ public partial class MarketplacePanel : PanelContainer
 
     private bool CanTrade(GameState state, PlayerId player) =>
         _mapMarketplace is { } id
-            ? state.FindObject(id) is Marketplace market && state.HeroAt(market.VisitPosition) is { } hero && hero.Owner == player
+            ? state.FindObject(id) is Marketplace market && MapObjectVisitors.At(state, market, player) is { } hero && hero.Owner == player
             : MarketplaceRules.CanTrade(state, player);
 }

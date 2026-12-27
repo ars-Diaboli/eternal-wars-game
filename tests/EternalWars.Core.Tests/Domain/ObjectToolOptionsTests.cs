@@ -154,18 +154,18 @@ public class ObjectToolOptionsTests
     {
         var editor = Editor();
         editor.Terrain.PaintRoad(Enumerable.Range(0, 40).Select(x => new MapPosition(x, 12)), RoadType.Dirt);
-        var mine = GoldMine; // The entrance is one right of and two below the top-left tile
+        var mine = GoldMine; // The entrance is one right of and one below the top-left tile
 
         Assert.Equal(new MapPosition(10, 8), editor.Placing.Spot(mine, new(10, 8), snapToRoad: false));
-        Assert.Equal(new MapPosition(10, 9), editor.Placing.Spot(mine, new(10, 8), snapToRoad: true)); // the entrance (11, 11) beside the road
+        Assert.Equal(new MapPosition(10, 10), editor.Placing.Spot(mine, new(10, 8), snapToRoad: true)); // the entrance (11, 11) beside the road
         Assert.Equal(new MapPosition(10, 2), editor.Placing.Spot(mine, new(10, 2), snapToRoad: true)); // no road within reach: it stays
-        Assert.Equal(new MapPosition(10, 10), editor.Placing.Spot(mine, new(10, 10), snapToRoad: true)); // the entrance on the road: as good as it gets
+        Assert.Equal(new MapPosition(10, 10), editor.Placing.Spot(mine, new(10, 10), snapToRoad: true)); // the entrance next to the road
 
         Assert.Equal(EditResult.Ok, editor.Placing.Place(Browser.Find(BuiltInMapObjects.TreasureChest)!, new(11, 11), out _));
-        Assert.Equal(new MapPosition(9, 9), editor.Placing.Spot(mine, new(10, 8), snapToRoad: true)); // the nearer spots take the chest's tile
+        Assert.Equal(new MapPosition(8, 10), editor.Placing.Spot(mine, new(10, 8), snapToRoad: true)); // the nearer spots take the chest's tile
 
         Assert.Equal(EditResult.Ok, editor.Placing.PlaceAny([mine], new(10, 8), snapToRoad: true, out var placed, out _));
-        Assert.Equal(new MapPosition(9, 9), editor.Scenario.GetObject(placed.Object!.Value).Position);
+        Assert.Equal(new MapPosition(8, 10), editor.Scenario.GetObject(placed.Object!.Value).Position);
 
         var hero = Browser.Find(BrowserEntry.HeroId)!;
         Assert.Equal(new MapPosition(10, 8), editor.Placing.Spot(hero, new(10, 8), snapToRoad: true)); // no entrance: no snapping
@@ -177,24 +177,25 @@ public class ObjectToolOptionsTests
     [InlineData("mine.gold")]
     [InlineData("mine.abandoned.ore")]
     [InlineData("deposit.crystal")]
-    public void OnlyOneMonsterMayShareTheOutsideEntrance(string id)
+    public void GuardsStandInFrontOfBlockedEntrances(string id)
     {
         var editor = Editor();
         Assert.Equal(EditResult.Ok, editor.Objects.Place(id, new(5, 5), out var mine));
         var site = editor.Scenario.GetObject(mine);
         var entrance = new MapPosition(6, 7);
-        Assert.Equal(entrance, site.VisitPosition);
-        Assert.Equal(6, site.OccupiedCells().Count(c => c.Cell == FootprintCell.Blocked));
+        Assert.Equal(new MapPosition(6, 6), site.VisitPosition);
+        Assert.Equal(5, site.OccupiedCells().Count(c => c.Cell == FootprintCell.Blocked));
         Assert.Null(editor.Scenario.ObjectCellAt(new(5, 7)));
         Assert.Null(editor.Scenario.ObjectCellAt(new(7, 7)));
         Assert.Equal(EditResult.Overlaps, editor.Objects.Place(BuiltInMapObjects.Monster, new(6, 6), out _));
-        Assert.Equal(EditResult.Overlaps, editor.Objects.Place(BuiltInMapObjects.TreasureChest, entrance, out _));
+        Assert.Equal(EditResult.Overlaps, editor.Objects.Place(BuiltInMapObjects.TreasureChest, site.VisitPosition, out _));
         Assert.Equal(EditResult.Ok, editor.Objects.Place(BuiltInMapObjects.Monster, entrance, out var guard));
         Assert.Equal(EditResult.Overlaps, editor.Objects.Place(BuiltInMapObjects.Monster, entrance, out _));
         var loaded = MapConverter.ToGameState(MapSerializer.Deserialize(MapSerializer.Serialize(MapConverter.ToDocument(editor.Scenario))));
         Assert.Equal(guard, loaded.ObjectCellAt(entrance)!.Value.Object.Id);
         Assert.Equal(EditResult.Ok, editor.Objects.Move(guard, new(8, 8)));
-        Assert.Same(site, editor.Scenario.ObjectCellAt(entrance)!.Value.Object);
+        Assert.Null(editor.Scenario.ObjectCellAt(entrance));
+        Assert.Same(site, editor.Scenario.ObjectCellAt(site.VisitPosition)!.Value.Object);
         Assert.True(editor.Undo());
         Assert.Equal(guard, editor.Scenario.ObjectCellAt(entrance)!.Value.Object.Id);
         Assert.Equal(EditResult.Ok, editor.Objects.Remove(mine));
@@ -210,7 +211,7 @@ public class ObjectToolOptionsTests
         editor.Terrain.PaintRoad(Enumerable.Range(0, 40).Select(x => new MapPosition(x, 12)), RoadType.Dirt);
         var before = snapshot(editor);
         var preview = editor.Placing.Preview([GoldMine], new(10, 8), snapToRoad: true);
-        Assert.Equal((GoldMine, new MapPosition(10, 9), EditResult.Ok), (preview.Entry, preview.At, preview.Check.Result));
+        Assert.Equal((GoldMine, new MapPosition(10, 10), EditResult.Ok), (preview.Entry, preview.At, preview.Check.Result));
         Assert.Contains(preview.Check.Cells, c => c.Position == new MapPosition(11, 11));
 
         Assert.Equal(before, snapshot(editor)); // a preview changes nothing

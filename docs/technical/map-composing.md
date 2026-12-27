@@ -7,6 +7,11 @@
 its places. The composer finds each place the nearest tile where it fits, leads the roads and rivers, keeps a way open to everything, stocks the
 land with finds and guards, dresses what is left with scenery, and checks the result. The same recipe always gives the same file.
 
+The original shipped recipes use `FixedPlots` to preserve their authored roads, encounters and
+landmarks. The composer retains their original wasteland crater weight and site dimensions, then fits current
+sites, including their facing and guard approach. Only ordinary scatter may yield space. It is
+replanted nearby on matching ground when possible. New recipes use current dimensions directly.
+
 The result is an ordinary map file. The game embeds the files in `src/Core/data/maps`, not the recipes, and the editor opens them like any other map.
 Composing a map again overwrites what was changed in its file by hand, so change the recipe, or stop composing that map.
 

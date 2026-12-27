@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer OldWood()
     {
         var c = new Composer("The Old Wood",
-            "A forest without roads, where every trail bends towards the same tree. Three settlements have begun to cut their way to it.", 72, 72, ForestFloor);
+            "A forest without roads, where every trail bends towards the same tree. Three settlements have begun to cut their way to it.", 72, 72, ForestFloor) { FixedPlots = true };
 
         c.Patches(Grass, 0.16, 9, [ForestFloor]);
         c.Patches(Highlands, 0.07, 9, [ForestFloor]);

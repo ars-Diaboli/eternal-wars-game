@@ -164,7 +164,7 @@ public class MapObjectRewardRulesTests
         var state = Create("...........", "...........", "...A....B..", "...........");
         var ring = Add<BuffSite>(state, BuiltInMapObjects.FaerieRing, 2, 0);
         var stables = Add<BuffSite>(state, BuiltInMapObjects.Stables, 4, 0);
-        var temple = Add<BuffSite>(state, BuiltInMapObjects.Temple, 7, 0);
+        var temple = Add<BuffSite>(state, BuiltInMapObjects.Temple, 8, 0);
         var session = Start(state);
         session.Visit(A, ring);
         session.Visit(A, stables);

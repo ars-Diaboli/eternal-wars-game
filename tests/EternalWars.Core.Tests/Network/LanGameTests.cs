@@ -34,6 +34,37 @@ public partial class LanGameTests
 
     private static readonly GameOptions Refog = new(FogMode.ShroudWithRefog);
 
+    [Fact]
+    public void MirroredMarket_ChangesItsPaidVisitorOnlyInTheOwnersView()
+    {
+        var state = Create(Refog, "......", "......", ".CA.B.");
+        var market = new Marketplace(state.NextObjectId(), MapObjectCatalog.Default.Get(BuiltInMapObjects.Marketplace), new MapPosition(2, 0));
+        market.WithOrientation(new Orientation(0, mirrored: true));
+        state.AddObject(market);
+        var (_, host) = HostGame(state, remote: [Blue, Red]);
+        using var owner = Join(host, "Blue", Blue);
+        using var other = Join(host, "Red", Red);
+        var own = owner.Session!;
+        var seen = other.Session!.State;
+        var mirrored = Assert.IsType<Marketplace>(own.State.GetObject(market.Id));
+        Assert.Equal(["BB", "AB"], mirrored.Footprint.Rows);
+        Assert.Equal(market.VisitPosition, seen.GetObject(market.Id).VisitPosition);
+        Assert.Null(MapObjectVisitors.At(own.State, mirrored, Blue));
+        own.Execute(new StepHeroCommand(Blue, A, Direction.North)).ThrowIfRejected();
+        Pump(host, owner, other);
+        Assert.Equal(new MapPosition(2, 2), own.State.GetHero(A).Position);
+        Assert.Equal(A, MapObjectVisitors.At(own.State, mirrored, Blue)!.Id);
+        Assert.Null(seen.GetHero(A).AdjacentVisit);
+        own.Execute(new StepHeroCommand(Blue, C, Direction.NorthEast)).ThrowIfRejected();
+        Pump(host, owner, other);
+        Assert.Null(own.State.GetHero(A).AdjacentVisit);
+        Assert.Equal(C, MapObjectVisitors.At(own.State, mirrored, Blue)!.Id);
+        Assert.Null(seen.GetHero(C).AdjacentVisit);
+        own.Execute(new StepHeroCommand(Blue, C, Direction.West)).ThrowIfRejected();
+        Pump(host, owner, other);
+        Assert.Null(MapObjectVisitors.At(own.State, mirrored, Blue));
+    }
+
     [Theory]
     [InlineData(14, true)]
     [InlineData(30, false)]
@@ -392,7 +423,7 @@ public partial class LanGameTests
         Road(state, 8, 0, 59, RoadType.Cobblestone);
         var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 19, 2);
         mine.Owner = Blue;
-        Assert.Equal(new MapPosition(20, 4), mine.VisitPosition);
+        Assert.Equal(new MapPosition(20, 3), mine.VisitPosition);
         state.Fog.RevealAll(Blue);
         state.Fog.RevealAll(Red);
         var (session, host) = HostGame(state, remote: [Blue]);

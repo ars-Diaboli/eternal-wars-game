@@ -90,8 +90,8 @@ public class GeneratorHotPathTests
 
         MapGenerator.Generate(template, 72, 1);
 
-        // v39 has different town and mine sites and guides each grade-aware search towards its destination (ADR-637).
-        Assert.Equal((16L, 7_839L), (RoadPlacer.Counters.Searches - searches, RoadPlacer.Counters.Settled - settled));
+        // v43 routes roads to the adjacent mine entrance and keeps through traffic outside the mine.
+        Assert.Equal((16L, 7_423L), (RoadPlacer.Counters.Searches - searches, RoadPlacer.Counters.Settled - settled));
     }
 
     [Fact]

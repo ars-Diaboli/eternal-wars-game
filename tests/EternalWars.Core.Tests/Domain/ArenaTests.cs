@@ -22,8 +22,7 @@ public class ArenaTests
     private static Army Strong() => Army.Of(new CreatureStack(BuiltInCreatures.Champion, 10));
 
     /// <summary>
-    /// A (Blue) at the top left, B (Red) at the top right, a combat place in the middle of the bottom row: the attack cell (4, 4) is blocked, the
-    /// defender stands on (5, 4).
+    /// A (Blue) at the top left, B (Red) at the top right, a combat place at (4,4).
     /// </summary>
     private static GameState Map(out CombatPlace place, Action<GameState>? adjust = null)
     {
@@ -42,15 +41,37 @@ public class ArenaTests
     }
 
     [Fact]
-    public void TheCombatPlace_PutsTheDefenderOnItsEntrance_AndTheAttackerOnItsBlockedCell()
+    public void TheOnlyCombatPlace_IsOneBlockedCell_AndTheHeroStaysBesideIt()
     {
-        var state = Create("....", "....");
-        var west = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 1, 0);
-        var north = Add<CombatPlace>(state, BuiltInMapObjects.VerticalCombatPlace, 3, 0);
+        var state = Map(out var place);
+        var session = Start(state);
+        var definition = Assert.Single(MapObjectCatalog.Default.OfKind(MapObjectKind.CombatPlace));
+        Assert.Equal(["A"], definition.Footprint.Rows);
+        Assert.Equal(FootprintCell.Adjacent, state.ObjectCellAt(place.VisitPosition)!.Value.Cell);
 
-        Assert.Equal((new MapPosition(2, 0), new MapPosition(1, 0)), (west.VisitPosition, west.AttackCell));
-        Assert.Equal((new MapPosition(3, 1), new MapPosition(3, 0)), (north.VisitPosition, north.AttackCell));
-        Assert.Equal(FootprintCell.Blocked, state.ObjectCellAt(west.AttackCell)!.Value.Cell);
+        session.MoveTo(A, new MapPosition(3, 4));
+        var points = state.GetHero(A).MovementPoints;
+        session.Step(A, Direction.East);
+        Assert.Equal(new MapPosition(3, 4), state.GetHero(A).Position);
+        Assert.True(state.GetHero(A).MovementPoints < points);
+        Assert.Same(place, state.GetObject(place.Id));
+        Assert.Equal(Blue, ArenaRules.Plan(state).Defender);
+    }
+
+    [Fact]
+    public void ALegacyPlace_StillRequiresStandingOnTheEntranceAndUsesTheReservedAttackCell()
+    {
+        var state = Create("A.....B", ".......");
+        state.Setup.SetRules(Arena);
+        var place = AddLegacy<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 2, 1);
+        var session = Start(state);
+        session.MoveTo(A, new MapPosition(3, 0));
+        Assert.Equal(Red, ArenaRules.Plan(state).Defender);
+        session.MoveTo(A, place.VisitPosition);
+        ToBattleDay(session);
+
+        Assert.Equal(Blue, state.DecidingBattle!.Defender);
+        Assert.Equal((new MapPosition(2, 1), new MapPosition(3, 1)), (state.GetHero(B).Position, state.GetHero(A).Position));
     }
 
     [Fact]
@@ -109,9 +130,11 @@ public class ArenaTests
 
         ToBattleDay(session);
 
-        // Nobody stood on the combat place: the first player in turn order attacks, the next enemy defends.
+        // Nobody stood beside the combat place. The first player attacks, the next enemy defends.
         Assert.Equal(new DecidingBattle(place.Id, Blue, A, Red, B), state.DecidingBattle! with { Summary = null });
-        Assert.Equal((place.AttackCell, place.VisitPosition), (state.GetHero(A).Position, state.GetHero(B).Position));
+        Assert.Equal((new MapPosition(3, 4), new MapPosition(5, 4)), (state.GetHero(A).Position, state.GetHero(B).Position));
+        Assert.Null(state.HeroAt(place.VisitPosition));
+        Assert.Equal(place.VisitPosition, state.Battle!.Location);
         Assert.IsType<BattleDecision>(state.PendingDecision);
         Assert.Equal((A, B), (state.Battle!.Attacker.Hero, state.Battle.Defender.Hero));
         Assert.Equal(2, state.Date.AbsoluteDay);
@@ -141,10 +164,10 @@ public class ArenaTests
     }
 
     [Fact]
-    public void AHeroOnACombatPlace_MakesItsOwnerTheDefender_ThereAndNowhereElse()
+    public void AHeroBesideACombatPlace_MakesItsOwnerTheDefender_ThereAndNowhereElse()
     {
         CombatPlace? second = null;
-        var state = Map(out var first, s => second = Add<CombatPlace>(s, BuiltInMapObjects.VerticalCombatPlace, 8, 2));
+        var state = Map(out var first, s => second = Add<CombatPlace>(s, BuiltInMapObjects.CombatPlace, 8, 2));
         var session = Start(state);
         session.EndTurn(); // Blue
         session.MoveTo(B, second!.VisitPosition);
@@ -152,11 +175,11 @@ public class ArenaTests
 
         Assert.Equal(new DecidingBattle(second.Id, Blue, A, Red, B), state.DecidingBattle! with { Summary = null });
         Assert.NotEqual(first.Id, state.DecidingBattle!.CombatPlace);
-        Assert.Equal((second.AttackCell, second.VisitPosition), (state.GetHero(A).Position, state.GetHero(B).Position));
+        Assert.Equal((new MapPosition(7, 2), new MapPosition(9, 2)), (state.GetHero(A).Position, state.GetHero(B).Position));
     }
 
     [Fact]
-    public void TheDefenderComesFromThePlayerOnTheCombatPlace_EvenIfItIsNotFirstInTurnOrder()
+    public void TheDefenderComesFromThePlayerBesideTheCombatPlace_EvenIfItIsNotFirstInTurnOrder()
     {
         var state = Map(out var place);
         var session = Start(state);
@@ -169,20 +192,20 @@ public class ArenaTests
     }
 
     [Fact]
-    public void EachSide_FightsWithItsStrongestHero_AndAHeroInTheWayStepsAside()
+    public void EachSide_FightsWithItsStrongestHero_AndTheWeakerClaimantKeepsItsCell()
     {
         var state = Map(out var place, s =>
         {
             s.AddHero(new Hero(C, "Charlie", Blue, new MapPosition(0, 2), Strong()));
         });
         var session = Start(state);
-        session.MoveTo(A, place.VisitPosition); // the weaker hero claims the place for Blue
+        session.MoveTo(A, new MapPosition(5, 4)); // the weaker hero claims the place for Blue
         ToBattleDay(session);
 
         Assert.Equal(new DecidingBattle(place.Id, Red, B, Blue, C), state.DecidingBattle! with { Summary = null });
-        Assert.Equal(place.VisitPosition, state.GetHero(C).Position);
-        Assert.Equal(new MapPosition(0, 2), state.GetHero(A).Position);
-        Assert.Equal(place.AttackCell, state.GetHero(B).Position);
+        Assert.Equal(new MapPosition(4, 3), state.GetHero(C).Position);
+        Assert.Equal(new MapPosition(5, 4), state.GetHero(A).Position);
+        Assert.Equal(new MapPosition(3, 4), state.GetHero(B).Position);
     }
 
     [Fact]
@@ -201,9 +224,34 @@ public class ArenaTests
         var hero = state.GetHero(A);
         Assert.Null(town.GarrisonHero);
         Assert.Contains(hero, state.Heroes);
-        Assert.Equal(place.AttackCell, hero.Position);
+        Assert.Equal(new MapPosition(7, 2), hero.Position); // north, because the town occupies the west side
+        Assert.Equal(new MapPosition(7, 4), state.GetHero(B).Position);
         Assert.Equal(10, hero.Army.Stacks.Sum(s => s.Stack.Count));
         Assert.True(town.Garrison.IsEmpty);
+    }
+
+    [Fact]
+    public void ASealedPlace_LeavesBothChampionsInPlace_AndStillDecidesTheGameOnItsTerrain()
+    {
+        var state = Create("A...B", ".###.", ".#.#.", ".###.");
+        state.Setup.SetRules(Arena);
+        var place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 2, 2);
+        ToBattleDay(Start(state));
+
+        Assert.Equal(place.VisitPosition, state.Battle!.Location);
+        Assert.Equal((new MapPosition(0, 0), new MapPosition(4, 0)), (state.GetHero(A).Position, state.GetHero(B).Position));
+        Assert.Null(state.HeroAt(place.VisitPosition));
+    }
+
+    [Fact]
+    public void TwoClaims_UsePlayerOrder_AndNeitherSideEntersTheMarker()
+    {
+        var state = Create("A.B");
+        state.Setup.SetRules(Arena);
+        var place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 1, 0);
+        ToBattleDay(Start(state));
+        Assert.Equal(new DecidingBattle(place.Id, Red, B, Blue, A), state.DecidingBattle! with { Summary = null });
+        Assert.Equal((new MapPosition(0, 0), new MapPosition(2, 0)), (state.GetHero(A).Position, state.GetHero(B).Position));
     }
 
     [Fact]

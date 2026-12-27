@@ -219,13 +219,18 @@ public class TournamentTests
         AddTown(town, TownIds.Haven, 10, 0, Blue);
         Assert.Contains(Errors(town), i => i.Message.Contains("start zones are joined", StringComparison.Ordinal));
 
-        var guarded = Valleys(); // a guard or a mine in the way stops nobody; only a blocked cell does
-        Add<Mine>(guarded, BuiltInMapObjects.MineId(ResourceType.Gold), 7, 1); // its entrance (8, 3) on the gap
+        var guarded = Valleys(); // older walk-on mines leave the entrance open after capture
+        AddLegacy<Mine>(guarded, BuiltInMapObjects.MineId(ResourceType.Gold), 7, 1); // its entrance (8, 3) on the gap
         guarded.Map.SetTerrain(new MapPosition(8, 3), TerrainType.Grass);
         Assert.Contains(Errors(guarded), i => i.Message.Contains("start zones are joined", StringComparison.Ordinal));
         guarded.Map.SetTerrain(new MapPosition(8, 3), TerrainType.Rock);
         guarded.Map.SetTerrain(new MapPosition(8, 2), TerrainType.Grass); // under the mine's blocked middle cell
         Assert.DoesNotContain(Errors(guarded), i => i.Message.Contains("start zones are joined", StringComparison.Ordinal));
+
+        var blocked = Valleys();
+        var mine = Add<Mine>(blocked, BuiltInMapObjects.MineId(ResourceType.Gold), 7, 1);
+        blocked.Map.SetTerrain(mine.VisitPosition, TerrainType.Grass);
+        Assert.DoesNotContain(Errors(blocked), i => i.Message.Contains("start zones are joined", StringComparison.Ordinal));
     }
 
     [Fact]

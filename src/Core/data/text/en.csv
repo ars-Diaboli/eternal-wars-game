@@ -2727,7 +2727,7 @@ refusal.not-enough-to-pay,Not enough resources to pay.
 refusal.entrance-taken,Someone stands at the entrance of {town}.
 refusal.choose-an-option,Choose one of the options.
 refusal.not-a,{object} is not an object of the kind {kind}.
-refusal.hero-not-at,No own hero stands at the {object}.
+refusal.hero-not-at,None of your heroes is visiting {object}.
 refusal.creatures-waiting,Only {count} creatures wait here.,Only {count} creature waits here.
 refusal.no-slot-for,{hero} has no free slot for {creature}.
 refusal.hero-keeps-stack,{hero} must keep at least one stack.
@@ -2885,7 +2885,7 @@ refusal.retreat.siege,The defenders of a siege do not retreat.
 refusal.trade.gold,Gold cannot be traded.
 refusal.trade.positive,Trade a positive amount.
 refusal.trade.not-a-marketplace,{object} is not a marketplace.
-refusal.trade.hero-at-entrance,Trading at a map marketplace needs one of your heroes on its entrance.
+refusal.trade.hero-at-entrance,Send a hero to visit this marketplace before trading.
 refusal.trade.needs-town,Trading needs a town with a marketplace.
 refusal.trade.too-large,That trade is too large.
 refusal.trade.gold-by-trades,Trade gold with the buy and sell trades.
@@ -3255,9 +3255,9 @@ editor.edit.delete,Delete
 editor.edit.deleted,Deleted {count} things,Deleted {count} thing
 editor.edit.no-thing-selected,No object or hero is selected
 editor.edit.save-selection-stamp,Save selection as stamp
-editor.edit.rotate,Rotate scenery
-editor.edit.mirror,Mirror scenery
-editor.edit.no-scenery-selected,No scenery is selected
+editor.edit.rotate,Rotate objects
+editor.edit.mirror,Mirror objects
+editor.edit.no-scenery-selected,Select an object that supports this action
 editor.edit.stamp-unread,Could not read stamp {stamp}: {error}
 editor.edit.stamp-placing,Stamp {stamp}: click where it goes; Escape ends
 editor.edit.object-placing,{object}: click the map to place it
@@ -3269,8 +3269,8 @@ editor.edit.stamp-name,Stamp {number}
 editor.edit.stamp-not-saved,Could not save the stamp: {error}
 editor.edit.nothing-to-undo,Nothing to undo
 editor.edit.nothing-to-redo,Nothing to redo
-editor.edit.mirrored-pieces,Mirrored {count} pieces of scenery,Mirrored {count} piece of scenery
-editor.edit.rotated-pieces,Rotated {count} pieces of scenery,Rotated {count} piece of scenery
+editor.edit.mirrored-pieces,Mirrored {count} objects,Mirrored {count} object
+editor.edit.rotated-pieces,Rotated {count} objects,Rotated {count} object
 editor.edit.cut-done,Cut {tiles} and {objects}; {paste} pastes
 editor.edit.copy-done,Copied {tiles} and {objects}; {paste} pastes
 editor.edit.stamp-replaced,Replaced stamp {stamp}; the browser lists it under Stamps
@@ -3970,6 +3970,7 @@ editor.object.the-amount,the amount
 editor.object.amount-rolled,"{resource}, amount rolled at game start"
 editor.object.the-arena,the arena
 editor.object.quest,Quest
+editor.object.arena-marker,"Day 2 uses the terrain of this marker. Leave two open neighboring cells for the champions. The first player in turn order with a hero beside the marker at the end of day 1 defends."
 editor.object.arena-battle,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender."
 editor.object.arena-battle-not-yet,"The arena battle of day 2: the defender stands on the entrance {defender}, the attacker on {attacker}, and the battle is fought on that cell's ground. A hero standing on the entrance at the end of day 1 makes its owner the defender. The map is not an arena yet (General tab)."
 editor.object.creature,Creature
@@ -4452,6 +4453,7 @@ template.target.walk,mean walk
 # What the map editor's checks report, and the fixes they offer
 check.arena.place-unused,{place} does nothing on a map that is not an arena (General tab).
 check.arena.no-place,An arena map needs a combat place: the battle of day 2 is fought there.
+check.arena.no-room,"{place} needs two open neighboring cells for the champions."
 check.arena.attacker-ground,"{place}: the attacker's cell is on impassable ground, where no battle can be fought."
 check.arena.conditions-ignored,The arena ignores the victory and defeat conditions: the battle of day 2 decides the game.
 check.arena.fewer-than-two-teams,Fewer than two teams start with a hero or a town: nobody can fight the arena battle.
@@ -4670,8 +4672,8 @@ edit.contents.shrine,Set shrine spell
 edit.contents.prisoner,Set prisoner
 edit.scenery.mirror,Mirror {object}
 edit.scenery.rotate,Rotate {object}
-edit.scenery.mirror-many,Mirror {count} pieces of scenery
-edit.scenery.rotate-many,Rotate {count} pieces of scenery
+edit.scenery.mirror-many,Mirror {count} objects
+edit.scenery.rotate-many,Rotate {count} objects
 edit.teams.lock,Lock teams
 edit.teams.unlock,Unlock teams
 edit.teams.counts,Set team counts
@@ -4738,7 +4740,7 @@ browse.rule.loot,Loot taken once; what it holds is rolled when the game starts.
 browse.rule.two-way-gate,Linked in pairs: a hero who enters one comes out of the other.
 browse.rule.gate-entrance,Sends the hero to its exit; there is no way back through it.
 browse.rule.gate-exit,Where a one-way portal lets its heroes out.
-browse.rule.marketplace,Trades resources; every marketplace a player owns betters the rate.
+browse.rule.marketplace,Visiting heroes trade resources at fixed rates.
 browse.rule.buff,"A bonus that lasts for a time (morale, luck, movement or mana)."
 browse.rule.training,A lasting gain for the visiting hero (experience or a primary skill).
 browse.rule.sign,Shows the map author's message.
@@ -4749,7 +4751,7 @@ browse.rule.war-machines,Sells war machines.
 browse.rule.prison,Holds a hero who joins the player that frees it.
 browse.rule.bank,A guard to beat for a reward; it fills again four weeks later.
 browse.rule.den-of-thieves,Shows the thieves' guild table of every player.
-browse.rule.sanctuary,A hero inside cannot be attacked.
+browse.rule.sanctuary,Protects one visiting hero from attack until they move or visit another site.
 browse.rule.scenery,Blocks its tiles; nothing else.
 browse.rule.cartographer,Sells the map of its level.
 browse.rule.artifact-merchant,"Sells seven artifacts, restocked every month."
@@ -4765,7 +4767,7 @@ browse.rule.magi-window,Reveals the land round the Eyes of its colour.
 browse.rule.magi-eye,What a Window of the Magi of its colour shows.
 browse.rule.keymaster-tent,Gives the key of its colour.
 browse.rule.border-stays,Only holders of its colour's key pass; it stays.
-browse.rule.border-goes,Only a holder of its colour's key passes; then it is gone.
+browse.rule.border-goes,A hero with the matching key can dismiss this guard to clear the way.
 browse.rule.map-tavern,Hires heroes from the weekly pool.
 browse.rule.garrison,A flagged pass with troops inside.
 browse.rule.astrologer,Tells next week's event.

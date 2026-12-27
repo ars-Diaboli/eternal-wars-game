@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer Crownlands()
     {
         var c = new Composer("The Crownlands",
-            "The old king is dead, and he named no heir. Six dukes ride for the capital, two by two, each sure that the other one will step aside.", 128, 128, Grass);
+            "The old king is dead, and he named no heir. Six dukes ride for the capital, two by two, each sure that the other one will step aside.", 128, 128, Grass) { FixedPlots = true };
 
         c.Patches(Dirt, 0.12, 9, [Grass]);
         c.Patches(ForestFloor, 0.17, 13, [Grass]);

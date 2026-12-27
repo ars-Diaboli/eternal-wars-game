@@ -193,11 +193,20 @@ public class AdventureAiEventTests
         Assert.Empty(session.State.MapEvents.QuestLog(Blue)); // it never went to look
     }
 
-    /// <summary>A corridor with a Quest Guard or Gate at (3, 0); the only unexplored ground is behind it.</summary>
+    /// <summary>A corridor with a Quest Guard or vertical Quest Gate at (3, 1). The only unexplored ground is behind it.</summary>
     private static (GameSession Session, QuestSite Site) Barrier(string definition, int level, params EventAction[] actions)
     {
-        var state = Create("A..............................................B");
-        var site = Add<QuestSite>(state, definition, 3, 0);
+        const string corridor = "A..............................................B";
+        var wall = new string('#', corridor.Length);
+        var state = Create(wall, corridor, wall);
+        var entry = MapObjectCatalog.Default.Get(definition);
+        var site = new QuestSite(state.NextObjectId(), entry, new MapPosition(3, entry.CanRotate ? 0 : 1));
+        if (entry.CanRotate)
+        {
+            site.WithOrientation(new Orientation(1));
+        }
+
+        state.AddObject(site);
         site.Quest = "barrier";
         state.Setup.SetMapEvents(new MapEventSet
         {

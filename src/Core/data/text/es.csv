@@ -2721,7 +2721,7 @@ refusal.not-enough-to-pay,Faltan recursos para pagar.
 refusal.entrance-taken,Alguien ocupa la entrada de {town}.
 refusal.choose-an-option,Elige una de las opciones.
 refusal.not-a,{object} no es un objeto del tipo {kind}.
-refusal.hero-not-at,Ningún héroe propio está en el lugar: {object}.
+refusal.hero-not-at,Ninguno de tus héroes está visitando este lugar ({object}).
 refusal.creatures-waiting,Aquí solo esperan {count} criaturas.,Aquí solo espera {count} criatura.
 refusal.no-slot-for,{hero} no tiene un hueco libre para {creature}.
 refusal.hero-keeps-stack,{hero} debe conservar al menos una tropa.
@@ -2879,7 +2879,7 @@ refusal.retreat.siege,Los defensores de un asedio no se retiran.
 refusal.trade.gold,El oro no se puede intercambiar.
 refusal.trade.positive,Intercambia una cantidad positiva.
 refusal.trade.not-a-marketplace,{object} no es un mercado.
-refusal.trade.hero-at-entrance,"Para comerciar en un mercado del mapa, uno de tus héroes debe estar en su entrada."
+refusal.trade.hero-at-entrance,Envía un héroe a visitar este mercado antes de comerciar.
 refusal.trade.needs-town,Para comerciar hace falta una ciudad con mercado.
 refusal.trade.too-large,Ese intercambio es demasiado grande.
 refusal.trade.gold-by-trades,Cambia el oro comprando o vendiendo.
@@ -3249,9 +3249,9 @@ editor.edit.delete,Eliminar
 editor.edit.deleted,Eliminados: {count} elementos,Eliminado: {count} elemento
 editor.edit.no-thing-selected,No hay ningún objeto o héroe seleccionado
 editor.edit.save-selection-stamp,Guardar selección como sello
-editor.edit.rotate,Girar paisaje
-editor.edit.mirror,Reflejar paisaje
-editor.edit.no-scenery-selected,No hay paisaje seleccionado
+editor.edit.rotate,Girar objetos
+editor.edit.mirror,Reflejar objetos
+editor.edit.no-scenery-selected,No hay objetos compatibles seleccionados
 editor.edit.stamp-unread,No se pudo leer el sello {stamp}: {error}
 editor.edit.stamp-placing,Sello {stamp}: haz clic en su sitio; Escape termina
 editor.edit.object-placing,{object}: haz clic en el mapa para colocarlo
@@ -3263,8 +3263,8 @@ editor.edit.stamp-name,Sello {number}
 editor.edit.stamp-not-saved,No se pudo guardar el sello: {error}
 editor.edit.nothing-to-undo,Nada que deshacer
 editor.edit.nothing-to-redo,Nada que rehacer
-editor.edit.mirrored-pieces,Reflejadas {count} piezas de paisaje,Reflejada {count} pieza de paisaje
-editor.edit.rotated-pieces,Giradas {count} piezas de paisaje,Girada {count} pieza de paisaje
+editor.edit.mirrored-pieces,Reflejados {count} objetos,Reflejado {count} objeto
+editor.edit.rotated-pieces,Girados {count} objetos,Girado {count} objeto
 editor.edit.cut-done,Cortado: {tiles} y {objects}; {paste} pega
 editor.edit.copy-done,Copiado: {tiles} y {objects}; {paste} pega
 editor.edit.stamp-replaced,Sello {stamp} sustituido; el explorador lo muestra en Sellos
@@ -3964,6 +3964,7 @@ editor.object.the-amount,la cantidad
 editor.object.amount-rolled,"{resource}, cantidad sorteada al empezar la partida"
 editor.object.the-arena,la arena
 editor.object.quest,Misión
+editor.object.arena-marker,"El combate del día 2 usa el terreno de este marcador. Deja dos casillas adyacentes libres para los campeones. Defiende el primer jugador por orden de turno que tenga un héroe junto al marcador al terminar el día 1."
 editor.object.arena-battle,"La batalla de arena del día 2: el defensor está en la entrada {defender}, el atacante en {attacker}, y se lucha sobre el suelo de esa casilla. Un héroe que esté en la entrada al acabar el día 1 convierte a su dueño en el defensor."
 editor.object.arena-battle-not-yet,"La batalla de arena del día 2: el defensor está en la entrada {defender}, el atacante en {attacker}, y se lucha sobre el suelo de esa casilla. Un héroe que esté en la entrada al acabar el día 1 convierte a su dueño en el defensor. El mapa aún no es una arena (pestaña General)."
 editor.object.creature,Criatura
@@ -4446,6 +4447,7 @@ template.target.walk,trayecto medio
 # What the map editor's checks report, and the fixes they offer
 check.arena.place-unused,{place} no sirve de nada en un mapa que no es una arena (pestaña General).
 check.arena.no-place,Un mapa de arena necesita un lugar de combate: allí se libra la batalla del día 2.
+check.arena.no-room,"{place} requiere dos casillas adyacentes libres para los campeones."
 check.arena.attacker-ground,"{place}: la casilla del atacante está en terreno intransitable, donde no se puede librar una batalla."
 check.arena.conditions-ignored,La arena ignora las condiciones de victoria y derrota: la batalla del día 2 decide la partida.
 check.arena.fewer-than-two-teams,Menos de dos equipos empiezan con un héroe o una ciudad: nadie puede librar la batalla de la arena.
@@ -4664,8 +4666,8 @@ edit.contents.shrine,Cambiar hechizo de la ermita
 edit.contents.prisoner,Cambiar prisionero
 edit.scenery.mirror,Reflejar {object}
 edit.scenery.rotate,Girar {object}
-edit.scenery.mirror-many,Reflejar {count} piezas de paisaje
-edit.scenery.rotate-many,Girar {count} piezas de paisaje
+edit.scenery.mirror-many,Reflejar {count} objetos
+edit.scenery.rotate-many,Girar {count} objetos
 edit.teams.lock,Fijar los equipos
 edit.teams.unlock,Liberar los equipos
 edit.teams.counts,Cambiar el número de equipos
@@ -4732,7 +4734,7 @@ browse.rule.loot,Botín que se recoge una vez; su contenido se sortea al empezar
 browse.rule.two-way-gate,Enlazadas por parejas: el héroe que entra por una sale por la otra.
 browse.rule.gate-entrance,Envía al héroe a su salida; por ella no se puede volver.
 browse.rule.gate-exit,Por donde salen los héroes de un portal de un sentido.
-browse.rule.marketplace,Comercia con recursos; cada mercado que posee un jugador mejora el cambio.
+browse.rule.marketplace,Los héroes que lo visitan intercambian recursos a precios fijos.
 browse.rule.buff,"Un beneficio que dura un tiempo (moral, suerte, movimiento o maná)."
 browse.rule.training,Una mejora duradera para el héroe visitante (experiencia o un atributo principal).
 browse.rule.sign,Muestra el mensaje del autor del mapa.
@@ -4743,7 +4745,7 @@ browse.rule.war-machines,Vende máquinas de guerra.
 browse.rule.prison,Encierra a un héroe que se une al jugador que lo libere.
 browse.rule.bank,Guardianes a los que vencer por una recompensa; vuelve a llenarse cuatro semanas después.
 browse.rule.den-of-thieves,Muestra la tabla del gremio de ladrones de todos los jugadores.
-browse.rule.sanctuary,Un héroe que esté dentro no puede ser atacado.
+browse.rule.sanctuary,Protege a un héroe de los ataques hasta que se mueva o visite otro lugar.
 browse.rule.scenery,Bloquea sus casillas; nada más.
 browse.rule.cartographer,Vende el mapa de su nivel.
 browse.rule.artifact-merchant,"Vende siete artefactos, renovados cada mes."
@@ -4759,7 +4761,7 @@ browse.rule.magi-window,Revela las tierras en torno a los ojos de su color.
 browse.rule.magi-eye,Lo que muestra una ventana de los magos de su color.
 browse.rule.keymaster-tent,Da la llave de su color.
 browse.rule.border-stays,Solo pasan quienes tengan la llave de su color; no desaparece.
-browse.rule.border-goes,Solo pasa quien tenga la llave de su color; después desaparece.
+browse.rule.border-goes,Un héroe con la llave correspondiente puede despedir al guardia para abrir el paso.
 browse.rule.map-tavern,Contrata héroes de la reserva semanal.
 browse.rule.garrison,Un paso con bandera y tropas dentro.
 browse.rule.astrologer,Anuncia el evento de la próxima semana.

@@ -1,9 +1,8 @@
 namespace EternalWars.Core.Domain.Objects;
 
 /// <summary>
-/// How a piece of scenery lies on the grid (EDIT-6, ADR-252): mirrored left to right first, then turned clockwise by
-/// <see cref="Turns"/> quarter turns (0 to 3). The default is the piece as its definition draws it. Game objects have no orientation:
-/// their entrance always faces the same way.
+/// Mirror left to right, then rotate clockwise. Scenery allows all eight transforms.
+/// Sites use only the orientations allowed by their definition.
 /// </summary>
 public readonly record struct Orientation
 {
@@ -11,7 +10,7 @@ public readonly record struct Orientation
     {
         if (turns is < 0 or > 3)
         {
-            throw new ArgumentOutOfRangeException(nameof(turns), turns, "Scenery turns by 0 to 3 quarter turns.");
+            throw new ArgumentOutOfRangeException(nameof(turns), turns, "An object turns by 0 to 3 quarter turns.");
         }
 
         (Turns, Mirrored) = (turns, mirrored);

@@ -246,6 +246,8 @@ class Placements
 
     public Placements()
     {
+        var oldArena = BuiltInMapObjects.LegacyVerticalCombatPlace;
+        objects.Add(oldArena.Id.Replace('.', '_'), oldArena);
         foreach (var art in plants.Values.Where(a => a.Role != SceneryRole.Clutter))
             Add(art.Model, art.Row == null ? null : objects[art.Row.Replace('.', '_')], art);
         foreach (var variant in SceneryVariants.All)
@@ -354,8 +356,8 @@ class Placements
         var fp = site.Footprint;
         if (BuildingLayout.Applies(site))
         {
-            var layout = BuildingLayout.Fit(fp, size.X, size.Z, 9);
-            return new(site.Town.HasValue ? "town" : "site", name, new(layout.Scale), -layout.Degrees,
+            var layout = BuildingLayout.Fit(site, size.X, size.Z, 9);
+            return new(site.Town.HasValue ? "town" : "site", name, new Vector3(layout.StretchX, 1, layout.StretchZ) * layout.Scale, -layout.Degrees,
                 Cells: fp.OccupiedCells.Count);
         }
         var mine = fp == BuiltInMapObjects.MineFootprint;
@@ -365,7 +367,7 @@ class Placements
             Math.Min(1, ResourceModelLayout.YardDepth / size.Z)) : Vector3.One;
         size *= plan;
         var (s, c) = MathF.SinCos(MathF.Abs(degrees) * MathF.PI / 180);
-        var factor = Math.Min(1, Math.Min(fp.Width / (size.X * c + size.Z * s), (fp.Height - (mine ? 1 : 0)) / (size.X * s + size.Z * c)));
+        var factor = Math.Min(1, Math.Min(fp.Width / (size.X * c + size.Z * s), fp.Height / (size.X * s + size.Z * c)));
         factor *= site.Id switch
         {
             _ when site.ArtifactTier.HasValue => .7f,

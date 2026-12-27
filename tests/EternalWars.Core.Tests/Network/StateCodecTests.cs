@@ -40,6 +40,23 @@ public class StateCodecTests
     public static TheoryData<string> SmokeMaps() =>
         [.. Directory.GetFiles(SmokeFolder(), "*.ewmap.json").Select(Path.GetFileName).OfType<string>().Order()];
 
+    [Fact]
+    public void MixedLayouts_KeepTheirActualEntranceAndCatalogIdentity()
+    {
+        var state = TestWorld.Create("A..B");
+        var current = state.ObjectCatalog.Get(BuiltInMapObjects.Marketplace);
+        var legacy = BuiltInMapObjects.Legacy(current);
+        Assert.Same(current, RoundTrip(state, current));
+        Assert.Same(legacy, RoundTrip(state, legacy));
+        Assert.Same(BuiltInMapObjects.LegacyVerticalCombatPlace, RoundTrip(state, BuiltInMapObjects.LegacyVerticalCombatPlace));
+        Assert.False(legacy.Footprint.IsAdjacent);
+        Assert.True(current.Footprint.IsAdjacent);
+        var custom = current with { Footprint = new Footprint(["BA"]) };
+        var back = RoundTrip(state, custom);
+        Assert.True(back.Footprint.IsAdjacent);
+        Assert.Equal(custom.Footprint.Rows, back.Footprint.Rows);
+    }
+
     [Theory]
     [MemberData(nameof(SmokeMaps))]
     public void EveryHeroAndObjectOfAStartedGame_ReadsBackTheSame(string map)

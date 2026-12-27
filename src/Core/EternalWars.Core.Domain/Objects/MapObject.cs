@@ -14,7 +14,7 @@ namespace EternalWars.Core.Domain.Objects;
 /// </summary>
 public abstract class MapObject
 {
-    protected MapObject(MapObjectId id, MapObjectDefinition definition, MapPosition position, MapObjectKind expectedKind)
+    protected MapObject(MapObjectId id, MapObjectDefinition definition, MapPosition position, MapObjectKind expectedKind, Orientation orientation = default)
     {
         ArgumentNullException.ThrowIfNull(definition);
         if (definition.Kind != expectedKind)
@@ -26,6 +26,7 @@ public abstract class MapObject
         Id = id;
         Definition = definition;
         Position = position;
+        Orientation = orientation;
     }
 
     public MapObjectId Id { get; }
@@ -74,14 +75,25 @@ public abstract class MapObject
     /// <summary>The object's top-left tile; it changes only through the game's map index, which moves the object's cells with it (ADR-451).</summary>
     public MapPosition Position { get; private set; }
 
-    /// <summary>The object's shape as it lies on the map: the definition's, turned for scenery that has an <see cref="Orientation"/> (ADR-252).</summary>
-    public virtual Footprint Footprint => Definition.Footprint;
+    /// <summary>The definition's cells as this instance uses them, including its entrance.</summary>
+    public Footprint Footprint => Definition.Footprint.Oriented(Orientation);
 
-    /// <summary>
-    /// The object's new place (and a scenery piece's way of lying, null keeps it), given by <paramref name="index"/> alone while the object is
-    /// off its cells (<see cref="MapIndex.Move"/>, ADR-451): only the game's index has one to give.
-    /// </summary>
-    internal virtual void Relocate(MapPosition position, Orientation? orientation, MapIndex index) => Position = position;
+    public Orientation Orientation { get; private set; }
+
+    /// <summary>Set up an unplaced object. A placed object turns only through the map index.</summary>
+    public MapObject WithOrientation(Orientation orientation)
+    {
+        if (!Definition.Allows(orientation))
+            throw new ArgumentException($"Unsupported orientation for {Definition.Id}.", nameof(orientation));
+        Orientation = orientation;
+        return this;
+    }
+
+    internal void Relocate(MapPosition position, Orientation? orientation, MapIndex index)
+    {
+        Position = position;
+        Orientation = orientation ?? Orientation;
+    }
 
     public MapPosition VisitPosition => Position.Offset(Footprint.VisitOffset.Dx, Footprint.VisitOffset.Dy);
 
@@ -107,6 +119,7 @@ public abstract class MapObject
         }
 
         var copy = CopyForViewer(viewer);
+        copy.Orientation = Orientation;
         copy.Visits = Visits.ForViewer(state, viewer, Definition.VisitScope);
         if (copy is Towns.Town town && town.Owner != viewer)
         {

@@ -176,7 +176,7 @@ public class WeekEventTests
         session.Events.Subscribe<AstrologerConsulted>(told.Add);
         state.NextWeekEvent = new WeekEvent(WeekEventKind.Starvation);
 
-        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.North));
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
         Assert.Equal([new AstrologerConsulted(A, tower.Id, new WeekEvent(WeekEventKind.Starvation))], told);
         NextWeek(session);
         Assert.Equal(WeekEventKind.Starvation, state.WeekEvent.Kind);

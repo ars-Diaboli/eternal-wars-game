@@ -136,8 +136,8 @@ public static class DemoScenario
         {
             var mapObject = MapObject.Create(new MapObjectId(objects.Count + 1), catalog.Get(definitionId), topLeft);
             var footprint = mapObject.Definition.Footprint;
-            // The outside entrance already sits in the original walkable border (keep the demo terrain stable).
-            var bottom = footprint == BuiltInMapObjects.MineFootprint ? footprint.Height - 1 : footprint.Height;
+            // Keep the original clearing south of the one-way portal for seed-based saves.
+            var bottom = definitionId == BuiltInMapObjects.OneWayMonolithEntrance ? 2 : footprint.Height;
             for (var dy = -1; dy <= bottom; dy++)
             {
                 for (var dx = -1; dx <= footprint.Width; dx++)

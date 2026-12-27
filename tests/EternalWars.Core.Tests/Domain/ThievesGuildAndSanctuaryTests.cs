@@ -68,7 +68,7 @@ public class ThievesGuildAndSanctuaryTests
         var visits = new List<ThievesDenVisited>();
         session.Events.Subscribe<ThievesDenVisited>(visits.Add);
 
-        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.North));
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
         Assert.Equal([new ThievesDenVisited(A, den.Id)], visits);
 
         var json = TestFormat.Save(state);
@@ -79,24 +79,32 @@ public class ThievesGuildAndSanctuaryTests
     }
 
     // The sanctuary's 3×2 footprint at (2, 0) puts its entrance at (3, 1); hero A starts below it.
-    private static (GameSession Session, Sanctuary Sanctuary) SanctuaryWorld()
+    private static GameSession SanctuaryWorld(bool defend = false)
     {
-        var state = Create(".........", ".........", "...A.....", ".........", "C.......B");
-        var sanctuary = Add<Sanctuary>(state, BuiltInMapObjects.Sanctuary, 2, 0);
-        return (Start(state), sanctuary);
+        var state = Create(".........", ".........", "...AB....", ".........", "C........");
+        Add<Sanctuary>(state, BuiltInMapObjects.Sanctuary, 2, 0);
+        state.GetHero(A).Army.Set(1, new CreatureStack(BuiltInCreatures.Champion, 20));
+        var session = Start(state);
+        if (defend)
+        {
+            session.EndTurn();
+            Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(B, Direction.NorthWest));
+            session.EndTurn();
+        }
+
+        return session;
     }
 
     [Fact]
     public void AHeroInTheSanctuary_CannotBeAttacked()
     {
-        var (session, sanctuary) = SanctuaryWorld();
+        var session = SanctuaryWorld(defend: true);
         var state = session.State;
-        state.GetHero(B).Position = sanctuary.VisitPosition;
         var refused = new List<MapObjectRefused>();
         session.Events.Subscribe<MapObjectRefused>(refused.Add);
 
-        Assert.True(Sanctuary.Protects(state, sanctuary.VisitPosition));
-        Assert.Equal(MoveResult.Occupied, session.Step(A, Direction.North));
+        Assert.True(Sanctuary.Protects(state, state.GetHero(B).Position));
+        Assert.Equal(MoveResult.Occupied, session.Step(A, Direction.East));
 
         Assert.Null(state.Battle);
         Assert.Equal(new MapPosition(3, 2), state.GetHero(A).Position);
@@ -106,22 +114,20 @@ public class ThievesGuildAndSanctuaryTests
     [Fact]
     public void AHero_EntersAnEmptySanctuary_AndStaysAsLongAsItLikes()
     {
-        var (session, sanctuary) = SanctuaryWorld();
+        var session = SanctuaryWorld();
 
-        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.North));
-        Assert.Equal(sanctuary.VisitPosition, session.State.GetHero(A).Position);
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
+        Assert.True(Sanctuary.Protects(session.State, session.State.GetHero(A).Position));
         session.EndTurn();
         session.EndTurn();
-        Assert.Equal(sanctuary.VisitPosition, session.State.GetHero(A).Position);
+        Assert.True(Sanctuary.Protects(session.State, session.State.GetHero(A).Position));
     }
 
     [Fact]
     public void TheAi_DoesNotAttackAHeroInTheSanctuary()
     {
-        var (session, sanctuary) = SanctuaryWorld();
+        var session = SanctuaryWorld(defend: true);
         var state = session.State;
-        state.GetHero(B).Position = sanctuary.VisitPosition;
-        state.GetHero(A).Army.Set(1, new CreatureStack(BuiltInCreatures.Champion, 20));
 
         new AdventureAi(session, controlHumanSlots: true).PlayTurn();
 

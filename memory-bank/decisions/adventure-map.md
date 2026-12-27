@@ -50,6 +50,7 @@
 | [772](#adr-772-save-planned-destinations-for-each-hero-2026-12-26) | Save planned destinations for each hero (2026-12-26) | implemented |
 | [801](#adr-801-collect-pickups-from-a-neighbouring-cell-at-the-cost-of-the-step-2026-12-27) | Collect pickups from a neighbouring cell at the cost of the step (2026-12-27) | implemented |
 | [802](#adr-802-separate-walk-on-entrances-and-blocked-interaction-cells-in-footprints-2026-12-27) | Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27) | implemented |
+| [803](#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27) | Adopt adjacent sites and orient their footprints (2026-12-27) | implemented |
 
 
 ### ADR-005: Square adventure grid; square combat grid with multi-cell units
@@ -844,7 +845,7 @@ run. Points marked *(proposal)* are the agent's choices made while building. Rul
   and it picks a new target each time.
 
 ### ADR-599: Outside mine entrances (2026-12-17)
-**Status**: implemented (owner, amends ADR-013)
+**Status**: implemented for legacy maps, superseded for new sites by [ADR-803](#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27)
 
 The mine needs its whole work yard and a visible place for the visitor. Working and abandoned mines and raw deposits occupy
 three columns and two rows. The cell just south of the middle is the entrance. The model fits the six blocked cells. The two
@@ -1000,7 +1001,7 @@ and on subsequent saves, including the Classic guard exception.
 
 ### ADR-802: Separate walk-on entrances and blocked interaction cells in footprints (2026-12-27)
 
-**Status**: implemented
+**Status**: implemented, extended to persistent sites by [ADR-803](#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27)
 
 Use the [footprint](../../docs/technical/architecture.md#map-objects) to decide where the hero
 stands. A walk-on entrance (`V`) and a blocked interaction point (`A`) share the same single
@@ -1013,3 +1014,22 @@ Generation protects the approach to both cell types. The map stores definition I
 footprints require no map migration. The existing replay boundary also applies to remembered cells.
 LAN protocol 17 sends the host's travel version when joining or reconnecting so an older save keeps the
 same pickup previews and movement on every client.
+
+### ADR-803: Adopt adjacent sites and orient their footprints (2026-12-27)
+
+**Status**: implemented
+
+Adopt the owner's reviewed [layouts](../../docs/design/adventure-map.md#map-objects) in the catalog,
+the shipped adventures and the generator. Preserve one interaction point per site. Discard empty
+south padding at the ore mine and Sphinx so it cannot change the model centre or the mine's conversion.
+An adjacent service records its visitor because a neighbour alone has not paid to enter.
+
+Extend ADR-252 with left-to-right reflection of asymmetric sites. Border and quest gates rotate
+about the passage without duplicating their definitions, keys or quest state. Retain the two
+existing garrison types. Replace both new-map combat place choices with one adjacent marker.
+Champions use safe neighbours or remain where they are when no pair fits (amends ADR-158).
+
+Map format 53 preserves pre-existing sites at their old coordinates and with their old interaction
+rules. Explicitly convert the shipped maps instead of trying to find extra space in arbitrary user
+maps. Generator 43 chooses legal facings and approaches. Protocol 18 carries oriented sites,
+legacy layouts and private service visits. See [architecture](../../docs/technical/architecture.md#map-objects).

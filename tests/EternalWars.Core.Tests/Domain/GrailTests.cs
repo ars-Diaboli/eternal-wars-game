@@ -107,7 +107,7 @@ public class GrailTests
         var state = Create(Wide);
         foreach (var x in new[] { 3, 6, 9, 12 })
         {
-            Add<Obelisk>(state, BuiltInMapObjects.Obelisk, x, 0);
+            Add<Obelisk>(state, BuiltInMapObjects.Obelisk, x, 1);
         }
 
         state.Setup.SetGrail(new MapPosition(15, 15));
@@ -119,7 +119,7 @@ public class GrailTests
 
         static PuzzleRing RingAt(int i) => GrailRules.RingOf(i % GrailRules.PiecesPerSide, i / GrailRules.PiecesPerSide);
 
-        session.Step(A, Direction.North); // the obelisk at (3, 0)
+        session.Step(A, Direction.North); // the obelisk at (3, 1)
         Assert.Equal(25, state.Grail.PiecesOf(Blue).Count);
         session.MoveTo(A, new MapPosition(6, 1));
         Assert.Equal(50, state.Grail.PiecesOf(Blue).Count);

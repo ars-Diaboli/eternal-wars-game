@@ -1,5 +1,5 @@
 {
-  "formatVersion": 52,
+  "formatVersion": 53,
   "name": "Harvest Vale",
   "description": "Two towns share one river, one mill road and one good harvest. Only one of them means to keep it.",
   "width": 48,
@@ -162,55 +162,55 @@
   ],
   "heights": [
     [
-      "~zvxzslgMMMNNNONJHHHHE877788888888888777777789999",
-      "~^yyztniMMMNOOONJHHHHE987788888888888777777789999",
-      "xwutstpklhNOOOOOKHHHHFA98788888888889998777789999",
-      "oppnmurqjNOOOOOOKKJJHGC98788888899AAAAAA877899999",
-      "ehkimqtkhOOPPPPOONNLIGEDC78888889AAAAAAAA88899999",
-      "NNNljkljNOPPQQPPOOONIFFFC8788888AAAAAAAAA98899999",
-      "NNNnnNNNOOPQQQPPOOOOJFFFD8788888AAAAAAAAAA8899999",
-      "NNNNNNNNNOOOPPOPOOOOJFFFD8788888AAAAAAAAA98899999",
-      "NNNNNNNNNONNNNOOOONNJIFEDBAA88888AAAAAAAA98899999",
-      "NNNNMMMMNNNNNNONNNNIHHECCCCA87777AAAAAAAA98889999",
-      "NNNNMMMMNNNNNNNNNNNICCCCCCCA877779AAAAAA997888999",
-      "NNNNMMMMMNNNNNNNNNNICCCCCCCA87777AAAAAA9977788999",
-      "NNMMMMMMMMNNNNNNNNNHCCCCCBAA87778AAAAA98877788999",
-      "NMMLGGGGHHOOOOOOLLKGGFDDCA88877799AAA998888788999",
-      "JJIIFCCCCHOPPPPOLIIIIHCBA998877788999988888788899",
-      "GGGGECCCCGOPPPPPLIIIIGCA9998877888999988888888999",
-      "GGGFDCCCCGOPPPPOLIIIIFBA9998887888999988889999998",
-      "GGGECBCCDFNOPPOOKJIIEE999998888888899988899999999",
-      "FFEDAABCDFHIIIGGFGGF88898888888888899988999999999",
-      "BBBA998ABEEEEHFBBBCA88898887777888899989999999999",
-      "BBAA9999ADEEEFDBBBB9888888877778888999999AAA99A99",
-      "BBAA9999ACEEE98BBB98877800007778999999AAABCBBBBAA",
-      "CBBA99999CCA77777797000000000788999AAAAABBCCCCCBB",
-      "CCBA99999998777777770;;;;;;;0098999AAAAABBCCCCCBB",
-      "CCBAA99999887777777600;----;;089999AAAAABCCCCCCBB",
-      "CCBA999999888777787700;--(-;;089999AAAAABBCCCCCBB",
-      "BBBA999999987777888700;;---;0098999AAAAAABBBBBBBB",
-      "AAAA9999999988888887600;;;;;07899999999AABBBBBBBB",
-      "AA9999999999888888787600;000079AAAA9EEEEEFBBBBBBB",
-      "999999999999988888787780000078AAAAAAEIIIIGEDDDBBB",
-      "999999999888898887788999999889AAAAABFIIIIGGGGEBBA",
-      "999999998888898887778899999999AAAABDGIIIIHGGGFDCB",
-      "999AA9999888888877778899999999AABCCGIJIIJHGGGGFED",
-      "AAAAAA9988888888777778999998889ACEGILKKKKIIKKKKJJ",
-      "AAAAAAA987777777777777888888CCDEGHJLMNNNNMMMMMMMK",
-      "AAAAAAA877777777777777777777CGGGGMNOOOOONMMMMMMML",
-      "AAAAA99877777777776677777778DGGGINOOOOOONMMMMMMMM",
-      "9999999877777777777777777778DGGGJNOOOOOONMMMMNNMM",
-      "9999999877777777777777788889EFHIJOOOOOONNNMMNNNNN",
-      "9999999877777777777777788889DGJMNOOOOOONNNNNNNNNN",
-      "A99999987777777777777778888AIKLMNONNNNNNNNNNNNNNN",
-      "AAAA99988777777777777778888AIMMMNONNNNNNNNNNNiNNN",
-      "AAAA99998888887777777778889AIMMMNONNNNNNNNMhjkkji",
-      "AAAA98888888888887777777779BIMMMNONNNNNNNNNhooonm",
-      "AAAA98888888888887777777779ADEFLMNNNNNNNNNNgosrrq",
-      "AAAA98888888888887777777779999CIKMNOOOOOOOOhptxxy",
+      "~zvxzslgMMMMNNONJHHHHE877788888877777777777789999",
+      "~^yyztniMMMMOOONJHHHHE987788888877777777777789999",
+      "xwutstpklhNNOOOOKHHHHFA98788888889999998777789999",
+      "oppnmurqjNOOOOOOKKJJHGC98788888899AAAAAA887899999",
+      "ehkimqtkhOOPPPPOONNLIGEDCB8888889AAAAAAAA98899999",
+      "NNNljkljNOPPQQPPOOONIFFFFC788888AAAAAAAAA98899999",
+      "NNNnnNNNOOPQQQPPOOOOJFFFFC788888AAAAAAAAAA8899999",
+      "NNNNNNNNNOPPPPPPOOOOJFFFDC788888AAAAAAAAA98899999",
+      "NNNNNNNNNOOOOOPOOONNJIFEDBAA88888AAAAAAAA98899999",
+      "NNNNMMMMNOOOOOOONNNIHHECCCCA87777AAAAAAAA98889999",
+      "NNNNMMMMNOOOOOONNNNICCCCCCCA877779AAAAAA997888999",
+      "NNNNMMMMMNNOOOONNNNICCCCCCCA877779AAAAA9977788999",
+      "NNMMMMMMMMMMMMMNNNNHCCCCCBAA8777889AAA98877788999",
+      "NMMLGGGHHHOOOOOOLLLGGFDDCA888777889AA998888788999",
+      "JJIIFDDDDHOPPPPOLJJJJHCBA998877788999988888788899",
+      "GGGGEDDDDHOPPPPPLJJJJGCA9998877888999988888888999",
+      "GGGFDDDDDGOPPPPOLJJJJGBA9998887888999988889999998",
+      "GGGECBCDEGNOPPOOKKJGFF999998888888899988999999999",
+      "FFEDA89BDFHIIIGGFEDB88898888888888899988999999999",
+      "BBBA998ABEEEEHFBBBCA88898888777888899989999999999",
+      "BBAA9999ADEEEFDBBBB9888888887778888999999AAAAAA99",
+      "BBAA9999ACEEE98BBB98877800007778999999AAABCCCBBAA",
+      "CBBA99999CCA77777797000000000788999999AABBCCCCCBB",
+      "CCBA99999998777777770;;;;;;;0098999999AABBCCCCCBB",
+      "CCBAA99999887777777600;----;;089999999AABCCCCCCBB",
+      "CCBA999999888777787700;--(-;;089999999AABBCCCCCBB",
+      "BBBA999999887777888700;;---;0098999999AAABBBBBBBB",
+      "AAAA9999998988888887600;;;;;07899999999AABBBBBBBB",
+      "AA9999999899888888787600;000079AAAA9CCDDDDBBBBBBB",
+      "999999999999988888787780000078AAAAAADFFFFDEDDDBBB",
+      "999999999888898887788999999889AAAAABEFFFFEFGGEBBA",
+      "999999998888898887778899999999AAAABDFFFFFFGGGFDCB",
+      "999AA9999888888877778899999999AABCCGGHHHHHHGGGFED",
+      "AAAAAA9999888888777778999998889ACEGILLLLLKIKKKKJJ",
+      "AAAAAAA99888888887777788888BABBCEHJLMNNNNMMMMMMMK",
+      "AAAAAAA98888888887777777777ADDDDFMNOOOOONMMMMMMML",
+      "AAAAA9998888888887667777777BDDDDGNOOOOOONMMMMMMMM",
+      "999999998888888887777777777BCDDDHNOOOOOONMMMMNNMM",
+      "9999999988888888877777778889CEFHIOOOOOONNNNNNNNNN",
+      "9999999988888888877777778889DGJMNOOOOOONNNNNNNNNN",
+      "A99999998888888887777777888ADHKMOONNNNNNNNNNNNNNN",
+      "AA9999998888888887777777888AEJMOOONNNNNNNNNNNiNNN",
+      "AA9999998888888877777777889AEJLNOONNNNNNNNMhjkkji",
+      "AA9998888888888887777777779BEIKNNONNNNNNNNNhooonm",
+      "AA9998888888888887777777779ABCEKMNNNNNNNNNNgosrrq",
+      "AA9998888888888887777777779999CIKMNOOOOOOOOhptxxy",
       "AA9988888888888887777777778999BFILNOOOOOOOfiqtxy^",
       "AA9988888888888887777777778999ADGKMNOOOPPPgnoty^~",
-      "AA99888888888888776777777788899CFJLNOPPPPPhmrsz~~"
+      "AA99888888888877776777777788899CFJLNOPPPPPhmrsz~~"
     ]
   ],
   "players": [
@@ -326,9 +326,10 @@
     },
     {
       "kind": "tavern",
+      "mirrored": true,
       "id": 5,
       "definition": "tavern",
-      "x": 27,
+      "x": 28,
       "y": 19,
       "level": 0
     },
@@ -665,7 +666,7 @@
       "message": "Applewick. Cider, apples, and a warm bed. Riders from Barleyford pay double.",
       "id": 47,
       "definition": "sign",
-      "x": 33,
+      "x": 34,
       "y": 11,
       "level": 0
     },
@@ -674,13 +675,14 @@
       "message": "Barleyford. The best beer on the river, whatever they say in Applewick.",
       "id": 48,
       "definition": "sign",
-      "x": 14,
+      "x": 15,
       "y": 41,
       "level": 0
     },
     {
       "kind": "questSite",
       "quest": "the miller\u0027s flour",
+      "mirrored": true,
       "id": 49,
       "definition": "seer-hut",
       "x": 20,
@@ -794,6 +796,7 @@
     },
     {
       "kind": "buff",
+      "mirrored": true,
       "id": 59,
       "definition": "buff.temple",
       "x": 41,
@@ -804,8 +807,8 @@
       "kind": "training",
       "id": 60,
       "definition": "training.learning-stone",
-      "x": 33,
-      "y": 0,
+      "x": 34,
+      "y": 1,
       "level": 0
     },
     {
@@ -836,8 +839,8 @@
       "kind": "buff",
       "id": 64,
       "definition": "buff.rally-flag",
-      "x": 36,
-      "y": 23,
+      "x": 37,
+      "y": 24,
       "level": 0
     },
     {
@@ -1029,6 +1032,7 @@
     },
     {
       "kind": "buff",
+      "mirrored": true,
       "id": 85,
       "definition": "buff.temple",
       "x": 19,
@@ -1039,8 +1043,8 @@
       "kind": "training",
       "id": 86,
       "definition": "training.learning-stone",
-      "x": 0,
-      "y": 42,
+      "x": 1,
+      "y": 43,
       "level": 0
     },
     {
@@ -1071,8 +1075,8 @@
       "kind": "buff",
       "id": 90,
       "definition": "buff.rally-flag",
-      "x": 7,
-      "y": 27,
+      "x": 8,
+      "y": 28,
       "level": 0
     },
     {
@@ -1283,7 +1287,7 @@
       "kind": "training",
       "id": 113,
       "definition": "training.star-axis",
-      "x": 12,
+      "x": 13,
       "y": 1,
       "level": 0
     },
@@ -1312,7 +1316,7 @@
       "kind": "training",
       "id": 116,
       "definition": "training.tree-of-knowledge",
-      "x": 15,
+      "x": 16,
       "y": 9,
       "level": 0
     },
@@ -1339,6 +1343,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 119,
       "definition": "training.marletto-tower",
       "x": 0,
@@ -1603,7 +1608,7 @@
       "kind": "training",
       "id": 146,
       "definition": "training.star-axis",
-      "x": 42,
+      "x": 43,
       "y": 30,
       "level": 0
     },
@@ -1622,9 +1627,10 @@
     },
     {
       "kind": "provider",
+      "mirrored": true,
       "id": 148,
       "definition": "warehouse.ore",
-      "x": 29,
+      "x": 28,
       "y": 35,
       "level": 0
     },
@@ -1645,7 +1651,7 @@
       "kind": "shrine",
       "id": 150,
       "definition": "shrine.1",
-      "x": 24,
+      "x": 25,
       "y": 39,
       "level": 0
     },
@@ -1654,7 +1660,7 @@
       "id": 151,
       "definition": "shrine.2",
       "x": 36,
-      "y": 42,
+      "y": 41,
       "level": 0
     },
     {
@@ -1667,15 +1673,15 @@
       "id": 152,
       "definition": "monster",
       "x": 37,
-      "y": 44,
+      "y": 43,
       "level": 0
     },
     {
       "kind": "buff",
       "id": 153,
       "definition": "buff.magic-well",
-      "x": 29,
-      "y": 41,
+      "x": 30,
+      "y": 42,
       "level": 0
     },
     {
@@ -1688,6 +1694,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 155,
       "definition": "training.marletto-tower",
       "x": 27,
@@ -1946,6 +1953,7 @@
     },
     {
       "kind": "buff",
+      "mirrored": true,
       "id": 182,
       "definition": "buff.temple",
       "x": 12,
@@ -2133,14 +2141,6 @@
       "definition": "scenery.ruins.authored-hall",
       "x": 33,
       "y": 44,
-      "level": 0
-    },
-    {
-      "kind": "scenery",
-      "id": 204,
-      "definition": "scenery.mountain.medium",
-      "x": 35,
-      "y": 39,
       "level": 0
     },
     {
@@ -3379,7 +3379,7 @@
       "kind": "scenery",
       "id": 359,
       "definition": "scenery.bush.small",
-      "x": 23,
+      "x": 20,
       "y": 5,
       "level": 0
     },
@@ -4403,8 +4403,8 @@
       "kind": "scenery",
       "id": 487,
       "definition": "scenery.outcrop.moss-basin",
-      "x": 28,
-      "y": 35,
+      "x": 30,
+      "y": 33,
       "level": 0
     },
     {

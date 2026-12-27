@@ -21,8 +21,8 @@ internal static class SessionCommands
         (MovementOutcome)session.Execute(new MoveHeroCommand(OwnerOf(session, hero), hero, target)).ThrowIfRejected().Outcome!;
 
     /// <summary>
-    /// Walks the hero onto the object's entrance, the way a player visits it; throws unless the hero gets there. A hero already standing on the
-    /// entrance visits again with <see cref="Revisit"/>.
+    /// Walks to a visit cell or interacts with a blocked entrance from beside it. A hero already standing
+    /// on a walk-on entrance visits again with <see cref="Revisit"/>.
     /// </summary>
     public static MovementOutcome Visit(this GameSession session, HeroId hero, MapObject mapObject)
     {
@@ -32,7 +32,12 @@ internal static class SessionCommands
         }
 
         var outcome = session.MoveTo(hero, mapObject.VisitPosition);
-        return outcome.Arrived || (mapObject.IsPickup && outcome.StopReason == MoveResult.CollectedFromAdjacent)
+        var at = session.State.GetHero(hero).Position;
+        var target = mapObject.VisitPosition;
+        var interacted = mapObject.Footprint.IsAdjacent && at.Level == target.Level
+            && DirectionExtensions.FromOffset(target.X - at.X, target.Y - at.Y) is not null
+            && outcome.StopReason is MoveResult.CollectedFromAdjacent or MoveResult.DecisionPending or MoveResult.BattleStarted or MoveResult.QuestVisited;
+        return outcome.Arrived || interacted
             ? outcome : throw new InvalidOperationException($"The hero stopped short of {mapObject.Definition.Id}: {outcome.StopReason}.");
     }
 

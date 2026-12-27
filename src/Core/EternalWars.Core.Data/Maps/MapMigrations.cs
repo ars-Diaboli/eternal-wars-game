@@ -27,7 +27,7 @@ internal static class MapMigrations
     public const int UnversionedFormatVersion = 1;
 
     /// <summary>The steps, oldest first.</summary>
-    public static IReadOnlyList<IMapMigration> Steps { get; } = [new SkillsReplaceTactics(), new GuardModePerMonster(), new RuinsAreTheCrypt(), new HeightsFromTerrain(), new DifficultyNamedHoMM3sWay(), new OlderSceneryIsNotTurned(), new ShallowWaterUnderTheSurface(), new OutsideMineEntrances()];
+    public static IReadOnlyList<IMapMigration> Steps { get; } = [new SkillsReplaceTactics(), new GuardModePerMonster(), new RuinsAreTheCrypt(), new HeightsFromTerrain(), new DifficultyNamedHoMM3sWay(), new OlderSceneryIsNotTurned(), new ShallowWaterUnderTheSurface(), new OutsideMineEntrances(), new PreserveSiteLayouts()];
 
     private static readonly JsonNodeOptions NodeOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -96,6 +96,21 @@ internal static class MapMigrations
     private static IEnumerable<JsonObject> Items(JsonObject map, string name) => (map[name] as JsonArray ?? []).OfType<JsonObject>();
 
     private static bool IsKind(JsonObject mapObject, string kind) => mapObject["kind"] is JsonValue value && value.TryGetValue<string>(out var name) && name == kind;
+
+    private sealed class PreserveSiteLayouts : IMapMigration
+    {
+        public int Version => 53;
+
+        public void Apply(JsonObject map)
+        {
+            foreach (var item in Items(map, "objects"))
+            {
+                if (item["definition"] is JsonValue id && id.TryGetValue<string>(out var name)
+                    && BuiltInMapObjects.LegacyShape(name) is not null)
+                    item["legacySite"] = true;
+            }
+        }
+    }
 
     /// <summary>v52 (ADR-599). Preserve a tight site's original six cells if its new entrance is unavailable.</summary>
     private sealed class OutsideMineEntrances : IMapMigration

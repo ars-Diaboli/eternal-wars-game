@@ -133,6 +133,9 @@ internal static class PlaceholderLooks
             case MapObjectKind.BorderPost:
                 BorderPost(kit, tint, definition.Stays);
                 return true;
+            case MapObjectKind.QuestGate:
+                BorderPost(kit, tint, gate: true);
+                return true;
             case MapObjectKind.MagiWindow:
                 kit.Box(new Vector3(0.9f, 0.12f, 0.5f), kit.Mid, Paint.Stone);
                 kit.Add(ModelShape.Cylinder, new Vector3(0.45f, 0.12f, 0), kit.Mid + new Vector3(0, 0.6f, 0), Paint.Stone, new Vector3(90, 0, 0));

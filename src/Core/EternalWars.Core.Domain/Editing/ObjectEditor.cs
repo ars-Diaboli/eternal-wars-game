@@ -86,25 +86,25 @@ public sealed class ObjectEditor
             topLeft.Y - mapObject.Position.Y);
 
     /// <summary>
-    /// Whether the pieces of scenery <paramref name="ids"/> can be turned a quarter turn clockwise (<paramref name="mirror"/>: mirrored
+    /// Whether the eligible objects <paramref name="ids"/> can be turned a quarter turn clockwise (<paramref name="mirror"/>: mirrored
     /// left to right instead), and the cells they would take. <see cref="EditResult.InvalidTarget"/> when there is none or one of them is
-    /// not scenery: game objects keep their facing.
+    /// ineligible for the requested transform.
     /// </summary>
     public MoveCheck CheckTurn(IEnumerable<MapObjectId> ids, bool mirror = false) =>
-        Pieces(ids) is { } pieces ? _turner.Check(pieces, mirror) : new MoveCheck(EditResult.InvalidTarget, []);
+        Pieces(ids, mirror) is { } pieces ? _turner.Check(pieces, mirror) : new MoveCheck(EditResult.InvalidTarget, []);
 
     /// <summary>
-    /// Turns the pieces of scenery a quarter turn clockwise (EDIT-6, ADR-252), each round the middle of its own box, as one undo step.
+    /// Turns the eligible objects a quarter turn clockwise (EDIT-6, ADR-252), each round the middle of its own box, as one undo step.
     /// The turned shapes must fit as placed ones do (on the map, on no other object or hero); when one does not, nothing is turned.
     /// </summary>
     public EditResult Rotate(IEnumerable<MapObjectId> ids) => Turn(ids, mirror: false);
 
-    /// <summary>Mirrors the pieces of scenery left to right, each in its own box, as one undo step; the rules are <see cref="Rotate"/>'s.</summary>
+    /// <summary>Mirrors the eligible objects left to right, each in its own box, as one undo step; the rules are <see cref="Rotate"/>'s.</summary>
     public EditResult Mirror(IEnumerable<MapObjectId> ids) => Turn(ids, mirror: true);
 
     private EditResult Turn(IEnumerable<MapObjectId> ids, bool mirror)
     {
-        if (Pieces(ids) is not { } pieces)
+        if (Pieces(ids, mirror) is not { } pieces)
         {
             return EditResult.InvalidTarget;
         }
@@ -119,11 +119,11 @@ public sealed class ObjectEditor
         return _turner.Turn(step, pieces, mirror);
     }
 
-    /// <summary>The scenery of those ids in the scenario's order; null when there is none or an id is not scenery on the map.</summary>
-    private List<Scenery>? Pieces(IEnumerable<MapObjectId> ids)
+    /// <summary>Every requested object must support this transform.</summary>
+    private List<MapObject>? Pieces(IEnumerable<MapObjectId> ids, bool mirror)
     {
         var wanted = ids.ToHashSet();
-        var pieces = Scenario.Objects.OfType<Scenery>().Where(s => wanted.Contains(s.Id)).ToList();
+        var pieces = Scenario.Objects.Where(s => wanted.Contains(s.Id) && (mirror ? s.Definition.CanMirror : s.Definition.CanRotate)).ToList();
         return pieces.Count == 0 || pieces.Count != wanted.Count ? null : pieces;
     }
 

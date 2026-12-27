@@ -286,7 +286,7 @@ The host keeps each seat's planned destinations for saves (ADR-772). A client se
 it controls. Joining restores that seat's plans with the first view. Replay exports omit plans.
 
 The host sends the saved game's travel version on join so route previews use the same pickup rules on every machine.
-The host and client must both use protocol 17, the same view schema and the same content tables (ADR-666, ADR-690, ADR-756, ADR-761,
+The host and client must both use protocol 18, the same view schema and the same content tables (ADR-666, ADR-690, ADR-756, ADR-761,
 ADR-772, ADR-780). `ContentDigest.Describe` gives the text behind a digest, a line per definition, to find what two tables differ in. With refog, the first
 `ViewUpdate` on each connection carries the player's full sight. Later updates carry changes in the player's ordered
 `SightChanged` events. `ViewMirror` applies all entries and exits through `IViewSink` before notifying subscribers,
@@ -397,6 +397,10 @@ writes each candidate in its viewer's projection and reuses the bytes used for h
   offset. Scenery allows neither. The footprint determines movement and the visit handler determines
   removal (ADR-802). `MapIndex` indexes occupied cells for constant-time lookup. Objects move through
   `GameState.MoveObjects` (ADR-451).
+- Map format 53 (ADR-803) stores optional turns and mirroring for sites and scenery. The
+  loader marks changed pre-53 sites with `legacySite` so they retain the same cells after saving.
+  The map index, copies and remembered objects apply the instance orientation to the definition.
+  The LAN view keeps a hero's paid service private and rechecks remembered visit logs on hero hire.
 - Behaviour the rules ask of any object is declared on the instance (`EndsRoute`, `TeleportTarget`, `IsPickup`,
   `IsDefendedAgainst`, `DigestState`), so pathfinding, movement and the digest have no per-kind code. What depends on the kind alone sits in
   the kind's `MapObjectKinds.Entry` (`EndsRoute`: whether stepping onto its entrance ends a route, read of a remembered object too, ADR-542).

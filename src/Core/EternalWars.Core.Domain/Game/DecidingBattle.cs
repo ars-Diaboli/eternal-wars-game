@@ -108,8 +108,8 @@ public static class DecidingBattles
 public sealed class DecidingBattleService(GameState state, IEventPublisher events, BattleService battles)
 {
     /// <summary>
-    /// Chooses the battle (<see cref="DecidingBattles.Plan"/>), moves the champions to the combat place, the defender onto its entrance and the attacker
-    /// onto its attack cell, and starts the battle there. A side without an army loses at once, both without armies is a draw; with nobody to fight
+    /// Chooses the battle (<see cref="DecidingBattles.Plan"/>) and brings the champions to the combat place if both have room.
+    /// A side without an army loses at once, both without armies is a draw; with nobody to fight
     /// the game just ends. A tournament's battle (ADR-366) is fought on neutral ground (<see cref="TournamentRules.Battlefield"/>), with no help from a
     /// town the defender stands in, and nobody may leave it.
     /// </summary>
@@ -123,8 +123,9 @@ public sealed class DecidingBattleService(GameState state, IEventPublisher event
         }
 
         var place = plan.CombatPlace is { } id ? (CombatPlace)state.GetObject(id) : null;
-        var defender = Bring(defenderHero, place?.VisitPosition);
-        var attacker = Bring(attackerHero, place?.AttackCell);
+        var starts = place?.Starts(state, attackerHero, defenderHero);
+        var defender = Bring(defenderHero, starts?.Defender);
+        var attacker = Bring(attackerHero, starts?.Attacker);
         events.Publish(new ChampionsChosen(plan.CombatPlace, attackerId, attackerHero, defenderId, defenderHero));
 
         if (attacker.Army.IsEmpty || defender.Army.IsEmpty)

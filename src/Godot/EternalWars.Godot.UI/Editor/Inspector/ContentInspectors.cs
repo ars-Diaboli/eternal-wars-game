@@ -204,10 +204,19 @@ internal sealed class CombatPlaceInspector : InspectorSection<CombatPlace>
             return;
         }
 
+        var arena = form.Scenario.Rules.Arena;
+        var text = place.Footprint.IsAdjacent
+            ? Texts.Line("editor.object.arena-marker")
+            : Texts.Line(arena ? Texts.Key("editor.object.arena-battle")
+                : Texts.Key("editor.object.arena-battle-not-yet"), ("defender", place.VisitPosition), ("attacker", place.AttackCell));
+        if (place.Footprint.IsAdjacent && !arena)
+        {
+            text += " " + Texts.Line("check.arena.place-unused", ("place", place.Definition.Name));
+        }
+
         form.Box.AddChild(new Label
         {
-            Text = Texts.Line(form.Scenario.Rules.Arena ? Texts.Key("editor.object.arena-battle")
-                : Texts.Key("editor.object.arena-battle-not-yet"), ("defender", place.VisitPosition), ("attacker", place.AttackCell)),
+            Text = text,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = UiSizes.Width(UiSizes.InspectorNoteWidth),
         });

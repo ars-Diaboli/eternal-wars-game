@@ -10,7 +10,7 @@ using EternalWars.Core.Domain.Towns;
 namespace EternalWars.Core.Domain.Objects;
 
 /// <summary>
-/// What the hero on a map object's entrance does there from its panel: recruiting, buying, upgrading, hiring, sacrificing, taking lessons and
+/// What a visitor can do from a map object's panel: recruiting, buying, upgrading, hiring, sacrificing, taking lessons and
 /// moving garrison troops.
 /// </summary>
 public sealed class ObjectShopService(ObjectInteractionContext context, ProgressionService progression, ArtifactService artifacts, HeroRecruitment recruits)
@@ -51,7 +51,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         context.Events.Publish(ArmyChanged.Of(hero));
     }
 
-    /// <summary>The hero on a hill fort's entrance upgrades one of its stacks of tiers 1–3 for 150 % of the price difference (ADR-068, MAP-11).</summary>
+    /// <summary>The hero visiting a hill fort upgrades one of its stacks of tiers 1–3 for 150 % of the price difference (ADR-068, MAP-11).</summary>
     internal void UpgradeAtHillFort(PlayerId player, MapObjectId fortId, int slot)
     {
         var hero = context.HeroAt<HillFort>(player, fortId, out var fort);
@@ -65,7 +65,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         context.Events.Publish(ArmyChanged.Of(hero));
     }
 
-    /// <summary>The hero on a War Machine Factory's entrance buys a machine it lacks at the blacksmith's price (ADR-068, MAP-13).</summary>
+    /// <summary>The hero visiting a War Machine Factory buys a machine it lacks at the blacksmith's price (ADR-068, MAP-13).</summary>
     internal void BuyAtFactory(PlayerId player, MapObjectId factoryId, Battles.WarMachineSlot slot)
     {
         var hero = context.HeroAt<WarMachineFactory>(player, factoryId, out var factory);
@@ -93,7 +93,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
     }
 
     /// <summary>
-    /// The hero on a map tavern's entrance hires one of its offers for its player (ADR-070, ADR-071): the hero limit applies, and the new hero
+    /// The hero visiting a map tavern hires one of its offers for its player (ADR-070, ADR-071): the hero limit applies, and the new hero
     /// needs a free cell next to the entrance; it brings a starter army and moves from the player's next turn on.
     /// </summary>
     internal void HireAtMapTavern(PlayerId player, MapObjectId tavernId, HeroTypeId heroId)
@@ -109,7 +109,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         context.Events.Publish(ArmyChanged.Of(hero));
     }
 
-    /// <summary>The hero on a University's or War Academy's entrance takes one of its lessons for <see cref="SkillSchoolRules.Price"/> (ADR-139).</summary>
+    /// <summary>The hero visiting a University or War Academy takes one of its lessons for <see cref="SkillSchoolRules.Price"/> (ADR-139).</summary>
     internal void TakeLesson(PlayerId player, MapObjectId schoolId, SkillId skill)
     {
         var hero = context.HeroAt<SkillSchool>(player, schoolId, out var school);
@@ -120,7 +120,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         context.Events.Publish(new LessonTaken(school.Id, hero.Id, skill, hero.Skills.Level(skill), SkillSchoolRules.Price));
     }
 
-    /// <summary>The hero on an artifact merchant's entrance buys the artifact of a slot for twice its value (ADR-079, MAP-33).</summary>
+    /// <summary>The hero visiting an artifact merchant buys the artifact of a slot for twice its value (ADR-079, MAP-33).</summary>
     internal void BuyArtifact(PlayerId player, MapObjectId merchantId, int slot)
     {
         var hero = context.HeroAt<ArtifactMerchant>(player, merchantId, out var merchant);
@@ -134,7 +134,7 @@ public sealed class ObjectShopService(ObjectInteractionContext context, Progress
         context.Events.Publish(new ArtifactBought(merchant.Id, hero.Id, slot, artifact, price));
     }
 
-    /// <summary>The hero on a refugee camp's entrance buys its creatures at the normal price (ADR-079, MAP-30; no Stewardship discount).</summary>
+    /// <summary>The hero visiting a refugee camp buys its creatures at the normal price (ADR-079, MAP-30, no Stewardship discount).</summary>
     internal void RecruitAtRefugeeCamp(PlayerId player, MapObjectId campId, int count)
     {
         var hero = context.HeroAt<RefugeeCamp>(player, campId, out var camp);

@@ -22,7 +22,7 @@ public class StampFormatTests
     private static string SamplePath(int version, int mapFormat) => Path.Combine(Samples, $"v{version:00}-map{mapFormat}{StampSerializer.FileExtension}");
 
     /// <summary>The map formats, older than the current one, that stamp samples were written in.</summary>
-    private static readonly (int Version, int MapFormat)[] OlderMapFormats = [(1, 42), (1, 51)];
+    private static readonly (int Version, int MapFormat)[] OlderMapFormats = [(1, 42), (1, 51), (1, 52)];
 
     [Fact]
     public void TheFormat_WritesTheSampleFragmentAsPinned()
@@ -78,7 +78,7 @@ public class StampFormatTests
     }
 
     [Fact]
-    public void AStampKeepsTheGuardOnTheEntrance()
+    public void AStampKeepsTheGuardInFrontOfTheEntrance()
     {
         var editor = Editor();
         Ok(editor.Objects.Place(BuiltInMapObjects.MineId(ResourceType.Gold), new MapPosition(10, 10), out var mine));
@@ -89,7 +89,7 @@ public class StampFormatTests
         var fragment = StampSerializer.ToFragment(StampSerializer.Deserialize(file), editor.Scenario);
         Assert.Equal(EditResult.Ok, editor.Fragments.Paste(fragment, new MapPosition(5, 5)));
         Assert.IsType<MonsterGuard>(editor.Scenario.ObjectCellAt(new MapPosition(6, 7))!.Value.Object);
-        Assert.Contains(editor.Scenario.ObjectsOf<Mine>(), m => m.VisitPosition == new MapPosition(6, 7));
+        Assert.Contains(editor.Scenario.ObjectsOf<Mine>(), m => m.VisitPosition == new MapPosition(6, 6));
     }
 
     [Fact]

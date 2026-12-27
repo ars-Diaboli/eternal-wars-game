@@ -104,6 +104,8 @@ public static class SceneryPlacer
         // Adjacent water pieces already attract each other through the wet group.
         "pond" or "lake" when terrain is TerrainType.Sand or TerrainType.Beach or TerrainType.Wasteland
             or TerrainType.CursedLands or TerrainType.Lava or TerrainType.Subterranean => 1,
+        // On the wasteland the largest craters compete with clustered buttes in the first fill (ADR-564).
+        "crater" when terrain == TerrainType.Wasteland => 5,
         "lake" or "crater" => 4,
         _ => 2,
     };

@@ -69,7 +69,9 @@ public class RouteMemoryTests
         Walk(session, A, new MapPosition(1, 1)); // the guard out of Blue's sight
 
         NextTurnOf(session, Red);
-        Walk(session, B, new MapPosition(13, 1)); // Red's key holder passes: the guard leaves, unseen by Blue
+        Walk(session, B, new MapPosition(15, 1));
+        session.Visit(B, guard); // Red's key holder clears the guard, unseen by Blue
+        Walk(session, B, new MapPosition(13, 1));
         Walk(session, B, new MapPosition(30, 1));
         Assert.Null(state.FindObject(guard.Id));
         NextTurnOf(session, Blue);

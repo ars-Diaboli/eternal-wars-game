@@ -13,7 +13,7 @@ internal static partial class Atlas
     public static Composer TundraStones()
     {
         var c = new Composer("The Singing Stones",
-            "Five clans follow the herds across the tundra, and every fifth winter they meet at the stones to share out the land. This is the fifth winter.", 96, 96, Tundra);
+            "Five clans follow the herds across the tundra, and every fifth winter they meet at the stones to share out the land. This is the fifth winter.", 96, 96, Tundra) { FixedPlots = true };
 
         c.Border(Rock, 2, 1.0);
         c.Patches(Dirt, 0.1, 9, [Tundra]);
@@ -46,6 +46,9 @@ internal static partial class Atlas
         ResourceType[] one = [ResourceType.Mercury];
         c.Start(0, "Reindeer Ford", 45, 5, Kits.TundraLand, null, one, mood: AtmospherePreset.CrystalDaylight);
         c.Start(1, "Eagle Moot", 79, 28, Kits.TundraLand, null, one, mood: AtmospherePreset.AutumnChill);
+        // Leave the track west of the dwelling open to the clan's northern mines.
+        c.KeepApproach(75, 33);
+        c.KeepApproach(75, 34);
         c.Start(2, "Sealskin Bay", 66, 74, Kits.TundraLand, null, one, mood: AtmospherePreset.FrozenWinds);
         c.Start(3, "Whitefox", 23, 74, Kits.TundraLand, null, one, mood: AtmospherePreset.FrozenWinds);
         c.Start(4, "Drumhollow", 11, 28, Kits.TundraLand, null, one, mood: AtmospherePreset.AutumnChill);

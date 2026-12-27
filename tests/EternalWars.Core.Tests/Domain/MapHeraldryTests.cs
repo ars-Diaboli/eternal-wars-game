@@ -20,7 +20,7 @@ public class MapHeraldryTests
             "....................", "...................B");
         AddTown(state, TownIds.Haven, 0, 0, Blue);
         AddTown(state, TownIds.Inferno, 13, 0, Red);
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 8, 0);
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 8, 1);
         mine.Owner = Red;
         var heraldry = new MapHeraldry(state);
         var session = Start(state);

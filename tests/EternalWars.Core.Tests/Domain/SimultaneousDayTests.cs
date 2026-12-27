@@ -243,7 +243,7 @@ public class SimultaneousDayTests
         state.Map.SetStartZone(new MapPosition(0, 3), Blue);
         state.Map.SetStartZone(new MapPosition(39, 3), Red);
         state.GetHero(A).Position = new MapPosition(blueAt, 2);
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 31, 1);
+        var mine = AddLegacy<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 31, 1);
         mine.Owner = Blue;
         Assert.Equal(new MapPosition(32, 3), mine.VisitPosition);
         state.Fog.RevealAll(Red);

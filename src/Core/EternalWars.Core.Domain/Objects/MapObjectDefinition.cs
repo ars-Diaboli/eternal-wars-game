@@ -145,8 +145,7 @@ public enum MapObjectKind
     Obelisk,
 
     /// <summary>
-    /// Where an arena map's battle is fought on day 2 (<see cref="Objects.CombatPlace"/>, ADR-097): the defender stands on the entrance, the attacker
-    /// comes from the blocked attack cell.
+    /// Where an arena map's champions meet on day 2, beside the blocked marker.
     /// </summary>
     CombatPlace,
 }
@@ -158,7 +157,25 @@ public enum MapObjectKind
 /// </summary>
 public sealed record MapObjectDefinition(string Id, string Name, MapObjectKind Kind, Footprint Footprint)
 {
-    // Shared by live interactions and route planning from the player's remembered objects (ADR-801).
+    /// <summary>Entrance and free cells both count when deciding whether the facing changes the footprint.</summary>
+    public bool CanMirror => !Footprint.HasVisit ||
+        (Role != MapObjectKinds.SiteRole.Fixed && Footprint.Rows.Any(row => !row.SequenceEqual(row.Reverse())));
+
+    private MapObjectKinds.SiteRole Role => MapObjectKinds.Get(Kind).Role;
+
+    public bool CanRotate => !Footprint.HasVisit ||
+        ((Role == MapObjectKinds.SiteRole.Gate || (Role == MapObjectKinds.SiteRole.Border && Stays)) &&
+        Footprint.Rows is ["BVB"]);
+
+    public bool Allows(Orientation orientation) => orientation.IsNone || !Footprint.HasVisit ||
+        (orientation.Mirrored ? orientation.Turns == 0 && CanMirror : orientation.Turns == 1 && CanRotate);
+
+    public bool IsMineSite => MapObjectKinds.Get(Kind).Entrance == MapObjectKinds.EntranceRole.ResourceSite;
+
+    /// <summary>After a successful interaction this object no longer divides a region.</summary>
+    public bool IsRemovable => IsPickup || Role == MapObjectKinds.SiteRole.Removable ||
+        (Role == MapObjectKinds.SiteRole.Border && !Stays);
+
     internal bool IsPickup => MapObjectKinds.Get(Kind).Pickup && (Loot is not { } rule || LootRules.Vanishes(rule));
 
     public SceneryTreatment Dressing { get; init; }

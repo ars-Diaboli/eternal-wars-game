@@ -1,5 +1,5 @@
 {
-  "formatVersion": 52,
+  "formatVersion": 53,
   "name": "The Dragon\u0027s Graveyard",
   "description": "It fell out of the sky before there were kings, and it was so large that the hills grew over it. Two armies meet between its ribs.",
   "width": 80,
@@ -144,67 +144,67 @@
     [
       "XchcYXXX988879XXXXXZcegXXACCCCCXgfebZaabbZdIIHXacceddaXYYbfcYinhcXXZbdeffecaZbeef",
       "YXXXXXXBAA9999XXXXXXXXYXABCCCCCXZZaYXbXXXXFFGGXXYYXXXXXXXXXXbbcaZYXXaZXZbYXXXXXXf",
-      "ZXDCBAAAAA9999ABCCXXCCBBBBCCCCCCDDEFXXXCCCCEFEEEDDDDDDDDDDDXXXXXXXXACCCCCCCDDDDXg",
-      "ZXCCBAAAABAAAAAABCDDCDDDDDCCCCCCDDCCCCDCCCCDEEEDDDDDDDDDDDDCCCCCB9AAACCCCCDDDDDXb",
-      "YXCCBAAAAAA9AAAABBBCCDDDDDCCBBCCCCCCCCDCCCCDDDDDDDDDDDDDDDDDDCCCB9999BCCCCDDDDDXX",
-      "dZCCBAAAAA976666AAAAADDDDDCCBBCCCCCCCCDDCCCCCCDDDDDDDDDDDDEEDCCCB9888BCCCCDDDDDXY",
-      "cXBAA955555544459AAAADDDDDCCBBCCCCCCCDDCCCBBBBCCDDCDCDDDDEEEDDCCB8888BCCCCCDDDDXZ",
-      "bB999952224444448AAAADDDDDCCBBCCCCCCDCCBBBBBBBAAAACCCDDDDEEEEECBA98889AABBCCDDDYb",
-      "DB999842222344469AAABCDDDDCCCBBBBYCCCCDCCCCCBBAAAABBCDDDDDDEEDCBAAAA98AABABCCDCad",
-      "EB9998322223366CCCCCCCDXCCCCCCCXXXYBCHHIXXXDCBAAAAABCCCCDDDDDDCBAAAA999ABABBBBCXc",
-      "FCBA8722111006CCCCCCCCDDXCCCCCCCXcaCCHLLLLKXDBBAAAXXXCCCCCDDDDCBAAAAAAABBCBBBBBXc",
-      "GEC97410000006CCCCCCCCEEEXCCDDDDXXcDDJLLLLMZYCAAAABXXXCCCCCDDDCBBAAAACCDDDCBBBBXd",
-      "HFC96310000006CCCCCCCCEGFXXCDDDDCYeeFJLLLLNNfbBBBBBCXYBBCCCCDDCCBBDDGGHHHHCBBBBXf",
-      "XYC96410000006CCCCCCCCFGGFXXDDDDCCdfgLMMNNNOcbaCCCCCXXYCCCCCCCDCCGGJJJJJJIECCBBXd",
-      "bZBA7531000007CCCCCCCCFGGFXXXDDDCCCehNOOPPPPZabCCCCCCXXXCCCCCCCCCGJJJJJJJJIEDBBXc",
-      "aXBB9832333339CCCCCCCCFHGFEXXDDDDCDbdOPPPPPPObeCBBBBCCXXCCCCCCCCDGJJJJJJJJJHHGCXa",
-      "aXBBB9536AAAA98CCCCCCEEGFFEZXDDDDCDXZOQPPPOONdgfBBBBCCCacBBBBBCCDGJJJJJJJJJJJGDXa",
-      "YXBBBA767AAAA89ACDDEEEFFFFFXXDDDDDDFdNPPPOMMLXcbAABBCCCZYBBBBBBCDGJJJJJJJJJJJHDXZ",
-      "XXBBBB999AAAA98ACEFGGFFFFEEXXDDDDDCEhMOPPKKKKKXXBABBBCCCXXBBBBBCDGJJJJJJJJJJJHEZZ",
-      "ZXBCBBBBBBAAAAABDFGHGFEFFFFEXEEEEECDbdNNNKKKKKHYYABBBCCCXXBBBBBCDGJJJJJJJJIIHHEXe",
-      "XXBBCCDEECCCBBBCGHIHIHFEFFFEXEEEEEDDXZIJKKKKKJHaaBBBBCCCBXaBBBCCDGHJJJJJJKHEEEEXi",
-      "XBBBBDEFFGGFDCCCGIIIIHFFFGGFXEEEEEDEaaGHJJKKJJHbbCCCBBBBBXZCCCCDDEHIIJKKKKHEEEEXf",
-      "BBBBBDEGGHHFEDCEHIIIIHGGGGFbXEEEEEEEdcGGHIIIHHHcdDCCBBBBZYXCDEEEEFFHIJJKKKHEEEEXb",
-      "BBBBBCEGHIIHGDCEHIIIIGFFFFFcXEEEEFEFZZHGHIIIHHYZbDDCBBBBXXXEEFFFGGHIJKKKKJGFEEDXe",
-      "BBBBBCEGHIIIHEDFHIIIIGEEEEbbDDDEEFFFXXIHIIHHHHXdZEDCBBBBBXXFGGHHHIIJKJKKKJIFEEDdg",
-      "BBBDDEEFGIIIHEEEHIJIHFEEEEXYCCDEEFFFXHIIJIHHHHYXXEDCBBABBYYHHIIJJKLLLLLLLKIFEDCbe",
-      "BBBDEEEEGIIIHFEFHIJIHFEEEEXCCBCEFFFFFDDDEGHHHHaXDDDCCCCCCceHJJKKKLLLLLLLLKIFECBYX",
-      "DDDDEEEEGIIIHFEEFHHIGFEEEEDDDDDEFFFFCC999999EEXXBDCCCCCCCbGIJJJLLLLLLLLLLLIGDCBBX",
-      "DDDDEEEEFIIHGFEEFGGGGEDDDDDDDDDEFFFEB99999999999ABCCCCCCCDFGHIKKLLLLLLLLLHGFECABX",
-      "DDDEDEEFFHHHEDDDDEFFEEDDDDDDDDDEFFEEA99999999999ABBCCCCCCCEFHIIJKLLLLLLLIEEEECAAX",
-      "DDDEEEEFFFGEDCBCCDDDDDEDDDDDDDDDDDCBA9999999999999BCCCCCCCDEFGHJKJHHHHGIGEEEDCAaZ",
-      "EEEEEEEEDDBBBAACCCCCCDDDDDDDDDDDCBBAA9999999977779BBCCCCCBCDEFGHIIGEEEFGFEEEDBAZe",
-      "GFFFEECCBBA999ABBBBCBCDDDDDDCCBBBAA999999999977778BBCCCCCCBCCDEFFFFEEEEEEEEDDBBYe",
-      "XYHFCBA9999999ABBBBBBBCCDDDBBAAA998899999999977778ABCCCCCBBBCDDDDEEEEEDCDCCBCBBag",
-      "aXHGB888889999ABBBBBBBBBBBBBA998888899999999899999AACCCCCBBBBDDDDEEEEDDBBBCBBAAci",
-      "aYHFB888888999ABBBBBBBBBBBBBAA9888888899999989AAAAABCCCCCCBBBCDDDDEECCBBBBCBBBBXc",
-      "bYFEA88889ABBBCBBBBBBBBBBBBA9A9988888888888889AAAAAABCCCCCBBBCDDDDEEDCBCCDDDDDBXX",
-      "aYcC9988ADDDDDDCCBBBBBBBBBBBBAA99999998899988AAAA9999ACCCCBBBBCCDDDDCCCCDDDDDDCXY",
-      "aXXA999ADDDDDDDDDCCCBAABABCCCCAAAAXXAAAA99989AAAA9999ABXBAAAABCCCCCDDCCDDDDDDDCXZ",
-      "bX99999CDDDDDDDDDDDCCAAXXCCCCCCCCXYZBBBBAA99YXAAA99999XXY999ABBBBBCCCDDDDDDDDDDXZ",
-      "dX9999ACDDDDDDDDEFFEDCAXYXCCCCCCCZccBBBBAAAAXXAAAA9999XY8999ABBBBBCCCCCDDDDDDDDYZ",
-      "eX9999ACDDDDDDDDFIIGFDBZfXCCCDDDDZaCCDCDCCBAX8888A8777XY89999BBBBBBBCCCCCDDDDDEXX",
-      "gX99AABDDDDDDDDDGJJIGEeccXBCCDDDDZZCCDDDDCBAX888888776XX99999ABBBBBBBCCCCDDDDDEEZ",
-      "gaABBCCDDDDDDDDDGKKIHFdic99BBCDDDYXDDDDDDDBAX88888877XX999A999AA9AAAABAACDDDDDEEE",
-      "gXCCCCCDDDDDDDDFGJJJIGddd89ABBBBBYXDDDDDDDCBX98899887YXAAA9AA99AA998888ACDDDDDEEE",
-      "cXDDEEDDDDDDEEFFIJJIHGEcb8899AABBYXDDDDEFFGEX99999988XXAAAABA9999998888ABCDDDEEEE",
-      "XXFEEEEEEDDDEEGHJJJIIIFDa8889999AYXDDDDHKKJHXCA9A99888XZBBBAA98888888889BBBBCEEXX",
-      "YXEEEEEEEDDDEEFGIJJJJIFEaZ8888888YXFGHIINNNMJYCBAA9989XXBBBBB98888778888ABBBCEEXa",
-      "aXEEEEEEEDDDEFFGJJJJJIFEbY88888889XbLNOPPPPOMHEBAA9989AXCBBBB988875777769BBBCDDZb",
-      "cXDEEEEEEDDDEFFHJJJJJIFECXX9988879XbMOPQQQQPNJFBAA9999AXBBBBB997663333348899BCDXc",
-      "eXDEEEEEEDDDEFHHJJJJJIFDCXXX998879abNQQQRQPPOZECBAAA999AXBBBB955222222333336ABCXd",
-      "cXCDDDCCCCCCEFHHJJHHGFFEDCXXA98889aaNQQQQOLLKIXCBBA9A99AXBBBB8522222222333369BCXZ",
-      "aXYCDDCBBBBDFFGHIIGEEEEECCCXZ98899BYMQQQQOHHHHXYCBBA99AAXXBA974222222223333589AXX",
-      "cXBCCCCBBBBCEFGHHIGEEEEDCCCCbc8899BEXPQQQNHHHHGZDCCBAA99AX98763222222223334589AXX",
-      "eYBCCCCBBBBCDEFGGHFEEEEDCCCCBd9899ADGXOPPNHHHHGDbDDCAA9AAAX864322222222333478AAXY",
-      "cXBCBCBBBBCCDEEFFGFFEDDDCCCCCYX899ACEXXJJIHHHFFDXXDCBBBBBBAX65322222222223579ABXX",
-      "aXABBBBBBBBCCDDEFEEEDCCCCCCCCBAA9AABCDEXGFGGGEDDDDDCBBBBBBBAY6322222222556689ABXX",
-      "aXAAAAAAAABBCCDEDEDCCCCCBCDDDCCCAABCCCCCCCCDDDDDDDDCBBBBBBBB9744222222777768999XX",
-      "aX999AAAAAABCCCDCDDDCCCBBBDDDDDDBBCCCCCCCCCCCDDDDDDCBBBBBBBBBBA8433235777789999XZ",
-      "ZX999AAAAAAACCCDDCCCCCCBBBCDDDDCCCCCCCCCCCBBBDDDDDDCBBBBBCCCBBBA76443677789A999Xa",
-      "XX999AAAAAAACCCDDDDCCCCBBBCDDDDCCCCCCCCCCCABBCDDDDCCBBBBBCCCBBBA8755577899AA998Xa",
-      "aX99AAAAAAAACCCDDDDDCCCCBBDDDDDCCCCCCDDDCCAABCCCCCCCBBBBBCCCBBBBA987789BCCBBA98Xa",
-      "cX889999AAABCCCDDYbbcXXXbBCDDDDDCCCCXXFDBBAAXXXXdXXXXXbaZbcCCCCCAA988ABCDDCBA99XZ",
+      "ZXDCBAAAAA9999ABCCXXCCBBBBCCCCCCDDEFXXXDDDDEFEEEDDDDDDDDCCCXXXXXXXXACCCBBBCDDDDXg",
+      "ZXCCBAAAABAAAAAABCDDCCCCCCCCCCCCDDCCCCEDDDDDEEEDDDDDDDDDCCCCDDDDB9AAACBCCCDDDDDXb",
+      "YXCCBAAAAAA9AAAABCCCCCCCCCCCBBCCCCCCCCEDDDDDDDDDDDDDDDDDDDDDDDDDB9999ABCCCDDDDDXX",
+      "dZCCBAAAAA976666ABBBBCDDDDCCBBCCCCCCCCDDDCCCCCDDDDDDDDDDDDEEEDDDB9888ACCCCDDDDDXY",
+      "cXBAA985555544459BBBBCDDDDCCBBCCCCCDDDDCBBABBBCCCCCDCDDDDEEEEEDCB88889BBBCCCDDDXZ",
+      "bB999974224444449BBBBCDDDDCCBBCCCCCCDCCBBBBBBBAAAABCCDDDDEEEEECA998889AABBCCDDDYb",
+      "DB99985322234446AABBCCDDDDCCCBBBBYCCCCDCCCCCBBAAAABBCDDDDDDEEDCA999998AABABCCDCad",
+      "EB9998422223366CCCCCCCDXCCCCCCCXXXYBCHHIXXXDCBAAAAABCCCCDDDDDDCB9999999ABABBBBCXc",
+      "FCBA8722111006CCCCCCCCDDXCCCCCCCXcaCCHLLLLKXDBBAAAXXXCCCCCDDDDCB99999AABBCBBBBBXc",
+      "GEC97410000003CCCCCCCCEEEXCCDDDDXXcDDJLLLLMZYCAAAABXXXCCCCCDDDCBAAAAACCDDDCBBBBXd",
+      "HFC96310000003CCCCCCCCEGFXXCDDDDCYeeFJLLLLNNfbBBBBBCXYBBCCCCDDCCBCGGGGHHHHCBBBBXf",
+      "XYC96410000003CCCCCCCCFGGFXXDDDDCCdfgLMMNNNOcbaCCCCCXXYCCCCCCCDCCGGJJJJJJIECCBBXd",
+      "bZBA7531000004CCCCCCCCFGGFXXXDDDCCCehNOOPPPPZabCCCCCCXXXCCCCCCCCCGJJJJJJJJIEDBBXc",
+      "aXBB9832222224CCCCCCCCFHGFEXXDDDDCDbdOPPPPPPObeCBBBBCCXXCCCCCCCCDGJJJJJJJJJHHGCXa",
+      "aXBBB9534666678CCCCCCEEGFFEZXDDDDCDXZOQQPPOONdgfBBBBCCCacBBBBBCCDGJJJJJJJJJJJGDXa",
+      "YXBBBA765666669ACDDEEEFFFFFXXDDDDDDFdNPPNMMMLXcbAABBCCCZYBBBBBBCDGJJJJJJJJJJJHDXZ",
+      "XXBBBB997666678ACEFGGFFFFEEXXDDDDDCEhMNOMKKKKKXXBABBBCCCXXBBBBBCDGJJJJJJJJJJJHEZZ",
+      "ZXBCBBBB999988ABDFGHGFEFFFFEXEEEEECDbdLLLKKKKKHYYABBBCCCXXBBBBBCDGJJJJJJJJJIIHFXe",
+      "XXBBCCDEEEEDCBBCGHIHIHFEFFFEXEEEEEDDXZIJKKKKKJHaaBBBBCCCBXaBBBCCDGHJJJJJJKIFFFFXi",
+      "XBBBBDEFFGGFDCCCGIIIIHFFFGGFXEEEEEDEaaGHJJKKJJHbbCCCBBBBBXZCCCCDDEHIIJKKKKHFFFFXf",
+      "BBBBBDEGGHHFEDCEHIIIIHGGGGFbXEEEEEEEdcGGHIIIHHHcdDCCBBBBZYXCDEEEEFFHIJJKKKHFFFFXb",
+      "BBBBBCEGHIIHGDCEHIIIIGFGGFFcXEEEEFEFZZHGHIIIHHXZbDDCBBBBXXXEEFFFGGHIJKKKKJHGFEEXe",
+      "BBBBBCEGHIIIHEDFHIIIIGFFFFbbDDDEEFFFXXIHIIHHHHXdZEDCBBBBBXXFGGHHHIIJKJKKKJIGEDCdg",
+      "BBBDDEEFGIIIHEEEHIJIHGFFFEXYCCDDDFEFXHIIJIHHHHXXXEDCBBABBYYHHIIJJKLLLLLLLKIFEDCbe",
+      "BBBDEEEEGIIIHFEFHIJIHFFFFEXCCBCCEEFFFCDDDFFHHHXXDDDCCCCCCceHJJKKKLLLLLLLLKIFECBYX",
+      "DDDDEEEEGIIIHFEEFHHIGFEEEEDCDDDDEFFEBC888888FEXXCDCCCCCCCbGIJJJLLLLLLLLLLLIGDCBBX",
+      "DDDDEEEEFIIHGFEEFGGGGEDDDDDDDDDEEEEDB88888888AAACCCCCCCCCDFGHIKKLLLLLLLLLHGFECABX",
+      "DDDEDEEFFHHHEDDDDEFFEEDDDDDDDDDDEEDCA88888888999BCCCCCCCCCEFHIIJKLLKLLLLLHEEECAAX",
+      "DDDEDEEFFFGEDCBCCDDDDDEDDDDDDDDDCCBB9888888888889CCCCCCCCCDEFGHJKJJGGGGIIFEEDCAaZ",
+      "EEEEEEEEDDDBBAACCCCCCDDDDDDDDCAAAABA9888888887777CCCCCCCCBCDEFGHIIHFEEFGGFEEDBAZe",
+      "GFFFEECCBBBA99ABBBBCBCDDDDDDCBAAAAA99888888887777CCCCCCCCCBCDDEFFFGFEEEEEEEDDBBYe",
+      "XYHFCBBAA99999ABBBBBBBCCCCCBBAAAAA9888888888877779BCCCCCCCBBCCDDDEEEEEDCDCCBCBBag",
+      "aXHGB999988999ABBBBBBBBBBBBBAAA99A8888888888899999AACCCCCCBBBCDDDEDEEDDBBBCBBAAci",
+      "aYHFB999987999ABBBBBBBBBBBBBAA9888888888888889AAAAABCCCCCCBBBBDDDDEECCBBBBCBBBBXc",
+      "bYFEA9999AABBBCCBBBBBBBBAAAA9A9988888888888889AAAAAABCCCCCBBBBDDDDEEDCBBBDDDDDBXX",
+      "aYcCAA9AADDDDDDCCBBBBBBBBBBBBBA99999998899988AAAA9999ACCCCBBBBCCDDDDCCDCDDDDDDCXY",
+      "aXXA999BDDDDDDDDDCCCBAABBBBBBBAAAAXXAAAA99989AAAA9999ABXBAAAABCCCCCDDCDDDDDDDDCXZ",
+      "bX99999CDDDDDDDDDDDCCAAXXBBBBCCCCXYZBBBBAA99YXAAA99999XXY999ABBBBBCCCDDDDDDDDDDXZ",
+      "dX9999ACDDDDDDDDEFFEDCAXXXBBBCCCCZccBBBBAAAAXX99999999XY8889ABBBBBCCCCDDDDDDDDDYZ",
+      "eX9999ACDDDDDDDDFIIGFDBZfXBBCCDDDZaCCDCDCCCAX888898777XY88999BBBBBBBCCDDDDDDDDEXX",
+      "gX99AABDDDDDDDDDGJJIGEeccYABBDDDDZZCCDDDDDCAX888888776XX98999ABBBBBBBCCCCDDDDDEEZ",
+      "gaABBCCDDDDDDDDDGKKIHFdic99BBCDDDYXDDDDDDDCAX88888877XX999A999AA9ABBBCBBCDDDDDEEE",
+      "gXCCCCCDDDDDDDDFGJJJIGddd89ABBBBBYXDDDDDDDDBX98999887YXAAA9AA99AA9AAAAABCDDDDDEEE",
+      "cXDDEEDDDDDDEEFFIJJIHGEcb8899AABBYXDDDDEFFFEXAA999988XXAAAABAAAA9AAAAAABBCDDDEEEE",
+      "XXFEEEEEEDDDEEGHJJJIIIFDa8889999AYXDDDDHKKJHXCA9A99888XZBBBAAAAA989AAAAAAAAACEEXX",
+      "YXEEEEEEEDDDEEFGIJJJJIFEaZ8888888YXFGHIINNNMJYCBAA9989XXBBBBBAA9878888999AAABEEXa",
+      "aXEEEEEEEDDDEFFGJJJJJIFEbY88888889XbLNOPPPPOMHEBAA9989AXCBBBBAA9755555569AAABDDZb",
+      "cXDEEEEEEDDDEFFHJJJJJIFECXX9988879XbMOPQQQQPNJFBAA9999AXBBBBBAA7655444447889BCDXc",
+      "eXDEEEEEEDDDEFHHJJJJJIFDCXXX998879abNPQQRQPPOZECBAAA999AXBBBB976555555433336ABCXd",
+      "cXCDDDDDDDDDEFHHJIGGGFFEDCXXA98889aaNQQQQPMMLJXCBBA9A99AXBBBB8655555555333369BCXZ",
+      "aXYCDDCCCCCDFFGHIIGEEEEECCCXZ98899BYMPQQQOJJJJXYCBBA99AAXXBA975555555553333589AXX",
+      "cXBCCCCCCCCDEFGHHIGEEEEDCCCCbc8899BEXNQQQOJJJJHZDCCBAA99AX98765555555553334589AXX",
+      "eYBCCCCCCCCDDEFGGHFEEEEDCCCCBd9899ADGXOPPNJJJJHDbDDCAA9AAAX864555555555323578AAXY",
+      "cXBCBCCCBCCCDEEFFGFFEDDDCCCCCYX899ACEXXJJJIIIFFDXXCCBBBBBBAX65555555555323579ABXX",
+      "aXABBBBAAABCCDDEFEEEDCCCCCCCCBAA9AABCDEXGFFEEDDDDDCBBBBBBBBAY6555555555545689ABXX",
+      "aYABBBAAAABBCCDEDEDCCCCCCCDDDCCCAABCCCCCCCCDDDDDDDCBBBBBBBBB9765555555555668999XX",
+      "aZAAAAAAA9ABCCCDCDDDCCCCBBDDDDDDBBCCCCCCBCCCCDDDDDCBBBBBBBBBBA86554455555689999XZ",
+      "ZZ99AAAAA99BCCCDDCCCCCCCBBCDDDDCCCCCCCCCBBBBBDDDDDCCBBBBBCCCBBA876444555779A999Xa",
+      "XY99AAAAA99BCCCDDDDCCCCCBBCDDDDCCCCCCCCDBBABBCCCDCCCBBBBBCCCCBB9875556678BAA998Xa",
+      "aX88AAAAA99BCCCDDDDDCCCCBBDDDDDCCCCCCDDDBBAABCCCCCCCBBBBBCCCCCBBA987789BCCBBA98Xa",
+      "cX889999999BCCCDDYbbcXXXbBCCDDDDCCCCXXFDBBAAXXXXdXXXXXbaZbcCCCCCAA988ABCDDCBA99XZ",
       "aXXXbbaYXXXXXXXXXXddecacZXXXYYYYXXXXZYXXXXXXXZXbfbXZacddddZYXXXXXXXXXXCDDDCCAXXXZ",
       "XXXYbaZXXXXaeZXZcbaggikcbaYcgecfhdZcgedeeaXadZcgifdgjihiibbYXZaYXXXXXXdDDDCCAXXZZ"
     ]
@@ -345,8 +345,8 @@
       "kind": "bank",
       "id": 4,
       "definition": "bank.dragon-city",
-      "x": 44,
-      "y": 28,
+      "x": 49,
+      "y": 29,
       "level": 0
     },
     {
@@ -374,7 +374,7 @@
       "kind": "loot",
       "id": 7,
       "definition": "loot.warriors-tomb",
-      "x": 33,
+      "x": 34,
       "y": 34,
       "level": 0
     },
@@ -1027,7 +1027,7 @@
       "message": "You are walking on the spine. Please do not dig.",
       "id": 81,
       "definition": "sign",
-      "x": 23,
+      "x": 24,
       "y": 35,
       "level": 0
     },
@@ -1036,7 +1036,7 @@
       "message": "You are walking on the spine. It has been measured. It is still growing.",
       "id": 82,
       "definition": "sign",
-      "x": 57,
+      "x": 58,
       "y": 33,
       "level": 0
     },
@@ -1314,7 +1314,7 @@
       "kind": "training",
       "id": 107,
       "definition": "training.tree-of-knowledge",
-      "x": 15,
+      "x": 16,
       "y": 34,
       "level": 0
     },
@@ -1335,7 +1335,7 @@
       "kind": "buff",
       "id": 109,
       "definition": "buff.mineral-spring",
-      "x": 11,
+      "x": 12,
       "y": 32,
       "level": 0
     },
@@ -1343,12 +1343,13 @@
       "kind": "training",
       "id": 110,
       "definition": "training.star-axis",
-      "x": 23,
+      "x": 24,
       "y": 58,
       "level": 0
     },
     {
       "kind": "refugeeCamp",
+      "mirrored": true,
       "id": 111,
       "definition": "refugee-camp",
       "x": 5,
@@ -1357,6 +1358,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 112,
       "definition": "training.garden-of-revelation",
       "x": 0,
@@ -1367,8 +1369,8 @@
       "kind": "buff",
       "id": 113,
       "definition": "buff.magic-well",
-      "x": 9,
-      "y": 59,
+      "x": 10,
+      "y": 60,
       "level": 0
     },
     {
@@ -1383,8 +1385,8 @@
       "kind": "training",
       "id": 115,
       "definition": "training.learning-stone",
-      "x": 2,
-      "y": 58,
+      "x": 3,
+      "y": 59,
       "level": 0
     },
     {
@@ -1768,7 +1770,7 @@
       "kind": "training",
       "id": 156,
       "definition": "training.tree-of-knowledge",
-      "x": 73,
+      "x": 74,
       "y": 29,
       "level": 0
     },
@@ -1789,7 +1791,7 @@
       "kind": "buff",
       "id": 158,
       "definition": "buff.mineral-spring",
-      "x": 67,
+      "x": 68,
       "y": 31,
       "level": 0
     },
@@ -1797,7 +1799,7 @@
       "kind": "training",
       "id": 159,
       "definition": "training.star-axis",
-      "x": 62,
+      "x": 63,
       "y": 33,
       "level": 0
     },
@@ -1821,8 +1823,8 @@
       "kind": "buff",
       "id": 162,
       "definition": "buff.magic-well",
-      "x": 55,
-      "y": 3,
+      "x": 56,
+      "y": 4,
       "level": 0
     },
     {
@@ -1837,16 +1839,16 @@
       "kind": "training",
       "id": 164,
       "definition": "training.learning-stone",
-      "x": 70,
-      "y": 3,
+      "x": 71,
+      "y": 4,
       "level": 0
     },
     {
       "kind": "provider",
       "id": 165,
       "definition": "warehouse.sulfur",
-      "x": 72,
-      "y": 37,
+      "x": 71,
+      "y": 38,
       "level": 0
     },
     {
@@ -2162,8 +2164,8 @@
       "kind": "shrine",
       "id": 199,
       "definition": "shrine.3",
-      "x": 32,
-      "y": 26,
+      "x": 30,
+      "y": 31,
       "level": 0
     },
     {
@@ -2175,8 +2177,8 @@
       "mode": "Area",
       "id": 200,
       "definition": "monster",
-      "x": 33,
-      "y": 28,
+      "x": 31,
+      "y": 33,
       "level": 0
     },
     {
@@ -2220,7 +2222,7 @@
       "kind": "loot",
       "id": 205,
       "definition": "loot.warriors-tomb",
-      "x": 28,
+      "x": 29,
       "y": 28,
       "level": 0
     },
@@ -2241,8 +2243,8 @@
       "kind": "buff",
       "id": 207,
       "definition": "buff.magic-well",
-      "x": 46,
-      "y": 38,
+      "x": 47,
+      "y": 39,
       "level": 0
     },
     {
@@ -2268,6 +2270,7 @@
     },
     {
       "kind": "provider",
+      "mirrored": true,
       "id": 210,
       "definition": "warehouse.gold",
       "x": 42,
@@ -2501,7 +2504,7 @@
       "id": 235,
       "definition": "obelisk",
       "x": 39,
-      "y": 16,
+      "y": 17,
       "level": 0
     },
     {
@@ -2634,7 +2637,7 @@
       "kind": "loot",
       "id": 249,
       "definition": "loot.warriors-tomb",
-      "x": 38,
+      "x": 39,
       "y": 51,
       "level": 0
     },
@@ -2655,8 +2658,8 @@
       "kind": "provider",
       "id": 251,
       "definition": "warehouse.gold",
-      "x": 38,
-      "y": 58,
+      "x": 51,
+      "y": 56,
       "level": 0
     },
     {
@@ -2668,8 +2671,8 @@
       "mode": "Area",
       "id": 252,
       "definition": "monster",
-      "x": 39,
-      "y": 60,
+      "x": 52,
+      "y": 58,
       "level": 0
     },
     {
@@ -2822,8 +2825,8 @@
       "kind": "buff",
       "id": 268,
       "definition": "buff.rally-flag",
-      "x": 22,
-      "y": 4,
+      "x": 23,
+      "y": 5,
       "level": 0
     },
     {
@@ -2836,6 +2839,7 @@
     },
     {
       "kind": "altar",
+      "mirrored": true,
       "id": 270,
       "definition": "sacrificial-altar",
       "x": 12,
@@ -2878,6 +2882,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 274,
       "definition": "training.marletto-tower",
       "x": 2,
@@ -2899,6 +2904,7 @@
     },
     {
       "kind": "witchHut",
+      "mirrored": true,
       "id": 276,
       "definition": "witch-hut",
       "x": 2,
@@ -2920,6 +2926,7 @@
     },
     {
       "kind": "denOfThieves",
+      "mirrored": true,
       "id": 278,
       "definition": "den-of-thieves",
       "x": 22,
@@ -2938,7 +2945,7 @@
       "kind": "shrine",
       "id": 280,
       "definition": "shrine.1",
-      "x": 7,
+      "x": 8,
       "y": 7,
       "level": 0
     },
@@ -3242,7 +3249,7 @@
       "kind": "shrine",
       "id": 313,
       "definition": "shrine.2",
-      "x": 70,
+      "x": 69,
       "y": 57,
       "level": 0
     },
@@ -3261,6 +3268,7 @@
     },
     {
       "kind": "witchHut",
+      "mirrored": true,
       "id": 315,
       "definition": "witch-hut",
       "x": 73,
@@ -3284,8 +3292,8 @@
       "kind": "training",
       "id": 317,
       "definition": "training.learning-stone",
-      "x": 60,
-      "y": 59,
+      "x": 61,
+      "y": 60,
       "level": 0
     },
     {
@@ -3303,6 +3311,7 @@
     },
     {
       "kind": "observatory",
+      "mirrored": true,
       "id": 319,
       "definition": "observatory",
       "x": 57,
@@ -3314,7 +3323,7 @@
       "id": 320,
       "definition": "obelisk",
       "x": 58,
-      "y": 39,
+      "y": 40,
       "level": 0
     },
     {
@@ -3329,8 +3338,8 @@
       "kind": "buff",
       "id": 322,
       "definition": "buff.rally-flag",
-      "x": 62,
-      "y": 46,
+      "x": 63,
+      "y": 47,
       "level": 0
     },
     {
@@ -3598,7 +3607,7 @@
       "kind": "loot",
       "id": 351,
       "definition": "loot.warriors-tomb",
-      "x": 52,
+      "x": 53,
       "y": 21,
       "level": 0
     },
@@ -3759,10 +3768,11 @@
     },
     {
       "kind": "provider",
+      "mirrored": true,
       "id": 368,
       "definition": "warehouse.gold",
-      "x": 26,
-      "y": 39,
+      "x": 25,
+      "y": 38,
       "level": 0
     },
     {
@@ -3774,8 +3784,8 @@
       "mode": "Area",
       "id": 369,
       "definition": "monster",
-      "x": 27,
-      "y": 41,
+      "x": 26,
+      "y": 40,
       "level": 0
     },
     {
@@ -4059,26 +4069,10 @@
     },
     {
       "kind": "scenery",
-      "id": 404,
-      "definition": "scenery.ruins.medium",
-      "x": 48,
-      "y": 30,
-      "level": 0
-    },
-    {
-      "kind": "scenery",
       "id": 405,
       "definition": "scenery.rock.huge",
       "x": 8,
       "y": 21,
-      "level": 0
-    },
-    {
-      "kind": "scenery",
-      "id": 406,
-      "definition": "scenery.ruins.medium",
-      "x": 52,
-      "y": 56,
       "level": 0
     },
     {
@@ -4453,8 +4447,8 @@
       "kind": "scenery",
       "id": 453,
       "definition": "scenery.pond.medium",
-      "x": 31,
-      "y": 31,
+      "x": 27,
+      "y": 44,
       "level": 0
     },
     {
@@ -5261,8 +5255,8 @@
       "kind": "scenery",
       "id": 554,
       "definition": "scenery.deadwood.windthrow",
-      "x": 40,
-      "y": 42,
+      "x": 44,
+      "y": 56,
       "level": 0
     },
     {
@@ -5333,7 +5327,7 @@
       "kind": "scenery",
       "id": 563,
       "definition": "scenery.dead-tree.pair",
-      "x": 51,
+      "x": 48,
       "y": 30,
       "level": 0
     },
@@ -5478,7 +5472,7 @@
       "id": 581,
       "definition": "scenery.graveyard.watch-fire",
       "x": 70,
-      "y": 39,
+      "y": 35,
       "level": 0
     },
     {
@@ -6534,7 +6528,7 @@
       "id": 713,
       "definition": "scenery.scrub.silver-sage",
       "x": 44,
-      "y": 24,
+      "y": 19,
       "level": 0
     },
     {
@@ -6781,8 +6775,8 @@
       "kind": "scenery",
       "id": 744,
       "definition": "scenery.bones.small",
-      "x": 30,
-      "y": 32,
+      "x": 32,
+      "y": 30,
       "level": 0
     },
     {
@@ -7157,8 +7151,8 @@
       "kind": "scenery",
       "id": 791,
       "definition": "scenery.mound.small",
-      "x": 25,
-      "y": 38,
+      "x": 26,
+      "y": 36,
       "level": 0
     },
     {
@@ -8421,8 +8415,8 @@
       "kind": "scenery",
       "id": 949,
       "definition": "scenery.scrub.lantern-husks",
-      "x": 22,
-      "y": 58,
+      "x": 21,
+      "y": 57,
       "level": 0
     },
     {
@@ -8501,7 +8495,7 @@
       "kind": "scenery",
       "id": 959,
       "definition": "scenery.dead-tree.twisted",
-      "x": 69,
+      "x": 73,
       "y": 57,
       "level": 0
     },
@@ -8525,8 +8519,8 @@
       "kind": "scenery",
       "id": 962,
       "definition": "scenery.backwater.fern-cairn",
-      "x": 11,
-      "y": 12,
+      "x": 10,
+      "y": 11,
       "level": 0
     },
     {

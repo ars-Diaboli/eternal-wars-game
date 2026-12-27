@@ -39,6 +39,16 @@ public class ArenaEditorTests
     }
 
     [Fact]
+    public void ACombatPlaceNeedsTwoOpenNeighbors()
+    {
+        var state = Arena("A...B", ".###.", ".#.#.", ".##..");
+        var place = Add<CombatPlace>(state, BuiltInMapObjects.CombatPlace, 2, 2);
+        var issue = Assert.Single(Issues(state, "two open neighboring cells"));
+        Assert.Equal(IssueSeverity.Error, issue.Severity);
+        Assert.Equal(place.Position, issue.Position);
+    }
+
+    [Fact]
     public void EnemiesWhoseHeroesReachTheSameGround_CanMeetOnDayOne_AWallKeepsThemApart()
     {
         var open = Arena("A....", "....B");
@@ -55,6 +65,17 @@ public class ArenaEditorTests
         var allies = Arena("A....", "....B");
         allies.Setup.AssignTeams(new Dictionary<PlayerId, TeamId> { [Blue] = new(0), [Red] = new(0) });
         Assert.Empty(Issues(allies, "can meet on day 1"));
+    }
+
+    [Fact]
+    public void UsingAnAdjacentPortal_ConnectsTheHeroesWithoutOpeningItsEntrance()
+    {
+        var state = Arena("A.#..", "..#.B");
+        var entrance = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 1, 0);
+        var exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 3, 0);
+        entrance.Exit = exit.Id;
+
+        Assert.Single(Issues(state, "can meet on day 1"));
     }
 
     [Fact]

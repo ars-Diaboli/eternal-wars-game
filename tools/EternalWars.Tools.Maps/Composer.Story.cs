@@ -95,9 +95,9 @@ internal sealed partial class Composer
         GuardBorders();
         Stock();
         OpenWays();
+        var firstFill = _placed.Count;
         if (!bare)
         {
-            var firstFill = _placed.Count;
             Dress();
             if (!compareLots)
             {
@@ -108,6 +108,7 @@ internal sealed partial class Composer
             ReliefPainter.Paint(Map, _seed, p => RegionAt(p) is { } region ? _regions.IndexOf(region) : 0);
         }
 
+        FitSites(firstFill);
         var document = MapConverter.ToDocument(Map) with
         {
             Name = Map.Name,
@@ -119,6 +120,15 @@ internal sealed partial class Composer
             Rules = _rumours.Count > 0 || _victory.Count > 0 ? new ScenarioRulesDocument(Victory: _victory.Count > 0 ? _victory : null, Rumours: _rumours.Count > 0 ? _rumours : null) : null,
         };
         var state = MapConverter.ToGameState(document);
+        foreach (var hero in state.Heroes)
+        {
+            var reached = Core.Domain.Editing.MapConnectivity.Reachable(state, hero.Position);
+            foreach (var missing in state.Objects.Where(o => o.Footprint.HasVisit && !reached.Contains(o.VisitPosition)))
+            {
+                Problems.Add($"No route for {hero.Id} to {missing.Definition.Id} at {missing.VisitPosition}.");
+            }
+        }
+
         if (!bare)
         {
             ReliefShaper.Level(state.Map, state.Objects);

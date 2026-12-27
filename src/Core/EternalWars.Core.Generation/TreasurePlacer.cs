@@ -545,9 +545,9 @@ public static partial class TreasurePlacer
             }
 
             var ids = new List<MapObjectId>();
-            foreach (var (part, topLeft) in tried.Zip(pocket.Places))
+            foreach (var (part, placement) in tried.Zip(pocket.Places))
             {
-                var item = map.Add(part.Make(map.NextId(), topLeft, part.Worth));
+                var item = map.Add(part.Make(map.NextId(), placement.TopLeft, part.Worth).WithOrientation(placement.Facing));
                 map.RecordTreasure(item, part.Worth);
                 ids.Add(item.Id);
                 if (part.Site is { } site)

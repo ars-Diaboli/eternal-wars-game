@@ -16,6 +16,7 @@ const changed = item => !F.same(item.rows, item.original);
 const dims = rows => rows[0].length + " × " + rows.length;
 const dataURI = image => "data:image/webp;base64," + image.data;
 let plan = F.initial(sites);
+let alternate = false;
 let selected = 0, variant = 0, angle = 0, zoom = 1, brush = "B", filtered = [];
 let drag = null, noticeTimer, pending, recovery = false;
 const historyById = new Map();
@@ -31,7 +32,7 @@ function notify(text) {
   noticeTimer = setTimeout(() => $("toast").hidden = true, 4000);
 }
 function payload() {
-  return {version: 2, selected: site().id, sites: plan};
+  return {version: 3, selected: site().id, sites: plan};
 }
 function save() {
   if (recovery) return;
@@ -166,6 +167,11 @@ function clearFilters() {
 }
 function choose(index, persist = true) {
   selected = index;
+  alternate = false;
+  $("facing").hidden = !site().canMirror && !site().canRotate;
+  $("facing").textContent = site().canRotate ? "Vertical" : "Mirror";
+  $("facing").title = "Preview the other placement. Edits use the original footprint.";
+  $("facing").setAttribute("aria-pressed", "false");
   variant = Math.max(0, variantMatch(site(), queryText()));
   zoom = 1;
   if (!historyById.has(site().id)) historyById.set(site().id, {undo: [], redo: []});
@@ -327,13 +333,15 @@ function update() {
   if (x > 0 && y > 0 && x < w-1 && y < h-1 &&
       [-1,0,1].every(dy => !rows[y+dy].slice(x-1,x+2).includes("."))) warnings.push("Interaction point is surrounded by blocked cells.");
   $("warning").textContent = warnings.join(" ");
-  $("guide").textContent = site().yard ? "The mine yard sits above its approach row. Compare all conversion stages." :
+  $("guide").textContent = site().yard ? "The hero approaches the yard from outside. Compare all conversion stages." :
     site().kind === "Artifact" ? "All artifacts in this tier share one footprint. Select a model above to compare them." :
     site().removable ? "This object disappears after collection or passage. The entrance type applies until then." :
     site().models.length > 1 ? "All regional models share these cells. Switch variants to check the approach." :
     site().kind === "OneWayGateExit" ? "The visit cell is the portal landing point." :
     site().kind === "MagiEye" ? "The eye is a viewing target. V marks its position." :
-    site().kind === "CombatPlace" ? "The defender stands on V. B is the attacker’s starting cell." :
+    site().kind === "CombatPlace" ? "The arena marker is blocked. Both champions start outside it." :
+    site().canRotate ? "Vertical previews the same gate across an east–west route. Edits use the horizontal plan." :
+    site().canMirror ? "Mirror previews a left–right flip in the model view. Edits use the original plan." :
     "Click the model grid or the plan to paint. Top shows the footprint from above.";
   list();
   draw();
@@ -350,11 +358,15 @@ let modelImage;
 function draw() {
   const width = svg.clientWidth, height = svg.clientHeight;
   if (!width || !height) return;
-  const rows = item().rows, w = rows[0].length, h = rows.length;
-  const file = site().models[variant].file;
-  const ref = views[file], view = ref.images[angle];
+  const rows = item().rows;
+  const mirror = alternate && site().canMirror, rotate = alternate && site().canRotate;
+  const {w,h,index: sourceIndex} = F.preview(rows, mirror, rotate);
+  const {file, layout} = site().models[variant];
+  const pose = angle + (alternate ? 4 : 0);
+  const ref = views[file], view = ref.images[pose];
   const project = (x,y) => F.project(view, x-w/2, y-h/2);
-  const mid = F.project(view, 0, site().yard ? -.5 : 0, ref.height/2 + (site().kind === "Artifact" ? .13 : 0));
+  const dx = (layout?.offsetX ?? 0) * (mirror ? -1 : 1), dz = layout?.offsetZ ?? 0;
+  const mid = F.project(view, rotate ? -dz : dx, rotate ? dx : dz, ref.height/2 + (site().kind === "Artifact" ? .13 : 0));
   const corners = [project(0,0), project(0,h), project(w,h), project(w,0),
     mid.map(n => n-view.size/2), mid.map(n => n+view.size/2)];
   const min = [0,1].map(i => Math.min(...corners.map(p => p[i])));
@@ -366,7 +378,7 @@ function draw() {
   const show = $("overlay").checked;
   if (show) {
     for (let y=0; y<h; y++) for (let x=0; x<w; x++) {
-      const type = rows[y][x], index = y*w+x;
+      const index = sourceIndex(x, y), type = rows[Math.floor(index / rows[0].length)][index % rows[0].length];
       const points = [xy(x,y),xy(x+1,y),xy(x+1,y+1),xy(x,y+1)].join(" ");
       const [fill,stroke] = palette[type];
       const style = {points,stroke,"stroke-width": F.interaction(type) ? 2 : 1,
@@ -383,8 +395,8 @@ function draw() {
       }
     }
   }
-  if (modelImage?.dataset.source !== file + "/" + angle) {
-    modelImage = shape("image", {href:dataURI(view), "data-source":file + "/" + angle});
+  if (modelImage?.dataset.source !== file + "/" + pose) {
+    modelImage = shape("image", {href:dataURI(view), "data-source":file + "/" + pose});
   }
   const [mx,my] = pixel(mid), side = view.size * scale;
   for (const [key,value] of Object.entries({x:mx-side/2,y:my-side/2,width:side,height:side,opacity:$("opacity").value/100}))
@@ -401,6 +413,11 @@ function setView(index) {
   draw();
 }
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => setView(Number(b.dataset.view)));
+$("facing").onclick = () => {
+  alternate = !alternate;
+  $("facing").setAttribute("aria-pressed", String(alternate));
+  draw();
+};
 $("zoomOut").onclick = () => { zoom -= .25; draw(); };
 $("zoomIn").onclick = () => { zoom += .25; draw(); };
 $("zoom").onclick = () => { zoom = 1; draw(); };

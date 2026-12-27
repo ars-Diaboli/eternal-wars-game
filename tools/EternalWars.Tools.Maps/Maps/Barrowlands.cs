@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer Barrowlands()
     {
         var c = new Composer("Barrowlands",
-            "The kings under the hills have slept for a thousand years. One side would like them to go on sleeping.", 64, 64, CursedLands);
+            "The kings under the hills have slept for a thousand years. One side would like them to go on sleeping.", 64, 64, CursedLands) { FixedPlots = true };
 
         // The living country in the south-west fades into the cursed downs.
         c.Blob(Grass, 6, 54, 21, 19, 0.4);

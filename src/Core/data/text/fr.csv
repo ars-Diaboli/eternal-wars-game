@@ -2721,7 +2721,7 @@ refusal.not-enough-to-pay,Pas assez de ressources pour payer.
 refusal.entrance-taken,Quelqu'un se tient à l'entrée ({town}).
 refusal.choose-an-option,Choisissez une des options.
 refusal.not-a,{object} n'est pas un objet de ce type : {kind}.
-refusal.hero-not-at,Aucun de vos héros ne se tient ici ({object}).
+refusal.hero-not-at,Aucun de vos héros ne visite ce lieu ({object}).
 refusal.creatures-waiting,Seulement {count} créatures attendent ici.,Seulement {count} créature attend ici.
 refusal.no-slot-for,{hero} n'a pas d'emplacement libre pour {creature}.
 refusal.hero-keeps-stack,{hero} doit garder au moins une unité.
@@ -2879,7 +2879,7 @@ refusal.retreat.siege,Les défenseurs d'un siège ne battent pas en retraite.
 refusal.trade.gold,L'or ne s'échange pas.
 refusal.trade.positive,Échangez une quantité positive.
 refusal.trade.not-a-marketplace,{object} n'est pas un marché.
-refusal.trade.hero-at-entrance,"Pour commercer à un marché de la carte, il faut un de vos héros à son entrée."
+refusal.trade.hero-at-entrance,Envoyez un héros visiter ce marché avant de commercer.
 refusal.trade.needs-town,"Pour commercer, il faut une ville avec un marché."
 refusal.trade.too-large,Cet échange est trop gros.
 refusal.trade.gold-by-trades,Échangez l'or par achat ou par vente.
@@ -3249,9 +3249,9 @@ editor.edit.delete,Supprimer
 editor.edit.deleted,{count} éléments supprimés,{count} élément supprimé
 editor.edit.no-thing-selected,Aucun objet ni héros sélectionné
 editor.edit.save-selection-stamp,Sélection → tampon
-editor.edit.rotate,Tourner le décor
-editor.edit.mirror,Refléter le décor
-editor.edit.no-scenery-selected,Aucun décor sélectionné
+editor.edit.rotate,Tourner les objets
+editor.edit.mirror,Refléter les objets
+editor.edit.no-scenery-selected,Aucun objet compatible sélectionné
 editor.edit.stamp-unread,Impossible de lire le tampon {stamp} : {error}
 editor.edit.stamp-placing,Tampon {stamp} : cliquer à l'endroit voulu ; Échap termine
 editor.edit.object-placing,{object} : cliquer sur la carte pour placer
@@ -3263,8 +3263,8 @@ editor.edit.stamp-name,Tampon {number}
 editor.edit.stamp-not-saved,Impossible d'enregistrer le tampon : {error}
 editor.edit.nothing-to-undo,Rien à annuler
 editor.edit.nothing-to-redo,Rien à rétablir
-editor.edit.mirrored-pieces,{count} éléments de décor reflétés,{count} élément de décor reflété
-editor.edit.rotated-pieces,{count} éléments de décor tournés,{count} élément de décor tourné
+editor.edit.mirrored-pieces,{count} objets reflétés,{count} objet reflété
+editor.edit.rotated-pieces,{count} objets tournés,{count} objet tourné
 editor.edit.cut-done,Coupé : {tiles} et {objects} ; {paste} colle
 editor.edit.copy-done,Copié : {tiles} et {objects} ; {paste} colle
 editor.edit.stamp-replaced,Tampon {stamp} remplacé ; il figure sous Tampons dans le navigateur
@@ -3964,6 +3964,7 @@ editor.object.the-amount,la quantité
 editor.object.amount-rolled,"{resource}, quantité tirée au début de la partie"
 editor.object.the-arena,l'arène
 editor.object.quest,Quête
+editor.object.arena-marker,"Le combat du jour 2 se déroule sur le terrain de ce repère. Laissez deux cases voisines libres pour les champions. Le premier joueur dans l’ordre du tour ayant un héros à côté du repère à la fin du jour 1 défend."
 editor.object.arena-battle,"Le combat d'arène du jour 2 : le défenseur se tient sur l'entrée {defender}, l'attaquant sur {attacker}, et on se bat sur le sol de cette case. Un héros posté sur l'entrée à la fin du jour 1 fait de son maître le défenseur."
 editor.object.arena-battle-not-yet,"Le combat d'arène du jour 2 : le défenseur se tient sur l'entrée {defender}, l'attaquant sur {attacker}, et on se bat sur le sol de cette case. Un héros posté sur l'entrée à la fin du jour 1 fait de son maître le défenseur. La carte n'est pas encore une arène (onglet Général)."
 editor.object.creature,Créature
@@ -4446,6 +4447,7 @@ template.target.walk,marche moyenne
 # What the map editor's checks report, and the fixes they offer
 check.arena.place-unused,{place} : sans effet sur une carte qui n'est pas une arène (onglet Général).
 check.arena.no-place,Une carte d'arène a besoin d'un lieu de combat : c'est là que se livre le combat du jour 2.
+check.arena.no-room,"{place} nécessite deux cases voisines libres pour les champions."
 check.arena.attacker-ground,"{place} : la case de l'attaquant est sur un sol infranchissable, où aucun combat ne peut se livrer."
 check.arena.conditions-ignored,L'arène ignore les conditions de victoire et de défaite : le combat du jour 2 décide de la partie.
 check.arena.fewer-than-two-teams,Moins de deux équipes commencent avec un héros ou une ville : personne ne peut livrer le combat d'arène.
@@ -4664,8 +4666,8 @@ edit.contents.shrine,Régler le sort de l'oratoire
 edit.contents.prisoner,Régler le prisonnier
 edit.scenery.mirror,Refléter {object}
 edit.scenery.rotate,Tourner {object}
-edit.scenery.mirror-many,Refléter {count} éléments de décor
-edit.scenery.rotate-many,Tourner {count} éléments de décor
+edit.scenery.mirror-many,Refléter {count} objets
+edit.scenery.rotate-many,Tourner {count} objets
 edit.teams.lock,Fixer les équipes
 edit.teams.unlock,Libérer les équipes
 edit.teams.counts,Régler le nombre d'équipes
@@ -4732,7 +4734,7 @@ browse.rule.loot,Butin pris une seule fois ; son contenu est tiré au sort au d
 browse.rule.two-way-gate,Liées par paires : un héros qui entre dans l'une sort par l'autre.
 browse.rule.gate-entrance,Envoie le héros à sa sortie ; aucun retour par ici.
 browse.rule.gate-exit,Là où un portail à sens unique dépose ses héros.
-browse.rule.marketplace,Échange des ressources ; chaque marché d'un joueur améliore le taux.
+browse.rule.marketplace,Les héros en visite échangent des ressources à taux fixe.
 browse.rule.buff,"Un bonus pour un temps (moral, chance, mouvement ou mana)."
 browse.rule.training,Un gain durable pour le héros en visite (expérience ou attribut principal).
 browse.rule.sign,Affiche le message de l'auteur de la carte.
@@ -4743,7 +4745,7 @@ browse.rule.war-machines,Vend des machines de guerre.
 browse.rule.prison,Retient un héros qui rejoint le joueur qui le libère.
 browse.rule.bank,Une garde à battre pour une récompense ; se remplit à nouveau quatre semaines plus tard.
 browse.rule.den-of-thieves,Montre le tableau de la guilde des voleurs pour tous les joueurs.
-browse.rule.sanctuary,Un héros à l'intérieur ne peut pas être attaqué.
+browse.rule.sanctuary,Protège un héros des attaques tant qu’il reste sur place et ne visite aucun autre lieu.
 browse.rule.scenery,"Bloque ses cases, rien d'autre."
 browse.rule.cartographer,Vend la carte de son niveau.
 browse.rule.artifact-merchant,"Vend sept artefacts, renouvelés chaque mois."
@@ -4759,7 +4761,7 @@ browse.rule.magi-window,Révèle les environs des Yeux de sa couleur.
 browse.rule.magi-eye,Ce que montre une Fenêtre des mages de sa couleur.
 browse.rule.keymaster-tent,Donne la clé de sa couleur.
 browse.rule.border-stays,Seuls passent ceux qui ont la clé de sa couleur ; elle reste.
-browse.rule.border-goes,Seul passe celui qui a la clé de sa couleur ; puis il disparaît.
+browse.rule.border-goes,Un héros muni de la bonne clé peut faire partir le garde pour libérer le passage.
 browse.rule.map-tavern,Engage des héros parmi ceux de la semaine.
 browse.rule.garrison,"Un passage à drapeau, avec des troupes à l'intérieur."
 browse.rule.astrologer,Annonce l'événement de la semaine prochaine.

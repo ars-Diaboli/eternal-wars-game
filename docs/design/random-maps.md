@@ -142,6 +142,10 @@ even after terrain patches and roads have been added. Unset zones follow each ti
   piles, 16 treasure bands, a pile's value and a guard 100,000, a band's density 50 or count 13,107); warnings for unfair start zones.
 
 ## Pipeline
+Generator version 43 uses the [reviewed site layouts](adventure-map.md#map-objects). Asymmetric
+sites can face left or right. Border gates place their two posts across the wall with the central
+cell open to travel. Routes keep the approach to a permanent blocked entrance clear (ADR-803).
+
 | Stage | Class | Does |
 |---|---|---|
 | 1 | `ZoneLayouter` | Places zones from the connection graph and balances their areas on curved Voronoi borders, or cuts rectangles |
@@ -161,8 +165,8 @@ even after terrain patches and roads have been added. Unset zones follow each ti
 - <a id="mine-piles"></a>**Piles by mines** (RMG-23, ADR-557; unless the template turns them off): after a zone's mines, each mine rolls
   how many piles of its own resource lie beside its entrance: none 20 %, one 40 %, two 30 %, three 10 % (the rolls first, from a stream of
   their own, so mirrored zones get the same counts; the places from another). Each pile holds a day of the mine's output (gold 1000, lumber
-  and ore 2, a rare resource 1). The generator chooses among free open tiles of the zone within 2 of the outside entrance, nearest
-  first. The two sides and two forward diagonals are closest. The tile straight ahead and the three beyond it stay clear.
+  and ore 2, a rare resource 1). The generator chooses free open tiles near the mine's approach,
+  nearest first. It leaves space in front of the yard for the visitor.
   Piles never go behind the mine or in front of another entrance. Each pile and the entrance must keep a way out over free
   ground. A mine without room gets fewer piles. Generated mine guards defend the mine alone. These piles count towards
   treasure value for fairness and are excluded from treasure band counts and densities.
@@ -237,8 +241,7 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     including both sides of a diagonal fissure. These small details can sit beside one another.
     The family choice still governs spacing. Leave treasure seals and settlement scenes as drawn.
     When the mirror needs a different piece for its terrain, vary that substitute on its transformed
-    cells. Carry the source detail across unchanged ground when it fits. Generation version 42 records
-    these scenery choices.
+    cells. Carry the source detail across unchanged ground when it fits.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
     to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
     town's), one of its own kind first; the copy and the image's own fill are one fill, so landmarks stand in no more often than a fill lays

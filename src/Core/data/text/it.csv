@@ -2721,7 +2721,7 @@ refusal.not-enough-to-pay,Risorse insufficienti per pagare.
 refusal.entrance-taken,L'ingresso di {town} è occupato.
 refusal.choose-an-option,Scegli una delle opzioni.
 refusal.not-a,{object} non è un oggetto di tipo {kind}.
-refusal.hero-not-at,Nessuno dei tuoi eroi è qui: {object}.
+refusal.hero-not-at,Nessuno dei tuoi eroi sta visitando questo luogo ({object}).
 refusal.creatures-waiting,Qui attendono solo {count} creature.,Qui attende solo {count} creatura.
 refusal.no-slot-for,{hero} non ha un posto libero per {creature}.
 refusal.hero-keeps-stack,{hero} deve tenere almeno una schiera.
@@ -2879,7 +2879,7 @@ refusal.retreat.siege,Chi difende in un assedio non si ritira.
 refusal.trade.gold,L'oro non si può scambiare.
 refusal.trade.positive,Scambia una quantità positiva.
 refusal.trade.not-a-marketplace,{object} non è un mercato.
-refusal.trade.hero-at-entrance,Per commerciare in un mercato sulla mappa serve un tuo eroe al suo ingresso.
+refusal.trade.hero-at-entrance,Invia un eroe a visitare questo mercato prima di commerciare.
 refusal.trade.needs-town,Per commerciare serve una città con un mercato.
 refusal.trade.too-large,Lo scambio è troppo grande.
 refusal.trade.gold-by-trades,Per l'oro usa gli scambi di acquisto e vendita.
@@ -3249,9 +3249,9 @@ editor.edit.delete,Elimina
 editor.edit.deleted,Eliminati {count} elementi,Eliminato {count} elemento
 editor.edit.no-thing-selected,Nessun oggetto o eroe selezionato
 editor.edit.save-selection-stamp,Salva selezione come timbro
-editor.edit.rotate,Ruota scenario
-editor.edit.mirror,Specchia scenario
-editor.edit.no-scenery-selected,Nessuno scenario selezionato
+editor.edit.rotate,Ruota oggetti
+editor.edit.mirror,Specchia oggetti
+editor.edit.no-scenery-selected,Nessun oggetto adatto selezionato
 editor.edit.stamp-unread,Impossibile leggere il timbro {stamp}: {error}
 editor.edit.stamp-placing,Timbro {stamp}: clicca dove metterlo; Esc termina
 editor.edit.object-placing,{object}: clicca la mappa per collocarlo
@@ -3263,8 +3263,8 @@ editor.edit.stamp-name,Timbro {number}
 editor.edit.stamp-not-saved,Impossibile salvare il timbro: {error}
 editor.edit.nothing-to-undo,Nulla da annullare
 editor.edit.nothing-to-redo,Nulla da ripetere
-editor.edit.mirrored-pieces,Specchiati {count} pezzi di scenario,Specchiato {count} pezzo di scenario
-editor.edit.rotated-pieces,Ruotati {count} pezzi di scenario,Ruotato {count} pezzo di scenario
+editor.edit.mirrored-pieces,Specchiati {count} oggetti,Specchiato {count} oggetto
+editor.edit.rotated-pieces,Ruotati {count} oggetti,Ruotato {count} oggetto
 editor.edit.cut-done,"Tagliato: {tiles}, {objects}; {paste} incolla"
 editor.edit.copy-done,"Copiato: {tiles}, {objects}; {paste} incolla"
 editor.edit.stamp-replaced,Timbro {stamp} sostituito; nel catalogo è in Timbri
@@ -3964,6 +3964,7 @@ editor.object.the-amount,la quantità
 editor.object.amount-rolled,"{resource}, quantità estratta all'inizio della partita"
 editor.object.the-arena,l'arena
 editor.object.quest,Missione
+editor.object.arena-marker,"Lo scontro del giorno 2 si svolge sul terreno di questo indicatore. Lascia due caselle adiacenti libere per i campioni. Difende il primo giocatore in ordine di turno con un eroe accanto all’indicatore alla fine del giorno 1."
 editor.object.arena-battle,"La battaglia dell'arena del giorno 2: il difensore sta sull'ingresso {defender}, l'attaccante su {attacker}, e si combatte sul terreno di quella casella. Chi alla fine del giorno 1 ha un eroe sull'ingresso è il difensore."
 editor.object.arena-battle-not-yet,"La battaglia dell'arena del giorno 2: il difensore sta sull'ingresso {defender}, l'attaccante su {attacker}, e si combatte sul terreno di quella casella. Chi alla fine del giorno 1 ha un eroe sull'ingresso è il difensore. La mappa non è ancora un'arena (scheda Generale)."
 editor.object.creature,Creatura
@@ -4446,6 +4447,7 @@ template.target.walk,cammino medio
 # What the map editor's checks report, and the fixes they offer
 check.arena.place-unused,{place}: non serve a nulla su una mappa che non è un'arena (scheda Generale).
 check.arena.no-place,A una mappa arena serve un luogo di scontro: lì si combatte la battaglia del giorno 2.
+check.arena.no-room,"{place} richiede due caselle adiacenti libere per i campioni."
 check.arena.attacker-ground,"{place}: la casella dell'attaccante è su suolo impraticabile, dove non si può combattere."
 check.arena.conditions-ignored,L'arena ignora le condizioni di vittoria e sconfitta: la battaglia del giorno 2 decide la partita.
 check.arena.fewer-than-two-teams,Meno di due squadre iniziano con un eroe o una città: nessuno può combattere la battaglia dell'arena.
@@ -4664,8 +4666,8 @@ edit.contents.shrine,Imposta incantesimo del sacrario
 edit.contents.prisoner,Imposta prigioniero
 edit.scenery.mirror,Specchia {object}
 edit.scenery.rotate,Ruota {object}
-edit.scenery.mirror-many,Specchia {count} pezzi di scenario
-edit.scenery.rotate-many,Ruota {count} pezzi di scenario
+edit.scenery.mirror-many,Specchia {count} oggetti
+edit.scenery.rotate-many,Ruota {count} oggetti
 edit.teams.lock,Blocca squadre
 edit.teams.unlock,Sblocca squadre
 edit.teams.counts,Imposta numeri di squadre
@@ -4732,7 +4734,7 @@ browse.rule.loot,Bottino che si prende una volta; il contenuto è estratto all'i
 browse.rule.two-way-gate,Collegati a coppie: chi entra in uno esce dall'altro.
 browse.rule.gate-entrance,Manda l'eroe alla sua uscita; da qui non si torna indietro.
 browse.rule.gate-exit,Da qui escono gli eroi di un portale a senso unico.
-browse.rule.marketplace,Scambia risorse; ogni mercato posseduto migliora il tasso.
+browse.rule.marketplace,Gli eroi in visita scambiano risorse a tassi fissi.
 browse.rule.buff,"Un bonus temporaneo (morale, fortuna, movimento o mana)."
 browse.rule.training,Un vantaggio duraturo per l'eroe in visita (esperienza o un attributo).
 browse.rule.sign,Mostra il messaggio dell'autore della mappa.
@@ -4743,7 +4745,7 @@ browse.rule.war-machines,Vende macchine da guerra.
 browse.rule.prison,Contiene un eroe che si unisce al giocatore che lo libera.
 browse.rule.bank,Guardie da battere per una ricompensa; si riempie di nuovo dopo quattro settimane.
 browse.rule.den-of-thieves,Mostra la tabella della gilda dei ladri per ogni giocatore.
-browse.rule.sanctuary,Un eroe all'interno non può essere attaccato.
+browse.rule.sanctuary,Protegge un eroe dagli attacchi finché non si sposta o visita un altro luogo.
 browse.rule.scenery,Blocca le sue caselle; nient'altro.
 browse.rule.cartographer,Vende la mappa del suo livello.
 browse.rule.artifact-merchant,"Vende sette artefatti, rinnovati ogni mese."
@@ -4759,7 +4761,7 @@ browse.rule.magi-window,Rivela il territorio intorno agli occhi del suo colore.
 browse.rule.magi-eye,Ciò che mostra una finestra dei magi del suo colore.
 browse.rule.keymaster-tent,Dà la chiave del suo colore.
 browse.rule.border-stays,Passa solo chi ha la chiave del suo colore; resta in piedi.
-browse.rule.border-goes,Passa solo chi ha la chiave del suo colore; poi scompare.
+browse.rule.border-goes,Un eroe con la chiave giusta può congedare la guardia per liberare il passaggio.
 browse.rule.map-tavern,Ingaggia eroi dalla riserva settimanale.
 browse.rule.garrison,Un passo con bandiera e truppe all'interno.
 browse.rule.astrologer,Svela l'evento della prossima settimana.

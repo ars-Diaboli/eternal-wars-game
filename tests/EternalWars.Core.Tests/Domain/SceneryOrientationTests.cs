@@ -175,7 +175,7 @@ public class SceneryOrientationTests
         Assert.Equal(EditResult.Ok, editor.Objects.Rotate([left, middle]));
         Assert.Equal([new MapPosition(8, 10), new MapPosition(9, 10), new MapPosition(10, 10)], Cells(editor.Scenario.GetObject(left)));
         Assert.Equal([new MapPosition(11, 9), new MapPosition(11, 10), new MapPosition(11, 11)], Cells(editor.Scenario.GetObject(middle)));
-        Assert.Equal("Rotate 2 pieces of scenery", editor.History.UndoDescription);
+        Assert.Equal("Rotate 2 objects", editor.History.UndoDescription);
     }
 
     [Fact]
@@ -302,6 +302,56 @@ public class SceneryOrientationTests
         Assert.Equal(MapDocument.CurrentFormatVersion, old.FormatVersion);
         Assert.Equal(default, ((Scenery)MapConverter.ToGameState(old).GetObject(wall)).Orientation);
         Assert.True(MapDocument.CurrentFormatVersion >= 43);
+    }
+
+    [Fact]
+    public void SiteMirrorMovesTheEntranceAndTheFreeCornerAndReindexesBoth()
+    {
+        var editor = Editor();
+        var id = Place(editor, "warehouse.ore", 5, 5);
+        var original = editor.Scenario.GetObject(id);
+        var chest = Place(editor, BuiltInMapObjects.TreasureChest, 7, 6);
+        Assert.Equal(EditResult.Overlaps, editor.Objects.Mirror([id]));
+        Assert.Equal(EditResult.Ok, editor.Objects.Remove(chest));
+        editor.Selecting.Set(new SelectionItems([], [id], [], []));
+        Assert.Equal(EditResult.Ok, editor.Selecting.Mirror());
+        Assert.Null(editor.Scenario.ObjectCellAt(new(5, 6)));
+        Assert.Same(original, editor.Scenario.ObjectCellAt(new(7, 6))!.Value.Object);
+        Assert.Equal(["BBB", ".AB"], original.Footprint.Rows);
+        Assert.True(editor.Undo());
+        Assert.Equal(["BBB", "BA."], original.Footprint.Rows);
+        Assert.True(editor.Redo());
+        Assert.Equal(original.Footprint.Rows, KnownObject.Of(original).CreatePlaceholder().Footprint.Rows);
+
+        var market = Place(editor, BuiltInMapObjects.Marketplace, 12, 12);
+        Assert.Equal(EditResult.Ok, editor.Objects.Mirror([market]));
+        Assert.Equal(new MapPosition(12, 13), editor.Scenario.GetObject(market).VisitPosition);
+        Assert.Equal(EditResult.InvalidTarget, editor.Objects.Rotate([market]));
+        var saved = MapConverter.ToGameState(MapSerializer.Deserialize(Snapshot(editor)));
+        Assert.Equal(new MapPosition(12, 13), saved.GetObject(market).VisitPosition);
+        Assert.Equal(original.Orientation, saved.GetObject(id).Orientation);
+    }
+
+    [Theory]
+    [InlineData("quest.gate")]
+    [InlineData("border.gate.blue")]
+    public void GatesRotateAroundTheSamePassageAndKeepIdentity(string definition)
+    {
+        var editor = Editor();
+        var id = Place(editor, definition, 9, 10);
+        var gate = editor.Scenario.GetObject(id);
+        var before = Snapshot(editor);
+        Assert.Equal(EditResult.InvalidTarget, editor.Objects.Mirror([id]));
+        Assert.Equal(EditResult.Ok, editor.Objects.Rotate([id]));
+        Assert.Equal(new MapPosition(10, 10), gate.VisitPosition);
+        Assert.Equal(["B", "V", "B"], gate.Footprint.Rows);
+        Assert.Null(editor.Scenario.ObjectCellAt(new(9, 10)));
+        Assert.Same(gate, editor.Scenario.ObjectCellAt(new(10, 9))!.Value.Object);
+        var copy = MapConverter.ToGameState(MapSerializer.Deserialize(Snapshot(editor))).GetObject(id);
+        Assert.Equal(gate.Footprint.Rows, copy.Footprint.Rows);
+        Assert.Equal(gate.Definition.Id, copy.Definition.Id);
+        Assert.Equal(EditResult.Ok, editor.Objects.Rotate([id]));
+        Assert.Equal(before, Snapshot(editor));
     }
 
     private static MapEditorSession Editor() => new(BlankScenario.Create(40, 30), copier: MapObjectCopier.Instance);

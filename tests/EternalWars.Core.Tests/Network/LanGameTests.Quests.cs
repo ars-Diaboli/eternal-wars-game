@@ -16,7 +16,21 @@ namespace EternalWars.Core.Tests.Network;
 
 public partial class LanGameTests
 {
-    private static readonly MapPosition Beyond = new(8, 0);
+    private static readonly MapPosition Beyond = new(8, 1);
+
+    private static GameState Corridor(string row)
+    {
+        var wall = new string('#', row.Length);
+        return Create(Refog, wall, row, wall);
+    }
+
+    private static QuestSite VerticalGate(GameState state, int x)
+    {
+        var gate = new QuestSite(state.NextObjectId(), MapObjectCatalog.Default.Get(BuiltInMapObjects.QuestGate), new MapPosition(x, 0));
+        gate.WithOrientation(new Orientation(1));
+        state.AddObject(gate);
+        return gate;
+    }
 
     [Fact]
     public void JoiningWithAHalfOpenPuzzle_GetsOnlyTheSeatsOpenedCells()
@@ -25,8 +39,8 @@ public partial class LanGameTests
         rows[2] = "...B" + new string('.', 26);
         rows[29] = "A" + new string('.', 29);
         var state = Create(Refog, rows);
-        Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 3, 0);
-        Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 6, 0);
+        Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 3, 1);
+        Add<Obelisk>(state, BuiltInMapObjects.Obelisk, 6, 1);
         var session = Start(state, revealAll: false);
         session.EndTurn();
         session.Step(B, Direction.North);
@@ -48,8 +62,8 @@ public partial class LanGameTests
 
     private static (GameSession Session, QuestSite Site) Gate(EventCondition requirement, int secret = 0)
     {
-        var state = Create(Refog, "A...........B........");
-        var site = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 9, 0);
+        var state = Corridor("A...........B........");
+        var site = VerticalGate(state, 9);
         site.Quest = "private-script";
         state.Setup.SetMapEvents(new MapEventSet
         {
@@ -59,7 +73,7 @@ public partial class LanGameTests
                 Quest(new QuestStage(requirement, "private-proposal", [])),
                 new MapEventDefinition("switch", MapEventKind.Hero, [new EnableEventAction(site.Quest, false)]),
             ],
-            Cells = [new EventCell(1, 0, 0, "switch")],
+            Cells = [new EventCell(1, 1, 0, "switch")],
         });
         return (Start(state, revealAll: false), site);
     }
@@ -72,19 +86,21 @@ public partial class LanGameTests
             Assert.Equal(MoveResult.Moved, session.Step(B, Direction.East));
         }
 
-        Assert.False(session.State.Fog.IsInSight(Red, site.Position));
+        Assert.False(session.State.Fog.IsInSight(Red, site.VisitPosition));
         Assert.NotNull(session.State.Memory.Get(Red, site.Id));
         session.EndTurn();
     }
 
     private static void CompareRoutes(GameSession session, GameSession view, QuestSite site, bool through)
     {
-        Assert.Equal(through, RouteRules.WalksOver(session.State, session.State.GetHero(B), site.Position, RouteView.Owner));
-        Assert.Equal(through, RouteRules.WalksOver(view.State, view.State.GetHero(B), site.Position, RouteView.Owner));
-        Assert.Equal(session.Movement.FindPath(B, site.Position)!.Steps, view.Movement.FindPath(B, site.Position)!.Steps);
-        var route = session.Movement.FindPath(B, Beyond);
+        var entrance = site.VisitPosition;
+        var beyond = entrance.Offset(-1, 0);
+        Assert.Equal(through, RouteRules.WalksOver(session.State, session.State.GetHero(B), entrance, RouteView.Owner));
+        Assert.Equal(through, RouteRules.WalksOver(view.State, view.State.GetHero(B), entrance, RouteView.Owner));
+        Assert.Equal(session.Movement.FindPath(B, entrance)!.Steps, view.Movement.FindPath(B, entrance)!.Steps);
+        var route = session.Movement.FindPath(B, beyond);
         Assert.Equal(through, route is not null);
-        Assert.Equal(route?.Steps, view.Movement.FindPath(B, Beyond)?.Steps);
+        Assert.Equal(route?.Steps, view.Movement.FindPath(B, beyond)?.Steps);
     }
 
     [Theory]
@@ -137,7 +153,7 @@ public partial class LanGameTests
         LeaveSite(session, site);
         Assert.Equal(MoveResult.Moved, session.Step(A, Direction.East));
         Assert.False(session.State.MapEvents.IsEnabled(site.Quest!));
-        Assert.False(RouteRules.Passable(session.State, session.State.GetHero(B), site.Position, RouteView.Full));
+        Assert.False(RouteRules.Passable(session.State, session.State.GetHero(B), site.VisitPosition, RouteView.Full));
         using var host = new GameHost(session, [Red]);
         using var client = Join(host);
         var view = client.Session!;
@@ -147,8 +163,8 @@ public partial class LanGameTests
         Pump(host, client);
         view.Execute(new MoveHeroCommand(Red, B, Beyond)).ThrowIfRejected();
         Pump(host, client);
-        Assert.True(session.State.Fog.IsInSight(Red, site.Position));
-        Assert.True(session.State.GetHero(B).Position.X > site.Position.X);
+        Assert.True(session.State.Fog.IsInSight(Red, site.VisitPosition));
+        Assert.True(session.State.GetHero(B).Position.X > site.VisitPosition.X);
         CompareRoutes(session, view, site, through: false);
     }
 
@@ -166,9 +182,9 @@ public partial class LanGameTests
         Assert.Empty(view.State.MapEvents.Variables);
         session.EndTurn();
         Pump(host, client);
-        view.Execute(new MoveHeroCommand(Red, B, site.Position)).ThrowIfRejected();
+        view.Execute(new MoveHeroCommand(Red, B, site.VisitPosition)).ThrowIfRejected();
         Pump(host, client);
-        Assert.Equal(secret == 1, session.State.GetHero(B).Position == site.Position);
+        Assert.Equal(secret == 1, session.State.GetHero(B).Position == site.VisitPosition);
         Assert.Equal(secret == 0, view.State.PendingDecision is not null);
         var entry = Assert.Single(QuestObjective.For(view.State, Red));
         Assert.DoesNotContain("private-variable", entry.Requirement);
@@ -179,8 +195,8 @@ public partial class LanGameTests
     [Fact]
     public void JoiningWithAGate_ToleratesUnknownResourcesAndLargeSplitStacks()
     {
-        var state = Create(Refog, "A...........B........");
-        var gate = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 9, 0);
+        var state = Corridor("A...........B........");
+        var gate = VerticalGate(state, 9);
         gate.Quest = "private-script";
         state.GetHero(B).Army.Set(1, new CreatureStack(BuiltInCreatures.Footman, int.MaxValue));
         var resource = new CompareCondition(new QuantityExpr(Quantity.Resource, "99"), CompareOp.Equal, new NumberExpr(0));
@@ -195,9 +211,9 @@ public partial class LanGameTests
     [Fact]
     public void GatePasses_AreSpecificToTheHeroAndOmitUnseenGates()
     {
-        var state = Create(Refog, "A.C..............B");
-        var gate = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 4, 0);
-        var hidden = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 13, 0);
+        var state = Corridor("A.C..............B");
+        var gate = VerticalGate(state, 4);
+        var hidden = VerticalGate(state, 13);
         gate.Quest = "private-script";
         hidden.Quest = "unseen";
         state.GetHero(C).Attack = 10;
@@ -210,9 +226,12 @@ public partial class LanGameTests
         using var client = Join(host);
         var view = client.Session!;
         Assert.Null(view.State.FindObject(hidden.Id));
-        Assert.False(RouteRules.Passable(view.State, view.State.GetHero(A), gate.Position, RouteView.Owner));
-        Assert.True(RouteRules.Passable(view.State, view.State.GetHero(C), gate.Position, RouteView.Owner));
-        Assert.Equal(session.Movement.FindPath(C, new MapPosition(5, 0))!.Steps, view.Movement.FindPath(C, new MapPosition(5, 0))!.Steps);
+        var remote = Assert.IsType<QuestSite>(view.State.GetObject(gate.Id));
+        Assert.Equal(new Orientation(1), remote.Orientation);
+        Assert.Equal(["B", "V", "B"], remote.Footprint.Rows);
+        Assert.False(RouteRules.Passable(view.State, view.State.GetHero(A), gate.VisitPosition, RouteView.Owner));
+        Assert.True(RouteRules.Passable(view.State, view.State.GetHero(C), gate.VisitPosition, RouteView.Owner));
+        Assert.Equal(session.Movement.FindPath(C, new MapPosition(5, 1))!.Steps, view.Movement.FindPath(C, new MapPosition(5, 1))!.Steps);
     }
 
     [Fact]

@@ -102,12 +102,6 @@ public static class PlaceholderModel
                 parts.Add(new ModelPart(ModelShape.Sphere, new Vector3(0.14f, 0, 0), Vector3.Up * 0.8f, color.Lightened(0.3f)));
                 parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.04f, 1.0f, 0.04f), new Vector3(0.26f, 0.55f, 0), Colors.Silver));
                 break;
-            case MapObjectKind.QuestGate:
-                parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.14f, 0.9f, 0.14f), new Vector3(-0.38f, 0.45f, 0), color));
-                parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.14f, 0.9f, 0.14f), new Vector3(0.38f, 0.45f, 0), color));
-                parts.Add(new ModelPart(ModelShape.Box, new Vector3(0.95f, 0.14f, 0.18f), Vector3.Up * 0.95f, color.Darkened(0.2f)));
-                parts.Add(new ModelPart(ModelShape.Sphere, new Vector3(0.09f, 0, 0), Vector3.Up * 1.1f, Colors.Gold)); // the seal: meet the quest to pass
-                break;
         }
 
         return parts;

@@ -35,9 +35,16 @@ internal sealed class ArenaCheck : IMapCheck
             yield return new(IssueSeverity.Error, Texts.Line("check.arena.no-place"));
         }
 
-        foreach (var place in places.Where(p => !scenario.Map.Contains(p.AttackCell) || !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(p.AttackCell))))
+        foreach (var place in places)
         {
-            yield return new(IssueSeverity.Error, Texts.Line("check.arena.attacker-ground", ("place", place.Definition.Name)), place.Position);
+            if (place.Starts(scenario) is null)
+            {
+                yield return new(IssueSeverity.Error, Texts.Line("check.arena.no-room", ("place", place.Definition.Name)), place.Position);
+            }
+            else if (!scenario.Map.Contains(place.AttackCell) || !scenario.Terrains.IsPassable(scenario.Map.GetTerrain(place.AttackCell)))
+            {
+                yield return new(IssueSeverity.Error, Texts.Line("check.arena.attacker-ground", ("place", place.Definition.Name)), place.Position);
+            }
         }
 
         var rules = scenario.Rules;
@@ -99,7 +106,7 @@ internal sealed class ArenaCheck : IMapCheck
 
             foreach (var direction in DirectionExtensions.All)
             {
-                Visit(position.Step(direction));
+                MapConnectivity.Approach(scenario, reached, position.Step(direction));
             }
         }
 

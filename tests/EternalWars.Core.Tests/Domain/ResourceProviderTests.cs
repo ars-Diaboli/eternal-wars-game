@@ -20,7 +20,7 @@ namespace EternalWars.Core.Tests.Domain;
 /// </summary>
 public class ResourceProviderTests
 {
-    // The provider's 2×2 footprint at (2, 0) puts its entrance at (3, 1); hero A starts below it.
+    // The provider's footprint at (2, 0) puts its entrance at (3, 1); hero A starts below it.
     private static (GameSession Session, ResourceProvider Provider) World(string definition, PlayerId? owner = null)
     {
         var state = Create(".........", ".........", "...A.....", ".........", "C.......B");
@@ -49,7 +49,7 @@ public class ResourceProviderTests
         session.Events.Subscribe<MapObjectFoundEmpty>(events.Add);
         var before = Resources(session).Gold;
 
-        Assert.Equal(MoveResult.Moved, session.Step(A, Direction.North)); // onto the entrance
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.North));
 
         Assert.Equal(Blue, wheel.Owner);
         Assert.Equal(before + 500, Resources(session).Gold);

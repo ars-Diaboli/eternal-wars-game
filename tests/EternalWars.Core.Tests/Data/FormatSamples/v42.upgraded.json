@@ -1,5 +1,5 @@
 {
-  "formatVersion": 52,
+  "formatVersion": 53,
   "name": "Format sample",
   "description": "One object of every kind, for the format tests.",
   "width": 64,
@@ -349,6 +349,7 @@
     },
     {
       "kind": "mine",
+      "legacySite": true,
       "id": 2,
       "definition": "mine.abandoned.crystal",
       "x": 7,
@@ -373,6 +374,7 @@
     },
     {
       "kind": "gateEntrance",
+      "legacySite": true,
       "id": 5,
       "definition": "monolith.entrance",
       "x": 16,
@@ -430,6 +432,7 @@
     },
     {
       "kind": "marketplace",
+      "legacySite": true,
       "id": 11,
       "definition": "marketplace",
       "x": 37,
@@ -438,6 +441,7 @@
     },
     {
       "kind": "provider",
+      "legacySite": true,
       "id": 12,
       "definition": "provider.mystical-garden",
       "x": 40,
@@ -454,6 +458,7 @@
     },
     {
       "kind": "buff",
+      "legacySite": true,
       "id": 14,
       "definition": "buff.clover-field",
       "x": 46,
@@ -462,6 +467,7 @@
     },
     {
       "kind": "training",
+      "legacySite": true,
       "id": 15,
       "definition": "training.arena",
       "x": 49,
@@ -471,6 +477,7 @@
     {
       "kind": "sign",
       "message": "",
+      "legacySite": true,
       "id": 16,
       "definition": "sign",
       "x": 52,
@@ -479,6 +486,7 @@
     },
     {
       "kind": "observatory",
+      "legacySite": true,
       "id": 17,
       "definition": "observatory",
       "x": 55,
@@ -487,6 +495,7 @@
     },
     {
       "kind": "hillFort",
+      "legacySite": true,
       "id": 18,
       "definition": "hill-fort",
       "x": 58,
@@ -495,6 +504,7 @@
     },
     {
       "kind": "townGate",
+      "legacySite": true,
       "id": 19,
       "definition": "town-gate",
       "x": 1,
@@ -503,6 +513,7 @@
     },
     {
       "kind": "factory",
+      "legacySite": true,
       "id": 20,
       "definition": "war-machine-factory",
       "x": 4,
@@ -511,6 +522,7 @@
     },
     {
       "kind": "prison",
+      "legacySite": true,
       "id": 21,
       "definition": "prison",
       "x": 7,
@@ -519,6 +531,7 @@
     },
     {
       "kind": "bank",
+      "legacySite": true,
       "id": 22,
       "definition": "bank.churchyard",
       "x": 10,
@@ -527,6 +540,7 @@
     },
     {
       "kind": "denOfThieves",
+      "legacySite": true,
       "id": 23,
       "definition": "den-of-thieves",
       "x": 13,
@@ -535,6 +549,7 @@
     },
     {
       "kind": "sanctuary",
+      "legacySite": true,
       "id": 24,
       "definition": "sanctuary",
       "x": 16,
@@ -551,6 +566,7 @@
     },
     {
       "kind": "cartographer",
+      "legacySite": true,
       "id": 26,
       "definition": "cartographer.surface",
       "x": 22,
@@ -559,6 +575,7 @@
     },
     {
       "kind": "artifactMerchant",
+      "legacySite": true,
       "id": 27,
       "definition": "artifact-merchant",
       "x": 34,
@@ -567,6 +584,7 @@
     },
     {
       "kind": "refugeeCamp",
+      "legacySite": true,
       "id": 28,
       "definition": "refugee-camp",
       "x": 37,
@@ -575,6 +593,7 @@
     },
     {
       "kind": "altar",
+      "legacySite": true,
       "id": 29,
       "definition": "sacrificial-altar",
       "x": 40,
@@ -583,6 +602,7 @@
     },
     {
       "kind": "sphinx",
+      "legacySite": true,
       "id": 30,
       "definition": "sphinx",
       "x": 43,
@@ -591,6 +611,7 @@
     },
     {
       "kind": "witchHut",
+      "legacySite": true,
       "id": 31,
       "definition": "witch-hut",
       "x": 46,
@@ -599,6 +620,7 @@
     },
     {
       "kind": "shrine",
+      "legacySite": true,
       "id": 32,
       "definition": "shrine.1",
       "x": 49,
@@ -607,6 +629,7 @@
     },
     {
       "kind": "deposit",
+      "legacySite": true,
       "id": 33,
       "definition": "deposit.crystal",
       "x": 52,
@@ -615,6 +638,7 @@
     },
     {
       "kind": "magiWindow",
+      "legacySite": true,
       "id": 34,
       "definition": "magi.window.black",
       "x": 55,
@@ -631,6 +655,7 @@
     },
     {
       "kind": "keymaster",
+      "legacySite": true,
       "id": 36,
       "definition": "keymaster.black",
       "x": 1,
@@ -639,6 +664,7 @@
     },
     {
       "kind": "borderPost",
+      "legacySite": true,
       "id": 37,
       "definition": "border.gate.black",
       "x": 4,
@@ -647,6 +673,7 @@
     },
     {
       "kind": "tavern",
+      "legacySite": true,
       "id": 38,
       "definition": "tavern",
       "x": 7,
@@ -663,6 +690,7 @@
     },
     {
       "kind": "astrologersTower",
+      "legacySite": true,
       "id": 40,
       "definition": "astrologers-tower",
       "x": 13,
@@ -671,6 +699,7 @@
     },
     {
       "kind": "pandorasBox",
+      "legacySite": true,
       "id": 41,
       "definition": "pandoras-box",
       "x": 16,
@@ -679,6 +708,7 @@
     },
     {
       "kind": "questSite",
+      "legacySite": true,
       "id": 42,
       "definition": "seer-hut",
       "x": 19,
@@ -687,6 +717,7 @@
     },
     {
       "kind": "questSite",
+      "legacySite": true,
       "id": 43,
       "definition": "quest.guard",
       "x": 22,
@@ -695,6 +726,7 @@
     },
     {
       "kind": "questSite",
+      "legacySite": true,
       "id": 44,
       "definition": "quest.gate",
       "x": 25,
@@ -703,6 +735,7 @@
     },
     {
       "kind": "skillSchool",
+      "legacySite": true,
       "id": 45,
       "definition": "university",
       "x": 28,
@@ -711,6 +744,7 @@
     },
     {
       "kind": "obelisk",
+      "legacySite": true,
       "id": 46,
       "definition": "obelisk",
       "x": 31,
@@ -719,6 +753,7 @@
     },
     {
       "kind": "combatPlace",
+      "legacySite": true,
       "id": 47,
       "definition": "combat-place",
       "x": 34,

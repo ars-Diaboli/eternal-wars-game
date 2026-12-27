@@ -87,7 +87,7 @@ internal static partial class AiTargetValuers
         (MapObjectKind.MagiWindow, null),
         (MapObjectKind.MagiEye, null),
         (MapObjectKind.KeymasterTent, new KeymasterValuer()),
-        (MapObjectKind.BorderPost, null), // walked through with the key (RouteRules)
+        (MapObjectKind.BorderPost, new BorderPostValuer()),
         (MapObjectKind.MapTavern, null),
         (MapObjectKind.Garrison, new GarrisonValuer()),
         (MapObjectKind.AstrologersTower, null),

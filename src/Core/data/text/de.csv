@@ -2721,7 +2721,7 @@ refusal.not-enough-to-pay,"Nicht genug Rohstoffe, um zu zahlen."
 refusal.entrance-taken,Am Eingang von {town} steht jemand.
 refusal.choose-an-option,Wählt eine der Möglichkeiten.
 refusal.not-a,{object} ist kein Objekt der Art {kind}.
-refusal.hero-not-at,Kein eigener Held steht hier: {object}.
+refusal.hero-not-at,Keiner Eurer Helden besucht gerade {object}.
 refusal.creatures-waiting,Hier warten nur {count} Kreaturen.,Hier wartet nur {count} Kreatur.
 refusal.no-slot-for,{hero} hat keinen freien Platz für {creature}.
 refusal.hero-keeps-stack,{hero} muss mindestens einen Trupp behalten.
@@ -2879,7 +2879,7 @@ refusal.retreat.siege,Die Verteidiger einer Belagerung ziehen sich nicht zurück
 refusal.trade.gold,Gold lässt sich nicht tauschen.
 refusal.trade.positive,Tauscht eine Menge über null.
 refusal.trade.not-a-marketplace,{object} ist kein Marktplatz.
-refusal.trade.hero-at-entrance,Für den Handel auf einem Marktplatz der Karte muss einer Eurer Helden an seinem Eingang stehen.
+refusal.trade.hero-at-entrance,Schickt vor dem Handel einen Helden zu diesem Marktplatz.
 refusal.trade.needs-town,Zum Handeln braucht Ihr eine Stadt mit Marktplatz.
 refusal.trade.too-large,Dieser Handel ist zu groß.
 refusal.trade.gold-by-trades,Gold wird nur gekauft und verkauft.
@@ -3249,9 +3249,9 @@ editor.edit.delete,Löschen
 editor.edit.deleted,{count} Elemente gelöscht,{count} Element gelöscht
 editor.edit.no-thing-selected,Kein Objekt oder Held ausgewählt
 editor.edit.save-selection-stamp,Auswahl als Stempel speichern
-editor.edit.rotate,Szenerie drehen
-editor.edit.mirror,Szenerie spiegeln
-editor.edit.no-scenery-selected,Keine Szenerie ausgewählt
+editor.edit.rotate,Objekte drehen
+editor.edit.mirror,Objekte spiegeln
+editor.edit.no-scenery-selected,Kein geeignetes Objekt ausgewählt
 editor.edit.stamp-unread,Stempel {stamp} nicht lesbar: {error}
 editor.edit.stamp-placing,Stempel {stamp}: Klick setzt ihn; Escape beendet
 editor.edit.object-placing,{object}: Klick auf die Karte setzt es
@@ -3263,8 +3263,8 @@ editor.edit.stamp-name,Stempel {number}
 editor.edit.stamp-not-saved,Stempel ließ sich nicht speichern: {error}
 editor.edit.nothing-to-undo,Nichts rückgängig zu machen
 editor.edit.nothing-to-redo,Nichts zu wiederholen
-editor.edit.mirrored-pieces,{count} Szenerieteile gespiegelt,{count} Szenerieteil gespiegelt
-editor.edit.rotated-pieces,{count} Szenerieteile gedreht,{count} Szenerieteil gedreht
+editor.edit.mirrored-pieces,{count} Objekte gespiegelt,{count} Objekt gespiegelt
+editor.edit.rotated-pieces,{count} Objekte gedreht,{count} Objekt gedreht
 editor.edit.cut-done,{tiles} und {objects} ausgeschnitten; {paste} fügt ein
 editor.edit.copy-done,{tiles} und {objects} kopiert; {paste} fügt ein
 editor.edit.stamp-replaced,Stempel {stamp} ersetzt; der Browser führt ihn unter „Stempel“
@@ -3964,6 +3964,7 @@ editor.object.the-amount,Menge
 editor.object.amount-rolled,"{resource}, Menge bei Spielstart ausgelost"
 editor.object.the-arena,Arena
 editor.object.quest,Quest
+editor.object.arena-marker,"Die Schlacht an Tag 2 findet auf dem Gelände dieser Markierung statt. Halte zwei Nachbarfelder für die Champions frei. Es verteidigt der erste Spieler in der Zugfolge, der am Ende von Tag 1 einen Helden neben der Markierung hat."
 editor.object.arena-battle,"Die Arenaschlacht an Tag 2: Der Verteidiger steht auf dem Eingang {defender}, der Angreifer auf {attacker}, und gekämpft wird auf dem Boden dieses Feldes. Steht am Ende von Tag 1 ein Held auf dem Eingang, ist sein Besitzer der Verteidiger."
 editor.object.arena-battle-not-yet,"Die Arenaschlacht an Tag 2: Der Verteidiger steht auf dem Eingang {defender}, der Angreifer auf {attacker}, und gekämpft wird auf dem Boden dieses Feldes. Steht am Ende von Tag 1 ein Held auf dem Eingang, ist sein Besitzer der Verteidiger. Die Karte ist noch keine Arena (Reiter „Allgemein“)."
 editor.object.creature,Kreatur
@@ -4446,6 +4447,7 @@ template.target.walk,mittlerer Weg
 # What the map editor's checks report, and the fixes they offer
 check.arena.place-unused,"{place}: ohne Wirkung auf einer Karte, die keine Arena ist (Reiter „Allgemein“)."
 check.arena.no-place,Eine Arenakarte braucht einen Kampfplatz: Dort wird die Schlacht an Tag 2 geschlagen.
+check.arena.no-room,"{place} benötigt zwei freie Nachbarfelder für die Champions."
 check.arena.attacker-ground,"{place}: Das Feld des Angreifers liegt auf unbegehbarem Gelände, wo keine Schlacht möglich ist."
 check.arena.conditions-ignored,Die Arena ignoriert die Sieg- und Niederlagebedingungen: Die Schlacht an Tag 2 entscheidet das Spiel.
 check.arena.fewer-than-two-teams,Weniger als zwei Teams beginnen mit einem Helden oder einer Stadt: Niemand kann die Arenaschlacht schlagen.
@@ -4664,8 +4666,8 @@ edit.contents.shrine,Zauber des Schreins setzen
 edit.contents.prisoner,Gefangenen setzen
 edit.scenery.mirror,{object} spiegeln
 edit.scenery.rotate,{object} drehen
-edit.scenery.mirror-many,{count} Szenerieteile spiegeln
-edit.scenery.rotate-many,{count} Szenerieteile drehen
+edit.scenery.mirror-many,{count} Objekte spiegeln
+edit.scenery.rotate-many,{count} Objekte drehen
 edit.teams.lock,Teams sperren
 edit.teams.unlock,Teams entsperren
 edit.teams.counts,Teamzahlen setzen
@@ -4732,7 +4734,7 @@ browse.rule.loot,"Beute, die einmal genommen wird; der Inhalt wird bei Spielbegi
 browse.rule.two-way-gate,"Paarweise verbunden: Wer eines betritt, kommt aus dem anderen heraus."
 browse.rule.gate-entrance,Schickt den Helden zum Ausgang; einen Weg zurück gibt es nicht.
 browse.rule.gate-exit,Hier kommen die Helden aus einem Einwegportal heraus.
-browse.rule.marketplace,Tauscht Rohstoffe; jeder Marktplatz eines Spielers verbessert den Kurs.
+browse.rule.marketplace,Hier handeln Helden zu festen Kursen mit Rohstoffen.
 browse.rule.buff,"Ein Bonus auf Zeit (Moral, Glück, Bewegung oder Mana)."
 browse.rule.training,Ein bleibender Gewinn für den Besucher (Erfahrung oder ein Grundwert).
 browse.rule.sign,Zeigt die Nachricht des Kartenautors.
@@ -4743,7 +4745,7 @@ browse.rule.war-machines,Verkauft Kriegsmaschinen.
 browse.rule.prison,"Hält einen Helden fest, der sich dem Spieler anschließt, der ihn befreit."
 browse.rule.bank,"Eine Wache, die es für einen Lohn zu besiegen gilt; nach vier Wochen füllt sie sich wieder."
 browse.rule.den-of-thieves,Zeigt die Tafel der Diebesgilde zu allen Spielern.
-browse.rule.sanctuary,Ein Held darin kann nicht angegriffen werden.
+browse.rule.sanctuary,"Schützt einen Helden vor Angriffen, bis er weiterzieht oder einen anderen Ort besucht."
 browse.rule.scenery,Versperrt seine Felder; sonst nichts.
 browse.rule.cartographer,Verkauft die Karte seiner Ebene.
 browse.rule.artifact-merchant,"Verkauft sieben Artefakte, jeden Monat neue."
@@ -4759,7 +4761,7 @@ browse.rule.magi-window,Deckt das Land um die Augen seiner Farbe auf.
 browse.rule.magi-eye,Was ein Fenster der Magier derselben Farbe zeigt.
 browse.rule.keymaster-tent,Gibt den Schlüssel seiner Farbe.
 browse.rule.border-stays,"Nur wer den Schlüssel der Farbe hat, darf passieren; es bleibt stehen."
-browse.rule.border-goes,"Nur wer den Schlüssel der Farbe hat, darf passieren; dann verschwindet sie."
+browse.rule.border-goes,Ein Held mit dem passenden Schlüssel kann die Wache fortschicken und den Weg öffnen.
 browse.rule.map-tavern,Hier lassen sich Helden der wöchentlichen Auswahl anwerben.
 browse.rule.garrison,Ein beflaggter Pass mit Truppen darin.
 browse.rule.astrologer,Verrät das Ereignis der nächsten Woche.

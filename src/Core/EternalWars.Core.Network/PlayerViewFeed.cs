@@ -58,7 +58,8 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
         typeof(MapObjectVisited), typeof(MapObjectCollected), typeof(ResourcePileCollected), typeof(ResourcesFound), typeof(MapObjectRemoved),
         typeof(ObeliskVisited), typeof(ObjectOwnerChanged), typeof(MineGuardDefeated),
         typeof(GuardJoined), typeof(ArmyChanged), typeof(GarrisonChanged), typeof(CreaturesRecruited), typeof(DwellingRecruited), typeof(StackUpgraded),
-        typeof(DwellingCreaturesGrew), typeof(TownCreaturesGrew), typeof(TownBuilt), typeof(DwellingBuilt), typeof(HeroHired),
+        // Rehiring changes what VisitLog.ForViewer shows at every site the hero previously visited.
+        typeof(DwellingCreaturesGrew), typeof(TownCreaturesGrew), typeof(TownBuilt), typeof(DwellingBuilt),
         typeof(HeroExperienceGained), typeof(HeroMovementRestored), typeof(HeroManaRestored), typeof(HeroManaSpent),
     };
 
@@ -66,7 +67,7 @@ internal sealed class PlayerViewFeed(GameState state, PlayerId viewer)
     internal static readonly IReadOnlySet<Type> LocalisedCommands = new HashSet<Type>
     {
         typeof(MoveHeroCommand), typeof(StepHeroCommand), typeof(RecruitCommand), typeof(RecruitAtDwellingCommand), typeof(BuildCommand),
-        typeof(BuildDwellingCommand), typeof(UpgradeStackCommand), typeof(MoveTownStackCommand), typeof(MoveStackCommand), typeof(HireHeroCommand),
+        typeof(BuildDwellingCommand), typeof(UpgradeStackCommand), typeof(MoveTownStackCommand), typeof(MoveStackCommand),
     };
 
     private static readonly string[] KindNames = ["game", "player", "object", "hero", "retired", "caravans"];

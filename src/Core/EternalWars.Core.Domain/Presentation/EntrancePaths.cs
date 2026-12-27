@@ -16,7 +16,7 @@ public readonly record struct Doorway(Vector2 Point, Vector2 Facing, int Level, 
 
     public static Doorway Hamlet(Vector2 point, Vector2 facing, int level) => new(point, facing, level, .19f, false);
 
-    /// <summary>Start at the visit tile even if the opening is off centre. A mine's last row is already its forecourt.</summary>
+    /// <summary>Start at the interaction cell even if the opening is off centre or blocked.</summary>
     public static Doorway? Site(KnownObject known, Vector2 facing)
     {
         ArgumentNullException.ThrowIfNull(known);

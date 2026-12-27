@@ -18,7 +18,7 @@ internal sealed partial class Composer
     /// </summary>
     public Placed? Put(string id, int x, int y, Func<MapObjectDocument, MapObjectDocument>? make = null, int reach = 7)
     {
-        var definition = Content.Objects.Get(id);
+        var definition = Plot(id);
         foreach (var at in Outwards(new MapPosition(x, y, Level), reach))
         {
             if (Fits(definition, at))
@@ -240,7 +240,7 @@ internal sealed partial class Composer
         var spot = Approach(placed.Definition, placed.At).FirstOrDefault(Free, new MapPosition(-1, -1, Level));
         if (spot.X >= 0)
         {
-            Monster(spot, power, beasts, classic: false, null);
+            _siteGuards.Add(placed.Id, Monster(spot, power, beasts, classic: false, null));
         }
     }
 

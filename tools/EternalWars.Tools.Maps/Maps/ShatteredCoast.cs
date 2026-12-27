@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer ShatteredCoast()
     {
         var c = new Composer("Shattered Coast",
-            "Four islands, joined by sandbars at low tide and by old portals at any tide. What the sea breaks, it leaves on the reefs.", 96, 96, Water);
+            "Four islands, joined by sandbars at low tide and by old portals at any tide. What the sea breaks, it leaves on the reefs.", 96, 96, Water) { FixedPlots = true };
 
         // The home islands, each with its hills; the middle island; four reefs between.
         foreach (var (x, y) in new[] { (19, 19), (77, 19), (77, 77), (19, 77) })

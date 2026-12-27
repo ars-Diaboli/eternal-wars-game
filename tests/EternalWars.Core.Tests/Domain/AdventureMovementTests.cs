@@ -114,7 +114,9 @@ public class AdventureMovementTests
         foreach (var id in new[] { BuiltInMapObjects.Prison, BuiltInMapObjects.QuestGuard,
             BuiltInMapObjects.ColouredId(BuiltInMapObjects.BorderGuard, ObjectColour.Green) })
         {
-            Assert.False(MapObjectCatalog.Default.Get(id).Footprint.IsAdjacent);
+            var definition = MapObjectCatalog.Default.Get(id);
+            Assert.True(definition.Footprint.IsAdjacent);
+            Assert.False(BuiltInMapObjects.Legacy(definition).Footprint.IsAdjacent);
         }
     }
 

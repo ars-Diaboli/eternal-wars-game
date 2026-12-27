@@ -124,9 +124,9 @@ public class GeographyTests
         var wheel = map.Definition(BuiltInMapObjects.WaterWheel);
         var bank = Landscape.Preference(wheel.Id);
         map.AddRiver(p.Offset(-1, 0), RiverType.Lava);
-        Assert.False(local.Beside(wheel, p, bank));
+        Assert.False(local.Beside(wheel.Footprint, p, bank));
         map.AddRiver(p.Offset(0, -1), RiverType.Clear);
-        Assert.True(local.Beside(wheel, p, bank));
+        Assert.True(local.Beside(wheel.Footprint, p, bank));
         Assert.True(map.Fits(wheel, p));
         Assert.True(local.Weight(p, "scrub") > local.Weight(new(0, 0), "scrub"));
     }

@@ -30,17 +30,17 @@ public class SettlementPlacerTests
     private static int Index(MapTemplate template, string id) => template.Zones.Select((z, i) => (z.Id, i)).First(p => p.Id == id).i;
 
     [Fact]
-    public void TheOutsideEntrance_AcceptsOnlyANeutralStack()
+    public void TheAdjacentMineEntrance_IsOccupiedEvenForANeutralStack()
     {
         var map = Generate(Duel());
         var mine = map.Objects.OfType<Mine>().First();
         var monster = map.Definition(BuiltInMapObjects.Monster);
-        Assert.Equal(mine.Position.Offset(1, 2), mine.VisitPosition);
-        Assert.True(map.Fits(monster, mine.VisitPosition));
-        Assert.False(map.Fits(monster, mine.Position.Offset(1, 1)));
-        Assert.False(map.Fits(map.Definition(BuiltInMapObjects.TreasureChest), mine.VisitPosition));
-        map.Add(new MonsterGuard(map.NextId(), monster, mine.VisitPosition, BuiltInCreatures.Wolf, 10));
+        Assert.Equal(mine.Position.Offset(1, 1), mine.VisitPosition);
+        Assert.Equal(FootprintCell.Adjacent, map.CellAt(mine.VisitPosition));
         Assert.False(map.Fits(monster, mine.VisitPosition));
+        Assert.False(map.Fits(monster, mine.Position.Offset(1, 0)));
+        Assert.False(map.Fits(map.Definition(BuiltInMapObjects.TreasureChest), mine.VisitPosition));
+        Assert.True(map.Fits(monster, mine.VisitPosition.Offset(0, 1)));
     }
 
     [Fact]

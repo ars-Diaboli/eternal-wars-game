@@ -199,7 +199,7 @@ public sealed class HeroArtifactsChangedTests
 
             case "plunder Dragon City":
             {
-                var state = Create("........", "........", "...A....", ".......B");
+                var state = Create("........", "........", "........", "...A....", ".......B");
                 state.GetHero(A).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 80));
                 Add<CreatureBank>(state, BuiltInMapObjects.DragonCity, 2, 0);
                 session = Start(state);

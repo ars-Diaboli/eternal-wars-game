@@ -155,8 +155,8 @@ public sealed partial class HeroMovementService(
                 case HeroEncounter.Own:
                     interactions.Meet(hero, other);
                     return MoveResult.Met;
-                case HeroEncounter.Enemy when Sanctuary.Protects(state, target):
-                    events.Publish(new MapObjectRefused(hero.Id, state.ObjectCellAt(target)!.Value.Object.Id,
+                case HeroEncounter.Enemy when Sanctuary.ShelterAt(state, target) is { } shelter:
+                    events.Publish(new MapObjectRefused(hero.Id, shelter.Id,
                         KeyedLine.Of("refusal.sanctuary", ("hero", other.Name))));
                     return MoveResult.Occupied;
                 case HeroEncounter.Enemy when hero.Army.IsEmpty:
@@ -176,14 +176,15 @@ public sealed partial class HeroMovementService(
             return MoveResult.Blocked;
         }
 
-        // A Quest Guard stops everyone, a Quest Gate those who do not meet its quest: the bump shows or offers the quest (EVT-5).
-        if (QuestRules.Barring(state, hero, target) is { } quest)
+        var cell = state.ObjectCellAt(target);
+        // A blocked walk-on gate shows its quest without charging entry. An adjacent guard
+        // is an ordinary paid interaction, including when a stack protects it.
+        if (cell is not { Cell: FootprintCell.Adjacent } && QuestRules.Barring(state, hero, target) is { } quest)
         {
             interactions.Visit(hero, quest);
             return MoveResult.QuestVisited;
         }
 
-        var cell = state.ObjectCellAt(target);
         var entrance = cell is { Cell: FootprintCell.Visit or FootprintCell.Adjacent } point ? point.Object : null;
 
         // Monsters are attacked from where the hero stands; guards intercept anyone entering their area (ADR-040).
@@ -198,11 +199,11 @@ public sealed partial class HeroMovementService(
             return MoveResult.GuardEncountered;
         }
 
-        // Classic guards defend entry. Area guards also defend an adjacent interaction (ADR-065).
+        // Only loose pickups can be taken from under a classic guard (ADR-065).
         var (firstGuard, area) = FirstGuard(target);
         var adjacent = cell is { Cell: FootprintCell.Adjacent }
             || (!state.AdjacentPickups && firstGuard is not null && entrance?.IsPickup == true);
-        var guard = adjacent ? area : firstGuard;
+        var guard = adjacent && entrance?.IsPickup == true ? area : firstGuard;
         if (guard is not null)
         {
             if (hero.Army.IsEmpty)
@@ -214,26 +215,37 @@ public sealed partial class HeroMovementService(
             return MoveResult.GuardEncountered;
         }
 
-        // Pay for the approach without moving, revealing terrain or triggering arrival effects (ADR-801).
-        if (adjacent && entrance is not null)
-        {
-            var before = hero.MovementPoints;
-            hero.MovementPoints = Math.Max(0, before - cost);
-            if (hero.MovementPoints != before)
-            {
-                events.Publish(new HeroMovementGained(hero.Id, hero.MovementPoints - before, hero.MovementPoints));
-            }
-
-            interactions.Visit(hero, entrance);
-            return state.PendingDecision is null ? MoveResult.CollectedFromAdjacent : MoveResult.DecisionPending;
-        }
-
-        if (entrance?.IsDefendedAgainst(state, hero.Owner) == true && hero.Army.IsEmpty)
+        if (hero.Army.IsEmpty && entrance?.IsDefendedAgainst(state, hero.Owner) == true)
         {
             return MoveResult.NoArmy;
         }
 
-        return Enter(hero, target, cost, passing);
+        return adjacent && entrance is not null ? VisitFromBeside(hero, entrance, cost) : Enter(hero, target, cost, passing);
+    }
+
+    // Pay for the approach without moving, revealing terrain or triggering arrival effects (ADR-801).
+    private MoveResult VisitFromBeside(Hero hero, MapObject entrance, int cost)
+    {
+        if (entrance is Sanctuary && state.Heroes.Any(other => other != hero && other.AdjacentVisit == entrance.Id))
+        {
+            return MoveResult.Occupied;
+        }
+
+        var before = hero.MovementPoints;
+        hero.MovementPoints = Math.Max(0, before - cost);
+        MapObjectVisitors.Approach(state, hero, entrance);
+        if (hero.MovementPoints != before)
+        {
+            events.Publish(new HeroMovementGained(hero.Id, hero.MovementPoints - before, hero.MovementPoints));
+        }
+
+        var origin = hero.Position;
+        interactions.Visit(hero, entrance);
+        return entrance is QuestSite { IsBarrier: true } ? MoveResult.QuestVisited
+            : state.Battle is not null ? MoveResult.BattleStarted
+            : state.PendingDecision is not null ? MoveResult.DecisionPending
+            : hero.Position != origin ? MoveResult.Moved
+            : MoveResult.CollectedFromAdjacent;
     }
 
     private MoveResult Enter(Hero hero, MapPosition target, int cost, bool passing, IReadOnlyList<MapPosition>? flight = null)

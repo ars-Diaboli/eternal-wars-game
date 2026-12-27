@@ -211,7 +211,7 @@ internal sealed partial class Composer
     /// </summary>
     private Placed? Auto(string id, List<MapPosition> tiles, Dictionary<MapPosition, int> steps, ulong seed, int? ring, int spacing, Func<MapObjectDocument, MapObjectDocument>? make = null)
     {
-        var definition = Content.Objects.Get(id);
+        var definition = Plot(id);
         var (vx, vy) = definition.Footprint.VisitOffset;
         var best = Candidates(tiles, seed, 90).Select(entrance => (Entrance: entrance, At: entrance.Offset(-vx, -vy)))
             .Where(c => steps.ContainsKey(c.Entrance) && Fits(definition, c.At) && KeepsOpen(definition, c.At))

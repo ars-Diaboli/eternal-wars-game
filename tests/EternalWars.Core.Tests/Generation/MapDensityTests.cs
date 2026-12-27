@@ -16,7 +16,7 @@ public sealed class MapDensityTests
 
     /// <summary>
     /// West: a pair of trees on (0, 0)–(1, 0), a rock on (0, 3), a chest on (2, 1), a monster on (3, 2), a road on (1, 3)–(3, 3).
-    /// East: an obelisk on (7, 0) (its visit tile (7, 1)) and a gold pile on (9, 3). The wall keeps each half's walks to itself.
+    /// East: a one-cell obelisk on (7, 0) and a gold pile on (9, 3). The wall keeps each half's walks to itself.
     /// </summary>
     private static GameState TwoHalves()
     {
@@ -44,8 +44,8 @@ public sealed class MapDensityTests
         Assert.Equal(new ZoneDensity("west", 20, 11, 3, 2, 1, 0, 1, 13, 20), zones[0]);
         Assert.Equal(20.0 / 13, zones[0].MeanWalk);
 
-        // East: 20 tiles of open ground; the obelisk's two cells and the pile taken. The obelisk is no counted object.
-        Assert.Equal(new ZoneDensity("east", 20, 17, 0, 0, 1, 1, 0, 19, 56), zones[1]);
+        // The obelisk and pile each occupy one cell. Only the obelisk permanently blocks movement.
+        Assert.Equal(new ZoneDensity("east", 20, 18, 0, 0, 1, 1, 0, 19, 56), zones[1]);
         Assert.Equal(3 * 100.0 / 11, zones[0].SceneryShare, 6);
         Assert.Equal(55, zones[0].FillableShare, 6);
         Assert.Equal(5, zones[0].ObjectsPer100, 6);
@@ -68,7 +68,7 @@ public sealed class MapDensityTests
         Assert.All(zones, z => Assert.Null(z.MeanWalk)); // an obelisk is not walked to; no object, no walk
         Assert.All(zones, z => Assert.Equal(0, z.Walkable));
         Assert.Equal(1, zones[1].Obelisks);
-        Assert.Equal(new ZoneDensity(MapDensity.MapName, 40, 34, 2, 1, 0, 1, 0, 0, 0), MapDensity.Total(zones));
+        Assert.Equal(new ZoneDensity(MapDensity.MapName, 40, 35, 2, 1, 0, 1, 0, 0, 0), MapDensity.Total(zones));
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class MapDensityTests
     {
         var total = MapDensity.Total(MapDensity.Measure(TwoHalves(), Halves));
 
-        Assert.Equal(new ZoneDensity(MapDensity.MapName, 40, 28, 3, 2, 2, 1, 1, 32, 76), total);
+        Assert.Equal(new ZoneDensity(MapDensity.MapName, 40, 29, 3, 2, 2, 1, 1, 32, 76), total);
         Assert.Equal(76.0 / 32, total.MeanWalk);
     }
 

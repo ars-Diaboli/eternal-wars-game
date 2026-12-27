@@ -37,7 +37,7 @@ func run():
         for model in site.models:
             if result.has(model.file):
                 continue
-            var view = await capture(site, model.file, catalog)
+            var view = await capture(site, model, catalog)
             if not view:
                 push_error("Could not render " + model.file)
                 quit(1)
@@ -51,8 +51,8 @@ func run():
     print("Rendered all ", result.size(), " models")
     quit()
 
-func capture(site, file, catalog):
-    var asset = load("res://shared/models/objects/" + file + ".glb") as PackedScene
+func capture(site, model, catalog):
+    var asset = load("res://shared/models/objects/" + model.file + ".glb") as PackedScene
     if not asset:
         return null
     var scene = asset.instantiate()
@@ -98,7 +98,6 @@ func capture(site, file, catalog):
     var plan := Vector3.ONE
     var rotation := 0.0
     if site.yard:
-        depth -= 1
         plan.x = minf(1, catalog.yardWidth / size.x)
         plan.z = minf(1, catalog.yardDepth / size.z)
         rotation = deg_to_rad(15)
@@ -107,6 +106,10 @@ func capture(site, file, catalog):
     var turned := Basis(Vector3.UP, -rotation) * Basis.from_scale(plan)
     var span := (Transform3D(turned, Vector3.ZERO) * bounds).size
     var fit := minf(.96 if site.kind == "Town" else 1.0, minf(width / span.x, depth / span.z))
+    if model.layout:
+        var layout = model.layout
+        turned = Basis.from_scale(Vector3(-layout.stretchX if layout.mirrorArt else layout.stretchX, 1, layout.stretchZ))
+        fit = layout.scale
     # Same visual overhang as the pickups in SceneryModels.
     if site.kind == "Artifact":
         fit *= .7
@@ -120,6 +123,16 @@ func capture(site, file, catalog):
     stage.add_child(scene)
     var height := span.y * fit
     var images := []
+    await views(bounds, basis, images)
+    if site.canRotate or site.canMirror:
+        var facing := Basis(Vector3.UP, -PI / 2) if site.canRotate else Basis.from_scale(Vector3(-1, 1, 1))
+        basis = facing * basis
+        piece.transform = Transform3D(basis, -(basis * bounds.get_center()))
+        await views(bounds, basis, images)
+    scene.free()
+    return {"height": height, "images": images}
+
+func views(bounds: AABB, basis: Basis, images: Array):
     for pose in [[0, 49], [38, 38], [180, 46], [0, 90]]:
         var yaw := deg_to_rad(pose[0])
         var pitch := deg_to_rad(pose[1])
@@ -132,9 +145,6 @@ func capture(site, file, catalog):
         await RenderingServer.frame_post_draw
         var image := stage.get_texture().get_image()
         if image.is_invisible():
-            scene.free()
-            return null
+            return
         var packed := image.save_webp_to_buffer(true, .91)
         images.append({"yaw": pose[0], "pitch": pose[1], "size": camera.size, "data": Marshalls.raw_to_base64(packed)})
-    scene.free()
-    return {"height": height, "images": images}

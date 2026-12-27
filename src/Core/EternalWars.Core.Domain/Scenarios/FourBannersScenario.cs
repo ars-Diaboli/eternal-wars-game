@@ -13,7 +13,7 @@ namespace EternalWars.Core.Domain.Scenarios;
 /// <summary>
 /// The third shipped arena map (ADR-180, ADR-758): <b>Four Banners</b>, 41 × 24, two teams of two (Blue and Yellow in the west, Red and Green in
 /// the east), each player with a random town and hero of its faction. Allies share their half and may trade troops; each side's strongest hero
-/// fights. Each half has its own combat place: the first player in turn order with a hero standing on one defends there. The halves mirror each
+/// fights. The first player in turn order with a hero standing beside a combat place defends there. The halves mirror each
 /// other in ground, sites and the cells the scenery takes, while each quarter has a landmark of its own.
 /// </summary>
 public static class FourBannersScenario
@@ -57,7 +57,7 @@ public static class FourBannersScenario
         var sketch = new MapSketch(
             content ?? ContentCatalogs.Default,
             Name,
-            "Arena, two against two. Blue and Yellow hold the west, Red and Green the east, each with a realm of its choosing. Allies share their land and may hand each other troops; on the second day each side's strongest hero fights. Stand on your side's combat place to defend on your own ground.",
+            "Arena, two against two. Blue and Yellow hold the west, Red and Green the east, each with a realm of its choosing. Allies share their land and may hand each other troops. On the second day each side's strongest hero fights. Stand beside your side's combat place to defend on your own ground.",
             MapSketch.MirroredX(West, Wall));
         var west = new TeamId(0);
         var east = new TeamId(1);
@@ -108,7 +108,7 @@ public static class FourBannersScenario
             sketch.Box(9, 16, new BoxContents { Creatures = [new CreatureStack("neutral.troll", 6)] }, new CreatureStack("neutral.bandit", 15));
             sketch.WitchHut(12, 4, BuiltInSkills.Leadership, BuiltInSkills.Logistics);
             sketch.WitchHut(12, 18, BuiltInSkills.Archery, BuiltInSkills.Armor);
-            sketch.Place(BuiltInMapObjects.ShrineId(2), 15, 9);
+            sketch.Place(BuiltInMapObjects.ShrineId(2), 14, 9);
             sketch.Place(BuiltInMapObjects.ShrineId(1), 15, 13);
             sketch.Place(BuiltInMapObjects.Arena, 6, 10);
             sketch.Place(BuiltInMapObjects.Temple, 2, 10);
@@ -130,12 +130,12 @@ public static class FourBannersScenario
     /// </summary>
     private static void WestQuarters(MapSketch sketch) => sketch.Scenery(
         ("ruins.authored-donjon", 15, 1), ("farmyard.harvest-orchard", 11, 0), ("farmyard.harvest-hay-tools", 0, 9), ("farmyard.harvest-stooks", 6, 9),
-        ("deadwood.authored-woodlot-ivy", 14, 6), ("relic.old-millstone", 9, 5), ("bush.small", 10, 6), ("outcrop.ivy-crag", 11, 5), ("farmyard.hay-hurdle", 1, 8),
+        ("deadwood.authored-woodlot-ivy", 14, 6), ("relic.old-millstone", 9, 5), ("bush.small", 0, 7), ("outcrop.ivy-crag", 11, 5), ("farmyard.hay-hurdle", 1, 8),
         ("relic.authored-ancestors", 4, 13), ("hamlet.dyer-cottage", 15, 18), ("flowers.bed", 9, 14), ("relic.authored-verge-milestone", 12, 16));
 
     /// <summary>Dawnspire's fallen hall by a coppiced wood and Duskspire's owl stone by the reed farm, piece for piece the shapes of <see cref="WestQuarters"/>.</summary>
     private static void EastQuarters(MapSketch sketch) => sketch.Scenery(
         ("ruins.authored-hall", 15, 1), ("thicket.authored-woodlot-glade", 11, 0), ("farmyard.skep-shelter", 0, 9), ("farmyard.harvest-plough", 6, 9),
-        ("deadwood.authored-woodlot-arch", 14, 6), ("relic.ivy-column", 9, 5), ("flowers.small", 10, 6), ("outcrop.fern-ledge", 11, 5), ("farmyard.authored-verge-trough", 1, 8),
+        ("deadwood.authored-woodlot-arch", 14, 6), ("relic.ivy-column", 9, 5), ("flowers.small", 0, 7), ("outcrop.fern-ledge", 11, 5), ("farmyard.authored-verge-trough", 1, 8),
         ("relic.authored-owl", 4, 13), ("hamlet.reed-farmstead", 15, 18), ("farmyard.harvest-sunflowers", 9, 14), ("farmyard.authored-verge-wheel", 12, 16));
 }

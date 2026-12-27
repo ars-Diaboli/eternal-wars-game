@@ -182,6 +182,7 @@ public static class GameStateDigest
             var statuses = hero.Statuses.Count == 0 ? "" : $" statuses {string.Join(',', hero.Statuses)}";
             var book = hero.HasSpellBook ? $" book {string.Join(',', hero.Spells.Select(s => $"{s.Key}:{s.Value}"))}" : "";
             book += hero.WarcriesLearned > 0 ? $" warcries {hero.WarcriesLearned}" : "";
+            if (hero.AdjacentVisit is { } site) w.Line($"visitor {hero.Id.Value} at {site.Value}");
             w.Line($"{kind} {hero.Id.Value} owner {hero.Owner.Value} at {hero.Position} mp {hero.MovementPoints}/{hero.MaxMovementPoints} mana {hero.Mana} xp {hero.Experience} stats {hero.Attack}/{hero.Defense}/{hero.SpellPower}/{hero.Knowledge} level {hero.Level}{(hero.WitchHutLevel is { } hut ? $" hut {hut}" : "")} skills {hero.Skills} machines {string.Join(',', hero.WarMachines.Order())} artifacts {hero.Artifacts} army {army}{statuses}{book}");
         }
 
@@ -211,7 +212,8 @@ public static class GameStateDigest
             {
                 var mapObject = objects[(int)(order[i] & uint.MaxValue)];
                 var visits = mapObject.Visits.IsSpent ? $" visits {mapObject.Visits}" : "";
-                w.Line($"object {mapObject.Id.Value} {mapObject.Definition.Id} at {mapObject.Position} {mapObject.DigestState()}{visits}");
+                var facing = mapObject is Objects.Scenery || mapObject.Orientation.IsNone ? "" : $" facing {mapObject.Orientation}";
+                w.Line($"object {mapObject.Id.Value} {mapObject.Definition.Id} at {mapObject.Position} {mapObject.DigestState()}{visits}{facing}");
             }
         }
         finally

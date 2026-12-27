@@ -104,15 +104,7 @@ public static partial class MapConverter
         Codec<DenOfThieves, DenOfThievesDocument>("denOfThieves", (_, d) => d, (_, c) => new DenOfThieves(c.Id, c.Definition, c.Position)),
         Codec<AstrologersTower, AstrologersTowerDocument>("astrologersTower", (_, d) => d, (_, c) => new AstrologersTower(c.Id, c.Definition, c.Position)),
         Codec<Sanctuary, SanctuaryDocument>("sanctuary", (_, d) => d, (_, c) => new Sanctuary(c.Id, c.Definition, c.Position)),
-        Codec<Scenery, SceneryDocument>(
-            "scenery",
-            (scenery, d) => d with
-            {
-                Turns = scenery.Orientation.Turns == 0 ? null : scenery.Orientation.Turns, Mirrored = scenery.Orientation.Mirrored ? true : null,
-            },
-            (d, c) => d.Turns is < 0 or > 3
-                ? throw new FormatException($"Scenery {d.Id} is turned by {d.Turns} quarter turns; it is 0 to 3.")
-                : new Scenery(c.Id, c.Definition, c.Position, new Orientation(d.Turns ?? 0, d.Mirrored ?? false))),
+        Codec<Scenery, SceneryDocument>("scenery", (_, d) => d, (_, c) => new Scenery(c.Id, c.Definition, c.Position)),
         Codec<Cartographer, CartographerDocument>("cartographer", (_, d) => d, (_, c) => new Cartographer(c.Id, c.Definition, c.Position)),
         Codec<ArtifactMerchant, ArtifactMerchantDocument>("artifactMerchant", (_, d) => d, (_, c) => new ArtifactMerchant(c.Id, c.Definition, c.Position)),
         Codec<RefugeeCamp, RefugeeCampDocument>("refugeeCamp", (_, d) => d, (_, c) => new RefugeeCamp(c.Id, c.Definition, c.Position)),
@@ -219,6 +211,10 @@ public static partial class MapConverter
         {
             Id = mapObject.Id.Value, Definition = mapObject.Definition.Id, X = mapObject.Position.X, Y = mapObject.Position.Y, Level = mapObject.Position.Level,
             Name = mapObject.GivenName,
+            Turns = mapObject.Orientation.Turns == 0 ? null : mapObject.Orientation.Turns,
+            Mirrored = mapObject.Orientation.Mirrored ? true : null,
+            LegacySite = BuiltInMapObjects.LegacyShape(mapObject.Definition.Id) is { } original
+                && original.Rows.SequenceEqual(mapObject.Definition.Footprint.Rows) ? true : null,
         };
         return codec.Save(mapObject, blank);
     }
@@ -226,13 +222,18 @@ public static partial class MapConverter
     private static MapObject ToObject(
         MapObjectDocument document, MapObjectCatalog catalog, CreatureCatalog creatures, SpellCatalog spells)
     {
-        if (!catalog.TryGet(document.Definition, out var definition))
+        var vertical = document is CombatPlaceDocument { LegacySite: true, Definition: BuiltInMapObjects.VerticalCombatPlace };
+        if (!catalog.TryGet(vertical ? BuiltInMapObjects.CombatPlace : document.Definition, out var definition))
         {
             throw new FormatException($"Object {document.Id} uses unknown definition '{document.Definition}'.");
         }
 
+        if (document.LegacySite == true)
+        {
+            definition = vertical ? BuiltInMapObjects.LegacyVerticalCombatPlace : BuiltInMapObjects.Legacy(definition);
+        }
         if (document is MineDocument { Compact: true } or DepositDocument { Compact: true }
-            && definition.Footprint == BuiltInMapObjects.MineFootprint)
+            && (definition.Footprint == BuiltInMapObjects.MineFootprint || definition.Footprint == BuiltInMapObjects.OutsideMineFootprint))
         {
             definition = definition with { Footprint = BuiltInMapObjects.CompactMineFootprint };
         }
@@ -248,7 +249,8 @@ public static partial class MapConverter
 
         try
         {
-            return codec.Load(document, context).WithName(document.Name);
+            return codec.Load(document, context).WithName(document.Name)
+                .WithOrientation(new Orientation(document.Turns ?? 0, document.Mirrored ?? false));
         }
         catch (ArgumentException e)
         {

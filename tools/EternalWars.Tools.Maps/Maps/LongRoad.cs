@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer LongRoad()
     {
         var c = new Composer("The Long Road",
-            "From the dunes to the snowline runs one road, a hundred and forty miles of it. Two alliances each hold half, and each wants the other half.", 144, 40, Grass);
+            "From the dunes to the snowline runs one road, a hundred and forty miles of it. Two alliances each hold half, and each wants the other half.", 144, 40, Grass) { FixedPlots = true };
 
         // West to east: sand, steppe, grass, highland, snow.
         c.Blob(Sand, 4, 20, 42, 40, 0.22);

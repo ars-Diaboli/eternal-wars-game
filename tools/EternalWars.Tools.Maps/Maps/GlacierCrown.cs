@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer GlacierCrown()
     {
         var c = new Composer("Glacier Crown",
-            "Three snowbound valleys, one ring of peaks, and a frozen lake inside it where the lights of a dead college still burn.", 80, 80, Snow);
+            "Three snowbound valleys, one ring of peaks, and a frozen lake inside it where the lights of a dead college still burn.", 80, 80, Snow) { FixedPlots = true };
 
         c.Border(Rock, 2.2, 1.0);
         c.Patches(Tundra, 0.14, 10, [Snow]);

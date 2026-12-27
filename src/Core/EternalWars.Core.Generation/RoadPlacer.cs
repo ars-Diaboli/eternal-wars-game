@@ -44,7 +44,8 @@ public static class RoadPlacer
             return;
         }
 
-        var blocked = map.Objects.SelectMany(o => o.OccupiedCells()).Where(c => c.Cell == FootprintCell.Blocked).Select(c => c.Position).ToHashSet();
+        var blocked = map.Objects.SelectMany(o => o.OccupiedCells().Where(c => c.Cell == FootprintCell.Blocked ||
+            (c.Cell == FootprintCell.Adjacent && !o.Definition.IsRemovable))).Select(c => c.Position).ToHashSet();
         var hubs = new MapPosition?[template.Zones.Count];
         for (var zone = 0; zone < template.Zones.Count; zone++)
         {
@@ -161,7 +162,8 @@ public static class RoadPlacer
     /// </summary>
     private static List<MapPosition>? Way(Search search, MapPosition from, MapPosition to)
     {
-        if (from.Level != to.Level || !search.Walkable(from) || !search.Walkable(to))
+        // The search starts at the destination site. A road may end at its door, never pass through it.
+        if (from.Level != to.Level || !search.CanStart(from) || !search.Walkable(to))
         {
             return null;
         }
@@ -256,6 +258,8 @@ public static class RoadPlacer
         public List<int>[] Buckets { get; } = [.. Enumerable.Range(0, Diagonal + MaxGradeCost + Guide + 1).Select(_ => new List<int>())];
 
         public bool Walkable(MapPosition p) => RoadPlacer.Walkable(map, blocked, p);
+
+        public bool CanStart(MapPosition p) => Walkable(p) || (map.Map.Contains(p) && map.CellAt(p) == FootprintCell.Adjacent);
 
         public bool Road(int x, int y, int level) => map.Map.GetRoad(new MapPosition(x, y, level)) != RoadType.None;
 

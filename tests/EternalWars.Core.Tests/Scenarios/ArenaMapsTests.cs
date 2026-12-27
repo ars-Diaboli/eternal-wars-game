@@ -40,12 +40,30 @@ public class ArenaMapsTests
         Assert.True(state.Rules.Arena);
         Assert.Equal(name, state.Map.Name);
         Assert.NotEmpty(state.ObjectsOf<CombatPlace>());
+        Assert.All(state.ObjectsOf<CombatPlace>(), place => Assert.Equal(["A"], place.Footprint.Rows));
         var issues = MapValidator.Validate(state);
         Assert.DoesNotContain(issues, i => i.Severity == IssueSeverity.Error);
         Assert.Empty(issues.Where(i => i.Severity == IssueSeverity.Warning).Select(i => i.Message));
         var restored = TestFormat.RoundTrip(state);
         Assert.Equal(state.Objects.Count, restored.Objects.Count);
         Assert.True(restored.Rules.Arena);
+    }
+
+    [Theory]
+    [InlineData(ProvingGroundsScenario.Name)]
+    [InlineData(FourBannersScenario.Name)]
+    public void MirroredSites_KeepTheSameApproachOnBothSidesAfterSaving(string name)
+    {
+        var state = TestFormat.RoundTrip(Create(name));
+        var middle = state.Map.Width / 2;
+        var west = state.Objects.Where(o => o.Footprint.HasVisit && o.Definition.CanMirror && o.Position.X < middle).ToList();
+        Assert.NotEmpty(west);
+        foreach (var site in west)
+        {
+            var opposite = new MapPosition(state.Map.Width - 1 - site.VisitPosition.X, site.VisitPosition.Y);
+            var east = Assert.Single(state.Objects, o => o.Definition.Id == site.Definition.Id && o.VisitPosition == opposite);
+            Assert.True(east.Orientation.Mirrored);
+        }
     }
 
     [Theory]

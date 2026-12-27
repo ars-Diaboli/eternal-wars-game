@@ -32,25 +32,8 @@ public sealed class Observatory(MapObjectId id, MapObjectDefinition definition, 
 /// lies (<see cref="Orientation"/>, EDIT-6, ADR-252).
 /// </summary>
 public sealed class Scenery(MapObjectId id, MapObjectDefinition definition, MapPosition position, Orientation orientation = default)
-    : MapObject(id, definition, position, MapObjectKind.Scenery)
+    : MapObject(id, definition, position, MapObjectKind.Scenery, orientation)
 {
-    /// <summary>
-    /// How the piece lies: its cells are the definition's footprint mirrored and turned, from <see cref="MapObject.Position"/> as their
-    /// box's top-left tile. It changes only through the game's map index, with the piece's cells (<see cref="MapObject.Relocate"/>, ADR-451).
-    /// </summary>
-    public Orientation Orientation { get; private set; } = orientation;
-
-    /// <inheritdoc/>
-    internal override void Relocate(MapPosition position, Orientation? orientation, MapIndex index)
-    {
-        base.Relocate(position, orientation, index);
-        Orientation = orientation ?? Orientation;
-    }
-
-    /// <inheritdoc/>
-    public override Footprint Footprint => Definition.Footprint.Oriented(Orientation);
-
-    /// <inheritdoc/>
     internal override string DigestState() => Orientation.IsNone ? "" : $"turns {Orientation.Turns} mirrored {Orientation.Mirrored}";
 }
 
@@ -74,8 +57,7 @@ public sealed class AstrologersTower(MapObjectId id, MapObjectDefinition definit
 }
 
 /// <summary>
-/// A sanctuary (ADR-079, MAP-28): a hero standing on its entrance cannot be attacked, so enemies cannot enter while it is occupied. A hero may
-/// stay as long as it likes; one hero at a time (the entrance holds one); nothing else (no healing, no army storage).
+/// A sanctuary (ADR-079, MAP-28) shelters one visiting hero until the hero moves or visits another site.
 /// </summary>
 public sealed class Sanctuary(MapObjectId id, MapObjectDefinition definition, MapPosition position)
     : MapObject(id, definition, position, MapObjectKind.Sanctuary)
@@ -83,12 +65,15 @@ public sealed class Sanctuary(MapObjectId id, MapObjectDefinition definition, Ma
     /// <inheritdoc/>
     internal override string DigestState() => "";
 
-    /// <summary>Whether a hero on <paramref name="position"/> is safe from attack: it is a sanctuary's entrance.</summary>
-    public static bool Protects(GameState state, MapPosition position) =>
-        state.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: Sanctuary };
+    /// <summary>Whether the hero here is protected by a walk-on or adjacent sanctuary.</summary>
+    public static bool Protects(GameState state, MapPosition position) => ShelterAt(state, position) is not null;
+
+    internal static Sanctuary? ShelterAt(GameState state, MapPosition position) =>
+        state.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: Sanctuary shelter } ? shelter
+        : state.HeroAt(position)?.AdjacentVisit is { } id ? state.FindObject(id) as Sanctuary : null;
 }
 
-/// <summary>A hill fort (ADR-068): the hero on its entrance upgrades stacks of tiers 1–3, stack by stack, for 150 % of the upgrade price.</summary>
+/// <summary>A hill fort (ADR-068) lets a visiting hero upgrade stacks of tiers 1–3, stack by stack, for 150 % of the upgrade price.</summary>
 public sealed class HillFort(MapObjectId id, MapObjectDefinition definition, MapPosition position)
     : MapObject(id, definition, position, MapObjectKind.HillFort)
 {
@@ -104,7 +89,7 @@ public sealed class TownGate(MapObjectId id, MapObjectDefinition definition, Map
     internal override string DigestState() => "";
 }
 
-/// <summary>A war machine factory (ADR-068): the hero on its entrance buys its own offensive machine, the cart and the tent at the blacksmith's prices.</summary>
+/// <summary>A war machine factory (ADR-068) sells a visiting hero its offensive machine, the cart and the tent at the blacksmith's prices.</summary>
 public sealed class WarMachineFactory(MapObjectId id, MapObjectDefinition definition, MapPosition position)
     : MapObject(id, definition, position, MapObjectKind.WarMachineFactory)
 {

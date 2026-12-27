@@ -95,6 +95,14 @@ internal static class RouteRules
             (state.HeroAt(tile) is not { } other || !IsKnown(state, hero, other, map.View));
     }
 
+    // A linked one-way portal can be a paid intermediate step followed by a jump,
+    // even though the hero may never stand or land on its entrance.
+    public static bool CanApproachPortal(RouteMap map, Hero hero, MapPosition tile) =>
+        map.CellAt(tile) is { Cell: FootprintCell.Adjacent, Kind: MapObjectKind.OneWayGateEntrance } entrance
+        && (map.View == RouteView.Full || map.State.Fog.IsExplored(hero.Owner, tile))
+        && MovementRules.CheckGround(map.State, tile) == MoveResult.Moved
+        && entrance.Object(map.State)?.TeleportTarget is not null;
+
     /// <summary>Whether the route knows of <paramref name="other"/>: always with <see cref="RouteView.Full"/>, else when the owner can see it.</summary>
     public static bool IsKnown(GameState state, Hero hero, Hero other, RouteView view) => view == RouteView.Full || state.CanSee(hero.Owner, other);
 
@@ -159,15 +167,15 @@ internal static class RouteRules
             return (Onward.Walk, null);
         }
 
-        if (entered.Cell == FootprintCell.Adjacent)
-        {
-            return (Onward.Visit, null);
-        }
-
         // Only gates have a link; it is the map's, so it is read from the gate with that id, a remembered gate's too.
         if (entered.Kind is MapObjectKind.TwoWayGate or MapObjectKind.OneWayGateEntrance && entered.Object(map.State)?.TeleportTarget is not null)
         {
             return (Onward.Teleport, entered.Id);
+        }
+
+        if (entered.Cell == FootprintCell.Adjacent)
+        {
+            return (Onward.Visit, null);
         }
 
         // A mine's own defenders still stop the route. An independent stack is already the top cell.
@@ -221,7 +229,7 @@ internal static class RouteRules
                 return teleported ? Passable(map, hero, step.Position) : TargetKind(map, hero, step.Position) is not null;
             }
 
-            if (!Passable(map, hero, step.Position))
+            if (!Passable(map, hero, step.Position) && !CanApproachPortal(map, hero, step.Position))
             {
                 return false;
             }

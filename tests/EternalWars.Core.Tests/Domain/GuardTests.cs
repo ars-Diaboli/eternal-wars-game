@@ -28,7 +28,7 @@ public class GuardTests
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Seraph, 8));
         MonsterGuard PlaceGuard() => Monster(state, 3, 2, BuiltInCreatures.Wolf, 2, GuardDisposition.Savage);
         var guard = guardFirst ? PlaceGuard() : null;
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 2, 0);
+        var mine = AddLegacy<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 2, 0);
         guard ??= PlaceGuard();
         guard.NeverFlees = true;
         var session = Start(state);
@@ -324,17 +324,21 @@ public class GuardTests
         Assert.Equal(Blue, state.MapEvents.MonstersDefeated[monster.Id]); // an event waiting on it is not left waiting for ever
     }
 
-    [Fact]
-    public void GuardedMine_MustBeBeaten_ThenItIsFlagged()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GuardedMine_MustBeBeaten_ThenItIsFlagged(bool legacy)
     {
         var state = Create("A......", ".......", "......B");
         state.GetHero(A).Army.Set(0, new CreatureStack(BuiltInCreatures.Seraph, 5));
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 2, 0);
+        var id = BuiltInMapObjects.MineId(ResourceType.Gold);
+        var mine = legacy ? AddLegacy<Mine>(state, id, 2, 0) : Add<Mine>(state, id, 2, 0);
         mine.Guard = new GuardStack(BuiltInCreatures.Wolf, 10);
         var session = Start(state);
         var events = Record(session);
         var beyond = new MapPosition(5, 2);
-        Assert.Null(session.Movement.FindPath(A, beyond));
+        // The old entrance occupied the path. With an adjacent entrance the passage stays open.
+        Assert.Equal(legacy, session.Movement.FindPath(A, beyond) is null);
 
         session.MoveTo(A, mine.VisitPosition);
 

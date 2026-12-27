@@ -76,6 +76,19 @@ public class ShippedMapFilesTests
 
     [Theory]
     [MemberData(nameof(Keys))]
+    public void TheSites_UseCurrentFootprintsAndLegalFacings(string key)
+    {
+        var state = Create(key);
+        foreach (var site in state.Objects.Where(o => o.Footprint.HasVisit))
+        {
+            var definition = state.ObjectCatalog.Get(site.Definition.Id);
+            Assert.True(definition.Allows(site.Orientation));
+            Assert.Equal(definition.Footprint.Oriented(site.Orientation).Rows, site.Footprint.Rows);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
     public void TheMap_HasNoProblem_AndEveryPlayerATownAndAHero(string key)
     {
         var state = Create(key);

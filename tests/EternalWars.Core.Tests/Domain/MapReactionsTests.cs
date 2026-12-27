@@ -92,7 +92,7 @@ public class MapReactionsTests
     public void AnIntactNeutralMineStartsWorkOnlyAfterItIsFlagged()
     {
         var state = Create(".........", ".........", ".........", "...A.....", ".........", "........B");
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 2, 0);
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 2, 1);
         var game = Start(state);
         var field = new MapSoundscape();
         field.Listen(state, Blue, 0, new(3, 2), System.Numerics.Vector2.UnitX, 1);
@@ -111,7 +111,7 @@ public class MapReactionsTests
     public void ClearingAMineDistinguishesTheAttackerFromAVisibleBystander()
     {
         var state = Create(".........", ".........", ".........", "...A.....", ".........", "C.......B");
-        var mine = Add<Mine>(state, BuiltInMapObjects.AbandonedMineId(ResourceType.Ore), 2, 0);
+        var mine = Add<Mine>(state, BuiltInMapObjects.AbandonedMineId(ResourceType.Ore), 2, 1);
         state.GetHero(A).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 40));
         var game = Start(state);
         var before = state.Memory.Get(Blue, mine.Id)!;

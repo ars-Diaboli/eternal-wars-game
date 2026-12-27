@@ -51,7 +51,7 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
   The hero stays airborne throughout the move and scouts along the route. Passing over clear ground, a pickup
   or a guard zone does not trigger a visit or a fight. To collect a pickup, land on a neighbouring tile
   and pay for the interaction from there. A direction key over an obstacle continues straight to
-  the first landing. Using a gate requires landing at its entrance.
+  the first landing. Land on a walk-on gate or beside an adjacent one-way entrance to use it.
   On a manual stop or sighting an enemy under refog, the hero lands on the current tile if possible, otherwise on
   the first passable tile ahead on the route. If only the destination allows landing, the move finishes normally.
   A guard covering the landing tile intercepts the hero there.
@@ -62,8 +62,8 @@ HoMM3 rules. No sea travel: water and rock are impassable on foot (ADR-051).
 
 ## Pathfinding
 Routes take the cheapest explored path around visible heroes and blocked object cells. Most entrances end the route.
-Gates continue on the other side. Unguarded mine and deposit entrances cost the normal road or terrain movement and allow
-the route to continue (ADR-599). Every step carries a day index for day markers. Heroes the player can't see don't affect the plan; movement
+Gates continue on the other side. Mine and deposit visits stop beside the site. Only older walk-on mines
+allow travel across the entrance (ADR-803). Every step carries a day index for day markers. Heroes the player can't see don't affect the plan; movement
 stops when it bumps into one.
 
 A route is planned over the objects **as the player remembers them** (ADR-542): what changed out of sight does not show in it. A monster
@@ -106,22 +106,24 @@ travelers’ wagons and mage’s chests. Target the pickup itself. The hero stop
 tile, including diagonals, and pays the normal cost of the final step to interact. The usual last-step
 rule applies. No ground is revealed by the interaction. A chest choice costs nothing extra. A full
 backpack leaves a loose artifact in place. Entering the cleared tile later costs a separate step.
-The [guard rules](#neutral-monsters) still apply. Pandora’s Box, permanent search sites, border guards,
-quest guards and prisons use their own visit rules.
+The [guard rules](#neutral-monsters) still apply. Pandora’s Box, border and quest guards, prisons
+and most service and resource sites also have adjacent entrances. Their own conditions, battles and
+rewards still apply. A one-way portal takes its visitor directly to the exit.
+
+An adjacent service requires a paid visit. Standing beside a shop does not open it. For each player
+the latest visitor at that site uses its services until moving, making another adjacent visit or
+being replaced by another of that player's heroes. An interaction that removes an object clears its cells.
 
 - **Town**: 7×7 with the corners free, entrance bottom-middle (`.BBBBB.`, five rows `BBBBBBB`, `.BBVBB.`; ADR-046, ADR-050). Entering an
   enemy or neutral town fights its garrison, if any, and captures it; an own hero on the entrance is the town's visiting hero.
 - **Marketplace**: opens the trading screen for the hero's owner at a fixed rate ([rates](towns-and-economy.md#marketplace)); not flaggable,
   any number of visits.
-- **Mines and deposits** occupy six blocked tiles. The entrance is one tile below the front centre (`BBB`, `BBB`, `.V.`).
-  A passing hero flags a working mine. Stopping at a deposit prompts the hero to buy it. A mine's own defenders always fight
-  before the first flagging. One neutral stack can stand on the entrance and takes priority until it leaves. Other map objects
-  cannot share that tile. A route uses the guards the player remembers.
-- **Other entrances outside the body** sit below two-way portals, both ends of a one-way portal, town gates, obelisks and vertical
-  combat places. Lean-tos, signs, prisons and horizontal combat places have their entrance on the right. These objects keep
-  their individual visit rules. The lower middle tile is inside the 3×2 footprint for subterranean gates, creature dwellings,
-  marketplaces, hill forts, war machine factories, sanctuaries, artifact merchants, sphinxes, universities, war academies,
-  taverns and creature banks.
+- **Mines and deposits** use a 3×2 yard (`BBB`, `BAB`). Visit the front centre to flag a working
+  mine or buy a deposit. Any defenders fight before the first flagging. The approach outside the
+  yard can hold an independent guard. A deposit or abandoned mine retains its cells on conversion.
+- **Border and quest gates** span three cells with a walk-on passage between the two posts.
+  The editor can turn them across either axis. Asymmetric sites can be mirrored left to right.
+  The [site planner](../technical/asset-pipeline.md#site-footprint-planner) shows every current layout.
 
 <a id="planned-objects-adr-068"></a><a id="second-object-catalogue-adr-069"></a><a id="third-object-catalogue-adr-077"></a>
 ## Shared object rules
@@ -325,7 +327,7 @@ Rules: [shared object rules](#shared-object-rules).
 | Town Gate | Teleports to one of **its owner's towns** (not teammates'), no movement cost, picked from a list; a town with an occupied entrance is listed but unavailable; routes do not plan through it (MAP-12) |
 | War Machine Factory | Sells the hero **its own offensive machine** (ADR-056), the ammo cart and the healing tent at blacksmith prices; not one it already has (MAP-13) |
 | Window / Eye of the Magi | Four colours (red, green, blue, black); a Window reveals **radius 6** around every Eye of its colour, at most **4 Eyes** a colour, every visit (ADR-073). Editor only, never generated |
-| Tavern | Like a **Brotherhood** (4 offers): the hero stands on its entrance, the new hero appears on a free cell next to it (one below by default); refused at the hero limit or with no free cell. Its **own pool**: 4 random heroes of any faction, rolled weekly, shared by all players (ADR-071, TOWN-4) |
+| Tavern | Four offers. The visitor stays beside the entrance. The new hero appears on a free cell next to the entrance, preferring the cell below. Hiring fails at the hero limit or without a free cell. Each tavern rolls its own pool from all factions weekly (ADR-071, TOWN-4). |
 | Garrison | Flagged like a mine and watching the ground around it like one, captured by beating its guards (from the map or generator). The owner's heroes pass both ways and may leave or take creatures; enemies must beat the guards (MAP-19). Generator connection guard |
 | Keymaster's Tent | Four colours; a visit gives the **player** that key. A **border guard** of the colour vanishes after the first key holder passes; a **border gate** stays and lets every key holder through (MAP-20). Generator connection guard |
 
@@ -341,7 +343,7 @@ Rules: [shared object rules](#shared-object-rules).
 | Object | Rules |
 |---|---|
 | Sphinx | One riddle per hero (author's or `riddles.csv`, three answers). Right: a **Major artifact or 5000 experience** (even odds). Wrong: movement ends for the day and **−3 morale** next battle (MAP-27) |
-| Sanctuary | A hero on its entrance **cannot be attacked**, one hero at a time (MAP-28) |
+| Sanctuary | The visiting hero **cannot be attacked** while sheltered. A hero must actually visit to gain protection (MAP-28, ADR-803). |
 | Sacrificial Altar | Necropolis, Inferno, Dungeon heroes sacrifice creatures for **hit points × 2** experience (keeping one); Haven, Sylvan, Academy heroes artifacts for **2000 / 5000 / 10 000** by tier; Stronghold and Bestiary either; any number of times; a whole assembled relic is refused (MAP-29, ADR-121) |
 | Refugee Camp | Each week a random **tier 3–5 base creature** of the playable towns, one week's growth, normal price; not flaggable; unsold creatures leave (MAP-30) |
 | Den of Thieves | The **whole** [Thieves' Guild](towns-and-economy.md#thieves-guild) table on every visit |
@@ -351,7 +353,7 @@ Rules: [shared object rules](#shared-object-rules).
 | Witch Hut | **Two skills** (map-set or rolled); a visit raises one a level, or the same group's next skill where it cannot; **one lesson per hero level** (MAP-34) |
 | University / War Academy | Lessons in the magic schools / the six general groups (never Primal Fury), drawn per hero on its first visit with the level-up weights and kept: up to **2 new groups** (the group's first skill at Basic) and **2 skills of its learned groups** one level up; any number a visit, each **1000 gold + 5 crystal, mercury and sulfur**; learned lessons and new groups past the 6-group limit shown disabled (ADR-139). Generator value 2500, one of each per map |
 | Obelisk | Once per player: opens pieces of the **puzzle map** (below); at most **25** a map (ADR-140) |
-| Combat place | Arena maps only: the day-2 battle is fought here; the defender stands on its entrance, the attacker comes from its blocked attack cell (west, or north in the vertical one); a hero on the entrance makes its owner the defender; otherwise nothing happens and routes go through it ([arena](victory-and-modes.md#game-modes), ADR-158) |
+| Combat place | One blocked marker. On day 2 the champions use available neighbouring positions. See [arena](victory-and-modes.md#game-modes) for defender selection and fallback (ADR-803). |
 
 **The Grail** (ADR-126, ADR-140, MAP-36):
 - **Where**: buried on diggable ground at least **10 cells from every edge** (maps under 24×24 have none), placed by the author or drawn at

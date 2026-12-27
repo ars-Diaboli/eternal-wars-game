@@ -470,7 +470,7 @@ public partial class MapObjectsView : Node3D
         foreach (var (source, part) in model.Parts)
         {
             var transform = place * part;
-            var mesh = isScenery ? _scenery.ForInstance(source, transform) : source;
+            var mesh = _scenery.ForInstance(source, transform);
             var finish = MapReactions.IsResourceSite(known.Definition) ? Sites.SiteFinish(mesh) ?? model.Material : model.Material;
             var look = RegionBatches.MeshLook(mesh, finish, model);
             var sculpted = tier.HasValue && mesh.SurfaceGetMaterial(0) is ShaderMaterial;

@@ -33,13 +33,21 @@ public class QuestTests
     private static (GameSession Session, QuestSite Site) World(string definition, int x, int y, MapEventSet events, params string[] rows)
     {
         var state = Create(rows.Length > 0 ? rows : ["......", "A.....", "......", ".....B"]);
-        var site = Add<QuestSite>(state, definition, x, y);
+        var site = definition == BuiltInMapObjects.QuestGate ? GateAcrossRoad(state, x, y) : Add<QuestSite>(state, definition, x, y);
         site.Quest = "quest";
         state.Setup.SetMapEvents(events);
         var session = Start(state);
         Gold(session, Blue, 0);
         Gold(session, Red, 0);
         return (session, site);
+    }
+
+    private static QuestSite GateAcrossRoad(GameState state, int x, int y)
+    {
+        var gate = new QuestSite(state.NextObjectId(), MapObjectCatalog.Default.Get(BuiltInMapObjects.QuestGate), new MapPosition(x, y - 1));
+        gate.WithOrientation(new Orientation(1));
+        state.AddObject(gate);
+        return gate;
     }
 
     private static void Gold(GameSession session, PlayerId player, int gold) => session.State.GetPlayer(player).Resources = new ResourceSet(Gold: gold);
@@ -61,7 +69,7 @@ public class QuestTests
         var (session, site) = World(BuiltInMapObjects.SeerHut, 2, 0, Quest(stage));
 
         session.MoveTo(A, site.VisitPosition);
-        Assert.Equal(site.VisitPosition, session.State.GetHero(A).Position);
+        Assert.Equal(new MapPosition(2, 2), session.State.GetHero(A).Position);
         var shown = Pending(session);
         Assert.Equal("Bring me 100000 gold.", shown.Text);
         Assert.False(shown.IsQuestion);
@@ -78,8 +86,7 @@ public class QuestTests
         Assert.Equal(site.VisitPosition, objective.Destination(session.State, Blue));
         Assert.Empty(QuestObjective.For(session.State, Red));
 
-        session.Step(A, Direction.South);
-        session.Step(A, Direction.North);
+        session.MoveTo(A, site.VisitPosition);
         Assert.Equal("Still no gold?", Pending(session).Text);
         Answer(session);
         Assert.Equal(0, site.Stage);
@@ -112,8 +119,7 @@ public class QuestTests
         Assert.Equal(Asked + 50, Resources(session, Blue).Gold);
         Assert.Equal(0, site.Stage);
 
-        session.Step(A, Direction.South);
-        session.Step(A, Direction.North);
+        session.MoveTo(A, site.VisitPosition);
         Answer(session, 0);
         Assert.Equal((50, 5), (Resources(session, Blue).Gold, Resources(session, Blue).Crystal));
         Assert.Equal(1, site.Stage);
@@ -129,7 +135,7 @@ public class QuestTests
         var (session, site) = World(BuiltInMapObjects.SeerHut, 2, 0, Quest(PayGold("Bring me 100000 gold.")));
         session.MoveTo(A, site.VisitPosition); // Blue cannot pay: the quest goes into Blue's log
         Answer(session);
-        session.Step(A, Direction.South); // off the entrance, out of Red's way
+        session.Step(A, Direction.South); // out of Red's way
         session.EndTurn();
 
         Gold(session, Red, Asked);
@@ -152,8 +158,7 @@ public class QuestTests
 
         var empty = new List<MapObjectFoundEmpty>();
         session.Events.Subscribe<MapObjectFoundEmpty>(empty.Add);
-        session.Step(B, Direction.East);
-        session.Step(B, Direction.West);
+        session.MoveTo(B, site.VisitPosition);
         Assert.Null(session.State.PendingDecision);
         Assert.Single(empty);
     }
@@ -277,7 +282,7 @@ public class QuestTests
         var beyond = new MapPosition(4, 1);
 
         Assert.Null(session.Movement.FindPath(A, beyond));
-        Assert.Equal(MoveResult.QuestVisited, session.MoveTo(A, site.Position).StopReason);
+        Assert.Equal(MoveResult.QuestVisited, session.MoveTo(A, site.VisitPosition).StopReason);
         Assert.Equal("Only the rich pass.", Pending(session).Text);
         Answer(session);
         Assert.False(Assert.Single(session.State.MapEvents.QuestLog(Blue)).Done);
@@ -295,12 +300,12 @@ public class QuestTests
     public void AQuestObjectWithoutAQuest_StandsEmptyOrBarsEveryone_AndTheValidatorWarns()
     {
         var state = Create(Walled);
-        var gate = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 2, 1);
+        var gate = GateAcrossRoad(state, 2, 1);
         Assert.Contains(MapValidator.Validate(state), i => i.Severity == IssueSeverity.Warning && i.Message.Contains("no quest", StringComparison.Ordinal));
         var session = Start(state);
 
         Assert.Null(session.Movement.FindPath(A, new MapPosition(4, 1)));
-        Assert.Equal(MoveResult.QuestVisited, session.MoveTo(A, gate.Position).StopReason);
+        Assert.Equal(MoveResult.QuestVisited, session.MoveTo(A, gate.VisitPosition).StopReason);
         Assert.Null(session.State.PendingDecision);
     }
 
@@ -322,8 +327,7 @@ public class QuestTests
         Assert.Equal("Bring me the relic.", Pending(session).Text);
         Answer(session);
 
-        session.Step(A, Direction.South);
-        session.Step(A, Direction.North);
+        session.MoveTo(A, site.VisitPosition);
         Answer(session, 0);
         Assert.DoesNotContain(artifact, hero.Artifacts.Backpack);
         Assert.True(Assert.Single(session.State.MapEvents.QuestLog(Blue)).Done);

@@ -56,10 +56,12 @@ they become. Portal destinations, Magi eyes and combat places use their cells fo
    with an unchanged catalog and unchanged models.
 2. Select a site, then choose **Top** for a north-up plan. Each variant shares its
    definition's rows, including all artifacts of the same tier. The model stays at its reference size over the proposed grid.
+   Use **Mirror** to preview an asymmetric site or **Vertical** for a permanent border or quest gate.
+   The model and grid turn together. Clicking the preview edits the matching cell in the original plan.
    Views use level ground, the authored building orientation and a 15° mine yard.
    Resource piles use a representative 37.5° turn, reversed for lumber.
-   The standard mine approach occupies the last row (ADR-599). Compact legacy mines
-   remain a map compatibility case. Static previews omit animation and terrain effects.
+   The 3×2 yard includes the adjacent interaction cell in its front row.
+   Static previews omit animation and terrain effects.
 3. Choose **Walk on** (**V**) or **Adjacent** (**A**) to change the entrance in place.
    Heroes stand on **V** or pay the final step cost from beside a blocked **A** (ADR-802).
    **Move entrance** (**E**) relocates it on either grid and frees its previous cell.
@@ -68,8 +70,10 @@ they become. Portal destinations, Magi eyes and combat places use their cells fo
    from the left or top. Visit coordinates count from column 1, row 1 in the upper left.
    Undo and redo apply to the selected site's grid.
 4. Add notes, mark reviewed and export JSON for handoff. Browser storage depends on
-   the profile and file location. Import a saved plan to resume elsewhere. Older persistent-only
-   drafts start the removable entries at their catalog defaults. Export to save the expanded plan. Run
+   the profile and file location. Import a saved plan to resume elsewhere. Version 3 plans
+   keep one combat place. Earlier drafts import against their original catalog, dropping the
+   retired vertical combat place and trimming the approved empty row on the ore mine and Sphinx.
+   Missing removable entries in version 1 take their catalog defaults. Run
    `dotnet run --file tools/site-footprints.cs -- --check "<plan.json>"` to check the
    IDs and original rows against the current catalog and validate proposed rows with
    [Footprint](../../src/Core/EternalWars.Core.Domain/Objects/Footprint.cs). Differences
@@ -134,9 +138,11 @@ and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
 
 Run `python tools/site-models.py .shots/sites --group wayposts --group schools`.
 The four removable border guards and the quest guard use [paired posts](../../tools/site_ironwork.py).
-The [prison](../../tools/site_prison.py) occupies the west cell of a two-cell footprint.
-Only paving crosses into the east visit. Check both raw bounds and the centred, turned
-placement with `ModelTextureFilesTests`.
+The [prison](../../tools/site_prison.py) fits a single blocked interaction cell. Preserve the
+east paving on the source mesh for legacy maps with a walk-on entrance. Permanent border
+and quest gates use one model for both axes. The posts stand on the two blocked tiles so
+the rider can pass through the middle. Check the source mesh and the fitted placement on
+current and legacy footprints with `ModelTextureFilesTests`.
 
 The six models in `object_finishes.IRONWORK` use the shared site imports. On the prepared
 map mesh, `ObjectMaterials` selects `rural_timber_wagon_fields` for Timber (upper left),

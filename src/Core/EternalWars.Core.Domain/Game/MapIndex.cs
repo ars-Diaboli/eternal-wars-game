@@ -336,7 +336,7 @@ internal readonly record struct ObjectMove(MapObject Object, MapPosition To, Ori
     /// <summary>The cells the object takes after the move.</summary>
     public IEnumerable<(MapPosition Position, FootprintCell Cell)> Cells()
     {
-        var footprint = Orientation is { } turn && Object is Scenery ? Object.Definition.Footprint.Oriented(turn) : Object.Footprint;
+        var footprint = Orientation is { } turn ? Object.Definition.Footprint.Oriented(turn) : Object.Footprint;
         var to = To;
         return footprint.OccupiedCells.Select(c => (to.Offset(c.Dx, c.Dy), c.Cell));
     }

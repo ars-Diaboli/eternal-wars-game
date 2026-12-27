@@ -192,18 +192,19 @@ public sealed class SelectionEditor
     }
 
     /// <summary>
-    /// Turns the selected scenery a quarter turn clockwise as one undo step (<see cref="ObjectEditor.Rotate"/>); the other selected
-    /// things stay as they are. <see cref="EditResult.InvalidTarget"/> when no scenery is selected.
+    /// Turns the eligible selected objects a quarter turn clockwise as one undo step (<see cref="ObjectEditor.Rotate"/>); the other selected
+    /// things stay as they are. <see cref="EditResult.InvalidTarget"/> when no object qualifies.
     /// </summary>
-    public EditResult Rotate() => _objects.Rotate(SelectedScenery());
+    public EditResult Rotate() => _objects.Rotate(Turnable(false));
 
-    /// <summary>Mirrors the selected scenery left to right as one undo step (<see cref="ObjectEditor.Mirror"/>).</summary>
-    public EditResult Mirror() => _objects.Mirror(SelectedScenery());
+    /// <summary>Mirrors the eligible selected objects left to right as one undo step (<see cref="ObjectEditor.Mirror"/>).</summary>
+    public EditResult Mirror() => _objects.Mirror(Turnable(true));
 
-    /// <summary>Whether the selected scenery can be turned (<paramref name="mirror"/>: mirrored), and the cells it would take.</summary>
-    public MoveCheck CheckTurn(bool mirror = false) => _objects.CheckTurn(SelectedScenery(), mirror);
+    /// <summary>Whether the eligible selected objects can be turned (<paramref name="mirror"/>: mirrored), and the cells it would take.</summary>
+    public MoveCheck CheckTurn(bool mirror = false) => _objects.CheckTurn(Turnable(mirror), mirror);
 
-    private List<MapObjectId> SelectedScenery() => [.. Objects().OfType<Scenery>().Select(s => s.Id)];
+    public List<MapObjectId> Turnable(bool mirror) =>
+        [.. Objects().Where(s => mirror ? s.Definition.CanMirror : s.Definition.CanRotate).Select(s => s.Id)];
 
     /// <summary>The layers changed: what is of a kind now hidden or locked leaves the selection.</summary>
     internal void KeepEditable()

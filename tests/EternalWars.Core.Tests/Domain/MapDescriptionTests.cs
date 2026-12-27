@@ -57,9 +57,9 @@ public class MapDescriptionTests
         var state = Mines(out _, out _, out var free);
         var session = Start(state);
 
-        Assert.True(session.MoveTo(A, free.VisitPosition).Arrived);
+        session.Visit(A, free);
 
-        var said = MapDescriptions.Of(state, Blue, free); // its visit cell now shows the hero
+        var said = MapDescriptions.Of(state, Blue, free);
         Assert.Equal((Blue as PlayerId?, null, "Yours: +2 ore a day"), (free.Owner, said.Holder, said.Status));
     }
 

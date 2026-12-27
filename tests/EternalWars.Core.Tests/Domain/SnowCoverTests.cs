@@ -56,11 +56,14 @@ public class SnowCoverTests
         Assert.Equal(expected, SnowCover.Applies(map, site, new MapPosition(1, 1), site.Footprint));
     }
 
-    [Fact]
-    public void AWintryApproachDoesNotBreakATieUnderTheMine()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AWintryApproachDoesNotBreakATieUnderTheMine(bool legacy)
     {
         var map = TestWorld.Create("...", "...", "...").Map;
         var site = MapObjectCatalog.Default.Get("mine.ore");
+        if (legacy) site = BuiltInMapObjects.Legacy(site);
         bool Covered() => SnowCover.Applies(map, site, new MapPosition(0, 0), site.Footprint);
         map.SetTerrain(new MapPosition(1, 2), TerrainType.Snow);
         for (var x = 0; x < 3; x++)

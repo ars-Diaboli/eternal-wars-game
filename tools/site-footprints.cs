@@ -32,11 +32,23 @@ if (args is not ([] or ["--godot", _] or ["--pack"]))
 }
 
 Directory.CreateDirectory(output);
+var bounds = new Dictionary<string, (float Width, float Depth)>();
 foreach (var file in models)
 {
     using var stream = File.OpenRead(Path.Combine(modelFolder, file + ".glb"));
     using var reader = new BinaryReader(stream);
     if (reader.ReadUInt32() != 0x46546C67) throw new InvalidDataException($"Missing model data for {file}. Check Git LFS.");
+    // The site exporter writes a single centred mesh. Fit every regional variant
+    // with the game's own placement rules before passing it to Godot.
+    stream.Position = 12;
+    var length = reader.ReadInt32();
+    if (reader.ReadUInt32() != 0x4E4F534A) throw new InvalidDataException($"Missing glTF JSON for {file}.");
+    using var gltf = JsonDocument.Parse(reader.ReadBytes(length));
+    var root = gltf.RootElement;
+    var points = root.GetProperty("meshes")[0].GetProperty("primitives").EnumerateArray()
+        .Select(p => root.GetProperty("accessors")[p.GetProperty("attributes").GetProperty("POSITION").GetInt32()]).ToList();
+    float Span(int axis) => points.Max(p => p.GetProperty("max")[axis].GetSingle()) - points.Min(p => p.GetProperty("min")[axis].GetSingle());
+    bounds[file] = (Span(0), Span(2));
 }
 
 var manifest = JsonSerializer.Serialize(new
@@ -45,8 +57,15 @@ var manifest = JsonSerializer.Serialize(new
     yardDepth = ResourceModelLayout.YardDepth,
     sites = catalog.Select(d => new
     {
-        d.Id, d.Name, kind = d.Kind.ToString(), group = Group(d), removable = Removable(d), d.Footprint.Rows, d.Becomes,
-        yard = d.Footprint == BuiltInMapObjects.MineFootprint, models = Models(d)
+        d.Id, d.Name, kind = d.Kind.ToString(), group = Group(d), removable = d.IsRemovable, d.Footprint.Rows, d.Becomes,
+        d.CanMirror, d.CanRotate, legacyRows = BuiltInMapObjects.Legacy(d).Footprint.Rows,
+        yard = d.Footprint == BuiltInMapObjects.MineFootprint,
+        models = Models(d).Select(m => new
+        {
+            m.file, m.label,
+            layout = BuildingLayout.Applies(d)
+                ? BuildingLayout.Fit(d, bounds[m.file].Width, bounds[m.file].Depth, 0) : (BuildingLayout?)null
+        })
     })
 }, json);
 var input = Path.Combine(output, "catalog.json");
@@ -63,7 +82,7 @@ else
     var start = new ProcessStartInfo(godot)
     {
         ArgumentList = { "--path", "src/Apps/EternalWars.Game", "--audio-driver", "Dummy",
-            "--disable-vsync", "--resolution", "640x640", "--quit-after", (models.Length * 5 + 60).ToString(CultureInfo.InvariantCulture),
+            "--disable-vsync", "--resolution", "640x640", "--quit-after", (models.Length * 9 + 60).ToString(CultureInfo.InvariantCulture),
             "--script", Path.GetFullPath(source + "/render.gd"),
             "--", output }
     };
@@ -76,10 +95,12 @@ else
 var refs = File.ReadAllText(pictures);
 using (var views = JsonDocument.Parse(refs))
 {
-    foreach (var file in models)
+    foreach (var site in catalog)
+    foreach (var (file, _) in Models(site))
     {
         var entry = views.RootElement.GetProperty(file);
-        if (entry.GetProperty("images").GetArrayLength() != 4) throw new InvalidDataException($"Incomplete views for {file}.");
+        var count = site.CanRotate || site.CanMirror ? 8 : 4;
+        if (entry.GetProperty("images").GetArrayLength() != count) throw new InvalidDataException($"Incomplete views for {file}.");
     }
 }
 
@@ -94,21 +115,12 @@ Console.WriteLine($"{catalog.Length} sites, {models.Length} models. Open {page}"
 static bool Include(MapObjectDefinition site) =>
     site.Footprint.HasVisit && site.Kind is not (MapObjectKind.Dwelling or MapObjectKind.Monster);
 
-static bool Removable(MapObjectDefinition site) => site.Kind switch
-{
-    MapObjectKind.ResourcePile or MapObjectKind.Artifact or MapObjectKind.TreasureChest
-        or MapObjectKind.PandorasBox or MapObjectKind.Prison or MapObjectKind.QuestGuard => true,
-    MapObjectKind.Loot => site.Loot is { } loot && LootRules.Vanishes(loot),
-    MapObjectKind.BorderPost => !site.Stays,
-    _ => false,
-};
-
 static string Group(MapObjectDefinition site) => site.Kind switch
 {
     MapObjectKind.ResourcePile => "Resource piles",
     MapObjectKind.Artifact => "Artifacts",
     MapObjectKind.TreasureChest or MapObjectKind.PandorasBox => "Chests & loot",
-    MapObjectKind.Loot when Removable(site) => "Chests & loot",
+    MapObjectKind.Loot when site.IsRemovable => "Chests & loot",
     MapObjectKind.Prison or MapObjectKind.QuestGuard => "Guards & prisons",
     MapObjectKind.BorderPost when !site.Stays => "Guards & prisons",
     MapObjectKind.Mine or MapObjectKind.Deposit => "Mines & deposits",
@@ -149,9 +161,13 @@ static void Check(string path, MapObjectDefinition[] catalog, JsonSerializerOpti
 {
     if (new FileInfo(path).Length > 4_000_000) throw new InvalidDataException("File too large for a footprint plan.");
     var plan = JsonSerializer.Deserialize<Plan>(File.ReadAllText(path), json);
-    if (plan?.Version == 1) catalog = catalog.Where(site => !Removable(site)).ToArray();
-    if (plan is not { Version: 1 or 2, Sites: not null } || plan.Sites.Length != catalog.Length)
-        throw new InvalidDataException("Expected a complete version 1 or 2 site footprint plan.");
+    if (plan?.Version is 1 or 2)
+    {
+        catalog = [.. catalog.Select(BuiltInMapObjects.Legacy), BuiltInMapObjects.LegacyVerticalCombatPlace];
+    }
+    if (plan?.Version == 1) catalog = catalog.Where(site => !site.IsRemovable).ToArray();
+    if (plan is not { Version: 1 or 2 or 3, Sites: not null } || plan.Sites.Length != catalog.Length)
+        throw new InvalidDataException("Expected a complete version 1, 2 or 3 site footprint plan.");
     var proposals = new Dictionary<string, Proposal>(StringComparer.Ordinal);
     foreach (var item in plan.Sites)
     {

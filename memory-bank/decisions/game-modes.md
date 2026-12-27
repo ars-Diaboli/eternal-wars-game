@@ -302,7 +302,7 @@ ADR-101's main menu (UI-2). Choices made here are marked *(choice)*.
 
 ### ADR-158: The arena's core rules (ADR-097, ADR-100, ARN-1, ARN-2, 2026-11-09)
 **Status**: implemented (2026-11-09): the roadmap's arena "Core" item. Map format **v38**. The game app, the AI's preparation, the editor and
-the shipped maps are the arena's other roadmap items.
+the shipped maps are the arena's other roadmap items. [ADR-803](adventure-map.md#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27) supersedes combat place deployment for new sites.
 
 - **The switch**: `ScenarioRules.Arena` (`rules.arena` in the map, omitted = off). On an arena map `GameFlowService` checks nothing but the
   arena battle: the victory and defeat conditions, the last team standing and the elimination do not count, so nobody is out before the

@@ -181,15 +181,16 @@ public partial class LanGameTests
         Assert.False(view.IsSimultaneous);
 
         screen.Walks.Walk(Red, B, own.VisitPosition);
-        foreach (var direction in new[] { Direction.West, Direction.East, Direction.West, Direction.NorthWest, Direction.South })
+        foreach (var direction in new[] { Direction.West, Direction.East, Direction.West, Direction.NorthWest, Direction.East })
         {
             session.Execute(new StepHeroCommand(Blue, A, direction)).ThrowIfRejected();
             screen.Play(1);
         }
 
-        Assert.Equal(5, steps.Count(s => s.Hero == A)); // in the client's sight all the while
-        Assert.Equal([1d, 1, 1], screen.Starts.Zip(screen.Starts.Skip(1), (first, second) => second - first));
-        Assert.Equal(own.VisitPosition, session.State.GetHero(B).Position);
+        Assert.Equal(4, steps.Count(s => s.Hero == A)); // the paid visit has no stride
+        Assert.Equal([1d, 1], screen.Starts.Zip(screen.Starts.Skip(1), (first, second) => second - first));
+        Assert.Equal(own.VisitPosition.X + 1, session.State.GetHero(B).Position.X);
+        Assert.Equal(session.State.GetHero(B).Position, view.GetHero(B).Position);
         Assert.Equal([(theirs.Id, false), (own.Id, true)], visits);
     }
 

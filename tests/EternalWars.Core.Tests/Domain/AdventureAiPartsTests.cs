@@ -216,23 +216,18 @@ public class AdventureAiPartsTests
     [InlineData("quest")]
     public void TheThreatMap_DoesNotReachPastAGateTheEnemyCannotPass(string gate)
     {
-        var state = Create("A" + new string('.', 18) + "B");
+        var state = Create(new string('#', 20), "A" + new string('.', 18) + "B", new string('#', 20));
         state.GetHero(B).Army.Set(0, new CreatureStack(BuiltInCreatures.Champion, 10));
-        if (gate == "border")
-        {
-            Add<BorderPost>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.BorderGate, ObjectColour.Green), 12, 0); // B holds no key
-        }
-        else
-        {
-            Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 12, 0); // no quest: it bars every hero
-        }
+        var site = gate == "border" ? BuiltInMapObjects.ColouredId(BuiltInMapObjects.BorderGate, ObjectColour.Green) : BuiltInMapObjects.QuestGate;
+        var definition = MapObjectCatalog.Default.Get(site);
+        state.AddObject(MapObject.Create(state.NextObjectId(), definition, new MapPosition(12, 0)).WithOrientation(new Orientation(1)));
 
         var ai = Context(Start(state));
         var threats = new ThreatMap(ai);
         var power = ai.ArmyPower(ai.Seen(state.GetHero(B)));
 
-        Assert.Equal(power, threats.Danger(Blue, new MapPosition(14, 0)));
-        Assert.Equal(0, threats.Danger(Blue, new MapPosition(11, 0)));
+        Assert.Equal(power, threats.Danger(Blue, new MapPosition(14, 1)));
+        Assert.Equal(0, threats.Danger(Blue, new MapPosition(11, 1)));
     }
 
     [Fact]

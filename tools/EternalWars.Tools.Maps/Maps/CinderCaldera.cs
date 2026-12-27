@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer CinderCaldera()
     {
         var c = new Composer("Cinder Caldera",
-            "Four forts stand on the slopes of Old Morrow. The mountain has been quiet for a hundred years, and it is tired of being quiet.", 72, 72, Lava);
+            "Four forts stand on the slopes of Old Morrow. The mountain has been quiet for a hundred years, and it is tired of being quiet.", 72, 72, Lava) { FixedPlots = true };
 
         c.Patches(Wasteland, 0.38, 11, [Lava]);
         c.Patches(RockyGround, 0.10, 8, [Lava]);

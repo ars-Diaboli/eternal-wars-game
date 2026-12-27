@@ -9,6 +9,9 @@ namespace EternalWars.Core.Domain.Objects;
 /// </summary>
 public static class MapObjectKinds
 {
+    /// <summary>Placement and removal policies that depend on the kind, alongside its footprint.</summary>
+    public enum SiteRole { Ordinary, Fixed, Gate, Border, Removable }
+
     /// <summary>The only allowed overlap is a neutral stack on the visit cell of a resource site (ADR-599).</summary>
     public enum EntranceRole { Exclusive, ResourceSite, Guard }
 
@@ -17,7 +20,7 @@ public static class MapObjectKinds
     /// (<see cref="EndsRoute"/>).
     /// </summary>
     public sealed record Entry(MapObjectKind Kind, Type Type, Func<MapObjectId, MapObjectDefinition, MapPosition, MapObject> Create,
-        bool EndsRoute = true, EntranceRole Entrance = EntranceRole.Exclusive, bool Pickup = false);
+        bool EndsRoute = true, EntranceRole Entrance = EntranceRole.Exclusive, bool Pickup = false, SiteRole Role = SiteRole.Ordinary);
 
     private static readonly Dictionary<MapObjectKind, Entry> Entries = new Entry[]
     {
@@ -30,7 +33,7 @@ public static class MapObjectKinds
         Of(MapObjectKind.Monster, (id, d, p) => new MonsterGuard(id, d, p), entrance: EntranceRole.Guard),
         Of(MapObjectKind.Town, (id, d, p) => new Towns.Town(id, d, p)),
         Of(MapObjectKind.Artifact, (id, d, p) => new ArtifactPickup(id, d, p), pickup: true),
-        Of(MapObjectKind.Dwelling, (id, d, p) => new CreatureDwelling(id, d, p)),
+        Of(MapObjectKind.Dwelling, (id, d, p) => new CreatureDwelling(id, d, p), role: SiteRole.Fixed),
         Of(MapObjectKind.Marketplace, (id, d, p) => new Marketplace(id, d, p)),
         Of(MapObjectKind.ResourceProvider, (id, d, p) => new ResourceProvider(id, d, p)),
         Of(MapObjectKind.Loot, (id, d, p) => new LootSite(id, d, p), pickup: true),
@@ -41,7 +44,7 @@ public static class MapObjectKinds
         Of(MapObjectKind.HillFort, (id, d, p) => new HillFort(id, d, p)),
         Of(MapObjectKind.TownGate, (id, d, p) => new TownGate(id, d, p)),
         Of(MapObjectKind.WarMachineFactory, (id, d, p) => new WarMachineFactory(id, d, p)),
-        Of(MapObjectKind.Prison, (id, d, p) => new Prison(id, d, p)),
+        Of(MapObjectKind.Prison, (id, d, p) => new Prison(id, d, p), role: SiteRole.Removable),
         Of(MapObjectKind.CreatureBank, (id, d, p) => new CreatureBank(id, d, p)),
         Of(MapObjectKind.DenOfThieves, (id, d, p) => new DenOfThieves(id, d, p)),
         Of(MapObjectKind.AstrologersTower, (id, d, p) => new AstrologersTower(id, d, p)),
@@ -56,19 +59,23 @@ public static class MapObjectKinds
         Of(MapObjectKind.Shrine, (id, d, p) => new Shrine(id, d, p)),
         Of(MapObjectKind.SkillSchool, (id, d, p) => new SkillSchool(id, d, p)),
         Of(MapObjectKind.Obelisk, (id, d, p) => new Obelisk(id, d, p)),
-        Of(MapObjectKind.CombatPlace, (id, d, p) => new CombatPlace(id, d, p), endsRoute: false),
+        Of(MapObjectKind.CombatPlace, (id, d, p) => new CombatPlace(id, d, p), endsRoute: false, role: SiteRole.Fixed),
         Of(MapObjectKind.Deposit, (id, d, p) => new Deposit(id, d, p), endsRoute: false, entrance: EntranceRole.ResourceSite),
         Of(MapObjectKind.MagiWindow, (id, d, p) => new MagiWindow(id, d, p)),
         Of(MapObjectKind.MagiEye, (id, d, p) => new MagiEye(id, d, p), endsRoute: false),
         Of(MapObjectKind.KeymasterTent, (id, d, p) => new KeymasterTent(id, d, p)),
-        Of(MapObjectKind.BorderPost, (id, d, p) => new BorderPost(id, d, p), endsRoute: false),
+        Of(MapObjectKind.BorderPost, (id, d, p) => new BorderPost(id, d, p), endsRoute: false, role: SiteRole.Border),
         Of(MapObjectKind.MapTavern, (id, d, p) => new MapTavern(id, d, p)),
         Of(MapObjectKind.Garrison, (id, d, p) => new MapGarrison(id, d, p)),
-        Of(MapObjectKind.PandorasBox, (id, d, p) => new PandorasBox(id, d, p)),
+    }.Concat(QuestAndBoxSites()).ToDictionary(e => e.Kind);
+
+    private static Entry[] QuestAndBoxSites() =>
+    [
+        Of(MapObjectKind.PandorasBox, (id, d, p) => new PandorasBox(id, d, p), role: SiteRole.Removable),
         Of(MapObjectKind.SeerHut, (id, d, p) => new QuestSite(id, d, p)),
-        Of(MapObjectKind.QuestGuard, (id, d, p) => new QuestSite(id, d, p)),
-        Of(MapObjectKind.QuestGate, (id, d, p) => new QuestSite(id, d, p), endsRoute: false),
-    }.ToDictionary(e => e.Kind);
+        Of(MapObjectKind.QuestGuard, (id, d, p) => new QuestSite(id, d, p), role: SiteRole.Removable),
+        Of(MapObjectKind.QuestGate, (id, d, p) => new QuestSite(id, d, p), endsRoute: false, role: SiteRole.Gate),
+    ];
 
     /// <summary>Every kind, in <see cref="MapObjectKind"/> order.</summary>
     public static IReadOnlyList<Entry> All { get; } = [.. Entries.Values.OrderBy(e => e.Kind)];
@@ -102,6 +109,6 @@ public static class MapObjectKinds
     }
 
     private static Entry Of<T>(MapObjectKind kind, Func<MapObjectId, MapObjectDefinition, MapPosition, T> create,
-        bool endsRoute = true, EntranceRole entrance = EntranceRole.Exclusive, bool pickup = false)
-        where T : MapObject => new(kind, typeof(T), create, endsRoute, entrance, pickup);
+        bool endsRoute = true, EntranceRole entrance = EntranceRole.Exclusive, bool pickup = false, SiteRole role = SiteRole.Ordinary)
+        where T : MapObject => new(kind, typeof(T), create, endsRoute, entrance, pickup, role);
 }

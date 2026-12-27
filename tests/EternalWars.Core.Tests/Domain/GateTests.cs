@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Pathfinding;
 using EternalWars.Core.Events;
@@ -11,7 +12,7 @@ namespace EternalWars.Core.Tests.Domain;
 
 public class GateTests
 {
-    // Monolith footprint is ["B", "V"]: placed at (x, 0) its entrance is (x, 1).
+    // The one-way entrance occupies one blocked cell. The exit and two-way gates use ["B", "V"].
     private static readonly string[] Field =
     [
         "A.........",
@@ -22,7 +23,7 @@ public class GateTests
     private static (GameState State, OneWayGateEntrance Entrance, OneWayGateExit Exit) OneWayWorld()
     {
         var state = Create(Field);
-        var entrance = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 2, 0); // entrance (2,1)
+        var entrance = Add<OneWayGateEntrance>(state, BuiltInMapObjects.OneWayMonolithEntrance, 2, 0);
         var exit = Add<OneWayGateExit>(state, BuiltInMapObjects.OneWayMonolithExit, 8, 0);              // landing (8,1)
         entrance.Exit = exit.Id;
         return (state, entrance, exit);
@@ -112,7 +113,7 @@ public class GateTests
 
         var teleport = Assert.Single(path.Steps, s => s.Kind == PathStepKind.Teleport);
         Assert.Equal(exit.VisitPosition, teleport.Position);
-        Assert.Equal(141 + 100 + 141, path.TotalCost);
+        Assert.Equal(100 + 100 + 141, path.TotalCost);
     }
 
     [Fact]
@@ -152,7 +153,7 @@ public class GateTests
         var outcome = session.MoveTo(A, new MapPosition(9, 2));
 
         Assert.True(outcome.Arrived);
-        Assert.Equal(new HeroTeleported(A, entrance.VisitPosition, exit.VisitPosition), teleported);
+        Assert.Equal(new HeroTeleported(A, entrance.VisitPosition.Offset(-1, 0), exit.VisitPosition), teleported);
     }
 
     [Fact]
@@ -163,7 +164,8 @@ public class GateTests
         var session = Start(state);
 
         Assert.DoesNotContain(session.Movement.FindPath(A, new MapPosition(9, 2))!.Steps, s => s.Kind == PathStepKind.Teleport);
-        Assert.True(session.MoveTo(A, entrance.VisitPosition).Arrived);
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.MoveTo(A, entrance.VisitPosition).StopReason);
+        Assert.Equal(entrance.VisitPosition.Offset(-1, 0), state.GetHero(A).Position);
     }
 
     [Fact]

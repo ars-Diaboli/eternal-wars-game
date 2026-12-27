@@ -59,15 +59,14 @@ internal sealed class EditComposer(EditorParts parts)
                 : parts.OnMapTab() ?? (Editor.Selection.HasThings ? null : Texts.Line("editor.edit.no-thing-selected")),
             icon: UiIcon.Delete);
         parts.Command("edit.save-stamp", Texts.Line("editor.edit.save-selection-stamp"), SaveStamp, whyNot: NothingToCopy, onMap: true, icon: UiIcon.ToolStamp);
-        parts.Command("edit.rotate", Texts.Line("editor.edit.rotate"), () => Turn(mirror: false), shortcut: new(Key.R, Ctrl: true), whyNot: NoScenery,
+        parts.Command("edit.rotate", Texts.Line("editor.edit.rotate"), () => Turn(mirror: false), shortcut: new(Key.R, Ctrl: true), whyNot: () => CannotTurn(false),
             onMap: true, icon: UiIcon.Rotate);
-        parts.Command("edit.mirror", Texts.Line("editor.edit.mirror"), () => Turn(mirror: true), shortcut: new(Key.M, Ctrl: true), whyNot: NoScenery,
+        parts.Command("edit.mirror", Texts.Line("editor.edit.mirror"), () => Turn(mirror: true), shortcut: new(Key.M, Ctrl: true), whyNot: () => CannotTurn(true),
             onMap: true, icon: UiIcon.Mirror);
     }
 
-    /// <summary>Why Rotate and Mirror cannot run: only scenery turns, and none is selected.</summary>
-    public string? NoScenery() =>
-        Editor.Selection.Objects.Any(id => Editor.Scenario.FindObject(id) is Scenery) ? null : Texts.Line("editor.edit.no-scenery-selected");
+    public string? CannotTurn(bool mirror) =>
+        Editor.Selecting.Turnable(mirror).Count > 0 ? null : Texts.Line("editor.edit.no-scenery-selected");
 
     /// <summary>Keep the Object tool's choice across maps, resolving it in the new map's catalog.</summary>
     public BrowserCatalog BindBrowser(ObjectBrowser browser, EditorSettingsFile settings)
@@ -137,10 +136,10 @@ internal sealed class EditComposer(EditorParts parts)
     private string? NothingToCopy() =>
         Editor.Selection.Tiles.Count + Editor.Selection.Objects.Count > 0 ? null : Texts.Line("editor.edit.nothing-to-copy");
 
-    /// <summary>Rotate or Mirror: the selected scenery turns a quarter turn clockwise, or is mirrored left to right.</summary>
+    /// <summary>Rotate or Mirror: each eligible object turns a quarter turn clockwise, or is mirrored left to right.</summary>
     private void Turn(bool mirror)
     {
-        var pieces = Editor.Selection.Objects.Count(id => Editor.Scenario.FindObject(id) is Scenery);
+        var pieces = Editor.Selecting.Turnable(mirror).Count;
         parts.Say((mirror ? Editor.Selecting.Mirror() : Editor.Selecting.Rotate()) switch
         {
             EditResult.Ok => Texts.Plural(mirror ? Texts.Key("editor.edit.mirrored-pieces") : Texts.Key("editor.edit.rotated-pieces"), pieces),

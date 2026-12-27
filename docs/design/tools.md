@@ -308,15 +308,16 @@ ends when a step leaves no movement point. Nothing is edited.
   same scatter comes again.
 
 <a id="editor-scenery-turn"></a>
-**Scenery rotation and mirroring** (EDIT-6, ADR-252). "Rotate scenery" (Ctrl+R) turns the selected scenery a quarter turn
-clockwise, each piece round the middle of its own box; "Mirror scenery" (Ctrl+M) flips each left to right. Both are in the Edit
-menu and are one undo step each.
+**Rotation and mirroring** (EDIT-6, ADR-252, ADR-803). **Rotate objects** (Ctrl+R) turns scenery a quarter
+turn clockwise and toggles border and quest gates between horizontal and vertical, around the same
+passage. **Mirror objects** (Ctrl+M) flips scenery and asymmetric site footprints left to right.
+Both actions are in Edit and each takes one undo step.
 - A turned piece takes the cells of its turned shape: a wall of 3 × 1 tiles becomes 1 × 3. Four turns bring it back to its place.
 - The turned shapes must fit as placed objects do: on the map, on no other object or hero. When one piece does not fit, none is
   turned. Pieces turned together may take each other's old cells.
-- Only scenery turns. Game objects keep their facing; selected with scenery, they stay as they are.
-- The map file keeps how each piece lies; copies, pastes and stamps lie as their original. Scenery a random map is generated with
-  is not turned.
+- A site qualifies for mirroring if reversing the rows left to right changes a blocked, free or
+  interaction cell. Creature dwellings and combat markers keep their facing. Ineligible selections stay put.
+- The map file, copies and stamps preserve the facing. The preview, model and entrance use the same transform.
 
 <a id="editor-resize"></a>
 **Resize, crop and shift** (EDIT-8, ADR-250, ADR-251). "Resize map" (Map menu) opens a window with the new width and height, 16 to

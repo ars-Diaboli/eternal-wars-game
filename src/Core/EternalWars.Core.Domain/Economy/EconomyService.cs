@@ -96,8 +96,8 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     }
 
     /// <summary>
-    /// A marketplace trade (ADR-067): validates, then moves the gold and the resource. A map marketplace needs one of the player's
-    /// heroes on its entrance and trades at the fixed rate; otherwise the player needs a town with a marketplace.
+    /// Validates a trade and transfers the gold and resource (ADR-067). A hero visiting a map marketplace trades
+    /// at its fixed rate. Otherwise the player needs a town with a marketplace.
     /// </summary>
     internal void Trade(PlayerId playerId, ResourceType resource, TradeDirection direction, int amount, MapObjectId? mapMarketplace)
     {
@@ -116,7 +116,7 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
         {
             var marketplace = state.FindObject(id) as Marketplace ?? throw new CommandRefusedException(KeyedLine.Of("refusal.trade.not-a-marketplace",
                 ("object", id)));
-            if (state.HeroAt(marketplace.VisitPosition) is not { } hero || hero.Owner != playerId)
+            if (MapObjectVisitors.At(state, marketplace, playerId) is null)
             {
                 throw new CommandRefusedException(KeyedLine.Of("refusal.trade.hero-at-entrance"));
             }
@@ -236,7 +236,7 @@ public sealed class EconomyService(GameState state, IEventPublisher events, IRea
     private MarketRate MapRateFor(PlayerId playerId, MapObjectId id, ResourceType resource)
     {
         var marketplace = state.FindObject(id) as Marketplace ?? throw new CommandRefusedException(KeyedLine.Of("refusal.trade.not-a-marketplace", ("object", id)));
-        if (state.HeroAt(marketplace.VisitPosition) is not { } hero || hero.Owner != playerId)
+        if (MapObjectVisitors.At(state, marketplace, playerId) is null)
         {
             throw new CommandRefusedException(KeyedLine.Of("refusal.trade.hero-at-entrance"));
         }

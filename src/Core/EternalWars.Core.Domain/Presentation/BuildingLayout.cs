@@ -4,7 +4,8 @@ using EternalWars.Core.Domain.Objects;
 namespace EternalWars.Core.Domain.Presentation;
 
 /// <summary>A clockwise visual turn in the authored footprint, before editor rotation and reflection (ADR-627).</summary>
-public readonly record struct BuildingLayout(float Degrees, float Scale, float OffsetX)
+public readonly record struct BuildingLayout(float Degrees, float Scale, float OffsetX, float OffsetZ = 0,
+    float StretchX = 1, float StretchZ = 1, bool MirrorArt = false)
 {
     public const float MaxDegrees = 15f;
 
@@ -13,7 +14,7 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
         ArgumentNullException.ThrowIfNull(site);
         var drawn = site.Footprint;
         // Mines have their own fitted turn. Only paired posts turn on a single visit tile.
-        return drawn.HasVisit && drawn != BuiltInMapObjects.MineFootprint && drawn != BuiltInMapObjects.CompactMineFootprint
+        return drawn.HasVisit && !site.IsMineSite
             && (drawn.Width > 1 || drawn.Height > 1 || site.Id is BuiltInMapObjects.QuestGate or BuiltInMapObjects.QuestGuard
                 || site.Id.StartsWith("border.", StringComparison.Ordinal));
     }
@@ -26,9 +27,38 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
     }
 
     /// <summary>Fit a turned site inside its cells and keep the recessed gateway in line with its approach.</summary>
-    public static BuildingLayout Fit(Footprint footprint, float width, float depth, float degrees)
+    public static BuildingLayout Fit(MapObjectDefinition site, float width, float depth, float degrees)
     {
-        ArgumentNullException.ThrowIfNull(footprint);
+        ArgumentNullException.ThrowIfNull(site);
+        var footprint = site.Footprint;
+        if (site.CanRotate && footprint.HasVisit)
+        {
+            // The paired jambs were authored on a single tile. Seat them on the two outer
+            // tiles with a straight, full-width lane through the middle in either orientation.
+            var size = Math.Min(1.65f, .94f / depth);
+            return new(0, size, 0, StretchX: 2.76f / (width * size));
+        }
+
+        var shrine = site.Id.StartsWith("shrine.", StringComparison.Ordinal);
+        if (footprint.Rows is ["BBB", "BA."] || (shrine && footprint.Rows is ["BBB", "BVB"]))
+        {
+            // Keep the warehouse's stock or the shrine's lectern on the left of the entrance.
+            return new(0, Math.Min(1, 2 / Math.Max(width, depth)), -.5f);
+        }
+
+        if (shrine && footprint.Rows is ["B", "V"] or ["BBB", ".V."])
+        {
+            // Leave the whole front row to the rider. The smaller shrine has only one cell behind it.
+            var size = Math.Min(1f, footprint.Width / width);
+            return new(0, size, 0, -.5f, StretchZ: Math.Min(1, .98f / (depth * size)));
+        }
+
+        if (site.Id == BuiltInMapObjects.TownGate && footprint.Rows is ["BBB", ".V."])
+        {
+            // Keep the entire threshold between the two free corners.
+            return new(0, Math.Min(1, 1 / width), 0);
+        }
+
         // Keep the rider clear of narrow passages and the inside corner of an L-shaped site.
         var (dx, dy) = footprint.VisitOffset;
         var gate = dy - ((footprint.Height - 1) * .5f);
@@ -53,6 +83,8 @@ public readonly record struct BuildingLayout(float Degrees, float Scale, float O
         var along = (depth * cos) + (width * MathF.Abs(sin));
         // Even a nearly straight town needs a little room where its diagonal curtain meets the free corners.
         var scale = Math.Min(gate > 1 ? .96f : 1f, Math.Min(footprint.Width / across, footprint.Height / along));
-        return new BuildingLayout(degrees, scale, shift * scale);
+        // The source two-column sites have their door on the right. Match the default
+        // footprint first, then let the instance reflect the entire assembly.
+        return new BuildingLayout(degrees, scale, shift * scale, MirrorArt: footprint.Rows is ["BB", "VB" or "AB"]);
     }
 }

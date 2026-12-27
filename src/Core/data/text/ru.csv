@@ -2721,7 +2721,7 @@ refusal.not-enough-to-pay,"Не хватает ресурсов, чтобы за
 refusal.entrance-taken,На входе кто-то стоит. Город: {town}.
 refusal.choose-an-option,Выберите один из вариантов.
 refusal.not-a,"{object}: это объект другого вида, не «{kind}»."
-refusal.hero-not-at,{object}: здесь нет вашего героя.
+refusal.hero-not-at,Никто из ваших героев сейчас не посещает этот объект ({object}).
 refusal.creatures-waiting,Здесь ждут только {count} существ.,Здесь ждет только {count} существо.,Здесь ждут только {count} существа.,Здесь ждут только {count} существ.
 refusal.no-slot-for,У героя {hero} нет свободной ячейки: {creature}.
 refusal.hero-keeps-stack,У героя {hero} должен остаться хотя бы один отряд.
@@ -2879,7 +2879,7 @@ refusal.retreat.siege,Защитники в осаде не отступают.
 refusal.trade.gold,Золотом не торгуют.
 refusal.trade.positive,Количество должно быть больше нуля.
 refusal.trade.not-a-marketplace,{object} — это не рынок.
-refusal.trade.hero-at-entrance,"Чтобы торговать на рынке карты, ваш герой должен стоять на его входе."
+refusal.trade.hero-at-entrance,Для торговли отправьте героя на этот рынок.
 refusal.trade.needs-town,Для торговли нужен город с рынком.
 refusal.trade.too-large,Эта сделка слишком велика.
 refusal.trade.gold-by-trades,Для золота есть покупка и продажа.
@@ -3249,9 +3249,9 @@ editor.edit.delete,Удалить
 editor.edit.deleted,Удалено {count} объектов,Удален {count} объект,Удалено {count} объекта,Удалено {count} объектов
 editor.edit.no-thing-selected,"Не выделен ни объект, ни герой"
 editor.edit.save-selection-stamp,Сохранить выделение как штамп
-editor.edit.rotate,Повернуть декорации
-editor.edit.mirror,Отразить декорации
-editor.edit.no-scenery-selected,Декорации не выделены
+editor.edit.rotate,Повернуть объекты
+editor.edit.mirror,Отразить объекты
+editor.edit.no-scenery-selected,Выберите подходящий объект
 editor.edit.stamp-unread,Не удалось прочитать штамп «{stamp}»: {error}
 editor.edit.stamp-placing,"Штамп «{stamp}»: щелкните, куда его поставить; Esc — конец"
 editor.edit.object-placing,"{object}: щелкните по карте, чтобы поставить"
@@ -3263,8 +3263,8 @@ editor.edit.stamp-name,Штамп {number}
 editor.edit.stamp-not-saved,Не удалось сохранить штамп: {error}
 editor.edit.nothing-to-undo,Отменять нечего
 editor.edit.nothing-to-redo,Возвращать нечего
-editor.edit.mirrored-pieces,Отражено {count} декораций,Отражена {count} декорация,Отражено {count} декорации,Отражено {count} декораций
-editor.edit.rotated-pieces,Повернуто {count} декораций,Повернута {count} декорация,Повернуто {count} декорации,Повернуто {count} декораций
+editor.edit.mirrored-pieces,Отражено {count} объектов,Отражён {count} объект,Отражено {count} объекта,Отражено {count} объектов
+editor.edit.rotated-pieces,Повернуто {count} объектов,Повёрнут {count} объект,Повернуто {count} объекта,Повернуто {count} объектов
 editor.edit.cut-done,"Вырезано: {tiles}, {objects}; вставить — {paste}"
 editor.edit.copy-done,"Скопировано: {tiles}, {objects}; вставить — {paste}"
 editor.edit.stamp-replaced,"Штамп «{stamp}» заменен; он в каталоге, в разделе «Штампы»"
@@ -3964,6 +3964,7 @@ editor.object.the-amount,количество
 editor.object.amount-rolled,"{resource}, количество случайно, решается в начале игры"
 editor.object.the-arena,арена
 editor.object.quest,Задание
+editor.object.arena-marker,"Бой на второй день пройдёт на местности этой метки. Оставьте две соседние клетки свободными для чемпионов. Обороняется первый по порядку хода игрок, у которого в конце первого дня рядом с меткой стоит герой."
 editor.object.arena-battle,"Бой арены на 2-й день: обороняющийся стоит на входе {defender}, нападающий — на {attacker}, местность боя — как на той клетке. Если в конце 1-го дня на входе стоит герой, обороняется его владелец."
 editor.object.arena-battle-not-yet,"Бой арены на 2-й день: обороняющийся стоит на входе {defender}, нападающий — на {attacker}, местность боя — как на той клетке. Если в конце 1-го дня на входе стоит герой, обороняется его владелец. Карта пока не арена (вкладка «Общее»)."
 editor.object.creature,Существо
@@ -4446,6 +4447,7 @@ template.target.walk,средний путь
 # What the map editor's checks report, and the fixes they offer
 check.arena.place-unused,"{place} ничего не дает, если карта не арена (вкладка «Общее»)."
 check.arena.no-place,Карте-арене нужно место битвы: там идет бой 2-го дня.
+check.arena.no-room,"Для чемпионов у объекта «{place}» нужны две свободные соседние клетки."
 check.arena.attacker-ground,"{place}: клетка нападающего на непроходимой земле, а там бой невозможен."
 check.arena.conditions-ignored,Арена не учитывает условия победы и поражения: игру решает бой 2-го дня.
 check.arena.fewer-than-two-teams,С героем или городом начинает меньше двух команд: бой арены вести некому.
@@ -4664,8 +4666,8 @@ edit.contents.shrine,Заклинание святилища
 edit.contents.prisoner,Задать пленника
 edit.scenery.mirror,Отразить: {object}
 edit.scenery.rotate,Повернуть: {object}
-edit.scenery.mirror-many,Отразить декорации ({count})
-edit.scenery.rotate-many,Повернуть декорации ({count})
+edit.scenery.mirror-many,Отразить объекты ({count})
+edit.scenery.rotate-many,Повернуть объекты ({count})
 edit.teams.lock,Закрепить команды
 edit.teams.unlock,Открепить команды
 edit.teams.counts,Задать число команд
@@ -4732,7 +4734,7 @@ browse.rule.loot,Добыча берется один раз; ее содерж�
 browse.rule.two-way-gate,Соединены попарно: герой входит в одни и выходит из других.
 browse.rule.gate-entrance,Отправляет героя к выходу; вернуться этим путем нельзя.
 browse.rule.gate-exit,Здесь герои выходят из одностороннего портала.
-browse.rule.marketplace,Торговля ресурсами; каждый рынок игрока улучшает цены.
+browse.rule.marketplace,Герои обменивают ресурсы по фиксированному курсу.
 browse.rule.buff,"Временный бонус (мораль, удача, движение или мана)."
 browse.rule.training,Постоянная прибавка для героя-посетителя (опыт или основной параметр).
 browse.rule.sign,Показывает сообщение автора карты.
@@ -4743,7 +4745,7 @@ browse.rule.war-machines,Продает боевые машины.
 browse.rule.prison,"Держит героя, который присоединится к освободившему его игроку."
 browse.rule.bank,"Охрана, за победу над которой дают награду; через четыре недели все на месте снова."
 browse.rule.den-of-thieves,Показывает таблицу гильдии воров по всем игрокам.
-browse.rule.sanctuary,Героя внутри нельзя атаковать.
+browse.rule.sanctuary,"Защищает одного героя от нападений, пока он не сдвинется с места или не посетит другой объект."
 browse.rule.scenery,"Занимает свои клетки, и только."
 browse.rule.cartographer,Продает карту своего уровня.
 browse.rule.artifact-merchant,"Продает семь артефактов, каждый месяц новые."
@@ -4759,7 +4761,7 @@ browse.rule.magi-window,Открывает местность вокруг оч�
 browse.rule.magi-eye,"То, что видно в окне магов того же цвета."
 browse.rule.keymaster-tent,Дает ключ своего цвета.
 browse.rule.border-stays,Пропускает только владельцев ключа своего цвета; остается на месте.
-browse.rule.border-goes,"Пропускает только владельца ключа своего цвета, а потом исчезает."
+browse.rule.border-goes,Герой с ключом нужного цвета может отослать стража и освободить проход.
 browse.rule.map-tavern,Здесь нанимают героев недели.
 browse.rule.garrison,"Проход под флагом, с войсками внутри."
 browse.rule.astrologer,Предсказывает событие следующей недели.

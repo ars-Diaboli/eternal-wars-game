@@ -120,7 +120,7 @@ public class CreatureBankTests
 
         session.TakeLevelUps(); // the battle's experience
         var morale = state.GetHero(A).TotalMorale;
-        session.Revisit(A); // a later visit: no fight, and the Churchyard's morale penalty
+        session.Visit(A, bank); // a later visit: no fight, and the Churchyard's morale penalty
         Assert.Null(state.Battle);
         Assert.Equal(morale + CreatureBankRules.ChurchyardMorale, state.GetHero(A).TotalMorale);
     }
@@ -260,7 +260,7 @@ public class CreatureBankTests
     [Fact]
     public void DragonCity_PaysARelicAndMajorArtifacts()
     {
-        var state = Create("........", "........", "...A....", ".......B");
+        var state = Create("........", "........", "........", "...A....", ".......B");
         state.GetHero(A).Army.Set(0, new CreatureStack("dragon-utopia.black-dragon", 80));
         var city = Add<CreatureBank>(state, BuiltInMapObjects.DragonCity, 2, 0);
         var session = Start(state);

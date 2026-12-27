@@ -45,7 +45,7 @@ public class UtilityObjectTests
         Assert.Equal("", ((SignPost)editor.Scenario.GetObject(id)).Message);
 
         var state = World();
-        var sign = Add<SignPost>(state, BuiltInMapObjects.Sign, 2, 1); // entrance (3, 1)
+        var sign = Add<SignPost>(state, BuiltInMapObjects.Sign, 3, 1);
         sign.Message = "Hello";
         var session = Start(state);
         var read = new List<SignRead>();
@@ -117,7 +117,7 @@ public class UtilityObjectTests
     public void TheTownGate_ListsOwnTowns_BlocksOccupiedOnes_AndMovesTheHeroForFree()
     {
         var state = World(size: 30);
-        var gate = Add<TownGate>(state, BuiltInMapObjects.TownGate, 3, 0); // entrance (3, 1)
+        var gate = AddAtEntrance<TownGate>(state, BuiltInMapObjects.TownGate, 3, 1);
         var near = AddTown(state, TownIds.Haven, 10, 10, Blue);
         var far = AddTown(state, TownIds.Haven, 20, 20, Blue);
         AddTown(state, TownIds.Inferno, 10, 20, Red);
@@ -199,7 +199,7 @@ public class UtilityObjectTests
     {
         var state = World();
         var roster = state.HeroRoster.All.First();
-        var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 2, 1); // the prison at (2, 1), its entrance (3, 1)
+        var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 2, 1);
         prison.Hero = roster.Id;
         prison.Level = 10;
         var session = Start(state);
@@ -207,8 +207,8 @@ public class UtilityObjectTests
         session.Events.Subscribe<MapObjectRemoved>(events.Add);
         session.Events.Subscribe<HeroFreed>(events.Add);
 
-        session.Step(A, Direction.North);
-
+        Assert.Equal(MoveResult.CollectedFromAdjacent, session.Step(A, Direction.NorthWest));
+        Assert.Equal(new MapPosition(3, 2), state.GetHero(A).Position);
         Assert.Equal(2, events.Count);
         Assert.Equal(prison.Id, Assert.IsType<MapObjectRemoved>(events[0]).Object);
         var e = Assert.IsType<HeroFreed>(events[1]);
@@ -232,7 +232,7 @@ public class UtilityObjectTests
         var refused = new List<MapObjectRefused>();
         session.Events.Subscribe<MapObjectRefused>(refused.Add);
 
-        session.Step(A, Direction.North);
+        session.Step(A, Direction.NorthWest);
 
         Assert.Single(refused);
         Assert.Same(prison, state.FindObject(prison.Id));

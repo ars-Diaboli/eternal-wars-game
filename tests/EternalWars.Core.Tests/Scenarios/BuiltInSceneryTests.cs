@@ -42,7 +42,7 @@ public class BuiltInSceneryTests
     private static HashSet<MapPosition> Reached(GameState state, IReadOnlyCollection<MapObject> objects)
     {
         var blocked = objects.SelectMany(o => o.OccupiedCells()).Select(c => c.Position).ToHashSet();
-        var entrances = objects.SelectMany(o => o.OccupiedCells().Where(c => c.Cell == FootprintCell.Visit)).Select(c => c.Position).ToHashSet();
+        var entrances = objects.Where(o => o.Footprint.HasVisit).Select(o => o.VisitPosition).ToHashSet();
         var seen = new HashSet<MapPosition>();
         var open = new Queue<MapPosition>(state.Heroes.Select(h => h.Position));
         var reached = new HashSet<MapPosition>();

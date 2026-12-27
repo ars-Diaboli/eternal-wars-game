@@ -92,6 +92,11 @@ internal sealed class MapSketch
     {
         var definition = _content.Objects.Get(definitionId);
         var mapObject = MapObject.Create(new MapObjectId(_objects.Count + 1), definition, At(x, y, definition.Footprint.Width, definition.Footprint.Height));
+        if (Mirror == MirrorAxis.X && definition.CanMirror)
+        {
+            mapObject.WithOrientation(new Orientation(0, mirrored: true));
+        }
+
         _objects.Add(mapObject);
         return mapObject;
     }
@@ -136,7 +141,7 @@ internal sealed class MapSketch
         (mine.Owner, mine.Guard) = (owner, guard);
     }
 
-    /// <summary>A signpost: its post on the cell given, read from the one east of it.</summary>
+    /// <summary>A signpost read from a neighbouring cell.</summary>
     public void Sign(int x, int y, string text) => ((SignPost)Place(BuiltInMapObjects.Sign, x, y)).Message = text;
 
     public void Pile(ResourceType resource, int x, int y, int amount) => ((ResourcePile)Place(BuiltInMapObjects.PileId(resource), x, y)).Amount = amount;

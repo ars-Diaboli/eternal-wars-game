@@ -502,7 +502,7 @@ public class GameFlowTests
     public void ReleaseHero_WinsForTheTeamThatFreesThePrisoner(bool namedByTheMap)
     {
         var state = Create("......", "......", "...A..", "......", ".....B");
-        var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 2, 1); // entrance (3, 1)
+        var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 3, 1);
         if (namedByTheMap)
         {
             prison.Hero = state.HeroRoster.All.First().Id;

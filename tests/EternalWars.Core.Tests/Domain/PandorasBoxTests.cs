@@ -64,7 +64,7 @@ public class PandorasBoxTests
         Assert.Empty(opened);
 
         var gold = session.State.GetPlayer(Blue).Resources.Gold;
-        session.Revisit(A);
+        session.Visit(A, box);
         session.Execute(new AnswerPandorasBoxCommand(Blue, Open: true)).ThrowIfRejected();
 
         Assert.Null(session.State.FindObject(box.Id));

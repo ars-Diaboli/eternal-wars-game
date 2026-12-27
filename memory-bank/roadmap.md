@@ -133,6 +133,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Give [35 scrolls, weapons, rings, orbs and tools](../docs/papers/artifact-depth/README.md) solid shapes and two geometry reductions with the existing inventory paint (ADR-799).
 - [x] Rework [four border guards, the quest guard and prison](../docs/papers/gothic-guards/README.md) with Gothic ironwork, shared material maps and two geometry reductions (ADR-800).
 - [x] Build a [site footprint planner](../docs/technical/asset-pipeline.md#site-footprint-planner) with model references and exportable drafts for persistent and removable interactables outside creature dwellings and neutral armies.
+- [x] Adopt [reviewed site footprints](../docs/design/adventure-map.md#map-objects), mirror asymmetric sites, turn border and quest gates, and use one arena marker across new and shipped maps (ADR-803).
 - [x] Collect [pickups](../docs/design/adventure-map.md#map-objects) from an adjacent tile at the final step’s movement cost (ADR-801).
 - [x] Distinguish blocked interaction cells from walk-on entrances in footprints, pathfinding, the editor and the [site planner](../docs/technical/asset-pipeline.md#site-footprint-planner) (ADR-802).
 - [ ] Decide occupied cells and entrances for persistent sites, then check affected approaches and existing placements before changing the catalog.

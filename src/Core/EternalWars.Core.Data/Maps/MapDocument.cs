@@ -59,12 +59,13 @@ namespace EternalWars.Core.Data.Maps;
 /// m (coal mine) (ADR-473). 47 = + a map event message's <c>hint</c> (ADR-474; false in older maps). 48 = shallow water's bed under the water's surface: an older map's corners
 /// round shallow water move below the sea level (ADR-478; an upgrade step). 49 = + the highest object id the map has given (<c>highestObjectId</c>,
 /// when a removed object had it; omitted = the highest id on the map; ADR-522). 50 = the same for heroes (<c>highestHeroId</c>, ADR-568). 51 = optional atmosphere runs (ADR-574).
-/// 52 = outside mine entrances with compact sites for tight older maps (ADR-599). Older versions still
+/// 52 = outside mine entrances with compact sites for tight older maps (ADR-599).
+/// 53 = adjacent sites, facing and preserved older layouts (ADR-803). Older versions still
 /// load: <see cref="MapSerializer"/> upgrades their JSON first (<see cref="MapMigrations"/>, ADR-174), so this record is the current format only.
 /// </remarks>
 public sealed record MapDocument
 {
-    public const int CurrentFormatVersion = 52;
+    public const int CurrentFormatVersion = 53;
 
     /// <summary>The format the document is in; a file read through <see cref="MapSerializer"/> has been upgraded to the current one.</summary>
     public int FormatVersion { get; init; } = CurrentFormatVersion;
@@ -254,6 +255,15 @@ public sealed record GuardDocument(Domain.Common.CreatureId Creature, int? Count
 /// </summary>
 public abstract record MapObjectDocument
 {
+    /// <summary>Quarter turns clockwise after mirroring (v43 scenery, v53 gates).</summary>
+    public int? Turns { get; init; }
+
+    /// <summary>Flip the footprint and mesh left to right (v43 scenery, v53 asymmetric sites).</summary>
+    public bool? Mirrored { get; init; }
+
+    /// <summary>Keep the original entrance and occupied cells when an older map is saved again.</summary>
+    public bool? LegacySite { get; init; }
+
     public required int Id { get; init; }
 
     public required string Definition { get; init; }
@@ -391,14 +401,7 @@ public sealed record AstrologersTowerDocument : MapObjectDocument;
 public sealed record SanctuaryDocument : MapObjectDocument;
 
 /// <summary>Scenery (v22, ADR-079): which piece comes from its definition.</summary>
-public sealed record SceneryDocument : MapObjectDocument
-{
-    /// <summary>Quarter turns clockwise, 1 to 3, made after the mirroring (v43, ADR-252); omitted = none.</summary>
-    public int? Turns { get; init; }
-
-    /// <summary>Whether the piece is mirrored left to right (v43, ADR-252); omitted = not.</summary>
-    public bool? Mirrored { get; init; }
-}
+public sealed record SceneryDocument : MapObjectDocument;
 
 /// <summary>A cartographer (v22, ADR-079); the level comes from its definition.</summary>
 public sealed record CartographerDocument : MapObjectDocument;

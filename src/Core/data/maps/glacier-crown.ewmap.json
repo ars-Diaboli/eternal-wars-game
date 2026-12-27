@@ -1,5 +1,5 @@
 {
-  "formatVersion": 52,
+  "formatVersion": 53,
   "name": "Glacier Crown",
   "description": "Three snowbound valleys, one ring of peaks, and a frozen lake inside it where the lights of a dead college still burn.",
   "width": 80,
@@ -174,83 +174,83 @@
   ],
   "heights": [
     [
-      "cgljhhcaHHHHXaaeihghhhaZYabHHHIHHXacdeedccXYGGGGGGdihhhgeXXDDDDDDEEXZXXXXXKJHGGGG",
-      "dZbcXXXHHHHHXZXXXXXXXXXFFFHHHHHHHXXXZZYYYZbFGGGGGGeedbXXYXCDEEEEDEEYYXJJJKJIHGGGG",
-      "fYGGHHHHHHHHHHHGGGGGGGGFFGGHHHHHGGGHHHGGGGGGGGGGGGGGGFEFFEEEEEEEEEEFGIJJJKJJHGGGG",
-      "dYGGHHHHHHHHHHGGGGGGGGGGFGGGHHHHGGGGGGGGGGGGGGGGHGGGGGGGGGGGEEEEEEEFGIJJJJIIHHGGG",
-      "bXGGHHHHHHHHHHGGGGGGGGGFFFFGGHHHGGGGGGGGGGGGGHHHHHHHHHHHGGGGEEEEDEEFGIJIIIHHGGGXX",
-      "bZGGHHHHHHHHHGGGGGHGGGFFFFFGGGHGGGGGGGGGGGGGGHHHHIIIIIIHGGGGFEEEEEEFFHHHHHHHGGGYc",
-      "cZGGGGGGGHHHHHGGGGHGGGFFFFFFGGGGGGGGGGGGGGGGGHHHHIJJJJJIHGGGFEEEEEEEFGHHHGGGGGGYa",
-      "cZGGGFFFFFFFGHHGHHGGGGFFFFFFGGGGGGGGGGGGGGGGGHHHHLMMMMLKIHHGEEEDEEEEFGGGGGFFFGGXa",
-      "daGFFFFEEEEFHHHHHHGGGFFFFFFFGGGGGGGFGGGGGGGGGHHIJLMMMMMMLJHGFEDDEEEEFFGGGGEEFFXXa",
-      "cYGFFFFFEEEEGHHHHHGGGFFFFFFFEGGGGFFFGGGGGGGGGHIJKMMMMNMMLKIGFEDDEEEEEFFFFFFFFFZdb",
-      "bXGFFFFEEEEEGHHHHHHHGFFFFFFEEEGFFFFFGGGGGGGGGHIJKMMMMMLLLKIGFFEEDDDDEEEFFFFFFFegi",
-      "XXGFFFFEEEDEGHHHHHHHGGFFFFFEEEEEFFFFFGGGGGGGGHIIJLLLLLKKKJIGFFFEDDDDDEEFFFFFFFadh",
-      "XHGGGFFEDDDFHHHHHIIIHHGGGFFFEEEEFFFFFFFGGGGGGHGHIIJIIJJJJJIGFFFFEDEDDEEFFFFFFFXbg",
-      "HHHHGGGFEEDGHHHHHIIJIJJIIIHFEEEEFFGGGGFGGGGGGGHGHHHHIHIIIHHGFFFFEEDDEEFFFFFFFFafe",
-      "HHHHHHGGGFFGHHHHHHJJKKJJJJIFEEEEGGGGGGGGGGGGGGGGGHHGHHHHHHHGGGFFFGFFFGFFGGFFFFfej",
-      "GGGGHHHGGGGGHHHHHHIKLLKJJJIGFFEEGGGGGGGGGGGGGGGGGGGGGHHHHGGGGFFFFGGGGGHHHGGFFFEbe",
-      "FFFGGHHGGGGHHHHHHJJKLKLJJJJHHHGGHGGGGGFFGFFFFGGGGGGGGGGGGGGFFFFFFGGGGGHHHHHFFFDXZ",
-      "EEFFGGHGGGGGHHHHHJJJJKKKJJJHHHHHHHGGGGGFFFFFFGGGGGGGGGGGGGGGGFFFFGGGGGHHHHHFFDDXa",
-      "EEFFGFGGGGGFGGGGHIJJJKKKIIHHHHHHHHHHHGGFFFFFFFGGGGGGGGGGGGGGGFFFFGGGGGGGHGGFEDDYb",
-      "EEFFFFEDDDDEFFGGGIJJJJJIIHGHHHHHIIHdccGFFFFeecaYXXGGGGGGGGGGGFFFFFE887888FFEDCCXa",
-      "FFFEEDCAAAACDEFFGIIIJJHHGGGHHHHHHHIIIHHGGFFeefaceXXHHHGGGGGGGFFFFFE711117CCCCBBXX",
-      "XXFEDB9111457BBCCHHHHHHGGFGGHHHHHHHHHHHGGGFGdgemhfYXIIHHGGGGGGGFFFE611115999899XX",
-      "cXBA987111117888CGGHHGGGFGGGGGdZHHHHHHHHGGGGbcipqifYYIHHHHHHHHGFFFE611114611667XY",
-      "XXA7774111115888BFGGHHGGGGGGdcaGHHHHHHHHGGGGGbgilndeZYHHaHHHHHGFFFE511111111144ZZ",
-      "XDA7774111115888AFGGHHdeGGGcebHHHHHHHHHHGGGGHZXbkfaehZXXXXXbIIGGGFE911111111112ac",
-      "DDA7774111115555ADFGHZZZGGbbbZHHHHHHHHHHGGGGGGHYaXXegfddeeeZIIHGGECA11111111121XX",
-      "DDA987411111118ACDFXYXbXYZbfXGHHHHHHHHHHGGFFFGHIIIXXbedkmmgXIIHGGFCB9111111113XXX",
-      "DDDCA811111179ACDEXXgfdeeedXXGHHHHHHGGGHHFFFFGHHHHHHXYeeklfYXXXXGEDEDDCCC777755XX",
-      "EEEGFED9199DDEFEDXXfionlibaXGGHHHHGGFFFFFFFFFFFGGGGGHXaecdfecdcXXEEEFFFFDBDDB99Yb",
-      "FFGGHHHFBEGGGGGEZZfejkrqkbXXGHGHGGFC88888EEDDDCFGGGGHHXXXcjjjlheXXEFFFFFEDDDDCXXa",
-      "GGGHHHHHGGGGGGGcchgjfgnjkaXGFGFEDBA963337A55115EGGGGGGGGXbcjpnrheXFFFFFFFEDDEEXYZ",
-      "IIIIHHHIJHGGGGHchiifchmgaaXFEEDCA811233351111119DEFFFGGGXYeinsqmdZbFFFFGGFFFFGXZa",
-      "ceJIIJJJKIHHHHGbacecgiedXXXEED651111233321111111179BCFGGGbgifrpfcgeFFFGGGGGGGGXXa",
-      "hdIJJKIIIIHHGGGccFFdijeZaXECCA5111112211111111100000AEFFGZdbfpnhabdFFFGGGGGGGGFXb",
-      "fcJJJJIGGGGGFFFXFEEejjdaXX9888111111111111111100;;;018BCCXXafilidFEbFFGGGGGGGGFYc",
-      "eaIJJIHGGGGGFFFFEEEZdgdYX5556111111111111111110??;0011ABBBXbciigdFEFFFGGHGGGGGFbf",
-      "dYJIIIGGGGGGFFFFEEXXZdXXX555311111111111111111000;01116BBBXZfifedFEFFFGGHGGGGGEei",
-      "cYZHHHGGGGFFFFFFEEYcaeXXX555311111111111111111110001116BBBCZedcgdFFFFHHIIIIHHFFbh",
-      "ceaGGFFGFFFFFFFFEEcfieXY76533111111111111111111111111166ABDZYefbXGGGHHIIIIIIHFFZh",
-      "cXXFFFEEEDEEFFFFFEYdhgXX731111111111111111111111111111118BDGXfhcHHHHHIIJIIIIHFFZe",
-      "dXFFFEEEEEEFGGGGGZXcihaX841111111111111111111111111111118BDFXfjdHHHHHIIJIIIIHFFYc",
-      "cXFFFFEEEEFFGGGGGbgehgXX841111111111111111111111111111118BDFXcebHHHHHIIIIIIHHGGYb",
-      "bZGGFGHGGGFGGGGGGdlmgeXX841111111111111111111111111111118BDFXaaYHHHHHHHHHHGGGGGXa",
+      "cgljhhcaHHHHXaaeihghhhaZYabHHHIHHXacdeedccXYGGGGGGdihhhgeXXDDDDDDEEXZXXZdbKJIGGGG",
+      "dZbcXXXHHHHHXZaXXXXcdccFFFHHHHHHHXXXZZYYYZbFGGGGGGeedbXXYXCCDDDDDEEYXXJJJJJIIHGGG",
+      "fYGGHHHHHHHHHHHGGGGGGGGFFGGHHHHHHHHHHHGGGGGGGGGGGGGGGFEFEEEEEEDDEEEFHIIIIJJJIHGGG",
+      "dYGGHHHHHHHHHHGGGGGGGGGGFGGGHHHHHHHHGGGGGGGGGGGGHGGGGGGFFFFFEDDEEEEFHIIIIJIIHHGGG",
+      "bXGGHHHHHHHHHHGGGGGGGGFFFFFGGHHHHHHHGGGGGGGGGHHHHHHHHHHGFFFFFEEDDEEFHIIIIIHHGGGXX",
+      "bZGGHHHHHHHHHGGGGGHGGGFFFFFGGGHHHHHHGGGGGGGGGHHHHIIIIIIGFFFFEDDDDEEFGIIIIHHHGGGYc",
+      "cZGGGGGGGHHHHHGGGGHGGGFFFFFFGGGGGGGGGGGGGGGGGHHHHIJJJJJHHGGFFEEEEFEEFGHHHGGGGGGYa",
+      "cZGGGFFFFFFFGHHGHHHGGGFFFFFFGGGGGGGGGGGGGGGGGHHHHJLLLLLKKIHFEEEDDEEEFGGGGGFFFGGXa",
+      "daGFFFFEEEEFHHHHHHHGGFFFFFFFGGGGGGGFGGGGGGGGGHHIJJMMMMMMLJHGFEDDDEEEFFGGGGEEFFXXa",
+      "cYGGFFFFEEEEGHHHHHHGGFFFFFFFEGGGGFFFGGGGGGGGGHIJKLLMMNMMLKIGFEDDDEEEEFFFFFFFFFZdb",
+      "bXGGFFFEEEEEGHHHHHHHGFFFFFFEEEFEFFFFGGGGGGGGGHIJKLLMLMLLLKHGFFEEDDDDEEEFFFFFFFegi",
+      "XXGGFFFEEEDEGHHHHHHHGGFFFFFEEEEEFFFFFGGGGGGGGHIIJJKKKKKKKJHFFFFEDDDDDEEFFFFFFFXdh",
+      "XHGGGFFEDDDFHHHHHIIIHHGGGFFFEEEEFFFFFFFGGGGGGHGHIIJIIJJJJJHFFFFFEDEDDEEFFFFFFFXbg",
+      "HHHHGGGFEEDGHHHHHIIJIKJJJIIFEEEEFFGGGGFGGGGGGGHGHHHHIHIIIHGGFFFFEEDDEEFFFFFFFFXfe",
+      "HHHHHHGGGFFGHHHHHHJJKKKKKKIFFFEEGGGGGGGGGGGGGGGGGHHGHHHHHHHGGGFFFFFFFGFFGGFFFFXej",
+      "GGGGHHHGGGGGHHHHHHIKLLKKKKJHGFEEGGGGGGGGGGGGGGGGGGGGGHHHHGGGGFFFFFGGGGHHHGGFFFFbe",
+      "FFFGGHHGGGGHHHHHHIJKMLKKKKJIHHHHHGGGGGFFGFFFFGGGGGGGGGGGGGGFFFFFFFGGGGHHHHHFFFDXZ",
+      "EEFFGGHGGGGGGGGGHIJKKLLLKKJIIIIIIHHGGGGFFFFFFGGGGGGGGGGGGGGGGFFFFFGGGGHHHHHFFDDXa",
+      "EEFFGFGGGGGFGGGGHHIKJKKKIIHIIIIIIHHHHGGFFEFFFFGGGGGGGGGGGGGGGFFFFFGGGGGGHGGFEDDYb",
+      "EEFFFFEDDDDEFFGGGHIJJIJIIHGIIIIIIIHdccGFFFFeecaYXXGGGGGGGGGGGFFFFFE887888FFEDCCXa",
+      "FFFEEDCAAAACDEFFGGHHIIHHGGGHIIIIIHIIIHHGGFFeefaceXXHHHGGGGGGGFFFFFE711117CCCCBBXX",
+      "XXFEDB9111456DEFGHHHHHHGGFGGGHHHHHHHHHHGGGFGdgemhfYXIIHHGGGGGGGGFFE611115999899XX",
+      "cXBA987411115ABDFGGHHGGGFGGGGGdZHHHHHHHHGGGGbcipqifYYIHHHHHHHHGGFFE611114611667XY",
+      "XXA777741111119BDFGGHHGGGGGGdcaGHHHHHHHHGGGGGbgilndeZYHHaHHHHHHGFFE511111111144ZZ",
+      "XDA777741111111ACFGGHHdeGGGcebHHHHHHHHHHGGGGHZXbkfaehZXXXXXbIIHGGFE911111111112ac",
+      "DDA9777411111111BDFGHZZZGGbbbZHHHHHHHHHHGGGGGGGYaXXegfddeeeZIIHGGECA11111111121XX",
+      "DDC987441111118ACDFXYXbXYZbfXGHHHHHHHHHHGGFFFFGIIIXXbedkmmgXIIHGGFCB9111111113XXX",
+      "DDDCA811111179ACDEXXgfdeeedXXGHHHHHHGGGHHFFFFFGHHHHHXYeeklfYXXXXGEDEDDCCC111155XX",
+      "EEEGFEDA199DDEFEDXXfionlibaXGGHHHHGGFFFFFFFFFFFGGGGGHXaecdfecdcXXEEEFFFFD999999Yb",
+      "FFGGIIIFBEGGGGGEZZfejkrqkbXXGHGGFEDCC8888EEDDDEFGGGGHHYXXcjjjlheXXEFFFFFECCCCCXXa",
+      "GGGHIIIHGGGGGGGcchgjfgnjkaXGFGFEDBA996337A98119EGGGGGGHHXbcjpnrheXFFFFFFFFEEEEXYZ",
+      "IIIIIIIJJHGGGGHchiifchmgaaXFEEDCA811123351111119DEFFFFGGYYeinsqmdZbFFFGGGGGGGGXZa",
+      "ceJJJJJJKIHHHHGbacecgiedXXXEED651111123321111111179BCEFFGbgifrpfcgeFFFGGGGGGGGXXa",
+      "hdIJJKJJJIIHGGGccFFdijeZaXECCA5111111211111111100000ABDEFZdbfpnhabdFFFGGGGGGGGFXb",
+      "fcJJJJIHHHHHFFFeFEEejjdabX9888111111111111111100;;;0189AAXXafilidFEbFFGGGGGGGGFYc",
+      "eaIJJIIHHHHGFFFFEEEZdgdYZ8556111111111111111110???00118777XbciigdFEFFFGGHGGGGGFbf",
+      "dYJIIIHHHHHGFFFEEEXXZdXXX755311111111111111111000?01114777XZfifedFEFFFGGHGGGGGEei",
+      "cYZHHHHGGGGGEFFEEEYcaeXXZ655311111111111111111110001114777AZedcgdFFFFHHIIIIHHFFbh",
+      "ceaGGFFFEEEEEEFFEEcfieXY8653311111111111111111111111114489BZYefbdGGGHHIIIIIIHFFZh",
+      "cXXFFFEEEDEEFFFFFEYdhgXX731111111111111111111111111111118BDGXfhcGGHHHIIJIIIIHFFZe",
+      "dXFFFEEEEEEFGGGGGZXcihaX841111111111111111111111111111118BDFXfjdGHHHHIIJIIIIHFFYc",
+      "cXFFFFEEEEFFGGGGGbgehgXX841111111111111111111111111111118BDFXcebGHHHHIIIIIIHHGGYb",
+      "bZGGFGHGGGFGGGGGGdlmgeXX841111111111111111111111111111118BDFXaaYGHHHHHHHHHGGGGGXa",
       "bYGGGHHHHHGGGGGGGdlfgdXXX43111110001111111111111111111119BDFXcXZGGGGGHHHHGGGGGGZe",
-      "aXHHHHHHHHGGGGGGGdfffdXXX73111100;00111111111111111111179BDaZfYGGGGGGGGGGGGGGGGaj",
+      "aXHHHHHHHHGGGGGGGdfffdXXX75111100;00111111111111111111179BDaZfYGGGGGGGGGGGGGGGGaj",
       "cZHHHHHHHHGGGGGGGFfghfdXX8611110;;;001111111111111111149ACaaggbGGFFFFFFFFFFFFFFci",
-      "XaGGGHHHHHHGGGGGGGfijheXXBA97710;;;;0111111111111111689CDYahhbdGFFFFFFFFGGGGGGFdi",
-      "ZGGGGGGHHHHGGGGGGGXgbhgaXCCCC910000003111112222211189CDEXXZefaHGFFFFFFFFGGGGGGFei",
-      "GGGGHHHHHHHGGGGGGGXYZbddYCCCCB753444431111123332179ADEFGGHXXXXHGGGFFFFFFGGGGGGFej",
-      "GGHHHHHHHHHGGGGGGGGZeZZaZDCCCCA864444311111233357ABDFGGHHHHHXHGGGFFFFFFGGGGGGGFbh",
-      "GGGHHHHHHHHHGGGGGGFXXXFFFEEEDDCB7444467889963336BCDEGHHHHHHHHHGGGFFFFFFGGGGGGGGYf",
-      "FFFHHHHHIIIHGGGGGFEEEFEFFFFFFEED888888CCDCC77778DEFGHHHHHHHHHHGGGFFFFFFGGGGGGGGYf",
-      "FFFHHHIIIJJIHGGGGFEEEEFEFFFFFEEEDDDEEEEFFFFEEEEEEFXHHIIIHHHHHHGGGGFFFFGGGGGHHHHYf",
-      "FFGGHHIIJJJIHHHGGFEEEEEFFGFFFEYEEEFFFFFGGHHHFFGGFHXZbIIIIHHHHGGGFFFFGGGGHHHHHHIaj",
-      "EFFGHHIJIIIIHHHGFFEEEEEEFFFFXbddebZGGGHHHIIIIHHHdYXdcaIIHHHHGGGHGGGFGGGGHHHHIIXdm",
-      "EFFGGGGHHIIIHHHHFFEEEEEEFFFXXfhijgYZaGHHHIIIHHXXZedYZIIIHGGGHGGHGGGFGGGGHHHHHHXgi",
-      "EFFGFFFFHIIIIIIIHFEEEEEFFFFFXZfhofcdYaddebXZdYXaadaYFFFFFGGGHHGHGGGFGGGGGHHHHHXdk",
-      "EEFFFFFFHIIIIIIIIGGFFFFEFFFFFbbjkifffffggecgjhedXXXDEDDDFGGGGGHGGGFFFFFFGHHHHHXfl",
-      "EEFFFFFFIIIIIIIIIIIHHGGFFFFFGGeffdbgedbbbccgjdcaYDDDDDDDEFGGGFGGFFFFFFFFFGHHHHXhh",
-      "caEFFFFGIIIIIIIIIIIHHGGFFFFGGHHHHHXXXXaYXdXYZbFFEEEBDDDDDDEFFGFFGFFFFFFFFFHHHHYZg",
-      "fXEEFFFGIIIIIIIIIIIHHGGFFFFGGHHHHHHHHHGGZeXFFFFEEEEBCCCDDDEFFFFFFFFFFFFFFFGGHHHXe",
-      "dZbEEEEHIIIIIIIIIIIHHGGFFFFGGHHHHHHHHHGGbgYFFFFEEEDBBBBCCDEFFGFFFFFFFFFFFFGGGGHZg",
-      "ZffFFEEGIIIIIIIIIHHHGGGFFFGGHHHHHHHHHHGGdiZFFFFEEEDBBCCCEEFGGGGFGFFFFFFFFFGGGGHch",
+      "XaGGGHHHHHHGGGGGGGfijheXXBA97770;;;;0111111111111111689CDYahhbdGFFFFFFFFGGGGGGFdi",
+      "ZGGGGGGHHHHGGGGGGGXgbhgaXCCCCC70000003111111111111189CDEXXZefaHGFFFFFFFFGGGGGGFei",
+      "GGGGGHHHHHHGGGGGGGXYZbddYCCCCCA53444431111111111179ADEFGGHXXXXHGFFFFFFFFGGGGGGFej",
+      "GGGGGHHHHHHGGGGGGGGZeZZaZDDCCCB864444311111111147ABDFGGHHHHHXHHGFFFFFFFGGGGGGGFbh",
+      "GGGGGHHHHHHHGGGGGGFXXXFFFFEEDDCB7444467889511155BCDEGHHHHHHHHHGGFFFFFFFGGGGGGGGYf",
+      "FFGGGHHHIIIHGGGGGGFEEFEFFFFFFEED888888CCDC76666CDEFGHHHHHHHHHHGGFFFFFFFGGGGGGGGYf",
+      "FFFGHHIIIJJIHGGFFFFEEEFEFFFFFEEEDDDEEEEFFFFEEEEEEFXHHIIIHHHGGGGGFFFFFFGGGGGHHHHYf",
+      "FFFGHHIIJJJIHHGFFFFEEEEFFGFFFEYEEEFFFFFGGHHHFFGGFHXZbIIIIHHGGGGGFFFFFGGGHHHHHHIaj",
+      "EFFGHHIJIIIIHHGFFFFFEEEEFFFFXbddebZGGGHHHIIIIHHHdYXdcaIIIHHGGGGHGGGFFGGHHHHHIIXdm",
+      "EFFGHHHHHIIIHHGGFFFFEEEEFFFXXfhijgYZaGHHHIIIHHXXZedYZIIIHHHHHGGHGGGFFGGHHHHHHHXgi",
+      "EFFGGGGGHIIIIIIIHGGEEEEFFFFFXZfhofcdYaddebXZdYXaadaYGGGGGGGHHHGHGGGFFGGGGHHHHHXdk",
+      "EEFGGGGGHIIIIIIIIHHGGFFEEFFFFbbjkifffffggecgjhedXXXDEEFFFGGGGGHGGGFFFFFFGHHHHHXfl",
+      "EEFGGGGGIIIIIIIIIIIHHGGFFFFFGGeffdbgedbbbccgjdcaYDDDCCDDEEFFGFGGFFFFFFFFFGHHHHXhh",
+      "caEFGGGHIIIIIIIIIIIHHGGFFFFGGHHHHHXXXXaYXdXYZbFFEEEBCCCCCDEFFGFFGFFFFFFFFFGGHHYZg",
+      "fXEEEEEHIIIIIIIIIIIHHGGFFFFGGHHHHHHHHHGGZeXFFFFFEEEBBABCCDEFFFFFFFFFFFFFFFGGHHHXe",
+      "dZbEEEEHIIIIIIIIIIIHHGGFFFFGGHHHHHHHHHGGbgYFFFFFEEDBBBBCCDEFFGFFFFFFFFFFFFGGGGHZg",
+      "ZffFFEEGIIIIIIIIIHHHGGGFFFGGHHHHHHHHHHGGdiZFFFFFEEDBBCCCEEFGGGGFGFFFFFFFFFGGGGHch",
       "fecFFEEGIIIIIIIIHGGGGGGGGGGHHHHHHHHHHHGGZgcFFFEEEEECCCDEEGGHHHGFGFFFFFFFFFGGGGGZe",
-      "YcZEEEDGFIIIIIIHHFFFFGGGGGHHHHIIHHHHHHHGXgXEEEDDDDDDDEEFFGGHHHHHGGFFFFFFGGGGGGGXb",
-      "bXZDDDDCFFFFFFGGEEFFFGGGHHHIIIIIIHHHHHHGXfXCCCDDDDDDEEFFHHHIIHHHGGGGGGGGGGGGGGGZc",
-      "dXCDDCCCBBBBCCCDEDDEEFFGHHHIIIIIIHHHHHHXXdXCCCDDDDDEEFGHHHHIIHHHHHHHHHFFGGGGGGGbd",
-      "XZDCCCCBBBBBBCCCDDCDDEFGHHHIIIIIHHHHHHHYadXCCCDDDDEEFFHHHHHGGGGGHHHHHGFFGHHHHGGad",
-      "YCCCBBBBBBBBBBCCCCCCCEEGGHHIIIIIHHHHHHFXXYXAABCDDEEFFHHHHHHGFFFFHHHHHGFFGHHHHGGZe",
-      "DEDDDDDCBBBBBBBCCCCCDDFGHHHIIIIIHGGGGEFFEB86118EFFGHHHHHHGGGFFFFHHHHHHGGHHHHHGGbg",
-      "DEEEEEDCCBBBBBBCCCCCDDFHIIIIHGGGCBBAAAEFEB81111DGGGGHHHHHGGFFFFFHHHHHHGGHHHHHGGci",
-      "EEEEEEDCDCCCCDEDDEEFFGHIKJJIHGGGC88889CDDB81111DGGGGHHHHHGFFFFFGGHHHHHHHHIHHHGGbb",
-      "FFEEEEEDDDCCCEGGGGFFHHHJLLKJHGGGB88889ACDB711119GGGGHHHHHGFEFFFGHHHHHHIIIIHHGGGGZ",
-      "GFFEEGGGGGDDEFGGGGFGHHHJLLJIHHHHC888888AB985555EFGHHHHHHHGFFEFFGHHHHHHIIIIHHGGGGF",
-      "HHGGGHHHHGFFFGGGGGGGHHHILKIHHHHHCB885577XY89999CFGGHHHHHHGFFFFFGGHHHHHHIIHHHGGFFF",
-      "HHHHHHHHHHGHHHHGGGGHHHIIJJIHHHHHFBB998187ZX999AEGHHHHHHHHGGGGGGGGHHHHHHHHHHGGFFFF",
-      "HHHHHHHHHHIJJJHHGGGGGGHIIIIHHHHHHFEDCBA9778999BFHHHGGFFFFGGGGGGGGGHHHHHHHHGGGFFFF",
+      "YcZEEEDGFIIIIIIHHFFFFGGGGGHHHHIIHHHHHHHGXgeEEEDDDDDDDEEFFGGHHHHHGGFFFFFFGGGGGGGXb",
+      "bXZDDDDCFFFFFFGGEEFFFGGGHHHHHIIIIHHHHHHGXfeECCDDDDDDEEFFHHHIIHHHGGGGGGGGGGGGGGGZc",
+      "dXCDDCCCBBBBCCCDEDDEEFFGHHHHHIIIIHHHHHHXXddDCCDDDDDEEFGHHHHIIHHHHHHHHHFFGGGGGGGbd",
+      "XZDCCCCBBBBBBCCCDDCDDEFGHHHHHIIIHHHHHHHYadbBCCDDDDEEFFHHHHHHHHHHHHHHHGFFGHHHHGGad",
+      "YCCCBBBBBBBBBBCCCCCCCEEGGHHHHHHHHHHHHHFXXYaAABCDDFFFFHHHHHHHGGGGHHHHHGFFGHHHHGGZe",
+      "DEDDDDDCBBBBBBBCCCCCDDFGHHHHHHHHHFFEEEFFEB86118EFFGHHHHHHGGGGGGGHHHHHHGGHHHHHGGbg",
+      "DEEEEEDCCBBBBBBCCCCCDDFHIIIIHGGGBAA999EFEB81111DGGGGHHHHHGGGGGGGHHHHHHGGHHHHHGGci",
+      "EEEEEEDCDCCCCDEDDDDDDFGIKJJIHGGGB66668CDDB81111DGGGGHHHHHGFGGGGGHHHHHHHHHIHHHGGbb",
+      "FFEEEEEDDDCCCEFFFFEDEGHKLLKJHGGGA66668ACDB711119GGGGHHHHHGFEEFFGHHHHHHIIIIHHGGGGZ",
+      "GFFEEEEEEEDDEFFFFFFEEGIKLLJIHHHHB666678AB985555EFGHHHHHHHGFFEFFGHHHHHHIIIIHHGGGGF",
+      "HHGGGGFGFFFFFFFFFFFFFHIJLKIHHHHHBA984477XY89999CFGGHHHHHHGFFFFFGGHHHHHHIIHHHGGFFF",
+      "HHHHHHGGGHGHHGGGGGGGGHIIJJIHHHHHFEDA98187ZX999AEGHHHGHHHHGGGGGGGGHHHHHHHHHHGGFFFF",
+      "HHHHHHHHHHIJJJIHGGGGGGHIIIIHHHHHHFEDCBA9778999BFHHHGGFFFFGGGGGGGGGGGGHHHHHGGGFFFF",
       "HHHHHHHHHIJKKKJHHGGGGGHHHHHHIIIHHHFEEDCA9899ABCHHIHGFFEFFGGGHHGGGGGGGGHHHHGGFFFZb",
       "HHHHHHIIXXXZMKJIHGGGGGHHHHYbcIIIHHGFFEDCBXXXbXXXbddZXafZXXGHHHHGGGabcZXHHHGGFFFbi",
       "GGHZHHXXXcdadfhdZZbcdddcbbbjecbYXXGGGFFEYXacfcaeihgdcglifacZXYaZZabgfeYXXZbbbbbag",
@@ -436,8 +436,8 @@
       "kind": "buff",
       "id": 6,
       "definition": "buff.fountain-of-magic",
-      "x": 46,
-      "y": 41,
+      "x": 47,
+      "y": 42,
       "level": 0
     },
     {
@@ -709,7 +709,7 @@
       "message": "The Crown Pass. Closed from the first snow to the last thaw. There has been no thaw.",
       "id": 40,
       "definition": "sign",
-      "x": 39,
+      "x": 40,
       "y": 17,
       "level": 0
     },
@@ -897,6 +897,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 57,
       "definition": "training.training-grounds",
       "x": 32,
@@ -907,16 +908,16 @@
       "kind": "buff",
       "id": 58,
       "definition": "buff.magic-well",
-      "x": 50,
-      "y": 8,
+      "x": 51,
+      "y": 9,
       "level": 0
     },
     {
       "kind": "buff",
       "id": 59,
       "definition": "buff.fountain-of-magic",
-      "x": 28,
-      "y": 12,
+      "x": 29,
+      "y": 13,
       "level": 0
     },
     {
@@ -944,7 +945,7 @@
       "kind": "buff",
       "id": 62,
       "definition": "buff.mana-vortex",
-      "x": 24,
+      "x": 25,
       "y": 5,
       "level": 0
     },
@@ -952,7 +953,7 @@
       "kind": "shrine",
       "id": 63,
       "definition": "shrine.3",
-      "x": 23,
+      "x": 22,
       "y": 14,
       "level": 0
     },
@@ -981,7 +982,7 @@
       "kind": "loot",
       "id": 66,
       "definition": "loot.lean-to",
-      "x": 19,
+      "x": 20,
       "y": 2,
       "level": 0
     },
@@ -989,7 +990,7 @@
       "kind": "buff",
       "id": 67,
       "definition": "buff.mineral-spring",
-      "x": 18,
+      "x": 19,
       "y": 7,
       "level": 0
     },
@@ -997,15 +998,15 @@
       "kind": "training",
       "id": 68,
       "definition": "training.learning-stone",
-      "x": 60,
-      "y": 2,
+      "x": 61,
+      "y": 3,
       "level": 0
     },
     {
       "kind": "training",
       "id": 69,
       "definition": "training.star-axis",
-      "x": 15,
+      "x": 16,
       "y": 2,
       "level": 0
     },
@@ -1341,6 +1342,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 105,
       "definition": "training.training-grounds",
       "x": 15,
@@ -1351,16 +1353,16 @@
       "kind": "buff",
       "id": 106,
       "definition": "buff.magic-well",
-      "x": 20,
-      "y": 72,
+      "x": 21,
+      "y": 73,
       "level": 0
     },
     {
       "kind": "buff",
       "id": 107,
       "definition": "buff.fountain-of-magic",
-      "x": 18,
-      "y": 54,
+      "x": 19,
+      "y": 55,
       "level": 0
     },
     {
@@ -1388,7 +1390,7 @@
       "kind": "buff",
       "id": 110,
       "definition": "buff.mana-vortex",
-      "x": 25,
+      "x": 26,
       "y": 56,
       "level": 0
     },
@@ -1396,8 +1398,8 @@
       "kind": "shrine",
       "id": 111,
       "definition": "shrine.3",
-      "x": 3,
-      "y": 50,
+      "x": 15,
+      "y": 52,
       "level": 0
     },
     {
@@ -1409,8 +1411,8 @@
       "mode": "Area",
       "id": 112,
       "definition": "monster",
-      "x": 4,
-      "y": 52,
+      "x": 16,
+      "y": 54,
       "level": 0
     },
     {
@@ -1425,7 +1427,7 @@
       "kind": "loot",
       "id": 114,
       "definition": "loot.lean-to",
-      "x": 0,
+      "x": 1,
       "y": 51,
       "level": 0
     },
@@ -1433,7 +1435,7 @@
       "kind": "buff",
       "id": 115,
       "definition": "buff.mineral-spring",
-      "x": 5,
+      "x": 6,
       "y": 49,
       "level": 0
     },
@@ -1441,15 +1443,15 @@
       "kind": "training",
       "id": 116,
       "definition": "training.learning-stone",
-      "x": 6,
-      "y": 74,
+      "x": 7,
+      "y": 75,
       "level": 0
     },
     {
       "kind": "training",
       "id": 117,
       "definition": "training.star-axis",
-      "x": 18,
+      "x": 19,
       "y": 51,
       "level": 0
     },
@@ -1772,6 +1774,7 @@
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 152,
       "definition": "training.training-grounds",
       "x": 75,
@@ -1782,16 +1785,16 @@
       "kind": "buff",
       "id": 153,
       "definition": "buff.magic-well",
-      "x": 57,
-      "y": 55,
+      "x": 58,
+      "y": 56,
       "level": 0
     },
     {
       "kind": "buff",
       "id": 154,
       "definition": "buff.fountain-of-magic",
-      "x": 69,
-      "y": 54,
+      "x": 70,
+      "y": 55,
       "level": 0
     },
     {
@@ -1819,7 +1822,7 @@
       "kind": "buff",
       "id": 157,
       "definition": "buff.mana-vortex",
-      "x": 68,
+      "x": 69,
       "y": 49,
       "level": 0
     },
@@ -1827,8 +1830,8 @@
       "kind": "shrine",
       "id": 158,
       "definition": "shrine.3",
-      "x": 62,
-      "y": 49,
+      "x": 59,
+      "y": 52,
       "level": 0
     },
     {
@@ -1840,8 +1843,8 @@
       "mode": "Area",
       "id": 159,
       "definition": "monster",
-      "x": 63,
-      "y": 51,
+      "x": 60,
+      "y": 54,
       "level": 0
     },
     {
@@ -1856,7 +1859,7 @@
       "kind": "loot",
       "id": 161,
       "definition": "loot.lean-to",
-      "x": 65,
+      "x": 66,
       "y": 46,
       "level": 0
     },
@@ -1864,7 +1867,7 @@
       "kind": "buff",
       "id": 162,
       "definition": "buff.mineral-spring",
-      "x": 69,
+      "x": 70,
       "y": 46,
       "level": 0
     },
@@ -1872,15 +1875,15 @@
       "kind": "training",
       "id": 163,
       "definition": "training.learning-stone",
-      "x": 53,
-      "y": 57,
+      "x": 54,
+      "y": 58,
       "level": 0
     },
     {
       "kind": "training",
       "id": 164,
       "definition": "training.star-axis",
-      "x": 71,
+      "x": 72,
       "y": 49,
       "level": 0
     },
@@ -2221,7 +2224,7 @@
       "kind": "loot",
       "id": 200,
       "definition": "loot.warriors-tomb",
-      "x": 51,
+      "x": 52,
       "y": 42,
       "level": 0
     },
@@ -2250,7 +2253,7 @@
       "kind": "training",
       "id": 203,
       "definition": "training.tree-of-knowledge",
-      "x": 37,
+      "x": 38,
       "y": 30,
       "level": 0
     },
@@ -2292,7 +2295,7 @@
       "kind": "provider",
       "id": 207,
       "definition": "warehouse.crystal",
-      "x": 44,
+      "x": 43,
       "y": 48,
       "level": 0
     },
@@ -2321,12 +2324,13 @@
       "kind": "shrine",
       "id": 210,
       "definition": "shrine.1",
-      "x": 25,
+      "x": 26,
       "y": 35,
       "level": 0
     },
     {
       "kind": "training",
+      "mirrored": true,
       "id": 211,
       "definition": "training.training-grounds",
       "x": 55,
@@ -2414,7 +2418,7 @@
       "id": 219,
       "definition": "obelisk",
       "x": 54,
-      "y": 30,
+      "y": 31,
       "level": 0
     },
     {
@@ -2434,8 +2438,8 @@
       "kind": "buff",
       "id": 221,
       "definition": "buff.rally-flag",
-      "x": 43,
-      "y": 31,
+      "x": 44,
+      "y": 32,
       "level": 0
     },
     {
@@ -2866,8 +2870,8 @@
       "kind": "buff",
       "id": 267,
       "definition": "buff.rally-flag",
-      "x": 13,
-      "y": 22,
+      "x": 14,
+      "y": 23,
       "level": 0
     },
     {
@@ -2882,8 +2886,8 @@
       "kind": "training",
       "id": 269,
       "definition": "training.learning-stone",
-      "x": 18,
-      "y": 17,
+      "x": 19,
+      "y": 18,
       "level": 0
     },
     {
@@ -2903,8 +2907,8 @@
       "kind": "buff",
       "id": 271,
       "definition": "buff.magic-well",
-      "x": 12,
-      "y": 35,
+      "x": 13,
+      "y": 36,
       "level": 0
     },
     {
@@ -2917,6 +2921,7 @@
     },
     {
       "kind": "buff",
+      "mirrored": true,
       "id": 273,
       "definition": "buff.temple",
       "x": 7,
@@ -2969,12 +2974,13 @@
       "kind": "shrine",
       "id": 278,
       "definition": "shrine.1",
-      "x": 3,
+      "x": 4,
       "y": 9,
       "level": 0
     },
     {
       "kind": "provider",
+      "mirrored": true,
       "id": 279,
       "definition": "warehouse.ore",
       "x": 3,
@@ -3342,7 +3348,7 @@
       "kind": "loot",
       "id": 317,
       "definition": "loot.warriors-tomb",
-      "x": 63,
+      "x": 64,
       "y": 21,
       "level": 0
     },
@@ -3371,7 +3377,7 @@
       "kind": "buff",
       "id": 320,
       "definition": "buff.mineral-spring",
-      "x": 66,
+      "x": 67,
       "y": 15,
       "level": 0
     },
@@ -3380,14 +3386,14 @@
       "id": 321,
       "definition": "obelisk",
       "x": 74,
-      "y": 28,
+      "y": 29,
       "level": 0
     },
     {
       "kind": "training",
       "id": 322,
       "definition": "training.tree-of-knowledge",
-      "x": 65,
+      "x": 66,
       "y": 39,
       "level": 0
     },
@@ -3408,8 +3414,8 @@
       "kind": "provider",
       "id": 324,
       "definition": "warehouse.crystal",
-      "x": 70,
-      "y": 1,
+      "x": 69,
+      "y": 2,
       "level": 0
     },
     {
@@ -3429,7 +3435,7 @@
       "kind": "buff",
       "id": 326,
       "definition": "buff.mana-vortex",
-      "x": 77,
+      "x": 78,
       "y": 0,
       "level": 0
     },
@@ -3437,7 +3443,7 @@
       "kind": "training",
       "id": 327,
       "definition": "training.star-axis",
-      "x": 65,
+      "x": 66,
       "y": 6,
       "level": 0
     },
@@ -3458,7 +3464,7 @@
       "kind": "shrine",
       "id": 329,
       "definition": "shrine.2",
-      "x": 60,
+      "x": 59,
       "y": 11,
       "level": 0
     },
@@ -3832,15 +3838,15 @@
       "kind": "buff",
       "id": 368,
       "definition": "buff.rally-flag",
-      "x": 28,
-      "y": 66,
+      "x": 29,
+      "y": 67,
       "level": 0
     },
     {
       "kind": "loot",
       "id": 369,
       "definition": "loot.warriors-tomb",
-      "x": 47,
+      "x": 48,
       "y": 60,
       "level": 0
     },
@@ -3882,7 +3888,7 @@
       "kind": "buff",
       "id": 373,
       "definition": "buff.mana-vortex",
-      "x": 53,
+      "x": 54,
       "y": 72,
       "level": 0
     },
@@ -3898,7 +3904,7 @@
       "kind": "training",
       "id": 375,
       "definition": "training.tree-of-knowledge",
-      "x": 43,
+      "x": 44,
       "y": 65,
       "level": 0
     },
@@ -4257,14 +4263,6 @@
       "definition": "scenery.ice-ridge.large",
       "x": 29,
       "y": 59,
-      "level": 0
-    },
-    {
-      "kind": "scenery",
-      "id": 417,
-      "definition": "scenery.ruins.authored-hall",
-      "x": 20,
-      "y": 15,
       "level": 0
     },
     {
@@ -4661,14 +4659,6 @@
     },
     {
       "kind": "scenery",
-      "id": 467,
-      "definition": "scenery.deadwood.avalanche-jam",
-      "x": 67,
-      "y": 2,
-      "level": 0
-    },
-    {
-      "kind": "scenery",
       "id": 468,
       "definition": "scenery.mountain.authored-moraine",
       "x": 2,
@@ -4761,14 +4751,6 @@
       "definition": "scenery.ice-ridge.medium",
       "x": 45,
       "y": 72,
-      "level": 0
-    },
-    {
-      "kind": "scenery",
-      "id": 480,
-      "definition": "scenery.ice-ridge.medium",
-      "x": 5,
-      "y": 23,
       "level": 0
     },
     {
@@ -5039,8 +5021,8 @@
       "kind": "scenery",
       "id": 514,
       "definition": "scenery.treeline.mugo-bank",
-      "x": 58,
-      "y": 11,
+      "x": 67,
+      "y": 2,
       "level": 0
     },
     {
@@ -5352,7 +5334,7 @@
       "id": 553,
       "definition": "scenery.tor.snow-scree",
       "x": 16,
-      "y": 53,
+      "y": 62,
       "level": 0
     },
     {
@@ -5447,8 +5429,8 @@
       "kind": "scenery",
       "id": 565,
       "definition": "scenery.tor.snow-scree",
-      "x": 42,
-      "y": 49,
+      "x": 43,
+      "y": 46,
       "level": 0
     },
     {
@@ -5991,8 +5973,8 @@
       "kind": "scenery",
       "id": 633,
       "definition": "scenery.treeline.larch-hollow",
-      "x": 21,
-      "y": 14,
+      "x": 20,
+      "y": 15,
       "level": 0
     },
     {
@@ -6887,8 +6869,8 @@
       "kind": "scenery",
       "id": 745,
       "definition": "scenery.treeline.wind-cut",
-      "x": 16,
-      "y": 52,
+      "x": 18,
+      "y": 60,
       "level": 0
     },
     {
@@ -7079,7 +7061,7 @@
       "kind": "scenery",
       "id": 769,
       "definition": "scenery.tor.blue-fissure",
-      "x": 61,
+      "x": 62,
       "y": 53,
       "level": 0
     },
@@ -7631,8 +7613,8 @@
       "kind": "scenery",
       "id": 838,
       "definition": "scenery.dead-tree.small",
-      "x": 44,
-      "y": 26,
+      "x": 42,
+      "y": 21,
       "level": 0
     },
     {
@@ -8079,8 +8061,8 @@
       "kind": "scenery",
       "id": 894,
       "definition": "scenery.rock.small",
-      "x": 76,
-      "y": 12,
+      "x": 70,
+      "y": 22,
       "level": 0
     },
     {
@@ -9287,8 +9269,8 @@
       "kind": "scenery",
       "id": 1045,
       "definition": "scenery.treeline.authored-wild-pine-rime",
-      "x": 15,
-      "y": 52,
+      "x": 17,
+      "y": 54,
       "level": 0
     },
     {
@@ -9783,8 +9765,8 @@
       "kind": "scenery",
       "id": 1107,
       "definition": "scenery.outcrop.authored-winter-blister",
-      "x": 43,
-      "y": 48,
+      "x": 42,
+      "y": 49,
       "level": 0
     },
     {
@@ -9959,8 +9941,8 @@
       "kind": "scenery",
       "id": 1129,
       "definition": "scenery.tree.pine-1",
-      "x": 28,
-      "y": 47,
+      "x": 24,
+      "y": 57,
       "level": 0
     },
     {
@@ -10015,8 +9997,8 @@
       "kind": "scenery",
       "id": 1136,
       "definition": "scenery.outcrop.authored-winter-blister",
-      "x": 34,
-      "y": 38,
+      "x": 29,
+      "y": 39,
       "level": 0
     },
     {
@@ -10039,8 +10021,8 @@
       "kind": "scenery",
       "id": 1139,
       "definition": "scenery.marsh.authored-winter-brush",
-      "x": 34,
-      "y": 39,
+      "x": 28,
+      "y": 38,
       "level": 0
     },
     {
@@ -10247,8 +10229,8 @@
       "kind": "scenery",
       "id": 1165,
       "definition": "scenery.marsh.authored-winter-brush",
-      "x": 47,
-      "y": 36,
+      "x": 44,
+      "y": 38,
       "level": 0
     },
     {

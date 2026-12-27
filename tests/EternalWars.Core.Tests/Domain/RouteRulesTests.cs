@@ -67,10 +67,10 @@ public class RouteRulesTests
     [Theory]
     [InlineData(BuiltInMapObjects.BorderGate)]
     [InlineData(BuiltInMapObjects.BorderGuard)]
-    public void ABorderPost_IsAWall_UntilThePlayerHoldsItsKey_ThenAPass(string kind)
+    public void AKeyOpensAGateButTheGuardStillNeedsAnInteraction(string kind)
     {
         var state = Create("A.....B");
-        Add<BorderPost>(state, BuiltInMapObjects.ColouredId(kind, ObjectColour.Green), 3, 0);
+        var post = AddAtEntrance<BorderPost>(state, BuiltInMapObjects.ColouredId(kind, ObjectColour.Green), 3, 0);
         Start(state);
         var hero = state.GetHero(A);
 
@@ -79,9 +79,10 @@ public class RouteRulesTests
 
         state.GetPlayer(Blue).AddKey(ObjectColour.Green);
 
-        Assert.True(RouteRules.Passable(state, hero, P(3, 0), RouteView.Owner));
-        Assert.Equal(Onward.Walk, RouteRules.After(RouteMap.Live(state), hero, P(3, 0), teleported: false).Onward);
-        Assert.True(RouteRules.WalksOver(state, hero, P(3, 0), RouteView.Owner));
+        Assert.Equal(post.IsGate, RouteRules.Passable(state, hero, P(3, 0), RouteView.Owner));
+        Assert.Equal(post.IsGate ? Onward.Walk : Onward.Visit, RouteRules.After(RouteMap.Live(state), hero, P(3, 0), teleported: false).Onward);
+        Assert.Equal(post.IsGate, RouteRules.WalksOver(state, hero, P(3, 0), RouteView.Owner));
+        Assert.Equal(post.IsGate ? RouteEnd.Plain : RouteEnd.Encounter, RouteRules.TargetKind(state, hero, P(3, 0), RouteView.Owner));
     }
 
     [Theory]
@@ -90,7 +91,7 @@ public class RouteRulesTests
     public void AQuestGate_IsAPass_ToAHeroMeetingItsQuest_AndABump_ToOthers(int level, bool meets)
     {
         var state = Create("A.....B", ".......");
-        var gate = Add<QuestSite>(state, BuiltInMapObjects.QuestGate, 3, 0);
+        var gate = AddAtEntrance<QuestSite>(state, BuiltInMapObjects.QuestGate, 3, 0);
         gate.Quest = "barrier";
         Add<QuestSite>(state, BuiltInMapObjects.QuestGuard, 3, 1);
         state.Setup.SetMapEvents(new MapEventSet

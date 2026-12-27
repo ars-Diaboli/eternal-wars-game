@@ -13,7 +13,7 @@ internal static partial class Atlas
     public static Composer DragonsGraveyard()
     {
         var c = new Composer("The Dragon's Graveyard",
-            "It fell out of the sky before there were kings, and it was so large that the hills grew over it. Two armies meet between its ribs.", 80, 64, Wasteland);
+            "It fell out of the sky before there were kings, and it was so large that the hills grew over it. Two armies meet between its ribs.", 80, 64, Wasteland) { FixedPlots = true };
 
         c.Border(Rock, 2, 1.0);
         c.Patches(Rough, 0.15, 9, [Wasteland]);

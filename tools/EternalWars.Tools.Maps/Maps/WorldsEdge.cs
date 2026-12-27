@@ -14,7 +14,7 @@ internal static partial class Atlas
     {
         var c = new Composer("World's Edge",
             "Eight realms on the last continent, from the ice in the north to the dunes in the south. Beyond the coast there is nothing at all. Below it, there is rather a lot.",
-            144, 144, Water, levels: 2);
+            144, 144, Water, levels: 2) { FixedPlots = true };
 
         // The continent, and its climates round the compass.
         c.Blob(Grass, 72, 72, 58, 58, 0.4);

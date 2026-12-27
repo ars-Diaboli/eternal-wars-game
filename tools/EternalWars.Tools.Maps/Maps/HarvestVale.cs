@@ -11,7 +11,7 @@ internal static partial class Atlas
 {
     public static Composer HarvestVale()
     {
-        var c = new Composer("Harvest Vale", "Two towns share one river, one mill road and one good harvest. Only one of them means to keep it.", 48, 48, Grass);
+        var c = new Composer("Harvest Vale", "Two towns share one river, one mill road and one good harvest. Only one of them means to keep it.", 48, 48, Grass) { FixedPlots = true };
 
         // Wooded hills in the two free corners, ploughland along the river.
         c.Blob(Highlands, 7, 7, 14, 12);

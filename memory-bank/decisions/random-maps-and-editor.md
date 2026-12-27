@@ -488,7 +488,7 @@ ADR when it is built.
   fragment does not have are spaces in the rows. No migration framework yet: there is one version.
 
 ### ADR-252: Scenery has an orientation, stored in map format 43; scatter is the generator's scenery choice run through the editor session (EDIT-6, ADR-079, ADR-157, ADR-174, ADR-250, 2026-11-21)
-**Status**: implemented (plan step 2, tasks 7 and 8).
+**Status**: implemented (plan step 2, tasks 7 and 8). [ADR-803](adventure-map.md#adr-803-adopt-adjacent-sites-and-orient-their-footprints-2026-12-27) extends orientation to interactive sites.
 
 - **Orientation**: a piece of scenery lies mirrored left to right, then turned clockwise by 0 to 3 quarter turns (`Orientation`).
   Its cells are the definition's footprint so transformed, from its position as the top-left tile of the box. Only scenery has

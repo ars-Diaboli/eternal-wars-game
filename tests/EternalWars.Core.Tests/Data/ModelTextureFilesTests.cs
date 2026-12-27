@@ -111,7 +111,9 @@ public class ModelTextureFilesTests
             var points = SitePositions(glb, File.ReadAllBytes(path));
             var min = points.Aggregate(Vector3.Min);
             var max = points.Aggregate(Vector3.Max);
-            var footprint = site.Footprint;
+            // These source meshes are also used by legacy maps with the original footprint.
+            var source = BuiltInMapObjects.Legacy(site);
+            var footprint = source.Footprint;
             // Keep the settlement hierarchy legible even when a variant has a very different roof.
             if (site.Town.HasValue && max.Y < 3f)
             {
@@ -136,28 +138,45 @@ public class ModelTextureFilesTests
             var x = centre.X + dx - ((footprint.Width - 1) * .5f);
             var z = centre.Z + dy - ((footprint.Height - 1) * .5f);
             var clearance = footprint.Width * footprint.Height == 1 ? .19f : .45f;
-            if (points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
+            if (!footprint.IsAdjacent && points.Any(p => p.Y > .11f && Math.Abs(p.X - x) < clearance && Math.Abs(p.Z - z) < clearance))
             {
                 issues.Add(name + " obstructs its entrance");
             }
 
-            if (!BuildingLayout.Applies(site)) continue;
-            for (var turn = -BuildingLayout.MaxDegrees; turn <= BuildingLayout.MaxDegrees; turn++)
+            CheckFit(site);
+            if (source != site) CheckFit(source);
+
+            void CheckFit(MapObjectDefinition placed)
             {
-                var fit = BuildingLayout.Fit(footprint, max.X - min.X, max.Z - min.Z, turn);
-                var (sin, cos) = MathF.SinCos(fit.Degrees * MathF.PI / 180);
-                foreach (var point in points)
+                var fp = placed.Footprint;
+                var (vx, vy) = fp.VisitOffset;
+                var halfX = fp.Width * .5f;
+                var halfZ = fp.Height * .5f;
+                var across = max.X - min.X;
+                var along = max.Z - min.Z;
+                var turns = BuildingLayout.Applies(placed);
+                var limit = turns ? BuildingLayout.MaxDegrees : 0;
+                for (var turn = -limit; turn <= limit; turn++)
                 {
-                    var p = (point - centre) * fit.Scale;
-                    var u = (p.X * cos) - (p.Z * sin) + fit.OffsetX;
-                    var v = (p.X * sin) + (p.Z * cos);
-                    var pass = Math.Min(clearance, .29f);
-                    if (Math.Abs(u) > footprint.Width * .5f + .0001f || Math.Abs(v) > footprint.Height * .5f + .0001f ||
-                        (site.Town.HasValue && Math.Abs(u) > 2.5f && Math.Abs(v) > 2.5f) ||
-                        (point.Y > .11f && Math.Abs(u + centre.X - x) < pass && Math.Abs(v + centre.Z - z) < pass))
+                    var fit = turns ? BuildingLayout.Fit(placed, across, along, turn)
+                        : new BuildingLayout(0, Math.Min(1, Math.Min(fp.Width / across, fp.Height / along)), 0);
+                    var (sin, cos) = MathF.SinCos(fit.Degrees * MathF.PI / 180);
+                    var pass = placed.CanRotate ? .48f : fp.Width * fp.Height == 1 ? .19f : .29f;
+                    if (placed.CanRotate) Assert.InRange(across * fit.Scale * fit.StretchX, 2.5f, 3f);
+                    foreach (var point in points)
                     {
-                        issues.Add($"{name} at {fit.Degrees} degrees obstructs a free cell at {u:F2}, {v:F2}");
-                        break;
+                        var p = (point - centre) * fit.Scale;
+                        p.X *= fit.MirrorArt ? -fit.StretchX : fit.StretchX;
+                        p.Z *= fit.StretchZ;
+                        var u = (p.X * cos) - (p.Z * sin) + fit.OffsetX + halfX;
+                        var v = (p.X * sin) + (p.Z * cos) + fit.OffsetZ + halfZ;
+                        var cell = fp.Rows[Math.Clamp((int)v, 0, fp.Height - 1)][Math.Clamp((int)u, 0, fp.Width - 1)];
+                        if (Math.Abs(u - halfX) > halfX + .0001f || Math.Abs(v - halfZ) > halfZ + .0001f || cell == '.' ||
+                            (!fp.IsAdjacent && point.Y * fit.Scale > .11f && Math.Abs(u - vx - .5f) < pass && Math.Abs(v - vy - .5f) < pass))
+                        {
+                            issues.Add($"{name} ({string.Join('/', fp.Rows)}) at {fit.Degrees} degrees obstructs a free cell at {u:F2}, {v:F2}");
+                            return;
+                        }
                     }
                 }
             }

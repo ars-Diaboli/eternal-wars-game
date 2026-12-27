@@ -167,6 +167,61 @@ public static class ConnectionPlacer
         var level = wall[0].Level;
         var size = map.Layout.Size;
 
+        var (inWall, accessA, accessB) = OpenableWall(map, a, b, level, strict);
+        // Sorted in the frame of the connection's first image (ADR-117), so mirrored connections, drawing the same rolls, open mirrored passages.
+        var candidates = wall.Where(inWall.Contains).Select(t => (Tile: t, Key: map.Layout.Unmirror(t.X, t.Y, steps))).OrderBy(t => t.Key.Y).ThenBy(t => t.Key.X)
+            .Select(t => t.Tile).ToList();
+        for (var i = candidates.Count - 1; i > 0; i--)
+        {
+            var j = random.Next(i + 1);
+            (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
+        }
+
+        foreach (var candidate in candidates)
+        {
+            if (anchors.Count >= connection.Passages)
+            {
+                break;
+            }
+
+            if (!inWall.Contains(candidate) || anchors.Any(p => Math.Max(Math.Abs(p.X - candidate.X), Math.Abs(p.Y - candidate.Y)) < Spacing(size)))
+            {
+                continue;
+            }
+
+            if (Route(inWall, candidate, accessA) is not { } toA || Route(inWall, candidate, accessB) is not { } toB)
+            {
+                continue;
+            }
+
+            var way = toA.Concat(toB).Distinct().ToList();
+            var crossing = guard is ConnectionGuard.Garrison or ConnectionGuard.BorderGate ? Crossing(map, candidate, way, toA, a, b) : null;
+            if (crossing is null && (guard == ConnectionGuard.BorderGate || (guard == ConnectionGuard.Garrison && strict)))
+            {
+                continue; // A key gate always needs a real crossing. Only a garrison may fall back to monsters.
+            }
+
+            var opened = Carve(map, way, toA, toB, connection.Kind == ConnectionKind.Wide ? WideRadius : 0, inWall, a, b, level);
+            var anchor = crossing?.At ?? candidate;
+            anchors.Add(anchor);
+            map.AddPassage(new GeneratedPassage(number, a, b, opened, anchor));
+            if (connection.Kind != ConnectionKind.Normal)
+            {
+                continue;
+            }
+
+            GuardCrossing(map, guard, colour, connection.GuardValue, anchor, crossing?.Vertical, random, creatures);
+            if (crossing.HasValue)
+            {
+                // Later passages must not cut through the gate's wings or the same crossing.
+                inWall.RemoveWhere(map.IsOccupied);
+            }
+        }
+    }
+
+    private static (HashSet<MapPosition> Wall, HashSet<MapPosition> AccessA, HashSet<MapPosition> AccessB) OpenableWall(
+        GeneratedMap map, int a, int b, int level, bool strict)
+    {
         // Only wall tiles that touch no ground but the two zones' own may be opened, so a passage never leaks into a third zone.
         bool Ground(MapPosition n, out int zone)
         {
@@ -199,78 +254,45 @@ public static class ConnectionPlacer
         }
 
         var inWall = map.Walls.Where(w => w.Key.A == a || w.Key.B == a || w.Key.A == b || w.Key.B == b).SelectMany(w => w.Value)
-            .Where(t => t.Level == level && map.Map.GetTerrain(t) == TerrainPainter.WallTerrain && CanOpen(t)).ToHashSet();
+            .Where(t => t.Level == level && map.Map.GetTerrain(t) == TerrainPainter.WallTerrain && !map.IsOccupied(t) && CanOpen(t)).ToHashSet();
         bool Touches(MapPosition tile, int zone) => Four.Any(d => tile.Offset(d.Dx, d.Dy) is var n && Ground(n, out var z) && z == zone);
 
         var accessA = inWall.Where(t => Touches(t, a)).ToHashSet();
         var accessB = inWall.Where(t => Touches(t, b)).ToHashSet();
-        // Sorted in the frame of the connection's first image (ADR-117), so mirrored connections, drawing the same rolls, open mirrored passages.
-        var candidates = wall.Where(inWall.Contains).Select(t => (Tile: t, Key: map.Layout.Unmirror(t.X, t.Y, steps))).OrderBy(t => t.Key.Y).ThenBy(t => t.Key.X)
-            .Select(t => t.Tile).ToList();
-        for (var i = candidates.Count - 1; i > 0; i--)
-        {
-            var j = random.Next(i + 1);
-            (candidates[i], candidates[j]) = (candidates[j], candidates[i]);
-        }
+        return (inWall, accessA, accessB);
+    }
 
-        foreach (var candidate in candidates)
+    private static void GuardCrossing(GeneratedMap map, ConnectionGuard guard, ObjectColour colour, int value, MapPosition anchor,
+        bool? vertical, GameRandom random, CreatureCatalog creatures)
+    {
+        switch (guard)
         {
-            if (anchors.Count >= connection.Passages)
-            {
+            case ConnectionGuard.Garrison when vertical is { } upright:
+                var garrison = map.Definition(upright ? BuiltInMapObjects.VerticalGarrison : BuiltInMapObjects.Garrison);
+                PlaceGarrison(map, garrison, anchor, map.GuardPower(value), random, creatures);
                 break;
-            }
+            case ConnectionGuard.BorderGuard or ConnectionGuard.BorderGate:
+                var post = map.Definition(BuiltInMapObjects.ColouredId(guard == ConnectionGuard.BorderGate ? BuiltInMapObjects.BorderGate : BuiltInMapObjects.BorderGuard, colour));
+                var facing = new Orientation(vertical == true ? 1 : 0);
+                var (dx, dy) = post.Footprint.Oriented(facing).VisitOffset;
+                map.Add(new BorderPost(map.NextId(), post, anchor.Offset(-dx, -dy)).WithOrientation(facing));
+                break;
+            default:
+                if (value > 0)
+                {
+                    Guard(map, anchor, map.GuardPower(value), random, creatures);
+                }
 
-            if (anchors.Any(p => Math.Max(Math.Abs(p.X - candidate.X), Math.Abs(p.Y - candidate.Y)) < Spacing(size)))
-            {
-                continue;
-            }
-
-            if (Route(inWall, candidate, accessA) is not { } toA || Route(inWall, candidate, accessB) is not { } toB)
-            {
-                continue;
-            }
-
-            var way = toA.Concat(toB).Distinct().ToList();
-            var garrison = guard == ConnectionGuard.Garrison ? GarrisonFor(map, candidate, way, toA, a, b) : null;
-            if (guard == ConnectionGuard.Garrison && garrison is null && strict)
-            {
-                continue; // first round: only where the garrison closes the way; the second takes any place and guards it with monsters
-            }
-
-            var opened = Carve(map, way, toA, toB, connection.Kind == ConnectionKind.Wide ? WideRadius : 0, inWall, a, b, level);
-            anchors.Add(candidate);
-            map.AddPassage(new GeneratedPassage(number, a, b, opened, garrison?.At ?? candidate));
-            if (connection.Kind != ConnectionKind.Normal)
-            {
-                continue;
-            }
-
-            switch (guard)
-            {
-                case ConnectionGuard.Garrison when garrison is { } placed:
-                    PlaceGarrison(map, placed.Definition, placed.At, map.GuardPower(connection.GuardValue), random, creatures);
-                    break;
-                case ConnectionGuard.BorderGuard or ConnectionGuard.BorderGate:
-                    var post = map.Definition(BuiltInMapObjects.ColouredId(guard == ConnectionGuard.BorderGate ? BuiltInMapObjects.BorderGate : BuiltInMapObjects.BorderGuard, colour));
-                    map.Add(new BorderPost(map.NextId(), post, candidate));
-                    break;
-                default:
-                    if (connection.GuardValue > 0)
-                    {
-                        Guard(map, candidate, map.GuardPower(connection.GuardValue), random, creatures);
-                    }
-
-                    break;
-            }
+                break;
         }
     }
 
     /// <summary>
-    /// A garrison that closes a one-tile way: on a tile of the way (the anchor first) whose neighbours left and right (a horizontal garrison, passed
+    /// A gate or garrison that closes a one-tile way: on a tile of the way (the anchor first) whose neighbours left and right (a horizontal garrison, passed
     /// north–south) or above and below (a vertical one) are standing wall, where the two zones' ground and the way no longer meet once it stands
     /// there (a flood over the two zones). Null when no tile of the way does.
     /// </summary>
-    private static (MapObjectDefinition Definition, MapPosition At)? GarrisonFor(GeneratedMap map, MapPosition anchor, List<MapPosition> way, List<MapPosition> toA, int a, int b)
+    private static (bool Vertical, MapPosition At)? Crossing(GeneratedMap map, MapPosition anchor, List<MapPosition> way, List<MapPosition> toA, int a, int b)
     {
         var onWay = way.ToHashSet();
         bool Wall(MapPosition t) => map.Map.Contains(t) && map.Map.GetTerrain(t) == TerrainPainter.WallTerrain && !onWay.Contains(t) && !map.IsOccupied(t);
@@ -319,12 +341,12 @@ public static class ConnectionPlacer
 
         foreach (var tile in way.OrderBy(t => t == anchor ? 0 : 1))
         {
-            foreach (var (id, dx, dy) in new[] { (BuiltInMapObjects.Garrison, 1, 0), (BuiltInMapObjects.VerticalGarrison, 0, 1) })
+            foreach (var (dx, dy) in new[] { (1, 0), (0, 1) })
             {
                 var (first, second) = (tile.Offset(-dx, -dy), tile.Offset(dx, dy));
                 if (Wall(first) && Wall(second) && Closes([tile, first, second]))
                 {
-                    return (map.Definition(id), tile);
+                    return (dy != 0, tile);
                 }
             }
         }
@@ -356,13 +378,20 @@ public static class ConnectionPlacer
             return;
         }
 
-        var tent = map.Add(new KeymasterTent(map.NextId(), definition, at));
+        // Spot reserves a free margin around the whole tent, including either entrance.
+        var tent = new KeymasterTent(map.NextId(), definition, at);
+        if (definition.CanMirror && random.Next(2) == 1)
+        {
+            tent.WithOrientation(new Orientation(0, mirrored: true));
+        }
+
+        map.Add(tent);
         if (connection.GuardValue > 0)
         {
             var front = Four.Select(d => tent.VisitPosition.Offset(d.Dx, d.Dy)).Where(map.IsFree).ToList();
             if (front.Count > 0)
             {
-                Guard(map, front[random.Next(front.Count)], map.GuardPower(connection.GuardValue), random, creatures);
+                Guard(map, front[random.Next(front.Count)], map.GuardPower(connection.GuardValue), random, creatures, GuardMode.Area);
             }
         }
     }
@@ -440,7 +469,7 @@ public static class ConnectionPlacer
         return opened.Distinct().ToList();
     }
 
-    private static void Guard(GeneratedMap map, MapPosition at, int value, GameRandom random, CreatureCatalog creatures)
+    private static void Guard(GeneratedMap map, MapPosition at, int value, GameRandom random, CreatureCatalog creatures, GuardMode mode = GuardMode.Classic)
     {
         if (!map.IsFree(at))
         {
@@ -449,8 +478,8 @@ public static class ConnectionPlacer
         }
 
         var (creature, count) = GuardPicker.Pick(creatures, value, random);
-        // Passage guards block the way: plain HoMM3 zone of control (ADR-065); Area is for treasure guards.
-        map.Add(new MonsterGuard(map.NextId(), map.Definition(BuiltInMapObjects.Monster), at, creature.Id, count, GuardDisposition.Aggressive, mode: GuardMode.Classic));
+        // Classic guards defend passage. Area also protects a tent from an adjacent interaction.
+        map.Add(new MonsterGuard(map.NextId(), map.Definition(BuiltInMapObjects.Monster), at, creature.Id, count, GuardDisposition.Aggressive, mode: mode));
     }
 
     // Gates -----------------------------------------------------------------------------------

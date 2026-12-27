@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer RedCanyons()
     {
         var c = new Composer("The Red Canyons",
-            "Three clans camp at the mouths of the red maze. Every canyon leads to the same water, and there is not enough of it.", 96, 64, Wasteland);
+            "Three clans camp at the mouths of the red maze. Every canyon leads to the same water, and there is not enough of it.", 96, 64, Wasteland) { FixedPlots = true };
 
         c.Patches(Rough, 0.34, 11, [Wasteland]);
         c.Patches(Sand, 0.24, 9, [Wasteland]);

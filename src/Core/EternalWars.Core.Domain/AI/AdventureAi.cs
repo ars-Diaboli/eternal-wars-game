@@ -390,12 +390,14 @@ public sealed partial class AdventureAi
         }
     }
 
-    /// <summary>A hero on a hill fort or war machine factory entrance uses it (ADR-068).</summary>
+    /// <summary>A hero visiting a hill fort, war machine factory or school uses it (ADR-068).</summary>
     private void UseServicesHere(PlayerId player, Hero hero)
     {
-        switch (_state.ObjectCellAt(hero.Position))
+        var service = hero.AdjacentVisit is { } id ? _state.FindObject(id)
+            : _state.ObjectCellAt(hero.Position) is { Cell: FootprintCell.Visit } here ? here.Object : null;
+        switch (service)
         {
-            case { Object: HillFort fort, Cell: FootprintCell.Visit }:
+            case HillFort fort:
                 foreach (var (slot, _, _, _) in _values.HillFortUpgrades(hero))
                 {
                     if (_ai.Active(player) && _state.PendingDecision is null)
@@ -405,7 +407,7 @@ public sealed partial class AdventureAi
                 }
 
                 break;
-            case { Object: WarMachineFactory factory, Cell: FootprintCell.Visit }:
+            case WarMachineFactory factory:
                 foreach (var slot in _values.FactoryWants(hero))
                 {
                     if (_ai.Active(player) && _state.PendingDecision is null)
@@ -415,7 +417,7 @@ public sealed partial class AdventureAi
                 }
 
                 break;
-            case { Object: SkillSchool school, Cell: FootprintCell.Visit }:
+            case SkillSchool school:
                 foreach (var lesson in _values.LessonsToTake(hero, school))
                 {
                     if (_ai.Active(player) && _state.PendingDecision is null)

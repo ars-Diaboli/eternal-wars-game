@@ -644,18 +644,19 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
     public Transform3D Place(AdventureMap map, KnownObject known)
     {
         var drawn = known.Definition.Footprint;
-        var outside = drawn == BuiltInMapObjects.MineFootprint || drawn == BuiltInMapObjects.CompactMineFootprint;
+        var yard = known.Definition.IsMineSite;
+        var outside = drawn == BuiltInMapObjects.OutsideMineFootprint || drawn == BuiltInMapObjects.CompactMineFootprint;
         var building = BuildingLayout.Applies(known.Definition);
         var layout = building
-            ? BuildingLayout.Fit(drawn, Bounds.Size.X, Bounds.Size.Z, BuildingLayout.DegreesAt(known.Position))
+            ? BuildingLayout.Fit(known.Definition, Bounds.Size.X, Bounds.Size.Z, BuildingLayout.DegreesAt(known.Position))
             : default;
-        var slant = Mathf.DegToRad(outside ? ResourceModelLayout.SiteDegrees(known.Position)
+        var slant = Mathf.DegToRad(yard ? ResourceModelLayout.SiteDegrees(known.Position)
             : known.Definition.Kind == MapObjectKind.ResourcePile
                 ? ResourceModelLayout.PileDegrees(known.Position, known.Definition.Id == LumberPileId)
                 : 0f);
         var (cos, sin) = (MathF.Abs(MathF.Cos(slant)), MathF.Abs(MathF.Sin(slant)));
         // Pack the rows closer together while retaining roof height and the depth of the footing.
-        var plan = outside
+        var plan = yard
             ? new Vector3(ResourceModelLayout.YardWidth / Math.Max(ResourceModelLayout.YardWidth, Bounds.Size.X), 1,
                 ResourceModelLayout.YardDepth / Math.Max(ResourceModelLayout.YardDepth, Bounds.Size.Z))
             : Vector3.One;
@@ -667,7 +668,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
 
         var size = Bounds.Size * plan;
         var (across, deep) = ((size.X * cos) + (size.Z * sin), (size.X * sin) + (size.Z * cos)); // the turned model's box
-        // The last row of a mine is the approach, including a possible independent guard (ADR-599).
+        // Only legacy mines reserve their last row for a walk-on approach (ADR-599).
         var depth = outside ? drawn.Height - 1 : drawn.Height;
         var scale = building ? layout.Scale :
             Math.Min(1f, Math.Min(drawn.Width * MapSpace.TileSize / Math.Max(across, 0.01f), depth * MapSpace.TileSize / Math.Max(deep, 0.01f)));
@@ -681,6 +682,10 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
             var id when id == LumberPileId => LumberPileScale,
             _ => 1f,
         };
+        if (building)
+        {
+            plan = new Vector3(layout.MirrorArt ? -layout.StretchX : layout.StretchX, 1, layout.StretchZ);
+        }
         var centre = Bounds.GetCenter();
         var fit = new Transform3D(Basis.FromScale(plan * scale), new Vector3(-centre.X, -Bounds.Position.Y, -centre.Z) * plan * scale);
 
@@ -693,7 +698,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var basis = new Basis(Vector3.Up, (-Mathf.Pi / 2 * turns) - slant) * mirror; // a quarter turn clockwise seen from above (y grows south)
         if (building)
         {
-            fit = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(layout.Degrees)), Vector3.Right * layout.OffsetX) * fit;
+            fit = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(layout.Degrees)), new Vector3(layout.OffsetX, 0, layout.OffsetZ)) * fit;
         }
 
         var lying = known.Footprint;
@@ -710,7 +715,7 @@ internal sealed class SceneryModel(IReadOnlyList<(Mesh Mesh, Transform3D Place)>
         var pool = Bounds.Position.Y < 0 && SceneryFit.HasLevelWater(known.Definition.Id);
         var (ground, highest) = MapSpace.FootprintGroundRange(map, known.Position, lying, sampleCorners: pool);
         origin.Y = ground == float.MaxValue ? corner.Y : ground;
-        if ((outside || known.Definition.Town.HasValue) && Bounds.Position.Y < 0 && highest != float.MinValue)
+        if ((yard || known.Definition.Town.HasValue) && Bounds.Position.Y < 0 && highest != float.MinValue)
         {
             // Towns and resource sites have a buried footing below local y=0. Seat the work floor
             // on the high side of the rolling ground while keeping the foot sunk on the low side.

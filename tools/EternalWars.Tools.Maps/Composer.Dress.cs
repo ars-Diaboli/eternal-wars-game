@@ -58,6 +58,7 @@ internal sealed partial class Composer
             if (placed.Definition.Kind != MapObjectKind.Scenery) continue;
             if (_redress.Remove(placed.At, out var replacement))
             {
+                _fixedScenery.Add(placed.Id);
                 variety.Keep(replacement, placed.At);
             }
             else
@@ -308,7 +309,10 @@ internal sealed partial class Composer
 
         var ground = Ground(at.Offset(piece.Definition.Footprint.OccupiedCells[0].Dx, 0));
         var clump = Noise.At(at.X, at.Y, 10, seed);
-        var weight = SceneryPlacer.Weight(piece.Kind, ground) * (0.06 + (7 * clump * clump * clump * clump));
+        // Fixed plots depend on the original draws, including the ground beneath named scenery.
+        var frequency = FixedPlots && ground == TerrainType.Wasteland && piece.Kind == "crater"
+            ? 4 : SceneryPlacer.Weight(piece.Kind, ground);
+        var weight = frequency * (0.06 + (7 * clump * clump * clump * clump));
         foreach (var (kind, factor) in kit?.Dress ?? [])
         {
             if (kind == piece.Kind || kind == piece.Name)

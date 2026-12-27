@@ -50,7 +50,7 @@ internal sealed class Landscape(GeneratedMap map)
         else if (item.Definition.Id == BuiltInMapObjects.WaterWheel)
         {
             // A dry zone can still supply a millpond from its normal scenery and water budget.
-            if (!Beside(item.Definition, item.Position, Feature.Bank)) Mark(item.Position, 2, Feature.Mill);
+            if (!Beside(item.Footprint, item.Position, Feature.Bank)) Mark(item.Position, 2, Feature.Mill);
         }
         else if (item is Scenery)
         {
@@ -77,9 +77,9 @@ internal sealed class Landscape(GeneratedMap map)
         _ => Feature.None,
     };
 
-    public bool Beside(MapObjectDefinition site, MapPosition topLeft, Feature wanted)
+    public bool Beside(Footprint site, MapPosition topLeft, Feature wanted)
     {
-        foreach (var cell in site.Footprint.OccupiedCells)
+        foreach (var cell in site.OccupiedCells)
         {
             if ((At(topLeft.Offset(cell.Dx, cell.Dy)) & wanted) != 0) return true;
         }

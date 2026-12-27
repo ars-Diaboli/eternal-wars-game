@@ -7,7 +7,7 @@ namespace EternalWars.Core.Generation;
 public static partial class TreasurePlacer
 {
     /// <summary>Where a pile goes: its mouth, each object's top-left, the tiles to seal and the spur to lay from the mouth.</summary>
-    private sealed record PocketPlace(MapPosition Mouth, List<MapPosition> Places, List<MapPosition> Seal, List<MapPosition> Way);
+    private sealed record PocketPlace(MapPosition Mouth, List<(MapPosition TopLeft, Orientation Facing)> Places, List<MapPosition> Seal, List<MapPosition> Way);
 
     /// <summary>
     /// The first pocket in the zone's order that takes the pile: mouths beside a path first (from the first of <paramref name="starts"/>), then
@@ -68,38 +68,17 @@ public static partial class TreasurePlacer
         // Seals stop once they have taken the zone's obstacle share: the guard on the mouth still guards every entrance, all beside it (Area).
         var seal = guarded && context.HasPaths && context.SealsLeft > 0;
         var taken = new HashSet<MapPosition>();
-        var places = new List<MapPosition>();
+        var places = new List<(MapPosition TopLeft, Orientation Facing)>();
         var entrances = new List<MapPosition>();
         foreach (var part in parts)
         {
-            var (vx, vy) = part.Definition.Footprint.VisitOffset;
-            var found = false;
-            foreach (var entrance in around)
-            {
-                var topLeft = entrance.Offset(-vx, -vy);
-                if (!Takes(map, context.Zone, part.Definition, topLeft, mouth, taken, feature))
-                {
-                    continue;
-                }
-
-                var cells = part.Definition.Footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy)).ToList();
-
-                if (seal && !SealsAround(map, context.Zone, entrance, mouth, taken, cells))
-                {
-                    continue;
-                }
-
-                places.Add(topLeft);
-                entrances.Add(entrance);
-                taken.UnionWith(cells);
-                found = true;
-                break;
-            }
-
-            if (!found)
+            if (PlaceBesideMouth(map, context, part.Definition, around, mouth, taken, feature, seal) is not { } site)
             {
                 return null;
             }
+
+            places.Add((site.TopLeft, site.Facing));
+            entrances.Add(site.Entrance);
         }
 
         var sealed_ = new List<MapPosition>();
@@ -141,16 +120,51 @@ public static partial class TreasurePlacer
         return new PocketPlace(mouth, places, sealed_, way);
     }
 
+    // Test both facings around the same entrance. Choose the first from the shuffled mouth
+    // in the original zone, reversing that choice where east and west trade places.
+    private static (MapPosition TopLeft, Orientation Facing, MapPosition Entrance)? PlaceBesideMouth(
+        GeneratedMap map, ZoneContext context, MapObjectDefinition definition, List<MapPosition> around, MapPosition mouth,
+        HashSet<MapPosition> taken, Landscape.Feature feature, bool seal)
+    {
+        var facings = definition.CanMirror ? 2 : 1;
+        var mirrorFirst = false;
+        if (facings == 2)
+        {
+            var key = context.Frame.Key(mouth);
+            var reversed = context.Frame.Key(mouth.Offset(1, 0)) < key;
+            mirrorFirst = ((key & 1) != 0) ^ reversed;
+        }
+
+        foreach (var entrance in around)
+        {
+            for (var i = 0; i < facings; i++)
+            {
+                var facing = new Orientation(0, mirrored: i == 0 ? mirrorFirst : !mirrorFirst);
+                var footprint = definition.Footprint.Oriented(facing);
+                var (vx, vy) = footprint.VisitOffset;
+                var topLeft = entrance.Offset(-vx, -vy);
+                if (!Takes(map, context.Zone, footprint, topLeft, mouth, taken, feature)) continue;
+                var cells = footprint.OccupiedCells.Select(c => topLeft.Offset(c.Dx, c.Dy)).ToList();
+                if (seal && !SealsAround(map, context.Zone, entrance, mouth, taken, cells)) continue;
+
+                taken.UnionWith(cells);
+                return (topLeft, facing, entrance);
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>
     /// Whether a pile object from <paramref name="topLeft"/> lies on the zone's open ground that nothing keeps open, off the mouth and the cells
     /// the pocket already takes.
     /// </summary>
-    private static bool Takes(GeneratedMap map, int zone, MapObjectDefinition definition, MapPosition topLeft, MapPosition mouth,
+    private static bool Takes(GeneratedMap map, int zone, Footprint footprint, MapPosition topLeft, MapPosition mouth,
         HashSet<MapPosition> taken, Landscape.Feature feature)
     {
-        if (feature != Landscape.Feature.None && !map.Landscape.Beside(definition, topLeft, feature)) return false;
+        if (feature != Landscape.Feature.None && !map.Landscape.Beside(footprint, topLeft, feature)) return false;
 
-        foreach (var (dx, dy, _) in definition.Footprint.OccupiedCells)
+        foreach (var (dx, dy, _) in footprint.OccupiedCells)
         {
             var c = topLeft.Offset(dx, dy);
             if (c == mouth || taken.Contains(c) || !InZone(map, zone, c) || !map.IsOpen(c) || ObstacleFiller.Kept(map, c))

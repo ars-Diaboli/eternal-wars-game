@@ -13,7 +13,7 @@ internal static partial class Atlas
     {
         var c = new Composer("Riverlands",
             "The Great Slow comes down from the hills, parts around Ferryman's Isle and loses itself in the delta. Two allies hold the west bank and two the east, and there are only so many fords.",
-            112, 112, Grass);
+            112, 112, Grass) { FixedPlots = true };
 
         c.Patches(ForestFloor, 0.2, 13, [Grass]);
         c.Patches(Dirt, 0.1, 9, [Grass]);

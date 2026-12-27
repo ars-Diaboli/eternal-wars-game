@@ -127,6 +127,16 @@ internal static partial class AiTargetValuers
         }
     }
 
+    /// <summary>A keyed guard has to be cleared before a route can cross it. Walk-on gates are already passable with the key.</summary>
+    private sealed class BorderPostValuer : AiTargetValuer<BorderPost>
+    {
+        protected override AiTarget? Value(TargetScan scan, BorderPost post, MapPosition visit) =>
+            !post.IsGate && post.Footprint.IsAdjacent && !BorderRules.Bars(scan.State, scan.Owner, post.Colour)
+                && scan.GuardsPlausible(visit) && scan.Away(visit)
+                ? scan.Guarded(visit, scan.Weights.GuardOpened + scan.Valuer.OpensTheWay(scan.Owner, visit))
+                : null;
+    }
+
     /// <summary>A prison holding a hero, while the player may have another: a hero without an army.</summary>
     private sealed class PrisonValuer : AiTargetValuer<Prison>
     {

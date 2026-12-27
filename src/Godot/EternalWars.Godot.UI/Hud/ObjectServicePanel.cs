@@ -141,7 +141,7 @@ public partial class ObjectServicePanel : PanelContainer
     private (MapObject Object, Hero Hero)? Served()
     {
         var state = _session.State;
-        return _object is { } id && state.FindObject(id) is { } mapObject && Serves(mapObject) && state.HeroAt(mapObject.VisitPosition) is { } hero
+        return _object is { } id && state.FindObject(id) is { } mapObject && Serves(mapObject) && MapObjectVisitors.At(state, mapObject, state.CurrentPlayer.Id) is { } hero
                && hero.Owner == state.CurrentPlayer.Id && state.PendingDecision is null
             ? (mapObject, hero)
             : null;

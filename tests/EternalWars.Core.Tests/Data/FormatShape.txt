@@ -1,4 +1,4 @@
-# Map files (*.ewmap.json), format v52
+# Map files (*.ewmap.json), format v53
 object AllCondition
   conditions: IReadOnlyList<EventCondition>
 object AllyCondition
@@ -20,23 +20,32 @@ object ArtifactAction
 object ArtifactMerchantDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ArtifactPickupDocument
   artifact: String
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object AstrologersTowerDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum AtmospherePreset: Automatic, Weekly, Dawn, Morning, Midday, Overcast, GoldenHour, Dusk, ApproachingStorm, GothicGloom, VolcanicTwilight, Ashfall, Eruption, CrystalDaylight, SilentSnowfall, PolarTwilight, SpectralMist, BloodTwilight, EternalEclipse, ColdCavern, Bioluminescence, DeepDarkness, IndustrialHaze, BlackDust, SmolderingDepths, PoisonousHaze, MistyMarsh, WillOWisps, ScorchingSun, Sandstorm, CopperSunset, AutumnChill, FrozenWinds, NorthernLights, SunlitCanopy, AncientWoodland, EnchantedTwilight, ClearCoast, SeaMist, StormySea
@@ -59,15 +68,21 @@ object BattleAction
 object BorderPostDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object BuffSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object BuildAction
@@ -76,8 +91,11 @@ object BuildAction
 object CartographerDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object CellDocument
@@ -87,8 +105,11 @@ object CellDocument
 object CombatPlaceDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object CompareCondition
@@ -111,8 +132,11 @@ enum ConditionKind: CaptureTown, DefeatHero, GatherResources, SurviveUntilDay, L
 object CreatureBankDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object CreatureStack
@@ -124,16 +148,22 @@ object CreaturesAction
 object DenOfThievesDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object DepositDocument
   compact: Boolean?
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object DialogueAction
@@ -147,9 +177,12 @@ object DwellingDocument
   creature: String (required)
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object EnableEventAction
@@ -225,33 +258,45 @@ object FactionCondition
 object GarrisonDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
   troops: IReadOnlyList<ArmySlotDocument>
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GateDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
   linkedGate: Int32?
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GateEntranceDocument
   definition: String (required)
   exit: Int32?
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GateExitDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GiveHeroAction
@@ -301,8 +346,11 @@ object HeroPlacementDocument
 object HillFortDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object IfAction
@@ -312,29 +360,41 @@ object IfAction
 object KeymasterDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object LootSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MagiEyeDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MagiWindowDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ManaAction
@@ -425,8 +485,11 @@ object MapObjectDocument
   kind=witchHut -> WitchHutDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MapPosition
@@ -436,15 +499,21 @@ object MapPosition
 object MapTavernDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MarketplaceDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MessageAction
@@ -456,9 +525,12 @@ object MineDocument
   definition: String (required)
   guard: GuardDocument
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MonsterDefeatedCondition
@@ -470,11 +542,14 @@ object MonsterDocument
   definition: String (required)
   disposition: GuardDisposition
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   mode: GuardMode?
   name: String
   neverFlees: Boolean
   randomTier: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MoraleAction
@@ -489,15 +564,21 @@ object NumberExpr
 object ObeliskDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ObservatoryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object PandorasBoxDocument
@@ -511,15 +592,18 @@ object PandorasBoxDocument
   guard: IReadOnlyList<StackDocument>
   id: Int32 (required)
   knowledge: Int32?
+  legacySite: Boolean?
   level: Int32
   luck: Int32?
   mana: Int32?
   message: String
+  mirrored: Boolean?
   morale: Int32?
   name: String
   resources: IReadOnlyDictionary<ResourceType, Int32>
   skills: IReadOnlyDictionary<String, SkillLevel>
   spellPower: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object PlayerIsCondition
@@ -539,9 +623,12 @@ object PrisonDocument
   definition: String (required)
   hero: String
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   prisonerLevel: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum Quantity: Resource, Creatures, HeroLevel, Experience, Attack, Defense, SpellPower, Knowledge, Mana, MovementPoints, SkillLevel, Artifacts, Day, DayOfWeek, Week, Month, Difficulty, Heroes, Towns
@@ -551,9 +638,12 @@ object QuantityExpr
 object QuestSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   quest: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object QuestStage
@@ -571,8 +661,11 @@ object RandomExpr
 object RefugeeCampDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object RemoveCellAction
@@ -586,16 +679,22 @@ object ResourcePileDocument
   amount: Int32?
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ResourceProviderDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum ResourceType: Gold, Lumber, Ore, Crystal, Mercury, Sulfur
@@ -609,15 +708,21 @@ object RunEventAction
 object SacrificialAltarDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SanctuaryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ScenarioRulesDocument
@@ -636,6 +741,7 @@ object ScenarioRulesDocument
 object SceneryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
   mirrored: Boolean?
   name: String
@@ -649,17 +755,23 @@ object SetVariableAction
 object ShrineDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   spell: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SignDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
   message: String
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SkillAction
@@ -669,8 +781,11 @@ enum SkillLevel: None, Basic, Advanced, Expert, Master
 object SkillSchoolDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SpellAction
@@ -680,9 +795,12 @@ object SphinxDocument
   answer: String
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   question: String
+  turns: Int32?
   wrong1: String
   wrong2: String
   x: Int32 (required)
@@ -702,17 +820,23 @@ object TownDocument
   guildSpells: IReadOnlyList<String>
   id: Int32 (required)
   lastBuilt: Int32?
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
   random: Boolean?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object TownGateDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object TownOwnerCondition
@@ -721,8 +845,11 @@ object TownOwnerCondition
 object TrainingSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object TreasureChestDocument
@@ -730,8 +857,11 @@ object TreasureChestDocument
   experience: Int32?
   gold: Int32?
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object VariableExpr
@@ -743,8 +873,11 @@ object WarMachineAction
 object WarMachineFactoryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum WarMachineSlot: Offensive, Tent, Cart
@@ -759,9 +892,12 @@ object WhileAction
 object WitchHutDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   skills: IReadOnlyList<String>
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ZoneAtmosphere
@@ -828,16 +964,22 @@ object ArtifactAction
 object ArtifactMerchantDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ArtifactPickupDocument
   artifact: String
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum ArtifactTransfer: All, Backpack, SwapWorn
@@ -848,8 +990,11 @@ object AssembleRelicCommand
 object AstrologersTowerDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum AtmospherePreset: Automatic, Weekly, Dawn, Morning, Midday, Overcast, GoldenHour, Dusk, ApproachingStorm, GothicGloom, VolcanicTwilight, Ashfall, Eruption, CrystalDaylight, SilentSnowfall, PolarTwilight, SpectralMist, BloodTwilight, EternalEclipse, ColdCavern, Bioluminescence, DeepDarkness, IndustrialHaze, BlackDust, SmolderingDepths, PoisonousHaze, MistyMarsh, WillOWisps, ScorchingSun, Sandstorm, CopperSunset, AutumnChill, FrozenWinds, NorthernLights, SunlitCanopy, AncientWoodland, EnchantedTwilight, ClearCoast, SeaMist, StormySea
@@ -920,15 +1065,21 @@ object BattleWarcryCommand
 object BorderPostDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object BuffSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object BuildAction
@@ -989,8 +1140,11 @@ object CarriedStack
 object CartographerDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object CastAdventureSpellCommand
@@ -1038,8 +1192,11 @@ object ChooseWitchHutSkillCommand
 object CombatPlaceDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object CompareCondition
@@ -1064,8 +1221,11 @@ enum ConditionKind: CaptureTown, DefeatHero, GatherResources, SurviveUntilDay, L
 object CreatureBankDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum CreatureCategory: None, A, B
@@ -1078,16 +1238,22 @@ object CreaturesAction
 object DenOfThievesDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object DepositDocument
   compact: Boolean?
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object DialogueAction
@@ -1116,9 +1282,12 @@ object DwellingDocument
   creature: String (required)
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object EnableEventAction
@@ -1332,33 +1501,45 @@ object GameRecordDocument
 object GarrisonDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
   troops: IReadOnlyList<ArmySlotDocument>
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GateDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
   linkedGate: Int32?
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GateEntranceDocument
   definition: String (required)
   exit: Int32?
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GateExitDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object GenerationInfo
@@ -1441,8 +1622,11 @@ object HeroRoutePlan
 object HillFortDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object HireAtMapTavernCommand
@@ -1460,8 +1644,11 @@ object IfAction
 object KeymasterDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object LeaveGarrisonCommand
@@ -1470,22 +1657,31 @@ object LeaveGarrisonCommand
 object LootSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MagiEyeDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MagiWindowDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ManaAction
@@ -1577,8 +1773,11 @@ object MapObjectDocument
   kind=witchHut -> WitchHutDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 value MapObjectId
@@ -1589,15 +1788,21 @@ object MapPosition
 object MapTavernDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MarketplaceDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MessageAction
@@ -1609,9 +1814,12 @@ object MineDocument
   definition: String (required)
   guard: GuardDocument
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MonsterDefeatedCondition
@@ -1623,11 +1831,14 @@ object MonsterDocument
   definition: String (required)
   disposition: GuardDisposition
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   mode: GuardMode?
   name: String
   neverFlees: Boolean
   randomTier: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object MoraleAction
@@ -1667,15 +1878,21 @@ object NumberExpr
 object ObeliskDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ObservatoryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object OpenTownExchangeCommand
@@ -1697,15 +1914,18 @@ object PandorasBoxDocument
   guard: IReadOnlyList<StackDocument>
   id: Int32 (required)
   knowledge: Int32?
+  legacySite: Boolean?
   level: Int32
   luck: Int32?
   mana: Int32?
   message: String
+  mirrored: Boolean?
   morale: Int32?
   name: String
   resources: IReadOnlyDictionary<ResourceType, Int32>
   skills: IReadOnlyDictionary<String, SkillLevel>
   spellPower: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object PlayTestRules
@@ -1735,9 +1955,12 @@ object PrisonDocument
   definition: String (required)
   hero: String
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   prisonerLevel: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum Quantity: Resource, Creatures, HeroLevel, Experience, Attack, Defense, SpellPower, Knowledge, Mana, MovementPoints, SkillLevel, Artifacts, Day, DayOfWeek, Week, Month, Difficulty, Heroes, Towns
@@ -1747,9 +1970,12 @@ object QuantityExpr
 object QuestSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   quest: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object QuestStage
@@ -1789,8 +2015,11 @@ object RecruitOrder
 object RefugeeCampDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object RemoveCellAction
@@ -1816,16 +2045,22 @@ object ResourcePileDocument
   amount: Int32?
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ResourceProviderDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ResourceSet
@@ -1861,15 +2096,21 @@ object SacrificeCreaturesCommand
 object SacrificialAltarDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SanctuaryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SaveInfo
@@ -1895,6 +2136,7 @@ object ScenarioRulesDocument
 object SceneryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
   mirrored: Boolean?
   name: String
@@ -1925,17 +2167,23 @@ object SetVariableAction
 object ShrineDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   spell: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SignDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
   message: String
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SkillAction
@@ -1945,8 +2193,11 @@ enum SkillLevel: None, Basic, Advanced, Expert, Master
 object SkillSchoolDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object SpellAction
@@ -1956,9 +2207,12 @@ object SphinxDocument
   answer: String
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   question: String
+  turns: Int32?
   wrong1: String
   wrong2: String
   x: Int32 (required)
@@ -1995,17 +2249,23 @@ object TownDocument
   guildSpells: IReadOnlyList<String>
   id: Int32 (required)
   lastBuilt: Int32?
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   owner: Int32?
   random: Boolean?
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object TownGateDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object TownOwnerCondition
@@ -2022,8 +2282,11 @@ enum TrainingOption: PayGold, PayMagicResources, Attack, Defense, SpellPower, Kn
 object TrainingSiteDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object TransferArtifactsCommand
@@ -2044,8 +2307,11 @@ object TreasureChestDocument
   experience: Int32?
   gold: Int32?
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum TreasureChestReward: Gold, Experience
@@ -2077,8 +2343,11 @@ object WarMachineAction
 object WarMachineFactoryDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 enum WarMachineSlot: Offensive, Tent, Cart
@@ -2094,9 +2363,12 @@ object WhileAction
 object WitchHutDocument
   definition: String (required)
   id: Int32 (required)
+  legacySite: Boolean?
   level: Int32
+  mirrored: Boolean?
   name: String
   skills: IReadOnlyList<String>
+  turns: Int32?
   x: Int32 (required)
   y: Int32 (required)
 object ZoneAtmosphere

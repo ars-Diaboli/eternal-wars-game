@@ -60,7 +60,8 @@ internal sealed class ContextMenuComposer(EditorParts parts, EditComposer edit, 
             return
             [
                 "view.inspector", null, "edit.cut", "edit.copy", "edit.paste", "edit.duplicate", "edit.delete", null,
-                .. edit.NoScenery() is null ? new[] { "edit.rotate", "edit.mirror" } : [], "edit.save-stamp", null, "view.focus", "edit.deselect",
+                .. edit.CannotTurn(false) is null ? new[] { "edit.rotate" } : [],
+                .. edit.CannotTurn(true) is null ? new[] { "edit.mirror" } : [], "edit.save-stamp", null, "view.focus", "edit.deselect",
             ];
         }
 

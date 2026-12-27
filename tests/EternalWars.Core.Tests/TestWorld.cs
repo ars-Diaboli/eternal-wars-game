@@ -100,9 +100,25 @@ internal static class TestWorld
     }
 
     public static T Add<T>(GameState state, string definitionId, int x, int y, int level = 0)
+        where T : MapObject => Add<T>(state, MapObjectCatalog.Default.Get(definitionId), x, y, level);
+
+    /// <summary>Anchor a visit at a fixed point in the ASCII map, regardless of the building around it.</summary>
+    public static T AddAtEntrance<T>(GameState state, string definitionId, int x, int y, int level = 0)
         where T : MapObject
     {
-        var mapObject = MapObject.Create(state.NextObjectId(), MapObjectCatalog.Default.Get(definitionId), new MapPosition(x, y, level));
+        var definition = MapObjectCatalog.Default.Get(definitionId);
+        var (dx, dy) = definition.Footprint.VisitOffset;
+        return Add<T>(state, definition, x - dx, y - dy, level);
+    }
+
+    /// <summary>For scenarios that specifically exercise the approach or occupancy of a pre-v53 map.</summary>
+    public static T AddLegacy<T>(GameState state, string definitionId, int x, int y, int level = 0)
+        where T : MapObject => Add<T>(state, BuiltInMapObjects.Legacy(MapObjectCatalog.Default.Get(definitionId)), x, y, level);
+
+    private static T Add<T>(GameState state, MapObjectDefinition definition, int x, int y, int level)
+        where T : MapObject
+    {
+        var mapObject = MapObject.Create(state.NextObjectId(), definition, new MapPosition(x, y, level));
         state.AddObject(mapObject);
         return (T)mapObject;
     }

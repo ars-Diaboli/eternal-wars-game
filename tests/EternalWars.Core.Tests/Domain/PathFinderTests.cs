@@ -123,14 +123,15 @@ public class PathFinderTests
             "......",
             "......",
             "A.....");
-        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 1, 0); // BBB / BBB / .V., entrance (2,2)
+        var mine = Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Gold), 1, 0); // BBB / BAB, adjacent entrance (2,1)
         var session = Start(state);
 
         Assert.Null(session.Movement.FindPath(A, new MapPosition(2, 0)));
         var path = session.Movement.FindPath(A, mine.VisitPosition)!;
         Assert.Equal(mine.VisitPosition, path.Destination);
-        Assert.Equal(new MapPosition(2, 2), mine.VisitPosition);
-        Assert.Null(session.Movement.FindPath(A, new MapPosition(2, 1)));
+        Assert.Equal(new MapPosition(2, 1), mine.VisitPosition);
+        Assert.Null(session.Movement.FindPath(A, new MapPosition(1, 1)));
+        Assert.Null(session.Movement.FindPath(A, new MapPosition(3, 1)));
         Assert.NotNull(session.Movement.FindPath(A, new MapPosition(1, 2)));
         Assert.NotNull(session.Movement.FindPath(A, new MapPosition(3, 2)));
     }
@@ -138,12 +139,12 @@ public class PathFinderTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void TheOnlyWayAcross_CanPassThroughAnOutsideEntrance(bool deposit)
+    public void TheOnlyWayAcross_CanPassThroughALegacyOutsideEntrance(bool deposit)
     {
         var state = Create(".......", ".......", "A......", "~~~~~~B");
         MapObject site = deposit
-            ? Add<Deposit>(state, DepositRules.Id(ResourceType.Ore), 2, 0)
-            : Add<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 2, 0);
+            ? AddLegacy<Deposit>(state, DepositRules.Id(ResourceType.Ore), 2, 0)
+            : AddLegacy<Mine>(state, BuiltInMapObjects.MineId(ResourceType.Ore), 2, 0);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 30000, Lumber: 20, Ore: 20);
         var session = Start(state);
         var destination = new MapPosition(5, 2);

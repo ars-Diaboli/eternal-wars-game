@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Game;
 using EternalWars.Core.Domain.Map;
+using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Domain.Towns;
 using EternalWars.Core.Generation;
 using static EternalWars.Core.Tests.TestWorld;
@@ -111,6 +112,16 @@ public class TournamentEditorTests
 
         editor.Undo();
         Assert.Same(fix.GetType(), NoZone(editor, "Red").Fix?.GetType());
+    }
+
+    [Fact]
+    public void TheZoneFixIncludesSitesWhoseBlockedEntranceCanBeApproached()
+    {
+        var editor = Valleys(setup: state => Add<WitchHut>(state, BuiltInMapObjects.WitchHut, 12, 4));
+        var fix = Assert.IsType<StartZoneFix>(NoZone(editor, "Red").Fix);
+        Assert.Equal(EditResult.Ok, editor.Fix(fix));
+        var hut = Assert.Single(editor.Scenario.ObjectsOf<WitchHut>());
+        Assert.All(hut.OccupiedCells(), cell => Assert.Equal(Red, editor.Scenario.Map.GetStartZone(cell.Position)));
     }
 
     [Fact]

@@ -25,8 +25,8 @@ public static class ArenaRules
     public static bool IsPreparationDay(GameState state) => state.Rules.Arena && state.Date.AbsoluteDay == PreparationDay;
 
     /// <summary>
-    /// HotA's choice of the battle: the <b>defender</b> is the first player in turn order with a hero standing on a combat place's entrance, and
-    /// that combat place is the battlefield; the <b>attacker</b> is the first player in turn order who is its enemy. Without a hero on a combat place
+    /// The <b>defender</b> is the first player in turn order with a hero beside a combat place (on the entrance in older maps), and
+    /// that combat place is the battlefield. The <b>attacker</b> is the first player in turn order who is its enemy. Without a claimed place
     /// the first player in turn order attacks and the next one that is its enemy defends, at the first combat place. Each side fights with its
     /// team's <see cref="DecidingBattles.Champion"/>. Players out of the game, or that never took part, are passed over.
     /// </summary>
@@ -38,7 +38,7 @@ public static class ArenaRules
         CombatPlace? place = null;
         foreach (var player in players)
         {
-            if (places.FirstOrDefault(c => state.HeroesOf(player.Id).Any(h => h.Position == c.VisitPosition)) is { } taken)
+            if (places.FirstOrDefault(c => state.HeroesOf(player.Id).Any(h => c.ClaimedFrom(h.Position))) is { } taken)
             {
                 (defender, place) = (player, taken);
                 break;

@@ -60,7 +60,7 @@ public static class MapSpace
         foreach (var (dx, dy, cell) in cells)
         {
             var at = position.Offset(dx, dy);
-            if ((blocks && cell != FootprintCell.Blocked) || !map.Contains(at))
+            if ((blocks && cell == FootprintCell.Visit) || !map.Contains(at))
             {
                 continue;
             }

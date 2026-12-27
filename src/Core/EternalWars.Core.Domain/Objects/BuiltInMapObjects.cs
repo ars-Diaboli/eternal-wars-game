@@ -96,8 +96,7 @@ public static class BuiltInMapObjects
     public const string Obelisk = "obelisk";
 
     /// <summary>
-    /// The arena's combat places (ADR-097, ADR-100): the attacker comes from the west (<see cref="CombatPlace"/>) or from the north
-    /// (<see cref="VerticalCombatPlace"/>) onto the defender's cell, as the battlefield puts the attacker on the left.
+    /// One adjacent marker for a new arena. The older vertical id is retained for reading existing maps.
     /// </summary>
     public const string CombatPlace = "combat-place";
     public const string VerticalCombatPlace = "combat-place.vertical";
@@ -148,18 +147,65 @@ public static class BuiltInMapObjects
     /// <summary>Definition id of the pickup that rolls an artifact of a tier: <c>artifact.minor</c>.</summary>
     public static string ArtifactId(Artifacts.ArtifactTier tier) => $"artifact.{tier.ToString().ToLowerInvariant()}";
 
-    /// <summary>Six blocked cells and the outside entrance for mines and deposits (ADR-599).</summary>
-    public static Footprint MineFootprint { get; } = new(["BBB", "BBB", ".V."]);
+    /// <summary>Mine and deposit work yards. The hero uses the south edge from outside.</summary>
+    public static Footprint MineFootprint { get; } = new(["BBB", "BAB"]);
+
+    public static Footprint OutsideMineFootprint { get; } = new(["BBB", "BBB", ".V."]);
 
     /// <summary>Only for old sites that cannot expand without disturbing an existing map.</summary>
     public static Footprint CompactMineFootprint { get; } = new(["BBB", "BVB"]);
 
     internal static MapObjectDefinition MineAtSite(MapObjectDefinition site, MapObjectDefinition normal) =>
-        site.Footprint == CompactMineFootprint ? normal with { Footprint = CompactMineFootprint } : normal;
+        site.Footprint == CompactMineFootprint || site.Footprint == OutsideMineFootprint
+            ? normal with { Footprint = site.Footprint } : normal;
 
-    private static readonly Footprint BuildingFootprint = new(["BBB", "BVB"]);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MapObjectDefinition, MapObjectDefinition> Older = new();
+
+    public static MapObjectDefinition LegacyVerticalCombatPlace { get; } =
+        new(VerticalCombatPlace, "Combat place (vertical)", MapObjectKind.CombatPlace, new(["B", "V"]));
+
+    /// <summary>Preserve the cells and visit conventions of an existing site from v52 and earlier.</summary>
+    public static MapObjectDefinition Legacy(MapObjectDefinition site) =>
+        Older.GetValue(site, static definition => LegacyShape(definition.Id) is { } shape
+            ? definition with { Footprint = shape } : definition);
+
+    public static Footprint? LegacyShape(string id) => id switch
+    {
+        "deposit.crystal" or "deposit.gold" or "deposit.lumber" or "deposit.mercury" or "deposit.ore" or
+            "deposit.sulfur" or "mine.abandoned.crystal" or "mine.abandoned.gold" or "mine.abandoned.lumber" or
+            "mine.abandoned.mercury" or "mine.abandoned.ore" or "mine.abandoned.sulfur" or
+            "mine.crystal" or "mine.gold" or "mine.lumber" or "mine.mercury" or "mine.ore" or
+            "mine.sulfur" => OutsideMineFootprint,
+        "astrologers-tower" or "buff.clover-field" or "buff.faerie-ring" or "buff.fountain-of-magic" or
+            "buff.fountain-of-youth" or "buff.magic-well" or "buff.mana-vortex" or "buff.mineral-spring" or
+            "buff.rainbow" or "buff.rally-flag" or "buff.stables" or "buff.temple" or "cartographer.surface" or
+            "cartographer.underground" or "den-of-thieves" or "keymaster.black" or "keymaster.blue" or
+            "keymaster.green" or "keymaster.red" or "loot.warriors-tomb" or "magi.window.black" or
+            "magi.window.blue" or "magi.window.green" or "magi.window.red" or "observatory" or
+            "provider.mystical-garden" or "provider.water-wheel" or "provider.windmill" or
+            "refugee-camp" or "sacrificial-altar" or "seer-hut" or "shrine.1" or "shrine.2" or
+            "shrine.3" or "training.arena" or "training.colosseum" or "training.dream-teacher" or
+            "training.garden-of-revelation" or "training.gazebo" or "training.learning-stone" or
+            "training.library" or "training.marletto-tower" or "training.star-axis" or "training.training-grounds" or
+            "training.tree-of-knowledge" or "warehouse.crystal" or "warehouse.gold" or "warehouse.lumber" or
+            "warehouse.mercury" or "warehouse.ore" or "warehouse.sulfur" or "witch-hut" => new Footprint(["BB", "BV"]),
+        "artifact-merchant" or "bank.churchyard" or "bank.crypt" or "bank.dragon-city" or "bank.dwarven-treasury" or
+            "bank.forest-glen" or "bank.hideout" or "bank.imp-cache" or "bank.keep" or "bank.lair" or
+            "bank.mansion" or "bank.medusa-stores" or "bank.naga-bank" or "bank.orc-ruins" or
+            "hill-fort" or "marketplace" or "sanctuary" or "sphinx" or "tavern" or "university" or
+            "war-academy" or "war-machine-factory" => new Footprint(["BBB", "BVB"]),
+        "border.gate.black" or "border.gate.blue" or "border.gate.green" or "border.gate.red" or
+            "border.guard.black" or "border.guard.blue" or "border.guard.green" or "border.guard.red" or
+            "pandoras-box" or "quest.gate" or "quest.guard" => Footprint.Single,
+        "combat-place" or "loot.lean-to" or "prison" or "sign" => new Footprint(["BV"]),
+        "combat-place.vertical" or "monolith.entrance" or "obelisk" or "town-gate" => new Footprint(["B", "V"]),
+        _ => null,
+    };
+
+    private static readonly Footprint BuildingFootprint = new(["BBB", "BAB"]);
+    private static readonly Footprint NarrowFootprint = new(["B", "A"]);
     private static readonly Footprint MonolithFootprint = new(["B", "V"]);
-    private static readonly Footprint ProviderFootprint = new(["BB", "BV"]);
+    private static readonly Footprint ProviderFootprint = new(["BB", "BA"]);
 
     /// <summary>7×7 with the corners free, entered through the bottom-middle cell (ADR-046).</summary>
     public static Footprint TownFootprint { get; } = new([".BBBBB.", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", ".BBVBB."]);
@@ -191,14 +237,14 @@ public static class BuiltInMapObjects
         AbandonedMine(ResourceType.Sulfur, "Abandoned sulfur dune", 1, 100, 245, underground: false),
 
         new(TreasureChest, "Treasure chest", MapObjectKind.TreasureChest, Footprint.Adjacent),
-        new(SubterraneanGate, "Subterranean gate", MapObjectKind.TwoWayGate, BuildingFootprint),
+        new(SubterraneanGate, "Subterranean gate", MapObjectKind.TwoWayGate, new(["BBB", "BVB"])),
         // Called portals since ADR-070 (MAP-18); the ids keep the old monolith names so older maps load.
         new(TwoWayMonolith, "Portal", MapObjectKind.TwoWayGate, MonolithFootprint),
-        new(OneWayMonolithEntrance, "One-way portal", MapObjectKind.OneWayGateEntrance, MonolithFootprint),
+        new(OneWayMonolithEntrance, "One-way portal", MapObjectKind.OneWayGateEntrance, Footprint.Adjacent),
         new(OneWayMonolithExit, "One-way portal exit", MapObjectKind.OneWayGateExit, MonolithFootprint),
         new(Monster, "Monster", MapObjectKind.Monster, Footprint.Single),
-        new(Dwelling, "Creature dwelling", MapObjectKind.Dwelling, BuildingFootprint),
-        new(Marketplace, "Marketplace", MapObjectKind.Marketplace, BuildingFootprint),
+        new(Dwelling, "Creature dwelling", MapObjectKind.Dwelling, new(["BBB", "BVB"])),
+        new(Marketplace, "Marketplace", MapObjectKind.Marketplace, ProviderFootprint),
 
         Provider(WaterWheel, "Water wheel", ProviderRule.WaterWheel),
         Provider(Windmill, "Windmill", ProviderRule.Windmill),
@@ -215,8 +261,8 @@ public static class BuiltInMapObjects
         Loot(SupplyCrates, "Supply crates", LootRule.SupplyCrates, Footprint.Adjacent),
         Loot(TravelersWagon, "Traveler's wagon", LootRule.TravelersWagon, Footprint.Adjacent),
         Loot(Corpse, "Corpse", LootRule.Corpse, Footprint.Single),
-        Loot(LeanTo, "Lean-to", LootRule.LeanTo, new(["BV"])),
-        Loot(WarriorsTomb, "Warrior's tomb", LootRule.WarriorsTomb, ProviderFootprint),
+        Loot(LeanTo, "Lean-to", LootRule.LeanTo, Footprint.Adjacent),
+        Loot(WarriorsTomb, "Warrior's tomb", LootRule.WarriorsTomb, NarrowFootprint),
         Loot(MagesChest, "Mage's chest", LootRule.MagesChest, Footprint.Adjacent),
 
         Buff(FaerieRing, "Faerie ring", BuffRule.FaerieRing, VisitScope.DailyPerHero),
@@ -243,12 +289,12 @@ public static class BuiltInMapObjects
         Training(StarAxis, "Star axis", TrainingRule.StarAxis),
         Training(GardenOfRevelation, "Garden of revelation", TrainingRule.GardenOfRevelation),
 
-        new(Sign, "Sign", MapObjectKind.Sign, new(["BV"])),
+        new(Sign, "Sign", MapObjectKind.Sign, Footprint.Adjacent),
         new(Observatory, "Observatory", MapObjectKind.Observatory, ProviderFootprint) { VisitScope = VisitScope.OncePerHero },
         new(HillFort, "Hill fort", MapObjectKind.HillFort, BuildingFootprint),
-        new(TownGate, "Town gate", MapObjectKind.TownGate, MonolithFootprint),
+        new(TownGate, "Town gate", MapObjectKind.TownGate, new(["BBB", ".V."])),
         new(WarMachineFactory, "War machine factory", MapObjectKind.WarMachineFactory, BuildingFootprint),
-        new(Prison, "Prison", MapObjectKind.Prison, new(["BV"])),
+        new(Prison, "Prison", MapObjectKind.Prison, Footprint.Adjacent),
         new(DenOfThieves, "Den of thieves", MapObjectKind.DenOfThieves, ProviderFootprint),
         new(Sanctuary, "Sanctuary", MapObjectKind.Sanctuary, BuildingFootprint),
         new(SurfaceCartographer, "Cartographer", MapObjectKind.Cartographer, ProviderFootprint),
@@ -260,28 +306,28 @@ public static class BuiltInMapObjects
         new(WitchHut, "Witch hut", MapObjectKind.WitchHut, ProviderFootprint),
         new(University, "University", MapObjectKind.SkillSchool, BuildingFootprint),
         new(WarAcademy, "War academy", MapObjectKind.SkillSchool, BuildingFootprint),
-        new(Obelisk, "Obelisk", MapObjectKind.Obelisk, MonolithFootprint),
-        new(CombatPlace, "Combat place", MapObjectKind.CombatPlace, new(["BV"])),
-        new(VerticalCombatPlace, "Combat place (vertical)", MapObjectKind.CombatPlace, new(["B", "V"])),
-        .. Enumerable.Range(1, ShrineRules.Levels).Select(level => new MapObjectDefinition(ShrineId(level), $"Shrine (level {level} spell)", MapObjectKind.Shrine, ProviderFootprint) { Amount = level }),
+        new(Obelisk, "Obelisk", MapObjectKind.Obelisk, Footprint.Adjacent),
+        new(CombatPlace, "Combat place", MapObjectKind.CombatPlace, Footprint.Adjacent),
+        .. Enumerable.Range(1, ShrineRules.Levels).Select(level => new MapObjectDefinition(ShrineId(level), $"Shrine (level {level} spell)", MapObjectKind.Shrine,
+            level switch { 1 => MonolithFootprint, 2 => new(["BBB", ".V."]), _ => new(["BBB", "BVB"]) }) { Amount = level }),
         new(AstrologersTower, "Astrologer's tower", MapObjectKind.AstrologersTower, ProviderFootprint),
-        new(PandorasBox, "Pandora's box", MapObjectKind.PandorasBox, Footprint.Single),
+        new(PandorasBox, "Pandora's box", MapObjectKind.PandorasBox, Footprint.Adjacent),
         new(SeerHut, "Seer's hut", MapObjectKind.SeerHut, ProviderFootprint),
-        new(QuestGuard, "Quest guard", MapObjectKind.QuestGuard, Footprint.Single),
-        new(QuestGate, "Quest gate", MapObjectKind.QuestGate, Footprint.Single),
+        new(QuestGuard, "Quest guard", MapObjectKind.QuestGuard, Footprint.Adjacent),
+        new(QuestGate, "Quest gate", MapObjectKind.QuestGate, new(["BVB"])),
 
         // The second catalogue (ADR-069 … ADR-071).
         .. new[] { ResourceType.Lumber, ResourceType.Ore, ResourceType.Gold, ResourceType.Crystal, ResourceType.Mercury, ResourceType.Sulfur }.Select(Deposit),
-        new(MapTavern, "Tavern", MapObjectKind.MapTavern, BuildingFootprint),
+        new(MapTavern, "Tavern", MapObjectKind.MapTavern, ProviderFootprint),
         new(Garrison, "Garrison", MapObjectKind.Garrison, new(["BVB"])),
         new(VerticalGarrison, "Garrison (vertical)", MapObjectKind.Garrison, new(["B", "V", "B"])),
         .. Enum.GetValues<ObjectColour>().SelectMany(c => new MapObjectDefinition[]
         {
-            new(ColouredId(MagiWindow, c), $"Window of the magi ({Lower(c)})", MapObjectKind.MagiWindow, ProviderFootprint) { Colour = c },
+            new(ColouredId(MagiWindow, c), $"Window of the magi ({Lower(c)})", MapObjectKind.MagiWindow, NarrowFootprint) { Colour = c },
             new(ColouredId(MagiEye, c), $"Eye of the magi ({Lower(c)})", MapObjectKind.MagiEye, Footprint.Single) { Colour = c },
             new(ColouredId(KeymasterTent, c), $"Keymaster's tent ({Lower(c)})", MapObjectKind.KeymasterTent, ProviderFootprint) { Colour = c },
-            new(ColouredId(BorderGuard, c), $"Border guard ({Lower(c)})", MapObjectKind.BorderPost, Footprint.Single) { Colour = c },
-            new(ColouredId(BorderGate, c), $"Border gate ({Lower(c)})", MapObjectKind.BorderPost, Footprint.Single) { Colour = c, Stays = true },
+            new(ColouredId(BorderGuard, c), $"Border guard ({Lower(c)})", MapObjectKind.BorderPost, Footprint.Adjacent) { Colour = c },
+            new(ColouredId(BorderGate, c), $"Border gate ({Lower(c)})", MapObjectKind.BorderPost, new(["BVB"])) { Colour = c, Stays = true },
         }),
 
         Bank(Churchyard, "Churchyard", BankRule.Churchyard),
@@ -364,16 +410,34 @@ public static class BuiltInMapObjects
         new(id, name, MapObjectKind.ResourceProvider, ProviderFootprint) { Provider = rule };
 
     private static MapObjectDefinition Warehouse(ResourceType resource, int amount) =>
-        Provider(WarehouseId(resource), $"Warehouse of {resource.ToString().ToLowerInvariant()}", ProviderRule.Warehouse) with { Resource = resource, Amount = amount };
+        Provider(WarehouseId(resource), $"Warehouse of {resource.ToString().ToLowerInvariant()}", ProviderRule.Warehouse) with { Resource = resource, Amount = amount, Footprint = new(["BBB", "BA."]) };
 
     private static MapObjectDefinition Bank(string id, string name, BankRule rule) =>
-        new(id, name, MapObjectKind.CreatureBank, BuildingFootprint) { Bank = rule };
+        new(id, name, MapObjectKind.CreatureBank, id switch
+        {
+            DragonCity => new(["BBB", "BBB", "BAB"]),
+            ImpCache => ProviderFootprint,
+            _ => BuildingFootprint,
+        }) { Bank = rule };
 
     private static MapObjectDefinition Buff(string id, string name, BuffRule rule, VisitScope scope) =>
-        new(id, name, MapObjectKind.Buff, ProviderFootprint) { Buff = rule, VisitScope = scope };
+        new(id, name, MapObjectKind.Buff, id switch
+        {
+            FountainOfYouth or FountainOfMagic or MagicWell or RallyFlag => Footprint.Adjacent,
+            MineralSpring or ManaVortex => NarrowFootprint,
+            Temple => new(["BB", "VB"]),
+            _ => ProviderFootprint,
+        }) { Buff = rule, VisitScope = scope };
 
     private static MapObjectDefinition Training(string id, string name, TrainingRule rule) =>
-        new(id, name, MapObjectKind.Training, ProviderFootprint) { Training = rule, VisitScope = VisitScope.OncePerHero };
+        new(id, name, MapObjectKind.Training, id switch
+        {
+            LearningStone => Footprint.Adjacent,
+            Arena or ColosseumOfTheMagi or LibraryOfEnlightenment => BuildingFootprint,
+            StarAxis or TreeOfKnowledge => NarrowFootprint,
+            GardenOfRevelation or MarlettoTower => new(["BB", "AB"]),
+            _ => ProviderFootprint,
+        }) { Training = rule, VisitScope = VisitScope.OncePerHero };
 
     private static MapObjectDefinition Loot(string id, string name, LootRule rule, Footprint footprint) =>
         new(id, name, MapObjectKind.Loot, footprint) { Loot = rule, VisitScope = VisitScope.FirstVisitor };

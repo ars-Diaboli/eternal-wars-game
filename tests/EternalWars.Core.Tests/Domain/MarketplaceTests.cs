@@ -250,7 +250,8 @@ public class MarketplaceTests
         session.MoveTo(A, market.VisitPosition);
 
         Assert.Equal(new MapObjectVisited(A, market.Id), Assert.Single(visits));
-        Assert.Equal(market.VisitPosition, session.State.GetHero(A).Position);
+        Assert.Equal(A, MapObjectVisitors.At(session.State, market, Blue)?.Id);
+        Assert.Null(session.State.HeroAt(market.VisitPosition));
     }
 
     private static GameCommand Buy(ResourceType resource, int amount, MapObjectId? market = null) =>

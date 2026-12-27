@@ -65,8 +65,7 @@ internal sealed class TournamentCheck : IMapCheck
     /// The first tile of <paramref name="other"/>'s start zone a hero of <paramref name="player"/> can get to; null when none. From every tile
     /// of the player's zone a hero can stand on, and from where its heroes stand and its towns' entrances (a hero is hired there) wherever they
     /// are, over passable ground that no object blocks, in 8 directions, through any tile outside both zones, and from a gate's, portal's or
-    /// teleporter's entrance to its exit. Nothing on the way stops a hero: guards can be beaten, garrisons taken, and a hero walks on from any
-    /// entrance.
+    /// teleporter's entrance to its exit. Guards can be beaten and garrisons taken. A permanent adjacent entrance stays blocked.
     /// </summary>
     internal static MapPosition? Joined(GameState scenario, PlayerId player, PlayerId other)
     {
@@ -93,7 +92,7 @@ internal sealed class TournamentCheck : IMapCheck
 
             foreach (var direction in DirectionExtensions.All)
             {
-                Visit(position.Step(direction));
+                MapConnectivity.Approach(scenario, reached, position.Step(direction));
             }
         }
 
@@ -163,7 +162,8 @@ internal sealed class TournamentCheck : IMapCheck
             return null;
         }
 
-        var footprints = scenario.Objects.Where(o => o.Definition.Footprint.HasVisit && reached.Contains(o.VisitPosition))
+        var footprints = scenario.Objects.Where(o => o.Footprint.HasVisit &&
+                (reached.Contains(o.VisitPosition) || (o.Footprint.IsAdjacent && DirectionExtensions.All.Any(d => reached.Contains(o.VisitPosition.Step(d))))))
             .SelectMany(o => o.OccupiedCells().Select(c => c.Position))
             .Where(p => map.Contains(p) && map.GetStartZone(p) is null);
         return [.. reached.Concat(footprints).Distinct().OrderBy(p => p.Level).ThenBy(p => p.Y).ThenBy(p => p.X)];

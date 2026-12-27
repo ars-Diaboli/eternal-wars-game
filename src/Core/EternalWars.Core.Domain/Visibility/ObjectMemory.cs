@@ -19,13 +19,13 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
     private static KnownObject Seen(MapObject mapObject, bool counts) =>
         new(mapObject.Id, mapObject.Definition, mapObject.Position, (mapObject as IFlaggable)?.Owner)
         {
-            Orientation = (mapObject as Scenery)?.Orientation ?? default,
+            Orientation = mapObject.Orientation,
             Look = ObjectLook.Of(mapObject, counts),
             TeleportTarget = mapObject.TeleportTarget,
             QuestStage = (mapObject as QuestSite)?.Stage,
         };
 
-    /// <summary>How a piece of scenery lay (ADR-252); none for everything else.</summary>
+    /// <summary>How this object lay at the last sighting.</summary>
     public Orientation Orientation { get; init; }
 
     /// <summary>What the map shows of the object besides its definition, place and flag: a monster's creature, a town's name (ADR-541).</summary>
@@ -43,12 +43,7 @@ public sealed record KnownObject(MapObjectId Id, MapObjectDefinition Definition,
     /// <summary>Reconstructs the remembered geometry, link and stage for a joining client without reading the live map.</summary>
     public MapObject CreatePlaceholder()
     {
-        if (!Orientation.IsNone)
-        {
-            return new Scenery(Id, Definition, Position, Orientation);
-        }
-
-        var placeholder = MapObject.Create(Id, Definition, Position);
+        var placeholder = MapObject.Create(Id, Definition, Position).WithOrientation(Orientation);
         switch (placeholder)
         {
             case QuestSite site:
@@ -364,7 +359,7 @@ public sealed class ObjectMemory
 
         var questChanged = mapObject is QuestSite site && memory.ObserveQuest(state, site);
         var owner = (mapObject as IFlaggable)?.Owner;
-        var orientation = (mapObject as Scenery)?.Orientation ?? default;
+        var orientation = mapObject.Orientation;
         if (memory.Known.TryGetValue(mapObject.Id, out var remembered) && remembered.Position == mapObject.Position && remembered.Owner == owner &&
             remembered.Orientation == orientation && remembered.Look == ObjectLook.Of(mapObject, counts: false) &&
             !questChanged && remembered.QuestStage == (mapObject as QuestSite)?.Stage && Equals(remembered.Definition, mapObject.Definition))

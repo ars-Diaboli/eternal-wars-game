@@ -5,6 +5,7 @@ using EternalWars.Core.Domain.Economy;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Events;
 using EternalWars.Core.Domain.Game;
+using EternalWars.Core.Domain.Heroes;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
 using EternalWars.Core.Events;
@@ -69,13 +70,13 @@ public class AbandonedMineAndDwellingGuardTests
     public void TheGoldMineIsFoughtUnderground_AndBecomesANormalMineForTheWinner()
     {
         var state = World();
-        state.Map.SetTerrain(new MapPosition(3, 2), TerrainType.Grass);
         var mine = AbandonedMine(state, ResourceType.Gold);
+        state.Map.SetTerrain(mine.VisitPosition, TerrainType.Grass);
         var session = Start(state);
         var changed = new List<MapObjectChanged>();
         session.Events.Subscribe<MapObjectChanged>(changed.Add);
 
-        session.Step(A, Direction.North);
+        Assert.Equal(MoveResult.BattleStarted, session.MoveTo(A, mine.VisitPosition).StopReason);
         Assert.Equal(TerrainType.Subterranean, state.Battle!.Terrain);
         session.AutoResolve();
 
@@ -92,12 +93,11 @@ public class AbandonedMineAndDwellingGuardTests
     public void TheSawmillIsFoughtOnTheMapsTerrain()
     {
         var state = World();
-        AbandonedMine(state, ResourceType.Lumber);
+        var mine = AbandonedMine(state, ResourceType.Lumber);
         var session = Start(state);
 
-        session.Step(A, Direction.North);
-
-        Assert.Equal(state.Map.GetTerrain(new MapPosition(3, 2)), state.Battle!.Terrain);
+        Assert.Equal(MoveResult.BattleStarted, session.MoveTo(A, mine.VisitPosition).StopReason);
+        Assert.Equal(state.Map.GetTerrain(mine.VisitPosition), state.Battle!.Terrain);
     }
 
     [Fact]

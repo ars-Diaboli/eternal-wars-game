@@ -22,7 +22,7 @@ internal static class Flight
 
     // A blocked interaction can be flown over, but the hero must land beside it to interact.
     internal static bool InTransit(RouteMap map, Hero hero, MapPosition tile) =>
-        Over(map, hero, tile) || map.CellAt(tile) is { Cell: FootprintCell.Adjacent };
+        Over(map, hero, tile) || (map.CellAt(tile) is { Cell: FootprintCell.Adjacent } && !RouteRules.CanApproachPortal(map, hero, tile));
 
     // Encounters start from the previous tile. They must be approached from a place the hero can occupy.
     internal static bool SafeLanding(RouteMap map, Hero hero, MapPosition tile) =>

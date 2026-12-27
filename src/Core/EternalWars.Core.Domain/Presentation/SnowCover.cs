@@ -34,7 +34,7 @@ public static class SnowCover
             return RegionalFinish.Plain;
         }
 
-        // The visit tile can be outside the structure. Count it only for sites without blocked cells.
+        // A walk-on entrance can be outside the structure. A blocked interaction cell is part of it.
         Span<int> votes = stackalloc int[(int)RegionalFinish.Snow + 1];
         votes.Clear();
         var bodies = 0;
@@ -46,7 +46,7 @@ public static class SnowCover
         {
             var tile = position.Offset(dx, dy);
             var finish = map.Contains(tile) ? For(map.GetTerrain(tile), tile.Level, architecture) : RegionalFinish.Plain;
-            if (cell is FootprintCell.Visit or FootprintCell.Adjacent)
+            if (cell == FootprintCell.Visit)
             {
                 entrance = finish;
             }

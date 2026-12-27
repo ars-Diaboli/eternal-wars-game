@@ -445,7 +445,7 @@ public static class SettlementPlacer
             inZone[map.TileIndex(tile)] = true;
         }
 
-        var entrances = map.Objects.Where(o => map.TileIndex(o.Position) is var i and >= 0 && inZone[i] && o.Definition.Footprint.HasVisit).Select(o => o.VisitPosition).ToList();
+        var entrances = map.Objects.Where(o => o.Footprint.HasVisit && map.TileIndex(o.VisitPosition) is var i and >= 0 && inZone[i]).Select(o => o.VisitPosition).ToList();
         if (entrances.Count < 2)
         {
             return;
@@ -453,6 +453,7 @@ public static class SettlementPlacer
 
         // Every entrance stands on the map: placed only where it fits (GeneratedMap.Fits).
         var blocked = new bool[map.TileCount];
+        var terminal = new bool[map.TileCount];
         foreach (var mapObject in map.Objects)
         {
             foreach (var (position, cell) in mapObject.OccupiedCells())
@@ -460,6 +461,10 @@ public static class SettlementPlacer
                 if (cell == FootprintCell.Blocked && map.TileIndex(position) is var i and >= 0)
                 {
                     blocked[i] = true;
+                }
+                else if (cell == FootprintCell.Adjacent && !mapObject.Definition.IsRemovable)
+                {
+                    terminal[map.TileIndex(position)] = true;
                 }
             }
         }
@@ -473,7 +478,7 @@ public static class SettlementPlacer
             wanted[map.TileIndex(entrance)] = true;
         }
 
-        var start = map.TileIndex(entrances[0]);
+        var start = entrances.Select(map.TileIndex).FirstOrDefault(i => !terminal[i], map.TileIndex(entrances[0]));
         seen[start] = true;
         left--;
         var queue = new Queue<int>([start]);
@@ -490,7 +495,7 @@ public static class SettlementPlacer
                 {
                     seen[next] = true;
                     left -= wanted[next] ? 1 : 0;
-                    queue.Enqueue(next);
+                    if (!terminal[next]) queue.Enqueue(next);
                 }
             }
         }

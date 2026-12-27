@@ -147,7 +147,7 @@ public static class MapDensity
             {
                 var i = grid.Index(position);
                 (isScenery ? scenery : taken)[i] = true;
-                blocked[i] |= cell == FootprintCell.Blocked;
+                blocked[i] |= cell == FootprintCell.Blocked || (cell == FootprintCell.Adjacent && !mapObject.Definition.IsRemovable);
             }
 
             var anchor = mapObject.Footprint.HasVisit ? mapObject.VisitPosition : mapObject.OccupiedCells().Select(c => c.Position).DefaultIfEmpty(mapObject.Position).First();

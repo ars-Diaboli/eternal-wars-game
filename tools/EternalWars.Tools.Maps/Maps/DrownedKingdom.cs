@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer DrownedKingdom()
     {
         var c = new Composer("The Drowned Kingdom",
-            "When the dams broke, a whole realm went under in a night. Its roads still run from lake to lake, a hand's breadth above the water.", 96, 72, Grass);
+            "When the dams broke, a whole realm went under in a night. Its roads still run from lake to lake, a hand's breadth above the water.", 96, 72, Grass) { FixedPlots = true };
 
         c.Patches(ForestFloor, 0.24, 11, [Grass]);
         c.Patches(Highlands, 0.09, 10, [Grass]);

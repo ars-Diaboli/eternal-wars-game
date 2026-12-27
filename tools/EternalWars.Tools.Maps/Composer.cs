@@ -16,6 +16,16 @@ internal sealed partial class Composer
     private readonly Use[][,] _use;
     private readonly List<Placed> _placed = [];
     private readonly List<MapObjectDocument> _objects = [];
+    private readonly Dictionary<int, Placed> _siteGuards = [];
+
+    /// <summary>Keep the original lots of recipes with exact scenery coordinates. Their buildings still use the current catalog.</summary>
+    public bool FixedPlots { get; init; }
+
+    private MapObjectDefinition Plot(string id)
+    {
+        var site = Content.Objects.Get(id);
+        return FixedPlots ? BuiltInMapObjects.Legacy(site) : site;
+    }
 
     /// <summary>The entrances where a hero's route ends (<see cref="Core.Domain.Editing.MapConnectivity"/>): nothing leads on through them.</summary>
     private readonly HashSet<MapPosition> _doors = [];

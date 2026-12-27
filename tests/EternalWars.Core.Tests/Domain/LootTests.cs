@@ -22,12 +22,11 @@ public class LootTests
 
     private static ResourceType[] Kinds(ResourceSet r) => [.. Enum.GetValues<ResourceType>().Where(t => r[t] != 0)];
 
-    /// <summary>Hero A at (3, 2), Charlie at (0, 4); the site at (3, 1) for single-tile sites.</summary>
+    /// <summary>Hero A starts at (3, 2), Charlie at (0, 4) and the site entrance at (3, 1).</summary>
     private static (GameSession Session, LootSite Site) World(string definition, ulong seed = 1)
     {
         var state = Create(new GameOptions(Seed: seed), ".........", ".........", "...A.....", ".........", "C.......B");
-        var single = MapObjectCatalog.Default.Get(definition).Footprint.Width == 1;
-        var site = Add<LootSite>(state, definition, single ? 3 : 2, single ? 1 : 0);
+        var site = AddAtEntrance<LootSite>(state, definition, 3, 1);
         return (Start(state), site);
     }
 
@@ -39,7 +38,7 @@ public class LootTests
             var (session, site) = World(definition, seed);
             session.Events.Subscribe<LootFound>(found.Add);
             var outcome = session.Visit(A, site);
-            Assert.Equal(!site.Vanishes, outcome.Arrived);
+            Assert.Equal(!site.Footprint.IsAdjacent, outcome.Arrived);
             Assert.Equal(site.Vanishes, session.State.FindObject(site.Id) is null);
         }
 
@@ -176,7 +175,7 @@ public class LootTests
         monster.Count = 2;
         monster.Disposition = GuardDisposition.Savage;
         monster.NeverFlees = true; // a fight, not a flee offer
-        Add<LootSite>(state, BuiltInMapObjects.WarriorsTomb, 0, 0); // entrance (1, 1), right above the hero
+        Add<LootSite>(state, BuiltInMapObjects.WarriorsTomb, 1, 0); // entrance (1, 1), right above the hero
         var session = Start(state);
         var hero = state.GetHero(A);
         session.Step(A, Direction.North);

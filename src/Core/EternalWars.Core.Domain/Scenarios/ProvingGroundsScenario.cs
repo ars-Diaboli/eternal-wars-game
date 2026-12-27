@@ -43,7 +43,7 @@ public static class ProvingGroundsScenario
     ];
 
     /// <summary>The wall between the halves, five tiles so that a hero cannot see across it, with the glade of the combat place (row 8).</summary>
-    private static readonly string[] Wall = [.. Enumerable.Range(0, 18).Select(y => y == 8 ? "#gg##" : "#####")];
+    private static readonly string[] Wall = [.. Enumerable.Range(0, 18).Select(y => y == 8 ? "#ggg#" : "#####")];
 
     public static GameState Create(ContentCatalogs? content = null)
     {
@@ -55,7 +55,7 @@ public static class ProvingGroundsScenario
         var players = new[] { new Player(new PlayerId(0), "Blue", isHuman: true), new Player(new PlayerId(1), "Red", isHuman: false) };
         var heroes = new List<Hero>();
 
-        sketch.Place(BuiltInMapObjects.CombatPlace, 16, 8);
+        sketch.Place(BuiltInMapObjects.CombatPlace, 17, 8);
         Side(players[0].Id, "Westmarch", 1);
         sketch.Mirror = MirrorAxis.X;
         Side(players[1].Id, "Eastmarch", 2);
@@ -103,7 +103,7 @@ public static class ProvingGroundsScenario
             sketch.Box(1, 15, new BoxContents { Creatures = [new CreatureStack("neutral.troll", 4)] }, new CreatureStack(BuiltInCreatures.Wolf, 20));
             sketch.WitchHut(9, 5, BuiltInSkills.Leadership, BuiltInSkills.Armor);
             sketch.Place(BuiltInMapObjects.ShrineId(1), 12, 5);
-            sketch.Place(BuiltInMapObjects.Arena, 9, 12);
+            sketch.Place(BuiltInMapObjects.Arena, 8, 12);
             sketch.Place(BuiltInMapObjects.Temple, 5, 12);
             sketch.Place(BuiltInMapObjects.ArtifactId(ArtifactTier.Minor), 3, 10);
             sketch.Monster(BuiltInCreatures.Wolf, 16, 8, 15);

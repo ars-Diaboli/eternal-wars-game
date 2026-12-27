@@ -1,5 +1,5 @@
 {
-  "formatVersion": 52,
+  "formatVersion": 53,
   "name": "Version 22 sample",
   "description": "",
   "width": 14,
@@ -52,6 +52,7 @@
   "objects": [
     {
       "kind": "bank",
+      "legacySite": true,
       "id": 1,
       "definition": "bank.crypt",
       "x": 4,
@@ -73,6 +74,7 @@
     {
       "kind": "provider",
       "owner": 0,
+      "legacySite": true,
       "id": 3,
       "definition": "provider.windmill",
       "x": 2,
@@ -82,6 +84,7 @@
     {
       "kind": "sign",
       "message": "Beware the crypt.",
+      "legacySite": true,
       "id": 4,
       "definition": "sign",
       "x": 8,

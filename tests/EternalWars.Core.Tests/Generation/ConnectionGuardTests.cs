@@ -92,16 +92,42 @@ public class ConnectionGuardTests
         var map = Generate(Pair(new TemplateConnection { From = "a", To = "b", GuardValue = 1000, Guard = ConnectionGuard.BorderGate, Colour = ObjectColour.Green }));
 
         var post = Assert.Single(map.Objects.OfType<BorderPost>());
-        Assert.Equal(Assert.Single(map.Passages).Anchor, post.Position);
+        Assert.Equal(Assert.Single(map.Passages).Anchor, post.VisitPosition);
         Assert.True(post.IsGate);
+        Assert.Contains(AnyTileOf(map, 1), Reach(map, AnyTileOf(map, 0), stopAtVisits: false));
+        Assert.DoesNotContain(AnyTileOf(map, 1), Reach(map, AnyTileOf(map, 0), stopAtVisits: true));
         Assert.Equal(ObjectColour.Green, post.Colour);
         var tent = Assert.Single(map.Objects.OfType<KeymasterTent>());
         Assert.Equal(ObjectColour.Green, tent.Colour);
         Assert.Equal(0, ZoneOf(map, tent.VisitPosition));
         var guard = Assert.Single(map.Objects.OfType<MonsterGuard>()); // the value guards the tent, not the post
+        Assert.Equal(GuardMode.Area, guard.Mode);
         Assert.True(Math.Abs(guard.Position.X - tent.VisitPosition.X) + Math.Abs(guard.Position.Y - tent.VisitPosition.Y) == 1);
         Assert.Contains(tent.VisitPosition, Reach(map, AnyTileOf(map, 0), stopAtVisits: false));
         Assert.Empty(map.Problems);
+    }
+
+    [Fact]
+    public void BorderGates_SpanTheWallInBothDirections_AndTentsFaceBothWays()
+    {
+        var template = Pair(new TemplateConnection { From = "a", To = "b", Guard = ConnectionGuard.BorderGate });
+        var turns = new HashSet<int>();
+        var tents = new HashSet<bool>();
+        for (ulong seed = 1; seed <= 12; seed++)
+        {
+            var map = Generate(template, seed, LayoutStrategy.Voronoi);
+            Assert.Empty(map.Problems);
+            var post = Assert.Single(map.Objects.OfType<BorderPost>());
+            Assert.Equal(Assert.Single(map.Passages).Anchor, post.VisitPosition);
+            var wings = post.OccupiedCells().Where(c => c.Cell == FootprintCell.Blocked).ToList();
+            Assert.Equal(2, wings.Count);
+            Assert.All(wings, c => Assert.Equal(TerrainPainter.WallTerrain, map.Map.GetTerrain(c.Position)));
+            turns.Add(post.Orientation.Turns);
+            tents.Add(Assert.Single(map.Objects.OfType<KeymasterTent>()).Orientation.Mirrored);
+        }
+
+        Assert.Equal([0, 1], turns.Order());
+        Assert.Equal([false, true], tents.Order());
     }
 
     [Fact]

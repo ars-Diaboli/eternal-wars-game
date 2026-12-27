@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer Deepdelve()
     {
         var c = new Composer("Deepdelve",
-            "Two mining companies share one mountain. Their tunnels have met something that was there first.", 64, 64, CoalMine, levels: 2);
+            "Two mining companies share one mountain. Their tunnels have met something that was there first.", 64, 64, CoalMine, levels: 2) { FixedPlots = true };
 
         // Above: slag and coal between green hills that nobody has dug up yet.
         c.Patches(Dirt, 0.18, 9, [CoalMine]);

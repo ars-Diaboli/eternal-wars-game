@@ -71,15 +71,14 @@ public sealed class ObjectInteractionContext
         Events.Publish(new ResourcesFound(hero.Id, provider.Id, resources));
     }
 
-    /// <summary>The player's hero standing on the entrance of an object of type <typeparamref name="T"/>, with nothing pending.</summary>
+    /// <summary>The player's current visitor to an object of type <typeparamref name="T"/>, with nothing pending.</summary>
     internal Hero HeroAt<T>(PlayerId player, MapObjectId id, out T mapObject)
         where T : MapObject
     {
         mapObject = State.FindObject(id) as T ?? throw new CommandRefusedException(KeyedLine.Of("refusal.not-a", ("object", id), ("kind", typeof(T).Name)));
         CommandGuard.NothingPending(State);
 
-        var hero = State.HeroAt(mapObject.VisitPosition);
-        return hero is not null && hero.Owner == player ? hero : throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-at",
+        return MapObjectVisitors.At(State, mapObject, player) ?? throw new CommandRefusedException(KeyedLine.Of("refusal.hero-not-at",
             ("object", mapObject.Definition.Name)));
     }
 }

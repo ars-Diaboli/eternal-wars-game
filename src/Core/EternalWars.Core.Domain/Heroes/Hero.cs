@@ -63,12 +63,16 @@ public sealed class Hero(
         get => _position;
         internal set
         {
+            AdjacentVisit = null;
             _position = value;
             MoveCounter?.Add();
         }
     }
 
     private MapPosition _position = position;
+
+    /// <summary>The paid adjacent service or sanctuary. Moving or visiting another site ends the visit.</summary>
+    public MapObjectId? AdjacentVisit { get; internal set; }
 
     /// <summary>
     /// The moves counter of the game the hero was last added to (<see cref="Game.GameState.AddHero"/>), told whenever <see cref="Position"/>

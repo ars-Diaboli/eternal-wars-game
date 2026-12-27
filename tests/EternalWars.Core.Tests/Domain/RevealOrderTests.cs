@@ -42,7 +42,7 @@ public class RevealOrderTests
         rows[2] = "...A" + new string('.', 36);
         rows[11] = new string('.', 39) + "B";
         var state = Create(rows);
-        Add<MagiWindow>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiWindow, ObjectColour.Red), 2, 0); // entrance (3, 1)
+        AddAtEntrance<MagiWindow>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiWindow, ObjectColour.Red), 3, 1);
         Add<MagiEye>(state, BuiltInMapObjects.ColouredId(BuiltInMapObjects.MagiEye, ObjectColour.Red), 30, 6);
         var session = Start(state, revealAll: false);
         var order = Order(session);

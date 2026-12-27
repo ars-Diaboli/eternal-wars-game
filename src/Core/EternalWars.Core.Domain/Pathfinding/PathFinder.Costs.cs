@@ -253,7 +253,7 @@ public sealed partial class PathFinder
             if (_stamp[tile] != generation)
             {
                 _stamp[tile] = generation;
-                _rule[tile] = RouteRules.Passable(known, hero, position) ? TileRule.Stands
+                _rule[tile] = RouteRules.Passable(known, hero, position) || RouteRules.CanApproachPortal(known, hero, position) ? TileRule.Stands
                     : RouteRules.StandsInTheWay(known, hero, position) ? TileRule.InTheWay : TileRule.Shut;
             }
 
@@ -497,8 +497,8 @@ public sealed partial class PathFinder
             {
                 var next = position.Step(direction);
                 var crossing = _flightBudget.HasValue && Flight.InTransit(Known, Hero, next);
-                // The analysis scout walks on after clearing loot. Permanent adjacent cells stay blocked.
-                var cleared = _passThrough && Known.CellAt(next) is { Cell: FootprintCell.Adjacent, Definition.IsPickup: true };
+                // The analysis scout walks on after clearing removable sites. Permanent adjacent cells stay blocked.
+                var cleared = _passThrough && Known.CellAt(next) is { Cell: FootprintCell.Adjacent, Definition.IsRemovable: true };
                 switch (crossing || cleared ? TileRule.Stands : Rule(next))
                 {
                     case TileRule.Stands:

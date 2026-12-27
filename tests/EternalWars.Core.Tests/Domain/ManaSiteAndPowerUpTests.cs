@@ -13,12 +13,12 @@ namespace EternalWars.Core.Tests.Domain;
 /// <summary>The second catalogue's buffs, mana sites, power-ups and the Mage's Chest (ADR-069, ADR-070).</summary>
 public class ManaSiteAndPowerUpTests
 {
-    // A 2×2 site at (2, 0) has its entrance at (3, 1); hero A starts just below.
+    // The entrance is north of hero A.
     private static (GameSession Session, T Site) World<T>(string definition)
         where T : MapObject
     {
         var state = Create(".........", ".........", "...A.....", ".........", "C.......B");
-        var site = Add<T>(state, definition, 2, 0);
+        var site = AddAtEntrance<T>(state, definition, 3, 1);
         return (Start(state), site);
     }
 
@@ -31,10 +31,10 @@ public class ManaSiteAndPowerUpTests
         var (session, site) = World<BuffSite>(definition);
         var hero = session.State.GetHero(A);
         var gained = new List<HeroMovementGained>();
-        session.Events.Subscribe<HeroMovementGained>(gained.Add);
+        session.Events.Subscribe<HeroMovementGained>(e => { if (e.Amount > 0) gained.Add(e); });
 
         session.Visit(A, site);
-        session.Revisit(A); // once a day
+        session.Visit(A, site); // once a day
 
         Assert.Equal((luck, morale, movement), (hero.TotalLuck, hero.TotalMorale, gained.Sum(g => g.Amount)));
         Assert.All(hero.Statuses, s => Assert.Equal(StatusExpiry.NextBattle, s.Expires));
@@ -55,10 +55,10 @@ public class ManaSiteAndPowerUpTests
         hero.Mana -= max / 2;
         session.PlayUntilDay(3);
         var mana = hero.Mana;
-        session.Revisit(A); // the same week: nothing
+        session.Visit(A, vortex); // the same week: nothing
         Assert.Equal(mana, hero.Mana);
         session.PlayUntilDay(8);
-        session.Revisit(A);
+        session.Visit(A, vortex);
         Assert.Equal(2 * max, hero.Mana);
     }
 
@@ -75,11 +75,11 @@ public class ManaSiteAndPowerUpTests
         Assert.Equal(max / 2, hero.Mana);
         session.NextDay();
         var mana = hero.Mana; // with the day's own recovery
-        session.Revisit(A); // weekly per hero
+        session.Visit(A, fountain); // weekly per hero
         Assert.Equal(mana, hero.Mana);
         session.PlayUntilDay(8);
         hero.Mana = (max / 2) + 1;
-        session.Revisit(A);
+        session.Visit(A, fountain);
         Assert.Equal(max, hero.Mana); // not above the maximum
 
         Assert.Equal(2 * max, BuffRules.ManaAfter(BuffRule.FountainOfMagic, 2 * max, max)); // never lowers a vortex's mana
@@ -92,13 +92,13 @@ public class ManaSiteAndPowerUpTests
     [InlineData(BuiltInMapObjects.GardenOfRevelation, PrimaryStat.Knowledge)]
     public void TheOneStatSites_RaiseTheirStatByOne_OncePerHero(string definition, PrimaryStat stat)
     {
-        var (session, _) = World<TrainingSite>(definition);
+        var (session, site) = World<TrainingSite>(definition);
         var hero = session.State.GetHero(A);
         var before = hero.Stat(stat);
 
         session.Step(A, Direction.North);
         session.NextDay();
-        session.Revisit(A);
+        session.Visit(A, site);
 
         Assert.Null(session.State.PendingDecision);
         Assert.Equal(before + 1, hero.Stat(stat));
@@ -118,7 +118,7 @@ public class ManaSiteAndPowerUpTests
         session.Visit(A, second);
         Assert.Equal(500 + 1000, hero.Experience);
         session.TakeLevelUps();
-        session.Revisit(A); // once per hero
+        session.Visit(A, second); // once per hero
         session.Visit(A, third);
         Assert.Equal(500 + 1000 + 1500, hero.Experience);
 

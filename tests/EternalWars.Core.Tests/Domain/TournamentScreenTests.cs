@@ -208,7 +208,7 @@ public class TournamentScreenTests
     public void APrisoner_StaysInPrison_ForTheTournamentsOneHero()
     {
         var state = Tournament();
-        Add<Prison>(state, BuiltInMapObjects.Prison, 0, 7); // entrance (1, 7)
+        var prison = Add<Prison>(state, BuiltInMapObjects.Prison, 1, 7);
         var session = Start(state);
         var refused = new List<MapObjectRefused>();
         session.Events.Subscribe<MapObjectRefused>(refused.Add);
@@ -218,6 +218,8 @@ public class TournamentScreenTests
         var reason = Assert.Single(refused).Reason;
         Assert.StartsWith("A tournament allows one hero a player", reason?.Text, StringComparison.Ordinal);
         Assert.EndsWith("The prisoner stays.", reason?.Text, StringComparison.Ordinal);
+        Assert.Same(prison, state.GetObject(prison.Id));
+        Assert.Equal(new MapPosition(0, 8), state.GetHero(A).Position);
         Assert.Single(state.HeroesOf(Blue));
     }
 

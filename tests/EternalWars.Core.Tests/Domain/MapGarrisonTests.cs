@@ -90,7 +90,7 @@ public class MapGarrisonTests
         Add<MagiWindow>(state, Red(BuiltInMapObjects.MagiWindow), 10, 1);
         Add<KeymasterTent>(state, Red(BuiltInMapObjects.KeymasterTent), 13, 1);
         Add<BorderPost>(state, Red(BuiltInMapObjects.BorderGate), 16, 1);
-        Add<MapTavern>(state, BuiltInMapObjects.MapTavern, 18, 1);
+        Add<MapTavern>(state, BuiltInMapObjects.MapTavern, 19, 1);
         Add<CreatureBank>(state, BuiltInMapObjects.DragonCity, 22, 1);
 
         var json = TestFormat.Save(state);

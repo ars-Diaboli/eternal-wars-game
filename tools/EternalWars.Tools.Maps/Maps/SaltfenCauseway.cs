@@ -12,7 +12,7 @@ internal static partial class Atlas
     public static Composer SaltfenCauseway()
     {
         var c = new Composer("Saltfen Causeway",
-            "One old road crosses the salt marsh, and the tide takes whatever leaves it. The dead hold the west end, the reed folk the east.", 72, 48, Swamp);
+            "One old road crosses the salt marsh, and the tide takes whatever leaves it. The dead hold the west end, the reed folk the east.", 72, 48, Swamp) { FixedPlots = true };
 
         c.Blob(CursedLands, 6, 12, 15, 13, 0.5);
         c.Patches(ForestFloor, 0.10, 8, [Swamp], (52, 20, 20, 22));

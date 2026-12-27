@@ -17,7 +17,22 @@ public static class MapConnectivity
     // Unlimited movement checks can cross cleared loot, but a permanent interaction still blocks its cell.
     internal static bool OpenAfterClearing(GameState state, MapPosition position) =>
         state.Map.Contains(position) && state.Terrains.IsPassable(state.Map.GetTerrain(position))
-        && state.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked } and not { Cell: FootprintCell.Adjacent, Object.IsPickup: false };
+        && state.ObjectCellAt(position) is not { Cell: FootprintCell.Blocked } and not { Cell: FootprintCell.Adjacent, Object.Definition.IsRemovable: false };
+
+    /// <summary>For unlimited movement checks, an adjacent portal can be used without standing on its entrance.</summary>
+    internal static void Approach(GameState state, MapFlood reached, MapPosition target)
+    {
+        if (OpenAfterClearing(state, target))
+        {
+            reached.Add(target);
+        }
+        else if (state.Map.Contains(target) && state.Terrains.IsPassable(state.Map.GetTerrain(target))
+            && state.ObjectCellAt(target) is { Cell: FootprintCell.Adjacent, Object.TeleportTarget: not null } entrance
+            && state.TeleportDestination(entrance.Object) is { } exit && OpenAfterClearing(state, exit))
+        {
+            reached.Add(exit);
+        }
+    }
 
     /// <summary>The cells a hero standing at <paramref name="start"/> can reach.</summary>
     public static MapFlood Reachable(GameState state, MapPosition start)
@@ -27,9 +42,11 @@ public static class MapConnectivity
         var landed = new HashSet<MapPosition> { start }; // stood on after a gate: the hero walks on from there (ADR-117 fix)
         while (reached.TryNext(out var position))
         {
-            if (state.ObjectCellAt(position) is { Cell: FootprintCell.Adjacent, Object.IsPickup: false })
+            if (state.ObjectCellAt(position) is { Cell: FootprintCell.Adjacent, Object.Definition.IsRemovable: false } adjacent)
             {
-                continue; // The point is reachable for interaction, but still blocked after the visit.
+                if (adjacent.Object.TeleportTarget is not null && state.TeleportDestination(adjacent.Object) is { } destination && landed.Add(destination))
+                    reached.AddAgain(destination);
+                continue; // Only the destination of a one-way portal can be stood on.
             }
 
             if (!landed.Contains(position) && state.ObjectCellAt(position) is { Cell: FootprintCell.Visit, Object: var entered })

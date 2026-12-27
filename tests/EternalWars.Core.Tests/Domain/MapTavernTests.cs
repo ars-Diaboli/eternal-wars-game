@@ -12,11 +12,11 @@ public class MapTavernTests
     [Fact]
     public void TheMapTavern_HiresFromAWeeklyPoolSharedByAllPlayers_OntoTheCellBelowTheEntrance()
     {
-        var state = Create(".......", ".......", "...A...", ".......", "......B");
+        var state = Create(".......", ".......", "....A..", ".......", "......B");
         var tavern = Add<MapTavern>(state, BuiltInMapObjects.MapTavern, 2, 0); // entrance (3, 1)
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
         var session = Start(state);
-        session.Step(A, Direction.North);
+        session.Step(A, Direction.NorthWest);
 
         var offers = MapTavernRules.Offers(state, tavern);
         Assert.Equal(MapTavernRules.OfferCount, offers.Count);
@@ -39,14 +39,14 @@ public class MapTavernTests
     [Fact]
     public void TheMapTavern_RefusesAtTheHeroLimit_WithoutAFreeCell_OrFromAfar()
     {
-        var state = Create(".......", ".......", "...A...", "...C...", "......B");
+        var state = Create(".......", ".......", "....A..", "...C...", "......B");
         var tavern = Add<MapTavern>(state, BuiltInMapObjects.MapTavern, 2, 0);
         state.GetPlayer(Blue).Resources = new ResourceSet(Gold: 10_000);
         var session = Start(state);
         var offer = MapTavernRules.Offers(state, tavern)[0].Id;
         Assert.False(session.Execute(new HireAtMapTavernCommand(Blue, tavern.Id, offer)).IsAccepted); // nobody on the entrance
 
-        session.Step(A, Direction.North);
+        session.Step(A, Direction.NorthWest);
         state.GetPlayer(Blue).MaxHeroes = 2;
         Assert.Contains("at most 2", session.Execute(new HireAtMapTavernCommand(Blue, tavern.Id, offer)).Error!, StringComparison.Ordinal);
 
