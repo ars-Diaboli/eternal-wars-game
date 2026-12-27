@@ -70,6 +70,12 @@ internal static partial class Atlas
         c.Scene(Scenes.DragonBones, 50, 47, 5, 9, 6);
         c.Scene(Scenes.DragonBones, 40, 32, 16, 5, 7);
         c.Scene(Scenes.Behemoths, 15, 53, 8, 5, 5);
+        c.Redress(
+            (24, 51, "blight.authored-wild-curse-hazel"),
+            (28, 48, "blight.authored-wild-curse-stump"),
+            (30, 52, "blight.authored-wild-curse-sloe"),
+            (27, 46, "blight.authored-wild-curse-elm"),
+            (33, 52, "blight.authored-wild-curse-root"));
         c.Scene(Scenes.Behemoths, 64, 9, 8, 4, 5);
         c.Scene(Scenes.NecropolisOutpost, 34, 27, 6, 4, 5);
         c.Scene(Scenes.DeadVillage, 20, 17, 6, 5, 6);

@@ -83,6 +83,17 @@ internal static class SceneryFit
     public static Transform3D Seat(AdventureMap map, KnownObject known, SceneryModel art, Transform3D place)
     {
         var id = known.Definition.Id;
+        // Fit furrows, root flares and low earthen skirts to the occupied slope.
+        // Keep trunks vertical and the horizontal sweep identical to the editor preview.
+        if (SceneryContact.IsOrchard(id) || SceneryContact.IsField(id)
+            || id == "scenery.farmyard.harvest-kitchen-garden"
+            || id.StartsWith("scenery.mound.", StringComparison.Ordinal))
+        {
+            var root = place.Origin + (place.Basis.Y * art.Bounds.Position.Y);
+            var bed = Bed(map, known, root, place.Basis);
+            return bed.Translated(-bed.Basis.Y * art.Bounds.Position.Y);
+        }
+
         if (id is "scenery.outcrop.granite-erratic" or "scenery.outcrop.moss-twins" or "scenery.tor.glacial-erratic")
         {
             var sink = Math.Min(0.12f, art.Bounds.Size.Y * place.Basis.Y.Length() * 0.13f);

@@ -72,7 +72,8 @@ public partial class MapObjectsView
             {
                 var seated = SceneryFit.Seat(owner._context.State.Map, known, art, place);
                 if (hamlet) owner._regions.Buildings?.Add(known.Id, known.Position, art, seated);
-                owner.AddArt(art, seated, new Color(brightness, brightness, brightness), cells);
+                owner.AddArt(art, seated, new Color(brightness, brightness, brightness), cells,
+                    field: SceneryContact.IsField(known.Definition.Id));
             }
         }
 

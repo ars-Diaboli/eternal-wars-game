@@ -5293,7 +5293,7 @@
     {
       "kind": "scenery",
       "id": 564,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 73,
       "y": 6,
       "level": 0
@@ -6261,7 +6261,7 @@
     {
       "kind": "scenery",
       "id": 685,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 31,
       "y": 5,
       "level": 0
@@ -7773,7 +7773,7 @@
     {
       "kind": "scenery",
       "id": 874,
-      "definition": "scenery.mound.small",
+      "definition": "scenery.mound.authored-wild-mound-scree",
       "x": 44,
       "y": 16,
       "level": 0
@@ -7781,7 +7781,7 @@
     {
       "kind": "scenery",
       "id": 875,
-      "definition": "scenery.mound.small",
+      "definition": "scenery.mound.authored-wild-mound-scree",
       "x": 32,
       "y": 53,
       "level": 0

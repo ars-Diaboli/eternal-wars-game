@@ -660,14 +660,15 @@ public partial class MapObjectsView : Node3D
         }
     }
 
-    private void AddArt(SceneryModel art, Transform3D place, Color tint, List<(CellBatch Batch, int Slot)> cells)
+    private void AddArt(SceneryModel art, Transform3D place, Color tint, List<(CellBatch Batch, int Slot)> cells, bool field = false)
     {
         foreach (var (source, part) in art.Parts)
         {
             var transform = place * part;
             var mesh = _scenery.ForInstance(source, transform);
             var look = RegionBatches.MeshLook(mesh, art.Material, art);
-            cells.Add(_regions.Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles, winter: art.WinterBatch, scenery: true).Add(transform, tint));
+            cells.Add(_regions.Batch(look, () => mesh, place.Origin, finish: art.Material, fitTiles: art.RegionTiles,
+                winter: art.WinterBatch, scenery: true, field: field).Add(transform, tint));
         }
     }
 

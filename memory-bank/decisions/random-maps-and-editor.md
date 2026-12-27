@@ -86,6 +86,7 @@
 | [676](#adr-676-one-searchable-new-game-map-browser-with-cached-preview-2026-12-20) | One searchable new-game map browser with cached preview (2026-12-20) | implemented; rendered review open |
 | [693](#adr-693-smaller-editor-terrain-chunks-and-dock-culling-2026-12-20) | Smaller editor terrain chunks and dock culling (2026-12-20) | implemented, rollout on hold |
 | [795](#adr-795-local-variation-in-natural-scenery-and-generator-version-41-2026-12-27) | Local variation in natural scenery and generator version 41 (2026-12-27) | implemented |
+| [796](#adr-796-natural-scenery-details-on-repeated-footprints-and-generator-version-42-2026-12-27) | Natural scenery details on repeated footprints and generator version 42 (2026-12-27) | implemented |
 
 
 ### ADR-015: Editor edits are undoable commands over a scenario GameState
@@ -2165,3 +2166,19 @@ piece for mirror fitting and use version 41 because the resulting object definit
 The [shipped recipes](../../docs/technical/map-composing.md#keeping-a-finished-layout) protect
 their explicit scenes. The [comparison](../../docs/papers/scenery-composition/README.md)
 checks model combinations, occupied cells, navigation and gameplay separately.
+
+### ADR-796: Natural scenery details on repeated footprints and generator version 42 (2026-12-27)
+
+**Status**: implemented. Extends ADR-795, ADR-793 and ADR-554.
+
+Different pine or mushroom rows can draw the same model. A mirrored zone can also
+produce a run of the first rock or shrub that suits its ground. Make a separate
+[detail choice](../../docs/design/random-maps.md#free-paths-and-obstacle-fill)
+for these repetitions. Keep the family choice for spacing and the original piece
+for fitting. Reserve the existing treasure seals and authored scenes. The changed
+scenery IDs persist in generated maps, so use generator version 42.
+
+The [review](../../docs/papers/wild-scenery/README.md) compares repeated model
+combinations and occupied tiles across both map sources. It also checks the
+[two distance switches](../../docs/technical/geometry.md) and the placement of
+eight previously unused pieces in shipped scenarios.

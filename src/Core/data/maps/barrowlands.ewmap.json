@@ -497,7 +497,7 @@
     {
       "kind": "scenery",
       "id": 18,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-russet",
       "x": 3,
       "y": 41,
       "level": 0
@@ -505,7 +505,7 @@
     {
       "kind": "scenery",
       "id": 19,
-      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "definition": "scenery.farmyard.authored-cropland-split",
       "x": 5,
       "y": 41,
       "level": 0
@@ -513,7 +513,7 @@
     {
       "kind": "scenery",
       "id": 20,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-pear",
       "x": 7,
       "y": 41,
       "level": 0
@@ -521,7 +521,7 @@
     {
       "kind": "scenery",
       "id": 21,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-split",
       "x": 3,
       "y": 43,
       "level": 0
@@ -529,7 +529,7 @@
     {
       "kind": "scenery",
       "id": 22,
-      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "definition": "scenery.farmyard.authored-cropland-russet",
       "x": 5,
       "y": 43,
       "level": 0
@@ -545,7 +545,7 @@
     {
       "kind": "scenery",
       "id": 24,
-      "definition": "scenery.farmyard.harvest-stubble",
+      "definition": "scenery.farmyard.authored-cropland-fallow",
       "x": 19,
       "y": 47,
       "level": 0
@@ -553,7 +553,7 @@
     {
       "kind": "scenery",
       "id": 25,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-lodged",
       "x": 16,
       "y": 49,
       "level": 0
@@ -561,7 +561,7 @@
     {
       "kind": "scenery",
       "id": 26,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-gleaned",
       "x": 19,
       "y": 49,
       "level": 0
@@ -577,7 +577,7 @@
     {
       "kind": "scenery",
       "id": 28,
-      "definition": "scenery.graveyard.cross-barrow",
+      "definition": "scenery.graveyard.toll-ruin",
       "x": 44,
       "y": 8,
       "level": 0
@@ -649,7 +649,7 @@
     {
       "kind": "scenery",
       "id": 37,
-      "definition": "scenery.graveyard.urn-pedestal",
+      "definition": "scenery.graveyard.rose-tracery",
       "x": 46,
       "y": 12,
       "level": 0
@@ -6376,7 +6376,7 @@
     {
       "kind": "scenery",
       "id": 707,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 15,
       "y": 62,
       "level": 0
@@ -6920,7 +6920,7 @@
     {
       "kind": "scenery",
       "id": 775,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 25,
       "y": 34,
       "level": 0
@@ -7424,7 +7424,7 @@
     {
       "kind": "scenery",
       "id": 838,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 3,
       "y": 49,
       "level": 0
@@ -7464,7 +7464,7 @@
     {
       "kind": "scenery",
       "id": 843,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 19,
       "y": 44,
       "level": 0
@@ -7608,7 +7608,7 @@
     {
       "kind": "scenery",
       "id": 861,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 30,
       "y": 31,
       "level": 0

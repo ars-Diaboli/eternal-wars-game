@@ -360,7 +360,8 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
         SceneryRole.Tree => 0.05f,
         SceneryRole.DeadTree => 0.03f,
         SceneryRole.Shrub => 0.06f,
-        SceneryRole.Obstacle => art.Model is "farm_wheat" or "farm_sunflowers" ? 0.065f : 0.035f,
+        SceneryRole.Obstacle => art.Model is "farm_wheat" or "farm_sunflowers" or "cropland_rye" or "cropland_lodged"
+            ? 0.065f : 0.035f,
         _ => 0.12f,
     };
 

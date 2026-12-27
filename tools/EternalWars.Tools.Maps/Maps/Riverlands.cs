@@ -97,6 +97,7 @@ internal static partial class Atlas
         c.Scene(Scenes.FishingVillage, 34, 25, 6, 5, 7);
         c.Scene(Scenes.FishingVillage, 78, 27, 6, 5, 7);
         c.Scene(Scenes.FishingVillage, 34, 95, 6, 5, 8);
+        c.Redress((72, 98, "backwater.snag-jam"));
         c.Scene(Scenes.FishingVillage, 77, 95, 6, 5, 8);
         c.Scene(Scenes.BeachVillage, 57, 104, 9, 3, 6);
         c.Scene(Scenes.DrownedCity, 56, 65, 8, 4, 6);
@@ -112,6 +113,12 @@ internal static partial class Atlas
                 "I have rowed the living across for sixty years, and the others for longer. My oar is worn through. Bring me good timber.",
                 Composer.Gives("boots-of-the-wheel-runner"), Composer.Gives(ResourceType.Gold, 2000)),
             "Twelve of timber. Ash, if you can. Never willow. It remembers.", "A good oar. When your time comes, you ride for nothing.");
+
+        c.Cropland(
+            (24, 20, "bloom"), (24, 22, "pear"), (7, 21, "shoots"), (10, 21, "rye"),
+            (10, 23, "shoots"), (22, 73, "bloom"), (7, 72, "rye"), (10, 72, "shoots"),
+            (7, 74, "shoots"), (90, 20, "pear"), (86, 22, "bloom"), (90, 22, "bloom"),
+            (104, 23, "rye"), (88, 71, "pear"), (90, 73, "bloom"), (104, 74, "shoots"));
 
         c.Players(4, teams: [0, 0, 1, 1]);
         c.Story(

@@ -246,10 +246,12 @@ internal sealed class SceneryPieces
     private readonly Dictionary<MapObjectDefinition, Piece> _of = [];
     private readonly Dictionary<(TerrainType Terrain, bool Large), Piece[]> _on = [];
 
-    public SceneryPieces(AdventureMap map, MapObjectCatalog catalog, ulong seed)
+    public SceneryPieces(AdventureMap map, MapObjectCatalog catalog, ulong seed, bool details = true)
     {
         var scenery = catalog.OfKind(MapObjectKind.Scenery).OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
-        Variety = new SceneryVariation(map, scenery, seed);
+        // Treasure seals are fixed inputs to the later fill. Keep their original family choices.
+        var choices = details ? scenery : scenery.Where(d => !d.Id.Contains(".authored-wild-", StringComparison.Ordinal));
+        Variety = new SceneryVariation(map, choices, seed);
         // Named art variants share the base piece's footprint. Do not multiply its generation weight.
         // Keep authored scenery out of the weighted draw. SceneryVariation can vary a repeated natural piece afterwards.
         // The editor and its terrain-aware scatter brush still see the full catalog.

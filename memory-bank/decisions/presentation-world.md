@@ -85,6 +85,7 @@
 | [791](#adr-791-landscape-details-and-faction-trades-at-travel-zoom-2026-12-27) | Landscape details and faction trades at travel zoom (2026-12-27) | implemented |
 | [792](#adr-792-regional-scenery-on-existing-adventure-map-footprints-2026-12-27) | Regional scenery on existing adventure map footprints (2026-12-27) | implemented |
 | [793](#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
+| [797](#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1144,3 +1145,19 @@ structure. A cargo sledge lies overturned, the basalt fans out in broken courses
 stern survives above the tide. Reuse compatible materials and construction parts. Keep the
 scenery available in the editor and place examples explicitly on existing blocked ground.
 Maintain the seeded generator's choices and the two distance reductions.
+
+### ADR-797: Terrain deposits and seasonal farm plots (2026-12-27)
+
+**Status**: implemented. Extends ADR-605, ADR-725 and ADR-781.
+
+Make deposits on scenery and adjacent ground respond to the same terrain and world-space pattern.
+Check exploration on both pages of the contact image. A mix of visible and remembered terrain
+still permits contact when every contributor is known. Keep this check separate from the
+fog blur classification so crops stay in place as a rider passes. Use the existing visible
+footprint mask for ground wear so hidden objects leave no new marks. Keep visitable foundations
+on their existing contact treatment. Fit shallow crop rows to the sampled relief before wind
+and apply the same movement in the native shadow pass.
+
+Use [authored farm stages](../../docs/papers/landcare/README.md) to show when a place was planted,
+harvested or abandoned. Keep these stages fixed within a scenario. Fit them to existing farm
+footprints so a new season in the artwork leaves routes, saves and seeded maps alone.

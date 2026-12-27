@@ -6356,7 +6356,7 @@
     {
       "kind": "scenery",
       "id": 679,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 71,
       "y": 28,
       "level": 0
@@ -6372,7 +6372,7 @@
     {
       "kind": "scenery",
       "id": 681,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 47,
       "y": 49,
       "level": 0
@@ -6644,7 +6644,7 @@
     {
       "kind": "scenery",
       "id": 715,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 18,
       "y": 56,
       "level": 0
@@ -6724,7 +6724,7 @@
     {
       "kind": "scenery",
       "id": 725,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 22,
       "y": 21,
       "level": 0
@@ -6788,7 +6788,7 @@
     {
       "kind": "scenery",
       "id": 733,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 55,
       "y": 62,
       "level": 0
@@ -6820,7 +6820,7 @@
     {
       "kind": "scenery",
       "id": 737,
-      "definition": "scenery.outcrop.fern-ledge",
+      "definition": "scenery.thicket.authored-wild-under-fern",
       "x": 46,
       "y": 16,
       "level": 0
@@ -6844,7 +6844,7 @@
     {
       "kind": "scenery",
       "id": 740,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 31,
       "y": 49,
       "level": 0
@@ -6860,7 +6860,7 @@
     {
       "kind": "scenery",
       "id": 742,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 67,
       "y": 68,
       "level": 0
@@ -6868,7 +6868,7 @@
     {
       "kind": "scenery",
       "id": 743,
-      "definition": "scenery.rock.small",
+      "definition": "scenery.thicket.authored-wild-under-brash",
       "x": 46,
       "y": 13,
       "level": 0
@@ -6876,7 +6876,7 @@
     {
       "kind": "scenery",
       "id": 744,
-      "definition": "scenery.thicket.earth-root-plate",
+      "definition": "scenery.thicket.authored-wild-under-stool",
       "x": 46,
       "y": 14,
       "level": 0
@@ -6892,7 +6892,7 @@
     {
       "kind": "scenery",
       "id": 746,
-      "definition": "scenery.thicket.ivy-boulder",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 59,
       "y": 28,
       "level": 0
@@ -7036,7 +7036,7 @@
     {
       "kind": "scenery",
       "id": 764,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 71,
       "y": 7,
       "level": 0
@@ -7068,7 +7068,7 @@
     {
       "kind": "scenery",
       "id": 768,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 0,
       "y": 14,
       "level": 0
@@ -7100,7 +7100,7 @@
     {
       "kind": "scenery",
       "id": 772,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 7,
       "y": 70,
       "level": 0
@@ -7108,7 +7108,7 @@
     {
       "kind": "scenery",
       "id": 773,
-      "definition": "scenery.thicket.hollow-elder",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 69,
       "y": 24,
       "level": 0
@@ -7116,7 +7116,7 @@
     {
       "kind": "scenery",
       "id": 774,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 0,
       "y": 15,
       "level": 0
@@ -7148,7 +7148,7 @@
     {
       "kind": "scenery",
       "id": 778,
-      "definition": "scenery.tree.small",
+      "definition": "scenery.thicket.fallen-spruce-crown",
       "x": 71,
       "y": 26,
       "level": 0
@@ -7188,7 +7188,7 @@
     {
       "kind": "scenery",
       "id": 783,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 35,
       "y": 69,
       "level": 0
@@ -7204,7 +7204,7 @@
     {
       "kind": "scenery",
       "id": 785,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 11,
       "y": 68,
       "level": 0
@@ -7212,7 +7212,7 @@
     {
       "kind": "scenery",
       "id": 786,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 69,
       "y": 10,
       "level": 0
@@ -7236,7 +7236,7 @@
     {
       "kind": "scenery",
       "id": 789,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 70,
       "y": 26,
       "level": 0
@@ -7300,7 +7300,7 @@
     {
       "kind": "scenery",
       "id": 797,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 27,
       "y": 10,
       "level": 0
@@ -7324,7 +7324,7 @@
     {
       "kind": "scenery",
       "id": 800,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 32,
       "y": 71,
       "level": 0
@@ -7380,7 +7380,7 @@
     {
       "kind": "scenery",
       "id": 807,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 46,
       "y": 64,
       "level": 0
@@ -7492,7 +7492,7 @@
     {
       "kind": "scenery",
       "id": 821,
-      "definition": "scenery.thicket.authored-woodlot-ants",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 68,
       "y": 11,
       "level": 0
@@ -7516,7 +7516,7 @@
     {
       "kind": "scenery",
       "id": 824,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 71,
       "y": 63,
       "level": 0
@@ -7548,7 +7548,7 @@
     {
       "kind": "scenery",
       "id": 828,
-      "definition": "scenery.thicket.thorn-brake",
+      "definition": "scenery.thicket.authored-woodlot-ants",
       "x": 71,
       "y": 30,
       "level": 0
@@ -7580,7 +7580,7 @@
     {
       "kind": "scenery",
       "id": 832,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 67,
       "y": 19,
       "level": 0
@@ -7596,7 +7596,7 @@
     {
       "kind": "scenery",
       "id": 834,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 47,
       "y": 69,
       "level": 0
@@ -7612,7 +7612,7 @@
     {
       "kind": "scenery",
       "id": 836,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 62,
       "y": 1,
       "level": 0
@@ -7756,7 +7756,7 @@
     {
       "kind": "scenery",
       "id": 854,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 2,
       "y": 16,
       "level": 0
@@ -7764,7 +7764,7 @@
     {
       "kind": "scenery",
       "id": 855,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 31,
       "y": 70,
       "level": 0
@@ -7796,7 +7796,7 @@
     {
       "kind": "scenery",
       "id": 859,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 14,
       "y": 66,
       "level": 0
@@ -7852,7 +7852,7 @@
     {
       "kind": "scenery",
       "id": 866,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.thicket.uprooted-fir",
       "x": 68,
       "y": 13,
       "level": 0
@@ -7860,7 +7860,7 @@
     {
       "kind": "scenery",
       "id": 867,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 42,
       "y": 41,
       "level": 0
@@ -7884,7 +7884,7 @@
     {
       "kind": "scenery",
       "id": 870,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 45,
       "y": 53,
       "level": 0
@@ -7892,7 +7892,7 @@
     {
       "kind": "scenery",
       "id": 871,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 68,
       "y": 71,
       "level": 0
@@ -7900,7 +7900,7 @@
     {
       "kind": "scenery",
       "id": 872,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 27,
       "y": 19,
       "level": 0
@@ -7940,7 +7940,7 @@
     {
       "kind": "scenery",
       "id": 877,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 4,
       "y": 13,
       "level": 0
@@ -8068,7 +8068,7 @@
     {
       "kind": "scenery",
       "id": 893,
-      "definition": "scenery.thicket.nurse-log",
+      "definition": "scenery.bush.small",
       "x": 68,
       "y": 3,
       "level": 0
@@ -8076,7 +8076,7 @@
     {
       "kind": "scenery",
       "id": 894,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 38,
       "y": 51,
       "level": 0
@@ -8092,7 +8092,7 @@
     {
       "kind": "scenery",
       "id": 896,
-      "definition": "scenery.thicket.uprooted-fir",
+      "definition": "scenery.thicket.hollow-elder",
       "x": 26,
       "y": 69,
       "level": 0
@@ -8100,7 +8100,7 @@
     {
       "kind": "scenery",
       "id": 897,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 32,
       "y": 6,
       "level": 0
@@ -8148,7 +8148,7 @@
     {
       "kind": "scenery",
       "id": 903,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 53,
       "y": 4,
       "level": 0
@@ -8156,7 +8156,7 @@
     {
       "kind": "scenery",
       "id": 904,
-      "definition": "scenery.thicket.snapped-birch",
+      "definition": "scenery.thicket.split-stump",
       "x": 57,
       "y": 38,
       "level": 0
@@ -8180,7 +8180,7 @@
     {
       "kind": "scenery",
       "id": 907,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 43,
       "y": 59,
       "level": 0
@@ -8196,7 +8196,7 @@
     {
       "kind": "scenery",
       "id": 909,
-      "definition": "scenery.thicket.autumn-mound",
+      "definition": "scenery.thicket.snapped-birch",
       "x": 43,
       "y": 56,
       "level": 0
@@ -8212,7 +8212,7 @@
     {
       "kind": "scenery",
       "id": 911,
-      "definition": "scenery.thicket.autumn-mound",
+      "definition": "scenery.thicket.authored-delve-chimney",
       "x": 21,
       "y": 35,
       "level": 0
@@ -8300,7 +8300,7 @@
     {
       "kind": "scenery",
       "id": 922,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 62,
       "y": 41,
       "level": 0
@@ -8308,7 +8308,7 @@
     {
       "kind": "scenery",
       "id": 923,
-      "definition": "scenery.thicket.split-stump",
+      "definition": "scenery.thicket.hollow-elder",
       "x": 43,
       "y": 40,
       "level": 0
@@ -8428,7 +8428,7 @@
     {
       "kind": "scenery",
       "id": 938,
-      "definition": "scenery.thicket.nurse-log",
+      "definition": "scenery.thicket.strangler-roots",
       "x": 63,
       "y": 38,
       "level": 0
@@ -8436,7 +8436,7 @@
     {
       "kind": "scenery",
       "id": 939,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 57,
       "y": 39,
       "level": 0
@@ -8444,7 +8444,7 @@
     {
       "kind": "scenery",
       "id": 940,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 66,
       "y": 51,
       "level": 0
@@ -8452,7 +8452,7 @@
     {
       "kind": "scenery",
       "id": 941,
-      "definition": "scenery.thicket.fallen-spruce-crown",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 2,
       "y": 61,
       "level": 0
@@ -8476,7 +8476,7 @@
     {
       "kind": "scenery",
       "id": 944,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 57,
       "y": 47,
       "level": 0
@@ -8492,7 +8492,7 @@
     {
       "kind": "scenery",
       "id": 946,
-      "definition": "scenery.thicket.split-stump",
+      "definition": "scenery.thicket.hollow-sentinel",
       "x": 41,
       "y": 56,
       "level": 0
@@ -8524,7 +8524,7 @@
     {
       "kind": "scenery",
       "id": 950,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 26,
       "y": 35,
       "level": 0
@@ -8540,7 +8540,7 @@
     {
       "kind": "scenery",
       "id": 952,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 38,
       "y": 32,
       "level": 0
@@ -8548,7 +8548,7 @@
     {
       "kind": "scenery",
       "id": 953,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 65,
       "y": 24,
       "level": 0
@@ -8580,7 +8580,7 @@
     {
       "kind": "scenery",
       "id": 957,
-      "definition": "scenery.thicket.authored-woodlot-ants",
+      "definition": "scenery.thicket.ivy-boulder",
       "x": 57,
       "y": 6,
       "level": 0
@@ -8644,7 +8644,7 @@
     {
       "kind": "scenery",
       "id": 965,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 67,
       "y": 42,
       "level": 0
@@ -8660,7 +8660,7 @@
     {
       "kind": "scenery",
       "id": 967,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 55,
       "y": 7,
       "level": 0
@@ -8676,7 +8676,7 @@
     {
       "kind": "scenery",
       "id": 969,
-      "definition": "scenery.thicket.strangler-roots",
+      "definition": "scenery.thicket.hollow-elder",
       "x": 19,
       "y": 39,
       "level": 0
@@ -8684,7 +8684,7 @@
     {
       "kind": "scenery",
       "id": 970,
-      "definition": "scenery.thicket.fallen-spruce-crown",
+      "definition": "scenery.thicket.split-stump",
       "x": 0,
       "y": 2,
       "level": 0
@@ -8708,7 +8708,7 @@
     {
       "kind": "scenery",
       "id": 973,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 42,
       "y": 43,
       "level": 0
@@ -8716,7 +8716,7 @@
     {
       "kind": "scenery",
       "id": 974,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 55,
       "y": 27,
       "level": 0
@@ -8724,7 +8724,7 @@
     {
       "kind": "scenery",
       "id": 975,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 38,
       "y": 15,
       "level": 0
@@ -8732,7 +8732,7 @@
     {
       "kind": "scenery",
       "id": 976,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 16,
       "y": 63,
       "level": 0
@@ -8748,7 +8748,7 @@
     {
       "kind": "scenery",
       "id": 978,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 37,
       "y": 54,
       "level": 0
@@ -8756,7 +8756,7 @@
     {
       "kind": "scenery",
       "id": 979,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 52,
       "y": 48,
       "level": 0
@@ -8796,7 +8796,7 @@
     {
       "kind": "scenery",
       "id": 984,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 7,
       "y": 27,
       "level": 0
@@ -8820,7 +8820,7 @@
     {
       "kind": "scenery",
       "id": 987,
-      "definition": "scenery.treeline.birch-fan",
+      "definition": "scenery.thicket.charred-fork",
       "x": 58,
       "y": 33,
       "level": 0
@@ -8932,7 +8932,7 @@
     {
       "kind": "scenery",
       "id": 1001,
-      "definition": "scenery.thicket.authored-woodlot-bramble",
+      "definition": "scenery.thicket.nurse-log",
       "x": 65,
       "y": 21,
       "level": 0
@@ -8940,7 +8940,7 @@
     {
       "kind": "scenery",
       "id": 1002,
-      "definition": "scenery.thicket.bramble-wall",
+      "definition": "scenery.thicket.autumn-mound",
       "x": 59,
       "y": 41,
       "level": 0
@@ -8948,7 +8948,7 @@
     {
       "kind": "scenery",
       "id": 1003,
-      "definition": "scenery.treeline.amber-rift",
+      "definition": "scenery.thicket.branch-tangle",
       "x": 55,
       "y": 42,
       "level": 0
@@ -9028,7 +9028,7 @@
     {
       "kind": "scenery",
       "id": 1013,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 23,
       "y": 67,
       "level": 0
@@ -9044,7 +9044,7 @@
     {
       "kind": "scenery",
       "id": 1015,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 3,
       "y": 38,
       "level": 0
@@ -9060,7 +9060,7 @@
     {
       "kind": "scenery",
       "id": 1017,
-      "definition": "scenery.bush.small",
+      "definition": "scenery.tree.small",
       "x": 38,
       "y": 55,
       "level": 0
@@ -9076,7 +9076,7 @@
     {
       "kind": "scenery",
       "id": 1019,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 29,
       "y": 31,
       "level": 0
@@ -9092,7 +9092,7 @@
     {
       "kind": "scenery",
       "id": 1021,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 31,
       "y": 34,
       "level": 0
@@ -9156,7 +9156,7 @@
     {
       "kind": "scenery",
       "id": 1029,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 19,
       "y": 11,
       "level": 0
@@ -9188,7 +9188,7 @@
     {
       "kind": "scenery",
       "id": 1033,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 1,
       "y": 30,
       "level": 0
@@ -9204,7 +9204,7 @@
     {
       "kind": "scenery",
       "id": 1035,
-      "definition": "scenery.treeline.pine-scour",
+      "definition": "scenery.bush.small",
       "x": 49,
       "y": 24,
       "level": 0
@@ -9212,7 +9212,7 @@
     {
       "kind": "scenery",
       "id": 1036,
-      "definition": "scenery.thicket.ivy-boulder",
+      "definition": "scenery.tree.small",
       "x": 7,
       "y": 15,
       "level": 0
@@ -9228,7 +9228,7 @@
     {
       "kind": "scenery",
       "id": 1038,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.thicket.nurse-log",
       "x": 66,
       "y": 11,
       "level": 0
@@ -9276,7 +9276,7 @@
     {
       "kind": "scenery",
       "id": 1044,
-      "definition": "scenery.thicket.snapped-birch",
+      "definition": "scenery.thicket.authored-wild-under-bole",
       "x": 39,
       "y": 14,
       "level": 0
@@ -9452,7 +9452,7 @@
     {
       "kind": "scenery",
       "id": 1066,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 41,
       "y": 21,
       "level": 0
@@ -9460,7 +9460,7 @@
     {
       "kind": "scenery",
       "id": 1067,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 47,
       "y": 32,
       "level": 0
@@ -9484,7 +9484,7 @@
     {
       "kind": "scenery",
       "id": 1070,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 16,
       "y": 5,
       "level": 0
@@ -9556,7 +9556,7 @@
     {
       "kind": "scenery",
       "id": 1079,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 27,
       "y": 30,
       "level": 0
@@ -9580,7 +9580,7 @@
     {
       "kind": "scenery",
       "id": 1082,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 15,
       "y": 6,
       "level": 0
@@ -9596,7 +9596,7 @@
     {
       "kind": "scenery",
       "id": 1084,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 8,
       "y": 6,
       "level": 0
@@ -9620,7 +9620,7 @@
     {
       "kind": "scenery",
       "id": 1087,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 47,
       "y": 29,
       "level": 0
@@ -9636,7 +9636,7 @@
     {
       "kind": "scenery",
       "id": 1089,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 35,
       "y": 41,
       "level": 0
@@ -9644,7 +9644,7 @@
     {
       "kind": "scenery",
       "id": 1090,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 30,
       "y": 39,
       "level": 0
@@ -9660,7 +9660,7 @@
     {
       "kind": "scenery",
       "id": 1092,
-      "definition": "scenery.thicket.split-stump",
+      "definition": "scenery.thicket.strangler-roots",
       "x": 2,
       "y": 4,
       "level": 0
@@ -9716,7 +9716,7 @@
     {
       "kind": "scenery",
       "id": 1099,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 30,
       "y": 43,
       "level": 0
@@ -9724,7 +9724,7 @@
     {
       "kind": "scenery",
       "id": 1100,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 43,
       "y": 17,
       "level": 0
@@ -9740,7 +9740,7 @@
     {
       "kind": "scenery",
       "id": 1102,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 14,
       "y": 19,
       "level": 0
@@ -9788,7 +9788,7 @@
     {
       "kind": "scenery",
       "id": 1108,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 43,
       "y": 13,
       "level": 0
@@ -9828,7 +9828,7 @@
     {
       "kind": "scenery",
       "id": 1113,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 10,
       "y": 17,
       "level": 0
@@ -9892,7 +9892,7 @@
     {
       "kind": "scenery",
       "id": 1121,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 28,
       "y": 43,
       "level": 0
@@ -9924,7 +9924,7 @@
     {
       "kind": "scenery",
       "id": 1125,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 4,
       "y": 36,
       "level": 0
@@ -9932,7 +9932,7 @@
     {
       "kind": "scenery",
       "id": 1126,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 14,
       "y": 52,
       "level": 0
@@ -9956,7 +9956,7 @@
     {
       "kind": "scenery",
       "id": 1129,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 20,
       "y": 32,
       "level": 0
@@ -9980,7 +9980,7 @@
     {
       "kind": "scenery",
       "id": 1132,
-      "definition": "scenery.thicket.vine-spire",
+      "definition": "scenery.thicket.authored-wild-under-bracken",
       "x": 43,
       "y": 16,
       "level": 0

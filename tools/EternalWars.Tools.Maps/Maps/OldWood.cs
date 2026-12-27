@@ -68,6 +68,12 @@ internal static partial class Atlas
 
         c.Scene(Scenes.Woodcutters, 20, 11, 6, 5, 7);
         c.Scene(Scenes.Woodcutters, 48, 13, 6, 5, 7);
+        c.Redress(
+            (46, 13, "thicket.authored-wild-under-brash"),
+            (46, 16, "thicket.authored-wild-under-fern"),
+            (39, 14, "thicket.authored-wild-under-bole"),
+            (43, 16, "thicket.authored-wild-under-bracken"),
+            (46, 14, "thicket.authored-wild-under-stool"));
         c.Scene(Scenes.Woodcutters, 45, 64, 6, 5, 7);
         c.Scene(Scenes.SylvanGrove, 36, 38, 9, 6, 8);
         c.Scene(Scenes.SylvanGrove, 63, 46, 6, 5, 5);

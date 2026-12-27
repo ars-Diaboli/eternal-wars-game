@@ -96,6 +96,9 @@ internal static partial class Atlas
                 Composer.Gives(ResourceType.Gold, 3000), Composer.Gives("spyglass")),
             "Timber for the fire, sulfur for the colour. They look for the colour.", "Now they will see it. Now they will all come home.");
 
+        c.Cropland(
+            (86, 31, "lodged"), (71, 71, "fallow"), (29, 87, "swath"), (12, 14, "pear"));
+
         c.Players(4);
         c.Story(
             "There was one coast here once. In a single night the sea took it apart and left four pieces, and a lighthouse to mourn them.",

@@ -83,7 +83,31 @@ public class FogReachTests
         var whole = new FogReach(Size, Size);
         whole.UpdateAll(mask);
 
-        Assert.Equal(whole.Bytes, reach.Bytes);
+        Assert.Equal(whole.Rg, reach.Rg);
+    }
+
+    [Fact]
+    public void ContactSurvivesMixedSightButWaitsForTheLastHiddenTileToClear()
+    {
+        var mask = Mask(0, 0);
+        var reach = new FogReach(Size, Size);
+        Set(mask, 10, 10, 0, 255);
+        reach.UpdateAll(mask);
+        Assert.Equal(FogReach.Mixed, At(reach, 11, 11));
+        Assert.All(Tiles(), t => Assert.True(Explored(t.X, t.Y)));
+        Assert.False(Explored(0, 1));
+
+        Set(mask, 10, 10, 1, 193);
+        reach.Update(mask, 11, 11, 11, 11);
+        Assert.All(Tiles(), t => Assert.Equal(
+            Math.Max(Math.Abs(t.X - 11), Math.Abs(t.Y - 11)) > 1, Explored(t.X, t.Y)));
+        Assert.Equal(FogReach.Mixed, At(reach, 13, 11));
+        Assert.True(Explored(13, 11));
+        Set(mask, 10, 10, 0, 193);
+        reach.Update(mask, 11, 11, 11, 11);
+        Assert.All(Tiles(), t => Assert.True(Explored(t.X, t.Y)));
+
+        bool Explored(int x, int y) => reach.Rg[(((y * Size) + x) * 2) + 1] == 255;
     }
 
     private static byte[] Mask(byte hidden, byte unseen)
@@ -104,7 +128,7 @@ public class FogReachTests
         (mask[i * 2], mask[(i * 2) + 1]) = (hidden, unseen);
     }
 
-    private static byte At(FogReach reach, int x, int y) => reach.Bytes[(y * Size) + x];
+    private static byte At(FogReach reach, int x, int y) => reach.Rg[((y * Size) + x) * 2];
 
     /// <summary>The map's tiles as texels of the reach (inside the border).</summary>
     private static IEnumerable<(int X, int Y)> Tiles() =>

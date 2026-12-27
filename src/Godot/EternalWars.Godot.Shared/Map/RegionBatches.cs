@@ -23,7 +23,8 @@ internal sealed class RegionBatches
     private bool _viewChanged;
     private readonly List<CellBatch> _scenery = [];
     private readonly Dictionary<ArrayMesh, TreeShadowLevels> _trees = [];
-    private readonly Dictionary<(object Look, int X, int Y, int FitTiles, bool Grounded), CellBatch> _batches = [];
+    private enum Contact { None, Foundation, Scenery, Field }
+    private readonly Dictionary<(object Look, int X, int Y, int FitTiles, Contact Ground), CellBatch> _batches = [];
 
     public RegionBatches(MapObjectsView owner, Func<int> level, Action prepare)
     {
@@ -101,12 +102,13 @@ internal sealed class RegionBatches
     /// The batch of <paramref name="look"/> (a shape's unit, a model's mesh, an effect) in the square of tiles <paramref name="at"/> lies in; one made now
     /// takes <paramref name="overlay"/> as its material overlay (a pickup's model, whose meshes no other object uses).
     /// </summary>
-    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false, bool guard = false, bool scenery = false, bool foundation = false)
+    public CellBatch Batch(object look, Func<Mesh>? mesh, Vector3 at, Material? overlay = null, Material? finish = null, int? fitTiles = null, bool winter = false, bool guard = false, bool scenery = false, bool foundation = false, bool field = false)
     {
         if (look is DetailLook) fitTiles = 8;
         var side = (fitTiles ?? MapObjectsView.RegionTiles) * MapSpace.TileSize;
         var key = (look, X: Mathf.FloorToInt((at.X + (MapSpace.TileSize / 2)) / side),
-            Y: Mathf.FloorToInt((at.Z + (MapSpace.TileSize / 2)) / side), fitTiles ?? 0, Grounded: IsGrounded(look, scenery, foundation));
+            Y: Mathf.FloorToInt((at.Z + (MapSpace.TileSize / 2)) / side), fitTiles ?? 0,
+            Ground: look is DetailLook ? Contact.None : field ? Contact.Field : scenery ? Contact.Scenery : foundation ? Contact.Foundation : Contact.None);
         if (!_batches.TryGetValue(key, out var batch))
         {
             // The square's bounds (a tile past its edges for the boxes' overhang, the level's whole height range and more), so the renderer
@@ -115,10 +117,12 @@ internal sealed class RegionBatches
             var corner = new Vector3((key.X * side) - (MapSpace.TileSize * 1.5f), floor - 8f, (key.Y * side) - (MapSpace.TileSize * 1.5f));
             var bounds = new Aabb(corner, new Vector3(side + (MapSpace.TileSize * 2), 20f, side + (MapSpace.TileSize * 2)));
             // Shared effects use the mesh itself as the key, avoiding a factory allocation per light.
-            var shadows = scenery && fitTiles.HasValue && look is not DetailLook ? _shadows : null;
+            // Deforming furrows need native shadows with the same vertex displacement.
+            var shadows = key.Ground == Contact.Scenery && fitTiles.HasValue ? _shadows : null;
             var model = mesh is null ? (Mesh)look : mesh();
             var tree = shadows is not null && finish is null && overlay is null ? TreeLevels(model) : null;
-            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree, _wind);
+            var rise = key.Ground == Contact.Field ? 0.65f * MapSpace.TileSize : 0f;
+            batch = new CellBatch(model, fitTiles.HasValue ? null : bounds, Changed, finish, guard, shadows, winter, tree, _wind, rise);
             if (scenery && fitTiles.HasValue && _camera is not null)
             {
                 _scenery.Add(batch);
@@ -129,7 +133,9 @@ internal sealed class RegionBatches
                 _scenery.Add(batch);
             }
             batch.Node.MaterialOverlay = overlay;
-            if (key.Grounded) batch.Node.SetInstanceShaderParameter("scenery_batch", true);
+            if (key.Ground != Contact.None) batch.Node.SetInstanceShaderParameter("scenery_batch", true);
+            if (key.Ground is Contact.Scenery or Contact.Field)
+                batch.Node.SetInstanceShaderParameter("scenery_contact", new Vector2(rise, MapSpace.WaterY(_level())));
             if (look is DetailLook)
             {
                 batch.Node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
@@ -148,9 +154,6 @@ internal sealed class RegionBatches
 
         return batch;
     }
-
-    private static bool IsGrounded(object look, bool scenery, bool foundation) =>
-        (scenery || foundation) && look is not DetailLook;
 
     private TreeShadowLevels? TreeLevels(Mesh model)
     {

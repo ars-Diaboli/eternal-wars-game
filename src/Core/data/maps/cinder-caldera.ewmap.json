@@ -4590,7 +4590,7 @@
     {
       "kind": "scenery",
       "id": 453,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 0,
       "y": 51,
       "level": 0
@@ -4774,7 +4774,7 @@
     {
       "kind": "scenery",
       "id": 476,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 45,
       "y": 40,
       "level": 0
@@ -4894,7 +4894,7 @@
     {
       "kind": "scenery",
       "id": 491,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 18,
       "y": 37,
       "level": 0
@@ -5190,7 +5190,7 @@
     {
       "kind": "scenery",
       "id": 528,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 36,
       "y": 4,
       "level": 0
@@ -5206,7 +5206,7 @@
     {
       "kind": "scenery",
       "id": 530,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 13,
       "y": 54,
       "level": 0
@@ -7070,7 +7070,7 @@
     {
       "kind": "scenery",
       "id": 763,
-      "definition": "scenery.thicket.charred-fork",
+      "definition": "scenery.thicket.authored-wild-lava-roots",
       "x": 26,
       "y": 39,
       "level": 0
@@ -7910,7 +7910,7 @@
     {
       "kind": "scenery",
       "id": 868,
-      "definition": "scenery.mound.small",
+      "definition": "scenery.mound.authored-wild-mound-scree",
       "x": 55,
       "y": 42,
       "level": 0
@@ -8070,7 +8070,7 @@
     {
       "kind": "scenery",
       "id": 888,
-      "definition": "scenery.thicket.charred-fork",
+      "definition": "scenery.thicket.authored-wild-lava-blister",
       "x": 21,
       "y": 45,
       "level": 0
@@ -8222,7 +8222,7 @@
     {
       "kind": "scenery",
       "id": 907,
-      "definition": "scenery.thicket.charred-fork",
+      "definition": "scenery.thicket.authored-wild-lava-drift",
       "x": 25,
       "y": 43,
       "level": 0
@@ -8398,7 +8398,7 @@
     {
       "kind": "scenery",
       "id": 929,
-      "definition": "scenery.thicket.charred-fork",
+      "definition": "scenery.thicket.authored-wild-lava-snag",
       "x": 29,
       "y": 42,
       "level": 0
@@ -8574,7 +8574,7 @@
     {
       "kind": "scenery",
       "id": 951,
-      "definition": "scenery.thicket.charred-fork",
+      "definition": "scenery.thicket.authored-wild-lava-skylight",
       "x": 43,
       "y": 10,
       "level": 0

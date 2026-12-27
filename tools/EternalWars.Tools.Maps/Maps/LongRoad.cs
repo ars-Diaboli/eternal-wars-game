@@ -91,6 +91,10 @@ internal static partial class Atlas
                 Composer.Gives("equestrians-gloves"), Composer.Gives(ResourceType.Mercury, 6), Composer.Gives(ResourceType.Crystal, 6)),
             "Two thousand, friend. The road is long and I have only one shoe.", "You will not regret it. Well, you may. But not today.");
 
+        c.Cropland(
+            (90, 13, "pear"), (92, 13, "russet"), (94, 15, "pear"), (104, 26, "lodged"),
+            (107, 28, "swath"), (104, 30, "gleaned"), (60, 15, "fallow"));
+
         c.Players(4, teams: [0, 0, 1, 1]);
         c.Story(
             "Everything that is worth stealing has gone along the Long Road: salt and silk one way, furs and iron the other.",

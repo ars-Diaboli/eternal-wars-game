@@ -903,6 +903,16 @@ Edge-runner mill,Мельница-бегуны
 Hay drying rack,Вешала для сена
 Abandoned skiff,Брошенный ялик
 Broken pottery kiln,Разбитая гончарная печь
+Apple tree in blossom,Цветущая яблоня
+Wind-bent pear tree,Наклонённая ветром груша
+Russet apple tree,Яблоня с румяными плодами
+Neglected orchard tree,Одичавшее плодовое дерево
+Spring barley shoots,Всходы ярового ячменя
+Green rye field,Поле зелёной ржи
+Storm-flattened wheat,Побитая бурей пшеница
+Cut barley in windrows,Валки скошенного ячменя
+Gleaned field with sheaves,Жнивьё со снопами
+Overgrown croft,Заросший надел
 Grafted apple tree,Привитая яблоня
 Flowering cherry,Цветущая вишня
 Apple orchard,Яблоневый сад
@@ -1123,6 +1133,28 @@ Cold-frame herb pit,Парник с травами
 Academy wind survey station,Ветровая станция Академии
 Stronghold wintering camp,Зимовье Орды
 Abandoned turf fort,Заброшенный дерновый форт
+Splintered pressure crack,Трещина с нагромождением льдин
+Frozen curtain waterfall,Застывшая стена водопада
+Overturned freight sledge,Опрокинутые грузовые сани
+Blue glacier cave,Голубая ледниковая пещера
+Scoured ice shaft,Промытый во льду колодец
+Snowed-in fishing shelter,Занесенная снегом рыбацкая хижина
+Ceremonial stone avenue,Обрядовая аллея камней
+Kerbed burial cairn,Могильный курган в кольце камней
+Fallen monolith and socket,Упавший монолит и его основание
+Cup-marked offering stone,Жертвенный камень с лунками
+Louvred ventilation tower,Вентиляционная башня с жалюзи
+Coal spoil terraces,Террасы угольного отвала
+Caved-in haulage gallery,Обвалившаяся откаточная штольня
+Derailed coal tub,Сошедшая с рельсов вагонетка с углем
+Sheared basalt colonnade,Срезанные базальтовые столбы
+Cooling lava lobes,Остывающие языки лавы
+Sulfur fumarole field,Поле серных фумарол
+Volcanic bomb sag,Вмятина от вулканической бомбы
+Wave-notched sea stacks,Скалы-столбы с прибойными нишами
+Shipwrecked stern gallery,Кормовая галерея разбитого судна
+Tidal rock pools,Приливные лужи в скалах
+Sand-choked capstan,Занесенный песком шпиль
 Mangrove stilt thicket,Мангры на ходулях
 Moss-hung cypress,Кипарис в бороде мха
 Curtain willow,Ива-занавес
@@ -1325,6 +1357,45 @@ Hanging cache,Подвешенный тайник
 Funerary urn,Погребальная урна
 Mourning cage,Клетка скорби
 Blister stump,Пень в волдырях
+Blue ice pinnacles,Шпили голубого льда
+Wind-scoured snow ridges,Выточенные ветром снежные гребни
+Icebound pine snag,Вмерзший в лед ствол сухой сосны
+Riven ice shelf,Расколотый шельфовый ледник
+Glacier table,Ледниковый стол
+Lightning-split snag,Расколотый молнией сухой ствол
+Wind-scoured ash drift,Выветренный вал пепла
+Carbonised root plate,Обугленное корневище
+Ruptured lava blister,Лопнувший пузырь лавы
+Collapsed tube skylight,Провал в своде лавовой трубы
+Turkey tail log,Бревно с разноцветными трутовиками
+Candlesnuff roots,Корни с рогатыми ксиляриями
+Sulphur shelf stump,Пень с серно-желтыми трутовиками
+Split inkcaps,Навозники с треснувшими шляпками
+Black trumpet colony,Колония черных лисичек
+Sheared slate fault,Разлом со сдвигом в сланце
+Scoured scree ravine,Промытый в осыпи овраг
+Cooling basalt cleft,Расщелина в остывающем базальте
+Subsiding sinkholes,Проседающие карстовые воронки
+Fractured coal seam,Раздробленный угольный пласт
+Offset limestone scarps,Смещенные известняковые уступы
+Upturned root mound,Вал из вывороченных корней
+Rabbit warren,Кроличьи норы
+Slumped clay mound,Оползший глиняный откос
+Shale scree mound,Холм сланцевой осыпи
+Gale-bent pine,Согнутая бурей сосна
+Black spruce,Черная ель
+Young red pine,Молодая красная сосна
+Rime-laden pine,Сосна в инее
+Windblown brash,Разметанный ветром хворост
+Hart’s-tongue fern clump,Куст листовика сколопендрового
+Hollow fallen bole,Поваленный полый ствол
+Trampled bracken,Вытоптанный орляк
+Sprouting alder stool,Ольховый пень с порослью
+Cankered hazel,Орешник в язвах
+Rot-hollowed beech stump,Выгнивший изнутри буковый пень
+Blighted blackthorn,Увядший терновник
+Dying elm sapling,Гибнущий молодой вяз
+Stonebound roots,Зажатые камнем корни
 Briar pond (small),Терновый пруд (малый)
 Briar pond (medium),Терновый пруд (средний)
 Briar pond (large),Терновый пруд (большой)

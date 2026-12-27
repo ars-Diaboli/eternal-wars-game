@@ -1,0 +1,11 @@
+id,model,name,footprint,grounds,full,middle,far,intake,planning,travel_px,small_triangle_percent,texture,source,light,glb_bytes,lod_bytes
+1,cropland_bloom,Apple tree in blossom,BB/BB,grass; dirt; highlands; forest-floor,5614,5504,5376,6000,20000,83.65,27.95,rural_timber_wagon_fields,1024,256,409156,92429
+2,cropland_pear,Wind-bent pear tree,BB/BB,grass; dirt; highlands; forest-floor,4782,4485,4342,6000,28000,92.85,33.02,rural_timber_wagon_fields,1024,256,376000,72863
+3,cropland_russet,Russet apple tree,BB/BB,grass; dirt; highlands; forest-floor,5046,4768,4590,6000,24000,94.52,40.75,rural_timber_wagon_fields,1024,256,396244,77108
+4,cropland_split,Neglected orchard tree,BB/BB,grass; dirt; highlands; forest-floor,3622,3459,3296,10000,24000,105.76,39.68,rural_timber_wagon_fields,1024,256,298024,57330
+5,cropland_shoots,Spring barley shoots,BBB/BBB,grass; dirt; highlands,5708,5574,5134,10000,6000,135.25,52.32,rural_timber_wagon_fields,1024,256,549296,84254
+6,cropland_rye,Green rye field,BBB/BBB,grass; dirt; highlands,6808,6442,4581,10000,18000,145.51,46.62,rural_timber_wagon_fields,1024,256,652692,98788
+7,cropland_lodged,Storm-flattened wheat,BBB/BBB,grass; dirt; highlands,6808,6619,5249,10000,12000,123.66,49.05,rural_timber_wagon_fields,1024,256,652696,107062
+8,cropland_swath,Cut barley in windrows,BBB/BBB,grass; dirt; highlands; rough,3479,3350,2588,10000,6000,135.26,18.64,rural_timber_wagon_fields,1024,256,355468,56266
+9,cropland_gleaned,Gleaned field with sheaves,BBB/BBB,grass; dirt; highlands; rough,5261,5013,2834,10000,18000,137.60,36.03,rural_timber_wagon_fields,1024,256,431200,68479
+10,cropland_fallow,Overgrown croft,BBB/BBB,grass; dirt; highlands; rough,5762,5188,3407,10000,12000,129.26,29.93,rural_timber_wagon_fields,1024,256,549884,82790

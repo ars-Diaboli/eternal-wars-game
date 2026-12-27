@@ -9,6 +9,16 @@ channels and sandstone beds, while volcanic ground forms broken basalt shelves. 
 stacks occur only off steep coasts in deep water. These forms share the surface under paths and
 models and leave tile passability unchanged.
 
+At the foot of scenery, carry the terrain across the seam in irregular patches (ADR-797).
+Moss favours sheltered forest ledges. Sediment collects low, damp surfaces darken and catch
+light, and snow banks against the bases of trees and stone on frozen ground. Keep paths and
+entrances clear. Use the explored ground under each part of the model, including on slopes.
+
+Group [orchards and fields](../../papers/landcare/README.md) by the season and condition of
+the settlement. Mix tree silhouettes along a row. Set young shoots beside growing grain,
+or cut rows beside the last standing wheat. Broken rails and regrowth mark abandoned farms.
+These are fixed scenery choices in the map editor. Passing weeks do not advance the harvest.
+
 When scenery blocks the camera, a gold diamond marks the selected rider and a small pale ring
 marks a currently visible visit point. Both fade at overview distance and hide in clean captures.
 Route lights have a dark edge to keep them distinct against bright roofs, stone and snow.

@@ -695,7 +695,7 @@
     {
       "kind": "scenery",
       "id": 43,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-lodged",
       "x": 104,
       "y": 26,
       "level": 0
@@ -711,7 +711,7 @@
     {
       "kind": "scenery",
       "id": 45,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-swath",
       "x": 107,
       "y": 28,
       "level": 0
@@ -719,7 +719,7 @@
     {
       "kind": "scenery",
       "id": 46,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-gleaned",
       "x": 104,
       "y": 30,
       "level": 0
@@ -727,7 +727,7 @@
     {
       "kind": "scenery",
       "id": 47,
-      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "definition": "scenery.farmyard.authored-cropland-pear",
       "x": 90,
       "y": 13,
       "level": 0
@@ -735,7 +735,7 @@
     {
       "kind": "scenery",
       "id": 48,
-      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "definition": "scenery.farmyard.authored-cropland-russet",
       "x": 92,
       "y": 13,
       "level": 0
@@ -759,7 +759,7 @@
     {
       "kind": "scenery",
       "id": 51,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-pear",
       "x": 94,
       "y": 15,
       "level": 0
@@ -4273,7 +4273,7 @@
     {
       "kind": "scenery",
       "id": 427,
-      "definition": "scenery.farmyard.harvest-stubble",
+      "definition": "scenery.farmyard.authored-cropland-fallow",
       "x": 60,
       "y": 15,
       "level": 0
@@ -6313,7 +6313,7 @@
     {
       "kind": "scenery",
       "id": 682,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 21,
       "y": 16,
       "level": 0
@@ -6929,7 +6929,7 @@
     {
       "kind": "scenery",
       "id": 759,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 106,
       "y": 21,
       "level": 0
@@ -8081,7 +8081,7 @@
     {
       "kind": "scenery",
       "id": 903,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 83,
       "y": 19,
       "level": 0
@@ -8481,7 +8481,7 @@
     {
       "kind": "scenery",
       "id": 953,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 93,
       "y": 9,
       "level": 0
@@ -8537,7 +8537,7 @@
     {
       "kind": "scenery",
       "id": 960,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 104,
       "y": 25,
       "level": 0
@@ -8585,7 +8585,7 @@
     {
       "kind": "scenery",
       "id": 966,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 98,
       "y": 28,
       "level": 0
@@ -8593,7 +8593,7 @@
     {
       "kind": "scenery",
       "id": 967,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 104,
       "y": 15,
       "level": 0
@@ -8905,7 +8905,7 @@
     {
       "kind": "scenery",
       "id": 1006,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 95,
       "y": 32,
       "level": 0
@@ -9057,7 +9057,7 @@
     {
       "kind": "scenery",
       "id": 1025,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 130,
       "y": 6,
       "level": 0
@@ -9089,7 +9089,7 @@
     {
       "kind": "scenery",
       "id": 1029,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 125,
       "y": 5,
       "level": 0

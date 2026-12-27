@@ -228,7 +228,17 @@ even after terrain patches and roads have been added. Unset zones follow each ti
     replacing them. The same choice runs on the scenery sealing guarded treasure.
     A separate seed stream leaves the original draws, grouping, caps and water budget intact. Fit the original
     in mirrored zones first, then carry its variation over if the image still uses that original and all
-    transformed cells suit the alternative. Generation version 41 records these scenery choices.
+    transformed cells suit the alternative.
+  - **Natural details** (ADR-796). After that choice, a separate seed stream can vary a repeated
+    ice or lava obstacle, mushroom cluster, fissure, mound, pine, patch of understory or blighted plant.
+    Count the numbered pines together and the generic and named mushroom clusters together because
+    each group can draw the same models. Prefer the least frequent compatible detail within three
+    tiles on that level. Keep the piece when none occurs less often. Match every occupied offset,
+    including both sides of a diagonal fissure. These small details can sit beside one another.
+    The family choice still governs spacing. Leave treasure seals and settlement scenes as drawn.
+    When the mirror needs a different piece for its terrain, vary that substitute on its transformed
+    cells. Carry the source detail across unchanged ground when it fits. Generation version 42 records
+    these scenery choices.
   - **Mirrored zones** (ADR-117, ADR-425): the first zone of a mirror cycle is filled; its images get its pieces through the symmetry, turned
     to lie as the image, or a piece of the same shape made for the image's ground where the terrain differs (a start zone's terrain is its
     town's), one of its own kind first; the copy and the image's own fill are one fill, so landmarks stand in no more often than a fill lays

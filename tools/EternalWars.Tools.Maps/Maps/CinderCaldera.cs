@@ -70,6 +70,8 @@ internal static partial class Atlas
 
         // A cooling tongue of basalt below the sulfur vents.
         c.Redress(
+            (29, 42, "thicket.authored-wild-lava-snag"),
+            (25, 43, "thicket.authored-wild-lava-drift"),
             (38, 37, "outcrop.authored-regional-lava-pipes"),
             (38, 39, "outcrop.authored-regional-lava-flow"),
             (38, 35, "outcrop.authored-regional-lava-sulfur"),

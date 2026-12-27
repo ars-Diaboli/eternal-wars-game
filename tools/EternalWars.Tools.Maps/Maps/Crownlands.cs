@@ -123,6 +123,14 @@ internal static partial class Atlas
                 Composer.Sends("haven.archer", 16), Composer.Gives(ResourceType.Gold, 2000)),
             "Fifteen of stone, ten of timber. I do not work with less.", "Good stone. Take the men. They were eating too much.");
 
+        c.Cropland(
+            (35, 9, "bloom"), (39, 9, "pear"), (37, 11, "bloom"), (19, 9, "shoots"),
+            (22, 9, "rye"), (103, 11, "bloom"), (105, 11, "pear"), (120, 56, "pear"),
+            (124, 56, "bloom"), (124, 58, "pear"), (107, 56, "shoots"), (107, 58, "rye"),
+            (105, 103, "pear"), (107, 105, "bloom"), (87, 103, "shoots"), (90, 105, "rye"),
+            (35, 103, "bloom"), (37, 103, "pear"), (19, 105, "rye"), (18, 56, "bloom"),
+            (20, 58, "pear"), (5, 56, "rye"), (5, 58, "shoots"));
+
         c.Players(6, teams: [0, 1, 2, 0, 1, 2]);
         c.Story(
             "The king died in the spring, at table, before he could finish the sentence. The word he was about to say was a name.",

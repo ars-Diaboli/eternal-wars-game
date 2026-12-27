@@ -324,7 +324,10 @@ public class SceneryArtTests
         foreach (var model in formations)
         {
             var def = Row(model.Row!);
-            Assert.False(model.Sways);
+            Assert.Equal(model.Model is "wild_pine_black" or "wild_pine_gale" or "wild_pine_young" or "wild_pine_rime"
+                or "wild_under_bracken" or "wild_under_fern" or "wild_under_stool"
+                or "cropland_bloom" or "cropland_pear" or "cropland_russet" or "cropland_split"
+                or "cropland_shoots" or "cropland_rye" or "cropland_lodged", model.Sways);
             Assert.Equal(model.Suits(TerrainType.ShallowWater) ? ScenerySeat.Waterline : ScenerySeat.Ground, model.Seat);
             if (!model.Model.StartsWith("peak_", StringComparison.Ordinal)) continue;
             Assert.Equal(["BBB", "BBB", "BB."], def.Footprint.Rows);
@@ -361,6 +364,53 @@ public class SceneryArtTests
                 var piece = Assert.Single(Dress(map, definition.Id, 3, 3, new Orientation(1, mirrored: true)));
                 Assert.Equal(model, piece.Model);
                 Assert.Equal(definition.Footprint.OccupiedCells.Count > 1, piece.Mirrored);
+                Assert.Equal(ScenerySeat.Ground, piece.Model.Seat);
+            }
+        }
+    }
+
+    [Fact]
+    public void WildDetailsKeepTheirOwnArtAndTurnWithTheirBlockedCells()
+    {
+        var models = Art.Models.Where(m => m.Model.StartsWith("wild_", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(39, models.Length);
+        foreach (var model in models)
+        {
+            var definition = Row(model.Row!);
+            Assert.False(definition.Footprint.HasVisit);
+            var longPiece = definition.Footprint.OccupiedCells.Count > 1;
+            Assert.Equal(longPiece ? SceneryFacing.Front : SceneryFacing.Any, model.Facing);
+            foreach (var ground in definition.Terrains)
+            {
+                var map = new AdventureMap(9, 9, fill: ground);
+                var piece = Assert.Single(Dress(map, definition.Id, 3, 3, new Orientation(1, mirrored: true)));
+                Assert.Equal(model, piece.Model);
+                Assert.Equal(longPiece, piece.Mirrored);
+                if (longPiece) Assert.InRange(Math.Abs(piece.Turn - .25f), 0, SceneryDressing.LyingJitter);
+            }
+        }
+    }
+
+    [Fact]
+    public void SeasonalPlotsKeepTheOriginalBlockedCellsWhenTurned()
+    {
+        var models = Art.Models.Where(m => m.Model.StartsWith("cropland_", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(10, models.Length);
+        foreach (var model in models)
+        {
+            var original = model.Model is "cropland_pear" or "cropland_russet" or "cropland_bloom" or "cropland_split"
+                ? "scenery.farmyard.harvest-apple-tree" : "scenery.farmyard.harvest-wheat";
+            var definition = Row(model.Row!);
+            Assert.False(definition.Footprint.HasVisit);
+            Assert.Equal(Row(original).Footprint.Rows, definition.Footprint.Rows);
+            Assert.Equal(definition.Footprint.Width == 3, SceneryContact.IsField(definition.Id));
+            Assert.Equal(definition.Footprint.Width == 2, SceneryContact.IsOrchard(definition.Id));
+            foreach (var ground in definition.Terrains)
+            {
+                var map = new AdventureMap(9, 9, fill: ground);
+                var piece = Assert.Single(Dress(map, definition.Id, 3, 3, new Orientation(1, mirrored: true)));
+                Assert.Equal(model, piece.Model);
+                Assert.True(piece.Mirrored);
                 Assert.Equal(ScenerySeat.Ground, piece.Model.Seat);
             }
         }

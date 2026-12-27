@@ -165,7 +165,7 @@ public static partial class TreasurePlacer
         var streams = new SeedStreams(seed);
         var relics = new HashSet<Domain.Common.ArtifactId>(map.Objects.OfType<ArtifactPickup>().Select(p => p.Artifact).OfType<Domain.Common.ArtifactId>().Select(ArtifactCatalog.BaseOf));
         var mapSites = new Dictionary<string, int>(StringComparer.Ordinal);
-        var scenery = new SceneryPieces(map.Map, map.Content.Objects, seed);
+        var scenery = new SceneryPieces(map.Map, map.Content.Objects, seed, details: false);
         var contexts = new ZoneContext[template.Zones.Count];
         var quests = new List<(MapObjectId Hut, SeerQuest Quest)>();
         // A mirror cycle's zones one after another, its first zone first, so the map-wide limits are the same for all of them (ADR-117): a

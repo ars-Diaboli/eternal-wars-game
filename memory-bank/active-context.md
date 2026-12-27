@@ -36,6 +36,8 @@
   The [54 regional landscapes](../docs/papers/frontier-landscapes/README.md) appear on three shipped maps. All 1,078 models in the original scenery review now fit the provisional budget (ADR-792).
   The [terrain variety review](../docs/papers/terrain-variety/README.md) covers another 22 models on five maps with two distance reductions each (ADR-793).
   [Scenery composition](../docs/papers/scenery-composition/README.md) compares all 16 shipped maps and 48 generated maps under generator version 41 (ADR-795).
+  [Natural scenery details](../docs/papers/wild-scenery/README.md) covers 39 new pieces, eight previously unused obstacles and the same map sample under generator version 42 (ADR-796).
+  [Seasonal farms and terrain contact](../docs/papers/landcare/README.md) shows ten farm plots across eight scenarios and the ground treatment around scenery (ADR-797).
   Defer interactables for this review.
   Follow the [interactable exception review](../docs/technical/geometry.md#reviewed-interactable-exceptions) for future candidates. Check the [pickup comparisons and chest detail flag](../docs/papers/interactables-2026-12-26.md) before adding more geometry (ADR-763).
   Review the [integrated resolution and LOD comparison](../docs/papers/integrated-map-detail-2026-12-22.md) before extending the static model pass.

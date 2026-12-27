@@ -50,6 +50,7 @@ uniform sampler2D yard_tracks : filter_linear, repeat_disable;
 uniform bool has_tracks = false;
 uniform int dirt_id;
 uniform int patch_palette[MAX_TERRAINS];
+uniform vec4 deposit_of[MAX_TERRAINS];
 // RG = the normal map's XY (OpenGL: green is up the picture), B = roughness, A = ambient occlusion. Slot 0 is unused (flat).
 uniform sampler2DArray detail_layers : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 // Per terrain number: its detail layer, 0 for none.
@@ -315,6 +316,7 @@ vec2 patch_cells(vec2 p) {
 
 #include "cover_soil.gdshaderinc"
 #include "landscape_regions.gdshaderinc"
+#include "ground_deposit.gdshaderinc"
 
 // Positions are in tiles, independent of texture shifts and camera zoom.
 float ground_pattern(vec2 p, int id, float exposure) {
@@ -735,7 +737,8 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 	}
 
 	// Viewer-owned footprint marks (ADR-605). Keep the underlying snow, sand and rock visible through wear.
-	vec3 marks = textureLod(object_ground, (edge + wobble * 0.18 + flecks * 0.11) / map_size, 0.0).rgb;
+	vec4 footprint = textureLod(object_ground, (edge + wobble * 0.18 + flecks * 0.11) / map_size, 0.0);
+	vec3 marks = footprint.rgb;
 	float track = has_tracks ? textureLod(yard_tracks, (edge + flecks * 0.065) / map_size, 0.0).r : 0.0;
 	if (dot(marks, vec3(1.0)) + track > 0.055 && elevation > 0.0 && on_map > 0.0) {
 		float grain = value_noise(at * 28.0);
@@ -759,6 +762,17 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 		float chips = smoothstep(0.58, 0.81, grain);
 		color = mix(color, mix(color * 0.64, vec3(0.33, 0.28, 0.21), chips * 0.67), rubble * 0.86);
 		color *= 1.0 - 0.22 * smoothstep(0.68, 0.99, max(max(marks.r, marks.g), marks.b));
+	}
+
+	// Only visible scenery writes alpha. Preserve roads, tracks, steep faces and water.
+	float ground_damp = 0.0;
+	if (footprint.a > 0.04 && on_map > 0.0 && elevation > 0.0 && !water_here && steep < 1.0) {
+		vec4 amounts = deposit_of[terrains.x] * influence.x + deposit_of[terrains.y] * influence.y
+			+ deposit_of[terrains.z] * influence.z + deposit_of[terrains.w] * influence.w;
+		float pattern = deposit_pattern(at);
+		float patchiness = 0.33 * (pattern - 0.5) + 0.20 * flecks.y + 0.17 * wobble.x;
+		float apron = smoothstep(0.04, 0.74, footprint.a + patchiness) * (1.0 - track) * (1.0 - steep);
+		ground_damp = ground_deposit(color, amounts, pattern, up_normal.y, 0.0, 0.74 * apron);
 	}
 
 	// A soft local response remains visible on both sides of a boundary while the eye adapts.
@@ -818,6 +832,8 @@ void ground_surface(vec2 coast_uv, vec2 cap_uv, out vec3 bent, out vec3 albedo, 
 	// Matte ground blends into the original ice and cliff finishes along their actual contours.
 	specular = mix(0.5 * (1.0 - soil), 0.16, exposed);
 	roughness = mix(mix(detail.z, max(detail.z, 0.84), soil), 0.89, exposed);
+	roughness = mix(roughness, min(roughness, 0.4), ground_damp);
+	specular = mix(specular, 0.34, ground_damp);
 	if (has_air && on_map > 0.0) {
 		vec2 weather = weather_at(at);
 		float band = front(at, TIME);

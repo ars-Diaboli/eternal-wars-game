@@ -53,7 +53,10 @@ only to ordinary natural scenery from `Dress`. Earlier scenes, rows, lines, auth
 explicit substitutions inform the nearby choices and keep their original definitions. Match an
 automatic change to its placement index. A tree can occupy the open corner of a lake at the
 same origin. The [composition review](../papers/scenery-composition/README.md) compares all
-sixteen recipes with the generated maps.
+sixteen recipes with the generated maps. The [natural detail sets](../papers/wild-scenery/README.md)
+can appear as exact substitutions and as alternatives to repeated, automatically filled
+pieces. Keep them out of the weighted draw. Check the occupied cells when selecting an
+origin for `Redress`, particularly on the open corner of a larger piece (ADR-796).
 
 `lots` compares alternative stocks before these substitutions because the free ground varies.
 After changing the lot, check the exact origins again. Compose all maps in a staging folder and

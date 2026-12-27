@@ -12,6 +12,7 @@ import numpy as np
 
 import faction_villages
 import farm_scenery
+import cropland
 import frontier_scenery
 import industrial_parts
 import landscape_details
@@ -178,6 +179,13 @@ class ModelPartsTests(unittest.TestCase):
     def test_regional_scenery(self):
         self.check_assemblies([regional_scenery], 22)
 
+    def test_cropland(self):
+        self.check_assemblies([cropland], 10)
+
+    def test_wild_scenery(self):
+        families = ("ice", "lava", "fungi", "rift", "mound", "pine", "under", "curse")
+        self.check_assemblies([importlib.import_module("wild_" + family) for family in families], 39)
+
     def test_shared_organic_finish(self):
         from PIL import Image
         for slot, expected in organic_surface.maps():
@@ -235,16 +243,21 @@ class ModelPartsTests(unittest.TestCase):
                     shape = shapes[row["row"]]
                     doc, binary = scenery_parts.glb["read_glb"](path.read_bytes())
                     self.assertEqual(len(doc["meshes"]), 1)
-                    primitive, = doc["meshes"][0]["primitives"]
-                    pos = doc["accessors"][primitive["attributes"]["POSITION"]]
-                    start = doc["bufferViews"][pos["bufferView"]]["byteOffset"]
-                    vertices = np.frombuffer(binary, "<f4", pos["count"] * 3, start).reshape(-1, 3)
+                    primitives = doc["meshes"][0]["primitives"]
+                    pine = path.stem.startswith("wild_pine_")
+                    self.assertEqual(len(primitives), 2 if pine else 1)
+                    def positions(primitive):
+                        pos = doc["accessors"][primitive["attributes"]["POSITION"]]
+                        start = doc["bufferViews"][pos["bufferView"]]["byteOffset"]
+                        return np.frombuffer(binary, "<f4", pos["count"] * 3, start).reshape(-1, 3)
+
+                    vertices = np.vstack([positions(p) for p in primitives])
                     # Check the swept footprint at the largest placement scale, including intermediate turns.
                     turn = np.deg2rad(90 if shape == ["B"] else 15 if row["row"].startswith("scenery.hamlet.") else 7.2)
                     size = 1.18 * 1.1 * float(row["scale"])
                     x, z = np.abs(vertices[:, 0]), np.abs(vertices[:, 2])
                     self.assertTrue(np.isfinite(vertices).all())
-                    if (path.stem.startswith(("winter_", "remnant_", "workshop_", "regional_"))
+                    if (path.stem.startswith(("winter_", "remnant_", "workshop_", "regional_", "wild_", "cropland_"))
                             or path.stem in landscape_details.ORGANIC
                             or path.stem.partition("_")[0] in frontier_scenery.FAMILIES):
                         self.assertAlmostEqual(float(vertices[:, 1].min()), 0., places=5,
@@ -263,6 +276,23 @@ class ModelPartsTests(unittest.TestCase):
                         diff = np.abs(vertices[:, 0] - vertices[:, 2])
                         angle = np.minimum(turn, np.arctan2(diff, total))
                         self.assertLessEqual(size * np.max(total*np.cos(angle) + diff*np.sin(angle)), 1)
+                    if pine:
+                        # The spire and needles can overhang the trunk's cell.
+                        self.assertEqual(shape, ["B"])
+                        self.assertEqual(doc["materials"][primitives[1]["material"]]["alphaMode"], "MASK")
+                        # The lowest spray can precede the foot. The trunk must reach the ground
+                        # even at maximum growth after the view's .03 tile sink.
+                        wood = positions(primitives[0])
+                        self.assertLessEqual(size * wood[:, 1].min(), .03)
+                        foot = wood[wood[:, 1] < .25]
+                        self.assertLessEqual(size * np.hypot(foot[:, 0], foot[:, 2]).max(), .5)
+                        self.assertLessEqual(size * np.hypot(x, z).max(), .75)
+                        continue
+                    if path.stem.startswith("wild_rift_") and len(shape) == 2:
+                        self.assertEqual(shape, ["B.", ".B"])
+                        # Every vertex stays on the same side of both centre lines throughout the turn.
+                        self.assertTrue((vertices[:, 0] * vertices[:, 2] > 0).all())
+                        self.assertTrue((np.minimum(x, z) > np.maximum(x, z) * np.tan(turn)).all())
                     for a, b, span in ((x, z, len(shape[0])), (z, x, len(shape))):
                         angle = np.minimum(turn, np.arctan2(b, a))
                         extent = np.max(a * np.cos(angle) + b * np.sin(angle))

@@ -523,9 +523,12 @@ In a debug build, isolate the changes with `--no-map-taa`, `--legacy-specular`,
 The adventure map reuses the terrain chunk samples to pack world height and linear
 terrain colour at half-tile spacing (ADR-725). Opaque scenery and foundation fragments
 using the shared foliage or scenery shader blend over the first 0.14 m of ground contact.
-The map and editor share this field. Sample only where the current viewer's fog reach
-marks the whole neighbourhood clear or explored and veiled, so hidden ground cannot
-tint an adjacent model during a reveal. Cutout cards, pickups, figures and models using plain
+The map and editor share this field. Its second page carries [moss, sediment, dampness
+and snow](../papers/landcare/README.md) for scenery near the ground or waterline (ADR-797).
+The red channel of the viewer's fog reach classifies the blur. Foundations require
+uniformly clear or uniformly veiled terrain. The green channel checks the current tile
+and its eight neighbours for scenery contact. A single hidden contributor, including a partial
+fade, prevents that sample. Cutout cards, pickups, figures and models using plain
 materials keep their own finish. Contact shading adds no geometry or depth passes.
 
 On High with Atmosphere, a probe every two tiles gathers diffuse return and sky
@@ -782,6 +785,7 @@ Use a separate staging directory for each family. Run the following from the rep
 python tools/rural_vehicles.py .shots/vehicles
 python tools/rural_vehicles.py .shots/alternate --vehicle timber_wagon --load canvas
 python tools/farm_scenery.py .shots/fields
+python tools/cropland.py .shots/cropland
 python tools/faction_villages.py .shots/villages
 python tools/stone_scenery.py .shots/remnants
 python tools/terrain_formations.py .shots/formations
@@ -795,6 +799,10 @@ python tools/mine-models.py .shots/districts --districts
 python tools/site-models.py .shots/sites --group towns --group inns --group markets --group lodges
 python tools/site-models.py .shots/haven --faction haven
 ```
+
+For [seasonal plots](../papers/landcare/README.md), fit each orchard tree to 2 × 2 cells
+and each field to 3 × 2. Check both adaptive reductions against the Fieldwork atlas regions.
+Keep the lowest furrows in contact with slopes and the cut heads above the surface.
 
 For [fields and hamlets](../papers/asset-reuse-production.md#cultivated-land-and-regional-hamlets),
 keep the timber wagon texture bindings and rebuild the obstacle levels. The index tool
@@ -831,6 +839,13 @@ For the [22 terrain-specific obstacles](../papers/terrain-variety/README.md), us
 atlas has four regions. Chalk scree, tilted slate and basalt use tiled surfaces.
 All five sets stand on dry ground, including the beach pools. Their water is local
 to the mesh and the rim shares its edge.
+
+For the [39 natural details](../papers/wild-scenery/README.md), run
+`python tools/wild_<family>.py <stage>` for each of `ice`, `lava`, `fungi`, `rift`,
+`mound`, `pine`, `under` and `curse`. Use the obstacle pass. Keep the tiled stone
+surfaces separate from the four-region organic atlases during simplification.
+The conifers retain their masked needle surface at both switches. Check the
+[fitted brief](../papers/wild-scenery/brief.csv) and [paired results](../papers/wild-scenery/levels.csv).
 
 For [industrial districts and terrain edges](../papers/asset-reuse-production.md#industrial-districts-and-terrain-edges),
 use the obstacle pass for edges and workshops and the mine pass for districts.

@@ -2,6 +2,7 @@ using EternalWars.Core.Domain.Common;
 using EternalWars.Core.Domain.Editing;
 using EternalWars.Core.Domain.Map;
 using EternalWars.Core.Domain.Objects;
+using EternalWars.Core.Domain.Presentation;
 using EternalWars.Core.Domain.Visibility;
 using Godot;
 
@@ -91,7 +92,8 @@ internal sealed class ObjectGround
         }
     }
 
-    // Work yards, woodland litter and scree. Collectables leave the surface unchanged.
+    // Work yards, woodland litter and scree. Alpha admits terrain deposits only
+    // around scenery. Collectables leave the surface unchanged.
     private static Color MarkOf(MapObjectDefinition definition)
     {
         if (MapObjectsView.IsCollectable(definition.Kind))
@@ -109,13 +111,17 @@ internal sealed class ObjectGround
             return SiteMaterials.GetValueOrDefault(definition.Kind, new Color(1, 0, 0, 0));
         }
 
+        // Leave grass between fruit trees and let the land reclaim abandoned plots.
+        if (SceneryContact.IsOrchard(definition.Id)) return new Color(0.075f, 0.61f, 0, 1);
+        if (definition.Id == "scenery.farmyard.authored-cropland-fallow") return new Color(0.18f, 0.33f, 0, 1);
+        if (SceneryContact.IsField(definition.Id)) return new Color(0.48f, 0, 0, 0.25f);
         return SceneryTable.KindOf(definition) switch
         {
-            "hamlet" or "farmyard" => new Color(1, 0, 0, 0),
-            "ruins" or "graveyard" or "wall" => new Color(0.65f, 0, 0.8f, 0),
-            "tree" or "forest" or "thicket" or "treeline" or "deadwood" or "dead-tree" => new Color(0, 1, 0, 0),
-            "rock" or "mountain" or "butte" or "outcrop" or "tor" or "pillars" => new Color(0, 0, 1, 0),
-            _ => default,
+            "hamlet" or "farmyard" => new Color(1, 0, 0, 1),
+            "ruins" or "graveyard" or "wall" => new Color(0.65f, 0, 0.8f, 1),
+            "tree" or "forest" or "thicket" or "treeline" or "deadwood" or "dead-tree" => new Color(0, 1, 0, 1),
+            "rock" or "mountain" or "butte" or "outcrop" or "tor" or "pillars" => new Color(0, 0, 1, 1),
+            _ => new Color(0, 0, 0, 1),
         };
     }
 }

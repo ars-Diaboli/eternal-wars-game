@@ -72,6 +72,7 @@ internal static partial class Atlas
         c.Scene(Scenes.DrownedCity, 48, 10, 9, 5, 6);
         c.Scene(Scenes.DrownedCity, 10, 40, 7, 7, 6);
         c.Scene(Scenes.DrownedCity, 86, 40, 7, 7, 6);
+        c.Redress((33, 41, "backwater.moss-shoal"), (34, 42, "backwater.rockbound-mangrove"));
         c.Scene(Scenes.FallenCity, 16, 52, 8, 6, 7);
         c.Scene(Scenes.FallenCity, 80, 52, 8, 6, 7);
         c.Scene(Scenes.FishingVillage, 22, 18, 6, 5, 7);
@@ -90,6 +91,11 @@ internal static partial class Atlas
                 "It was my hand on the sluice that night. I can still mend one gate. Give me timber and iron, and take what the water left me.",
                 Composer.Gives("amulet-of-the-deep"), Composer.Teaches(1500)),
             "Ten of timber, six of iron. It has to hold this time.", "There. One gate shut. Only three hundred years late.");
+
+        c.Cropland(
+            (7, 9, "split"), (11, 11, "pear"), (86, 9, "pear"), (88, 9, "split"),
+            (88, 11, "pear"), (90, 11, "split"), (37, 65, "split"), (37, 67, "pear"),
+            (31, 63, "lodged"), (12, 59, "fallow"));
 
         c.Players(3);
         c.Story(

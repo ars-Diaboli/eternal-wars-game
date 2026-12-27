@@ -114,7 +114,7 @@ public partial class FogView : Node3D
         _image = Image.CreateFromData(_width, _height, false, Image.Format.Rg8, _bytes);
         _texture = ImageTexture.CreateFromImage(_image);
         _reach = new FogReach(_width, _height); // every tile mixed until the first upload works it out
-        _reachImage = Image.CreateFromData(_width, _height, false, Image.Format.R8, _reach.Bytes);
+        _reachImage = Image.CreateFromData(_width, _height, false, Image.Format.Rg8, _reach.Rg);
         _reachTexture = ImageTexture.CreateFromImage(_reachImage);
 
         _material = new ShaderMaterial { Shader = GD.Load<Shader>(ShaderPath), RenderPriority = Priority };
@@ -436,7 +436,7 @@ public partial class FogView : Node3D
             _texture.Update(_image);
             _reach.Update(_bytes, _dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom);
             (_dirtyLeft, _dirtyTop, _dirtyRight, _dirtyBottom) = (int.MaxValue, int.MaxValue, -1, -1);
-            _reachImage.SetData(_width, _height, false, Image.Format.R8, _reach.Bytes);
+            _reachImage.SetData(_width, _height, false, Image.Format.Rg8, _reach.Rg);
             _reachTexture.Update(_reachImage);
         }
     }

@@ -11479,7 +11479,7 @@
     {
       "kind": "scenery",
       "id": 1287,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 29,
       "y": 92,
       "level": 0
@@ -12023,7 +12023,7 @@
     {
       "kind": "scenery",
       "id": 1355,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 92,
       "y": 74,
       "level": 0
@@ -12375,7 +12375,7 @@
     {
       "kind": "scenery",
       "id": 1399,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 28,
       "y": 5,
       "level": 0
@@ -12743,7 +12743,7 @@
     {
       "kind": "scenery",
       "id": 1445,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 38,
       "y": 6,
       "level": 0
@@ -13143,7 +13143,7 @@
     {
       "kind": "scenery",
       "id": 1495,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 37,
       "y": 10,
       "level": 0
@@ -13463,7 +13463,7 @@
     {
       "kind": "scenery",
       "id": 1535,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 27,
       "y": 7,
       "level": 0
@@ -14735,7 +14735,7 @@
     {
       "kind": "scenery",
       "id": 1694,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 89,
       "y": 72,
       "level": 0
@@ -15383,7 +15383,7 @@
     {
       "kind": "scenery",
       "id": 1775,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 82,
       "y": 72,
       "level": 0
@@ -15703,7 +15703,7 @@
     {
       "kind": "scenery",
       "id": 1815,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 84,
       "y": 68,
       "level": 0

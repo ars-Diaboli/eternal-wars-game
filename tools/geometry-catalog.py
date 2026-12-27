@@ -585,7 +585,7 @@ def build(job):
     grove = path.stem in GROVE and path.stem not in CONIFERS
     fitted_cover = path.stem in COVER and COVER[path.stem]["source"] != "keep"
     landscape = path.stem.startswith(("cinder_", "delve_", "winter_", "tidal_", "woodlot_", "workshop_", "village_",
-                                      "dryland_", "forsaken_", "fell_", "regional_"))
+                                      "dryland_", "forsaken_", "fell_", "regional_", "wild_", "cropland_"))
     complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -598,7 +598,8 @@ def build(job):
     totals = [0, 0, 0]
     rejected = 0
     for surface in surfaces:
-        if landscape and surface["material"].lower() in ("fieldwork", "understory"):
+        if (landscape and surface["material"].lower() in ("fieldwork", "understory")
+                or path.stem.startswith("wild_") and surface["material"] == "setpiece_stone"):
             surface["quadrants"] = surface["landscape_atlas"] = True
         if path.stem in CONIFERS and len(cuts) == 1:
             levels, failures = leaf_levels(surfaces, side), 0

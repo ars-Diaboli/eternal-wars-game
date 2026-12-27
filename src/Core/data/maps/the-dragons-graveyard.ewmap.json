@@ -7300,7 +7300,7 @@
     {
       "kind": "scenery",
       "id": 809,
-      "definition": "scenery.blight.coiled-bracken",
+      "definition": "scenery.blight.authored-wild-curse-sloe",
       "x": 30,
       "y": 52,
       "level": 0
@@ -7460,7 +7460,7 @@
     {
       "kind": "scenery",
       "id": 829,
-      "definition": "scenery.blight.silver-hedge",
+      "definition": "scenery.blight.authored-wild-curse-root",
       "x": 33,
       "y": 52,
       "level": 0
@@ -7676,7 +7676,7 @@
     {
       "kind": "scenery",
       "id": 856,
-      "definition": "scenery.blight.shroud-larch",
+      "definition": "scenery.blight.authored-wild-curse-elm",
       "x": 27,
       "y": 46,
       "level": 0
@@ -7724,7 +7724,7 @@
     {
       "kind": "scenery",
       "id": 862,
-      "definition": "scenery.dead-tree.twisted-2",
+      "definition": "scenery.blight.authored-wild-curse-stump",
       "x": 28,
       "y": 48,
       "level": 0
@@ -7764,7 +7764,7 @@
     {
       "kind": "scenery",
       "id": 867,
-      "definition": "scenery.outcrop.wind-pedestal",
+      "definition": "scenery.outcrop.karst-needles",
       "x": 17,
       "y": 41,
       "level": 0
@@ -7868,7 +7868,7 @@
     {
       "kind": "scenery",
       "id": 880,
-      "definition": "scenery.dead-tree.twisted-4",
+      "definition": "scenery.dead-tree.twisted-3",
       "x": 34,
       "y": 5,
       "level": 0
@@ -8220,7 +8220,7 @@
     {
       "kind": "scenery",
       "id": 924,
-      "definition": "scenery.blight.coiled-bracken",
+      "definition": "scenery.blight.authored-wild-curse-hazel",
       "x": 24,
       "y": 51,
       "level": 0

@@ -341,7 +341,7 @@
     {
       "kind": "scenery",
       "id": 9,
-      "definition": "scenery.backwater.sunken-arcade",
+      "definition": "scenery.backwater.papyrus-bar",
       "x": 37,
       "y": 24,
       "level": 0
@@ -3986,7 +3986,7 @@
     {
       "kind": "scenery",
       "id": 428,
-      "definition": "scenery.backwater.moss-matriarch",
+      "definition": "scenery.backwater.hollow-stools",
       "x": 38,
       "y": 25,
       "level": 0
@@ -5914,7 +5914,7 @@
     {
       "kind": "scenery",
       "id": 669,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 33,
       "y": 25,
       "level": 0

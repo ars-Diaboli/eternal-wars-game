@@ -7918,7 +7918,7 @@
     {
       "kind": "scenery",
       "id": 874,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 2,
       "y": 20,
       "level": 0
@@ -8494,7 +8494,7 @@
     {
       "kind": "scenery",
       "id": 946,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 68,
       "y": 76,
       "level": 0
@@ -9078,7 +9078,7 @@
     {
       "kind": "scenery",
       "id": 1019,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 68,
       "y": 74,
       "level": 0
@@ -9190,7 +9190,7 @@
     {
       "kind": "scenery",
       "id": 1033,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 16,
       "y": 50,
       "level": 0
@@ -9198,7 +9198,7 @@
     {
       "kind": "scenery",
       "id": 1034,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 5,
       "y": 43,
       "level": 0
@@ -9286,7 +9286,7 @@
     {
       "kind": "scenery",
       "id": 1045,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 15,
       "y": 52,
       "level": 0
@@ -9310,7 +9310,7 @@
     {
       "kind": "scenery",
       "id": 1048,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 31,
       "y": 51,
       "level": 0
@@ -9342,7 +9342,7 @@
     {
       "kind": "scenery",
       "id": 1052,
-      "definition": "scenery.outcrop.milky-quartz",
+      "definition": "scenery.outcrop.authored-wild-ice-table",
       "x": 34,
       "y": 43,
       "level": 0
@@ -9502,7 +9502,7 @@
     {
       "kind": "scenery",
       "id": 1072,
-      "definition": "scenery.outcrop.snow-tor",
+      "definition": "scenery.outcrop.authored-wild-ice-serac",
       "x": 35,
       "y": 39,
       "level": 0
@@ -9702,7 +9702,7 @@
     {
       "kind": "scenery",
       "id": 1097,
-      "definition": "scenery.outcrop.milky-quartz",
+      "definition": "scenery.outcrop.authored-wild-ice-fault",
       "x": 38,
       "y": 44,
       "level": 0
@@ -10102,7 +10102,7 @@
     {
       "kind": "scenery",
       "id": 1147,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 29,
       "y": 49,
       "level": 0
@@ -10158,7 +10158,7 @@
     {
       "kind": "scenery",
       "id": 1154,
-      "definition": "scenery.rock.small",
+      "definition": "scenery.outcrop.authored-wild-ice-sastrugi",
       "x": 39,
       "y": 42,
       "level": 0
@@ -10214,7 +10214,7 @@
     {
       "kind": "scenery",
       "id": 1161,
-      "definition": "scenery.outcrop.snow-tor",
+      "definition": "scenery.outcrop.authored-wild-ice-snag",
       "x": 40,
       "y": 41,
       "level": 0
@@ -10270,7 +10270,7 @@
     {
       "kind": "scenery",
       "id": 1168,
-      "definition": "scenery.outcrop.milky-quartz",
+      "definition": "scenery.outcrop.tilted-slate",
       "x": 49,
       "y": 48,
       "level": 0

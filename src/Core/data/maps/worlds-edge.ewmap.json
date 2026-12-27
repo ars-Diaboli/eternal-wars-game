@@ -2461,7 +2461,7 @@
     {
       "kind": "scenery",
       "id": 103,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-lodged",
       "x": 63,
       "y": 130,
       "level": 0
@@ -2477,7 +2477,7 @@
     {
       "kind": "scenery",
       "id": 105,
-      "definition": "scenery.farmyard.harvest-stubble",
+      "definition": "scenery.farmyard.authored-cropland-swath",
       "x": 63,
       "y": 132,
       "level": 0
@@ -2485,7 +2485,7 @@
     {
       "kind": "scenery",
       "id": 106,
-      "definition": "scenery.farmyard.harvest-wheat",
+      "definition": "scenery.farmyard.authored-cropland-gleaned",
       "x": 60,
       "y": 134,
       "level": 0
@@ -2509,7 +2509,7 @@
     {
       "kind": "scenery",
       "id": 109,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-pear",
       "x": 63,
       "y": 119,
       "level": 0
@@ -2517,7 +2517,7 @@
     {
       "kind": "scenery",
       "id": 110,
-      "definition": "scenery.farmyard.harvest-cherry-tree",
+      "definition": "scenery.farmyard.authored-cropland-russet",
       "x": 65,
       "y": 119,
       "level": 0
@@ -2525,7 +2525,7 @@
     {
       "kind": "scenery",
       "id": 111,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-split",
       "x": 61,
       "y": 121,
       "level": 0
@@ -2541,7 +2541,7 @@
     {
       "kind": "scenery",
       "id": 113,
-      "definition": "scenery.farmyard.harvest-apple-tree",
+      "definition": "scenery.farmyard.authored-cropland-pear",
       "x": 65,
       "y": 121,
       "level": 0
@@ -21880,7 +21880,7 @@
     {
       "kind": "scenery",
       "id": 2222,
-      "definition": "scenery.farmyard.harvest-stubble",
+      "definition": "scenery.farmyard.authored-cropland-fallow",
       "x": 57,
       "y": 94,
       "level": 0
@@ -22824,7 +22824,7 @@
     {
       "kind": "scenery",
       "id": 2340,
-      "definition": "scenery.mountain.authored-tilted",
+      "definition": "scenery.mountain.authored-talus",
       "x": 36,
       "y": 40,
       "level": 0
@@ -29000,7 +29000,7 @@
     {
       "kind": "scenery",
       "id": 3112,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 120,
       "y": 86,
       "level": 0
@@ -30336,7 +30336,7 @@
     {
       "kind": "scenery",
       "id": 3279,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 89,
       "y": 48,
       "level": 0
@@ -30464,7 +30464,7 @@
     {
       "kind": "scenery",
       "id": 3295,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 90,
       "y": 51,
       "level": 0
@@ -30520,7 +30520,7 @@
     {
       "kind": "scenery",
       "id": 3302,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 32,
       "y": 53,
       "level": 0
@@ -31144,7 +31144,7 @@
     {
       "kind": "scenery",
       "id": 3380,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 108,
       "y": 47,
       "level": 0
@@ -31616,7 +31616,7 @@
     {
       "kind": "scenery",
       "id": 3439,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 54,
       "y": 105,
       "level": 0
@@ -32072,7 +32072,7 @@
     {
       "kind": "scenery",
       "id": 3496,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 0,
       "y": 75,
       "level": 0
@@ -32456,7 +32456,7 @@
     {
       "kind": "scenery",
       "id": 3544,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 83,
       "y": 117,
       "level": 0
@@ -32952,7 +32952,7 @@
     {
       "kind": "scenery",
       "id": 3606,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 28,
       "y": 72,
       "level": 0
@@ -33024,7 +33024,7 @@
     {
       "kind": "scenery",
       "id": 3615,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 33,
       "y": 59,
       "level": 0
@@ -33504,7 +33504,7 @@
     {
       "kind": "scenery",
       "id": 3675,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 2,
       "y": 72,
       "level": 0
@@ -33520,7 +33520,7 @@
     {
       "kind": "scenery",
       "id": 3677,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 6,
       "y": 63,
       "level": 0
@@ -33616,7 +33616,7 @@
     {
       "kind": "scenery",
       "id": 3689,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 3,
       "y": 71,
       "level": 0
@@ -33624,7 +33624,7 @@
     {
       "kind": "scenery",
       "id": 3690,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 37,
       "y": 59,
       "level": 0
@@ -33704,7 +33704,7 @@
     {
       "kind": "scenery",
       "id": 3700,
-      "definition": "scenery.thicket.charred-fork",
+      "definition": "scenery.thicket.authored-wild-lava-skylight",
       "x": 76,
       "y": 79,
       "level": 0
@@ -33880,7 +33880,7 @@
     {
       "kind": "scenery",
       "id": 3722,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 3,
       "y": 74,
       "level": 0
@@ -34384,7 +34384,7 @@
     {
       "kind": "scenery",
       "id": 3785,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 91,
       "y": 98,
       "level": 0
@@ -34840,7 +34840,7 @@
     {
       "kind": "scenery",
       "id": 3842,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 59,
       "y": 19,
       "level": 0
@@ -34896,7 +34896,7 @@
     {
       "kind": "scenery",
       "id": 3849,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 53,
       "y": 98,
       "level": 0
@@ -35024,7 +35024,7 @@
     {
       "kind": "scenery",
       "id": 3865,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 7,
       "y": 67,
       "level": 0
@@ -35152,7 +35152,7 @@
     {
       "kind": "scenery",
       "id": 3881,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 27,
       "y": 75,
       "level": 0
@@ -35192,7 +35192,7 @@
     {
       "kind": "scenery",
       "id": 3886,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 7,
       "y": 58,
       "level": 0
@@ -35280,7 +35280,7 @@
     {
       "kind": "scenery",
       "id": 3897,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 32,
       "y": 17,
       "level": 0
@@ -35352,7 +35352,7 @@
     {
       "kind": "scenery",
       "id": 3906,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 82,
       "y": 121,
       "level": 0
@@ -35552,7 +35552,7 @@
     {
       "kind": "scenery",
       "id": 3931,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 34,
       "y": 70,
       "level": 0
@@ -35576,7 +35576,7 @@
     {
       "kind": "scenery",
       "id": 3934,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 93,
       "y": 103,
       "level": 0
@@ -35656,7 +35656,7 @@
     {
       "kind": "scenery",
       "id": 3944,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 92,
       "y": 109,
       "level": 0
@@ -35744,7 +35744,7 @@
     {
       "kind": "scenery",
       "id": 3955,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 81,
       "y": 121,
       "level": 0
@@ -36040,7 +36040,7 @@
     {
       "kind": "scenery",
       "id": 3992,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 108,
       "y": 51,
       "level": 0
@@ -36456,7 +36456,7 @@
     {
       "kind": "scenery",
       "id": 4044,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 63,
       "y": 140,
       "level": 0
@@ -36848,7 +36848,7 @@
     {
       "kind": "scenery",
       "id": 4093,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 9,
       "y": 65,
       "level": 0
@@ -36880,7 +36880,7 @@
     {
       "kind": "scenery",
       "id": 4097,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 58,
       "y": 122,
       "level": 0
@@ -37040,7 +37040,7 @@
     {
       "kind": "scenery",
       "id": 4117,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 28,
       "y": 14,
       "level": 0
@@ -37216,7 +37216,7 @@
     {
       "kind": "scenery",
       "id": 4139,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 58,
       "y": 123,
       "level": 0
@@ -37248,7 +37248,7 @@
     {
       "kind": "scenery",
       "id": 4143,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 82,
       "y": 122,
       "level": 0
@@ -37312,7 +37312,7 @@
     {
       "kind": "scenery",
       "id": 4151,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 9,
       "y": 74,
       "level": 0
@@ -37344,7 +37344,7 @@
     {
       "kind": "scenery",
       "id": 4155,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 30,
       "y": 86,
       "level": 0
@@ -37416,7 +37416,7 @@
     {
       "kind": "scenery",
       "id": 4164,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 40,
       "y": 101,
       "level": 0
@@ -37568,7 +37568,7 @@
     {
       "kind": "scenery",
       "id": 4183,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 7,
       "y": 82,
       "level": 0
@@ -37608,7 +37608,7 @@
     {
       "kind": "scenery",
       "id": 4188,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 105,
       "y": 47,
       "level": 0
@@ -37776,7 +37776,7 @@
     {
       "kind": "scenery",
       "id": 4209,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 30,
       "y": 81,
       "level": 0
@@ -38040,7 +38040,7 @@
     {
       "kind": "scenery",
       "id": 4242,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 10,
       "y": 80,
       "level": 0
@@ -38184,7 +38184,7 @@
     {
       "kind": "scenery",
       "id": 4260,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 88,
       "y": 100,
       "level": 0
@@ -38216,7 +38216,7 @@
     {
       "kind": "scenery",
       "id": 4264,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 70,
       "y": 129,
       "level": 0
@@ -38224,7 +38224,7 @@
     {
       "kind": "scenery",
       "id": 4265,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 12,
       "y": 54,
       "level": 0
@@ -38264,7 +38264,7 @@
     {
       "kind": "scenery",
       "id": 4270,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 78,
       "y": 133,
       "level": 0
@@ -38328,7 +38328,7 @@
     {
       "kind": "scenery",
       "id": 4278,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 17,
       "y": 15,
       "level": 0
@@ -38536,7 +38536,7 @@
     {
       "kind": "scenery",
       "id": 4304,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 69,
       "y": 117,
       "level": 0
@@ -38640,7 +38640,7 @@
     {
       "kind": "scenery",
       "id": 4317,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 72,
       "y": 139,
       "level": 0
@@ -38664,7 +38664,7 @@
     {
       "kind": "scenery",
       "id": 4320,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 66,
       "y": 107,
       "level": 0
@@ -38752,7 +38752,7 @@
     {
       "kind": "scenery",
       "id": 4331,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-rime",
       "x": 82,
       "y": 6,
       "level": 0
@@ -39368,7 +39368,7 @@
     {
       "kind": "scenery",
       "id": 4408,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 95,
       "y": 31,
       "level": 0
@@ -39552,7 +39552,7 @@
     {
       "kind": "scenery",
       "id": 4431,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 44,
       "y": 108,
       "level": 0
@@ -39688,7 +39688,7 @@
     {
       "kind": "scenery",
       "id": 4448,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 49,
       "y": 109,
       "level": 0
@@ -39880,7 +39880,7 @@
     {
       "kind": "scenery",
       "id": 4472,
-      "definition": "scenery.tree.pine-1",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 40,
       "y": 71,
       "level": 0
@@ -40200,7 +40200,7 @@
     {
       "kind": "scenery",
       "id": 4512,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 53,
       "y": 93,
       "level": 0
@@ -40288,7 +40288,7 @@
     {
       "kind": "scenery",
       "id": 4523,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-gale",
       "x": 35,
       "y": 23,
       "level": 0
@@ -40360,7 +40360,7 @@
     {
       "kind": "scenery",
       "id": 4532,
-      "definition": "scenery.tree.pine-2",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 26,
       "y": 66,
       "level": 0
@@ -40384,7 +40384,7 @@
     {
       "kind": "scenery",
       "id": 4535,
-      "definition": "scenery.tree.pine-4",
+      "definition": "scenery.treeline.authored-wild-pine-young",
       "x": 15,
       "y": 81,
       "level": 0
@@ -40392,7 +40392,7 @@
     {
       "kind": "scenery",
       "id": 4536,
-      "definition": "scenery.tree.pine-3",
+      "definition": "scenery.treeline.authored-wild-pine-black",
       "x": 18,
       "y": 83,
       "level": 0
@@ -43344,7 +43344,7 @@
     {
       "kind": "scenery",
       "id": 4905,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-wash",
       "x": 84,
       "y": 60,
       "level": 1
@@ -43376,7 +43376,7 @@
     {
       "kind": "scenery",
       "id": 4909,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 55,
       "y": 85,
       "level": 1
@@ -43528,7 +43528,7 @@
     {
       "kind": "scenery",
       "id": 4928,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 81,
       "y": 96,
       "level": 1
@@ -43552,7 +43552,7 @@
     {
       "kind": "scenery",
       "id": 4931,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 32,
       "y": 120,
       "level": 1
@@ -43568,7 +43568,7 @@
     {
       "kind": "scenery",
       "id": 4933,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 24,
       "y": 43,
       "level": 1
@@ -44008,7 +44008,7 @@
     {
       "kind": "scenery",
       "id": 4988,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 42,
       "y": 22,
       "level": 1
@@ -44184,7 +44184,7 @@
     {
       "kind": "scenery",
       "id": 5010,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 35,
       "y": 103,
       "level": 1
@@ -44224,7 +44224,7 @@
     {
       "kind": "scenery",
       "id": 5015,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 54,
       "y": 116,
       "level": 1
@@ -44312,7 +44312,7 @@
     {
       "kind": "scenery",
       "id": 5026,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 29,
       "y": 50,
       "level": 1
@@ -44448,7 +44448,7 @@
     {
       "kind": "scenery",
       "id": 5043,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-wash",
       "x": 69,
       "y": 105,
       "level": 1
@@ -44504,7 +44504,7 @@
     {
       "kind": "scenery",
       "id": 5050,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 75,
       "y": 54,
       "level": 1
@@ -44512,7 +44512,7 @@
     {
       "kind": "scenery",
       "id": 5051,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 37,
       "y": 66,
       "level": 1
@@ -44536,7 +44536,7 @@
     {
       "kind": "scenery",
       "id": 5054,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-wash",
       "x": 16,
       "y": 97,
       "level": 1
@@ -44688,7 +44688,7 @@
     {
       "kind": "scenery",
       "id": 5073,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-wash",
       "x": 130,
       "y": 91,
       "level": 1
@@ -44696,7 +44696,7 @@
     {
       "kind": "scenery",
       "id": 5074,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 103,
       "y": 97,
       "level": 1
@@ -44704,7 +44704,7 @@
     {
       "kind": "scenery",
       "id": 5075,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 99,
       "y": 55,
       "level": 1
@@ -44744,7 +44744,7 @@
     {
       "kind": "scenery",
       "id": 5080,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 94,
       "y": 91,
       "level": 1
@@ -44792,7 +44792,7 @@
     {
       "kind": "scenery",
       "id": 5086,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 91,
       "y": 110,
       "level": 1
@@ -44824,7 +44824,7 @@
     {
       "kind": "scenery",
       "id": 5090,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-cleft",
       "x": 35,
       "y": 128,
       "level": 1
@@ -44840,7 +44840,7 @@
     {
       "kind": "scenery",
       "id": 5092,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 12,
       "y": 116,
       "level": 1
@@ -45032,7 +45032,7 @@
     {
       "kind": "scenery",
       "id": 5116,
-      "definition": "scenery.fissure.long",
+      "definition": "scenery.fissure.authored-wild-rift-shear",
       "x": 77,
       "y": 97,
       "level": 1
@@ -45184,7 +45184,7 @@
     {
       "kind": "scenery",
       "id": 5135,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 91,
       "y": 88,
       "level": 1
@@ -45272,7 +45272,7 @@
     {
       "kind": "scenery",
       "id": 5146,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 85,
       "y": 87,
       "level": 1
@@ -45552,7 +45552,7 @@
     {
       "kind": "scenery",
       "id": 5181,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 101,
       "y": 124,
       "level": 1
@@ -45696,7 +45696,7 @@
     {
       "kind": "scenery",
       "id": 5199,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 29,
       "y": 107,
       "level": 1
@@ -46072,7 +46072,7 @@
     {
       "kind": "scenery",
       "id": 5246,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 99,
       "y": 77,
       "level": 1
@@ -46336,7 +46336,7 @@
     {
       "kind": "scenery",
       "id": 5279,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 56,
       "y": 112,
       "level": 1
@@ -46392,7 +46392,7 @@
     {
       "kind": "scenery",
       "id": 5286,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 53,
       "y": 116,
       "level": 1
@@ -46520,7 +46520,7 @@
     {
       "kind": "scenery",
       "id": 5302,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-sink",
       "x": 32,
       "y": 118,
       "level": 1
@@ -46576,7 +46576,7 @@
     {
       "kind": "scenery",
       "id": 5309,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 59,
       "y": 60,
       "level": 1
@@ -46904,7 +46904,7 @@
     {
       "kind": "scenery",
       "id": 5350,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-sink",
       "x": 116,
       "y": 92,
       "level": 1
@@ -46920,7 +46920,7 @@
     {
       "kind": "scenery",
       "id": 5352,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 54,
       "y": 96,
       "level": 1
@@ -46928,7 +46928,7 @@
     {
       "kind": "scenery",
       "id": 5353,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 50,
       "y": 53,
       "level": 1
@@ -47096,7 +47096,7 @@
     {
       "kind": "scenery",
       "id": 5374,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 117,
       "y": 98,
       "level": 1
@@ -47104,7 +47104,7 @@
     {
       "kind": "scenery",
       "id": 5375,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-sink",
       "x": 76,
       "y": 84,
       "level": 1
@@ -47224,7 +47224,7 @@
     {
       "kind": "scenery",
       "id": 5390,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-seam",
       "x": 67,
       "y": 61,
       "level": 1
@@ -47336,7 +47336,7 @@
     {
       "kind": "scenery",
       "id": 5404,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 86,
       "y": 65,
       "level": 1
@@ -47512,7 +47512,7 @@
     {
       "kind": "scenery",
       "id": 5426,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-sink",
       "x": 123,
       "y": 91,
       "level": 1
@@ -47640,7 +47640,7 @@
     {
       "kind": "scenery",
       "id": 5442,
-      "definition": "scenery.fissure.down",
+      "definition": "scenery.fissure.authored-wild-rift-step",
       "x": 109,
       "y": 87,
       "level": 1
@@ -47880,7 +47880,7 @@
     {
       "kind": "scenery",
       "id": 5472,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 109,
       "y": 74,
       "level": 1
@@ -48112,7 +48112,7 @@
     {
       "kind": "scenery",
       "id": 5501,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 83,
       "y": 97,
       "level": 1
@@ -48496,7 +48496,7 @@
     {
       "kind": "scenery",
       "id": 5549,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 94,
       "y": 79,
       "level": 1
@@ -49152,7 +49152,7 @@
     {
       "kind": "scenery",
       "id": 5631,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 67,
       "y": 78,
       "level": 1
@@ -49504,7 +49504,7 @@
     {
       "kind": "scenery",
       "id": 5675,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 119,
       "y": 129,
       "level": 1
@@ -49656,7 +49656,7 @@
     {
       "kind": "scenery",
       "id": 5694,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 55,
       "y": 35,
       "level": 1
@@ -49712,7 +49712,7 @@
     {
       "kind": "scenery",
       "id": 5701,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 25,
       "y": 52,
       "level": 1
@@ -49840,7 +49840,7 @@
     {
       "kind": "scenery",
       "id": 5717,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 30,
       "y": 103,
       "level": 1
@@ -49848,7 +49848,7 @@
     {
       "kind": "scenery",
       "id": 5718,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 31,
       "y": 105,
       "level": 1
@@ -49872,7 +49872,7 @@
     {
       "kind": "scenery",
       "id": 5721,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 54,
       "y": 98,
       "level": 1
@@ -50024,7 +50024,7 @@
     {
       "kind": "scenery",
       "id": 5740,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 128,
       "y": 35,
       "level": 1
@@ -50216,7 +50216,7 @@
     {
       "kind": "scenery",
       "id": 5764,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 16,
       "y": 94,
       "level": 1
@@ -50224,7 +50224,7 @@
     {
       "kind": "scenery",
       "id": 5765,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 19,
       "y": 120,
       "level": 1
@@ -50352,7 +50352,7 @@
     {
       "kind": "scenery",
       "id": 5781,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 56,
       "y": 111,
       "level": 1
@@ -50384,7 +50384,7 @@
     {
       "kind": "scenery",
       "id": 5785,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 92,
       "y": 101,
       "level": 1
@@ -50424,7 +50424,7 @@
     {
       "kind": "scenery",
       "id": 5790,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 61,
       "y": 27,
       "level": 1
@@ -50456,7 +50456,7 @@
     {
       "kind": "scenery",
       "id": 5794,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 30,
       "y": 52,
       "level": 1
@@ -50472,7 +50472,7 @@
     {
       "kind": "scenery",
       "id": 5796,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 119,
       "y": 125,
       "level": 1
@@ -50560,7 +50560,7 @@
     {
       "kind": "scenery",
       "id": 5807,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 126,
       "y": 92,
       "level": 1
@@ -50600,7 +50600,7 @@
     {
       "kind": "scenery",
       "id": 5812,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 53,
       "y": 101,
       "level": 1
@@ -50680,7 +50680,7 @@
     {
       "kind": "scenery",
       "id": 5822,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 56,
       "y": 105,
       "level": 1
@@ -50712,7 +50712,7 @@
     {
       "kind": "scenery",
       "id": 5826,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 51,
       "y": 97,
       "level": 1
@@ -50888,7 +50888,7 @@
     {
       "kind": "scenery",
       "id": 5848,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 92,
       "y": 96,
       "level": 1
@@ -50904,7 +50904,7 @@
     {
       "kind": "scenery",
       "id": 5850,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 22,
       "y": 97,
       "level": 1
@@ -51040,7 +51040,7 @@
     {
       "kind": "scenery",
       "id": 5867,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 40,
       "y": 51,
       "level": 1
@@ -51184,7 +51184,7 @@
     {
       "kind": "scenery",
       "id": 5885,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 21,
       "y": 123,
       "level": 1
@@ -51240,7 +51240,7 @@
     {
       "kind": "scenery",
       "id": 5892,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 22,
       "y": 98,
       "level": 1
@@ -51400,7 +51400,7 @@
     {
       "kind": "scenery",
       "id": 5912,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 62,
       "y": 61,
       "level": 1
@@ -51432,7 +51432,7 @@
     {
       "kind": "scenery",
       "id": 5916,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 23,
       "y": 15,
       "level": 1
@@ -51496,7 +51496,7 @@
     {
       "kind": "scenery",
       "id": 5924,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 16,
       "y": 118,
       "level": 1
@@ -51520,7 +51520,7 @@
     {
       "kind": "scenery",
       "id": 5927,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 48,
       "y": 57,
       "level": 1
@@ -51528,7 +51528,7 @@
     {
       "kind": "scenery",
       "id": 5928,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 130,
       "y": 30,
       "level": 1
@@ -51544,7 +51544,7 @@
     {
       "kind": "scenery",
       "id": 5930,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 96,
       "y": 74,
       "level": 1
@@ -51704,7 +51704,7 @@
     {
       "kind": "scenery",
       "id": 5950,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 20,
       "y": 100,
       "level": 1
@@ -51712,7 +51712,7 @@
     {
       "kind": "scenery",
       "id": 5951,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 30,
       "y": 129,
       "level": 1
@@ -51760,7 +51760,7 @@
     {
       "kind": "scenery",
       "id": 5957,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 93,
       "y": 90,
       "level": 1
@@ -51784,7 +51784,7 @@
     {
       "kind": "scenery",
       "id": 5960,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-inkcaps",
       "x": 25,
       "y": 48,
       "level": 1
@@ -51800,7 +51800,7 @@
     {
       "kind": "scenery",
       "id": 5962,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 10,
       "y": 33,
       "level": 1
@@ -51816,7 +51816,7 @@
     {
       "kind": "scenery",
       "id": 5964,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 92,
       "y": 102,
       "level": 1
@@ -51984,7 +51984,7 @@
     {
       "kind": "scenery",
       "id": 5985,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 85,
       "y": 37,
       "level": 1
@@ -52208,7 +52208,7 @@
     {
       "kind": "scenery",
       "id": 6013,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 122,
       "y": 99,
       "level": 1
@@ -52224,7 +52224,7 @@
     {
       "kind": "scenery",
       "id": 6015,
-      "definition": "scenery.mushrooms.small",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 60,
       "y": 76,
       "level": 1
@@ -52264,7 +52264,7 @@
     {
       "kind": "scenery",
       "id": 6020,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 59,
       "y": 65,
       "level": 1
@@ -52272,7 +52272,7 @@
     {
       "kind": "scenery",
       "id": 6021,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 56,
       "y": 68,
       "level": 1
@@ -52392,7 +52392,7 @@
     {
       "kind": "scenery",
       "id": 6036,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-tail",
       "x": 74,
       "y": 76,
       "level": 1
@@ -52632,7 +52632,7 @@
     {
       "kind": "scenery",
       "id": 6066,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 75,
       "y": 63,
       "level": 1
@@ -52744,7 +52744,7 @@
     {
       "kind": "scenery",
       "id": 6080,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 60,
       "y": 113,
       "level": 1
@@ -52768,7 +52768,7 @@
     {
       "kind": "scenery",
       "id": 6083,
-      "definition": "scenery.thicket.scarlet-caps",
+      "definition": "scenery.thicket.authored-wild-fungi-trumpets",
       "x": 128,
       "y": 115,
       "level": 1
@@ -52792,7 +52792,7 @@
     {
       "kind": "scenery",
       "id": 6086,
-      "definition": "scenery.thicket.fungal-bloom",
+      "definition": "scenery.thicket.authored-wild-fungi-sulphur",
       "x": 137,
       "y": 116,
       "level": 1
@@ -52808,7 +52808,7 @@
     {
       "kind": "scenery",
       "id": 6088,
-      "definition": "scenery.thicket.puffball-bank",
+      "definition": "scenery.thicket.authored-wild-fungi-antlers",
       "x": 123,
       "y": 117,
       "level": 1

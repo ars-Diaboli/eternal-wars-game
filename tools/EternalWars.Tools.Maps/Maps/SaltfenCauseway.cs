@@ -54,6 +54,7 @@ internal static partial class Atlas
         c.Road(RoadType.Gravel, ShallowWater, (7, 15), (18, 5), (35, 3), (46, 13), (60, 8), (63, 33));
 
         c.Scene(Scenes.DrownedCity, 36, 27, 8, 4, 8);
+        c.Redress((37, 24, "backwater.papyrus-bar"), (38, 25, "backwater.hollow-stools"));
         c.Scene(Scenes.FallenCity, 36, 14, 7, 3, 6);
         c.Scene(Scenes.FishingVillage, 57, 20, 6, 4, 7);
         c.Scene(Scenes.Wrecks, 38, 43, 12, 3, 8);

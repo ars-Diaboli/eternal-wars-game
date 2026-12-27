@@ -21,8 +21,11 @@ uniform float backlight = 0.0;
 
 uniform bool snow_covered = false;
 #include "regional_finish.gdshaderinc"
+#include "ground_deposit.gdshaderinc"
 instance uniform bool winter_batch = false;
 instance uniform bool scenery_batch = false;
+// Maximum furrow displacement in metres (-1 excludes foundations), then waterline.
+instance uniform vec2 scenery_contact = vec2(-1.0, 0.0);
 global uniform sampler2D map_contact : filter_linear, repeat_disable;
 global uniform sampler2D map_contact_reach : filter_nearest, repeat_disable;
 global uniform vec2 map_contact_uv;
@@ -34,6 +37,39 @@ global uniform vec4 hero_sight;
 uniform bool tree_canopy = false;
 varying flat vec3 rider_view;
 #endif
+
+// Green distinguishes mixed sight on known ground from a frontier.
+// Foundations keep the original Clear (0) or Veiled (2) behaviour.
+bool explored_contact(vec2 point) {
+	vec2 uv = (point + 1.5) / vec2(textureSize(map_contact_reach, 0));
+	vec2 mask = textureLod(map_contact_reach, uv, 0.0).rg;
+	if (scenery_contact.x >= 0.0) {
+		return mask.g > 0.5;
+	}
+	int reach = int(round(mask.r * 3.0));
+	return reach == 0 || reach == 2;
+}
+
+vec2 contact_page(vec2 point) {
+	// Clamp within a page so overhanging roots cannot sample the other map edge.
+	vec2 half_texel = 0.5 * map_contact_uv;
+	vec2 uv = clamp((point * 2.0 + 1.5) * map_contact_uv, half_texel, vec2(1.0) - half_texel);
+	return uv * vec2(0.5, 1.0);
+}
+
+// Keep the coarse bed fit at fog boundaries and when the terrain layer is hidden.
+// The stems are rooted at local Y = 0. Fit before applying the wind.
+vec3 fit_furrow(vec3 vertex, mat4 model) {
+	float limit = scenery_contact.x;
+	if (limit > 0.0 && map_contact_uv.x > 0.0) {
+		vec3 foot = (model * vec4(vertex.x, 0.0, vertex.z, 1.0)).xyz;
+		if (explored_contact(foot.xz)) {
+			float floor_y = textureLod(map_contact, contact_page(foot.xz), 0.0).a;
+			vertex.y += clamp(floor_y - foot.y - 0.012, -limit, limit) / max(model[1].y, 0.001);
+		}
+	}
+	return vertex;
+}
 
 void fragment() {
 	if ((cull_backfaces && !FRONT_FACING) || (cull_frontfaces && FRONT_FACING)) {
@@ -95,14 +131,21 @@ void fragment() {
 	// The first texel centre sits at the map corner (-0.5, -0.5), two intervals per tile.
 	if (scenery_batch && alpha_scissor == 0.0 && map_contact_uv.x > 0.0) {
 		vec3 point = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		// FogReach covers all four contributors, even during a reveal.
-		// Only Clear (0) and Veiled (2) guarantee explored neighbours.
-		vec2 reach_uv = (point.xz + 1.5) / vec2(textureSize(map_contact_reach, 0));
-		int reach = int(round(textureLod(map_contact_reach, reach_uv, 0.0).r * 3.0));
-		if (reach == 0 || reach == 2) {
-			vec4 soil = textureLod(map_contact, (point.xz * 2.0 + 1.5) * map_contact_uv, 0.0);
-			float contact = 1.0 - smoothstep(0.0, 0.14, abs(point.y - soil.a));
+		if (explored_contact(point.xz)) {
+			vec2 uv = contact_page(point.xz);
+			vec4 soil = textureLod(map_contact, uv, 0.0);
+			float gap = abs(point.y - soil.a);
+			float contact = 1.0 - smoothstep(0.0, 0.14, gap);
 			ALBEDO = mix(ALBEDO, ALBEDO * 0.76 + soil.rgb * 0.13, contact);
+			// A stilt meets the water surface long before reaching the lake bed.
+			gap = abs(point.y - max(soil.a, scenery_contact.y));
+			if (scenery_contact.x >= 0.0 && gap < 0.35 && metallic < 0.75) {
+				vec4 amounts = textureLod(map_contact, uv + vec2(0.5, 0.0), 0.0);
+				float grain = deposit_pattern(point.xz + vec2(0.39, -0.65) * gap);
+				float up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+				float damp = ground_deposit(ALBEDO, amounts, grain, up, gap, scenery_contact.x > 0.0 ? 0.28 : 1.0);
+				ROUGHNESS = mix(ROUGHNESS, min(ROUGHNESS, 0.36), damp);
+			}
 		}
 	}
 	if (use_normal_map) {

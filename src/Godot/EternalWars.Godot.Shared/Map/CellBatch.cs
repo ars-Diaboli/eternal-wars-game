@@ -21,6 +21,7 @@ internal sealed class CellBatch
     private readonly Stack<int> _free = new();
     private readonly Aabb? _part;
     private readonly float _wind;
+    private readonly float _rise;
     private readonly float _lodBias;
     private float[] _buffer = new float[Stride];
     private int _count;
@@ -36,8 +37,9 @@ internal sealed class CellBatch
 
     /// <param name="changed">Told when the instances first change after an upload.</param>
     public CellBatch(Mesh mesh, Aabb? bounds, Action<CellBatch> changed, Material? finish, bool guard, ShadowFrustum? shadows, bool winter,
-        TreeShadowLevels? tree, TreeWindAtlas? wind)
+        TreeShadowLevels? tree, TreeWindAtlas? wind, float rise = 0f)
     {
+        _rise = rise;
         _winter = winter;
         var lodBias = bounds is null ? SceneryLod.BiasOf(mesh) : 0f;
         if (lodBias > 0f)
@@ -258,6 +260,11 @@ internal sealed class CellBatch
 
             var place = new Transform3D(basis, new(at[3], at[7], at[11]));
             var box = place * part;
+            if (_rise > 0)
+            {
+                var vertical = Vector3.Up * _rise;
+                box = new Aabb(box.Position - vertical, box.Size + vertical * 2);
+            }
             if (refit && _lodBias > 0)
             {
                 scaleSquared = Math.Max(scaleSquared, Math.Max(basis.X.LengthSquared(), Math.Max(basis.Y.LengthSquared(), basis.Z.LengthSquared())));

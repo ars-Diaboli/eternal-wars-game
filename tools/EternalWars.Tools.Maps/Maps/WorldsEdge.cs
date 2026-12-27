@@ -180,6 +180,7 @@ internal static partial class Atlas
         c.Landmark("rock.art-landmark-glass-jaws", 73, 68, 9);
         c.Level = 0;
 
+        c.Redress((36, 40, "mountain.authored-talus"));
         c.Scene(Scenes.WinterVillage, 81, 17, 7, 5, 8);
         c.Scene(Scenes.TundraCamp, 126, 28, 6, 6, 8);
         c.Scene(Scenes.MammothFall, 108, 14, 5, 4, 3);
@@ -219,6 +220,10 @@ internal static partial class Atlas
                 "The Parliament of Stones has a motion before it, and nobody to carry it. Twenty dwarves could.",
                 Composer.Gives("orb-of-silt"), Composer.Gives(ResourceType.Gold, 3000)),
             "Twenty dwarves, with ropes. The motion weighs nine tons.", "Carried. The next vote is in four hundred years.");
+
+        c.Cropland(
+            (63, 119, "pear"), (65, 119, "russet"), (61, 121, "split"), (65, 121, "pear"),
+            (63, 130, "lodged"), (63, 132, "swath"), (60, 134, "gleaned"), (57, 94, "fallow"));
 
         c.Players(8);
         c.Story(

@@ -68,6 +68,14 @@ internal static class TerrainSplat
     /// <summary>The shader's table size (<c>MAX_TERRAINS</c>).</summary>
     private const int MaxTerrains = 32;
 
+    // Both sides of the seam use the same linear weights. The contact field also
+    // accepts empty terrain bytes outside the map.
+    internal static readonly Color[] Deposits = [.. Enumerable.Range(0, 256).Select(i =>
+    {
+        var (moss, silt, wet, snow) = SceneryContact.On((TerrainType)i);
+        return new Color(moss, silt, wet, snow);
+    })];
+
     // Indices into the shader's patch palettes (ADR-589). Grass has its own meadow treatment.
     private static readonly int[] PatchPalettes = [.. Enumerable.Range(0, MaxTerrains)
         .Select(i => (TerrainType)i switch
@@ -113,6 +121,7 @@ internal static class TerrainSplat
         material.SetShaderParameter("tint_of", layers.TintOf);
         material.SetShaderParameter("grass_id", (int)TerrainType.Grass);
         material.SetShaderParameter("patch_palette", PatchPalettes);
+        material.SetShaderParameter("deposit_of", Deposits[..MaxTerrains]);
         material.SetShaderParameter("detail_layers", layers.Details);
         material.SetShaderParameter("detail_of", layers.DetailOf);
         material.SetShaderParameter("glow_layers", layers.Glows);

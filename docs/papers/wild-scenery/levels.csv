@@ -1,0 +1,40 @@
+id,model,name,footprint,grounds,full,middle,far,intake,planning,travel_px,small_triangle_percent,texture,source,light,glb_bytes,lod_bytes
+1,wild_ice_serac,Blue ice pinnacles,B,ice; snow,1366,1166,801,3000,3000,47.88,53.20,obstacle_chalk_scree_rock,512,256,163804,17010
+2,wild_ice_sastrugi,Wind-scoured snow ridges,B,ice; snow,1162,899,476,1500,2000,42.46,59.38,obstacle_chalk_scree_rock,512,256,53236,11680
+3,wild_ice_snag,Icebound pine snag,B,ice; snow,1380,1155,916,1500,3000,42.45,52.61,obstacle_chalk_scree_rock,512,256,131368,17804
+4,wild_ice_fault,Riven ice shelf,B,ice; snow,1272,891,640,1500,2000,43.80,55.48,obstacle_chalk_scree_rock,512,256,158136,14317
+5,wild_ice_table,Glacier table,B,ice; snow,1279,970,706,3000,2000,46.41,47.43,obstacle_chalk_scree_rock,512,256,132176,14415
+6,wild_lava_snag,Lightning-split snag,B,lava; wasteland,1401,1267,1109,3000,5000,54.81,45.66,obstacle_basalt_pipes_rock,512,256,194996,20426
+7,wild_lava_drift,Wind-scoured ash drift,B,lava; wasteland,1124,1046,816,3000,2000,47.81,35.85,obstacle_basalt_pipes_rock,512,256,156768,16129
+8,wild_lava_roots,Carbonised root plate,B,lava; wasteland,1450,1306,1058,3000,3000,48.11,59.82,obstacle_basalt_pipes_rock,512,256,201760,20557
+9,wild_lava_blister,Ruptured lava blister,B,lava; subterranean,1237,1157,887,3000,3000,46.14,49.58,obstacle_basalt_pipes_rock,512,256,172368,17826
+10,wild_lava_skylight,Collapsed tube skylight,B,lava; subterranean,1485,1421,1201,3000,2000,48.32,49.58,obstacle_basalt_pipes_rock,512,256,206592,22418
+11,wild_fungi_tail,Turkey tail log,B,subterranean; forest-floor,1438,718,502,1500,2000,40.89,72.51,agaric,1024,256,45244,10257
+12,wild_fungi_antlers,Candlesnuff roots,B,subterranean; swamp,1263,1094,1032,1500,3000,43.52,58.80,agaric,1024,256,46028,18223
+13,wild_fungi_sulphur,Sulphur shelf stump,B,subterranean; forest-floor,1393,856,772,1500,3000,43.13,36.25,agaric,1024,256,42524,13450
+14,wild_fungi_inkcaps,Split inkcaps,B,subterranean; swamp,1499,1413,1330,3000,3000,47.50,57.06,agaric,1024,256,49716,23265
+15,wild_fungi_trumpets,Black trumpet colony,B,subterranean; forest-floor,1478,1087,877,3000,2000,47.80,56.04,agaric,1024,256,49876,16695
+16,wild_rift_shear,Sheared slate fault,BBB,subterranean; rocky-ground,2509,1861,1173,6000,6000,101.93,37.88,obstacle_tilted_slate_rock,512,256,347900,27949
+17,wild_rift_wash,Scoured scree ravine,BBB,subterranean; wasteland,2509,1673,1091,6000,6000,102.72,40.97,obstacle_chalk_scree_rock,512,256,347896,25340
+18,wild_rift_cleft,Cooling basalt cleft,BBB,subterranean; lava,3118,1948,1184,10000,6000,106.58,33.83,obstacle_basalt_pipes_rock,512,256,431948,29135
+19,wild_rift_sink,Subsiding sinkholes,B./.B,subterranean; rocky-ground,1930,1806,1086,6000,4000,77.53,38.62,obstacle_tilted_slate_rock,512,256,267996,25516
+20,wild_rift_seam,Fractured coal seam,B./.B,subterranean; coal-mine,1858,1606,993,6000,4000,76.74,49.21,obstacle_basalt_pipes_rock,512,256,258060,23586
+21,wild_rift_step,Offset limestone scarps,B./.B,subterranean; wasteland,2184,1838,1086,6000,4000,75.07,59.92,obstacle_chalk_scree_rock,512,256,303044,26102
+22,wild_mound_rootball,Upturned root mound,B,dirt; grass,1271,1023,746,1500,2000,41.44,62.26,blight,1024,256,59728,15601
+23,wild_mound_warren,Rabbit warren,B,dirt; grass,956,638,429,1500,2000,43.79,70.50,copse,1024,256,66068,9336
+24,wild_mound_slump,Slumped clay mound,B,dirt; wasteland,1064,692,480,1500,2000,42.54,74.66,strata,1024,256,80076,10147
+25,wild_mound_scree,Shale scree mound,B,wasteland; rough,1296,980,726,1500,2000,40.78,69.50,strata,1024,256,110888,15277
+26,wild_pine_gale,Gale-bent pine,B,highlands; rocky-ground; grass; forest-floor,3696,3544,2928,6000,8000,85.17,49.03,copse+copse_sprays,1024,256,151900,39525
+27,wild_pine_black,Black spruce,B,forest-floor; highlands; grass; snow,4360,4163,3515,6000,8500,80.92,52.64,copse+copse_sprays,1024,256,180728,46407
+28,wild_pine_young,Young red pine,B,grass; forest-floor; dirt,2868,2740,2550,6000,8000,72.26,49.87,copse+copse_sprays,1024,256,118204,31000
+29,wild_pine_rime,Rime-laden pine,B,snow; tundra,4208,4064,3536,6000,8500,84.76,41.44,copse+copse_sprays,1024,256,178084,40880
+30,wild_under_brash,Windblown brash,B,dirt; forest-floor; grass,1241,1055,921,1500,2000,41.93,59.15,understory,1024,256,101176,16478
+31,wild_under_fern,Hart’s-tongue fern clump,B,dirt; forest-floor; grass,1390,1311,948,3000,2000,45.84,63.07,understory,1024,256,128424,20014
+32,wild_under_bole,Hollow fallen bole,B,dirt; forest-floor; grass,1268,1197,1126,1500,2000,43.46,42.40,understory,1024,256,100148,21364
+33,wild_under_bracken,Trampled bracken,B,dirt; forest-floor; grass,1392,1241,1141,1500,2000,45.39,70.28,understory,1024,256,103932,22090
+34,wild_under_stool,Sprouting alder stool,B,dirt; forest-floor; grass,1166,1101,1038,1500,3000,45.43,49.03,understory,1024,256,102968,18433
+35,wild_curse_hazel,Cankered hazel,B,cursed-lands; forest-floor,1450,1325,1201,3000,3000,47.97,52.76,blight,1024,256,63136,22323
+36,wild_curse_stump,Rot-hollowed beech stump,B,cursed-lands; forest-floor,1390,1098,918,1500,2000,44.41,52.25,blight,1024,256,51504,17205
+37,wild_curse_sloe,Blighted blackthorn,B,cursed-lands; dirt,1476,1403,1333,3000,3000,47.52,62.80,blight,1024,256,59616,23432
+38,wild_curse_elm,Dying elm sapling,B,cursed-lands; rough,1438,1372,1304,3000,4000,54.09,58.37,blight,1024,256,60288,23490
+39,wild_curse_root,Stonebound roots,B,cursed-lands; rough,1441,1284,1144,1500,2000,45.46,40.18,blight,1024,256,93064,21135

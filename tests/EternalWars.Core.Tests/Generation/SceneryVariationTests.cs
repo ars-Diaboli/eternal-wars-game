@@ -90,6 +90,75 @@ public class SceneryVariationTests
     }
 
     [Fact]
+    public void RepeatedIceUsesEachFittingDetailBeforeRepeatingAndIgnoresCatalogueOrder()
+    {
+        var map = new AdventureMap(12, 4, 2, fill: TerrainType.Ice);
+        var quartz = Piece("outcrop.milky-quartz");
+        MapObjectDefinition[] pool = [quartz, Piece("outcrop.authored-wild-ice-table"), Piece("outcrop.authored-wild-ice-fault")];
+        string[] Run(IEnumerable<MapObjectDefinition> rows)
+        {
+            var variety = new SceneryVariation(map, rows, 17);
+            variety.Keep(quartz, new(1, 0, 1));
+            Assert.Same(quartz, variety.Choose(quartz, new(2, 0)));
+            var picks = new[] { variety.Choose(quartz, new(3, 1)), variety.Choose(quartz, new(4, 1)) };
+            Assert.Equal(3, picks.Append(quartz).Distinct().Count());
+            Assert.Same(quartz, variety.Choose(quartz, new(8, 1)));
+            return [.. picks.Select(p => p.Id)];
+        }
+
+        Assert.Equal(Run(pool), Run(pool.Reverse()));
+    }
+
+    [Fact]
+    public void TheFaultKeepsBothOpenCornersAndChecksOnlyTheOccupiedCellsOfItsImage()
+    {
+        var map = new AdventureMap(16, 8, fill: TerrainType.Subterranean);
+        var diagonal = Piece("fissure.down");
+        var gap = Piece("fissure.authored-wild-rift-sink");
+        var across = Piece("fissure.authored-wild-rift-wash");
+        var variety = new SceneryVariation(map, [diagonal, across, gap], 7);
+        var source = new Scenery(default, diagonal, new(3, 0));
+        map.SetTerrain(new(4, 0), TerrainType.Grass);
+        variety.Keep(diagonal, new(0, 0));
+        Assert.Same(gap, variety.Choose(diagonal, source.Position));
+        Assert.Same(gap, variety.Image(source, diagonal, new(7, 0), [new(8, 0), new(7, 1)]));
+        map.SetTerrain(new(10, 1), TerrainType.Lava);
+        Assert.Same(diagonal, variety.Image(source, diagonal, new(10, 0), [new(11, 0), new(10, 1)]));
+    }
+
+    [Fact]
+    public void RepeatedTerrainSubstitutesUseTheTransformedCellsAndStayOnTheirGround()
+    {
+        var map = new AdventureMap(16, 8, fill: TerrainType.Lava);
+        var original = Piece("fissure.long");
+        var cleft = Piece("fissure.authored-wild-rift-cleft");
+        var variety = new SceneryVariation(map, [original, cleft], 5);
+        var source = new Scenery(default, Piece("wall.h3"), new(1, 0));
+        variety.Keep(original, new(4, 0));
+        map.SetTerrain(new(8, 0), TerrainType.Grass);
+        Assert.Same(cleft, variety.Image(source, original, new(7, 0), [new(7, 0), new(7, 1), new(7, 2)]));
+        variety.Keep(original, new(11, 0));
+        map.SetTerrain(new(14, 2), TerrainType.Wasteland);
+        Assert.Same(original, variety.Image(source, original, new(14, 0), [new(14, 0), new(14, 1), new(14, 2)]));
+    }
+
+    [Fact]
+    public void PineRowsShareOneStandButTheAdjacentBrambleNeverGrowsACanopy()
+    {
+        var map = new AdventureMap(8, 4);
+        var pine = Piece("tree.pine-1");
+        var other = Piece("tree.pine-3");
+        var spruce = Piece("treeline.authored-wild-pine-black");
+        var bramble = Piece("thicket.bramble-wall");
+        var fern = Piece("thicket.authored-wild-under-fern");
+        var variety = new SceneryVariation(map, [pine, other, spruce, bramble, fern], 1);
+        variety.Keep(pine, new(1, 1));
+        Assert.Same(spruce, variety.Choose(other, new(2, 1)));
+        variety.Keep(bramble, new(1, 2));
+        Assert.Same(fern, variety.Choose(bramble, new(2, 2)));
+    }
+
+    [Fact]
     public void CatalogueOrderDoesNotChangeTheSequenceOrAllowConsecutiveDuplicates()
     {
         var map = new AdventureMap(20, 2);

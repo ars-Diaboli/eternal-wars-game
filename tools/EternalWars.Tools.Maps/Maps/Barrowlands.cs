@@ -65,6 +65,8 @@ internal static partial class Atlas
         c.Scene(Scenes.DeadVillage, 45, 36, 5, 5, 5);
         c.Scene(Scenes.NecropolisOutpost, 57, 18, 5, 4, 5);
 
+        // The remnants of a chapel among the graves.
+        c.Redress((44, 8, "graveyard.toll-ruin"), (46, 12, "graveyard.rose-tracery"));
         // The last feast on Hangman's Heath.
         c.Redress(
             (32, 9, "ruins.authored-forsaken-hall"),
@@ -94,6 +96,10 @@ internal static partial class Atlas
                 "I have buried people here for forty years, and lately I have buried some of them twice. Pay me what I am owed, and I will tell you where the good ones lie.",
                 Composer.Gives("skull-helmet"), Composer.Teaches(1500)),
             "Fifteen hundred. That is forty years of digging, and the overtime.", "Paid in full. Take this. He was not using it.");
+
+        c.Cropland(
+            (3, 41, "russet"), (5, 41, "split"), (7, 41, "pear"), (3, 43, "split"),
+            (5, 43, "russet"), (19, 47, "fallow"), (16, 49, "lodged"), (19, 49, "gleaned"));
 
         c.Players(2);
         c.Factions(0, "haven", "sylvan", "academy", "stronghold");

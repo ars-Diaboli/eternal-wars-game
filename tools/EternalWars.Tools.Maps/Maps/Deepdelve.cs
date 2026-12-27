@@ -93,6 +93,15 @@ internal static partial class Atlas
         c.Scene(Scenes.Farm, 15, 9, 7, 5, 6);
         c.Scene(Scenes.Farm, 53, 57, 7, 4, 6);
 
+        // Decaying pit props and shelf fungi in the galleries below Shaft Two.
+        c.Level = 1;
+        c.Redress(
+            (19, 52, "thicket.authored-wild-fungi-tail"),
+            (23, 54, "thicket.authored-wild-fungi-antlers"),
+            (25, 52, "thicket.authored-wild-fungi-sulphur"),
+            (26, 48, "thicket.authored-wild-fungi-inkcaps"),
+            (21, 54, "thicket.authored-wild-fungi-trumpets"));
+        c.Level = 0;
         // The collapsed heading at Shaft Two, with its spoil, air shaft and stranded tub.
         c.Redress(
             (20, 56, "ruins.authored-regional-coal-tower"),

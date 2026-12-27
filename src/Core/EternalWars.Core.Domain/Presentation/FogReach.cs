@@ -6,18 +6,24 @@ namespace EternalWars.Core.Domain.Presentation;
 /// texel. A tile's answer looks at every tile within <see cref="Radius"/> of it, which holds every texel the shader's blur reads there (taps
 /// 1.6 tiles out, the edge's sway under half a tile, the bilinear reads one tile on): <see cref="Clear"/> when every one is clear,
 /// <see cref="Hidden"/> when every one is fully hidden, <see cref="Veiled"/> when every one is explored and fully out of sight, <see cref="Mixed"/>
-/// otherwise. One byte a texel, laid out as the mask; the border's texels (never read) are <see cref="Mixed"/>. Looks only.
+/// otherwise. The second byte tells scenery whether all the ground is known even when sight is mixed.
+/// The border is mixed and unknown. Looks only.
 /// </summary>
 public sealed class FogReach
 {
     /// <summary>How far, in tiles, a tile's answer looks.</summary>
     public const int Radius = 3;
 
+    // The half-tile contact grid blends a tile with at most its immediate
+    // neighbours. A hidden tile farther away only affects the wide fog blur.
+    public const int ContactRadius = 1;
+
     /// <summary>The answers, as the shader reads them (a byte to a quarter: 0, 1/3, 2/3, 1).</summary>
     public const byte Clear = 0, Hidden = 85, Veiled = 170, Mixed = 255;
 
     // A texel's own state, as bits that are set when it is not that: OR over the tiles round a tile, a bit left clear means all of them are.
     private const byte NotClear = 1, NotHidden = 2, NotVeiled = 4;
+    private const byte HasHidden = 8;
 
     private readonly int _width;
     private readonly int _height;
@@ -28,13 +34,13 @@ public sealed class FogReach
     {
         _width = width;
         _height = height;
-        Bytes = new byte[width * height];
+        Rg = new byte[width * height * 2];
         _rows = new byte[width * height];
-        Array.Fill(Bytes, Mixed);
+        for (var i = 0; i < Rg.Length; i += 2) Rg[i] = Mixed;
     }
 
-    /// <summary>One byte a texel, laid out as the mask.</summary>
-    public byte[] Bytes { get; }
+    /// <summary>Red holds the blur classification. Green is 255 only when no contributing tile has hidden fog.</summary>
+    public byte[] Rg { get; }
 
     /// <summary>Every tile's answer worked out again from <paramref name="mask"/>.</summary>
     public void UpdateAll(ReadOnlySpan<byte> mask) => Update(mask, 0, 0, _width - 1, _height - 1);
@@ -62,7 +68,9 @@ public sealed class FogReach
                 byte any = 0;
                 for (int from = Math.Max(1, x - Radius), to = Math.Min(_width - 2, x + Radius), i = row + from; from <= to; from++, i++)
                 {
-                    any |= State(mask[i * 2], mask[(i * 2) + 1]);
+                    var hidden = mask[i * 2];
+                    any |= State(hidden, mask[(i * 2) + 1]);
+                    if (hidden != 0 && Math.Abs(from - x) <= ContactRadius) any |= HasHidden;
                 }
 
                 _rows[row + x] = any;
@@ -77,10 +85,13 @@ public sealed class FogReach
                 byte any = 0;
                 for (var r = from; r <= to; r++)
                 {
-                    any |= _rows[(r * _width) + x];
+                    var row = _rows[(r * _width) + x];
+                    any |= Math.Abs(r - y) <= ContactRadius ? row : (byte)(row & ~HasHidden);
                 }
 
-                Bytes[(y * _width) + x] = Answer(any);
+                var at = ((y * _width) + x) * 2;
+                Rg[at] = Answer(any);
+                Rg[at + 1] = (any & HasHidden) == 0 ? byte.MaxValue : (byte)0;
             }
         }
     }

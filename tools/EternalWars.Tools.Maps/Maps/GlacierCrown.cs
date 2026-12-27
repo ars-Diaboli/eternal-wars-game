@@ -75,6 +75,11 @@ internal static partial class Atlas
 
         // A broken glacier front and the last fishing camp beyond the pass.
         c.Redress(
+            (35, 39, "outcrop.authored-wild-ice-serac"),
+            (39, 42, "outcrop.authored-wild-ice-sastrugi"),
+            (40, 41, "outcrop.authored-wild-ice-snag"),
+            (38, 44, "outcrop.authored-wild-ice-fault"),
+            (34, 43, "outcrop.authored-wild-ice-table"),
             (51, 37, "outcrop.authored-regional-ice-lead"),
             (51, 35, "outcrop.authored-regional-ice-curtain"),
             (72, 23, "relic.authored-regional-ice-freight"),

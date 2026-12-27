@@ -14,5 +14,6 @@ void vertex() {
 		snow_position = VERTEX / max(sway_height, 0.001);
 		exposure = h;
 	}
+	VERTEX = fit_furrow(VERTEX, MODEL_MATRIX);
 	UV = UV * uv_scale.xy + uv_offset.xy;
 }

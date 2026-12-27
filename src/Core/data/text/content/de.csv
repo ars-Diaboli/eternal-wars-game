@@ -903,6 +903,16 @@ Edge-runner mill,Kollergang
 Hay drying rack,Heutrockengestell
 Abandoned skiff,Verlassener Kahn
 Broken pottery kiln,Geborstener Töpferofen
+Apple tree in blossom,Blühender Apfelbaum
+Wind-bent pear tree,Windschiefer Birnbaum
+Russet apple tree,Renettenbaum
+Neglected orchard tree,Verwilderter Obstbaum
+Spring barley shoots,Sommergerstenkeimlinge
+Green rye field,Grünes Roggenfeld
+Storm-flattened wheat,Vom Sturm geknickter Weizen
+Cut barley in windrows,Gemähte Gerste in Schwaden
+Gleaned field with sheaves,Abgeerntetes Feld mit Garben
+Overgrown croft,Überwucherte Hofstelle
 Grafted apple tree,Veredelter Apfelbaum
 Flowering cherry,Blühender Kirschbaum
 Apple orchard,Apfelgarten
@@ -1123,6 +1133,28 @@ Cold-frame herb pit,Kräuterfrühbeet
 Academy wind survey station,Windwarte der Akademie
 Stronghold wintering camp,Winterlager der Bastion
 Abandoned turf fort,Verlassenes Torffort
+Splintered pressure crack,Zersplitterter Pressriss im Eis
+Frozen curtain waterfall,Erstarrter Wasservorhang
+Overturned freight sledge,Umgestürzter Lastschlitten
+Blue glacier cave,Blaue Gletscherhöhle
+Scoured ice shaft,Ausgespülter Eisschacht
+Snowed-in fishing shelter,Eingeschneite Fischerhütte
+Ceremonial stone avenue,Steinallee für Prozessionen
+Kerbed burial cairn,Steingrab mit Randsteinen
+Fallen monolith and socket,Gestürzter Monolith mit Sockel
+Cup-marked offering stone,Opferstein mit Schälchen
+Louvred ventilation tower,Lüftungsturm mit Lamellen
+Coal spoil terraces,Terrassen der Kohlehalde
+Caved-in haulage gallery,Eingestürzter Förderstollen
+Derailed coal tub,Entgleiste Kohlenlore
+Sheared basalt colonnade,Abgescherte Basaltsäulen
+Cooling lava lobes,Erkaltende Lavazungen
+Sulfur fumarole field,Schwefelfumarolenfeld
+Volcanic bomb sag,Einschlagmulde einer Vulkanbombe
+Wave-notched sea stacks,Von Wellen ausgehöhlte Brandungspfeiler
+Shipwrecked stern gallery,Heckgalerie eines Wracks
+Tidal rock pools,Gezeitentümpel im Fels
+Sand-choked capstan,Versandetes Gangspill
 Mangrove stilt thicket,Mangrovendickicht auf Stelzen
 Moss-hung cypress,Moosverhangene Zypresse
 Curtain willow,Vorhangweide
@@ -1325,6 +1357,45 @@ Hanging cache,Hängender Vorrat
 Funerary urn,Graburne
 Mourning cage,Trauerkäfig
 Blister stump,Blasenstumpf
+Blue ice pinnacles,Blaue Eiszinnen
+Wind-scoured snow ridges,Windgeschliffene Schneegrate
+Icebound pine snag,Im Eis gefangener Kiefernstamm
+Riven ice shelf,Zerklüftetes Schelfeis
+Glacier table,Gletschertisch
+Lightning-split snag,Vom Blitz gespaltener Baumstamm
+Wind-scoured ash drift,Vom Wind abgetragener Aschewall
+Carbonised root plate,Verkohlter Wurzelteller
+Ruptured lava blister,Geplatzte Lavablase
+Collapsed tube skylight,Einbruch in einer Lavaröhre
+Turkey tail log,Stamm mit Schmetterlingstrameten
+Candlesnuff roots,Wurzeln mit geweihförmigen Holzkeulen
+Sulphur shelf stump,Stumpf mit Schwefelporlingen
+Split inkcaps,Aufgeplatzte Tintlinge
+Black trumpet colony,Gruppe von Totentrompeten
+Sheared slate fault,Scherbruch im Schiefer
+Scoured scree ravine,Ausgespülte Geröllschlucht
+Cooling basalt cleft,Spalte in erkaltendem Basalt
+Subsiding sinkholes,Einstürzende Dolinen
+Fractured coal seam,Zerklüftetes Kohleflöz
+Offset limestone scarps,Versetzte Kalksteinstufen
+Upturned root mound,Aufgeworfener Wurzelwall
+Rabbit warren,Kaninchenbau
+Slumped clay mound,Abgerutschte Lehmböschung
+Shale scree mound,Schiefergeröllhügel
+Gale-bent pine,Sturmgebeugte Kiefer
+Black spruce,Schwarzfichte
+Young red pine,Junge Rotkiefer
+Rime-laden pine,Raureifbedeckte Kiefer
+Windblown brash,Verwehtes Reisig
+Hart’s-tongue fern clump,Büschel Hirschzungenfarn
+Hollow fallen bole,Gestürzter hohler Stamm
+Trampled bracken,Zertretener Adlerfarn
+Sprouting alder stool,Austreibender Erlenstock
+Cankered hazel,Hasel mit Krebswucherungen
+Rot-hollowed beech stump,Hohler morscher Buchenstumpf
+Blighted blackthorn,Verdorrter Schlehdorn
+Dying elm sapling,Absterbende Jungulme
+Stonebound roots,Im Stein gefangene Wurzeln
 Briar pond (small),Dornenteich (klein)
 Briar pond (medium),Dornenteich (mittel)
 Briar pond (large),Dornenteich (groß)

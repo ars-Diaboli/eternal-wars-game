@@ -59,6 +59,11 @@ internal static partial class Atlas
                 Composer.Gives(ResourceType.Gold, 2500), Composer.Teaches(500)),
             "Ten loads of timber, no less. The river does not wait.", "That is good oak. Will you leave it with me?");
 
+        c.Cropland(
+            (41, 11, "russet"), (45, 11, "pear"), (43, 13, "pear"), (41, 15, "russet"),
+            (45, 13, "russet"), (4, 32, "split"), (6, 34, "russet"), (4, 36, "pear"),
+            (6, 36, "russet"), (16, 34, "lodged"), (16, 36, "gleaned"), (19, 36, "swath"));
+
         c.Players(2);
         c.Story(
             "The last warm days of the year. In the vale between the Shepherds' Hills and the Beacon Hills the barns are full, and the two river towns no longer speak.",

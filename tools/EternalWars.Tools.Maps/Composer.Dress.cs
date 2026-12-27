@@ -13,6 +13,8 @@ internal sealed partial class Composer
         .Where(d => d.Kind == MapObjectKind.Scenery && d.Terrains.Contains(t) && (!d.Id.Contains(".art-", StringComparison.Ordinal) || d.Id.Contains(".art-landmark-", StringComparison.Ordinal)))
         // These sets belong in named scenes. Adding them to the weighted draw changes every later placement.
         .Where(d => !d.Id.Contains(".authored-dryland-", StringComparison.Ordinal)
+            && !d.Id.Contains(".authored-wild-", StringComparison.Ordinal)
+            && !d.Id.Contains(".authored-cropland-", StringComparison.Ordinal)
             && !d.Id.Contains(".authored-forsaken-", StringComparison.Ordinal)
             && !d.Id.Contains(".authored-fell-", StringComparison.Ordinal)
             && !d.Id.Contains(".authored-regional-", StringComparison.Ordinal))
@@ -39,6 +41,10 @@ internal sealed partial class Composer
             _redress.Add(new MapPosition(x, y, Level), Content.Objects.Get($"scenery.{name}"));
         }
     }
+
+    /// <summary>Give neighbouring orchard rows and fields a common season without changing the planting draw.</summary>
+    public void Cropland(params (int X, int Y, string Crop)[] plots) =>
+        Redress([.. plots.Select(p => (p.X, p.Y, $"farmyard.authored-cropland-{p.Crop}"))]);
 
     // Keep the recipe's scenes, rows and explicit substitutions, including the regional sets
     // reserved above. Only break up repeats from Dress, after its last weighted draw (ADR-795).

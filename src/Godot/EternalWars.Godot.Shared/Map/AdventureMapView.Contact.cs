@@ -9,7 +9,8 @@ namespace EternalWars.Godot.Shared.Map;
 
 public partial class AdventureMapView
 {
-    // One bilinear lookup gives opaque scenery both the ground colour and world height (ADR-725).
+    // Two pages of one image. Foundations use only colour and world height (ADR-725).
+    // Scenery near the ground also samples the local moss, silt, damp and snow.
     // This field contains only terrain, never objects or visibility from another viewer.
     private static readonly Color[] Soil = Enumerable.Range(0, 256)
         .Select(i => Palette.ForTerrain((TerrainType)i).SrgbToLinear()).ToArray();
@@ -25,7 +26,7 @@ public partial class AdventureMapView
 
     private void BindContact(MapViewContext context)
     {
-        _contactBytes = new byte[ContactWidth * ContactHeight * 8];
+        _contactBytes = new byte[2 * ContactWidth * ContactHeight * 8];
         void Show()
         {
             _contactVisible = context.Level == _level && context.Shows(MapLayer.Terrain);
@@ -76,24 +77,33 @@ public partial class AdventureMapView
             {
                 var u = (2 * x) + i;
                 var v = (2 * y) + j;
-                var at = ((v * ContactWidth) + u) * 4;
-                var tint = ContactTint(u, v, map.Width, map.Height);
+                var at = ((v * 2 * ContactWidth) + u) * 4;
+                var (tint, deposits) = ContactTint(u, v, map.Width, map.Height);
                 data[at] = (Half)tint.R;
                 data[at + 1] = (Half)tint.G;
                 data[at + 2] = (Half)tint.B;
                 data[at + 3] = (Half)heights[row + 1 + (i * Subdivisions)];
+                at += 4 * ContactWidth;
+                data[at] = (Half)deposits.R;
+                data[at + 1] = (Half)deposits.G;
+                data[at + 2] = (Half)deposits.B;
+                data[at + 3] = (Half)deposits.A;
             }
         }
     }
 
-    private Color ContactTint(int u, int v, int width, int height)
+    private (Color Tint, Color Deposits) ContactTint(int u, int v, int width, int height)
     {
         var left = Math.Max(0, (u - 1) / 2);
         var right = Math.Min(width - 1, u / 2);
         var top = Math.Max(0, (v - 1) / 2) * width;
         var bottom = Math.Min(height - 1, v / 2) * width;
-        Color Tint(int tile) => Soil[TerrainNeighborhood.TerrainId(_terrainBytes, tile)];
-        return (Tint(top + left) + Tint(top + right) + Tint(bottom + left) + Tint(bottom + right)) * 0.25f;
+        var a = TerrainNeighborhood.TerrainId(_terrainBytes, top + left);
+        var b = TerrainNeighborhood.TerrainId(_terrainBytes, top + right);
+        var c = TerrainNeighborhood.TerrainId(_terrainBytes, bottom + left);
+        var d = TerrainNeighborhood.TerrainId(_terrainBytes, bottom + right);
+        Color Blend(Color[] table) => (table[a] + table[b] + table[c] + table[d]) * 0.25f;
+        return (Blend(Soil), Blend(TerrainSplat.Deposits));
     }
 
     private void UploadContact()
@@ -103,7 +113,7 @@ public partial class AdventureMapView
         if (_contactDirty)
         {
             _contactImage ??= new Image();
-            _contactImage.SetData(ContactWidth, ContactHeight, false, Image.Format.Rgbah, _contactBytes!);
+            _contactImage.SetData(2 * ContactWidth, ContactHeight, false, Image.Format.Rgbah, _contactBytes!);
             if (_contact is null) _contact = ImageTexture.CreateFromImage(_contactImage);
             else _contact.Update(_contactImage);
             _contactDirty = false;
