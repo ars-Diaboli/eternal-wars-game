@@ -1,8 +1,8 @@
 """Build map artifacts from their full-colour inventory art (NumPy, Pillow).
 
 Run python tools/artifact-models.py OUTPUT. The map binds the existing icon by id.
-Each closed mesh has a sculpted face, a convex back, and walls around the outline
-and holes. Coordinates in the profiles below are fractions of the original icon.
+Solid assemblies retain the same paint binding as the relief meshes.
+Coordinates in the relief profiles below are fractions of the original icon.
 """
 import argparse
 import csv
@@ -12,6 +12,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+from artifact_solids import Model, workshops
+
+SOLIDS = workshops()
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 ICONS = SRC / "Godot/EternalWars.Godot.Assets/textures/ui/icons/game/colour/artifacts"
@@ -98,6 +102,10 @@ def sculpt(name, slot):
     profile = PROFILES.get(name)
     with Image.open(ICONS / f"icon_artifact_{name}.png") as image:
         rgba = np.asarray(image.convert("RGBA"), dtype=float) / 255
+    if name in SOLIDS:
+        model = Model()
+        SOLIDS[name](model)
+        return model.finish(rgba)
     # Sample the thin links above the reliquary more densely than its solid body.
     width = 100 if profile is pendant else 76
     if profile is None:
@@ -202,9 +210,13 @@ def write(folder, name, geometry):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    output = parser.parse_args().folder
+    parser.add_argument("--solids", action="store_true", help="Only rebuild the solid assemblies.")
+    args = parser.parse_args()
+    output = args.folder
     output.mkdir(parents=True, exist_ok=True)
     with (SRC / "Core/data/artifacts.csv").open(encoding="utf-8-sig", newline="") as table:
         for row in csv.DictReader(table):
             name = row["id"]
+            if args.solids and name not in SOLIDS:
+                continue
             write(output, name, sculpt(name, row["slot"]))

@@ -76,6 +76,32 @@ class ModelPartsTests(unittest.TestCase):
             pickups["generate"](out)
             self.compare_models(out, "objects", 16)
 
+    def test_solid_artifacts(self):
+        art = runpy.run_path(str(TOOLS / "artifact-models.py"))
+        with (art["SRC"] / "Core/data/artifacts.csv").open(encoding="utf-8-sig", newline="") as stream:
+            catalog = {row["id"]: row["slot"] for row in csv.DictReader(stream)}
+        expected = {key for key, slot in catalog.items() if slot in ("Weapon", "Ring")
+                    or key.startswith(("spell-scroll-", "orb-of-"))}
+        expected.update(("mystic-orb-of-mana", "woodcutters-axe", "sceptre-of-cinders"))
+        self.assertTrue(expected.issubset(art["SOLIDS"]))
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for name in art["SOLIDS"]:
+                with self.subTest(model=name):
+                    mesh = art["sculpt"](name, catalog[name])
+                    points, normal, uv, faces = mesh
+                    self.assertTrue(np.all((uv >= 0) & (uv <= 1)))
+                    np.testing.assert_allclose(np.linalg.norm(normal, axis=1), 1, atol=1e-6)
+                    a,b,c = points[faces].transpose(1,0,2)
+                    self.assertTrue(np.all(np.linalg.norm(np.cross(b-a,c-a),axis=1) > 1e-10))
+                    # Closed shells, including the inside of a roll or ring.
+                    edges = np.stack((faces, np.roll(faces, -1, axis=1)), axis=-1).reshape(-1,2)
+                    forward = set(map(tuple, edges))
+                    self.assertEqual(len(forward), len(edges))
+                    self.assertEqual(forward, {(j,i) for i,j in forward})
+                    art["write"](out, name, mesh)
+            self.compare_models(out, "objects", len(art["SOLIDS"]))
+
     def test_ore_seam_colour_continuity(self):
         # A UV or material boundary may split one position into several vertices.
         # Only the baked crevice shade (up to 21%) should change their colour.

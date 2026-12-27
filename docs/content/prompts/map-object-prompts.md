@@ -132,8 +132,14 @@ Keep both chests half open and Pandora’s Box sealed.
 
 ## Artifacts on the map
 
-These are fallback shapes for items without individual models. Match named items to their inventory
-art. The renderer applies the hero screen palette of treasure silver-white, minor blue, major yellow, relic orange and set
+Match named items to their inventory art. For the [solid models](../../technical/asset-pipeline.md#named-artifacts),
+keep the open ends of parchment rolls and vary the ribbons, seals and rods by spell level.
+Let light catch the ridge of a blade, the wrapped grip and the lip of the axe head.
+Keep the centre of a ring open under its raised setting. A glass orb sits between metal
+claws or above the feet of a tripod. Check the sides of each part at both camera turns.
+
+The shapes below are fallbacks for items without individual models. The renderer applies the
+hero screen palette of treasure silver-white, minor blue, major yellow, relic orange and set
 piece green. Keep the ground clear.
 
 **`object_artifact_minor.glb`** · `artifact.minor`

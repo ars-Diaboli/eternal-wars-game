@@ -57,6 +57,7 @@
 | [743](#adr-743-shared-workshop-finishes-2026-12-21) | Shared workshop finishes (2026-12-21) | implemented |
 | [744](#adr-744-one-portrait-source-for-guard-paint-2026-12-21) | One portrait source for guard paint (2026-12-21) | implemented |
 | [751](#adr-751-industrial-buildings-follow-known-town-gates-2026-12-22) | Industrial buildings follow known town gates (2026-12-22) | implemented |
+| [799](#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | Solid map artifacts with inventory paint (2026-12-27) | implemented |
 
 ### ADR-208: Map objects are drawn in batches; captions show nearby or under the pointer (ADR-031, ADR-207, 2026-11-18)
 **Status**: implemented. Rendering only: no rule, save or map format changes.
@@ -940,3 +941,17 @@ galleries and sawmills. A working site and its abandoned counterpart share the d
 to keep reopening and capture legible. Reuse the gate lookup for the current viewer so that art
 cannot disclose a town under fog. Keep neutral models as fallbacks. Assemble the same canopy
 over a smaller workbench for authored scenery, without an approach or ownership marker.
+
+### ADR-799: Solid map artifacts with inventory paint (2026-12-27)
+
+**Status**: implemented. Extends ADR-592 and ADR-752.
+
+Build scrolls, rings, orbs and weapons from shaped parts where the camera can see
+through a loop, around a cutting edge or underneath a fitting. Sampling the icon
+silhouette densely on both sides spent most of the triangles inside the outline
+and gave a poor view when turned. Keep the existing named mesh and single paint
+binding so inspection, rarity, animation and remembered identity work as before.
+
+Use the [artifact workshop](../../docs/technical/asset-pipeline.md#named-artifacts)
+to regenerate the assemblies. Keep two screened reductions and compare the
+[camera views](../../docs/papers/artifact-depth/README.md) with the inventory art.

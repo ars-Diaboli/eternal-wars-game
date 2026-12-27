@@ -91,6 +91,25 @@ Run `python tools/test_model_parts.py` to check regeneration and atlas seams. Re
 [geometry levels](geometry.md) for each changed pickup, check `pickup` in all three apps,
 and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
 
+### Named artifacts
+
+Run `python tools/artifact-models.py .shots/artifacts/objects --solids` to stage the
+[solid map models](../papers/artifact-depth/README.md). Omit `--solids` for the whole
+named catalog, including the relief models. Keep the unresolved tier pickups separate.
+
+The [workshop registry](../../tools/artifact_solids.py) selects parts for each ID. Measure
+their profiles on a 182-unit square over the icon with depth towards the viewer. Join
+closed sections along the length of the part or around the inside of a loop. The generator
+fits and tilts the finished assembly. Project the sides just inside the painted contour.
+Use a local patch of paint for a repeated fitting such as the claws on the globe stand.
+Keep one surface named `Artifact_<id>` per model. The game and editor supply the existing
+512 px colour icon, mipmaps, hover motion and rarity colour (ADR-592, ADR-799).
+
+Run `python tools/test_model_parts.py ModelPartsTests.test_solid_artifacts` to check closed
+edges, geometry and regeneration. Rebuild the [index levels](geometry.md) for the changed
+stems in the `artifact` family. Verify both transitions, including thin bowstrings and
+sword guards, at both camera turns. Leave the geometry intake bands unchanged.
+
 ### Landscape and landmark models
 
 Copy the landscape and landmark GLBs and their shared textures into `models/scenery/`. Concatenate

@@ -21,6 +21,7 @@
   Review [models over budget and below half](../docs/papers/geometry-cell-trial.md#models-by-budget-use) under the [quarter-cell rates](../docs/technical/geometry.md#cell-budget-trial)
   before deciding on enforcement (ADR-774). Defer guards and artifacts. Keep intake checks unchanged.
   Check [roadside loot](../docs/papers/loot-rework.md) beside the [resources and treasure](../docs/papers/pickup-rework/README.md) at travel distance. Watch the fallen adventurer’s contrast on lava at 720p. Recheck its individual geometry exception against the capped comparison after any mesh change (ADR-763, ADR-798).
+  Use the [solid artifact views](../docs/papers/artifact-depth/README.md) when reviewing other named pickups. Check thin edges at 720p, open bands on a turn and matching inventory paint (ADR-799).
   All 190 [walkable ground covers](../docs/papers/ground-cover-tiers/README.md) select textures by preset. The review identifies the 110 with relief on High and Medium (ADR-786).
   The [cover geometry review](../docs/papers/ground-cover-geometry/README.md) records 162 reduced meshes, 28 unchanged meshes and no remaining intake or 2 px² flags in this group (ADR-790).
   [Forest and fungal landmarks](../docs/technical/asset-pipeline.md#forest-and-fungal-landmarks) use shared seasonal materials (ADR-777).

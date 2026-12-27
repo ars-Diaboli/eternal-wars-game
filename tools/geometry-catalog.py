@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.ndimage import binary_dilation, minimum_filter
+from artifact_solids import workshops
 from conifer_lod import CONIFERS, leaf_levels
 from cover_geometry import FIT as COVER
 from geometry_levels import retained_levels, select_cuts
@@ -18,6 +19,7 @@ from obstacle_fit import CARVINGS, GROVE, OBSTACLES, WEATHERED_PROPS
 from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
+SOLID_ARTIFACTS = {"object_artifact_" + name for name in workshops()}
 # Projected mask resolution and half-turn in radians after camera compensation.
 HEAVY_GUARDS = {
     "guard_dungeon_shadow-horror": (1536, .24),
@@ -590,7 +592,8 @@ def build(job):
                            "object_pile_sulfur", "object_pile_mercury", "object_pile_crystal",
                            "object_loot_mages-chest", "object_pandoras-box", "object_loot_campfire",
                            "object_loot_supply-crates", "object_loot_travelers-wagon", "object_loot_corpse"}
-    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup
+    artifact = path.stem in SOLID_ARTIFACTS
+    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup or artifact
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -660,7 +663,7 @@ def build(job):
         if complete and not (pool or crag):
             pins = projection_locks(surface, side, centre, misses) if misses else None
             fixed = (sum(len(s["indices"])//3 for s in surfaces if protected_surface(s))
-                     if grove or path.stem in WEATHERED_PROPS or pickup else None)
+                     if grove or path.stem in WEATHERED_PROPS or pickup or artifact else None)
             levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins,
                                           fixed, scatter=fitted_cover)
             failures += extra

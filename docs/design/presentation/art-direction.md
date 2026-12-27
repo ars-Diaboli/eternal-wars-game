@@ -179,7 +179,9 @@ creatures and buildings, heraldic player colours, iconic map objects).
   Artifacts float at 70% of model scale. Their rim, glints and soft light spilling onto the ground
   match the hero screen's rarity colours, including green for set pieces. Each catalog entry
   has its own model. Inscribed scrolls use the model for their spell level. Unresolved random
-  pickups retain their tier shapes (ADR-592).
+  pickups retain their tier shapes (ADR-592). Give [scrolls, weapons, rings and orbs](../../papers/artifact-depth/README.md)
+  physical depth. Show rolled ends, bevelled cutting edges, open bands and curved glass above a separate mount.
+  Keep the inventory painting on these forms so players can recognise the same item from either view (ADR-799).
 - **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
   mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
   sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
