@@ -1,10 +1,11 @@
-"""Visitable places of learning, trials and astronomy, plus the single-cell prison."""
+"""Visitable places of learning, trials and astronomy, plus the two-cell prison."""
 from math import cos, sin, tau
 
 from site_art import (
     arch, bark, beam, box, brass, coal, face, finish, iron, m, oak, pick, post,
     rand, rod, roof, stone, strip, timber, wall, wood,
 )
+from site_prison import prison
 from site_village import (
     approach, bone, clay, crow, door, grape, hall, indigo, lamp, lime, peacock, spire,
 )
@@ -392,35 +393,6 @@ def astronomy(astrologer):
             a = i*tau/14
             beam((x+.221*cos(a), .529, .473+.221*sin(a)), (x+.29*cos(a), .529, .473+.29*sin(a)), .022, bark)
         beam((x, .519, .563), (x, .743, .321), .041, brass)
-
-
-def prison():
-    # The only east-facing door in this group. Keep the whole cage on the western square.
-    x = -.49
-    for i in range(6):
-        box(.161*i, .002, 0, .151, .048-.006*i, .463-.038*i, pick(m.granite), .014)
-    ring(x, 0, 0, .437, .158, "777379")
-    ring(x, .115, 0, .401, .083, "514c47")
-    for y in (.16, .934, 1.02):
-        ring(x, y, 0, .414, .069, iron)
-    for i in range(14):
-        a = (i+.5)*tau/14
-        u, v = x+.361*cos(a), .361*sin(a)
-        ring(u, .189, v, .031, .823, iron, 6)
-        for y in (.251, .856):
-            ring(u, y, v, .044, .044, brass, 6)
-        rod((u, 1.074, v), (x, 1.412, 0), .033, iron, 6)
-        if i%2 == 0:
-            strip((u, 1.079, v), (u, 1.234, v), "949397",
-                  [(0, .037), (.461, .05), (1, .002)], 5)
-    ring(x, 1.392, 0, .096, .074, brass)
-    hoop(lambda a: (x+.126*cos(a), 1.546+.123*sin(a), .051*cos(a)), .03, iron)
-    box(-.108, .293, 0, .059, .50, .329, iron)
-    # Padlock, shackle and keyhole.
-    hoop(lambda a: (-.093, .644+.096*cos(a), .084*sin(a)), .025, brass)
-    box(-.079, .421, 0, .083, .193, .228, brass)
-    rod((-.042, .531, 0), (-.027, .531, 0), .032, coal)
-    box(-.038, .463, 0, .024, .077, .035, coal)
 
 
 MODELS = {

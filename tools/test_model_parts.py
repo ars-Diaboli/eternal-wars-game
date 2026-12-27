@@ -119,7 +119,7 @@ class ModelPartsTests(unittest.TestCase):
         for point, colours in corners.items():
             self.assertTrue(np.all(np.min(colours, axis=0) >= .79*np.max(colours, axis=0)-1), point)
 
-    def check_atlas(self, doc, binary, primitive):
+    def check_atlas(self, doc, binary, primitive, quadrant=None):
         def read(index, dtype, width):
             attr = doc["accessors"][index]
             start = doc["bufferViews"][attr["bufferView"]]["byteOffset"]
@@ -130,6 +130,8 @@ class ModelPartsTests(unittest.TestCase):
         self.assertTrue(((uv >= .02) & (uv <= .98)).all())
         self.assertGreaterEqual(abs(uv-.5).min(), .02)
         self.assertFalse(np.ptp(np.floor(uv[faces]*2), axis=1).any())
+        if quadrant is not None:
+            self.assertTrue((np.floor(uv*2) == quadrant).all())
 
     def test_pickup_atlases(self):
         for model, surfaces in {
@@ -152,6 +154,40 @@ class ModelPartsTests(unittest.TestCase):
                         self.check_atlas(doc, binary, primitive)
                         seen.add(slot)
                 self.assertEqual(seen, surfaces)
+
+    def test_ironwork(self):
+        sites = runpy.run_path(str(TOOLS / "site-models.py"))
+        quadrants = {"Timber": (0, 0), "Alloy": (1, 0), "Weathered": (1, 1)}
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for group in ("wayposts", "schools"):
+                for key, draw in importlib.import_module("site_" + group).MODELS.items():
+                    name = "object_" + key.replace(".", "_")
+                    if name not in object_finishes.IRONWORK:
+                        continue
+                    with self.subTest(model=key):
+                        sites["art"].reset(key)
+                        draw()
+                        faces = sites["art"].faces
+                        points = np.vstack([face for face, _, _ in faces])
+                        centre = (points[:, 0].min() + points[:, 0].max()) / 2
+                        for face, _, _ in faces:
+                            x, y, _ = np.asarray(face).T
+                            if y.max() > .07:  # Only the paving may enter the lane or east visit tile.
+                                if key == "prison":
+                                    self.assertLessEqual(x.max(), min(0, centre + .05))
+                                else:
+                                    self.assertTrue(x.min() > centre + .19 or x.max() < centre - .19)
+                        sites["export"](out, name, False)
+                        doc, data = scenery_parts.glb["read_glb"]((out / (name + ".glb")).read_bytes())
+                        seen = set()
+                        for primitive in doc["meshes"][0]["primitives"]:
+                            slot = doc["materials"][primitive["material"]]["name"]
+                            seen.add(slot)
+                            if slot != "Glow":
+                                self.check_atlas(doc, data, primitive, quadrants[slot])
+                        self.assertEqual(seen, {"Alloy", "Weathered"} if key == "prison" else set(quadrants) | {"Glow"})
+            self.compare_models(out, "objects", 6)
 
     def test_interactables(self):
         sites = runpy.run_path(str(TOOLS / "site-models.py"))

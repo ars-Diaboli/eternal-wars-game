@@ -9,6 +9,9 @@ OBJECTS = Path(__file__).resolve().parents[1] / "src/Godot/EternalWars.Godot.Ass
 ROOT = "res://shared/models/objects"
 WORKSHOPS = {"Eternal Wars site-models": "site", "Eternal Wars mine-models": "mine"}
 SLOTS = ("Alloy", "Timber", "Weathered")
+# Sites using the same wood, forged metal and masonry quadrants as the wagon.
+IRONWORK = {"object_border_guard_" + colour for colour in ("red", "green", "blue", "black")} | {
+    "object_quest_guard", "object_prison"}
 CHANNELS = ("stone", "normal", "orm", "grain")
 
 

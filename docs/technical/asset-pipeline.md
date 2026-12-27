@@ -91,6 +91,21 @@ Run `python tools/test_model_parts.py` to check regeneration and atlas seams. Re
 [geometry levels](geometry.md) for each changed pickup, check `pickup` in all three apps,
 and inspect `game-pickups`, `editor-pickups` and `game-pickup-arrival`.
 
+### Guards and prisons
+
+Run `python tools/site-models.py .shots/sites --group wayposts --group schools`.
+The four removable border guards and the quest guard use [paired posts](../../tools/site_ironwork.py).
+The [prison](../../tools/site_prison.py) occupies the west cell of a two-cell footprint.
+Only paving crosses into the east visit. Check both raw bounds and the centred, turned
+placement with `ModelTextureFilesTests`.
+
+The six models in `object_finishes.IRONWORK` use the shared site imports. On the prepared
+map mesh, `ObjectMaterials` selects `rural_timber_wagon_fields` for Timber (upper left),
+Alloy (upper right) and Weathered (lower right). Keep the glow shader on lantern glass and
+the quest marker. Permanent gates retain their tiled UVs. Rebuild both geometry reductions
+in the `site` family and check the [camera comparison](../papers/gothic-guards/README.md)
+with `test_model_parts.py` and the rendered `editor-generated-connections` scene (ADR-800).
+
 ### Named artifacts
 
 Run `python tools/artifact-models.py .shots/artifacts/objects --solids` to stage the

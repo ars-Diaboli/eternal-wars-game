@@ -17,6 +17,7 @@ from geometry_levels import retained_levels, select_cuts
 from landmarks import WEATHERED_MODELS
 from obstacle_fit import CARVINGS, GROVE, OBSTACLES, WEATHERED_PROPS
 from megalith_landscapes import MODELS as MEGALITHS
+from object_finishes import IRONWORK, SLOTS
 
 builder = importlib.import_module("geometry-simplify")
 SOLID_ARTIFACTS = {"object_artifact_" + name for name in workshops()}
@@ -593,7 +594,8 @@ def build(job):
                            "object_loot_mages-chest", "object_pandoras-box", "object_loot_campfire",
                            "object_loot_supply-crates", "object_loot_travelers-wagon", "object_loot_corpse"}
     artifact = path.stem in SOLID_ARTIFACTS
-    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup or artifact
+    ironwork = path.stem in IRONWORK
+    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape or pickup or artifact or ironwork
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -607,6 +609,7 @@ def build(job):
     for surface in surfaces:
         if (pickup and (surface["material"] in ("Pickup_timber", "Pickup_matte")
                         or surface["material"] == "Pickup_metal" and path.stem != "object_pile_mercury")
+                or ironwork and surface["material"] in SLOTS
                 or landscape and surface["material"].lower() in ("fieldwork", "understory")
                 or path.stem.startswith("wild_") and surface["material"] == "setpiece_stone"):
             surface["quadrants"] = surface["landscape_atlas"] = True
@@ -663,7 +666,7 @@ def build(job):
         if complete and not (pool or crag):
             pins = projection_locks(surface, side, centre, misses) if misses else None
             fixed = (sum(len(s["indices"])//3 for s in surfaces if protected_surface(s))
-                     if grove or path.stem in WEATHERED_PROPS or pickup or artifact else None)
+                     if grove or path.stem in WEATHERED_PROPS or pickup or artifact or ironwork else None)
             levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins,
                                           fixed, scatter=fitted_cover)
             failures += extra

@@ -87,6 +87,7 @@
 | [793](#adr-793-distinct-scenery-on-ice-stone-circles-coal-lava-and-beaches-2026-12-27) | Distinct scenery on ice, stone circles, coal, lava and beaches (2026-12-27) | implemented |
 | [797](#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 | [798](#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
+| [800](#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1176,3 +1177,17 @@ with the ground slope to keep its outer coins above the terrain.
 The [camera review](../../docs/papers/pickup-rework/README.md) shows the treasure chest
 within the ordinary limit. Retire its individual exception under ADR-763. Keep existing
 object IDs, visits, rewards and the two distance reductions.
+
+### ADR-800: Gothic ironwork for removable guards and prisons (2026-12-27)
+
+**Status**: implemented. Extends ADR-798.
+
+Players need to recognise a removable obstacle, its condition and the way through at
+travel distance. Use paired ironbound posts with a coloured keyhole shield or a sealed
+writ. Keep the prison cage open to the elevated camera and place the lock on the side
+of the visit. Preserve the existing permanent gates, footprints and interactions.
+
+Reuse the [wagon material maps](../../docs/technical/asset-pipeline.md#guards-and-prisons)
+on the prepared meshes of these six sites. This keeps the lanterns independent of
+surface weathering and avoids additional texture sets. Check the [camera views](../../docs/papers/gothic-guards/README.md)
+and rider clearance after fitting and turning the models.

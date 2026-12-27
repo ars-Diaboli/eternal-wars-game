@@ -85,21 +85,24 @@ internal static class ObjectMaterials
         }
     }
 
-    // Only loose pickups use these UVs. Keep the original material recipes on mine products.
+    // Opt in only meshes unwrapped for these atlases. Permanent gates and mine products use tiled UVs.
     public static string? Atlas(string file) => file switch
     {
         "object_pile_ore.glb" or "object_pile_sulfur.glb" or "object_pile_crystal.glb" => "strata",
         "object_pile_lumber.glb" or "object_pile_mercury.glb" => "timber_relic",
         "object_chest.glb" or "object_loot_mages-chest.glb" or "object_pandoras-box.glb"
             or "object_loot_supply-crates.glb" or "object_loot_travelers-wagon.glb"
-            or "object_loot_campfire.glb" or "object_loot_corpse.glb" => "rural_timber_wagon_fields",
+            or "object_loot_campfire.glb" or "object_loot_corpse.glb"
+            or "object_border_guard_red.glb" or "object_border_guard_blue.glb"
+            or "object_border_guard_black.glb" or "object_border_guard_green.glb"
+            or "object_quest_guard.glb" or "object_prison.glb" => "rural_timber_wagon_fields",
         _ => null,
     };
 
     private static bool Applies(string file, string surface) => file switch
     {
         "object_pile_mercury.glb" => surface == "Pickup_timber",
-        _ => surface is "Pickup_matte" or "Pickup_metal" or "Pickup_timber",
+        _ => surface is "Pickup_matte" or "Pickup_metal" or "Pickup_timber" or "Timber" or "Weathered" or "Alloy",
     };
 
     private static BaseMaterial3D Paint(BaseMaterial3D source, Texture2D albedo, Texture2D normal, Texture2D orm)
@@ -108,10 +111,11 @@ internal static class ObjectMaterials
         copy.ResourceName = source.ResourceName;
         copy.AlbedoTexture = albedo;
         copy.NormalTexture = normal;
-        copy.NormalScale = source.ResourceName == "Pickup_metal" ? 0.38f : 0.8f;
+        var metal = source.ResourceName is "Pickup_metal" or "Alloy";
+        copy.NormalScale = metal ? 0.38f : 0.8f;
         copy.RoughnessTexture = orm;
         copy.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green;
-        copy.Roughness = source.ResourceName == "Pickup_metal" ? 0.54f : 0.96f;
+        copy.Roughness = metal ? 0.54f : 0.96f;
         copy.AOEnabled = true;
         copy.AOTexture = orm;
         copy.AOTextureChannel = BaseMaterial3D.TextureChannel.Red;

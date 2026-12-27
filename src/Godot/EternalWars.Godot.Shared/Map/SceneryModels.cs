@@ -211,19 +211,19 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                 ? FilesOf(ScreeFolder(scree), scree.Mesh).Take(1) : FilesOf(FolderOf(art), art.Model).Take(1));
         }
 
-        IncludePickupMaps(paths);
+        IncludeObjectMaps(paths);
         paths.UnionWith(paths.Where(p => p.EndsWith(".glb", StringComparison.Ordinal) && !_loaded.ContainsKey(p))
             .Select(SceneryLod.LevelsFor).OfType<string>().ToArray());
         return paths;
     }
 
-    private string? PickupPrefix(string file) => ObjectMaterials.Atlas(file) is { } name ? FinishPrefix(NatureFolder, name) : null;
+    private string? ObjectPrefix(string file) => ObjectMaterials.Atlas(file) is { } name ? FinishPrefix(NatureFolder, name) : null;
 
     // Include each atlas once, before the next viewer starts collecting region batches.
-    private void IncludePickupMaps(HashSet<string> paths)
+    private void IncludeObjectMaps(HashSet<string> paths)
     {
         foreach (var prefix in paths.Where(p => p.StartsWith(ObjectFolder, StringComparison.Ordinal) && !_loaded.ContainsKey(p))
-            .Select(p => PickupPrefix(p.GetFile())).OfType<string>().Distinct().ToArray())
+            .Select(p => ObjectPrefix(p.GetFile())).OfType<string>().Distinct().ToArray())
         {
             paths.Add(prefix + "_albedo.png");
             paths.Add(prefix + "_normal.png");
@@ -566,7 +566,7 @@ internal sealed partial class SceneryModels(int textures = ModelTextureSets.Full
                     if (path.StartsWith(ObjectFolder, StringComparison.Ordinal))
                     {
                         // LOD preparation gives this view a private mesh. Keep the fallback private too.
-                        var prefix = PickupPrefix(path.GetFile());
+                        var prefix = ObjectPrefix(path.GetFile());
                         if (mesh == instance.Mesh && prefix is not null) mesh = (Mesh)mesh.Duplicate();
                         ObjectMaterials.Apply(mesh, path.GetFile(), prefix, TakeResource);
                         foreach (var piece in LastingEffects.SiteParts(mesh))

@@ -2,7 +2,7 @@
 
 Every ADR, one line each, with the file that holds it. Find one by number here (or search `### ADR-NNN` under `memory-bank/decisions/`), then read only that entry.
 
-**Next free number: ADR-800**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
+**Next free number: ADR-801**. A new ADR goes at the bottom of its category file, with a row in that file's table and a row here. Accepted ADRs are not rewritten: a later ADR supersedes them, and the old one's status says so.
 
 ## Categories
 
@@ -28,7 +28,7 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [presentation-portraits.md](presentation-portraits.md) | Presentation decisions for portraits. | 91 |
 | [presentation-rendering.md](presentation-rendering.md) | Presentation decisions for rendering. | 60 |
 | [presentation-towns.md](presentation-towns.md) | Presentation decisions for towns. | 22 |
-| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 81 |
+| [presentation-world.md](presentation-world.md) | Presentation decisions for world. | 82 |
 
 ## All decisions
 
@@ -833,3 +833,4 @@ Every ADR, one line each, with the file that holds it. Find one by number here (
 | [797](presentation-world.md#adr-797-terrain-deposits-and-seasonal-farm-plots-2026-12-27) | presentation-world | Terrain deposits and seasonal farm plots (2026-12-27) | implemented |
 | [798](presentation-world.md#adr-798-materials-and-ground-contact-for-loose-resources-and-treasure-2026-12-27) | presentation-world | Materials and ground contact for loose resources and treasure (2026-12-27) | implemented |
 | [799](presentation-assets.md#adr-799-solid-map-artifacts-with-inventory-paint-2026-12-27) | presentation-assets | Solid map artifacts with inventory paint (2026-12-27) | implemented |
+| [800](presentation-world.md#adr-800-gothic-ironwork-for-removable-guards-and-prisons-2026-12-27) | presentation-world | Gothic ironwork for removable guards and prisons (2026-12-27) | implemented |

@@ -3,6 +3,7 @@ from functools import partial
 from math import cos, sin, tau
 
 from site_art import finish, m
+from site_ironwork import guard
 
 
 # Related key bows and lens cuts use the same polygon, in addition to colour.
@@ -13,7 +14,7 @@ families = {
     "black": ("262433", 10),
 }
 amber, ivory, ink = "e78b38", "e9cfa1", "28232d"
-gold, bronze, silver = "f5ca6d", "936839", "b6c4cd"
+gold, bronze = "f5ca6d", "936839"
 
 
 def disc(x, y, z, r, depth, pigment, n=12):
@@ -200,33 +201,13 @@ def gate_jamb(x, pigment):
     return x, .612, .171
 
 
-def pike_post(x, pigment):
-    m.rod((x, .076, -.016), (x, .772, -.016), .091, m.wood, 7)
-    for y in (.191, .376, .678):
-        m.rod((x, y, -.016), (x, y+.053, -.016), .108, m.iron, 8)
-    for i in (-1, 1):
-        z = i*.144
-        m.rod((x, .069, z), (x, .699, z), .033, m.oak, 6)
-        m.strip((x, .672, z), (x, .991, z), silver,
-                [(0, .029), (.316, .076), (1, .006)], 4)
-    m.strip((x, .235, .165), (x, .695, .165), pigment,
-            [(0, .041), (.33, .139), (.939, .139), (1, .086)], 8, aspect=.246)
-    return x, .496, .193
-
-
-def post(pigment, n, gate, quest=False):
-    """A permanent pair of dressed jambs or portable timber and split pikes.
-
-    The clear lane through both pairs survives a hero stopping on the tile.
-    """
+def gate(pigment, n, quest=False):
+    """Permanent dressed jambs leave a clear lane for a hero on the tile."""
     for s in (-1, 1):
         x = .35*s
         for i in range(3):
             m.box(x, i*.052, 0, .248-.014*i, .058, .558-.061*i, m.pick(m.granite), .018)
-        socket = gate_jamb(x, pigment) if gate else pike_post(x, pigment)
-        badge(*socket, pigment, n, quest)
-        if not gate:
-            jewel(x, -.017, .733, .109, pigment, n)
+        badge(*gate_jamb(x, pigment), pigment, n, quest)
     # A flush sill, with colour visible between the posts from either side.
     for j in (-1, 1):
         for i in range(6):
@@ -306,8 +287,8 @@ def lean_to():
 
 
 MODELS = {
-    "quest.guard": partial(post, amber, 8, False, quest=True),
-    "quest.gate": partial(post, amber, 8, True, quest=True),
+    "quest.guard": partial(guard, amber, 8, quest=True),
+    "quest.gate": partial(gate, amber, 8, quest=True),
     "sign": sign,
     "loot.lean-to": lean_to,
 }
@@ -315,5 +296,5 @@ for colour, (tint, sides) in families.items():
     MODELS["keymaster."+colour] = partial(tent, tint, sides)
     MODELS["magi.window."+colour] = partial(window, tint, sides)
     MODELS["magi.eye."+colour] = partial(eye, tint, sides)
-    MODELS["border.gate."+colour] = partial(post, tint, sides, True)
-    MODELS["border.guard."+colour] = partial(post, tint, sides, False)
+    MODELS["border.gate."+colour] = partial(gate, tint, sides)
+    MODELS["border.guard."+colour] = partial(guard, tint, sides)

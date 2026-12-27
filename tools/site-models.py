@@ -41,8 +41,23 @@ def surfaces():
     return p, ns, colors, slots, uv
 
 
+def ironwork_uv(p, ns, slots, uv):
+    """Keep the grain upright on walls and leave a gutter for filtered atlas samples."""
+    axis = np.argmax(abs(ns), axis=1)[:, None]
+    projected = np.stack((np.where(axis == 0, p[..., 2], p[..., 0]),
+                          np.where(axis == 1, p[..., 2], -p[..., 1])), axis=-1)
+    for slot, centre in (("Timber", (.25, .25)), ("Alloy", (.75, .25)), ("Weathered", (.75, .75))):
+        mask = slots == slot
+        if mask.any():
+            faces = projected[mask]
+            lo, hi = faces.min(axis=(0, 1)), faces.max(axis=(0, 1))
+            uv[mask] = centre + (faces-(lo+hi)*.5)*(.44/max(hi-lo))
+
+
 def export(folder, name, town):
     p, ns, colors, slots, uv = surfaces()
+    if name in object_finishes.IRONWORK:
+        ironwork_uv(p, ns, slots, uv)
     span = np.ptp(p, axis=(0, 1))
     if not np.isfinite(p).all() or np.max(span) > (7 if town else 3) or len(p) > (20000 if town else 12000):
         raise ValueError(f"{name}: check geometry ({len(p)} triangles)")

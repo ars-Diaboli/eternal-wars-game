@@ -182,6 +182,11 @@ creatures and buildings, heraldic player colours, iconic map objects).
   pickups retain their tier shapes (ADR-592). Give [scrolls, weapons, rings and orbs](../../papers/artifact-depth/README.md)
   physical depth. Show rolled ends, bevelled cutting edges, open bands and curved glass above a separate mount.
   Keep the inventory painting on these forms so players can recognise the same item from either view (ADR-799).
+- **Removable guards and prisons** (ADR-800). Leave daylight between the ironbound posts.
+  Pair the lantern colour with a gilded shield showing the key bow in silhouette. Red uses a
+  triangle, blue a square, green a hexagon and black a decagon. Give the quest guard a peaked
+  hood, amber light and parchment with a red wax seal. Keep the prison's curved ribs open above
+  the cell and the brass padlock facing the approach. Check the [six sites at travel zoom](../../papers/gothic-guards/README.md).
 - **The week's light** (ADR-489): the adventure map is lit by the day of the week, a look only: day 1 dawn (a low rose sun in the east,
   mist in the valleys), day 2 morning, days 3–5 full day, day 6 a golden afternoon, day 7 dusk (a low orange sun in the west, a violet
   sky, fireflies over grass, forest and marsh). A new day's light eases in over 3 s. The underground keeps one steady light.
