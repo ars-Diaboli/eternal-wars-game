@@ -136,7 +136,7 @@ public partial class AtmosphereView : Node3D
             {
                 var history = _history = new MapMistHistory(_environment, strategy);
                 var viewport = strategy.GetViewport();
-                var aa = _antialiasing = new MapAntialiasing(strategy, viewport);
+                var aa = _antialiasing = new MapAntialiasing(strategy, viewport, context);
                 this.WhileInTree(() =>
                 {
                     strategy.Moved += aa.CameraMoved;

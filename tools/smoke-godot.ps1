@@ -207,6 +207,10 @@ $scenarios = @(
     @{ Name = 'game-battle-reach-only'; App = 'EternalWars.Game'; Frames = 38; Map = $battleMap; Seed = 42
        Settings = '{"interface":{"battleGrid":false,"battleReach":true}}'
        Input = '3:key:Enter;10:key:Right' },
+    # Compare the stars left of the hero over hidden ground and past the cliff during rotation (21) and at rest (41).
+    @{ Name = 'game-fog-stars'; App = 'EternalWars.Game'; Frames = 42; Fps = 30; Seed = 42; Map = $pickupsMap
+       Settings = '{"interface":{"graphics":"High","scaling":"Fixed"}}'
+       Input = '3:key:Enter;8:key:Tab;12:expect:End turn;14:hold:E,10,camera' },
     # A shot's penalty beside the cursor (ADR-553), the cursor drawn into the frames (--show-cursor): the step into the imps opens the battle,
     # the footmen wait; the pointer over each imp stack in turn while the archers act shows the bow with the share of its damage the shot
     # keeps on the cursor's badge (5/8 past the boulders, 3/8 and 1/2 with the broken arrow behind the rock).

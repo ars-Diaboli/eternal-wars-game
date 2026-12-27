@@ -7,7 +7,7 @@ using Godot;
 namespace EternalWars.Godot.Shared.Map;
 
 /// <summary>Scope Forward+ temporal history and resolution to the active adventure camera (ADR-723, ADR-725).</summary>
-internal sealed class MapAntialiasing(StrategyCamera camera, Viewport viewport)
+internal sealed class MapAntialiasing(StrategyCamera camera, Viewport viewport, MapViewContext context)
 {
     private readonly MapResolution _resolution = new();
     private readonly bool _integrated = RenderingServer.GetVideoAdapterType() == RenderingDevice.DeviceType.IntegratedGpu;
@@ -53,6 +53,7 @@ internal sealed class MapAntialiasing(StrategyCamera camera, Viewport viewport)
         if (viewport.Scaling3DMode != mode) viewport.Scaling3DMode = mode;
         ApplyScale();
         if (!_fsr) Enable(_visible && _atmosphere && _level.Occlusion && !LaunchArguments.NoMapTaa);
+        context.UpdateTemporalView(_enabled || _fsr ? camera : null);
     }
 
     public void Release() => Configure(false, false, _level, MapScaling.Fixed);
@@ -107,6 +108,7 @@ internal sealed class MapAntialiasing(StrategyCamera camera, Viewport viewport)
     {
         if (_cinematic != camera.Cinematic) Resize();
         if (!_enabled && !_fsr) return;
+        context.UpdateTemporalView(camera);
         var pose = camera.GetCameraTransform();
         if (camera.Fov != _fov || pose.Origin.DistanceSquaredTo(_pose.Origin) > 16f ||
             pose.Basis.Z.Dot(_pose.Basis.Z) < 0.98f) Invalidate();

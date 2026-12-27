@@ -47,6 +47,15 @@ public sealed class MapViewContext(GameState state, IEventSubscriber events, Pla
     // All levels of the Low adventure view sample the same decorative sky and cliff cells.
     internal EdgeFogField? EdgeField { get; set; }
 
+    internal Camera3D? TemporalCamera { get; private set; }
+    internal event Action? TemporalViewChanged;
+
+    internal void UpdateTemporalView(Camera3D? camera)
+    {
+        TemporalCamera = camera;
+        TemporalViewChanged?.Invoke();
+    }
+
     public bool AtmosphereEnabled
     {
         get => _atmosphere;

@@ -52,6 +52,10 @@ public partial class FogView : Node3D
 
     internal void ReleaseResources()
     {
+        _context.TemporalViewChanged -= UpdateStars;
+        _stars?.QueueFree();
+        _stars = null;
+        _released = true;
         ReleaseEdgeField();
         _screen.MaterialOverride = null;
         AdventureMapView.Replace(_screen, null);
@@ -63,6 +67,9 @@ public partial class FogView : Node3D
     }
 
     private ShaderMaterial _material = null!;
+    private CanvasLayer? _stars;
+    private ShaderMaterial? _starMaterial;
+    private bool _released;
     private MeshInstance3D _screen = null!;
     private bool _canCacheEdge;
     private bool _edgeCached;
@@ -141,6 +148,8 @@ public partial class FogView : Node3D
             {
                 context.ViewerChanged += Snap;
                 context.FogLookChanged += ApplyLook;
+                context.TemporalViewChanged += UpdateStars;
+                UpdateStars();
                 context.GroundQualityChanged += ApplyEdgeQuality;
                 ApplyEdgeQuality();
             },
@@ -148,6 +157,7 @@ public partial class FogView : Node3D
             {
                 context.ViewerChanged -= Snap;
                 context.FogLookChanged -= ApplyLook;
+                context.TemporalViewChanged -= UpdateStars;
                 context.GroundQualityChanged -= ApplyEdgeQuality;
             });
         this.SubscribeWhileInTree<TilesRevealed>(context.Events, e =>
@@ -236,6 +246,7 @@ public partial class FogView : Node3D
     /// <summary>Shown again (its level): a mask that changed while hidden is uploaded before the frame is drawn.</summary>
     public override void _Notification(int what)
     {
+        if (what == NotificationVisibilityChanged && _material is not null && !_released) UpdateStars();
         if (what == NotificationVisibilityChanged && _snapPending && IsVisibleInTree())
         {
             SnapNow();
@@ -267,6 +278,37 @@ public partial class FogView : Node3D
         _edgeCached = enabled;
         _material.SetShaderParameter("edge_field", enabled ? _context.EdgeField!.Texture : default(Variant));
         _material.SetShaderParameter("use_edge_cache", enabled);
+        _starMaterial?.SetShaderParameter("edge_field", enabled ? _context.EdgeField!.Texture : default(Variant));
+        _starMaterial?.SetShaderParameter("use_edge_cache", enabled);
+    }
+
+    private void UpdateStars()
+    {
+        // CanvasLayer does not inherit the 3D level's visibility.
+        var camera = _context.TemporalCamera;
+        var active = camera is not null && _context.FogLook == FogLook.Dark && IsVisibleInTree();
+        if (!active && _stars is null) return;
+        if (_stars is null)
+        {
+            _starMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shared/shaders/map_stars.gdshader") };
+            foreach (var key in new[] { "fog_mask", "fog_reach", "mask_size", "ground_y", "edge_field", "use_edge_cache", "framed" })
+                _starMaterial.SetShaderParameter(key, _material.GetShaderParameter(key));
+            _stars = new CanvasLayer { Name = "MapStars", Layer = -99, Visible = false };
+            var quad = new ColorRect { Material = _starMaterial, MouseFilter = Control.MouseFilterEnum.Ignore };
+            quad.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            _stars.AddChild(quad);
+            AddChild(_stars);
+        }
+
+        if (active != _stars.Visible)
+        {
+            _stars.Visible = active;
+            _material.SetShaderParameter("defer_stars", active);
+        }
+        if (!active) return;
+        var lens = camera!.GetCameraProjection();
+        _starMaterial!.SetShaderParameter("half_extent", new Vector2(1f / lens.X.X, 1f / lens.Y.Y));
+        _starMaterial.SetShaderParameter("camera_world", camera.GetCameraTransform());
     }
 
     private void ApplyLook()
@@ -282,6 +324,8 @@ public partial class FogView : Node3D
         _material.SetShaderParameter("fog_art", artwork is null ? default(Variant) : GD.Load<Texture2D>(TextureFolder + artwork));
         _material.SetShaderParameter("has_nebula_texture", _context.FogLook == FogLook.Dark && artwork is not null);
         _material.SetShaderParameter("framed", _context.MapEdge == MapEdgeStyle.OrnamentalFrame);
+        _starMaterial?.SetShaderParameter("framed", _context.MapEdge == MapEdgeStyle.OrnamentalFrame);
+        if (IsInsideTree()) UpdateStars();
     }
 
     /// <summary>
