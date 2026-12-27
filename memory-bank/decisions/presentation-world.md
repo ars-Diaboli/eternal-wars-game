@@ -82,6 +82,7 @@
 | [788](#adr-788-blighted-landscapes-burial-grounds-and-fitted-tree-crowns-2026-12-27) | Blighted landscapes, burial grounds and fitted tree crowns (2026-12-27) | implemented |
 | [789](#adr-789-weathered-relics-shorelines-settlements-and-large-remains-2026-12-27) | Weathered relics, shorelines, settlements and large remains (2026-12-27) | implemented |
 | [790](#adr-790-travel-geometry-for-walkable-ground-cover-2026-12-27) | Travel geometry for walkable ground cover (2026-12-27) | implemented |
+| [791](#adr-791-landscape-details-and-faction-trades-at-travel-zoom-2026-12-27) | Landscape details and faction trades at travel zoom (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1107,3 +1108,15 @@ profiles where needed and preserve the original footprint, ground contact and ad
 bindings. Retain the intake limits, the 2 px² review and the minimum saving per switch.
 Restore disconnected pieces around failed silhouette samples before discarding an entire cut.
 See the [comparison and measurements](../../docs/papers/ground-cover-geometry/README.md).
+
+### ADR-791: Landscape details and faction trades at travel zoom (2026-12-27)
+
+**Status**: implemented. Extends ADR-752, ADR-774 and ADR-783.
+
+Give decorative settlements a working yard, two houses and a trade building. Distinguish the
+workshops by their equipment while retaining the faction profiles used on other sites. Shape
+the surrounding geology, snow, plant growth and traces of animals to read at travel zoom.
+Repeated piles and unsupported benches obscured their purpose in the [camera review](../../docs/papers/landscape-workshops/README.md).
+Keep the existing placement, material sets and triangle limits. Protect the texture regions
+on both [distance reductions](../../docs/technical/asset-pipeline.md#landscapes-and-faction-workshops)
+since a silhouette match alone can still smear wood across rock or water.

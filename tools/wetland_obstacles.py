@@ -3,7 +3,7 @@ from math import cos, sin, tau
 
 import numpy as np
 
-from marsh_plants import GREEN, canopy, knees, pads, rushes
+from marsh_plants import canopy, knees, pads, rushes
 from obstacle_parts import BARK, FLINT, MOSS, PEAT, UP, paint, radial
 from woodland_obstacles import fallen, fungus, nest, roots, snag
 
@@ -81,38 +81,15 @@ def masonry(s, k):
 
 def planting(s, k):
     u = s.u
-    if k == 'tidal_rice':
-        # A breached bund and wading gaps between irregular groups of panicles.
-        for j in (-1, 1):
-            for i in range(3):
-                s.rock([j*.72,-.209,(i-1)*.52], (.14,.32,.384), PEAT, 'soil', n=13)
-        for i in range(5):
-            for j in range(5):
-                if (i,j) in ((0,3),(2,0),(3,2)):
-                    continue
-                rushes(s, [(i-2)*.253+u(-.042,.042),-.051,(j-2)*.261+u(-.06,.06)],
-                       u(.327,.518), count=7, species='rice')
-        for j in range(4):
-            x = -.69+j*.46
-            s.tube([[x,-.16,-.71],[x+u(-.08,.04),u(.223,.378),-.71]], [.031,.024], n=7, split=.023)
-        ledge(s, [0,.139,-.702], 1.44,.04,.063, timber=True, lean=.011)
-    elif k == 'tidal_lotus':
-        pads(s, 0, 0, 12, .33, .021, seed=True)
-    else:
-        species = {'papyrus_bar': 'papyrus', 'pickerel_marsh': 'pickerel', 'rush_spit': 'sedge',
-                   'reed_crescent': 'reed', 'windrush': 'reed', 'tidal_silt': 'sedge',
-                   'tidal_arrowhead': 'arrow'}[k]
-        count = 3 if k == 'tidal_arrowhead' else 11 if species in ('papyrus','pickerel') else 17
-        for j in range(count):
-            x = j/(count-1)-.5
-            z = x*x*1.38-.16 if k == 'reed_crescent' else u(-.18, .18)
-            p = [x*(.58 if species == 'arrow' else 1.492), -.042, z]
-            h = (.647-.384*abs(x))*u(.51, 1.33)
-            rushes(s, p, h, count=2 if species == 'arrow' else 7 if k == 'windrush' else 8,
-                   species=species, wind=.245 if k == 'windrush' else u(-.089, .095))
-        if k == 'tidal_silt':
-            for j in range(7):
-                s.rock([u(-.61,.62),-.152,u(-.11,.09)], (.35,.271,.155), PEAT, 'soil', n=12)
+    species = {'papyrus_bar': 'papyrus', 'pickerel_marsh': 'pickerel', 'rush_spit': 'sedge',
+               'reed_crescent': 'reed', 'windrush': 'reed'}[k]
+    count = 11 if species in ('papyrus', 'pickerel') else 17
+    for j in range(count):
+        x = j/(count-1)-.5
+        z = x*x*1.38-.16 if k == 'reed_crescent' else u(-.18, .18)
+        h = (.647-.384*abs(x))*u(.51, 1.33)
+        rushes(s, [x*1.492, -.042, z], h, count=7 if k == 'windrush' else 8,
+               species=species, wind=.245 if k == 'windrush' else u(-.089, .095))
 
 
 def build(s):
@@ -171,7 +148,7 @@ def build(s):
                 s.tuft(v+UP*(h-.059), .24,.269, 9)
         if k.startswith('lotus'):
             pads(s, 0, .28, 17,.471,.021)
-    elif k in plants or k.startswith('tidal_'):
+    elif k in plants:
         planting(s, k)
     elif k in ('flood_weir','root_raft','snag_jam'):
         for j in range(5 if k == 'root_raft' else 8):

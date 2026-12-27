@@ -4,7 +4,7 @@ from math import cos, sin, tau
 import numpy as np
 
 from farm_scenery import bark, radial, soil, vec
-from landscape_finish import bank, grass, spray
+from landscape_finish import bank, grass
 from organic_surface import island
 from rural_vehicles import beam, dark, oak, rope
 from scenery_parts import unit, up
@@ -77,59 +77,81 @@ def litter(p, foot, r, count):
 
 
 def exposed(p):
-    for s in (-1, 1):
-        bank(p, s*.61, 0, .194, .24, .203, soil)
-        litter(p, vec([s*.53, .014, .146]), .201, 16)
-    for k in range(4):
-        path = []
-        for i in range(13):
-            t = i/12
-            a = tau*t/2
-            path.append(vec([.662*cos(a)+.113*sin(6*t+k),
-                             (.497-.051*k+.105*cos(9*t+2*k)+.088*sin(5*t))*sin(a)+.03,
-                             .051*(k-1.6)+.156*sin(8*t+2*k)]))
-        radii = [(.048+.044*cos(i*.53)**2)*(1-.155*k)*(1.36-.81*i/12) for i in range(13)]
-        branch(p, path, radii, bark if k%2 else dark*1.55, 9)
-        for i in (2, 4, 7, 9, 11):
-            a = path[i]
-            b = a+vec([.078*cos(i), -.117, .067])
-            c = b+vec([.113*sin(i+k), -.124, .035])
-            p.stem(a, b, .034, dark, 6, .024)
-            p.stem(b, c, .026, bark, 5, .011)
-            p.stem(b, b+vec([.079, -.106, -.077]), .019, dark, 4, .005)
-            if (i+k)%2:
-                p.stem(c, vec([c[0]+.087, 0, c[2]]), .014, bark, 4, .004)
-            if k < 2:
-                q = a+up*radii[i]*.86
-                p.tuft(q, [.093, .043, .066], moss, 6, 3, .39)
-                spray(p, q, radial(i)+up*.48, .179, moss, 7)
-                grass(p, q, .094, 12)
+    """A wind-scoured bole forks above the exposed roots. Keep a single arch of air below."""
+    for x, z, r in ((-.536, -.026, .282), (.613, .03, .176)):
+        bank(p, x, z, r, .235, r*.82, soil)
+        litter(p, vec([x, .014, z+.123]), .192, 22)
+        grass(p, vec([x*.78, .023, .16]), .182, 13)
+    # Flared heel and a strong off-centre bend. The thinner roots turn back into the bank.
+    path = list(map(vec, [(-.648, .032, -.03), (-.574, .207, .013), (-.486, .398, -.059),
+                          (-.329, .446, -.064), (-.194, .473, .012), (.02, .461, .093),
+                          (.24, .394, .052), (.348, .358, .002), (.459, .194, .024),
+                          (.617, .132, .105), (.722, .016, .096)]))
+    rows = branch(p, path, [.181, .159, .143, .121, .108, .096, .082, .076, .062, .046, .022],
+                  bark, 15)
+    for i, start in enumerate((1, 2, 4, 6, 7, 8)):
+        sign = -1 if i < 3 else 1
+        q = path[start]
+        d = vec([sign*.092, -.173, (-1)**i*.167])
+        a = q+d*.637
+        b = a+d*.529+vec([-.071*sign, -.067, .031])
+        c = vec([sign*(.482+.057*(i%3)), .114, b[2]])
+        tip = vec([c[0]+sign*.116, .008, c[2]-.054])
+        branch(p, [q, a, b, c, tip], [.088, .079, .053, .041, .013], dark*1.72, 8)
+        for t in (.11, .43, .83):
+            root = a+t*(b-a)
+            bend = root+vec([sign*.094, -.071, -.032])
+            end = bend+vec([-.036, -.163, .066])
+            branch(p, [root, bend, end], [.026, .017, .004], bark, 5)
+    for i in (2, 3, 5, 6, 9):
+        q = max((v[0] for v in rows[i]), key=lambda v: v[1])
+        for k in range(3):
+            off = radial(k*2.4+i)
+            p.tuft(q+off*.041, [.081, .034, .047], moss, 6, 3, .286)
+        grass(p, q, .087, 9)
+    for k in (3, 7):
+        a = path[k]
+        b = a+vec([.104, -.131, .022])
+        c = b+vec([-.057, -.071, .06])
+        branch(p, [a, b, c], [.041, .026, .01], dark, 6, True)
+        for i in range(4):
+            q = b+(c-b)*i*.25
+            p.stem(q, q+vec([.028*cos(i), -.132, .035*sin(i)]), .009, bark, 4, .003)
 
 
 def split(p):
-    base = vec([-.423, 0., 0.])
-    path = [base+vec([.093*t+.031*sin(4*t), .697*t, .036*sin(5*t)]) for t in np.linspace(0, 1, 7)]
-    rows = branch(p, path, [.274, .227, .204, .195, .191, .176, .164], dark*1.42, 19, True)
-    for i in range(9):
-        d = radial(i*tau/9)
-        branch(p, [path[2], base+d*.204+up*.081, base+d*.329], [.103, .077, .018], bark, 6)
-        start = i%3
-        for j in range(start, 5):
-            p.stem(rows[j][2*i][0], rows[j+1][2*i][0], .017, dark*.69, 4, .012)
-        if i%2:
-            q = rows[3][2*i][0]
-            spray(p, q, d+up*.62, .168, moss, 9)
-    fall = [vec([-.293+t*1.048, .132+.293*(1-t)**2, -.027+.063*sin(t*4)]) for t in np.linspace(0, 1, 8)]
-    branch(p, fall, np.linspace(.148, .106, 8), bark, 14, True)
+    """The lightning scar peels back in long pale strips along the blackened trunk."""
+    base = vec([-.448, 0., 0.])
+    char = vec([.058, .042, .027])
+    path = [base+vec([.089*t+.034*sin(4*t), .638*t, .034*sin(5*t)]) for t in np.linspace(0, 1, 8)]
+    rows = branch(p, path, [.253, .227, .204, .195, .191, .162, .154, .138], char, 19, True)
+    for i in range(8):
+        d = radial(i*tau/8)
+        branch(p, [path[3], base+d*.172+up*.083, base+d*.273, base+d*.339],
+               [.102, .077, .042, .013], dark, 7)
+        a = path[5]+d*.093
+        tip = a+d*.062+up*(.334+.091*sin(i*1.6))
+        branch(p, [a, a+d*.041+up*.216, tip], [.065, .049, .006], char if i%2 else dark, 6)
+        for j in range(2, 6):
+            p.stem(rows[j][2*i][0], rows[j+1][2*i][0], .019, char*.62, 4, .012)
+    for i in range(4):
+        offset = vec([.082-i*.068, 0., .142])
+        a = path[2]+offset+vec([.066, 0., 0.])
+        b = path[5]+offset
+        tip = b+vec([-.019, .145+.075*i, .044])
+        branch(p, [a, b, tip], [.036, .026, .004], sap*(.89-.11*i), 5)
+    fall = [vec([-.292+t*1.046, .109+.342*(1-t)**2, -.042+.075*sin(t*4)]) for t in np.linspace(0, 1, 9)]
+    branch(p, fall, np.linspace(.148, .091, 9), dark*1.476, 14, True)
     for i in (2, 4, 5):
         q = fall[i]
-        branch(p, [q, q+vec([.027, .121, .083]), q+vec([.132, .233, .117])],
-               [.059, .037, .025], dark, 6, True)
+        branch(p, [q, q+vec([.027, .121, .083]), q+vec([.132, .238, .117])],
+               [.059, .037, .025], char, 6, True)
         for j in range(4):
             p.tuft(q+vec([.083*sin(j), .089, .071*cos(j)]), [.082, .049, .064], moss, 5, 2, .34)
-    for x in (-.44, .208, .554):
-        litter(p, vec([x, .011, .122]), .194, 19)
-        grass(p, vec([x, .015, .104]), .179)
+    for x in (-.443, .206, .554):
+        bank(p, x, .011, .221, .183, .091, soil)
+        litter(p, vec([x, .017, .131]), .193, 22)
+        grass(p, vec([x, .011, .156]), .214)
 
 
 def fungus(p, foot, h, pigment, morel=False):

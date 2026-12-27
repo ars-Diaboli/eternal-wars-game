@@ -289,151 +289,325 @@ def sloping_rack(p, x, start, end, width, count, colour):
     for i in range(3):
         at = a+(b-a)*(.093+.394*i)
         stand(p, x, at[2], width, at[1]-.061)
+    for sign in (-1, 1):
+        brace = side*(x+sign*width*.535)
+        beam(p, brace+vec([0, .051, -.571]), brace+vec([0, (a[1]+b[1])*.5, -.062]),
+             .067, .055, oak)
+        for t in (.093, .487, .881):
+            point = a+(b-a)*t+side*(sign*width*.535)+up*.048
+            beam(p, point-up*.1, point+up*.112, .124, .103, iron)
+            p.stem(point, point+side*.083*sign, .027, slate*.53, 6, cap=True)
+
+
+def gear(p, centre, radius, count, broken=False):
+    """A braced, iron-shod wheel in the YZ plane. One damaged felloe exposes the spokes."""
+    for i in range(count):
+        a = i*tau/count
+        ray = forward*cos(a)+up*sin(a)
+        rim = centre+ray*radius
+        chord = centre+(forward*cos(a+tau/count)+up*sin(a+tau/count))*radius
+        beam(p, centre, rim, .067, .043, oak*.89)
+        if not broken or i != 2:
+            beam(p, rim, chord, .071, .079, oak*p.rng.uniform(.7, 1.16))
+            beam(p, centre+(rim-centre)*1.088, centre+(chord-centre)*1.088, .081, .021, iron)
+        p.stem(rim, rim+side*(.139 if broken else .063), .027, bark if broken else slate*.61, 6, cap=True)
+    turned(p, centre, side, [(-.079, .091), (.081, .097), (.093, .068), (.127, .068)], iron*2, 12, True)
 
 
 def rimstone(p, x, z, width, depth, height, phase):
     """Undercut scalloped terraces with mineral staining below a pale calcite rim."""
     origin = vec([x, 0., z])
     outline = []
-    for i in range(37):
-        a = i*tau/37
-        r = 1+.17*sin(3*a+phase)+.101*cos(7*a)+.052*sin(13*a+phase)
+    for i in range(41):
+        a = i*tau/41
+        r = 1+.132*sin(3*a+phase)+.076*cos(7*a)+.038*sin(13*a+phase)
         outline.append(vec([width*cos(a), 0., depth*sin(a)])*r)
     last = []
-    for t, ratio, colour in ((0, 1.18, slate*.42), (.46, .97, umber), (.77, 1.05, ashlar*.52),
-                             (.94, 1., bone*.63), (1, .925, chalk), (.79, .852, ashlar*.67)):
-        ring = [origin+d*ratio+up*height*t for d in outline]
+    stain = [sin(3*phase+i*1.41)+.62*cos(i*2.9) for i in range(len(outline))]
+    # Keep the water line continuous. Fins of calcite swell outward over dark runoff.
+    for t, ratio, relief, colour in ((0, 1.17, .01, slate*.42), (.37, .98, .078, umber*.75),
+                                      (.77, 1.04, .053, ashlar*.57), (.84, 1.055, .048, bone*.51),
+                                      (.96, 1., .021, ashlar*.82), (1, .932, .016, chalk),
+                                      (.86, .872, 0, ashlar*.67), (.86, .671, 0, wet*1.29)):
+        ring = [origin+d*(ratio+k*relief)+up*height*(t+relief*k) for d, k in zip(outline, stain)]
         if last:
             for i, point in enumerate(ring):
-                p.face([last[i-1], ring[i-1], point, last[i]], colour*p.rng.uniform(.763, 1.081))
+                p.face([last[i-1], ring[i-1], point, last[i]], colour*(.92+stain[i]*relief*3))
         last = ring
     for i, point in enumerate(last):
-        p.face([last[i-1], origin+up*(height*.79), point], wet*.93)
+        p.face([last[i-1], origin+up*(height*.86), point], wet*.86)
+        v, n, uv, _ = p.vertices[-2]
+        p.vertices[-2] = v, n, uv, wet*.38
 
 
 def flute(p, foot, h, r, fungal=False):
-    """Bent, ribbed growths. The narrow bore stays dark inside the torn rim."""
+    """Curl a fungal lip over its gills, or break a mineral column across the grain."""
     rng = p.rng
     phase = rng.random()*tau
-    lean = radial(phase)*h*rng.uniform(.07, .29)
-    rim = [rng.uniform(.82, 1.17) for _ in range(13)]
-    palette = [slate*.43, umber, rust, bone*.59] if fungal else [slate*.73, ashlar*.64, chalk, bone*.76]
+    lean = radial(phase)*h*rng.uniform(.08, .231)
+    count = 13 if fungal else 23
+    rim = [rng.uniform(.838, 1.16) for _ in range(count)]
+    if fungal:
+        profile = [(0, 1.29, slate*.37), (.43, .47, umber), (.74, .55, rust),
+                   (.87, .92, ashlar*.61), (.94, 1.18, bone*.64), (1, 1.12, umber*1.48),
+                   (.933, .861, rust*.76), (.654, .39, soot*.39)]
+    else:
+        profile = [(0, 1.45, slate*.42), (.23, 1.1, ashlar*.51), (.26, 1.16, ashlar*.66),
+                   (.58, .92, slate*.97), (.67, .81, ashlar*.7), (.684, .889, chalk*.82),
+                   (.952, .838, ashlar*.86), (1, .752, chalk), (1.01, .22, bone*.64)]
     last = []
-    for t, width, index in [(0, 1.57, 0), (.19, 1.04, 1), (.59, .54, 2),
-                            (.86, .65, 2), (1, .89, 3), (1, .61, 2), (.68, .39, 0)]:
+    for t, width, colour in profile:
         row = []
         for i, factor in enumerate(rim):
-            d = radial(i*tau/13+phase+t*.32)
-            pos = foot+lean*t*t+d*width*r*factor+up*h*t*(1+(factor-1)*t*.63)
+            a = i*tau/count+phase
+            d = radial(a+t*.17)
+            warp = (.073*sin(3*a)+.065*cos(a)) if fungal else (.15*cos(a)+.38*(factor-1))
+            pos = foot+lean*t*t+d*width*r*factor+up*h*t*(1+warp*t*min(1, width*1.53))
             row.append(pos)
         if last:
             for j, v in enumerate(row):
-                p.face([last[j-1], row[j-1], v, last[j]], palette[index]*rim[j]**2)
+                p.face([last[j-1], row[j-1], v, last[j]], colour*rim[j]**2)
         last = row
+    centre = np.mean(last, axis=0)
     for i, v in enumerate(last):
-        p.face([v, last[i-1], foot+lean*.34+up*h*.61], soot*.21)
+        p.face([v, last[i-1], centre], soot*.21 if fungal else chalk*.86)
+
+
+def selenite(p, base, direction, width, length, colour):
+    """Tabular crystals with long cleavage planes and a sloping chisel edge."""
+    across = unit(np.cross(direction, up))
+    depth = np.cross(direction, across)
+    rings = []
+    for t, scale in ((0, .88), (.27, 1), (.91, .94), (1, .76)):
+        row = [base+width*scale*(across*x+depth*z)+direction*(t*length+width*x*t*.76)
+               for x, z in ((-.95, -.2), (-.68, -.42), (.97, -.22),
+                            (1, .13), (.42, .437), (-1, .16))]
+        if rings:
+            for i, v in enumerate(row):
+                p.face([rings[-1][i], v, row[i-1], rings[-1][i-1]],
+                       colour*(.44+.51*t)*(.81+.166*(i%3)))
+        rings.append(row)
+    for i in range(2, 6):
+        p.face([row[0], row[i-1], row[i]], colour*1.26)
+
+
+def drapery(p):
+    """A folded sheet of flowstone with rusty growth bands and a wavering crest."""
+    last = []
+    for t, offset, colour in ((0, .096, slate*.42), (.19, .035, ashlar*.57), (.35, .038, chalk*.65),
+                              (.371, .017, umber*1.22), (.39, .027, ashlar), (.733, .014, chalk),
+                              (.779, .019, ashlar*.79), (1, 0, bone*.68)):
+        row = []
+        for i in range(91):
+            x = (i-45)/56
+            a = .73*i+1.23*sin(.251*i)+.638*cos(.417*i)+t*(.536+.63*sin(.137*i))
+            h = 1.053+.273*cos(5.2*x-2)+.121*cos(9.4*x)+.089*sin(a)
+            z = (.083+.044*sin(.254*i))*cos(a)+.097*sin(x*5+.42*t)
+            row.append(vec([x+.029*sin(a)*t, h*t, z+offset]))
+        if last:
+            for i in range(1, len(row)):
+                p.face([last[i-1], last[i], row[i], row[i-1]], colour*(.88+.151*sin(i*.8)))
+        last = row
+    for i in range(12):
+        x = .131*(i-5.5)
+        p.rock(x, .099*sin(x*5), .176, .208, .43+.329*cos(5.2*x-2), "strata", .047, sides=7)
+
+
+def bracket(p, origin, r, turn):
+    """Half fans of bracket fungus with a pale growing edge over a recessed pore surface."""
+    last = []
+    for t, radius, colour in ((-.29, .116, ashlar*.62), (-.12, .932, bone*.63), (.021, 1., chalk),
+                              (.097, .891, umber*1.71), (.176, .617, rust*.84), (.226, .319, dark)):
+        ring = []
+        for i in range(14):
+            a = tau*(i/13*.636-.068)
+            d = radial(a+turn)
+            ring.append(origin+r*(d*radius*(1+.064*sin(7*a)+.123*cos(3*a))+
+                                  up*(t+radius*(.082*cos(4*a)+.093*sin(2*a)))))
+        if last:
+            for i in range(1, len(ring)):
+                p.face([last[i-1], ring[i-1], ring[i], last[i]], colour)
+        last = ring
+    for i in range(1, len(last)):
+        p.face([last[i], last[i-1], origin+up*r*.24], bark)
+
+
+def ochre_drain(p):
+    """Cut one meandering channel with iron precipitate deposited along both banks."""
+    profile = ((-.35, 0, slate*.35), (-.279, .143, slate*.88), (-.229, .18, ashlar*.68),
+               (-.181, .116, rust*1.65), (-.143, .079, clay*1.88), (-.082, .067, rust),
+               (0, .067, wet*.63), (.073, .067, wet), (.118, .068, rust*.74),
+               (.154, .102, clay*1.62), (.209, .147, rust*.91), (.278, .129, slate*.83),
+               (.327, 0, slate*.64))
+    last = []
+    for i in range(25):
+        x = (i-12)*.078
+        z = .054*cos(i*.39)+.017*sin(i*.579)
+        row = []
+        for d, h, colour in profile:
+            bank = abs(d) > .12
+            rise = h*p.rng.uniform(.63, 1.22) if bank else h
+            row.append(vec([x, rise*(1-i*.012), z+d*(1+.091*cos(9*d+i*.65))]))
+        if last:
+            for j in range(1, len(row)):
+                p.face([last[j-1], last[j], row[j], row[j-1]], profile[j][2]*p.rng.uniform(.79, 1.12))
+        last = row
+    for i in range(14):
+        x = p.rng.uniform(-.704, .713)
+        p.rock(x, .21*(-1)**i+.059*cos(5.7*x), .13, .086, p.rng.uniform(.091, .218),
+               "block", .042, i*.864, sides=6)
 
 
 def delve(p, kind):
     p.colours = np.array([soot*1.35, slate*.79, ashlar*.64])
     if kind == "pearl":
-        rimstone(p, -.028, 0., .328, .257, .113, .93)
-        for i in range(23):
-            r = p.rng.uniform(.011, .055)
-            foot = radial(i*2.4)*(.137+.068*sin(i))+.091*up
-            p.tuft(foot+up*r*.48, vec([r]*3), chalk*1.24, 7, 3)
-        for i in range(5):
-            p.rock(.113*(i-2), -.211, .108, .081, .211+.101*cos(i), "fin", .032, sides=6)
+        rimstone(p, -.028, 0., .328, .274, .113, .93)
+        for x, z, size in ((-.139, .051, .059), (.144, -.008, .041), (-.03, -.093, .032)):
+            for i in range(5):
+                r = size if i == 0 else size*p.rng.uniform(.31, .62)
+                foot = vec([x, .097, z])+radial(i*2.4)*(size+r)*bool(i)
+                p.tuft(foot+up*r*.21, vec([r]*3), bone*p.rng.uniform(.79, 1.17),
+                       10 if not i else 6, 5 if not i else 3, .04)
+        p.rock(-.162, -.176, .158, .124, .326, "strata", .047, sides=6)
+        p.rock(-.031, -.218, .103, .091, .162, "block", .032, sides=6)
+        p.rock(.224, -.199, .136, .112, .231, "fin", .027, -.38, sides=7)
     elif kind == "gypsum":
-        for i in range(12):
+        for i in range(19):
             d = radial(i*2.4)
-            base = d*p.rng.uniform(.079, .239)
-            direction = unit(d*p.rng.uniform(.11, .636)+up)
-            h = p.rng.uniform(.212, .598)
-            turned(p, base, direction, [(0, .086), (h*.813, .062), (h, .006)],
-                   chalk*p.rng.uniform(.617, 1.078), 5, True)
-        debris(p, -.046, .022, .32, 14, slate)
+            base = d*p.rng.uniform(.039, .179)
+            direction = unit(d*(.17+.053*i)+up)
+            h = p.rng.uniform(.419, .591)-i*.012
+            width = p.rng.uniform(.048, .09)
+            selenite(p, base, direction, width, h, chalk*p.rng.uniform(.81, 1.321))
+            if not i%4:
+                selenite(p, base, unit(direction-d*.41), width*.63, h*.81, bone*.79)
+        bank(p, -.046, .022, .338, .287, .153, slate*.78)
+        p.rock(.278, -.275, .156, .11, .143, "block", .047, -.7, sides=6)
+        scree(p, vec([.244, .014, -.216]), .142, 10)
     elif kind == "funnel":
         for i in range(3):
             d = radial(tau*i/3)
-            beam(p, d*.319, d*.136+up*.659, .046, .061, oak)
+            block(p, .338*d[0], 0, .338*d[2], .221, .079, .192, slate*.77, -tau*i/3)
+            beam(p, d*.319, d*.113+up*.524, .056, .069, oak)
+            beam(p, d*.14+up*.456, d*.344+up*.694, .034, .047, bark)
+            for h in (.059, .45):
+                pos = d*(.319-.393*h)+up*h
+                p.stem(pos, pos+d*.061, .031, iron*2, 6, cap=True)
         cup(p, up*0., .199, .254, clay, wet)
-        turned(p, up*.311, up, [(0, .048), (.216, .055), (.421, .381),
-                                (.463, .391), (.463, .342), (.236, .022)], iron*3.1, 21)
-        p.hoop(up*.761, .385, .032, rope)
+        for h, r in ((.086, .18), (.187, .199), (.427, .066)):
+            p.hoop(up*h, r, .017, iron, 14)
+        # Lapped panels of copper. Oxide collects in the seams, with the outlet left open.
+        for i in range(18):
+            d, e = radial(i*tau/18), radial((i+1)*tau/18)
+            patina = vec([.147, .211, .173]) if i%5 == 0 else clay*p.rng.uniform(.87, 1.42)
+            for y, h, a, b in ((.307, .51, .046, .065), (.51, .739, .065, .378),
+                               (.739, .768, .378, .381)):
+                p.face([d*a+up*y, d*b+up*h, e*b+up*h, e*a+up*y], patina)
+            if not i%3:
+                p.stem(up*.51+d*.065, up*.745+d*.375, .009, wet*1.38, 4)
+        p.hoop(up*.763, .383, .019, iron*2, 24)
     elif kind == "chimney":
-        for i in range(7):
-            foot = radial(i*2.4)*(.141+.087*sin(i))
-            flute(p, foot, p.rng.uniform(.192, .571), p.rng.uniform(.049, .102), True)
+        for i in range(6):
+            foot = radial(i*2.4)*(.091+i*.031)
+            flute(p, foot, .571-i*.068, p.rng.uniform(.056, .102), True)
         bank(p, 0, 0, .362, .323, .18, slate*.61)
     elif kind == "shelves":
         for i in range(5):
             x = .302*(i-2)
-            h = .696+.217*sin(i)
-            p.rock(x, -.153, .245, .219, h, "block", .093)
-            for j in range(3):
-                r = .158+.069*cos(i+j)
-                pos = vec([x+.081*sin(j*4), h*(.258+j*.258), .038])
-                p.tuft(pos, vec([r, .049, r*1.14]), bone*.61, 9, 3)
-                p.tuft(pos+up*.027, vec([r*.96, .038, r]), rust*(.816+.22*sin(j)), 9, 3)
+            h = .658+.207*sin(i)
+            p.rock(x, -.236, .245, .219, h, "strata", .093, sides=8)
+            for j in range(2+i%2):
+                r = .191+.074*cos(2*i+3*j)
+                pos = vec([x+.065*sin(j*4), h*(.273+j*.218+.092*cos(i)), -.039])
+                bracket(p, pos, r, .51*sin(i*3.71+j))
+        for i in range(5):
+            x = .315*(i-2)
+            bank(p, x, -.023, .149, .139, .149+.044*sin(i), slate*.48)
     elif kind == "drapery":
         p.colours = np.array([slate*.49, ashlar*.61, chalk])
-        for i in range(15):
-            h = .983+.263*cos(i*.53)
-            p.rock(.103*(i-7), .126*sin(i*1.457), .124, .182, h, "fin", .088, .64, sides=7)
+        drapery(p)
+        for i in range(4):
+            p.rock((i-1.6)*.327, .161, .148, .131, .117, "block", .038, i, sides=7)
     elif kind == "column":
         for x, h in ((-.511, .919), (.522, .461)):
             flute(p, side*x, h, .208)
-            for i in range(5):
+            for i in range(8):
                 d = radial(i*2.4)
-                flute(p, side*x+d*.173, h*p.rng.uniform(.22, .76), .075)
-        debris(p, 0, 0, .26, 19, ashlar)
+                pos = side*x+d*.179
+                p.rock(pos[0], pos[2], .094, .117, h*p.rng.uniform(.27, .83),
+                       "pillar", -.061, -i*2.4, sides=7)
+        for i in range(4):
+            p.rock((i-1.6)*.14, -.094+.12*sin(i), .142, .135, .12+.056*cos(i),
+                   "strata", .063, 1.14, sides=7)
+        debris(p, -.227, .101, .141, 13, ashlar*.77)
     elif kind == "scree":
-        for i in range(7):
-            x = (i-3)*.249
-            r = .242-.026*i
-            p.rock(x, -.063, r, r*1.34, r*1.36, "block", .092)
-            for j in range(3):
-                p.rock(x+p.rng.uniform(-.135, .12), p.rng.uniform(.089, .274), r*.51, r*.39, r*.61,
-                       "shale", .042, i+j, sides=5)
+        for i in range(5):
+            x = (i-2)*.311
+            bank(p, x, -.031, .261, .28-.023*i, .134-.016*i, slate*.66)
+        for i in range(33):
+            t = i/33
+            r = p.rng.uniform(.102, .216)*(1-.69*t)
+            x = (t-.5)*1.417+p.rng.uniform(-.084, .083)
+            z = p.rng.uniform(-.183, .217)
+            p.rock(x, z, r, r*.64, r*(1.72-.93*t), "strata" if i%4 == 0 else "block",
+                   r*.77, .598+.49*sin(i), sides=6)
     elif kind == "rail":
         for i in range(8):
             x = (i-3.5)*.216
-            p.box(x, .051*i, 0, .104, .082, .684, bark)
-            bank(p, x, 0, .183, .324, .058*i+.043, slate*.53)
+            y = .045*i
+            offset = .088 if i == 5 else .026*sin(i)
+            beam(p, (x-offset, y+.037, -.332), (x+offset, y+.042, .332),
+                 .127, .082, bark*p.rng.uniform(.77, 1.49))
+            bank(p, x, 0, .183, .324, .052*i+.043, slate*.53)
             for s in (-1, 1):
-                p.box(x, .051*i+.072, s*.246, .087, .035, .126, iron)
-                scree(p, vec([x, .016, s*.238]), .151, 6)
+                u = x+offset*s*.73
+                p.box(u, y+.072, s*.246, .103, .035, .126, iron)
+                p.stem((u, y+.079, s*.289), (u, y+.13, s*.289), .022, slate*.51, 5, cap=True)
+                scree(p, vec([x, .016, s*.238]), .126, 4)
         for sign in (-1, 1):
             z = .241*sign
-            beam(p, (-.848, .09, z), (.217, .336, z), .049, .077, iron*2)
-            beam(p, (.352, .462, z+.047), (.829, .492, z), .049, .076, iron*2)
+            # The derailed car curled one iron strap up and dragged the other sideways.
+            runs = [((-.848, .116, z), (.116, .319, z)), ((.116, .319, z), (.207, .391, z-.051)),
+                    ((.347, .389+.045*sign, z-.139), (.516, .412, z-.053)),
+                    ((.516, .412, z-.053), (.829, .456, z))]
+            for a, b in runs:
+                beam(p, a, b, .053, .066, iron*2)
+                beam(p, a+up*.032, b+up*.032, .077, .018, slate*.76)
         debris(p, .193, .136, .214, 18, soot)
     elif kind == "ochre":
-        for i in range(7):
-            x = (i-3)*.246
-            z = .094*cos(i)
-            for s in (-1, 1):
-                p.rock(x, z+s*.207, .173, .121, .224-.019*i, "block", .046, sides=6)
-            bank(p, x, z, .227, .171, .068, rust*(1.12-.082*i))
-            bank(p, x, z, .202, .085, .079, wet)
+        ochre_drain(p)
+        for i in range(8):
+            x = (i-3.5)*.216
+            d = .261*(-1)**i+.041*cos(5.1*x)
+            bank(p, x, d, .179, .097, .112, clay*.78)
     elif kind == "harness":
         stand(p, 0, 0, 1.42, .783)
+        for s in (-1, 1):
+            p.box(s*.698, 0, .021, .146, .086, .311, bark)
+            beam(p, (s*.41, .76, -.02), (s*.716, .423, -.02), .061, .07, dark)
         for i in range(4):
             x = (i-1.5)*.366
-            beam(p, (x-.101, .51, .159), (x+.097, .427, .157), .029, .041, dark)
-            for s in (-1, 1):
-                p.box(x+s*.092, .337, .151, .048, .052, .043, iron*2)
-                beam(p, (x+s*.093, .348, .161), (x+s*.061, .139+.052*sin(i+s), .186), .021, .034, bark)
+            y = .565+.068*sin(i*2)
             for j in range(2):
                 loop = []
                 for k in range(14):
                     a = k*tau/14
-                    loop.append(vec([x+(.132-.038*j)*cos(a), .532+.295*sin(a), .072+j*.074]))
+                    u = (.134-.033*j)*cos(a)*(1-.32*sin(a))
+                    loop.append(vec([x+u+.032*sin(a+i), .821-(.82-y)*(1-sin(a)), .072+j*.074]))
                 for k, point in enumerate(loop):
-                    p.stem(loop[k-1], point, .023, oak if j else rope, 4)
-            p.box(x, .224, .123, .134, .074, .089, iron)
-            p.stem((x, .785, -.071), (x, .785, .217), .031, bark, 7, cap=True)
+                    p.stem(loop[k-1], point, .021 if j else .037, dark if j else oak*1.41, 5)
+            # Use the actual strap positions even for the short, twisted collars.
+            beam(p, loop[7], loop[13], .029, .051, dark)
+            for s, anchor in ((-1, loop[9]), (1, loop[12])):
+                p.box(anchor[0], anchor[1]-.026, anchor[2], .048, .052, .043, slate*.81)
+                beam(p, anchor, (x+s*.061, .114+.088*sin(i+s), .186), .021, .034, bark)
+            # A brass buckle and keeper round the hanging collar.
+            x, base, _ = (loop[10]+loop[11])*.5
+            for u, v in ((-.056, .056), (.056, -.056)):
+                p.box(x+u, base-.081, .153, .017, .076, .021, rope*.72)
+                p.box(x, base-.054+v*.621, .151, .124, .021, .027, rope*.72)
+            p.box(x, base-.031, .123, .071, .092, .112, bark)
+            p.stem((loop[3][0], .785, -.071), (loop[3][0], .785, .217), .031, bark, 7, cap=True)
     elif kind == "pools":
         for i, (x, z, r, d, h) in enumerate([
                 (-.24, -.416, .487, .326, .537), (.429, -.188, .353, .364, .398),
@@ -441,82 +615,170 @@ def delve(p, kind):
                 (-.431, .427, .339, .232, .113)]):
             rimstone(p, x, z, r, d, h, i*1.81)
         for i in range(8):
-            p.rock(.197*(i-3.5), -.624, .184, .203, .61+.189*sin(i), "fin", .086)
+            p.rock(.197*(i-3.5), -.624, .184, .203, .61+.189*sin(i), "strata", .086, sides=7)
         for i in range(6):
             p.rock(-.714, i*.201-.54, .169, .195, .514-.072*i, "block", .051)
+        # Thin curtains of falling water only where adjoining lips overlap.
+        for x, y, z, h in ((-.28, .54, -.085, .27), (.426, .401, .17, .135), (-.198, .32, .367, .093)):
+            for i in range(6):
+                u = x+i*.027
+                end = z+.066+.014*sin(i)
+                p.face([vec([u, y, z-.036]), vec([u+.034, y, z-.036]),
+                        vec([u+.024, h, end]), vec([u, h, end])], wet*(1.72+.57*cos(i*4)))
     elif kind == "vent":
         for j in range(7):
             r = .52-.029*j
             for i in range(13):
                 a = (i+.5*(j%2))*tau/13
-                if j == 6 and i in (0, 1, 2, 4):
+                if j == 6 and i in (0, 1, 2, 4) or j == 5 and i == 1:
                     continue
-                block(p, r*cos(a), j*.121, r*sin(a), r*.479, .125, .171,
-                      rust*p.rng.uniform(.55, 1.27), tau/4-a)
+                stain = .81+.22*cos(a*3.21)+.214*cos(a*9-j*.42)
+                material = rust*.72+slate*.27 if j < 5 else ashlar*.69
+                block(p, r*cos(a), j*.121, r*sin(a), r*.479, .125, .171, material*stain,
+                      tau/4-a, p.rng.uniform(-.041, .041))
+        turned(p, up*0., up, [(0, .426), (.54, .289), (.707, .268)], soot*.38, 19)
+        p.stem(up*.17, up*.263, .419, soot*.11, 17, cap=True)
         for i in range(7):
-            p.box((i-3)*.09, .714, 0, .031, .046, .806-.037*(i-3)**2, iron)
+            d = .403-.0185*(i-3)**2
+            x = (i-3)*.09
+            beam(p, (x, .72, -d), (x, .687 if i == 4 else .72, d), .031, .046, iron*1.63)
+        for s in (-1, 1):
+            p.box(0, .721, s*.165, .621, .041, .041, iron)
+            for i in range(3):
+                block(p, .441*s, .189*i, .29, .241-.029*i, .191, .268-.034*i, slate, .698*i, .044)
         for j in (1, 4):
             p.hoop(up*(j*.121), .617-.029*j, .017, iron, 26)
+        for i in range(5):
+            y = .137*i+.065
+            x = .708-.034*i
+            for z in (-.109, .109):
+                p.stem((x-.228, y, z), (x, y, z), .02, iron, 5)
+            p.stem((x, y, -.119), (x, y, .119), .021, iron*2, 6)
+        for i in range(5):
+            block(p, -.572, 0, .21-.116*i, .379, .192, .114, rust*.91, .363*i)
         debris(p, .361, .421, .328, 18, slate)
     elif kind == "settling":
-        p.box(0, .027, 0, 1.332, .166, 1.374, wet)
+        p.box(0, .027, 0, 1.332, .166, 1.374, wet*.74)
         for s in (-1, 1):
             for j in range(3):
-                p.box(0, .119*j, s*.679, 1.436, .116, .073, oak)
+                p.box(0, .119*j, s*.679, 1.436, .116, .073, oak*(.49+.342*j))
                 p.box(s*.68, .119*j, 0, .078, .116, 1.285, bark)
             for i in range(5):
-                p.stem((s*.745, 0, .326*(i-2)), (s*.745, .435, .326*(i-2)), .047, dark, 8, cap=True)
-        for i in range(13):
-            bank(p, -.402+.118*cos(i), .389*sin(i), .141, .156, .17, rust*.83, .123)
-        channel(p, vec([.089, .626, -.862]), vec([.081, .312, .128]), .234, oak, rust)
+                z = .326*(i-2)
+                p.stem((s*.745, 0, z), (s*.745, .435+.026*sin(i), z), .047, dark, 8, cap=True)
+                p.hoop(vec([s*.745, .338, z]), .049, .018, iron*2, 8)
+            for x in (-.556, -.24, .312, .539):
+                p.box(x, .031, s*.724, .069, .3, .043, dark)
+                p.stem((x, .26, s*.728), (x, .26, s*.764), .018, slate*.77, 5, cap=True)
+        # A removable baffle and a half-submerged rake separate solids from the overflow.
+        for j in range(2):
+            p.box(-.271, .116+j*.097, 0, .064, .093, 1.31, bark)
+        beam(p, (.531, .28, .513), (.219, .513, -.721), .053, .059, oak*1.35)
+        p.box(.31, .346, -.688, .187, .123, .077, bark)
+        p.box(.47, .235, .442, .327, .083, .062, bark)
+        for i in range(6):
+            p.box(.335+.056*i, .169, .442, .026, .112, .039, iron*1.8)
+        for i in range(11):
+            bank(p, -.466+.076*cos(i), .432*sin(i), .145, .183, .157, rust*.83, .123)
+        channel(p, vec([.089, .584, -.791]), vec([.081, .312, .128]), .234, oak, rust)
         stand(p, .089, -.561, .289, .482)
+        for i in range(4):
+            x = .013+.047*i
+            beam(p, (x, .274, .117), (x, .171, .241), .041, .026, clay*.77)
+            p.tuft(vec([x, .193, .236]), vec([.084, .023, .094]), wet*1.39, 7, 3)
     elif kind in ("grading", "jig"):
         grading = kind == "grading"
         h = 1.051 if grading else .674
         sloping_rack(p, 0, (0, h, -.691), (0, .296, .596), .903, 9, bark if grading else iron*2.36)
-        for i in range(21):
-            t = p.rng.uniform(.038, .97)
+        p.colours = np.array([soot*.27, soot*.76, slate*.392])
+        for i in range(31):
+            t = p.rng.uniform(.03, .965)**1.37
             x = p.rng.uniform(-.377, .374)
-            bank(p, x, -.691+1.287*t, .091, .114, .121, soot, h+(.296-h)*t)
+            r = p.rng.uniform(.056, .127)
+            p.rock(x, -.691+1.287*t, r, r*.82, r*1.18, "block", .022, i, sides=6,
+                   base=h+(.296-h)*t-.012)
         if grading:
-            for i in range(7):
-                p.box(0, h-.043*i, -.73+.072*i, 1.16, .089, .068, oak)
+            # Splayed hopper sitting on the head of the sorting screen.
+            for i in range(4):
+                y = h-.187+.107*i
+                w = .452+.049*i
+                p.box(0, y, -.692-.023*i, w*2, .11, .073, oak*(.67+.148*i))
+                for s in (-1, 1):
+                    beam(p, (s*w, y+.051, -.706-.023*i), (s*w*.796, y+.051, -.285),
+                         .061, .104, oak)
+            for s in (-1, 1):
+                beam(p, (s*.483, .049, -.556), (s*.573, 1.321, -.789), .109, .084, bark)
+                beam(p, (s*.479, .253, .457), (s*.453, .981, -.389), .066, .091, oak)
+            for i in range(15):
+                p.rock(p.rng.uniform(-.362, .384), p.rng.uniform(.36, .641),
+                       .104, .122, .131, "block", .037, i, sides=6)
         else:
-            p.box(0, 0, 0, 1.36, .144, 1.446, wet)
+            p.box(0, 0, 0, 1.36, .144, 1.446, wet*.69)
             for s in (-1, 1):
                 p.box(.703*s, .025, 0, .055, .204, 1.488, oak)
-            turned(p, vec([-.679, .851, -.416]), side, [(0, .128), (1.36, .128)], oak, 14, True)
+                p.box(0, .025, .704*s, 1.356, .158, .068, bark)
+                for j in range(4):
+                    p.box(.705*s, .059, .374*(j-1.5), .082, .188, .064, iron*1.38)
+            turned(p, vec([-.716, .717, -.416]), side, [(0, .123), (1.46, .123)], oak, 14, True)
             for x in (-.653, .653):
                 p.box(x, 0, -.416, .094, .857, .121, bark)
+                turned(p, vec([x*.81, .717, -.416]), side, [(-.059, .143), (.059, .143)], iron, 12, True)
+            # Offset crank fixed to the pitman running down to the sieve frame.
+            gear(p, vec([.731, .717, -.416]), .241, 8)
+            beam(p, (.768, .717, -.175), (.548, .426, .146), .057, .069, oak*1.24)
+            p.stem((.539, .426, .146), (.627, .426, .146), .046, iron, 8, cap=True)
+            for j in range(6):
+                z = .078*j
+                p.tuft(vec([-.577, .144, z]), vec([.094, .031, .161]), wet*1.38, 9, 3)
     elif kind == "threadcap":
         for i in range(3):
             x = (i-1)*.522
             p.box(x, 0, 0, .458, .184, 1.421, soil)
             for s in (-1, 1):
                 p.box(x+s*.228, 0, 0, .037, .234, 1.46, oak)
-            for j in range(8):
-                foot = vec([x+p.rng.uniform(.054, .123)*(-1)**j, .172, (j-3.5)*.168])
-                mushroom(p, foot, p.rng.uniform(.181, .418), vec([.142, .231, .227]))
-                woodland_parts.litter(p, foot+up*.022, .104, 7)
+                p.box(x, .017, s*.712, .452, .183, .037, bark)
+                for j in range(3):
+                    p.box(x+s*.227, .025, .65*(j-1), .047, .241, .069, dark)
+            for j in range(4):
+                foot = vec([x+p.rng.uniform(.034, .084)*(-1)**j, .176, (j-1.5)*.343])
+                bank(p, foot[0], foot[2], .172, .163, .067, soil, .143)
+                pigment = vec([.321, .239, .149]) if (i+j)%3 else vec([.214, .196, .151])
+                h = p.rng.uniform(.216, .391)
+                mushroom(p, foot, h, pigment)
+                mushroom(p, foot+side*.117*(-1)**(j+1)+forward*.054, h*.557, bone*.57)
+                woodland_parts.litter(p, foot+up*.027, .146, 8)
     elif kind == "windlass":
         curtain(p, [4, 4, 2, 1, 1, 3, 5, 6], -1.023, -.571, .295, .166, .263, slate)
         for x in (-.742, .741):
             for z in (-.457, .513):
-                beam(p, (x, 0, z), (x+.116, .839, 0), .106, .129, bark)
+                beam(p, (x, 0, z), (x+.041, .839, 0), .114, .142, bark)
+                block(p, x, 0, z, .247, .145, .221, slate, .081)
+            p.box(x, .247, .034, .103, .077, .701, oak)
+            p.box(x+.041, .681, 0, .176, .117, .214, iron*1.75)
+            for z in (-.081, .081):
+                p.stem((x+.041, .743, z), (x+.041, .864, z), .026, iron, 6, cap=True)
         turned(p, vec([-.891, .693, 0.]), side, [(0, .069), (1.931, .069)], iron, 14, True)
         for x in (-.54, .524):
-            turned(p, side*x+up*.693, side, [(-.043, .476), (.049, .476)], oak, 24, True)
-        for j in range(14):
-            turned(p, vec([j*.067-.468, .693, 0.]), side, [(0, .316), (.063, .316)],
-                   rope*(.704+.064*(j%4)), 18, True)
-        for i in range(6):
-            beam(p, (-1.239, .071, .683-i*.106), (-.584, .836, .534-i*.113), .086, .071, oak)
-        for i in range(8):
-            d = radial(i*tau/8)
-            start = vec([.618, .693, 0.])
-            end = start+vec([0., d[0], d[2]])*.47
-            beam(p, start, end, .074, .063, bark)
-            p.stem(end, end+side*.159, .033, oak, 6, cap=True)
+            hub = side*x+up*.693
+            turned(p, hub, side, [(-.043, .39), (.049, .39)], oak, 24, True)
+            turned(p, hub, side, [(-.051, .398), (.057, .398)], iron, 24)
+        turned(p, vec([-.528, .693, 0.]), side, [(0, .262), (1.08, .262)], dark, 20, True)
+        # A frayed, tapering drum with raised coils instead of stacked solid discs.
+        for j in range(16):
+            r = .363-.004*j+.012*cos(2.31*j)
+            turned(p, vec([j*.059-.468, .693, 0.]), side, [(0, r-.064), (.014, r), (.049, r), (.063, r-.043)],
+                   rope*(.386+.069*(j%4)), 18)
+        for i in range(9):
+            beam(p, (-1.239, .071, .627-i*.118), (-.781, .836, .496-i*.117), .119, .061,
+                 oak*p.rng.uniform(.52, 1.17))
+        for y in (.238, .581):
+            x = -1.191+(y-.071)*.587
+            beam(p, (x, y, -.402), (x, y, .637), .091, .064, dark)
+        gear(p, vec([.97, .693, 0.]), .439, 10, True)
+        # A snapped lintel leans across the remains of the wheel house.
+        beam(p, (-.259, .098, -.211), (.994, .949, -.576), .143, .138, oak)
+        for i in range(5):
+            block(p, .864+.066*cos(i), .016, -.294+.121*i, .261, .166, .187, ashlar, i*.746)
         for i in range(3):
             p.stem((.363+i*.024, .743, .304), (.18+i*.033, .063, .688), .019, rope*.58, 5)
         for j in range(4):
@@ -526,34 +788,66 @@ def delve(p, kind):
         for i in range(3):
             x = (i-1)*.832
             turned(p, side*x, up, [(0, .421), (.518, .413), (.866, .221), (1.071, .216),
-                                   (1.071, .134), (.782, .136)], soot*1.41, 16)
+                                   (1.071, .134), (.782, .136)], soot*.71, 16)
+            p.stem((x, .71, 0), (x, .783, 0), .191, soot*.11, 16, cap=True)
             for j, r in enumerate([.424, .423, .421, .419, .402, .329, .26, .208, .21]):
                 for k in range(14):
                     a = (k+.5*(j%2))*tau/14
                     if j <= 2 and sin(a) > .81:
                         continue
+                    if j == 8 and (k+i*3)%14 in (2, 3):
+                        continue
                     u = radial(a)
-                    centre = side*x+u*r+up*(.061+j*.119)
+                    centre = side*x+u*(r+p.rng.uniform(-.014, .014))+up*(.061+j*.119)
                     tangent = radial(a+tau/4)*r*.218
-                    tint = rust if j < 6 else soot*1.3
+                    stain = .47+.29*cos(a*3+1.4*i)+.121*cos(9*a+j*.24)
+                    tint = rust*(.511+stain)+soot*.61 if j < 6 else soot*(1.294+stain)
                     beam(p, centre-tangent, centre+tangent, .082, .113, tint*p.rng.uniform(.62, 1.12))
-            arch(p, vec([x, .067, .409]), .249, .198, ashlar*.68)
-            p.stem((x, .092, .352), (x, .092, .475), .209, soot*.39, 12, cap=True)
-            for j in range(3):
-                p.box(x+.103*(j-1), 0, .479, .035, .289, .035, iron)
+            arch(p, vec([x, .067, .409]), .249, .198, ashlar*.49)
+            p.stem((x, .092, .352), (x, .092, .475), .209, soot*.114, 12, cap=True)
+            for j in range(5):
+                p.box(x+.072*(j-2), 0, .479, .026, .285-.013*(j-2)**2, .035, iron*1.66)
+            p.box(x, .157, .51, .413, .029, .029, iron*2)
             p.hoop(side*x+up*.567, .453, .028, iron)
-        debris(p, -.151, .579, .291, 18, soot)
+            p.hoop(side*x+up*.837, .299, .021, iron)
+            for j in range(3):
+                block(p, x, j*.117, -.531, .451-.066*j, .118, .461-.071*j, slate*.77)
+            for sign in (-1, 1):
+                block(p, x+.278*sign, 0, .43, .121, .149, .176, slate, .036*sign)
+            # A stepped lip to draw the burnt coke, scattered cinders at each mouth.
+            for j in range(3):
+                block(p, x+.141*(j-1), 0, .575, .142, .082, .231, slate*.67)
+            debris(p, x-.167, .544, .266, 10, soot*.64)
     elif kind == "vault":
         for z, broken in ((-.447, 2), (.404, 8)):
             centre = vec([-.137, .256, z])
-            arch(p, centre, .817, .312, ashlar, 15, broken)
-            arch(p, centre+forward*.139, .684, .154, slate, 15, broken)
+            arch(p, centre, .817, .312, ashlar*.79, 15, broken)
+            arch(p, centre+forward*.139, .684, .154, slate*.68, 15, broken)
+            arch(p, centre+forward*.192, .741, .069, ashlar, 19, round(broken*19/15))
+            for i in range(15-broken):
+                a = (i+.5)*tau/30
+                d = side*cos(a)+up*sin(a)
+                edge = centre+d*.922
+                # The broken rear vault retains slabs of its stone roof.
+                length = p.rng.uniform(.052, .197) if z > 0 else p.rng.uniform(.337, .702)
+                if i not in (4, 5, 11):
+                    beam(p, edge-forward*.121, edge+forward*length, .206, .102, slate*p.rng.uniform(.61, 1.17))
+                if i%3 == 1:
+                    p.stem(edge+forward*.131, edge+forward*.241, .086, ashlar*.68, 8, .064, True)
             for s in (-1, 1):
                 x = -.137+s*.819
                 for j in range(3):
                     block(p, x, j*.098, z, .506-.053*j, .098, .547-.047*j, slate)
                 for i in range(4):
                     block(p, x+s*.183, i*.116, z, .193, .122, .391, ashlar)
+                for i in range(3):
+                    u = x+.096*(i-1)
+                    p.stem((u, .051, z+.243), (u, .309, z+.243), .059, ashlar*.76, 8, .052, True)
+        for i in range(3):
+            block(p, .722, i*.107, -.028, .424, .113, .687, slate*.76)
+        p.rock(-.611, .074, .316, .241, .268, "strata", -.083, .721)
+        for i in range(4):
+            block(p, -.562+.114*i, 0, .731, .211, .143, .223, slate, .323*i)
         for j in range(5):
             block(p, .537-.056*j, .042*j, -.137, .39, .186, .292, slate, .811*j, .062)
         curtain(p, [4, 3, 3, 2, 1], -.951, -.548, .247, .169, .364, ashlar, -tau/4)
@@ -562,238 +856,16 @@ def delve(p, kind):
         raise ValueError(kind)
 
 
-def frond(p, foot, radius, colour):
-    """Arcing bracken with paired pinnae and dry lower blades."""
-    for i in range(7):
-        d = radial(i*2.4)
-        scale = radius*p.rng.uniform(.72, 1.22)
-        knee = foot+(d*.429+up*.673)*scale
-        p.stem(foot, knee, scale*.028, bark, 3, scale*.013)
-        spray(p, knee, d+up*p.rng.uniform(-.731, .65), scale*.61,
-              colour if i%5 else rush, 8)
-
-
-def nest(p, foot, r, eggs=False):
-    turned(p, foot, up, [(0, .39*r), (.321*r, .873*r), (.65*r, r),
-                         (.657*r, .794*r), (.291*r, .549*r)], bark, 13)
-    for i in range(32):
-        a = i*2.4
-        pos = foot+radial(a)*r*.883+up*r*p.rng.uniform(.282, .687)
-        twig = radial(a+tau/4)*r*p.rng.uniform(.391, .824)
-        p.stem(pos-twig, pos+twig+up*.04, r*.051, rope*(.423+.27*sin(i)), 3, r*.031)
-    if eggs:
-        for i in range(3):
-            p.tuft(foot+radial(i*tau/3)*r*.237+up*r*.457, vec([.164, .237, .163])*r, bone, 8, 4)
-
-
-def log(p, a, b, r, moss=True):
-    """Split bark, pale heartwood, radial cracks and an irregular upper moss seam."""
-    direction = unit(b-a)
-    across = unit(np.cross(direction, up))
-    normal = np.cross(across, direction)
-    length = np.linalg.norm(b-a)
-    turned(p, a, direction, [(0, .89*r), (.224*length, r), (.691*length, .956*r),
-                             (length, .814*r)], bark, 11)
-    for i in range(11):
-        angle = tau*i/11
-        d = across*cos(angle)+normal*sin(angle)
-        p.stem(a+r*d*.846, b+r*d*.791, r*.177, dark*(1.269+.453*sin(i)), 5, r*.117)
-    for end, sign in ((a, -1), (b, 1)):
-        p.stem(end, end+direction*sign*.013, r*.842, umber, 11, cap=True)
-        for i in range(3):
-            tip = end+direction*sign*.014
-            p.stem(tip, tip+(across*cos(i*2)+normal*sin(i*2))*r*.642, .008, dark, 4, .016)
-    if moss:
-        for i in range(7):
-            point = a+(b-a)*(.121+.118*i)+normal*r*.876+across*r*.233*sin(i)
-            spray(p, point, radial(i*2.4)+up*.54, r*.912, turf*(.826+.32*sin(i)), 10)
-
-
-def sapling(p, foot, height, bend):
-    joint = foot+(up*.482+bend*.52)*height
-    p.stem(foot, joint, .029, bark, 6, .017)
-    for i in range(6):
-        d = radial(i*2.4)
-        tip = joint+(up*(.178+.054*i)+d*.154+bend*.33)*height
-        p.stem(joint, tip, .018, bark, 5, .006)
-        for j in range(2):
-            spray(p, tip-(tip-joint)*j*.41, d+up*.87+radial(i+j*3)*.84, .213*height,
-                  leaf*p.rng.uniform(.57, 1.38), 8)
-
-
-def burrow(p, x, z, radius):
-    bank(p, x, z, radius*1.41, radius*1.13, radius*.831, umber)
-    for s in (-1, 1):
-        a = vec([x+s*radius*.468, radius*.196, z+radius*.675])
-        for i in range(9):
-            angle = i*tau/16
-            root = a+radius*vec([.377*cos(angle), .269*sin(angle), .074*cos(i)])
-            p.tuft(root, radius*vec([.191, .109, .206]), soil*p.rng.uniform(.76, 1.27), 6, 3, .25)
-        p.tuft(a+forward*radius*.086, radius*vec([.306, .206, .196]), dark*.072, 9, 4)
-        scree(p, a-up*a[1]+forward*radius*.283, radius*.441, 13)
-
-
 def woodlot(p, kind):
-    if kind == "nest":
-        bank(p, 0, 0, .37, .334, .097, leaf)
-        nest(p, up*.071, .229, True)
-        for i in range(3):
-            frond(p, radial(i*tau/3)*.258, .197, turf)
-    elif kind == "ants":
-        bank(p, 0, 0, .433, .417, .364, umber)
-        # Rest needle litter on the slope itself, even where it undercuts.
-        faces = p.faces.copy()
-        for i in range(182):
-            ids = p.rng.choice(faces)
-            v, w, q = (p.vertices[k][0] for k in ids)
-            centre = (v+w+q)/3+up*.006
-            twig = (v-w)*p.rng.uniform(.14, .51)
-            p.stem(centre-twig, centre+twig, .005, rope*.62 if i%4 else bark, 3, .002)
-        for i in range(3):
-            pos = np.mean([p.vertices[k][0] for k in faces[-i*4-1]], axis=0)
-            p.tuft(pos, vec([.032, .019, .027]), dark*.19, 7, 3)
-    elif kind == "bramble":
-        for i in range(10):
-            d = radial(i*2.4)
-            foot = d*.079
-            tip = d*.204+up*(.282+.096*sin(i))
-            p.stem(foot, tip, .019, bark, 5)
-            for j in range(4):
-                direction = radial(i*2.4+j*1.81)+up*(.78-.41*j)
-                origin = tip-(tip-foot)*j*.17
-                spray(p, origin, direction, .231, leaf*p.rng.uniform(.69, 1.34), 10)
-            for j in range(3):
-                pos = tip+up*.068+d*.055+radial(j*2.4)*.036
-                p.tuft(pos, vec([.023]*3), vec([.115, .018, .046]), 5, 2)
-    elif kind == "morels":
-        bank(p, 0, 0, .373, .326, .109, turf*.682)
-        woodland_parts.litter(p, up*.011, .326, 16)
-        for i in range(4):
-            mushroom(p, radial(i*2.4)*.192+up*.033, .316+.107*cos(i), umber*(1.6+.532*sin(i)), True)
-        frond(p, vec([-.177, 0., -.158]), .273, rush)
-    elif kind == "split":
-        woodland_parts.split(p)
-    elif kind == "coppice":
-        for i in range(3):
-            base = side*(i-1)*.517
-            bank(p, base[0], 0, .293, .211, .131, soil)
-            grass(p, base-forward*.084, .172)
-            p.stem(base, base+up*.197, .156, bark, 9, .142, True)
-            for j in range(2):
-                sapling(p, base+side*(j-.5)*.216, p.rng.uniform(.483, .886), radial(j*3.1)*.172)
-            frond(p, base+forward*.157, .179, rush)
-    elif kind == "arch":
-        woodland_parts.exposed(p)
-    elif kind == "ivy":
-        log(p, vec([-.772, .174, -.074]), vec([.764, .207, .037]), .178)
-        for i in range(29):
-            foot = side*(i-14)*.052+up*.191
-            d = forward*cos(i*.811)+up*sin(i*.811)
-            spray(p, foot+d*.168, d+side*sin(i), p.rng.uniform(.09, .178),
-                  leaf*p.rng.uniform(.53, 1.21), 9)
-            if i%3 == 0:
-                p.stem(foot+d*.164, foot+d*.228-up*.129, .014, bark, 4, .005)
-    elif kind == "sticks":
-        for i in range(5):
-            bank(p, .338*(i-2), .023, .288, .177, .206, soil)
-        for j in range(31):
-            x = p.rng.uniform(-.476, .459)
-            h = .073+.115*(j%4)
-            z = .17*cos(j*2.4)
-            start = vec([x-.436, h, z])
-            end = vec([x+.46, h+.046*sin(j), -.56*z])
-            knee = (start+end)*.5+radial(j*2.4)*.123
-            p.stem(start, knee, .057, bark, 6, .041)
-            p.stem(knee, end, .041, oak*(.67+.47*sin(j)), 6, .026, True)
-            p.stem(knee, knee+radial(j*1.1)*.231+up*.128, .026, dark, 4, .005)
-        for x in (-.74, -.351, .235, .741):
-            p.stem((x, 0, .192), (x+.123, .59, .208), .049, bark, 7, cap=True)
-    elif kind == "hollow":
-        bank(p, .276, .01, .521, .686, .104, soil)
-        bank(p, .365, .092, .378, .437, .066, wet, .063)
-        log(p, vec([-.768, .179, -.206]), vec([-.337, .526, 0.]), .217)
-        for i in range(17):
-            a = i*2.4
-            d = up*cos(a)+forward*sin(a)
-            joint = vec([-.28, .533, 0.])+d*.461
-            p.stem((-.323, .483, 0), joint, .096, bark if i%3 else umber, 7, .047)
-            p.stem(joint, joint+d*.233+side*.176, .054, oak, 5, .008)
-            p.tuft(joint, vec([.14, .146, .128]), soil, 6, 3)
-        for j in range(4):
-            frond(p, vec([.14+.133*j, 0., -.537]), .274, turf)
-    elif kind == "sett":
-        burrow(p, -.058, -.12, .512)
-        for i in range(8):
-            pos = radial(tau*(i+3)/10)*.599
-            frond(p, pos, .284, leaf*1.51)
-            bank(p, pos[0], pos[2], .172, .156, .213, turf)
-    elif kind == "fairy":
-        woodland_parts.litter(p, up*.012, .769, 104)
-        for i in range(24):
-            a = i*tau/24+p.rng.uniform(-.101, .101)
-            r = .573+p.rng.uniform(-.097, .119)
-            foot = radial(a)*r
-            if i not in (2, 5, 9, 10, 17):
-                mushroom(p, foot, p.rng.uniform(.094, .254), umber if i%6 else bone*.57)
-            grass(p, foot, p.rng.uniform(.051, .193))
-            if i%2:
-                bank(p, foot[0], foot[2], .171, .127, .046, turf*.73)
-        for j in range(3):
-            frond(p, radial(j*tau/3)*.337, p.rng.uniform(.123, .294), rush)
-    elif kind == "hazel":
-        bank(p, 0, 0, .494, .472, .229, bark)
-        for i in range(8):
-            d = radial(i*2.4)
-            sapling(p, d*.123+up*.089, p.rng.uniform(.692, 1.274), d*.514)
-            frond(p, d*.401, .323, turf)
-    elif kind == "rookery":
-        for j in range(3):
-            base = vec([.839*(j-1), 0., .216*sin(j*4)])
-            top = base+up*(1.174+.317*sin(j*4))+side*(.21*cos(j*3))
-            fork = base*.476+top*.524+forward*.094
-            p.stem(base, fork, .144, bark, 8, .092)
-            p.stem(fork, top, .093, dark, 7, .049, True)
-            bank(p, base[0], base[2], .277, .263, .154, turf*.83)
-            for i in range(8):
-                d = radial(i*2.4)
-                p.stem(base+up*.219, base+d*.298, .067, dark, 5, .016)
-                joint = top+d*p.rng.uniform(.173, .387)-up*p.rng.uniform(.107, .446)
-                p.stem(fork, joint, .056, bark, 6, .036)
-                end = joint+up*p.rng.uniform(.175, .526)+d*.112
-                p.stem(joint, end, .034, dark, 5, .008)
-                for k in range(3):
-                    a = joint+(end-joint)*(.19+.26*k)
-                    b = a+radial(i+k*3)*.142+up*p.rng.uniform(.05, .193)
-                    p.stem(a, b, .014, bark, 4, .003)
-                if i%4 == 0:
-                    nest(p, joint-up*.011, .153)
-            nest(p, top-up*.068, .228)
-    elif kind == "glade":
-        for a, b in [((-1.042, .162, -.29), (.337, .191, -.662)),
-                     ((.506, .159, -.574), (1.095, .171, .516)),
-                     ((-.312, .105, .561), (-1.064, .146, .407))]:
-            path = [vec(a)*(1-t)+vec(b)*t+up*.035*sin(t*5) for t in np.linspace(0, 1, 8)]
-            woodland_parts.branch(p, path, np.linspace(.171, .126, 8), dark*1.52, 13, True)
-            for q in path[1:-1]:
-                p.tuft(q+up*.107, [.116, .078, .094], turf, 6, 3, .36)
-            woodland_parts.litter(p, vec([a[0], .014, a[2]]), .286, 21)
-        for i in range(13):
-            a = i*tau/13
-            foot = vec([.874*cos(a), 0., .52*sin(a)])
-            bank(p, foot[0], foot[2], .242, .209, .091, turf)
-            frond(p, foot+up*.076, p.rng.uniform(.223, .376), turf if i%4 else rush)
-        for i in range(7):
-            mushroom(p, vec([-.524+.116*sin(i), 0., .217*cos(i)]), .223, rust)
-    else:
-        raise ValueError(kind)
+    from woodlot_habitats import HABITATS
+    HABITATS[kind](p)
 
 
-def ground_contact(p, prefix, kind, w, h, cap):
+def ground_contact(p, kind, w, h, cap):
     """Gather rubble and weeds in patches against the existing supports."""
     xyz = np.array([v[0] for v in p.vertices if v[0][1] < .082])
     if not len(xyz):
         return
-    stone = prefix == "delve"
     for j in range(2+w*h):
         x, _, z = xyz[p.rng.randrange(len(xyz))]
         x, z = np.clip([x, z], [-.36*w, -.36*h], [.36*w, .36*h])
@@ -802,11 +874,10 @@ def ground_contact(p, prefix, kind, w, h, cap):
         if len(p.faces)+184 > cap:
             break
         r = p.rng.uniform(.109, .184)
-        bank(p, x, z, r*1.14, r*.88, r*.413, slate*.42 if stone else soil)
+        bank(p, x, z, r*1.14, r*.88, r*.413, soil)
         scree(p, vec([x, .006, z]), r, 8)
-        if not stone:
-            grass(p, vec([x, .027, z]), r)
-            grass(p, vec([x+r*.41, .016, z-r*.53]), r*.72)
+        grass(p, vec([x, .027, z]), r)
+        grass(p, vec([x+r*.41, .016, z-r*.53]), r*.72)
 
 
 FAMILIES = {
@@ -843,7 +914,9 @@ def assemble_catalog(folder, families, family=None, organic=ORGANIC, stone=()):
             p = Landscape(bed, name)
             build(p, kind)
             cap = 10000 if w == 3 else 1500*w*h
-            ground_contact(p, prefix, kind, w, h, cap)
+            # The caves and forest floor have fitted plinths, spoil and root beds.
+            if prefix not in ("delve", "woodlot"):
+                ground_contact(p, kind, w, h, cap)
             scale = p.footprint_scale(w, h)
             p.finish(scale*.983)
             export = organic_surface.export if name in organic else timber_export

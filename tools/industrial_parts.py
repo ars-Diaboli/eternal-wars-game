@@ -3,10 +3,10 @@ import argparse
 from math import cos, sin, tau
 from pathlib import Path
 
-from faction_villages import STYLES, brass, paint, shade
+from faction_villages import STYLES, billets, brass, courses, hearth, paint, settle, shade, telescope
 from farm_scenery import Plot, bark, dark, export, iron, leaf, oak, rope, straw, vec
 from landscape_finish import Landscape, grass, scree, spray
-from rural_vehicles import beam, turned, up
+from rural_vehicles import beam, turned, up, wheel
 from scenery_parts import unit
 
 FACTIONS = tuple(key for key in STYLES if key not in ("conflux", "dragon-utopia"))
@@ -161,131 +161,294 @@ def canopy(faction, ruined=False, gallery=False):
     return p
 
 
-def yard_details(p, faction):
-    """Local trade equipment on the open side of the bench."""
+# Width and height in cells at the authored fit. Each bay retains the 1.472 deep plot.
+SHOP_SIZE = {
+    "slate": (1.505, 1.460), "vent": (1.509, 1.460), "dome": (1.552, 1.308),
+    "steeple": (1.472, 1.141), "needle": (1.531, 1.324), "hide": (1.513, 1.194),
+    "reed": (1.473, 1.255), "leaf": (1.548, 1.265),
+}
+
+
+def shelter(p, faction):
+    """Add the trade-specific roof and back wall to the same bays as the working mines."""
+    style = STYLES[faction]
+    kind = style.crown
+    bay = canopy(faction)
+    roof, foot, wall = map(paint, (style.roof, style.foot, style.wall))
+    # Glazed ridge tiles, bundled reeds or weighted hide seams follow the actual pitches.
     for side in (-1, 1):
-        foot = vec([side*.601, 0, -.329*side])
-        scree(p, foot, .173, 14)
-        if faction not in ("inferno", "dungeon"):
-            grass(p, foot, .211, 24)
-        for i in range(3):
-            beam(p, (side*.524, .228+i*.081, -.516), (side*.524, .224+i*.081, .179),
-                 .039, .077, bark*(.91+i*.132))
-    if faction in ("haven", "inferno"):
-        # Tongs and a cross-peen hammer beside the hearth.
+        if kind in ("slate", "reed", "needle"):
+            height = max(y for _, y in profile(kind))
+            for j in range(5):
+                count = 9 if kind == "reed" else 6
+                for i in range(count):
+                    t = j/5
+                    lo = (i+.5)/count*1.21-.58
+                    start = vec([side*.738*(1-t), .933+height*t, lo])
+                    end = start+vec([-.169*side, height*.23, 0])
+                    tone = roof*bay.rng.uniform(.68, 1.44)
+                    if kind == "reed":
+                        bay.stem(start+vec([side*bay.rng.uniform(.03, .097), -.027, 0]),
+                                 end+up*.046, .078, tone, 7, .049)
+                    else:
+                        beam(bay, start+vec([.036*side, .049, 0]), end+up*.034,
+                             .198, .055, tone)
+            beam(bay, (0, 1.011+height, -.636), (0, 1.011+height, .682), .121, .083, roof*1.41)
+        elif kind == "hide":
+            for j in range(5):
+                z = -.51+j*.269
+                bay.stem((side*.682, .948, z), (side*.35, 1.038, z), .017, dark, 5)
+                bay.stem((side*.35, 1.038, z), (0, 1.277, z), .016, dark, 5)
+                bay.stem((side*.682, .948, z), (side*.864, .016, z-.034), .012, rope*.58, 4)
+                bay.stem((side*.864, 0, z-.034), (side*.838, .156, z-.032), .028, bark, 5, cap=True)
+        elif kind == "leaf":
+            for j in range(6):
+                z = -.53+.213*j
+                root = vec([0, 1.477, z])
+                elbow = vec([.454*side, 1.041, z+.028])
+                tip = vec([.821*side, 1.125+sin(j)*.047, z-.032])
+                bay.stem(root, elbow, .036, oak, 6, .05)
+                bay.stem(elbow, tip, .052, bark, 6, .017)
+                for k in range(5):
+                    start = root+(elbow-root)*(.145*k)+up*.021
+                    end = start+(elbow-root)*.285
+                    v = vec([0, 0, .107])
+                    crest = start+vec([.029*side, .051, 0])
+                    point = end+vec([.042*side, .046, 0])
+                    bay.face([start-v, crest, point, end-v], roof*1.62)
+                    bay.face([crest, start+v, end+v, point], roof*bay.rng.uniform(.94, 1.53))
+                spray(bay, tip, vec([side*.32, -1, .34]), .209, leaf, 8)
+        elif kind in ("steeple", "vent"):
+            for j in range(4):
+                z = .54-.319*j
+                bay.box(side*(.193 if kind == "vent" else .159), 1.107 if kind == "vent" else 1.254, z,
+                        .379 if kind == "vent" else .314, .065, .31, roof*bay.rng.uniform(.69, 1.38))
+            if kind == "steeple":
+                for j in range(7):
+                    bay.box(side*.434, 1.109, .527-.174*j, .204, .045, .171, foot*bay.rng.uniform(.8, 1.62))
+        if kind == "dome":
+            for j in range(3):
+                x = (.712-.085*j)*side
+                beam(bay, (x, .961+j*.105, -.58), (x, .961+j*.105, .62), .033, .031, brass*.71)
+    if kind in ("slate", "steeple", "dome", "vent", "needle"):
+        courses(bay, 0, -.489, 0, 1.193, .164, .91, wall*.71, 5)
         for s in (-1, 1):
-            beam(p, (.041+s*.041, .399, .222), (.041-s*.023, .409, -.146), .017, .019, iron)
-            beam(p, (-.109, .243, s*.41+.061), (-.109, .374, s*.123), .049, .041, dark)
-        beam(p, (.17, .409, .179), (.466, .403, .126), .027, .036, oak)
-        p.box(.404, .401, .137, .061, .067, .144, iron)
-        for i in range(11):
-            p.tuft((-.34+.132*sin(i), .167, .452+.142*cos(i)), [.082, .076, .073], shade, 5, 3)
-        p.hoop(vec([-.341, .198, .454]), .236, .023, iron, 12)
-        for x in (-.406, -.178):
-            p.box(x, 1.343, -.242, .065, .116, .266, iron)
-        p.box(-.292, 1.459, -.242, .371, .048, .376, dark)
-    elif faction == "stronghold":
-        for y in (.238, .369):
-            p.hoop(vec([.336, y, .501]), .191, .033, bark, 14)
-            for i in range(8):
-                a = i*tau/8
-                p.stem((.336, y, .501), (.336+.177*cos(a), y, .501+.177*sin(a)), .016, oak, 5)
-        p.stem((.336, .138, .501), (.336, .424, .501), .052, iron, 8, cap=True)
-    elif faction == "sylvan":
-        for i in range(10):
-            x = -.577+.122*i
-            spray(p, vec([x, .881, .249]), vec([.36*sin(i), -.31, .213]),
-                  p.rng.uniform(.171, .359), leaf)
-        for i in range(12):
-            p.stem((.532, .098, -.304+i*.027), (.663, .768+.124*sin(i), -.337+.047*i),
-                   .021, oak, 5, .012)
-    elif faction == "swamp-bestiary":
-        for i in range(39):
-            x = -.581+i*.031
-            p.stem((x, .839-.076*cos(i), .331), (x+.014, 1.242, -.183),
-                   .021, straw*p.rng.uniform(.41, .98), 4, .013)
-        for i in range(3):
-            x = .623-.021*i
-            turned(p, vec([x, 0, -.432+i*.321]), up,
-                   [(0, .079), (.248, .143), (.298, .139), (.299, .115), (.102, .084)], rope, 10)
-    elif faction == "academy":
-        origin = vec([-.187, .586, .039])
-        for i in range(3):
-            angle = i*1.04
-            axis = vec([sin(angle), .221, cos(angle)])
-            turned(p, origin, unit(axis),
-                   [(-.013, .158), (.013, .161), (.013, .144), (-.013, .144)], brass, 14)
-        p.stem(origin-up*.186, origin+up*.212, .014, brass, 8)
+            # Spalled plinth blocks at the load-bearing corners.
+            for i in range(3):
+                bay.box(s*.594, .121*i, .498, .294-i*.041, .115, .271-i*.027, foot*(.87+.28*i))
+            if kind in ("slate", "dome", "needle"):
+                bay.box(s*.525, .348, .551, .209, .248, .143, wall*.74)
+                bay.box(s*.525, .547, .551, .242, .068, .201, wall)
+                # Tie the exposed arch to the roof truss above it.
+                for j in range(3):
+                    x = .182+.114*j
+                    y = (.946-.807*x if kind == "needle" else .511+.438*(1-(x/.548)**2)**.5)
+                    beam(bay, (s*x, y, .577), (s*x, .972, .577), .057, .065, foot)
     else:
         for i in range(6):
-            p.box(-.457+i*.062, .397, .041, .051, .067+.093*(i%3), .132, shade)
-        if faction == "necropolis":
-            for i in range(3):
-                x = .529+.071*i
-                p.box(x, .033, -.18, .066, .368+.134*i, .287, paint(STYLES[faction].wall))
-                p.box(x, .393+.134*i, -.18, .086, .074, .312, dark)
-        else:
-            for i in range(14):
-                x = -.617+.091*i
-                p.stem((x, .848, .224), (x*.953, .745-.143*cos(i)**2, .243),
-                       .043, iron, 5, .005)
+            bay.box(0, .125*i, -.492, 1.182, .121, .069, oak*bay.rng.uniform(.63, 1.04))
+        for s in (-1, 1):
+            beam(bay, (.54*s, .049, -.396), (.54*s, .894, .402), .059, .082, bark)
+    # The canopy is shallower on trades with exposed outdoor work.
+    scale = .745 if kind in ("hide", "needle", "reed") else .817
+    p.add(bay, vec([0, .088 if kind == "reed" else 0, -.259]), scale)
+
+
+def smithy(p, furnace):
+    if furnace:
+        # A tapered, banded blast furnace. Short stepped channels feed ingot moulds.
+        centre = vec([-.298, 0., -.235])
+        turned(p, centre, up, [(0, .304), (.48, .287), (.657, .231), (1.32, .153),
+                                (1.372, .186), (1.435, .189), (1.435, .139), (1.234, .111)],
+               paint("704d40"), 10)
+        for y, r in ((.312, .301), (.66, .238), (1., .211), (1.247, .173), (1.372, .193)):
+            turned(p, centre+y*up, up, [(0, r), (.055, r-.006)], iron, 10)
+        # A separate soot-dark lining inside the open vent of the shared canopy.
+        nozzle = vec([.329, 1.094, -.218])
+        axis = unit(vec([.103, .344, .038]))
+        turned(p, nozzle, axis, [(-.126, .094), (.106, .079), (.124, .096), (.168, .091),
+                                 (.168, .067), (.119, .062)], iron, 10)
+        for i in range(4):
+            x = -.511+.19*i
+            p.box(x, 0, .481, .173, .109, .461, paint("563f34"))
+            p.box(x, .109, .481, .106, .012, .384, iron)
+            p.box(x, .121, .512, .079, .008, .29, vec([.34, .058, .009]) if i < 2 else shade)
+            beam(p, (-.294, .263, .114), (x, .097, .347), .073, .046, iron)
+        p.box(-.29, .208, .048, .278, .147, .117, shade)
+        p.box(-.29, .214, .116, .183, .079, .035, vec([.87, .116, .013]))
+        crucible = vec([.366, 0, .448])
+        turned(p, crucible, up, [(0, .17), (.236, .228), (.277, .219), (.277, .171), (.039, .135)], iron, 11)
+        p.hoop(crucible+up*.206, .216, .025, brass*.54, 11)
+        for i in range(16):
+            p.tuft(crucible+vec([.121*sin(i), .183+.058*sin(i*8), .123*cos(i)]),
+                   [.076, .093, .081], shade*p.rng.uniform(.71, 2.67), 6, 3, .32)
+        return
+    # Bond the stack into the brick forge. Flue cap, iron cowl and tooth courses.
+    stone = paint("8b6a51")
+    courses(p, -.265, -.168, 0, .481, .748, .285, stone, 3)
+    courses(p, -.265, -.326, .285, .301, .289, 1.031, stone, 9)
+    for y, w in ((1.071, .361), (1.249, .386), (1.379, .409)):
+        p.box(-.265, y, -.326, w, .054, w, stone*.59)
+    for s in (-1, 1):
+        p.box(-.265+.107*s, 1.299, -.326, .042, .088, .197, iron)
+    hearth(p, vec([-.265, .285, .007]), .435, .355)
+    # Tongs and cross-peen hammer beside the anvil, out in the daylight.
+    block = vec([.257, 0, .385])
+    turned(p, block, up, [(0, .196), (.188, .171), (.253, .183)], oak, 11, True)
+    p.hoop(block+.178*up, .175, .022, iron, 11)
+    turned(p, block+up*.257, up, [(0, .137), (.067, .071), (.148, .089)], iron, 7, True)
+    p.box(.231, .396, .385, .364, .079, .173, iron)
+    p.stem((.416, .432, .385), (.572, .456, .385), .07, iron, 7, .008)
+    beam(p, (.291, .511, .419), (.184, .387, .689), .028, .028, rope*.83)
+    p.box(.291, .469, .419, .145, .063, .056, iron)
+    for s in (-1, 1):
+        beam(p, (-.241+s*.038, .362, .047), (-.249-s*.033, .316, .408), .026, .019, iron)
+    tub = vec([-.355, 0, .476])
+    turned(p, tub, up, [(0, .171), (.198, .21), (.198, .183), (.126, .18)], bark, 12, True)
+    for y in (.057, .163):
+        p.hoop(tub+up*y, .174+.215*y, .014, iron, 12)
+    p.stem(tub+up*.119, tub+up*.132, .179, paint("42484b"), 12, cap=True)
+
+
+def lapidary(p):
+    # A raked ore grizzly. Rough stone at the top, low trough and sorted shards below.
+    for side in (-1, 1):
+        x = .336*side
+        beam(p, (x, .601, -.254), (x, .173, .566), .07, .107, bark)
+        p.box(x, 0, -.218, .075, .571, .088, dark)
+        p.box(x, 0, .426, .086, .227, .101, oak)
+    for i in range(10):
+        x = (i-4.5)*.064
+        beam(p, (x, .571, -.254), (x, .143, .566), .027, .035, iron)
+    for z in (-.267, .309):
+        p.box(0, .442-.52*z-.079, z, .738, .079, .07, oak)
+    for i in range(24):
+        z = p.rng.uniform(-.214, .389)
+        a = vec([p.rng.uniform(-.244, .245), .466-.52*z, z])
+        p.tuft(a, [.069, .065, .083], paint("927e9d") if i%4 == 0 else paint("524b51"), 6, 3, .34)
+    for i in range(3):
+        x = -.252+.252*i
+        p.box(x, 0, .603, .239, .084, .216, bark)
+        for j in range(5):
+            a = vec([x+.068*sin(j), .074, .601+.051*cos(j)])
+            d = unit(up+vec([.42*sin(j), 0, .59*cos(j)]))
+            h = p.rng.uniform(.07, .152)
+            turned(p, a, d, [(0, .043), (h*.75, .041), (h, .012)],
+                   paint("765682")*(.59+.42*i), 5, True)
+
+
+def mason(p):
+    # Braced lifting frame with a drum and a two-point sling over a shaped stone.
+    for s in (-1, 1):
+        x = s*.379
+        for z in (.224, .646):
+            beam(p, (x, 0, z), (x, .798, .414), .067, .093, oak)
+        beam(p, (x, .341, .281), (x, .344, .59), .039, .047, bark)
+        p.box(x, .726, .415, .113, .141, .122, dark)
+    beam(p, (-.523, .777, .415), (.492, .777, .415), .072, .077, iron)
+    drum = vec([0, .779, .415])
+    axis = vec([1., 0, 0])
+    turned(p, drum, axis, [(-.261, .116), (-.215, .069), (.218, .069), (.256, .116)], bark, 12, True)
+    for i in range(8):
+        turned(p, drum+axis*(i-3.5)*.041, axis, [(-.019, .073), (.019, .079)], rope*.73, 10)
+    p.stem((.481, .786, .415), (.481, .598, .513), .025, iron, 6)
+    p.stem((.481, .598, .513), (.63, .598, .513), .039, oak, 7, cap=True)
+    for s in (-1, 1):
+        x = .165*s
+        p.stem((x, .781, .479), (x, .362, .415), .019, rope, 5)
+        for z in (.224, .606):
+            p.stem((x, .362, .415), (x, .162, z), .018, rope, 5)
+            p.stem((x, .162, z), (x, .071, z), .022, iron, 5)
+    p.box(0, .052, .412, .509, .132, .354, paint("aca18e"))
+    for i in range(4):
+        p.box(-.213+i*.143, 0, -.19, .134, .264+.069*i, .471, paint("938e81")*(.71+.108*i))
+    scree(p, vec([.51, 0, .351]), .172, 24)
+
+
+def reed_worker(p):
+    # Raised deck, loaded rack and open wicker traps. Keep all the fibres under the roof.
+    for x in (-.437, .437):
+        p.box(x, 0, -.039, .083, .089, 1.406, bark)
+    for i in range(11):
+        p.box(0, .086, -.602+i*.116, p.rng.uniform(1.178, 1.296), .051, .112, oak*p.rng.uniform(.63, 1.14))
+    for i in range(4):
+        x, z = .361-.287*i, .418+.075*cos(i*4)
+        foot = vec([x, .137, z])
+        h = .217+.055*i
+        turned(p, foot, up, [(0, .083), (.56*h, .137), (.94*h, .112),
+                             (h, .096), (h, .078), (.25*h, .083)], rope*.67, 11)
+        for j in range(4):
+            t = (.2+.2*j)
+            p.hoop(foot+t*h*up, .121+.015*sin((t-.3)*tau), .012, bark, 11)
+        for j in range(6):
+            d = vec([sin(j*tau/6), 0., cos(j*tau/6)])
+            p.stem(foot+d*.078, foot+d*.143+up*h*.6, .009, oak, 4)
+            p.stem(foot+d*.143+up*h*.6, foot+d*.096+up*h, .009, oak, 4)
+    for i in range(29):
+        x = -.341+i*.024
+        p.stem((x, .138, .154), (x-.046, .57+.107*cos(i), -.069), .017, straw*.59, 5, .012, True)
+    beam(p, (-.386, .432, .019), (.361, .432, .019), .031, .057, oak)
 
 
 def workshop(faction):
     p = Landscape("pasture", faction)
-    p.add(canopy(faction), vec([0., 0., -.215]), .875)
-    for i in range(9):
-        p.box((i-4)*.125, 0, -.562, .122, .838, .074, oak*(.76+.18*(i%3)))
-    for x in (-.496, 0, .496):
-        p.box(x, 0, .071, .118, .092, 1.353, dark)
-    for i in range(9):
-        p.box(0, .083, -.496+i*.144, p.rng.uniform(1.156, 1.279), .045, .139, oak*p.rng.uniform(.63, 1.21))
-    for side in (-1, 1):
-        for z in (-.182, .134):
-            p.box(side*.369, .128, z, .093, .219, .082, bark)
-        beam(p, (side*.493, .158, -.551), (side*.481, .783, .199), .068, .089, oak)
-        p.box(side*.39, .186, -.022, .064, .052, .426, dark)
-    for i in range(3):
-        p.box(0, .343, -.18+.162*i, 1.011, .047, .159, oak*1.41)
-    if faction in ("haven", "inferno"):
-        # Iron tyre blanks cooling beside the anvil.
-        for j in range(4):
-            p.hoop(vec([.296, .164+j*.062, .486]), .206, .036, iron)
-        for i in range(6):
-            p.box(-.292, .392+.147*i, -.242, .27, .146, .288, paint(STYLES[faction].wall)*(.69+.19*(i%2)))
-        p.box(-.292, 1.271, -.242, .33, .083, .342, iron)
-        p.box(-.278, .391, .016, .322, .063, .277, vec([.76, .115, .018]))
-        for i in range(13):
-            p.tuft((p.rng.uniform(-.39, -.13), .468, p.rng.uniform(-.064, .139)), [.043]*3, shade, 5, 2)
-        p.stem((.276, .396, .031), (.276, .539, .031), .091, iron)
-        p.box(.276, .525, .031, .307, .089, .129, iron)
-        p.stem((.419, .572, .031), (.572, .582, .031), .065, iron, 6, .014)
-    elif faction in ("sylvan", "stronghold"):
-        for i in range(8):
-            z = .426+.122*(i%2)
-            p.stem((-.561, .196+.119*(i//2), z), (.167, .196+.119*(i//2), z), .064, oak, 8, cap=True)
+    kind = STYLES[faction].crown
+    shelter(p, faction)
+    if kind in ("slate", "vent"):
+        smithy(p, kind == "vent")
+    elif kind == "needle":
+        lapidary(p)
+    elif kind == "steeple":
+        mason(p)
+    elif kind == "dome":
+        # A stepped survey terrace below the measuring bench.
+        for i in range(2):
+            for j in range(5):
+                p.box((j-2)*.216, .084*i, .258-.067*i, .211, .082,
+                      .921-.134*i, paint("9e9c92")*p.rng.uniform(.72, 1.17))
+        telescope(p, vec([-.176, .168, .421]), (.836, .377, .401), .792)
+        origin = vec([.317, .435, .381])
+        turned(p, origin, up, [(-.272, .148), (-.239, .131), (-.053, .067), (0, .146)], brass*.61, 10, True)
         for i in range(3):
-            p.hoop(vec([.332, .19+i*.097, .51]), .126, .037, rope)
-    elif faction == "swamp-bestiary":
-        for i in range(8):
-            p.stem(((i-4)*.124, .168, .512), ((i-4)*.124, .596, .512), .02, bark, 5)
-        for i in range(6):
-            p.stem((-.544, .214+i*.061, .521), (.443, .214+i*.061, .521), .021, rope, 6)
+            a = i*1.02
+            turned(p, origin+up*.172, unit(vec([sin(a), .238, cos(a)])),
+                   [(-.014, .181), (.014, .181), (.014, .161), (-.014, .161)], brass, 16)
+        p.stem(origin, origin+up*.391, .016, brass, 8, cap=True)
+    elif kind == "hide":
+        # A wheel upright on the axle, a second felloe lying on the chocks.
+        for s in (-1, 1):
+            beam(p, (-.159, .395, .259), (-.159+.208*s, .031, .208), .059, .082, oak)
+            p.box(.324, 0, .337+.148*s, .428, .062, .066, dark)
+        p.stem((-.159, .365, .177), (-.159, .365, .511), .051, iron, 8, cap=True)
+        p.add(wheel(.573), vec([-.159, .365, .43]), .621)
+        p.add(wheel(.573, True), vec([.328, .128, .342]), .427, .34)
+    elif kind == "reed":
+        reed_worker(p)
     else:
-        for i in range(6):
-            p.box((i%3-1)*.25, .138+.087*(i//3), .517, .239, .086, .212, paint(STYLES[faction].trim))
-        if faction == "necropolis":
-            for j in range(3):
-                p.hoop(vec([-.136, .429+j*.067, -.022]), .161, .036, iron)
-        if faction == "academy":
-            for j in range(3):
-                p.hoop(vec([-.214, .416+j*.057, .026]), .173, .022, brass)
-            turned(p, vec([.259, .428, .062]), up, [(0, .126), (.065, .057), (.279, .123)], brass, 9, True)
-        else:
-            for j in range(4):
-                p.stem((-.312+.165*j, .396, .041), (-.229+.165*j, .645, .023), .042, iron, 6, cap=True)
-    yard_details(p, faction)
-    p.finish(.966)
+        # Drawhorse with a tilted shaving head, sawn poles and a coppiced stool.
+        billets(p, vec([-.146, 0, .473]), 8, .811)
+        for x in (-.259, .249):
+            for s in (-1, 1):
+                beam(p, (x, .293, .014), (x+s*.041, 0, .157*s), .049, .064, bark)
+        p.box(0, .269, .024, .789, .071, .28, oak)
+        beam(p, (.146, .072, .117), (-.036, .58, .094), .061, .07, bark)
+        beam(p, (-.016, .498, -.077), (-.016, .498, .153), .061, .067, oak)
+        for i in range(4):
+            p.stem((-.453, .361, -.063+i*.041), (.353+.062*sin(i), .449, -.047+i*.043),
+                   .027, rope*.76, 6, .019, True)
+        root = vec([.532, 0, .293])
+        p.stem(root, root+.239*up, .123, bark, 9, .084, True)
+        for i in range(7):
+            a = i*2.39
+            tip = root + vec([.091+.121*sin(a), .602+.152*sin(i), .153*cos(a)])
+            p.stem(root+.118*up, tip, .025, oak, 5, .008)
+            spray(p, tip, tip-root, .157, leaf)
+    for side in (-1, 1):
+        root = vec([side*.539, 0., -.483*side])
+        scree(p, root, .166, 12)
+        if kind not in ("needle", "vent", "reed"):
+            grass(p, root, .161, 17)
+    settle(p, (*SHOP_SIZE[kind], 1.472))
     return p
 
 

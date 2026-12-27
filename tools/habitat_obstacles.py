@@ -39,8 +39,10 @@ def build(folder, spec, art, catalog=None):
         from treeline_obstacles import build as recipe
     elif family == 'marsh':
         from marsh_plants import build as recipe
-    elif family in ('backwater', 'tidal'):
+    elif family == 'backwater':
         from wetland_obstacles import build as recipe
+    elif family == 'tidal':
+        from tidal_plants import build as recipe
     elif family == 'scrub':
         from dry_scrub import build as recipe
     elif family == 'cactus':

@@ -191,6 +191,34 @@ See the [camera comparisons and final measurements](../papers/relics-shores-haml
    paths. Include Rust Arch and the large boulder explicitly. Check both switches at all three
    headings. Run `test_weathered_props.py`, the model parts and material tests and the geometry audit.
 
+#### Landscapes and faction workshops
+
+The [92 decorative models](../papers/landscape-workshops/levels.csv) use the existing catalogue
+entries, texture sets, occupancy and rotation clearance (ADR-791). Read the fitted dimensions
+and limits before editing. Check both the generator's assembly limit and the projected intake
+band. Use an empty staging directory for the following commands.
+
+```text
+python tools/terrain_edges.py <stage>
+python tools/landscape_details.py <stage> --family delve
+python tools/landscape_details.py <stage> --family woodlot
+python tools/industrial_parts.py <stage>
+python tools/faction_villages.py <stage>
+```
+
+Keep flood roots and submerged supports below the waterline. The four plantings and the deer
+scrape use the fitted habitat exporter. Underground supports and forest floor habitats include
+their own ground contact. Keep the workshop and village equipment local to those assemblies.
+The common faction profile and canopy are also used by interactive sites.
+
+Copy the GLBs to `models/nature/` and preserve their import sidecars. Reimport and regenerate
+the obstacle levels with the [geometry tools](geometry.md). Fieldwork and Understory have
+four texture regions. Pin shared boundaries and reject any reduced face that crosses regions,
+including on a silhouette retry. Leave the continuous basalt and chalk projections free to tile.
+Check the full and reduced surfaces and review both switches from three headings.
+Run `python -m unittest test_model_parts test_habitat_obstacles test_geometry_levels test_geometry_locality`
+from `tools/` with `MESHOPTIMIZER` set. See the [camera comparisons](../papers/landscape-workshops/README.md).
+
 #### Springs, vents, ice and abandoned workings
 
 Run `python tools/landmarks.py .shots/weathered --weathered` with NumPy, Pillow and SciPy.

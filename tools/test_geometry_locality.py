@@ -97,6 +97,30 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(failures, 1)
         self.assertEqual(locks.tolist(), [1, 0, 1, 0, 1])
 
+    def test_landscape_cuts_keep_texture_regions_even_during_an_outline_retry(self):
+        for material in ("Fieldwork", "Understory"):
+            surface = dict(self.surface, material=material, quadrants=True, landscape_atlas=True,
+                           uv=[.1, .1, .4, .1, .4, .4, .1, .4, .6, .1],
+                           positions=self.surface["positions"] + [1, 0, 0])
+            self.assertEqual(CATALOG["atlas_locks"](surface).tolist(), [0, 1, 0, 0, 1])
+            cuts = [self.square, [0, 4, 2, 0, 2, 3]]
+            failed, _ = CATALOG["screen"](surface, 1, cuts, True, None, None, False, check_atlas=False)
+            self.assertEqual(failed, 1)
+            self.assertEqual(cuts, [self.square, self.square])
+
+    def test_thin_straps_retry_only_accepts_two_useful_steps(self):
+        surface = dict(self.surface, material="Fieldwork", indices=self.square*100, quadrants=True,
+                       landscape_atlas=True, uv=[.1, .1, .4, .1, .4, .4, .1, .4])
+
+        def candidate(surface, simplify, options, *, target_triangles, pinned):
+            if options.normal_weight < .1:
+                return []
+            return [self.square * (target_triangles//2)]
+
+        with patch.object(CATALOG["builder"], "make_levels", candidate):
+            cuts, _ = CATALOG["complete_pair"](surface, 1, None, [], fixed=0)
+        self.assertTrue(CATALOG["useful_pair"](surface["indices"], cuts, 0))
+
     def test_cutouts_are_never_simplified(self):
         self.surface["cutout"] = True
         self.assertEqual(CATALOG["checked"](self.surface, 1, None), ([], 0))

@@ -159,7 +159,7 @@ def screen(surface, side, levels, woody, pinned, motion, refine, start=0, check_
         # Reject cuts that lose or add coverage beyond one neighbouring pixel at
         # the upper edge of their overlap. Test each surface even when occluded.
         failed = False
-        if refine and check_atlas and name == "setpiece_stone":
+        if surface.get("landscape_atlas") or (refine and check_atlas and name == "setpiece_stone"):
             # A large new UV span can pull the bank texture across the pond
             # without changing its outline. Retry with those endpoints pinned.
             uv = np.asarray(surface["uv"]).reshape(-1, 2)
@@ -378,7 +378,7 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None,
     # overlapping triangle bounds can lock most of the cluster at 50 px.
     frost = surface["material"].lower() == "ground cover cover_frost_albedo"
     base = np.zeros(len(surface["positions"]) // 3, dtype=np.uint8)
-    if stone and protected:
+    if (stone and protected) or surface.get("landscape_atlas"):
         base = atlas_locks(surface)
     options = argparse.Namespace(**vars(OPTIONS))
     if not stone or protected:
@@ -456,6 +456,18 @@ def complete_pair(surface, side, simplify, original, protected=False, pins=None,
                 middle = choose([], error, target, match=last)
                 if middle and useful_pair(source, [middle, last], fixed):
                     return [middle, last], failures
+        if surface.get("landscape_atlas") and len(source)//3 > 134:
+            # Narrow loops such as the harness straps can collapse into a slit.
+            # Weight the opposing normals and ask for two small, independently screened cuts.
+            weights = options.normal_weight, options.uv_weight
+            options.normal_weight, options.uv_weight = .2, .006
+            total = len(source)//3
+            middle = choose([], .025, total - 66)
+            if middle and len(middle)//3 > 68:
+                last = choose([middle], .025, len(middle)//3 - 68)
+                if last and useful_pair(source, [middle, last], fixed):
+                    return [middle, last], failures
+            options.normal_weight, options.uv_weight = weights
 
     # Start with the accepted cut. A middle level is already screened at
     # 160 px, but a former far level must also agree with the new middle.
@@ -563,7 +575,7 @@ def build(job):
     habitat = path.stem in OBSTACLES and path.stem != "obstacle_bald_cypress"
     # Keep the existing woodland and wetland switches reproducible (ADR-783).
     balance_pair = habitat and OBSTACLES[path.stem]["family"] in {
-        "scrub", "cactus", "bones", "sapling", "outcrop", "tor", "blight", "graves", "fallen"}
+        "scrub", "cactus", "bones", "sapling", "outcrop", "tor", "blight", "graves", "fallen", "tidal"}
     balance_pair |= path.stem in CARVINGS
     crag = habitat or path.stem in CARVINGS or path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
         "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
@@ -572,7 +584,8 @@ def build(job):
         raise ValueError("use the dedicated motion or canopy profile")
     grove = path.stem in GROVE and path.stem not in CONIFERS
     fitted_cover = path.stem in COVER and COVER[path.stem]["source"] != "keep"
-    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover
+    landscape = path.stem.startswith(("cinder_", "delve_", "winter_", "tidal_", "woodlot_", "workshop_", "village_"))
+    complete |= grove or path.stem in WEATHERED_PROPS or fitted_cover or landscape
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -584,6 +597,8 @@ def build(job):
     totals = [0, 0, 0]
     rejected = 0
     for surface in surfaces:
+        if landscape and surface["material"].lower() in ("fieldwork", "understory"):
+            surface["quadrants"] = surface["landscape_atlas"] = True
         if path.stem in CONIFERS and len(cuts) == 1:
             levels, failures = leaf_levels(surfaces, side), 0
         elif path.stem.startswith("guard_"):
@@ -641,6 +656,12 @@ def build(job):
             levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins,
                                           fixed, scatter=fitted_cover)
             failures += extra
+            # Single opaque landscapes often spend the available reduction on the far cut.
+            if landscape and not useful_pair(surface["indices"], levels, 0):
+                retry, extra = complete_pair(surface, side, simplify, levels, pins=pins, fixed=0)
+                failures += extra
+                if useful_pair(surface["indices"], retry, 0):
+                    levels = retry
             if grove and not protected_surface(surface) and fixed and not useful_pair(surface["indices"], levels, fixed):
                 retry, extra = branch_pair(surface, side, simplify, fixed, pins)
                 failures += extra

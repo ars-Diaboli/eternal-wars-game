@@ -46,7 +46,7 @@ def bloom(s, tip, species):
 def rushes(s, pos, height, *, count=9, species='sedge', wind=.04):
     u = s.u
     pos = np.asarray(pos, float)
-    bush = species in ('arum', 'arrow', 'pickerel')
+    bush = species in ('arum', 'pickerel')
     for j in range(count):
         a = 2.4*j+u(-.33,.33)
         foot = pos+radial(a)*height*u(.018, .13)
@@ -55,10 +55,6 @@ def rushes(s, pos, height, *, count=9, species='sedge', wind=.04):
             s.tube([foot, tip], [.009, .004], GREEN, 4)
             end = tip+radial(a)*.098+UP*.11
             blade(s, tip-UP*.029, end, .074, GREEN*u(.72, 1.2), broad=True, bow=.011)
-            if species == 'arrow':
-                for sign in (-1, 1):
-                    blade(s, tip+.026*UP, tip-UP*.088+radial(a+sign*1.6)*.055,
-                          .034, GREEN, bow=.017)
         else:
             width = (.035 if species == 'iris' else .017)*u(.68, 1.41)
             blade(s, foot, tip, width, REED*u(.71, 1.42), bow=height*u(.061, .24))
@@ -68,10 +64,8 @@ def rushes(s, pos, height, *, count=9, species='sedge', wind=.04):
     s.tube([pos, (pos+tip)*.5+UP*.038, tip], [.014, .009, .005], GREEN, 4)
     if species == 'reed':
         s.tube([tip-UP*.141, tip-UP*.063, tip], [.016, .023, .017], paint('956039'), 6)
-    elif species == 'iris' or species == 'arrow' and pos[0] == 0:
+    elif species == 'iris':
         bloom(s, tip, species)
-    elif species == 'arrow':
-        s.rock(tip, (.021, .034, .018), LILY, 'birch', 5)
     elif species == 'papyrus':
         for j in range(10):
             blade(s, tip, tip+radial(j*2.4)*.154+UP*u(-.05, .025), .013, GREEN, bow=.039)
@@ -83,15 +77,11 @@ def rushes(s, pos, height, *, count=9, species='sedge', wind=.04):
             s.rock(tip-j*.023*UP, (.022+.004*j, .043, .024+.003*j), paint('9b8cb3'), 'birch', 5)
     elif species == 'cotton':
         s.rock(tip-.041*UP, (.039, .074, .041), paint('faf2dd'), 'birch', 7)
-    elif species == 'rice':
-        for a in range(3):
-            bend = radial(a*2.4)*.107
-            s.tube([tip-.112*UP, tip+bend*.45, tip+bend-UP*.036], [.004, .011, .005], paint('d4a65c'), 4)
     else:
         raise ValueError(species)
 
 
-def pads(s, x, z, count, spread, y, *, seed=False):
+def pads(s, x, z, count, spread, y):
     u = s.u
     for j in range(count):
         a = 2.4*j
@@ -107,14 +97,9 @@ def pads(s, x, z, count, spread, y, *, seed=False):
                 s.tri('birch', centre, v, prev)
             prev = v
         if j%4 == 0:
-            tip = p+UP*(u(.27, .49) if seed else u(.086, .18))
+            tip = p+UP*u(.086, .18)
             s.tube([p-UP*.15, tip], [.014, .009], GREEN, 5)
-            if seed:
-                s.tube([tip, tip+UP*.087], [.023, .073], paint('ad8146'), 9)
-                for k in range(6):
-                    s.rock(tip+UP*.083+radial(k*1.047)*.041, (.012, .014, .013), PEAT*.48, n=4)
-            else:
-                bloom(s, tip, 'lotus')
+            bloom(s, tip, 'lotus')
 
 
 def knees(s, x, z, count):
