@@ -151,7 +151,8 @@ def textures(out, *, walls=False):
                 png(out/'rift_emission.png', emission)
 
 
-def export(path, points, faces, *, regions=None, detail=None, cutout=None, emission=None, stone_source=None):
+def export(path, points, faces, *, regions=None, detail=None, cutout=None, emission=None, stone_source=None,
+           metal=False):
     """One indexed surface per material. Vertex colours store local mineral bands and occlusion."""
     blob = bytearray()
     accessors, views, primitives, mats = [], [], [], []
@@ -224,6 +225,8 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None, emiss
         props = dict(metallicFactor=0, roughnessFactor=.22 if name == 'water' else 1)
         mat = dict(name='setpiece_'+name, pbrMetallicRoughness=props, doubleSided=name == 'leaves')
         if name == 'stone':
+            if metal:
+                props['metallicFactor'] = 1
             if stone_source:
                 mat['name'] = stone_source
             props.update(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=2))
@@ -233,6 +236,11 @@ def export(path, points, faces, *, regions=None, detail=None, cutout=None, emiss
         if name == 'leaves' and cutout:
             props.update(baseColorTexture=dict(index=3))
             mat.update(alphaMode='MASK', alphaCutoff=cutout)
+        if name in ('Stillwater', 'Ghostfire'):
+            water = name == 'Stillwater'
+            props['roughnessFactor'] = .24 if water else .68
+            mat.update(name=name, doubleSided=True,
+                       emissiveFactor=[.004, .067, .078] if water else [.015, .818, 1])
         mats.append(mat)
     doc = dict(asset=dict(version='2.0', generator='Eternal Wars landscapes.py'), scene=0,
                scenes=[dict(nodes=[0])], nodes=[dict(mesh=0, name=path.stem)], meshes=[dict(primitives=primitives)],

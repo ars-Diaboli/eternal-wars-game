@@ -17,7 +17,8 @@ MOSS = paint('83854a')
 FLINT = paint('998f81')
 PEAT = paint('826850')
 MATERIALS = {'rock': 0, 'gills': 0, 'soil': 1, 'bark': 2, 'bedded': 2, 'birch': 3, 'cap': 3, 'crystal': 3}
-SPRAYS = {'leaves': 0, 'fern': 1, 'needles': 2, 'willow': 3}
+SPRAYS = {'leaves': 0, 'fern': 1, 'needles': 2, 'willow': 3, 'silk': 3}
+EFFECTS = {'stillwater': 'Stillwater', 'ghostfire': 'Ghostfire'}
 
 
 def radial(a):
@@ -38,6 +39,8 @@ class Patch:
             self.finish = 'strata'
         if spec['family'] in ('scrub', 'cactus'):
             self.finish = 'dryland_plants'
+        if spec['family'] in ('blight', 'graves'):
+            self.finish = 'blight' if spec['family'] == 'blight' else 'sepulchre'
         self.points, self.uv, self.faces = [], [], {}
         self.tint = np.ones(3)
         self.foliage = 'leaves'
@@ -193,6 +196,8 @@ class Patch:
             if leaf:
                 slot = SPRAYS[self.foliage if key == 'leaves' else key]
                 normals = unit(.6*normals+UP*.84)
+            elif key in EFFECTS:
+                slot = 0
             else:
                 slot = MATERIALS[key]
             uv = tex[f].copy()
@@ -205,7 +210,7 @@ class Patch:
                     normals = unit(.68*unit(normal)[:, None]+.32*normals)
             if key == 'bark' and 'needles' in self.faces:
                 uv[:, :, 1] = (uv[:, :, 1]+2)/3
-            if cypress:
+            if cypress or self.spec['family'] == 'snags':
                 uv = .015+.97*uv.clip(0, 1)
             else:
                 # Leave at least five texels on each side even in the 256 px sheet.
@@ -216,6 +221,8 @@ class Patch:
                 rows[:, 3:6] *= self.tint
             unique, mapping = np.unique(rows, axis=0, return_inverse=True)
             part = 'leaves' if leaf else 'bark' if cypress and key in ('birch', 'bark') else 'stone'
+            if key in EFFECTS:
+                part = EFFECTS[key]
             order.setdefault(part, []).extend(mapping.reshape(-1, 3)+sum(map(len, data)))
             data.append(unique)
         full = np.vstack(data)
@@ -223,15 +230,16 @@ class Patch:
         model = self.spec['model']
         slot = None
         if catalog and model in catalog.meshes:
-            # The four declared outcrops still take their own granite, basalt or moss finish.
+            # Declared stone and deadwood materials retain their catalogue slots.
             binding, = catalog.bindings[model]
             slot = binding['source']
         maps = [(slot or self.finish)+'_'+s for s in ('albedo', 'normal', 'orm')]
         if 'leaves' in order:
-            maps.append('scrub_sprays_albedo' if self.finish == 'dryland_plants' else 'copse_sprays_albedo')
+            sheet = {'dryland_plants': 'scrub', 'blight': 'blight', 'sepulchre': 'blight'}
+            maps.append(sheet.get(self.finish, 'copse')+'_sprays_albedo')
         path = folder/(model+'.glb')
         count = export(path, full[:, :6], order, detail=(full[:, 6:9], full[:, 9:], maps),
-                       cutout=.38, stone_source=slot)
+                       cutout=.38, stone_source=slot, metal=self.finish == 'sepulchre')
         if slot:
             from material_library import convert
             path.write_bytes(convert(model, path.read_bytes(), catalog))

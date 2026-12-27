@@ -20,7 +20,9 @@ Each pack's GLB is written to `models/nature/` (trees, dead trees, shrubs, obsta
   `tools/scenery-rows.py` reads the outlines (ADR-565).
 
 `tools/simplify-models.py` then simplifies the models heavier than their size on the map calls for (a model it simplified from this
-pack's file counts as unchanged here), and `tools/model-textures.py` scales pictures over 1024 px and makes the light set. Running this again changes nothing. Needs Python 3.10+.
+pack's file counts as unchanged here), and `tools/model-textures.py` scales pictures over 1024 px and makes the light set.
+For the fitted tree packs use Python 3.10+, NumPy, SciPy and Pillow. Set MESHOPTIMIZER to the
+library used by geometry-catalog.py. The fitted obstacles come from habitat_obstacles.py (ADR-788).
 """
 
 from __future__ import annotations
@@ -36,7 +38,7 @@ import material_library as library
 import nature_foliage
 import timber_finishes
 import tree_finishes
-from obstacle_fit import OBSTACLES
+from obstacle_fit import GROVE, OBSTACLES
 
 ROOT = Path(__file__).resolve().parent.parent / "src" / "Godot" / "EternalWars.Godot.Assets" / "models"
 PACK_DATA = Path(__file__).resolve().parent / "model-packs"
@@ -429,6 +431,16 @@ class Run:
                 accessor["bufferView"] = renumber[accessor["bufferView"]]
         if document.get("buffers"):
             document["buffers"][0]["byteLength"] = len(out)
+        if name in GROVE:
+            import grove_models
+            if GROVE[name]["family"] == "snags":
+                model = grove_models.snag(name, self.catalog)
+                if name in self.catalog.meshes and not self.check and self.stage is None and (
+                        not target.exists() or target.read_bytes() != model):
+                    raise ValueError(f"Stage changed converted mesh {name} with material-build.py")
+                self.put(target, model)
+                return
+            out = grove_models.shape(name, document, out)
         model = write_glb(document, bytes(out))
         if name in self.catalog.meshes:
             output = library.convert(name, model, self.catalog)

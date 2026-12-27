@@ -138,6 +138,29 @@ Use the lower of the original intake limit on the fit sheet and the current audi
   Hold cutout foliage fixed and check both reductions against all three headings at each
   switch. Run the habitat, material pipeline and model parts tests before publishing.
 
+#### Blighted scenery, burial grounds and trees
+
+The [147 comparisons](../papers/blight-graves-groves/README.md) cover six non-interactive families
+(ADR-788). Keep the catalogue keys, occupied cells, terrain choices and placement scales. Check the
+intake cap again after fitting. The quarter-cell comparison remains advisory.
+
+- Use the [fitted obstacle build](#woodland-treeline-and-wetland-obstacles) with `--family blight`,
+  `graves` or `fallen`. Keep the `blight` and `sepulchre` relief sheets separate. The latter uses
+  the metallic channel for corroded fittings. Fallen timber uses the woodland sheets. The last
+  quadrant of `blight_sprays` holds silk and torn shrouds. Preserve its 0.38 cutout and the separate
+  Stillwater and Ghostfire surfaces on Drowned Font and Watchfire Fence.
+- For the [82 fitted trees and shrubs](../../tools/grove-fit.csv), set `MESHOPTIMIZER` to the same
+  library as the [level builder](geometry.md). Run nature intake on the original packs with NumPy,
+  SciPy and Pillow. Stage changes to catalogue-bound models with `material-build.py`. The fitted
+  dimensions in cells include placement scale. Keep the trunk foot fixed and bend wood and leaf
+  bases together. Keep the 0.39 foliage threshold. Dead trees use the broken trunk and root
+  recipes in `snag_trees.py` with their existing bark slots.
+- Rebuild the texture sets and import each app. Bake obstacle, tree, shrub and dead tree levels
+  by model key. Keep the dedicated profile for Eastern Hemlock, Engelmann Spruce and Subalpine Fir
+  and their alternate finishes. For other crowns the builder counts the fixed foliage when
+  choosing two reductions in the wood. Retain the three-heading checks at both switches.
+  Run `test_grove_models.py`, `test_habitat_obstacles.py` and the material tests.
+
 #### Springs, vents, ice and abandoned workings
 
 Run `python tools/landmarks.py .shots/weathered --weathered` with NumPy, Pillow and SciPy.
@@ -268,6 +291,7 @@ Keep leaf and needle silhouettes at both switches. Check `game-regional-landmark
 
 ### Imported nature packs
 
+Set up the [tree fitting dependencies](#blighted-scenery-burial-grounds-and-trees) before importing the full collection.
 `python tools/nature-models.py <folder> [--check]` (Python 3.10+) takes the supplied Godot packs, unzipped each into a folder of its own
 under `<folder>`, into `models/nature/` (trees, dead trees, shrubs, obstacles, remains, buildings, farmyard props) and `models/clutter/` (walkable
 clutter), under this project's names (`tree_<species>`, `deadtree_<name>`, `shrub_<species>`, `obstacle_<name>`, `building_<name>`,
@@ -430,7 +454,8 @@ normal strength 0.84 and vertex tint. The original does not use red for ambient 
 The converter checks accessor ranges and actual UV coordinates. Each surface needs at least one
 triangle with UV area. Inspect grain direction and local stretches in the rendered model as well.
 
-Use Python 3.10+ with Pillow and gltfpack on PATH for over-budget inputs. Use fresh staging directories.
+Use Python 3.10+ with the [tree fitting dependencies](#blighted-scenery-burial-grounds-and-trees)
+and gltfpack on PATH for over-budget inputs. Use fresh staging directories.
 Keep proposed table edits in a separate directory and pass `--catalog <directory>` to stage and apply
 so the backup captures the previous tables. Omit it to reproduce the checked-in catalog.
 

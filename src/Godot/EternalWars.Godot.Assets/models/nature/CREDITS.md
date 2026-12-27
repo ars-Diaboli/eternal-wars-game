@@ -1,5 +1,12 @@
 # Nature models
 
+The [blighted trees, burial structures and fallen timber](../../../../../tools/habitat_obstacles.py)
+are original assemblies. Their [surface sheets](../../../../../tools/gothic_materials.py) combine
+the project's terrain, oak, birch, timber, iron and woodland images with procedural erosion,
+cracks, silk and torn cloth. The [tree and shrub fitting pass](../../../../../tools/grove_models.py)
+reshapes 65 supplied models from the packs below. The [17 dead trees](../../../../../tools/snag_trees.py)
+use original geometry with the packs' existing wood finishes.
+
 The [fitted obstacle recipes](../../../../../tools/habitat_obstacles.py) replace the geometry
 of 47 dry plants and desert obstacles, nine animal remains, the deer scrape and 68 outcrops
 and tors. These are original assemblies. Their [surface sheets](../../../../../tools/obstacle_materials.py)

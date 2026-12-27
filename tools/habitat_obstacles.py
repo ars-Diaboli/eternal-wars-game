@@ -14,6 +14,15 @@ MINERAL_OUTCROPS = {
     'fern_grotto', 'fern_ledge', 'fossil_scree', 'gypsum_rose', 'heather_circle', 'ivy_crag',
     'malachite_vein', 'milky_quartz', 'moss_basin', 'moss_twins', 'mussel_outcrop', 'pine_cleft',
 }
+THICKETS = {
+    'ash_swept', 'bloodbriar_vault', 'bracket_fall', 'briar_maw', 'coiled_bracken', 'dust_sallow',
+    'hookthorn', 'pallid_bush', 'plague_cardoon', 'rust_sumac', 'silver_hedge', 'spore_bank', 'wheel_tangle',
+}
+MASONRY = {
+    'bound_menhir', 'briar_nimbus', 'briar_tablets', 'chain_spire', 'cross_barrow', 'dusk_dial',
+    'eclipse_grave', 'hillside_vault', 'lancet_pair', 'leaning_graves', 'niche_wall', 'riven_tomb',
+    'rose_tracery', 'soul_font', 'toll_ruin', 'urn_pedestal',
+}
 
 
 @lru_cache(maxsize=1)
@@ -47,6 +56,18 @@ def build(folder, spec, art, catalog=None):
             from outcrop_cliffs import build as recipe
     elif family == 'tor':
         from stone_tors import build as recipe
+    elif family == 'blight':
+        if spec['model'].removeprefix('obstacle_') in THICKETS:
+            from blight_thickets import build as recipe
+        else:
+            from blight_trees import build as recipe
+    elif family == 'graves':
+        if spec['model'].removeprefix('obstacle_') in MASONRY:
+            from grave_masonry import build as recipe
+        else:
+            from grave_relics import build as recipe
+    elif family == 'fallen':
+        from fallen_timber import build as recipe
     else:
         raise ValueError(f"Unknown obstacle family {family}")
     patch = Patch(spec)
@@ -75,6 +96,8 @@ def main():
     catalog = scenery_catalog()
     if not args.meshes_only:
         textures(args.out/'textures')
+        from gothic_materials import textures as burial_sheets
+        burial_sheets(args.out/'textures')
     counts, over = [], []
     for model, spec in OBSTACLES.items():
         if args.family and args.family != spec['family']:

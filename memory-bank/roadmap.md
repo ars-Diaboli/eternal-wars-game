@@ -140,6 +140,7 @@ a smoke scenario exists. Record completed work with its ADR numbers in the relev
 - [x] Improve [28 lakes, ponds and mires, 13 living trees, 11 geological and industrial landmarks and three wooden props](../docs/papers/scenery-materials/README.md) with full and light texture sets (ADR-785).
 - [x] Give [all 190 walkable ground covers](../docs/papers/ground-cover-tiers/README.md) adaptive texture sizes and select relief by surface on High and Medium (ADR-786).
 - [x] Rework [47 dry scrub and cactus models, nine animal remains, the sapling bank and 68 outcrops and tors](../docs/papers/scrub-remains-rocks/README.md) and review both geometry switches and the game camera (ADR-787).
+- [x] Rework [29 blighted obstacles, 31 burial pieces, 53 living trees, 12 shrubs, 17 dead trees and five fallen timber models](../docs/papers/blight-graves-groves/README.md) and check both geometry switches and eight game camera sites (ADR-788).
 - [ ] Revisit vegetation and magical effects during the interactable art pass. Review Forest Glen, Clover Field, Faerie Ring, Rainbow, Mystical Garden, Garden of Revelation and Tree of Knowledge together.
 - [ ] Tune the [cell budget trial](../docs/papers/geometry-cell-trial.md) for repeated vegetation and large landmarks before deciding whether to enforce it. Defer guards and artifacts (ADR-774).
 - [x] Reassess [intake caps and projected triangle area](../docs/papers/geometry-intake-2026-12-22.md) under the integrated targets (ADR-643, ADR-648, ADR-748).

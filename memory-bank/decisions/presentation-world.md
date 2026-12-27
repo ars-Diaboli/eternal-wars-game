@@ -79,6 +79,7 @@
 | [785](#adr-785-surface-detail-for-pools-trees-rock-and-timber-2026-12-27) | Surface detail for pools, trees, rock and timber (2026-12-27) | implemented |
 | [786](#adr-786-adaptive-textures-for-walkable-ground-cover-2026-12-27) | Adaptive textures for walkable ground cover (2026-12-27) | implemented |
 | [787](#adr-787-fitted-dry-vegetation-animal-remains-and-fractured-outcrops-2026-12-27) | Fitted dry vegetation, animal remains and fractured outcrops (2026-12-27) | implemented |
+| [788](#adr-788-blighted-landscapes-burial-grounds-and-fitted-tree-crowns-2026-12-27) | Blighted landscapes, burial grounds and fitted tree crowns (2026-12-27) | implemented |
 
 ### ADR-008: HoMM-inspired, not a clone; dark-fantasy realistic presentation
 **Status**: accepted (2026-10-15)
@@ -1070,3 +1071,14 @@ for the [125 reviewed models](../../docs/papers/scrub-remains-rocks/README.md). 
 shared plant and rock sheets, preserve the declared stone finishes and protect the outlines of
 thin stems and bones across both reductions. Keep the existing map keys, occupied cells and
 intake limits. Keep whole-image stone bindings independent of the outcrop meshes.
+
+### ADR-788: Blighted landscapes, burial grounds and fitted tree crowns (2026-12-27)
+
+**Status**: implemented. Extends ADR-752, ADR-783 and ADR-785.
+
+Dense fine branches and repeated crowns obscured the silhouettes at travel zoom. Use
+[fitted wood and foliage](../../docs/technical/asset-pipeline.md#blighted-scenery-burial-grounds-and-trees)
+and separate weathered finishes for blight and burial grounds. Preserve occupied cells, bark
+bindings, foliage masks and the two effect surfaces. Reduce the wood around fixed leaves
+except on the three measured conifers. Check both switches and the
+[game camera](../../docs/papers/blight-graves-groves/README.md) before publishing.

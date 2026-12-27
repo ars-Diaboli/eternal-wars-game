@@ -16,6 +16,10 @@ from test_weathered_landmarks import array
 
 
 NATURE = ROOT / 'src/Godot/EternalWars.Godot.Assets/models/nature'
+EFFECTS = {
+    'obstacle_soul_font': ('Stillwater', [.004, .067, .078], .24),
+    'obstacle_watch_fire': ('Ghostfire', [.015, .818, 1], .68),
+}
 
 
 class HabitatObstacleTests(unittest.TestCase):
@@ -25,7 +29,8 @@ class HabitatObstacleTests(unittest.TestCase):
             shapes = {r['id']: r['footprint'] for r in csv.DictReader(source)}
         self.assertEqual(Counter(row['family'] for row in OBSTACLES.values()),
                          dict(woodland=20, treeline=20, marsh=15, backwater=27, tidal=4,
-                              scrub=37, cactus=10, bones=9, sapling=1, outcrop=56, tor=12))
+                              scrub=37, cactus=10, bones=9, sapling=1, outcrop=56, tor=12,
+                              blight=29, graves=31, fallen=5))
         for name, spec in OBSTACLES.items():
             with self.subTest(model=name):
                 row = catalog[name]
@@ -60,6 +65,7 @@ class HabitatObstacleTests(unittest.TestCase):
 
     def test_finishes_and_light_maps(self):
         sheets = set()
+        sprays = {'dryland_plants': 'scrub', 'blight': 'blight', 'sepulchre': 'blight'}
         for name, spec in OBSTACLES.items():
             with self.subTest(model=name):
                 doc, blob = glb['read_glb']((NATURE / (name + '.glb')).read_bytes())
@@ -90,11 +96,31 @@ class HabitatObstacleTests(unittest.TestCase):
                     expected = 'strata'
                 elif spec['family'] in ('scrub', 'cactus'):
                     expected = 'dryland_plants'
+                elif spec['family'] == 'blight':
+                    expected = 'blight'
+                elif spec['family'] == 'graves':
+                    expected = 'sepulchre'
                 images = [Path(i['uri']) for i in doc['images']]
                 sheets.update(images)
                 self.assertEqual([p.stem for p in images[:3]],
                                  [expected + '_' + k for k in ('albedo', 'normal', 'orm')])
                 base, *cutouts = materials
+                if spec['family'] in ('blight', 'graves', 'fallen'):
+                    # The mask and the two vertex-coloured effects must stay off the opaque base.
+                    parts = doc['meshes'][0]['primitives']
+                    self.assertEqual([part['material'] for part in parts], list(range(len(materials))))
+                    self.assertEqual(base.get('alphaMode', 'OPAQUE'), 'OPAQUE')
+                    self.assertFalse(base['doubleSided'])
+                    self.assertNotIn('emissiveFactor', base)
+                    pbr = base['pbrMetallicRoughness']
+                    self.assertEqual(pbr['baseColorTexture']['index'], 0)
+                    self.assertEqual(pbr['metallicRoughnessTexture']['index'], 2)
+                    self.assertEqual(pbr['metallicFactor'], int(expected == 'sepulchre'))
+                    if name in EFFECTS:
+                        effect, *cutouts = cutouts
+                        colour = doc['accessors'][parts[1]['attributes']['COLOR_0']]
+                        self.check_vertex_effect(name, effect, colour)
+                    self.assertLessEqual(len(cutouts), 1)
                 self.assertEqual(base['occlusionTexture'], base['pbrMetallicRoughness']['metallicRoughnessTexture'])
                 self.assertEqual(base['normalTexture']['index'], 1)
                 for leaf in cutouts:
@@ -102,14 +128,44 @@ class HabitatObstacleTests(unittest.TestCase):
                     self.assertEqual(leaf['alphaMode'], 'MASK')
                     self.assertEqual(leaf['alphaCutoff'], .38)
                     slot = leaf['pbrMetallicRoughness']['baseColorTexture']['index']
-                    self.assertEqual(images[slot].stem, 'scrub_sprays_albedo' if expected == 'dryland_plants'
-                                     else 'copse_sprays_albedo')
-        self.assertEqual(len(sheets), 17)
+                    self.assertEqual(images[slot].stem, sprays.get(expected, 'copse') + '_sprays_albedo')
+        self.assertEqual(len(sheets), 24)
         for path in sheets:
             with self.subTest(texture=path), Image.open(NATURE / path) as full, \
                     Image.open(NATURE / '256' / path) as small:
                 self.assertEqual(full.size, (1024, 1024))
                 self.assertEqual(small.size, (256, 256))
+
+    def check_vertex_effect(self, name, effect, colour):
+        label, emission, roughness = EFFECTS[name]
+        self.assertEqual(effect['name'], label)
+        self.assertEqual(effect['emissiveFactor'], emission)
+        self.assertTrue(effect['doubleSided'])
+        self.assertEqual(effect.get('alphaMode', 'OPAQUE'), 'OPAQUE')
+        self.assertNotIn('emissiveTexture', effect)
+        self.assertEqual(effect['pbrMetallicRoughness'], dict(metallicFactor=0, roughnessFactor=roughness))
+        self.assertEqual(colour['type'], 'VEC4')
+        self.assertTrue(colour['normalized'])
+
+    def test_silk_cutout_quadrant(self):
+        # Both spun webs and tattered shrouds sample the lower right quarter, replacing willow.
+        for name in ('obstacle_silk_crags', 'obstacle_funnel_den', 'obstacle_shrouded_bier',
+                     'obstacle_mourning_cage'):
+            with self.subTest(model=name):
+                doc, blob = glb['read_glb']((NATURE / (name + '.glb')).read_bytes())
+                leaf, = [part for part in doc['meshes'][0]['primitives']
+                         if doc['materials'][part['material']].get('alphaMode') == 'MASK']
+                uv = array(doc, blob, leaf['attributes']['TEXCOORD_0'])
+                self.assertTrue((uv > .5).all(axis=1).any())
+        for folder in (NATURE, NATURE / '256'):
+            with self.subTest(folder=folder), Image.open(folder / 'textures/blight_sprays_albedo.png') as image, \
+                    Image.open(folder / 'textures/copse_sprays_albedo.png') as original:
+                quadrant = np.s_[image.height//2:, image.width//2:]
+                silk = np.asarray(image.getchannel('A'))[quadrant] >= .38*255
+                willow = np.asarray(original.getchannel('A'))[quadrant] >= .38*255
+                self.assertTrue(silk.any())
+                self.assertFalse(silk.all())
+                self.assertFalse(np.array_equal(silk, willow))
 
 
 if __name__ == '__main__':

@@ -127,6 +127,10 @@ The [dry vegetation, animal remains and rock comparison](../scrub-remains-rocks/
 follows 125 models through both geometry switches. The camera pairs include the deer scrape
 and saplings (878) against the forest floor.
 
+The [blight, burial grounds and tree comparison](../blight-graves-groves/README.md) covers
+147 meshes including Hollow Elder (463), Graveyard Gate (552), White Willow (282), Gnarled
+Oak (303) and Uprooted Giant (648). It includes eight travel and close views.
+
 ## Baseline plates
 
 Each plate shows one representative finish per unique mesh in Godot, with the highest geometry

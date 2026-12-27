@@ -13,7 +13,7 @@ from scipy.ndimage import binary_dilation, minimum_filter
 from conifer_lod import CONIFERS, leaf_levels
 from geometry_levels import retained_levels, select_cuts
 from landmarks import WEATHERED_MODELS
-from obstacle_fit import OBSTACLES
+from obstacle_fit import GROVE, OBSTACLES
 from megalith_landscapes import MODELS as MEGALITHS
 
 builder = importlib.import_module("geometry-simplify")
@@ -130,7 +130,8 @@ def atlas_locks(surface):
 def protected_surface(surface):
     # Neither the rest pose nor the geometric outline represents animated or alpha-tested parts.
     name = surface["material"].lower()
-    return (name in {"minemotion", "mineair", "mineheat", "millsaw", "sails", "paddles", "portal", "glow"}
+    return (name in {"minemotion", "mineair", "mineheat", "millsaw", "sails", "paddles", "portal", "glow",
+                     "stillwater", "ghostfire"}
             or surface["cutout"] or name.endswith(("_leaves", "_twigs", "_foliage")))
 
 
@@ -440,18 +441,60 @@ def useful_pair(source, cuts, fixed):
         *(len(indices) // 3 + fixed for indices in (source, *cuts))) == (0, 1, 2)
 
 
+def branch_pair(surface, side, simplify, fixed, pins):
+    """Keep terminal twigs attached while cutting rings farther down the branch."""
+    source = surface["indices"]
+    faces = np.asarray(source).reshape(-1, 3)
+    v = np.asarray(surface["uv"]).reshape(-1, 2)[:, 1]
+    # The bark strip runs from v=0 to its tip, independently for each shoot.
+    highest = np.full_like(v, -np.inf)
+    np.maximum.at(highest, faces, v[faces].max(axis=1)[:, None])
+    tips = (v == highest).astype(np.uint8)
+    if pins is not None:
+        tips |= pins
+    options = argparse.Namespace(permissive=True, normal_weight=.002, uv_weight=.003, error1=.009, error2=.009)
+    failures = 0
+
+    def choose(previous, locks, savings):
+        nonlocal failures
+        target = len(faces)-savings
+        for _ in range(6):
+            cut = builder.make_levels(surface, simplify, options, pinned=locks, target_triangles=target)
+            if not cut:
+                break
+            reject, retry = screen(surface, side, previous + cut, True, locks, None, True, start=len(previous))
+            failures += reject
+            if not reject:
+                return cut[0]
+            if np.array_equal(retry, locks):
+                break
+            locks = retry
+
+    for base in (tips | (v == 0), tips):
+        for saving in (96, 72, 64):
+            mid = choose([], base, saving)
+            if mid and len(source)-len(mid) >= 3*64:
+                for extra in (112, 80, 66, 64):
+                    far = choose([mid], base, saving+extra)
+                    if far and len(far) < len(mid) and useful_pair(source, [mid, far], fixed):
+                        return [mid, far], failures
+    return [], failures
+
+
 def build(job):
     path, library, complete, misses = job
     pool = path.stem.startswith(("scenery_lake_", "scenery_pond_", "scenery_mire_"))
     habitat = path.stem in OBSTACLES and path.stem != "obstacle_bald_cypress"
     # Keep the existing woodland and wetland switches reproducible (ADR-783).
     balance_pair = habitat and OBSTACLES[path.stem]["family"] in {
-        "scrub", "cactus", "bones", "sapling", "outcrop", "tor"}
+        "scrub", "cactus", "bones", "sapling", "outcrop", "tor", "blight", "graves", "fallen"}
     crag = habitat or path.stem in WEATHERED_MODELS or path.stem in MEGALITHS or path.stem.startswith((
         "scenery_mountain_", "scenery_pillars_", "scenery_ice_ridge_", "scenery_ruins_",
         "scenery_wall_segment", "scenery_fissure_", "scenery_crater_", "scenery_dune_", "scenery_mound_"))
     if complete and (path.stem.startswith("guard_") or path.stem in CONIFERS):
         raise ValueError("use the dedicated motion or canopy profile")
+    grove = path.stem in GROVE and path.stem not in CONIFERS
+    complete |= grove
     simplify = builder.load_simplifier(library)
     data = json.loads(path.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
@@ -515,8 +558,14 @@ def build(job):
             levels, failures = checked(surface, side, simplify, woody=path.stem.startswith(("tree_", "deadtree_", "shrub_")))
         if complete and not (pool or crag):
             pins = projection_locks(surface, side, centre, misses) if misses else None
-            levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins)
+            fixed = sum(len(s["indices"])//3 for s in surfaces if protected_surface(s)) if grove else None
+            levels, extra = complete_pair(surface, side, simplify, levels, path.stem in PROTECTED, pins, fixed)
             failures += extra
+            if grove and not protected_surface(surface) and fixed and not useful_pair(surface["indices"], levels, fixed):
+                retry, extra = branch_pair(surface, side, simplify, fixed, pins)
+                failures += extra
+                if retry:
+                    levels = retry
         rejected += failures
         cuts.append(levels)
         sizes = [len(surface["indices"])] + [len(level) for level in levels]

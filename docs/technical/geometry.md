@@ -701,6 +701,12 @@ passing result at the first cut, breaking ties on the second. Run `tools/geometr
 -WoodlandSample` for the live tree, shrub and pickup comparisons. The sample holds the shrub
 visible at 40 m to isolate its mesh beyond the normal range fade.
 
+For the [fitted trees and shrubs](asset-pipeline.md#blighted-scenery-burial-grounds-and-trees),
+include fixed leaves in both savings calculations. If ordinary reductions miss a useful step,
+pin local tips along the bark texture and retry the rings below them. The dedicated conifer
+profile still handles its three crowns. Leave the burial ground water and fire surfaces at
+full geometry at every distance (ADR-788).
+
 Use `tools/geometry-baseline.ps1 -InteractiveSample` to check two towns, two mines, two
 sites, two guards and a pendant. The close camera is 10 m from each town centre to keep
 the entire roof in view, and 6 m from the other objects. All use 16 m and 40 m for travel
