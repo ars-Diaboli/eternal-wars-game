@@ -468,7 +468,7 @@ public partial class HeroScreenPanel : PanelContainer, IHeroSectionHost
             _card.Card.AddThemeConstantOverride("separation", UiSpacing.Cell);
         }
 
-        _card.Card.Header!.AddChild(_header.Build());
+        _card.Card.Header.AddChild(_header.Build(traitRow: _card.Card.TraitRow));
 
         _skills.AddTo(_card.Card, _narrow ? 2 : 3);
         _card.Card.AddChild(new HSeparator());

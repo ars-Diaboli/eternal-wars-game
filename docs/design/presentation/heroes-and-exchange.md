@@ -8,10 +8,11 @@ ADR-407, ADR-460, ADR-461, ADR-463 and ADR-689. See the [hero screen plan](../..
 - **Hero screen** (H, the hero card or the hero list): one page over the map, which scrolls only when the window is too small for it; its
   close button stands at the very end of the resources' bar above it (ADR-463). Every panel is 16 px inside at the sides and 12 px at the
   top and bottom. Under 1,600 px of UI width the portrait card is narrower and gear tiles measure 50 px instead of 72.
-  - **Portrait card** (left): the portrait framed in the player's colour and, under it and together as wide, the preferred creature's portrait (its tooltip
-    names the creature, its upgrade and the battle bonus) and the specialty's icon; beside the portrait the crest and, beside it, the name in
-    gold (a click: the hero's information, with the map's biography when detailed) above the level and class, Attack, Defense, Spell power and Knowledge as icons
-    with the values under them, then morale, luck and scouting; each tooltip lists the value's sources. Experience, mana and movement are
+  - **Portrait card** (left). The portrait has a frame in the player's colour. Beside it, the hero's gold name sits above the level,
+    class and four primary stats. Click the name for hero information, including the map biography in detailed view.
+    Below the portrait, the faction crest comes first, followed by the preferred creature and specialty. The creature tooltip names
+    the creature, its upgrade and the battle bonus. Morale, luck and scouting align to the right of that row. Each stat shows its
+    value below the icon and lists the sources in its tooltip. Experience, mana and movement are
     icons before bars with "current/total" inside (experience out of what the next level needs); the status bar adds how much is left to
     the next level and what a day's movement is made of. When level-ups wait, a line with Open.
     Below 1920 × 1080 the hero screen shows two groups of three secondary skills per row with 8 px between groups.

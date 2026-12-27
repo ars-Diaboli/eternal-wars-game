@@ -17,7 +17,7 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
 
     protected override Node Anchor => _identity.Title;
 
-    public HBoxContainer Build(bool compact = false)
+    public HBoxContainer Build(bool compact = false, HBoxContainer? traitRow = null)
     {
         var title = _identity.Title;
         title.MouseFilter = Control.MouseFilterEnum.Stop;
@@ -30,7 +30,7 @@ internal sealed class HeroHeaderSection(IHeroSectionHost panel) : HeroSection(pa
             }
         };
         title.WithInfo(detailed => Panel.Shown is { } hero ? InfoSheets.Hero(State, hero, State.CurrentPlayer.Id, detailed) : null);
-        return compact ? _identity.Build() : _identity.Build(UiFonts.TitleSize, UiFonts.HeadingSize);
+        return compact ? _identity.Build() : _identity.Build(UiFonts.TitleSize, UiFonts.HeadingSize, traitRow);
     }
 
     public override void Show(Hero hero) =>
@@ -53,11 +53,13 @@ internal sealed class HeroIdentity
         CustomMinimumSize = new Vector2(Heraldry.TitleSize, Heraldry.TitleSize),
     };
 
-    public HBoxContainer Build(int titleSize = UiFonts.HeadingSize, int detailSize = UiFonts.EmphasisSize)
+    public HBoxContainer Build(int titleSize = UiFonts.HeadingSize, int detailSize = UiFonts.EmphasisSize, HBoxContainer? traitRow = null)
     {
         var identity = new HBoxContainer();
         identity.AddThemeConstantOverride("separation", UiSpacing.Cell);
-        identity.AddChild(Crest);
+        var crestRow = traitRow ?? identity;
+        crestRow.AddChild(Crest);
+        crestRow.MoveChild(Crest, 0);
         var title = Title;
         title.AddThemeFontSizeOverride("font_size", titleSize);
         title.AddThemeColorOverride("font_color", UiTheme.TextHeroName);

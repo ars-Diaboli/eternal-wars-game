@@ -13,8 +13,8 @@ namespace EternalWars.Godot.UI.Widgets;
 /// <summary>
 /// A hero's portrait card (ADR-407, ADR-461) for the hero screen, the exchange screen (a smaller portrait, ADR-503) and the tavern's sheet
 /// (ADR-500): the portrait framed in the owner's colour (the lettered placeholder while it has none), beside it the four primary stats as icons
-/// in a row with their values under them, and morale, luck and scouting in a second row. The preferred creature and specialty tiles sit side by
-/// side below the portrait, together as wide as it. Under them are the experience, mana and movement bars, each after its icon with its numbers
+/// in a row with their values under them, and morale, luck and scouting in a second row. On the hero screen the crest, preferred creature
+/// and specialty sit below the portrait. Under them are the experience, mana and movement bars, each after its icon with its numbers
 /// inside it ("0/1000"); and, while level-ups wait, a line with Open (none on the exchange screen, as the exchange is the question that waits).
 /// Each number's tooltip lists where it comes from (<see cref="HeroStatSources"/>).
 /// The tavern's prospect card (ADR-508) has no portrait (the offers show it), no morale, luck or scouting and no bars: under the stats the
@@ -24,6 +24,7 @@ public partial class HeroPortraitCard : BoxContainer
 {
     private const int LargePortrait = 160;
     private const int LargeStatIcon = 36;
+    private const int HeroSpiritIcon = 32;
     private const int BarIcon = 24;
     private const int CreatureSize = 64;
 
@@ -41,6 +42,7 @@ public partial class HeroPortraitCard : BoxContainer
     private readonly HBoxContainer _beside = new(); // the preferred creature and specialty side by side below the portrait
     private readonly BoxContainer _stats = new();
     private readonly BoxContainer _spirits = new();
+    private readonly int _spiritSize;
     private readonly GridContainer _bars = new() { Columns = 2 };
     private readonly HBoxContainer _levelUps = new();
     private readonly Label _levelUpText = new();
@@ -48,6 +50,7 @@ public partial class HeroPortraitCard : BoxContainer
     private HeroId? _hero;
 
     internal VBoxContainer Header { get; } = new();
+    internal HBoxContainer? TraitRow { get; }
 
     /// <param name="portrait">The portrait's side (the exchange screen's card is smaller); null: the hero screen's.</param>
     /// <param name="opensLevelUps">Whether waiting level-ups show Open (not on the exchange screen).</param>
@@ -66,6 +69,8 @@ public partial class HeroPortraitCard : BoxContainer
         _frame.SizeFlagsVertical = SizeFlags.ShrinkBegin;
 
         _stats.AddThemeConstantOverride("separation", UiSpacing.Cell);
+        var heroScreen = !prospect && portrait is null;
+        _spiritSize = heroScreen ? HeroSpiritIcon : LargeStatIcon;
         _spirits.AddThemeConstantOverride("separation", UiSpacing.Cell);
         _bars.AddThemeConstantOverride("h_separation", UiSpacing.Gap);
         _bars.AddThemeConstantOverride("v_separation", UiSpacing.Cell);
@@ -103,19 +108,37 @@ public partial class HeroPortraitCard : BoxContainer
 
         var top = new HBoxContainer();
         top.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        var portraitColumn = new VBoxContainer();
-        portraitColumn.AddThemeConstantOverride("separation", UiSpacing.Gap);
-        portraitColumn.AddChild(_frame);
-        portraitColumn.AddChild(_beside);
-        top.AddChild(portraitColumn);
-
         var details = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         details.AddThemeConstantOverride("separation", side >= LargePortrait ? UiSpacing.Cell : UiSpacing.Gap);
         details.AddChild(Header);
         details.AddChild(_stats);
-        details.AddChild(_spirits);
-        top.AddChild(details);
-        AddChild(top);
+        if (heroScreen)
+        {
+            top.AddChild(_frame);
+            details.Alignment = AlignmentMode.Center;
+            top.AddChild(details);
+            AddChild(top);
+
+            var lower = new HBoxContainer().WithCellGap();
+            TraitRow = new HBoxContainer().WithCellGap();
+            TraitRow.AddChild(_beside);
+            lower.AddChild(TraitRow);
+            _spirits.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            _spirits.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            lower.AddChild(_spirits);
+            AddChild(lower);
+        }
+        else
+        {
+            var portraitColumn = new VBoxContainer();
+            portraitColumn.AddThemeConstantOverride("separation", UiSpacing.Gap);
+            portraitColumn.AddChild(_frame);
+            portraitColumn.AddChild(_beside);
+            top.AddChild(portraitColumn);
+            details.AddChild(_spirits);
+            top.AddChild(details);
+            AddChild(top);
+        }
 
         AddChild(_bars);
         AddChild(_levelUps);
@@ -167,10 +190,10 @@ public partial class HeroPortraitCard : BoxContainer
 
         if (!_prospect)
         {
-            _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, Texts.Line("stat.morale"), HeroCard.Signed(hero.TotalMorale)));
-            _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, Texts.Line("stat.luck"), HeroCard.Signed(hero.TotalLuck)));
+            _spirits.AddChild(Stat(state, hero, HeroStat.Morale, HeroStatIcon.Morale, Texts.Line("stat.morale"), HeroCard.Signed(hero.TotalMorale), _spiritSize));
+            _spirits.AddChild(Stat(state, hero, HeroStat.Luck, HeroStatIcon.Luck, Texts.Line("stat.luck"), HeroCard.Signed(hero.TotalLuck), _spiritSize));
             _spirits.AddChild(Stat(state, hero, HeroStat.Scouting, HeroStatIcon.Scouting, Texts.Line("widget.hero-portrait-card.scouting"),
-                hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture)));
+                hero.ScoutingRadius.ToString(CultureInfo.InvariantCulture), _spiritSize));
         }
 
         _levelUps.Visible = hero.PendingLevelUps > 0;
@@ -275,11 +298,11 @@ public partial class HeroPortraitCard : BoxContainer
     }
 
     /// <summary>A stat's icon above its number (ADR-461), its tooltip the stat's sources.</summary>
-    private Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value) =>
-        Upright(HeroIcons.Stat(icon, LargeStatIcon), name, value, Sources(state, hero, stat, name));
+    private Control Stat(GameState state, Hero hero, HeroStat stat, HeroStatIcon icon, string name, string value, int size = LargeStatIcon) =>
+        Upright(HeroIcons.Stat(icon, size), name, value, Sources(state, hero, stat, name), size);
 
     /// <summary>The hero screen's stat: its icon (the name where it is missing) over its value, both centred, sharing the row's width.</summary>
-    private Control Upright(Texture2D? icon, string name, string value, string tooltip)
+    private Control Upright(Texture2D? icon, string name, string value, string tooltip, int size = LargeStatIcon)
     {
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Stop, TooltipText = tooltip };
         column.AddThemeConstantOverride("separation", 2);
@@ -290,7 +313,7 @@ public partial class HeroPortraitCard : BoxContainer
             {
                 Texture = icon,
                 StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-                CustomMinimumSize = UiSizes.Square(LargeStatIcon),
+                CustomMinimumSize = UiSizes.Square(size),
                 MouseFilter = MouseFilterEnum.Pass,
             });
         var number = new Label { Text = value, HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Pass };
